@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="900" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1120" />
+      <stop offset="100%" stop-color="#161F3E" />
+    </linearGradient>
+    <linearGradient id="pulse" x1="0" y1="0" x2="900" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#58C7FF" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#9B7CFF" stop-opacity="0.65" />
+    </linearGradient>
+  </defs>
+  <rect width="900" height="520" rx="40" fill="url(#bg)" />
+  <circle cx="180" cy="140" r="100" fill="#1C2A4B" />
+  <circle cx="180" cy="140" r="64" fill="url(#pulse)" opacity="0.75" />
+  <circle cx="720" cy="160" r="80" fill="#122045" />
+  <rect x="320" y="300" width="460" height="160" rx="30" fill="#15233F" />
+  <rect x="340" y="320" width="420" height="120" rx="20" fill="#1A2B4A" />
+  <path d="M360 350h360" stroke="#7C9AFF" stroke-width="6" stroke-linecap="round" />
+  <path d="M360 390h280" stroke="#58C7FF" stroke-width="6" stroke-linecap="round" />
+  <path d="M360 430h240" stroke="#C9F3FF" stroke-width="6" stroke-linecap="round" />
+  <circle cx="520" cy="330" r="18" fill="#8DE6FF" />
+  <circle cx="620" cy="370" r="14" fill="#5F9CFF" />
+  <circle cx="500" cy="410" r="10" fill="#A9B4FF" />
+  <path d="M310 160c24-28 62-40 96-32 34 8 58 36 86 58 32 26 72 42 112 36" stroke="#76C7FF" stroke-width="8" fill="none" stroke-linecap="round" />
+  <path d="M400 220c16-18 42-26 64-18 22 8 38 28 56 44 18 16 42 26 64 20" stroke="#A984FF" stroke-width="8" fill="none" stroke-linecap="round" />
+  <path d="M200 250l120 120" stroke="#B7A6FF" stroke-width="6" stroke-linecap="round" />
+  <path d="M260 260l120 80" stroke="#59D1FF" stroke-width="6" stroke-linecap="round" />
+  <circle cx="230" cy="280" r="6" fill="#C9F3FF" />
+  <circle cx="320" cy="370" r="6" fill="#C9F3FF" />
+  <text x="70" y="140" fill="#E4ECFF" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700">VQA</text>
+  <text x="70" y="180" fill="#A3B3FF" font-family="Inter, Arial, sans-serif" font-size="18">Hybrid optimization for NISQ applications</text>
+  <text x="330" y="95" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600">Parameterised</text>
+  <text x="330" y="125" fill="#A3B3FF" font-family="Inter, Arial, sans-serif" font-size="18">quantum circuits + classical optimizer</text>
+</svg>

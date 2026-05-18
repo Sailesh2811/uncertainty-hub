@@ -40,7 +40,28 @@ function renderParagraph(value) {
 function renderList(items) {
   const lines = asArray(items)
     .map(item => {
-      const normalized = normalizeQuantumText(item)
+      let normalized = ''
+
+      if (item && typeof item === 'object') {
+        const label = item.title || item.name || item.label || ''
+        const description = item.description || item.text || ''
+            normalized = [label, description].filter(Boolean).join(': ')
+          if (!normalized) {
+            normalized = Object.entries(item)
+              .filter(([, value]) => value !== null && value !== undefined && value !== '')
+              .map(([key, value]) => {
+                if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+                  return `${formatLabel(key)}: ${String(value)}`
+                }
+                return ''
+              })
+              .filter(Boolean)
+              .join('; ')
+          }
+      } else {
+        normalized = normalizeQuantumText(item)
+      }
+
       if (!normalized) return ''
 
       const inlineFormula = splitLeadingTextFromFormula(normalized)
@@ -437,7 +458,92 @@ export function buildLessonTheorySource(lesson) {
   if (directSource) return directSource
 
   const theory = lesson?.theory
-  if (!theory) return ''
+  if (!theory) {
+    const researchBlocks = []
+
+    if (lesson?.overview) {
+      const overviewText = typeof lesson.overview === 'string'
+        ? renderParagraph(lesson.overview)
+        : renderParagraph(lesson.overview.content || lesson.overview.overview)
+      if (overviewText) researchBlocks.push(joinSource(['## Overview', overviewText]))
+    }
+
+    if (lesson?.historical_context) {
+      const historyText = typeof lesson.historical_context === 'string'
+        ? renderParagraph(lesson.historical_context)
+        : renderParagraph(lesson.historical_context.overview)
+      if (historyText) researchBlocks.push(joinSource(['## Historical Context', historyText]))
+    }
+
+    if (lesson?.core_principles?.length > 0) {
+      researchBlocks.push(joinSource(['## Core Principles', renderList(lesson.core_principles)]))
+    }
+
+    if (lesson?.mathematical_foundation) {
+      const math = lesson.mathematical_foundation
+      const mathBlocks = []
+      if (math.overview) mathBlocks.push(renderParagraph(math.overview))
+      if (math.equations) {
+        const renderedEquations = math.equations
+          .map(eq => {
+            const equationText = eq.latex ? renderFormula(eq.latex, eq.title || eq.id) : ''
+            const descriptionText = eq.description ? renderParagraph(eq.description) : ''
+            const variablesText = eq.variables ? renderGenericSection(eq.variables) : ''
+            return joinSource([equationText, descriptionText, variablesText])
+          })
+          .filter(Boolean)
+          .join('\n\n')
+        if (renderedEquations) mathBlocks.push(renderedEquations)
+      }
+      if (math.concepts) mathBlocks.push(renderList(math.concepts))
+      if (mathBlocks.length > 0) researchBlocks.push(joinSource(['## Mathematical Foundation', joinSource(mathBlocks)]))
+    }
+
+    if (lesson?.popular_algorithms?.length > 0) {
+      researchBlocks.push(joinSource(['## Popular Algorithms', renderGenericSection(lesson.popular_algorithms)]))
+    }
+
+    if (lesson?.hardware_considerations) {
+      researchBlocks.push(joinSource(['## Hardware Considerations', renderGenericSection(lesson.hardware_considerations)]))
+    }
+
+    if (lesson?.optimization_challenges?.length > 0) {
+      researchBlocks.push(joinSource(['## Optimization Challenges', renderList(lesson.optimization_challenges)]))
+    }
+
+    if (lesson?.advantages?.length > 0) {
+      researchBlocks.push(joinSource(['## Advantages', renderList(lesson.advantages)]))
+    }
+
+    if (lesson?.challenges?.length > 0) {
+      researchBlocks.push(joinSource(['## Challenges', renderList(lesson.challenges)]))
+    }
+
+    if (lesson?.applications?.length > 0) {
+      researchBlocks.push(joinSource(['## Applications', renderGenericSection(lesson.applications)]))
+    }
+
+    if (lesson?.industry_relevance) {
+      researchBlocks.push(joinSource(['## Industry Relevance', renderGenericSection(lesson.industry_relevance)]))
+    }
+
+    if (lesson?.research_directions?.length > 0) {
+      researchBlocks.push(joinSource(['## Research Directions', renderList(lesson.research_directions)]))
+    }
+
+    if (lesson?.common_misconceptions?.length > 0) {
+      researchBlocks.push(joinSource(['## Common Misconceptions', renderGenericSection(lesson.common_misconceptions)]))
+    }
+
+    if (lesson?.summary) {
+      const summaryText = typeof lesson.summary === 'string'
+        ? renderParagraph(lesson.summary)
+        : renderParagraph(lesson.summary.content || lesson.summary.overview)
+      if (summaryText) researchBlocks.push(renderCallout('Lesson Summary', summaryText, 'note'))
+    }
+
+    return joinSource(researchBlocks)
+  }
 
   const blocks = []
 
@@ -620,8 +726,12 @@ export function buildLessonTheorySource(lesson) {
     blocks.push(joinSource(['## Related Algorithms', renderList(lesson.related_algorithms)]))
   }
 
-  if (lesson?.summary && typeof lesson.summary === 'string') {
-    blocks.push(renderCallout('Lesson Summary', renderParagraph(lesson.summary), 'note'))
+  if (lesson?.summary) {
+    if (typeof lesson.summary === 'string') {
+      blocks.push(renderCallout('Lesson Summary', renderParagraph(lesson.summary), 'note'))
+    } else if (typeof lesson.summary === 'object' && lesson.summary.content) {
+      blocks.push(renderCallout('Lesson Summary', renderParagraph(lesson.summary.content), 'note'))
+    }
   }
 
   // --- RESEARCH-SPECIFIC FIELDS ---

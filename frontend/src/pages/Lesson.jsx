@@ -7,6 +7,44 @@ import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
 import { resolveHeaderState } from '../components/Header'
 
+function WorkflowDiagram({ workflow }) {
+  if (!workflow?.steps?.length) return null
+
+  return (
+    <section className="section-shell" style={{ marginBottom: 20 }}>
+      <SectionIntro
+        icon={ArrowRight}
+        label="Visual Summary"
+        title="VQA Optimization Loop"
+        subtitle="A compact illustration of the hybrid quantum-classical workflow used by variational quantum algorithms."
+        accentColor="var(--neon-blue)"
+      />
+      <div style={{ overflowX: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '8px 0' }}>
+          {workflow.steps.map((step, index) => (
+            <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{ minWidth: 220, padding: 18, borderRadius: 18, border: '1px solid var(--border)', background: 'var(--bg-card)', boxShadow: 'var(--card-shadow)', flexShrink: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                  <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'var(--accent)', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700 }}>
+                    {step.step_number}
+                  </div>
+                  <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{step.title}</p>
+                </div>
+                <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.7, fontSize: 14 }}>{step.description}</p>
+              </div>
+              {index < workflow.steps.length - 1 && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 48 }}>
+                  <ArrowRight size={20} style={{ color: 'var(--accent)' }} />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function SectionIntro({ icon, label, title, subtitle, accentColor }) {
   const color = accentColor || 'var(--accent)'
   return (
@@ -59,6 +97,28 @@ export default function Lesson() {
 
   const headerState = resolveHeaderState(location.pathname)
 
+  function getHeaderIntro(lesson) {
+    if (!lesson) return 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+    if (lesson.header_intro) return lesson.header_intro
+
+    const extractText = value => {
+      if (!value) return ''
+      if (typeof value === 'string') return value
+      if (typeof value === 'object') return value.content || value.description || value.summary || ''
+      return ''
+    }
+
+    const sourceText = lesson.level === 'research'
+      ? extractText(lesson.theory?.introduction) || extractText(lesson.summary) || extractText(lesson.theory?.why_it_matters)
+      : extractText(lesson.summary) || extractText(lesson.theory?.introduction) || extractText(lesson.theory?.why_it_matters)
+
+    if (typeof sourceText === 'string') {
+      return sourceText.split(/\n\s*\n/)[0].trim() || 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+    }
+
+    return extractText(lesson.summary) || 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+  }
+
   useEffect(() => {
     setLoading(true)
     setError(null)
@@ -71,14 +131,11 @@ export default function Lesson() {
   }, [id])
 
   const isResearch = data?.level === 'research'
-  const hasSimulation = Boolean(data?.simulation) && !isResearch
+  const hasSimulation = Boolean(data?.simulation)
   const hasQuiz = data?.quiz?.length > 0 && !isResearch
   const hasOpenQuestions = data?.open_questions?.length > 0 && isResearch
-  const lessonSummary =
-    data?.theory?.introduction ||
-    data?.theory?.why_it_matters ||
-    data?.summary ||
-    'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+  const hasWorkflowVisualization = Boolean(data?.workflow?.steps?.length)
+  const lessonSummary = getHeaderIntro(data)
   const simulationTitle = data?.simulation?.section_title ||
     (data?.simulation?.type === 'state_visualization' ? 'State Visualizer' : 'Quantum Simulator')
   const simulationSubtitle = data?.simulation?.section_subtitle ||
@@ -151,8 +208,15 @@ export default function Lesson() {
               margin: 0,
             }}>
               {lessonSummary}
-            </p>
-          </div>
+            </p>            {data?.image && (
+              <div style={{ marginTop: 18, maxWidth: 440 }}>
+                <img
+                  src={data.image}
+                  alt={data.title}
+                  style={{ width: '100%', borderRadius: 16, objectFit: 'cover', display: 'block' }}
+                />
+              </div>
+            )}          </div>
 
           {/* Theory */}
           <section className="section-shell" style={{ marginBottom: 20 }}>
@@ -164,6 +228,10 @@ export default function Lesson() {
             />
             <TheorySection lesson={data} />
           </section>
+
+          {hasWorkflowVisualization && id === 'variational_quantum_algorithms' && (
+            <WorkflowDiagram workflow={data.workflow} />
+          )}
 
           {/* Simulation */}
           {hasSimulation && (
