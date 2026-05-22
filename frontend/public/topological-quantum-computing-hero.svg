@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="tqc-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="420" rx="24" fill="url(#tqc-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <!-- Title -->
+  <text x="450" y="48" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Topological Quantum Computing</text>
+  <text x="450" y="70" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Anyons braid through spacetime &#x2014; topology encodes quantum information</text>
+
+  <!-- 2D surface (left panel) -->
+  <rect x="50" y="100" width="360" height="270" rx="20" fill="#FFFDF7" stroke="#E8DCC8" stroke-width="1.5" />
+  <text x="230" y="130" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.1em">ANYON WORLDLINES</text>
+
+  <!-- Time axis -->
+  <line x1="80" y1="150" x2="80" y2="340" stroke="#D6CEB8" stroke-width="1" />
+  <text x="75" y="355" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="10">Time &#x2193;</text>
+
+  <!-- Anyon worldlines (braiding strands) -->
+  <!-- Strand A (teal) -->
+  <path d="M160 150 C160 190 260 200 260 240 C260 280 160 290 160 340" stroke="#14B8A6" stroke-width="4" fill="none" stroke-linecap="round" />
+  <!-- Strand B (orange) -->
+  <path d="M260 150 C260 190 160 200 160 240 C160 280 260 290 260 340" stroke="#FB923C" stroke-width="4" fill="none" stroke-linecap="round" />
+  <!-- Strand C (purple) -->
+  <path d="M340 150 C340 200 300 220 300 260 C300 300 340 320 340 340" stroke="#A855F7" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7" />
+
+  <!-- Crossing highlights -->
+  <circle cx="210" cy="195" r="12" fill="#14B8A6" opacity="0.1" />
+  <circle cx="210" cy="195" r="5" fill="#14B8A6" opacity="0.6" />
+  <circle cx="210" cy="285" r="12" fill="#FB923C" opacity="0.1" />
+  <circle cx="210" cy="285" r="5" fill="#FB923C" opacity="0.6" />
+
+  <!-- Anyon labels at top -->
+  <circle cx="160" cy="150" r="10" fill="#14B8A6" opacity="0.2" />
+  <circle cx="160" cy="150" r="5" fill="#14B8A6" />
+  <text x="160" y="145" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" dy="-10">e₁</text>
+
+  <circle cx="260" cy="150" r="10" fill="#FB923C" opacity="0.2" />
+  <circle cx="260" cy="150" r="5" fill="#FB923C" />
+  <text x="260" y="145" text-anchor="middle" fill="#EA580C" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" dy="-10">e₂</text>
+
+  <circle cx="340" cy="150" r="10" fill="#A855F7" opacity="0.2" />
+  <circle cx="340" cy="150" r="5" fill="#A855F7" />
+  <text x="340" y="145" text-anchor="middle" fill="#6B21A8" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" dy="-10">e₃</text>
+
+  <!-- Right panel: Properties -->
+  <rect x="460" y="100" width="390" height="270" rx="20" fill="#FFFDF7" stroke="#E8DCC8" stroke-width="1.5" />
+  <text x="655" y="130" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.1em">TOPOLOGICAL PROTECTION</text>
+
+  <!-- Property cards -->
+  <!-- Card 1: Fault tolerance -->
+  <rect x="480" y="150" width="350" height="55" rx="10" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1" opacity="0.6" />
+  <circle cx="510" cy="178" r="14" fill="#14B8A6" opacity="0.15" />
+  <text x="510" y="182" text-anchor="middle" fill="#14B8A6" font-family="Outfit, sans-serif" font-size="14" font-weight="700">1</text>
+  <text x="540" y="172" fill="#292524" font-family="Outfit, sans-serif" font-size="13" font-weight="600">Intrinsic fault tolerance</text>
+  <text x="540" y="190" fill="#57534E" font-family="Outfit, sans-serif" font-size="11">Information encoded in topology, immune to local noise</text>
+
+  <!-- Card 2: Non-abelian anyons -->
+  <rect x="480" y="215" width="350" height="55" rx="10" fill="#FFF7ED" stroke="#FB923C" stroke-width="1" opacity="0.6" />
+  <circle cx="510" cy="243" r="14" fill="#FB923C" opacity="0.15" />
+  <text x="510" y="247" text-anchor="middle" fill="#FB923C" font-family="Outfit, sans-serif" font-size="14" font-weight="700">2</text>
+  <text x="540" y="237" fill="#292524" font-family="Outfit, sans-serif" font-size="13" font-weight="600">Non-abelian anyons</text>
+  <text x="540" y="255" fill="#57534E" font-family="Outfit, sans-serif" font-size="11">Braiding order matters &#x2014; different paths = different gates</text>
+
+  <!-- Card 3: Logical qubits -->
+  <rect x="480" y="280" width="350" height="55" rx="10" fill="#F5F3FF" stroke="#A855F7" stroke-width="1" opacity="0.6" />
+  <circle cx="510" cy="308" r="14" fill="#A855F7" opacity="0.15" />
+  <text x="510" y="312" text-anchor="middle" fill="#A855F7" font-family="Outfit, sans-serif" font-size="14" font-weight="700">3</text>
+  <text x="540" y="302" fill="#292524" font-family="Outfit, sans-serif" font-size="13" font-weight="600">Topological qubits</text>
+  <text x="540" y="320" fill="#57534E" font-family="Outfit, sans-serif" font-size="11">Degenerate ground states form the computational basis</text>
+
+  <!-- Decorative braid pattern (bottom right) -->
+  <path d="M780 355 Q800 375 820 355 Q840 335 860 355" stroke="#14B8A6" stroke-width="2" fill="none" opacity="0.3" />
+  <path d="M790 345 Q810 365 830 345 Q850 325 870 345" stroke="#FB923C" stroke-width="2" fill="none" opacity="0.3" />
+</svg>
