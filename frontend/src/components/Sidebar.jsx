@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { ChevronDown, ChevronRight, Home, Check } from 'lucide-react'
+import { ChevronDown, ChevronRight, Home, Check, Code2 } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
 import { getVisitedLessons } from '../lib/progress.js'
 
@@ -112,6 +112,22 @@ export default function Sidebar({ onNavigate }) {
             visited={visited}
           />
         ))}
+      </div>
+
+      <div className="app-sidebar-divider" />
+
+      <div className="app-sidebar-section" style={{ padding: '0 var(--space-lg) var(--space-md)' }}>
+        <p className="app-sidebar-section-label">Tools</p>
+        <div className="app-sidebar-link-stack">
+          <NavLink
+            to="/compiler"
+            className={({ isActive }) => `app-sidebar-link${isActive ? ' is-active' : ''}`}
+            onClick={onNavigate}
+          >
+            <Code2 size={18} style={{ flexShrink: 0, color: 'var(--cta)' }} />
+            <span>Compiler</span>
+          </NavLink>
+        </div>
       </div>
 
       <div className="app-sidebar-footer">

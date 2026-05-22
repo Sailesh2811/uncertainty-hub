@@ -1,34 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="900" y2="520" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0B1120" />
-      <stop offset="100%" stop-color="#161F3E" />
+    <linearGradient id="vqa-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
     </linearGradient>
-    <linearGradient id="pulse" x1="0" y1="0" x2="900" y2="520" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#58C7FF" stop-opacity="0.55" />
-      <stop offset="100%" stop-color="#9B7CFF" stop-opacity="0.65" />
-    </linearGradient>
+    <marker id="a-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#14B8A6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="a-purple" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#A855F7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="a-orange" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M1,1 L7,4 L1,7" fill="none" stroke="#FB923C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
   </defs>
-  <rect width="900" height="520" rx="40" fill="url(#bg)" />
-  <circle cx="180" cy="140" r="100" fill="#1C2A4B" />
-  <circle cx="180" cy="140" r="64" fill="url(#pulse)" opacity="0.75" />
-  <circle cx="720" cy="160" r="80" fill="#122045" />
-  <rect x="320" y="300" width="460" height="160" rx="30" fill="#15233F" />
-  <rect x="340" y="320" width="420" height="120" rx="20" fill="#1A2B4A" />
-  <path d="M360 350h360" stroke="#7C9AFF" stroke-width="6" stroke-linecap="round" />
-  <path d="M360 390h280" stroke="#58C7FF" stroke-width="6" stroke-linecap="round" />
-  <path d="M360 430h240" stroke="#C9F3FF" stroke-width="6" stroke-linecap="round" />
-  <circle cx="520" cy="330" r="18" fill="#8DE6FF" />
-  <circle cx="620" cy="370" r="14" fill="#5F9CFF" />
-  <circle cx="500" cy="410" r="10" fill="#A9B4FF" />
-  <path d="M310 160c24-28 62-40 96-32 34 8 58 36 86 58 32 26 72 42 112 36" stroke="#76C7FF" stroke-width="8" fill="none" stroke-linecap="round" />
-  <path d="M400 220c16-18 42-26 64-18 22 8 38 28 56 44 18 16 42 26 64 20" stroke="#A984FF" stroke-width="8" fill="none" stroke-linecap="round" />
-  <path d="M200 250l120 120" stroke="#B7A6FF" stroke-width="6" stroke-linecap="round" />
-  <path d="M260 260l120 80" stroke="#59D1FF" stroke-width="6" stroke-linecap="round" />
-  <circle cx="230" cy="280" r="6" fill="#C9F3FF" />
-  <circle cx="320" cy="370" r="6" fill="#C9F3FF" />
-  <text x="70" y="140" fill="#E4ECFF" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700">VQA</text>
-  <text x="70" y="180" fill="#A3B3FF" font-family="Inter, Arial, sans-serif" font-size="18">Hybrid optimization for NISQ applications</text>
-  <text x="330" y="95" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600">Parameterised</text>
-  <text x="330" y="125" fill="#A3B3FF" font-family="Inter, Arial, sans-serif" font-size="18">quantum circuits + classical optimizer</text>
+
+  <!-- Background -->
+  <rect width="900" height="420" rx="24" fill="url(#vqa-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <!-- Title -->
+  <text x="450" y="38" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="19" font-weight="700">Variational Quantum Algorithm Loop</text>
+  <text x="450" y="56" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">Initialize &#x2192; Quantum circuit &#x2192; Measure &#x2192; Optimize &#x2192; Repeat</text>
+
+  <!-- Perfect circle guide (visible as faint dashed ring) -->
+  <circle cx="450" cy="235" r="145" fill="none" stroke="#E8DCC8" stroke-width="1" stroke-dasharray="6 5" />
+
+  <!--
+    Boxes sit at 12, 3, 6, 9 o'clock on the circle (cx=450, cy=235, r=145)
+    Top:    450, 90
+    Right:  595, 235
+    Bottom: 450, 380
+    Left:   305, 235
+  -->
+
+  <!-- Circular arc arrows — radius 145, center 450,235 -->
+  <!-- Top → Right (teal) -->
+  <path d="M 520,95 A 145,145 0 0,1 595,180" stroke="#14B8A6" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#a-teal)" />
+  <!-- Right → Bottom (purple) -->
+  <path d="M 595,290 A 145,145 0 0,1 525,370" stroke="#A855F7" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#a-purple)" />
+  <!-- Bottom → Left (orange) -->
+  <path d="M 375,370 A 145,145 0 0,1 305,290" stroke="#FB923C" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#a-orange)" />
+  <!-- Left → Top (teal dashed — param feedback) -->
+  <path d="M 305,180 A 145,145 0 0,1 380,95" stroke="#14B8A6" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#a-teal)" />
+
+  <!-- Center label -->
+  <text x="450" y="228" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="15" font-weight="700">Hybrid</text>
+  <text x="450" y="245" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">Quantum-Classical</text>
+
+  <!-- Step 1: Initialize (top — 12 o'clock) -->
+  <rect x="380" y="72" width="140" height="44" rx="10" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
+  <text x="450" y="94" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700">1. Initialize</text>
+  <text x="450" y="109" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="9">Set params &#x03B8;</text>
+
+  <!-- Step 2: Quantum Circuit (right — 3 o'clock) -->
+  <rect x="600" y="195" width="165" height="80" rx="14" fill="#CCFBF1" stroke="#14B8A6" stroke-width="2" />
+  <text x="682" y="220" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700">2. Quantum Circuit</text>
+  <text x="682" y="236" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="10">Prepare |&#x03C8;(&#x03B8;)&#x27E9;</text>
+  <rect x="645" y="246" width="22" height="14" rx="3" fill="#14B8A6" opacity="0.2" />
+  <text x="656" y="257" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">H</text>
+  <rect x="672" y="246" width="22" height="14" rx="3" fill="#FB923C" opacity="0.2" />
+  <text x="683" y="257" text-anchor="middle" fill="#EA580C" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">Rz</text>
+  <rect x="699" y="246" width="22" height="14" rx="3" fill="#A855F7" opacity="0.2" />
+  <text x="710" y="257" text-anchor="middle" fill="#6B21A8" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">CX</text>
+
+  <!-- Step 3: Measure (bottom — 6 o'clock) -->
+  <rect x="378" y="352" width="144" height="44" rx="10" fill="#FFFDF7" stroke="#A855F7" stroke-width="2" />
+  <text x="450" y="374" text-anchor="middle" fill="#7C3AED" font-family="Outfit, sans-serif" font-size="12" font-weight="700">3. Measure</text>
+  <text x="450" y="389" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="10">Compute &#x27E8;H&#x27E9;</text>
+
+  <!-- Step 4: Optimizer (left — 9 o'clock) -->
+  <rect x="130" y="195" width="165" height="80" rx="14" fill="#FFF7ED" stroke="#FB923C" stroke-width="2" />
+  <text x="212" y="220" text-anchor="middle" fill="#EA580C" font-family="Outfit, sans-serif" font-size="12" font-weight="700">4. Classical Optimizer</text>
+  <text x="212" y="236" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="10">Update &#x03B8; via gradient</text>
+  <path d="M165 252 Q185 240 205 248 Q225 256 245 242 Q255 236 262 239" stroke="#FB923C" stroke-width="1.8" fill="none" stroke-linecap="round" />
+  <circle cx="262" cy="239" r="2.5" fill="#FB923C" />
+
+  <!-- Bottom text -->
+  <text x="450" y="412" text-anchor="middle" fill="#14B8A6" font-family="Outfit, sans-serif" font-size="11" font-weight="600">Converges to minimum energy eigenvalue</text>
 </svg>

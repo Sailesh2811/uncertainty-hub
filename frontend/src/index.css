@@ -156,6 +156,17 @@
   --gate-z-fill: #F5F3FF; --gate-z-shell: #DDD6FE; --gate-z-stroke: #A855F7; --gate-z-label: #6B21A8;
   --gate-cnot-fill: #FFF1D6; --gate-cnot-shell: #FDE9C0; --gate-cnot-stroke: #57534E; --gate-cnot-label: #292524;
   --gate-measure-fill: #FFF7ED; --gate-measure-shell: #FDBA74; --gate-measure-stroke: #EA580C; --gate-measure-label: #9A3412;
+
+  /* ── Circuit Diagram ── */
+  --diagram-canvas-bg: #FFFDF7;
+  --diagram-wire: rgba(20, 184, 166, 0.35);
+  --diagram-label: #292524;
+  --diagram-subtle: #57534E;
+  --diagram-endcap: rgba(20, 184, 166, 0.5);
+  --diagram-default-fill: #CCFBF1;
+  --diagram-default-shell: #FFFDF7;
+  --diagram-default-stroke: #14B8A6;
+  --diagram-default-label: #0F766E;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -232,6 +243,25 @@
   --bloch-panel-bg: #292524;
   --bloch-sphere-start: #292524; --bloch-sphere-mid: #1C1917; --bloch-sphere-end: #0C0A09;
   --bloch-axis-label: #FFF8E7;
+
+  /* ── Circuit Diagram (dark) ── */
+  --diagram-canvas-bg: #1C1917;
+  --diagram-wire: rgba(45, 212, 191, 0.35);
+  --diagram-label: #FFF8E7;
+  --diagram-subtle: #D6D3D1;
+  --diagram-endcap: rgba(45, 212, 191, 0.5);
+  --diagram-default-fill: rgba(45, 212, 191, 0.15);
+  --diagram-default-shell: #292524;
+  --diagram-default-stroke: #2DD4BF;
+  --diagram-default-label: #5EEAD4;
+
+  /* ── Gate colors (dark) ── */
+  --gate-h-fill: rgba(45, 212, 191, 0.15); --gate-h-shell: #292524; --gate-h-stroke: #2DD4BF; --gate-h-label: #5EEAD4;
+  --gate-x-fill: rgba(96, 165, 250, 0.15); --gate-x-shell: #292524; --gate-x-stroke: #60A5FA; --gate-x-label: #93C5FD;
+  --gate-y-fill: rgba(253, 186, 116, 0.15); --gate-y-shell: #292524; --gate-y-stroke: #FDBA74; --gate-y-label: #FDBA74;
+  --gate-z-fill: rgba(196, 181, 253, 0.15); --gate-z-shell: #292524; --gate-z-stroke: #C4B5FD; --gate-z-label: #C4B5FD;
+  --gate-cnot-fill: rgba(214, 211, 209, 0.1); --gate-cnot-shell: #292524; --gate-cnot-stroke: #D6D3D1; --gate-cnot-label: #FFF8E7;
+  --gate-measure-fill: rgba(253, 186, 116, 0.15); --gate-measure-shell: #292524; --gate-measure-stroke: #FDBA74; --gate-measure-label: #FDBA74;
 }
 
 /* ══════════════════ RESET ══════════════════ */
@@ -1852,56 +1882,12 @@ a:focus-visible,
 /* ══════════════════ 3D QUANTUM COMPUTER ══════════════════ */
 .qc3d-container {
   width: 100%;
-  max-width: 340px;
-}
-
-.qc3d-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: var(--space-md);
-  gap: var(--space-md);
-}
-
-.qc3d-title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 2px;
-}
-
-.qc3d-subtitle {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.qc3d-reset {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: var(--card-radius);
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background 0.2s;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.qc3d-reset:hover {
-  background: var(--soft-hover);
+  max-width: 380px;
 }
 
 .qc3d-viewport {
   width: 100%;
-  aspect-ratio: 320 / 380;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--card-radius);
+  aspect-ratio: 400 / 570;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -1910,11 +1896,6 @@ a:focus-visible,
 
 .qc3d-viewport:active {
   cursor: grabbing;
-}
-
-.qc3d-viewport:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .qc3d-svg {
