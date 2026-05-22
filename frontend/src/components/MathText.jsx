@@ -48,6 +48,15 @@ const LATEX_REPLACEMENTS = [
   ['Ã—', '\\times'],
   ['·', '\\cdot'],
   ['Â·', '\\cdot'],
+  ['θ', '\\theta'],
+  ['φ', '\\phi'],
+  ['Φ', '\\Phi'],
+  ['Ψ', '\\Psi'],
+  ['π', '\\pi'],
+  ['∂', '\\partial'],
+  ['∇', '\\nabla'],
+  ['≤', '\\le'],
+  ['≥', '\\ge'],
 ]
 
 function normalizeToLatex(value) {

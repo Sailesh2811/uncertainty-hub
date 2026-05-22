@@ -70,7 +70,13 @@ function resolveQubitY(qubitIndex) {
   return WIRE_Y_BASE + qubitIndex * QUBIT_GAP + CELL_H / 2 - 4
 }
 
-export default function CircuitRenderer({ operations = [], initialState = '|0>', activeStep = null, onGateClick }) {
+export default function CircuitRenderer({
+  operations = [],
+  initialState = '|0>',
+  activeStep = null,
+  onGateClick,
+  fitToWidth = false,
+}) {
   if (!operations || operations.length === 0) {
     return (
       <div
@@ -90,12 +96,18 @@ export default function CircuitRenderer({ operations = [], initialState = '|0>',
   const opsByCol = operations.map((op, i) => ({ ...op, col: i }))
 
   return (
-    <div style={{ overflowX: 'auto', borderRadius: '12px' }} className="pb-2">
+    <div
+      style={{ overflowX: fitToWidth ? 'hidden' : 'auto', borderRadius: '12px' }}
+      className="pb-2"
+    >
       <svg
-        width={svgW}
-        height={svgH}
         viewBox={`0 0 ${svgW} ${svgH}`}
-        style={{ display: 'block', minWidth: svgW }}
+        style={{
+          display: 'block',
+          width: fitToWidth ? '100%' : `${svgW}px`,
+          height: 'auto',
+          minWidth: fitToWidth ? 0 : svgW,
+        }}
       >
         <rect width={svgW} height={svgH} rx="14" fill="var(--diagram-canvas-bg)" />
 

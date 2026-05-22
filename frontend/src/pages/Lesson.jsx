@@ -7,39 +7,168 @@ import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
 import { resolveHeaderState } from '../components/Header'
 
-function WorkflowDiagram({ workflow }) {
+function getCardEdgePoint(from, to, cardWidth, cardHeight, padding = 14) {
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  const angle = Math.atan2(dy, dx)
+  const cos = Math.cos(angle)
+  const sin = Math.sin(angle)
+  const halfWidth = cardWidth / 2 + padding
+  const halfHeight = cardHeight / 2 + padding
+  const epsilon = 0.0001
+  const distanceToEdge = Math.min(
+    halfWidth / Math.max(Math.abs(cos), epsilon),
+    halfHeight / Math.max(Math.abs(sin), epsilon),
+  )
+
+  return {
+    x: from.x + cos * distanceToEdge,
+    y: from.y + sin * distanceToEdge,
+  }
+}
+
+function getWorkflowPresentation(topicId, workflow) {
+  if (topicId === 'quantum_chemistry') {
+    return {
+      label: 'Chemistry Pipeline',
+      title: workflow?.overview?.title || workflow?.title || 'Quantum Chemistry Workflow',
+      subtitle: workflow?.overview?.content || 'A molecular simulation pipeline from geometry and basis choice through qubit mapping, algorithm execution, and chemical interpretation.',
+      centerLabel: 'Molecular Model',
+      centerCopy: 'Geometry, Hamiltonian construction, qubit mapping, and energy estimation work together to approximate molecular behavior.',
+      accentColor: '#22c55e',
+    }
+  }
+
+  if (topicId === 'quantum_machine_learning') {
+    return {
+      label: 'Learning Pipeline',
+      title: workflow?.title || 'Quantum Machine Learning Workflow',
+      subtitle: 'A circular view of the hybrid quantum-classical training cycle, from data preparation through parameter updates.',
+      centerLabel: 'Hybrid Training',
+      centerCopy: 'Classical data, quantum embeddings, measurements, and optimizer updates repeat until the model stabilizes.',
+      accentColor: 'var(--neon-purple)',
+    }
+  }
+
+  if (topicId === 'topological_quantum_computing') {
+    return {
+      label: 'Braiding Pipeline',
+      title: workflow?.title || 'Topological Braiding Workflow',
+      subtitle: 'A cyclic view of how topological hardware prepares, braids, measures, and benchmarks protected logical information.',
+      centerLabel: 'Protected Logic',
+      centerCopy: 'The braid class shapes the logical operation, while many microscopic path errors stay locally confined.',
+      accentColor: '#2dd4bf',
+    }
+  }
+
+  return {
+    label: 'Visual Summary',
+    title: workflow?.title || 'Optimization Loop',
+    subtitle: 'A circular view of the hybrid quantum-classical optimization cycle, with connected directional flow.',
+    centerLabel: 'Hybrid Feedback',
+    centerCopy: 'Quantum measurements drive classical updates, which then reshape the ansatz for the next iteration.',
+    accentColor: 'var(--neon-blue)',
+  }
+}
+
+function WorkflowDiagram({ workflow, topicId }) {
   if (!workflow?.steps?.length) return null
 
+  const steps = workflow.steps
+  const stepCount = steps.length
+  const isDense = stepCount >= 7
+  const width = 760
+  const height = 760
+  const center = width / 2
+  const radius = isDense ? 268 : 246
+  const nodeWidth = stepCount >= 8 ? 136 : isDense ? 148 : 176
+  const nodeHeight = stepCount >= 8 ? 104 : isDense ? 116 : 132
+  const angleStep = (Math.PI * 2) / steps.length
+  const presentation = getWorkflowPresentation(topicId, workflow)
+
+  const positions = steps.map((step, index) => {
+    const angle = angleStep * index - Math.PI / 2
+    return {
+      ...step,
+      x: center + Math.cos(angle) * radius,
+      y: center + Math.sin(angle) * radius,
+      angle,
+    }
+  })
+
   return (
-    <section className="section-shell" style={{ marginBottom: 20 }}>
+    <section className="section-shell vqa-loop-shell" style={{ marginBottom: 20 }}>
       <SectionIntro
         icon={ArrowRight}
-        label="Visual Summary"
-        title="VQA Optimization Loop"
-        subtitle="A compact illustration of the hybrid quantum-classical workflow used by variational quantum algorithms."
-        accentColor="var(--neon-blue)"
+        label={presentation.label}
+        title={presentation.title}
+        subtitle={presentation.subtitle}
+        accentColor={presentation.accentColor}
       />
-      <div style={{ overflowX: 'auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '8px 0' }}>
-          {workflow.steps.map((step, index) => (
-            <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <div style={{ minWidth: 220, padding: 18, borderRadius: 18, border: '1px solid var(--border)', background: 'var(--bg-card)', boxShadow: 'var(--card-shadow)', flexShrink: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                  <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'var(--accent)', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700 }}>
-                    {step.step_number}
-                  </div>
-                  <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{step.title}</p>
-                </div>
-                <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.7, fontSize: 14 }}>{step.description}</p>
-              </div>
-              {index < workflow.steps.length - 1 && (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 48 }}>
-                  <ArrowRight size={20} style={{ color: 'var(--accent)' }} />
-                </div>
-              )}
-            </div>
-          ))}
+
+      <div className={`vqa-loop-canvas${isDense ? ' is-dense' : ''}`}>
+        <svg viewBox={`0 0 ${width} ${height}`} className="vqa-loop-svg" aria-hidden="true">
+          <defs>
+            <marker id="vqa-loop-arrow" markerWidth="8" markerHeight="8" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)" />
+            </marker>
+          </defs>
+
+          <circle cx={center} cy={center} r={radius + 12} fill="none" stroke="rgba(56, 189, 248, 0.14)" strokeWidth="2" />
+          <circle cx={center} cy={center} r={radius} fill="none" stroke="rgba(56, 189, 248, 0.08)" strokeDasharray="6 12" strokeWidth="1.5" />
+
+          {positions.map((step, index) => {
+            const next = positions[(index + 1) % positions.length]
+            const start = getCardEdgePoint(step, next, nodeWidth, nodeHeight)
+            const end = getCardEdgePoint(next, step, nodeWidth, nodeHeight)
+            const midX = (start.x + end.x) / 2
+            const midY = (start.y + end.y) / 2
+            const curveDx = midX - center
+            const curveDy = midY - center
+            const curveDistance = Math.sqrt(curveDx * curveDx + curveDy * curveDy) || 1
+            const curve = 34
+            const controlX = midX + (curveDx / curveDistance) * curve
+            const controlY = midY + (curveDy / curveDistance) * curve
+
+            return (
+              <path
+                key={`arrow-${step.id}`}
+                d={`M ${start.x} ${start.y} Q ${controlX} ${controlY} ${end.x} ${end.y}`}
+                stroke="var(--accent)"
+                strokeWidth="2"
+                fill="none"
+                markerEnd="url(#vqa-loop-arrow)"
+                opacity="0.8"
+              />
+            )
+          })}
+        </svg>
+
+        <div className="vqa-loop-core" aria-hidden="true">
+          <span className="vqa-loop-core-label">{presentation.centerLabel}</span>
+          <p className="vqa-loop-core-copy">
+            {presentation.centerCopy}
+          </p>
         </div>
+
+        {positions.map(step => (
+          <div
+            key={step.id}
+            className="vqa-loop-node"
+            style={{
+              left: `${(step.x / width) * 100}%`,
+              top: `${(step.y / height) * 100}%`,
+              width: `${(nodeWidth / width) * 100}%`,
+              height: `${(nodeHeight / height) * 100}%`,
+            }}
+          >
+            <div className="vqa-loop-card" data-density={isDense ? 'dense' : 'regular'}>
+              <div className="vqa-loop-step-number">{step.step_number ?? step.step}</div>
+              <p className="vqa-loop-step-title">{step.title}</p>
+              <p className="vqa-loop-step-copy">{step.description}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   )
@@ -131,15 +260,27 @@ export default function Lesson() {
   }, [id])
 
   const isResearch = data?.level === 'research'
-  const hasSimulation = Boolean(data?.simulation)
+  const effectiveSimulation = data?.simulation || (data?.simulator_hooks ? {
+    type: 'research_simulator',
+    section_title: data.simulator_hooks.section_title || `${data.title} Research Lab`,
+    section_subtitle: data.simulator_hooks.section_subtitle || 'Explore the interactive modules connected to this research lesson.',
+    ...data.simulator_hooks,
+  } : null)
+  const effectiveWorkflow = data?.workflow || data?.simulation_workflow
+  const hasSimulation = Boolean(effectiveSimulation)
   const hasQuiz = data?.quiz?.length > 0 && !isResearch
-  const hasOpenQuestions = data?.open_questions?.length > 0 && isResearch
-  const hasWorkflowVisualization = Boolean(data?.workflow?.steps?.length)
+  const openQuestions = Array.isArray(data?.open_questions)
+    ? data.open_questions
+    : Array.isArray(data?.open_questions?.questions)
+      ? data.open_questions.questions
+      : []
+  const hasOpenQuestions = openQuestions.length > 0 && isResearch
+  const hasWorkflowVisualization = Boolean(effectiveWorkflow?.steps?.length)
   const lessonSummary = getHeaderIntro(data)
-  const simulationTitle = data?.simulation?.section_title ||
-    (data?.simulation?.type === 'state_visualization' ? 'State Visualizer' : 'Quantum Simulator')
-  const simulationSubtitle = data?.simulation?.section_subtitle ||
-    (data?.simulation?.type === 'state_visualization'
+  const simulationTitle = effectiveSimulation?.section_title ||
+    (effectiveSimulation?.type === 'state_visualization' ? 'State Visualizer' : 'Quantum Simulator')
+  const simulationSubtitle = effectiveSimulation?.section_subtitle ||
+    (effectiveSimulation?.type === 'state_visualization'
       ? 'Interact with predefined states to observe their properties and components.'
       : 'Run the interactive circuit to inspect amplitudes or measurement results.')
 
@@ -208,12 +349,13 @@ export default function Lesson() {
               margin: 0,
             }}>
               {lessonSummary}
-            </p>            {data?.image && (
-              <div style={{ marginTop: 18, maxWidth: 440 }}>
+            </p>
+            {data?.image && (
+              <div style={{ margin: '18px auto 0', maxWidth: 520, width: '100%', textAlign: 'center' }}>
                 <img
                   src={data.image}
                   alt={data.title}
-                  style={{ width: '100%', borderRadius: 16, objectFit: 'cover', display: 'block' }}
+                  style={{ width: '100%', maxHeight: 360, borderRadius: 20, objectFit: 'contain', display: 'inline-block' }}
                 />
               </div>
             )}          </div>
@@ -229,8 +371,8 @@ export default function Lesson() {
             <TheorySection lesson={data} />
           </section>
 
-          {hasWorkflowVisualization && id === 'variational_quantum_algorithms' && (
-            <WorkflowDiagram workflow={data.workflow} />
+          {hasWorkflowVisualization && (
+            <WorkflowDiagram workflow={effectiveWorkflow} topicId={id} />
           )}
 
           {/* Simulation */}
@@ -243,7 +385,7 @@ export default function Lesson() {
                 subtitle={simulationSubtitle}
                 accentColor="var(--neon-blue)"
               />
-              <SimulationSection topic={id} simulation={data.simulation} theory={data.theory} />
+              <SimulationSection topic={id} simulation={effectiveSimulation} theory={data.theory} lesson={data} />
             </section>
           )}
 
@@ -279,7 +421,7 @@ export default function Lesson() {
                 marginTop: 4,
               }}>
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {data.open_questions.map((questionItem, idx) => (
+                  {openQuestions.map((questionItem, idx) => (
                     <li key={idx} style={{
                       display: 'flex', gap: 12, alignItems: 'flex-start',
                       fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.7,

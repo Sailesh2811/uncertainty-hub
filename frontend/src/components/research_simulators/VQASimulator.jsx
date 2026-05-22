@@ -1,226 +1,395 @@
-import { useState, useEffect, useRef } from 'react'
-import { Play, RotateCcw, Shuffle, SlidersHorizontal, Settings2, Activity } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Activity, Play, RotateCcw, Settings2, Shuffle, SlidersHorizontal } from 'lucide-react'
+import MathText from '../MathText'
+import CircuitRenderer from '../CircuitRenderer'
 import { generateAnsatz, getExpectedParamCount } from './vqa/ansatzGenerator'
 import { computeCost } from './vqa/costFunction'
 import { optimizerStep } from './vqa/optimizer'
 import VisualizationPanel from './vqa/VisualizationPanel'
-import CircuitRenderer from '../CircuitRenderer'
+
+function MetricCard({ label, value, tone = 'default' }) {
+  return (
+    <div className="vqa-lab-metric" data-tone={tone}>
+      <span className="vqa-lab-metric-label">{label}</span>
+      <strong className="vqa-lab-metric-value">{value}</strong>
+    </div>
+  )
+}
+
+function LabCard({ icon: Icon, eyebrow, title, tone = 'default', action, children }) {
+  return (
+    <section className="vqa-lab-card" data-tone={tone}>
+      <div className="vqa-lab-card-header">
+        <div className="vqa-lab-card-heading">
+          <div className="vqa-lab-card-icon">
+            <Icon size={18} />
+          </div>
+          <div>
+            {eyebrow && <p className="vqa-lab-card-eyebrow">{eyebrow}</p>}
+            <h4 className="vqa-lab-card-title">{title}</h4>
+          </div>
+        </div>
+        {action}
+      </div>
+      <div className="vqa-lab-card-body">{children}</div>
+    </section>
+  )
+}
+
+function formatCost(value) {
+  return Number.isFinite(value) ? value.toFixed(4) : '—'
+}
 
 export default function VQASimulator() {
-  // A. Circuit Controls
   const [numQubits, setNumQubits] = useState(2)
   const [depth, setDepth] = useState(2)
   const [ansatzLayerArray, setAnsatzLayerArray] = useState([])
-  
-  // Custom Circuit rendering
-  const loadAnsatzCircuit = () => {
-     const { operations } = generateAnsatz(numQubits, depth, params)
-     setAnsatzLayerArray(operations)
+  const expectedParamCount = getExpectedParamCount(numQubits, depth)
+  const [params, setParams] = useState(Array(expectedParamCount).fill(0))
+
+  const [hamiltonian, setHamiltonian] = useState('Z0+Z1')
+  const [learningRate, setLearningRate] = useState(0.2)
+  const [maxIterations, setMaxIterations] = useState(30)
+  const [iteration, setIteration] = useState(0)
+  const [isOptimizing, setIsOptimizing] = useState(false)
+  const [loopStatus, setLoopStatus] = useState('idle')
+  const [costHistory, setCostHistory] = useState([])
+  const [errorMessage, setErrorMessage] = useState('')
+
+  const optimizingRef = useRef(false)
+
+  const clearRunState = () => {
+    setCostHistory([])
+    setIteration(0)
+    setLoopStatus('idle')
+    setErrorMessage('')
   }
 
-  // B. Parameter Panel
-  const expectParamsCount = getExpectedParamCount(numQubits, depth)
-  const [params, setParams] = useState(Array(expectParamsCount).fill(0.0))
-
   const randomizeParams = () => {
-    setParams(Array.from({length: expectParamsCount}, () => (Math.random() * 2 * Math.PI) - Math.PI))
+    clearRunState()
+    setParams(Array.from({ length: expectedParamCount }, () => Math.random() * 2 * Math.PI - Math.PI))
+  }
+
+  const stopOptimization = () => {
+    optimizingRef.current = false
+    setIsOptimizing(false)
+    setLoopStatus(prev => (prev === 'running' ? 'stopped' : prev))
   }
 
   useEffect(() => {
-    // When qubits/depth changes, adjust parameter array and re-generate the circuit display
     const newCount = getExpectedParamCount(numQubits, depth)
+    setCostHistory([])
+    setIteration(0)
+    setLoopStatus('idle')
+    setErrorMessage('')
     setParams(prev => {
-       const next = [...prev]
-       while(next.length < newCount) next.push(0.0)
-       return next.slice(0, newCount)
+      const next = [...prev]
+      while (next.length < newCount) next.push(0)
+      return next.slice(0, newCount)
     })
   }, [numQubits, depth])
 
   useEffect(() => {
-     loadAnsatzCircuit()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (numQubits < 2 && hamiltonian !== 'Z0') {
+      setHamiltonian('Z0')
+    }
+  }, [hamiltonian, numQubits])
+
+  useEffect(() => {
+    const { operations } = generateAnsatz(numQubits, depth, params)
+    setAnsatzLayerArray(operations)
   }, [params, numQubits, depth])
 
-  // C. Optimization Controls
-  const [hamiltonian, setHamiltonian] = useState('Z0+Z1')
-  const [learningRate, setLearningRate] = useState(0.2)
-  const [maxIterations, setMaxIterations] = useState(30) // Set lower initially to avoid overwhelming backend timeout
-  const [iteration, setIteration] = useState(0)
-  const [isOptimizing, setIsOptimizing] = useState(false)
-  const [costHistory, setCostHistory] = useState([])
-
-  const optimizingRef = useRef(false)
-
-  const stopOptimization = () => {
-     optimizingRef.current = false
-     setIsOptimizing(false)
-  }
-
   const runHybridLoop = async () => {
-    if (isOptimizing) return stopOptimization()
-
-    setIsOptimizing(true)
-    optimizingRef.current = true
-    setIteration(0)
-    
-    // First, clear history and get initial cost
-    const initialCost = await computeCost(params, numQubits, depth, hamiltonian)
-    setCostHistory([initialCost])
-    
-    let currentParams = [...params]
-
-    for (let i = 1; i <= maxIterations; i++) {
-       if (!optimizingRef.current) break
-
-       // Single Gradient Descent Step
-       const { newParams, baseCost } = await optimizerStep(currentParams, numQubits, depth, hamiltonian, learningRate)
-       
-       currentParams = newParams
-       setParams(currentParams) // Update UI parameters
-       setIteration(i)
-       setCostHistory(prev => [...prev, baseCost]) // Record cost
-
-       // Update circuit visually with new params
-       loadAnsatzCircuit()
+    if (isOptimizing) {
+      stopOptimization()
+      return
     }
 
-    setIsOptimizing(false)
-    optimizingRef.current = false
+    setErrorMessage('')
+    setIsOptimizing(true)
+    setLoopStatus('running')
+    optimizingRef.current = true
+    setIteration(0)
+    setCostHistory([])
+
+    try {
+      const initialCost = await computeCost(params, numQubits, depth, hamiltonian)
+      setCostHistory([initialCost])
+
+      let currentParams = [...params]
+
+      for (let i = 1; i <= maxIterations; i += 1) {
+        if (!optimizingRef.current) break
+
+        const { newParams, baseCost } = await optimizerStep(
+          currentParams,
+          numQubits,
+          depth,
+          hamiltonian,
+          learningRate,
+        )
+
+        currentParams = newParams
+        setParams(currentParams)
+        setIteration(i)
+        setCostHistory(prev => [...prev, baseCost])
+      }
+
+      setLoopStatus(prev => {
+        if (prev === 'error') return prev
+        return optimizingRef.current ? 'complete' : 'stopped'
+      })
+    } catch (error) {
+      setLoopStatus('error')
+      setErrorMessage(error instanceof Error ? error.message : 'Could not complete the hybrid optimization loop.')
+    } finally {
+      setIsOptimizing(false)
+      optimizingRef.current = false
+    }
   }
 
   const resetVQA = () => {
     stopOptimization()
-    setCostHistory([])
-    setIteration(0)
-    setParams(Array(getExpectedParamCount(numQubits, depth)).fill(0.0))
+    clearRunState()
+    setParams(Array(getExpectedParamCount(numQubits, depth)).fill(0))
   }
 
+  const currentCost = costHistory[costHistory.length - 1]
+  const statusTone =
+    loopStatus === 'running'
+      ? 'warning'
+      : loopStatus === 'complete'
+        ? 'success'
+        : loopStatus === 'error'
+          ? 'danger'
+          : 'default'
+
+  const statusLabel =
+    loopStatus === 'running'
+      ? `Iterating ${iteration}/${maxIterations}`
+      : loopStatus === 'complete'
+        ? 'Optimization complete'
+        : loopStatus === 'stopped'
+          ? 'Loop paused'
+          : loopStatus === 'error'
+            ? 'Loop interrupted'
+            : 'Ready to start'
+
+  const initialCircuitLabels = Array.from({ length: numQubits }, () => '|0⟩').join(', ')
+
   return (
-    <div className="space-y-6">
+    <div className="vqa-lab-shell">
       <div className="section-heading">
-        <p className="section-eyebrow" style={{ color: 'var(--accent)' }}>Advanced Simulator</p>
-        <h3 className="section-title">Variational Quantum Algorithms</h3>
+        <p className="section-eyebrow">Hybrid Optimization Workspace</p>
+        <h3 className="section-title">Tune the ansatz, then watch the classical loop respond</h3>
         <p className="section-subtitle text-sm md:text-base">
-          Build a parameterized pure-state Ansatz. A classical optimizer handles gradient descent via multiple API calls to the Python simulator, adjusting angles iteratively to tune toward the minimal energy expectation (Cost Function).
+          This lab keeps the quantum circuit design, optimizer settings, convergence trace, and live circuit preview in one
+          balanced workspace so the full VQA feedback loop is easier to follow.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        {/* LEFT COLUMN: Controls & Parameters */}
-        <div className="space-y-6">
-           
-           {/* Section A: Circuit Controls */}
-           <div className="soft-panel p-5 border border-gray-800">
-             <div className="flex items-center gap-2 mb-4 text-gray-300">
-               <SlidersHorizontal size={18} />
-               <h4 className="font-bold text-lg">A. Ansatz Architecture</h4>
-             </div>
-             
-             <div className="space-y-4">
-                <div>
-                   <label className="text-xs font-semibold text-gray-400 block mb-1">Qubits (Width): {numQubits}</label>
-                   <input type="range" min="1" max="4" value={numQubits} onChange={e => setNumQubits(Number(e.target.value))} className="w-full" disabled={isOptimizing} />
-                </div>
-                <div>
-                   <label className="text-xs font-semibold text-gray-400 block mb-1">Layers (Depth): {depth}</label>
-                   <input type="range" min="1" max="5" value={depth} onChange={e => setDepth(Number(e.target.value))} className="w-full" disabled={isOptimizing} />
-                </div>
-             </div>
-           </div>
+      <div className="vqa-lab-metrics">
+        <MetricCard label="Qubits" value={numQubits} tone="quantum" />
+        <MetricCard label="Layers" value={depth} tone="quantum" />
+        <MetricCard label="Parameters" value={params.length} tone="params" />
+        <MetricCard label="Observable" value={hamiltonian} tone="optimizer" />
+      </div>
 
-           {/* Section C: Optimization Configuration */}
-           <div className="soft-panel p-5 border border-amber-900/30 bg-amber-900/5">
-             <div className="flex items-center gap-2 mb-4 text-amber-500">
-               <Settings2 size={18} />
-               <h4 className="font-bold text-lg">C. Classical Optimizer</h4>
-             </div>
-             
-             <div className="space-y-4">
-                <div>
-                   <label className="text-xs font-semibold text-amber-500/70 block mb-1">Observable (Hamiltonian)</label>
-                   <select value={hamiltonian} onChange={e => setHamiltonian(e.target.value)} disabled={isOptimizing} className="w-full bg-gray-900 border border-gray-700 rounded-md p-2 text-sm text-gray-300">
-                      <option value="Z0">Local Z0</option>
-                      <option value="Z0+Z1" disabled={numQubits < 2}>Z0 + Z1</option>
-                      <option value="Ising" disabled={numQubits < 2}>Simple ZZ Ising</option>
-                   </select>
-                </div>
-                <div>
-                   <label className="text-xs font-semibold text-amber-500/70 block mb-1">Learning Rate (α): {learningRate}</label>
-                   <input type="range" min="0.01" max="1.0" step="0.01" value={learningRate} onChange={e => setLearningRate(Number(e.target.value))} className="w-full" disabled={isOptimizing} />
-                </div>
-                <div>
-                   <label className="text-xs font-semibold text-amber-500/70 block mb-1">Max Iterations: {maxIterations}</label>
-                   <input type="range" min="10" max="100" step="10" value={maxIterations} onChange={e => setMaxIterations(Number(e.target.value))} className="w-full" disabled={isOptimizing} />
-                </div>
-             </div>
-           </div>
+      {errorMessage && (
+        <div className="lesson-callout" data-tone="warning">
+          <p className="lesson-callout-title">Optimization issue</p>
+          <div className="lesson-callout-body">
+            <p>{errorMessage}</p>
+          </div>
+        </div>
+      )}
 
-           {/* Section B: Parameter Matrix Viewer */}
-           <div className="soft-panel p-5 border border-indigo-900/30 bg-indigo-900/5">
-              <div className="flex items-center justify-between mb-4">
-                 <div className="flex items-center gap-2 text-indigo-400">
-                   <Activity size={18} />
-                   <h4 className="font-bold text-lg">B. Parameters ($\theta$)</h4>
-                 </div>
-                 <button onClick={randomizeParams} disabled={isOptimizing} className="text-xs bg-indigo-900/50 hover:bg-indigo-800 text-indigo-200 px-3 py-1 rounded transition-colors flex items-center gap-1">
-                   <Shuffle size={12}/> Randomize
-                 </button>
+      <div className="vqa-lab-grid">
+        <div className="vqa-lab-stack">
+          <LabCard icon={SlidersHorizontal} eyebrow="Quantum Circuit" title="Ansatz Architecture" tone="quantum">
+            <div className="space-y-4">
+              <div className="vqa-lab-field">
+                <label className="vqa-lab-field-label">Qubits (width): {numQubits}</label>
+                <input
+                  type="range"
+                  min="1"
+                  max="4"
+                  value={numQubits}
+                  onChange={event => setNumQubits(Number(event.target.value))}
+                  className="vqa-lab-range"
+                  disabled={isOptimizing}
+                />
               </div>
-              <div className="grid grid-cols-4 gap-2">
-                 {params.map((p, idx) => (
-                    <div key={idx} className="bg-gray-900 rounded border border-gray-800 px-2 py-1 flex items-center justify-between">
-                       <span className="text-[10px] text-gray-500 font-mono">θ{idx}</span>
-                       <span className="text-xs font-mono text-gray-300">{p.toFixed(2)}</span>
-                    </div>
-                 ))}
-              </div>
-           </div>
 
+              <div className="vqa-lab-field">
+                <label className="vqa-lab-field-label">Layers (depth): {depth}</label>
+                <input
+                  type="range"
+                  min="1"
+                  max="5"
+                  value={depth}
+                  onChange={event => setDepth(Number(event.target.value))}
+                  className="vqa-lab-range"
+                  disabled={isOptimizing}
+                />
+              </div>
+            </div>
+          </LabCard>
+
+          <LabCard icon={Settings2} eyebrow="Classical Feedback" title="Optimizer Configuration" tone="optimizer">
+            <div className="space-y-4">
+              <div className="vqa-lab-field">
+                <label className="vqa-lab-field-label">Observable (Hamiltonian)</label>
+                <select
+                  value={hamiltonian}
+                  onChange={event => {
+                    clearRunState()
+                    setHamiltonian(event.target.value)
+                  }}
+                  disabled={isOptimizing}
+                  className="vqa-lab-select"
+                >
+                  <option value="Z0">Local Z0</option>
+                  <option value="Z0+Z1" disabled={numQubits < 2}>Z0 + Z1</option>
+                  <option value="Ising" disabled={numQubits < 2}>Simple ZZ Ising</option>
+                </select>
+              </div>
+
+              <div className="vqa-lab-field">
+                <label className="vqa-lab-field-label">
+                  Learning Rate <MathText value="\\alpha" />: {learningRate.toFixed(2)}
+                </label>
+                <input
+                  type="range"
+                  min="0.01"
+                  max="1"
+                  step="0.01"
+                  value={learningRate}
+                  onChange={event => setLearningRate(Number(event.target.value))}
+                  className="vqa-lab-range"
+                  disabled={isOptimizing}
+                />
+              </div>
+
+              <div className="vqa-lab-field">
+                <label className="vqa-lab-field-label">Max Iterations: {maxIterations}</label>
+                <input
+                  type="range"
+                  min="10"
+                  max="100"
+                  step="10"
+                  value={maxIterations}
+                  onChange={event => setMaxIterations(Number(event.target.value))}
+                  className="vqa-lab-range"
+                  disabled={isOptimizing}
+                />
+              </div>
+            </div>
+          </LabCard>
+
+          <LabCard
+            icon={Activity}
+            eyebrow="Parameter Register"
+            title="Live Ansatz Parameters"
+            tone="params"
+            action={(
+              <button
+                onClick={randomizeParams}
+                disabled={isOptimizing}
+                className="vqa-lab-button"
+                type="button"
+              >
+                <Shuffle size={14} />
+                Randomize
+              </button>
+            )}
+          >
+            <p className="vqa-lab-card-copy">
+              Every entry below corresponds to one tunable circuit angle. The optimizer updates these{' '}
+              <MathText value="\\theta" /> values after each cost evaluation.
+            </p>
+            <div className="vqa-param-grid">
+              {params.map((parameter, index) => (
+                <div key={index} className="vqa-param-chip">
+                  <span className="vqa-param-symbol">
+                    <MathText value={`\\theta_{${index}}`} />
+                  </span>
+                  <span className="vqa-param-value">{parameter.toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+          </LabCard>
         </div>
 
-        {/* RIGHT COLUMN: Visuals */}
-        <div className="space-y-6">
-
-           {/* Main Control Strip */}
-           <div className="soft-panel p-4 flex items-center justify-between border-b-2 border-[var(--accent)] bg-gray-900/30">
-              <div className="flex flex-col">
-                 <span className="text-xs text-gray-500 font-mono tracking-widest uppercase">Hybrid Loop Status</span>
-                 <span className={`font-medium ${isOptimizing ? 'text-amber-400' : 'text-emerald-400'}`}>
-                    {isOptimizing ? `Iterating... ${iteration}/${maxIterations}` : iteration === 0 ? 'Ready to Start' : 'Optimization Complete'}
-                 </span>
+        <div className="vqa-lab-stack">
+          <LabCard
+            icon={Play}
+            eyebrow="Execution"
+            title="Optimization Snapshot"
+            tone={statusTone}
+            action={(
+              <div className="vqa-lab-actions">
+                {iteration > 0 && !isOptimizing && (
+                  <button onClick={resetVQA} className="vqa-lab-button" type="button">
+                    <RotateCcw size={14} />
+                    Reset
+                  </button>
+                )}
+                <button
+                  onClick={runHybridLoop}
+                  className="vqa-lab-button vqa-lab-button-primary"
+                  data-running={isOptimizing ? 'true' : 'false'}
+                  type="button"
+                >
+                  {isOptimizing ? <RotateCcw size={14} /> : <Play size={14} />}
+                  {isOptimizing ? 'Stop Loop' : 'Run Optimizer'}
+                </button>
               </div>
-              <div className="flex gap-2">
-                 {iteration > 0 && !isOptimizing && (
-                    <button onClick={resetVQA} className="text-gray-400 bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg flex items-center gap-2 text-sm transition-colors border border-gray-700">
-                       <RotateCcw size={16}/> Reset
-                    </button>
-                 )}
-                 <button onClick={runHybridLoop} className={`px-5 py-2 rounded-lg flex items-center gap-2 text-sm font-semibold transition-colors
-                    ${isOptimizing ? 'bg-red-500/20 text-red-400 cursor-pointer hover:bg-red-500/30 border border-red-500/50' : 'bg-[var(--accent)] text-white shadow-[var(--accent-shadow)] hover:opacity-90'}
-                 `}>
-                    {isOptimizing ? <><RotateCcw size={16}/> Stop Loop</> : <><Play size={16}/> Run Optimizer</>}
-                 </button>
+            )}
+          >
+            <div className="vqa-lab-status-grid">
+              <div className="vqa-lab-status-tile">
+                <span className="vqa-lab-status-label">Loop State</span>
+                <strong className="vqa-lab-status-value">{statusLabel}</strong>
               </div>
-           </div>
+              <div className="vqa-lab-status-tile">
+                <span className="vqa-lab-status-label">Current Cost</span>
+                <strong className="vqa-lab-status-value font-mono">{formatCost(currentCost)}</strong>
+              </div>
+              <div className="vqa-lab-status-tile">
+                <span className="vqa-lab-status-label">Recorded Points</span>
+                <strong className="vqa-lab-status-value">{costHistory.length}</strong>
+              </div>
+            </div>
+            <p className="vqa-lab-card-copy">
+              The optimizer estimates gradients from repeated circuit evaluations, then updates the parameter vector before
+              the next quantum pass.
+            </p>
+          </LabCard>
 
-           {/* Section D: Cost Convergence */}
-           <div className="soft-panel p-5">
-              <VisualizationPanel history={costHistory} isOptimizing={isOptimizing} />
-           </div>
+          <LabCard icon={Activity} eyebrow="Convergence" title="Cost Landscape Trace">
+            <VisualizationPanel history={costHistory} isOptimizing={isOptimizing} />
+          </LabCard>
 
-           {/* Circuit Diagram preview */}
-           <div className="soft-panel p-5" style={{ minHeight: '200px' }}>
-              <p className="section-eyebrow mb-4">Live Ansatz preview</p>
-              {ansatzLayerArray.length > 0 ? (
-                 <div className="scale-90 transform origin-top-left -ml-4">
-                    <CircuitRenderer operations={ansatzLayerArray} initialState={"|0⟩".repeat(numQubits)} activeStep={null} />
-                 </div>
-              ) : (
-                 <p className="text-gray-500 text-sm">No circuit configured.</p>
-              )}
-           </div>
-
+          <LabCard icon={SlidersHorizontal} eyebrow="Quantum Preview" title="Live Ansatz Circuit">
+            <p className="vqa-lab-card-copy">
+              This preview updates whenever the architecture or parameter vector changes, so you can inspect the circuit the
+              optimizer is currently tuning.
+            </p>
+            {ansatzLayerArray.length > 0 ? (
+              <div className="vqa-lab-circuit-wrap">
+                <CircuitRenderer
+                  operations={ansatzLayerArray}
+                  initialState={initialCircuitLabels}
+                  activeStep={null}
+                  fitToWidth
+                />
+              </div>
+            ) : (
+              <div className="vqa-lab-empty">No circuit configured.</div>
+            )}
+          </LabCard>
         </div>
       </div>
     </div>
