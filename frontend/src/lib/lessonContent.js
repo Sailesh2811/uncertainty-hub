@@ -33,7 +33,11 @@ function renderInlineText(value) {
 }
 
 function renderParagraph(value) {
-  if (value === null || value === undefined || typeof value === 'object') return ''
+  if (value && typeof value === 'object') {
+    const text = value.content || value.description || value.overview || value.summary || value.objective || value.importance || ''
+    return typeof text === 'string' ? renderInlineText(text) : ''
+  }
+  if (value === null || value === undefined) return ''
   return renderInlineText(value)
 }
 
@@ -44,7 +48,7 @@ function renderList(items) {
 
       if (item && typeof item === 'object') {
         const label = item.title || item.name || item.label || ''
-        const description = item.description || item.text || ''
+        const description = item.description || item.text || item.reason || item.overview || item.reality || item.meaning || ''
             normalized = [label, description].filter(Boolean).join(': ')
           if (!normalized) {
             normalized = Object.entries(item)
@@ -84,8 +88,28 @@ function renderFormula(value, label) {
   const normalized = normalizeQuantumText(value)
   if (!normalized) return ''
 
-  const labelProp = label ? ` label=${quoteMdxProp(label)}` : ''
-  return `<Formula value=${quoteMdxProp(normalized)}${labelProp} />`
+  const labelProp = label ? ` label={${quoteMdxProp(label)}}` : ''
+  return `<Formula value={${quoteMdxProp(normalized)}}${labelProp} />`
+}
+
+function renderInlineMath(value) {
+  const normalized = normalizeQuantumText(value)
+  if (!normalized) return ''
+  return `<MathText value={${quoteMdxProp(normalized)}} />`
+}
+
+function renderVariableDefinitions(variables) {
+  if (!variables || typeof variables !== 'object' || Array.isArray(variables)) return ''
+
+  return Object.entries(variables)
+    .map(([symbol, description]) => {
+      const mathSymbol = renderInlineMath(symbol)
+      const detail = renderParagraph(description)
+      if (!mathSymbol || !detail) return ''
+      return `- ${mathSymbol}: ${detail}`
+    })
+    .filter(Boolean)
+    .join('\n')
 }
 
 function renderCallout(title, body, tone = 'note') {
@@ -119,6 +143,28 @@ function renderComparison(compare) {
     '| --- | --- |',
     ...rows,
   ].join('\n')
+}
+
+function renderObjectTable(records) {
+  if (!Array.isArray(records) || records.length === 0) return ''
+
+  const headers = Object.keys(records[0]).filter(key => key !== 'id')
+  if (headers.length === 0) return ''
+
+  const headerRow = `| ${headers.map(header => escapeMdxText(formatLabel(header))).join(' | ')} |`
+  const separatorRow = `| ${headers.map(() => '---').join(' | ')} |`
+
+  const rows = records.map(record => {
+    const cells = headers.map(key => {
+      const value = record[key]
+      if (Array.isArray(value)) return escapeMdxText(value.filter(Boolean).join(', '))
+      if (value === null || value === undefined) return ''
+      return escapeMdxText(String(value))
+    })
+    return `| ${cells.join(' | ')} |`
+  })
+
+  return [headerRow, separatorRow, ...rows].join('\n')
 }
 
 function isFormulaCandidate(value) {
@@ -407,21 +453,63 @@ function renderGenericSection(data, level = 3) {
     return data.map(item => {
       if (typeof item === 'string') return `- ${escapeMdxText(item)}`
       if (typeof item === 'object') {
+        if (item.equation_latex || item.latex) {
+          return joinSource([
+            `### ${escapeMdxText(item.title || item.id || 'Equation')}`,
+            renderFormula(item.equation_latex || item.latex, item.title || item.id),
+            renderParagraph(item.description),
+          ])
+        }
+
         const titleKey = ['title', 'myth', 'question', 'topic'].find(k => item[k])
-        const descKey = ['description', 'reality', 'discussion', 'importance', 'effect'].find(k => item[k])
+        const descKey = ['description', 'overview', 'reality', 'discussion', 'importance', 'effect', 'content'].find(k => item[k])
         if (titleKey && descKey) {
           return `**${escapeMdxText(item[titleKey])}:** ${escapeMdxText(item[descKey])}`
         }
-        return Object.entries(item).map(([k, v]) => `**${formatLabel(k)}:** ${escapeMdxText(String(v))}`).join('\n')
+        return Object.entries(item)
+          .filter(([key]) => !['id', 'section_type', 'difficulty'].includes(key))
+          .map(([k, v]) => {
+            if (Array.isArray(v)) return `**${formatLabel(k)}:** ${v.map(entry => typeof entry === 'string' ? entry : entry.title || entry.name || entry.description || '').filter(Boolean).join(', ')}`
+            if (v && typeof v === 'object') return `**${formatLabel(k)}:** ${renderParagraph(v)}`
+            return `**${formatLabel(k)}:** ${escapeMdxText(String(v))}`
+          })
+          .join('\n')
       }
       return ''
     }).join('\n\n')
   }
   if (typeof data === 'object') {
-    return Object.entries(data).map(([key, value]) => {
+    const metadataKeys = new Set([
+      'id',
+      'title',
+      'short_title',
+      'difficulty',
+      'version',
+      'category',
+      'subcategory',
+      'estimated_read_time_minutes',
+      'estimated_prerequisite_level',
+      'visualization_type',
+      'type',
+      'image',
+      'language',
+      'last_updated',
+      'section_type',
+      'status',
+      'track',
+    ])
+
+    const entries = Object.entries(data)
+      .filter(([, value]) => value !== null && value !== undefined && value !== '')
+      .filter(([key]) => !metadataKeys.has(key))
+
+    return entries.map(([key, value]) => {
       if (!value) return ''
-      if (key === 'overview' || key === 'description' || key === 'core_idea') {
-        return typeof value === 'string' ? renderParagraph(value) : ''
+      if (key === 'overview' || key === 'description' || key === 'content' || key === 'core_idea') {
+        return renderParagraph(value)
+      }
+      if (key === 'equation_latex' || key === 'latex') {
+        return renderFormula(value, data.title)
       }
       const heading = '#'.repeat(Math.min(level, 6)) + ' ' + formatLabel(key)
       return joinSource([heading, renderGenericSection(value, level + 1)])
@@ -453,13 +541,94 @@ function resolveDirectSource(lesson) {
   return direct ? normalizeQuantumText(direct) : ''
 }
 
+function renderLearningObjectives(objectives) {
+  if (Array.isArray(objectives)) return renderList(objectives)
+  if (objectives?.items?.length > 0) return renderList(objectives.items)
+  return ''
+}
+
+function renderResearchLesson(lesson) {
+  const blocks = []
+
+  const objectiveText = renderLearningObjectives(lesson?.learning_objectives)
+  if (objectiveText) blocks.push(joinSource(['## Learning Objectives', objectiveText]))
+
+  if (lesson?.prerequisites?.length > 0) {
+    blocks.push(joinSource(['## Prerequisites', renderList(lesson.prerequisites)]))
+  }
+
+  const fields = [
+    ['theory', 'Theory and Intuition'],
+    ['historical_context', 'Historical Context'],
+    ['motivation', 'Motivation'],
+    ['core_principles', 'Core Principles'],
+    ['electronic_structure_problem', 'Electronic Structure Problem'],
+    ['molecular_representation', 'Molecular Representation'],
+    ['mathematical_foundation', 'Mathematical Foundation'],
+    ['classical_quantum_chemistry_methods', 'Classical Quantum Chemistry Methods'],
+    ['born_oppenheimer_approximation', 'Born-Oppenheimer Approximation'],
+    ['basis_sets', 'Basis Sets'],
+    ['second_quantization', 'Second Quantization'],
+    ['fermionic_operators', 'Fermionic Operators'],
+    ['molecular_encoding', 'Fermion-to-Qubit Mapping'],
+    ['benchmark_molecules', 'Benchmark Molecules'],
+    ['quantum_algorithms', 'Quantum Algorithms'],
+    ['ansatz_design', 'Ansatz Design'],
+    ['hardware_constraints', 'Hardware Constraints'],
+    ['nisq_vs_fault_tolerant_chemistry', 'NISQ vs Fault-Tolerant Chemistry'],
+    ['measurement_challenges', 'Measurement Challenges'],
+    ['error_mitigation', 'Error Mitigation'],
+    ['applications', 'Applications'],
+    ['industry_ecosystem', 'Industry Ecosystem'],
+    ['industry_relevance', 'Industry Relevance'],
+    ['advantages', 'Advantages'],
+    ['limitations', 'Limitations'],
+    ['research_frontiers', 'Research Frontiers'],
+    ['research_directions', 'Research Directions'],
+    ['quantum_advantage_debate', 'Quantum Advantage Debate'],
+    ['data_encoding', 'Data Encoding'],
+    ['quantum_feature_spaces', 'Quantum Feature Spaces'],
+    ['quantum_models', 'Quantum Models'],
+    ['training_process', 'Training Process'],
+    ['optimization_methods', 'Optimization Methods'],
+    ['common_misconceptions', 'Common Misconceptions'],
+    ['thought_experiments', 'Thought Experiments'],
+  ]
+
+  fields.forEach(([field, title]) => {
+    if (!lesson?.[field]) return
+    const rendered = renderGenericSection(lesson[field])
+    if (rendered) blocks.push(joinSource([`## ${title}`, rendered]))
+  })
+
+  if (lesson?.summary) {
+    const summaryText = renderParagraph(lesson.summary)
+    if (summaryText) blocks.push(renderCallout('Lesson Summary', summaryText, 'note'))
+  }
+
+  return joinSource(blocks)
+}
+
 export function buildLessonTheorySource(lesson) {
   const directSource = resolveDirectSource(lesson)
   if (directSource) return directSource
 
+  if (lesson?.level === 'research') {
+    const researchSource = renderResearchLesson(lesson)
+    if (researchSource) return researchSource
+  }
+
   const theory = lesson?.theory
   if (!theory) {
     const researchBlocks = []
+
+    if (lesson?.prerequisites?.length > 0) {
+      researchBlocks.push(joinSource(['## Prerequisites', renderList(lesson.prerequisites)]))
+    }
+
+    if (lesson?.learning_objectives?.length > 0) {
+      researchBlocks.push(joinSource(['## Learning Objectives', renderList(lesson.learning_objectives)]))
+    }
 
     if (lesson?.overview) {
       const overviewText = typeof lesson.overview === 'string'
@@ -475,9 +644,19 @@ export function buildLessonTheorySource(lesson) {
       if (historyText) researchBlocks.push(joinSource(['## Historical Context', historyText]))
     }
 
+    if (lesson?.motivation) {
+      researchBlocks.push(joinSource(['## Motivation', renderGenericSection(lesson.motivation)]))
+    }
+
     if (lesson?.core_principles?.length > 0) {
       researchBlocks.push(joinSource(['## Core Principles', renderList(lesson.core_principles)]))
     }
+
+    ;['topological_phases_of_matter', 'anyons', 'majorana_zero_modes'].forEach(field => {
+      if (!lesson?.[field]) return
+      const sectionTitle = lesson[field]?.title || formatLabel(field)
+      researchBlocks.push(joinSource([`## ${sectionTitle}`, renderGenericSection(lesson[field])]))
+    })
 
     if (lesson?.mathematical_foundation) {
       const math = lesson.mathematical_foundation
@@ -488,7 +667,9 @@ export function buildLessonTheorySource(lesson) {
           .map(eq => {
             const equationText = eq.latex ? renderFormula(eq.latex, eq.title || eq.id) : ''
             const descriptionText = eq.description ? renderParagraph(eq.description) : ''
-            const variablesText = eq.variables ? renderGenericSection(eq.variables) : ''
+            const variablesText = eq.variables
+              ? joinSource(['**Variables**', renderVariableDefinitions(eq.variables)])
+              : ''
             return joinSource([equationText, descriptionText, variablesText])
           })
           .filter(Boolean)
@@ -519,12 +700,21 @@ export function buildLessonTheorySource(lesson) {
       researchBlocks.push(joinSource(['## Challenges', renderList(lesson.challenges)]))
     }
 
-    if (lesson?.applications?.length > 0) {
+    if (lesson?.applications) {
       researchBlocks.push(joinSource(['## Applications', renderGenericSection(lesson.applications)]))
     }
 
     if (lesson?.industry_relevance) {
-      researchBlocks.push(joinSource(['## Industry Relevance', renderGenericSection(lesson.industry_relevance)]))
+      const industryBlocks = []
+      if (lesson.industry_relevance.overview) {
+        const overviewText = renderParagraph(lesson.industry_relevance.overview)
+        if (overviewText) industryBlocks.push(overviewText)
+      }
+      if (lesson.industry_relevance.companies) {
+        const tableText = renderObjectTable(lesson.industry_relevance.companies)
+        if (tableText) industryBlocks.push(tableText)
+      }
+      researchBlocks.push(joinSource(['## Industry Relevance', joinSource(industryBlocks)]))
     }
 
     if (lesson?.research_directions?.length > 0) {

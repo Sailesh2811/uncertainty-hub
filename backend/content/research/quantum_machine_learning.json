@@ -1,416 +1,1064 @@
 {
   "id": "quantum_machine_learning",
   "title": "Quantum Machine Learning",
+  "short_title": "QML",
   "category": "quantum_computing",
+  "subcategory": "quantum_artificial_intelligence",
   "level": "research",
-  "estimated_read_time": "60 minutes",
+  "difficulty": "advanced",
+  "estimated_read_time_minutes": 60,
+  "version": "2.0",
+  "tags": [
+    "quantum computing",
+    "machine learning",
+    "artificial intelligence",
+    "quantum neural networks",
+    "variational quantum circuits",
+    "quantum kernels",
+    "quantum feature maps",
+    "hybrid quantum computing",
+    "nisq",
+    "optimization",
+    "quantum ai",
+    "qml"
+  ],
+  "related_topics": [
+    "variational_quantum_algorithms",
+    "quantum_circuits",
+    "parameterized_quantum_circuits",
+    "optimization_theory",
+    "quantum_kernels",
+    "quantum_neural_networks",
+    "quantum_feature_maps",
+    "machine_learning",
+    "deep_learning",
+    "quantum_probability",
+    "quantum_measurement",
+    "hamiltonians",
+    "nisq_quantum_computing"
+  ],
+  "estimated_prerequisite_level": "intermediate",
   "prerequisites": [
-    "Linear Algebra",
-    "Probability Theory",
-    "Complex Vector Spaces",
-    "Quantum Gates",
-    "Quantum Circuits",
-    "Measurement Theory",
-    "Variational Quantum Algorithms",
-    "Classical Machine Learning",
-    "Optimization Theory"
+    {
+      "id": "linear_algebra",
+      "title": "Linear Algebra"
+    },
+    {
+      "id": "probability_theory",
+      "title": "Probability Theory"
+    },
+    {
+      "id": "complex_vector_spaces",
+      "title": "Complex Vector Spaces"
+    },
+    {
+      "id": "quantum_gates",
+      "title": "Quantum Gates"
+    },
+    {
+      "id": "quantum_circuits",
+      "title": "Quantum Circuits"
+    },
+    {
+      "id": "measurement_theory",
+      "title": "Measurement Theory"
+    },
+    {
+      "id": "variational_quantum_algorithms",
+      "title": "Variational Quantum Algorithms"
+    },
+    {
+      "id": "classical_machine_learning",
+      "title": "Classical Machine Learning"
+    },
+    {
+      "id": "optimization_theory",
+      "title": "Optimization Theory"
+    }
   ],
   "learning_objectives": [
-    "Understand the theoretical foundations of Quantum Machine Learning",
-    "Analyze how quantum mechanics interacts with machine learning",
-    "Study quantum data encoding strategies",
-    "Understand variational quantum models and quantum kernels",
-    "Explore optimization and trainability challenges in QML",
-    "Examine limitations and debates surrounding quantum advantage",
-    "Understand industrial and research applications of QML"
+    {
+      "id": "objective_1",
+      "description": "Understand the theoretical foundations of Quantum Machine Learning."
+    },
+    {
+      "id": "objective_2",
+      "description": "Analyze how quantum mechanics interacts with machine learning systems."
+    },
+    {
+      "id": "objective_3",
+      "description": "Study quantum data encoding strategies and feature maps."
+    },
+    {
+      "id": "objective_4",
+      "description": "Understand variational quantum models and quantum neural networks."
+    },
+    {
+      "id": "objective_5",
+      "description": "Analyze optimization and trainability challenges in QML."
+    },
+    {
+      "id": "objective_6",
+      "description": "Examine the limitations and open debates surrounding quantum advantage."
+    },
+    {
+      "id": "objective_7",
+      "description": "Explore industrial applications and active research directions in QML."
+    }
   ],
-  "theory": {
-    "introduction": "Quantum Machine Learning (QML) is an interdisciplinary research field that investigates how quantum computing principles can be integrated with machine learning algorithms in order to improve computational efficiency, feature representation, optimization, and learning performance. The field combines concepts from quantum mechanics, computer science, linear algebra, probability theory, optimization, and artificial intelligence.\n\nThe rapid growth of machine learning has created enormous computational demands across areas such as deep learning, scientific simulation, recommendation systems, natural language processing, computer vision, and generative modeling. Modern machine learning systems often require massive datasets, extremely large neural networks, and expensive hardware accelerators such as GPUs and TPUs. As models continue to scale, researchers are increasingly exploring alternative computational paradigms capable of handling high-dimensional information more efficiently.\n\nQuantum computing introduces fundamentally different computational principles based on superposition, entanglement, interference, and probabilistic measurement. Unlike classical bits that can exist only in states 0 or 1, quantum bits can exist in linear combinations of multiple states simultaneously. This allows quantum systems to represent exponentially large vector spaces whose dimensionality scales as 2^n for n qubits.\n\nQuantum Machine Learning investigates whether these quantum properties can provide practical computational advantages in learning tasks such as classification, clustering, optimization, generative modeling, feature extraction, and pattern recognition. In particular, quantum systems may provide richer feature spaces, more expressive probability distributions, and potentially faster optimization mechanisms.\n\nMost modern QML systems rely on hybrid quantum-classical architectures in which quantum circuits perform state preparation and transformation while classical computers handle optimization, loss computation, and parameter updates. This hybrid approach emerged because current quantum hardware remains noisy, small-scale, and incapable of executing deep fault-tolerant quantum circuits.\n\nAlthough QML remains an active research field without broad proven quantum advantage, it has become one of the most important directions in near-term quantum computing research due to its strong connections with artificial intelligence, optimization, and scientific computing.",
-    "historical_context": {
-      "overview": "The origins of Quantum Machine Learning can be traced back to early theoretical work exploring whether quantum computers could accelerate computational tasks related to optimization, linear algebra, and probability distributions. As machine learning became increasingly computationally expensive during the deep learning revolution, researchers began investigating whether quantum systems could process information in fundamentally more powerful ways.\n\nEarly QML research focused heavily on theoretical quantum algorithms such as the Harrow-Hassidim-Lloyd (HHL) algorithm for solving linear systems and quantum support vector machines that promised exponential speedups under specific assumptions.\n\nHowever, the emergence of noisy intermediate-scale quantum (NISQ) hardware shifted attention toward practical hybrid quantum-classical learning systems capable of operating on near-term devices. This led to the rise of variational quantum circuits, quantum kernels, quantum neural networks, and hybrid learning architectures.\n\nToday, QML research spans academia, industry, quantum hardware companies, and AI laboratories, with applications ranging from chemistry and optimization to generative modeling and scientific simulation."
-    },
-    "motivation": {
-      "why_qml_exists": "Quantum Machine Learning exists because modern machine learning faces increasing challenges related to computational scaling, optimization complexity, feature representation, and energy consumption. Classical machine learning models often require enormous parameter counts and expensive training procedures.\n\nQuantum systems naturally operate in exponentially large Hilbert spaces, allowing compact representations of highly complex quantum states. Researchers hope these properties may enable more expressive learning models, richer feature embeddings, and computational advantages in certain domains.\n\nAnother major motivation is the possibility that quantum systems may model probability distributions and correlations that are difficult to simulate efficiently on classical hardware."
-    },
-    "classical_vs_quantum_ml": {
-      "classical_ml": {
-        "description": "Classical machine learning represents data using classical vectors, matrices, tensors, and probabilistic models. Computation is performed using classical processors such as CPUs, GPUs, and TPUs."
+  "overview": {
+    "id": "overview",
+    "title": "Introduction",
+    "difficulty": "advanced",
+    "content": "Quantum Machine Learning (QML) is an interdisciplinary research field that investigates how quantum computing principles can be integrated with machine learning algorithms in order to improve computational efficiency, feature representation, optimization, and learning performance. The field combines ideas from quantum mechanics, computer science, optimization theory, linear algebra, probability, and artificial intelligence.\n\nThe rapid growth of machine learning has created enormous computational demands across domains such as deep learning, scientific simulation, recommendation systems, computer vision, natural language processing, and generative modeling. As classical systems continue scaling, researchers increasingly explore alternative computational paradigms capable of operating on high-dimensional information more efficiently.\n\nQuantum computing introduces fundamentally different computational principles based on superposition, entanglement, interference, and probabilistic measurement. Unlike classical bits that exist only in discrete states, quantum systems naturally evolve within exponentially large Hilbert spaces whose dimensionality scales as 2^n for n qubits.\n\nQuantum Machine Learning investigates whether these uniquely quantum properties can provide practical advantages in learning tasks including classification, clustering, optimization, generative modeling, anomaly detection, and pattern recognition.\n\nMost practical QML systems rely on hybrid quantum-classical architectures in which quantum processors prepare and transform quantum states while classical computers handle optimization, loss computation, gradient estimation, and parameter updates.\n\nAlthough broad practical quantum advantage in machine learning remains unproven, QML has emerged as one of the most important research directions of near-term quantum computing due to its deep connections with artificial intelligence, scientific computing, and optimization."
+  },
+  "historical_context": {
+    "id": "historical_context",
+    "title": "Historical Context",
+    "difficulty": "intermediate",
+    "overview": "The origins of Quantum Machine Learning are closely connected to the development of quantum algorithms for optimization, probability modeling, and linear algebra. As classical machine learning became increasingly computationally expensive during the deep learning revolution, researchers began exploring whether quantum systems could process information in fundamentally more powerful ways.\n\nEarly theoretical QML research focused heavily on quantum algorithms promising exponential or polynomial speedups under specific assumptions, including quantum linear algebra methods and quantum support vector machines.\n\nThe emergence of noisy intermediate-scale quantum (NISQ) computing shifted attention toward practical hybrid quantum-classical approaches capable of operating on near-term hardware. This transition led to the rise of variational quantum classifiers, quantum neural networks, quantum kernels, and hybrid optimization frameworks.\n\nToday, QML research spans academia, industry laboratories, cloud quantum providers, and AI-focused research groups with applications ranging from chemistry and optimization to generative modeling and scientific simulation.",
+    "timeline": [
+      {
+        "year": 2009,
+        "event": "Early theoretical research into quantum-enhanced machine learning acceleration"
       },
-      "quantum_ml": {
-        "description": "Quantum Machine Learning represents information using quantum states embedded within Hilbert spaces. Computation is performed using unitary evolution, entanglement, and probabilistic measurement."
+      {
+        "year": 2014,
+        "event": "Rise of variational quantum algorithms influencing practical QML"
       },
-      "key_differences": [
+      {
+        "year": 2018,
+        "event": "Rapid expansion of NISQ-oriented QML research"
+      },
+      {
+        "year": 2020,
+        "event": "Growth of hybrid quantum-classical learning systems and quantum neural network research"
+      }
+    ]
+  },
+  "core_principles": [
+    {
+      "id": "superposition",
+      "title": "Superposition",
+      "difficulty": "intermediate",
+      "description": "Superposition allows quantum systems to exist in linear combinations of multiple computational basis states simultaneously. In QML, superposition enables quantum systems to represent high-dimensional feature spaces and complex probability amplitudes."
+    },
+    {
+      "id": "entanglement",
+      "title": "Entanglement",
+      "difficulty": "advanced",
+      "description": "Entanglement creates correlations between qubits that cannot be explained classically. Within QML, entanglement may enable richer feature interactions and improved representational capacity."
+    },
+    {
+      "id": "interference",
+      "title": "Quantum Interference",
+      "difficulty": "advanced",
+      "description": "Quantum interference enables probability amplitudes to reinforce or cancel one another, allowing quantum systems to amplify useful computational paths and suppress irrelevant ones."
+    },
+    {
+      "id": "measurement",
+      "title": "Measurement",
+      "difficulty": "intermediate",
+      "description": "Quantum measurements probabilistically collapse quantum states into classical outcomes. QML systems extract information using expectation values, repeated sampling, and probabilistic measurement statistics."
+    },
+    {
+      "id": "hilbert_space_representation",
+      "title": "Hilbert Space Representation",
+      "difficulty": "advanced",
+      "description": "Quantum systems naturally evolve within exponentially large Hilbert spaces, allowing compact representations of complex high-dimensional information."
+    },
+    {
+      "id": "hybrid_computation",
+      "title": "Hybrid Quantum-Classical Computation",
+      "difficulty": "intermediate",
+      "description": "Modern QML systems divide workloads between quantum processors and classical optimizers. Quantum circuits prepare and transform states while classical systems perform optimization and parameter updates."
+    }
+  ],
+  "workflow": {
+    "id": "workflow",
+    "title": "Quantum Machine Learning Workflow",
+    "visualization_type": "cyclic_flow",
+    "difficulty": "intermediate",
+    "steps": [
+      {
+        "id": "step_1",
+        "step_number": 1,
+        "title": "Classical Data Preparation",
+        "description": "Prepare, normalize, and preprocess classical datasets for quantum encoding."
+      },
+      {
+        "id": "step_2",
+        "step_number": 2,
+        "title": "Quantum State Encoding",
+        "description": "Transform classical information into quantum states using encoding strategies such as basis encoding, angle encoding, or amplitude encoding."
+      },
+      {
+        "id": "step_3",
+        "step_number": 3,
+        "title": "Parameterized Quantum Processing",
+        "description": "Execute parameterized quantum circuits that transform encoded quantum states into learnable representations."
+      },
+      {
+        "id": "step_4",
+        "step_number": 4,
+        "title": "Measurement",
+        "description": "Measure expectation values, probabilities, or output distributions from the quantum system."
+      },
+      {
+        "id": "step_5",
+        "step_number": 5,
+        "title": "Loss Computation",
+        "description": "Compute a classical objective function using model predictions and target outputs."
+      },
+      {
+        "id": "step_6",
+        "step_number": 6,
+        "title": "Classical Optimization",
+        "description": "Update trainable circuit parameters using gradient-based or gradient-free optimizers."
+      },
+      {
+        "id": "step_7",
+        "step_number": 7,
+        "title": "Repeat Iteratively",
+        "description": "Continue optimization until convergence criteria or performance thresholds are satisfied."
+      }
+    ],
+    "connections": [
+      ["step_1", "step_2"],
+      ["step_2", "step_3"],
+      ["step_3", "step_4"],
+      ["step_4", "step_5"],
+      ["step_5", "step_6"],
+      ["step_6", "step_7"],
+      ["step_7", "step_2"]
+    ]
+  },
+  "header_intro": "Explore how Quantum Machine Learning combines quantum mechanics with artificial intelligence to build hybrid learning systems capable of operating in high-dimensional Hilbert spaces.",
+
+  "components": [
         {
-          "topic": "Data Representation",
-          "classical": "Classical vectors and tensors",
-          "quantum": "Quantum states and amplitudes"
+      "id": "data_encoding",
+      "title": "Quantum Data Encoding",
+      "difficulty": "advanced",
+      "description": "Data encoding is one of the most important stages of Quantum Machine Learning because classical information must first be transformed into valid quantum states before quantum processing can occur. The efficiency of state preparation strongly influences whether QML systems can achieve practical advantages.",
+      "methods": [
+        {
+          "id": "basis_encoding",
+          "title": "Basis Encoding",
+          "difficulty": "intermediate",
+          "description": "Basis encoding maps classical binary information directly into computational basis states of qubits. Each classical bit corresponds to a qubit state, making this method intuitive and straightforward.",
+          "advantages": [
+            {
+              "id": "simple_implementation",
+              "title": "Simple Implementation",
+              "description": "Easy to implement on quantum hardware."
+            },
+            {
+              "id": "easy_interpretation",
+              "title": "Easy Interpretation",
+              "description": "Maintains a clear relationship between classical bits and qubit states."
+            }
+          ],
+          "limitations": [
+            {
+              "id": "continuous_data_limitation",
+              "title": "Limited Continuous Representation",
+              "description": "Inefficient for representing large continuous datasets."
+            },
+            {
+              "id": "restricted_expressibility",
+              "title": "Restricted Flexibility",
+              "description": "Offers limited representational richness for complex features."
+            }
+          ]
         },
         {
-          "topic": "Feature Spaces",
-          "classical": "Explicit feature mappings",
-          "quantum": "Quantum Hilbert space embeddings"
+          "id": "amplitude_encoding",
+          "title": "Amplitude Encoding",
+          "difficulty": "advanced",
+          "description": "Amplitude encoding embeds classical vectors into quantum amplitudes, enabling exponentially large vectors to be represented using relatively few qubits.",
+          "equation": {
+            "id": "amplitude_encoding_equation",
+            "title": "Amplitude Encoding Equation",
+            "latex": "\\lvert\\psi(x)\\rangle = \\sum_i x_i \\lvert i \\rangle",
+            "description": "A normalized classical vector is encoded into the amplitudes of a quantum state."
+          },
+          "advantages": [
+            {
+              "id": "high_dimensional_compression",
+              "title": "High-Dimensional Compression",
+              "description": "Compactly represents exponentially large vectors."
+            },
+            {
+              "id": "efficient_state_representation",
+              "title": "Efficient Representation",
+              "description": "Allows expressive feature embeddings using fewer qubits."
+            }
+          ],
+          "limitations": [
+            {
+              "id": "state_preparation_complexity",
+              "title": "State Preparation Complexity",
+              "description": "Preparing arbitrary amplitude states may require deep circuits."
+            },
+            {
+              "id": "hardware_difficulty",
+              "title": "Hardware Difficulty",
+              "description": "Implementation remains difficult on current hardware."
+            }
+          ]
         },
         {
-          "topic": "Computation",
-          "classical": "Deterministic logic operations",
-          "quantum": "Unitary quantum evolution"
-        },
-        {
-          "topic": "Optimization",
-          "classical": "Gradient-based optimization",
-          "quantum": "Hybrid variational optimization"
+          "id": "angle_encoding",
+          "title": "Angle Encoding",
+          "difficulty": "intermediate",
+          "description": "Angle encoding embeds classical data into the rotation angles of parameterized quantum gates such as RX, RY, and RZ.",
+          "equation": {
+            "id": "angle_encoding_example",
+            "title": "Angle Encoding Rotation",
+            "latex": "R_Y(x)",
+            "description": "A classical feature value controls a parameterized quantum rotation."
+          },
+          "advantages": [
+            {
+              "id": "hardware_efficiency",
+              "title": "Hardware Efficient",
+              "description": "Requires shallow circuits compatible with NISQ hardware."
+            },
+            {
+              "id": "easy_implementation",
+              "title": "Simple Implementation",
+              "description": "Straightforward to encode real-valued classical data."
+            },
+            {
+              "id": "vqa_compatibility",
+              "title": "Variational Compatibility",
+              "description": "Integrates naturally with variational quantum circuits."
+            }
+          ],
+          "limitations": [
+            {
+              "id": "capacity_limitation",
+              "title": "Limited Capacity",
+              "description": "May require deep circuits for representing highly complex structures."
+            }
+          ]
         }
       ]
     },
-    "core_quantum_principles": {
-      "superposition": {
-        "description": "Superposition allows quantum systems to exist in linear combinations of multiple computational basis states simultaneously. This enables quantum circuits to explore large state spaces in parallel."
-      },
-      "entanglement": {
-        "description": "Entanglement creates correlations between qubits that cannot be explained classically. In QML, entanglement may help represent complex feature interactions and correlations."
-      },
-      "interference": {
-        "description": "Quantum interference allows probability amplitudes to reinforce or cancel one another, enabling quantum algorithms to amplify useful computational paths."
-      },
-      "measurement": {
-        "description": "Quantum measurements collapse quantum states probabilistically into classical outcomes. QML models extract information through expectation values and repeated sampling."
-      }
-    }
-  },
-  "data_encoding": {
-    "overview": "Data encoding is one of the most critical and difficult aspects of Quantum Machine Learning because classical information must first be transformed into valid quantum states before quantum processing can occur.",
-    "importance": "The efficiency of data loading strongly influences whether a QML algorithm can achieve practical advantages. Poor encoding strategies may eliminate potential quantum speedups due to state preparation overhead.",
-    "methods": {
-      "basis_encoding": {
-        "description": "Basis encoding maps classical binary information directly into computational basis states of qubits. Each bit corresponds to a qubit state.",
-        "advantages": [
-          "simple implementation",
-          "easy interpretation"
-        ],
-        "limitations": [
-          "inefficient for large continuous datasets",
-          "limited representation flexibility"
-        ]
-      },
-      "amplitude_encoding": {
-        "description": "Amplitude encoding stores classical vectors within the amplitudes of a quantum state, allowing exponentially large vectors to be represented using relatively few qubits.",
-        "equation": "|ψ(x)⟩ = Σ xi |i⟩",
-        "advantages": [
-          "compact high-dimensional representation",
-          "theoretical exponential compression"
-        ],
-        "limitations": [
-          "state preparation complexity",
-          "difficult hardware implementation"
-        ]
-      },
-      "angle_encoding": {
-        "description": "Angle encoding embeds classical data into the rotation angles of parameterized quantum gates such as RX, RY, and RZ rotations.",
-        "example": "RY(x)",
-        "advantages": [
-          "hardware efficient",
-          "simple implementation",
-          "compatible with variational circuits"
-        ],
-        "limitations": [
-          "limited representation capacity",
-          "may require deep circuits for complex data"
-        ]
-      },
-      "quantum_feature_maps": {
-        "description": "Quantum feature maps transform classical data into quantum Hilbert spaces using parameterized unitary operations. These feature maps form the foundation of quantum kernel methods."
-      }
-    }
-  },
-  "quantum_feature_spaces": {
-    "overview": "One of the central ideas in Quantum Machine Learning is that quantum systems naturally operate in exponentially large Hilbert spaces. These spaces may enable richer feature representations compared to classical machine learning models.",
-    "hilbert_space_interpretation": "An n-qubit quantum system exists within a 2^n-dimensional complex Hilbert space. Quantum feature maps embed classical data into this high-dimensional space, potentially improving separability between data classes.",
-    "kernel_perspective": "Quantum kernels measure similarity between quantum states embedded in Hilbert space. These similarity measures can sometimes be difficult to compute efficiently using classical methods."
-  },
-  "quantum_models": {
-    "variational_quantum_classifier": {
-      "description": "Variational Quantum Classifiers (VQCs) are hybrid quantum-classical learning models built using parameterized quantum circuits. These models encode classical input data into quantum states, apply trainable quantum gates, and measure expectation values used for classification.",
+    {
+      "id": "quantum_feature_maps",
+      "title": "Quantum Feature Maps",
+      "difficulty": "advanced",
+      "description": "Quantum feature maps transform classical information into quantum Hilbert spaces using parameterized unitary operations. These mappings form the foundation of quantum kernel methods and variational learning systems.",
+      "applications": [
+        {
+          "id": "kernel_methods",
+          "title": "Quantum Kernels"
+        },
+        {
+          "id": "classification",
+          "title": "Classification"
+        },
+        {
+          "id": "feature_extraction",
+          "title": "Feature Extraction"
+        }
+      ]
+    },
+    {
+      "id": "quantum_feature_spaces",
+      "title": "Quantum Feature Spaces",
+      "difficulty": "advanced",
+      "description": "One of the central ideas in Quantum Machine Learning is that quantum systems naturally operate within exponentially large Hilbert spaces. These feature spaces may provide richer data embeddings compared to classical machine learning approaches.",
+      "concepts": [
+        {
+          "id": "hilbert_space_interpretation",
+          "title": "Hilbert Space Interpretation",
+          "description": "An n-qubit quantum system evolves in a 2^n-dimensional complex Hilbert space, enabling high-dimensional representations."
+        },
+        {
+          "id": "data_separability",
+          "title": "Improved Data Separability",
+          "description": "Quantum embeddings may improve class separation in certain feature spaces."
+        },
+        {
+          "id": "kernel_similarity",
+          "title": "Kernel Similarity",
+          "description": "Quantum kernels measure similarity through inner products between embedded quantum states."
+        }
+      ]
+    },
+    {
+      "id": "variational_quantum_classifier",
+      "title": "Variational Quantum Classifier",
+      "short_name": "VQC",
+      "difficulty": "advanced",
+      "description": "Variational Quantum Classifiers are hybrid quantum-classical models built using parameterized quantum circuits. Classical data is encoded into quantum states, transformed using trainable gates, and measured to generate predictions.",
       "architecture": [
-        "data encoding layer",
-        "parameterized quantum layers",
-        "entanglement layers",
-        "measurement layer",
-        "classical optimization"
+        {
+          "id": "encoding_layer",
+          "title": "Data Encoding Layer"
+        },
+        {
+          "id": "parameterized_layer",
+          "title": "Parameterized Quantum Layers"
+        },
+        {
+          "id": "entanglement_layer",
+          "title": "Entanglement Layer"
+        },
+        {
+          "id": "measurement_layer",
+          "title": "Measurement Layer"
+        },
+        {
+          "id": "classical_optimization",
+          "title": "Classical Optimization Loop"
+        }
       ],
       "advantages": [
-        "hybrid trainability",
-        "hardware compatibility",
-        "flexible architecture design"
+        {
+          "id": "hybrid_training",
+          "title": "Hybrid Trainability",
+          "description": "Combines quantum feature processing with classical optimization."
+        },
+        {
+          "id": "hardware_compatibility",
+          "title": "NISQ Compatibility",
+          "description": "Can operate on near-term quantum devices."
+        },
+        {
+          "id": "architectural_flexibility",
+          "title": "Flexible Architecture",
+          "description": "Parameterized circuits can be customized for learning tasks."
+        }
       ],
       "limitations": [
-        "barren plateaus",
-        "noise sensitivity",
-        "measurement overhead"
+        {
+          "id": "barren_plateaus",
+          "title": "Barren Plateaus",
+          "description": "Optimization gradients may vanish exponentially."
+        },
+        {
+          "id": "noise_sensitivity",
+          "title": "Noise Sensitivity",
+          "description": "Quantum noise can reduce training quality."
+        },
+        {
+          "id": "measurement_overhead",
+          "title": "Measurement Overhead",
+          "description": "Repeated circuit executions are often required."
+        }
       ]
     },
-    "quantum_kernel_methods": {
-      "description": "Quantum kernel methods compute similarity measures between quantum states generated through feature map circuits. These methods are closely related to support vector machines and kernel-based learning.",
-      "core_idea": "Instead of explicitly computing feature vectors, kernel methods compute inner products between quantum states embedded within Hilbert space.",
+    {
+      "id": "quantum_kernel_methods",
+      "title": "Quantum Kernel Methods",
+      "difficulty": "advanced",
+      "description": "Quantum kernel methods compute similarity measures between quantum states produced by feature maps. Instead of explicitly computing feature vectors, kernel methods evaluate inner products between quantum embeddings.",
       "applications": [
-        "classification",
-        "anomaly detection",
-        "pattern recognition"
+        {
+          "id": "kernel_classification",
+          "title": "Classification"
+        },
+        {
+          "id": "kernel_anomaly_detection",
+          "title": "Anomaly Detection"
+        },
+        {
+          "id": "kernel_pattern_recognition",
+          "title": "Pattern Recognition"
+        }
+      ],
+      "strengths": [
+        {
+          "id": "rich_feature_spaces",
+          "title": "Rich Feature Spaces",
+          "description": "Potentially explores hard-to-simulate feature embeddings."
+        },
+        {
+          "id": "kernel_generalization",
+          "title": "Kernel-Based Learning",
+          "description": "Extends classical support vector machine principles."
+        }
       ]
     },
-    "quantum_neural_networks": {
-      "description": "Quantum Neural Networks (QNNs) are trainable quantum circuit architectures inspired by classical neural networks. These systems use parameterized gates and entanglement structures analogous to neural network layers.",
+    {
+      "id": "quantum_neural_networks",
+      "title": "Quantum Neural Networks",
+      "short_name": "QNN",
+      "difficulty": "advanced",
+      "description": "Quantum Neural Networks are trainable quantum circuit architectures inspired by classical neural networks. These systems use parameterized gates, entanglement, and measurements to learn task-specific representations.",
       "components": [
-        "parameterized gate layers",
-        "entanglement layers",
-        "measurement operations",
-        "classical optimization loop"
+        {
+          "id": "qnn_parameterized_layers",
+          "title": "Parameterized Gate Layers"
+        },
+        {
+          "id": "qnn_entanglement_layers",
+          "title": "Entanglement Layers"
+        },
+        {
+          "id": "qnn_measurements",
+          "title": "Measurement Operations"
+        },
+        {
+          "id": "qnn_classical_optimizer",
+          "title": "Classical Optimization Loop"
+        }
       ],
       "research_focus": [
-        "trainability",
-        "expressibility",
-        "gradient flow",
-        "quantum attention mechanisms"
+        {
+          "id": "trainability",
+          "title": "Trainability",
+          "description": "Understanding whether QNNs remain trainable at scale."
+        },
+        {
+          "id": "expressibility",
+          "title": "Expressibility",
+          "description": "Studying representational power of parameterized circuits."
+        },
+        {
+          "id": "gradient_flow",
+          "title": "Gradient Flow",
+          "description": "Analyzing optimization stability and gradient propagation."
+        },
+        {
+          "id": "quantum_attention",
+          "title": "Quantum Attention Mechanisms",
+          "description": "Exploring quantum analogues of attention architectures."
+        }
       ]
     },
-    "quantum_boltzmann_machine": {
+    {
+      "id": "quantum_boltzmann_machine",
+      "title": "Quantum Boltzmann Machine",
+      "short_name": "QBM",
+      "difficulty": "advanced",
       "description": "Quantum Boltzmann Machines are probabilistic generative models that incorporate quantum effects into energy-based learning frameworks.",
       "applications": [
-        "generative learning",
-        "probability modeling",
-        "sampling"
+        {
+          "id": "qbm_generative_learning",
+          "title": "Generative Learning"
+        },
+        {
+          "id": "qbm_probability_modeling",
+          "title": "Probability Modeling"
+        },
+        {
+          "id": "qbm_sampling",
+          "title": "Sampling"
+        }
       ]
     }
-  },
+  ],
+
   "mathematical_foundation": {
-    "overview": "Quantum Machine Learning combines mathematical ideas from quantum mechanics, optimization theory, probability theory, and statistical learning.",
-    "equations": {
-      "quantum_state_encoding": {
-        "equation": "|ψ(x)⟩ = U(x)|0⟩",
-        "description": "A unitary operator U(x) transforms an initial reference state into a quantum state representing classical data."
-      },
-      "model_output": {
-        "equation": "f(x,θ)=⟨ψ(x)|U(θ)† M U(θ)|ψ(x)⟩",
-        "description": "The model output is computed as the expectation value of a measurement operator M applied to the transformed quantum state."
-      },
-      "loss_function": {
-        "equation": "L(θ)=Σ(y-f(x,θ))²",
-        "description": "The loss function quantifies prediction error and guides parameter optimization."
-      }
-    },
-    "gradient_estimation": {
-      "description": "Many QML systems use parameter-shift rules or finite-difference methods to estimate gradients of quantum circuits during optimization."
-    },
-    "optimization_landscape": {
-      "description": "The optimization landscape of parameterized quantum circuits is often highly non-convex and may contain barren plateaus where gradients vanish exponentially."
-    }
-  },
-  "training_process": {
-    "overview": "Most QML systems rely on hybrid training workflows involving both quantum and classical computation.",
-    "steps": [
+        "id": "mathematical_foundation",
+    "title": "Mathematical Foundation",
+    "difficulty": "advanced",
+    "overview": "The mathematical framework of Quantum Machine Learning combines quantum mechanics, optimization theory, probability, statistical learning, linear algebra, and variational optimization. QML models operate by encoding classical data into quantum states, applying parameterized transformations, and extracting predictions through expectation values.",
+    "equations": [
       {
-        "step": 1,
-        "title": "Classical Data Preparation",
-        "description": "Classical datasets are normalized and prepared for quantum encoding."
-      },
-      {
-        "step": 2,
+        "id": "quantum_state_encoding",
         "title": "Quantum State Encoding",
-        "description": "Input data is embedded into quantum states using encoding circuits."
+        "latex": "\\lvert\\psi(x)\\rangle = U(x)\\lvert0\\rangle",
+        "description": "A unitary operator transforms an initial reference state into a quantum state that encodes classical information.",
+        "variables": {
+          "U(x)": "Parameterized encoding operator",
+          "\\lvert0\\rangle": "Reference quantum state",
+          "\\lvert\\psi(x)\\rangle": "Encoded quantum representation"
+        }
       },
       {
-        "step": 3,
-        "title": "Parameterized Quantum Processing",
-        "description": "Trainable quantum gates transform the encoded quantum state."
+        "id": "qml_model_output",
+        "title": "Model Output Expectation",
+        "latex": "f(x,\\theta)=\\langle\\psi(x)|U(\\theta)^\\dagger M U(\\theta)|\\psi(x)\\rangle",
+        "description": "The prediction of a quantum model is computed using expectation values of measurement operators.",
+        "variables": {
+          "f(x,\\theta)": "Model prediction",
+          "U(\\theta)": "Parameterized quantum circuit",
+          "M": "Measurement operator",
+          "\\lvert\\psi(x)\\rangle": "Encoded quantum state"
+        }
       },
       {
-        "step": 4,
-        "title": "Measurement",
-        "description": "Quantum measurements produce expectation values or probabilities."
+        "id": "loss_function",
+        "title": "Loss Function",
+        "latex": "L(\\theta)=\\sum_i(y_i-f(x_i,\\theta))^2",
+        "description": "A classical loss function measures prediction error and guides optimization.",
+        "variables": {
+          "L(\\theta)": "Training objective",
+          "y_i": "Ground truth labels",
+          "f(x_i,\\theta)": "Model prediction"
+        }
       },
       {
-        "step": 5,
-        "title": "Loss Computation",
-        "description": "A classical loss function evaluates prediction quality."
+        "id": "gradient_descent_update",
+        "title": "Gradient Descent Update",
+        "latex": "\\theta_{t+1}=\\theta_t-\\eta\\nabla L(\\theta_t)",
+        "description": "Gradient-based optimizers iteratively update circuit parameters to reduce prediction error.",
+        "variables": {
+          "\\theta_t": "Current parameters",
+          "\\eta": "Learning rate",
+          "\\nabla L(\\theta_t)": "Gradient of the loss function"
+        }
       },
       {
-        "step": 6,
-        "title": "Parameter Optimization",
-        "description": "Classical optimizers update circuit parameters iteratively."
+        "id": "parameter_shift_rule",
+        "title": "Parameter Shift Rule",
+        "latex": "\\frac{\\partial f(\\theta)}{\\partial \\theta}=\\frac{f(\\theta+\\frac{\\pi}{2})-f(\\theta-\\frac{\\pi}{2})}{2}",
+        "description": "Many QML systems estimate gradients using shifted quantum circuit evaluations.",
+        "variables": {
+          "f(\\theta)": "Parameterized circuit output",
+          "\\theta": "Circuit parameter"
+        }
+      }
+    ],
+    "concepts": [
+      {
+        "id": "hilbert_space_geometry",
+        "title": "Hilbert Space Geometry",
+        "description": "QML systems operate in exponentially large Hilbert spaces whose dimensionality scales as 2^n for n qubits."
+      },
+      {
+        "id": "expectation_value_estimation",
+        "title": "Expectation Value Estimation",
+        "description": "Quantum predictions are extracted statistically through repeated measurements and averaging."
+      },
+      {
+        "id": "optimization_landscape",
+        "title": "Optimization Landscape",
+        "description": "Parameterized quantum circuits often exhibit highly non-convex optimization surfaces."
+      },
+      {
+        "id": "sampling_noise",
+        "title": "Sampling Noise",
+        "description": "Finite quantum measurements introduce stochastic uncertainty into model predictions."
       }
     ]
   },
+
   "optimization_methods": {
+    "id": "optimization_methods",
+    "title": "Optimization Methods",
+    "difficulty": "advanced",
+    "overview": "Training QML systems requires optimization algorithms capable of handling noisy objective functions, probabilistic measurements, and highly non-convex optimization landscapes.",
     "gradient_based": [
-      "Gradient Descent",
-      "Adam Optimizer",
-      "Quantum Natural Gradient"
+      {
+        "id": "gradient_descent",
+        "name": "Gradient Descent",
+        "type": "gradient_based",
+        "description": "Uses gradient information to iteratively minimize loss functions."
+      },
+      {
+        "id": "adam_optimizer",
+        "name": "Adam Optimizer",
+        "type": "gradient_based",
+        "description": "Adaptive optimization algorithm commonly used in hybrid QML training."
+      },
+      {
+        "id": "quantum_natural_gradient",
+        "name": "Quantum Natural Gradient",
+        "type": "geometry_aware",
+        "description": "Optimization strategy incorporating quantum geometry for improved convergence."
+      }
     ],
     "gradient_free": [
-      "COBYLA",
-      "Nelder-Mead",
-      "SPSA"
-    ],
-    "description": "Optimization in QML is challenging because quantum measurements introduce stochastic noise and gradients may vanish in large circuits."
+      {
+        "id": "cobyla",
+        "name": "COBYLA",
+        "type": "gradient_free",
+        "description": "Gradient-free optimizer robust against noisy objective evaluations."
+      },
+      {
+        "id": "nelder_mead",
+        "name": "Nelder-Mead",
+        "type": "gradient_free",
+        "description": "Simplex-based optimization method for non-differentiable problems."
+      },
+      {
+        "id": "spsa",
+        "name": "SPSA",
+        "type": "gradient_free",
+        "description": "Efficient stochastic optimization method widely used in quantum applications."
+      }
+    ]
   },
-  "hardware_constraints": {
-    "overview": "Current QML systems operate on noisy intermediate-scale quantum hardware with significant practical limitations.",
+
+  "optimization_challenges": [
+    {
+      "id": "barren_plateaus",
+      "title": "Barren Plateaus",
+      "difficulty": "advanced",
+      "description": "Large parameterized quantum circuits may suffer exponentially vanishing gradients, making training extremely difficult."
+    },
+    {
+      "id": "noise_sensitivity",
+      "title": "Noise Sensitivity",
+      "difficulty": "intermediate",
+      "description": "Quantum hardware noise can distort gradients, measurements, and training convergence."
+    },
+    {
+      "id": "measurement_overhead",
+      "title": "Measurement Overhead",
+      "difficulty": "intermediate",
+      "description": "Expectation value estimation often requires many repeated circuit executions."
+    },
+    {
+      "id": "local_minima",
+      "title": "Local Minima",
+      "difficulty": "advanced",
+      "description": "Highly non-convex optimization landscapes may trap optimizers."
+    }
+  ],
+
+  "hardware_considerations": {
+    "id": "hardware_considerations",
+    "title": "Hardware Considerations",
+    "difficulty": "intermediate",
+    "overview": "Most practical Quantum Machine Learning systems operate on noisy intermediate-scale quantum hardware and must account for substantial physical limitations.",
     "limitations": [
       {
+        "id": "limited_qubit_counts",
         "title": "Limited Qubit Counts",
-        "description": "Modern quantum processors contain relatively few qubits compared to the requirements of large-scale machine learning systems."
+        "description": "Modern quantum processors contain relatively few qubits compared to requirements for large-scale machine learning."
       },
       {
+        "id": "decoherence",
         "title": "Decoherence",
-        "description": "Quantum states lose coherence over time due to environmental interactions."
+        "description": "Quantum states lose coherence due to environmental interactions."
       },
       {
+        "id": "gate_noise",
         "title": "Gate Noise",
-        "description": "Imperfect quantum gates introduce computational errors."
+        "description": "Imperfect quantum operations introduce computational errors."
       },
       {
-        "title": "Measurement Overhead",
-        "description": "Expectation values require repeated circuit executions."
+        "id": "measurement_noise",
+        "title": "Measurement Noise",
+        "description": "Measurement devices may produce inaccurate readouts."
       },
       {
+        "id": "connectivity_constraints",
         "title": "Connectivity Constraints",
-        "description": "Limited qubit connectivity increases circuit depth."
+        "description": "Limited qubit connectivity increases circuit depth and overhead."
       }
     ]
   },
+
   "quantum_advantage_debate": {
-    "overview": "One of the most important open debates in Quantum Machine Learning concerns whether practical quantum advantage actually exists for real-world machine learning tasks.",
+    "id": "quantum_advantage_debate",
+    "title": "Quantum Advantage Debate",
+    "difficulty": "advanced",
+    "overview": "One of the largest open questions in QML concerns whether quantum systems can provide practical computational advantages over highly optimized classical machine learning methods.",
     "major_questions": [
       {
-        "question": "Can quantum systems outperform classical deep learning?",
-        "discussion": "Current evidence remains inconclusive because classical ML systems are highly optimized and quantum hardware remains limited."
+        "id": "deep_learning_advantage",
+        "question": "Can quantum systems outperform deep learning?",
+        "discussion": "Current evidence remains inconclusive because classical AI systems remain extremely optimized and scalable."
       },
       {
-        "question": "Does data loading eliminate quantum speedups?",
-        "discussion": "State preparation and data encoding may require computational costs that offset theoretical quantum advantages."
+        "id": "data_loading_problem",
+        "question": "Does state preparation eliminate quantum speedups?",
+        "discussion": "The cost of encoding classical information into quantum states may offset theoretical computational advantages."
       },
       {
+        "id": "kernel_simulatability",
         "question": "Are quantum kernels classically simulatable?",
-        "discussion": "Some proposed quantum feature spaces may still be approximated efficiently using classical methods."
+        "discussion": "Some quantum feature spaces may still be approximated efficiently by classical systems."
       }
     ]
   },
-  "applications": {
-    "image_classification": {
-      "description": "Quantum feature maps and variational circuits may enhance classification tasks in high-dimensional spaces."
-    },
-    "drug_discovery": {
-      "description": "QML may help model molecular interactions and accelerate chemical discovery."
-    },
-    "financial_modeling": {
-      "description": "Applications include portfolio optimization, risk analysis, and fraud detection."
-    },
-    "optimization": {
-      "description": "Hybrid quantum learning systems may improve combinatorial optimization tasks."
-    },
-    "generative_modeling": {
-      "description": "Quantum generative models aim to learn complex probability distributions."
-    }
-  },
-  "industry_relevance": {
-    "overview": "Major quantum computing companies and research laboratories actively investigate QML due to its potential applications in AI, optimization, chemistry, and scientific simulation.",
-    "companies": [
-      "IBM",
-      "Google",
-      "Xanadu",
-      "IonQ",
-      "Rigetti",
-      "D-Wave"
-    ]
-  },
+
   "advantages": [
     {
+      "id": "hilbert_space_advantage",
       "title": "High-Dimensional Hilbert Spaces",
       "description": "Quantum systems naturally represent exponentially large vector spaces."
     },
     {
+      "id": "feature_embedding",
       "title": "Rich Feature Embeddings",
-      "description": "Quantum feature maps may capture correlations difficult to represent classically."
+      "description": "Quantum feature maps may represent correlations difficult to capture classically."
     },
     {
+      "id": "hybrid_learning",
       "title": "Hybrid Learning Frameworks",
-      "description": "QML combines quantum processing with classical optimization."
+      "description": "Quantum processors integrate with classical optimization pipelines."
     },
     {
+      "id": "optimization_benefits",
       "title": "Potential Optimization Benefits",
-      "description": "Quantum interference and variational optimization may improve certain optimization tasks."
+      "description": "Quantum interference and variational optimization may improve specific optimization tasks."
     }
   ],
-  "limitations": [
+
+  "challenges": [
     {
+      "id": "unclear_advantage",
       "title": "Unclear Quantum Advantage",
-      "description": "No broad practical quantum advantage has yet been conclusively demonstrated for machine learning."
+      "description": "Broad practical advantages remain experimentally unproven."
     },
     {
+      "id": "encoding_bottlenecks",
       "title": "Encoding Bottlenecks",
-      "description": "Loading classical data into quantum states remains difficult and expensive."
+      "description": "Efficiently loading classical data into quantum systems remains difficult."
     },
     {
-      "title": "Noise Sensitivity",
-      "description": "Current quantum hardware introduces significant computational noise."
-    },
-    {
+      "id": "scalability",
       "title": "Scalability Challenges",
-      "description": "Large-scale QML systems require significantly more advanced quantum hardware."
+      "description": "Large-scale QML requires significantly more advanced hardware."
+    },
+    {
+      "id": "training_instability",
+      "title": "Training Instability",
+      "description": "Optimization instability may emerge from noisy measurements and barren plateaus."
     }
   ],
+
+  "applications": [
+        {
+      "id": "image_classification",
+      "title": "Image Classification",
+      "description": "Quantum feature maps, variational quantum circuits, and quantum kernels may improve classification tasks by embedding images into high-dimensional quantum feature spaces."
+    },
+    {
+      "id": "drug_discovery",
+      "title": "Drug Discovery",
+      "description": "QML may improve molecular modeling, protein interaction analysis, and chemical property prediction for pharmaceutical discovery."
+    },
+    {
+      "id": "financial_modeling",
+      "title": "Financial Modeling",
+      "description": "Quantum learning systems may assist with portfolio optimization, fraud detection, risk analysis, and probabilistic forecasting."
+    },
+    {
+      "id": "optimization",
+      "title": "Optimization",
+      "description": "Hybrid quantum-classical learning systems may improve combinatorial optimization and scheduling problems."
+    },
+    {
+      "id": "generative_modeling",
+      "title": "Generative Modeling",
+      "description": "Quantum generative models attempt to learn complex probability distributions for data synthesis and probabilistic modeling."
+    },
+    {
+      "id": "scientific_simulation",
+      "title": "Scientific Simulation",
+      "description": "QML may accelerate scientific discovery by learning patterns in molecular, material, and physical simulations."
+    },
+    {
+      "id": "anomaly_detection",
+      "title": "Anomaly Detection",
+      "description": "Quantum kernels and hybrid classifiers may help identify rare or abnormal patterns in datasets."
+    }
+  ],
+
   "research_directions": [
     {
+      "id": "quantum_advantage_demonstration",
       "title": "Quantum Advantage Demonstration",
-      "description": "Identifying machine learning tasks where quantum systems provide provable computational benefits."
+      "description": "Identifying machine learning tasks where quantum systems provide provable computational benefits remains one of the most important research goals."
     },
     {
+      "id": "scalable_quantum_neural_networks",
       "title": "Scalable Quantum Neural Networks",
-      "description": "Developing trainable large-scale quantum learning architectures."
+      "description": "Researchers aim to develop trainable quantum neural architectures capable of scaling beyond current NISQ hardware limitations."
     },
     {
+      "id": "noise_resilient_training",
       "title": "Noise-Resilient Training",
-      "description": "Designing optimization strategies robust against hardware imperfections."
+      "description": "Developing optimization strategies robust to decoherence, shot noise, and gate imperfections."
     },
     {
-      "title": "Quantum Generative Models",
-      "description": "Learning complex probability distributions using quantum systems."
+      "id": "quantum_attention_mechanisms",
+      "title": "Quantum Attention Mechanisms",
+      "description": "Exploring quantum analogues of transformer attention mechanisms for advanced learning systems."
     },
     {
+      "id": "hybrid_ai_architectures",
       "title": "Hybrid AI Architectures",
-      "description": "Combining classical deep learning with quantum processing layers."
+      "description": "Combining deep learning systems with quantum feature processing and variational circuits."
+    },
+    {
+      "id": "efficient_data_loading",
+      "title": "Efficient Data Loading",
+      "description": "Improving state preparation efficiency in order to reduce encoding bottlenecks."
+    },
+    {
+      "id": "quantum_generative_models",
+      "title": "Quantum Generative Models",
+      "description": "Developing quantum systems capable of modeling highly complex probability distributions."
     }
   ],
-  "open_questions": [
-    {
-      "question": "Which machine learning problems benefit most from quantum computing?",
-      "importance": "Understanding problem suitability is critical for demonstrating practical quantum advantage."
-    },
-    {
-      "question": "Can quantum neural networks outperform deep learning?",
-      "importance": "This question lies at the center of modern QML research."
-    },
-    {
-      "question": "How can large datasets be encoded efficiently into quantum states?",
-      "importance": "Efficient state preparation remains one of the biggest obstacles in QML."
-    },
-    {
-      "question": "What role does entanglement play in learning performance?",
-      "importance": "Researchers still do not fully understand how entanglement contributes to model expressibility."
-    }
-  ],
+
+  "industry_relevance": {
+    "id": "industry_relevance",
+    "title": "Industry Relevance",
+    "overview": "Quantum Machine Learning is an important research area for both quantum computing companies and AI laboratories because it sits at the intersection of optimization, artificial intelligence, chemistry, simulation, and high-dimensional computation.",
+    "companies": [
+      {
+        "name": "IBM",
+        "focus_areas": [
+          "quantum machine learning",
+          "Qiskit Machine Learning",
+          "quantum kernel methods",
+          "hybrid optimization"
+        ]
+      },
+      {
+        "name": "Google",
+        "focus_areas": [
+          "Quantum AI",
+          "hybrid learning architectures",
+          "quantum optimization",
+          "large-scale simulation"
+        ]
+      },
+      {
+        "name": "Xanadu",
+        "focus_areas": [
+          "photonic quantum machine learning",
+          "PennyLane",
+          "hybrid differentiable programming"
+        ]
+      },
+      {
+        "name": "IonQ",
+        "focus_areas": [
+          "hybrid quantum workflows",
+          "variational learning",
+          "cloud QML experimentation"
+        ]
+      },
+      {
+        "name": "Rigetti",
+        "focus_areas": [
+          "parameterized quantum circuits",
+          "hybrid computation",
+          "quantum cloud experiments"
+        ]
+      },
+      {
+        "name": "D-Wave",
+        "focus_areas": [
+          "optimization",
+          "annealing-based learning systems",
+          "quantum-inspired AI"
+        ]
+      }
+    ]
+  },
+
   "common_misconceptions": [
     {
+      "id": "qml_replaces_ai",
       "myth": "Quantum Machine Learning will automatically replace classical AI.",
-      "reality": "Classical machine learning remains vastly more mature and scalable than current quantum systems."
+      "reality": "Classical machine learning remains dramatically more mature, scalable, and computationally optimized than current QML systems."
     },
     {
-      "myth": "Quantum computers are universally faster for all learning tasks.",
-      "reality": "Quantum advantage may only exist for highly specialized problems."
+      "id": "quantum_faster_everywhere",
+      "myth": "Quantum computers are universally faster for all machine learning tasks.",
+      "reality": "Quantum advantage may exist only for specialized problems under specific assumptions."
     },
     {
+      "id": "qml_superiority",
       "myth": "QML already outperforms deep learning.",
-      "reality": "Current QML systems remain experimental and have not demonstrated broad superiority."
+      "reality": "Current Quantum Machine Learning systems remain highly experimental and have not demonstrated broad superiority over state-of-the-art AI."
+    },
+    {
+      "id": "qml_requires_no_classical_systems",
+      "myth": "Quantum Machine Learning eliminates classical computing.",
+      "reality": "Nearly all practical QML systems today rely heavily on hybrid quantum-classical workflows."
     }
   ],
-  "summary": "Quantum Machine Learning is an interdisciplinary field that explores how quantum computing principles can enhance machine learning systems through richer feature spaces, hybrid optimization, and quantum state representations. By combining quantum mechanics with artificial intelligence, QML aims to develop new learning models capable of operating within exponentially large Hilbert spaces.\n\nMost practical QML systems currently rely on hybrid quantum-classical architectures due to the limitations of noisy intermediate-scale quantum hardware. Variational quantum circuits, quantum kernels, and quantum neural networks represent some of the most actively studied frameworks.\n\nDespite enormous excitement surrounding the field, major challenges remain unresolved, including data encoding bottlenecks, noise sensitivity, optimization instability, and the lack of broad demonstrated quantum advantage. Nevertheless, QML continues to be one of the most important and rapidly evolving research areas in modern quantum computing."
+
+  "interactive_modules": [
+    {
+      "id": "qml_training_pipeline_visualizer",
+      "type": "workflow_visualizer"
+    },
+    {
+      "id": "quantum_encoding_playground",
+      "type": "quantum_state_visualizer"
+    },
+    {
+      "id": "vqc_builder",
+      "type": "quantum_circuit_simulator"
+    },
+    {
+      "id": "quantum_kernel_visualizer",
+      "type": "kernel_visualizer"
+    },
+    {
+      "id": "optimization_landscape_visualizer",
+      "type": "optimization_visualizer"
+    },
+    {
+      "id": "qml_research_lab",
+      "type": "research_simulator"
+    }
+  ],
+
+  "simulation": {
+    "type": "research_simulator",
+    "section_title": "Quantum Machine Learning Research Lab",
+    "section_subtitle": "Experiment with quantum encodings, train variational quantum classifiers, explore kernels, and visualize hybrid optimization workflows."
+  },
+
+  "image": "/qml-hero.svg",
+
+  "references": [
+    {
+      "id": "schuld_qml_review",
+      "title": "Supervised Learning with Quantum Computers",
+      "authors": [
+        "Maria Schuld",
+        "Francesco Petruccione"
+      ],
+      "year": 2018,
+      "type": "book"
+    },
+    {
+      "id": "biamonte_qml",
+      "title": "Quantum Machine Learning",
+      "authors": [
+        "Jacob Biamonte",
+        "Peter Wittek",
+        "Nicolo Pancotti",
+        "Patrick Rebentrost"
+      ],
+      "year": 2017,
+      "type": "research_paper"
+    },
+    {
+      "id": "havlicek_quantum_kernel",
+      "title": "Supervised Learning with Quantum-Enhanced Feature Spaces",
+      "authors": [
+        "Vojtech Havlíček",
+        "Antonio D. Córcoles",
+        "Kristan Temme"
+      ],
+      "year": 2019,
+      "type": "research_paper"
+    },
+    {
+      "id": "farhi_qnn",
+      "title": "Classification with Quantum Neural Networks on Near-Term Processors",
+      "authors": [
+        "Edward Farhi",
+        "Hartmut Neven"
+      ],
+      "year": 2018,
+      "type": "research_paper"
+    }
+  ],
+
+  "summary": {
+    "id": "summary",
+    "title": "Lesson Summary",
+    "content": "Quantum Machine Learning is an interdisciplinary field combining quantum mechanics, optimization, probability, and artificial intelligence to explore whether quantum systems can improve learning performance. Most modern QML systems operate through hybrid quantum-classical workflows in which quantum processors prepare and transform states while classical systems optimize parameters.\n\nQuantum feature maps, variational quantum classifiers, quantum kernels, and quantum neural networks represent some of the most actively studied approaches in the field. Despite enormous excitement, major challenges remain unresolved, including encoding bottlenecks, noise sensitivity, barren plateaus, scalability limitations, and uncertainty regarding practical quantum advantage.\n\nNevertheless, QML remains one of the most rapidly evolving research areas in modern quantum computing because of its potential applications in optimization, chemistry, generative modeling, finance, and scientific discovery."
+  }
 }

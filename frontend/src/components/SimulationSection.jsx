@@ -46,7 +46,7 @@ const TOPIC_LABS = {
   },
 }
 
-export default function SimulationSection({ topic, simulation, theory }) {
+export default function SimulationSection({ topic, simulation, theory, lesson }) {
   if (!simulation) return null
 
   if (simulation.type === 'multi_qubit_interactive') {
@@ -55,7 +55,7 @@ export default function SimulationSection({ topic, simulation, theory }) {
 
   const ResearchComponent = RESEARCH_SIMULATORS[topic]
   if (ResearchComponent) {
-    return <ResearchComponent simulation={simulation} />
+    return <ResearchComponent simulation={simulation} lesson={lesson} />
   }
 
   if (simulation.type === 'state_visualization') {

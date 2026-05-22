@@ -264,7 +264,7 @@
         "id": "cost_evaluation",
         "title": "Cost Evaluation",
         "latex": "C(\\theta)=\\langle\\psi(\\theta)|H|\\psi(\\theta)\\rangle",
-        "description": "This equation represents the expectation value of the Hamiltonian H evaluated using the parameterized quantum state |ψ(θ)⟩.",
+        "description": "This equation represents the expectation value of the Hamiltonian H evaluated using the parameterized quantum state prepared by the variational ansatz.",
         "variables": {
           "\\theta": "Parameterized circuit variables",
           "H": "Hamiltonian operator",
@@ -489,56 +489,50 @@
   "industry_relevance": {
     "id": "industry_relevance",
     "title": "Industry Relevance",
-    "overview": "Major quantum computing companies actively research VQAs because they are among the most realistic algorithms for current quantum hardware.",
+    "overview": "Variational Quantum Algorithms are a top focus for commercial quantum research because they map to near-term hardware, deliver hybrid workflows, and are already the basis for real quantum cloud services.",
     "companies": [
       {
-        "id": "ibm",
         "name": "IBM",
         "focus_areas": [
-          "VQE",
-          "Qiskit Runtime",
-          "Error Mitigation"
+          "VQE development",
+          "Qiskit Runtime workflows",
+          "error mitigation research"
         ]
       },
       {
-        "id": "google",
         "name": "Google",
         "focus_areas": [
-          "Quantum Optimization",
-          "Quantum AI",
-          "Quantum Hardware"
+          "quantum optimization",
+          "Quantum AI integration",
+          "hardware-aware ansätze"
         ]
       },
       {
-        "id": "rigetti",
         "name": "Rigetti",
         "focus_areas": [
-          "Hybrid Quantum Computing",
-          "Cloud Quantum Systems"
+          "hybrid quantum-classical workflows",
+          "cloud-based variational experiments"
         ]
       },
       {
-        "id": "ionq",
         "name": "IonQ",
         "focus_areas": [
-          "Trapped Ion Quantum Computing",
-          "Hybrid Algorithms"
+          "trapped-ion VQA research",
+          "high-fidelity circuit optimization"
         ]
       },
       {
-        "id": "xanadu",
         "name": "Xanadu",
         "focus_areas": [
-          "Photonic Quantum Computing",
-          "Quantum Machine Learning"
+          "photonic VQAs",
+          "quantum machine learning"
         ]
       },
       {
-        "id": "pasqal",
         "name": "Pasqal",
         "focus_areas": [
-          "Neutral Atom Quantum Computing",
-          "Quantum Simulation"
+          "neutral atom simulation",
+          "quantum chemistry modeling"
         ]
       }
     ]
