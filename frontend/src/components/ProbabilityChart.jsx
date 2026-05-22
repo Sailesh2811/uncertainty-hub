@@ -2,7 +2,7 @@
  * ProbabilityChart - animated horizontal bar chart for measurement outcomes.
  */
 
-const STATE_COLORS = ['#2f5eaa', '#4f7cc4', '#6b8fcf', '#1f8f63', '#c1781d', '#8b5cf6']
+const STATE_COLORS = ['#14B8A6', '#3B82F6', '#FB923C', '#A855F7', '#0D9488', '#EA580C']
 
 export default function ProbabilityChart({ probabilities = {}, counts = {}, shots = 100 }) {
   const entries = Object.entries(probabilities).sort((a, b) => b[1] - a[1])

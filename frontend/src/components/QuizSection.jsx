@@ -7,56 +7,49 @@ import {
 } from '../lib/quantumText.js'
 import MathText from './MathText'
 
-function renderOptionLetter(index) {
-  return String.fromCharCode(65 + index)
+const LETTER = (i) => String.fromCharCode(65 + i)
+
+function optionClassName({ isSelected, isSubmitted, isCorrectOption, isWrongSelection }) {
+  if (isCorrectOption && isSubmitted) return 'quiz-option is-correct'
+  if (isWrongSelection) return 'quiz-option is-wrong'
+  if (isSelected && !isSubmitted) return 'quiz-option is-selected'
+  return 'quiz-option'
 }
 
-function optionVisualState({ isSelected, isSubmitted, isCorrectOption, isWrongSelection }) {
-  if (isCorrectOption && isSubmitted) {
-    return {
-      background: 'var(--success-soft)',
-      border: '2px solid var(--success)',
-      color: 'var(--success)',
-      badgeBackground: 'rgba(var(--success-rgb), 0.16)',
-      badgeBorder: 'var(--success)',
-      badgeColor: 'var(--success)',
-      label: 'Correct answer',
-    }
+function renderQuizText(value) {
+  const normalized = normalizeQuantumText(value)
+  const inline = splitLeadingTextFromFormula(normalized)
+
+  if (inline) {
+    return <>{inline.prefix} <MathText value={inline.formula} /></>
   }
 
-  if (isWrongSelection) {
-    return {
-      background: 'var(--danger-soft)',
-      border: '2px solid var(--danger)',
-      color: 'var(--danger)',
-      badgeBackground: 'rgba(var(--danger-rgb), 0.14)',
-      badgeBorder: 'var(--danger)',
-      badgeColor: 'var(--danger)',
-      label: 'Your selection',
-    }
+  if (isQuantumFormulaLike(normalized)) {
+    return <MathText value={normalized} />
   }
 
-  if (isSelected && !isSubmitted) {
-    return {
-      background: 'rgba(var(--accent-rgb), 0.1)',
-      border: '2px solid var(--accent)',
-      color: 'var(--accent-strong)',
-      badgeBackground: 'rgba(var(--accent-rgb), 0.14)',
-      badgeBorder: 'var(--accent)',
-      badgeColor: 'var(--accent-strong)',
-      label: '',
-    }
-  }
+  return normalized
+}
 
-  return {
-    background: 'var(--surface-soft)',
-    border: '1px solid var(--border)',
-    color: 'var(--text-secondary)',
-    badgeBackground: 'var(--surface-muted)',
-    badgeBorder: 'var(--border)',
-    badgeColor: 'var(--text-muted)',
-    label: '',
-  }
+function statusBadgeClass(submitted, isCorrect, isWrong, answered) {
+  if (!submitted) return answered ? 'badge badge--accent' : 'badge'
+  if (isCorrect) return 'badge badge--success'
+  if (isWrong) return 'badge badge--danger'
+  return 'badge'
+}
+
+function statusLabel(submitted, isCorrect, isWrong, answered) {
+  if (!submitted) return answered ? 'Answered' : 'Waiting'
+  if (isCorrect) return 'Correct'
+  if (isWrong) return 'Incorrect'
+  return 'Skipped'
+}
+
+function progressBadgeClass(submitted, correct, incorrect, answered) {
+  if (!submitted) return answered ? 'badge badge--accent' : 'badge'
+  if (correct) return 'badge badge--success'
+  if (incorrect) return 'badge badge--danger'
+  return 'badge'
 }
 
 export default function QuizSection({ quiz }) {
@@ -64,15 +57,20 @@ export default function QuizSection({ quiz }) {
   const [submitted, setSubmitted] = useState(false)
   const [score, setScore] = useState(null)
 
-  if (!quiz || quiz.length === 0) return null
+  if (!quiz?.length) return null
 
-  function pickAnswer(questionIndex, option) {
+  const total = quiz.length
+  const answeredCount = Object.keys(answers).length
+  const allAnswered = answeredCount === total
+  const perfect = score === total
+
+  function pickAnswer(qi, option) {
     if (submitted) return
-    setAnswers(prev => ({ ...prev, [questionIndex]: option }))
+    setAnswers(prev => ({ ...prev, [qi]: option }))
   }
 
   function submit() {
-    const correct = quiz.filter((question, index) => answers[index] === question.answer).length
+    const correct = quiz.filter((q, i) => answers[i] === q.answer).length
     setScore(correct)
     setSubmitted(true)
   }
@@ -83,310 +81,128 @@ export default function QuizSection({ quiz }) {
     setScore(null)
   }
 
-  function renderQuizText(value) {
-    const normalizedValue = normalizeQuantumText(value)
-    const inlineFormula = splitLeadingTextFromFormula(normalizedValue)
-
-    if (inlineFormula) {
-      return (
-        <>
-          {inlineFormula.prefix}{' '}
-          <MathText value={inlineFormula.formula} />
-        </>
-      )
-    }
-
-    if (isQuantumFormulaLike(normalizedValue)) {
-      return <MathText value={normalizedValue} />
-    }
-
-    return normalizedValue
-  }
-
-  const total = quiz.length
-  const answeredCount = Object.keys(answers).length
-  const allAnswered = answeredCount === total
-  const perfect = score === total
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="section-heading">
-          <p className="section-eyebrow">Review</p>
-          <h3 className="section-title">Answer the quiz</h3>
-          <p className="section-subtitle">
-            Each question uses one clear answer card so the selected choice, correctness, and explanation are easy to scan.
+    <div>
+      {/* Header with score/progress */}
+      <div className="quiz-header">
+        <div>
+          <p className="section-intro-label quiz-label-muted">Review</p>
+          <h3 className="section-intro-title">Answer the quiz</h3>
+          <p className="section-intro-subtitle">
+            Confirm your understanding with these interactive questions.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="quiz-header-actions">
           <span className="soft-badge">
             {submitted ? `${score}/${total} correct` : `${answeredCount}/${total} answered`}
           </span>
           {submitted && (
-            <button
-              type="button"
-              onClick={reset}
-              className="flex items-center gap-2 text-base px-4 py-2.5 rounded-xl transition-all"
-              style={{
-                background: 'var(--surface-soft)',
-                border: '1px solid var(--border)',
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-              }}
-            >
-              <RotateCcw size={14} />
+            <button type="button" onClick={reset} className="quiz-retry">
+              <RotateCcw size={13} />
               Retry quiz
             </button>
           )}
         </div>
       </div>
 
+      {/* Result banner */}
       {submitted && (
-        <div
-          className="flex items-start gap-3 p-4 rounded-2xl"
-          style={{
-            background: perfect ? 'var(--success-soft)' : 'var(--warning-soft)',
-            border: `1px solid ${perfect ? 'var(--success-border)' : 'var(--warning-border)'}`,
-          }}
-        >
-          {perfect ? <Trophy size={18} color="var(--success)" /> : <XCircle size={18} color="var(--warning)" />}
+        <div className={`quiz-result-banner ${perfect ? 'quiz-result-banner--success' : 'quiz-result-banner--warning'}`}>
+          {perfect
+            ? <Trophy size={18} color="var(--success)" />
+            : <XCircle size={18} color="var(--warning)" />
+          }
           <div>
-            <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              {score}/{total} correct{perfect ? ' perfect score' : ''}
+            <p className="quiz-result-title">
+              {score}/{total} correct{perfect ? ' — perfect score' : ''}
             </p>
-            <p className="text-sm mt-1" style={{ color: 'var(--text-muted)', lineHeight: 1.7 }}>
+            <p className="quiz-result-subtitle">
               {perfect
                 ? 'You have a strong grasp of this lesson.'
-                : `Review the explanations below, then retry when you want another pass.`}
+                : 'Review the explanations below, then retry when ready.'}
             </p>
           </div>
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {quiz.map((question, questionIndex) => {
-          const selectedAnswer = answers[questionIndex]
-          const answered = selectedAnswer !== undefined
-          const correct = submitted && selectedAnswer === question.answer
-          const incorrect = submitted && answered && selectedAnswer !== question.answer
+      {/* Progress badges */}
+      <div className="quiz-progress-bar">
+        {quiz.map((q, qi) => {
+          const sel = answers[qi]
+          const answered = sel !== undefined
+          const correct = submitted && sel === q.answer
+          const incorrect = submitted && answered && sel !== q.answer
 
           return (
-            <span
-              key={questionIndex}
-              style={{
-                borderRadius: 999,
-                padding: '7px 11px',
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                background: submitted
-                  ? correct
-                    ? 'var(--success-soft)'
-                    : incorrect
-                      ? 'var(--danger-soft)'
-                      : 'var(--surface-muted)'
-                  : answered
-                    ? 'rgba(var(--accent-rgb), 0.08)'
-                    : 'var(--surface-muted)',
-                color: submitted
-                  ? correct
-                    ? 'var(--success)'
-                    : incorrect
-                      ? 'var(--danger)'
-                      : 'var(--text-muted)'
-                  : answered
-                    ? 'var(--accent-strong)'
-                    : 'var(--text-muted)',
-                border: `1px solid ${
-                  submitted
-                    ? correct
-                      ? 'var(--success-border)'
-                      : incorrect
-                        ? 'var(--danger-border)'
-                        : 'var(--border)'
-                    : answered
-                      ? 'rgba(var(--accent-rgb), 0.2)'
-                      : 'var(--border)'
-                }`,
-              }}
-            >
-              Q{questionIndex + 1}
+            <span key={qi} className={progressBadgeClass(submitted, correct, incorrect, answered)}>
+              Q{qi + 1}
             </span>
           )
         })}
       </div>
 
-      <div className="space-y-5">
-        {quiz.map((question, questionIndex) => {
-          const selectedAnswer = answers[questionIndex]
-          const answered = selectedAnswer !== undefined
-          const isCorrectSelection = submitted && selectedAnswer === question.answer
-          const isWrongSelection = submitted && answered && selectedAnswer !== question.answer
+      {/* Questions */}
+      <div className="quiz-questions-stack">
+        {quiz.map((question, qi) => {
+          const selected = answers[qi]
+          const answered = selected !== undefined
+          const isCorrect = submitted && selected === question.answer
+          const isWrong = submitted && answered && selected !== question.answer
 
           return (
             <section
-              key={questionIndex}
-              className="soft-panel p-4 md:p-5"
-              style={{
-                borderColor: answered && !submitted ? 'rgba(var(--accent-rgb), 0.18)' : 'var(--border)',
-              }}
+              key={qi}
+              className={`soft-panel quiz-question${answered && !submitted ? ' is-active' : ''}`}
             >
-              <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
-                <div style={{ maxWidth: 760 }}>
-                  <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <span
-                      style={{
-                        borderRadius: 999,
-                        padding: '5px 10px',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        background: 'var(--surface-muted)',
-                        color: 'var(--text-muted)',
-                        border: '1px solid var(--border)',
-                      }}
-                    >
-                      Question {questionIndex + 1}
-                    </span>
-                    <span
-                      style={{
-                        borderRadius: 999,
-                        padding: '5px 10px',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        background: submitted
-                          ? isCorrectSelection
-                            ? 'var(--success-soft)'
-                            : isWrongSelection
-                              ? 'var(--danger-soft)'
-                              : 'var(--surface-muted)'
-                          : answered
-                            ? 'rgba(var(--accent-rgb), 0.08)'
-                            : 'var(--surface-muted)',
-                        color: submitted
-                          ? isCorrectSelection
-                            ? 'var(--success)'
-                            : isWrongSelection
-                              ? 'var(--danger)'
-                              : 'var(--text-muted)'
-                          : answered
-                            ? 'var(--accent-strong)'
-                            : 'var(--text-muted)',
-                        border: `1px solid ${
-                          submitted
-                            ? isCorrectSelection
-                              ? 'var(--success-border)'
-                              : isWrongSelection
-                                ? 'var(--danger-border)'
-                                : 'var(--border)'
-                            : answered
-                              ? 'rgba(var(--accent-rgb), 0.2)'
-                              : 'var(--border)'
-                        }`,
-                      }}
-                    >
-                      {submitted
-                        ? isCorrectSelection
-                          ? 'Correct'
-                          : isWrongSelection
-                            ? 'Incorrect'
-                            : 'Skipped'
-                        : answered
-                          ? 'Answered'
-                          : 'Waiting'}
-                    </span>
-                  </div>
-
-                  <p className="text-[17px] font-medium" style={{ color: 'var(--text-primary)', lineHeight: 1.7 }}>
-                    {renderQuizText(question.question)}
-                  </p>
+              <div className="quiz-question-header">
+                <div className="quiz-question-badges">
+                  <span className="badge">Question {qi + 1}</span>
+                  <span className={statusBadgeClass(submitted, isCorrect, isWrong, answered)}>
+                    {statusLabel(submitted, isCorrect, isWrong, answered)}
+                  </span>
                 </div>
+                <p className="quiz-question-text">
+                  {renderQuizText(question.question)}
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {question.options.map((option, optionIndex) => {
-                  const isSelected = selectedAnswer === option
+              <div className="quiz-options-grid">
+                {question.options.map((option, oi) => {
+                  const isSelected = selected === option
                   const isCorrectOption = submitted && option === question.answer
                   const isWrongOption = submitted && isSelected && !isCorrectOption
-                  const visualState = optionVisualState({
-                    isSelected,
-                    isSubmitted: submitted,
-                    isCorrectOption,
-                    isWrongSelection: isWrongOption,
-                  })
 
                   return (
                     <button
                       key={option}
                       type="button"
-                      onClick={() => pickAnswer(questionIndex, option)}
+                      onClick={() => pickAnswer(qi, option)}
                       disabled={submitted}
-                      className="w-full text-left transition-all duration-150"
-                      style={{
-                        borderRadius: 18,
-                        padding: '14px 16px',
-                        background: visualState.background,
-                        border: visualState.border,
-                        color: visualState.color,
-                        cursor: submitted ? 'default' : 'pointer',
-                      }}
+                      className={optionClassName({
+                        isSelected,
+                        isSubmitted: submitted,
+                        isCorrectOption,
+                        isWrongSelection: isWrongOption,
+                      })}
                     >
-                      <div className="flex items-start gap-4">
-                        <span
-                          style={{
-                            width: 34,
-                            height: 34,
-                            minWidth: 34,
-                            borderRadius: 999,
-                            border: `1px solid ${visualState.badgeBorder}`,
-                            background: visualState.badgeBackground,
-                            color: visualState.badgeColor,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 800,
-                            fontSize: 13,
-                            fontFamily: 'var(--font-mono)',
-                          }}
-                        >
-                          {renderOptionLetter(optionIndex)}
+                      <div className="quiz-option-inner">
+                        <span className="quiz-option-badge">
+                          {LETTER(oi)}
                         </span>
-
-                        <div style={{ flex: 1 }}>
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <span style={{ color: 'var(--text-primary)', lineHeight: 1.7 }}>
-                              {renderQuizText(option)}
-                            </span>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                              {submitted && isCorrectOption && <CheckCircle size={16} color="var(--success)" />}
-                              {submitted && isWrongOption && <XCircle size={16} color="var(--danger)" />}
-                              {!submitted && (
-                                isSelected
-                                  ? <CheckCircle size={16} color="var(--accent)" />
-                                  : <Circle size={16} color="var(--text-muted)" />
-                              )}
-                            </span>
-                          </div>
-
-                          {visualState.label && (
-                            <p
-                              style={{
-                                margin: '8px 0 0',
-                                fontSize: 12,
-                                fontWeight: 700,
-                                letterSpacing: '0.06em',
-                                textTransform: 'uppercase',
-                                color: visualState.color,
-                              }}
-                            >
-                              {visualState.label}
-                            </p>
-                          )}
+                        <div className="quiz-option-text">
+                          <span className="quiz-option-label">
+                            {renderQuizText(option)}
+                          </span>
+                          <span className="quiz-option-icon">
+                            {submitted && isCorrectOption && <CheckCircle size={14} color="var(--success)" />}
+                            {submitted && isWrongOption && <XCircle size={14} color="var(--danger)" />}
+                            {!submitted && (
+                              isSelected
+                                ? <CheckCircle size={14} color="var(--accent)" />
+                                : <Circle size={14} color="var(--text-muted)" />
+                            )}
+                          </span>
                         </div>
                       </div>
                     </button>
@@ -395,31 +211,17 @@ export default function QuizSection({ quiz }) {
               </div>
 
               {submitted && (
-                <div
-                  style={{
-                    marginTop: 16,
-                    borderRadius: 16,
-                    padding: '14px 16px',
-                    background: isCorrectSelection ? 'var(--success-soft)' : 'var(--surface-soft)',
-                    border: `1px solid ${isCorrectSelection ? 'var(--success-border)' : 'var(--border)'}`,
-                  }}
-                >
+                <div className={`quiz-explanation${isCorrect ? ' is-correct' : ''}`}>
                   {!answered && (
-                    <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+                    <p>
                       You skipped this one. The correct answer was <strong>{renderQuizText(question.answer)}</strong>.
                     </p>
                   )}
-
-                  {answered && !isCorrectSelection && (
-                    <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
-                      Correct answer: <strong>{renderQuizText(question.answer)}</strong>
-                    </p>
+                  {answered && !isCorrect && (
+                    <p>Correct answer: <strong>{renderQuizText(question.answer)}</strong></p>
                   )}
-
                   {question.explanation && (
-                    <p style={{ margin: answered ? '10px 0 0' : '10px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.75 }}>
-                      {renderQuizText(question.explanation)}
-                    </p>
+                    <p>{renderQuizText(question.explanation)}</p>
                   )}
                 </div>
               )}
@@ -428,21 +230,18 @@ export default function QuizSection({ quiz }) {
         })}
       </div>
 
+      {/* Submit */}
       {!submitted && (
-        <button
-          type="button"
-          onClick={submit}
-          disabled={!allAnswered}
-          className="px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200"
-          style={{
-            background: allAnswered ? 'var(--accent)' : 'var(--surface-soft)',
-            border: `1px solid ${allAnswered ? 'var(--accent)' : 'var(--border)'}`,
-            color: allAnswered ? 'var(--text-inverse)' : 'var(--text-muted)',
-            cursor: allAnswered ? 'pointer' : 'not-allowed',
-          }}
-        >
-          {allAnswered ? 'Submit answers' : `Answer all ${total} questions to submit`}
-        </button>
+        <div className="quiz-submit-wrapper">
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!allAnswered}
+            className={`quiz-submit${allAnswered ? ' is-ready' : ''}`}
+          >
+            {allAnswered ? 'Submit answers' : `Answer all ${total} questions to submit`}
+          </button>
+        </div>
       )}
     </div>
   )

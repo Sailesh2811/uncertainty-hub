@@ -1,90 +1,70 @@
-import { createElement, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { Loader2, AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight } from 'lucide-react'
+import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight } from 'lucide-react'
 import TheorySection from '../components/TheorySection'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
 import { resolveHeaderState } from '../components/Header'
+import { findLessonContext } from '../lib/lessons.js'
+import { trackStyle } from '../lib/theme.js'
+import { markVisited } from '../lib/progress.js'
+import Section from '../components/Section'
 
 function WorkflowDiagram({ workflow }) {
   if (!workflow?.steps?.length) return null
 
   return (
-    <section className="section-shell" style={{ marginBottom: 20 }}>
-      <SectionIntro
+    <Section.Shell>
+      <Section.Intro
         icon={ArrowRight}
         label="Visual Summary"
         title="VQA Optimization Loop"
         subtitle="A compact illustration of the hybrid quantum-classical workflow used by variational quantum algorithms."
-        accentColor="var(--neon-blue)"
+        accentColor="var(--accent)"
       />
-      <div style={{ overflowX: 'auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '8px 0' }}>
+      <div className="workflow-scroll">
+        <div className="workflow-steps">
           {workflow.steps.map((step, index) => (
-            <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <div style={{ minWidth: 220, padding: 18, borderRadius: 18, border: '1px solid var(--border)', background: 'var(--bg-card)', boxShadow: 'var(--card-shadow)', flexShrink: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                  <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'var(--accent)', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700 }}>
-                    {step.step_number}
-                  </div>
-                  <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{step.title}</p>
+            <div key={step.id} className="workflow-step-group">
+              <div className="workflow-step-card">
+                <div className="workflow-step-header">
+                  <div className="workflow-step-number">{step.step_number}</div>
+                  <p className="workflow-step-title">{step.title}</p>
                 </div>
-                <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.7, fontSize: 14 }}>{step.description}</p>
+                <p className="workflow-step-description">{step.description}</p>
               </div>
               {index < workflow.steps.length - 1 && (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 48 }}>
-                  <ArrowRight size={20} style={{ color: 'var(--accent)' }} />
-                </div>
+                <ArrowRight size={20} className="workflow-step-arrow" />
               )}
             </div>
           ))}
         </div>
       </div>
-    </section>
+    </Section.Shell>
   )
 }
 
-function SectionIntro({ icon, label, title, subtitle, accentColor }) {
-  const color = accentColor || 'var(--accent)'
-  return (
-    <header style={{ marginBottom: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-        <div style={{
-          width: 40, height: 40,
-          borderRadius: 10,
-          background: `color-mix(in srgb, ${color} 10%, transparent)`,
-          border: `1px solid color-mix(in srgb, ${color} 25%, transparent)`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          flexShrink: 0,
-        }}>
-          {createElement(icon, { size: 18, color })}
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{
-            margin: '0 0 5px',
-            fontSize: 10, fontWeight: 700, letterSpacing: '0.22em',
-            textTransform: 'uppercase', color,
-            fontFamily: 'var(--font-display)',
-          }}>{label}</p>
-          <h2 style={{
-            margin: 0,
-            fontSize: 'clamp(1.2rem, 2.2vw, 1.6rem)',
-            fontWeight: 700,
-            color: 'var(--text-primary)',
-            letterSpacing: '-0.025em',
-            lineHeight: 1.2,
-          }}>{title}</h2>
-          {subtitle && (
-            <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.65 }}>
-              {subtitle}
-            </p>
-          )}
-        </div>
-      </div>
-      <div style={{ height: 1, background: 'var(--rule)', marginTop: 16 }} />
-    </header>
-  )
+function extractIntro(lesson) {
+  if (!lesson) return 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+  if (lesson.header_intro) return lesson.header_intro
+
+  const extract = (v) => {
+    if (!v) return ''
+    if (typeof v === 'string') return v
+    if (typeof v === 'object') return v.content || v.description || v.summary || ''
+    return ''
+  }
+
+  const source = lesson.level === 'research'
+    ? extract(lesson.theory?.introduction) || extract(lesson.summary) || extract(lesson.theory?.why_it_matters)
+    : extract(lesson.summary) || extract(lesson.theory?.introduction) || extract(lesson.theory?.why_it_matters)
+
+  if (typeof source === 'string') {
+    return source.split(/\n\s*\n/)[0].trim() || 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+  }
+
+  return extract(lesson.summary) || 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
 }
 
 export default function Lesson() {
@@ -96,28 +76,8 @@ export default function Lesson() {
   const [error, setError] = useState(null)
 
   const headerState = resolveHeaderState(location.pathname)
-
-  function getHeaderIntro(lesson) {
-    if (!lesson) return 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
-    if (lesson.header_intro) return lesson.header_intro
-
-    const extractText = value => {
-      if (!value) return ''
-      if (typeof value === 'string') return value
-      if (typeof value === 'object') return value.content || value.description || value.summary || ''
-      return ''
-    }
-
-    const sourceText = lesson.level === 'research'
-      ? extractText(lesson.theory?.introduction) || extractText(lesson.summary) || extractText(lesson.theory?.why_it_matters)
-      : extractText(lesson.summary) || extractText(lesson.theory?.introduction) || extractText(lesson.theory?.why_it_matters)
-
-    if (typeof sourceText === 'string') {
-      return sourceText.split(/\n\s*\n/)[0].trim() || 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
-    }
-
-    return extractText(lesson.summary) || 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
-  }
+  const lessonCtx = findLessonContext(id)
+  const lessonTrackStyle = trackStyle(lessonCtx?.track.key || 'beginner')
 
   useEffect(() => {
     setLoading(true)
@@ -130,215 +90,191 @@ export default function Lesson() {
       .finally(() => setLoading(false))
   }, [id])
 
+  // Mark lesson as visited once data loads
+  useEffect(() => {
+    if (data && id) markVisited(id)
+  }, [data, id])
+
   const isResearch = data?.level === 'research'
   const hasSimulation = Boolean(data?.simulation)
   const hasQuiz = data?.quiz?.length > 0 && !isResearch
   const hasOpenQuestions = data?.open_questions?.length > 0 && isResearch
-  const hasWorkflowVisualization = Boolean(data?.workflow?.steps?.length)
-  const lessonSummary = getHeaderIntro(data)
-  const simulationTitle = data?.simulation?.section_title ||
-    (data?.simulation?.type === 'state_visualization' ? 'State Visualizer' : 'Quantum Simulator')
-  const simulationSubtitle = data?.simulation?.section_subtitle ||
-    (data?.simulation?.type === 'state_visualization'
+  const hasWorkflow = Boolean(data?.workflow?.steps?.length)
+  const summary = extractIntro(data)
+  const simTitle = data?.simulation?.section_title
+    || (data?.simulation?.type === 'state_visualization' ? 'State Visualizer' : 'Quantum Simulator')
+  const simSubtitle = data?.simulation?.section_subtitle
+    || (data?.simulation?.type === 'state_visualization'
       ? 'Interact with predefined states to observe their properties and components.'
       : 'Run the interactive circuit to inspect amplitudes or measurement results.')
 
+  const scrollTo = (sectionId) => {
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
-    <article style={{ padding: 'clamp(16px, 2vw, 28px) 0 clamp(32px, 4vw, 56px)' }}>
+    <div className="lesson-container" style={lessonTrackStyle}>
+      <article className="lesson-article">
+        {loading && (
+          <div className="lesson-skeleton">
+            <div className="section-shell lesson-skeleton-header">
+              <div className="skeleton-line skeleton-badge" />
+              <div className="skeleton-line skeleton-title" />
+              <div className="skeleton-line skeleton-title-short" />
+              <div className="skeleton-line skeleton-summary" />
+              <div className="skeleton-line skeleton-summary-short" />
+            </div>
+            <div className="section-shell">
+              <div className="skeleton-line skeleton-section-label" />
+              <div className="skeleton-line skeleton-section-heading" />
+              <div className="skeleton-divider" />
+              <div className="skeleton-line skeleton-text" />
+              <div className="skeleton-line skeleton-text" />
+              <div className="skeleton-line skeleton-text-short" />
+              <div className="skeleton-line skeleton-text" />
+              <div className="skeleton-line skeleton-text-mid" />
+            </div>
+          </div>
+        )}
 
-      {loading && (
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          gap: 12, padding: '80px 20px',
-          color: 'var(--text-muted)',
-        }}>
-          <Loader2 size={20} style={{ animation: 'quantum-spin 1s linear infinite' }} />
-          <span style={{ fontSize: 14, letterSpacing: '0.05em', fontFamily: 'var(--font-display)' }}>
-            Loading lesson...
-          </span>
-        </div>
-      )}
+        {error && (
+          <div className="error-banner">
+            <AlertCircle size={20} className="error-banner-icon" />
+            <p>{error}</p>
+          </div>
+        )}
 
-      {error && (
-        <div style={{
-          display: 'flex', alignItems: 'flex-start', gap: 12,
-          padding: 16, borderRadius: 12, marginTop: 32,
-          background: 'var(--danger-soft)',
-          border: '1px solid var(--danger-border)',
-          color: 'var(--danger)',
-        }}>
-          <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 1 }} />
-          <p style={{ fontSize: 14, margin: 0 }}>{error}</p>
-        </div>
-      )}
+        {data && (
+          <div className="lesson-sections">
+            <Section.Shell className="lesson-page-header" data-section="header">
+              <div className="lesson-page-badge">
+                <Atom size={14} />
+                {isResearch ? 'Research Track' : 'Quantum Lesson'}
+              </div>
+              <h1 className="lesson-page-title">{data.title}</h1>
+              <p className="lesson-page-summary">{summary}</p>
+              {data?.image && (
+                <div className="lesson-image-wrapper">
+                  <img src={data.image} alt={data.title} />
+                </div>
+              )}
+            </Section.Shell>
+
+            <div id="theory">
+              <Section.Shell data-section="theory">
+                <Section.Intro
+                  icon={BookOpen}
+                  label="Lesson Content"
+                  title="Theory and Intuition"
+                  accentColor="var(--section-theory)"
+                />
+                <TheorySection lesson={data} />
+              </Section.Shell>
+            </div>
+
+            {hasWorkflow && id === 'variational_quantum_algorithms' && (
+              <WorkflowDiagram workflow={data.workflow} />
+            )}
+
+            {hasSimulation && (
+              <div id="simulation">
+                <Section.Shell data-section="simulation">
+                  <Section.Intro
+                    icon={Cpu}
+                    label="Interactive Lab"
+                    title={simTitle}
+                    subtitle={simSubtitle}
+                    accentColor="var(--section-simulation)"
+                  />
+                  <SimulationSection topic={id} simulation={data.simulation} theory={data.theory} />
+                </Section.Shell>
+              </div>
+            )}
+
+            {hasQuiz && (
+              <div id="quiz">
+                <Section.Shell data-section="quiz">
+                  <Section.Intro
+                    icon={HelpCircle}
+                    label="Knowledge Check"
+                    title="Quiz and Recap"
+                    subtitle="Answer the questions below to confirm you understand the lesson before moving on."
+                    accentColor="var(--section-quiz)"
+                  />
+                  <QuizSection quiz={data.quiz} />
+                </Section.Shell>
+              </div>
+            )}
+
+            {hasOpenQuestions && (
+              <div id="open-questions">
+                <Section.Shell data-section="research">
+                  <Section.Intro
+                    icon={HelpCircle}
+                    label="Thought Experiment"
+                    title="Open Questions"
+                    subtitle="Contemplate these unanswered questions and active research directions."
+                    accentColor="var(--section-research)"
+                  />
+                  <div className="soft-panel about-mission-callout">
+                    <ul className="open-questions-list">
+                      {data.open_questions.map((item, idx) => (
+                        <li key={idx} className="open-question-item">
+                          <span className="open-question-index">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <div>
+                            {typeof item === 'string' ? item : (
+                              <>
+                                <strong className="open-question-title">{item.question}</strong>
+                                {item.importance && (
+                                  <span className="open-question-importance">{item.importance}</span>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </Section.Shell>
+              </div>
+            )}
+
+            <div className="next-lesson-bar">
+              <button onClick={() => navigate(headerState.nextPath)} className="next-lesson-button">
+                <div className="next-lesson-label">
+                  <span className="next-lesson-eyebrow">Next</span>
+                  <span className="next-lesson-title">{headerState.nextLabel}</span>
+                </div>
+                <ArrowRight size={24} />
+              </button>
+            </div>
+          </div>
+        )}
+      </article>
 
       {data && (
-        <>
-          {/* Page header */}
-          <div className="page-header-card" style={{ marginBottom: 24 }}>
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: 7,
-              marginBottom: 14,
-              fontSize: 10, fontWeight: 700, letterSpacing: '0.2em',
-              textTransform: 'uppercase', color: 'var(--accent)',
-              fontFamily: 'var(--font-display)',
-              padding: '3px 10px',
-              background: 'var(--neon-cyan-dim)',
-              border: '1px solid rgba(56,189,248,0.18)',
-              borderRadius: 999,
-            }}>
-              <Atom size={10} />
-              {isResearch ? 'Research Track' : 'Quantum Lesson'}
-            </div>
-            <h1 style={{
-              fontSize: 'clamp(24px, 3.5vw, 36px)',
-              fontWeight: 800,
-              color: 'var(--text-primary)',
-              letterSpacing: '-0.04em',
-              lineHeight: 1.1,
-              marginBottom: 14,
-            }}>
-              {data.title}
-            </h1>
-            <p style={{
-              fontSize: 'clamp(14px, 1.4vw, 16px)',
-              color: 'var(--text-secondary)',
-              lineHeight: 1.75,
-              maxWidth: '72ch',
-              margin: 0,
-            }}>
-              {lessonSummary}
-            </p>            {data?.image && (
-              <div style={{ marginTop: 18, maxWidth: 440 }}>
-                <img
-                  src={data.image}
-                  alt={data.title}
-                  style={{ width: '100%', borderRadius: 16, objectFit: 'cover', display: 'block' }}
-                />
-              </div>
-            )}          </div>
-
-          {/* Theory */}
-          <section className="section-shell" style={{ marginBottom: 20 }}>
-            <SectionIntro
-              icon={BookOpen}
-              label="Lesson Content"
-              title="Theory and Intuition"
-              accentColor="var(--neon-cyan)"
-            />
-            <TheorySection lesson={data} />
-          </section>
-
-          {hasWorkflowVisualization && id === 'variational_quantum_algorithms' && (
-            <WorkflowDiagram workflow={data.workflow} />
-          )}
-
-          {/* Simulation */}
-          {hasSimulation && (
-            <section className="section-shell" style={{ marginBottom: 20 }}>
-              <SectionIntro
-                icon={Cpu}
-                label="Interactive Lab"
-                title={simulationTitle}
-                subtitle={simulationSubtitle}
-                accentColor="var(--neon-blue)"
-              />
-              <SimulationSection topic={id} simulation={data.simulation} theory={data.theory} />
-            </section>
-          )}
-
-          {/* Quiz */}
-          {hasQuiz && (
-            <section className="section-shell" style={{ marginBottom: 20 }}>
-              <SectionIntro
-                icon={HelpCircle}
-                label="Knowledge Check"
-                title="Quiz and Recap"
-                subtitle="Answer the questions below to confirm you understand the lesson before moving on."
-                accentColor="var(--neon-purple)"
-              />
-              <QuizSection quiz={data.quiz} />
-            </section>
-          )}
-
-          {/* Open questions (research) */}
-          {hasOpenQuestions && (
-            <section className="section-shell" style={{ marginBottom: 20 }}>
-              <SectionIntro
-                icon={HelpCircle}
-                label="Thought Experiment"
-                title="Open Questions"
-                subtitle="Contemplate these unanswered questions and active research directions."
-                accentColor="#34d399"
-              />
-              <div style={{
-                background: 'var(--surface-soft)',
-                border: '1px solid var(--border)',
-                borderRadius: 10,
-                padding: '16px 20px',
-                marginTop: 4,
-              }}>
-                <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {data.open_questions.map((questionItem, idx) => (
-                    <li key={idx} style={{
-                      display: 'flex', gap: 12, alignItems: 'flex-start',
-                      fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.7,
-                    }}>
-                      <span style={{
-                        fontSize: 10, fontFamily: 'var(--font-mono)',
-                        color: '#34d399', fontWeight: 600, marginTop: 5, flexShrink: 0,
-                      }}>{String(idx + 1).padStart(2, '0')}</span>
-                      <div>
-                        {typeof questionItem === 'string' ? questionItem : (
-                          <>
-                            <strong>{questionItem.question}</strong>
-                            {questionItem.importance && <div style={{ fontSize: 13, opacity: 0.8 }}>{questionItem.importance}</div>}
-                          </>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          )}
-
-          {/* Next Lesson Button */}
-          <div style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            marginTop: 40,
-            paddingTop: 24,
-            borderTop: '1px solid var(--rule)'
-          }}>
-            <button 
-              onClick={() => navigate(headerState.nextPath)}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 12,
-                fontSize: 16, fontWeight: 700,
-                color: 'var(--bg-primary)',
-                background: 'var(--accent)',
-                border: 'none',
-                padding: '14px 28px',
-                borderRadius: 12,
-                cursor: 'pointer',
-                transition: 'transform 0.15s, box-shadow 0.15s',
-                letterSpacing: '0.01em',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = 'var(--glow-cyan)' }}
-              onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none' }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0 }}>
-                <span style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.15em', opacity: 0.9 }}>Next</span>
-                <span>{headerState.nextLabel}</span>
-              </div>
-              <ArrowRight size={20} />
-            </button>
+        <aside className="app-shell-right-sidebar">
+          <div className="toc-sticky-container">
+            <p className="toc-label">On this page</p>
+            <nav>
+              <ul className="toc-list">
+                <li><button onClick={() => scrollTo('theory')} className="toc-link">Theory and Intuition</button></li>
+                {hasSimulation && (
+                  <li><button onClick={() => scrollTo('simulation')} className="toc-link">Interactive Lab</button></li>
+                )}
+                {hasQuiz && (
+                  <li><button onClick={() => scrollTo('quiz')} className="toc-link">Knowledge Check</button></li>
+                )}
+                {hasOpenQuestions && (
+                  <li><button onClick={() => scrollTo('open-questions')} className="toc-link">Open Questions</button></li>
+                )}
+              </ul>
+            </nav>
           </div>
-
-          <div style={{ paddingBottom: 48 }} />
-        </>
+        </aside>
       )}
-    </article>
+    </div>
   )
 }

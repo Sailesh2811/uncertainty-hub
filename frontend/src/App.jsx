@@ -2,6 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Lesson from './pages/Lesson'
+import About from './pages/About'
+import NotFound from './pages/NotFound'
 
 export default function App() {
   return (
@@ -9,8 +11,10 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="about" element={<About />} />
           <Route path="track/:level" element={<Navigate to="/" replace />} />
           <Route path="lesson/:id" element={<Lesson />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>

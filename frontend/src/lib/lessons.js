@@ -1,0 +1,90 @@
+import { Atom, Zap, Layers, Telescope } from 'lucide-react'
+import { TRACK_COLORS } from './theme.js'
+
+// ── Single source of truth for all lesson/track data ──
+
+export const BEGINNER_LESSONS = [
+  { id: 'qubits_states', label: 'Qubits and States' },
+  { id: 'single_gates', label: 'Single Gates' },
+  { id: 'measurement', label: 'Measurement' },
+  { id: 'superposition', label: 'Superposition' },
+  { id: 'entanglement', label: 'Entanglement' },
+]
+
+export const INTERMEDIATE_LESSONS = [
+  { id: 'multi_qubit_system', label: 'Multi Qubit System' },
+  { id: 'qft', label: 'Quantum Fourier Transform' },
+  { id: 'grovers_algorithm', label: "Grover's Algorithm" },
+  { id: 'vqe', label: 'Variational Quantum Eigen Solver' },
+  { id: 'noise_model', label: 'Noise Model' },
+  { id: 'quantum_error_correction', label: 'Quantum Error Correction' },
+]
+
+export const ADVANCED_LESSONS = [
+  { id: 'shors_algorithm', label: "Shor's Algorithm" },
+  { id: 'hamiltonian_simulation', label: 'Hamiltonian Simulation' },
+  { id: 'qaoa', label: 'QAOA' },
+  { id: 'quantum_walks', label: 'Quantum Walks' },
+  { id: 'surface_code', label: 'Surface Codes' },
+]
+
+export const RESEARCH_LESSONS = [
+  { id: 'variational_quantum_algorithms', label: 'Variational Quantum Algorithms' },
+  { id: 'quantum_machine_learning', label: 'Quantum Machine Learning' },
+  { id: 'topological_quantum_computing', label: 'Topological Quantum Computing' },
+  { id: 'quantum_chemistry', label: 'Quantum Chemistry' },
+  { id: 'fault_tolerant_quantum_computing', label: 'Fault Tolerant Quantum Computing' },
+  { id: 'quantum_networking', label: 'Quantum Networking' },
+]
+
+export const TRACKS = [
+  {
+    key: 'beginner',
+    label: 'Beginner',
+    icon: Atom,
+    lessons: BEGINNER_LESSONS,
+    linkPrefix: '/lesson/',
+    ...TRACK_COLORS.beginner,
+  },
+  {
+    key: 'intermediate',
+    label: 'Intermediate',
+    icon: Zap,
+    lessons: INTERMEDIATE_LESSONS,
+    linkPrefix: '/lesson/',
+    ...TRACK_COLORS.intermediate,
+  },
+  {
+    key: 'advance',
+    label: 'Advanced',
+    icon: Layers,
+    lessons: ADVANCED_LESSONS,
+    linkPrefix: '/lesson/',
+    ...TRACK_COLORS.advanced,
+  },
+  {
+    key: 'research',
+    label: 'Research',
+    icon: Telescope,
+    lessons: RESEARCH_LESSONS,
+    linkPrefix: '/lesson/',
+    suffix: '?level=research',
+    ...TRACK_COLORS.research,
+  },
+]
+
+/** Map from lesson id → label */
+export const LESSON_TITLES = Object.fromEntries(
+  TRACKS.flatMap(t => t.lessons.map(l => [l.id, l.label]))
+)
+
+/** Find which track a lesson belongs to, and its index within that track */
+export function findLessonContext(lessonId) {
+  for (const track of TRACKS) {
+    const index = track.lessons.findIndex(l => l.id === lessonId)
+    if (index !== -1) {
+      return { track, index, lesson: track.lessons[index] }
+    }
+  }
+  return null
+}

@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { useEffect, useState, useCallback } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { MessageCircle } from 'lucide-react'
 import Sidebar from './Sidebar'
 import Header from './Header'
-import { brandLogo } from '../lib/branding.js'
+import AuthModal from './AuthModal'
+import { getUser, signIn, signOut } from '../lib/auth.js'
+import brandLogo from '../assets/Qualium-AI-Logo.png'
 
 const THEME_STORAGE_KEY = 'quantum-codebook-theme'
-const SIDEBAR_STORAGE_KEY = 'quantum-codebook-sidebar-open'
+const MOBILE_BREAKPOINT = 768
 
 function getInitialTheme() {
   try {
@@ -17,21 +20,52 @@ function getInitialTheme() {
   return 'dark'
 }
 
-function getInitialSidebarOpen() {
-  try {
-    const stored = window.localStorage.getItem(SIDEBAR_STORAGE_KEY)
-    if (stored === 'true') return true
-    if (stored === 'false') return false
-  } catch {
-    return !window.matchMedia('(max-width: 768px)').matches
-  }
-  return !window.matchMedia('(max-width: 768px)').matches
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(
+    () => window.innerWidth < MOBILE_BREAKPOINT
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+    const onChange = (e) => setIsMobile(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  return isMobile
 }
 
 export default function Layout() {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [theme, setTheme] = useState(getInitialTheme)
-  const [isSidebarOpen, setIsSidebarOpen] = useState(getInitialSidebarOpen)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [user, setUser] = useState(getUser)
+  const [showAuth, setShowAuth] = useState(false)
+  const isMobile = useIsMobile()
+  const location = useLocation()
+
+  function handleSignIn(credentials) {
+    const u = signIn(credentials)
+    setUser(u)
+    setShowAuth(false)
+  }
+
+  function handleSignOut() {
+    signOut()
+    setUser(null)
+  }
+
+  const toggleSidebar = useCallback(() => setSidebarOpen(prev => !prev), [])
+
+  // Close mobile sidebar on route change
+  useEffect(() => {
+    if (isMobile) setSidebarOpen(false)
+  }, [location.pathname, isMobile])
+
+  // Close mobile sidebar when switching to desktop
+  useEffect(() => {
+    if (!isMobile) setSidebarOpen(false)
+  }, [isMobile])
 
   function toggleFullscreen() {
     if (!document.fullscreenElement) {
@@ -51,10 +85,8 @@ export default function Layout() {
     document.documentElement.dataset.theme = theme
     document.documentElement.style.colorScheme = theme
     window.localStorage.setItem(THEME_STORAGE_KEY, theme)
-    const themeColorMeta = document.querySelector("meta[name='theme-color']")
-    if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', theme === 'dark' ? '#050c1a' : '#f0f4ff')
-    }
+    const meta = document.querySelector("meta[name='theme-color']")
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#1C1917' : '#FFF8E7')
   }, [theme])
 
   useEffect(() => {
@@ -65,30 +97,60 @@ export default function Layout() {
     if (!favicon.parentNode) document.head.appendChild(favicon)
   }, [])
 
+  // Prevent body scroll when mobile sidebar is open
   useEffect(() => {
-    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(isSidebarOpen))
-  }, [isSidebarOpen])
+    if (isMobile && sidebarOpen) {
+      document.body.style.overflow = 'hidden'
+      return () => { document.body.style.overflow = '' }
+    }
+  }, [isMobile, sidebarOpen])
 
   return (
     <div className="app-shell-frame">
-      <div className={`app-shell-grid${isSidebarOpen ? '' : ' is-sidebar-collapsed'}`}>
+      <div className={`app-shell-grid${isMobile ? ' is-mobile' : ''}`}>
         <Header
           isFullscreen={isFullscreen}
           onToggleFullscreen={toggleFullscreen}
           theme={theme}
           onToggleTheme={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
-          isSidebarOpen={isSidebarOpen}
-          onToggleSidebar={() => setIsSidebarOpen(open => !open)}
+          isSidebarOpen={sidebarOpen}
+          onToggleSidebar={toggleSidebar}
+          user={user}
+          onSignInClick={() => setShowAuth(true)}
+          onSignOut={handleSignOut}
         />
-        <aside className={`app-shell-sidebar${isSidebarOpen ? '' : ' is-collapsed'}`}>
-          <Sidebar />
-        </aside>
+
+        {/* Desktop sidebar — always visible, no toggle */}
+        {!isMobile && (
+          <aside className="app-shell-sidebar">
+            <Sidebar />
+          </aside>
+        )}
+
+        {/* Mobile sidebar — overlay */}
+        {isMobile && sidebarOpen && (
+          <>
+            <div className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
+            <aside className="mobile-sidebar">
+              <Sidebar onNavigate={() => setSidebarOpen(false)} />
+            </aside>
+          </>
+        )}
+
         <section className="app-shell-content">
           <main className="app-shell-content-scroll">
             <Outlet />
           </main>
         </section>
       </div>
+
+      <button className="chatbot-trigger" aria-label="Open Chatbot">
+        <MessageCircle />
+      </button>
+
+      {showAuth && (
+        <AuthModal onClose={() => setShowAuth(false)} onSignIn={handleSignIn} />
+      )}
     </div>
   )
 }

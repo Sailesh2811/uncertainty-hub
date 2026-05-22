@@ -151,14 +151,7 @@ export default function LessonContentRenderer({ source }) {
 
   if (error) {
     return (
-      <div
-        className="rounded-2xl px-4 py-3 text-sm"
-        style={{
-          background: 'var(--danger-soft)',
-          border: '1px solid var(--danger-border)',
-          color: 'var(--danger)',
-        }}
-      >
+      <div className="lesson-error">
         {error}
       </div>
     )
@@ -166,8 +159,8 @@ export default function LessonContentRenderer({ source }) {
 
   if (!Content) {
     return (
-      <div className="soft-panel px-4 py-3">
-        <p className="text-sm" style={{ color: 'var(--text-muted)', margin: 0 }}>
+      <div className="soft-panel">
+        <p className="lesson-loading">
           Rendering lesson notes...
         </p>
       </div>
