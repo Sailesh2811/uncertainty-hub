@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import Home from './pages/Home'
 import Lesson from './pages/Lesson'
 import About from './pages/About'
+import Compiler from './pages/Compiler'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
           <Route path="about" element={<About />} />
           <Route path="track/:level" element={<Navigate to="/" replace />} />
           <Route path="lesson/:id" element={<Lesson />} />
+          <Route path="compiler" element={<Compiler />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
