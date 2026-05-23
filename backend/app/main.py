@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routes.simulate import router as simulate_router
 from app.routes.lessons import router as lessons_router
+from app.routes.execute import router as execute_router
 
 app = FastAPI(title="Quantum Codebook API")
 
@@ -16,6 +17,7 @@ app.add_middleware(
 
 app.include_router(simulate_router, prefix="/api")
 app.include_router(lessons_router, prefix="/api/lessons")
+app.include_router(execute_router, prefix="/api")
 
 
 @app.get("/")
