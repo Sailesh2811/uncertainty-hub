@@ -1,10 +1,12 @@
-import { useState, useMemo } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
-import { ChevronDown, ChevronRight, Home, Check, Code2 } from 'lucide-react'
+import { useState, useMemo, useEffect } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { ChevronDown, ChevronRight, Home, Check, Code2, Lock } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
-import { getVisitedLessons } from '../lib/progress.js'
+import { getVisitedLessons, getProgressDB } from '../lib/progress.js'
+import { isLessonFree, canAccessCompiler } from '../lib/access.js'
+import { getUser } from '../lib/auth.js'
 
-function TrackSection({ track, isOpen, onToggle, onNavigate, visited }) {
+function TrackSection({ track, isOpen, onToggle, onNavigate, visited, user, onRequireAuth }) {
   const TrackIcon = track.icon
   const completedCount = track.lessons.filter(l => visited.has(l.id)).length
   const total = track.lessons.length
@@ -31,6 +33,24 @@ function TrackSection({ track, isOpen, onToggle, onNavigate, visited }) {
         <div className="app-sidebar-link-stack">
           {track.lessons.map(({ id, label }, index) => {
             const done = visited.has(id)
+            const free = isLessonFree(id)
+            const locked = !user && !free
+
+            if (locked) {
+              return (
+                <button
+                  key={id}
+                  className="app-sidebar-lesson-link is-locked"
+                  onClick={onRequireAuth}
+                >
+                  <span className="app-sidebar-lesson-index">
+                    <Lock size={11} className="app-sidebar-lock" />
+                  </span>
+                  <span>{label}</span>
+                </button>
+              )
+            }
+
             return (
               <NavLink
                 key={id}
@@ -73,12 +93,32 @@ function getInitialOpenTracks(pathname) {
   return open
 }
 
-export default function Sidebar({ onNavigate }) {
+export default function Sidebar({ onNavigate, onRequireAuth }) {
   const location = useLocation()
+  const navigate = useNavigate()
   const [openTracks, setOpenTracks] = useState(() => getInitialOpenTracks(location.pathname))
-  const visited = useMemo(() => getVisitedLessons(), [location.pathname])
+  const [visited, setVisited] = useState(() => getVisitedLessons())
+  const user = getUser()
+
+  // Fetch progress from DB when signed in, otherwise use localStorage
+  useEffect(() => {
+    if (user?.email) {
+      getProgressDB(user.email).then(setVisited)
+    } else {
+      setVisited(getVisitedLessons())
+    }
+  }, [location.pathname, user?.email])
 
   const toggle = (key) => setOpenTracks(prev => ({ ...prev, [key]: !prev[key] }))
+
+  function handleCompilerClick(e) {
+    if (!canAccessCompiler(user)) {
+      e.preventDefault()
+      onRequireAuth?.()
+    } else {
+      onNavigate?.()
+    }
+  }
 
   return (
     <div className="app-sidebar-shell">
@@ -110,6 +150,8 @@ export default function Sidebar({ onNavigate }) {
             onToggle={() => toggle(track.key)}
             onNavigate={onNavigate}
             visited={visited}
+            user={user}
+            onRequireAuth={onRequireAuth}
           />
         ))}
       </div>
@@ -121,10 +163,13 @@ export default function Sidebar({ onNavigate }) {
         <div className="app-sidebar-link-stack">
           <NavLink
             to="/compiler"
-            className={({ isActive }) => `app-sidebar-link${isActive ? ' is-active' : ''}`}
-            onClick={onNavigate}
+            className={({ isActive }) => `app-sidebar-link${isActive ? ' is-active' : ''}${!user ? ' is-locked' : ''}`}
+            onClick={handleCompilerClick}
           >
-            <Code2 size={18} style={{ flexShrink: 0, color: 'var(--cta)' }} />
+            {!user
+              ? <Lock size={14} style={{ flexShrink: 0, color: 'var(--text-muted)' }} />
+              : <Code2 size={18} style={{ flexShrink: 0, color: 'var(--cta)' }} />
+            }
             <span>Compiler</span>
           </NavLink>
         </div>

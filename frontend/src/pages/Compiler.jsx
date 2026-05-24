@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import Editor from '@monaco-editor/react'
-import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check } from 'lucide-react'
+import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock } from 'lucide-react'
 import axios from 'axios'
+import { getUser, signIn } from '../lib/auth.js'
+import { canAccessCompiler } from '../lib/access.js'
+import AuthModal from '../components/AuthModal'
 
 const TEMPLATES = [
   {
@@ -322,7 +325,42 @@ plt.tight_layout()
   },
 ]
 
+function CompilerGate() {
+  const [showAuth, setShowAuth] = useState(false)
+
+  return (
+    <div className="lesson-locked-gate">
+      <div className="lesson-locked-card">
+        <div className="lesson-locked-icon">
+          <Lock size={32} />
+        </div>
+        <h2 className="lesson-locked-title">Sign in to use the Compiler</h2>
+        <p className="lesson-locked-description">
+          The quantum code compiler requires a free account. Sign in to write and run Qiskit code.
+        </p>
+        <button className="btn-cta" onClick={() => setShowAuth(true)}>
+          Sign in to continue
+        </button>
+      </div>
+
+      {showAuth && (
+        <AuthModal
+          onClose={() => setShowAuth(false)}
+          onSignIn={(creds) => {
+            signIn(creds)
+            setShowAuth(false)
+            window.location.reload()
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
 export default function Compiler() {
+  const user = getUser()
+  if (!canAccessCompiler(user)) return <CompilerGate />
+
   const [code, setCode] = useState(TEMPLATES[0].code)
   const [output, setOutput] = useState('')
   const [error, setError] = useState('')

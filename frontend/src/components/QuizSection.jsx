@@ -5,6 +5,8 @@ import {
   normalizeQuantumText,
   splitLeadingTextFromFormula,
 } from '../lib/quantumText.js'
+import { submitQuizDB } from '../lib/progress.js'
+import { getUser } from '../lib/auth.js'
 import MathText from './MathText'
 
 const LETTER = (i) => String.fromCharCode(65 + i)
@@ -52,7 +54,7 @@ function progressBadgeClass(submitted, correct, incorrect, answered) {
   return 'badge'
 }
 
-export default function QuizSection({ quiz }) {
+export default function QuizSection({ quiz, lessonId }) {
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [score, setScore] = useState(null)
@@ -73,6 +75,12 @@ export default function QuizSection({ quiz }) {
     const correct = quiz.filter((q, i) => answers[i] === q.answer).length
     setScore(correct)
     setSubmitted(true)
+
+    // Save to database if signed in
+    const user = getUser()
+    if (user?.email && lessonId) {
+      submitQuizDB(user.email, lessonId, correct, total)
+    }
   }
 
   function reset() {
