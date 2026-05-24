@@ -57,7 +57,10 @@ function UserMenu({ user, onSignOut }) {
     <div className="app-topbar-user-wrap" ref={ref}>
       <button className="app-topbar-user" onClick={() => setOpen(prev => !prev)}>
         <span className="app-topbar-user-name">{user.name}</span>
-        <span className="app-topbar-avatar">{user.initials}</span>
+        {user.avatar
+          ? <img src={user.avatar} alt={user.name} className="app-topbar-avatar-img" referrerPolicy="no-referrer" />
+          : <span className="app-topbar-avatar">{user.initials}</span>
+        }
       </button>
 
       {open && (

@@ -4,7 +4,7 @@ import { MessageCircle } from 'lucide-react'
 import Sidebar from './Sidebar'
 import Header from './Header'
 import AuthModal from './AuthModal'
-import { getUser, signIn, signOut } from '../lib/auth.js'
+import { getUser, signIn, signOut, checkSession, onAuthChange } from '../lib/auth.js'
 import brandLogo from '../assets/Qualium-AI-Logo.png'
 
 const THEME_STORAGE_KEY = 'quantum-codebook-theme'
@@ -44,14 +44,30 @@ export default function Layout() {
   const isMobile = useIsMobile()
   const location = useLocation()
 
+  // Check for Supabase session on mount (handles Google OAuth redirect)
+  useEffect(() => {
+    checkSession().then(u => {
+      if (u) { setUser(u); setShowAuth(false) }
+    })
+  }, [])
+
+  // Listen for Supabase auth state changes
+  useEffect(() => {
+    const subscription = onAuthChange((u) => {
+      setUser(u)
+      if (u) setShowAuth(false)
+    })
+    return () => subscription?.unsubscribe()
+  }, [])
+
   function handleSignIn(credentials) {
     const u = signIn(credentials)
     setUser(u)
     setShowAuth(false)
   }
 
-  function handleSignOut() {
-    signOut()
+  async function handleSignOut() {
+    await signOut()
     setUser(null)
   }
 
