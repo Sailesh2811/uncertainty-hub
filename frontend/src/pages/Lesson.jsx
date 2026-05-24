@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight } from 'lucide-react'
+import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight, Lock } from 'lucide-react'
 import TheorySection from '../components/TheorySection'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
+import AuthModal from '../components/AuthModal'
 import { resolveHeaderState } from '../components/Header'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import { markVisited, markLessonDB } from '../lib/progress.js'
-import { getUser } from '../lib/auth.js'
+import { getUser, signIn } from '../lib/auth.js'
+import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
 
 function WorkflowDiagram({ workflow }) {
@@ -75,12 +77,20 @@ export default function Lesson() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [showAuthGate, setShowAuthGate] = useState(false)
+
+  const user = getUser()
+  const hasAccess = canAccessLesson(id, user)
 
   const headerState = resolveHeaderState(location.pathname)
   const lessonCtx = findLessonContext(id)
   const lessonTrackStyle = trackStyle(lessonCtx?.track.key || 'beginner')
 
   useEffect(() => {
+    if (!hasAccess) {
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setError(null)
     setData(null)
@@ -89,16 +99,47 @@ export default function Lesson() {
       .then(res => setData(res.data))
       .catch(() => setError('Could not load lesson. Make sure the backend is running.'))
       .finally(() => setLoading(false))
-  }, [id])
+  }, [id, hasAccess])
 
   // Mark lesson as visited once data loads
   useEffect(() => {
     if (data && id) {
       markVisited(id)
-      const user = getUser()
-      if (user?.email) markLessonDB(user.email, id)
+      const u = getUser()
+      if (u?.email) markLessonDB(u.email, id)
     }
   }, [data, id])
+
+  // Locked lesson gate
+  if (!hasAccess) {
+    return (
+      <div className="lesson-locked-gate">
+        <div className="lesson-locked-card">
+          <div className="lesson-locked-icon">
+            <Lock size={32} />
+          </div>
+          <h2 className="lesson-locked-title">Sign in to unlock this lesson</h2>
+          <p className="lesson-locked-description">
+            This lesson requires a free account. Sign in to access all lessons, quizzes, and the quantum compiler.
+          </p>
+          <button className="btn-cta" onClick={() => setShowAuthGate(true)}>
+            Sign in to continue
+          </button>
+        </div>
+
+        {showAuthGate && (
+          <AuthModal
+            onClose={() => setShowAuthGate(false)}
+            onSignIn={(creds) => {
+              signIn(creds)
+              setShowAuthGate(false)
+              window.location.reload()
+            }}
+          />
+        )}
+      </div>
+    )
+  }
 
   const isResearch = data?.level === 'research'
   const hasSimulation = Boolean(data?.simulation)
@@ -206,7 +247,7 @@ export default function Lesson() {
                     subtitle="Answer the questions below to confirm you understand the lesson before moving on."
                     accentColor="var(--section-quiz)"
                   />
-                  <QuizSection quiz={data.quiz} />
+                  <QuizSection quiz={data.quiz} lessonId={id} />
                 </Section.Shell>
               </div>
             )}

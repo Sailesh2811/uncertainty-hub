@@ -139,7 +139,7 @@ export default function Layout() {
         {/* Desktop sidebar — always visible, no toggle */}
         {!isMobile && (
           <aside className="app-shell-sidebar">
-            <Sidebar />
+            <Sidebar onRequireAuth={() => setShowAuth(true)} />
           </aside>
         )}
 
@@ -148,7 +148,7 @@ export default function Layout() {
           <>
             <div className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
             <aside className="mobile-sidebar">
-              <Sidebar onNavigate={() => setSidebarOpen(false)} />
+              <Sidebar onNavigate={() => setSidebarOpen(false)} onRequireAuth={() => { setSidebarOpen(false); setShowAuth(true) }} />
             </aside>
           </>
         )}
