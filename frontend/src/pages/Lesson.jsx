@@ -8,7 +8,8 @@ import QuizSection from '../components/QuizSection'
 import { resolveHeaderState } from '../components/Header'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
-import { markVisited } from '../lib/progress.js'
+import { markVisited, markLessonDB } from '../lib/progress.js'
+import { getUser } from '../lib/auth.js'
 import Section from '../components/Section'
 
 function WorkflowDiagram({ workflow }) {
@@ -92,7 +93,11 @@ export default function Lesson() {
 
   // Mark lesson as visited once data loads
   useEffect(() => {
-    if (data && id) markVisited(id)
+    if (data && id) {
+      markVisited(id)
+      const user = getUser()
+      if (user?.email) markLessonDB(user.email, id)
+    }
   }, [data, id])
 
   const isResearch = data?.level === 'research'

@@ -1,11 +1,15 @@
 /**
- * Lesson progress — persisted to localStorage.
- * Tracks which lessons the user has visited.
+ * Lesson progress — uses Supabase via backend API when signed in,
+ * falls back to localStorage when not.
  */
+
+import axios from 'axios'
 
 const STORAGE_KEY = 'quantum-codebook-progress'
 
-function load() {
+// ── localStorage fallback ──
+
+function loadLocal() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     return raw ? JSON.parse(raw) : {}
@@ -14,28 +18,67 @@ function load() {
   }
 }
 
-function save(data) {
+function saveLocal(data) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-  } catch { /* quota exceeded — silent fail */ }
+  } catch { /* silent */ }
 }
 
-/** Mark a lesson as visited */
+/** Mark a lesson as visited (localStorage) */
 export function markVisited(lessonId) {
   if (!lessonId) return
-  const data = load()
+  const data = loadLocal()
   if (!data[lessonId]) {
     data[lessonId] = { visitedAt: Date.now() }
-    save(data)
+    saveLocal(data)
   }
 }
 
-/** Check if a lesson has been visited */
-export function isVisited(lessonId) {
-  return Boolean(load()[lessonId])
+/** Get all visited lesson IDs (localStorage) */
+export function getVisitedLessons() {
+  return new Set(Object.keys(loadLocal()))
 }
 
-/** Get all visited lesson IDs */
-export function getVisitedLessons() {
-  return new Set(Object.keys(load()))
+// ── Database API (when signed in) ──
+
+/** Mark lesson in database */
+export async function markLessonDB(userEmail, lessonId) {
+  try {
+    await axios.post('/api/progress/mark', {
+      user_email: userEmail,
+      lesson_id: lessonId,
+    })
+  } catch { /* silent — localStorage is the fallback */ }
+}
+
+/** Get progress from database */
+export async function getProgressDB(userEmail) {
+  try {
+    const res = await axios.get(`/api/progress/${encodeURIComponent(userEmail)}`)
+    return new Set(res.data.lessons.map(l => l.lesson_id))
+  } catch {
+    return getVisitedLessons()
+  }
+}
+
+/** Submit quiz score to database */
+export async function submitQuizDB(userEmail, lessonId, score, total) {
+  try {
+    await axios.post('/api/quiz/submit', {
+      user_email: userEmail,
+      lesson_id: lessonId,
+      score,
+      total,
+    })
+  } catch { /* silent */ }
+}
+
+/** Get quiz scores from database */
+export async function getQuizScoresDB(userEmail) {
+  try {
+    const res = await axios.get(`/api/quiz/${encodeURIComponent(userEmail)}`)
+    return res.data.scores
+  } catch {
+    return []
+  }
 }
