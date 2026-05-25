@@ -4,6 +4,7 @@ import Home from './pages/Home'
 import Lesson from './pages/Lesson'
 import About from './pages/About'
 import Compiler from './pages/Compiler'
+import Papers from './pages/Papers'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="track/:level" element={<Navigate to="/" replace />} />
           <Route path="lesson/:id" element={<Lesson />} />
           <Route path="compiler" element={<Compiler />} />
+          <Route path="papers" element={<Papers />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

@@ -8,6 +8,7 @@ import brandLogo from '../assets/Qualium-AI-Logo.png'
 const TABS = [
   { label: 'About Us', path: '/about' },
   { label: 'Learning', path: '/' },
+  { label: 'Papers', path: '/papers' },
 ]
 
 export function resolveHeaderState(pathname) {
