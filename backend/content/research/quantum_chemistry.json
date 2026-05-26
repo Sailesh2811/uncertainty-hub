@@ -1285,6 +1285,12 @@
     ]
   },
 
+  "simulation": {
+    "type": "research_simulator",
+    "section_title": "Quantum Chemistry Research Lab",
+    "section_subtitle": "Build a molecular simulation setup, tune bond geometry, compare qubit mappings, and see how noise and sampling shift the estimated ground-state energy."
+  },
+
   "references": {
     "section_type": "references",
 

@@ -170,7 +170,6 @@ export default function QMLSimulator({ lesson }) {
     ...(lesson?.optimization_methods?.gradient_free || []),
   ]
   const optimizers = optimizerPool.length > 0 ? optimizerPool : DEFAULT_OPTIMIZERS
-  const workflowSteps = lesson?.workflow?.steps || []
 
   const [encodingId, setEncodingId] = useState(encodingMethods[0]?.id || 'angle_encoding')
   const [modelId, setModelId] = useState(modelFamilies[0]?.id || 'variational_quantum_classifier')
@@ -245,9 +244,6 @@ export default function QMLSimulator({ lesson }) {
   const epochRatio = maxEpochs > 0 ? epoch / maxEpochs : 0
   const kernelAlignment = Math.round((0.42 + trainingProfile.encodingFactor * 0.18 + accuracy * 0.24) * 100)
   const hilbertDimension = 2 ** numQubits
-  const workflowActiveIndex = workflowSteps.length > 0
-    ? Math.min(workflowSteps.length - 1, epoch === 0 ? 0 : Math.floor(epochRatio * workflowSteps.length))
-    : -1
 
   function resetTraining(overrides = {}) {
     const nextProfile = getTrainingProfile(overrides)
@@ -334,12 +330,15 @@ export default function QMLSimulator({ lesson }) {
       [0.26, 0.86, 0.36, 1],
     ],
   }
+  const kernelLabels = ['x0', 'x1', 'x2', 'x3']
   const kernelMatrix = (kernelSeedMap[encodingId] || kernelSeedMap.angle_encoding).map((row, rowIndex) =>
     row.map((value, colIndex) => {
       if (rowIndex === colIndex) return 1
       const convergenceBoost = epochRatio * 0.14
       const classBoost = rowIndex % 2 === colIndex % 2 ? convergenceBoost : -convergenceBoost * 0.45
-      return clamp(value + classBoost, 0.12, 0.98)
+      const curvedSeparation = Math.sin((rowIndex + 1) * (colIndex + 2) + epochRatio * Math.PI) * 0.035
+      const encodingTexture = (trainingProfile.encodingFactor - 0.82) * (rowIndex - colIndex) * 0.025
+      return clamp(value + classBoost + curvedSeparation + encodingTexture, 0.08, 0.98)
     }),
   )
 
@@ -631,25 +630,27 @@ export default function QMLSimulator({ lesson }) {
 
               <div className="qml-boundary-card">
                 <span className="qml-split-label">Quantum Kernel Matrix</span>
-                <div className="qml-kernel-grid">
-                  {kernelMatrix.flatMap((row, rowIndex) =>
-                    row.map((value, colIndex) => (
+                <div className="qml-kernel-matrix" role="table" aria-label="Quantum kernel similarity matrix">
+                  <div className="qml-kernel-corner" />
+                  {kernelLabels.map(label => (
+                    <div key={`col-${label}`} className="qml-kernel-axis" role="columnheader">{label}</div>
+                  ))}
+                  {kernelMatrix.flatMap((row, rowIndex) => [
+                    <div key={`row-${kernelLabels[rowIndex]}`} className="qml-kernel-axis" role="rowheader">
+                      {kernelLabels[rowIndex]}
+                    </div>,
+                    ...row.map((value, colIndex) => (
                       <div
                         key={`${rowIndex}-${colIndex}`}
                         className="qml-kernel-cell"
-                        style={{
-                          opacity: 0.32 + value * 0.68,
-                          background: rowIndex === colIndex
-                            ? 'linear-gradient(180deg, rgba(56, 189, 248, 0.92), rgba(96, 165, 250, 0.68))'
-                            : rowIndex % 2 === colIndex % 2
-                              ? 'linear-gradient(180deg, rgba(56, 189, 248, 0.72), rgba(167, 139, 250, 0.45))'
-                              : 'linear-gradient(180deg, rgba(148, 184, 216, 0.42), rgba(74, 110, 142, 0.22))',
-                        }}
+                        data-diagonal={rowIndex === colIndex ? 'true' : 'false'}
+                        role="cell"
+                        style={{ '--cell-strength': value }}
                       >
                         {value.toFixed(2)}
                       </div>
                     )),
-                  )}
+                  ])}
                 </div>
               </div>
             </div>
@@ -657,23 +658,6 @@ export default function QMLSimulator({ lesson }) {
 
           <LabCard icon={Activity} eyebrow="Optimization Trace" title="Loss and Accuracy Over Time">
             <QMLTraceChart lossHistory={lossHistory} accuracyHistory={accuracyHistory} running={running} />
-          </LabCard>
-
-          <LabCard icon={BrainCircuit} eyebrow="Hybrid Workflow" title="Map the Lesson Theory to the Training Loop">
-            <div className="qml-pipeline-grid">
-              {workflowSteps.map((step, index) => (
-                <div
-                  key={step.id || step.title || index}
-                  className={`qml-pipeline-step${index <= workflowActiveIndex ? ' is-active' : ''}`}
-                >
-                  <div className="qml-pipeline-step-number">{step.step_number ?? step.step ?? index + 1}</div>
-                  <div className="qml-pipeline-step-copy">
-                    <strong>{step.title}</strong>
-                    <span>{step.description}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
           </LabCard>
         </div>
       </div>

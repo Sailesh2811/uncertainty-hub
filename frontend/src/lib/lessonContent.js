@@ -167,6 +167,26 @@ function renderObjectTable(records) {
   return [headerRow, separatorRow, ...rows].join('\n')
 }
 
+function renderIndustryBlock(section) {
+  if (!section) return ''
+
+  const industryBlocks = []
+  if (section.overview) {
+    const overviewText = renderParagraph(section.overview)
+    if (overviewText) industryBlocks.push(overviewText)
+  }
+  if (section.companies) {
+    const tableText = renderObjectTable(section.companies)
+    if (tableText) industryBlocks.push(tableText)
+  }
+  if (section.industry_significance) {
+    const significanceText = renderList(section.industry_significance)
+    if (significanceText) industryBlocks.push(joinSource(['**Industry Significance**', significanceText]))
+  }
+
+  return joinSource(industryBlocks)
+}
+
 function isFormulaCandidate(value) {
   return isQuantumFormulaLike(value)
 }
@@ -558,10 +578,17 @@ function renderResearchLesson(lesson) {
   }
 
   const fields = [
+    ['overview', 'Overview'],
     ['theory', 'Theory and Intuition'],
     ['historical_context', 'Historical Context'],
     ['motivation', 'Motivation'],
     ['core_principles', 'Core Principles'],
+    ['quantum_noise_and_errors', 'Quantum Noise and Errors'],
+    ['quantum_error_correction', 'Quantum Error Correction'],
+    ['logical_qubits', 'Logical Qubits'],
+    ['fault_tolerant_operations', 'Fault-Tolerant Operations'],
+    ['threshold_theorem_and_scaling', 'Threshold Theorem and Scaling'],
+    ['hardware_requirements', 'Hardware Requirements'],
     ['electronic_structure_problem', 'Electronic Structure Problem'],
     ['molecular_representation', 'Molecular Representation'],
     ['mathematical_foundation', 'Mathematical Foundation'],
@@ -705,16 +732,13 @@ export function buildLessonTheorySource(lesson) {
     }
 
     if (lesson?.industry_relevance) {
-      const industryBlocks = []
-      if (lesson.industry_relevance.overview) {
-        const overviewText = renderParagraph(lesson.industry_relevance.overview)
-        if (overviewText) industryBlocks.push(overviewText)
-      }
-      if (lesson.industry_relevance.companies) {
-        const tableText = renderObjectTable(lesson.industry_relevance.companies)
-        if (tableText) industryBlocks.push(tableText)
-      }
-      researchBlocks.push(joinSource(['## Industry Relevance', joinSource(industryBlocks)]))
+      const industryText = renderIndustryBlock(lesson.industry_relevance)
+      if (industryText) researchBlocks.push(joinSource(['## Industry Relevance', industryText]))
+    }
+
+    if (lesson?.industry_ecosystem) {
+      const industryText = renderIndustryBlock(lesson.industry_ecosystem)
+      if (industryText) researchBlocks.push(joinSource(['## Industry Ecosystem', industryText]))
     }
 
     if (lesson?.research_directions?.length > 0) {
