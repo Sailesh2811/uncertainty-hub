@@ -65,18 +65,14 @@ const MAX_BAR_H  = 80    // half of CHART_H
 function AmplitudeChart({ stage, targetState }) {
   const mean = stage.mean
 
+  // Each column owns: bar area + label area stacked vertically.
+  // Y-axis floats left as a fixed-width aside so column flex widths stay identical.
   return (
-    <div>
-      {/* Label row */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 6, paddingLeft: 40 }}>
-        <div style={{ flex: 1, textAlign: 'center', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
-          Amplitude
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-        {/* Y-axis labels */}
-        <div style={{ width: 36, display: 'flex', flexDirection: 'column', position: 'relative', height: CHART_H, flexShrink: 0 }}>
+    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+      {/* Y-axis */}
+      <div style={{ width: 36, flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
+        {/* Y-axis tick labels — positioned within CHART_H */}
+        <div style={{ position: 'relative', height: CHART_H }}>
           {[1.0, 0.5, 0, -0.5].map(v => (
             <div key={v} style={{
               position: 'absolute',
@@ -92,142 +88,130 @@ function AmplitudeChart({ stage, targetState }) {
             </div>
           ))}
         </div>
-
-        {/* Chart area */}
-        <div style={{ flex: 1, position: 'relative', height: CHART_H }}>
-          {/* Grid lines */}
-          {[1.0, 0.5, 0, -0.5].map(v => (
-            <div key={v} style={{
-              position: 'absolute', left: 0, right: 0,
-              top: ZERO_Y - v * MAX_BAR_H,
-              height: v === 0 ? 2 : 1,
-              background: v === 0 ? 'var(--text-secondary)' : 'var(--border)',
-              opacity: v === 0 ? 0.6 : 0.4,
-              borderRadius: 1,
-            }} />
-          ))}
-
-          {/* Mean line (dashed, accent) */}
-          {stage.id !== 'start' && (
-            <div style={{
-              position: 'absolute', left: 0, right: 0,
-              top: ZERO_Y - mean * MAX_BAR_H,
-              height: 1.5,
-              borderTop: '1.5px dashed rgba(var(--accent-rgb),0.5)',
-              zIndex: 2,
-            }}>
-              <span style={{
-                position: 'absolute', right: 2, top: -11,
-                fontSize: 9, fontFamily: 'var(--font-mono)', fontWeight: 700,
-                color: 'var(--accent)', background: 'var(--bg-card)',
-                padding: '1px 4px', borderRadius: 4,
-              }}>
-                mean
-              </span>
-            </div>
-          )}
-
-          {/* Bars */}
-          <div style={{
-            position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-            display: 'flex', alignItems: 'flex-start', gap: 10,
-            paddingTop: 0,
-          }}>
-            {ALL_STATES.map(state => {
-              const amp  = stage.amplitudes[state]
-              const isTarget  = state === targetState
-              const isNeg     = amp < 0
-              const isOracle  = stage.oracleActive && isTarget
-              const barH = Math.max(Math.abs(amp) * MAX_BAR_H, 2)
-              const barTop = isNeg ? ZERO_Y : ZERO_Y - barH
-
-              let barColor, borderColor
-              if (isOracle) {
-                barColor   = 'linear-gradient(180deg, rgba(239,68,68,0.55), rgba(239,68,68,0.2))'
-                borderColor = 'rgba(239,68,68,0.8)'
-              } else if (isNeg) {
-                barColor   = 'linear-gradient(180deg, rgba(239,68,68,0.35), rgba(239,68,68,0.1))'
-                borderColor = 'rgba(239,68,68,0.6)'
-              } else if (isTarget) {
-                barColor   = 'linear-gradient(180deg, rgba(var(--accent-rgb),0.6), rgba(var(--accent-rgb),0.2))'
-                borderColor = 'var(--accent)'
-              } else {
-                barColor   = 'linear-gradient(180deg, rgba(148,163,184,0.3), rgba(148,163,184,0.1))'
-                borderColor = 'rgba(148,163,184,0.5)'
-              }
-
-              return (
-                <div key={state} style={{ flex: 1, position: 'relative', height: '100%' }}>
-                  {/* Bar */}
-                  <div style={{
-                    position: 'absolute',
-                    left: '10%', right: '10%',
-                    top: barTop,
-                    height: barH,
-                    background: barColor,
-                    border: `1.5px solid ${borderColor}`,
-                    borderRadius: isNeg ? '2px 2px 8px 8px' : '8px 8px 2px 2px',
-                    transition: 'all 0.45s cubic-bezier(0.34,1.56,0.64,1)',
-                    zIndex: 3,
-                  }} />
-
-                  {/* Amplitude value label */}
-                  <div style={{
-                    position: 'absolute',
-                    top: isNeg ? barTop + barH + 4 : barTop - 18,
-                    left: 0, right: 0,
-                    textAlign: 'center',
-                    fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700,
-                    color: isOracle ? 'rgb(252,165,165)' : isNeg ? 'rgb(252,165,165)' : isTarget ? 'var(--accent-strong)' : 'var(--text-muted)',
-                    transition: 'color 0.3s',
-                    zIndex: 4,
-                  }}>
-                    {amp >= 0 ? '+' : ''}{amp.toFixed(2)}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+        {/* spacer below chart matching label height (~60 px) */}
+        <div style={{ height: 60 }} />
       </div>
 
-      {/* State labels + prob row */}
-      <div style={{ display: 'flex', gap: 8, marginTop: 8, paddingLeft: 44 }}>
+      {/* State columns — flex: 1 each, equal width */}
+      <div style={{ flex: 1, display: 'flex', gap: 10 }}>
         {ALL_STATES.map(state => {
-          const amp     = stage.amplitudes[state]
+          const amp      = stage.amplitudes[state]
           const isTarget = state === targetState
-          const prob    = amp * amp
-          const isNeg   = amp < 0
+          const isNeg    = amp < 0
           const isOracle = stage.oracleActive && isTarget
+          const prob     = amp * amp
+          const barH     = Math.max(Math.abs(amp) * MAX_BAR_H, 2)
+          const barTop   = isNeg ? ZERO_Y : ZERO_Y - barH
+
+          let barColor, borderColor
+          if (isOracle) {
+            barColor    = 'linear-gradient(180deg, rgba(239,68,68,0.55), rgba(239,68,68,0.2))'
+            borderColor = 'rgba(239,68,68,0.8)'
+          } else if (isNeg) {
+            barColor    = 'linear-gradient(180deg, rgba(239,68,68,0.35), rgba(239,68,68,0.1))'
+            borderColor = 'rgba(239,68,68,0.6)'
+          } else if (isTarget) {
+            barColor    = 'linear-gradient(180deg, rgba(var(--accent-rgb),0.6), rgba(var(--accent-rgb),0.2))'
+            borderColor = 'var(--accent)'
+          } else {
+            barColor    = 'linear-gradient(180deg, rgba(148,163,184,0.3), rgba(148,163,184,0.1))'
+            borderColor = 'rgba(148,163,184,0.5)'
+          }
 
           return (
-            <div key={state} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              {/* State label */}
-              <div style={{
-                fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 800,
-                color: isTarget ? 'var(--accent-strong)' : 'var(--text-secondary)',
-              }}>
-                |{state}⟩
-              </div>
-              {/* Probability */}
-              <div style={{
-                fontSize: 11, fontWeight: 600,
-                color: isNeg || isOracle ? 'rgb(252,165,165)' : isTarget ? 'var(--accent)' : 'var(--text-muted)',
-              }}>
-                {(prob * 100).toFixed(0)}%
-              </div>
-              {/* Target badge */}
-              {isTarget && (
+            <div key={state} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              {/* ── Bar area ── */}
+              <div style={{ position: 'relative', height: CHART_H }}>
+                {/* Grid lines (rendered once per column but clipped, use pointer-events: none) */}
+                {[1.0, 0.5, 0, -0.5].map(v => (
+                  <div key={v} style={{
+                    position: 'absolute', left: 0, right: 0,
+                    top: ZERO_Y - v * MAX_BAR_H,
+                    height: v === 0 ? 2 : 1,
+                    background: v === 0 ? 'var(--text-secondary)' : 'var(--border)',
+                    opacity: v === 0 ? 0.6 : 0.4,
+                    borderRadius: 1,
+                    pointerEvents: 'none',
+                  }} />
+                ))}
+
+                {/* Mean line — only draw in first column to avoid overlap */}
+                {state === ALL_STATES[0] && stage.id !== 'start' && (
+                  <div style={{
+                    position: 'absolute', left: 0,
+                    // extend across all columns via a very wide right value; overflow hidden by parent
+                    right: '-1000px',
+                    top: ZERO_Y - mean * MAX_BAR_H,
+                    height: 1.5,
+                    borderTop: '1.5px dashed rgba(var(--accent-rgb),0.5)',
+                    zIndex: 2,
+                    pointerEvents: 'none',
+                  }}>
+                    <span style={{
+                      position: 'absolute', right: 1002, top: -11,
+                      fontSize: 9, fontFamily: 'var(--font-mono)', fontWeight: 700,
+                      color: 'var(--accent)', background: 'var(--bg-card)',
+                      padding: '1px 4px', borderRadius: 4,
+                    }}>
+                      mean
+                    </span>
+                  </div>
+                )}
+
+                {/* Bar */}
                 <div style={{
-                  fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em',
-                  color: isOracle ? 'rgb(252,165,165)' : 'var(--accent-strong)',
-                  padding: '2px 6px', borderRadius: 999,
-                  background: isOracle ? 'rgba(239,68,68,0.12)' : 'rgba(var(--accent-rgb),0.12)',
-                  border: `1px solid ${isOracle ? 'rgba(239,68,68,0.35)' : 'rgba(var(--accent-rgb),0.3)'}`,
+                  position: 'absolute',
+                  left: '12%', right: '12%',
+                  top: barTop,
+                  height: barH,
+                  background: barColor,
+                  border: `1.5px solid ${borderColor}`,
+                  borderRadius: isNeg ? '2px 2px 8px 8px' : '8px 8px 2px 2px',
+                  transition: 'all 0.45s cubic-bezier(0.34,1.56,0.64,1)',
+                  zIndex: 3,
+                }} />
+
+                {/* Amplitude value */}
+                <div style={{
+                  position: 'absolute',
+                  top: isNeg ? barTop + barH + 4 : barTop - 18,
+                  left: 0, right: 0,
+                  textAlign: 'center',
+                  fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700,
+                  color: isOracle ? 'rgb(252,165,165)' : isNeg ? 'rgb(252,165,165)' : isTarget ? 'var(--accent-strong)' : 'var(--text-muted)',
+                  transition: 'color 0.3s',
+                  zIndex: 4,
                 }}>
-                  {isOracle ? '− marked' : 'target'}
+                  {amp >= 0 ? '+' : ''}{amp.toFixed(2)}
                 </div>
-              )}
+              </div>
+
+              {/* ── Label area (directly below bar area, same column) ── */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, paddingTop: 8 }}>
+                <div style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 800,
+                  color: isTarget ? 'var(--accent-strong)' : 'var(--text-secondary)',
+                }}>
+                  |{state}⟩
+                </div>
+                <div style={{
+                  fontSize: 11, fontWeight: 600,
+                  color: isNeg || isOracle ? 'rgb(252,165,165)' : isTarget ? 'var(--accent)' : 'var(--text-muted)',
+                }}>
+                  {(prob * 100).toFixed(0)}%
+                </div>
+                {isTarget && (
+                  <div style={{
+                    fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em',
+                    color: isOracle ? 'rgb(252,165,165)' : 'var(--accent-strong)',
+                    padding: '2px 6px', borderRadius: 999,
+                    background: isOracle ? 'rgba(239,68,68,0.12)' : 'rgba(var(--accent-rgb),0.12)',
+                    border: `1px solid ${isOracle ? 'rgba(239,68,68,0.35)' : 'rgba(var(--accent-rgb),0.3)'}`,
+                  }}>
+                    {isOracle ? '− marked' : 'target'}
+                  </div>
+                )}
+              </div>
             </div>
           )
         })}

@@ -10,6 +10,7 @@ import re
 import glob
 import base64
 import sys
+import time
 from typing import Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -50,6 +51,17 @@ BLOCKED_PATTERNS = [
 
 MAX_OUTPUT_SIZE = 50_000
 TIMEOUT_SECONDS = 30
+PLOT_KEYWORDS = (
+    "matplotlib",
+    "pyplot",
+    "plt.",
+    "plt ",
+    "plot_",
+    "plot(",
+    "draw_mpl",
+    "output='mpl'",
+    'output="mpl"',
+)
 TRUNCATION_MARKER = "\n\n... [OUTPUT TRUNCATED — exceeded 50KB limit]"
 
 PLOT_HOOK = '''
@@ -85,6 +97,7 @@ class CodeResponse(BaseModel):
     stderr: str
     success: bool
     images: list[str]
+    duration_ms: int = 0
 
 
 def check_safety(code: str) -> Optional[str]:
@@ -100,6 +113,27 @@ def truncate(text: str, limit: int = MAX_OUTPUT_SIZE) -> str:
     return text
 
 
+def needs_plot_capture(code: str) -> bool:
+    return any(keyword in code for keyword in PLOT_KEYWORDS)
+
+
+def add_runtime_hint(stderr: str) -> str:
+    if "ModuleNotFoundError" not in stderr:
+        return stderr
+
+    hints = {
+        "cirq": "Cirq is not installed in the backend environment. Run: pip install -r backend/requirements.txt",
+        "pennylane": "PennyLane is not installed in the backend environment. Run: pip install -r backend/requirements.txt",
+        "qiskit": "Qiskit is not installed in the backend environment. Run: pip install -r backend/requirements.txt",
+        "qiskit_aer": "Qiskit Aer is not installed in the backend environment. Run: pip install -r backend/requirements.txt",
+    }
+
+    for module, hint in hints.items():
+        if f"No module named '{module}'" in stderr or f'No module named "{module}"' in stderr:
+            return f"{stderr.rstrip()}\n\n{hint}"
+    return stderr
+
+
 @router.post("/execute", response_model=CodeResponse)
 async def execute_code(request: CodeRequest):
     code = request.code.strip()
@@ -112,14 +146,15 @@ async def execute_code(request: CodeRequest):
 
     safety_error = check_safety(code)
     if safety_error:
-        return CodeResponse(stdout="", stderr=safety_error, success=False, images=[])
+        return CodeResponse(stdout="", stderr=safety_error, success=False, images=[], duration_ms=0)
 
     plot_dir = tempfile.mkdtemp(prefix="qc_plot_")
     script_dir = tempfile.mkdtemp(prefix="qc_script_")
     temp_path = None
 
     try:
-        full_code = PLOT_HOOK + "\n" + code
+        capture_plots = needs_plot_capture(code)
+        full_code = (PLOT_HOOK + "\n" + code) if capture_plots else code
 
         with tempfile.NamedTemporaryFile(
             mode='w', suffix='.py', delete=False, dir=script_dir
@@ -133,33 +168,41 @@ async def execute_code(request: CodeRequest):
         env = {k: os.environ[k] for k in SAFE_ENV_KEYS if k in os.environ}
         env["_PLOT_DIR"] = plot_dir
         env["MPLBACKEND"] = "Agg"
+        env["PYTHONIOENCODING"] = "utf-8"
+        env["PYTHONUTF8"] = "1"
 
+        started_at = time.perf_counter()
         result = subprocess.run(
             [python_path, temp_path],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=TIMEOUT_SECONDS,
             cwd=script_dir,
             env=env,
         )
+        duration_ms = int((time.perf_counter() - started_at) * 1000)
 
         stdout = truncate(result.stdout)
-        stderr = truncate(result.stderr)
+        stderr = truncate(add_runtime_hint(result.stderr))
 
         # Collect generated plot images
         images = []
-        plot_files = sorted(glob.glob(os.path.join(plot_dir, "_plot_*.png")))
-        for pf in plot_files:
-            if os.path.isfile(pf) and not os.path.islink(pf):
-                with open(pf, "rb") as img_f:
-                    b64 = base64.b64encode(img_f.read()).decode("utf-8")
-                    images.append(b64)
+        if capture_plots:
+            plot_files = sorted(glob.glob(os.path.join(plot_dir, "_plot_*.png")))
+            for pf in plot_files:
+                if os.path.isfile(pf) and not os.path.islink(pf):
+                    with open(pf, "rb") as img_f:
+                        b64 = base64.b64encode(img_f.read()).decode("utf-8")
+                        images.append(b64)
 
         return CodeResponse(
             stdout=stdout,
             stderr=stderr,
             success=result.returncode == 0,
             images=images,
+            duration_ms=duration_ms,
         )
 
     except subprocess.TimeoutExpired:
@@ -168,6 +211,7 @@ async def execute_code(request: CodeRequest):
             stderr=f"Execution timed out after {TIMEOUT_SECONDS} seconds.",
             success=False,
             images=[],
+            duration_ms=TIMEOUT_SECONDS * 1000,
         )
     except Exception as e:
         return CodeResponse(
@@ -175,6 +219,7 @@ async def execute_code(request: CodeRequest):
             stderr=f"Execution error: {str(e)}",
             success=False,
             images=[],
+            duration_ms=0,
         )
     finally:
         # Clean up — safe deletion, skip symlinks

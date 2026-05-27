@@ -374,17 +374,6 @@ export default function StandardCircuitSimulation({ simulation, theory }) {
           />
         )}
 
-        {isCustomizable && ops.length > 0 && (
-          <div style={{ marginTop: 18 }}>
-            <p className="section-eyebrow" style={{ marginBottom: 10 }}>Circuit Preview</p>
-            <CircuitRenderer
-              operations={ops}
-              initialState={simulation?.initial_state || '|0>'}
-              activeStep={activeStep}
-            />
-          </div>
-        )}
-
         {isCustomizable && ops.length === 0 && simulation?.try_this?.length > 0 && (
           <div style={{ marginTop: 18 }} className="value-card">
             <span className="value-label">Try these experiments</span>

@@ -14,6 +14,7 @@ export const BEGINNER_LESSONS = [
 export const INTERMEDIATE_LESSONS = [
   { id: 'multi_qubit_system', label: 'Multi Qubit System' },
   { id: 'qft', label: 'Quantum Fourier Transform' },
+  { id: 'phase_estimation', label: 'Quantum Phase Estimation' },
   { id: 'grovers_algorithm', label: "Grover's Algorithm" },
   { id: 'vqe', label: 'Variational Quantum Eigen Solver' },
   { id: 'noise_model', label: 'Noise Model' },

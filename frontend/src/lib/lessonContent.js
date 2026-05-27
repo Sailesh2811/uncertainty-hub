@@ -147,6 +147,7 @@ function renderComparison(compare) {
 
 function renderObjectTable(records) {
   if (!Array.isArray(records) || records.length === 0) return ''
+  if (records.some(record => !record || typeof record !== 'object' || Array.isArray(record))) return ''
 
   const headers = Object.keys(records[0]).filter(key => key !== 'id')
   if (headers.length === 0) return ''
@@ -178,6 +179,10 @@ function renderIndustryBlock(section) {
   if (section.companies) {
     const tableText = renderObjectTable(section.companies)
     if (tableText) industryBlocks.push(tableText)
+    if (!tableText) {
+      const companyList = renderList(section.companies)
+      if (companyList) industryBlocks.push(companyList)
+    }
   }
   if (section.industry_significance) {
     const significanceText = renderList(section.industry_significance)
@@ -583,6 +588,12 @@ function renderResearchLesson(lesson) {
     ['historical_context', 'Historical Context'],
     ['motivation', 'Motivation'],
     ['core_principles', 'Core Principles'],
+    ['network_components', 'Network Components'],
+    ['core_concepts', 'Core Concepts'],
+    ['quantum_teleportation', 'Quantum Teleportation'],
+    ['quantum_key_distribution', 'Quantum Key Distribution'],
+    ['network_types', 'Network Types'],
+    ['hardware_platforms', 'Hardware Platforms'],
     ['quantum_noise_and_errors', 'Quantum Noise and Errors'],
     ['quantum_error_correction', 'Quantum Error Correction'],
     ['logical_qubits', 'Logical Qubits'],
@@ -602,6 +613,7 @@ function renderResearchLesson(lesson) {
     ['quantum_algorithms', 'Quantum Algorithms'],
     ['ansatz_design', 'Ansatz Design'],
     ['hardware_constraints', 'Hardware Constraints'],
+    ['comparison_with_classical_networks', 'Classical vs Quantum Networks'],
     ['nisq_vs_fault_tolerant_chemistry', 'NISQ vs Fault-Tolerant Chemistry'],
     ['measurement_challenges', 'Measurement Challenges'],
     ['error_mitigation', 'Error Mitigation'],

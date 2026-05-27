@@ -126,10 +126,10 @@ function PaletteGate({ gate, disabled, onAdd, onDragStateChange }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        width: 66,
-        height: 70,
-        borderRadius: 12,
-        border: `2.5px solid ${hovered && !disabled ? meta.text : meta.border}`,
+        width: 54,
+        height: 56,
+        borderRadius: 10,
+        border: `2px solid ${hovered && !disabled ? meta.text : meta.border}`,
         background: meta.bg,
         color: meta.text,
         cursor: disabled ? 'not-allowed' : 'grab',
@@ -138,16 +138,16 @@ function PaletteGate({ gate, disabled, onAdd, onDragStateChange }) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 5,
+        gap: 3,
         transition: 'border-color 0.15s, opacity 0.15s',
         flexShrink: 0,
       }}
       title={disabled ? 'Circuit is full' : `Click or drag to add ${meta.name}`}
     >
-      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 900, fontSize: 22, lineHeight: 1 }}>
+      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 900, fontSize: 18, lineHeight: 1 }}>
         {gateSymbol(gate)}
       </span>
-      <span style={{ fontSize: 10, fontWeight: 600, opacity: 0.75, letterSpacing: '0.02em' }}>
+      <span style={{ fontSize: 9, fontWeight: 600, opacity: 0.65, letterSpacing: '0.02em' }}>
         {meta.name}
       </span>
     </button>
@@ -212,11 +212,11 @@ function PlacedGate({ gate, index, isActive, onRemove, onDragStateChange }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        width: 66,
-        minWidth: 66,
-        height: 60,
-        borderRadius: 12,
-        border: `2.5px solid ${
+        width: 54,
+        minWidth: 54,
+        height: 50,
+        borderRadius: 10,
+        border: `2px solid ${
           isActive ? meta.text
           : hovered ? 'rgba(239,68,68,0.7)'
           : meta.border
@@ -229,21 +229,16 @@ function PlacedGate({ gate, index, isActive, onRemove, onDragStateChange }) {
         color: isActive ? meta.text : hovered ? 'rgb(252,165,165)' : meta.text,
         cursor: 'grab',
         display: 'flex',
-        flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 3,
         boxShadow: isActive ? `0 0 0 3px ${meta.border}` : 'none',
         transition: 'all 0.15s',
         flexShrink: 0,
       }}
       title="Drag to reposition · Click to remove"
     >
-      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 900, fontSize: hovered ? 16 : 22, lineHeight: 1, transition: 'font-size 0.1s' }}>
+      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 900, fontSize: hovered ? 15 : 18, lineHeight: 1, transition: 'font-size 0.1s' }}>
         {hovered ? '×' : gateSymbol(gate)}
-      </span>
-      <span style={{ fontSize: 9, fontWeight: 600, opacity: 0.65, letterSpacing: '0.03em' }}>
-        {hovered ? 'remove' : meta.name}
       </span>
     </button>
   )
@@ -359,9 +354,9 @@ export default function CircuitComposer({
           {/* Horizontal wire line */}
           <div style={{
             position: 'absolute',
-            top: 78,
-            left: 80,
-            right: 72,
+            top: 64,
+            left: 68,
+            right: 60,
             height: 2,
             background: 'var(--diagram-wire)',
             borderRadius: 999,
@@ -370,7 +365,7 @@ export default function CircuitComposer({
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: `72px repeat(${visibleCells}, 66px) 72px`,
+            gridTemplateColumns: `60px repeat(${visibleCells}, 54px) 60px`,
             gap: 8,
             minWidth: 'max-content',
             alignItems: 'center',
@@ -389,14 +384,14 @@ export default function CircuitComposer({
 
             {/* Initial state pill */}
             <div style={{
-              borderRadius: 12, border: '1px solid var(--border)',
+              borderRadius: 10, border: '1px solid var(--border)',
               background: 'var(--surface-muted)', color: 'var(--text-primary)',
-              padding: '10px 8px', textAlign: 'center',
+              padding: '8px 6px', textAlign: 'center',
             }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 13 }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 11 }}>
                 {initialState}
               </div>
-              <div style={{ marginTop: 3, color: 'var(--text-muted)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 8, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                 q0
               </div>
             </div>
@@ -437,14 +432,14 @@ export default function CircuitComposer({
 
             {/* Output state pill */}
             <div style={{
-              borderRadius: 12, border: '1px solid var(--border)',
+              borderRadius: 10, border: '1px solid var(--border)',
               background: 'var(--bg-card)', color: 'var(--text-primary)',
-              padding: '10px 8px', textAlign: 'center',
+              padding: '8px 6px', textAlign: 'center',
             }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 13 }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 11 }}>
                 |ψ⟩
               </div>
-              <div style={{ marginTop: 3, color: 'var(--text-muted)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 8, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                 out
               </div>
             </div>

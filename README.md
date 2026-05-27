@@ -31,7 +31,7 @@ Each lesson combines three layers:
 2. **Simulation** — interactive quantum circuits with live state visualization
 3. **Assessment** — quizzes with instant feedback, or open research questions
 
-The platform runs quantum simulations on real frameworks (Qiskit, Stim) — not toy approximations. Students build circuits, observe measurement distributions, manipulate Bloch sphere states, and explore research-grade algorithms, all in the browser.
+The platform runs quantum simulations on real frameworks (Qiskit, Cirq, PennyLane, Stim) — not toy approximations. Students build circuits, observe measurement distributions, manipulate Bloch sphere states, and explore research-grade algorithms, all in the browser.
 
 ---
 
@@ -73,6 +73,7 @@ Each topic includes dedicated interactive simulators. Research topics feature pu
 │                                                      │
 │  /api/lessons/:id    → JSON content from filesystem  │
 │  /api/simulate       → Qiskit + Stim execution       │
+│  /api/execute        → Python quantum code compiler  │
 │                                                      │
 │  Content: 22 structured JSON files (no database)     │
 └─────────────────────────────────────────────────────┘
@@ -98,6 +99,8 @@ Each topic includes dedicated interactive simulators. Research topics feature pu
 | FastAPI | 0.115+ | Async web framework |
 | Uvicorn | 0.30+ | ASGI server |
 | Qiskit | latest | Quantum circuit construction |
+| Cirq | latest | Quantum circuit construction and simulation |
+| PennyLane | latest | Quantum differentiable programming |
 | Stim | 1.13+ | Circuit simulation engine |
 | NumPy | 2.0+ | Numerical computation |
 
@@ -111,7 +114,7 @@ Lessons are authored as JSON documents stored in `backend/content/` and organize
 
 ### Prerequisites
 
-- Python 3.10+
+- Python 3.11+
 - Node.js 18+
 - npm
 
@@ -123,7 +126,6 @@ python -m venv venv
 source venv/Scripts/activate      # Windows (Git Bash / PowerShell)
 # source venv/bin/activate        # macOS / Linux
 pip install -r requirements.txt
-pip install qiskit qiskit-aer
 uvicorn app.main:app --reload
 ```
 
