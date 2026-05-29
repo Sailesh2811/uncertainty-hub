@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import axios from 'axios'
 import { Loader2, Play, RotateCcw } from 'lucide-react'
 import BlochSphere from './BlochSphere'
@@ -138,11 +138,18 @@ export default function StandardCircuitSimulation({ simulation, theory }) {
   const availableGates = simulation?.available_gates || []
   const maxGates = simulation?.max_gates || 2
   const [customSlots, setCustomSlots] = useState(() => createComposerSlots(maxGates, simulation?.operations || []))
+  const [prevSimulation, setPrevSimulation] = useState(simulation)
+  const [prevMaxGates, setPrevMaxGates] = useState(maxGates)
+  const [prevIsCustomizable, setPrevIsCustomizable] = useState(isCustomizable)
 
-  useEffect(() => {
-    if (!isCustomizable) return
-    setCustomSlots(createComposerSlots(maxGates, simulation?.operations || []))
-  }, [isCustomizable, maxGates, simulation])
+  if (simulation !== prevSimulation || maxGates !== prevMaxGates || isCustomizable !== prevIsCustomizable) {
+    setPrevSimulation(simulation)
+    setPrevMaxGates(maxGates)
+    setPrevIsCustomizable(isCustomizable)
+    if (isCustomizable) {
+      setCustomSlots(createComposerSlots(maxGates, simulation?.operations || []))
+    }
+  }
 
   const ops = isCustomizable ? customSlots.filter(Boolean) : (simulation?.operations || [])
   const hasOps = ops.length > 0

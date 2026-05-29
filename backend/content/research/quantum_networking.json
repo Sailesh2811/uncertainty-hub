@@ -6,6 +6,7 @@
   "difficulty": "advanced",
   "estimated_read_time": "80 minutes",
   "estimated_read_time_minutes": 80,
+  "image": "/quantum-networking-hero.svg",
   "header_intro": "Explore how quantum networks distribute entanglement, move unknown states through teleportation, and combine repeaters, quantum memories, and classical control into early quantum internet architectures.",
   "prerequisites": [
     "Linear Algebra",

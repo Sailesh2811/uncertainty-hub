@@ -14,6 +14,7 @@ import time
 from typing import Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+from app.services.worker_pool import get_pool
 
 router = APIRouter()
 
@@ -149,66 +150,30 @@ async def execute_code(request: CodeRequest):
         return CodeResponse(stdout="", stderr=safety_error, success=False, images=[], duration_ms=0)
 
     plot_dir = tempfile.mkdtemp(prefix="qc_plot_")
-    script_dir = tempfile.mkdtemp(prefix="qc_script_")
-    temp_path = None
 
     try:
-        capture_plots = needs_plot_capture(code)
-        full_code = (PLOT_HOOK + "\n" + code) if capture_plots else code
-
-        with tempfile.NamedTemporaryFile(
-            mode='w', suffix='.py', delete=False, dir=script_dir
-        ) as f:
-            f.write(full_code)
-            temp_path = f.name
-
-        python_path = sys.executable
-
-        # Build a minimal safe environment
-        env = {k: os.environ[k] for k in SAFE_ENV_KEYS if k in os.environ}
-        env["_PLOT_DIR"] = plot_dir
-        env["MPLBACKEND"] = "Agg"
-        env["PYTHONIOENCODING"] = "utf-8"
-        env["PYTHONUTF8"] = "1"
-
         started_at = time.perf_counter()
-        result = subprocess.run(
-            [python_path, temp_path],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=TIMEOUT_SECONDS,
-            cwd=script_dir,
-            env=env,
-        )
+        pool = get_pool()
+        result = await pool.execute(code, plot_dir, timeout=TIMEOUT_SECONDS)
         duration_ms = int((time.perf_counter() - started_at) * 1000)
 
-        stdout = truncate(result.stdout)
-        stderr = truncate(add_runtime_hint(result.stderr))
-
-        # Collect generated plot images
-        images = []
-        if capture_plots:
-            plot_files = sorted(glob.glob(os.path.join(plot_dir, "_plot_*.png")))
-            for pf in plot_files:
-                if os.path.isfile(pf) and not os.path.islink(pf):
-                    with open(pf, "rb") as img_f:
-                        b64 = base64.b64encode(img_f.read()).decode("utf-8")
-                        images.append(b64)
+        stdout = truncate(result.get("stdout", ""))
+        stderr = truncate(add_runtime_hint(result.get("stderr", "")))
+        success = result.get("success", False)
+        images = result.get("images", [])
 
         return CodeResponse(
             stdout=stdout,
             stderr=stderr,
-            success=result.returncode == 0,
+            success=success,
             images=images,
             duration_ms=duration_ms,
         )
 
-    except subprocess.TimeoutExpired:
+    except TimeoutError as e:
         return CodeResponse(
             stdout="",
-            stderr=f"Execution timed out after {TIMEOUT_SECONDS} seconds.",
+            stderr=str(e),
             success=False,
             images=[],
             duration_ms=TIMEOUT_SECONDS * 1000,
@@ -223,11 +188,10 @@ async def execute_code(request: CodeRequest):
         )
     finally:
         # Clean up — safe deletion, skip symlinks
-        for d in [plot_dir, script_dir]:
-            try:
-                for f in glob.glob(os.path.join(d, "*")):
-                    if not os.path.islink(f):
-                        os.unlink(f)
-                os.rmdir(d)
-            except Exception:
-                pass
+        try:
+            for f in glob.glob(os.path.join(plot_dir, "*")):
+                if not os.path.islink(f):
+                    os.unlink(f)
+            os.rmdir(plot_dir)
+        except Exception:
+            pass

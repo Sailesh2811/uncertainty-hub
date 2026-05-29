@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -6,8 +7,18 @@ from app.routes.lessons import router as lessons_router
 from app.routes.execute import router as execute_router
 from app.routes.progress import router as progress_router
 from app.routes.saved_code import router as saved_code_router
+from app.services.worker_pool import get_pool
 
-app = FastAPI(title="Quantum Codebook API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Start the persistent worker pool
+    pool = get_pool()
+    await pool.start()
+    yield
+    # Clean up the worker pool on shutdown
+    await pool.shutdown()
+
+app = FastAPI(title="Quantum Codebook API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,3 +38,4 @@ app.include_router(saved_code_router, prefix="/api")
 @app.get("/")
 def root():
     return {"message": "Quantum Codebook API running"}
+

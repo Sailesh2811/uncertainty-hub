@@ -1,0 +1,162 @@
+import sys
+import io
+import os
+import traceback
+import base64
+import json
+
+# Force Agg backend for matplotlib before importing pyplot
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
+
+# Pre-import heavy libraries to warm up the process
+try:
+    import numpy as np
+except ImportError:
+    np = None
+
+try:
+    import qiskit
+    from qiskit import QuantumCircuit
+except ImportError:
+    qiskit = None
+    QuantumCircuit = None
+
+try:
+    import pennylane as qml
+except ImportError:
+    qml = None
+
+try:
+    import cirq
+except ImportError:
+    cirq = None
+
+from multiprocessing.connection import Client
+
+def save_plots(plot_dir):
+    images = []
+    if plt is None:
+        return images
+    
+    try:
+        figs = [plt.figure(n) for n in plt.get_fignums()]
+        for i, fig in enumerate(figs):
+            pf = os.path.join(plot_dir, f"_plot_{i}.png")
+            fig.savefig(pf, dpi=120, bbox_inches="tight", facecolor="white", edgecolor="none")
+            if os.path.isfile(pf):
+                with open(pf, "rb") as img_f:
+                    b64 = base64.b64encode(img_f.read()).decode("utf-8")
+                    images.append(b64)
+                try:
+                    os.unlink(pf)
+                except Exception:
+                    pass
+    except Exception as e:
+        sys.stderr.write(f"Plot capture error: {str(e)}\n")
+    finally:
+        try:
+            plt.close("all")
+            matplotlib.rcdefaults()
+            # Restore Agg backend since rcdefaults might reset it
+            matplotlib.use("Agg")
+        except Exception:
+            pass
+    return images
+
+def execute_code(code, plot_dir):
+    stdout_capture = io.StringIO()
+    stderr_capture = io.StringIO()
+    orig_stdout = sys.stdout
+    orig_stderr = sys.stderr
+    
+    sys.stdout = stdout_capture
+    sys.stderr = stderr_capture
+    
+    # Establish a controlled namespace with pre-imported libraries for convenience
+    safe_globals = {
+        "__builtins__": __builtins__,
+        "np": np,
+        "plt": plt,
+        "qiskit": qiskit,
+        "QuantumCircuit": QuantumCircuit,
+        "qml": qml,
+        "cirq": cirq,
+    }
+    safe_locals = {}
+    
+    success = True
+    try:
+        # We override plt.show inside the execution to be a no-op
+        if plt is not None:
+            plt.show = lambda *args, **kwargs: None
+            
+        exec(code, safe_globals, safe_locals)
+    except Exception:
+        sys.stderr.write(traceback.format_exc())
+        success = False
+    finally:
+        sys.stdout = orig_stdout
+        sys.stderr = orig_stderr
+        
+    captured_stdout = stdout_capture.getvalue()
+    captured_stderr = stderr_capture.getvalue()
+    
+    # Capture any plots generated
+    images = save_plots(plot_dir)
+    
+    return {
+        "stdout": captured_stdout,
+        "stderr": captured_stderr,
+        "success": success,
+        "images": images
+    }
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: executor_worker.py <port>", file=sys.stderr)
+        sys.exit(1)
+        
+    port = int(sys.argv[1])
+    authkey = b"quantum_codebook_secret"
+    
+    try:
+        conn = Client(('127.0.0.1', port), authkey=authkey)
+    except Exception as e:
+        print(f"Failed to connect to pool manager: {e}", file=sys.stderr)
+        sys.exit(1)
+        
+    while True:
+        try:
+            msg = conn.recv()
+            if msg == "ping":
+                conn.send("pong")
+                continue
+            if msg == "close":
+                break
+                
+            code = msg.get("code", "")
+            plot_dir = msg.get("plot_dir", ".")
+            
+            result = execute_code(code, plot_dir)
+            conn.send(result)
+        except EOFError:
+            break
+        except Exception as e:
+            try:
+                conn.send({
+                    "stdout": "",
+                    "stderr": f"Worker internal error: {str(e)}",
+                    "success": False,
+                    "images": []
+                })
+            except Exception:
+                break
+            break
+
+if __name__ == "__main__":
+    main()

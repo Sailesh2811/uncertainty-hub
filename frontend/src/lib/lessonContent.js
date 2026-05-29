@@ -468,12 +468,35 @@ function renderBasicCodes(codes) {
   }).filter(Boolean).join('\n\n')
 }
 
-function renderGenericSection(data, level = 3) {
+function renderGenericSection(data, level = 3, keyName = '') {
   if (!data) return ''
   if (typeof data === 'string') return renderParagraph(data)
   if (Array.isArray(data)) {
     // If it's an array of strings, render a list
     if (data.every(item => typeof item === 'string')) return renderList(data)
+
+    // Check if we should render this array of objects as a table
+    const lowerKey = keyName.toLowerCase()
+    const isTableCandidate =
+      lowerKey.includes('timeline') ||
+      lowerKey.includes('comparison') ||
+      lowerKey.includes('difference') ||
+      lowerKey.includes('misconception') ||
+      lowerKey.includes('versus') ||
+      lowerKey.includes('vs') ||
+      lowerKey.includes('table') ||
+      lowerKey.includes('companies') ||
+      lowerKey.includes('platforms')
+
+    if (isTableCandidate && data.every(item => item && typeof item === 'object' && !Array.isArray(item))) {
+      // Exclude objects that have equations or complex structures
+      const hasComplexity = data.some(item => item.equation_latex || item.latex || item.equation || item.circuit)
+      if (!hasComplexity) {
+        const tableText = renderObjectTable(data)
+        if (tableText) return tableText
+      }
+    }
+
     // If it's an array of objects (like common_misconceptions)
     return data.map(item => {
       if (typeof item === 'string') return `- ${escapeMdxText(item)}`
@@ -537,7 +560,7 @@ function renderGenericSection(data, level = 3) {
         return renderFormula(value, data.title)
       }
       const heading = '#'.repeat(Math.min(level, 6)) + ' ' + formatLabel(key)
-      return joinSource([heading, renderGenericSection(value, level + 1)])
+      return joinSource([heading, renderGenericSection(value, level + 1, key)])
     }).filter(Boolean).join('\n\n')
   }
   return String(data)
@@ -599,6 +622,12 @@ function renderResearchLesson(lesson) {
     ['logical_qubits', 'Logical Qubits'],
     ['fault_tolerant_operations', 'Fault-Tolerant Operations'],
     ['threshold_theorem_and_scaling', 'Threshold Theorem and Scaling'],
+    ['topological_phases_of_matter', 'Topological Phases of Matter'],
+    ['anyons', 'Anyons and Exchange Statistics'],
+    ['majorana_zero_modes', 'Majorana Zero Modes'],
+    ['braiding_computation', 'Braiding-Based Quantum Computation'],
+    ['major_concepts', 'Major Concepts'],
+    ['comparison_with_gate_model', 'Comparison with Gate-Based Quantum Computing'],
     ['hardware_requirements', 'Hardware Requirements'],
     ['electronic_structure_problem', 'Electronic Structure Problem'],
     ['molecular_representation', 'Molecular Representation'],
@@ -611,17 +640,21 @@ function renderResearchLesson(lesson) {
     ['molecular_encoding', 'Fermion-to-Qubit Mapping'],
     ['benchmark_molecules', 'Benchmark Molecules'],
     ['quantum_algorithms', 'Quantum Algorithms'],
+    ['popular_algorithms', 'Popular Algorithms'],
     ['ansatz_design', 'Ansatz Design'],
     ['hardware_constraints', 'Hardware Constraints'],
+    ['hardware_considerations', 'Hardware Considerations'],
     ['comparison_with_classical_networks', 'Classical vs Quantum Networks'],
     ['nisq_vs_fault_tolerant_chemistry', 'NISQ vs Fault-Tolerant Chemistry'],
     ['measurement_challenges', 'Measurement Challenges'],
+    ['optimization_challenges', 'Optimization Challenges'],
     ['error_mitigation', 'Error Mitigation'],
     ['applications', 'Applications'],
     ['industry_ecosystem', 'Industry Ecosystem'],
     ['industry_relevance', 'Industry Relevance'],
     ['advantages', 'Advantages'],
     ['limitations', 'Limitations'],
+    ['challenges', 'Challenges'],
     ['research_frontiers', 'Research Frontiers'],
     ['research_directions', 'Research Directions'],
     ['quantum_advantage_debate', 'Quantum Advantage Debate'],
@@ -636,7 +669,7 @@ function renderResearchLesson(lesson) {
 
   fields.forEach(([field, title]) => {
     if (!lesson?.[field]) return
-    const rendered = renderGenericSection(lesson[field])
+    const rendered = renderGenericSection(lesson[field], 3, field)
     if (rendered) blocks.push(joinSource([`## ${title}`, rendered]))
   })
 
