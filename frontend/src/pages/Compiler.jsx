@@ -8,6 +8,7 @@ import AuthModal from '../components/AuthModal'
 
 const TEMPLATES = [
   {
+    sdk: 'qiskit',
     label: 'Hello Quantum World',
     code: `from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -38,6 +39,179 @@ plot_histogram(counts, title="Bell State Measurements")
 `,
   },
   {
+    sdk: 'cirq',
+    label: 'Bell State',
+    code: `import cirq
+
+# Create a Bell state circuit in Cirq
+q0, q1 = cirq.LineQubit.range(2)
+circuit = cirq.Circuit(
+    cirq.H(q0),
+    cirq.CNOT(q0, q1),
+    cirq.measure(q0, q1, key='m'),
+)
+
+print("Cirq Bell State Circuit:")
+print(circuit)
+
+# Simulate measurements
+simulator = cirq.Simulator()
+result = simulator.run(circuit, repetitions=1024)
+histogram = result.histogram(key='m')
+
+states = ["00", "01", "10", "11"]
+counts = {state: histogram.get(int(state, 2), 0) for state in states}
+
+print("\\nBell State Results:")
+for state, count in counts.items():
+    bar = "#" * int(count / 1024 * 36)
+    print(f"  |{state}> : {count:4d} shots  {bar}")
+`,
+  },
+  {
+    sdk: 'cirq',
+    label: 'Superposition',
+    code: `import cirq
+
+# Put a single qubit into superposition in Cirq
+q = cirq.LineQubit(0)
+circuit = cirq.Circuit(
+    cirq.H(q),
+    cirq.measure(q, key='m'),
+)
+
+print("Cirq Superposition Circuit:")
+print(circuit)
+
+simulator = cirq.Simulator()
+result = simulator.run(circuit, repetitions=1000)
+histogram = result.histogram(key='m')
+
+print("\\nSuperposition measurement:")
+for state in [0, 1]:
+    count = histogram.get(state, 0)
+    bar = "#" * int(count / 1000 * 36)
+    print(f"  |{state}> : {count:4d} shots  {bar}")
+print("\\nExpected: roughly 50/50 split between |0> and |1>")
+`,
+  },
+  {
+    sdk: 'cirq',
+    label: 'GHZ State (3 qubits)',
+    code: `import cirq
+
+# GHZ state: maximally entangled 3-qubit state in Cirq
+q0, q1, q2 = cirq.LineQubit.range(3)
+circuit = cirq.Circuit(
+    cirq.H(q0),
+    cirq.CNOT(q0, q1),
+    cirq.CNOT(q1, q2),
+    cirq.measure(q0, q1, q2, key='m'),
+)
+
+print("Cirq GHZ Circuit:")
+print(circuit)
+
+simulator = cirq.Simulator()
+result = simulator.run(circuit, repetitions=1024)
+histogram = result.histogram(key='m')
+
+states = ["000", "001", "010", "011", "100", "101", "110", "111"]
+counts = {state: histogram.get(int(state, 2), 0) for state in states}
+
+print("\\nGHZ State Results:")
+print("Expected: mostly |000> and |111>\\n")
+for state, count in counts.items():
+    if count:
+        bar = "#" * int(count / 1024 * 36)
+        print(f"  |{state}> : {count:4d} shots  {bar}")
+`,
+  },
+  {
+    sdk: 'pennylane',
+    label: 'Bell State',
+    code: `import pennylane as qml
+
+# Create a Bell state QNode in PennyLane
+dev = qml.device("default.qubit", wires=2)
+
+@qml.qnode(dev)
+def bell_state():
+    qml.Hadamard(wires=0)
+    qml.CNOT(wires=[0, 1])
+    return qml.probs(wires=[0, 1])
+
+probs = bell_state()
+states = ["00", "01", "10", "11"]
+counts = {state: int(round(prob * 1024)) for state, prob in zip(states, probs)}
+
+print("PennyLane Bell State Circuit:")
+print(qml.draw(bell_state)())
+
+print("\\nBell State Results:")
+for state, count in counts.items():
+    bar = "#" * int(count / 1024 * 36)
+    print(f"  |{state}> : {count:4d} shots  {bar}")
+`,
+  },
+  {
+    sdk: 'pennylane',
+    label: 'Superposition',
+    code: `import pennylane as qml
+
+# Put a single qubit into superposition in PennyLane
+dev = qml.device("default.qubit", wires=1)
+
+@qml.qnode(dev)
+def superposition():
+    qml.Hadamard(wires=0)
+    return qml.probs(wires=0)
+
+probs = superposition()
+counts = [int(round(prob * 1000)) for prob in probs]
+
+print("PennyLane Superposition Circuit:")
+print(qml.draw(superposition)())
+
+print("\\nSuperposition measurement:")
+for state, count in enumerate(counts):
+    bar = "#" * int(count / 1000 * 36)
+    print(f"  |{state}> : {count:4d} shots  {bar}")
+print("\\nExpected: roughly 50/50 split between |0> and |1>")
+`,
+  },
+  {
+    sdk: 'pennylane',
+    label: 'GHZ State (3 qubits)',
+    code: `import pennylane as qml
+
+# GHZ state: maximally entangled 3-qubit state in PennyLane
+dev = qml.device("default.qubit", wires=3)
+
+@qml.qnode(dev)
+def ghz_state():
+    qml.Hadamard(wires=0)
+    qml.CNOT(wires=[0, 1])
+    qml.CNOT(wires=[1, 2])
+    return qml.probs(wires=[0, 1, 2])
+
+probs = ghz_state()
+states = ["000", "001", "010", "011", "100", "101", "110", "111"]
+counts = {state: int(round(prob * 1024)) for state, prob in zip(states, probs)}
+
+print("PennyLane GHZ Circuit:")
+print(qml.draw(ghz_state)())
+
+print("\\nGHZ State Results:")
+print("Expected: mostly |000> and |111>\\n")
+for state, count in counts.items():
+    if count:
+        bar = "#" * int(count / 1024 * 36)
+        print(f"  |{state}> : {count:4d} shots  {bar}")
+`,
+  },
+  {
+    sdk: 'qiskit',
     label: 'Superposition',
     code: `from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -68,6 +242,7 @@ plot_histogram(counts, title="Superposition Measurement")
 `,
   },
   {
+    sdk: 'qiskit',
     label: 'GHZ State (3 qubits)',
     code: `from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -101,6 +276,7 @@ plot_histogram(counts, title="GHZ State Measurements")
 `,
   },
   {
+    sdk: 'qiskit',
     label: "Grover's Search (2 qubits)",
     code: `from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -144,6 +320,7 @@ plot_histogram(counts, title="Grover's Search - |11> Amplified")
 `,
   },
   {
+    sdk: 'qiskit',
     label: 'Quantum Teleportation',
     code: `from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -191,6 +368,7 @@ plot_histogram(counts, title="Teleportation Results")
 `,
   },
   {
+    sdk: 'qiskit',
     label: 'Bloch Sphere Visualization',
     code: `from qiskit import QuantumCircuit
 from qiskit.quantum_info import Statevector
@@ -211,6 +389,7 @@ plot_bloch_multivector(state, title="Qubit States on Bloch Sphere")
 `,
   },
   {
+    sdk: 'qiskit',
     label: 'Gate Comparison',
     code: `from qiskit import QuantumCircuit
 import matplotlib.pyplot as plt
@@ -239,6 +418,7 @@ plt.tight_layout()
 `,
   },
   {
+    sdk: 'qiskit',
     label: 'Noise Simulation',
     code: `from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -278,52 +458,21 @@ plot_histogram(noisy_counts, ax=ax2, title="With 5% Depolarizing Noise")
 plt.tight_layout()
 `,
   },
-  {
-    label: 'Plain Python + NumPy',
-    code: `import numpy as np
-import matplotlib.pyplot as plt
-
-# Manually simulate quantum gates using linear algebra
-psi = np.array([1, 0], dtype=complex)  # |0>
-
-# Define gates
-H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
-X = np.array([[0, 1], [1, 0]])
-Z = np.array([[1, 0], [0, -1]])
-
-# Apply gates and track probabilities
-states = {"Initial |0>": psi.copy()}
-psi = H @ psi
-states["After H"] = psi.copy()
-psi = X @ psi
-states["After H+X"] = psi.copy()
-psi = Z @ psi
-states["After H+X+Z"] = psi.copy()
-
-# Print states
-for name, s in states.items():
-    p0, p1 = abs(s[0])**2, abs(s[1])**2
-    print(f"{name}: |0>={p0:.3f}, |1>={p1:.3f}")
-
-# Plot probability evolution
-fig, ax = plt.subplots(figsize=(10, 5))
-labels = list(states.keys())
-p0_vals = [abs(s[0])**2 for s in states.values()]
-p1_vals = [abs(s[1])**2 for s in states.values()]
-
-x = range(len(labels))
-ax.bar([i - 0.15 for i in x], p0_vals, 0.3, label='P(|0>)', color='#14B8A6')
-ax.bar([i + 0.15 for i in x], p1_vals, 0.3, label='P(|1>)', color='#FB923C')
-ax.set_xticks(x)
-ax.set_xticklabels(labels, rotation=15, ha='right')
-ax.set_ylabel('Probability')
-ax.set_title('Qubit State Evolution Through Gates')
-ax.legend()
-ax.set_ylim(0, 1.1)
-plt.tight_layout()
-`,
-  },
 ]
+
+const SDK_OPTIONS = [
+  { id: 'qiskit', label: 'Qiskit' },
+  { id: 'cirq', label: 'Cirq' },
+  { id: 'pennylane', label: 'PennyLane' },
+]
+
+function getTemplatesForSdk(sdk) {
+  return TEMPLATES.filter((template) => template.sdk === sdk)
+}
+
+function getDefaultTemplate(sdk) {
+  return getTemplatesForSdk(sdk)[0] || TEMPLATES[0]
+}
 
 function CompilerGate() {
   const [showAuth, setShowAuth] = useState(false)
@@ -336,7 +485,7 @@ function CompilerGate() {
         </div>
         <h2 className="lesson-locked-title">Sign in to use the Compiler</h2>
         <p className="lesson-locked-description">
-          The quantum code compiler requires a free account. Sign in to write and run Qiskit code.
+          The quantum code compiler requires a free account. Sign in to write and run Qiskit, Cirq, and PennyLane code.
         </p>
         <button className="btn-cta" onClick={() => setShowAuth(true)}>
           Sign in to continue
@@ -359,8 +508,9 @@ function CompilerGate() {
 
 export default function Compiler() {
   const user = getUser()
-  if (!canAccessCompiler(user)) return <CompilerGate />
+  const hasCompilerAccess = canAccessCompiler(user)
 
+  const [selectedSdk, setSelectedSdk] = useState('qiskit')
   const [code, setCode] = useState(TEMPLATES[0].code)
   const [output, setOutput] = useState('')
   const [error, setError] = useState('')
@@ -368,9 +518,12 @@ export default function Compiler() {
   const [running, setRunning] = useState(false)
   const [copied, setCopied] = useState(false)
   const [templateOpen, setTemplateOpen] = useState(false)
+  const [durationMs, setDurationMs] = useState(null)
   const editorRef = useRef(null)
   const templateRef = useRef(null)
   const runIdRef = useRef(0)
+  const sdkTemplates = getTemplatesForSdk(selectedSdk)
+  const selectedSdkLabel = SDK_OPTIONS.find((sdk) => sdk.id === selectedSdk)?.label || 'Qiskit'
 
   // Close dropdown on click-outside
   useEffect(() => {
@@ -401,6 +554,7 @@ export default function Compiler() {
     setOutput('')
     setError('')
     setImages([])
+    setDurationMs(null)
 
     try {
       const res = await axios.post('/api/execute', { code })
@@ -414,6 +568,7 @@ export default function Compiler() {
         setError(res.data.stderr || 'Execution failed')
       }
       setImages(res.data.images || [])
+      setDurationMs(typeof res.data.duration_ms === 'number' ? res.data.duration_ms : null)
     } catch (err) {
       if (runIdRef.current !== thisRunId) return
       if (err.code === 'ERR_NETWORK') {
@@ -423,23 +578,38 @@ export default function Compiler() {
       } else {
         setError(err.response?.data?.detail || `Server error (${err.response?.status || 'unknown'})`)
       }
+      setDurationMs(null)
     } finally {
       if (runIdRef.current === thisRunId) setRunning(false)
     }
   }, [code, running])
 
   function resetCode() {
-    setCode(TEMPLATES[0].code)
+    setCode(getDefaultTemplate(selectedSdk).code)
     setOutput('')
     setError('')
     setImages([])
+    setDurationMs(null)
+  }
+
+  function clearRunState() {
+    setOutput('')
+    setError('')
+    setImages([])
+    setDurationMs(null)
+  }
+
+  function selectSdk(sdk) {
+    if (sdk === selectedSdk) return
+    setSelectedSdk(sdk)
+    setCode(getDefaultTemplate(sdk).code)
+    setTemplateOpen(false)
+    clearRunState()
   }
 
   function loadTemplate(template) {
     setCode(template.code)
-    setOutput('')
-    setError('')
-    setImages([])
+    clearRunState()
     setTemplateOpen(false)
   }
 
@@ -457,11 +627,27 @@ export default function Compiler() {
     )
   }
 
+  if (!hasCompilerAccess) return <CompilerGate />
+
   return (
     <div className="compiler-page">
       {/* Toolbar */}
       <div className="compiler-toolbar">
         <div className="compiler-toolbar-left">
+          <div className="compiler-sdk-tabs" aria-label="Choose quantum SDK">
+            {SDK_OPTIONS.map((sdk) => (
+              <button
+                key={sdk.id}
+                className={`compiler-sdk-tab${selectedSdk === sdk.id ? ' is-active' : ''}`}
+                type="button"
+                onClick={() => selectSdk(sdk.id)}
+                aria-pressed={selectedSdk === sdk.id}
+              >
+                {sdk.label}
+              </button>
+            ))}
+          </div>
+
           <button
             className="compiler-run-btn"
             onClick={runCode}
@@ -492,8 +678,8 @@ export default function Compiler() {
             </button>
             {templateOpen && (
               <div className="compiler-template-dropdown" role="menu">
-                {TEMPLATES.map((t, i) => (
-                  <button key={i} className="compiler-template-item" role="menuitem" onClick={() => loadTemplate(t)}>
+                {sdkTemplates.map((t) => (
+                  <button key={`${t.sdk}-${t.label}`} className="compiler-template-item" role="menuitem" onClick={() => loadTemplate(t)}>
                     {t.label}
                   </button>
                 ))}
@@ -512,7 +698,7 @@ export default function Compiler() {
         {/* Editor (left) */}
         <div className="compiler-editor-pane">
           <div className="compiler-pane-header">
-            <span className="compiler-pane-label">Python / Qiskit</span>
+            <span className="compiler-pane-label">{selectedSdkLabel}</span>
           </div>
           <Editor
             height="100%"
@@ -540,11 +726,16 @@ export default function Compiler() {
         <div className="compiler-output-pane">
           <div className="compiler-pane-header">
             <span className="compiler-pane-label">Output</span>
-            {(output || error || images.length > 0) && (
-              <button className="compiler-copy-btn" onClick={copyOutput} aria-label="Copy output to clipboard">
-                {copied ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
-              </button>
-            )}
+            <div className="compiler-output-actions">
+              {durationMs !== null && (
+                <span className="compiler-runtime">{(durationMs / 1000).toFixed(2)}s</span>
+              )}
+              {(output || error || images.length > 0) && (
+                <button className="compiler-copy-btn" onClick={copyOutput} aria-label="Copy output to clipboard">
+                  {copied ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
+                </button>
+              )}
+            </div>
           </div>
           <div className="compiler-output-body">
             {!output && !error && !running && images.length === 0 && (

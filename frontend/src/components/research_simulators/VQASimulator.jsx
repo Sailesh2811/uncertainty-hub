@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, Play, RotateCcw, Settings2, Shuffle, SlidersHorizontal } from 'lucide-react'
+import { Activity, BrainCircuit, Gauge, Play, RotateCcw, Settings2, Shuffle, SlidersHorizontal } from 'lucide-react'
 import MathText from '../MathText'
 import CircuitRenderer from '../CircuitRenderer'
 import { generateAnsatz, getExpectedParamCount } from './vqa/ansatzGenerator'
@@ -16,13 +16,15 @@ function MetricCard({ label, value, tone = 'default' }) {
   )
 }
 
-function LabCard({ icon: Icon, eyebrow, title, tone = 'default', action, children }) {
+function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
+  const IconComponent = icon
+
   return (
     <section className="vqa-lab-card" data-tone={tone}>
       <div className="vqa-lab-card-header">
         <div className="vqa-lab-card-heading">
           <div className="vqa-lab-card-icon">
-            <Icon size={18} />
+            <IconComponent size={18} />
           </div>
           <div>
             {eyebrow && <p className="vqa-lab-card-eyebrow">{eyebrow}</p>}
@@ -39,6 +41,13 @@ function LabCard({ icon: Icon, eyebrow, title, tone = 'default', action, childre
 function formatCost(value) {
   return Number.isFinite(value) ? value.toFixed(4) : '—'
 }
+
+const workflowSteps = [
+  { label: 'Prepare', detail: 'Build a parameterized ansatz' },
+  { label: 'Measure', detail: 'Estimate the Hamiltonian cost' },
+  { label: 'Optimize', detail: 'Update angles classically' },
+  { label: 'Repeat', detail: 'Track convergence over time' },
+]
 
 export default function VQASimulator() {
   const [numQubits, setNumQubits] = useState(2)
@@ -181,11 +190,11 @@ export default function VQASimulator() {
   return (
     <div className="vqa-lab-shell">
       <div className="section-heading">
-        <p className="section-eyebrow">Hybrid Optimization Workspace</p>
-        <h3 className="section-title">Tune the ansatz, then watch the classical loop respond</h3>
+        <p className="section-eyebrow">Interactive VQA Research Lab</p>
+        <h3 className="section-title">Configure the circuit, run the optimizer, inspect the result</h3>
         <p className="section-subtitle text-sm md:text-base">
-          This lab keeps the quantum circuit design, optimizer settings, convergence trace, and live circuit preview in one
-          balanced workspace so the full VQA feedback loop is easier to follow.
+          A variational quantum algorithm is a hybrid loop. Use the setup bench to build the experiment, then watch the
+          analysis bench update the cost trace, parameter register, and live ansatz circuit.
         </p>
       </div>
 
@@ -194,6 +203,21 @@ export default function VQASimulator() {
         <MetricCard label="Layers" value={depth} tone="quantum" />
         <MetricCard label="Parameters" value={params.length} tone="params" />
         <MetricCard label="Observable" value={hamiltonian} tone="optimizer" />
+      </div>
+
+      <div className="vqa-process-rail" aria-label="VQA workflow">
+        {workflowSteps.map((step, index) => (
+          <div
+            key={step.label}
+            className={`vqa-process-step${loopStatus !== 'idle' && index <= Math.min(iteration === 0 ? 0 : 3, 3) ? ' is-active' : ''}`}
+          >
+            <span className="vqa-process-index">{index + 1}</span>
+            <span className="vqa-process-copy">
+              <strong>{step.label}</strong>
+              <span>{step.detail}</span>
+            </span>
+          </div>
+        ))}
       </div>
 
       {errorMessage && (
@@ -207,7 +231,7 @@ export default function VQASimulator() {
 
       <div className="vqa-lab-grid">
         <div className="vqa-lab-stack">
-          <LabCard icon={SlidersHorizontal} eyebrow="Quantum Circuit" title="Ansatz Architecture" tone="quantum">
+          <LabCard icon={SlidersHorizontal} eyebrow="Step 1 - Quantum Circuit" title="Ansatz Architecture" tone="quantum">
             <div className="space-y-4">
               <div className="vqa-lab-field">
                 <label className="vqa-lab-field-label">Qubits (width): {numQubits}</label>
@@ -237,7 +261,7 @@ export default function VQASimulator() {
             </div>
           </LabCard>
 
-          <LabCard icon={Settings2} eyebrow="Classical Feedback" title="Optimizer Configuration" tone="optimizer">
+          <LabCard icon={Settings2} eyebrow="Step 2 - Classical Feedback" title="Optimizer Configuration" tone="optimizer">
             <div className="space-y-4">
               <div className="vqa-lab-field">
                 <label className="vqa-lab-field-label">Observable (Hamiltonian)</label>
@@ -290,7 +314,7 @@ export default function VQASimulator() {
 
           <LabCard
             icon={Activity}
-            eyebrow="Parameter Register"
+            eyebrow="Step 3 - Parameter Register"
             title="Live Ansatz Parameters"
             tone="params"
             action={(
@@ -324,9 +348,9 @@ export default function VQASimulator() {
 
         <div className="vqa-lab-stack">
           <LabCard
-            icon={Play}
-            eyebrow="Execution"
-            title="Optimization Snapshot"
+            icon={Gauge}
+            eyebrow="Step 4 - Execution"
+            title="Optimization Control Room"
             tone={statusTone}
             action={(
               <div className="vqa-lab-actions">
@@ -368,11 +392,11 @@ export default function VQASimulator() {
             </p>
           </LabCard>
 
-          <LabCard icon={Activity} eyebrow="Convergence" title="Cost Landscape Trace">
+          <LabCard icon={Activity} eyebrow="Step 5 - Convergence" title="Cost Landscape Trace">
             <VisualizationPanel history={costHistory} isOptimizing={isOptimizing} />
           </LabCard>
 
-          <LabCard icon={SlidersHorizontal} eyebrow="Quantum Preview" title="Live Ansatz Circuit">
+          <LabCard icon={BrainCircuit} eyebrow="Step 6 - Quantum Preview" title="Live Ansatz Circuit">
             <p className="vqa-lab-card-copy">
               This preview updates whenever the architecture or parameter vector changes, so you can inspect the circuit the
               optimizer is currently tuning.

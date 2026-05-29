@@ -232,7 +232,7 @@ export default function Lesson() {
                     subtitle={simSubtitle}
                     accentColor="var(--section-simulation)"
                   />
-                  <SimulationSection topic={id} simulation={data.simulation} theory={data.theory} />
+                  <SimulationSection topic={id} simulation={data.simulation} theory={data.theory} lesson={data} />
                 </Section.Shell>
               </div>
             )}

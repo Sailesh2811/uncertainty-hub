@@ -3,7 +3,10 @@
   "title": "Quantum Networking",
   "category": "quantum_computing",
   "level": "research",
+  "difficulty": "advanced",
   "estimated_read_time": "80 minutes",
+  "estimated_read_time_minutes": 80,
+  "header_intro": "Explore how quantum networks distribute entanglement, move unknown states through teleportation, and combine repeaters, quantum memories, and classical control into early quantum internet architectures.",
   "prerequisites": [
     "Linear Algebra",
     "Quantum States",
@@ -374,5 +377,10 @@
       "reality": "Quantum networks will likely complement classical infrastructure rather than replace it entirely."
     }
   ],
+  "simulation": {
+    "type": "research_simulator",
+    "section_title": "Quantum Networking Research Lab",
+    "section_subtitle": "Tune a quantum link, distribute entanglement, perform teleportation, and inspect how repeaters and loss shape network fidelity."
+  },
   "summary": "Quantum Networking is the field focused on transmitting and processing quantum information across distant systems using entanglement, superposition, and quantum measurement principles. Unlike classical networks that transmit bits, quantum networks distribute fragile quantum states whose behavior is governed by quantum mechanics.\n\nCore technologies such as entanglement distribution, quantum teleportation, quantum key distribution, and quantum repeaters form the foundation of secure quantum communication and future quantum internet infrastructure. Quantum networking also enables distributed quantum computing and networked quantum sensing systems.\n\nDespite enormous scientific and technological promise, major challenges remain including decoherence, photon loss, quantum memory limitations, synchronization, and large-scale infrastructure engineering. Nevertheless, quantum networking represents one of the most important long-term directions in quantum information science and may fundamentally transform communication, computation, and cybersecurity."
 }
