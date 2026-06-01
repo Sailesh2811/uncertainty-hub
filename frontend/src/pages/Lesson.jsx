@@ -96,8 +96,17 @@ export default function Lesson() {
     setData(null)
     axios
       .get(`/api/lessons/${id}`)
-      .then(res => setData(res.data))
-      .catch(() => setError('Could not load lesson. Make sure the backend is running.'))
+      .then(res => {
+        if (!res.data || typeof res.data !== 'object' || !res.data.title) {
+          setError('Lesson data is missing or malformed.')
+          return
+        }
+        setData(res.data)
+      })
+      .catch((err) => {
+        console.warn('[Lesson] fetch failed:', err)
+        setError('Could not load lesson. Make sure the backend is running.')
+      })
       .finally(() => setLoading(false))
   }, [id, hasAccess])
 
@@ -144,7 +153,25 @@ export default function Lesson() {
   const isResearch = data?.level === 'research'
   const hasSimulation = Boolean(data?.simulation)
   const hasQuiz = data?.quiz?.length > 0 && !isResearch
-  const hasOpenQuestions = data?.open_questions?.length > 0 && isResearch
+  const normalizeOpenQuestions = (raw) => {
+    if (!raw) return []
+    // flat array: [{question, importance}, ...]
+    if (Array.isArray(raw)) return raw
+    // object with .questions array: {section_type, questions: [...]}
+    if (Array.isArray(raw.questions)) return raw.questions
+    // object with .items array: {section_type, items: [...]}
+    if (Array.isArray(raw.items)) return raw.items.map(it => ({ question: it.question || it.prompt || it.title, importance: it.importance || it.hint || '' }))
+    return []
+  }
+
+  const openQuestions = isResearch
+    ? (normalizeOpenQuestions(data?.open_questions).length > 0
+        ? normalizeOpenQuestions(data?.open_questions)
+        : normalizeOpenQuestions(data?.thought_experiments).length > 0
+            ? normalizeOpenQuestions(data?.thought_experiments)
+            : [])
+    : []
+  const hasOpenQuestions = openQuestions.length > 0
   const hasWorkflow = Boolean(data?.workflow?.steps?.length)
   const summary = extractIntro(data)
   const simTitle = data?.simulation?.section_title
@@ -264,8 +291,8 @@ export default function Lesson() {
                   />
                   <div className="soft-panel about-mission-callout">
                     <ul className="open-questions-list">
-                      {data.open_questions.map((item, idx) => (
-                        <li key={idx} className="open-question-item">
+                      {openQuestions.map((item, idx) => (
+                        <li key={typeof item === 'string' ? item.slice(0, 40) : (item.question?.slice(0, 40) || idx)} className="open-question-item">
                           <span className="open-question-index">
                             {String(idx + 1).padStart(2, '0')}
                           </span>

@@ -627,6 +627,28 @@
   "section_title": "FTQC Protection Lab",
   "section_subtitle": "Inject errors into a surface-code-inspired patch, run syndrome cycles, and inspect how code distance and physical error rate shape logical reliability."
 },
+"open_questions": [
+  {
+    "question": "What physical error rate threshold is truly achievable across different qubit technologies at scale?",
+    "importance": "Theoretical thresholds assume idealized noise models — real hardware faces correlated errors, leakage, and crosstalk that may shift the effective threshold substantially."
+  },
+  {
+    "question": "Can classical decoding keep pace with syndrome cycle rates as processors grow to millions of qubits?",
+    "importance": "Decoder latency is a critical bottleneck: slow decoding causes error accumulation that can overwhelm the correction budget of even a well-engineered surface code."
+  },
+  {
+    "question": "Will magic state distillation remain the dominant approach for non-Clifford gates, or can fault-tolerant alternatives emerge?",
+    "importance": "T gate injection via magic states is enormously resource-intensive — finding cheaper pathways to universal fault-tolerant gates would dramatically reduce qubit overhead."
+  },
+  {
+    "question": "How does correlated noise violate standard error correction assumptions, and how do we correct for it?",
+    "importance": "Most QEC theory assumes independent errors, but real devices exhibit correlated failures that can cause code-distance scaling to break down unexpectedly."
+  },
+  {
+    "question": "What is the minimum number of physical qubits needed to run a practically useful fault-tolerant algorithm?",
+    "importance": "Estimates range from millions to tens of millions depending on algorithmic depth and code parameters — narrowing this range is central to FTQC hardware roadmaps."
+  }
+],
 "summary": {
   "id": "summary",
   "title": "Lesson Summary",

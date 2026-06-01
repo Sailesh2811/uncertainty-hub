@@ -509,6 +509,15 @@ function renderGenericSection(data, level = 3, keyName = '') {
           ])
         }
 
+        // Handle items with nested equation.latex (e.g. particle statistics)
+        if (item.equation?.latex) {
+          const eqParts = []
+          if (item.title) eqParts.push(`### ${escapeMdxText(item.title)}`)
+          if (item.description) eqParts.push(renderParagraph(item.description))
+          eqParts.push(renderFormula(item.equation.latex, item.equation.meaning || item.title))
+          return joinSource(eqParts)
+        }
+
         const titleKey = ['title', 'myth', 'question', 'topic'].find(k => item[k])
         const descKey = ['description', 'overview', 'reality', 'discussion', 'importance', 'effect', 'content'].find(k => item[k])
         if (titleKey && descKey) {
@@ -545,6 +554,23 @@ function renderGenericSection(data, level = 3, keyName = '') {
       'section_type',
       'status',
       'track',
+      // Suppress UI/metadata noise fields
+      'visual',
+      'interactive_hook',
+      'explanation_levels',
+      'ai_tutor_metadata',
+      'connections',
+      'learning_paths',
+      'knowledge_graph_links',
+      'knowledge_graph_extensions',
+      'glossary',
+      'references',
+      'interactive_modules',
+      'progression_metadata',
+      'lesson_completion',
+      'aliases',
+      'related_topics',
+      'tags',
     ])
 
     const entries = Object.entries(data)
@@ -597,6 +623,7 @@ function renderLearningObjectives(objectives) {
 
 function renderResearchLesson(lesson) {
   const blocks = []
+  const handledFields = new Set()
 
   const objectiveText = renderLearningObjectives(lesson?.learning_objectives)
   if (objectiveText) blocks.push(joinSource(['## Learning Objectives', objectiveText]))
@@ -605,11 +632,113 @@ function renderResearchLesson(lesson) {
     blocks.push(joinSource(['## Prerequisites', renderList(lesson.prerequisites)]))
   }
 
+  // ── Overview: content + why_it_matters callout + real_world_problem callout ──
+  if (lesson?.overview) {
+    handledFields.add('overview')
+    const ov = lesson.overview
+    const ovParts = []
+    const ovContent = typeof ov === 'string' ? ov : (ov.content || ov.description || '')
+    if (ovContent) ovParts.push(renderParagraph(ovContent))
+    if (typeof ov === 'object') {
+      if (ov.why_it_matters) ovParts.push(renderCallout('Why It Matters', escapeMdxText(String(ov.why_it_matters)), 'tip'))
+      if (ov.real_world_problem) ovParts.push(renderCallout('Real-World Problem', escapeMdxText(String(ov.real_world_problem)), 'note'))
+    }
+    if (ovParts.length > 0) blocks.push(joinSource(['## Overview', joinSource(ovParts)]))
+  }
+
+  // ── Motivation: overview + core_problem/proposed_solution as callouts ──
+  if (lesson?.motivation) {
+    handledFields.add('motivation')
+    const mot = lesson.motivation
+    const motParts = []
+    const motContent = typeof mot === 'string' ? mot : (mot.overview || mot.content || mot.description || '')
+    if (motContent) motParts.push(renderParagraph(motContent))
+    if (typeof mot === 'object') {
+      if (mot.core_problem?.description) {
+        motParts.push(renderCallout(mot.core_problem.title || 'Core Problem', escapeMdxText(mot.core_problem.description), 'warning'))
+      }
+      if (mot.proposed_solution?.description) {
+        motParts.push(renderCallout(mot.proposed_solution.title || 'Proposed Solution', escapeMdxText(mot.proposed_solution.description), 'tip'))
+      }
+    }
+    if (motParts.length > 0) blocks.push(joinSource(['## Motivation', joinSource(motParts)]))
+  }
+
+  // ── Anyons: overview + particle_statistics with equations + sub-types ──
+  if (lesson?.anyons) {
+    handledFields.add('anyons')
+    const anyons = lesson.anyons
+    const anyonParts = []
+    if (anyons.overview) anyonParts.push(renderParagraph(anyons.overview))
+    if (anyons.importance && typeof anyons.importance === 'string') {
+      anyonParts.push(renderCallout('Importance', escapeMdxText(anyons.importance), 'tip'))
+    }
+    if (Array.isArray(anyons.particle_statistics)) {
+      anyons.particle_statistics.forEach(stat => {
+        const statParts = [`### ${escapeMdxText(stat.title || '')}`]
+        if (stat.description) statParts.push(renderParagraph(stat.description))
+        if (stat.equation?.latex) statParts.push(renderFormula(stat.equation.latex, stat.equation.meaning))
+        anyonParts.push(joinSource(statParts))
+      })
+    }
+    ;['abelian_anyons', 'non_abelian_anyons'].forEach(key => {
+      const at = anyons[key]
+      if (!at) return
+      const atParts = [`### ${escapeMdxText(at.title || formatLabel(key))}`]
+      if (at.description) atParts.push(renderParagraph(at.description))
+      if (typeof at.importance === 'string') {
+        atParts.push(renderCallout('Why It Matters', escapeMdxText(at.importance), 'tip'))
+      } else if (Array.isArray(at.importance) && at.importance.length > 0) {
+        atParts.push(joinSource(['**Key properties:**', renderList(at.importance)]))
+      }
+      if (Array.isArray(at.limitations) && at.limitations.length > 0) {
+        atParts.push(joinSource(['**Limitations:**', renderList(at.limitations)]))
+      }
+      anyonParts.push(joinSource(atParts))
+    })
+    if (anyonParts.length > 0) blocks.push(joinSource(['## Anyons and Exchange Statistics', joinSource(anyonParts)]))
+  }
+
+  // ── Braiding computation: overview + numbered workflow steps ──
+  if (lesson?.braiding_computation) {
+    handledFields.add('braiding_computation')
+    const br = lesson.braiding_computation
+    const brParts = []
+    if (br.overview) brParts.push(renderParagraph(br.overview))
+    const steps = br.workflow?.steps || []
+    if (steps.length > 0) {
+      const stepLines = steps.map(s =>
+        `- **Step ${s.step_number}: ${escapeMdxText(s.title || '')}** — ${escapeMdxText(s.description || '')}`
+      )
+      brParts.push(joinSource(['### Computation Workflow', stepLines.join('\n')]))
+    }
+    if (brParts.length > 0) blocks.push(joinSource(['## Braiding-Based Quantum Computation', joinSource(brParts)]))
+  }
+
+  // ── Comparison with gate model: overview + 3-column table ──
+  if (lesson?.comparison_with_gate_model) {
+    handledFields.add('comparison_with_gate_model')
+    const comp = lesson.comparison_with_gate_model
+    const compParts = []
+    if (comp.overview) compParts.push(renderParagraph(comp.overview))
+    if (Array.isArray(comp.comparison_table) && comp.comparison_table.length > 0) {
+      const headers = ['Feature', 'Gate Model', 'Topological Model']
+      const sepRow = `| ${headers.map(() => '---').join(' | ')} |`
+      const rows = comp.comparison_table.map(row => {
+        const feat = escapeMdxText(String(row.feature || '')).replaceAll('|', '\\|')
+        const gate = escapeMdxText(String(row.gate_model || '')).replaceAll('|', '\\|')
+        const topo = escapeMdxText(String(row.topological_model || '')).replaceAll('|', '\\|')
+        return `| ${feat} | ${gate} | ${topo} |`
+      })
+      compParts.push([`| ${headers.join(' | ')} |`, sepRow, ...rows].join('\n'))
+    }
+    if (compParts.length > 0) blocks.push(joinSource(['## Comparison with Gate-Based Quantum Computing', joinSource(compParts)]))
+  }
+
+  // ── Generic fields ────────────────────────────────────────────────────────
   const fields = [
-    ['overview', 'Overview'],
     ['theory', 'Theory and Intuition'],
     ['historical_context', 'Historical Context'],
-    ['motivation', 'Motivation'],
     ['core_principles', 'Core Principles'],
     ['network_components', 'Network Components'],
     ['core_concepts', 'Core Concepts'],
@@ -623,11 +752,8 @@ function renderResearchLesson(lesson) {
     ['fault_tolerant_operations', 'Fault-Tolerant Operations'],
     ['threshold_theorem_and_scaling', 'Threshold Theorem and Scaling'],
     ['topological_phases_of_matter', 'Topological Phases of Matter'],
-    ['anyons', 'Anyons and Exchange Statistics'],
     ['majorana_zero_modes', 'Majorana Zero Modes'],
-    ['braiding_computation', 'Braiding-Based Quantum Computation'],
     ['major_concepts', 'Major Concepts'],
-    ['comparison_with_gate_model', 'Comparison with Gate-Based Quantum Computing'],
     ['hardware_requirements', 'Hardware Requirements'],
     ['electronic_structure_problem', 'Electronic Structure Problem'],
     ['molecular_representation', 'Molecular Representation'],
@@ -664,18 +790,30 @@ function renderResearchLesson(lesson) {
     ['training_process', 'Training Process'],
     ['optimization_methods', 'Optimization Methods'],
     ['common_misconceptions', 'Common Misconceptions'],
-    ['thought_experiments', 'Thought Experiments'],
   ]
 
   fields.forEach(([field, title]) => {
+    if (handledFields.has(field)) return
     if (!lesson?.[field]) return
     const rendered = renderGenericSection(lesson[field], 3, field)
     if (rendered) blocks.push(joinSource([`## ${title}`, rendered]))
   })
 
+  // ── Summary: content + key_takeaways bullet list ──────────────────────────
   if (lesson?.summary) {
-    const summaryText = renderParagraph(lesson.summary)
-    if (summaryText) blocks.push(renderCallout('Lesson Summary', summaryText, 'note'))
+    const sum = lesson.summary
+    if (typeof sum === 'string') {
+      const sumText = renderParagraph(sum)
+      if (sumText) blocks.push(renderCallout('Lesson Summary', sumText, 'note'))
+    } else if (typeof sum === 'object') {
+      const sumContent = sum.content || sum.overview || ''
+      const sumParts = []
+      if (sumContent) sumParts.push(renderParagraph(sumContent))
+      if (Array.isArray(sum.key_takeaways) && sum.key_takeaways.length > 0) {
+        sumParts.push(joinSource(['**Key Takeaways**', renderList(sum.key_takeaways)]))
+      }
+      if (sumParts.length > 0) blocks.push(renderCallout('Lesson Summary', joinSource(sumParts), 'note'))
+    }
   }
 
   return joinSource(blocks)

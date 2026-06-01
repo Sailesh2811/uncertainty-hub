@@ -59,7 +59,11 @@ export default function QuizSection({ quiz, lessonId }) {
   const [submitted, setSubmitted] = useState(false)
   const [score, setScore] = useState(null)
 
-  if (!quiz?.length) return null
+  if (!quiz?.length) return (
+    <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', padding: '8px 0' }}>
+      No quiz available for this lesson.
+    </p>
+  )
 
   const total = quiz.length
   const answeredCount = Object.keys(answers).length
@@ -143,7 +147,7 @@ export default function QuizSection({ quiz, lessonId }) {
           const incorrect = submitted && answered && sel !== q.answer
 
           return (
-            <span key={qi} className={progressBadgeClass(submitted, correct, incorrect, answered)}>
+            <span key={q.question} className={progressBadgeClass(submitted, correct, incorrect, answered)}>
               Q{qi + 1}
             </span>
           )
@@ -160,7 +164,7 @@ export default function QuizSection({ quiz, lessonId }) {
 
           return (
             <section
-              key={qi}
+              key={question.question}
               className={`soft-panel quiz-question${answered && !submitted ? ' is-active' : ''}`}
             >
               <div className="quiz-question-header">

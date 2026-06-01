@@ -1,13 +1,12 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, startTransition } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { MessageCircle } from 'lucide-react'
 import Sidebar from './Sidebar'
 import Header from './Header'
 import AuthModal from './AuthModal'
 import { getUser, signIn, signOut, checkSession, onAuthChange } from '../lib/auth.js'
-import brandLogo from '../assets/Qualium-AI-Logo.png'
+import brandLogo from '../assets/Qaulium-logo-nobg.png'
 
-const THEME_STORAGE_KEY = 'quantum-codebook-theme'
+const THEME_STORAGE_KEY = 'qlearn-theme'
 const MOBILE_BREAKPOINT = 768
 
 function getInitialTheme() {
@@ -36,13 +35,16 @@ function useIsMobile() {
 }
 
 export default function Layout() {
-  const [isFullscreen, setIsFullscreen] = useState(false)
   const [theme, setTheme] = useState(getInitialTheme)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [user, setUser] = useState(getUser)
   const [showAuth, setShowAuth] = useState(false)
   const isMobile = useIsMobile()
   const location = useLocation()
+
+  const isLearningPage = location.pathname === '/' ||
+    location.pathname.startsWith('/lesson/') ||
+    location.pathname.startsWith('/compiler')
 
   // Check for Supabase session on mount (handles Google OAuth redirect)
   useEffect(() => {
@@ -73,29 +75,10 @@ export default function Layout() {
 
   const toggleSidebar = useCallback(() => setSidebarOpen(prev => !prev), [])
 
-  // Close mobile sidebar on route change
+  // Close sidebar on route change or when switching to desktop
   useEffect(() => {
-    if (isMobile) setSidebarOpen(false)
+    startTransition(() => setSidebarOpen(false))
   }, [location.pathname, isMobile])
-
-  // Close mobile sidebar when switching to desktop
-  useEffect(() => {
-    if (!isMobile) setSidebarOpen(false)
-  }, [isMobile])
-
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {})
-      return
-    }
-    document.exitFullscreen().catch(() => {})
-  }
-
-  useEffect(() => {
-    const onFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
-    document.addEventListener('fullscreenchange', onFullscreenChange)
-    return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
-  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -123,10 +106,8 @@ export default function Layout() {
 
   return (
     <div className="app-shell-frame">
-      <div className={`app-shell-grid${isMobile ? ' is-mobile' : ''}`}>
+      <div className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!isLearningPage ? ' no-sidebar' : ''}`}>
         <Header
-          isFullscreen={isFullscreen}
-          onToggleFullscreen={toggleFullscreen}
           theme={theme}
           onToggleTheme={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
           isSidebarOpen={sidebarOpen}
@@ -136,15 +117,15 @@ export default function Layout() {
           onSignOut={handleSignOut}
         />
 
-        {/* Desktop sidebar — always visible, no toggle */}
-        {!isMobile && (
+        {/* Desktop sidebar — only on learning pages */}
+        {!isMobile && isLearningPage && (
           <aside className="app-shell-sidebar">
-            <Sidebar onRequireAuth={() => setShowAuth(true)} />
+            <Sidebar onNavigate={() => {}} onRequireAuth={() => setShowAuth(true)} />
           </aside>
         )}
 
-        {/* Mobile sidebar — overlay */}
-        {isMobile && sidebarOpen && (
+        {/* Mobile sidebar — overlay, only on learning pages */}
+        {isMobile && sidebarOpen && isLearningPage && (
           <>
             <div className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
             <aside className="mobile-sidebar">
@@ -159,10 +140,6 @@ export default function Layout() {
           </main>
         </section>
       </div>
-
-      <button className="chatbot-trigger" aria-label="Open Chatbot">
-        <MessageCircle />
-      </button>
 
       {showAuth && (
         <AuthModal onClose={() => setShowAuth(false)} onSignIn={handleSignIn} />
