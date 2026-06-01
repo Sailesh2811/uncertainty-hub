@@ -9,7 +9,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_8ruW5kbIVW8jlxteOdjBkA_M1kTFMkn'
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
-const STORAGE_KEY = 'quantum-codebook-user'
+const STORAGE_KEY = 'qlearn-user'
 
 /** Get stored user from localStorage */
 export function getUser() {

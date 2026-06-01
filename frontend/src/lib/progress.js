@@ -5,7 +5,7 @@
 
 import axios from 'axios'
 
-const STORAGE_KEY = 'quantum-codebook-progress'
+const STORAGE_KEY = 'qlearn-progress'
 
 // ── localStorage fallback ──
 
@@ -70,7 +70,7 @@ export async function submitQuizDB(userEmail, lessonId, score, total) {
       score,
       total,
     })
-  } catch { /* silent */ }
+  } catch (err) { console.warn('[progress] quiz sync failed:', err?.message) }
 }
 
 /** Get quiz scores from database */

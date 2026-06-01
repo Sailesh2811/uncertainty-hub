@@ -597,6 +597,28 @@
       "type": "research_paper"
     }
   ],
+  "open_questions": [
+    {
+      "question": "Can VQAs ever achieve provable quantum advantage over the best classical algorithms?",
+      "importance": "The question of whether VQAs provide genuine speedup or simply replicate classical capabilities remains unresolved and central to the field."
+    },
+    {
+      "question": "Is the barren plateau problem fundamentally solvable, or does it impose a hard limit on trainable circuit depth?",
+      "importance": "Barren plateaus cause gradient vanishing in large circuits, and it is unclear whether architectural fixes can fully overcome this without sacrificing expressibility."
+    },
+    {
+      "question": "How much quantum noise can VQAs tolerate before hybrid optimization becomes unreliable?",
+      "importance": "Understanding the noise threshold for practical VQA convergence is essential for determining when NISQ hardware becomes sufficient for real applications."
+    },
+    {
+      "question": "What is the right ansatz for a given problem, and can it be automatically discovered?",
+      "importance": "Adaptive and problem-inspired ansatz design is an open research challenge — poor circuit structure wastes resources and slows convergence significantly."
+    },
+    {
+      "question": "Will VQAs remain relevant as fault-tolerant quantum computers become available?",
+      "importance": "It is debated whether VQAs are a transitional paradigm tied to NISQ hardware or whether they encode useful inductive biases that remain valuable even for fault-tolerant systems."
+    }
+  ],
   "summary": {
     "id": "summary",
     "title": "Lesson Summary",

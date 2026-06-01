@@ -149,7 +149,7 @@ function LevelSection({ level }) {
           {level.papers.length === 0 ? (
             <p className="paper-topic-empty">Papers coming soon — check back later.</p>
           ) : (
-            level.papers.map((paper, i) => <PaperCard key={i} paper={paper} />)
+            level.papers.map((paper) => <PaperCard key={paper.title} paper={paper} />)
           )}
         </div>
       )}

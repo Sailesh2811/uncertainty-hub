@@ -1,14 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Maximize2, Menu, Minimize2, MoonStar, SunMedium, X, LogOut } from 'lucide-react'
+import { Bell, Menu, MoonStar, SunMedium, X, LogOut } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 import { LESSON_TITLES, findLessonContext } from '../lib/lessons.js'
-import brandLogo from '../assets/Qualium-AI-Logo.png'
+import brandIcon from '../assets/Qaulium-icon.png'
+import brandText from '../assets/Qaulium-text.png'
 
 const TABS = [
   { label: 'About Us', path: '/about' },
   { label: 'Learning', path: '/' },
-  { label: 'Papers', path: '/papers' },
+  { label: 'Research Papers', path: '/papers' },
 ]
 
 export function resolveHeaderState(pathname) {
@@ -85,8 +86,6 @@ function UserMenu({ user, onSignOut }) {
 }
 
 export default function Header({
-  isFullscreen,
-  onToggleFullscreen,
   theme,
   onToggleTheme,
   isSidebarOpen,
@@ -110,14 +109,11 @@ export default function Header({
         </button>
 
         <button className="app-topbar-brand-logo" onClick={() => navigate('/')}>
-          <img
-            src={brandLogo}
-            alt={BRAND_NAME}
-            className="app-topbar-brand-image"
-            style={{
-              filter: theme === 'dark' ? 'invert(0) brightness(1.5)' : 'invert(1) grayscale(1)',
-            }}
-          />
+          <img src={brandIcon} alt="" className="app-topbar-brand-icon" />
+          <div className="app-topbar-brand-copy">
+            <img src={brandText} alt={BRAND_NAME} className="app-topbar-brand-text" />
+            <span className="app-topbar-brand-tagline">QLearn · Quantum Learning Platform</span>
+          </div>
         </button>
       </div>
 
@@ -139,8 +135,8 @@ export default function Header({
             <button className="app-topbar-icon-button" onClick={onToggleTheme} aria-label="Toggle theme">
               {theme === 'dark' ? <MoonStar size={16} /> : <SunMedium size={16} />}
             </button>
-            <button className="app-topbar-icon-button" onClick={onToggleFullscreen} aria-label="Toggle fullscreen">
-              {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            <button className="app-topbar-icon-button" aria-label="Notifications" title="Notifications coming soon" style={{ opacity: 0.5, cursor: 'default' }}>
+              <Bell size={16} />
             </button>
           </div>
 
