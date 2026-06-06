@@ -47,6 +47,28 @@ function GateSequence({ operations = [] }) {
   )
 }
 
+function Timeline({ items = [] }) {
+  if (!Array.isArray(items) || items.length === 0) return null
+
+  return (
+    <div className="lesson-timeline">
+      {items.map((item, index) => (
+        <div className="lesson-timeline-item" key={`${item.year}-${index}`}>
+          <div className="lesson-timeline-rail">
+            <span className="lesson-timeline-dot" />
+            {index < items.length - 1 && <span className="lesson-timeline-line" />}
+          </div>
+          <div className="lesson-timeline-content">
+            {item.year && <span className="lesson-timeline-year">{item.year}</span>}
+            {item.event && <p className="lesson-timeline-event">{item.event}</p>}
+            {item.importance && <p className="lesson-timeline-importance">{item.importance}</p>}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Callout({ title, tone = 'note', children }) {
   return (
     <div className="lesson-callout" data-tone={tone}>
@@ -68,6 +90,7 @@ const mdxComponents = {
   Formula,
   GateSequence,
   Callout,
+  Timeline,
   table: TableWrapper,
   MathText,
 }

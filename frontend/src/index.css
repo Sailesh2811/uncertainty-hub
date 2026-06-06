@@ -743,12 +743,12 @@ body {
 .app-shell-content-scroll {
   height: 100%;
   overflow-y: auto;
-  padding: var(--space-lg) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
 }
 
 @media (min-width: 768px) {
   .app-shell-content-scroll {
-    padding: var(--page-padding-y) var(--page-padding-x);
+    padding: 20px var(--page-padding-x);
   }
 }
 
@@ -1345,18 +1345,18 @@ body {
 
 /* ── Lesson Page ── */
 .lesson-container {
-  max-width: 1440px;
+  max-width: 1560px;
   margin: 0 auto;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   padding: var(--space-lg) var(--space-md);
 }
 
 @media (min-width: 768px) {
   .lesson-container {
-    gap: var(--space-md);
-    padding: var(--page-padding-y) var(--space-xl);
+    gap: var(--space-sm);
+    padding: var(--page-padding-y) 0;
   }
 }
 
@@ -1421,6 +1421,28 @@ body {
   color: var(--text-secondary);
   line-height: 1.6;
   max-width: 680px;
+}
+
+/* ── Research lesson: compact intro ── */
+.lesson-container[data-level="research"] .lesson-page-header {
+  padding: var(--space-lg) var(--space-md);
+}
+@media (min-width: 768px) {
+  .lesson-container[data-level="research"] .lesson-page-header {
+    padding: var(--space-xl) var(--card-padding);
+  }
+}
+.lesson-container[data-level="research"] .lesson-page-badge {
+  margin-bottom: var(--space-md);
+}
+.lesson-container[data-level="research"] .lesson-page-title {
+  font-size: clamp(1.25rem, 3vw, 2.5rem);
+  margin-bottom: var(--space-md);
+}
+.lesson-container[data-level="research"] .lesson-page-summary {
+  font-size: 0.9375rem;
+  max-width: 620px;
+  line-height: 1.55;
 }
 
 /* ── Lesson Workflow Diagram ── */
@@ -1488,6 +1510,82 @@ body {
   color: var(--accent);
   opacity: 0.5;
   flex-shrink: 0;
+}
+
+/* ── Lesson Timeline ── */
+.lesson-timeline {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-md) 0;
+}
+
+.lesson-timeline-item {
+  display: flex;
+  gap: var(--space-md);
+  align-items: stretch;
+}
+
+.lesson-timeline-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.lesson-timeline-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-top: 6px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  flex-shrink: 0;
+}
+
+.lesson-timeline-line {
+  flex: 1;
+  width: 2px;
+  margin-top: 2px;
+  background: linear-gradient(to bottom, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent));
+  opacity: 0.45;
+}
+
+.lesson-timeline-content {
+  padding: 0 0 var(--space-lg) var(--space-xs);
+  min-width: 0;
+}
+
+.lesson-timeline-item:last-child .lesson-timeline-content {
+  padding-bottom: 0;
+}
+
+.lesson-timeline-year {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin-bottom: 4px;
+}
+
+.lesson-timeline-event {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.lesson-timeline-importance {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }
 
 /* ── Open Questions ── */
@@ -1702,7 +1800,7 @@ body {
 
 /* ══════════════════ RIGHT SIDEBAR (TOC) ══════════════════ */
 .app-shell-right-sidebar {
-  width: 160px;
+  width: 140px;
   flex-shrink: 0;
   display: none;
   /* acts as a spacer — actual TOC is fixed to viewport */
@@ -1713,7 +1811,7 @@ body {
 .toc-sticky-container {
   position: fixed;
   top: 102px;
-  width: 152px;
+  width: 136px;
   padding-left: var(--space-sm);
   border-left: 1px solid var(--border);
 }
@@ -3408,19 +3506,19 @@ a:focus-visible,
 .vqa-lab-shell {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-sm);
   width: 100%;
 }
 
 .vqa-lab-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-md);
+  gap: var(--space-sm);
 }
 
 .vqa-lab-metric {
   min-width: 0;
-  padding: var(--space-md);
+  padding: 10px var(--space-md);
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg-card);
@@ -3516,15 +3614,15 @@ a:focus-visible,
 
 .vqa-lab-grid {
   display: grid;
-  grid-template-columns: minmax(320px, 0.85fr) minmax(420px, 1.15fr);
-  gap: var(--space-lg);
+  grid-template-columns: minmax(280px, 1fr) minmax(300px, 1fr);
+  gap: var(--space-md);
   align-items: start;
 }
 
 .vqa-lab-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-sm);
   min-width: 0;
 }
 
@@ -3548,7 +3646,7 @@ a:focus-visible,
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
+  padding: 10px var(--space-md);
   border-bottom: 1px solid var(--rule);
   background: var(--surface-soft);
 }
@@ -3592,8 +3690,8 @@ a:focus-visible,
 .vqa-lab-card-body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-lg);
+  gap: var(--space-sm);
+  padding: var(--space-md);
 }
 
 .vqa-lab-card-copy {
@@ -3697,13 +3795,13 @@ a:focus-visible,
 
 .vqa-lab-status-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-sm);
 }
 
 .vqa-lab-status-tile {
   min-width: 0;
-  padding: var(--space-md);
+  padding: 10px var(--space-md);
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface-soft);
@@ -3769,6 +3867,13 @@ a:focus-visible,
   background: var(--diagram-canvas-bg);
 }
 
+.vqa-chart-frame svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: 180px;
+}
+
 .vqa-lab-circuit-wrap {
   min-height: 220px;
   padding: var(--space-md);
@@ -3827,14 +3932,14 @@ a:focus-visible,
 .qml-surface-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
+  gap: var(--space-sm);
 }
 
 .qml-split-card,
 .qml-boundary-card,
 .qml-micro-metric {
   min-width: 0;
-  padding: var(--space-md);
+  padding: 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface-soft);
@@ -3842,7 +3947,7 @@ a:focus-visible,
 
 .qml-split-label {
   display: block;
-  margin-bottom: var(--space-sm);
+  margin-bottom: 5px;
   color: var(--text-muted);
   font-size: 0.68rem;
   font-weight: 800;
@@ -3898,7 +4003,7 @@ a:focus-visible,
 
 .qml-boundary-stage {
   position: relative;
-  height: 220px;
+  height: 160px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
@@ -4025,6 +4130,13 @@ a:focus-visible,
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--diagram-canvas-bg);
+}
+
+.qml-trace-frame svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: 180px;
 }
 
 .qml-pipeline-grid {
@@ -4776,11 +4888,6 @@ a:focus-visible,
   .vqa-lab-metrics,
   .vqa-process-rail,
   .vqa-lab-status-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .vqa-lab-card-body,
-  .vqa-lab-card-header {
-    padding: var(--space-md);
+    grid-template-columns: 1fr 1fr;
   }
 }

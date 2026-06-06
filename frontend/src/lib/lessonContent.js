@@ -168,6 +168,49 @@ function renderObjectTable(records) {
   return [headerRow, separatorRow, ...rows].join('\n')
 }
 
+function renderOptimizerTable(items) {
+  if (!Array.isArray(items) || items.length === 0) return ''
+
+  const formatType = value => (value ? formatLabel(value) : '—')
+
+  const rows = items
+    .map(item => {
+      if (!item || typeof item !== 'object') return ''
+      const name = escapeMdxText(item.name || item.title || '').replaceAll('|', '\\|')
+      const approach = escapeMdxText(formatType(item.type)).replaceAll('|', '\\|')
+      const description = escapeMdxText(item.description || '').replaceAll('|', '\\|')
+      if (!name) return ''
+      return `| ${name} | ${approach} | ${description} |`
+    })
+    .filter(Boolean)
+
+  if (rows.length === 0) return ''
+
+  return [
+    '| Optimizer | Approach | Description |',
+    '| --- | --- | --- |',
+    ...rows,
+  ].join('\n')
+}
+
+function renderOptimizationMethods(section) {
+  if (!section || typeof section !== 'object') return ''
+
+  const parts = []
+  if (section.overview) {
+    const overviewText = renderParagraph(section.overview)
+    if (overviewText) parts.push(overviewText)
+  }
+
+  const gradientBased = renderOptimizerTable(section.gradient_based)
+  if (gradientBased) parts.push(joinSource(['### Gradient-Based Optimizers', gradientBased]))
+
+  const gradientFree = renderOptimizerTable(section.gradient_free)
+  if (gradientFree) parts.push(joinSource(['### Gradient-Free Optimizers', gradientFree]))
+
+  return joinSource(parts)
+}
+
 function renderIndustryBlock(section) {
   if (!section) return ''
 
@@ -621,6 +664,135 @@ function renderLearningObjectives(objectives) {
   return ''
 }
 
+// Top-level keys that must never be rendered as theory prose. These are either
+// pure metadata or sections rendered elsewhere (workflow diagram, open questions,
+// quizzes, simulators). Everything else is rendered so no content is silently lost.
+const SUPPRESSED_RESEARCH_KEYS = new Set([
+  'id', 'slug', 'title', 'short_title', 'category', 'subcategory', 'track', 'level',
+  'difficulty', 'version', 'language', 'status', 'last_updated',
+  'estimated_read_time_minutes', 'estimated_completion_time_minutes',
+  'estimated_study_time_minutes', 'estimated_prerequisite_level',
+  'tags', 'related_topics', 'aliases', 'knowledge_graph_links',
+  'knowledge_graph_extensions', 'learning_paths', 'glossary',
+  'progression_metadata', 'lesson_completion', 'ai_tutor_metadata',
+  'ai_tutor_metadata_simulation', 'interactive_modules', 'simulator_hooks',
+  'references', 'image', 'header_intro', 'navigation', 'simulation',
+  'workflow', 'simulation_workflow', 'open_questions', 'thought_experiments',
+  'thought_experiment', 'quiz_questions', 'assessment', 'mini_projects',
+  'learning_objectives', 'prerequisites', 'overview', 'motivation', 'summary',
+])
+
+function renderTimeline(timeline) {
+  if (!Array.isArray(timeline) || timeline.length === 0) return ''
+  const items = timeline
+    .map(entry => {
+      if (!entry || typeof entry !== 'object') return null
+      const year = entry.year !== undefined && entry.year !== null ? String(entry.year) : ''
+      const event = String(entry.event || entry.title || '')
+      const importance = entry.importance ? String(entry.importance) : ''
+      if (!year && !event) return null
+      return { year, event, importance }
+    })
+    .filter(Boolean)
+  if (items.length === 0) return ''
+  return `<Timeline items={${JSON.stringify(items)}} />`
+}
+
+function renderHistoricalContext(section) {
+  if (!section) return ''
+  if (typeof section === 'string') return renderParagraph(section)
+  const parts = []
+  const overview = section.overview
+  const overviewText = typeof overview === 'string'
+    ? renderParagraph(overview)
+    : renderParagraph(overview?.content || overview)
+  if (overviewText) parts.push(overviewText)
+  const timeline = renderTimeline(section.timeline)
+  if (timeline) parts.push(timeline)
+  return joinSource(parts)
+}
+
+// Renders a rich "components" array (VQA ansatz/cost/optimizer, QML encodings/models, etc.)
+// including nested methods, advantages, limitations and equations.
+function renderComponentItem(component, level = 3) {
+  if (!component || typeof component !== 'object') return ''
+  const heading = `${'#'.repeat(Math.min(level, 6))} ${escapeMdxText(component.title || component.name || 'Component')}`
+  const parts = [heading]
+
+  if (component.description) parts.push(renderParagraph(component.description))
+  if (component.overview) parts.push(renderParagraph(component.overview))
+  if (component.core_idea) parts.push(`**Core idea:** ${escapeMdxText(component.core_idea)}`)
+
+  if (component.equation?.latex) {
+    parts.push(renderFormula(component.equation.latex, component.equation.title))
+  }
+
+  const labeledLists = [
+    ['architecture', 'Architecture'],
+    ['components', 'Building Blocks'],
+    ['concepts', 'Key Concepts'],
+    ['tradeoffs', 'Tradeoffs'],
+    ['types', 'Types'],
+    ['advantages', 'Advantages'],
+    ['strengths', 'Strengths'],
+    ['applications', 'Applications'],
+    ['research_focus', 'Research Focus'],
+    ['examples', 'Examples'],
+    ['limitations', 'Limitations'],
+  ]
+  labeledLists.forEach(([key, label]) => {
+    if (Array.isArray(component[key]) && component[key].length > 0) {
+      parts.push(joinSource([`**${label}**`, renderList(component[key])]))
+    }
+  })
+
+  if (Array.isArray(component.optimizers) && component.optimizers.length > 0) {
+    const table = renderOptimizerTable(component.optimizers)
+    if (table) parts.push(table)
+  }
+
+  if (Array.isArray(component.methods) && component.methods.length > 0) {
+    const methodBlocks = component.methods.map(method => renderComponentItem(method, level + 1)).filter(Boolean)
+    if (methodBlocks.length > 0) parts.push(joinSource(methodBlocks))
+  }
+
+  if (typeof component.importance === 'string' && component.importance) {
+    parts.push(renderCallout('Why It Matters', escapeMdxText(component.importance), 'tip'))
+  }
+
+  return parts.filter(Boolean).join('\n\n')
+}
+
+function renderComponentsSection(components) {
+  if (!Array.isArray(components) || components.length === 0) return ''
+  return components.map(component => renderComponentItem(component, 3)).filter(Boolean).join('\n\n')
+}
+
+// Side-by-side comparison where each entry has a label + a list of characteristics
+// (e.g. FTQC vs NISQ). Renders a clean two-column table instead of a "Title" header.
+function renderParadigmComparison(section) {
+  if (!section || typeof section !== 'object') return ''
+  const parts = []
+  const overview = section.overview
+  const overviewText = typeof overview === 'string'
+    ? renderParagraph(overview)
+    : renderParagraph(overview?.content || overview)
+  if (overviewText) parts.push(overviewText)
+
+  if (Array.isArray(section.comparison) && section.comparison.length > 0) {
+    const rows = section.comparison.map(item => {
+      const name = escapeMdxText(item.title || item.name || '').replaceAll('|', '\\|')
+      const characteristics = Array.isArray(item.characteristics)
+        ? item.characteristics.map(value => escapeMdxText(String(value)).replaceAll('|', '\\|')).join('; ')
+        : escapeMdxText(String(item.characteristics || '')).replaceAll('|', '\\|')
+      return `| ${name} | ${characteristics} |`
+    })
+    parts.push(['| Paradigm | Characteristics |', '| --- | --- |', ...rows].join('\n'))
+  }
+
+  return joinSource(parts)
+}
+
 function renderResearchLesson(lesson) {
   const blocks = []
   const handledFields = new Set()
@@ -735,11 +907,14 @@ function renderResearchLesson(lesson) {
     if (compParts.length > 0) blocks.push(joinSource(['## Comparison with Gate-Based Quantum Computing', joinSource(compParts)]))
   }
 
+
   // ── Generic fields ────────────────────────────────────────────────────────
   const fields = [
     ['theory', 'Theory and Intuition'],
+    ['feynman_explanation', "Explain Like I'm Curious"],
     ['historical_context', 'Historical Context'],
     ['core_principles', 'Core Principles'],
+    ['components', 'Core Components'],
     ['network_components', 'Network Components'],
     ['core_concepts', 'Core Concepts'],
     ['quantum_teleportation', 'Quantum Teleportation'],
@@ -750,14 +925,20 @@ function renderResearchLesson(lesson) {
     ['quantum_error_correction', 'Quantum Error Correction'],
     ['logical_qubits', 'Logical Qubits'],
     ['fault_tolerant_operations', 'Fault-Tolerant Operations'],
+    ['surface_codes', 'Surface Codes'],
+    ['fault_tolerance_threshold', 'Fault Tolerance Threshold'],
+    ['threshold_theorem', 'Threshold Theorem'],
     ['threshold_theorem_and_scaling', 'Threshold Theorem and Scaling'],
+    ['resource_estimation', 'Resource Estimation'],
+    ['hardware_requirements', 'Hardware Requirements'],
+    ['comparison_with_nisq', 'FTQC vs NISQ Computing'],
     ['topological_phases_of_matter', 'Topological Phases of Matter'],
     ['majorana_zero_modes', 'Majorana Zero Modes'],
     ['major_concepts', 'Major Concepts'],
-    ['hardware_requirements', 'Hardware Requirements'],
     ['electronic_structure_problem', 'Electronic Structure Problem'],
     ['molecular_representation', 'Molecular Representation'],
     ['mathematical_foundation', 'Mathematical Foundation'],
+    ['optimization_methods', 'Optimization Methods'],
     ['classical_quantum_chemistry_methods', 'Classical Quantum Chemistry Methods'],
     ['born_oppenheimer_approximation', 'Born-Oppenheimer Approximation'],
     ['basis_sets', 'Basis Sets'],
@@ -788,15 +969,37 @@ function renderResearchLesson(lesson) {
     ['quantum_feature_spaces', 'Quantum Feature Spaces'],
     ['quantum_models', 'Quantum Models'],
     ['training_process', 'Training Process'],
-    ['optimization_methods', 'Optimization Methods'],
     ['common_misconceptions', 'Common Misconceptions'],
   ]
+
+  const renderResearchField = (field) => {
+    if (field === 'components') return renderComponentsSection(lesson[field])
+    if (field === 'historical_context') return renderHistoricalContext(lesson[field])
+    if (field === 'optimization_methods') return renderOptimizationMethods(lesson[field])
+    if (field === 'comparison_with_nisq') return renderParadigmComparison(lesson[field])
+    return renderGenericSection(lesson[field], 3, field)
+  }
 
   fields.forEach(([field, title]) => {
     if (handledFields.has(field)) return
     if (!lesson?.[field]) return
-    const rendered = renderGenericSection(lesson[field], 3, field)
+    handledFields.add(field)
+    const rendered = renderResearchField(field)
     if (rendered) blocks.push(joinSource([`## ${title}`, rendered]))
+  })
+
+  // ── Catch-all: render any remaining content-bearing section so nothing is dropped ──
+  Object.keys(lesson || {}).forEach(field => {
+    if (handledFields.has(field) || SUPPRESSED_RESEARCH_KEYS.has(field)) return
+    const value = lesson[field]
+    if (value === null || value === undefined || value === '') return
+    const rendered = renderGenericSection(value, 3, field)
+    if (!rendered) return
+    handledFields.add(field)
+    const sectionTitle = value && typeof value === 'object' && !Array.isArray(value) && value.title
+      ? String(value.title)
+      : formatLabel(field)
+    blocks.push(joinSource([`## ${escapeMdxText(sectionTitle)}`, rendered]))
   })
 
   // ── Summary: content + key_takeaways bullet list ──────────────────────────

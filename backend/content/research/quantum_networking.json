@@ -1,387 +1,935 @@
 {
   "id": "quantum_networking",
   "title": "Quantum Networking",
+  "short_title": "Quantum Networks",
   "category": "quantum_computing",
+  "subcategory": "quantum_communication",
   "level": "research",
   "difficulty": "advanced",
-  "estimated_read_time": "80 minutes",
   "estimated_read_time_minutes": 80,
-  "image": "/quantum-networking-hero.svg",
-  "header_intro": "Explore how quantum networks distribute entanglement, move unknown states through teleportation, and combine repeaters, quantum memories, and classical control into early quantum internet architectures.",
+  "version": "2.0",
+
+  "tags": [
+    "quantum networking",
+    "quantum communication",
+    "quantum internet",
+    "entanglement",
+    "quantum teleportation",
+    "quantum key distribution",
+    "quantum repeaters",
+    "distributed quantum computing",
+    "quantum cryptography",
+    "photonic quantum systems",
+    "quantum communication protocols",
+    "quantum internet architecture"
+  ],
+
+  "related_topics": [
+    "quantum_entanglement",
+    "quantum_teleportation",
+    "quantum_measurement",
+    "quantum_cryptography",
+    "quantum_key_distribution",
+    "photonic_quantum_computing",
+    "distributed_quantum_computing",
+    "quantum_error_correction",
+    "quantum_hardware",
+    "quantum_repeaters",
+    "quantum_internet",
+    "optical_quantum_systems"
+  ],
+
+  "estimated_prerequisite_level": "intermediate",
+
   "prerequisites": [
-    "Linear Algebra",
-    "Quantum States",
-    "Quantum Entanglement",
-    "Quantum Gates",
-    "Quantum Measurement",
-    "Quantum Teleportation",
-    "Quantum Communication Basics",
-    "Classical Networking Fundamentals",
-    "Optics and Photonics"
+    {
+      "id": "linear_algebra",
+      "title": "Linear Algebra"
+    },
+    {
+      "id": "quantum_states",
+      "title": "Quantum States"
+    },
+    {
+      "id": "quantum_entanglement",
+      "title": "Quantum Entanglement"
+    },
+    {
+      "id": "quantum_gates",
+      "title": "Quantum Gates"
+    },
+    {
+      "id": "quantum_measurement",
+      "title": "Quantum Measurement"
+    },
+    {
+      "id": "quantum_teleportation",
+      "title": "Quantum Teleportation"
+    },
+    {
+      "id": "quantum_communication_basics",
+      "title": "Quantum Communication Basics"
+    },
+    {
+      "id": "classical_networking_fundamentals",
+      "title": "Classical Networking Fundamentals"
+    },
+    {
+      "id": "optics_and_photonics",
+      "title": "Optics and Photonics"
+    }
   ],
+
   "learning_objectives": [
-    "Understand the principles of quantum communication",
-    "Study entanglement distribution and quantum teleportation",
-    "Analyze quantum networking architectures",
-    "Understand quantum repeaters and long-distance communication",
-    "Explore quantum internet concepts",
-    "Study quantum cryptographic protocols",
-    "Examine hardware challenges in quantum networking",
-    "Understand distributed quantum computing systems"
+    {
+      "id": "objective_1",
+      "description": "Understand the physical and mathematical principles underlying quantum communication."
+    },
+    {
+      "id": "objective_2",
+      "description": "Study entanglement distribution and quantum teleportation as foundational networking primitives."
+    },
+    {
+      "id": "objective_3",
+      "description": "Analyze architectures for quantum networking and future quantum internet systems."
+    },
+    {
+      "id": "objective_4",
+      "description": "Understand the role of quantum repeaters in long-distance communication."
+    },
+    {
+      "id": "objective_5",
+      "description": "Explore quantum cryptographic protocols including Quantum Key Distribution (QKD)."
+    },
+    {
+      "id": "objective_6",
+      "description": "Examine hardware constraints such as photon loss, decoherence, synchronization, and memory limitations."
+    },
+    {
+      "id": "objective_7",
+      "description": "Understand distributed quantum computing enabled through networked quantum systems."
+    },
+    {
+      "id": "objective_8",
+      "description": "Evaluate open research challenges and future directions toward scalable global quantum networks."
+    }
   ],
-  "theory": {
-    "introduction": "Quantum Networking is the field of quantum information science focused on transmitting, sharing, and processing quantum information across distant locations using quantum mechanical principles. Unlike classical communication networks that transfer binary information encoded as bits, quantum networks transfer qubits whose states may exist in superposition and entanglement.\n\nQuantum networking combines ideas from quantum mechanics, communication theory, photonics, computer networking, cryptography, and distributed computing. The field aims to create interconnected quantum systems capable of securely transmitting information, distributing entanglement, coordinating quantum processors, and eventually supporting a global quantum internet.\n\nOne of the defining features of quantum networking is the use of entanglement, a uniquely quantum phenomenon in which distant particles share correlations stronger than those allowed by classical physics. Entanglement enables protocols such as quantum teleportation and quantum key distribution, both of which form the foundation of quantum communication systems.\n\nQuantum networks differ fundamentally from classical networks because quantum information cannot be copied perfectly due to the no-cloning theorem. Additionally, quantum states collapse when measured, meaning communication protocols must carefully preserve coherence throughout transmission.\n\nThe ultimate long-term vision of quantum networking is the creation of a quantum internet: a large-scale global infrastructure capable of connecting quantum computers, quantum sensors, quantum memories, and communication systems. Such networks may enable secure communication, distributed quantum computation, ultra-precise sensing, and entirely new computational paradigms.\n\nQuantum networking is considered one of the most important long-term applications of quantum information science because it extends quantum capabilities beyond isolated quantum processors and allows multiple quantum systems to cooperate across large distances.",
-    "historical_context": {
-      "overview": "The foundations of quantum networking emerged from developments in quantum mechanics, information theory, and cryptography during the twentieth century.\n\nOne of the earliest breakthroughs came with the discovery of quantum key distribution protocols such as BB84, which demonstrated that quantum mechanics could provide fundamentally secure communication.\n\nLater, the development of quantum teleportation showed that unknown quantum states could be transferred between distant systems using entanglement and classical communication. This result established the conceptual basis for quantum communication networks.\n\nAs quantum computing evolved, researchers realized that networking quantum processors could dramatically expand computational capabilities. This led to the emergence of distributed quantum computing and quantum internet research.\n\nToday, governments, universities, and major technology companies actively investigate satellite quantum communication, photonic networking, quantum repeaters, and large-scale quantum internet architectures."
-    },
-    "motivation": {
-      "why_quantum_networking_matters": "Modern communication systems face growing challenges related to cybersecurity, scalability, distributed computation, and information integrity. Classical encryption methods rely heavily on computational assumptions that may eventually become vulnerable to advanced algorithms and large-scale quantum computers.\n\nQuantum networking introduces fundamentally new communication capabilities based on physical laws rather than computational difficulty. Quantum communication protocols can detect eavesdropping inherently because measurement disturbs quantum states.\n\nBeyond secure communication, quantum networking enables distributed quantum computation in which multiple quantum processors cooperate across networks. This may allow scalable computational architectures impossible using isolated quantum devices alone.\n\nQuantum sensor networks may also achieve unprecedented precision in navigation, astronomy, environmental monitoring, and scientific measurement."
-    },
-    "core_principles": {
-      "entanglement": {
-        "description": "Entanglement creates strong quantum correlations between distant particles. Measurements performed on one entangled particle influence correlations observed in another, regardless of spatial separation."
-      },
-      "superposition": {
-        "description": "Qubits transmitted through quantum networks may exist in superpositions of multiple states simultaneously."
-      },
-      "measurement_collapse": {
-        "description": "Quantum measurements collapse quantum states probabilistically, requiring communication protocols that preserve coherence carefully."
-      },
-      "no_cloning_theorem": {
-        "description": "Quantum information cannot be copied perfectly. This restriction fundamentally changes how quantum networks operate compared to classical communication systems."
-      }
-    }
+
+  "header_intro": "Explore how entanglement, quantum teleportation, and secure communication protocols form the foundation of the future quantum internet and distributed quantum computing systems.",
+
+  "overview": {
+    "id": "overview",
+    "title": "Introduction",
+    "difficulty": "advanced",
+    "content": "Quantum Networking is the field of quantum information science focused on transmitting, sharing, and processing quantum information across distant physical systems using quantum mechanical principles. Unlike classical communication networks that transfer deterministic binary information encoded as bits, quantum networks transfer qubits whose states may exist in superposition and entanglement.\n\nQuantum networking combines concepts from quantum mechanics, photonics, communication theory, cryptography, distributed computing, and network engineering in order to enable secure communication and distributed quantum processing. These systems aim to distribute entanglement, coordinate remote quantum processors, exchange fragile quantum states, and eventually support large-scale quantum internet infrastructure.\n\nOne of the defining properties of quantum networking is entanglement, a uniquely quantum resource that generates correlations between distant systems stronger than those permitted classically. Entanglement enables protocols such as quantum teleportation and quantum key distribution, both of which form the conceptual and practical basis of quantum communication.\n\nQuantum networks fundamentally differ from classical communication systems because quantum information cannot be perfectly copied due to the no-cloning theorem, and measurement irreversibly alters fragile quantum states. As a result, quantum communication protocols must preserve coherence while minimizing environmental noise and transmission loss.\n\nThe long-term vision of quantum networking is the development of a global quantum internet connecting quantum computers, quantum memories, sensors, communication devices, and cloud-based quantum processors. Such infrastructure may enable physically secure communication, distributed quantum computation, networked sensing, and entirely new computational paradigms impossible within isolated systems.\n\nQuantum networking is widely regarded as one of the most important long-term directions in quantum information science because it extends quantum capabilities beyond isolated processors and enables cooperation among distributed quantum systems."
   },
+
+  "historical_context": {
+    "id": "historical_context",
+    "title": "Historical Context",
+    "difficulty": "intermediate",
+    "overview": "The foundations of quantum networking emerged from advances in quantum mechanics, information theory, and cryptography during the twentieth century. Researchers gradually realized that quantum mechanics enables communication protocols with fundamentally different capabilities from classical systems.\n\nOne of the earliest breakthroughs came with the introduction of quantum key distribution protocols such as BB84, which demonstrated that quantum mechanics could provide physically secure communication resistant to eavesdropping.\n\nThe later development of quantum teleportation revealed that unknown quantum states could be transferred between distant systems using shared entanglement and classical communication. This discovery established one of the central mechanisms underlying quantum communication networks.\n\nAs quantum computing matured, researchers increasingly explored networking quantum processors to expand computational capabilities and support distributed quantum computation. These efforts eventually led to research into quantum repeaters, quantum internet architectures, and large-scale entanglement distribution.\n\nToday, governments, universities, and technology companies actively investigate satellite quantum communication, photonic quantum networks, distributed sensing, and scalable quantum internet infrastructure.",
+
+    "timeline": [
+      {
+        "year": 1984,
+        "event": "Development of the BB84 Quantum Key Distribution protocol"
+      },
+      {
+        "year": 1993,
+        "event": "Proposal of quantum teleportation protocol"
+      },
+      {
+        "year": 1998,
+        "event": "Early experimental demonstrations of quantum teleportation"
+      },
+      {
+        "year": 2000,
+        "event": "Emergence of quantum repeater research"
+      },
+      {
+        "year": 2016,
+        "event": "Launch of large-scale satellite quantum communication experiments"
+      },
+      {
+        "year": 2020,
+        "event": "Expansion of global quantum internet research initiatives"
+      }
+    ]
+  },
+  "core_principles": [
+    {
+      "id": "entanglement",
+      "title": "Entanglement",
+      "difficulty": "intermediate",
+      "description": "Entanglement creates strong quantum correlations between distant particles such that measurements performed on one system correlate with measurements on another system beyond classical expectations. In quantum networking, entanglement acts as a fundamental communication resource enabling teleportation, secure communication, and distributed quantum computation.",
+      "importance": "Entanglement forms the backbone of most quantum communication protocols and quantum internet architectures."
+    },
+    {
+      "id": "superposition",
+      "title": "Superposition",
+      "difficulty": "beginner",
+      "description": "Qubits transmitted through quantum communication channels may exist in superpositions of multiple computational basis states simultaneously. This property enables richer information encoding than classical binary systems and allows quantum networks to process fragile quantum information.",
+      "importance": "Superposition enables quantum state transmission and information encoding across quantum channels."
+    },
+    {
+      "id": "measurement_collapse",
+      "title": "Measurement Collapse",
+      "difficulty": "intermediate",
+      "description": "Quantum measurements probabilistically collapse quantum states into measurable outcomes. Because measurement irreversibly alters quantum information, communication protocols must preserve coherence and avoid unnecessary observations during transmission.",
+      "importance": "Measurement collapse determines how information can be extracted while preserving network integrity."
+    },
+    {
+      "id": "no_cloning_theorem",
+      "title": "No-Cloning Theorem",
+      "difficulty": "advanced",
+      "description": "The no-cloning theorem states that unknown quantum states cannot be copied perfectly. Unlike classical information systems where packets may be duplicated or cached freely, quantum networks must rely on entanglement distribution, teleportation, and repeater mechanisms instead of copying information.",
+      "importance": "The no-cloning theorem fundamentally changes network architecture and quantum communication protocol design."
+    },
+    {
+      "id": "quantum_coherence",
+      "title": "Quantum Coherence",
+      "difficulty": "advanced",
+      "description": "Quantum coherence refers to the preservation of phase relationships between quantum states. Maintaining coherence is critical for successful quantum communication because environmental interactions gradually destroy quantum information through decoherence.",
+      "importance": "Coherence preservation determines communication fidelity and practical transmission range."
+    },
+    {
+      "id": "quantum_interference",
+      "title": "Quantum Interference",
+      "difficulty": "advanced",
+      "description": "Quantum interference arises when probability amplitudes combine constructively or destructively. In networking systems, interference influences photonic communication channels, measurement statistics, and distributed protocol behavior.",
+      "importance": "Interference enables quantum communication effects that are impossible classically."
+    }
+  ],
+
   "network_components": {
-    "overview": "Quantum networks require specialized hardware components capable of generating, transmitting, storing, and measuring quantum information.",
-    "quantum_nodes": {
-      "description": "Quantum nodes are devices capable of processing or storing quantum information.",
-      "examples": [
-        "quantum computers",
-        "quantum memories",
-        "quantum sensors",
-        "single-photon processors"
-      ]
-    },
-    "quantum_channels": {
-      "description": "Quantum channels are physical media used to transmit quantum states between distant nodes.",
-      "examples": [
-        "optical fibers",
-        "free-space optical links",
-        "satellite communication channels"
-      ]
-    },
-    "quantum_memories": {
-      "description": "Quantum memories temporarily store quantum states while preserving coherence and entanglement."
-    },
-    "quantum_repeaters": {
-      "description": "Quantum repeaters extend communication distances by dividing channels into smaller entangled segments.",
-      "importance": [
-        "reduces photon loss",
-        "extends entanglement distribution",
-        "supports large-scale networks"
-      ]
-    }
-  },
-  "core_concepts": {
-    "entanglement_distribution": {
-      "description": "Entangled particles are distributed between distant nodes in order to establish quantum correlations across the network.",
-      "importance": "Entanglement serves as the fundamental resource for many quantum communication protocols."
-    },
-    "quantum_teleportation": {
-      "description": "Quantum teleportation transfers unknown quantum states using pre-shared entanglement and classical communication.",
-      "importance": "Teleportation enables quantum state transfer without physically moving the original particle."
-    },
-    "quantum_key_distribution": {
-      "description": "Quantum Key Distribution (QKD) generates cryptographic keys whose security is guaranteed by quantum mechanics.",
-      "advantage": "Any eavesdropping attempt disturbs the quantum system and becomes detectable."
-    },
-    "entanglement_swapping": {
-      "description": "Entanglement swapping creates entanglement between distant particles that have never interacted directly."
-    },
-    "quantum_repeater_operation": {
-      "description": "Quantum repeaters combine entanglement generation, purification, and swapping to extend communication distance."
-    }
-  },
-  "mathematical_foundation": {
-    "overview": "Quantum networking relies heavily on quantum state formalism, entanglement theory, tensor products, and measurement theory.",
-    "equations": {
-      "entangled_state": {
-        "equation": "|Φ+⟩ = (|00⟩ + |11⟩)/√2",
-        "description": "Bell states represent maximally entangled two-qubit systems commonly used in quantum communication."
+    "id": "network_components",
+    "title": "Network Components",
+    "difficulty": "intermediate",
+    "overview": "Quantum networks require specialized physical and computational components capable of generating, transmitting, storing, preserving, and measuring quantum information across distributed systems.",
+
+    "components": [
+      {
+        "id": "quantum_nodes",
+        "title": "Quantum Nodes",
+        "difficulty": "intermediate",
+        "description": "Quantum nodes are systems capable of storing, processing, or manipulating quantum information. These nodes may act as communication endpoints, distributed processors, or memory systems within a larger network.",
+        "examples": [
+          "quantum computers",
+          "quantum memories",
+          "quantum sensors",
+          "single-photon processors"
+        ],
+        "importance": "Quantum nodes form the computational and storage backbone of distributed quantum systems."
       },
-      "teleportation_process": {
-        "equation": "|ψ⟩ ⊗ |Φ+⟩",
-        "description": "Quantum teleportation combines unknown states with shared entangled states."
+      {
+        "id": "quantum_channels",
+        "title": "Quantum Channels",
+        "difficulty": "intermediate",
+        "description": "Quantum channels are physical transmission media used to move quantum states between distant nodes while minimizing noise and information loss.",
+        "examples": [
+          "optical fibers",
+          "free-space optical links",
+          "satellite communication channels"
+        ],
+        "importance": "Channels determine communication range, loss characteristics, and fidelity."
       },
-      "measurement_effect": {
-        "equation": "Measurement collapses the entangled system probabilistically",
-        "description": "Quantum measurement changes the global network state."
+      {
+        "id": "quantum_memories",
+        "title": "Quantum Memories",
+        "difficulty": "advanced",
+        "description": "Quantum memories temporarily store fragile quantum states while preserving coherence and entanglement. These systems are essential for synchronization and repeater architectures.",
+        "importance": "Quantum memories enable delayed operations, synchronization, and scalable networking."
+      },
+      {
+        "id": "single_photon_sources",
+        "title": "Single-Photon Sources",
+        "difficulty": "advanced",
+        "description": "Single-photon emitters generate photons used for secure communication, entanglement generation, and photonic quantum protocols.",
+        "importance": "Reliable photon generation is essential for quantum communication reliability."
+      },
+      {
+        "id": "single_photon_detectors",
+        "title": "Single-Photon Detectors",
+        "difficulty": "advanced",
+        "description": "Single-photon detectors measure incoming quantum states and enable state discrimination during communication protocols.",
+        "importance": "Detection accuracy directly impacts communication fidelity and cryptographic security."
+      },
+      {
+        "id": "quantum_repeaters",
+        "title": "Quantum Repeaters",
+        "difficulty": "advanced",
+        "description": "Quantum repeaters extend communication distances by dividing long transmission paths into smaller entangled segments and combining entanglement generation, purification, and swapping techniques.",
+        "importance": "Quantum repeaters are essential for scalable long-distance quantum communication.",
+        "functions": [
+          "reduce photon loss",
+          "extend entanglement distribution",
+          "support large-scale networking",
+          "improve communication fidelity"
+        ]
       }
-    },
-    "density_matrices": {
-      "description": "Mixed quantum states and noisy communication channels are often represented using density matrices."
-    },
-    "fidelity": {
-      "description": "Quantum fidelity measures similarity between transmitted and target quantum states."
-    }
+    ]
   },
-  "quantum_teleportation": {
-    "overview": "Quantum teleportation is one of the most important protocols in quantum networking.",
+
+  "core_concepts": [
+    {
+      "id": "entanglement_distribution",
+      "title": "Entanglement Distribution",
+      "difficulty": "intermediate",
+      "description": "Entangled quantum particles are distributed across distant network nodes in order to establish nonclassical correlations used for secure communication and teleportation protocols.",
+      "importance": "Entanglement serves as the primary resource enabling most quantum networking functionality."
+    },
+    {
+      "id": "quantum_teleportation",
+      "title": "Quantum Teleportation",
+      "difficulty": "intermediate",
+      "description": "Quantum teleportation transfers unknown quantum state information using pre-shared entanglement and classical communication without physically moving the original particle.",
+      "importance": "Teleportation enables state transfer between distant nodes and supports distributed quantum processing."
+    },
+    {
+      "id": "quantum_key_distribution",
+      "title": "Quantum Key Distribution",
+      "difficulty": "intermediate",
+      "description": "Quantum Key Distribution (QKD) generates cryptographic keys secured by the laws of quantum mechanics, where measurement disturbances reveal eavesdropping attempts.",
+      "importance": "QKD enables physically secure communication resistant to computational attacks."
+    },
+    {
+      "id": "entanglement_swapping",
+      "title": "Entanglement Swapping",
+      "difficulty": "advanced",
+      "description": "Entanglement swapping enables distant particles to become entangled without direct interaction, allowing longer communication chains and repeater functionality.",
+      "importance": "Entanglement swapping is essential for scalable quantum repeater networks."
+    },
+    {
+      "id": "entanglement_purification",
+      "title": "Entanglement Purification",
+      "difficulty": "advanced",
+      "description": "Entanglement purification improves noisy entangled states by probabilistically increasing fidelity using local operations and classical communication.",
+      "importance": "Purification helps compensate for transmission noise and decoherence."
+    },
+    {
+      "id": "quantum_repeater_operation",
+      "title": "Quantum Repeater Operation",
+      "difficulty": "advanced",
+      "description": "Quantum repeaters combine entanglement generation, purification, storage, and swapping to overcome communication loss and extend transmission range.",
+      "importance": "Repeaters are a foundational technology for global-scale quantum internet infrastructure."
+    }
+  ],
+
+  "workflow": {
+    "id": "workflow",
+    "title": "Quantum Communication Workflow",
+    "visualization_type": "cyclic_flow",
+    "difficulty": "intermediate",
+
     "steps": [
       {
-        "step": 1,
-        "title": "Prepare Entangled Pair",
-        "description": "Two distant parties share an entangled Bell pair."
+        "id": "step_1",
+        "step_number": 1,
+        "title": "Generate Quantum Resource",
+        "description": "Generate entangled particles or prepare quantum states for communication."
       },
       {
-        "step": 2,
-        "title": "Combine Unknown State",
-        "description": "The sender combines the unknown quantum state with one qubit of the entangled pair."
+        "id": "step_2",
+        "step_number": 2,
+        "title": "Distribute Across Nodes",
+        "description": "Transmit quantum states through photonic channels or fiber links between distant systems."
       },
       {
-        "step": 3,
-        "title": "Bell Measurement",
-        "description": "A joint measurement projects the system into an entangled basis."
+        "id": "step_3",
+        "step_number": 3,
+        "title": "Preserve Coherence",
+        "description": "Store or protect fragile quantum states against decoherence and environmental noise."
       },
       {
-        "step": 4,
-        "title": "Classical Communication",
-        "description": "Measurement results are transmitted through a classical communication channel."
+        "id": "step_4",
+        "step_number": 4,
+        "title": "Perform Measurement",
+        "description": "Measure states or Bell correlations required for teleportation, QKD, or communication tasks."
       },
       {
-        "step": 5,
-        "title": "State Reconstruction",
-        "description": "The receiver applies corrective operations to reconstruct the original quantum state."
+        "id": "step_5",
+        "step_number": 5,
+        "title": "Exchange Classical Information",
+        "description": "Transmit required classical information necessary for protocol completion."
+      },
+      {
+        "id": "step_6",
+        "step_number": 6,
+        "title": "Reconstruct or Verify State",
+        "description": "Recover transmitted quantum information or validate cryptographic security."
       }
+    ],
+
+    "connections": [
+      ["step_1", "step_2"],
+      ["step_2", "step_3"],
+      ["step_3", "step_4"],
+      ["step_4", "step_5"],
+      ["step_5", "step_6"]
     ]
-  },
-  "quantum_key_distribution": {
-    "overview": "Quantum Key Distribution enables provably secure cryptographic communication.",
-    "security_principle": "Because quantum measurements disturb quantum states, eavesdropping attempts become detectable.",
-    "protocols": {
-      "BB84": {
-        "description": "BB84 is the first and most famous QKD protocol using randomly chosen measurement bases."
-      },
-      "E91": {
-        "description": "E91 uses entangled particle pairs to establish secure cryptographic keys."
-      },
-      "device_independent_qkd": {
-        "description": "Advanced protocols aim to provide security even when hardware devices are partially untrusted."
-      }
-    }
-  },
-  "network_types": {
-    "quantum_internet": {
-      "description": "The quantum internet refers to a global infrastructure connecting quantum devices through entanglement-enabled communication.",
-      "goals": [
-        "secure communication",
-        "distributed quantum computation",
-        "networked sensing",
-        "cloud quantum computing"
-      ]
-    },
-    "distributed_quantum_computing": {
-      "description": "Distributed quantum computing connects multiple smaller quantum processors into cooperative computational systems."
-    },
-    "quantum_sensor_networks": {
-      "description": "Quantum sensor networks use entanglement and quantum correlations to improve measurement precision."
-    },
-    "satellite_quantum_networks": {
-      "description": "Satellite systems distribute entanglement and quantum keys across continental and global distances."
-    }
   },
   "hardware_platforms": {
-    "overview": "Quantum networking requires specialized physical systems for transmitting and storing quantum information.",
-    "photonic_systems": {
-      "description": "Photons are widely used because they travel long distances with relatively low environmental interaction."
-    },
-    "trapped_ions": {
-      "description": "Trapped ions can serve as highly coherent quantum memories and communication nodes."
-    },
-    "nitrogen_vacancy_centers": {
-      "description": "Diamond NV centers combine spin-based quantum memory with optical communication capabilities."
-    },
-    "superconducting_systems": {
-      "description": "Superconducting qubits may eventually connect through microwave-to-optical conversion systems."
-    }
-  },
-  "hardware_constraints": {
-    "overview": "Building large-scale quantum networks remains extremely challenging due to quantum noise and engineering limitations.",
-    "limitations": [
+    "id": "hardware_platforms",
+    "title": "Hardware Platforms",
+    "difficulty": "advanced",
+    "overview": "Quantum networking requires specialized physical systems capable of generating, transmitting, storing, and measuring fragile quantum information while minimizing environmental interference and communication loss.",
+
+    "platforms": [
       {
-        "title": "Photon Loss",
-        "description": "Optical communication channels attenuate photons over long distances."
+        "id": "photonic_systems",
+        "title": "Photonic Systems",
+        "difficulty": "intermediate",
+        "description": "Photons are the dominant physical carriers used in quantum networking because they travel long distances with relatively low interaction with the surrounding environment. Photonic systems are widely used for fiber-optic communication, satellite quantum communication, and entanglement distribution.",
+        "strengths": [
+          "long-distance communication",
+          "low environmental interaction",
+          "high transmission speed",
+          "fiber compatibility"
+        ],
+        "limitations": [
+          "photon loss",
+          "detector inefficiencies",
+          "noise accumulation"
+        ],
+        "applications": [
+          "quantum internet",
+          "quantum teleportation",
+          "quantum key distribution",
+          "satellite communication"
+        ]
       },
       {
-        "title": "Decoherence",
-        "description": "Quantum states lose coherence through environmental interactions."
+        "id": "trapped_ions",
+        "title": "Trapped Ion Systems",
+        "difficulty": "advanced",
+        "description": "Trapped ions provide highly coherent quantum memories and can act as communication nodes within distributed quantum systems. Their exceptional coherence times make them attractive for network synchronization and quantum storage.",
+        "strengths": [
+          "high coherence times",
+          "high-fidelity operations",
+          "stable quantum memory"
+        ],
+        "limitations": [
+          "slow gate speeds",
+          "hardware complexity",
+          "scaling challenges"
+        ],
+        "applications": [
+          "quantum repeaters",
+          "distributed computing",
+          "quantum memory systems"
+        ]
       },
       {
-        "title": "Limited Quantum Memory",
-        "description": "Quantum memories remain difficult to scale while preserving long coherence times."
+        "id": "nitrogen_vacancy_centers",
+        "title": "Nitrogen Vacancy Centers",
+        "difficulty": "advanced",
+        "description": "Nitrogen-vacancy (NV) centers in diamond combine spin-based quantum memories with optical communication capabilities and are promising candidates for quantum repeater networks.",
+        "strengths": [
+          "optical-spin integration",
+          "stable room-temperature operation",
+          "long coherence potential"
+        ],
+        "limitations": [
+          "engineering complexity",
+          "entanglement fidelity challenges"
+        ],
+        "applications": [
+          "quantum memories",
+          "quantum repeaters",
+          "distributed sensing"
+        ]
       },
       {
-        "title": "Entanglement Stability",
-        "description": "Maintaining high-fidelity entanglement across networks is challenging."
+        "id": "superconducting_systems",
+        "title": "Superconducting Systems",
+        "difficulty": "advanced",
+        "description": "Superconducting qubits dominate modern quantum computing hardware and may eventually participate in networking systems using microwave-to-optical conversion technologies.",
+        "strengths": [
+          "fast gate operations",
+          "large-scale processor development",
+          "integration with quantum processors"
+        ],
+        "limitations": [
+          "short coherence times",
+          "cryogenic requirements",
+          "networking immaturity"
+        ],
+        "applications": [
+          "distributed quantum processors",
+          "cloud quantum systems",
+          "hybrid architectures"
+        ]
       },
       {
-        "title": "Synchronization",
-        "description": "Distributed quantum systems require extremely precise timing coordination."
+        "id": "neutral_atom_systems",
+        "title": "Neutral Atom Systems",
+        "difficulty": "advanced",
+        "description": "Neutral atom architectures use laser-controlled atoms trapped in optical arrays and may enable scalable distributed quantum communication systems.",
+        "strengths": [
+          "scalable architectures",
+          "programmable interactions",
+          "high connectivity"
+        ],
+        "limitations": [
+          "experimental maturity",
+          "laser control complexity"
+        ],
+        "applications": [
+          "distributed quantum simulation",
+          "networked processors"
+        ]
       }
     ]
   },
-  "comparison_with_classical_networks": {
-    "classical_networks": {
-      "description": "Classical networks transmit deterministic binary information using electrical or optical signals."
-    },
-    "quantum_networks": {
-      "description": "Quantum networks transmit fragile quantum states governed by superposition and entanglement."
-    },
-    "key_differences": [
+
+  "hardware_constraints": {
+    "id": "hardware_constraints",
+    "title": "Hardware Constraints",
+    "difficulty": "advanced",
+    "overview": "Building large-scale quantum networks remains extremely challenging because quantum information is fragile and highly sensitive to environmental disturbances, imperfect hardware, and transmission loss.",
+
+    "limitations": [
       {
+        "id": "photon_loss",
+        "title": "Photon Loss",
+        "difficulty": "intermediate",
+        "description": "Optical communication channels gradually attenuate photons across long distances, reducing successful transmission probability and limiting network scale."
+      },
+      {
+        "id": "decoherence",
+        "title": "Decoherence",
+        "difficulty": "advanced",
+        "description": "Environmental interactions destroy fragile quantum states and reduce communication reliability."
+      },
+      {
+        "id": "limited_quantum_memory",
+        "title": "Limited Quantum Memory",
+        "difficulty": "advanced",
+        "description": "Quantum memories remain difficult to scale while preserving coherence and entanglement fidelity for extended durations."
+      },
+      {
+        "id": "entanglement_stability",
+        "title": "Entanglement Stability",
+        "difficulty": "advanced",
+        "description": "Maintaining high-fidelity entanglement across distant systems remains one of the central engineering challenges in quantum networking."
+      },
+      {
+        "id": "synchronization",
+        "title": "Synchronization",
+        "difficulty": "intermediate",
+        "description": "Distributed quantum communication protocols require extremely precise timing coordination across multiple systems."
+      },
+      {
+        "id": "noise_accumulation",
+        "title": "Noise Accumulation",
+        "difficulty": "advanced",
+        "description": "Noise introduced during transmission, storage, and measurement compounds over long communication chains."
+      },
+      {
+        "id": "scalability_constraints",
+        "title": "Scalability Constraints",
+        "difficulty": "advanced",
+        "description": "Scaling quantum communication systems to millions of interconnected nodes presents major infrastructure and engineering challenges."
+      }
+    ]
+  },
+
+  "comparison_with_classical_networks": {
+    "id": "comparison_with_classical_networks",
+    "title": "Quantum vs Classical Networks",
+    "difficulty": "intermediate",
+    "overview": "Quantum networks differ fundamentally from classical communication systems because they transmit fragile quantum states governed by superposition, entanglement, and measurement constraints.",
+
+    "comparison_table": [
+      {
+        "id": "information_type",
         "topic": "Information Type",
         "classical": "Bits",
         "quantum": "Qubits"
       },
       {
+        "id": "information_representation",
+        "topic": "Representation",
+        "classical": "Deterministic binary states",
+        "quantum": "Superposition and probability amplitudes"
+      },
+      {
+        "id": "copying_information",
         "topic": "Copying Information",
-        "classical": "Perfect copying possible",
+        "classical": "Perfect duplication possible",
         "quantum": "Restricted by no-cloning theorem"
       },
       {
+        "id": "communication_security",
         "topic": "Security",
-        "classical": "Mathematical cryptography",
-        "quantum": "Physics-based security"
+        "classical": "Computational cryptography",
+        "quantum": "Physics-based cryptographic guarantees"
+      },
+      {
+        "id": "measurement_behavior",
+        "topic": "Measurement Behavior",
+        "classical": "Observation does not disturb data",
+        "quantum": "Measurement changes system state"
+      },
+      {
+        "id": "failure_modes",
+        "topic": "Failure Modes",
+        "classical": "Packet corruption or hardware failure",
+        "quantum": "Decoherence, entanglement loss, noise"
+      },
+      {
+        "id": "communication_scaling",
+        "topic": "Scalability",
+        "classical": "Highly mature global infrastructure",
+        "quantum": "Experimental and difficult to scale"
       }
     ]
   },
-  "applications": {
-    "secure_communication": {
-      "description": "Quantum networking enables physically secure communication systems resistant to eavesdropping."
+
+  "applications": [
+    {
+      "id": "secure_communication",
+      "title": "Secure Communication",
+      "difficulty": "intermediate",
+      "description": "Quantum networking enables secure communication systems resistant to eavesdropping using entanglement and quantum cryptographic protocols."
     },
-    "distributed_quantum_computing": {
-      "description": "Networked quantum processors may cooperate to solve larger computational problems."
+    {
+      "id": "distributed_quantum_computing",
+      "title": "Distributed Quantum Computing",
+      "difficulty": "advanced",
+      "description": "Multiple networked quantum processors cooperate to solve larger computational problems that exceed the capabilities of isolated devices."
     },
-    "financial_security": {
-      "description": "Banks and governments may use QKD for highly secure communication infrastructure."
+    {
+      "id": "financial_security",
+      "title": "Financial Security",
+      "difficulty": "intermediate",
+      "description": "Banks, governments, and critical infrastructure providers may deploy Quantum Key Distribution for highly secure communication systems."
     },
-    "scientific_collaboration": {
-      "description": "Quantum networks may connect distributed quantum laboratories and research systems."
+    {
+      "id": "scientific_collaboration",
+      "title": "Scientific Collaboration",
+      "difficulty": "intermediate",
+      "description": "Quantum networks may connect distributed laboratories, quantum computers, and scientific instrumentation for collaborative experimentation."
     },
-    "precision_sensing": {
-      "description": "Entangled sensor networks may improve navigation, astronomy, and environmental measurement."
+    {
+      "id": "precision_sensing",
+      "title": "Precision Sensing",
+      "difficulty": "advanced",
+      "description": "Entangled sensor systems may dramatically improve navigation, astronomy, geological monitoring, and environmental measurement precision."
+    },
+    {
+      "id": "cloud_quantum_computing",
+      "title": "Cloud Quantum Computing",
+      "difficulty": "intermediate",
+      "description": "Quantum networking may enable remote access to distributed quantum processors through cloud-based infrastructure."
+    },
+    {
+      "id": "defense_and_cybersecurity",
+      "title": "Defense and Cybersecurity",
+      "difficulty": "advanced",
+      "description": "Governments and defense organizations explore quantum communication for tamper-resistant communication and secure information exchange."
     }
-  },
+  ],
   "industry_relevance": {
-    "overview": "Governments and technology companies actively invest in quantum networking and quantum internet infrastructure.",
+    "id": "industry_relevance",
+    "title": "Industry Relevance",
+    "difficulty": "intermediate",
+    "overview": "Quantum networking is one of the most strategically important areas of quantum technology because it enables secure communication, distributed quantum computing, quantum sensing, and future quantum internet infrastructure. Governments, defense organizations, cloud providers, and deep-tech companies actively invest in scalable networking technologies.",
+
     "companies": [
-      "IBM",
-      "Google",
-      "Huawei",
-      "Toshiba",
-      "Quantinuum",
-      "Xanadu"
+      {
+        "id": "ibm",
+        "name": "IBM",
+        "focus_areas": [
+          "distributed quantum computing",
+          "quantum internet research",
+          "cloud quantum infrastructure",
+          "modular quantum systems"
+        ]
+      },
+      {
+        "id": "google",
+        "name": "Google",
+        "focus_areas": [
+          "quantum internet architectures",
+          "distributed quantum processors",
+          "quantum communication research"
+        ]
+      },
+      {
+        "id": "huawei",
+        "name": "Huawei",
+        "focus_areas": [
+          "quantum communication systems",
+          "quantum cryptography",
+          "telecommunications integration"
+        ]
+      },
+      {
+        "id": "toshiba",
+        "name": "Toshiba",
+        "focus_areas": [
+          "quantum key distribution",
+          "secure communication infrastructure",
+          "commercial cryptographic systems"
+        ]
+      },
+      {
+        "id": "quantinuum",
+        "name": "Quantinuum",
+        "focus_areas": [
+          "distributed quantum computing",
+          "high-fidelity quantum systems",
+          "networked quantum hardware"
+        ]
+      },
+      {
+        "id": "xanadu",
+        "name": "Xanadu",
+        "focus_areas": [
+          "photonic quantum networking",
+          "distributed photonic systems",
+          "quantum internet technologies"
+        ]
+      },
+      {
+        "id": "qutech",
+        "name": "QuTech",
+        "focus_areas": [
+          "quantum internet research",
+          "quantum repeaters",
+          "network architecture development"
+        ]
+      },
+      {
+        "id": "psiquantum",
+        "name": "PsiQuantum",
+        "focus_areas": [
+          "photonic quantum systems",
+          "scalable communication hardware",
+          "distributed architectures"
+        ]
+      }
     ]
   },
+
   "advantages": [
     {
+      "id": "quantum_secure_communication",
       "title": "Quantum-Secure Communication",
-      "description": "Quantum mechanics enables communication systems with intrinsic eavesdropping detection."
+      "difficulty": "intermediate",
+      "description": "Quantum networking enables communication systems with intrinsic eavesdropping detection because measurement disturbances reveal interception attempts."
     },
     {
+      "id": "distributed_quantum_processing",
       "title": "Distributed Quantum Processing",
-      "description": "Multiple quantum devices can cooperate through entanglement-enabled communication."
+      "difficulty": "advanced",
+      "description": "Multiple quantum devices can cooperate through entanglement-enabled communication to solve problems larger than isolated processors can handle."
     },
     {
+      "id": "enhanced_sensing",
       "title": "Enhanced Sensing",
-      "description": "Quantum correlations may improve sensor precision beyond classical limits."
+      "difficulty": "advanced",
+      "description": "Quantum correlations and entanglement may improve sensing precision beyond classical limits for scientific and industrial applications."
     },
     {
+      "id": "foundation_for_quantum_internet",
       "title": "Foundation for Quantum Internet",
-      "description": "Quantum networking provides the infrastructure for future global quantum systems."
+      "difficulty": "advanced",
+      "description": "Quantum networking provides the infrastructure required for scalable global quantum systems and cloud-connected quantum resources."
+    },
+    {
+      "id": "tamper_detection",
+      "title": "Tamper Detection",
+      "difficulty": "intermediate",
+      "description": "Quantum communication protocols inherently reveal interference and eavesdropping attempts during secure transmission."
+    },
+    {
+      "id": "modular_scalability",
+      "title": "Modular Scalability",
+      "difficulty": "advanced",
+      "description": "Future distributed systems may connect smaller quantum processors into larger cooperative architectures rather than relying on a single monolithic machine."
     }
   ],
-  "limitations": [
+
+  "challenges": [
     {
+      "id": "decoherence_and_noise",
       "title": "Decoherence and Noise",
-      "description": "Quantum states are highly vulnerable during transmission."
+      "difficulty": "advanced",
+      "description": "Quantum states remain highly sensitive to environmental disturbances that reduce communication fidelity."
     },
     {
+      "id": "communication_loss",
       "title": "Communication Loss",
-      "description": "Photons are absorbed and scattered across long distances."
+      "difficulty": "intermediate",
+      "description": "Photon attenuation and signal degradation severely limit long-distance communication."
     },
     {
+      "id": "immature_hardware",
       "title": "Immature Hardware",
-      "description": "Large-scale quantum networking infrastructure remains experimental."
+      "difficulty": "advanced",
+      "description": "Large-scale networking infrastructure remains experimental and lacks mature engineering standards."
     },
     {
-      "title": "Scalability Challenges",
-      "description": "Coordinating many distributed quantum systems is extremely difficult."
+      "id": "entanglement_distribution",
+      "title": "Entanglement Distribution Difficulty",
+      "difficulty": "advanced",
+      "description": "Generating and preserving high-fidelity entanglement across long distances remains extremely challenging."
+    },
+    {
+      "id": "quantum_memory_limitations",
+      "title": "Quantum Memory Limitations",
+      "difficulty": "advanced",
+      "description": "Scalable long-lived quantum memories remain difficult to engineer and integrate."
+    },
+    {
+      "id": "scalability_constraints",
+      "title": "Scalability Constraints",
+      "difficulty": "advanced",
+      "description": "Building global-scale quantum networking infrastructure requires major breakthroughs in engineering, synchronization, and communication reliability."
     }
   ],
+
   "research_directions": [
     {
+      "id": "long_distance_entanglement_distribution",
       "title": "Long-Distance Entanglement Distribution",
-      "description": "Developing methods for maintaining entanglement across global distances."
+      "difficulty": "advanced",
+      "description": "Developing methods for maintaining entanglement across continental and global distances."
     },
     {
+      "id": "efficient_quantum_repeaters",
       "title": "Efficient Quantum Repeaters",
-      "description": "Improving repeater performance and reducing communication loss."
+      "difficulty": "advanced",
+      "description": "Improving repeater performance, entanglement fidelity, and communication efficiency."
     },
     {
+      "id": "satellite_quantum_communication",
       "title": "Satellite Quantum Communication",
-      "description": "Using space-based systems for global quantum networking."
+      "difficulty": "advanced",
+      "description": "Using satellites for global entanglement distribution and secure communication."
     },
     {
+      "id": "quantum_internet_architecture",
       "title": "Quantum Internet Architecture",
-      "description": "Designing scalable protocols and network structures."
+      "difficulty": "advanced",
+      "description": "Designing scalable network protocols and infrastructure for global quantum communication."
     },
     {
+      "id": "hybrid_classical_quantum_networks",
       "title": "Hybrid Classical-Quantum Networks",
-      "description": "Integrating quantum communication with existing internet infrastructure."
+      "difficulty": "intermediate",
+      "description": "Integrating quantum networking systems with existing classical internet infrastructure."
+    },
+    {
+      "id": "fault_tolerant_quantum_networking",
+      "title": "Fault-Tolerant Quantum Networking",
+      "difficulty": "advanced",
+      "description": "Combining networking systems with quantum error correction and fault-tolerant architectures."
+    },
+    {
+      "id": "distributed_quantum_computing_research",
+      "title": "Distributed Quantum Computing",
+      "difficulty": "advanced",
+      "description": "Developing methods for coordinating many remote quantum processors into unified computational systems."
     }
   ],
-  "open_questions": [
-    {
-      "question": "How can entanglement be maintained across global distances?",
-      "importance": "Long-distance entanglement is essential for large-scale quantum internet infrastructure."
-    },
-    {
-      "question": "What is the best architecture for the quantum internet?",
-      "importance": "Network design strongly influences scalability and performance."
-    },
-    {
-      "question": "How efficient can quantum repeaters become?",
-      "importance": "Repeaters are critical for overcoming communication loss."
-    },
-    {
-      "question": "Can quantum networks scale globally?",
-      "importance": "Global scalability remains one of the largest engineering challenges."
-    },
-    {
-      "question": "How should classical and quantum networks integrate?",
-      "importance": "Practical systems will likely require hybrid architectures."
-    }
-  ],
+
   "common_misconceptions": [
     {
-      "myth": "Quantum networking allows faster-than-light communication.",
-      "reality": "Quantum communication still requires classical communication channels and obeys relativity."
+      "id": "faster_than_light_communication",
+      "myth": "Quantum networking enables faster-than-light communication.",
+      "reality": "Quantum communication still depends on classical information transfer and therefore obeys relativity."
     },
     {
+      "id": "teleportation_moves_matter",
       "myth": "Quantum teleportation physically transports matter.",
-      "reality": "Teleportation transfers quantum state information, not physical particles themselves."
+      "reality": "Teleportation transfers quantum state information rather than moving physical particles."
     },
     {
-      "myth": "Quantum networks will immediately replace the classical internet.",
-      "reality": "Quantum networks will likely complement classical infrastructure rather than replace it entirely."
+      "id": "replace_internet_immediately",
+      "myth": "Quantum networks will replace the classical internet.",
+      "reality": "Quantum networking will most likely complement existing internet infrastructure rather than replace it."
+    },
+    {
+      "id": "perfectly_secure_without_limits",
+      "myth": "Quantum communication automatically guarantees absolute security.",
+      "reality": "Hardware flaws, implementation mistakes, and side-channel attacks can still compromise systems."
     }
   ],
+
+  "interactive_modules": [
+    {
+      "id": "quantum_network_visualizer",
+      "type": "network_visualizer"
+    },
+    {
+      "id": "entanglement_distribution_simulator",
+      "type": "quantum_simulator"
+    },
+    {
+      "id": "teleportation_protocol_visualizer",
+      "type": "workflow_visualizer"
+    },
+    {
+      "id": "quantum_key_distribution_lab",
+      "type": "cryptography_simulator"
+    },
+    {
+      "id": "quantum_repeater_playground",
+      "type": "network_simulator"
+    }
+  ],
+
   "simulation": {
     "type": "research_simulator",
     "section_title": "Quantum Networking Research Lab",
-    "section_subtitle": "Tune a quantum link, distribute entanglement, perform teleportation, and inspect how repeaters and loss shape network fidelity."
+    "section_subtitle": "Explore entanglement distribution, teleportation workflows, repeater behavior, and secure communication protocols in an interactive quantum networking environment."
   },
-  "summary": "Quantum Networking is the field focused on transmitting and processing quantum information across distant systems using entanglement, superposition, and quantum measurement principles. Unlike classical networks that transmit bits, quantum networks distribute fragile quantum states whose behavior is governed by quantum mechanics.\n\nCore technologies such as entanglement distribution, quantum teleportation, quantum key distribution, and quantum repeaters form the foundation of secure quantum communication and future quantum internet infrastructure. Quantum networking also enables distributed quantum computing and networked quantum sensing systems.\n\nDespite enormous scientific and technological promise, major challenges remain including decoherence, photon loss, quantum memory limitations, synchronization, and large-scale infrastructure engineering. Nevertheless, quantum networking represents one of the most important long-term directions in quantum information science and may fundamentally transform communication, computation, and cybersecurity."
+
+  "image": "/quantum-networking-hero.svg",
+
+  "references": [
+    {
+      "id": "quantum_teleportation_paper",
+      "title": "Teleporting an Unknown Quantum State via Dual Classical and Einstein–Podolsky–Rosen Channels",
+      "authors": [
+        "Charles Bennett",
+        "Gilles Brassard",
+        "Claude Crépeau",
+        "Richard Jozsa"
+      ],
+      "year": 1993,
+      "type": "research_paper"
+    },
+    {
+      "id": "bb84_protocol",
+      "title": "Quantum Cryptography: Public Key Distribution and Coin Tossing",
+      "authors": [
+        "Charles Bennett",
+        "Gilles Brassard"
+      ],
+      "year": 1984,
+      "type": "research_paper"
+    },
+    {
+      "id": "quantum_internet",
+      "title": "The Quantum Internet: A Vision for the Road Ahead",
+      "authors": [
+        "Stephanie Wehner",
+        "David Elkouss",
+        "Ronald Hanson"
+      ],
+      "year": 2018,
+      "type": "research_paper"
+    }
+  ],
+
+  "summary": {
+    "id": "summary",
+    "title": "Lesson Summary",
+    "content": "Quantum networking extends quantum computation beyond isolated processors by enabling secure communication, entanglement distribution, teleportation, distributed sensing, and distributed quantum computing across distant systems. Unlike classical communication systems, quantum networks operate using fragile quantum states governed by superposition, entanglement, measurement collapse, and no-cloning constraints.\n\nCore technologies such as quantum teleportation, Quantum Key Distribution (QKD), entanglement swapping, and quantum repeaters form the foundation of future quantum internet infrastructure. Despite substantial challenges including decoherence, photon loss, synchronization, and hardware immaturity, quantum networking remains one of the most strategically important long-term directions in quantum information science.\n\nAs research advances, scalable quantum internet architectures may enable secure communication, global distributed computation, cloud-connected quantum resources, and new forms of scientific measurement impossible within classical systems."
+    }
 }

@@ -17,27 +17,38 @@ import Section from '../components/Section'
 function WorkflowDiagram({ workflow }) {
   if (!workflow?.steps?.length) return null
 
+  const steps = workflow.steps.map((step, index) => ({
+    id: step.id || `step_${index + 1}`,
+    number: step.step_number ?? step.step ?? index + 1,
+    title: step.title,
+    description: step.description,
+  }))
+  const isCyclic = Array.isArray(workflow.connections)
+    && workflow.connections.some(([, to]) => to === steps[0]?.id)
+
   return (
     <Section.Shell>
       <Section.Intro
         icon={ArrowRight}
         label="Visual Summary"
-        title="VQA Optimization Loop"
-        subtitle="A compact illustration of the hybrid quantum-classical workflow used by variational quantum algorithms."
+        title={workflow.title || 'Workflow'}
+        subtitle={isCyclic
+          ? 'A compact illustration of the iterative loop this lesson follows — each pass feeds the next.'
+          : 'A compact, step-by-step illustration of the workflow described in this lesson.'}
         accentColor="var(--accent)"
       />
       <div className="workflow-scroll">
         <div className="workflow-steps">
-          {workflow.steps.map((step, index) => (
+          {steps.map((step, index) => (
             <div key={step.id} className="workflow-step-group">
               <div className="workflow-step-card">
                 <div className="workflow-step-header">
-                  <div className="workflow-step-number">{step.step_number}</div>
+                  <div className="workflow-step-number">{step.number}</div>
                   <p className="workflow-step-title">{step.title}</p>
                 </div>
                 <p className="workflow-step-description">{step.description}</p>
               </div>
-              {index < workflow.steps.length - 1 && (
+              {index < steps.length - 1 && (
                 <ArrowRight size={20} className="workflow-step-arrow" />
               )}
             </div>
@@ -172,7 +183,12 @@ export default function Lesson() {
             : [])
     : []
   const hasOpenQuestions = openQuestions.length > 0
-  const hasWorkflow = Boolean(data?.workflow?.steps?.length)
+  const workflowSource = data?.workflow?.steps?.length
+    ? data.workflow
+    : data?.simulation_workflow?.steps?.length
+      ? data.simulation_workflow
+      : null
+  const hasWorkflow = Boolean(workflowSource)
   const summary = extractIntro(data)
   const simTitle = data?.simulation?.section_title
     || (data?.simulation?.type === 'state_visualization' ? 'State Visualizer' : 'Quantum Simulator')
@@ -186,7 +202,7 @@ export default function Lesson() {
   }
 
   return (
-    <div className="lesson-container" style={lessonTrackStyle}>
+    <div className="lesson-container" data-level={data?.level} style={lessonTrackStyle}>
       <article className="lesson-article">
         {loading && (
           <div className="lesson-skeleton">
@@ -245,8 +261,8 @@ export default function Lesson() {
               </Section.Shell>
             </div>
 
-            {hasWorkflow && id === 'variational_quantum_algorithms' && (
-              <WorkflowDiagram workflow={data.workflow} />
+            {hasWorkflow && (
+              <WorkflowDiagram workflow={workflowSource} />
             )}
 
             {hasSimulation && (
