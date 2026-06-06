@@ -4,7 +4,6 @@ import Sidebar from './Sidebar'
 import Header from './Header'
 import AuthModal from './AuthModal'
 import { getUser, signIn, signOut, checkSession, onAuthChange } from '../lib/auth.js'
-import brandLogo from '../assets/Qaulium-logo-nobg.png'
 
 const THEME_STORAGE_KEY = 'qlearn-theme'
 const MOBILE_BREAKPOINT = 768
@@ -87,14 +86,6 @@ export default function Layout() {
     const meta = document.querySelector("meta[name='theme-color']")
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#1C1917' : '#FFF8E7')
   }, [theme])
-
-  useEffect(() => {
-    const favicon = document.querySelector("link[rel='icon']") || document.createElement('link')
-    favicon.setAttribute('rel', 'icon')
-    favicon.setAttribute('type', 'image/png')
-    favicon.setAttribute('href', brandLogo)
-    if (!favicon.parentNode) document.head.appendChild(favicon)
-  }, [])
 
   // Prevent body scroll when mobile sidebar is open
   useEffect(() => {
