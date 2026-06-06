@@ -7,6 +7,14 @@ import QAOAExplorer from './topic_simulators/QAOAExplorer'
 import SuperpositionExplorer from './topic_simulators/SuperpositionExplorer'
 import MeasurementExplorer from './topic_simulators/MeasurementExplorer'
 import QubitLab from './topic_simulators/QubitLab'
+import QftLab from './topic_simulators/QftLab'
+import PhaseEstimationLab from './topic_simulators/PhaseEstimationLab'
+import QecLab from './topic_simulators/QecLab'
+import VqeLab from './topic_simulators/VqeLab'
+import HamiltonianLab from './topic_simulators/HamiltonianLab'
+import QuantumWalkLab from './topic_simulators/QuantumWalkLab'
+import ShorLab from './topic_simulators/ShorLab'
+import SurfaceCodeLab from './topic_simulators/SurfaceCodeLab'
 
 import QMLSimulator from './research_simulators/QMLSimulator'
 import TopologicalSimulator from './research_simulators/TopologicalSimulator'
@@ -43,6 +51,38 @@ const TOPIC_LABS = {
   },
   measurement: {
     Component: MeasurementExplorer,
+    includeStandard: false,
+  },
+  qft: {
+    Component: QftLab,
+    includeStandard: false,
+  },
+  phase_estimation: {
+    Component: PhaseEstimationLab,
+    includeStandard: false,
+  },
+  quantum_error_correction: {
+    Component: QecLab,
+    includeStandard: false,
+  },
+  vqe: {
+    Component: VqeLab,
+    includeStandard: false,
+  },
+  hamiltonian_simulation: {
+    Component: HamiltonianLab,
+    includeStandard: false,
+  },
+  quantum_walks: {
+    Component: QuantumWalkLab,
+    includeStandard: false,
+  },
+  shors_algorithm: {
+    Component: ShorLab,
+    includeStandard: false,
+  },
+  surface_code: {
+    Component: SurfaceCodeLab,
     includeStandard: false,
   },
 }

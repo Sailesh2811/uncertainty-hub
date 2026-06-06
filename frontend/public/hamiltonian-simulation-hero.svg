@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="hs-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+    <marker id="hs-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#FB923C" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#hs-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Hamiltonian Simulation</text>
+  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Evolve a quantum system under U(t) = e&#x207B;&#x2071;&#x1D34;&#x1D57; by Trotterizing into simple gates</text>
+
+  <!-- Hamiltonian (left) -->
+  <rect x="55" y="135" width="180" height="160" rx="16" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
+  <text x="145" y="165" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">HAMILTONIAN</text>
+  <text x="145" y="212" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700">H = &#x3A3; H&#x2096;</text>
+  <text x="145" y="248" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="12">total energy operator</text>
+  <text x="145" y="272" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">terms may not commute</text>
+
+  <path d="M242 215 L282 215" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#hs-arrow)" />
+
+  <!-- Trotter steps (center) -->
+  <rect x="292" y="120" width="290" height="200" rx="18" fill="#F5F3FF" stroke="#A855F7" stroke-width="2" />
+  <text x="437" y="150" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">TROTTERIZATION</text>
+  <text x="437" y="188" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">e&#x207B;&#x2071;&#x1D34;&#x1D57; &#x2248; (&#x220F; e&#x207B;&#x2071;&#x1D34;&#x2096;&#x1D57;&#x141F;&#x207F;)&#x207F;</text>
+  <!-- step blocks -->
+  <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">
+    <rect x="312" y="225" width="48" height="36" rx="6" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.4" /><text x="336" y="248" text-anchor="middle" fill="#6B21A8">e&#x2071;&#x1D34;&#x2081;</text>
+    <rect x="368" y="225" width="48" height="36" rx="6" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.4" /><text x="392" y="248" text-anchor="middle" fill="#6B21A8">e&#x2071;&#x1D34;&#x2082;</text>
+    <rect x="424" y="225" width="48" height="36" rx="6" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.4" /><text x="448" y="248" text-anchor="middle" fill="#6B21A8">e&#x2071;&#x1D34;&#x2083;</text>
+    <text x="500" y="248" fill="#6B21A8" font-size="16">&#x2026;</text>
+  </g>
+  <text x="437" y="295" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">small steps &#x2192; lower error</text>
+
+  <path d="M590 215 L630 215" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#hs-arrow)" />
+
+  <!-- Energy levels (right) -->
+  <rect x="640" y="135" width="205" height="190" rx="16" fill="#FFFDF7" stroke="#FB923C" stroke-width="2" />
+  <text x="742" y="165" text-anchor="middle" fill="#EA580C" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">ENERGY SPECTRUM</text>
+  <g stroke="#FB923C" stroke-width="2.5" stroke-linecap="round">
+    <line x1="675" y1="290" x2="810" y2="290" />
+    <line x1="675" y1="258" x2="810" y2="258" />
+    <line x1="675" y1="218" x2="810" y2="218" opacity="0.8" />
+    <line x1="675" y1="195" x2="810" y2="195" opacity="0.6" />
+  </g>
+  <text x="820" y="294" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="10">E&#x2080;</text>
+  <text x="820" y="262" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="10">E&#x2081;</text>
+  <text x="742" y="313" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">chemistry &amp; materials</text>
+</svg>

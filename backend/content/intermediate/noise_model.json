@@ -2,6 +2,7 @@
   "id": "noise_model",
   "title": "Quantum Noise Models",
   "level": "intermediate",
+  "image": "/noise-model-hero.svg",
   "theory": {
     "introduction": "Real qubits never evolve in complete isolation. The environment leaks information, hardware drifts over time, and measurements are imperfect. A noise model gives us a structured way to describe how those physical imperfections distort an otherwise ideal quantum state.",
     "why_it_matters": "Noise is the reason near-term quantum hardware cannot simply run deep circuits forever. If you understand what kind of error is happening, you can choose a better circuit, a better measurement basis, or an error-correction strategy that targets the real weakness instead of guessing.",

@@ -2,6 +2,7 @@
   "id": "multi_qubit_system",
   "title": "Multi-Qubit Systems",
   "level": "intermediate",
+  "image": "/multi-qubit-hero.svg",
   "theory": {
     "introduction": "When we combine multiple qubits, we enter the domain of multi-qubit systems. These systems unlock the most powerful quantum phenomena — entanglement, interference, and genuine quantum parallelism. A system of n qubits can represent 2^n states simultaneously, giving quantum computers their exponential power.",
     "start_from_zero": "A single qubit has two basis states: |0⟩ and |1⟩. When we have multiple qubits, we combine them using a mathematical operation called the tensor product. For example, two qubits create four basis states: |00⟩, |01⟩, |10⟩, and |11⟩. Three qubits create eight basis states.",

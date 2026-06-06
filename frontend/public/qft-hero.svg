@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="qft-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+    <marker id="qft-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#FB923C" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#qft-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Fourier Transform</text>
+  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Hadamards + controlled phase rotations map computational basis to frequency basis</text>
+
+  <!-- Circuit (left/center) -->
+  <rect x="55" y="105" width="500" height="265" rx="18" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
+  <text x="305" y="135" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.08em">QFT CIRCUIT (3 QUBITS)</text>
+
+  <!-- wires -->
+  <line x1="85" y1="185" x2="530" y2="185" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <line x1="85" y1="245" x2="530" y2="245" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <line x1="85" y1="305" x2="530" y2="305" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <text x="72" y="190" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">q&#x2080;</text>
+  <text x="72" y="250" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">q&#x2081;</text>
+  <text x="72" y="310" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">q&#x2082;</text>
+
+  <!-- H gates -->
+  <g font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">
+    <rect x="100" y="168" width="34" height="34" rx="7" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.8" /><text x="117" y="191" text-anchor="middle" fill="#0F766E">H</text>
+    <rect x="250" y="228" width="34" height="34" rx="7" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.8" /><text x="267" y="251" text-anchor="middle" fill="#0F766E">H</text>
+    <rect x="400" y="288" width="34" height="34" rx="7" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.8" /><text x="417" y="311" text-anchor="middle" fill="#0F766E">H</text>
+  </g>
+
+  <!-- Controlled phase rotations -->
+  <g>
+    <circle cx="170" cy="185" r="5" fill="#FB923C" />
+    <line x1="170" y1="185" x2="170" y2="245" stroke="#FB923C" stroke-width="1.6" />
+    <rect x="153" y="228" width="34" height="34" rx="7" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.8" /><text x="170" y="251" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">R&#x2082;</text>
+    <circle cx="210" cy="185" r="5" fill="#FB923C" />
+    <line x1="210" y1="185" x2="210" y2="305" stroke="#FB923C" stroke-width="1.6" />
+    <rect x="193" y="288" width="34" height="34" rx="7" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.8" /><text x="210" y="311" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">R&#x2083;</text>
+    <circle cx="320" cy="245" r="5" fill="#FB923C" />
+    <line x1="320" y1="245" x2="320" y2="305" stroke="#FB923C" stroke-width="1.6" />
+    <rect x="303" y="288" width="34" height="34" rx="7" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.8" /><text x="320" y="311" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">R&#x2082;</text>
+  </g>
+
+  <!-- swap -->
+  <text x="500" y="190" text-anchor="middle" fill="#A855F7" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">&#xD7;</text>
+  <text x="500" y="310" text-anchor="middle" fill="#A855F7" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">&#xD7;</text>
+  <line x1="500" y1="185" x2="500" y2="305" stroke="#A855F7" stroke-width="1.5" />
+
+  <!-- Arrow + result -->
+  <path d="M565 235 L605 235" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qft-arrow)" />
+  <rect x="615" y="135" width="230" height="200" rx="16" fill="#FFFDF7" stroke="#FB923C" stroke-width="2" />
+  <text x="730" y="165" text-anchor="middle" fill="#EA580C" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">FREQUENCY BASIS</text>
+  <!-- sine wave -->
+  <path d="M635 245 Q655 205 675 245 Q695 285 715 245 Q735 205 755 245 Q775 285 795 245 Q815 205 825 235" stroke="#FB923C" stroke-width="2.5" fill="none" stroke-linecap="round" />
+  <text x="730" y="305" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">amplitudes encode periodicity</text>
+</svg>

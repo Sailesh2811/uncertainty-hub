@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="qpe-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+    <marker id="qpe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#FB923C" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#qpe-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Phase Estimation</text>
+  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Estimate the eigenphase &#x3B8; of a unitary U where U|u&#x27E9; = e&#x1D62;&#xB2;&#x1D56;&#x1D62;&#x1D52;&#x1D67;&#x3B8;|u&#x27E9;</text>
+
+  <!-- Circuit -->
+  <rect x="55" y="105" width="490" height="265" rx="18" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
+  <text x="300" y="135" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.08em">QPE CIRCUIT</text>
+
+  <!-- counting wires -->
+  <line x1="100" y1="175" x2="520" y2="175" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <line x1="100" y1="215" x2="520" y2="215" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <line x1="100" y1="255" x2="520" y2="255" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <!-- eigenstate wire -->
+  <line x1="100" y1="320" x2="520" y2="320" stroke="#FB923C" stroke-width="1.6" opacity="0.5" />
+  <text x="85" y="180" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">|0&#x27E9;</text>
+  <text x="85" y="220" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">|0&#x27E9;</text>
+  <text x="85" y="260" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">|0&#x27E9;</text>
+  <text x="85" y="325" text-anchor="middle" fill="#EA580C" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">|u&#x27E9;</text>
+
+  <!-- H column -->
+  <g font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">
+    <rect x="118" y="161" width="28" height="28" rx="6" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.6" /><text x="132" y="180" text-anchor="middle" fill="#0F766E">H</text>
+    <rect x="118" y="201" width="28" height="28" rx="6" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.6" /><text x="132" y="220" text-anchor="middle" fill="#0F766E">H</text>
+    <rect x="118" y="241" width="28" height="28" rx="6" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.6" /><text x="132" y="260" text-anchor="middle" fill="#0F766E">H</text>
+  </g>
+
+  <!-- Controlled-U powers -->
+  <g>
+    <circle cx="200" cy="175" r="5" fill="#FB923C" /><line x1="200" y1="175" x2="200" y2="320" stroke="#FB923C" stroke-width="1.5" />
+    <circle cx="260" cy="215" r="5" fill="#FB923C" /><line x1="260" y1="215" x2="260" y2="320" stroke="#FB923C" stroke-width="1.5" />
+    <circle cx="320" cy="255" r="5" fill="#FB923C" /><line x1="320" y1="255" x2="320" y2="320" stroke="#FB923C" stroke-width="1.5" />
+    <rect x="178" y="305" width="44" height="30" rx="6" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.6" /><text x="200" y="325" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">U&#xB9;</text>
+    <rect x="238" y="305" width="44" height="30" rx="6" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.6" /><text x="260" y="325" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">U&#xB2;</text>
+    <rect x="298" y="305" width="44" height="30" rx="6" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.6" /><text x="320" y="325" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">U&#x2074;</text>
+  </g>
+
+  <!-- inverse QFT -->
+  <rect x="375" y="161" width="120" height="108" rx="8" fill="#F5F3FF" stroke="#A855F7" stroke-width="1.8" />
+  <text x="435" y="219" text-anchor="middle" fill="#6B21A8" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">QFT&#x207B;&#xB9;</text>
+
+  <!-- Arrow + readout -->
+  <path d="M555 235 L595 235" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qpe-arrow)" />
+  <rect x="605" y="150" width="240" height="170" rx="16" fill="#FFFDF7" stroke="#FB923C" stroke-width="2" />
+  <text x="725" y="180" text-anchor="middle" fill="#EA580C" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">PHASE READOUT</text>
+  <text x="725" y="232" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="26" font-weight="700">&#x3B8; &#x2248; 0.101&#x2082;</text>
+  <text x="725" y="270" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="12">binary fraction in the counting register</text>
+  <text x="725" y="298" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">more qubits &#x2192; more precision</text>
+</svg>

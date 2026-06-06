@@ -2,6 +2,7 @@
     "id": "surface_codes",
     "title": "Surface Codes",
     "level": "advance",
+    "image": "/surface-code-hero.svg",
     "theory": {
         "introduction": "Surface Codes are one of the most practical quantum error correction methods used to protect quantum information from noise and decoherence. They encode logical qubits using many physical qubits arranged in a 2D lattice. Surface codes are considered one of the most promising approaches for building scalable fault-tolerant quantum computers.",
         "key_points": [
@@ -177,7 +178,8 @@
                 "To reduce qubit count",
                 "To simulate molecules"
             ],
-            "answer": "To correct quantum errors"
+            "answer": "To correct quantum errors",
+            "explanation": "Physical qubits are far too noisy for long computations; surface codes protect quantum information so logical operations can run reliably."
         },
         {
             "question": "Logical qubits are encoded using?",
@@ -187,7 +189,8 @@
                 "Classical bits",
                 "Measurement gates"
             ],
-            "answer": "Multiple physical qubits"
+            "answer": "Multiple physical qubits",
+            "explanation": "A single logical qubit is spread across a 2D lattice of many physical qubits, so a few errors can be detected and corrected without losing the information."
         },
         {
             "question": "What do stabilizer measurements detect?",
@@ -197,7 +200,8 @@
                 "Optimization parameters",
                 "Fourier coefficients"
             ],
-            "answer": "Noise and errors"
+            "answer": "Noise and errors",
+            "explanation": "Stabilizer (syndrome) measurements reveal where errors occurred without measuring the encoded data itself, so the superposition is preserved."
         },
         {
             "question": "Increasing code distance results in?",
@@ -207,7 +211,8 @@
                 "Faster measurement",
                 "Lower entanglement"
             ],
-            "answer": "Better error protection"
+            "answer": "Better error protection",
+            "explanation": "A larger code distance d tolerates more simultaneous errors (up to ⌊(d−1)/2⌋), exponentially suppressing the logical error rate below threshold."
         }
     ]
 }

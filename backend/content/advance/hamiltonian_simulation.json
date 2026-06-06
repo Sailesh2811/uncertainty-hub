@@ -2,6 +2,7 @@
     "id": "hamiltonian_simulation",
     "title": "Hamiltonian Simulation",
     "level": "advance",
+    "image": "/hamiltonian-simulation-hero.svg",
     "theory": {
         "introduction": "Hamiltonian Simulation is one of the most important applications of quantum computing. It allows quantum computers to simulate the time evolution of physical systems such as molecules, materials, and quantum fields. Classical computers struggle to simulate quantum systems efficiently due to exponential complexity.",
         "key_points": [
@@ -174,7 +175,8 @@
                 "Circuit depth",
                 "Number of qubits"
             ],
-            "answer": "Total energy of system"
+            "answer": "Total energy of system",
+            "explanation": "A Hamiltonian H is the operator whose eigenvalues are the energies of the system; it governs how the state evolves."
         },
         {
             "question": "What operator describes time evolution?",
@@ -184,7 +186,8 @@
                 "QFT",
                 "CNOT"
             ],
-            "answer": "e^{-iHt}"
+            "answer": "e^{-iHt}",
+            "explanation": "The Schrödinger equation gives the time-evolution operator U(t) = e^(−iHt), which is what we want to implement on a quantum computer."
         },
         {
             "question": "Why is Trotterization used?",
@@ -194,7 +197,8 @@
                 "To create entanglement",
                 "To reduce noise"
             ],
-            "answer": "To approximate complex exponentials"
+            "answer": "To approximate complex exponentials",
+            "explanation": "When terms of H do not commute, e^(−iHt) is split into many small steps of each term — the Trotter–Suzuki approximation — so it can be built from simple gates."
         },
         {
             "question": "Which field benefits most from Hamiltonian simulation?",
@@ -204,7 +208,8 @@
                 "Database indexing",
                 "Sorting algorithms"
             ],
-            "answer": "Quantum chemistry"
+            "answer": "Quantum chemistry",
+            "explanation": "Simulating molecular and material Hamiltonians is the flagship application — it was Feynman's original motivation for quantum computing."
         }
     ]
 }

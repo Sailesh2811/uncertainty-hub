@@ -2,6 +2,7 @@
   "id": "quantum_fourier_transform",
   "title": "Quantum Fourier Transform (QFT)",
   "level": "intermediate",
+  "image": "/qft-hero.svg",
 
   "theory": {
     "introduction": "The Quantum Fourier Transform (QFT) is the incredibly profound quantum analogue of the classical discrete Fourier transform. It maps a quantum state into a continuous phase-based representation, essentially allowing a quantum computer to efficiently isolate periodicity, uncover hidden eigenvalue structures in massively entangled datasets, and perform frequency estimation far beyond classical limits.",

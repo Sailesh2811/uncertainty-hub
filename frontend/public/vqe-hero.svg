@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="vqe-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+    <marker id="vqe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#14B8A6" />
+    </marker>
+    <marker id="vqe-arrow-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#FB923C" />
+    </marker>
+    <marker id="vqe-arrow-fb" viewBox="0 0 10 10" refX="5" refY="0" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,10 L5,0 L10,10Z" fill="#A855F7" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#vqe-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <text x="450" y="46" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Variational Quantum Eigensolver</text>
+  <text x="450" y="68" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">A hybrid loop minimizes &#x27E8;&#x3C8;(&#x3B8;)|H|&#x3C8;(&#x3B8;)&#x27E9; to find the ground-state energy</text>
+
+  <!-- Ansatz circuit -->
+  <rect x="55" y="105" width="270" height="210" rx="18" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
+  <text x="190" y="135" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">ANSATZ |&#x3C8;(&#x3B8;)&#x27E9;</text>
+  <line x1="80" y1="175" x2="300" y2="175" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <line x1="80" y1="225" x2="300" y2="225" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <line x1="80" y1="275" x2="300" y2="275" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">
+    <rect x="100" y="160" width="32" height="30" rx="6" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.5" /><text x="116" y="180" text-anchor="middle" fill="#0F766E">Ry</text>
+    <rect x="100" y="210" width="32" height="30" rx="6" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.5" /><text x="116" y="230" text-anchor="middle" fill="#0F766E">Ry</text>
+    <rect x="100" y="260" width="32" height="30" rx="6" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.5" /><text x="116" y="280" text-anchor="middle" fill="#0F766E">Ry</text>
+    <circle cx="180" cy="175" r="4" fill="#14B8A6" /><circle cx="180" cy="225" r="8" fill="none" stroke="#14B8A6" stroke-width="2" /><line x1="180" y1="179" x2="180" y2="217" stroke="#14B8A6" stroke-width="1.5" />
+    <circle cx="215" cy="225" r="4" fill="#14B8A6" /><circle cx="215" cy="275" r="8" fill="none" stroke="#14B8A6" stroke-width="2" /><line x1="215" y1="229" x2="215" y2="267" stroke="#14B8A6" stroke-width="1.5" />
+    <rect x="250" y="160" width="32" height="30" rx="6" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5" /><text x="266" y="180" text-anchor="middle" fill="#9A3412">Rz</text>
+    <rect x="250" y="210" width="32" height="30" rx="6" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5" /><text x="266" y="230" text-anchor="middle" fill="#9A3412">Rz</text>
+    <rect x="250" y="260" width="32" height="30" rx="6" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5" /><text x="266" y="280" text-anchor="middle" fill="#9A3412">Rz</text>
+  </g>
+
+  <!-- Arrow to energy -->
+  <path d="M335 210 L375 210" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round" marker-end="url(#vqe-arrow)" />
+
+  <!-- Energy measurement -->
+  <rect x="385" y="140" width="170" height="140" rx="16" fill="#FFFDF7" stroke="#A855F7" stroke-width="2" />
+  <text x="470" y="170" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="12" font-weight="700">MEASURE ENERGY</text>
+  <text x="470" y="220" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">E(&#x3B8;) = &#x27E8;H&#x27E9;</text>
+  <text x="470" y="252" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">expectation of Hamiltonian</text>
+
+  <!-- Arrow to optimizer -->
+  <path d="M565 210 L605 210" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#vqe-arrow-o)" />
+
+  <!-- Classical optimizer -->
+  <rect x="615" y="135" width="230" height="150" rx="16" fill="#FFFDF7" stroke="#FB923C" stroke-width="2" />
+  <text x="730" y="165" text-anchor="middle" fill="#EA580C" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">CLASSICAL OPTIMIZER</text>
+  <path d="M645 245 Q675 180 705 215 Q735 245 765 195 Q790 170 810 185" stroke="#FB923C" stroke-width="2.5" fill="none" stroke-linecap="round" />
+  <circle cx="810" cy="185" r="4" fill="#FB923C" />
+  <text x="730" y="270" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="11">minimize E toward ground state</text>
+
+  <!-- Feedback loop -->
+  <path d="M730 295 L730 360 L190 360 L190 325" stroke="#A855F7" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4" fill="none" marker-end="url(#vqe-arrow-fb)" />
+  <text x="460" y="380" text-anchor="middle" fill="#A855F7" font-family="Outfit, sans-serif" font-size="11" font-weight="600">update parameters &#x3B8;</text>
+</svg>

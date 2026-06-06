@@ -2,6 +2,7 @@
   "id": "qaoa",
   "title": "Quantum Approximate Optimization Algorithm (QAOA)",
   "level": "advance",
+  "image": "/qaoa-hero.svg",
   "theory": {
     "introduction": "QAOA is a hybrid quantum-classical algorithm for combinatorial optimization. It alternates between a cost layer that rewards good answers and a mixer layer that keeps the state exploring the search space.",
     "why_it_matters": "QAOA is one of the most important near-term optimization algorithms because it connects graph problems, variational circuits, and classical parameter tuning in one compact loop.",
@@ -14,10 +15,10 @@
       "For Max-Cut, good solutions place neighboring nodes in opposite partitions."
     ],
     "mathematical_representation": {
-      "cost_hamiltonian": "C encodes the optimization objective.",
-      "mixer_hamiltonian": "B drives transitions between bitstrings.",
-      "qaoa_state": "|psi(beta, gamma)> = exp(-i beta B) exp(-i gamma C) |+...+>",
-      "expectation_value": "<psi(beta, gamma)| C |psi(beta, gamma)>"
+      "cost_hamiltonian": "The cost Hamiltonian C encodes the optimization objective; its ground state corresponds to the optimal solution bitstring.",
+      "mixer_hamiltonian": "The mixer Hamiltonian B drives transitions between candidate bitstrings and is usually a sum of single-qubit X operators.",
+      "qaoa_state": "|\\psi(\\beta,\\gamma)\\rangle = e^{-i\\beta B}\\, e^{-i\\gamma C}\\, |+\\rangle^{\\otimes n}",
+      "expectation_value": "F(\\beta,\\gamma) = \\langle\\psi(\\beta,\\gamma)|\\,C\\,|\\psi(\\beta,\\gamma)\\rangle"
     },
     "sections": [
       {

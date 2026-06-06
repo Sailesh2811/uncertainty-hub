@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="qw-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+    <marker id="qw-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#FB923C" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#qw-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Walks</text>
+  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">A coin + shift moves a walker in superposition &#x2014; interference spreads it ballistically</text>
+
+  <!-- Coin + shift mechanic (left) -->
+  <rect x="55" y="120" width="200" height="200" rx="16" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
+  <text x="155" y="150" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">ONE STEP</text>
+  <rect x="95" y="172" width="120" height="34" rx="7" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.6" />
+  <text x="155" y="194" text-anchor="middle" fill="#0F766E" font-family="Outfit, sans-serif" font-size="12" font-weight="600">Coin: H on qubit</text>
+  <rect x="95" y="216" width="120" height="34" rx="7" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.6" />
+  <text x="155" y="238" text-anchor="middle" fill="#9A3412" font-family="Outfit, sans-serif" font-size="12" font-weight="600">Shift: &#xB1;1 position</text>
+  <text x="155" y="282" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">repeat the coin+shift</text>
+  <text x="155" y="300" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">to walk the line</text>
+
+  <path d="M262 220 L302 220" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qw-arrow)" />
+
+  <!-- Distribution comparison (right) -->
+  <rect x="315" y="105" width="530" height="245" rx="18" fill="#FFFDF7" stroke="#A855F7" stroke-width="2" />
+  <text x="580" y="135" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">POSITION DISTRIBUTION AFTER N STEPS</text>
+  <line x1="345" y1="300" x2="820" y2="300" stroke="#E8DCC8" stroke-width="1.5" />
+
+  <!-- classical bell curve -->
+  <path d="M470 300 Q560 200 650 300" stroke="#9CA3AF" stroke-width="2.5" fill="none" stroke-dasharray="5 4" />
+  <text x="560" y="195" text-anchor="middle" fill="#6B7280" font-family="Outfit, sans-serif" font-size="11" font-weight="600">classical (diffusive)</text>
+
+  <!-- quantum two-peak ballistic -->
+  <path d="M360 300 L380 300 Q400 160 420 300 Q445 285 470 300 Q560 295 650 300 Q675 285 700 300 Q720 160 740 300 L760 300" stroke="#14B8A6" stroke-width="2.5" fill="none" />
+  <circle cx="400" cy="165" r="4" fill="#14B8A6" />
+  <circle cx="720" cy="165" r="4" fill="#14B8A6" />
+  <text x="400" y="155" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="11" font-weight="700">quantum</text>
+  <text x="720" y="155" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="11" font-weight="700">quantum</text>
+  <text x="580" y="328" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">interference pushes probability to the edges &#x2014; spreads &#x221D; N, not &#x221A;N</text>
+</svg>

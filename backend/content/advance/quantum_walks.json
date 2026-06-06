@@ -2,6 +2,7 @@
     "id": "quantum_walks",
     "title": "Quantum Walks",
     "level": "advance",
+    "image": "/quantum-walks-hero.svg",
     "theory": {
         "introduction": "Quantum Walks are the quantum analog of classical random walks. Instead of moving randomly step by step, quantum walkers evolve using superposition and interference, allowing faster spreading across a graph. Quantum walks form the basis for several quantum algorithms that provide speedups over classical methods.",
         "key_points": [
@@ -180,7 +181,8 @@
                 "Matrix multiplication",
                 "Fourier transform"
             ],
-            "answer": "Random walks"
+            "answer": "Random walks",
+            "explanation": "A quantum walk is the quantum analogue of a classical random walk, but the walker explores positions in superposition instead of taking one random step at a time."
         },
         {
             "question": "Why are quantum walks faster?",
@@ -190,7 +192,8 @@
                 "Better hardware",
                 "Parallel classical processing"
             ],
-            "answer": "Quantum interference"
+            "answer": "Quantum interference",
+            "explanation": "Amplitudes from different paths interfere, letting the walker spread quadratically faster (ballistically) than the diffusive spread of a classical walk."
         },
         {
             "question": "What operator acts like a coin flip?",
@@ -200,7 +203,8 @@
                 "Z gate",
                 "Measurement"
             ],
-            "answer": "Hadamard"
+            "answer": "Hadamard",
+            "explanation": "In a discrete-time quantum walk the Hadamard (or another coin operator) puts the coin qubit in superposition, deciding the direction of each shift."
         },
         {
             "question": "Quantum walks are useful for?",
@@ -210,7 +214,8 @@
                 "Printing text",
                 "Error correction"
             ],
-            "answer": "Graph search"
+            "answer": "Graph search",
+            "explanation": "Quantum walks power algorithms like element distinctness and spatial/graph search, often giving polynomial speedups over classical search."
         }
     ]
 }

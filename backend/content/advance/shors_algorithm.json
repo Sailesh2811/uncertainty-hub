@@ -2,6 +2,7 @@
     "id": "shors_algorithm",
     "title": "Shor's Algorithm",
     "level": "advance",
+    "image": "/shors-hero.svg",
     "theory": {
         "introduction": "Shor's Algorithm is a quantum algorithm used to efficiently factor large integers. It demonstrates exponential speedup compared to the best known classical factoring algorithms and has major implications for cryptography, especially RSA encryption.",
         "key_points": [
@@ -181,7 +182,8 @@
                 "Searching unsorted database",
                 "Matrix multiplication"
             ],
-            "answer": "Integer factorization"
+            "answer": "Integer factorization",
+            "explanation": "Shor's algorithm factors large integers in polynomial time — exponentially faster than the best known classical methods."
         },
         {
             "question": "Which quantum subroutine is essential for Shor's algorithm?",
@@ -191,7 +193,8 @@
                 "Quantum Fourier Transform",
                 "Amplitude amplification"
             ],
-            "answer": "Quantum Fourier Transform"
+            "answer": "Quantum Fourier Transform",
+            "explanation": "The QFT extracts the period of the modular-exponentiation function, which is the quantum heart of the algorithm."
         },
         {
             "question": "What mathematical concept allows factoring using period finding?",
@@ -201,7 +204,8 @@
                 "Matrix inversion",
                 "Probability amplitude"
             ],
-            "answer": "Periodicity of modular exponentiation"
+            "answer": "Periodicity of modular exponentiation",
+            "explanation": "Factoring reduces to finding the period r of a^x mod N; once r is known, the factors of N follow from classical number theory."
         },
         {
             "question": "Why is Shor's algorithm important?",
@@ -211,7 +215,8 @@
                 "It improves classical computers",
                 "It reduces qubit noise"
             ],
-            "answer": "It breaks widely used cryptographic systems"
+            "answer": "It breaks widely used cryptographic systems",
+            "explanation": "RSA and similar schemes rely on factoring being hard; a large fault-tolerant quantum computer running Shor's would break them, driving today's push for post-quantum cryptography."
         }
     ]
 }

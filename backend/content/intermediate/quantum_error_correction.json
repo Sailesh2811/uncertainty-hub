@@ -2,6 +2,7 @@
   "id": "quantum_error_correction",
   "title": "Quantum Error Correction",
   "level": "intermediate",
+  "image": "/quantum-error-correction-hero.svg",
 
   "theory": {
     "introduction": "Quantum Error Correction (QEC) protects quantum information from noise and decoherence. Unlike classical error correction, QEC must preserve superposition and entanglement while detecting and correcting errors without directly measuring the quantum state.",

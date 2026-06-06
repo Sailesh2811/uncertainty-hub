@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="sc-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+    <marker id="sc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#0D9488" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#sc-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">The Surface Code</text>
+  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">A 2D lattice of qubits with local stabilizers protects one logical qubit</text>
+
+  <!-- Lattice (left) -->
+  <rect x="55" y="100" width="330" height="290" rx="18" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
+  <text x="220" y="128" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">QUBIT LATTICE</text>
+  <g>
+    <!-- plaquette shading -->
+    <rect x="110" y="160" width="80" height="80" fill="#DBEAFE" opacity="0.6" />
+    <rect x="190" y="240" width="80" height="80" fill="#DBEAFE" opacity="0.6" />
+    <rect x="190" y="160" width="80" height="80" fill="#FEE2E2" opacity="0.5" />
+    <rect x="110" y="240" width="80" height="80" fill="#FEE2E2" opacity="0.5" />
+    <!-- data qubits (circles) on edges/corners -->
+    <g fill="#14B8A6">
+      <circle cx="110" cy="160" r="8" /><circle cx="190" cy="160" r="8" /><circle cx="270" cy="160" r="8" />
+      <circle cx="110" cy="240" r="8" /><circle cx="190" cy="240" r="8" /><circle cx="270" cy="240" r="8" />
+      <circle cx="110" cy="320" r="8" /><circle cx="190" cy="320" r="8" /><circle cx="270" cy="320" r="8" />
+    </g>
+    <!-- measure qubits (squares) at plaquette centers -->
+    <g fill="#A855F7">
+      <rect x="143" y="193" width="14" height="14" rx="2" />
+      <rect x="223" y="193" width="14" height="14" rx="2" />
+      <rect x="143" y="273" width="14" height="14" rx="2" />
+      <rect x="223" y="273" width="14" height="14" rx="2" />
+    </g>
+  </g>
+  <text x="200" y="375" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">&#x25CF; data qubit&#xA0;&#xA0;&#x25A0; stabilizer (measure) qubit</text>
+
+  <!-- Stabilizers + logical (right) -->
+  <rect x="415" y="110" width="430" height="120" rx="16" fill="#F5F3FF" stroke="#A855F7" stroke-width="2" />
+  <text x="630" y="140" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">STABILIZER CHECKS</text>
+  <text x="630" y="175" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">X-checks &#xA0;&#xA0; Z-checks</text>
+  <text x="630" y="205" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="12">measure syndromes without disturbing data</text>
+
+  <rect x="415" y="250" width="430" height="140" rx="16" fill="#FFFDF7" stroke="#FB923C" stroke-width="2" />
+  <text x="630" y="280" text-anchor="middle" fill="#EA580C" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">LOGICAL PROTECTION</text>
+  <text x="630" y="315" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">distance d &#x2192; tolerates &#x230A;(d-1)/2&#x230B; errors</text>
+  <text x="630" y="345" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="12">larger lattice &#x2192; exponentially lower logical error</text>
+  <text x="630" y="370" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">the leading path to fault tolerance</text>
+</svg>

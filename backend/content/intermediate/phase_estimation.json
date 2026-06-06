@@ -2,6 +2,7 @@
   "id": "phase_estimation",
   "title": "Quantum Phase Estimation",
   "level": "intermediate",
+  "image": "/phase-estimation-hero.svg",
 
   "theory": {
     "introduction": "Quantum Phase Estimation (QPE) is one of the most important quantum algorithms. It estimates the phase (eigenvalue) associated with an eigenvector of a unitary operator. QPE forms the foundation of many advanced algorithms including Shor's algorithm and Variational Quantum Eigensolver (VQE).",

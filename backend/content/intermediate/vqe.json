@@ -2,6 +2,7 @@
   "id": "variational_quantum_eigensolver",
   "title": "Variational Quantum Eigensolver (VQE)",
   "level": "intermediate",
+  "image": "/vqe-hero.svg",
 
   "theory": {
     "introduction": "Variational Quantum Eigensolver (VQE) is a hybrid quantum-classical algorithm used to find the minimum eigenvalue of a Hamiltonian. It is widely used in quantum chemistry, optimization, and material science. VQE combines parameterized quantum circuits with classical optimization to solve problems efficiently on near-term quantum hardware.",

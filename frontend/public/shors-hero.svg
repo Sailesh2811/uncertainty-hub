@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="sh-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+    <marker id="sh-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#FB923C" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#sh-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Shor's Factoring Algorithm</text>
+  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Reduce factoring to period finding, then use the QFT to extract the period</text>
+
+  <!-- Step 1: N -->
+  <rect x="50" y="150" width="150" height="120" rx="16" fill="#FFFDF7" stroke="#E8DCC8" stroke-width="1.5" />
+  <text x="125" y="178" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="12" font-weight="700">FACTOR N</text>
+  <text x="125" y="225" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="26" font-weight="700">N = 15</text>
+  <text x="125" y="252" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">pick random a</text>
+
+  <path d="M208 210 L246 210" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#sh-arrow)" />
+
+  <!-- Step 2: period finding (quantum) -->
+  <rect x="256" y="125" width="240" height="180" rx="18" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
+  <text x="376" y="153" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">QUANTUM PERIOD FINDING</text>
+  <text x="376" y="185" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">f(x) = a&#x02E3; mod N</text>
+  <!-- periodic dots -->
+  <g fill="#14B8A6">
+    <circle cx="290" cy="240" r="5" /><circle cx="330" cy="240" r="5" opacity="0.4" /><circle cx="370" cy="240" r="5" opacity="0.4" />
+    <circle cx="410" cy="240" r="5" /><circle cx="450" cy="240" r="5" opacity="0.4" /><circle cx="478" cy="240" r="5" opacity="0.4" />
+  </g>
+  <path d="M290 255 L410 255" stroke="#FB923C" stroke-width="2" marker-end="url(#sh-arrow)" />
+  <text x="350" y="278" text-anchor="middle" fill="#9A3412" font-family="Outfit, sans-serif" font-size="11" font-weight="600">period r (via QFT)</text>
+
+  <path d="M504 210 L542 210" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#sh-arrow)" />
+
+  <!-- Step 3: classical post-processing -->
+  <rect x="552" y="125" width="150" height="180" rx="16" fill="#F5F3FF" stroke="#A855F7" stroke-width="2" />
+  <text x="627" y="153" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="12" font-weight="700">CLASSICAL</text>
+  <text x="627" y="195" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">gcd(a&#x02B3;&#x141F;&#xB2; &#xB1; 1, N)</text>
+  <text x="627" y="240" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="11">recover factors</text>
+  <text x="627" y="262" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="11">from the period</text>
+
+  <path d="M710 210 L748 210" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#sh-arrow)" />
+
+  <!-- Step 4: factors -->
+  <rect x="758" y="150" width="90" height="120" rx="16" fill="#FFFDF7" stroke="#FB923C" stroke-width="2" />
+  <text x="803" y="210" text-anchor="middle" fill="#EA580C" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700">3 &#xD7; 5</text>
+  <text x="803" y="240" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="10">factors!</text>
+
+  <text x="450" y="345" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="12">Exponential speedup over classical factoring &#x2014; the basis of the post-quantum cryptography push</text>
+</svg>

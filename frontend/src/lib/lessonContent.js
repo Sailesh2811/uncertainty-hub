@@ -252,6 +252,15 @@ function renderNamedParagraphs(value) {
     .join('\n\n')
 }
 
+// Explicit LaTeX (a backslash command not ending in a sentence) should always
+// render as a formula, even when the prose-word heuristic would reject it.
+function looksLikeLatex(value) {
+  if (typeof value !== 'string') return false
+  const text = value.trim()
+  if (!/\\[a-zA-Z]+/.test(text)) return false
+  return !/[.!?]$/.test(text)
+}
+
 function renderMath(math) {
   if (!math) return ''
 
@@ -267,7 +276,7 @@ function renderMath(math) {
 
       return [
         `### ${formatLabel(key)}`,
-        isFormulaCandidate(value)
+        (isFormulaCandidate(value) || looksLikeLatex(value))
           ? renderFormula(value, formatLabel(key))
           : renderParagraph(value),
       ]
@@ -1522,8 +1531,18 @@ export function buildLessonTheorySource(lesson) {
     blocks.push(joinSource(['## Types of Noise', renderTypesOfNoise(theory.types_of_noise)]))
   }
 
-  if (theory?.mathematical_representation && typeof theory.mathematical_representation === 'object' && !Array.isArray(theory.mathematical_representation)) {
-    blocks.push(joinSource(['## Mathematical Representation', renderMath(theory.mathematical_representation)]))
+  const mathRepresentation = (theory?.mathematical_representation && typeof theory.mathematical_representation === 'object' && !Array.isArray(theory.mathematical_representation))
+    ? theory.mathematical_representation
+    : (lesson?.mathematical_representation && typeof lesson.mathematical_representation === 'object' && !Array.isArray(lesson.mathematical_representation))
+      ? lesson.mathematical_representation
+      : null
+  if (mathRepresentation) {
+    blocks.push(joinSource(['## Mathematical Representation', renderMath(mathRepresentation)]))
+  }
+
+  if (lesson?.mathematical_foundation && typeof lesson.mathematical_foundation === 'object' && !Array.isArray(lesson.mathematical_foundation)) {
+    const mathFoundation = renderMathematicalFoundation(lesson.mathematical_foundation)
+    if (mathFoundation) blocks.push(joinSource(['## Mathematical Foundation', mathFoundation]))
   }
 
   if (lesson?.basic_codes) {
