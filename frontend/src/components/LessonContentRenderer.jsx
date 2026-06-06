@@ -1,7 +1,7 @@
 import { MDXProvider } from '@mdx-js/react'
 import * as provider from '@mdx-js/react'
 import { evaluate } from '@mdx-js/mdx'
-import { startTransition, useEffect, useState } from 'react'
+import { Component, startTransition, useEffect, useState } from 'react'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -9,6 +9,41 @@ import * as runtime from 'react/jsx-runtime'
 import MathText from './MathText'
 
 const compiledContentCache = new Map()
+
+// Catches render-time errors thrown by compiled MDX (the evaluate() try/catch
+// only covers compilation, not the component's own render). Reset via `key`.
+class ContentErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="lesson-error">
+          This section could not be displayed due to a formatting error.
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
+function LessonContentSkeleton() {
+  return (
+    <div className="soft-panel" aria-busy="true" aria-label="Loading lesson content">
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text-mid" />
+      <div className="skeleton-line skeleton-text-short" />
+    </div>
+  )
+}
 
 function Formula({ value, label }) {
   return (
@@ -181,20 +216,16 @@ export default function LessonContentRenderer({ source }) {
   }
 
   if (!Content) {
-    return (
-      <div className="soft-panel">
-        <p className="lesson-loading">
-          Rendering lesson notes...
-        </p>
-      </div>
-    )
+    return <LessonContentSkeleton />
   }
 
   return (
     <div className="lesson-prose">
-      <MDXProvider components={mdxComponents}>
-        <Content />
-      </MDXProvider>
+      <ContentErrorBoundary key={value}>
+        <MDXProvider components={mdxComponents}>
+          <Content />
+        </MDXProvider>
+      </ContentErrorBoundary>
     </div>
   )
 }

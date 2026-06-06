@@ -168,7 +168,7 @@ function AxisLabel({ label }) {
   )
 }
 
-export default function BlochSphere({ state, sourceLabel, stateLabel, note }) {
+export default function BlochSphere({ state, sourceLabel, stateLabel, note, showDetails = true }) {
   const [view, setView] = useState(DEFAULT_VIEW)
   const [isDragging, setIsDragging] = useState(false)
   const dragRef = useRef(null)
@@ -279,7 +279,7 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note }) {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className={showDetails ? 'grid gap-4 lg:grid-cols-2' : ''}>
       <div
         className="rounded-2xl p-4"
         style={{
@@ -414,6 +414,7 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note }) {
         </div>
       </div>
 
+      {showDetails && (
       <div className="space-y-4">
         <div className="value-card">
           <span className="value-label">State View</span>
@@ -488,6 +489,7 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note }) {
           </div>
         </div>
       </div>
+      )}
     </div>
   )
 }

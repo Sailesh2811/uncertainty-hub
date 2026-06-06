@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="sg-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#sg-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Single-Qubit Gates</text>
+  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Reversible rotations on the Bloch sphere &#x2014; each gate is a 2&#xD7;2 unitary matrix</text>
+
+  <!-- Qubit wire -->
+  <line x1="70" y1="160" x2="640" y2="160" stroke="#14B8A6" stroke-width="2" opacity="0.4" />
+  <text x="50" y="165" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">q</text>
+
+  <!-- X gate -->
+  <rect x="110" y="135" width="50" height="50" rx="9" fill="#FEE2E2" stroke="#EF4444" stroke-width="2" />
+  <text x="135" y="168" text-anchor="middle" fill="#B91C1C" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">X</text>
+  <text x="135" y="205" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="11" font-weight="600">Bit flip</text>
+
+  <!-- Y gate -->
+  <rect x="240" y="135" width="50" height="50" rx="9" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" />
+  <text x="265" y="168" text-anchor="middle" fill="#15803D" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">Y</text>
+  <text x="265" y="205" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="11" font-weight="600">Bit + phase</text>
+
+  <!-- Z gate -->
+  <rect x="370" y="135" width="50" height="50" rx="9" fill="#DBEAFE" stroke="#2563EB" stroke-width="2" />
+  <text x="395" y="168" text-anchor="middle" fill="#1D4ED8" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">Z</text>
+  <text x="395" y="205" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="11" font-weight="600">Phase flip</text>
+
+  <!-- H gate -->
+  <rect x="500" y="135" width="50" height="50" rx="9" fill="#CCFBF1" stroke="#14B8A6" stroke-width="2" />
+  <text x="525" y="168" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">H</text>
+  <text x="525" y="205" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="11" font-weight="600">Superposition</text>
+
+  <!-- Matrix examples -->
+  <rect x="70" y="250" width="360" height="130" rx="16" fill="#FFFDF7" stroke="#E8DCC8" stroke-width="1.5" />
+  <text x="250" y="280" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.08em">MATRIX FORM</text>
+  <text x="150" y="325" text-anchor="middle" fill="#B91C1C" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">X = [0 1]</text>
+  <text x="150" y="348" text-anchor="middle" fill="#B91C1C" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">    [1 0]</text>
+  <text x="350" y="325" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">H = 1/&#x221A;2 [1  1]</text>
+  <text x="350" y="348" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">         [1 -1]</text>
+
+  <!-- Bloch rotation motif (right) -->
+  <g transform="translate(640, 300)">
+    <ellipse cx="0" cy="0" rx="80" ry="80" fill="#CCFBF1" fill-opacity="0.55" stroke="#0D9488" stroke-width="1.5" />
+    <ellipse cx="0" cy="0" rx="80" ry="25" fill="none" stroke="#0F766E" stroke-width="1.1" opacity="0.4" />
+    <line x1="0" y1="0" x2="48" y2="-58" stroke="#EA580C" stroke-width="3" stroke-linecap="round" />
+    <circle cx="48" cy="-58" r="6" fill="#FB923C" />
+    <path d="M40 -66 A78 78 0 0 1 66 -36" stroke="#A855F7" stroke-width="2.5" fill="none" marker-end="url(#sg-rot)" />
+    <defs><marker id="sg-rot" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#A855F7" /></marker></defs>
+    <text x="0" y="108" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="11" font-weight="600">Gates rotate the state</text>
+  </g>
+</svg>

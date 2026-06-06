@@ -2,17 +2,44 @@
   "id": "entanglement",
   "title": "Quantum Entanglement",
   "level": "beginner",
+  "image": "/entanglement-hero.svg",
   "theory": {
-    "introduction": "Quantum entanglement is a phenomenon where multiple qubits become linked in such a way that their states cannot be described independently. The system must be treated as a whole.",
+    "introduction": "Quantum entanglement is a phenomenon where multiple qubits become linked so deeply that their states cannot be described independently. No matter how far apart the qubits are, the system must be treated as a single, inseparable whole. Einstein famously called it 'spooky action at a distance.'",
+
+    "start_from_zero": "Classically, if you know everything about two objects individually, you know everything about the pair. Entanglement breaks this rule: you can have complete knowledge of the joint two-qubit system while each individual qubit has no definite state of its own.",
+
+    "why_it_matters": "Entanglement is the central resource that gives quantum computers their power. It enables quantum teleportation, superdense coding, quantum key distribution, and the correlations exploited by algorithms like Shor's and Grover's. Without entanglement, a quantum computer could be efficiently simulated by a classical one.",
+
+    "core_idea": "Two qubits are entangled when their combined state cannot be factored into a product of two separate single-qubit states. Measuring one instantly determines the correlated outcome of the other.",
+
     "key_points": [
-      "Entangled qubits form a single combined state",
-      "The state of one qubit depends on the other",
+      "Entangled qubits form a single combined (non-separable) state",
+      "The state of one qubit cannot be described without the other",
       "Measurement of one qubit determines the correlated outcome of the other",
-      "Entanglement is stronger than classical correlation",
-      "It is used in quantum teleportation, cryptography, and computing"
+      "Entanglement is stronger than any classical correlation",
+      "It is the key resource in teleportation, cryptography, and computing"
     ],
-    "math": "|Φ+⟩ = (|00⟩ + |11⟩) / √2",
-    "intuition": "Imagine two perfectly synchronized coins that always match when observed, even though neither had a fixed outcome in advance.",
+
+    "step_by_step_understanding": [
+      "Step 1: Start with two qubits in the state |00⟩",
+      "Step 2: Apply a Hadamard gate to the first qubit, creating superposition",
+      "Step 3: Apply a CNOT with qubit 0 as control and qubit 1 as target",
+      "Step 4: The qubits are now entangled in the Bell state (|00⟩ + |11⟩)/√2",
+      "Step 5: Measuring either qubit instantly fixes the other's outcome"
+    ],
+
+    "math": {
+      "bell_state": "|Φ+⟩ = (|00⟩ + |11⟩) / √2",
+      "general_two_qubit": "|ψ⟩ = α|00⟩ + β|01⟩ + γ|10⟩ + δ|11⟩",
+      "separable_state": "|ψ⟩ = (a|0⟩ + b|1⟩) ⊗ (c|0⟩ + d|1⟩)",
+      "explanation": "A two-qubit state is entangled precisely when it cannot be written as a tensor product of two single-qubit states. The four Bell states are the maximally entangled cases — the strongest correlations quantum mechanics allows."
+    },
+
+    "intuition": {
+      "coins": "Imagine two perfectly synchronized coins that always match when observed, even though neither had a fixed outcome in advance.",
+      "gloves": "Unlike a pair of gloves (where finding a left glove merely reveals pre-existing facts), entangled qubits genuinely have no individual outcome until one is measured.",
+      "whole_over_parts": "The information lives in the relationship between the qubits, not in either qubit alone."
+    },
     "sections": [
       {
         "title": "What Makes Entanglement Special",
@@ -131,6 +158,13 @@
       "note": "Even though each outcome is random, the pair is perfectly correlated."
     }
   ],
+  "common_mistakes": [
+    "Thinking entanglement allows faster-than-light communication",
+    "Believing each entangled qubit secretly had a definite value all along",
+    "Confusing quantum entanglement with ordinary classical correlation",
+    "Assuming entangled qubits can be drawn as two separate Bloch spheres",
+    "Forgetting that measuring one qubit collapses the whole entangled state"
+  ],
   "simulation": {
     "initial_state": "|00⟩",
     "operations": [
@@ -155,7 +189,8 @@
         "Random noise",
         "Measurement process"
       ],
-      "answer": "Linked quantum states"
+      "answer": "Linked quantum states",
+      "explanation": "Entangled qubits share a single joint state that cannot be factored into independent descriptions of each qubit."
     },
     {
       "question": "Which gates create entanglement in this lesson?",
@@ -165,7 +200,8 @@
         "H + CNOT",
         "Measurement"
       ],
-      "answer": "H + CNOT"
+      "answer": "H + CNOT",
+      "explanation": "A Hadamard puts the control qubit into superposition, then a CNOT links the two qubits into a Bell state."
     },
     {
       "question": "What results can you get from a Bell state measurement?",
@@ -175,7 +211,14 @@
         "Only 00",
         "Random unrelated values"
       ],
-      "answer": "00 or 11"
+      "answer": "00 or 11",
+      "explanation": "In |Φ+⟩ the qubits are perfectly correlated, so you only ever see 00 or 11 — never 01 or 10."
+    },
+    {
+      "question": "Can entanglement be used to send information faster than light?",
+      "options": ["Yes", "No"],
+      "answer": "No",
+      "explanation": "Each local measurement outcome is random. The correlation only becomes visible when results are compared over a classical channel, so causality is preserved."
     }
   ]
 }

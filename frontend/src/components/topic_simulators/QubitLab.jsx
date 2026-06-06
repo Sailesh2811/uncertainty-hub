@@ -1,0 +1,361 @@
+import { useMemo, useState } from 'react'
+import { RotateCcw, Play } from 'lucide-react'
+import BlochSphere from '../BlochSphere'
+import ProbabilityChart from '../ProbabilityChart'
+import MathText from '../MathText'
+
+// Preset single-qubit states expressed in Bloch angles (theta, phi).
+// |psi> = cos(theta/2)|0> + e^{i phi} sin(theta/2)|1>
+const PRESETS = [
+  { id: 'zero', label: '|0⟩', theta: 0, phi: 0 },
+  { id: 'one', label: '|1⟩', theta: Math.PI, phi: 0 },
+  { id: 'plus', label: '|+⟩', theta: Math.PI / 2, phi: 0 },
+  { id: 'minus', label: '|−⟩', theta: Math.PI / 2, phi: Math.PI },
+  { id: 'plus_i', label: '|+i⟩', theta: Math.PI / 2, phi: Math.PI / 2 },
+  { id: 'minus_i', label: '|−i⟩', theta: Math.PI / 2, phi: (3 * Math.PI) / 2 },
+]
+
+const DEFAULT_SHOTS = [1, 10, 100, 1000]
+const EPS = 1e-9
+
+function approxEqual(a, b, tol = 0.02) {
+  return Math.abs(a - b) < tol
+}
+
+// Format a real amplitude or e^{i phi} factor compactly.
+function fmt(value) {
+  if (Math.abs(value) < EPS) return '0'
+  return value.toFixed(3)
+}
+
+function formatComplex(real, imag) {
+  if (Math.abs(imag) < EPS) return fmt(real)
+  if (Math.abs(real) < EPS) return `${fmt(imag)}i`
+  return `${fmt(real)} ${imag >= 0 ? '+' : '−'} ${fmt(Math.abs(imag))}i`
+}
+
+// A bigger card for a probability amplitude, with a magnitude bar.
+function AmpCard({ symbol, basis, value, prob, accent }) {
+  return (
+    <div style={{
+      padding: '14px 16px', borderRadius: 14,
+      background: 'var(--surface-soft)', border: '1px solid var(--border)',
+      borderTop: `3px solid ${accent}`,
+    }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 18, fontWeight: 800, color: accent }}>{symbol}</span>
+        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>amplitude for {basis}</span>
+      </div>
+      <p className="font-mono" style={{ margin: '8px 0 0', fontSize: 19, fontWeight: 700, color: 'var(--text-primary)' }}>{value}</p>
+      <div style={{ marginTop: 10, height: 8, borderRadius: 999, background: 'var(--surface-muted)', overflow: 'hidden' }}>
+        <div style={{ width: `${Math.min(prob * 100, 100)}%`, height: '100%', background: accent, borderRadius: 999, transition: 'width 0.3s' }} />
+      </div>
+      <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-secondary)' }}>P = {(prob * 100).toFixed(1)}%</p>
+    </div>
+  )
+}
+
+// A compact stat tile for a single scalar (Bloch coordinate or angle).
+function StatTile({ label, value, accent }) {
+  return (
+    <div style={{
+      padding: '10px 12px', borderRadius: 12, textAlign: 'center',
+      background: 'var(--surface-soft)', border: '1px solid var(--border)',
+    }}>
+      <span style={{
+        display: 'inline-block', fontSize: 11, fontWeight: 800, letterSpacing: '0.04em',
+        color: accent, fontFamily: 'var(--font-mono)',
+      }}>{label}</span>
+      <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{value}</p>
+    </div>
+  )
+}
+
+export default function QubitLab({ simulation }) {
+  const controls = simulation?.controls || {}
+  const shotOptions = Array.isArray(controls.measurement_shots) && controls.measurement_shots.length > 0
+    ? controls.measurement_shots
+    : DEFAULT_SHOTS
+
+  const [theta, setTheta] = useState(0)
+  const [phi, setPhi] = useState(0)
+  const [shots, setShots] = useState(shotOptions[Math.min(2, shotOptions.length - 1)])
+  const [measurement, setMeasurement] = useState(null)
+
+  // Amplitudes from Bloch angles.
+  const alphaReal = Math.cos(theta / 2)
+  const betaMag = Math.sin(theta / 2)
+  const betaReal = betaMag * Math.cos(phi)
+  const betaImag = betaMag * Math.sin(phi)
+
+  const p0 = alphaReal * alphaReal
+  const p1 = betaMag * betaMag
+
+  // Bloch-sphere coordinates from the amplitudes (alpha is real here).
+  const blochX = 2 * alphaReal * betaReal
+  const blochY = 2 * alphaReal * betaImag
+  const blochZ = p0 - p1
+
+  const blochState = useMemo(() => ({
+    alpha: { real: alphaReal, imag: 0 },
+    beta: { real: betaReal, imag: betaImag },
+  }), [alphaReal, betaReal, betaImag])
+
+  const activePreset = PRESETS.find(p => approxEqual(p.theta, theta) && (p1 < 0.001 || approxEqual(p.phi, phi)))
+
+  function applyPreset(preset) {
+    setTheta(preset.theta)
+    setPhi(preset.phi)
+    setMeasurement(null)
+  }
+
+  function reset() {
+    setTheta(0)
+    setPhi(0)
+    setMeasurement(null)
+  }
+
+  function runMeasurement() {
+    let ones = 0
+    for (let i = 0; i < shots; i += 1) {
+      if (Math.random() < p1) ones += 1
+    }
+    setMeasurement({ shots, counts: { '0': shots - ones, '1': ones } })
+  }
+
+  const empiricalProbs = measurement
+    ? { '0': measurement.counts['0'] / measurement.shots, '1': measurement.counts['1'] / measurement.shots }
+    : { '0': p0, '1': p1 }
+
+  const isSuperposed = p0 > 0.001 && p1 > 0.001
+
+  // Live LaTeX of the state with current numeric amplitudes.
+  const stateLatex = `|\\psi\\rangle = ${fmt(alphaReal)}\\,|0\\rangle ${betaReal >= 0 || Math.abs(betaImag) > EPS ? '+' : '-'} ${
+    Math.abs(betaImag) < EPS ? fmt(Math.abs(betaReal)) : `(${formatComplex(betaReal, betaImag)})`
+  }\\,|1\\rangle`
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {/* ── Intro ── */}
+      <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
+        <h3 className="section-title">Qubit Exploration Lab</h3>
+        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+          Steer a single qubit with the θ and φ angles, or jump to a named state. Watch the Bloch
+          vector, amplitudes, and measurement probabilities update live — then run real measurement
+          shots to see how randomness converges to theory.
+        </p>
+      </div>
+
+      {/* ── Preset states ── */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        {PRESETS.map(preset => {
+          const isActive = activePreset?.id === preset.id
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => applyPreset(preset)}
+              style={{
+                padding: '9px 16px', borderRadius: 12, cursor: 'pointer',
+                fontWeight: 700, fontSize: 14, fontFamily: 'var(--font-mono)',
+                border: `2px solid ${isActive ? 'var(--accent)' : 'var(--border)'}`,
+                background: isActive ? 'rgba(var(--accent-rgb),0.12)' : 'var(--surface-soft)',
+                color: isActive ? 'var(--accent-strong)' : 'var(--text-secondary)',
+                transition: 'all 0.15s',
+              }}
+            >
+              {preset.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* ── Live state equation ── */}
+      <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 10 }}>Current State</p>
+        <MathText value={stateLatex} block fallbackClassName="font-mono" />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
+          <span style={{
+            padding: '5px 12px', borderRadius: 999, fontSize: 11, fontWeight: 700,
+            letterSpacing: '0.08em', textTransform: 'uppercase',
+            background: isSuperposed ? 'rgba(var(--accent-rgb),0.15)' : 'var(--surface-muted)',
+            color: isSuperposed ? 'var(--accent-strong)' : 'var(--text-muted)',
+            border: `1px solid ${isSuperposed ? 'rgba(var(--accent-rgb),0.3)' : 'var(--border)'}`,
+          }}>
+            {isSuperposed ? '⚛ Superposed' : '◉ Definite'}
+          </span>
+        </div>
+      </div>
+
+      {/* ── Angle sliders ── */}
+      <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 14 }}>State Controls</p>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+              <label htmlFor="qubit-theta" style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
+                θ (polar angle)
+              </label>
+              <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                {(theta * 180 / Math.PI).toFixed(0)}°
+              </span>
+            </div>
+            <input
+              id="qubit-theta"
+              type="range"
+              min={0}
+              max={Math.PI}
+              step={0.01}
+              value={theta}
+              onChange={e => { setTheta(Number(e.target.value)); setMeasurement(null) }}
+              style={{ width: '100%', accentColor: 'var(--accent)' }}
+            />
+            <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+              Tilts the state from |0⟩ (north pole) toward |1⟩ (south pole).
+            </p>
+          </div>
+
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+              <label htmlFor="qubit-phi" style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
+                φ (phase angle)
+              </label>
+              <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                {(phi * 180 / Math.PI).toFixed(0)}°
+              </span>
+            </div>
+            <input
+              id="qubit-phi"
+              type="range"
+              min={0}
+              max={2 * Math.PI}
+              step={0.01}
+              value={phi}
+              onChange={e => { setPhi(Number(e.target.value)); setMeasurement(null) }}
+              style={{ width: '100%', accentColor: 'var(--accent)' }}
+            />
+            <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+              Rotates the state around the equator. Changes phase, not measurement probability.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={reset}
+            style={{
+              alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6,
+              padding: '8px 14px', borderRadius: 10, cursor: 'pointer',
+              border: '1px solid var(--border)', background: 'var(--surface-soft)',
+              color: 'var(--text-primary)', fontSize: 13, fontWeight: 600,
+            }}
+          >
+            <RotateCcw size={14} /> Reset to |0⟩
+          </button>
+        </div>
+      </div>
+
+      {/* ── Bloch sphere + live state values ── */}
+      <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Bloch Sphere</p>
+        <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
+          Geometric state view
+        </h3>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <BlochSphere
+            state={blochState}
+            sourceLabel={activePreset ? activePreset.label : 'Custom state'}
+            stateLabel={activePreset ? activePreset.label : '|ψ⟩'}
+            showDetails={false}
+          />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {/* Amplitudes */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+              <AmpCard symbol="α" basis="|0⟩" value={formatComplex(alphaReal, 0)} prob={p0} accent="var(--accent-strong)" />
+              <AmpCard symbol="β" basis="|1⟩" value={formatComplex(betaReal, betaImag)} prob={p1} accent="#EA580C" />
+            </div>
+
+            {/* Bloch coordinates */}
+            <div>
+              <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Bloch vector</span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                <StatTile label="X" value={fmt(blochX)} accent="#EF4444" />
+                <StatTile label="Y" value={fmt(blochY)} accent="#16A34A" />
+                <StatTile label="Z" value={fmt(blochZ)} accent="#2563EB" />
+              </div>
+            </div>
+
+            {/* Angles */}
+            <div>
+              <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Angles</span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+                <StatTile label="θ" value={`${(theta * 180 / Math.PI).toFixed(0)}°`} accent="#A855F7" />
+                <StatTile label="φ" value={`${(phi * 180 / Math.PI).toFixed(0)}°`} accent="#A855F7" />
+              </div>
+            </div>
+
+            <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
+              {isSuperposed
+                ? 'In superposition — the vector points away from the poles.'
+                : 'A definite basis state — the vector rests on a pole.'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Measurement ── */}
+      <div className="soft-panel p-4 md:p-5">
+          <p className="section-eyebrow" style={{ marginBottom: 6 }}>Measurement</p>
+          <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
+            {measurement ? `Outcomes over ${measurement.shots} shots` : 'Theoretical probabilities'}
+          </h3>
+          <ProbabilityChart
+            probabilities={empiricalProbs}
+            counts={measurement ? measurement.counts : {}}
+            shots={measurement ? measurement.shots : shots}
+          />
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 16 }}>
+            <div style={{ display: 'inline-flex', gap: 6 }}>
+              {shotOptions.map(option => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setShots(option)}
+                  style={{
+                    padding: '6px 12px', borderRadius: 8, cursor: 'pointer',
+                    fontSize: 13, fontWeight: 600, fontFamily: 'var(--font-mono)',
+                    border: `1px solid ${shots === option ? 'var(--accent)' : 'var(--border)'}`,
+                    background: shots === option ? 'rgba(var(--accent-rgb),0.12)' : 'var(--surface-soft)',
+                    color: shots === option ? 'var(--accent-strong)' : 'var(--text-secondary)',
+                  }}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={runMeasurement}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '8px 16px', borderRadius: 10, cursor: 'pointer',
+                border: '1px solid var(--accent)', background: 'var(--accent)',
+                color: 'var(--text-inverse)', fontSize: 13, fontWeight: 700,
+              }}
+            >
+              <Play size={14} /> Measure {shots}×
+            </button>
+          </div>
+          {measurement && (
+            <p style={{ margin: '12px 0 0', fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
+              Measured results approach the theoretical {(p0 * 100).toFixed(0)}% / {(p1 * 100).toFixed(0)}%
+              split as the number of shots grows.
+            </p>
+          )}
+        </div>
+      </div>
+  )
+}

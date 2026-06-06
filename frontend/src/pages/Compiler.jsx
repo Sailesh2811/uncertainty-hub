@@ -474,6 +474,20 @@ function getDefaultTemplate(sdk) {
   return getTemplatesForSdk(sdk)[0] || TEMPLATES[0]
 }
 
+// Pull the final "ErrorType: message" line out of a Python traceback so it can
+// be surfaced as a banner above the raw trace.
+function summarizeError(stderr) {
+  if (!stderr) return null
+  const lines = stderr.trimEnd().split('\n')
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i].trim()
+    if (line && /^[A-Za-z_][\w.]*(Error|Exception|Warning|Interrupt|Exit)\b/.test(line)) {
+      return line
+    }
+  }
+  return null
+}
+
 function CompilerGate() {
   const [showAuth, setShowAuth] = useState(false)
 
@@ -519,6 +533,7 @@ export default function Compiler() {
   const [copied, setCopied] = useState(false)
   const [templateOpen, setTemplateOpen] = useState(false)
   const [durationMs, setDurationMs] = useState(null)
+  const [zoomedImage, setZoomedImage] = useState(null)
   const editorRef = useRef(null)
   const templateRef = useRef(null)
   const runIdRef = useRef(0)
@@ -546,6 +561,16 @@ export default function Compiler() {
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
   }, [templateOpen])
+
+  // Close the plot lightbox on Escape
+  useEffect(() => {
+    if (!zoomedImage) return
+    function handleKey(e) {
+      if (e.key === 'Escape') setZoomedImage(null)
+    }
+    document.addEventListener('keydown', handleKey)
+    return () => document.removeEventListener('keydown', handleKey)
+  }, [zoomedImage])
 
   const runCode = useCallback(async () => {
     if (running) return
@@ -597,6 +622,7 @@ export default function Compiler() {
     setError('')
     setImages([])
     setDurationMs(null)
+    setZoomedImage(null)
   }
 
   function selectSdk(sdk) {
@@ -747,18 +773,71 @@ export default function Compiler() {
                 <span>Executing...</span>
               </div>
             )}
-            {output && <pre className="compiler-stdout">{output}</pre>}
-            {images.length > 0 && (
-              <div className="compiler-images">
-                {images.map((b64, i) => (
-                  <img key={i} src={`data:image/png;base64,${b64}`} alt={`Plot ${i + 1}`} className="compiler-plot" />
-                ))}
-              </div>
+
+            {output && (
+              <section className="compiler-result-block">
+                <span className="compiler-result-label">Output</span>
+                <pre className="compiler-stdout">{output}</pre>
+              </section>
             )}
-            {error && <pre className="compiler-stderr">{error}</pre>}
+
+            {images.length > 0 && (
+              <section className="compiler-result-block">
+                <span className="compiler-result-label">
+                  {images.length === 1 ? 'Plot' : `Plots (${images.length})`}
+                </span>
+                <div className="compiler-images">
+                  {images.map((b64, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      className="compiler-plot-btn"
+                      onClick={() => setZoomedImage(b64)}
+                      aria-label={`Expand plot ${i + 1}`}
+                    >
+                      <img src={`data:image/png;base64,${b64}`} alt={`Plot ${i + 1}`} className="compiler-plot" />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {error && (
+              <section className="compiler-result-block">
+                <span className="compiler-result-label compiler-result-label-error">Errors</span>
+                {summarizeError(error) && (
+                  <div className="compiler-error-banner">{summarizeError(error)}</div>
+                )}
+                <pre className="compiler-stderr">{error}</pre>
+              </section>
+            )}
           </div>
         </div>
       </div>
+
+      {zoomedImage && (
+        <div
+          className="compiler-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expanded plot"
+          onClick={() => setZoomedImage(null)}
+        >
+          <img
+            src={`data:image/png;base64,${zoomedImage}`}
+            alt="Expanded plot"
+            className="compiler-lightbox-img"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <button
+            className="compiler-lightbox-close"
+            onClick={() => setZoomedImage(null)}
+            aria-label="Close expanded plot"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   )
 }

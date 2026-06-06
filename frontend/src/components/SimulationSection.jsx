@@ -6,6 +6,7 @@ import NoiseModelExplorer from './topic_simulators/NoiseModelExplorer'
 import QAOAExplorer from './topic_simulators/QAOAExplorer'
 import SuperpositionExplorer from './topic_simulators/SuperpositionExplorer'
 import MeasurementExplorer from './topic_simulators/MeasurementExplorer'
+import QubitLab from './topic_simulators/QubitLab'
 
 import QMLSimulator from './research_simulators/QMLSimulator'
 import TopologicalSimulator from './research_simulators/TopologicalSimulator'
@@ -51,6 +52,10 @@ export default function SimulationSection({ topic, simulation, theory, lesson })
 
   if (simulation.type === 'multi_qubit_interactive') {
     return <MultiQubitSimulator simulation={simulation} />
+  }
+
+  if (simulation.type === 'quantum_learning_lab') {
+    return <QubitLab key={topic} simulation={simulation} />
   }
 
   const ResearchComponent = RESEARCH_SIMULATORS[topic]

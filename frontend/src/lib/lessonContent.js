@@ -1022,6 +1022,242 @@ function renderResearchLesson(lesson) {
   return joinSource(blocks)
 }
 
+// ── Flat "concept" beginner lessons ────────────────────────────────────────
+// Some beginner lessons store content at the top level (no `theory` wrapper),
+// closer to the research shape: key_concepts, mathematical_foundation with
+// equations + basis_states, bloch_sphere, examples with state vectors, guided
+// experiments and common_mistakes. These render fully here with KaTeX math.
+
+function isFlatConceptLesson(lesson) {
+  if (!lesson || lesson.theory) return false
+  return Boolean(
+    lesson.key_concepts ||
+    lesson.guided_experiments ||
+    lesson.bloch_sphere ||
+    (Array.isArray(lesson.examples) && lesson.examples.some(ex => ex && (ex.state_vector || ex.probabilities))),
+  )
+}
+
+function renderKeyConceptsTable(concepts) {
+  if (!Array.isArray(concepts) || concepts.length === 0) return ''
+  const rows = concepts
+    .map(item => {
+      if (!item || typeof item !== 'object') return ''
+      const term = escapeMdxText(item.term || item.title || item.name || '').replaceAll('|', '\\|')
+      const definition = escapeMdxText(item.definition || item.description || '').replaceAll('|', '\\|')
+      if (!term) return ''
+      return `| ${term} | ${definition} |`
+    })
+    .filter(Boolean)
+  if (rows.length === 0) return ''
+  return ['| Concept | Definition |', '| --- | --- |', ...rows].join('\n')
+}
+
+function vectorToMatrixLiteral(vector) {
+  if (!Array.isArray(vector) || vector.length === 0) return ''
+  // Accept either a column [[1],[0]] or a flat [1,0]; normalize to column rows.
+  const rows = vector.map(entry => (Array.isArray(entry) ? entry.join(', ') : String(entry)))
+  return `[[${rows.join('],[')}]]`
+}
+
+function renderCorePrinciple(principle) {
+  if (!principle || typeof principle !== 'object') return ''
+  const blocks = [`### ${escapeMdxText(principle.title || 'Principle')}`]
+  if (principle.comparison) {
+    const table = renderComparison(principle.comparison)
+    if (table) blocks.push(table)
+  }
+  if (principle.description) blocks.push(renderParagraph(principle.description))
+  return blocks.filter(Boolean).join('\n\n')
+}
+
+function renderMathematicalFoundation(math) {
+  if (!math || typeof math !== 'object') return ''
+  const blocks = []
+
+  if (math.overview) blocks.push(renderParagraph(math.overview))
+
+  if (Array.isArray(math.basis_states) && math.basis_states.length > 0) {
+    const stateBlocks = math.basis_states
+      .map(bs => {
+        if (!bs || !bs.state) return ''
+        const matrix = vectorToMatrixLiteral(bs.vector)
+        return matrix ? renderFormula(`${bs.state} = ${matrix}`) : ''
+      })
+      .filter(Boolean)
+    if (stateBlocks.length > 0) blocks.push(joinSource(['**Basis states as column vectors**', stateBlocks.join('\n\n')]))
+  }
+
+  if (Array.isArray(math.equations) && math.equations.length > 0) {
+    const eqBlocks = math.equations
+      .map(eq => {
+        if (!eq) return ''
+        const formula = eq.latex ? renderFormula(eq.latex, eq.title || eq.id) : ''
+        const description = eq.description ? renderParagraph(eq.description) : ''
+        const variables = eq.variables ? joinSource(['**Variables**', renderVariableDefinitions(eq.variables)]) : ''
+        return joinSource([formula, description, variables])
+      })
+      .filter(Boolean)
+    if (eqBlocks.length > 0) blocks.push(eqBlocks.join('\n\n'))
+  }
+
+  if (Array.isArray(math.concepts) && math.concepts.length > 0) {
+    blocks.push(renderList(math.concepts))
+  }
+
+  return blocks.filter(Boolean).join('\n\n')
+}
+
+function renderBlochSphereSection(bloch) {
+  if (!bloch || typeof bloch !== 'object') return ''
+  const blocks = []
+  if (bloch.description) blocks.push(renderParagraph(bloch.description))
+  if (bloch.equation) blocks.push(renderFormula(bloch.equation, 'General Bloch-sphere state'))
+
+  if (Array.isArray(bloch.parameters) && bloch.parameters.length > 0) {
+    const paramLines = bloch.parameters
+      .map(p => (p && p.name ? `- ${renderInlineMath(p.name)}: ${escapeMdxText(p.description || '')}` : ''))
+      .filter(Boolean)
+    if (paramLines.length > 0) blocks.push(joinSource(['**Parameters**', paramLines.join('\n')]))
+  }
+
+  if (Array.isArray(bloch.important_points) && bloch.important_points.length > 0) {
+    const rows = bloch.important_points
+      .map(pt => {
+        if (!pt || !pt.state) return ''
+        const state = escapeMdxText(pt.state).replaceAll('|', '\\|')
+        const location = escapeMdxText(pt.location || '').replaceAll('|', '\\|')
+        return `| ${state} | ${location} |`
+      })
+      .filter(Boolean)
+    if (rows.length > 0) blocks.push(['| State | Location on sphere |', '| --- | --- |', ...rows].join('\n'))
+  }
+
+  return blocks.filter(Boolean).join('\n\n')
+}
+
+function renderProbabilityPair(probabilities) {
+  if (!probabilities || typeof probabilities !== 'object') return ''
+  const parts = Object.entries(probabilities).map(([state, prob]) => {
+    const pct = typeof prob === 'number' ? `${(prob * 100).toFixed(0)}%` : String(prob)
+    return `P(|${state}⟩) = ${pct}`
+  })
+  return parts.length > 0 ? `**Measurement probabilities:** ${escapeMdxText(parts.join(', '))}` : ''
+}
+
+function renderFlatExamples(examples) {
+  if (!Array.isArray(examples) || examples.length === 0) return ''
+  return examples
+    .map(ex => {
+      if (!ex) return ''
+      const blocks = [`### ${escapeMdxText(ex.title || 'Example')}`]
+      if (ex.description) blocks.push(renderParagraph(ex.description))
+      if (ex.state_vector) {
+        const matrix = vectorToMatrixLiteral(ex.state_vector)
+        if (matrix) blocks.push(renderFormula(matrix, 'State vector'))
+      }
+      const probs = renderProbabilityPair(ex.probabilities)
+      if (probs) blocks.push(probs)
+      if (ex.note) blocks.push(renderCallout('Note', escapeMdxText(ex.note), 'tip'))
+      return blocks.filter(Boolean).join('\n\n')
+    })
+    .filter(Boolean)
+    .join('\n\n')
+}
+
+function renderGuidedExperiments(experiments) {
+  if (!Array.isArray(experiments) || experiments.length === 0) return ''
+  return experiments
+    .map(exp => {
+      if (!exp) return ''
+      const blocks = [`### ${escapeMdxText(exp.title || 'Experiment')}`]
+      if (exp.goal) blocks.push(`**Goal:** ${escapeMdxText(exp.goal)}`)
+      if (Array.isArray(exp.steps) && exp.steps.length > 0) {
+        blocks.push(joinSource(['**Steps**', renderList(exp.steps)]))
+      }
+      if (exp.expected_result && typeof exp.expected_result === 'object') {
+        const parts = Object.entries(exp.expected_result)
+          .map(([k, v]) => `${k} = ${typeof v === 'number' ? v : escapeMdxText(String(v))}`)
+        if (parts.length > 0) blocks.push(`**Expected result:** ${escapeMdxText(parts.join(', '))}`)
+      }
+      if (exp.success_condition) blocks.push(`**Success condition:** ${escapeMdxText(exp.success_condition)}`)
+      return blocks.filter(Boolean).join('\n\n')
+    })
+    .filter(Boolean)
+    .join('\n\n')
+}
+
+function renderMistakesTable(mistakes) {
+  if (!Array.isArray(mistakes) || mistakes.length === 0) return ''
+  const rows = mistakes
+    .map(m => {
+      if (!m || typeof m !== 'object') return ''
+      const mistake = escapeMdxText(m.mistake || m.myth || '').replaceAll('|', '\\|')
+      const correction = escapeMdxText(m.correction || m.reality || '').replaceAll('|', '\\|')
+      if (!mistake) return ''
+      return `| ${mistake} | ${correction} |`
+    })
+    .filter(Boolean)
+  if (rows.length === 0) return ''
+  return ['| Common misconception | What is actually true |', '| --- | --- |', ...rows].join('\n')
+}
+
+function renderFlatConceptLesson(lesson) {
+  const blocks = []
+
+  const objectives = renderLearningObjectives(lesson.learning_objectives)
+  if (objectives) blocks.push(joinSource(['## Learning Objectives', objectives]))
+
+  if (lesson.prerequisites?.length > 0) {
+    blocks.push(joinSource(['## Prerequisites', renderList(lesson.prerequisites)]))
+  }
+
+  if (lesson.overview) {
+    const ov = typeof lesson.overview === 'string' ? lesson.overview : (lesson.overview.content || lesson.overview.description)
+    const text = renderParagraph(ov)
+    if (text) blocks.push(joinSource(['## Overview', text]))
+  }
+
+  const conceptsTable = renderKeyConceptsTable(lesson.key_concepts)
+  if (conceptsTable) blocks.push(joinSource(['## Key Concepts', conceptsTable]))
+
+  if (Array.isArray(lesson.core_principles) && lesson.core_principles.length > 0) {
+    const principleBlocks = lesson.core_principles.map(renderCorePrinciple).filter(Boolean).join('\n\n')
+    if (principleBlocks) blocks.push(joinSource(['## Core Principles', principleBlocks]))
+  }
+
+  const mathBlock = renderMathematicalFoundation(lesson.mathematical_foundation)
+  if (mathBlock) blocks.push(joinSource(['## Mathematical Foundation', mathBlock]))
+
+  const blochBlock = renderBlochSphereSection(lesson.bloch_sphere)
+  if (blochBlock) blocks.push(joinSource(['## Bloch Sphere Picture', blochBlock]))
+
+  const examplesBlock = renderFlatExamples(lesson.examples)
+  if (examplesBlock) blocks.push(joinSource(['## Worked Examples', examplesBlock]))
+
+  const experimentsBlock = renderGuidedExperiments(lesson.guided_experiments)
+  if (experimentsBlock) blocks.push(joinSource(['## Guided Experiments', experimentsBlock]))
+
+  const mistakesTable = renderMistakesTable(lesson.common_mistakes)
+  if (mistakesTable) blocks.push(joinSource(['## Common Mistakes', mistakesTable]))
+
+  if (lesson.summary) {
+    const sum = lesson.summary
+    if (typeof sum === 'string') {
+      const text = renderParagraph(sum)
+      if (text) blocks.push(renderCallout('Lesson Summary', text, 'note'))
+    } else if (Array.isArray(sum.content)) {
+      const list = renderList(sum.content)
+      if (list) blocks.push(renderCallout('Lesson Summary', list, 'note'))
+    } else if (sum.content) {
+      const text = renderParagraph(sum.content)
+      if (text) blocks.push(renderCallout('Lesson Summary', text, 'note'))
+    }
+  }
+
+  return joinSource(blocks)
+}
+
 export function buildLessonTheorySource(lesson) {
   const directSource = resolveDirectSource(lesson)
   if (directSource) return directSource
@@ -1029,6 +1265,11 @@ export function buildLessonTheorySource(lesson) {
   if (lesson?.level === 'research') {
     const researchSource = renderResearchLesson(lesson)
     if (researchSource) return researchSource
+  }
+
+  if (isFlatConceptLesson(lesson)) {
+    const flatSource = renderFlatConceptLesson(lesson)
+    if (flatSource) return flatSource
   }
 
   const theory = lesson?.theory

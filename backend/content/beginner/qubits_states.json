@@ -1,61 +1,226 @@
 {
   "id": "qubits_states",
   "title": "Qubits and Quantum States",
+  "short_title": "Qubits",
+  "category": "quantum_computing",
+  "subcategory": "quantum_fundamentals",
   "level": "beginner",
-  "learning_objectives": [
-    "Understand what a qubit is",
-    "Learn difference between classical bit and qubit",
-    "Understand superposition concept",
-    "Understand probability amplitudes",
-    "Visualize qubit on Bloch sphere",
-    "Interpret alpha and beta values"
+  "difficulty": "beginner",
+  "estimated_read_time_minutes": 20,
+  "version": "2.0",
+
+  "tags": [
+    "qubit",
+    "quantum state",
+    "superposition",
+    "measurement",
+    "bloch sphere",
+    "probability amplitudes"
   ],
-  "theory": {
-    "introduction": "A qubit (quantum bit) is the basic unit of quantum information. Unlike a classical bit which can only be 0 or 1, a qubit can exist in a combination of both states simultaneously.",
-    "why_it_matters": "Qubits allow quantum computers to explore many computational paths at once, enabling powerful algorithms such as Shor’s factoring algorithm and Grover’s search algorithm.",
-    "classical_vs_quantum": {
-      "classical": [
-        "Bit is either 0 or 1",
-        "Deterministic operations",
-        "State is always definite",
-        "Copying is allowed",
-        "Measurement does not change state"
-      ],
-      "quantum": [
-        "Qubit can exist in superposition",
-        "Operations can be probabilistic",
-        "State described using amplitudes",
-        "No-cloning theorem prevents copying",
-        "Measurement collapses state"
-      ]
+
+  "related_topics": [
+    "superposition",
+    "quantum_measurement",
+    "bloch_sphere",
+    "quantum_gates",
+    "entanglement"
+  ],
+
+  "prerequisites": [],
+
+  "learning_objectives": [
+    {
+      "id": "objective_1",
+      "description": "Understand what a qubit is and why it differs from a classical bit."
     },
-    "math": {
-      "state_vector": "|ψ⟩ = α|0⟩ + β|1⟩",
-      "normalization": "|α|² + |β|² = 1",
-      "measurement_probability": "P(0) = |α|² ,  P(1) = |β|²",
-      "bloch_representation": "|ψ⟩ = cos(θ/2)|0⟩ + e^{iφ} sin(θ/2)|1⟩",
-      "explanation": "α and β are complex probability amplitudes. Their squared magnitudes determine measurement probabilities."
+    {
+      "id": "objective_2",
+      "description": "Understand the concept of quantum superposition."
     },
-    "intuition": {
-      "coin": "Like a spinning coin that is neither heads nor tails until observed.",
-      "wave": "Quantum states behave like probability waves.",
-      "cloud": "The qubit represents a cloud of probabilities that collapses when measured."
+    {
+      "id": "objective_3",
+      "description": "Interpret quantum state vectors and amplitudes."
     },
-    "bloch_sphere": {
-      "description": "Bloch sphere visually represents qubit state.",
-      "points": [
-        "|0⟩ north pole",
-        "|1⟩ south pole",
-        "superpositions lie on surface",
-        "θ controls vertical position",
-        "φ controls rotation angle"
-      ]
+    {
+      "id": "objective_4",
+      "description": "Calculate measurement probabilities from amplitudes."
+    },
+    {
+      "id": "objective_5",
+      "description": "Visualize qubits using the Bloch sphere."
+    },
+    {
+      "id": "objective_6",
+      "description": "Predict outcomes of simple qubit measurements."
     }
+  ],
+
+  "header_intro": "Explore the fundamental building block of quantum computing: the qubit. Learn how quantum states are represented, how measurement works, and how qubits are visualized using the Bloch sphere.",
+
+  "overview": {
+    "id": "overview",
+    "title": "Introduction",
+    "difficulty": "beginner",
+    "content": "A qubit (quantum bit) is the fundamental unit of quantum information. Unlike a classical bit, which can only exist as 0 or 1, a qubit can exist in a superposition of both basis states. This unique property enables quantum computers to perform computations in ways that are fundamentally different from classical computers."
   },
+
+  "key_concepts": [
+    {
+      "id": "qubit",
+      "term": "Qubit",
+      "definition": "The basic unit of quantum information."
+    },
+    {
+      "id": "basis_state",
+      "term": "Basis State",
+      "definition": "The computational states |0⟩ and |1⟩."
+    },
+    {
+      "id": "superposition",
+      "term": "Superposition",
+      "definition": "A linear combination of basis states."
+    },
+    {
+      "id": "amplitude",
+      "term": "Probability Amplitude",
+      "definition": "A complex coefficient associated with a quantum state."
+    },
+    {
+      "id": "measurement",
+      "term": "Measurement",
+      "definition": "The process that converts a quantum state into a classical outcome."
+    },
+    {
+      "id": "bloch_sphere",
+      "term": "Bloch Sphere",
+      "definition": "A geometric representation of a single qubit state."
+    }
+  ],
+
+  "core_principles": [
+    {
+      "id": "classical_vs_quantum",
+      "title": "Classical Bit vs Qubit",
+      "difficulty": "beginner",
+      "comparison": {
+        "classical": [
+          "Can only be 0 or 1",
+          "Can be copied",
+          "Measurement does not change state",
+          "State is always definite"
+        ],
+        "quantum": [
+          "Can exist in superposition",
+          "Cannot be perfectly copied",
+          "Measurement changes state",
+          "State described by amplitudes"
+        ]
+      }
+    },
+    {
+      "id": "superposition_principle",
+      "title": "Superposition",
+      "difficulty": "beginner",
+      "description": "A qubit can exist in a combination of |0⟩ and |1⟩ simultaneously before measurement."
+    },
+    {
+      "id": "measurement_principle",
+      "title": "Measurement",
+      "difficulty": "beginner",
+      "description": "Measuring a qubit collapses the quantum state into either |0⟩ or |1⟩."
+    }
+  ],
+
+  "mathematical_foundation": {
+    "id": "mathematical_foundation",
+    "title": "Mathematical Representation",
+    "difficulty": "beginner",
+
+    "basis_states": [
+      {
+        "state": "|0⟩",
+        "vector": [
+          [1],
+          [0]
+        ]
+      },
+      {
+        "state": "|1⟩",
+        "vector": [
+          [0],
+          [1]
+        ]
+      }
+    ],
+
+    "equations": [
+      {
+        "id": "general_state",
+        "title": "General Qubit State",
+        "latex": "|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle",
+        "description": "Any single qubit is a linear combination (superposition) of the two basis states, weighted by complex probability amplitudes.",
+        "variables": {
+          "\\alpha": "Complex probability amplitude for measuring |0⟩",
+          "\\beta": "Complex probability amplitude for measuring |1⟩"
+        }
+      },
+      {
+        "id": "normalization",
+        "title": "Normalization Condition",
+        "latex": "|\\alpha|^2 + |\\beta|^2 = 1",
+        "description": "The squared magnitudes of the amplitudes are probabilities, so they must sum to 1. Every physically valid qubit state satisfies this constraint."
+      },
+      {
+        "id": "measurement_probabilities",
+        "title": "Measurement Probabilities (Born Rule)",
+        "latex": "P(0) = |\\alpha|^2, \\quad P(1) = |\\beta|^2",
+        "description": "The Born rule states that the probability of each outcome equals the squared magnitude of its amplitude. This is how the abstract amplitudes connect to measurable reality."
+      }
+    ]
+  },
+
+  "bloch_sphere": {
+    "id": "bloch_sphere",
+    "title": "Bloch Sphere Representation",
+    "description": "The Bloch sphere provides a geometric representation of a single qubit. Every pure single-qubit state corresponds to exactly one point on the surface of this unit sphere, parameterized by two angles θ and φ.",
+
+    "equation": "|\\psi\\rangle = \\cos(\\theta/2)\\,|0\\rangle + e^{i\\phi}\\sin(\\theta/2)\\,|1\\rangle",
+
+    "parameters": [
+      {
+        "name": "θ",
+        "description": "Controls vertical position on the sphere."
+      },
+      {
+        "name": "φ",
+        "description": "Controls rotation around the sphere."
+      }
+    ],
+
+    "important_points": [
+      {
+        "state": "|0⟩",
+        "location": "North Pole"
+      },
+      {
+        "state": "|1⟩",
+        "location": "South Pole"
+      },
+      {
+        "state": "|+⟩",
+        "location": "Positive X-axis"
+      },
+      {
+        "state": "|-⟩",
+        "location": "Negative X-axis"
+      }
+    ]
+  },
+
   "examples": [
     {
-      "title": "Default state",
-      "description": "Qubit initialized to |0⟩",
+      "id": "example_zero",
+      "title": "Basis State |0⟩",
       "state_vector": [
         1,
         0
@@ -71,11 +236,28 @@
       }
     },
     {
-      "title": "Conceptual superposition",
-      "description": "Equal probability state",
+      "id": "example_one",
+      "title": "Basis State |1⟩",
       "state_vector": [
-        0.707,
-        0.707
+        0,
+        1
+      ],
+      "bloch_vector": [
+        0,
+        0,
+        -1
+      ],
+      "probabilities": {
+        "0": 0,
+        "1": 1
+      }
+    },
+    {
+      "id": "example_plus",
+      "title": "Equal Superposition",
+      "state_vector": [
+        0.7071,
+        0.7071
       ],
       "bloch_vector": [
         1,
@@ -86,103 +268,317 @@
         "0": 0.5,
         "1": 0.5
       },
-      "note": "Created using Hadamard gate (learn next lesson)"
+      "note": "This state can be created by applying a Hadamard gate to |0⟩."
     }
   ],
-  "common_mistakes": [
-    "Assuming qubit stores both 0 and 1 physically",
-    "Confusing probability amplitude with probability",
-    "Ignoring normalization rule",
-    "Thinking measurement reveals hidden classical value",
-    "Assuming qubits behave like probabilistic classical bits"
-  ],
-  "simulation": {
-    "type": "state_visualization",
-    "interactive": false,
-    "show_bloch_sphere": true,
-    "show_state_vector": true,
-    "show_probabilities": true,
-    "show_angles": true,
-    "initial_state": {
-      "label": "|0⟩",
-      "alpha": 1,
-      "beta": 0,
-      "bloch_vector": [
-        0,
-        0,
-        1
-      ],
-      "angles": {
-        "theta": 0,
-        "phi": 0
-      }
+  "interactive_modules": [
+    {
+      "id": "state_vector_explorer",
+      "title": "State Vector Explorer",
+      "type": "state_visualizer",
+      "description": "Explore how amplitudes affect qubit states and measurement outcomes."
     },
-    "visualization_panels": [
+    {
+      "id": "bloch_sphere_lab",
+      "title": "Bloch Sphere Lab",
+      "type": "bloch_sphere_simulator",
+      "description": "Visualize qubit states on the Bloch sphere."
+    },
+    {
+      "id": "measurement_lab",
+      "title": "Measurement Simulator",
+      "type": "measurement_simulator",
+      "description": "Perform repeated measurements and compare results with theoretical probabilities."
+    },
+    {
+      "id": "amplitude_playground",
+      "title": "Amplitude Playground",
+      "type": "probability_visualizer",
+      "description": "Experiment with amplitudes α and β while maintaining normalization."
+    }
+  ],
+
+  "simulation": {
+    "type": "quantum_learning_lab",
+    "section_title": "Qubit Exploration Lab",
+    "section_subtitle": "Build intuition by manipulating and measuring quantum states.",
+
+    "visualizations": [
       "bloch_sphere",
       "state_vector",
-      "probability_bar",
-      "angle_display"
+      "probability_chart",
+      "measurement_histogram",
+      "phase_indicator"
     ],
-    "experiments": [
-      {
-        "name": "initial_state",
-        "description": "Observe qubit initialized to |0⟩",
-        "alpha": 1,
-        "beta": 0
+
+    "controls": {
+      "theta_slider": {
+        "enabled": true,
+        "min": 0,
+        "max": 3.14159,
+        "step": 0.01
       },
-      {
-        "name": "concept_superposition",
-        "description": "Preview equal superposition",
-        "alpha": 0.707,
-        "beta": 0.707,
-        "bloch_vector": [
-          1,
-          0,
-          0
-        ]
-      }
-    ],
-    "stim_circuit": [
-      "M 0"
-    ]
+
+      "phi_slider": {
+        "enabled": true,
+        "min": 0,
+        "max": 6.28318,
+        "step": 0.01
+      },
+
+      "measurement_shots": [
+        1,
+        10,
+        100,
+        1000
+      ],
+
+      "run_measurement_button": true,
+      "reset_state_button": true,
+      "auto_normalization": true
+    },
+
+    "default_state": {
+      "label": "|0⟩",
+      "alpha": 1,
+      "beta": 0
+    }
   },
+
+  "guided_experiments": [
+    {
+      "id": "exp_1",
+      "title": "Explore |0⟩",
+      "goal": "Observe a basis state.",
+
+      "steps": [
+        "Load the |0⟩ state.",
+        "Observe the Bloch sphere.",
+        "Measure 100 times."
+      ],
+
+      "expected_result": {
+        "p0": 1,
+        "p1": 0
+      }
+    },
+
+    {
+      "id": "exp_2",
+      "title": "Explore |1⟩",
+      "goal": "Observe the second basis state.",
+
+      "steps": [
+        "Load the |1⟩ state.",
+        "Observe its position on the Bloch sphere.",
+        "Measure 100 times."
+      ],
+
+      "expected_result": {
+        "p0": 0,
+        "p1": 1
+      }
+    },
+
+    {
+      "id": "exp_3",
+      "title": "Equal Superposition",
+      "goal": "Observe probabilistic measurement outcomes.",
+
+      "steps": [
+        "Prepare α=0.7071 and β=0.7071.",
+        "Measure 1000 times.",
+        "Compare measured results with theory."
+      ],
+
+      "expected_result": {
+        "p0": 0.5,
+        "p1": 0.5
+      }
+    },
+
+    {
+      "id": "exp_4",
+      "title": "Custom State Challenge",
+      "goal": "Create your own normalized quantum state.",
+
+      "success_condition": "State satisfies normalization rule."
+    }
+  ],
+
+  "common_mistakes": [
+    {
+      "id": "mistake_1",
+      "mistake": "A qubit physically contains both 0 and 1.",
+      "correction": "A qubit is described by amplitudes, not two stored classical values."
+    },
+
+    {
+      "id": "mistake_2",
+      "mistake": "Amplitudes are probabilities.",
+      "correction": "Probabilities are obtained by squaring amplitude magnitudes."
+    },
+
+    {
+      "id": "mistake_3",
+      "mistake": "Measurement reveals a hidden value.",
+      "correction": "Quantum mechanics predicts outcomes probabilistically."
+    },
+
+    {
+      "id": "mistake_4",
+      "mistake": "Any values of α and β are valid.",
+      "correction": "The normalization condition must always hold."
+    }
+  ],
+
+  "hints": [
+    {
+      "id": "hint_1",
+      "text": "Check normalization before calculating probabilities."
+    },
+
+    {
+      "id": "hint_2",
+      "text": "Probabilities come from |α|² and |β|²."
+    },
+
+    {
+      "id": "hint_3",
+      "text": "Bloch sphere position changes when amplitudes change."
+    }
+  ],
+
   "quiz": [
     {
+      "id": "quiz_1",
       "difficulty": "easy",
+      "type": "multiple_choice",
+
       "question": "What is a qubit?",
+
       "options": [
-        "Classical bit",
-        "Quantum bit",
-        "Processor",
-        "Register"
+        "A classical bit",
+        "A quantum bit",
+        "A processor",
+        "A register"
       ],
-      "answer": "Quantum bit",
-      "explanation": "Qubit is the basic unit of quantum information."
+
+      "answer": 1,
+
+      "explanation": "A qubit is the fundamental unit of quantum information."
     },
+
     {
+      "id": "quiz_2",
       "difficulty": "easy",
-      "question": "What happens when we measure a qubit?",
+      "type": "multiple_choice",
+
+      "question": "What happens when a qubit is measured?",
+
       "options": [
-        "State stays same",
-        "Collapses to definite state",
-        "Copies itself",
-        "Disappears"
+        "Nothing changes",
+        "It duplicates",
+        "The state collapses",
+        "The amplitudes increase"
       ],
-      "answer": "Collapses to definite state",
-      "explanation": "Measurement collapses superposition into |0⟩ or |1⟩."
+
+      "answer": 2,
+
+      "explanation": "Measurement collapses the state into a basis state."
     },
+
     {
+      "id": "quiz_3",
       "difficulty": "medium",
+      "type": "multiple_choice",
+
       "question": "What does |α|² represent?",
+
       "options": [
         "Energy",
         "Probability of measuring |0⟩",
-        "Gate strength",
-        "Angle"
+        "Phase",
+        "Gate strength"
       ],
-      "answer": "Probability of measuring |0⟩",
-      "explanation": "Square magnitude of amplitude gives probability."
+
+      "answer": 1,
+
+      "explanation": "The probability of measuring |0⟩ is |α|²."
+    },
+
+    {
+      "id": "quiz_4",
+      "difficulty": "medium",
+      "type": "multiple_choice",
+
+      "question": "Which condition must every valid quantum state satisfy?",
+
+      "options": [
+        "α + β = 1",
+        "α = β",
+        "|α|² + |β|² = 1",
+        "αβ = 1"
+      ],
+
+      "answer": 2,
+
+      "explanation": "Quantum states must always be normalized."
     }
   ],
-  "next_lesson": "superposition"
+
+  "references": [
+    {
+      "id": "nielsen_chuang",
+      "title": "Quantum Computation and Quantum Information",
+      "authors": [
+        "Michael Nielsen",
+        "Isaac Chuang"
+      ],
+      "year": 2010,
+      "type": "textbook"
+    },
+
+    {
+      "id": "preskill_notes",
+      "title": "Quantum Computation Lecture Notes",
+      "authors": [
+        "John Preskill"
+      ],
+      "type": "lecture_notes"
+    }
+  ],
+
+  "summary": {
+    "id": "summary",
+    "title": "Lesson Summary",
+
+    "content": [
+      "A qubit is the fundamental unit of quantum information.",
+      "Qubits can exist in superposition states.",
+      "Quantum states are represented using amplitudes.",
+      "Measurement probabilities are obtained from squared amplitudes.",
+      "The Bloch sphere provides a geometric representation of a qubit.",
+      "Measurement collapses a quantum state into a classical outcome."
+    ]
+  },
+
+  "completion_criteria": {
+    "read_theory": true,
+    "complete_experiments": 2,
+    "minimum_quiz_score_percent": 70
+  },
+
+  "reward": {
+    "xp": 50,
+    "badge": "Qubit Explorer"
+  },
+
+  "next_lesson": {
+    "id": "superposition",
+    "title": "Understanding Superposition",
+    "description": "Learn how quantum states combine and why superposition is central to quantum computing."
+  },
+
+  "image": "/qubits-hero.svg"
 }

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="ms-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="100%" stop-color="#FFF1D6" />
+    </linearGradient>
+    <marker id="ms-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#A855F7" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#ms-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Measurement</text>
+  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Measurement collapses superposition into one classical outcome &#x2014; the Born rule</text>
+
+  <!-- Superposition (left) -->
+  <rect x="55" y="150" width="200" height="180" rx="18" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
+  <text x="155" y="180" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">BEFORE</text>
+  <text x="155" y="218" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">&#x3B1;|0&#x27E9; + &#x3B2;|1&#x27E9;</text>
+  <rect x="95" y="248" width="50" height="56" rx="6" fill="#14B8A6" opacity="0.8" />
+  <rect x="165" y="248" width="50" height="56" rx="6" fill="#FB923C" opacity="0.8" />
+  <text x="155" y="322" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">both possible</text>
+
+  <!-- Measurement meter (center) -->
+  <path d="M268 240 L330 240" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ms-arrow)" />
+  <rect x="345" y="180" width="120" height="120" rx="16" fill="#F5F3FF" stroke="#A855F7" stroke-width="2" />
+  <text x="405" y="208" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="11" font-weight="700">MEASURE</text>
+  <!-- gauge -->
+  <path d="M370 270 A35 35 0 0 1 440 270" stroke="#A855F7" stroke-width="3" fill="none" />
+  <line x1="405" y1="270" x2="428" y2="248" stroke="#6B21A8" stroke-width="3" stroke-linecap="round" />
+  <circle cx="405" cy="270" r="4" fill="#6B21A8" />
+  <path d="M478 240 L540 240" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ms-arrow)" />
+
+  <!-- Collapsed outcome (right) -->
+  <rect x="555" y="150" width="290" height="180" rx="18" fill="#FFFDF7" stroke="#FB923C" stroke-width="2" />
+  <text x="700" y="180" text-anchor="middle" fill="#EA580C" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">AFTER &#x2014; COLLAPSED</text>
+  <text x="700" y="232" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="40" font-weight="700">|0&#x27E9;</text>
+  <text x="700" y="268" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="12">a single definite result</text>
+  <text x="700" y="305" text-anchor="middle" fill="#8C857E" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">P(0) = |&#x3B1;|&#xB2;</text>
+
+  <!-- histogram footnote -->
+  <text x="450" y="372" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="12">Repeat many times &#x2192; outcomes follow the probability distribution |&#x3B1;|&#xB2; : |&#x3B2;|&#xB2;</text>
+</svg>

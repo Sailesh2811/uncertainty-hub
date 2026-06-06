@@ -2,6 +2,7 @@
   "id": "single_gates",
   "title": "Single Qubit Gates",
   "level": "beginner",
+  "image": "/single-gates-hero.svg",
 
   "theory": {
     "introduction": "Quantum gates are operations that change the state of a qubit. Just like classical logic gates (AND, NOT) manipulate bits, quantum gates manipulate qubits. However, unlike classical gates, quantum gates are strictly reversible and operate linearly through complex matrices, preserving the fundamental quantum information embedded within.",

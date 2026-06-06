@@ -2,6 +2,7 @@
   "id": "superposition",
   "title": "Quantum Superposition",
   "level": "beginner",
+  "image": "/superposition-hero.svg",
 
   "theory": {
     "introduction": "Superposition is one of the most important ideas in quantum computing. It means a qubit can exist in a combination of multiple states at the same time, rather than being fixed as only 0 or 1.",
@@ -33,7 +34,7 @@
       "general_state": "|ψ⟩ = α|0⟩ + β|1⟩",
       "equal_superposition": "|ψ⟩ = (|0⟩ + |1⟩)/√2",
       "normalization": "|α|² + |β|² = 1",
-      "explanation": "α and β are amplitudes. Their squared values give probabilities."
+      "explanation": "α and β are complex probability amplitudes. Their squared magnitudes |α|² and |β|² give the probabilities of measuring 0 or 1, and these must always sum to 1. Crucially, amplitudes can be negative or complex — this is what lets quantum states interfere, something classical probabilities can never do."
     },
 
     "intuition": {
@@ -144,12 +145,14 @@
         "A measurement process",
         "A classical probability"
       ],
-      "answer": "A qubit being in a combination of states"
+      "answer": "A qubit being in a combination of states",
+      "explanation": "A qubit in superposition genuinely holds amplitudes for both |0⟩ and |1⟩ at once — it is not secretly one value we simply don't know yet."
     },
     {
       "question": "Which gate commonly creates superposition?",
       "options": ["X", "Z", "H", "CNOT"],
-      "answer": "H"
+      "answer": "H",
+      "explanation": "The Hadamard gate maps |0⟩ to the equal superposition (|0⟩ + |1⟩)/√2."
     },
     {
       "question": "What happens after measurement?",
@@ -159,7 +162,8 @@
         "State doubles",
         "Nothing changes"
       ],
-      "answer": "State collapses"
+      "answer": "State collapses",
+      "explanation": "Measurement projects the superposition onto a single basis state, destroying the superposition."
     },
     {
       "question": "Is superposition the same as classical randomness?",
