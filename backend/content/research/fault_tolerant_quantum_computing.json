@@ -9,7 +9,6 @@
   "estimated_read_time_minutes": 85,
   "estimated_study_time_minutes": 240,
   "version": "2.0",
-  "image": "/fault-tolerant-quantum-computing-hero.svg",
   "status": "production",
   "language": "en",
   "header_intro": "Explore how fault-tolerant quantum computing protects fragile quantum information through logical encoding, quantum error correction, syndrome extraction, and scalable fault-tolerant architectures capable of supporting universal quantum computation.",
@@ -473,32 +472,233 @@
       "description": "Flag qubits help detect dangerous correlated faults while reducing qubit overhead in fault-tolerant protocols."
     }
   ]
-},
-"threshold_theorem_and_scaling": {
-  "id": "threshold_theorem_and_scaling",
-  "title": "Threshold Theorem and Scaling",
+}
+,
+"surface_codes": {
+  "id": "surface_codes",
+  "title": "Surface Codes",
   "difficulty": "advanced",
-  "overview": "Fault tolerance becomes scalable only when the physical error rate stays below the threshold of the chosen code and architecture. Below threshold, increasing code distance suppresses logical error rates; above threshold, adding more physical qubits can make the protected system worse.",
-  "key_factors": [
+  "overview": "Surface codes are among the most practical and widely studied fault-tolerant quantum error correction architectures because they combine high fault-tolerance thresholds with local nearest-neighbor qubit interactions compatible with modern hardware platforms.",
+  "architecture": {
+    "id": "surface_code_architecture",
+    "title": "Surface Code Architecture",
+    "description": "Surface codes organize qubits on a two-dimensional lattice where stabilizer measurements continuously detect bit-flip and phase-flip errors using local parity checks."
+  },
+  "core_components": [
     {
-      "id": "physical_error_rate",
-      "title": "Physical Error Rate",
-      "description": "The raw probability that a physical operation, idle period, or measurement introduces an error."
+      "id": "data_qubits",
+      "title": "Data Qubits",
+      "description": "Store encoded logical quantum information within the lattice."
     },
     {
-      "id": "code_distance",
-      "title": "Code Distance",
-      "description": "The minimum number of physical errors required to produce an undetected logical error."
+      "id": "ancilla_qubits",
+      "title": "Ancilla Qubits",
+      "description": "Perform stabilizer measurements to detect error syndromes."
+    },
+    {
+      "id": "stabilizer_measurements",
+      "title": "Stabilizer Measurements",
+      "description": "Continuously monitor local parity conditions to detect physical errors."
+    },
+    {
+      "id": "logical_operators",
+      "title": "Logical Operators",
+      "description": "Logical operations are implemented using nonlocal topological structures across the lattice."
+    }
+  ],
+  "advantages": [
+    {
+      "id": "high_threshold",
+      "title": "High Fault Tolerance Threshold",
+      "description": "Surface codes tolerate relatively large physical error rates compared with many alternative architectures."
+    },
+    {
+      "id": "local_interactions",
+      "title": "Nearest-Neighbor Operations",
+      "description": "Only local qubit interactions are required, making implementation compatible with superconducting hardware."
+    },
+    {
+      "id": "scalable_architecture",
+      "title": "Scalable Architecture",
+      "description": "Two-dimensional layouts naturally scale to larger logical systems."
+    }
+  ],
+  "limitations": [
+    {
+      "id": "high_qubit_overhead",
+      "title": "Massive Qubit Overhead",
+      "description": "Large numbers of physical qubits are required to construct reliable logical qubits."
+    },
+    {
+      "id": "decoder_complexity",
+      "title": "Decoder Complexity",
+      "description": "Real-time decoding systems must rapidly analyze syndrome streams."
+    },
+    {
+      "id": "engineering_complexity",
+      "title": "Engineering Challenges",
+      "description": "Large-scale control electronics, cryogenics, and calibration systems remain difficult to scale."
+    }
+  ]
+},
+"fault_tolerance_threshold": {
+  "id": "fault_tolerance_threshold",
+  "title": "Fault Tolerance Threshold",
+  "difficulty": "advanced",
+  "overview": "The fault-tolerance threshold represents one of the most important ideas in scalable quantum computing because it determines whether quantum error correction improves or worsens computational reliability.",
+  "description": "The threshold defines the maximum physical error rate below which encoded logical qubits become progressively more reliable as additional error correction resources are added.",
+  "importance": [
+    {
+      "id": "scalable_computation",
+      "title": "Scalable Computation",
+      "description": "Hardware operating below threshold may theoretically support arbitrarily long quantum computations."
+    },
+    {
+      "id": "logical_error_reduction",
+      "title": "Logical Error Suppression",
+      "description": "Logical error rates decrease as encoding resources increase."
+    },
+    {
+      "id": "engineering_target",
+      "title": "Hardware Engineering Goal",
+      "description": "Quantum hardware development often targets operation below threshold error rates."
+    }
+  ],
+  "threshold_behavior": {
+    "below_threshold": "Logical error rates decrease as additional error correction resources are added.",
+    "above_threshold": "Error accumulation exceeds correction capability and computation becomes unstable."
+  }
+},
+"threshold_theorem": {
+  "id": "threshold_theorem",
+  "title": "Threshold Theorem",
+  "difficulty": "advanced",
+  "overview": "The threshold theorem is one of the foundational theoretical results of fault-tolerant quantum computing.",
+  "description": "The theorem states that arbitrarily long quantum computation becomes theoretically possible provided physical error rates remain below a sufficiently low threshold and appropriate fault-tolerant protocols are applied.",
+  "significance": [
+    {
+      "id": "proof_of_scalability",
+      "title": "Proof of Scalability",
+      "description": "Demonstrates that scalable quantum computing is theoretically achievable."
+    },
+    {
+      "id": "engineering_roadmap",
+      "title": "Engineering Roadmap",
+      "description": "Established fault tolerance as the long-term roadmap for universal quantum computation."
+    },
+    {
+      "id": "hardware_targeting",
+      "title": "Hardware Benchmark",
+      "description": "Provides measurable performance goals for quantum hardware developers."
+    }
+  ]
+},
+"resource_estimation": {
+  "id": "resource_estimation",
+  "title": "Resource Estimation",
+  "difficulty": "research",
+  "overview": "Resource estimation studies how many physical qubits, gate operations, syndrome cycles, and computational resources are required to execute useful fault-tolerant quantum algorithms.",
+  "major_cost_drivers": [
+    {
+      "id": "logical_qubit_cost",
+      "title": "Logical Qubit Cost",
+      "description": "Reliable logical qubits may require thousands or millions of physical qubits depending on target fidelity."
+    },
+    {
+      "id": "magic_state_overhead",
+      "title": "Magic State Distillation Overhead",
+      "description": "Universal fault-tolerant quantum computing requires expensive magic-state preparation pipelines."
     },
     {
       "id": "decoder_latency",
       "title": "Decoder Latency",
-      "description": "The classical processing time required to infer corrections from syndrome measurements."
+      "description": "Real-time classical decoding systems must process syndrome data with extremely low latency."
     },
     {
-      "id": "resource_overhead",
-      "title": "Resource Overhead",
-      "description": "The number of physical qubits, measurements, and control resources required to protect each logical qubit."
+      "id": "circuit_depth_requirements",
+      "title": "Circuit Depth",
+      "description": "Large quantum algorithms require enormous numbers of protected logical operations."
+    }
+  ],
+  "resource_challenges": [
+    {
+      "id": "hardware_scaling",
+      "title": "Hardware Scaling",
+      "description": "Building millions of stable physical qubits remains one of the largest engineering challenges in modern computing."
+    },
+    {
+      "id": "power_and_cryogenics",
+      "title": "Cryogenic Infrastructure",
+      "description": "Large-scale systems require advanced refrigeration and control infrastructure."
+    }
+  ]
+},
+"mathematical_foundation": {
+  "id": "mathematical_foundation",
+  "title": "Mathematical Foundation",
+  "difficulty": "advanced",
+  "overview": "The mathematical framework of FTQC combines quantum mechanics, stabilizer formalism, coding theory, probability theory, and information theory to protect fragile quantum information.",
+  "equations": [
+    {
+      "id": "logical_encoding",
+      "title": "Logical Encoding",
+      "latex": "|\\psi_L\\rangle = Encode(|\\psi\\rangle)",
+      "description": "Logical quantum information is encoded across many physical qubits to improve robustness against noise.",
+      "variables": {
+        "|\\psi\\rangle": "Unencoded physical quantum state",
+        "|\\psi_L\\rangle": "Protected logical quantum state",
+        "Encode": "Logical encoding procedure"
+      }
+    },
+    {
+      "id": "syndrome_measurement",
+      "title": "Syndrome Measurement",
+      "latex": "S_i|\\psi_L\\rangle = s_i|\\psi_L\\rangle",
+      "description": "Stabilizer operators detect quantum error syndromes without collapsing logical information.",
+      "variables": {
+        "S_i": "Stabilizer operator",
+        "s_i": "Measured syndrome value",
+        "|\\psi_L\\rangle": "Logical encoded quantum state"
+      }
+    },
+    {
+      "id": "fault_tolerance_condition",
+      "title": "Fault Tolerance Condition",
+      "latex": "p_{physical}<p_{threshold}",
+      "description": "Fault tolerance becomes theoretically possible only if physical error rates remain below threshold values.",
+      "variables": {
+        "p_{physical}": "Physical hardware error probability",
+        "p_{threshold}": "Maximum tolerable threshold error probability"
+      }
+    },
+    {
+      "id": "logical_error_scaling",
+      "title": "Logical Error Scaling",
+      "latex": "p_L\\approx\\left(\\frac{p}{p_{th}}\\right)^d",
+      "description": "Logical error rates may decrease exponentially with increasing code distance when operating below threshold.",
+      "variables": {
+        "p_L": "Logical error probability",
+        "p": "Physical error rate",
+        "p_{th}": "Threshold error rate",
+        "d": "Code distance"
+      }
+    }
+  ],
+  "concepts": [
+    {
+      "id": "stabilizer_formalism",
+      "title": "Stabilizer Formalism",
+      "description": "Many fault-tolerant codes define protected logical subspaces using stabilizer operators."
+    },
+    {
+      "id": "coding_theory",
+      "title": "Coding Theory",
+      "description": "Quantum error correction extends concepts from classical error correction into quantum systems."
+    },
+    {
+      "id": "probabilistic_error_suppression",
+      "title": "Probabilistic Error Suppression",
+      "description": "Fault tolerance suppresses errors probabilistically rather than eliminating them completely."
     }
   ]
 },
@@ -506,152 +706,443 @@
   "id": "hardware_requirements",
   "title": "Hardware Requirements",
   "difficulty": "advanced",
-  "overview": "FTQC requires hardware that can perform high-fidelity gates, repeat fast measurements, isolate qubits from the environment, and feed syndrome data to real-time classical decoders.",
+  "overview": "Fault-tolerant quantum computers require extraordinary hardware precision, stability, and scalability far beyond current NISQ systems.",
   "requirements": [
     {
-      "id": "high_fidelity_gates",
-      "title": "High-Fidelity Gates",
-      "description": "Physical gates must be accurate enough to operate below the relevant fault-tolerance threshold."
+      "id": "low_error_rates",
+      "title": "Extremely Low Error Rates",
+      "description": "Physical qubits must operate below threshold-level gate and measurement error probabilities."
     },
     {
-      "id": "fast_repeated_measurement",
-      "title": "Fast Repeated Measurement",
-      "description": "Syndrome extraction requires frequent measurement cycles that do not destroy protected logical information."
+      "id": "fast_syndrome_extraction",
+      "title": "Fast Syndrome Extraction",
+      "description": "Error correction cycles must run continuously with minimal latency."
     },
     {
-      "id": "local_connectivity",
-      "title": "Local Connectivity",
-      "description": "Codes such as the surface code are designed around local nearest-neighbor interactions on a two-dimensional layout."
+      "id": "scalable_connectivity",
+      "title": "Scalable Qubit Connectivity",
+      "description": "Large architectures require reliable qubit communication and interaction pathways."
     },
     {
-      "id": "classical_control",
-      "title": "Real-Time Classical Control",
-      "description": "Classical systems must process syndrome data, run decoders, and schedule recovery actions with low latency."
+      "id": "cryogenic_operation",
+      "title": "Cryogenic Infrastructure",
+      "description": "Many quantum hardware platforms operate near absolute zero temperatures."
+    },
+    {
+      "id": "classical_decoder_hardware",
+      "title": "Classical Decoder Integration",
+      "description": "Fast classical systems must process syndrome information and coordinate recovery operations."
     }
   ]
 },
+"comparison_with_nisq": {
+  "id": "comparison_with_nisq",
+  "title": "FTQC vs NISQ Computing",
+  "difficulty": "intermediate",
+  "overview": "Fault-tolerant quantum systems fundamentally differ from noisy intermediate-scale quantum systems in reliability, scalability, and computational depth.",
+  "comparison": [
+    {
+      "id": "nisq_computing",
+      "title": "NISQ Computing",
+      "characteristics": [
+        "No full quantum error correction",
+        "Shallow circuit depth",
+        "Noise-sensitive hardware",
+        "Limited computational duration"
+      ]
+    },
+    {
+      "id": "fault_tolerant_computing",
+      "title": "Fault-Tolerant Computing",
+      "characteristics": [
+        "Continuous error correction",
+        "Deep logical computations",
+        "Protected logical qubits",
+        "Scalable universal computation"
+      ]
+    }
+  ]
+}
+,
 "applications": [
   {
-    "id": "cryptanalysis",
-    "title": "Cryptanalysis",
-    "description": "Large-scale factoring and discrete logarithm algorithms require fault-tolerant logical qubits."
+    "id": "cryptography",
+    "title": "Cryptography",
+    "difficulty": "advanced",
+    "description": "Fault-tolerant quantum computers are expected to execute large-scale integer factorization and discrete logarithm algorithms capable of challenging classical cryptographic systems.",
+    "example_algorithms": [
+      "Shor's Algorithm",
+      "Quantum Phase Estimation"
+    ],
+    "impact": "Could fundamentally transform modern cybersecurity and post-quantum cryptography."
   },
   {
     "id": "quantum_chemistry",
     "title": "Quantum Chemistry",
-    "description": "Accurate molecular simulation at industrial scale depends on long protected quantum circuits."
+    "difficulty": "advanced",
+    "description": "Fault-tolerant systems may simulate molecular electronic structure with extremely high precision beyond classical computational feasibility.",
+    "impact": "Accelerates pharmaceutical design, catalyst discovery, and molecular engineering."
   },
   {
     "id": "materials_science",
     "title": "Materials Science",
-    "description": "Fault-tolerant simulation can model strongly correlated materials beyond practical classical limits."
+    "difficulty": "advanced",
+    "description": "Large-scale quantum simulation may help design superconductors, battery materials, semiconductors, and exotic quantum materials.",
+    "impact": "Could revolutionize manufacturing, electronics, and energy systems."
   },
   {
-    "id": "scientific_modeling",
-    "title": "Scientific Modeling",
-    "description": "Deep algorithms for phase estimation and Hamiltonian simulation require sustained logical computation."
-  }
-],
-"challenges": [
-  {
-    "id": "physical_qubit_overhead",
-    "title": "Physical Qubit Overhead",
-    "description": "Useful logical machines may require very large numbers of physical qubits per protected logical qubit."
+    "id": "optimization",
+    "title": "Optimization",
+    "difficulty": "intermediate",
+    "description": "Deep fault-tolerant quantum circuits may address large-scale combinatorial optimization problems beyond near-term hardware capabilities.",
+    "impact": "Improves logistics, transportation, scheduling, and industrial planning."
   },
   {
-    "id": "decoder_scalability",
-    "title": "Decoder Scalability",
-    "description": "Classical decoding must keep pace with rapid syndrome cycles as systems grow."
+    "id": "scientific_simulation",
+    "title": "Scientific Simulation",
+    "difficulty": "advanced",
+    "description": "FTQC may simulate strongly correlated quantum systems, particle interactions, and complex physical processes inaccessible to classical computers.",
+    "impact": "Enables deeper scientific understanding of nature."
   },
   {
-    "id": "correlated_noise",
-    "title": "Correlated Noise",
-    "description": "Spatially or temporally correlated errors can violate assumptions made by simple error models."
-  },
-  {
-    "id": "fault_tolerant_non_clifford_gates",
-    "title": "Non-Clifford Gate Overhead",
-    "description": "Universal fault-tolerant computation often requires costly resources such as magic state distillation."
+    "id": "machine_learning",
+    "title": "Quantum Machine Learning",
+    "difficulty": "research",
+    "description": "Fault-tolerant quantum systems could enable large-scale quantum machine learning models requiring deep circuits and protected computation.",
+    "impact": "May unlock new forms of computational intelligence and optimization."
   }
 ],
 "research_directions": [
   {
-    "id": "better_decoders",
-    "title": "Better Decoders",
-    "description": "Developing faster, more accurate classical decoders for large syndrome streams."
+    "id": "higher_threshold_codes",
+    "title": "Higher Threshold Error Correction Codes",
+    "difficulty": "research",
+    "description": "Developing quantum codes capable of tolerating larger physical error rates to reduce engineering difficulty."
   },
   {
-    "id": "low_overhead_codes",
-    "title": "Low-Overhead Codes",
-    "description": "Designing codes that reduce the number of physical qubits needed per logical qubit."
+    "id": "resource_optimization",
+    "title": "Resource Optimization",
+    "difficulty": "research",
+    "description": "Reducing physical qubit overhead and logical gate cost remains one of the largest challenges in scalable FTQC."
   },
   {
-    "id": "hardware_tailored_qec",
-    "title": "Hardware-Tailored QEC",
-    "description": "Adapting code layouts and recovery protocols to the strengths and noise profiles of each platform."
+    "id": "noise_resilient_gates",
+    "title": "Noise-Resilient Gates",
+    "difficulty": "research",
+    "description": "Designing more reliable gate operations to improve fault-tolerance performance."
   },
   {
-    "id": "logical_benchmarks",
-    "title": "Logical Benchmarks",
-    "description": "Measuring progress using logical error suppression, code distance scaling, and protected algorithmic primitives."
+    "id": "scalable_surface_codes",
+    "title": "Scalable Surface Code Systems",
+    "difficulty": "research",
+    "description": "Engineering practical surface-code architectures capable of supporting millions of physical qubits."
+  },
+  {
+    "id": "decoder_acceleration",
+    "title": "Real-Time Syndrome Decoding",
+    "difficulty": "research",
+    "description": "Fast classical decoders are required to interpret syndrome streams during computation."
+  },
+  {
+    "id": "hybrid_error_suppression",
+    "title": "Hybrid Error Mitigation",
+    "difficulty": "research",
+    "description": "Combining near-term error mitigation strategies with full fault-tolerant protocols."
+  },
+  {
+    "id": "topological_qubits",
+    "title": "Topological Qubits",
+    "difficulty": "research",
+    "description": "Exploring intrinsically protected quantum systems that reduce error correction cost."
+  }
+],
+"industry_relevance": {
+  "id": "industry_relevance",
+  "title": "Industry Relevance",
+  "overview": "Fault-tolerant quantum computing is widely considered the long-term roadmap toward practical, universal quantum computation and is a major focus of both academic and industrial research.",
+  "companies": [
+    {
+      "name": "IBM",
+      "focus_areas": [
+        "surface-code research",
+        "logical qubits",
+        "fault-tolerant roadmap",
+        "quantum hardware scaling"
+      ]
+    },
+    {
+      "name": "Google",
+      "focus_areas": [
+        "quantum error correction",
+        "surface-code demonstrations",
+        "logical qubit reliability",
+        "Quantum AI fault tolerance research"
+      ]
+    },
+    {
+      "name": "Microsoft",
+      "focus_areas": [
+        "topological qubits",
+        "fault-tolerant architecture",
+        "Majorana-based approaches",
+        "Azure Quantum ecosystem"
+      ]
+    },
+    {
+      "name": "Quantinuum",
+      "focus_areas": [
+        "trapped-ion fault tolerance",
+        "logical qubit experiments",
+        "high-fidelity quantum gates"
+      ]
+    },
+    {
+      "name": "IonQ",
+      "focus_areas": [
+        "trapped-ion architectures",
+        "high-fidelity hardware",
+        "error reduction strategies"
+      ]
+    },
+    {
+      "name": "Rigetti",
+      "focus_areas": [
+        "superconducting qubit hardware",
+        "error suppression",
+        "scalable chip architecture"
+      ]
+    }
+  ]
+},
+"advantages": [
+  {
+    "id": "reliable_long_computation",
+    "title": "Reliable Long Computations",
+    "description": "Fault tolerance enables quantum algorithms requiring billions or trillions of operations."
+  },
+  {
+    "id": "scalable_quantum_computing",
+    "title": "Scalable Universal Quantum Computing",
+    "description": "FTQC provides the foundation for reliable, universal, large-scale quantum systems."
+  },
+  {
+    "id": "logical_error_reduction",
+    "title": "Reduced Logical Error Rates",
+    "description": "Logical qubit encoding dramatically suppresses computational error accumulation."
+  },
+  {
+    "id": "advanced_algorithm_support",
+    "title": "Advanced Quantum Algorithms",
+    "description": "Many practically useful algorithms become feasible only under fault-tolerant architectures."
+  }
+],
+"challenges": [
+  {
+    "id": "massive_resource_overhead",
+    "title": "Massive Resource Overhead",
+    "description": "Practical FTQC may require millions of physical qubits."
+  },
+  {
+    "id": "engineering_complexity",
+    "title": "Engineering Complexity",
+    "description": "Scaling cryogenics, calibration, control systems, and hardware stability remains extremely difficult."
+  },
+  {
+    "id": "decoder_complexity",
+    "title": "Decoder Complexity",
+    "description": "Real-time syndrome decoding demands ultra-fast classical processing systems."
+  },
+  {
+    "id": "hardware_limitations",
+    "title": "Hardware Limitations",
+    "description": "Modern hardware remains far below practical fault-tolerant requirements."
+  },
+  {
+    "id": "energy_and_infrastructure",
+    "title": "Infrastructure Requirements",
+    "description": "Large-scale FTQC systems may require extensive cooling, power, and computational infrastructure."
   }
 ],
 "common_misconceptions": [
   {
-    "id": "perfect_qubits_required",
-    "myth": "Fault tolerance requires perfect physical qubits.",
-    "reality": "Fault tolerance assumes imperfect qubits, but requires error rates below threshold and controlled error propagation."
+    "id": "error_correction_removes_all_errors",
+    "myth": "Quantum error correction removes all errors completely.",
+    "reality": "Fault tolerance suppresses errors probabilistically but never eliminates them perfectly."
   },
   {
-    "id": "qec_removes_all_overhead",
-    "myth": "Quantum error correction makes computation cheap once it works.",
-    "reality": "Error correction enables reliability, but it introduces substantial qubit, measurement, and control overhead."
+    "id": "modern_devices_are_fault_tolerant",
+    "myth": "Today's quantum computers are already fault tolerant.",
+    "reality": "Most current devices operate in the NISQ era without full fault tolerance."
+  },
+  {
+    "id": "more_qubits_means_better",
+    "myth": "Adding more physical qubits automatically improves computation.",
+    "reality": "Poor scaling may introduce additional noise, complexity, and instability."
+  },
+  {
+    "id": "fault_tolerance_solves_everything",
+    "myth": "Fault tolerance instantly solves all quantum computing problems.",
+    "reality": "FTQC introduces massive engineering, resource, and decoding challenges."
   }
 ],
+"thought_experiment": {
+  "id": "thought_experiment",
+  "title": "The Trillion-Gate Problem",
+  "difficulty": "intermediate",
+  "scenario": "Imagine a quantum computer attempting to simulate a complex biological molecule requiring trillions of quantum operations. Even an extremely tiny hardware error rate would accumulate into catastrophic failure unless errors are continuously detected and corrected. How would you engineer a machine capable of repairing itself while computation continues?"
+},
+"open_questions": [
+  {
+    "id": "physical_qubits_per_logical_qubit",
+    "question": "How many physical qubits are required per logical qubit?",
+    "importance": "Resource estimation strongly influences scalability projections."
+  },
+  {
+    "id": "best_error_correction_code",
+    "question": "Which quantum error correction code is most practical for industrial FTQC?",
+    "importance": "Different codes optimize different tradeoffs between hardware overhead and performance."
+  },
+  {
+    "id": "lower_resource_fault_tolerance",
+    "question": "Can fault tolerance be achieved with dramatically fewer resources?",
+    "importance": "Reducing cost remains essential for commercial viability."
+  },
+  {
+    "id": "best_hardware_platform",
+    "question": "Which hardware architecture best supports fault tolerance?",
+    "importance": "Superconducting, trapped-ion, photonic, neutral-atom, and topological systems each offer tradeoffs."
+  },
+  {
+    "id": "topological_protection",
+    "question": "Can topological qubits reduce error correction overhead?",
+    "importance": "Intrinsic error resistance could fundamentally change FTQC engineering."
+  }
+]
+,
 "interactive_modules": [
   {
-    "id": "surface_code_patch_lab",
-    "type": "surface_code_error_lab"
+    "id": "fault_tolerance_workflow_visualizer",
+    "type": "workflow_visualizer",
+    "title": "FTQC Workflow Visualizer",
+    "description": "Explore how fault-tolerant quantum systems continuously detect and correct errors during computation."
   },
   {
-    "id": "threshold_scaling_explorer",
-    "type": "logical_error_visualizer"
+    "id": "surface_code_visualizer",
+    "type": "topological_grid_simulator",
+    "title": "Surface Code Explorer",
+    "description": "Visualize stabilizer measurements, logical qubits, and error propagation inside surface-code lattices."
   },
   {
-    "id": "syndrome_decoder_playground",
-    "type": "decoder_simulator"
+    "id": "logical_qubit_builder",
+    "type": "quantum_error_correction_simulator",
+    "title": "Logical Qubit Builder",
+    "description": "Experiment with logical qubit encoding and observe how redundancy suppresses computational errors."
+  },
+  {
+    "id": "syndrome_decoder_lab",
+    "type": "fault_tolerance_visualizer",
+    "title": "Syndrome Decoder Lab",
+    "description": "Analyze syndrome extraction and understand how decoders identify likely error configurations."
+  },
+  {
+    "id": "threshold_theorem_simulator",
+    "type": "threshold_visualizer",
+    "title": "Threshold Theorem Simulator",
+    "description": "Explore how physical error rates influence logical reliability above and below threshold."
+  },
+  {
+    "id": "logical_error_scaling_lab",
+    "type": "error_scaling_visualizer",
+    "title": "Logical Error Scaling",
+    "description": "Observe how logical error rates change as code distance and hardware fidelity improve."
   }
 ],
 "simulation": {
   "type": "research_simulator",
-  "section_title": "FTQC Protection Lab",
-  "section_subtitle": "Inject errors into a surface-code-inspired patch, run syndrome cycles, and inspect how code distance and physical error rate shape logical reliability."
+  "section_title": "Fault Tolerance Research Lab",
+  "section_subtitle": "Experiment with logical qubits, syndrome extraction, threshold behavior, and large-scale fault-tolerant architectures."
 },
-"open_questions": [
+"mini_projects": [
   {
-    "question": "What physical error rate threshold is truly achievable across different qubit technologies at scale?",
-    "importance": "Theoretical thresholds assume idealized noise models — real hardware faces correlated errors, leakage, and crosstalk that may shift the effective threshold substantially."
+    "id": "surface_code_simulation",
+    "title": "Surface Code Error Simulation",
+    "difficulty": "advanced",
+    "description": "Simulate a surface-code lattice and study how stabilizer measurements detect physical errors."
   },
   {
-    "question": "Can classical decoding keep pace with syndrome cycle rates as processors grow to millions of qubits?",
-    "importance": "Decoder latency is a critical bottleneck: slow decoding causes error accumulation that can overwhelm the correction budget of even a well-engineered surface code."
+    "id": "logical_vs_physical_error_rates",
+    "title": "Logical vs Physical Error Analysis",
+    "difficulty": "advanced",
+    "description": "Investigate how increasing code distance suppresses logical error rates below threshold."
   },
   {
-    "question": "Will magic state distillation remain the dominant approach for non-Clifford gates, or can fault-tolerant alternatives emerge?",
-    "importance": "T gate injection via magic states is enormously resource-intensive — finding cheaper pathways to universal fault-tolerant gates would dramatically reduce qubit overhead."
-  },
-  {
-    "question": "How does correlated noise violate standard error correction assumptions, and how do we correct for it?",
-    "importance": "Most QEC theory assumes independent errors, but real devices exhibit correlated failures that can cause code-distance scaling to break down unexpectedly."
-  },
-  {
-    "question": "What is the minimum number of physical qubits needed to run a practically useful fault-tolerant algorithm?",
-    "importance": "Estimates range from millions to tens of millions depending on algorithmic depth and code parameters — narrowing this range is central to FTQC hardware roadmaps."
+    "id": "fault_tolerant_gate_analysis",
+    "title": "Fault-Tolerant Gate Exploration",
+    "difficulty": "research",
+    "description": "Study transversal gates, lattice surgery, and magic-state distillation pipelines."
   }
 ],
+"references": [
+  {
+    "id": "shor_qec_paper",
+    "title": "Scheme for Reducing Decoherence in Quantum Computer Memory",
+    "authors": [
+      "Peter Shor"
+    ],
+    "year": 1995,
+    "type": "research_paper"
+  },
+  {
+    "id": "steane_qec_paper",
+    "title": "Error Correcting Codes in Quantum Theory",
+    "authors": [
+      "Andrew Steane"
+    ],
+    "year": 1996,
+    "type": "research_paper"
+  },
+  {
+    "id": "threshold_theorem",
+    "title": "Fault-Tolerant Quantum Computation With Constant Error",
+    "authors": [
+      "Dorit Aharonov",
+      "Michael Ben-Or"
+    ],
+    "year": 1997,
+    "type": "research_paper"
+  },
+  {
+    "id": "surface_code_review",
+    "title": "Surface Codes: Towards Practical Large-Scale Quantum Computation",
+    "authors": [
+      "Austin Fowler",
+      "Matteo Mariantoni",
+      "John Martinis",
+      "Andrew Cleland"
+    ],
+    "year": 2012,
+    "type": "research_paper"
+  },
+  {
+    "id": "preskill_nisq",
+    "title": "Quantum Computing in the NISQ Era and Beyond",
+    "authors": [
+      "John Preskill"
+    ],
+    "year": 2018,
+    "type": "research_paper"
+  }
+],
+"feynman_explanation": {
+  "id": "feynman_explanation",
+  "title": "Explain Like I'm Curious",
+  "difficulty": "beginner",
+  "content": "Imagine trying to write a trillion-page book while someone randomly smudges letters every few seconds. A normal computer can simply duplicate information and check for mistakes, but quantum information cannot be copied freely because of quantum mechanics. Fault-tolerant quantum computing solves this by spreading information across many qubits so that tiny mistakes can be detected and repaired before they ruin the computation."
+},
 "summary": {
   "id": "summary",
   "title": "Lesson Summary",
-  "content": "Fault-tolerant quantum computing is the roadmap from noisy experimental devices to reliable universal quantum computers. It protects logical qubits by encoding them across many physical qubits, repeatedly extracting syndromes, decoding likely error patterns, and applying recovery operations without directly measuring the encoded quantum state.\n\nThe central engineering challenge is scalability: physical error rates must remain below threshold, code distance must be large enough to suppress logical failures, and classical decoding must keep pace with hardware. Although the overhead is substantial, FTQC is essential for deep algorithms in cryptanalysis, quantum chemistry, materials science, and large-scale scientific simulation."
-}
+  "content": "Fault Tolerant Quantum Computing (FTQC) provides the theoretical and engineering framework required to build reliable, scalable quantum computers capable of executing deep computational workloads despite noise and hardware imperfections.\n\nRather than eliminating noise entirely, FTQC continuously detects, diagnoses, and corrects errors through logical encoding, syndrome extraction, stabilizer measurements, and recovery operations. Techniques such as surface codes, logical qubits, transversal gates, lattice surgery, and threshold-based protection form the foundation of modern fault tolerance.\n\nAlthough today's quantum hardware largely remains within the noisy intermediate-scale quantum (NISQ) era, fault tolerance represents the central roadmap toward universal quantum computation capable of solving major scientific, industrial, and cryptographic challenges."
+},
+"image": "/fault-tolerant-quantum-computing-hero.svg"
 }

@@ -466,6 +466,56 @@ export default function QMLSimulator({ lesson }) {
               </div>
             )}
           </LabCard>
+        </div>
+
+        <div className="vqa-lab-stack">
+          <LabCard
+            icon={Play}
+            eyebrow="Training Control"
+            title="Monitor the Hybrid Learning Run"
+            tone={running ? 'warning' : isComplete ? 'success' : 'default'}
+            action={(
+              <div className="vqa-lab-actions">
+                <button className="vqa-lab-button" type="button" onClick={() => resetTraining()}>
+                  <RotateCcw size={14} />
+                  Reset
+                </button>
+                <button
+                  className="vqa-lab-button vqa-lab-button-primary"
+                  data-running={running ? 'true' : 'false'}
+                  type="button"
+                  onClick={handlePrimaryAction}
+                >
+                  {running ? <RotateCcw size={14} /> : <Play size={14} />}
+                  {running ? 'Pause Training' : isComplete ? 'Retrain Model' : 'Start Training'}
+                </button>
+              </div>
+            )}
+          >
+            <div className="vqa-lab-status-grid">
+              <div className="vqa-lab-status-tile">
+                <span className="vqa-lab-status-label">Epoch</span>
+                <strong className="vqa-lab-status-value">{epoch}/{maxEpochs}</strong>
+              </div>
+              <div className="vqa-lab-status-tile">
+                <span className="vqa-lab-status-label">Loss</span>
+                <strong className="vqa-lab-status-value font-mono">{loss.toFixed(3)}</strong>
+              </div>
+              <div className="vqa-lab-status-tile">
+                <span className="vqa-lab-status-label">Accuracy</span>
+                <strong className="vqa-lab-status-value font-mono">{(accuracy * 100).toFixed(1)}%</strong>
+              </div>
+              <div className="vqa-lab-status-tile">
+                <span className="vqa-lab-status-label">Kernel Alignment</span>
+                <strong className="vqa-lab-status-value">{kernelAlignment}%</strong>
+              </div>
+            </div>
+
+            <p className="vqa-lab-card-copy">
+              The classical optimizer updates <MathText value="\\theta" /> after each measurement round, while the encoded
+              quantum state determines how separable the learned feature space becomes.
+            </p>
+          </LabCard>
 
           <LabCard icon={Settings2} eyebrow="Optimizer Setup" title="Tune the Hybrid Training Loop" tone="optimizer">
             <div className="vqa-lab-field">
@@ -539,56 +589,6 @@ export default function QMLSimulator({ lesson }) {
 
             <p className="vqa-lab-card-copy">
               {selectedOptimizer?.description || 'Choose an optimizer that balances noisy gradients, convergence speed, and shot efficiency.'}
-            </p>
-          </LabCard>
-        </div>
-
-        <div className="vqa-lab-stack">
-          <LabCard
-            icon={Play}
-            eyebrow="Training Control"
-            title="Monitor the Hybrid Learning Run"
-            tone={running ? 'warning' : isComplete ? 'success' : 'default'}
-            action={(
-              <div className="vqa-lab-actions">
-                <button className="vqa-lab-button" type="button" onClick={() => resetTraining()}>
-                  <RotateCcw size={14} />
-                  Reset
-                </button>
-                <button
-                  className="vqa-lab-button vqa-lab-button-primary"
-                  data-running={running ? 'true' : 'false'}
-                  type="button"
-                  onClick={handlePrimaryAction}
-                >
-                  {running ? <RotateCcw size={14} /> : <Play size={14} />}
-                  {running ? 'Pause Training' : isComplete ? 'Retrain Model' : 'Start Training'}
-                </button>
-              </div>
-            )}
-          >
-            <div className="vqa-lab-status-grid">
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Epoch</span>
-                <strong className="vqa-lab-status-value">{epoch}/{maxEpochs}</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Loss</span>
-                <strong className="vqa-lab-status-value font-mono">{loss.toFixed(3)}</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Accuracy</span>
-                <strong className="vqa-lab-status-value font-mono">{(accuracy * 100).toFixed(1)}%</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Kernel Alignment</span>
-                <strong className="vqa-lab-status-value">{kernelAlignment}%</strong>
-              </div>
-            </div>
-
-            <p className="vqa-lab-card-copy">
-              The classical optimizer updates <MathText value="\\theta" /> after each measurement round, while the encoded
-              quantum state determines how separable the learned feature space becomes.
             </p>
           </LabCard>
 
