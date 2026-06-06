@@ -176,7 +176,7 @@ export default function Sidebar({ onNavigate, onRequireAuth }) {
       </div>
 
       <div className="app-sidebar-footer">
-        <p className="app-sidebar-footer-title">QLearn</p>
+        <p className="app-sidebar-footer-title">Q Dojo</p>
         <p className="app-sidebar-footer-copy">Navigation stays fixed while lesson content scrolls independently.</p>
       </div>
     </div>

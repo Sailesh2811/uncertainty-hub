@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { BookOpen, ExternalLink, ChevronDown, ChevronRight, Atom, Zap, Layers, Telescope } from 'lucide-react'
+import { BookOpen, ExternalLink, Atom, Zap, Layers, Telescope } from 'lucide-react'
 import Section from '../components/Section'
 
 const LEVELS = [
@@ -202,26 +201,61 @@ const LEVELS = [
   },
 ]
 
-function PaperCard({ paper }) {
+function getPaperVisualKey(title) {
+  const value = title.toLowerCase()
+  if (value.includes('measurement')) return 'measurement'
+  if (value.includes('entanglement')) return 'entanglement'
+  if (value.includes('fourier') || value.includes('phase')) return 'fourier'
+  if (value.includes('grover') || value.includes('database')) return 'search'
+  if (value.includes('variational') || value.includes('eigensolver')) return 'variational'
+  if (value.includes('error') || value.includes('surface') || value.includes('decoherence') || value.includes('decoding')) return 'correction'
+  if (value.includes('machine learning') || value.includes('learning')) return 'learning'
+  if (value.includes('algorithm')) return 'algorithm'
+  if (value.includes('state') || value.includes('qubit')) return 'states'
+  return 'foundations'
+}
+
+function PaperVisual({ title, className = 'paper-card-visual' }) {
   return (
-    <a href={paper.url} target="_blank" rel="noopener noreferrer" className="paper-card">
+    <div
+      className={className}
+      data-visual={getPaperVisualKey(title)}
+      role="img"
+      aria-label={`${title} soft topic illustration`}
+    >
+      <span className="paper-card-visual-mark" />
+    </div>
+  )
+}
+
+function PaperCard({ paper, level }) {
+  return (
+    <a
+      href={paper.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="paper-card"
+      style={{ '--_level-color': level.color }}
+    >
+      <PaperVisual title={paper.title} />
       <div className="paper-card-body">
+        <div className="paper-card-meta-row">
+          <p className="paper-card-authors">{paper.authors} ({paper.year})</p>
+          <ExternalLink size={14} className="paper-card-link-icon" />
+        </div>
         <h4 className="paper-card-title">{paper.title}</h4>
-        <p className="paper-card-authors">{paper.authors} ({paper.year})</p>
         <p className="paper-card-description">{paper.description}</p>
       </div>
-      <ExternalLink size={14} className="paper-card-link-icon" />
     </a>
   )
 }
 
 function LevelSection({ level }) {
-  const [expanded, setExpanded] = useState(false)
   const Icon = level.icon
 
   return (
     <Section.Shell className="paper-level-card" style={{ '--_level-color': level.color }}>
-      <button className="paper-level-header" onClick={() => setExpanded(!expanded)}>
+      <div className="paper-level-header">
         <div className="paper-level-header-left">
           <div className="paper-level-icon" style={{ color: level.color, background: `color-mix(in srgb, ${level.color} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${level.color} 25%, transparent)` }}>
             <Icon size={20} />
@@ -231,33 +265,50 @@ function LevelSection({ level }) {
             <p className="paper-level-subtitle">{level.papers.length} papers</p>
           </div>
         </div>
-        <span className="paper-level-toggle">
-          {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-        </span>
-      </button>
+      </div>
 
       <p className="paper-level-description">{level.description}</p>
 
-      {expanded && (
-        <div className="paper-level-list">
-          {level.papers.length === 0 ? (
-            <p className="paper-topic-empty">Papers coming soon — check back later.</p>
-          ) : (
-            level.papers.map((paper) => <PaperCard key={paper.title} paper={paper} />)
-          )}
-        </div>
-      )}
-
-      {!expanded && level.papers.length > 0 && (
-        <button className="paper-level-expand" onClick={() => setExpanded(true)} style={{ color: level.color }}>
-          View papers <ChevronRight size={14} />
-        </button>
-      )}
-
-      {!expanded && level.papers.length === 0 && (
-        <p className="paper-topic-empty">Papers coming soon — check back later.</p>
-      )}
+      <div className="paper-level-list">
+        {level.papers.length === 0 ? (
+          <p className="paper-topic-empty">Papers coming soon - check back later.</p>
+        ) : (
+          level.papers.map((paper) => <PaperCard key={paper.title} paper={paper} level={level} />)
+        )}
+      </div>
     </Section.Shell>
+  )
+}
+
+function FeaturedPaper({ paper, level }) {
+  return (
+    <a
+      href={paper.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="papers-feature-card"
+      style={{ '--_level-color': level.color }}
+    >
+      <PaperVisual title={paper.title} className="papers-feature-visual" />
+      <div className="papers-feature-copy">
+        <p className="papers-feature-kicker">{level.label} pick</p>
+        <h3 className="papers-feature-title">{paper.title}</h3>
+        <p className="papers-feature-meta">{paper.authors} ({paper.year})</p>
+      </div>
+      <ExternalLink size={15} className="paper-card-link-icon" />
+    </a>
+  )
+}
+
+function FeaturedPapers() {
+  const picks = LEVELS.map(level => ({ level, paper: level.papers[0] })).filter(item => item.paper)
+
+  return (
+    <div className="papers-feature-grid">
+      {picks.map(({ level, paper }) => (
+        <FeaturedPaper key={paper.title} level={level} paper={paper} />
+      ))}
+    </div>
   )
 }
 
@@ -276,6 +327,8 @@ export default function Papers() {
           Each section is carefully selected to match the topics you learn in the corresponding track. Read the lesson first, then explore the papers for deeper clarity.
         </p>
       </div>
+
+      <FeaturedPapers />
 
       <div className="papers-levels">
         {LEVELS.map(level => (

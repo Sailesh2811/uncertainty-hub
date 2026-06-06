@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Bell, Menu, MoonStar, SunMedium, X, LogOut } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 import { LESSON_TITLES, findLessonContext } from '../lib/lessons.js'
-import brandIcon from '../assets/Qaulium-icon.png'
 import brandText from '../assets/Qaulium-text.png'
 
 const TABS = [
@@ -109,10 +108,9 @@ export default function Header({
         </button>
 
         <button className="app-topbar-brand-logo" onClick={() => navigate('/')}>
-          <img src={brandIcon} alt="" className="app-topbar-brand-icon" />
           <div className="app-topbar-brand-copy">
             <img src={brandText} alt={BRAND_NAME} className="app-topbar-brand-text" />
-            <span className="app-topbar-brand-tagline">QLearn · Quantum Learning Platform</span>
+            <span className="app-topbar-brand-tagline">Q Dojo · Quantum Learning Platform</span>
           </div>
         </button>
       </div>

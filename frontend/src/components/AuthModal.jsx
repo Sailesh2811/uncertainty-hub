@@ -49,7 +49,7 @@ export default function AuthModal({ onClose, onSignIn }) {
         </button>
 
         <div className="auth-header">
-          <h2 className="auth-title">Welcome to QLearn</h2>
+          <h2 className="auth-title">Welcome to Q Dojo</h2>
           <p className="auth-subtitle">Sign in to track your learning progress</p>
         </div>
 
