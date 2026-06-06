@@ -1,0 +1,32 @@
+# Use a slim Python image for a smaller, faster build
+FROM python:3.9-slim
+
+# Copy the pre-built uv binaries directly
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+# Hugging Face Spaces require running as a non-root user with ID 1000
+RUN useradd -m -u 1000 user
+USER user
+
+# Set up environment variables for the user and the virtual environment
+ENV HOME=/home/user \
+    PATH=/home/user/.venv/bin:$PATH \
+    VIRTUAL_ENV=/home/user/.venv
+
+# Set the working directory
+WORKDIR $HOME/app
+
+# Create the virtual environment
+RUN uv venv $VIRTUAL_ENV
+
+# Copy dependencies first to leverage Docker caching
+COPY --chown=user requirements.txt .
+
+# Install dependencies using uv's pip replacement
+RUN uv pip install --no-cache -r requirements.txt
+
+# Copy the rest of your backend code (app/, content/, etc.)
+COPY --chown=user . .
+
+# Start the application pointing to main.py inside the app directory
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
