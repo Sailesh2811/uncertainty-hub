@@ -13,6 +13,9 @@ export const BEGINNER_LESSONS = [
 
 export const INTERMEDIATE_LESSONS = [
   { id: 'multi_qubit_system', label: 'Multi Qubit System' },
+  { id: 'superdense_coding', label: 'Superdense Coding' },
+  { id: 'quantum_teleportation', label: 'Quantum Teleportation' },
+  { id: 'deutsch_jozsa', label: 'Deutsch-Jozsa Algorithm' },
   { id: 'qft', label: 'Quantum Fourier Transform' },
   { id: 'phase_estimation', label: 'Quantum Phase Estimation' },
   { id: 'grovers_algorithm', label: "Grover's Algorithm" },

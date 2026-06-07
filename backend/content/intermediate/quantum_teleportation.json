@@ -1,0 +1,121 @@
+{
+  "id": "quantum_teleportation",
+  "title": "Quantum Teleportation",
+  "level": "intermediate",
+  "image": "/teleportation-hero.svg",
+  "theory": {
+    "introduction": "Quantum teleportation is a protocol that allows a sender (Alice) to transmit an arbitrary, unknown quantum state |ψ⟩ to a receiver (Bob) using two classical bits of communication and a pre-shared entangled pair (EPR pair). The original state is destroyed in the process, preserving the No-Cloning Theorem.",
+    "start_from_zero": "Teleportation does not physically move a particle from Alice to Bob. Instead, it transfers the exact quantum state (the superposition amplitudes) of Alice's particle to Bob's particle, even though Bob's particle may be far away.",
+    "why_it_matters": "Quantum teleportation is a core building block of quantum computing and quantum networking. It enables quantum repeaters to transmit quantum information over long distances, supports distributed quantum computing, and is used to bypass physical gate limitations in fault-tolerant architectures.",
+    "core_idea": "Alice performs a joint measurement on the state |ψ⟩ and her half of the EPR pair. She sends the two classical measurement results (00, 01, 10, or 11) to Bob. Bob uses these classical bits to perform a correction operation (I, X, Z, or XZ) on his half of the EPR pair, reconstructing the state |ψ⟩.",
+    "key_points": [
+      "Transfers a quantum state, not a physical particle",
+      "Requires one pre-shared entangled pair and two classical bits of communication",
+      "The original state is destroyed on Alice's side (no violation of the No-Cloning Theorem)",
+      "Does not allow faster-than-light communication since the classical bits must be sent physically",
+      "Bob reconstructs the exact state |ψ⟩ by applying local unitary corrections based on Alice's measurement outcomes"
+    ],
+    "step_by_step_understanding": [
+      "Step 1: Alice and Bob share an entangled EPR pair on Qubits 1 and 2",
+      "Step 2: Alice prepares or receives an unknown state |ψ⟩ on Qubit 0",
+      "Step 3: Alice performs a Bell measurement on Qubits 0 and 1: CNOT (control 0, target 1) then H (on 0)",
+      "Step 4: Alice measures Qubits 0 and 1, getting one of four outcomes: 00, 01, 10, or 11",
+      "Step 5: Alice sends these 2 classical bits to Bob",
+      "Step 6: Bob applies corrections to Qubit 2: if Qubit 1 measured 1, Bob applies an X gate; if Qubit 0 measured 1, Bob applies a Z gate"
+    ],
+    "math": {
+      "initial_state": "|ψ⟩ ⊗ |Φ+⟩ = (α|0⟩ + β|1⟩) ⊗ ((|00⟩ + |11⟩)/√2)",
+      "before_measurement": "State before measurement: 1/2 [ |00⟩(α|0⟩ + β|1⟩) + |01⟩(α|1⟩ + β|0⟩) + |10⟩(α|0⟩ - β|1⟩) + |11⟩(α|1⟩ - β|0⟩) ]",
+      "post_measurement": "Alice measures: 00 → Bob has α|0⟩ + β|1⟩ (Apply I); 01 → Bob has α|1⟩ + β|0⟩ (Apply X); 10 → Bob has α|0⟩ - β|1⟩ (Apply Z); 11 → Bob has α|1⟩ - β|0⟩ (Apply X then Z)",
+      "explanation": "By performing a joint Bell measurement, Alice projects the state of the three qubits. This couples the unknown state with the entangled pair, transferring the amplitudes (α, β) to Bob's qubit up to a known phase or bit flip determined by Alice's measurement outcomes."
+    },
+    "intuition": {
+      "no_cloning": "To clone a quantum state is impossible. Teleportation respects this because Alice's measurement completely destroys her original state |ψ⟩ before it reappears on Bob's side.",
+      "instantaneous_myth": "Even though Bob's qubit is instantaneously affected by Alice's measurement, Bob cannot read or recover the state |ψ⟩ without the 2 classical bits. This prevents faster-than-light transmission.",
+      "correction": "Bob's qubit starts as a corrupted version of |ψ⟩. The classical bits tell Bob how to 'rotate' his qubit back into the correct state."
+    },
+    "sections": [
+      {
+        "title": "Unitary Correction Model",
+        "content": [
+          "In a quantum circuit, Bob's conditional corrections can be simulated using controlled operations.",
+          "A CNOT gate controlled by Qubit 1 and targeted on Qubit 2 performs the X correction.",
+          "A CZ gate controlled by Qubit 0 and targeted on Qubit 2 performs the Z correction.",
+          "This allows the entire teleportation protocol to be modeled and verified as a single unitary network!"
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Teleport a Superposition State",
+      "description": "Teleport |ψ⟩ = (|0⟩ + i|1⟩)/√2 prepared on Qubit 0.",
+      "circuit": [
+        { "gate": "H", "target": 1 },
+        { "gate": "CNOT", "control": 1, "target": 2 },
+        { "gate": "H", "target": 0 },
+        { "gate": "S", "target": 0 },
+        { "gate": "CNOT", "control": 0, "target": 1 },
+        { "gate": "H", "target": 0 },
+        { "gate": "CNOT", "control": 1, "target": 2 },
+        { "gate": "CZ", "control": 0, "target": 2 }
+      ],
+      "result": "Qubit 2 ends up in state (|0⟩ + i|1⟩)/√2"
+    }
+  ],
+  "common_mistakes": [
+    "Thinking quantum teleportation violates the No-Cloning Theorem",
+    "Believing teleportation allows faster-than-light communication",
+    "Confusing teleportation with physical transportation of particles",
+    "Forgetting to apply the corrective X or Z gates on Bob's side"
+  ],
+  "simulation": {
+    "initial_state": "|000⟩",
+    "operations": [
+      { "gate": "H", "target": 1 },
+      { "gate": "CNOT", "control": 1, "target": 2 },
+      { "gate": "H", "target": 0 },
+      { "gate": "S", "target": 0 },
+      { "gate": "CNOT", "control": 0, "target": 1 },
+      { "gate": "H", "target": 0 },
+      { "gate": "CNOT", "control": 1, "target": 2 },
+      { "gate": "CZ", "control": 0, "target": 2 }
+    ],
+    "expected_result": "|ψ_Bob⟩ = (|0⟩ + i|1⟩)/√2 on Qubit 2"
+  },
+  "quiz": [
+    {
+      "question": "What is destroyed on Alice's side during quantum teleportation?",
+      "options": [
+        "Nothing",
+        "The physical particle and its state",
+        "Only the quantum state of Alice's qubit",
+        "Bob's qubit"
+      ],
+      "answer": "Only the quantum state of Alice's qubit",
+      "explanation": "Alice's measurement collapses and destroys the state |ψ⟩ on her side. This satisfies the No-Cloning Theorem."
+    },
+    {
+      "question": "If Alice measures 01, what correction gate must Bob apply to his qubit?",
+      "options": [
+        "No gate (Identity)",
+        "X gate",
+        "Z gate",
+        "Hadamard gate"
+      ],
+      "answer": "X gate",
+      "explanation": "An outcome of 01 indicates a bit-flip error has occurred on Bob's qubit. Bob must apply an X gate to correct it."
+    },
+    {
+      "question": "Why can't quantum teleportation be used for faster-than-light communication?",
+      "options": [
+        "Because quantum states travel slowly",
+        "Because Bob cannot recover the state without 2 classical bits sent via classical channels",
+        "Because entanglement is unstable",
+        "It actually can be used for faster-than-light communication"
+      ],
+      "answer": "Because Bob cannot recover the state without 2 classical bits sent via classical channels",
+      "explanation": "Bob's state is completely mixed and unreadable until he receives Alice's measurement outcomes, which are restricted to classical speed-of-light propagation."
+    }
+  ]
+}
