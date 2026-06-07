@@ -32,7 +32,7 @@ function TrackSection({
 
   if (isCollapsed) {
     return (
-      <div className="flex flex-col items-center" style={{ marginBottom: 16 }}>
+      <div className="flex flex-col items-center" style={{ marginBottom: 28 }}>
         <button
           onClick={onToggle}
           title={track.label}
@@ -47,7 +47,7 @@ function TrackSection({
         </button>
 
         {isOpen && (
-          <div className="flex flex-col items-center gap-2 py-2 mt-1.5 border-t border-border/30 w-full">
+          <div className="flex flex-col items-center gap-3.5 py-3 mt-2 border-t border-border/30 w-full">
             {track.lessons.map(({ id, label }, index) => {
               const done = visited.has(id)
               const free = isLessonFree(id)
@@ -57,7 +57,7 @@ function TrackSection({
                 return (
                   <button
                     key={id}
-                    style={{ width: 30, height: 30 }}
+                    style={{ width: 34, height: 34 }}
                     className="rounded-lg flex items-center justify-center bg-surface-soft text-text-muted cursor-pointer hover:bg-surface-muted border border-border/50"
                     onClick={onRequireAuth}
                     title={`${label} (Locked)`}
@@ -71,7 +71,7 @@ function TrackSection({
                 <NavLink
                   key={id}
                   to={`${track.linkPrefix}${id}${track.suffix || ''}`}
-                  style={{ width: 30, height: 30 }}
+                  style={{ width: 34, height: 34 }}
                   className={({ isActive }) =>
                     `rounded-lg flex items-center justify-center text-[10px] font-bold font-mono transition-all ${
                       isActive
@@ -335,8 +335,8 @@ export default function Sidebar({
 
             {isCollapsed ? (
               <div
-                className="flex flex-col items-center gap-3 pt-3 border-t border-border/30"
-                style={{ marginTop: 12 }}
+                className="flex flex-col items-center gap-4 pt-4 border-t border-border/30"
+                style={{ marginTop: 20 }}
               >
                 {/* Compiler Link */}
                 <NavLink
