@@ -77,7 +77,7 @@ export default function Home() {
             Learn quantum <br /> computing
           </h1>
           <p className="page-hero-description">
-            Start learning and applying quantum computing with Qualium through our library of specialized lessons and research-grade simulators.
+            Start learning and applying quantum computing with Qaulium through our library of specialized lessons and research-grade simulators.
           </p>
           <Link to="/lesson/qubits_states" className="btn-cta">
             View all lessons <ArrowRight size={16} />
