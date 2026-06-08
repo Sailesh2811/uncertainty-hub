@@ -176,7 +176,9 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note, show
   const ids = {
     gradient: `${baseId}-gradient`,
     glow: `${baseId}-glow`,
+    highlight: `${baseId}-highlight`,
   }
+  const compact = !showDetails
   const vector = getBlochVector(state)
   const isVectorOnly = Boolean(state?.vector) && (!state?.alpha || !state?.beta)
 
@@ -281,42 +283,63 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note, show
   return (
     <div className={showDetails ? 'grid gap-4 lg:grid-cols-2' : ''}>
       <div
-        className="rounded-2xl p-4"
-        style={{
-          background: 'var(--bloch-panel-bg)',
-          border: '1px solid var(--border)',
-        }}
+        className={compact ? 'rounded-2xl relative' : 'rounded-2xl p-4'}
+        style={
+          compact
+            ? { background: 'transparent' }
+            : { background: 'var(--bloch-panel-bg)', border: '1px solid var(--border)' }
+        }
       >
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-          <div>
-            <span className="value-label" style={{ marginBottom: 6 }}>3D Bloch Sphere</span>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
-              Drag to rotate, or use the arrow keys while focused.
-            </p>
-          </div>
+        {compact ? (
           <button
             type="button"
             onClick={resetView}
+            aria-label="Reset view"
+            title="Reset view"
+            className="absolute top-0 right-0 z-10 inline-flex items-center justify-center rounded-full transition-colors"
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '8px 12px',
-              borderRadius: 999,
+              width: 30,
+              height: 30,
               border: '1px solid var(--border)',
-              background: 'rgba(255, 255, 255, 0.55)',
-              color: 'var(--text-primary)',
+              background: 'var(--surface-soft, rgba(255,255,255,0.06))',
+              color: 'var(--text-secondary)',
               cursor: 'pointer',
-              fontSize: 13,
-              fontWeight: 600,
             }}
           >
-            <RotateCcw size={14} />
-            Reset view
+            <RotateCcw size={13} />
           </button>
-        </div>
+        ) : (
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div>
+              <span className="value-label" style={{ marginBottom: 6 }}>3D Bloch Sphere</span>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+                Drag to rotate, or use the arrow keys while focused.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={resetView}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '8px 12px',
+                borderRadius: 999,
+                border: '1px solid var(--border)',
+                background: 'rgba(255, 255, 255, 0.55)',
+                color: 'var(--text-primary)',
+                cursor: 'pointer',
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              <RotateCcw size={14} />
+              Reset view
+            </button>
+          </div>
+        )}
 
-        <div className="w-full flex justify-center py-6">
+        <div className={compact ? 'w-full flex justify-center py-1' : 'w-full flex justify-center py-6'}>
           <svg
             viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
             style={{
@@ -345,13 +368,20 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note, show
               <stop offset="58%" stopColor="var(--bloch-sphere-mid)" />
               <stop offset="100%" stopColor="var(--bloch-sphere-end)" />
             </radialGradient>
-            <radialGradient id={ids.glow} cx="50%" cy="45%" r="65%">
-              <stop offset="0%" stopColor="var(--bloch-glow)" />
+            <radialGradient id={ids.glow} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="transparent" />
+              <stop offset="82%" stopColor="transparent" />
+              <stop offset="92%" stopColor="var(--bloch-glow)" />
+              <stop offset="100%" stopColor="transparent" />
+            </radialGradient>
+            <radialGradient id={ids.highlight} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="var(--bloch-highlight)" />
+              <stop offset="55%" stopColor="var(--bloch-highlight)" stopOpacity="0.25" />
               <stop offset="100%" stopColor="transparent" />
             </radialGradient>
           </defs>
 
-          <circle cx={CENTER} cy={CENTER} r={RADIUS + 15} fill={`url(#${ids.glow})`} opacity="0.78" />
+          <circle cx={CENTER} cy={CENTER} r={RADIUS + 10} fill={`url(#${ids.glow})`} />
 
           <path d={zCircle.backPath} fill="none" stroke="var(--bloch-circle-z)" strokeWidth="1.1" opacity="0.45" />
           <path d={xCircle.backPath} fill="none" stroke="var(--bloch-circle-x)" strokeWidth="1.05" strokeDasharray="4 5" opacity="0.4" />
@@ -370,12 +400,12 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note, show
             strokeWidth="1.5"
           />
           <ellipse
-            cx={CENTER - 24}
-            cy={CENTER - 34}
-            rx="42"
-            ry="24"
-            fill="rgba(255, 255, 255, 0.22)"
-            transform={`rotate(-18 ${CENTER - 24} ${CENTER - 34})`}
+            cx={CENTER - 26}
+            cy={CENTER - 32}
+            rx="58"
+            ry="38"
+            fill={`url(#${ids.highlight})`}
+            transform={`rotate(-18 ${CENTER - 26} ${CENTER - 32})`}
             pointerEvents="none"
           />
 

@@ -148,6 +148,7 @@
   --bloch-circle-z: rgba(20, 184, 166, 0.25); --bloch-circle-x: rgba(20, 184, 166, 0.2); --bloch-circle-y: rgba(251, 146, 60, 0.2);
   --bloch-axis-x: rgba(20, 184, 166, 0.35); --bloch-axis-y: rgba(20, 184, 166, 0.35); --bloch-axis-z: rgba(251, 146, 60, 0.38);
   --bloch-axis-label: #292524; --bloch-point-stroke: #FFFDF7;
+  --bloch-highlight: rgba(255, 255, 255, 0.55);
 
   /* ── Gate Visualization ── */
   --gate-h-fill: #CCFBF1; --gate-h-shell: #99F6E4; --gate-h-stroke: #14B8A6; --gate-h-label: #0F766E;
@@ -244,8 +245,12 @@
   --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 
   --bloch-panel-bg: #292524;
-  --bloch-sphere-start: #292524; --bloch-sphere-mid: #1C1917; --bloch-sphere-end: #0C0A09;
-  --bloch-axis-label: #FFF8E7;
+  --bloch-sphere-start: #3D3833; --bloch-sphere-mid: #1C1917; --bloch-sphere-end: #08060B;
+  --bloch-glow: rgba(45, 212, 191, 0.14); --bloch-ring: rgba(45, 212, 191, 0.45);
+  --bloch-circle-z: rgba(45, 212, 191, 0.4); --bloch-circle-x: rgba(45, 212, 191, 0.3); --bloch-circle-y: rgba(251, 146, 60, 0.38);
+  --bloch-axis-x: rgba(45, 212, 191, 0.5); --bloch-axis-y: rgba(45, 212, 191, 0.5); --bloch-axis-z: rgba(251, 146, 60, 0.55);
+  --bloch-axis-label: #FFF8E7; --bloch-point-stroke: #08060B;
+  --bloch-highlight: rgba(255, 255, 255, 0.08);
 
   /* ── Circuit Diagram (dark) ── */
   --diagram-canvas-bg: #1C1917;

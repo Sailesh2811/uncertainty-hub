@@ -7,9 +7,7 @@ import {
   Check,
   Code2,
   Lock,
-  Sparkles,
-  PanelLeftClose,
-  PanelLeftOpen
+  Sparkles
 } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
 import { getVisitedLessons, getProgressDB } from '../lib/progress.js'
@@ -194,15 +192,13 @@ function getInitialOpenTracks(pathname) {
 export default function Sidebar({
   onNavigate,
   onRequireAuth,
-  isCollapsed,
-  onToggleCollapse
+  isCollapsed
 }) {
   const location = useLocation()
   const [openTracks, setOpenTracks] = useState(() =>
     getInitialOpenTracks(location.pathname)
   )
   const [visited, setVisited] = useState(() => getVisitedLessons())
-  const [viewMode, setViewMode] = useState('all') // 'all' or 'courses'
   const user = getUser()
 
   // Fetch progress from DB when signed in, otherwise use localStorage
@@ -228,34 +224,6 @@ export default function Sidebar({
 
   return (
     <div className="app-sidebar-shell">
-      {/* Sidebar View Mode Toggle (only if expanded) */}
-      {!isCollapsed && (
-        <div style={{ padding: 'var(--space-md) var(--space-lg) 0' }}>
-          <div className="flex bg-surface-soft p-1 rounded-xl border border-border">
-            <button
-              onClick={() => setViewMode('all')}
-              className={`flex-1 text-center py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'all'
-                  ? 'bg-accent text-text-inverse shadow-sm'
-                  : 'text-text-secondary hover:bg-surface-muted'
-              }`}
-            >
-              All Views
-            </button>
-            <button
-              onClick={() => setViewMode('courses')}
-              className={`flex-1 text-center py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'courses'
-                  ? 'bg-accent text-text-inverse shadow-sm'
-                  : 'text-text-secondary hover:bg-surface-muted'
-              }`}
-            >
-              Courses
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Main Sidebar Scroll Area */}
       <div
         className="app-sidebar-scroll"
@@ -264,7 +232,7 @@ export default function Sidebar({
         }}
       >
         {/* Navigation Section */}
-        {viewMode === 'all' && (
+        {(
           <>
             {isCollapsed ? (
               <div className="flex flex-col items-center gap-2 mb-4">
@@ -329,7 +297,7 @@ export default function Sidebar({
         ))}
 
         {/* Tools Section */}
-        {viewMode === 'all' && (
+        {(
           <>
             {!isCollapsed && <div className="app-sidebar-divider" />}
 
@@ -422,32 +390,6 @@ export default function Sidebar({
             )}
           </>
         )}
-      </div>
-
-      {/* Collapse/Expand Sidebar Toggle Button */}
-      <div
-        style={{
-          borderTop: '1px solid var(--border)',
-          padding: '12px',
-          display: 'flex',
-          justifyContent: isCollapsed ? 'center' : 'space-between',
-          alignItems: 'center'
-        }}
-      >
-        <button
-          onClick={onToggleCollapse}
-          className="flex items-center gap-2.5 text-xs font-semibold py-2 px-3 rounded-lg text-text-secondary hover:bg-surface-soft transition-all w-full justify-center"
-          title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-        >
-          {isCollapsed ? (
-            <PanelLeftOpen size={16} />
-          ) : (
-            <>
-              <PanelLeftClose size={16} />
-              <span>Collapse Menu</span>
-            </>
-          )}
-        </button>
       </div>
 
       {/* Sidebar Footer (only if expanded) */}

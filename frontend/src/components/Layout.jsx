@@ -36,13 +36,6 @@ function useIsMobile() {
 export default function Layout() {
   const [theme, setTheme] = useState(getInitialTheme)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    try {
-      return window.localStorage.getItem('qlearn-sidebar-collapsed') === 'true'
-    } catch {
-      return false
-    }
-  })
   const [user, setUser] = useState(getUser)
   const [showAuth, setShowAuth] = useState(false)
   const isMobile = useIsMobile()
@@ -82,15 +75,6 @@ export default function Layout() {
   }
 
   const toggleSidebar = useCallback(() => setSidebarOpen(prev => !prev), [])
-  const toggleSidebarCollapse = useCallback(() => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev
-      try {
-        window.localStorage.setItem('qlearn-sidebar-collapsed', String(next))
-      } catch {}
-      return next
-    })
-  }, [])
 
   // Close sidebar on route change or when switching to desktop
   useEffect(() => {
@@ -117,7 +101,7 @@ export default function Layout() {
     <div className="app-shell-frame">
       <div 
         className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!isLearningPage ? ' no-sidebar' : ''}`}
-        style={{ '--sidebar-width': sidebarCollapsed && !isMobile ? '84px' : '280px' }}
+        style={{ '--sidebar-width': '280px' }}
       >
         <Header
           theme={theme}
@@ -133,8 +117,7 @@ export default function Layout() {
         {!isMobile && isLearningPage && (
           <aside className="app-shell-sidebar">
             <Sidebar
-              isCollapsed={sidebarCollapsed}
-              onToggleCollapse={toggleSidebarCollapse}
+              isCollapsed={false}
               onNavigate={() => {}}
               onRequireAuth={() => setShowAuth(true)}
             />
