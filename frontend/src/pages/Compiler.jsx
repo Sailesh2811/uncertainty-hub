@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { useLocation } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
 import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock } from 'lucide-react'
 import axios from 'axios'
@@ -521,11 +522,22 @@ function CompilerGate() {
 }
 
 export default function Compiler() {
+  const location = useLocation()
   const user = getUser()
   const hasCompilerAccess = canAccessCompiler(user)
 
-  const [selectedSdk, setSelectedSdk] = useState('qiskit')
-  const [code, setCode] = useState(TEMPLATES[0].code)
+  const [selectedSdk, setSelectedSdk] = useState(() => location.state?.sdk || 'qiskit')
+  const [code, setCode] = useState(() => location.state?.code || TEMPLATES[0].code)
+
+  useEffect(() => {
+    if (location.state?.code) {
+      setCode(location.state.code)
+    }
+    if (location.state?.sdk) {
+      setSelectedSdk(location.state.sdk)
+    }
+  }, [location.state])
+
   const [output, setOutput] = useState('')
   const [error, setError] = useState('')
   const [images, setImages] = useState([])

@@ -13,3 +13,4 @@ Please see the main `README.md` in the root folder for complete instructions on 
 npm install
 npm run dev
 ```
+ensure you have the ports configured to the hf spaces

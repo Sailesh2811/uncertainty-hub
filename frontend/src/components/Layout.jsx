@@ -36,14 +36,23 @@ function useIsMobile() {
 export default function Layout() {
   const [theme, setTheme] = useState(getInitialTheme)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem('qlearn-sidebar-collapsed') === 'true'
+    } catch {
+      return false
+    }
+  })
   const [user, setUser] = useState(getUser)
   const [showAuth, setShowAuth] = useState(false)
   const isMobile = useIsMobile()
   const location = useLocation()
 
-  const isLearningPage = location.pathname === '/' ||
+  const isLearningPage =
+    location.pathname === '/' ||
     location.pathname.startsWith('/lesson/') ||
-    location.pathname.startsWith('/compiler')
+    location.pathname.startsWith('/compiler') ||
+    location.pathname.startsWith('/sandbox')
 
   // Check for Supabase session on mount (handles Google OAuth redirect)
   useEffect(() => {
@@ -73,6 +82,15 @@ export default function Layout() {
   }
 
   const toggleSidebar = useCallback(() => setSidebarOpen(prev => !prev), [])
+  const toggleSidebarCollapse = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev
+      try {
+        window.localStorage.setItem('qlearn-sidebar-collapsed', String(next))
+      } catch {}
+      return next
+    })
+  }, [])
 
   // Close sidebar on route change or when switching to desktop
   useEffect(() => {
@@ -97,7 +115,10 @@ export default function Layout() {
 
   return (
     <div className="app-shell-frame">
-      <div className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!isLearningPage ? ' no-sidebar' : ''}`}>
+      <div 
+        className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!isLearningPage ? ' no-sidebar' : ''}`}
+        style={{ '--sidebar-width': sidebarCollapsed && !isMobile ? '84px' : '280px' }}
+      >
         <Header
           theme={theme}
           onToggleTheme={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
@@ -111,7 +132,12 @@ export default function Layout() {
         {/* Desktop sidebar — only on learning pages */}
         {!isMobile && isLearningPage && (
           <aside className="app-shell-sidebar">
-            <Sidebar onNavigate={() => {}} onRequireAuth={() => setShowAuth(true)} />
+            <Sidebar
+              isCollapsed={sidebarCollapsed}
+              onToggleCollapse={toggleSidebarCollapse}
+              onNavigate={() => {}}
+              onRequireAuth={() => setShowAuth(true)}
+            />
           </aside>
         )}
 
@@ -120,7 +146,12 @@ export default function Layout() {
           <>
             <div className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
             <aside className="mobile-sidebar">
-              <Sidebar onNavigate={() => setSidebarOpen(false)} onRequireAuth={() => { setSidebarOpen(false); setShowAuth(true) }} />
+              <Sidebar
+                isCollapsed={false}
+                onToggleCollapse={() => {}}
+                onNavigate={() => setSidebarOpen(false)}
+                onRequireAuth={() => { setSidebarOpen(false); setShowAuth(true) }}
+              />
             </aside>
           </>
         )}

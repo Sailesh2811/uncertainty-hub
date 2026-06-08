@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/src/assets/Qualium-AI-Logo.png" alt="Qualium AI" width="180" />
+  <img src="frontend/src/assets/Qualium-AI-Logo.png" alt="Qaulium AI" width="180" />
 </p>
 
 <h1 align="center">Quantum Codebook</h1>
@@ -23,7 +23,7 @@
 
 ## Overview
 
-Quantum Codebook is a full-stack educational platform built by **Qualium AI** that teaches quantum computing through structured lessons and real-time quantum circuit simulation.
+Quantum Codebook is a full-stack educational platform built by **Qaulium AI** that teaches quantum computing through structured lessons and real-time quantum circuit simulation.
 
 Each lesson combines three layers:
 
@@ -217,6 +217,6 @@ For bug reports and feature requests, please open an issue.
 ---
 
 <p align="center">
-  Built by <strong>Qualium AI</strong><br/>
+  Built by <strong>Qaulium AI</strong><br/>
   Making quantum computing education accessible, interactive, and engineering-focused.
 </p>
