@@ -1,28 +1,46 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
-import Home from './pages/Home'
-import Lesson from './pages/Lesson'
-import About from './pages/About'
-import Compiler from './pages/Compiler'
-import CircuitSandbox from './pages/CircuitSandbox'
-import Papers from './pages/Papers'
-import NotFound from './pages/NotFound'
+
+// Route components are code-split so heavy, route-specific dependencies (the
+// Monaco editor on /compiler and /sandbox, the MDX + KaTeX lesson renderer on
+// /lesson) are only downloaded when that route is actually visited. This keeps
+// the initial bundle for the home page small.
+const Home = lazy(() => import('./pages/Home'))
+const Lesson = lazy(() => import('./pages/Lesson'))
+const About = lazy(() => import('./pages/About'))
+const Compiler = lazy(() => import('./pages/Compiler'))
+const CircuitSandbox = lazy(() => import('./pages/CircuitSandbox'))
+const Papers = lazy(() => import('./pages/Papers'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+
+function RouteFallback() {
+  return (
+    <div className="soft-panel" aria-busy="true" aria-label="Loading" style={{ margin: '2rem' }}>
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text-mid" />
+    </div>
+  )
+}
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="about" element={<About />} />
-          <Route path="track/:level" element={<Navigate to="/" replace />} />
-          <Route path="lesson/:id" element={<Lesson />} />
-          <Route path="compiler" element={<Compiler />} />
-          <Route path="sandbox" element={<CircuitSandbox />} />
-          <Route path="papers" element={<Papers />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="about" element={<About />} />
+            <Route path="track/:level" element={<Navigate to="/" replace />} />
+            <Route path="lesson/:id" element={<Lesson />} />
+            <Route path="compiler" element={<Compiler />} />
+            <Route path="sandbox" element={<CircuitSandbox />} />
+            <Route path="papers" element={<Papers />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }

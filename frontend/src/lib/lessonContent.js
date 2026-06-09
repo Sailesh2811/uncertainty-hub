@@ -3,8 +3,35 @@ import {
   isQuantumFormulaLike,
   normalizeQuantumText,
   quoteMdxProp,
-  splitLeadingTextFromFormula,
+  segmentInlineMath,
 } from './quantumText.js'
+
+// Escapes MDX-significant characters WITHOUT trimming, so spacing around inline
+// math segments is preserved (escapeMdxText trims, which would glue words to math).
+function escapeInlineText(text) {
+  return String(text ?? '')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('{', '&#123;')
+    .replaceAll('}', '&#125;')
+}
+
+// Renders a prose string to MDX, typesetting any embedded quantum/LaTeX notation
+// (kets, Greek letters, sub/superscripts, operators) as inline <MathText/> while
+// leaving the surrounding sentence as escaped prose. This is the single entry point
+// for "sentence that may contain math" — use it instead of escapeMdxText for prose.
+function renderProseWithMath(value) {
+  const segments = segmentInlineMath(value)
+  if (segments.length === 0) return ''
+  return segments
+    .map(seg =>
+      seg.type === 'math'
+        ? `<MathText value={${quoteMdxProp(seg.value)}} />`
+        : escapeInlineText(seg.value),
+    )
+    .join('')
+    .trim()
+}
 
 function asArray(value) {
   if (Array.isArray(value)) return value.filter(Boolean)
@@ -21,15 +48,7 @@ function formatLabel(value) {
 }
 
 function renderInlineText(value) {
-  const normalized = normalizeQuantumText(value)
-  if (!normalized) return ''
-
-  const inlineFormula = splitLeadingTextFromFormula(normalized)
-  if (!inlineFormula) {
-    return escapeMdxText(normalized)
-  }
-
-  return `${escapeMdxText(inlineFormula.prefix)} <MathText value={${quoteMdxProp(inlineFormula.formula)}} />`
+  return renderProseWithMath(value)
 }
 
 function renderParagraph(value) {
@@ -68,16 +87,14 @@ function renderList(items) {
 
       if (!normalized) return ''
 
-      const inlineFormula = splitLeadingTextFromFormula(normalized)
-      if (inlineFormula) {
-        return `- ${escapeMdxText(inlineFormula.prefix)} <MathText value={${quoteMdxProp(inlineFormula.formula)}} />`
-      }
-
+      // A whole-line formula renders as a single MathText; mixed prose+math is
+      // segmented so embedded notation is typeset inline.
       if (isFormulaCandidate(normalized)) {
         return `- <MathText value={${quoteMdxProp(normalized)}} />`
       }
 
-      return `- ${escapeMdxText(normalized)}`
+      const prose = renderProseWithMath(normalized)
+      return prose ? `- ${prose}` : ''
     })
     .filter(Boolean)
 
@@ -301,7 +318,7 @@ function renderOutcome(label, value, { allowFormula = true } = {}) {
     return [`**${label}**`, renderFormula(normalized, label)].join('\n\n')
   }
 
-  return `**${label}:** ${escapeMdxText(normalized)}`
+  return `**${label}:** ${renderProseWithMath(normalized)}`
 }
 
 function renderTheorySection(section) {
@@ -321,7 +338,7 @@ function renderTheorySection(section) {
   }
 
   if (section.intuition) {
-    blocks.push(`**Intuition:** ${escapeMdxText(section.intuition)}`)
+    blocks.push(`**Intuition:** ${renderProseWithMath(section.intuition)}`)
   }
 
   if (section.important_note) {
@@ -360,8 +377,8 @@ function renderGate(gate) {
   if (gate.description) blocks.push(renderParagraph(gate.description))
   if (gate.math) blocks.push(renderFormula(gate.math, `${gate.symbol || gate.name || 'Gate'} matrix`))
   if (gate.transformation) blocks.push(renderOutcome('Transformation', gate.transformation))
-  if (gate.intuition) blocks.push(`**Intuition:** ${escapeMdxText(gate.intuition)}`)
-  if (gate.bloch_effect) blocks.push(`**Bloch sphere effect:** ${escapeMdxText(gate.bloch_effect)}`)
+  if (gate.intuition) blocks.push(`**Intuition:** ${renderProseWithMath(gate.intuition)}`)
+  if (gate.bloch_effect) blocks.push(`**Bloch sphere effect:** ${renderProseWithMath(gate.bloch_effect)}`)
   if (gate.example) blocks.push(renderOutcome('Example', gate.example))
   if (gate.deep_note) blocks.push(renderCallout('Deep Note', renderParagraph(gate.deep_note), 'tip'))
 
@@ -411,9 +428,9 @@ function renderStepList(steps) {
   if (!Array.isArray(steps) || steps.length === 0) return ''
   return steps
     .map(step => {
-      if (typeof step === 'string') return `- ${escapeMdxText(step)}`
+      if (typeof step === 'string') return `- ${renderProseWithMath(step)}`
       if (step.step !== undefined && step.description) {
-        return `- **Step ${step.step}:** ${escapeMdxText(step.description)}`
+        return `- **Step ${step.step}:** ${renderProseWithMath(step.description)}`
       }
       return ''
     })
@@ -469,9 +486,9 @@ function renderCircuitExamples(examples) {
       blocks.push(joinSource(['**Circuit pattern:**', renderList(ex.circuit_pattern)]))
     }
 
-    if (ex.expected_result) blocks.push(`**Expected result:** ${escapeMdxText(ex.expected_result)}`)
-    if (ex.unitary) blocks.push(`**Unitary:** ${escapeMdxText(ex.unitary)}`)
-    if (ex.expected_output) blocks.push(`**Expected output:** ${escapeMdxText(ex.expected_output)}`)
+    if (ex.expected_result) blocks.push(`**Expected result:** ${renderProseWithMath(ex.expected_result)}`)
+    if (ex.unitary) blocks.push(`**Unitary:** ${renderProseWithMath(ex.unitary)}`)
+    if (ex.expected_output) blocks.push(`**Expected output:** ${renderProseWithMath(ex.expected_output)}`)
 
     if (Array.isArray(ex.workflow_pattern) && ex.workflow_pattern.length > 0) {
       blocks.push(joinSource(['**Workflow pattern:**', renderList(ex.workflow_pattern)]))
@@ -551,7 +568,7 @@ function renderGenericSection(data, level = 3, keyName = '') {
 
     // If it's an array of objects (like common_misconceptions)
     return data.map(item => {
-      if (typeof item === 'string') return `- ${escapeMdxText(item)}`
+      if (typeof item === 'string') return `- ${renderProseWithMath(item)}`
       if (typeof item === 'object') {
         if (item.equation_latex || item.latex) {
           return joinSource([
@@ -573,14 +590,14 @@ function renderGenericSection(data, level = 3, keyName = '') {
         const titleKey = ['title', 'myth', 'question', 'topic'].find(k => item[k])
         const descKey = ['description', 'overview', 'reality', 'discussion', 'importance', 'effect', 'content'].find(k => item[k])
         if (titleKey && descKey) {
-          return `**${escapeMdxText(item[titleKey])}:** ${escapeMdxText(item[descKey])}`
+          return `**${escapeMdxText(item[titleKey])}:** ${renderProseWithMath(item[descKey])}`
         }
         return Object.entries(item)
           .filter(([key]) => !['id', 'section_type', 'difficulty'].includes(key))
           .map(([k, v]) => {
             if (Array.isArray(v)) return `**${formatLabel(k)}:** ${v.map(entry => typeof entry === 'string' ? entry : entry.title || entry.name || entry.description || '').filter(Boolean).join(', ')}`
             if (v && typeof v === 'object') return `**${formatLabel(k)}:** ${renderParagraph(v)}`
-            return `**${formatLabel(k)}:** ${escapeMdxText(String(v))}`
+            return `**${formatLabel(k)}:** ${renderProseWithMath(String(v))}`
           })
           .join('\n')
       }
@@ -730,7 +747,7 @@ function renderComponentItem(component, level = 3) {
 
   if (component.description) parts.push(renderParagraph(component.description))
   if (component.overview) parts.push(renderParagraph(component.overview))
-  if (component.core_idea) parts.push(`**Core idea:** ${escapeMdxText(component.core_idea)}`)
+  if (component.core_idea) parts.push(`**Core idea:** ${renderProseWithMath(component.core_idea)}`)
 
   if (component.equation?.latex) {
     parts.push(renderFormula(component.equation.latex, component.equation.title))

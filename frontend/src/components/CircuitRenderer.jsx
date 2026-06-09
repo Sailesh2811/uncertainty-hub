@@ -11,12 +11,12 @@ const GATE_COLORS = {
   T: { fill: 'var(--gate-z-fill)', shell: 'var(--gate-z-shell)', stroke: 'var(--gate-z-stroke)', label: 'var(--gate-z-label)' },
   CNOT: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
   CZ: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
-  'CONTROLLED-U': { fill: 'var(--gate-cnot-fill)', shell: '#f6f7ff', stroke: '#5468b9', label: '#2d3f89' },
-  'CONTROLLED-U^2': { fill: 'var(--gate-cnot-fill)', shell: '#f3f5ff', stroke: '#4158b0', label: '#23367f' },
-  'QFT†': { fill: '#eef5ff', shell: '#f8fbff', stroke: '#3166a6', label: '#18487a' },
-  IQFT: { fill: '#eef5ff', shell: '#f8fbff', stroke: '#3166a6', label: '#18487a' },
-  SHIFT_LEFT: { fill: '#edf9f3', shell: '#f5fcf8', stroke: '#2a8b61', label: '#146147' },
-  SHIFT_RIGHT: { fill: '#edf9f3', shell: '#f5fcf8', stroke: '#2a8b61', label: '#146147' },
+  'CONTROLLED-U': { fill: 'rgba(129, 140, 248, 0.16)', shell: 'var(--gate-cnot-shell)', stroke: '#818CF8', label: '#C7D2FE' },
+  'CONTROLLED-U^2': { fill: 'rgba(129, 140, 248, 0.16)', shell: 'var(--gate-cnot-shell)', stroke: '#818CF8', label: '#C7D2FE' },
+  'QFT†': { fill: 'rgba(96, 165, 250, 0.16)', shell: 'var(--gate-x-shell)', stroke: '#60A5FA', label: '#93C5FD' },
+  IQFT: { fill: 'rgba(96, 165, 250, 0.16)', shell: 'var(--gate-x-shell)', stroke: '#60A5FA', label: '#93C5FD' },
+  SHIFT_LEFT: { fill: 'rgba(52, 211, 153, 0.16)', shell: 'var(--gate-h-shell)', stroke: '#34D399', label: '#6EE7B7' },
+  SHIFT_RIGHT: { fill: 'rgba(52, 211, 153, 0.16)', shell: 'var(--gate-h-shell)', stroke: '#34D399', label: '#6EE7B7' },
   MEASURE: { fill: 'var(--gate-measure-fill)', shell: 'var(--gate-measure-shell)', stroke: 'var(--gate-measure-stroke)', label: 'var(--gate-measure-label)' },
 }
 

@@ -313,7 +313,7 @@ export default function Sidebar({
                   className={({ isActive }) =>
                     `rounded-xl flex items-center justify-center border transition-all ${
                       isActive
-                        ? 'bg-[#292524] text-[#FFF8E7] border-[#292524] shadow-sm'
+                        ? 'bg-accent text-bg-primary border-accent shadow-sm'
                         : 'bg-surface-soft text-text-secondary hover:bg-surface-muted border-border'
                     }`
                   }
