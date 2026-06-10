@@ -9,6 +9,8 @@ export default defineConfig({
       '/api': {
 
         target: 'https://s-rank-hunter-dojo.hf.space',
+       // target: 'http://localhost:8000',
+        //target: 'https://s-rank-hunter-dojo.hf.space',
         changeOrigin: true,
       }
     }

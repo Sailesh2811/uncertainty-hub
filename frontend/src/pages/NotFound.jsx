@@ -32,7 +32,7 @@ export default function NotFound() {
 
     const draw = () => {
       // Clear with slight opacity to create fading trails
-      ctx.fillStyle = 'rgba(28, 25, 23, 0.12)'
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
       for (let i = 0; i < drops.length; i++) {
@@ -75,7 +75,7 @@ export default function NotFound() {
         position: 'relative',
         width: '100%',
         height: 'calc(100vh - 84px)',
-        backgroundColor: '#1C1917',
+        backgroundColor: '#000000',
         overflow: 'hidden',
         display: 'flex',
         alignItems: 'center',
@@ -106,9 +106,9 @@ export default function NotFound() {
           width: '90%',
           padding: '48px 32px',
           borderRadius: '24px',
-          background: 'rgba(41, 37, 36, 0.76)',
+          background: 'rgba(12, 12, 15, 0.82)',
           backdropFilter: 'blur(16px)',
-          border: '1px solid rgba(232, 220, 200, 0.12)',
+          border: '1px solid rgba(255, 255, 255, 0.10)',
           textAlign: 'center',
           boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
           animation: 'fadeIn 0.6s ease-out'

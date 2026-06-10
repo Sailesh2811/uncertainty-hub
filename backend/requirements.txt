@@ -17,3 +17,5 @@ qiskit>=2.0,<3.0
 qiskit-aer>=0.17,<1.0
 pennylane>=0.45,<1.0
 cirq>=1.6,<2.0
+
+pylatexenc>=2.10,<3.0
