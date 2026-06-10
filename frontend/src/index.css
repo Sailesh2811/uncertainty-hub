@@ -5497,3 +5497,35 @@ h6,
 .course-card-cta {
   font-family: 'Space Grotesk', 'Inter', sans-serif !important;
 }
+.lesson-matrix-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.lesson-matrix-state {
+  color: var(--text-primary);
+}
+
+.lesson-matrix-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lesson-matrix-bracket {
+  font-size: 42px;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.lesson-matrix-values {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
