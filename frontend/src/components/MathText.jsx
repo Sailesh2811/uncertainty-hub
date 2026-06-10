@@ -1,90 +1,64 @@
 import { BlockMath, InlineMath } from 'react-katex'
-
 import 'katex/dist/katex.min.css'
+
 import { normalizeQuantumText } from '../lib/quantumText.js'
+import { KATEX_MACROS, normalizeToLatex } from '../lib/mathNormalize.js'
 
-const KATEX_MACROS = {
-  '\\ket': '\\left|#1\\right\\rangle',
-  '\\bra': '\\left\\langle#1\\right|',
-}
+function repairLatex(value) {
+  let text = normalizeToLatex(value)
 
-const LATEX_REPLACEMENTS = [
-  ['→', '\\to'],
-  ['â†’', '\\to'],
-  ['√', '\\sqrt'],
-  ['âˆš', '\\sqrt'],
-  ['⊗', '\\otimes'],
-  ['âŠ—', '\\otimes'],
-  ['⟨', '\\langle'],
-  ['âŸ¨', '\\langle'],
-  ['⟩', '\\rangle'],
-  ['âŸ©', '\\rangle'],
-  ['â‚€', '_0'],
-  ['â‚', '_1'],
-  ['²', '^2'],
-  ['Â²', '^2'],
-  ['α', '\\alpha'],
-  ['Î±', '\\alpha'],
-  ['β', '\\beta'],
-  ['Î²', '\\beta'],
-  ['γ', '\\gamma'],
-  ['Î³', '\\gamma'],
-  ['δ', '\\delta'],
-  ['Î´', '\\delta'],
-  ['ψ', '\\psi'],
-  ['Ïˆ', '\\psi'],
-  ['Φ', '\\Phi'],
-  ['Î¦', '\\Phi'],
-  ['Ψ', '\\Psi'],
-  ['Î¨', '\\Psi'],
-  ['π', '\\pi'],
-  ['Σ', '\\sum'],
-  ['±', '\\pm'],
-  ['≠', '\\neq'],
-  ['†', '\\dagger'],
-  ['−', '-'],
-  ['âˆ’', '-'],
-  ['×', '\\times'],
-  ['Ã—', '\\times'],
-  ['·', '\\cdot'],
-  ['Â·', '\\cdot'],
-  ['θ', '\\theta'],
-  ['φ', '\\phi'],
-  ['Φ', '\\Phi'],
-  ['Ψ', '\\Psi'],
-  ['π', '\\pi'],
-  ['∂', '\\partial'],
-  ['∇', '\\nabla'],
-  ['≤', '\\le'],
-  ['≥', '\\ge'],
-]
-
-function normalizeToLatex(value) {
-  let text = normalizeQuantumText(value)
   if (!text) return ''
 
-  LATEX_REPLACEMENTS.forEach(([from, to]) => {
-    text = text.split(from).join(to)
-  })
+  text = text
+    .replaceAll('&#123;', '{')
+    .replaceAll('&#125;', '}')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
 
-  // Matrices: convert [[a,b], [c,d]] into \begin{bmatrix} ... \end{bmatrix}
-  text = text.replace(/\[\s*\[(.*?)\]\s*\]/g, (match, inner) => {
-    const rows = inner.split(/\s*\]\s*,\s*\[\s*/)
-    const latexRows = rows.map(row => row.split(/\s*,\s*/).join(' & '))
-    return `\\begin{bmatrix} ${latexRows.join(' \\\\ ')} \\end{bmatrix}`
-  })
+  text = text.replace(/\\ket\s*([A-Za-z0-9+\-]+)/g, '\\ket{$1}')
+  text = text.replace(/\\bra\s*([A-Za-z0-9+\-]+)/g, '\\bra{$1}')
 
-  // Fractions: convert (A + B) / C into \frac{A}{C}
-  text = text.replace(/\(([^)]+)\)\s*\/\s*([^\s+=\-]+)/g, '\\frac{$1}{$2}')
+  text = text.replace(/\\begin\s*bmatrix/g, '\\begin{bmatrix}')
+  text = text.replace(/\\end\s*bmatrix/g, '\\end{bmatrix}')
 
-  text = text.replace(/\|([^|]+?)\\rangle/g, '\\ket{$1}')
-  text = text.replace(/\\langle([^|]+?)\|/g, '\\bra{$1}')
-  text = text.replace(/\\Phi([+-])/g, '\\Phi^{$1}')
-  text = text.replace(/\\Psi([+-])/g, '\\Psi^{$1}')
-  text = text.replace(/\\sqrt2/g, '\\sqrt{2}')
-  text = text.replace(/\\sqrt([A-Za-z0-9]+)/g, '\\sqrt{$1}')
-  text = text.replace(/\\to\s+([A-Za-z][A-Za-z\s-]*)$/g, (_, label) => `\\to \\text{${label.trim()}}`)
-  text = text.replace(/\s+\/\s+/g, ' / ')
+  text = text.replace(/\|([^|]+?)\s*\\rangle/g, '\\ket{$1}')
+  text = text.replace(/\\langle\s*([^|]+?)\|/g, '\\bra{$1}')
+
+  return text.trim()
+}
+
+function readableFallback(value) {
+  let text = normalizeQuantumText(value)
+
+  text = text
+    .replaceAll('\\alpha', 'α')
+    .replaceAll('\\beta', 'β')
+    .replaceAll('\\gamma', 'γ')
+    .replaceAll('\\delta', 'δ')
+    .replaceAll('\\theta', 'θ')
+    .replaceAll('\\phi', 'φ')
+    .replaceAll('\\psi', 'ψ')
+    .replaceAll('\\Psi', 'Ψ')
+    .replaceAll('\\Phi', 'Φ')
+    .replaceAll('\\rangle', '⟩')
+    .replaceAll('\\langle', '⟨')
+    .replaceAll('\\cos', 'cos')
+    .replaceAll('\\sin', 'sin')
+    .replaceAll('\\tan', 'tan')
+    .replaceAll('\\quad', '   ')
+    .replaceAll('\\,', '')
+    .replaceAll('^2', '²')
+    .replaceAll('^3', '³')
+
+  text = text.replace(/e\^\{i\\phi\}/g, 'eⁱφ')
+  text = text.replace(/e\^\{iφ\}/g, 'eⁱφ')
+  text = text.replace(/e\^i\\phi/g, 'eⁱφ')
+  text = text.replace(/e\^iφ/g, 'eⁱφ')
+
+  text = text.replaceAll('{', '').replaceAll('}', '')
+
+  text = text.replace(/eⁱφ(?=sin|cos|tan)/g, 'eⁱφ ')
+  text = text.replace(/\s+/g, ' ').trim()
 
   return text
 }
@@ -96,26 +70,36 @@ export default function MathText({
   style,
   fallbackClassName = '',
 }) {
-  const latex = normalizeToLatex(value)
+  const latex = repairLatex(value)
   if (!latex) return null
 
   const fallback = (
     <span className={fallbackClassName} style={style}>
-      {normalizeQuantumText(value)}
+      {readableFallback(value)}
     </span>
   )
 
   if (block) {
     return (
       <div className={className} style={style}>
-        <BlockMath math={latex} macros={KATEX_MACROS} renderError={() => fallback} />
+        <BlockMath
+          math={latex}
+          macros={KATEX_MACROS}
+          throwOnError={false}
+          renderError={() => fallback}
+        />
       </div>
     )
   }
 
   return (
     <span className={className} style={style}>
-      <InlineMath math={latex} macros={KATEX_MACROS} renderError={() => fallback} />
+      <InlineMath
+        math={latex}
+        macros={KATEX_MACROS}
+        throwOnError={false}
+        renderError={() => fallback}
+      />
     </span>
   )
 }

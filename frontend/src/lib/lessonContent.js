@@ -49,19 +49,19 @@ function renderList(items) {
       if (item && typeof item === 'object') {
         const label = item.title || item.name || item.label || ''
         const description = item.description || item.text || item.reason || item.overview || item.reality || item.meaning || ''
-            normalized = [label, description].filter(Boolean).join(': ')
-          if (!normalized) {
-            normalized = Object.entries(item)
-              .filter(([, value]) => value !== null && value !== undefined && value !== '')
-              .map(([key, value]) => {
-                if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-                  return `${formatLabel(key)}: ${String(value)}`
-                }
-                return ''
-              })
-              .filter(Boolean)
-              .join('; ')
-          }
+        normalized = [label, description].filter(Boolean).join(': ')
+        if (!normalized) {
+          normalized = Object.entries(item)
+            .filter(([, value]) => value !== null && value !== undefined && value !== '')
+            .map(([key, value]) => {
+              if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+                return `${formatLabel(key)}: ${String(value)}`
+              }
+              return ''
+            })
+            .filter(Boolean)
+            .join('; ')
+        }
       } else {
         normalized = normalizeQuantumText(item)
       }
@@ -1082,32 +1082,88 @@ function renderCorePrinciple(principle) {
 
 function renderMathematicalFoundation(math) {
   if (!math || typeof math !== 'object') return ''
+
   const blocks = []
 
-  if (math.overview) blocks.push(renderParagraph(math.overview))
+  if (math.overview) {
+    blocks.push(renderParagraph(math.overview))
+  }
 
   if (Array.isArray(math.basis_states) && math.basis_states.length > 0) {
     const stateBlocks = math.basis_states
       .map(bs => {
-        if (!bs || !bs.state) return ''
-        const matrix = vectorToMatrixLiteral(bs.vector)
-        return matrix ? renderFormula(`${bs.state} = ${matrix}`) : ''
+        if (!bs || !bs.state || !Array.isArray(bs.vector)) return ''
+
+        const rows = bs.vector
+          .map(entry =>
+            Array.isArray(entry)
+              ? entry.map(cell => String(cell)).join(' ')
+              : String(entry)
+          )
+          .filter(Boolean)
+
+        if (rows.length === 0) return ''
+
+        const matrixRows = rows
+          .map(row => `<span>${escapeMdxText(row)}</span>`)
+          .join('')
+
+        return `
+<div className="lesson-formula-card">
+  <span className="lesson-formula-label">${escapeMdxText(bs.state)}</span>
+
+  <div className="lesson-matrix-row">
+    <span className="lesson-matrix-state">${escapeMdxText(bs.state)} =</span>
+
+    <span className="lesson-matrix-wrap">
+      <span className="lesson-matrix-bracket">[</span>
+
+      <span className="lesson-matrix-values">
+        ${matrixRows}
+      </span>
+
+      <span className="lesson-matrix-bracket">]</span>
+    </span>
+  </div>
+</div>
+`
       })
       .filter(Boolean)
-    if (stateBlocks.length > 0) blocks.push(joinSource(['**Basis states as column vectors**', stateBlocks.join('\n\n')]))
+
+    if (stateBlocks.length > 0) {
+      blocks.push(
+        joinSource([
+          '**Basis states as column vectors**',
+          stateBlocks.join('\n\n'),
+        ])
+      )
+    }
   }
 
   if (Array.isArray(math.equations) && math.equations.length > 0) {
     const eqBlocks = math.equations
       .map(eq => {
         if (!eq) return ''
-        const formula = eq.latex ? renderFormula(eq.latex, eq.title || eq.id) : ''
-        const description = eq.description ? renderParagraph(eq.description) : ''
-        const variables = eq.variables ? joinSource(['**Variables**', renderVariableDefinitions(eq.variables)]) : ''
+
+        const formula = eq.latex
+          ? renderFormula(eq.latex, eq.title || eq.id)
+          : ''
+
+        const description = eq.description
+          ? renderParagraph(eq.description)
+          : ''
+
+        const variables = eq.variables
+          ? joinSource(['**Variables**', renderVariableDefinitions(eq.variables)])
+          : ''
+
         return joinSource([formula, description, variables])
       })
       .filter(Boolean)
-    if (eqBlocks.length > 0) blocks.push(eqBlocks.join('\n\n'))
+
+    if (eqBlocks.length > 0) {
+      blocks.push(eqBlocks.join('\n\n'))
+    }
   }
 
   if (Array.isArray(math.concepts) && math.concepts.length > 0) {
