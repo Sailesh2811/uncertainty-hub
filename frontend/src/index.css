@@ -9,8 +9,6 @@
 
 @import "@fontsource/jetbrains-mono/400.css";
 
-@import "tailwindcss";
-
 /* ═══════════════════════════════════════════════════════════
    QUALIUM AI — QUANTUM CODEBOOK DESIGN SYSTEM
    "Friendly Cream" — warm, inviting, educational
@@ -53,86 +51,88 @@
   --font-display: 'Space Grotesk', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
-  /* ── Surface & Background ── */
-  --bg-primary: #FFF8E7;
-  --bg-secondary: #FFF1D6;
-  --bg-card: #FFFDF7;
-  --surface-soft: #FFF1D6;
-  --surface-muted: #FDE9C0;
-  --border: #E8DCC8;
-  --border-hover: #292524;
-  --rule: #E8DCC8;
+  /* ── Surface & Background — pitch-black elevation ladder ──
+     Pure black page; neutral zinc shades climb with elevation so cards,
+     panels and inputs separate cleanly without ever going "grey-washed". */
+  --bg-primary: #000000;
+  --bg-secondary: #09090B;
+  --bg-card: #0C0C0F;
+  --surface-soft: #131316;
+  --surface-muted: #1C1C20;
+  --border: #27272A;
+  --border-hover: #52525B;
+  --rule: #1B1B1F;
 
   /* ── Text ── */
-  --text-primary: #292524;
-  --text-secondary: #57534E;
-  --text-muted: #8C857E;
-  --text-inverse: #FFF8E7;
+  --text-primary: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --text-inverse: #09090B;
 
-  /* ── Primary Accent: Teal ── */
-  --accent: #14B8A6;
-  --accent-strong: #0D9488;
-  --accent-dim: rgba(20, 184, 166, 0.1);
-  --accent-rgb: 20, 184, 166;
+  /* ── Primary Accent: Teal (vivid on black) ── */
+  --accent: #2DD4BF;
+  --accent-strong: #5EEAD4;
+  --accent-dim: rgba(45, 212, 191, 0.12);
+  --accent-rgb: 45, 212, 191;
 
   /* ── CTA Accent: Orange ── */
   --cta: #FB923C;
-  --cta-strong: #EA580C;
-  --cta-dim: rgba(251, 146, 60, 0.1);
+  --cta-strong: #FDBA74;
+  --cta-dim: rgba(251, 146, 60, 0.12);
   --cta-rgb: 251, 146, 60;
 
   /* ── Semantic Colors ── */
-  --success: #0D9488;
-  --success-soft: rgba(13, 148, 136, 0.1);
-  --success-border: rgba(13, 148, 136, 0.25);
-  --success-rgb: 13, 148, 136;
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.12);
+  --success-border: rgba(52, 211, 153, 0.28);
+  --success-rgb: 52, 211, 153;
 
-  --warning: #F59E0B;
-  --warning-soft: rgba(245, 158, 11, 0.1);
-  --warning-border: rgba(245, 158, 11, 0.25);
+  --warning: #FBBF24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --warning-border: rgba(251, 191, 36, 0.28);
 
-  --danger: #DC2626;
-  --danger-soft: rgba(220, 38, 38, 0.08);
-  --danger-border: rgba(220, 38, 38, 0.25);
-  --danger-rgb: 220, 38, 38;
+  --danger: #FB7185;
+  --danger-soft: rgba(251, 113, 133, 0.12);
+  --danger-border: rgba(251, 113, 133, 0.28);
+  --danger-rgb: 251, 113, 133;
 
-  /* ── Track Colors ── */
-  --track-beginner: #14B8A6;
-  --track-beginner-rgb: 20, 184, 166;
-  --track-intermediate: #3B82F6;
-  --track-intermediate-rgb: 59, 130, 246;
-  --track-advanced: #A855F7;
-  --track-advanced-rgb: 168, 85, 247;
+  /* ── Track Colors (bright hues read well on pitch black) ── */
+  --track-beginner: #2DD4BF;
+  --track-beginner-rgb: 45, 212, 191;
+  --track-intermediate: #60A5FA;
+  --track-intermediate-rgb: 96, 165, 250;
+  --track-advanced: #C084FC;
+  --track-advanced-rgb: 192, 132, 252;
   --track-research: #FB923C;
   --track-research-rgb: 251, 146, 60;
 
   /* ── Section Accent Colors ── */
-  --section-theory: #14B8A6;
-  --section-theory-rgb: 20, 184, 166;
-  --section-simulation: #3B82F6;
-  --section-simulation-rgb: 59, 130, 246;
-  --section-quiz: #A855F7;
-  --section-quiz-rgb: 168, 85, 247;
+  --section-theory: #2DD4BF;
+  --section-theory-rgb: 45, 212, 191;
+  --section-simulation: #60A5FA;
+  --section-simulation-rgb: 96, 165, 250;
+  --section-quiz: #C084FC;
+  --section-quiz-rgb: 192, 132, 252;
   --section-research: #FB923C;
   --section-research-rgb: 251, 146, 60;
 
   /* ── Gradients ── */
-  --hero-gradient: linear-gradient(135deg, #14B8A6 0%, #0D9488 50%, #FB923C 100%);
+  --hero-gradient: linear-gradient(135deg, #2DD4BF 0%, #14B8A6 45%, #FB923C 100%);
 
   /* ── Shell ── */
   --sidebar-width: 280px;
-  --topbar-bg: #FFFDF7;
-  --sidebar-bg: #FFFDF7;
-  --sidebar-footer-bg: #FFF1D6;
-  --content-bg: #FFF8E7;
+  --topbar-bg: #08080A;
+  --sidebar-bg: #08080A;
+  --sidebar-footer-bg: #0C0C0F;
+  --content-bg: #000000;
 
-  --soft-hover: #FFF1D6;
-  --scrollbar-thumb: #D6CEB8;
-  --selection: rgba(20, 184, 166, 0.15);
+  --soft-hover: #161619;
+  --scrollbar-thumb: #2A2A2E;
+  --selection: rgba(45, 212, 191, 0.22);
 
-  --card-shadow: 0 1px 3px rgba(41, 37, 36, 0.06), 0 1px 2px rgba(41, 37, 36, 0.04);
-  --lesson-code-bg: #292524;
-  --lesson-code-text: #FFF8E7;
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 30px rgba(0, 0, 0, 0.65);
+  --lesson-code-bg: #0C0C0F;
+  --lesson-code-text: #E4E4E7;
 
   /* ── Spacing Scale ── */
   --space-xs: 4px;
@@ -153,187 +153,65 @@
   --page-max-width: 1400px;
 
   /* ── Bloch Sphere & Visualization ── */
-  --bloch-panel-bg: #FFFDF7;
-  --bloch-sphere-start: #FFF8E7;
-  --bloch-sphere-mid: #FFF1D6;
-  --bloch-sphere-end: #FDE9C0;
-  --bloch-glow: rgba(20, 184, 166, 0.12);
-  --bloch-ring: rgba(20, 184, 166, 0.25);
-  --bloch-circle-z: rgba(20, 184, 166, 0.25);
-  --bloch-circle-x: rgba(20, 184, 166, 0.2);
-  --bloch-circle-y: rgba(251, 146, 60, 0.2);
-  --bloch-axis-x: rgba(20, 184, 166, 0.35);
-  --bloch-axis-y: rgba(20, 184, 166, 0.35);
-  --bloch-axis-z: rgba(251, 146, 60, 0.38);
-  --bloch-axis-label: #292524;
-  --bloch-point-stroke: #FFFDF7;
-  --bloch-highlight: rgba(255, 255, 255, 0.55);
-
-  /* ── Gate Visualization ── */
-  --gate-h-fill: #CCFBF1;
-  --gate-h-shell: #99F6E4;
-  --gate-h-stroke: #14B8A6;
-  --gate-h-label: #0F766E;
-  --gate-x-fill: #E0F2FE;
-  --gate-x-shell: #BAE6FD;
-  --gate-x-stroke: #3B82F6;
-  --gate-x-label: #1E40AF;
-  --gate-y-fill: #FFF7ED;
-  --gate-y-shell: #FED7AA;
-  --gate-y-stroke: #FB923C;
-  --gate-y-label: #9A3412;
-  --gate-z-fill: #F5F3FF;
-  --gate-z-shell: #DDD6FE;
-  --gate-z-stroke: #A855F7;
-  --gate-z-label: #6B21A8;
-  --gate-cnot-fill: #FFF1D6;
-  --gate-cnot-shell: #FDE9C0;
-  --gate-cnot-stroke: #57534E;
-  --gate-cnot-label: #292524;
-  --gate-measure-fill: #FFF7ED;
-  --gate-measure-shell: #FDBA74;
-  --gate-measure-stroke: #EA580C;
-  --gate-measure-label: #9A3412;
-
-  /* ── Circuit Diagram ── */
-  --diagram-canvas-bg: #FFFDF7;
-  --diagram-wire: rgba(20, 184, 166, 0.35);
-  --diagram-label: #292524;
-  --diagram-subtle: #57534E;
-  --diagram-endcap: rgba(20, 184, 166, 0.5);
-  --diagram-default-fill: #CCFBF1;
-  --diagram-default-shell: #FFFDF7;
-  --diagram-default-stroke: #14B8A6;
-  --diagram-default-label: #0F766E;
-}
-
-/* ══════════════════════════════════════════════════════════
-   DARK MODE — Deep warm brown, cream text
-   The compiler reuses this exact palette so it is ALWAYS dark,
-   regardless of the global light/dark toggle (see rule below block).
-══════════════════════════════════════════════════════════ */
-:root[data-theme='dark'],
-.app-shell-content-scroll:has(.compiler-page) {
-  --bg-primary: #1C1917;
-  --bg-secondary: #292524;
-  --bg-card: #292524;
-  --surface-soft: #33302E;
-  --surface-muted: #44403C;
-  --border: #44403C;
-  --border-hover: #FFF8E7;
-  --rule: #33302E;
-
-  --text-primary: #FFF8E7;
-  --text-secondary: #D6D3D1;
-  --text-muted: #78716C;
-  --text-inverse: #292524;
-
-  --accent: #2DD4BF;
-  --accent-strong: #14B8A6;
-  --accent-dim: rgba(45, 212, 191, 0.1);
-  --accent-rgb: 45, 212, 191;
-
-  --cta: #FDBA74;
-  --cta-strong: #FB923C;
-  --cta-dim: rgba(253, 186, 116, 0.1);
-  --cta-rgb: 253, 186, 116;
-
-  --success: #2DD4BF;
-  --success-soft: rgba(45, 212, 191, 0.1);
-  --success-border: rgba(45, 212, 191, 0.25);
-  --success-rgb: 45, 212, 191;
-
-  --warning: #FBBF24;
-  --warning-soft: rgba(251, 191, 36, 0.1);
-  --warning-border: rgba(251, 191, 36, 0.25);
-
-  --danger: #FB7185;
-  --danger-soft: rgba(251, 113, 133, 0.1);
-  --danger-border: rgba(251, 113, 133, 0.25);
-  --danger-rgb: 251, 113, 133;
-
-  --track-beginner: #5EEAD4;
-  --track-beginner-rgb: 94, 234, 212;
-  --track-intermediate: #93C5FD;
-  --track-intermediate-rgb: 147, 197, 253;
-  --track-advanced: #C4B5FD;
-  --track-advanced-rgb: 196, 181, 253;
-  --track-research: #FDBA74;
-  --track-research-rgb: 253, 186, 116;
-
-  --section-theory: #5EEAD4;
-  --section-theory-rgb: 94, 234, 212;
-  --section-simulation: #93C5FD;
-  --section-simulation-rgb: 147, 197, 253;
-  --section-quiz: #C4B5FD;
-  --section-quiz-rgb: 196, 181, 253;
-  --section-research: #FDBA74;
-  --section-research-rgb: 253, 186, 116;
-
-  --hero-gradient: linear-gradient(135deg, #2DD4BF 0%, #14B8A6 50%, #FDBA74 100%);
-
-  --topbar-bg: #1C1917;
-  --sidebar-bg: #1C1917;
-  --sidebar-footer-bg: #292524;
-  --content-bg: #1C1917;
-
-  --soft-hover: #292524;
-  --scrollbar-thumb: #44403C;
-  --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-
-  --bloch-panel-bg: #292524;
-  --bloch-sphere-start: #3D3833;
-  --bloch-sphere-mid: #1C1917;
-  --bloch-sphere-end: #08060B;
-  --bloch-glow: rgba(45, 212, 191, 0.14);
+  --bloch-panel-bg: #0C0C0F;
+  --bloch-sphere-start: #1A1A1F;
+  --bloch-sphere-mid: #0A0A0C;
+  --bloch-sphere-end: #000000;
+  --bloch-glow: rgba(45, 212, 191, 0.16);
   --bloch-ring: rgba(45, 212, 191, 0.45);
   --bloch-circle-z: rgba(45, 212, 191, 0.4);
   --bloch-circle-x: rgba(45, 212, 191, 0.3);
   --bloch-circle-y: rgba(251, 146, 60, 0.38);
-  --bloch-axis-x: rgba(45, 212, 191, 0.5);
-  --bloch-axis-y: rgba(45, 212, 191, 0.5);
-  --bloch-axis-z: rgba(251, 146, 60, 0.55);
-  --bloch-axis-label: #FFF8E7;
-  --bloch-point-stroke: #08060B;
-  --bloch-highlight: rgba(255, 255, 255, 0.08);
+  --bloch-axis-x: rgba(45, 212, 191, 0.55);
+  --bloch-axis-y: rgba(45, 212, 191, 0.55);
+  --bloch-axis-z: rgba(251, 146, 60, 0.6);
+  --bloch-axis-label: #FAFAFA;
+  --bloch-point-stroke: #000000;
+  --bloch-highlight: rgba(255, 255, 255, 0.10);
 
-  /* ── Circuit Diagram (dark) ── */
-  --diagram-canvas-bg: #1C1917;
-  --diagram-wire: rgba(45, 212, 191, 0.35);
-  --diagram-label: #FFF8E7;
-  --diagram-subtle: #D6D3D1;
-  --diagram-endcap: rgba(45, 212, 191, 0.5);
-  --diagram-default-fill: rgba(45, 212, 191, 0.15);
-  --diagram-default-shell: #292524;
-  --diagram-default-stroke: #2DD4BF;
-  --diagram-default-label: #5EEAD4;
-
-  /* ── Gate colors (dark) ── */
-  --gate-h-fill: rgba(45, 212, 191, 0.15);
-  --gate-h-shell: #292524;
+  /* ── Gate Visualization — colored stroke + tinted fill on a black shell ── */
+  --gate-h-fill: rgba(45, 212, 191, 0.16);
+  --gate-h-shell: #0C0C0F;
   --gate-h-stroke: #2DD4BF;
   --gate-h-label: #5EEAD4;
-  --gate-x-fill: rgba(96, 165, 250, 0.15);
-  --gate-x-shell: #292524;
+  --gate-x-fill: rgba(96, 165, 250, 0.16);
+  --gate-x-shell: #0C0C0F;
   --gate-x-stroke: #60A5FA;
   --gate-x-label: #93C5FD;
-  --gate-y-fill: rgba(253, 186, 116, 0.15);
-  --gate-y-shell: #292524;
-  --gate-y-stroke: #FDBA74;
+  --gate-y-fill: rgba(251, 146, 60, 0.16);
+  --gate-y-shell: #0C0C0F;
+  --gate-y-stroke: #FB923C;
   --gate-y-label: #FDBA74;
-  --gate-z-fill: rgba(196, 181, 253, 0.15);
-  --gate-z-shell: #292524;
-  --gate-z-stroke: #C4B5FD;
+  --gate-z-fill: rgba(192, 132, 252, 0.16);
+  --gate-z-shell: #0C0C0F;
+  --gate-z-stroke: #C084FC;
   --gate-z-label: #C4B5FD;
-  --gate-cnot-fill: rgba(214, 211, 209, 0.1);
-  --gate-cnot-shell: #292524;
-  --gate-cnot-stroke: #D6D3D1;
-  --gate-cnot-label: #FFF8E7;
-  --gate-measure-fill: rgba(253, 186, 116, 0.15);
-  --gate-measure-shell: #292524;
-  --gate-measure-stroke: #FDBA74;
+  --gate-cnot-fill: rgba(212, 212, 216, 0.10);
+  --gate-cnot-shell: #0C0C0F;
+  --gate-cnot-stroke: #D4D4D8;
+  --gate-cnot-label: #FAFAFA;
+  --gate-measure-fill: rgba(251, 146, 60, 0.16);
+  --gate-measure-shell: #0C0C0F;
+  --gate-measure-stroke: #FB923C;
   --gate-measure-label: #FDBA74;
+
+  /* ── Circuit Diagram ── */
+  --diagram-canvas-bg: #050506;
+  --diagram-wire: rgba(45, 212, 191, 0.35);
+  --diagram-label: #FAFAFA;
+  --diagram-subtle: #A1A1AA;
+  --diagram-endcap: rgba(45, 212, 191, 0.5);
+  --diagram-default-fill: rgba(45, 212, 191, 0.15);
+  --diagram-default-shell: #0C0C0F;
+  --diagram-default-stroke: #2DD4BF;
+  --diagram-default-label: #5EEAD4;
 }
+
+/* ══════════════════════════════════════════════════════════
+   SINGLE THEME — the pitch-black palette in :root above is the
+   only theme. The compiler/sandbox inherit it; the rule below
+   just pins native controls (scrollbars, form widgets) to dark.
+══════════════════════════════════════════════════════════ */
 
 /* Compiler stays dark even when the app is in light mode — pins the
    dark gutter background and native control coloring (scrollbars, etc.) */
@@ -368,9 +246,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-:root[data-theme='dark'] body {
-  background-image: radial-gradient(#292524 1px, transparent 1px);
-  background-size: 32px 32px;
+body {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 34px 34px;
 }
 
 #root {
@@ -3997,8 +3875,8 @@ a:focus-visible,
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 22% 24%, rgba(255, 255, 255, 0.76) 0 18%, transparent 19%),
-    linear-gradient(135deg, #dbeafe, #f8fafc 48%, #dcfce7);
+    radial-gradient(circle at 22% 24%, rgba(45, 212, 191, 0.20) 0 18%, transparent 19%),
+    linear-gradient(135deg, rgba(96, 165, 250, 0.16), #0A0A0C 48%, rgba(52, 211, 153, 0.14));
 }
 
 .paper-card-visual {
@@ -4013,7 +3891,7 @@ a:focus-visible,
   content: "";
   position: absolute;
   inset: 16%;
-  border: 1px solid rgba(30, 41, 59, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
 }
 
@@ -4022,7 +3900,7 @@ a:focus-visible,
   inset: 32% 18%;
   border-radius: 8px;
   transform: rotate(-8deg);
-  background: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .paper-card-visual-mark {
@@ -4031,53 +3909,53 @@ a:focus-visible,
   width: 28%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--_level-color) 42%, white);
-  box-shadow: 0 0 0 12px color-mix(in srgb, var(--_level-color) 10%, transparent);
+  background: color-mix(in srgb, var(--_level-color) 70%, #000);
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--_level-color) 14%, transparent);
 }
 
 .paper-card-visual[data-visual="measurement"],
 .papers-feature-visual[data-visual="measurement"] {
-  background: linear-gradient(135deg, #e0f2fe, #f8fafc 52%, #fde68a);
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.20), #0A0A0C 55%, rgba(251, 191, 36, 0.16));
 }
 
 .paper-card-visual[data-visual="entanglement"],
 .papers-feature-visual[data-visual="entanglement"] {
-  background: linear-gradient(135deg, #fae8ff, #f8fafc 48%, #d1fae5);
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.20), #0A0A0C 50%, rgba(52, 211, 153, 0.16));
 }
 
 .paper-card-visual[data-visual="fourier"],
 .papers-feature-visual[data-visual="fourier"] {
-  background: repeating-linear-gradient(135deg, #e0e7ff 0 10px, #f8fafc 10px 26px, #ccfbf1 26px 38px);
+  background: repeating-linear-gradient(135deg, rgba(129, 140, 248, 0.18) 0 10px, #08080A 10px 26px, rgba(45, 212, 191, 0.15) 26px 38px);
 }
 
 .paper-card-visual[data-visual="search"],
 .papers-feature-visual[data-visual="search"] {
-  background: radial-gradient(circle at 34% 36%, #fef3c7 0 13%, transparent 14%), linear-gradient(135deg, #ecfeff, #f8fafc 55%, #ddd6fe);
+  background: radial-gradient(circle at 34% 36%, rgba(251, 191, 36, 0.24) 0 13%, transparent 14%), linear-gradient(135deg, rgba(45, 212, 191, 0.16), #0A0A0C 55%, rgba(192, 132, 252, 0.16));
 }
 
 .paper-card-visual[data-visual="variational"],
 .papers-feature-visual[data-visual="variational"] {
-  background: linear-gradient(145deg, #fef3c7, #f8fafc 45%, #bfdbfe);
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.20), #0A0A0C 45%, rgba(96, 165, 250, 0.16));
 }
 
 .paper-card-visual[data-visual="correction"],
 .papers-feature-visual[data-visual="correction"] {
-  background: linear-gradient(135deg, #fee2e2, #f8fafc 44%, #dcfce7);
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.20), #0A0A0C 44%, rgba(52, 211, 153, 0.16));
 }
 
 .paper-card-visual[data-visual="learning"],
 .papers-feature-visual[data-visual="learning"] {
-  background: linear-gradient(135deg, #ede9fe, #f8fafc 50%, #cffafe);
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.20), #0A0A0C 50%, rgba(45, 212, 191, 0.16));
 }
 
 .paper-card-visual[data-visual="algorithm"],
 .papers-feature-visual[data-visual="algorithm"] {
-  background: linear-gradient(135deg, #dbeafe, #f8fafc 52%, #fed7aa);
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.20), #0A0A0C 52%, rgba(251, 146, 60, 0.16));
 }
 
 .paper-card-visual[data-visual="states"],
 .papers-feature-visual[data-visual="states"] {
-  background: linear-gradient(135deg, #ccfbf1, #f8fafc 52%, #e9d5ff);
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.20), #0A0A0C 52%, rgba(192, 132, 252, 0.16));
 }
 
 .paper-card-body {

@@ -105,7 +105,7 @@ export default function CodePanel({ circuit, onExport }) {
           className="
             font-mono
             text-sm
-            text-[#FFF8E7]
+            text-[#E4E4E7]
             overflow-auto
             whitespace-pre
             leading-8

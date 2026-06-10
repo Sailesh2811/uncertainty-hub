@@ -5,18 +5,7 @@ import Header from './Header'
 import AuthModal from './AuthModal'
 import { getUser, signIn, signOut, checkSession, onAuthChange } from '../lib/auth.js'
 
-const THEME_STORAGE_KEY = 'qlearn-theme'
 const MOBILE_BREAKPOINT = 768
-
-function getInitialTheme() {
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-    if (stored === 'light' || stored === 'dark') return stored
-  } catch {
-    return 'dark'
-  }
-  return 'dark'
-}
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(
@@ -34,7 +23,6 @@ function useIsMobile() {
 }
 
 export default function Layout() {
-  const [theme, setTheme] = useState(getInitialTheme)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [user, setUser] = useState(getUser)
   const [showAuth, setShowAuth] = useState(false)
@@ -81,13 +69,13 @@ export default function Layout() {
     startTransition(() => setSidebarOpen(false))
   }, [location.pathname, isMobile])
 
+  // Single pitch-black theme — pin it once on mount.
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.documentElement.style.colorScheme = theme
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    document.documentElement.dataset.theme = 'dark'
+    document.documentElement.style.colorScheme = 'dark'
     const meta = document.querySelector("meta[name='theme-color']")
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#1C1917' : '#FFF8E7')
-  }, [theme])
+    if (meta) meta.setAttribute('content', '#000000')
+  }, [])
 
   // Prevent body scroll when mobile sidebar is open
   useEffect(() => {
@@ -104,8 +92,6 @@ export default function Layout() {
         style={{ '--sidebar-width': '280px' }}
       >
         <Header
-          theme={theme}
-          onToggleTheme={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
           isSidebarOpen={sidebarOpen}
           onToggleSidebar={toggleSidebar}
           user={user}

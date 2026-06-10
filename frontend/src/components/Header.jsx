@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Menu, MoonStar, SunMedium, X, LogOut } from 'lucide-react'
+import { Bell, Menu, X, LogOut } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 import { LESSON_TITLES, findLessonContext } from '../lib/lessons.js'
 import brandText from '../assets/Qaulium-text.png'
@@ -85,8 +85,6 @@ function UserMenu({ user, onSignOut }) {
 }
 
 export default function Header({
-  theme,
-  onToggleTheme,
   isSidebarOpen,
   onToggleSidebar,
   user,
@@ -130,9 +128,6 @@ export default function Header({
 
         <div className="app-topbar-actions">
           <div className="app-topbar-icon-group">
-            <button className="app-topbar-icon-button" onClick={onToggleTheme} aria-label="Toggle theme">
-              {theme === 'dark' ? <MoonStar size={16} /> : <SunMedium size={16} />}
-            </button>
             <button className="app-topbar-icon-button" aria-label="Notifications" title="Notifications coming soon" style={{ opacity: 0.5, cursor: 'default' }}>
               <Bell size={16} />
             </button>
