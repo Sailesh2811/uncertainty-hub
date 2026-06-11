@@ -1387,44 +1387,77 @@ body {
 
 /* ── Lesson Page ── */
 .lesson-container {
-  max-width: 1560px;
-  margin: 0 auto;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
+  max-width: none;
+  margin: 0;
   padding: var(--space-lg) var(--space-md);
 }
 
 @media (min-width: 768px) {
   .lesson-container {
-    gap: var(--space-sm);
-    padding: var(--page-padding-y) 0;
+    padding: var(--page-padding-y) var(--space-lg);
   }
 }
 
-.lesson-article {
-  flex: 1;
-  min-width: 0;
+/* Remove the side gutters on lesson pages so the columns use the full width. */
+@media (min-width: 768px) {
+  .app-shell-content-scroll:has(.lesson-container) {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
-.lesson-sections {
+.lesson-layout,
+.lesson-sections,
+.lesson-rail {
   display: flex;
   flex-direction: column;
   gap: var(--section-gap);
 }
 
-/* ── Lesson Page Header ── */
+/* ── Two-column split: content (left) · interactive lab + quiz (right) ── */
+.lesson-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.lesson-split-left,
+.lesson-split-right {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .lesson-split {
+    display: grid;
+    /* Reading column gets a touch more room; the lab keeps a comfortable min. */
+    grid-template-columns: minmax(0, 1.12fr) minmax(420px, 0.88fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  /* The lab/quiz rail stays in view while the theory column scrolls past it. */
+  .lesson-split-right {
+    position: sticky;
+    top: 100px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 2px;
+  }
+}
+
+/* ── Lesson Page Header (centered, reduced height) ── */
 .lesson-page-header {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: var(--space-xl) var(--space-md);
+  padding: var(--space-md) var(--space-md);
 }
 
 @media (min-width: 768px) {
   .lesson-page-header {
-    padding: var(--space-2xl) var(--card-padding);
+    padding: var(--space-lg) var(--card-padding);
   }
 }
 
@@ -1442,7 +1475,7 @@ body {
   text-transform: uppercase;
   color: var(--_track-color, var(--accent));
   font-family: var(--font-display);
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--space-sm);
 }
 
 .lesson-page-title {
@@ -1450,7 +1483,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--space-sm);
   max-width: 800px;
   background: var(--hero-gradient);
   -webkit-background-clip: text;
@@ -1465,30 +1498,13 @@ body {
   max-width: 680px;
 }
 
-/* ── Research lesson: compact intro ── */
-.lesson-container[data-level="research"] .lesson-page-header {
-  padding: var(--space-lg) var(--space-md);
-}
-
-@media (min-width: 768px) {
-  .lesson-container[data-level="research"] .lesson-page-header {
-    padding: var(--space-xl) var(--card-padding);
-  }
-}
-
-.lesson-container[data-level="research"] .lesson-page-badge {
-  margin-bottom: var(--space-md);
-}
-
+/* ── Research lesson: marginally tighter than the compact base ── */
 .lesson-container[data-level="research"] .lesson-page-title {
-  font-size: clamp(1.25rem, 3vw, 2.5rem);
-  margin-bottom: var(--space-md);
+  font-size: clamp(1.25rem, 2.2vw, 1.85rem);
 }
 
 .lesson-container[data-level="research"] .lesson-page-summary {
   font-size: 0.9375rem;
-  max-width: 620px;
-  line-height: 1.55;
 }
 
 /* ── Lesson Workflow Diagram ── */
