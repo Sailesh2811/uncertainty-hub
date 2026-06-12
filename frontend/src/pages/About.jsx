@@ -50,7 +50,7 @@ export default function About() {
     <div className="page-container">
       <div className="page-hero">
         <div className="page-hero-content">
-          <h1 className="page-hero-title">
+          <h1 className="page-hero-title" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'flex-end', marginLeft: 'auto', marginRight: 'auto', color: 'rgb(0, 250, 0)' }}>
             Building the Next Generation <br /> of Quantum Education
           </h1>
           <p className="page-hero-description">
@@ -109,9 +109,9 @@ export default function About() {
         <p className="cta-description">
           Explore interactive lessons, experiment with real quantum circuits, and contribute to the future of open quantum education.
         </p>
-        <Link to="/lesson/qubits_states" className="btn-cta">
+        <button className="btn-cta" disabled style={{ cursor: 'not-allowed' }}>
           Start Learning <ArrowRight size={18} />
-        </Link>
+        </button>
       </div>
     </div>
   )
