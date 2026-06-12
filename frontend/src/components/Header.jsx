@@ -138,7 +138,7 @@ export default function Header({
           {user ? (
             <UserMenu user={user} onSignOut={onSignOut} />
           ) : (
-            <button className="app-topbar-sign-in" onClick={onSignInClick}>
+            <button className="app-topbar-sign-in" disabled style={{ opacity: 0.5, cursor: 'not-allowed' }}>
               Sign in
             </button>
           )}
