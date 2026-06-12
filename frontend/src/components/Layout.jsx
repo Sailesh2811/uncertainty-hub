@@ -126,7 +126,7 @@ export default function Layout() {
         )}
 
         <section className="app-shell-content">
-          <main className="app-shell-content-scroll">
+          <main className="app-shell-content-scroll" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', marginRight: 'auto', marginLeft: 'auto' }}>
             <Outlet />
           </main>
         </section>
