@@ -1,17 +1,8 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 
-// Route components are code-split so heavy, route-specific dependencies (the
-// Monaco editor on /compiler and /sandbox, the MDX + KaTeX lesson renderer on
-// /lesson) are only downloaded when that route is actually visited. This keeps
-// the initial bundle for the home page small.
-const Home = lazy(() => import('./pages/Home'))
-const Lesson = lazy(() => import('./pages/Lesson'))
 const About = lazy(() => import('./pages/About'))
-const Compiler = lazy(() => import('./pages/Compiler'))
-const CircuitSandbox = lazy(() => import('./pages/CircuitSandbox'))
-const Papers = lazy(() => import('./pages/Papers'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RouteFallback() {
@@ -30,13 +21,8 @@ export default function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
+            <Route index element={<About />} />
             <Route path="about" element={<About />} />
-            <Route path="track/:level" element={<Navigate to="/" replace />} />
-            <Route path="lesson/:id" element={<Lesson />} />
-            <Route path="compiler" element={<Compiler />} />
-            <Route path="sandbox" element={<CircuitSandbox />} />
-            <Route path="papers" element={<Papers />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
