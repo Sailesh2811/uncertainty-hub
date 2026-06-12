@@ -50,7 +50,7 @@ export default function About() {
     <div className="page-container">
       <div className="page-hero">
         <div className="page-hero-content">
-          <h1 className="page-hero-title" style={{ marginLeft: 'auto', marginRight: 'auto', color: 'rgb(0, 250, 0)' }}>
+          <h1 className="page-hero-title" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'flex-end', marginLeft: 'auto', marginRight: 'auto', color: 'rgb(0, 250, 0)' }}>
             Building the Next Generation <br /> of Quantum Education
           </h1>
           <p className="page-hero-description">

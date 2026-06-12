@@ -86,7 +86,7 @@ export default function Layout() {
   }, [isMobile, sidebarOpen])
 
   return (
-    <div className="app-shell-frame">
+    <div className="app-shell-frame" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <div 
         className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!isLearningPage ? ' no-sidebar' : ''}`}
         style={{ '--sidebar-width': '280px' }}
