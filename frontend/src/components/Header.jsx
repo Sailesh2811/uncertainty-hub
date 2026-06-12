@@ -7,6 +7,8 @@ import brandText from '../assets/Qaulium-text.png'
 
 const TABS = [
   { label: 'About Us', path: '/about' },
+  { label: 'Learning', path: '/learning', disabled: true },
+  { label: 'Research Papers', path: '/papers', disabled: true },
 ]
 
 export function resolveHeaderState(pathname) {
@@ -116,8 +118,10 @@ export default function Header({
           {TABS.map(tab => (
             <button
               key={tab.label}
-              className={`app-topbar-tab${location.pathname === tab.path ? ' is-active' : ''}`}
-              onClick={() => navigate(tab.path)}
+              className={`app-topbar-tab${location.pathname === tab.path ? ' is-active' : ''}${tab.disabled ? ' is-disabled' : ''}`}
+              onClick={() => !tab.disabled && navigate(tab.path)}
+              disabled={tab.disabled}
+              style={tab.disabled ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
             >
               {tab.label}
             </button>
