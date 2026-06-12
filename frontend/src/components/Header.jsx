@@ -121,7 +121,7 @@ export default function Header({
               className={`app-topbar-tab${location.pathname === tab.path ? ' is-active' : ''}${tab.disabled ? ' is-disabled' : ''}`}
               onClick={() => !tab.disabled && navigate(tab.path)}
               disabled={tab.disabled}
-              style={tab.disabled ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
+              style={tab.disabled ? { cursor: 'not-allowed' } : {}}
             >
               {tab.label}
             </button>
@@ -138,7 +138,7 @@ export default function Header({
           {user ? (
             <UserMenu user={user} onSignOut={onSignOut} />
           ) : (
-            <button className="app-topbar-sign-in" disabled style={{ opacity: 0.5, cursor: 'not-allowed' }}>
+            <button className="app-topbar-sign-in" disabled style={{ cursor: 'not-allowed' }}>
               Sign in
             </button>
           )}
