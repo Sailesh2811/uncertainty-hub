@@ -109,9 +109,9 @@ export default function About() {
         <p className="cta-description">
           Explore interactive lessons, experiment with real quantum circuits, and contribute to the future of open quantum education.
         </p>
-        <Link to="/lesson/qubits_states" className="btn-cta">
+        <button className="btn-cta" disabled style={{ cursor: 'not-allowed' }}>
           Start Learning <ArrowRight size={18} />
-        </Link>
+        </button>
       </div>
     </div>
   )
