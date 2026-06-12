@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback, startTransition } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import Sidebar from './Sidebar'
 import Header from './Header'
 import AuthModal from './AuthModal'
 import { getUser, signIn, signOut, checkSession, onAuthChange } from '../lib/auth.js'
@@ -28,12 +27,6 @@ export default function Layout() {
   const [showAuth, setShowAuth] = useState(false)
   const isMobile = useIsMobile()
   const location = useLocation()
-
-  const isLearningPage =
-    location.pathname === '/' ||
-    location.pathname.startsWith('/lesson/') ||
-    location.pathname.startsWith('/compiler') ||
-    location.pathname.startsWith('/sandbox')
 
   // Check for Supabase session on mount (handles Google OAuth redirect)
   useEffect(() => {
@@ -87,9 +80,8 @@ export default function Layout() {
 
   return (
     <div className="app-shell-frame" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-      <div 
-        className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!isLearningPage ? ' no-sidebar' : ''}`}
-        style={{ '--sidebar-width': '280px' }}
+      <div
+        className={`app-shell-grid no-sidebar${isMobile ? ' is-mobile' : ''}`}
       >
         <Header
           isSidebarOpen={sidebarOpen}
@@ -99,31 +91,6 @@ export default function Layout() {
           onSignOut={handleSignOut}
         />
 
-        {/* Desktop sidebar — only on learning pages */}
-        {!isMobile && isLearningPage && (
-          <aside className="app-shell-sidebar">
-            <Sidebar
-              isCollapsed={false}
-              onNavigate={() => {}}
-              onRequireAuth={() => setShowAuth(true)}
-            />
-          </aside>
-        )}
-
-        {/* Mobile sidebar — overlay, only on learning pages */}
-        {isMobile && sidebarOpen && isLearningPage && (
-          <>
-            <div className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
-            <aside className="mobile-sidebar">
-              <Sidebar
-                isCollapsed={false}
-                onToggleCollapse={() => {}}
-                onNavigate={() => setSidebarOpen(false)}
-                onRequireAuth={() => { setSidebarOpen(false); setShowAuth(true) }}
-              />
-            </aside>
-          </>
-        )}
 
         <section className="app-shell-content">
           <main className="app-shell-content-scroll" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', marginRight: 'auto', marginLeft: 'auto' }}>
