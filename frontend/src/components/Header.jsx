@@ -7,8 +7,6 @@ import brandText from '../assets/Qaulium-text.png'
 
 const TABS = [
   { label: 'About Us', path: '/about' },
-  { label: 'Learning', path: '/' },
-  { label: 'Research Papers', path: '/papers' },
 ]
 
 export function resolveHeaderState(pathname) {
