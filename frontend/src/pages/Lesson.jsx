@@ -6,7 +6,7 @@ import TheorySection from '../components/TheorySection'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
 import AuthModal from '../components/AuthModal'
-import { resolveHeaderState } from '../components/Header'
+import { resolveHeaderState } from '../lib/headerState.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import { markVisited, markLessonDB } from '../lib/progress.js'
@@ -86,25 +86,32 @@ export default function Lesson() {
   const location = useLocation()
   const navigate = useNavigate()
   const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [showAuthGate, setShowAuthGate] = useState(false)
 
   const user = getUser()
   const hasAccess = canAccessLesson(id, user)
 
+  // Derived: the effect resets data/error before fetching, so we're "loading"
+  // whenever the lesson is accessible but neither has arrived yet. Avoids a
+  // synchronous setState inside the fetch effect.
+  const loading = hasAccess && !data && !error
+
   const headerState = resolveHeaderState(location.pathname)
   const lessonCtx = findLessonContext(id)
   const lessonTrackStyle = trackStyle(lessonCtx?.track.key || 'beginner')
 
   useEffect(() => {
-    if (!hasAccess) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
+    // When the lesson is locked the component returns the auth gate early
+    // (below), so no loading state is needed here — just skip the fetch.
+    if (!hasAccess) return
+    // Clear the previous lesson's data when navigating to a new id so stale
+    // content doesn't flash before the fetch resolves. This is a one-off reset
+    // per navigation, not a render cascade.
+    /* eslint-disable react-hooks/set-state-in-effect */
     setError(null)
     setData(null)
+    /* eslint-enable react-hooks/set-state-in-effect */
     axios
       .get(`/api/lessons/${id}`)
       .then(res => {
@@ -118,7 +125,6 @@ export default function Lesson() {
         console.warn('[Lesson] fetch failed:', err)
         setError('Could not load lesson. Make sure the backend is running.')
       })
-      .finally(() => setLoading(false))
   }, [id, hasAccess])
 
   // Mark lesson as visited once data loads

@@ -25,7 +25,7 @@ function valueFor(entry, view) {
 
 // Full statevector readout: every populated basis state with amplitude,
 // probability, or phase. The bar reflects probability mass either way.
-export default function StatevectorPanel({ amplitudes = {}, numQubits = 1 }) {
+export default function StatevectorPanel({ amplitudes = {} }) {
   const [view, setView] = useState('amplitude')
   const entries = statevectorEntries(amplitudes)
 

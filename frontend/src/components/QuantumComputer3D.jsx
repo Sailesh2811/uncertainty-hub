@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 
 /**
  * Dilution refrigerator illustration — Qrivara-inspired.
@@ -98,28 +98,27 @@ function HeatExchangers({ cx, y, skew, w }) {
 
 export default function QuantumComputer3D() {
   const [rot, setRot] = useState({ x: 12, y: -18 })
-  const drag = useRef(null)
 
+  // Drag to orbit. The move/up handlers are local to the gesture so they close
+  // over the start point directly and unbind themselves on pointer-up.
   const onPointerDown = useCallback((e) => {
     e.preventDefault()
-    drag.current = { sx: e.clientX, sy: e.clientY, sr: { ...rot } }
+    const start = { sx: e.clientX, sy: e.clientY, sr: { ...rot } }
+
+    const onMove = (ev) => {
+      setRot({
+        x: clamp(start.sr.x + (ev.clientY - start.sy) * 0.3, -30, 40),
+        y: clamp(start.sr.y + (ev.clientX - start.sx) * 0.4, -60, 60),
+      })
+    }
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+    }
+
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
   }, [rot])
-
-  const onMove = useCallback((e) => {
-    if (!drag.current) return
-    setRot({
-      x: clamp(drag.current.sr.x + (e.clientY - drag.current.sy) * 0.3, -30, 40),
-      y: clamp(drag.current.sr.y + (e.clientX - drag.current.sx) * 0.4, -60, 60),
-    })
-  }, [])
-
-  const onUp = useCallback(() => {
-    drag.current = null
-    window.removeEventListener('pointermove', onMove)
-    window.removeEventListener('pointerup', onUp)
-  }, [onMove])
 
   const skew = rot.y / 60
   const cx = 190

@@ -1,0 +1,145 @@
+// Circuit block: import a circuit built in the Composer (Sandbox) and render it
+// read-only inside the note, with a deep link back to the Composer for editing.
+//
+// The interop contract is the portable `qcircuit.json@1` form (see
+// lib/quantum/persistence). The block stores that JSON inline so the note is
+// self-contained; it never reaches into the Composer's internals.
+
+import { useState, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Cpu, Download, Upload, ExternalLink, ChevronDown, Trash2 } from 'lucide-react'
+import {
+  listProjects,
+  loadProject,
+  circuitFromJSON,
+  circuitToPortable,
+  portableToCircuit,
+  encodeShare,
+} from '../../lib/quantum/persistence.js'
+import NotebookCircuitView from './NotebookCircuitView.jsx'
+
+export default function CircuitBlock({ block, onChange }) {
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [error, setError] = useState('')
+  const fileRef = useRef(null)
+
+  const circuit = block.data ? portableToCircuit(block.data) : null
+  const projects = listProjects()
+
+  function importModel(model, source, name) {
+    if (!model || !model.gates) {
+      setError('That circuit could not be read.')
+      return
+    }
+    setError('')
+    onChange({ data: circuitToPortable(model), source, name: name || block.name })
+    setMenuOpen(false)
+  }
+
+  function importProject(name) {
+    const model = loadProject(name)
+    if (!model) {
+      setError(`Project "${name}" could not be loaded.`)
+      return
+    }
+    importModel(model, 'composer-import', name)
+  }
+
+  function handleFile(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const model = circuitFromJSON(String(reader.result))
+        importModel(model, 'composer-import', file.name.replace(/\.json$/i, ''))
+      } catch {
+        setError('Invalid circuit file. Export it from the Composer first.')
+      }
+    }
+    reader.readAsText(file)
+    e.target.value = ''
+  }
+
+  function openInComposer() {
+    if (!block.data) {
+      navigate('/sandbox')
+      return
+    }
+    navigate(`/sandbox?c=${encodeShare(circuit)}`)
+  }
+
+  const gateCount = circuit ? circuit.gates.length : 0
+
+  return (
+    <div className="nb-circuit">
+      <div className="nb-circuit-toolbar">
+        <span className="nb-circuit-tag">
+          <Cpu size={13} /> Circuit
+        </span>
+
+        {circuit && (
+          <input
+            className="nb-circuit-name"
+            value={block.name || ''}
+            onChange={(e) => onChange({ name: e.target.value })}
+            placeholder="Name this circuit…"
+          />
+        )}
+
+        <div className="nb-code-toolbar-spacer" />
+
+        <div className="nb-fw-wrap">
+          <button className="nb-code-icon-btn" onClick={() => setMenuOpen((o) => !o)} aria-haspopup="menu" aria-expanded={menuOpen}>
+            <Download size={13} /> Import <ChevronDown size={12} />
+          </button>
+          {menuOpen && (
+            <div className="nb-fw-menu nb-import-menu" role="menu" onMouseLeave={() => setMenuOpen(false)}>
+              <button className="nb-fw-item" onClick={() => fileRef.current?.click()}>
+                <Upload size={12} /> Upload JSON file…
+              </button>
+              {projects.length > 0 && <div className="nb-import-divider">Saved Composer projects</div>}
+              {projects.map((name) => (
+                <button key={name} className="nb-fw-item" onClick={() => importProject(name)}>
+                  {name}
+                </button>
+              ))}
+              {projects.length === 0 && <div className="nb-import-empty">No saved projects yet. Save one in the Composer.</div>}
+            </div>
+          )}
+        </div>
+
+        <button className="nb-code-icon-btn" onClick={openInComposer} title="Open this circuit in the Composer">
+          <ExternalLink size={13} /> Composer
+        </button>
+
+        {circuit && (
+          <button className="nb-code-icon-btn" onClick={() => onChange({ data: null, name: '' })} title="Clear circuit">
+            <Trash2 size={13} />
+          </button>
+        )}
+
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={handleFile} />
+      </div>
+
+      {error && <p className="nb-circuit-error">{error}</p>}
+
+      {circuit ? (
+        <>
+          <NotebookCircuitView circuit={circuit} />
+          <p className="nb-circuit-meta">
+            {circuit.numQubits} qubit{circuit.numQubits === 1 ? '' : 's'} · {gateCount} gate{gateCount === 1 ? '' : 's'}
+            {block.source === 'composer-import' ? ' · imported from Composer' : ''}
+          </p>
+        </>
+      ) : (
+        <button className="nb-circuit-empty" onClick={() => setMenuOpen(true)}>
+          <Cpu size={26} />
+          <span>Import a circuit from the Composer</span>
+          <span className="nb-circuit-empty-sub">Upload an exported JSON file, or pick a saved Composer project.</span>
+        </button>
+      )}
+    </div>
+  )
+}

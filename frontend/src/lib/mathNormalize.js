@@ -94,7 +94,7 @@ export function normalizeToLatex(value) {
   })
 
   // Fractions: convert (A + B) / C into \frac{A}{C}
-  text = text.replace(/\(([^)]+)\)\s*\/\s*([^\s+=\-]+)/g, '\\frac{$1}{$2}')
+  text = text.replace(/\(([^)]+)\)\s*\/\s*([^\s+=-]+)/g, '\\frac{$1}{$2}')
 
   text = text.replace(/\|([^|]+?)\s*\\rangle/g, '\\ket{$1}')
   text = text.replace(/\\langle\s*([^|]+?)\|/g, '\\bra{$1}')

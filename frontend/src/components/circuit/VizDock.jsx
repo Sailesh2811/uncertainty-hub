@@ -30,14 +30,12 @@ function blochInfo(v) {
   }
 }
 
-function BlochNavigator({ circuit, reducedStates }) {
-  const n = circuit.numQubits
-  const [sel, setSel] = useState(0)
-
-  const Tab = ({ value, children }) => (
+// Qubit selector tab. Module-scoped so it isn't recreated each render.
+function Tab({ active, onClick, children }) {
+  return (
     <button
-      onClick={() => setSel(value)}
-      className={`text-xs font-bold px-2.5 py-1.5 rounded-lg transition-all ${sel === value
+      onClick={onClick}
+      className={`text-xs font-bold px-2.5 py-1.5 rounded-lg transition-all ${active
           ? 'bg-accent text-text-inverse shadow-sm'
           : 'text-text-secondary hover:bg-surface-muted'
         }`}
@@ -45,14 +43,35 @@ function BlochNavigator({ circuit, reducedStates }) {
       {children}
     </button>
   )
+}
+
+// Visualization-mode toggle button. Module-scoped (see Tab).
+function SegBtn({ active, onClick, icon: Icon, children }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${active
+          ? 'bg-accent text-text-inverse shadow-sm'
+          : 'text-text-secondary hover:bg-surface-muted'
+        }`}
+    >
+      <Icon size={13} />
+      {children}
+    </button>
+  )
+}
+
+function BlochNavigator({ circuit, reducedStates }) {
+  const n = circuit.numQubits
+  const [sel, setSel] = useState(0)
 
   return (
     <div className="flex flex-col h-full">
       <div className="flex flex-wrap items-center gap-1 bg-surface-soft p-1 rounded-xl border border-border mb-3 self-start">
         {Array.from({ length: n }).map((_, q) => (
-          <Tab key={q} value={q}>Q{q}</Tab>
+          <Tab key={q} active={sel === q} onClick={() => setSel(q)}>Q{q}</Tab>
         ))}
-        <Tab value="all">All</Tab>
+        <Tab active={sel === 'all'} onClick={() => setSel('all')}>All</Tab>
       </div>
 
       {sel === 'all' ? (
@@ -133,19 +152,6 @@ export default function VizDock({ circuit, sim, onExport }) {
 
   const mode = pref || (isMulti ? 'qsphere' : 'bloch')
   const hasData = sim && Object.keys(sim.probs || {}).length > 0
-
-  const SegBtn = ({ active, onClick, icon: Icon, children }) => (
-    <button
-      onClick={onClick}
-      className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${active
-          ? 'bg-accent text-text-inverse shadow-sm'
-          : 'text-text-secondary hover:bg-surface-muted'
-        }`}
-    >
-      <Icon size={13} />
-      {children}
-    </button>
-  )
 
   const toggle = (
     <div className="inline-flex items-center gap-1 bg-surface-soft p-1 rounded-xl border border-border">
