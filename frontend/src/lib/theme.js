@@ -1,11 +1,11 @@
 /**
- * Centralized Theme — "Indigo & Metallic Silver"
+ * Centralized Theme — "Gold & Charcoal Terminal"
  *
  * Palette:
- *   Indigo  #6366F1  — primary accent (orbit color from logo)
- *   Blue    #3B82F6  — CTA / active accents (glowing dot)
- *   Silver  #E2E8F0  — metallic texts & accents
- *   Slate   #090D1A  — dark-mode base & deep space backgrounds
+ *   Gold       #DAA520  — primary accent (gold/goldenrod from logo/Ayush Docs)
+ *   Amber      #F59E0B  — CTA / active accents (glowing dot)
+ *   Charcoal   #0F0F11  — dark-mode base & deep space backgrounds
+ *   Silver     #E2E8F0  — metallic texts & accents
  *
  * All color decisions flow through this file.
  * CSS variables in index.css consume these values via :root.
@@ -14,50 +14,50 @@
 
 // ── Core palette ──
 export const PALETTE = {
-  teal:       '#6366F1', // Indigo primary accent
-  tealLight:  '#818CF8',
-  tealDark:   '#4F46E5',
-  tealRgb:    '99, 102, 241',
+  teal:       '#DAA520', // Goldenrod primary accent
+  tealLight:  '#FCD34D',
+  tealDark:   '#B45309',
+  tealRgb:    '218, 165, 32',
 
-  orange:     '#3B82F6', // Blue secondary accent/CTA
-  orangeLight:'#60A5FA',
-  orangeDark: '#1D4ED8',
-  orangeRgb:  '59, 130, 246',
+  orange:     '#F59E0B', // Amber secondary accent/CTA
+  orangeLight:'#FBBF24',
+  orangeDark: '#D97706',
+  orangeRgb:  '245, 158, 11',
 
-  brown:      '#0F172A', // Slate 900
-  brownLight: '#1E293B', // Slate 800
-  brownMid:   '#334155', // Slate 700
-  brownMuted: '#64748B', // Slate 500
-  brownFaded: '#94A3B8', // Slate 400
-  brownRgb:   '15, 23, 42',
+  brown:      '#1C1917', // Stone 900
+  brownLight: '#292524', // Stone 800
+  brownMid:   '#44403C', // Stone 700
+  brownMuted: '#78716C', // Stone 500
+  brownFaded: '#A8A29E', // Stone 400
+  brownRgb:   '28, 25, 23',
 
-  cream:      '#F8FAFC', // Slate 50
-  creamMid:   '#F1F5F9', // Slate 100
-  creamDark:  '#E2E8F0', // Slate 200
-  creamRgb:   '248, 250, 252',
+  cream:      '#FAF9F6', // Off-white/alabaster
+  creamMid:   '#F5F5F0', 
+  creamDark:  '#EAE6DF', 
+  creamRgb:   '250, 249, 246',
 
   white:      '#FFFFFF',
-  black:      '#030014', // Deep space indigo-black
+  black:      '#050505', // Pure deep carbon void
 }
 
 // ── Semantic roles ──
 export const SEMANTIC = {
-  accent:       PALETTE.teal,       // Indigo
-  cta:          PALETTE.orange,     // Blue
+  accent:       PALETTE.teal,       // Gold
+  cta:          PALETTE.orange,     // Amber
   textDark:     PALETTE.brown,      
   textLight:    PALETTE.cream,      
   bgLight:      PALETTE.cream,      
   bgDark:       PALETTE.black,      
   cardLight:    PALETTE.white,      
-  cardDark:     '#0A0E23',          
+  cardDark:     '#0F0F11',          
 }
 
 // ── Track colors ──
 export const TRACK_COLORS = {
-  beginner:     { color: '#818CF8', rgb: '129, 140, 248' },  // indigo
-  intermediate: { color: '#60A5FA', rgb: '96, 165, 250'  },  // blue
-  advanced:     { color: '#A78BFA', rgb: '167, 139, 250' },  // purple/violet
-  research:     { color: '#94A3B8', rgb: '148, 163, 184' },  // silver/slate
+  beginner:     { color: '#DAA520', rgb: '218, 165, 32' },  // Gold
+  intermediate: { color: '#F59E0B', rgb: '245, 158, 11' },  // Amber
+  advanced:     { color: '#D97706', rgb: '217, 119, 6'  },  // Dark orange/gold
+  research:     { color: '#A8A29E', rgb: '168, 162, 158' }, // Muted stone/silver
 }
 
 // ── Section colors ──

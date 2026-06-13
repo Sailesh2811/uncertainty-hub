@@ -51,33 +51,33 @@
   --font-display: 'Space Grotesk', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
-  /* ── Surface & Background — Deep Space indigo void ── */
-  --bg-primary: #03020D;
-  --bg-secondary: #070718;
-  --bg-card: rgba(10, 11, 30, 0.75);
-  --surface-soft: #0D0E29;
-  --surface-muted: #14173B;
-  --border: rgba(99, 102, 241, 0.16);
-  --border-hover: rgba(99, 102, 241, 0.35);
-  --rule: rgba(99, 102, 241, 0.1);
+  /* ── Surface & Background — Carbon Black & Alabaster ── */
+  --bg-primary: #0A0A0C;
+  --bg-secondary: #0E0E12;
+  --bg-card: rgba(17, 17, 22, 0.75);
+  --surface-soft: #16161B;
+  --surface-muted: #202028;
+  --border: rgba(218, 165, 32, 0.16);
+  --border-hover: rgba(218, 165, 32, 0.45);
+  --rule: rgba(218, 165, 32, 0.1);
 
-  /* ── Text (Metallic Silver & Slate) ── */
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --text-inverse: #03020D;
+  /* ── Text (Metallic Silver & Charcoal) ── */
+  --text-primary: #FAF9F6;
+  --text-secondary: #A8A29E;
+  --text-muted: #78716C;
+  --text-inverse: #0A0A0C;
 
-  /* ── Primary Accent: Indigo (orbit color from logo) ── */
-  --accent: #6366F1;
-  --accent-strong: #818CF8;
-  --accent-dim: rgba(99, 102, 241, 0.12);
-  --accent-rgb: 99, 102, 241;
+  /* ── Primary Accent: Gold (orbit/text color from logo/Ayush Docs) ── */
+  --accent: #DAA520;
+  --accent-strong: #FCD34D;
+  --accent-dim: rgba(218, 165, 32, 0.12);
+  --accent-rgb: 218, 165, 32;
 
-  /* ── CTA Accent: Blue (glowing center dot) ── */
-  --cta: #3B82F6;
-  --cta-strong: #60A5FA;
-  --cta-dim: rgba(59, 130, 246, 0.12);
-  --cta-rgb: 59, 130, 246;
+  /* ── CTA Accent: Amber (glowing center dot) ── */
+  --cta: #F59E0B;
+  --cta-strong: #FBBF24;
+  --cta-dim: rgba(245, 158, 11, 0.12);
+  --cta-rgb: 245, 158, 11;
 
   /* ── Semantic Colors ── */
   --success: #10B981;
@@ -95,38 +95,38 @@
   --danger-rgb: 239, 68, 68;
 
   /* ── Track Colors ── */
-  --track-beginner: #818CF8;
-  --track-beginner-rgb: 129, 140, 248;
-  --track-intermediate: #60A5FA;
-  --track-intermediate-rgb: 96, 165, 250;
-  --track-advanced: #A78BFA;
-  --track-advanced-rgb: 167, 139, 250;
-  --track-research: #94A3B8;
-  --track-research-rgb: 148, 163, 184;
+  --track-beginner: #DAA520;
+  --track-beginner-rgb: 218, 165, 32;
+  --track-intermediate: #F59E0B;
+  --track-intermediate-rgb: 245, 158, 11;
+  --track-advanced: #D97706;
+  --track-advanced-rgb: 217, 119, 6;
+  --track-research: #A8A29E;
+  --track-research-rgb: 168, 162, 158;
 
   /* ── Section Accent Colors ── */
-  --section-theory: #818CF8;
-  --section-theory-rgb: 129, 140, 248;
-  --section-simulation: #60A5FA;
-  --section-simulation-rgb: 96, 165, 250;
-  --section-quiz: #A78BFA;
-  --section-quiz-rgb: 167, 139, 250;
-  --section-research: #94A3B8;
-  --section-research-rgb: 148, 163, 184;
+  --section-theory: #DAA520;
+  --section-theory-rgb: 218, 165, 32;
+  --section-simulation: #F59E0B;
+  --section-simulation-rgb: 245, 158, 11;
+  --section-quiz: #D97706;
+  --section-quiz-rgb: 217, 119, 6;
+  --section-research: #A8A29E;
+  --section-research-rgb: 168, 162, 158;
 
   /* ── Gradients ── */
-  --hero-gradient: linear-gradient(135deg, #F1F5F9 0%, #818CF8 50%, #4F46E5 100%);
+  --hero-gradient: linear-gradient(135deg, #FAF9F6 0%, #FCD34D 50%, #DAA520 100%);
 
   /* ── Shell ── */
   --sidebar-width: 280px;
-  --topbar-bg: rgba(7, 7, 24, 0.75);
-  --sidebar-bg: rgba(7, 7, 24, 0.75);
-  --sidebar-footer-bg: rgba(10, 11, 30, 0.85);
-  --content-bg: #03020D;
+  --topbar-bg: rgba(10, 10, 12, 0.75);
+  --sidebar-bg: rgba(10, 10, 12, 0.75);
+  --sidebar-footer-bg: rgba(17, 17, 22, 0.85);
+  --content-bg: #0A0A0C;
 
-  --soft-hover: rgba(99, 102, 241, 0.08);
-  --scrollbar-thumb: #1E1B4B;
-  --selection: rgba(99, 102, 241, 0.25);
+  --soft-hover: rgba(218, 165, 32, 0.08);
+  --scrollbar-thumb: #292524;
+  --selection: rgba(218, 165, 32, 0.25);
 
   --card-shadow: 0 8px 32px 0 rgba(3, 2, 13, 0.5), 0 1px 0 rgba(255, 255, 255, 0.03);
   --lesson-code-bg: #070718;
@@ -246,7 +246,7 @@ body {
 }
 
 body {
-  background-image: radial-gradient(rgba(99, 102, 241, 0.06) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(rgba(218, 165, 32, 0.04) 1.5px, transparent 1.5px);
   background-size: 38px 38px;
 }
 
@@ -257,8 +257,8 @@ body::before {
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
-              radial-gradient(circle at 15% 75%, rgba(59, 130, 246, 0.08) 0%, transparent 60%);
+  background: radial-gradient(circle at 80% 20%, rgba(218, 165, 32, 0.06) 0%, transparent 60%),
+              radial-gradient(circle at 15% 75%, rgba(245, 158, 11, 0.05) 0%, transparent 60%);
   z-index: -1;
   pointer-events: none;
 }
@@ -1225,10 +1225,10 @@ body::before {
   margin-bottom: var(--space-3xl);
   padding: 4.5rem 3rem;
   border-radius: 28px;
-  background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.16) 0%, transparent 50%), 
-              radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.12) 0%, transparent 50%),
-              rgba(10, 11, 30, 0.45);
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  background: radial-gradient(circle at 0% 0%, rgba(218, 165, 32, 0.12) 0%, transparent 50%), 
+              radial-gradient(circle at 100% 100%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
+              rgba(15, 15, 18, 0.5);
+  border: 1px solid rgba(218, 165, 32, 0.18);
   backdrop-filter: blur(24px);
   box-shadow: 0 24px 64px rgba(3, 2, 13, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.05);
   position: relative;
@@ -1253,7 +1253,7 @@ body::before {
   letter-spacing: -0.03em;
   line-height: 1.25;
   margin-bottom: var(--space-lg);
-  background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 35%, #818CF8 75%, #6366F1 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #FAF9F6 35%, #FCD34D 75%, #DAA520 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1319,13 +1319,13 @@ body::before {
   position: absolute;
   left: 4px;
   color: var(--accent);
-  text-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
+  text-shadow: 0 0 8px rgba(218, 165, 32, 0.6);
 }
 
 .about-mission-callout {
-  background: radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.12) 0%, transparent 60%),
-              rgba(10, 11, 30, 0.6);
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  background: radial-gradient(circle at 100% 100%, rgba(245, 158, 11, 0.1) 0%, transparent 60%),
+              rgba(15, 15, 18, 0.65);
+  border: 1px solid rgba(218, 165, 32, 0.18);
   padding: 1.75rem var(--space-xl);
   border-radius: 16px;
   margin-top: var(--space-xl);
@@ -1350,7 +1350,7 @@ body::before {
   margin-bottom: 3rem;
   text-align: center;
   letter-spacing: -0.02em;
-  background: linear-gradient(to right, #F1F5F9, #94A3B8);
+  background: linear-gradient(to right, #FAF9F6, #A8A29E);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1376,8 +1376,8 @@ body::before {
 }
 
 .pillar-card {
-  background: rgba(10, 11, 30, 0.45);
-  border: 1px solid rgba(99, 102, 241, 0.15);
+  background: rgba(17, 17, 22, 0.45);
+  border: 1px solid rgba(218, 165, 32, 0.15);
   border-radius: 20px;
   padding: 2.25rem 1.75rem;
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1391,7 +1391,7 @@ body::before {
 .pillar-card:hover {
   transform: translateY(-6px);
   border-color: var(--_pillar-color, var(--accent));
-  box-shadow: 0 16px 40px rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.18),
+  box-shadow: 0 16px 40px rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.15),
               inset 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
@@ -1406,19 +1406,19 @@ body::before {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.15);
+  background: rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.1);
   color: var(--_pillar-color, var(--accent));
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.3);
+  border: 1px solid rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.25);
   transition: all 0.3s ease;
   flex-shrink: 0;
 }
 
 .pillar-card:hover .pillar-icon {
   background: var(--_pillar-color, var(--accent));
-  color: #FFFFFF;
+  color: #050505;
   box-shadow: 0 0 18px rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.4);
 }
 
@@ -1443,9 +1443,9 @@ body::before {
   padding: 5.5rem 2.5rem;
   margin-top: 6rem;
   border-radius: 36px;
-  background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.16) 0%, transparent 70%),
-              rgba(10, 11, 30, 0.4);
-  border: 1px solid rgba(99, 102, 241, 0.2);
+  background: radial-gradient(circle at 50% 50%, rgba(218, 165, 32, 0.12) 0%, transparent 70%),
+              rgba(15, 15, 18, 0.45);
+  border: 1px solid rgba(218, 165, 32, 0.18);
   position: relative;
   overflow: hidden;
   box-shadow: var(--card-shadow);
@@ -1456,7 +1456,7 @@ body::before {
   font-weight: 700;
   margin-bottom: var(--space-md);
   letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 50%, #818CF8 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #FAF9F6 50%, #DAA520 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1476,12 +1476,12 @@ body::before {
   gap: var(--space-sm);
   padding: 1.1rem 3rem;
   background: linear-gradient(135deg, var(--accent) 0%, var(--cta) 100%);
-  color: #FFFFFF !important;
+  color: #050505 !important;
   font-weight: 700;
   font-size: 1.05rem;
   border: none;
   border-radius: 999px;
-  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 12px 30px rgba(218, 165, 32, 0.35);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: not-allowed;
   opacity: 0.85;
@@ -1489,7 +1489,7 @@ body::before {
 
 .btn-cta:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 35px rgba(99, 102, 241, 0.5);
+  box-shadow: 0 16px 35px rgba(218, 165, 32, 0.5);
   opacity: 1;
 }
 
