@@ -50,8 +50,8 @@ export default function About() {
     <div className="page-container">
       <div className="page-hero">
         <div className="page-hero-content">
-          <h1 className="page-hero-title" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'flex-end', marginLeft: 'auto', marginRight: 'auto' }}>
-            Building the Next Generation <br /> of Quantum Education
+          <h1 className="page-hero-title">
+            Building the Next Generation <br className="hidden md:inline" /> of Quantum Education
           </h1>
           <p className="page-hero-description">
             Uncertainty Hub by Qaulium AI is an open-source learning and research platform designed to bridge the gap between quantum theory and practical engineering.

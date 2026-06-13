@@ -62,10 +62,10 @@ export const TRACK_COLORS = {
 
 // ── Section colors ──
 export const SECTION_COLORS = {
-  theory:     { color: '#818CF8', rgb: '129, 140, 248' },
-  simulation: { color: '#60A5FA', rgb: '96, 165, 250' },
-  quiz:       { color: '#A78BFA', rgb: '167, 139, 250' },
-  research:   { color: '#94A3B8', rgb: '148, 163, 184' },
+  theory:     { color: '#DAA520', rgb: '218, 165, 32' },  // Gold
+  simulation: { color: '#F59E0B', rgb: '245, 158, 11' },  // Amber
+  quiz:       { color: '#D97706', rgb: '217, 119, 6' },   // Bronze
+  research:   { color: '#A8A29E', rgb: '168, 162, 158' }, // Stone/Muted
 }
 
 // ── Domain helper functions ──

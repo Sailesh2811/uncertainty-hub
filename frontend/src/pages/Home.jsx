@@ -74,7 +74,7 @@ export default function Home() {
       <div className="page-hero">
         <div className="page-hero-content">
           <h1 className="page-hero-title">
-            Learn quantum <br /> computing
+            Learn quantum <br className="hidden md:inline" /> computing
           </h1>
           <p className="page-hero-description">
             Start learning and applying quantum computing with Qaulium through our library of specialized lessons and research-grade simulators.
