@@ -48,12 +48,21 @@ const PROSE_WORD_PATTERN = /\b[A-Za-z]{2,}(?:-[A-Za-z0-9]+)?\b/g
 const INLINE_FORMULA_PREFIX_PATTERN =
   /\b(?:is|are|in|as|equals|becomes|gives|yields|written as|represented by|described by|starts in|start with)\s*$/i
 
+// ASCII-style kets ("|0>", "|+>", "|x>", "|11>") are common in hand-written
+// content but render as a literal ">" and dodge math detection. Promote them to
+// the unicode ket "|0⟩" so STRONG_MATH_SIGNAL picks them up and repairLatex can
+// turn them into \ket{…}. The label is restricted to typical ket contents and
+// must not contain spaces, so prose like "a | b > c" is never touched.
+const ASCII_KET_PATTERN = /\|([A-Za-z0-9+\-ψφθαβγ]{1,5})>/g
+
 export function normalizeQuantumText(value) {
   let text = String(value ?? '')
 
   TEXT_REPLACEMENTS.forEach(([from, to]) => {
     text = text.split(from).join(to)
   })
+
+  text = text.replace(ASCII_KET_PATTERN, '|$1⟩')
 
   return text.trim()
 }

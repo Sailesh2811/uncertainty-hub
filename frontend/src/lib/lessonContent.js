@@ -450,7 +450,7 @@ function renderAlgorithmStructure(structure) {
     const componentBlocks = Object.entries(structure.components).map(([key, value]) => {
       if (!value || typeof value !== 'object') return ''
       const desc = value.description ? renderParagraph(value.description) : ''
-      const extra = value.notation ? `\n\n**Notation:** ${escapeMdxText(value.notation)}` : ''
+      const extra = value.notation ? `\n\n**Notation:** ${renderProseWithMath(value.notation)}` : ''
       const example = value.example_gates?.length > 0 ? `\n\n**Example gates:** ${value.example_gates.map(g => `\`${g}\``).join(', ')}` : ''
       const examples = value.examples?.length > 0 ? `\n\n${renderList(value.examples)}` : ''
       return `**${formatLabel(key)}:** ${desc}${extra}${example}${examples}`
@@ -1066,17 +1066,16 @@ function isFlatConceptLesson(lesson) {
 
 function renderKeyConceptsTable(concepts) {
   if (!Array.isArray(concepts) || concepts.length === 0) return ''
-  const rows = concepts
+  const lines = concepts
     .map(item => {
       if (!item || typeof item !== 'object') return ''
-      const term = escapeMdxText(item.term || item.title || item.name || '').replaceAll('|', '\\|')
-      const definition = escapeMdxText(item.definition || item.description || '').replaceAll('|', '\\|')
+      const term = escapeMdxText(item.term || item.title || item.name || '')
+      const definition = renderParagraph(item.definition || item.description || '')
       if (!term) return ''
-      return `| ${term} | ${definition} |`
+      return definition ? `- **${term}:** ${definition}` : `- **${term}**`
     })
     .filter(Boolean)
-  if (rows.length === 0) return ''
-  return ['| Concept | Definition |', '| --- | --- |', ...rows].join('\n')
+  return lines.length > 0 ? lines.join('\n') : ''
 }
 
 function vectorToMatrixLiteral(vector) {
@@ -1107,43 +1106,15 @@ function renderMathematicalFoundation(math) {
   }
 
   if (Array.isArray(math.basis_states) && math.basis_states.length > 0) {
+    // Render each basis state as a single KaTeX equation ("|0⟩ = [[1],[0]]")
+    // so the column vector uses real KaTeX bracket glyphs, matching every other
+    // matrix in the app instead of a hand-built [ ] with stacked <span>s.
     const stateBlocks = math.basis_states
       .map(bs => {
         if (!bs || !bs.state || !Array.isArray(bs.vector)) return ''
-
-        const rows = bs.vector
-          .map(entry =>
-            Array.isArray(entry)
-              ? entry.map(cell => String(cell)).join(' ')
-              : String(entry)
-          )
-          .filter(Boolean)
-
-        if (rows.length === 0) return ''
-
-        const matrixRows = rows
-          .map(row => `<span>${escapeMdxText(row)}</span>`)
-          .join('')
-
-        return `
-<div className="lesson-formula-card">
-  <span className="lesson-formula-label">${escapeMdxText(bs.state)}</span>
-
-  <div className="lesson-matrix-row">
-    <span className="lesson-matrix-state">${escapeMdxText(bs.state)} =</span>
-
-    <span className="lesson-matrix-wrap">
-      <span className="lesson-matrix-bracket">[</span>
-
-      <span className="lesson-matrix-values">
-        ${matrixRows}
-      </span>
-
-      <span className="lesson-matrix-bracket">]</span>
-    </span>
-  </div>
-</div>
-`
+        const matrix = vectorToMatrixLiteral(bs.vector)
+        if (!matrix) return ''
+        return renderFormula(`${bs.state} = ${matrix}`)
       })
       .filter(Boolean)
 
@@ -1198,21 +1169,21 @@ function renderBlochSphereSection(bloch) {
 
   if (Array.isArray(bloch.parameters) && bloch.parameters.length > 0) {
     const paramLines = bloch.parameters
-      .map(p => (p && p.name ? `- ${renderInlineMath(p.name)}: ${escapeMdxText(p.description || '')}` : ''))
+      .map(p => (p && p.name ? `- ${renderInlineMath(p.name)}: ${renderParagraph(p.description || '')}` : ''))
       .filter(Boolean)
     if (paramLines.length > 0) blocks.push(joinSource(['**Parameters**', paramLines.join('\n')]))
   }
 
   if (Array.isArray(bloch.important_points) && bloch.important_points.length > 0) {
-    const rows = bloch.important_points
+    const points = bloch.important_points
       .map(pt => {
         if (!pt || !pt.state) return ''
-        const state = escapeMdxText(pt.state).replaceAll('|', '\\|')
-        const location = escapeMdxText(pt.location || '').replaceAll('|', '\\|')
-        return `| ${state} | ${location} |`
+        const state = renderInlineMath(pt.state)
+        const location = renderParagraph(pt.location || '')
+        return location ? `- ${state}: ${location}` : `- ${state}`
       })
       .filter(Boolean)
-    if (rows.length > 0) blocks.push(['| State | Location on sphere |', '| --- | --- |', ...rows].join('\n'))
+    if (points.length > 0) blocks.push(joinSource(['**Important points**', points.join('\n')]))
   }
 
   return blocks.filter(Boolean).join('\n\n')
@@ -1222,9 +1193,9 @@ function renderProbabilityPair(probabilities) {
   if (!probabilities || typeof probabilities !== 'object') return ''
   const parts = Object.entries(probabilities).map(([state, prob]) => {
     const pct = typeof prob === 'number' ? `${(prob * 100).toFixed(0)}%` : String(prob)
-    return `P(|${state}⟩) = ${pct}`
+    return `${renderInlineMath(`|${state}⟩`)}: ${escapeMdxText(pct)}`
   })
-  return parts.length > 0 ? `**Measurement probabilities:** ${escapeMdxText(parts.join(', '))}` : ''
+  return parts.length > 0 ? `**Measurement probabilities:** ${parts.join(', ')}` : ''
 }
 
 function renderFlatExamples(examples) {
@@ -1232,7 +1203,7 @@ function renderFlatExamples(examples) {
   return examples
     .map(ex => {
       if (!ex) return ''
-      const blocks = [`### ${escapeMdxText(ex.title || 'Example')}`]
+      const blocks = [`### ${renderProseWithMath(ex.title || 'Example')}`]
       if (ex.description) blocks.push(renderParagraph(ex.description))
       if (ex.state_vector) {
         const matrix = vectorToMatrixLiteral(ex.state_vector)
@@ -1240,7 +1211,7 @@ function renderFlatExamples(examples) {
       }
       const probs = renderProbabilityPair(ex.probabilities)
       if (probs) blocks.push(probs)
-      if (ex.note) blocks.push(renderCallout('Note', escapeMdxText(ex.note), 'tip'))
+      if (ex.note) blocks.push(renderCallout('Note', renderParagraph(ex.note), 'tip'))
       return blocks.filter(Boolean).join('\n\n')
     })
     .filter(Boolean)
@@ -1252,17 +1223,21 @@ function renderGuidedExperiments(experiments) {
   return experiments
     .map(exp => {
       if (!exp) return ''
-      const blocks = [`### ${escapeMdxText(exp.title || 'Experiment')}`]
-      if (exp.goal) blocks.push(`**Goal:** ${escapeMdxText(exp.goal)}`)
+      const blocks = [`### ${renderProseWithMath(exp.title || 'Experiment')}`]
+      if (exp.goal) blocks.push(`**Goal:** ${renderProseWithMath(exp.goal)}`)
       if (Array.isArray(exp.steps) && exp.steps.length > 0) {
         blocks.push(joinSource(['**Steps**', renderList(exp.steps)]))
       }
       if (exp.expected_result && typeof exp.expected_result === 'object') {
         const parts = Object.entries(exp.expected_result)
-          .map(([k, v]) => `${k} = ${typeof v === 'number' ? v : escapeMdxText(String(v))}`)
-        if (parts.length > 0) blocks.push(`**Expected result:** ${escapeMdxText(parts.join(', '))}`)
+          .map(([k, v]) => {
+            const label = /^p[01]$/i.test(k) ? `P(${k.slice(1)})` : k
+            const value = typeof v === 'number' ? String(v) : String(v)
+            return `${renderInlineMath(label)} = ${renderProseWithMath(value)}`
+          })
+        if (parts.length > 0) blocks.push(`**Expected result:** ${parts.join(', ')}`)
       }
-      if (exp.success_condition) blocks.push(`**Success condition:** ${escapeMdxText(exp.success_condition)}`)
+      if (exp.success_condition) blocks.push(`**Success condition:** ${renderProseWithMath(exp.success_condition)}`)
       return blocks.filter(Boolean).join('\n\n')
     })
     .filter(Boolean)

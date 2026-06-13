@@ -21,8 +21,9 @@ function repairLatex(value) {
   text = text.replace(/\\begin\s*bmatrix/g, '\\begin{bmatrix}')
   text = text.replace(/\\end\s*bmatrix/g, '\\end{bmatrix}')
 
-  text = text.replace(/\|([^|]+?)\s*\\rangle/g, '\\ket{$1}')
-  text = text.replace(/\\langle\s*([^|]+?)\|/g, '\\bra{$1}')
+  // Note: ket/bra/braket conversion is handled entirely by normalizeToLatex
+  // above. Re-running naive |…⟩ / ⟨…| passes here would re-break inner products
+  // like |⟨k|ψ⟩|² that normalizeToLatex has already wrapped correctly.
 
   return text.trim()
 }
