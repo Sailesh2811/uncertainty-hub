@@ -50,7 +50,7 @@ export default function About() {
     <div className="page-container">
       <div className="page-hero">
         <div className="page-hero-content">
-          <h1 className="page-hero-title" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'flex-end', marginLeft: 'auto', marginRight: 'auto', color: 'rgb(0, 250, 0)' }}>
+          <h1 className="page-hero-title" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'flex-end', marginLeft: 'auto', marginRight: 'auto' }}>
             Building the Next Generation <br /> of Quantum Education
           </h1>
           <p className="page-hero-description">
@@ -65,42 +65,48 @@ export default function About() {
         </div>
       </div>
 
-      <div className="about-section">
-        <Section.Shell>
-          <Section.Intro
-            icon={Globe}
-            label="Our Mission"
-            title="Bridging the Theory-Practice Gap"
-            accentColor="var(--section-theory)"
-          />
-          <div className="about-mission-body">
-            <p>
-              Quantum computing education is often fragmented — either deeply theoretical or disconnected from real implementation.
-            </p>
-            <p>
-              We built Uncertainty Hub to create a more practical and research-oriented learning experience:
-            </p>
-            <ul>
-              <li>Interactive simulations</li>
-              <li>Real-time circuit experimentation</li>
-              <li>Research-grade tooling</li>
-              <li>Structured progression from fundamentals to frontier topics</li>
-            </ul>
-            <div className="soft-panel about-mission-callout">
-              <p>
-                Our goal is simple: Make advanced quantum learning accessible, interactive, and engineering-focused.
-              </p>
+      <div className="about-main-split">
+        <div className="about-left-col">
+          <div className="about-section">
+            <Section.Shell>
+              <Section.Intro
+                icon={Globe}
+                label="Our Mission"
+                title="Bridging the Theory-Practice Gap"
+                accentColor="var(--section-theory)"
+              />
+              <div className="about-mission-body">
+                <p>
+                  Quantum computing education is often fragmented — either deeply theoretical or disconnected from real implementation.
+                </p>
+                <p>
+                  We built Uncertainty Hub to create a more practical and research-oriented learning experience:
+                </p>
+                <ul>
+                  <li>Interactive simulations</li>
+                  <li>Real-time circuit experimentation</li>
+                  <li>Research-grade tooling</li>
+                  <li>Structured progression from fundamentals to frontier topics</li>
+                </ul>
+                <div className="soft-panel about-mission-callout">
+                  <p>
+                    Our goal is simple: Make advanced quantum learning accessible, interactive, and engineering-focused.
+                  </p>
+                </div>
+              </div>
+            </Section.Shell>
+          </div>
+        </div>
+
+        <div className="about-right-col">
+          <div className="about-section">
+            <h2 className="about-pillars-heading">Core Pillars</h2>
+            <div className="pillars-grid">
+              {PILLARS.map(pillar => (
+                <PillarCard key={pillar.title} {...pillar} />
+              ))}
             </div>
           </div>
-        </Section.Shell>
-      </div>
-
-      <div className="about-section">
-        <h2 className="about-pillars-heading">Core Pillars</h2>
-        <div className="pillars-grid">
-          {PILLARS.map(pillar => (
-            <PillarCard key={pillar.title} {...pillar} />
-          ))}
         </div>
       </div>
 

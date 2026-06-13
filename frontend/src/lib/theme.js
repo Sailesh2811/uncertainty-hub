@@ -1,11 +1,11 @@
 /**
- * Centralized Theme — "Friendly Cream"
+ * Centralized Theme — "Indigo & Metallic Silver"
  *
  * Palette:
- *   Teal    #14B8A6  — primary accent (progress, links, active states)
- *   Orange  #FB923C  — CTA / call-to-action accent (buttons, highlights)
- *   Brown   #292524  — dark text & dark-mode base
- *   Cream   #FFF8E7  — light background, warm and inviting
+ *   Indigo  #6366F1  — primary accent (orbit color from logo)
+ *   Blue    #3B82F6  — CTA / active accents (glowing dot)
+ *   Silver  #E2E8F0  — metallic texts & accents
+ *   Slate   #090D1A  — dark-mode base & deep space backgrounds
  *
  * All color decisions flow through this file.
  * CSS variables in index.css consume these values via :root.
@@ -14,64 +14,58 @@
 
 // ── Core palette ──
 export const PALETTE = {
-  teal:       '#14B8A6',
-  tealLight:  '#5EEAD4',
-  tealDark:   '#0D9488',
-  tealRgb:    '20, 184, 166',
+  teal:       '#6366F1', // Indigo primary accent
+  tealLight:  '#818CF8',
+  tealDark:   '#4F46E5',
+  tealRgb:    '99, 102, 241',
 
-  orange:     '#FB923C',
-  orangeLight:'#FDBA74',
-  orangeDark: '#EA580C',
-  orangeRgb:  '251, 146, 60',
+  orange:     '#3B82F6', // Blue secondary accent/CTA
+  orangeLight:'#60A5FA',
+  orangeDark: '#1D4ED8',
+  orangeRgb:  '59, 130, 246',
 
-  brown:      '#292524',
-  brownLight: '#44403C',
-  brownMid:   '#57534E',
-  brownMuted: '#78716C',
-  brownFaded: '#A8A29E',
-  brownRgb:   '41, 37, 36',
+  brown:      '#0F172A', // Slate 900
+  brownLight: '#1E293B', // Slate 800
+  brownMid:   '#334155', // Slate 700
+  brownMuted: '#64748B', // Slate 500
+  brownFaded: '#94A3B8', // Slate 400
+  brownRgb:   '15, 23, 42',
 
-  cream:      '#FFF8E7',
-  creamMid:   '#FFF1D6',
-  creamDark:  '#FDE9C0',
-  creamRgb:   '255, 248, 231',
+  cream:      '#F8FAFC', // Slate 50
+  creamMid:   '#F1F5F9', // Slate 100
+  creamDark:  '#E2E8F0', // Slate 200
+  creamRgb:   '248, 250, 252',
 
-  white:      '#FFFDF7',
-  black:      '#1C1917',
+  white:      '#FFFFFF',
+  black:      '#030014', // Deep space indigo-black
 }
 
 // ── Semantic roles ──
-// These map palette values to UI intent.
-// Components should use CSS vars (--accent, --cta, etc.),
-// but this file documents which palette color fills each role.
-
 export const SEMANTIC = {
-  accent:       PALETTE.teal,       // links, active indicators, progress bars
-  cta:          PALETTE.orange,     // buttons that ask user to act
-  textDark:     PALETTE.brown,      // primary text on cream backgrounds
-  textLight:    PALETTE.cream,      // primary text on dark backgrounds
-  bgLight:      PALETTE.cream,      // light-mode page background
-  bgDark:       PALETTE.brown,      // dark-mode page background
-  cardLight:    PALETTE.white,      // light-mode card surface
-  cardDark:     PALETTE.brownLight, // dark-mode card surface
+  accent:       PALETTE.teal,       // Indigo
+  cta:          PALETTE.orange,     // Blue
+  textDark:     PALETTE.brown,      
+  textLight:    PALETTE.cream,      
+  bgLight:      PALETTE.cream,      
+  bgDark:       PALETTE.black,      
+  cardLight:    PALETTE.white,      
+  cardDark:     '#0A0E23',          
 }
 
 // ── Track colors ──
-// Each learning track has a unique hue so users can orient at a glance.
 export const TRACK_COLORS = {
-  beginner:     { color: '#14B8A6', rgb: '20, 184, 166'  },  // teal
-  intermediate: { color: '#3B82F6', rgb: '59, 130, 246'  },  // blue
-  advanced:     { color: '#A855F7', rgb: '168, 85, 247'  },  // purple
-  research:     { color: '#FB923C', rgb: '251, 146, 60'  },  // orange
+  beginner:     { color: '#818CF8', rgb: '129, 140, 248' },  // indigo
+  intermediate: { color: '#60A5FA', rgb: '96, 165, 250'  },  // blue
+  advanced:     { color: '#A78BFA', rgb: '167, 139, 250' },  // purple/violet
+  research:     { color: '#94A3B8', rgb: '148, 163, 184' },  // silver/slate
 }
 
 // ── Section colors ──
-// Each lesson section type has a unique hue for the left-border and header icon.
 export const SECTION_COLORS = {
-  theory:     { color: '#14B8A6', rgb: '20, 184, 166'  },  // teal
-  simulation: { color: '#3B82F6', rgb: '59, 130, 246'  },  // blue
-  quiz:       { color: '#A855F7', rgb: '168, 85, 247'  },  // purple
-  research:   { color: '#FB923C', rgb: '251, 146, 60'  },  // orange
+  theory:     { color: '#818CF8', rgb: '129, 140, 248' },
+  simulation: { color: '#60A5FA', rgb: '96, 165, 250' },
+  quiz:       { color: '#A78BFA', rgb: '167, 139, 250' },
+  research:   { color: '#94A3B8', rgb: '148, 163, 184' },
 }
 
 // ── Domain helper functions ──
@@ -111,3 +105,4 @@ export function pillarStyle(color, rgb) {
     '--_pillar-rgb': rgb,
   }
 }
+
