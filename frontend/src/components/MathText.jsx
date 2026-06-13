@@ -15,8 +15,8 @@ function repairLatex(value) {
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>')
 
-  text = text.replace(/\\ket\s*([A-Za-z0-9+\-]+)/g, '\\ket{$1}')
-  text = text.replace(/\\bra\s*([A-Za-z0-9+\-]+)/g, '\\bra{$1}')
+  text = text.replace(/\\ket\s*([A-Za-z0-9+-]+)/g, '\\ket{$1}')
+  text = text.replace(/\\bra\s*([A-Za-z0-9+-]+)/g, '\\bra{$1}')
 
   text = text.replace(/\\begin\s*bmatrix/g, '\\begin{bmatrix}')
   text = text.replace(/\\end\s*bmatrix/g, '\\end{bmatrix}')

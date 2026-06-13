@@ -5,6 +5,20 @@ import { ShieldCheck, Zap } from 'lucide-react'
 // physical qubits, inject an X error, read the syndrome, and correct it.
 const QUBITS = [0, 1, 2]
 
+// One syndrome-check readout cell. Module-scoped (depends only on its props) so
+// it isn't recreated on every render.
+function SyndromeBit({ label, value }) {
+  return (
+    <div className="value-card" style={{ textAlign: 'center' }}>
+      <span className="value-label">{label}</span>
+      <p className="font-mono" style={{
+        margin: '4px 0 0', fontSize: 22, fontWeight: 800,
+        color: value ? '#EA580C' : 'var(--text-primary)',
+      }}>{value}</p>
+    </div>
+  )
+}
+
 export default function QecLab() {
   const [logical, setLogical] = useState(0)
   const [errorQubit, setErrorQubit] = useState(null)
@@ -53,16 +67,6 @@ export default function QecLab() {
       </button>
     )
   }
-
-  const SyndromeBit = ({ label, value }) => (
-    <div className="value-card" style={{ textAlign: 'center' }}>
-      <span className="value-label">{label}</span>
-      <p className="font-mono" style={{
-        margin: '4px 0 0', fontSize: 22, fontWeight: 800,
-        color: value ? '#EA580C' : 'var(--text-primary)',
-      }}>{value}</p>
-    </div>
-  )
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>

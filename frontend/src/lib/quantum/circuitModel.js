@@ -31,13 +31,6 @@ export function gateSpan(gate) {
   return { min: Math.min(...wires), max: Math.max(...wires) }
 }
 
-// Does a gate occupy (row, col)?  Uses full-span reservation.
-function occupies(gate, row, col) {
-  if (gate.column !== col) return false
-  const { min, max } = gateSpan(gate)
-  return row >= min && row <= max
-}
-
 // Is every cell of [span] x col free (ignoring gate `excludeId`)?
 export function isColumnFree(circuit, span, col, excludeId = null) {
   return !circuit.gates.some(g => {

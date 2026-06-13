@@ -33,7 +33,8 @@ export default function Layout() {
     location.pathname === '/' ||
     location.pathname.startsWith('/lesson/') ||
     location.pathname.startsWith('/compiler') ||
-    location.pathname.startsWith('/sandbox')
+    location.pathname.startsWith('/sandbox') ||
+    location.pathname.startsWith('/notebook')
 
   // Check for Supabase session on mount (handles Google OAuth redirect)
   useEffect(() => {
