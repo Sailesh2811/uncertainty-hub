@@ -1109,41 +1109,12 @@ function renderMathematicalFoundation(math) {
   if (Array.isArray(math.basis_states) && math.basis_states.length > 0) {
     const stateBlocks = math.basis_states
       .map(bs => {
-        if (!bs || !bs.state || !Array.isArray(bs.vector)) return ''
+        if (!bs || !bs.state) return ''
 
-        const rows = bs.vector
-          .map(entry =>
-            Array.isArray(entry)
-              ? entry.map(cell => String(cell)).join(' ')
-              : String(entry)
-          )
-          .filter(Boolean)
+        const matrix = vectorToMatrixLiteral(bs.vector)
+        if (!matrix) return ''
 
-        if (rows.length === 0) return ''
-
-        const matrixRows = rows
-          .map(row => `<span>${escapeMdxText(row)}</span>`)
-          .join('')
-
-        return `
-<div className="lesson-formula-card">
-  <span className="lesson-formula-label">${escapeMdxText(bs.state)}</span>
-
-  <div className="lesson-matrix-row">
-    <span className="lesson-matrix-state">${escapeMdxText(bs.state)} =</span>
-
-    <span className="lesson-matrix-wrap">
-      <span className="lesson-matrix-bracket">[</span>
-
-      <span className="lesson-matrix-values">
-        ${matrixRows}
-      </span>
-
-      <span className="lesson-matrix-bracket">]</span>
-    </span>
-  </div>
-</div>
-`
+        return renderFormula(`${bs.state} = ${matrix}`, bs.state)
       })
       .filter(Boolean)
 
