@@ -49,7 +49,7 @@ function Formula({ value, label }) {
   return (
     <div className="lesson-formula-card">
       {label && <span className="lesson-formula-label">{label}</span>}
-      <MathText value={value} block fallbackClassName="font-mono" />
+      <MathText value={value} block fallbackClassName="lesson-math-fallback" />
     </div>
   )
 }
@@ -197,10 +197,10 @@ export default function LessonContentRenderer({ source }) {
     compiledState.key === value
       ? compiledState
       : {
-          key: value,
-          Content: null,
-          error: null,
-        }
+        key: value,
+        Content: null,
+        error: null,
+      }
 
   const Content = cachedContent || activeState.Content
   const error = activeState.error
