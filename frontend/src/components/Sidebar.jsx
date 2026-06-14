@@ -1,5 +1,5 @@
-import { useState, useMemo, useEffect } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import {
   ChevronDown,
   ChevronRight,
@@ -7,7 +7,8 @@ import {
   Check,
   Code2,
   Lock,
-  Sparkles
+  Sparkles,
+  Notebook as NotebookIcon
 } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
 import { getVisitedLessons, getProgressDB } from '../lib/progress.js'
@@ -83,7 +84,7 @@ function TrackSection({
                   title={label}
                 >
                   {done ? (
-                    <Check size={10} className="stroke-[3]" />
+                    <Check size={10} className="stroke-3" />
                   ) : (
                     String(index + 1).padStart(2, '0')
                   )}
@@ -201,11 +202,14 @@ export default function Sidebar({
   const [visited, setVisited] = useState(() => getVisitedLessons())
   const user = getUser()
 
-  // Fetch progress from DB when signed in, otherwise use localStorage
+  // Re-sync progress from the external store on every navigation: the DB when
+  // signed in (async), otherwise localStorage. The localStorage read is a
+  // synchronous external-store sync, which is the intended use here.
   useEffect(() => {
     if (user?.email) {
       getProgressDB(user.email).then(setVisited)
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setVisited(getVisitedLessons())
     }
   }, [location.pathname, user?.email])
@@ -343,6 +347,23 @@ export default function Sidebar({
                 >
                   <Sparkles size={18} className="text-accent" />
                 </NavLink>
+
+                {/* Research Notebook Link */}
+                <NavLink
+                  to="/notebook"
+                  style={{ width: 44, height: 44 }}
+                  className={({ isActive }) =>
+                    `rounded-xl flex items-center justify-center border transition-all ${
+                      isActive
+                        ? 'bg-accent text-text-inverse border-accent shadow-sm'
+                        : 'bg-surface-soft text-text-secondary hover:bg-surface-muted border-border'
+                    }`
+                  }
+                  onClick={onNavigate}
+                  title="Research Notebook"
+                >
+                  <NotebookIcon size={18} className="text-accent" />
+                </NavLink>
               </div>
             ) : (
               <div
@@ -385,6 +406,20 @@ export default function Sidebar({
                     />
                     <span>Circuit Sandbox</span>
                   </NavLink>
+
+                  <NavLink
+                    to="/notebook"
+                    className={({ isActive }) =>
+                      `app-sidebar-link${isActive ? ' is-active' : ''}`
+                    }
+                    onClick={onNavigate}
+                  >
+                    <NotebookIcon
+                      size={18}
+                      style={{ flexShrink: 0, color: 'var(--accent)' }}
+                    />
+                    <span>Research Notebook</span>
+                  </NavLink>
                 </div>
               </div>
             )}
@@ -395,7 +430,7 @@ export default function Sidebar({
       {/* Sidebar Footer (only if expanded) */}
       {!isCollapsed && (
         <div className="app-sidebar-footer">
-          <p className="app-sidebar-footer-title">Q Dojo</p>
+          <p className="app-sidebar-footer-title">Uncertainty Hub</p>
           <p className="app-sidebar-footer-copy">
             Navigation stays fixed while lesson content scrolls independently.
           </p>

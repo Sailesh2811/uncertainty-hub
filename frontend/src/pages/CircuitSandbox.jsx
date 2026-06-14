@@ -29,7 +29,11 @@ function initialCircuit() {
 
 export default function CircuitSandbox() {
   const navigate = useNavigate()
-  const [circuit, setCircuitRaw] = useState(initialCircuit)
+  // Seed from a shared circuit in the URL (?c=...) if present, else the default.
+  const [circuit, setCircuitRaw] = useState(() => {
+    const shared = readSharedCircuit()
+    return shared && shared.gates?.length ? shared : initialCircuit()
+  })
   const [past, setPast] = useState([])
   const [future, setFuture] = useState([])
   const [selectedId, setSelectedId] = useState(null)
@@ -154,11 +158,6 @@ export default function CircuitSandbox() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [selectedId, handleDelete, undo, redo])
-
-  useEffect(() => {
-    const shared = readSharedCircuit()
-    if (shared && shared.gates?.length) setCircuitRaw(shared)
-  }, [])
 
   const handleExport = (code, sdk) => navigate('/compiler', { state: { code, sdk } })
 

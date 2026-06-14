@@ -5,6 +5,16 @@ import {
   downloadCircuit, circuitFromJSON, shareURL,
 } from '../../lib/quantum/persistence.js'
 
+// A single menu row. Hoisted to module scope so it isn't recreated on every
+// render of ProjectMenu.
+function Item({ icon: Icon, label, onClick }) {
+  return (
+    <button onClick={onClick} className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-text-secondary hover:bg-surface-muted/60 hover:text-text-primary transition-colors">
+      <Icon size={15} className="shrink-0" /> {label}
+    </button>
+  )
+}
+
 // Save / load / export / import / share menu for circuits.
 export default function ProjectMenu({ circuit, onLoad }) {
   const [open, setOpen] = useState(false)
@@ -16,9 +26,17 @@ export default function ProjectMenu({ circuit, onLoad }) {
 
   const refresh = () => setProjects(listProjects())
 
+  // Refresh the saved-project list when the menu opens (in the handler, not an
+  // effect, to avoid a synchronous setState-in-effect render cascade).
+  function toggleMenu() {
+    const next = !open
+    setOpen(next)
+    if (next) refresh()
+  }
+
+  // While open, close on an outside click.
   useEffect(() => {
     if (!open) return
-    refresh()
     const onClick = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
     window.addEventListener('mousedown', onClick)
     return () => window.removeEventListener('mousedown', onClick)
@@ -50,16 +68,10 @@ export default function ProjectMenu({ circuit, onLoad }) {
     setTimeout(() => setCopied(false), 1800)
   }
 
-  const Item = ({ icon: Icon, label, onClick }) => (
-    <button onClick={onClick} className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-text-secondary hover:bg-surface-muted/60 hover:text-text-primary transition-colors">
-      <Icon size={15} className="shrink-0" /> {label}
-    </button>
-  )
-
   return (
     <div className="relative" ref={ref}>
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={toggleMenu}
         className="flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
       >
         <FolderOpen size={14} /> Project <ChevronDown size={13} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />

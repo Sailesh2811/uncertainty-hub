@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Bell, Menu, X, LogOut } from 'lucide-react'
-import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
-import { LESSON_TITLES, findLessonContext } from '../lib/lessons.js'
+import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 import brandText from '../assets/Qaulium-text.png'
 
 const TABS = [
@@ -10,36 +9,6 @@ const TABS = [
   { label: 'Learning', path: '/' },
   { label: 'Research Papers', path: '/papers' },
 ]
-
-export function resolveHeaderState(pathname) {
-  const parts = pathname.split('/').filter(Boolean)
-
-  if (pathname === '/') {
-    return { eyebrow: 'Home', title: PRODUCT_NAME, nextLabel: 'Start Learning', nextPath: '/lesson/qubits_states' }
-  }
-
-  if (parts[0] === 'lesson' && parts[1]) {
-    const ctx = findLessonContext(parts[1])
-    if (ctx) {
-      const nextLesson = ctx.track.lessons[ctx.index + 1]
-      const suffix = ctx.track.suffix || ''
-      return {
-        eyebrow: 'Now Reading',
-        title: ctx.lesson.label,
-        nextLabel: nextLesson ? nextLesson.label : 'Choose Track',
-        nextPath: nextLesson ? `/lesson/${nextLesson.id}${suffix}` : '/',
-      }
-    }
-    return {
-      eyebrow: 'Now Reading',
-      title: LESSON_TITLES[parts[1]] ?? 'Lesson',
-      nextLabel: 'Choose Track',
-      nextPath: '/',
-    }
-  }
-
-  return { eyebrow: 'Workspace', title: PRODUCT_NAME, nextLabel: 'Home', nextPath: '/' }
-}
 
 function UserMenu({ user, onSignOut }) {
   const [open, setOpen] = useState(false)
@@ -108,7 +77,7 @@ export default function Header({
         <button className="app-topbar-brand-logo" onClick={() => navigate('/')}>
           <div className="app-topbar-brand-copy">
             <img src={brandText} alt={BRAND_NAME} className="app-topbar-brand-text" />
-            <span className="app-topbar-brand-tagline">Q Dojo · Quantum Learning Platform</span>
+            <span className="app-topbar-brand-tagline">{PRODUCT_NAME} · {TAGLINE}</span>
           </div>
         </button>
       </div>
