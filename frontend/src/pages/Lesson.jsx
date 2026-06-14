@@ -6,7 +6,7 @@ import TheorySection from '../components/TheorySection'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
 import AuthModal from '../components/AuthModal'
-import { resolveHeaderState } from '../components/Header'
+import Header from '../components/Header'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import { markVisited, markLessonDB } from '../lib/progress.js'
@@ -85,26 +85,29 @@ export default function Lesson() {
   const { id } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [showAuthGate, setShowAuthGate] = useState(false)
-
   const user = getUser()
   const hasAccess = canAccessLesson(id, user)
 
-  const headerState = resolveHeaderState(location.pathname)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(() => hasAccess)
+  const [error, setError] = useState(null)
+  const [showAuthGate, setShowAuthGate] = useState(false)
+  const [prevId, setPrevId] = useState(id)
+
+  if (id !== prevId) {
+    setPrevId(id)
+    setData(null)
+    setError(null)
+    setLoading(hasAccess)
+  }
+
+  const headerState = Header.resolveHeaderState(location.pathname)
   const lessonCtx = findLessonContext(id)
   const lessonTrackStyle = trackStyle(lessonCtx?.track.key || 'beginner')
 
   useEffect(() => {
-    if (!hasAccess) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    setError(null)
-    setData(null)
+    if (!hasAccess) return
+
     axios
       .get(`/api/lessons/${id}`)
       .then(res => {

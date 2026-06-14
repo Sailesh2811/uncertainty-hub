@@ -11,7 +11,7 @@ const TABS = [
   { label: 'Research Papers', path: '/papers', disabled: true },
 ]
 
-export function resolveHeaderState(pathname) {
+function resolveHeaderState(pathname) {
   const parts = pathname.split('/').filter(Boolean)
 
   if (pathname === '/') {
@@ -138,7 +138,7 @@ export default function Header({
           {user ? (
             <UserMenu user={user} onSignOut={onSignOut} />
           ) : (
-            <button className="app-topbar-sign-in" disabled style={{ cursor: 'not-allowed' }}>
+            <button className="app-topbar-sign-in" onClick={onSignInClick}>
               Sign in
             </button>
           )}
@@ -147,3 +147,6 @@ export default function Header({
     </header>
   )
 }
+
+Header.resolveHeaderState = resolveHeaderState
+
