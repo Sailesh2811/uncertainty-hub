@@ -426,16 +426,6 @@ export default function Sidebar({
           </>
         )}
       </div>
-
-      {/* Sidebar Footer (only if expanded) */}
-      {!isCollapsed && (
-        <div className="app-sidebar-footer">
-          <p className="app-sidebar-footer-title">Uncertainty Hub</p>
-          <p className="app-sidebar-footer-copy">
-            Navigation stays fixed while lesson content scrolls independently.
-          </p>
-        </div>
-      )}
     </div>
   )
 }
