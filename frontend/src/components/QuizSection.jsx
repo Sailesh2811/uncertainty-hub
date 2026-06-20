@@ -1,13 +1,11 @@
 import { CheckCircle, Circle, RotateCcw, Trophy, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import {
-  isQuantumFormulaLike,
   normalizeQuantumText,
-  splitLeadingTextFromFormula,
 } from '../lib/quantumText.js'
 import { submitQuizDB } from '../lib/progress.js'
 import { getUser } from '../lib/auth.js'
-import MathText from './MathText'
+import { MathContent } from './RichMathText'
 
 const LETTER = (i) => String.fromCharCode(65 + i)
 
@@ -20,17 +18,7 @@ function optionClassName({ isSelected, isSubmitted, isCorrectOption, isWrongSele
 
 function renderQuizText(value) {
   const normalized = normalizeQuantumText(value)
-  const inline = splitLeadingTextFromFormula(normalized)
-
-  if (inline) {
-    return <>{inline.prefix} <MathText value={inline.formula} /></>
-  }
-
-  if (isQuantumFormulaLike(normalized)) {
-    return <MathText value={normalized} />
-  }
-
-  return normalized
+  return <MathContent>{normalized}</MathContent>
 }
 
 function statusBadgeClass(submitted, isCorrect, isWrong, answered) {

@@ -1,4 +1,6 @@
 import { useState, useRef } from 'react'
+import MathText from '../MathText.jsx'
+import RichMathText from '../RichMathText.jsx'
 
 const COLLAPSE_DELAY_MS = 620
 
@@ -36,7 +38,7 @@ function ProbabilityBar({ label, prob, color, isResult, dimmed }) {
         color: isResult ? color.text : 'var(--text-secondary)',
         transition: 'color 0.3s',
       }}>
-        {label}
+        <MathText value={label} />
       </div>
     </div>
   )
@@ -124,11 +126,11 @@ export default function MeasurementExplorer() {
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>Collapse Demonstrator</p>
         <h3 className="section-title">Quantum Measurement</h3>
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           Before measurement the qubit is in superposition: (|0⟩ + |1⟩)/√2, equally likely to be 0 or 1.
           Measurement <strong style={{ color: 'var(--text-primary)' }}>collapses</strong> this to one definite classical outcome.
           Try pressing Measure many times and watch the statistics converge to 50%.
-        </p>
+        </RichMathText>
       </div>
 
       {/* ── State setup info ── */}
@@ -148,7 +150,7 @@ export default function MeasurementExplorer() {
               background: 'rgba(148,163,184,0.12)', border: '1.5px solid var(--border)',
               color: 'var(--text-secondary)', fontSize: 11, fontWeight: 600,
             }}>
-              |0⟩<span style={{ fontSize: 9, opacity: 0.7 }}>start</span>
+              <MathText value="|0⟩" /><span style={{ fontSize: 9, opacity: 0.7 }}>start</span>
             </span>
             <span style={{ color: 'var(--border)', fontSize: 18 }}>──</span>
             <span style={{
@@ -174,12 +176,10 @@ export default function MeasurementExplorer() {
           <p style={{ margin: 0, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: 5 }}>
             State after H gate
           </p>
-          <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>
-            (|0⟩ + |1⟩) / √2
-          </p>
-          <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+          <MathText value="(|0⟩ + |1⟩) / √2" block className="font-mono" />
+          <RichMathText as="p" style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
             50% |0⟩ · 50% |1⟩
-          </p>
+          </RichMathText>
         </div>
       </div>
 
@@ -221,7 +221,7 @@ export default function MeasurementExplorer() {
           </div>
           {collapsed !== null ? (
             <p className="result-anim" style={{ margin: '10px 0 0', fontSize: 13, fontWeight: 700, textAlign: 'center', color: collapsed === '0' ? 'rgb(147,197,253)' : 'rgb(252,165,165)' }}>
-              Collapsed to |{collapsed}⟩
+              Collapsed to <MathText value={`|${collapsed}⟩`} />
             </p>
           ) : (
             <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>
@@ -287,7 +287,7 @@ export default function MeasurementExplorer() {
               textAlign: 'center',
             }}>
               <p style={{ margin: 0, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgb(147,197,253)', marginBottom: 5 }}>
-                |0⟩ outcomes
+                <MathText value="|0⟩" /> outcomes
               </p>
               <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 20, fontWeight: 800, color: 'rgb(147,197,253)' }}>
                 {count0}
@@ -303,7 +303,7 @@ export default function MeasurementExplorer() {
               textAlign: 'center',
             }}>
               <p style={{ margin: 0, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgb(252,165,165)', marginBottom: 5 }}>
-                |1⟩ outcomes
+                <MathText value="|1⟩" /> outcomes
               </p>
               <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 20, fontWeight: 800, color: 'rgb(252,165,165)' }}>
                 {count1}
