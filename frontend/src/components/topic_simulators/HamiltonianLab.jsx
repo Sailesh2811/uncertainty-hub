@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import BlochSphere from '../BlochSphere'
+import RichMathText from '../RichMathText.jsx'
 
 // Single-qubit time evolution under H = X + Z.
 // Exact: e^{-iHt} = cos(ωt) I − i sin(ωt) H/ω,  ω = √2.
@@ -61,11 +62,11 @@ export default function HamiltonianLab() {
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
         <h3 className="section-title">Hamiltonian Time Evolution</h3>
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           A qubit starting in |0⟩ evolves under H = X + Z. Slide time t to watch the state precess on the
           Bloch sphere, and change the number of Trotter steps to see how the digital approximation
           converges to the exact evolution.
-        </p>
+        </RichMathText>
       </div>
 
       <div className="soft-panel p-4 md:p-5">

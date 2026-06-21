@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { statevectorEntries, fmtComplex } from '../../lib/quantum/analysis.js'
+import MathText from '../MathText.jsx'
 
 const VIEWS = [
   { key: 'amplitude', label: 'Amplitude' },
@@ -70,7 +71,7 @@ export default function StatevectorPanel({ amplitudes = {} }) {
                       style={{ background: phaseColor(entry.phaseDeg) }}
                     />
                   )}
-                  <span className="text-sm font-bold text-text-primary">|{entry.label}⟩</span>
+                  <span className="text-sm font-bold text-text-primary"><MathText value={`|${entry.label}⟩`} /></span>
                 </div>
                 <div className="relative text-right">
                   <span className="text-sm font-bold text-text-primary tabular-nums">{text}</span>

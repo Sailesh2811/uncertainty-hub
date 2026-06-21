@@ -57,9 +57,9 @@ export default function MathText({
   const html = useMemo(() => {
     if (!latex) return ''
 
-    try {
-      return katex.renderToString(latex, {
-        displayMode: block,
+        try {
+          return katex.renderToString(latex, {
+            displayMode: block,
         throwOnError: false,
         strict: false,
         trust: true,
@@ -68,7 +68,7 @@ export default function MathText({
     } catch {
       return ''
     }
-  }, [latex, block])
+      }, [latex, block])
 
   if (!latex) return null
 
@@ -80,10 +80,16 @@ export default function MathText({
     )
   }
 
+  const mathClassName = [
+    'math-text',
+    block ? 'math-text-block' : 'math-text-inline',
+    className,
+  ].filter(Boolean).join(' ')
+
   if (block) {
     return (
       <div
-        className={className}
+        className={mathClassName}
         style={style}
         dangerouslySetInnerHTML={{ __html: html }}
       />
@@ -92,7 +98,7 @@ export default function MathText({
 
   return (
     <span
-      className={className}
+      className={mathClassName}
       style={style}
       dangerouslySetInnerHTML={{ __html: html }}
     />

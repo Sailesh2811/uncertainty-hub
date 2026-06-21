@@ -28,12 +28,15 @@ const LATEX_REPLACEMENTS = [
   ['₂', '_2'],
   ['₃', '_3'],
   ['∏', '\\prod'],
+  ['∑', '\\sum'],
   ['⟨', '\\langle'],
   ['âŸ¨', '\\langle'],
   ['⟩', '\\rangle'],
   ['âŸ©', '\\rangle'],
   ['â‚€', '_0'],
   ['â‚', '_1'],
+  ['₀', '_0'],
+  ['₁', '_1'],
   ['²', '^2'],
   ['Â²', '^2'],
   ['α', '\\alpha'],
@@ -67,6 +70,10 @@ const LATEX_REPLACEMENTS = [
   ['∇', '\\nabla'],
   ['≤', '\\le'],
   ['≥', '\\ge'],
+  ['⌊', '\\lfloor '],
+  ['⌋', '\\rfloor '],
+  ['⌈', '\\lceil '],
+  ['⌉', '\\rceil '],
 ]
 
 function convertMatrices(text) {
@@ -82,6 +89,18 @@ function convertSimpleFractions(text) {
     /(\\[a-zA-Z]+|[A-Za-z0-9]+)\s*\/\s*([A-Za-z0-9]+)/g,
     (_, top, bottom) => `\\frac{${top}}{${bottom}}`,
   )
+}
+
+function convertRadicalFractions(text) {
+  return text
+    .replace(
+      /\(([^()]*)\)\s*\/\s*\\sqrt\{([^{}]+)\}/g,
+      (_, numerator, radicand) => `\\frac{${numerator.trim()}}{\\sqrt{${radicand}}}`,
+    )
+    .replace(
+      /(\\ket\{[^{}]+\}|\\[a-zA-Z]+|[A-Za-z0-9]+)\s*\/\s*\\sqrt\{([^{}]+)\}/g,
+      (_, numerator, radicand) => `\\frac{${numerator}}{\\sqrt{${radicand}}}`,
+    )
 }
 
 export function normalizeToLatex(value) {
@@ -111,11 +130,12 @@ export function normalizeToLatex(value) {
   text = text.replace(/(^|[^\\A-Za-z])sin\s*\(/g, '$1\\sin(')
   text = text.replace(/(^|[^\\A-Za-z])tan\s*\(/g, '$1\\tan(')
 
+  text = text.replace(/\\sqrt\s*([A-Za-z0-9.]+)/g, '\\sqrt{$1}')
+  text = convertRadicalFractions(text)
   text = convertSimpleFractions(text)
 
   text = text.replace(/\\Phi\s*([+-])/g, '\\Phi^{$1}')
   text = text.replace(/\\Psi\s*([+-])/g, '\\Psi^{$1}')
-  text = text.replace(/\\sqrt\s*([A-Za-z0-9]+)/g, '\\sqrt{$1}')
   text = text.replace(/\\to\s+([A-Za-z][A-Za-z\s-]*)$/g, (_, label) => `\\to \\text{${label.trim()}}`)
 
   return text.trim()

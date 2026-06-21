@@ -6610,3 +6610,57 @@ h6,
   font-weight: 500;
   color: var(--text-primary);
 }
+
+/* Shared math rendering across lessons, quizzes, labs, and visualizers. */
+.math-text-inline {
+  display: inline;
+  white-space: nowrap;
+}
+
+.math-text-inline > .katex {
+  font-size: 1em;
+}
+
+.math-text-block {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.math-text-block > .katex-display {
+  margin: 0.3em 0;
+  text-align: left;
+}
+/* Circuit Sandbox layout breathing room */
+.sandbox-page {
+  width: 100%;
+}
+
+.sandbox-hero {
+  max-width: 980px;
+}
+
+.sandbox-main-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sandbox-viz-section {
+  margin-top: 28px;
+}
+
+@media (max-width: 1279px) {
+  .sandbox-page {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .sandbox-main-stack {
+    gap: 20px;
+  }
+
+  .sandbox-viz-section {
+    margin-top: 22px;
+  }
+}
