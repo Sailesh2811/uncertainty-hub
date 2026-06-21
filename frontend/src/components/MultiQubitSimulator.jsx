@@ -7,6 +7,7 @@ import { useState, useRef } from 'react'
 import axios from 'axios'
 import { Play, Loader2, RotateCcw, Trash2, Zap, Info } from 'lucide-react'
 import ProbabilityChart from './ProbabilityChart'
+import RichMathText from './RichMathText.jsx'
 
 // ─── Gate catalog ────────────────────────────────────────────
 const GATE_DEFS = {
@@ -146,7 +147,7 @@ function PaletteTile({ gateId, disabled, onDragStart, onClick }) {
       onClick={() => !disabled && onClick?.(gateId)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      title={disabled ? 'Circuit full' : def.tip}
+      title={disabled ? 'Circuit full' : undefined}
       style={{
         width: 62,
         height: 64,
@@ -167,12 +168,37 @@ function PaletteTile({ gateId, disabled, onDragStart, onClick }) {
         opacity: disabled ? 0.35 : 1,
         transition: 'border-color 0.15s, opacity 0.15s',
         flexShrink: 0,
+        position: 'relative',
       }}
     >
       {def.label}
       <span style={{ fontSize: 9, fontFamily: 'sans-serif', fontWeight: 600, opacity: 0.7, letterSpacing: '0.02em' }}>
         {def.fullName.split(' ')[0]}
       </span>
+      {hovered && !disabled && (
+        <RichMathText
+          as="div"
+          value={def.tip}
+          style={{
+            position: 'absolute',
+            left: 0,
+            bottom: 'calc(100% + 8px)',
+            width: 220,
+            zIndex: 50,
+            padding: '9px 11px',
+            borderRadius: 10,
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            boxShadow: '0 12px 28px rgba(0,0,0,0.45)',
+            color: 'var(--text-secondary)',
+            fontFamily: 'var(--font-sans)',
+            fontSize: 12,
+            fontWeight: 500,
+            lineHeight: 1.5,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -734,7 +760,7 @@ export default function MultiQubitSimulator({ simulation }) {
           </p>
           <ul style={{ margin: 0, padding: '0 0 0 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
             {simulation.try_this.map((tip, i) => (
-              <li key={i} style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{tip}</li>
+              <RichMathText as="li" key={i} value={tip} style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }} />
             ))}
           </ul>
         </div>

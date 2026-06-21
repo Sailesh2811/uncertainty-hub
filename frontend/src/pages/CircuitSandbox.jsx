@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Sparkles, Wand2, Undo2, Redo2, Plus, Minus, Trash2, Zap,
-  PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react'
 import {
   emptyCircuit, placeNewGate, moveGate as moveGateModel, removeGate, updateGate,
@@ -37,7 +36,6 @@ export default function CircuitSandbox() {
   const [past, setPast] = useState([])
   const [future, setFuture] = useState([])
   const [selectedId, setSelectedId] = useState(null)
-  const [paletteOpen, setPaletteOpen] = useState(true)
 
   const commit = useCallback((next) => {
     setPast(p => [...p.slice(-49), circuit])
@@ -162,8 +160,8 @@ export default function CircuitSandbox() {
   const handleExport = (code, sdk) => navigate('/compiler', { state: { code, sdk } })
 
   return (
-    <div className="max-w-440 mx-auto pb-16 px-6">
-      <div className="border-b border-border pb-4 mt-5 mb-4">
+    <div className="sandbox-page sandbox-lock-layout max-w-[1520px] mx-auto px-4 md:px-8 pt-7 pb-6">
+      <div className="sandbox-hero border-b border-border/70 pb-6 mb-7">
         <span className="text-xs font-bold uppercase tracking-wider text-accent flex items-center gap-1.5 mb-2">
           <Sparkles size={13} /> Developer Playground
         </span>
@@ -178,24 +176,10 @@ export default function CircuitSandbox() {
         </p>
       </div>
 
-      <div
-        className={`grid grid-cols-1 gap-5 items-start transition-[grid-template-columns] duration-200 ${paletteOpen
-            ? 'lg:grid-cols-[300px_minmax(0,1fr)]'
-            : 'lg:grid-cols-[56px_minmax(0,1fr)]'
-          }`}
-      >
-        {paletteOpen ? (
-          <aside className="soft-panel p-5 flex flex-col lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] overflow-y-auto">
-            <div className="flex items-center justify-between mb-1">
+      <div className="grid grid-cols-1 gap-7 items-start xl:grid-cols-[280px_minmax(0,1fr)]">
+          <aside className="soft-panel p-4 flex flex-col">
+            <div className="mb-1">
               <h3 className="font-bold text-text-primary text-base">Gate Palette</h3>
-
-              <button
-                onClick={() => setPaletteOpen(false)}
-                title="Collapse palette"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-text-muted hover:bg-surface-muted hover:text-text-secondary transition-colors"
-              >
-                <PanelLeftClose size={15} />
-              </button>
             </div>
 
             <p className="text-xs text-text-muted mb-4 leading-relaxed">
@@ -214,24 +198,9 @@ export default function CircuitSandbox() {
               </p>
             </div>
           </aside>
-        ) : (
-          <aside className="soft-panel p-2 flex lg:flex-col items-center gap-2 lg:sticky lg:top-24">
-            <button
-              onClick={() => setPaletteOpen(true)}
-              title="Show gate palette"
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-accent hover:bg-accent/10 transition-colors"
-            >
-              <PanelLeftOpen size={18} />
-            </button>
-
-            <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted lg:[writing-mode:vertical-rl] lg:rotate-180">
-              Palette
-            </span>
-          </aside>
-        )}
 
         <section className="min-w-0">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="sandbox-main-stack">
             <StatsPanel circuit={circuit} sim={sim} />
 
             <div className="soft-panel p-4">
@@ -245,16 +214,16 @@ export default function CircuitSandbox() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-1 bg-surface-soft p-1 rounded-xl border border-border">
-                  <span className="text-xs font-semibold text-text-muted px-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+                <div className="flex h-10 min-w-[150px] shrink-0 items-center justify-between gap-1 whitespace-nowrap bg-surface-soft p-1 rounded-xl border border-border">
+                  <span className="text-xs font-semibold text-text-muted px-3">
                     Qubits
                   </span>
 
                   <button
                     onClick={() => changeQubits(-1)}
                     disabled={circuit.numQubits <= 1}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-muted disabled:opacity-30 transition-colors"
+                    className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-muted disabled:opacity-30 transition-colors"
                   >
                     <Minus size={14} />
                   </button>
@@ -266,18 +235,18 @@ export default function CircuitSandbox() {
                   <button
                     onClick={() => changeQubits(1)}
                     disabled={circuit.numQubits >= 6}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-muted disabled:opacity-30 transition-colors"
+                    className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-muted disabled:opacity-30 transition-colors"
                   >
                     <Plus size={14} />
                   </button>
                 </div>
 
-                <div className="flex items-center gap-1 bg-surface-soft p-1 rounded-xl border border-border">
+                <div className="flex h-10 min-w-[220px] shrink-0 items-center gap-1 whitespace-nowrap bg-surface-soft p-1 rounded-xl border border-border">
                   <button
                     onClick={undo}
                     disabled={!past.length}
                     title={`Undo (Ctrl+Z) — ${past.length} step${past.length === 1 ? '' : 's'}`}
-                    className="h-9 px-3 rounded-lg flex items-center gap-2 text-sm font-semibold text-text-secondary hover:bg-surface-muted disabled:opacity-30 transition-colors"
+                    className="h-8 flex-1 px-[18px] rounded-lg flex items-center justify-center gap-2 whitespace-nowrap text-sm font-semibold text-text-secondary hover:bg-surface-muted disabled:opacity-30 transition-colors"
                   >
                     <Undo2 size={15} />
                     Undo
@@ -287,7 +256,7 @@ export default function CircuitSandbox() {
                     onClick={redo}
                     disabled={!future.length}
                     title={`Redo (Ctrl+Y) — ${future.length} step${future.length === 1 ? '' : 's'}`}
-                    className="h-9 px-3 rounded-lg flex items-center gap-2 text-sm font-semibold text-text-secondary hover:bg-surface-muted disabled:opacity-30 transition-colors"
+                    className="h-8 flex-1 px-[18px] rounded-lg flex items-center justify-center gap-2 whitespace-nowrap text-sm font-semibold text-text-secondary hover:bg-surface-muted disabled:opacity-30 transition-colors"
                   >
                     <Redo2 size={15} />
                     Redo
@@ -300,7 +269,7 @@ export default function CircuitSandbox() {
 
                 <button
                   onClick={handleAutoArrange}
-                  className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
+                  className="flex h-10 min-w-[160px] shrink-0 items-center justify-center gap-2 whitespace-nowrap px-5 text-sm font-semibold rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
                 >
                   <Wand2 size={14} />
                   Auto Arrange
@@ -309,7 +278,7 @@ export default function CircuitSandbox() {
                 <button
                   onClick={handleOptimize}
                   title="Cancel inverse pairs & merge rotations"
-                  className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
+                  className="flex h-10 min-w-[130px] shrink-0 items-center justify-center gap-2 whitespace-nowrap px-5 text-sm font-semibold rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
                 >
                   <Zap size={14} />
                   Optimize
@@ -318,7 +287,7 @@ export default function CircuitSandbox() {
                 <button
                   onClick={handleClear}
                   title="Clear circuit"
-                  className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-danger/10 hover:text-danger transition-all"
+                  className="flex h-10 min-w-[100px] shrink-0 items-center justify-center gap-2 whitespace-nowrap px-5 text-sm font-semibold rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-danger/10 hover:text-danger transition-all"
                 >
                   <Trash2 size={14} />
                   Clear
@@ -350,7 +319,7 @@ export default function CircuitSandbox() {
             <ValidationPanel circuit={circuit} sim={sim} />
           </div>
 
-          <div style={{ marginTop: 14 }}>
+          <div className="sandbox-viz-section">
             <VizDock circuit={circuit} sim={sim} onExport={handleExport} />
           </div>
         </section>

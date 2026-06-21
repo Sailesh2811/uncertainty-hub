@@ -13,6 +13,7 @@ import { markVisited, markLessonDB } from '../lib/progress.js'
 import { getUser, signIn } from '../lib/auth.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
+import RichMathText from '../components/RichMathText.jsx'
 
 function WorkflowDiagram({ workflow }) {
   if (!workflow?.steps?.length) return null
@@ -46,7 +47,7 @@ function WorkflowDiagram({ workflow }) {
                   <div className="workflow-step-number">{step.number}</div>
                   <p className="workflow-step-title">{step.title}</p>
                 </div>
-                <p className="workflow-step-description">{step.description}</p>
+                <RichMathText as="p" value={step.description} className="workflow-step-description" />
               </div>
               {index < steps.length - 1 && (
                 <ArrowRight size={20} className="workflow-step-arrow" />
@@ -334,7 +335,7 @@ export default function Lesson() {
               {isResearch ? 'Research Track' : 'Quantum Lesson'}
             </div>
             <h1 className="lesson-page-title">{data.title}</h1>
-            <p className="lesson-page-summary">{summary}</p>
+            <RichMathText as="p" value={summary} className="lesson-page-summary" />
             {data?.image && (
               <div className="lesson-image-wrapper">
                 <img src={data.image} alt={data.title} />

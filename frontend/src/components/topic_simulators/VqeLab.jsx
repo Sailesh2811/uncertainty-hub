@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Play, RotateCcw } from 'lucide-react'
+import RichMathText from '../RichMathText.jsx'
+import MathText from '../MathText.jsx'
 
 // VQE on a single-qubit Hamiltonian H = a·Z + b·X.
 // Ansatz |ψ(θ)⟩ = Ry(θ)|0⟩  →  E(θ) = a·cos θ + b·sin θ
@@ -57,14 +59,14 @@ export default function VqeLab() {
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
         <h3 className="section-title">VQE Energy Minimization</h3>
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           Tune the ansatz angle θ to minimize the energy ⟨ψ(θ)|H|ψ(θ)⟩ of the Hamiltonian
           H = Z + 0.6·X, or let the classical optimizer descend to the ground state for you.
-        </p>
+        </RichMathText>
       </div>
 
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 12 }}>Energy landscape E(θ)</p>
+        <p className="section-eyebrow" style={{ marginBottom: 12 }}>Energy landscape <MathText value="E(\\theta)" /></p>
         <svg viewBox={`0 0 ${W} ${Hgt}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
           {/* ground line */}
           <line x1={PAD} y1={yPix(GROUND)} x2={W - PAD} y2={yPix(GROUND)} stroke="var(--accent)" strokeWidth="1.4" strokeDasharray="5 4" opacity="0.7" />
@@ -119,7 +121,7 @@ export default function VqeLab() {
 
       <div className="section-grid" data-columns="2">
         <div className="value-card" style={{ textAlign: 'center' }}>
-          <span className="value-label">Current energy E(θ)</span>
+          <span className="value-label">Current energy <MathText value="E(\\theta)" /></span>
           <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 800, color: 'var(--text-primary)' }}>{e.toFixed(4)}</p>
         </div>
         <div className="value-card" style={{ textAlign: 'center' }}>

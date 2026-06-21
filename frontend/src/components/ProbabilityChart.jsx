@@ -1,6 +1,7 @@
 /**
  * ProbabilityChart - animated horizontal bar chart for measurement outcomes.
  */
+import MathText from './MathText.jsx'
 
 const STATE_COLORS = ['#14B8A6', '#3B82F6', '#FB923C', '#A855F7', '#0D9488', '#EA580C']
 
@@ -29,7 +30,7 @@ export default function ProbabilityChart({ probabilities = {}, counts = {}, shot
                 className="font-mono text-sm font-bold px-2 py-0.5 rounded"
                 style={{ background: 'var(--surface-soft)', color, border: '1px solid var(--border)' }}
               >
-                {`|${state}>`}
+                <MathText value={`|${state}⟩`} />
               </span>
               <div className="flex items-center gap-3">
                 <span className="text-xs" style={{ color: 'var(--text-muted)' }}>

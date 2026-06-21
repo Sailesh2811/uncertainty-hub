@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import BlochSphere from '../BlochSphere'
+import MathText from '../MathText.jsx'
+import RichMathText from '../RichMathText.jsx'
 
 const INPUT_STATES = {
   '|0>': {
@@ -112,7 +114,7 @@ function ProbabilityPair({ label, positiveLabel, negativeLabel, values, tone = '
         <div key={item.key} style={{ marginBottom: item.key === negativeLabel ? 0 : 12 }}>
           <div className="flex items-center justify-between gap-3 mb-2">
             <span className="font-mono" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
-              {item.key}
+              <MathText value={item.key} />
             </span>
             <span className="font-mono" style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
               {(item.value * 100).toFixed(1)}%
@@ -220,13 +222,13 @@ export default function NoiseModelExplorer() {
                     cursor: 'pointer',
                   }}
                 >
-                  {state.label}
+                  <MathText value={state.label} />
                 </button>
               )
             })}
           </div>
           <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
-            {INPUT_STATES[selectedState].description}
+            <RichMathText value={INPUT_STATES[selectedState].description} />
           </p>
         </div>
 
@@ -273,7 +275,7 @@ export default function NoiseModelExplorer() {
             />
           </label>
           <p style={{ margin: '12px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
-            {noise.summary}
+            <RichMathText value={noise.summary} />
           </p>
         </div>
       </div>

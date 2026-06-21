@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { GATE_DEFS } from '../../lib/quantum/gates.js'
 import { gateDisplayMatrix } from '../../lib/quantum/analysis.js'
+import MathText from '../MathText.jsx'
 
 // 2×2 operator matrix for the selected gate, bracketed like linear algebra.
 function MatrixView({ gate }) {
@@ -24,7 +25,7 @@ function QubitSelect({ value, exclude, numQubits, onChange }) {
     <select
       value={value}
       onChange={e => onChange(Number(e.target.value))}
-      className="text-xs rounded-lg border border-border bg-bg-card text-text-primary px-2 py-1.5 focus:border-accent outline-none"
+      className="text-xs rounded-lg border border-border bg-[#0C0C0F] text-text-primary px-2 py-1.5 focus:border-accent outline-none"
     >
       {Array.from({ length: numQubits }).map((_, i) => (
         <option key={i} value={i} disabled={exclude.includes(i)}>q{i}</option>
@@ -95,7 +96,7 @@ export default function GateInspector({ circuit, gate, onSetControl, onSetTarget
         {def.param && (
           <div className="flex items-center gap-2">
             <span className="text-xs text-text-secondary font-semibold whitespace-nowrap">
-              θ = {(gate.params[0] / Math.PI).toFixed(2)}π
+              <MathText value={`\\theta = ${(gate.params[0] / Math.PI).toFixed(2)}\\pi`} />
             </span>
             <input
               type="range"

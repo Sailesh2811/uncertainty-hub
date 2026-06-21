@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import MathText from '../MathText.jsx'
+import RichMathText from '../RichMathText.jsx'
 
 // Q-sphere: every populated basis state is a point placed by Hamming weight
 // (|00..0> at the top pole, |11..1> at the bottom). Dot size ∝ probability,
@@ -145,10 +147,10 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
       {/* Rich hover tooltip */}
       {hover && (
         <div
-          className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-full -mt-2 rounded-lg border border-border bg-bg-card shadow-xl px-3 py-2 whitespace-nowrap"
+          className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-full -mt-2 rounded-lg border border-border bg-[#0C0C0F] shadow-xl px-3 py-2 whitespace-nowrap"
           style={{ left: `${(hover.p.x / SIZE) * 100}%`, top: `${(hover.p.y / SIZE) * 100}%` }}
         >
-          <div className="font-mono text-sm font-bold text-text-primary mb-1">|{hover.label}⟩</div>
+          <div className="font-mono text-sm font-bold text-text-primary mb-1"><MathText value={`|${hover.label}⟩`} /></div>
           <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-[11px] font-mono">
             <dt className="text-text-muted">Probability</dt>
             <dd className="text-text-secondary text-right">{(hover.prob * 100).toFixed(1)}%</dd>
@@ -160,10 +162,10 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
         </div>
       )}
       </div>
-      <p className="text-[11px] text-text-muted mt-2 text-center max-w-[300px]">
+      <RichMathText as="p" className="text-[11px] text-text-muted mt-2 text-center max-w-[300px]">
         Dot <span className="text-text-secondary font-semibold">size</span> = probability,
         {' '}<span className="text-text-secondary font-semibold">color</span> = phase. Top pole |0…0⟩, bottom |1…1⟩. Drag to rotate.
-      </p>
+      </RichMathText>
     </div>
   )
 }

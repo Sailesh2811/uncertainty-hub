@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RichMathText from '../RichMathText.jsx'
 
 // Discrete-time quantum walk on a line with a Hadamard coin.
 // State: complex amplitudes over (position, coin ∈ {0,1}).
@@ -71,11 +72,11 @@ export default function QuantumWalkLab() {
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
         <h3 className="section-title">Quantum Walk on a Line</h3>
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           A Hadamard-coin walker explores positions in superposition. Interference pushes probability toward
           two ballistic peaks at the edges — spreading ∝ N — instead of the slow √N bell-curve of a classical
           random walk. Slide the number of steps to compare.
-        </p>
+        </RichMathText>
       </div>
 
       <div className="soft-panel p-4 md:p-5">
