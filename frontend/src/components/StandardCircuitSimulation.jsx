@@ -5,6 +5,7 @@ import BlochSphere from './BlochSphere'
 import CircuitComposer from './CircuitComposer'
 import CircuitRenderer from './CircuitRenderer'
 import MathText from './MathText'
+import RichMathText from './RichMathText.jsx'
 import ProbabilityChart from './ProbabilityChart'
 import { resolveSingleQubitBlochState } from '../lib/blochSphere.js'
 import { isQuantumFormulaLike, normalizeQuantumText } from '../lib/quantumText.js'
@@ -110,7 +111,7 @@ function AmplitudeGrid({ amplitudes }) {
     <div className="section-grid" data-columns="2">
       {entries.map(([state, amplitude]) => (
         <div key={state} className="value-card">
-          <span className="value-label">{`|${state}> amplitude`}</span>
+          <span className="value-label"><MathText value={`|${state}⟩`} /> amplitude</span>
           <p
             className="font-mono"
             style={{ margin: 0, fontSize: 17, fontWeight: 600, color: 'var(--text-primary)' }}
@@ -386,7 +387,7 @@ export default function StandardCircuitSimulation({ simulation, theory }) {
             <span className="value-label">Try these experiments</span>
             <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
               {simulation.try_this.map((tip, index) => (
-                <li key={index}>{tip}</li>
+                <RichMathText as="li" key={index} value={tip} />
               ))}
             </ul>
           </div>

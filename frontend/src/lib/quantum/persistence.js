@@ -31,6 +31,15 @@ function fromPortable(p) {
   return { numQubits, inits, gates }
 }
 
+// Portable form is the `qcircuit.json@1` interchange contract used by the
+// notebook: it embeds a circuit inline without ids so it stays self-contained.
+export function circuitToPortable(circuit) {
+  return toPortable(circuit)
+}
+export function portableToCircuit(portable) {
+  return fromPortable(portable)
+}
+
 // ── JSON file import/export ───────────────────────────────────────────────────
 
 export function circuitToJSON(circuit) {

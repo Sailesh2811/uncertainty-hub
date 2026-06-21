@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { PALETTE_GROUPS, GATE_DEFS, gateColor } from '../../lib/quantum/gates.js'
 import { gateDisplayMatrix } from '../../lib/quantum/analysis.js'
+import RichMathText from '../RichMathText.jsx'
 
 // Floating info card shown on hover: name, matrix, purpose, example.
 function GateTooltip({ type, anchor }) {
@@ -11,14 +11,14 @@ function GateTooltip({ type, anchor }) {
   const top = Math.min(anchor.top, window.innerHeight - 230)
   return (
     <div
-      className="fixed z-50 w-60 rounded-xl border border-border bg-bg-card shadow-2xl p-3.5 pointer-events-none"
+      className="fixed z-50 w-60 rounded-xl border border-border bg-[#0C0C0F] shadow-2xl p-3.5 pointer-events-none"
       style={{ left: anchor.right + 12, top }}
     >
       <div className="flex items-center justify-between mb-1.5">
         <span className="font-bold text-text-primary text-sm">{def.label}</span>
         <span className="font-mono text-[11px] text-text-muted">{def.type}</span>
       </div>
-      <p className="text-xs text-text-secondary leading-snug mb-2.5">{def.purpose}</p>
+      <RichMathText as="p" value={def.purpose} className="text-xs text-text-secondary leading-snug mb-2.5" />
       {matrix && (
         <div className="flex items-center gap-1.5 mb-2.5">
           <span className="text-[22px] leading-none text-text-muted font-light">[</span>
@@ -28,41 +28,27 @@ function GateTooltip({ type, anchor }) {
           <span className="text-[22px] leading-none text-text-muted font-light">]</span>
         </div>
       )}
-      <div className="rounded-lg bg-surface-soft/60 px-2.5 py-1.5 font-mono text-[11px] text-accent">
-        {def.example}
-      </div>
+      <RichMathText as="div" value={def.example} className="rounded-lg bg-surface-soft/60 px-2.5 py-1.5 font-mono text-[11px] text-accent" />
     </div>
   )
 }
 
-// Draggable gate sources, grouped into collapsible categories. Each gate is a
+// Draggable gate sources, grouped into always-visible categories. Each gate is a
 // square tile (its symbol) with a caption, and a hover tooltip explaining it.
 export default function GatePalette({ numQubits, onAppend }) {
-  const [open, setOpen] = useState(() =>
-    Object.fromEntries(PALETTE_GROUPS.map(g => [g.label, true])))
   const [hover, setHover] = useState(null) // { type, anchor }
-
-  const toggle = label => setOpen(o => ({ ...o, [label]: !o[label] }))
 
   return (
     <div className="space-y-2">
       {PALETTE_GROUPS.map(group => (
         <div key={group.label} className="rounded-xl border border-border/60 overflow-hidden">
-          <button
-            onClick={() => toggle(group.label)}
-            className="w-full flex items-center justify-between px-3 py-2 bg-surface-soft/40 hover:bg-surface-muted/50 transition-colors"
-          >
+          <div className="w-full px-3 py-2 bg-surface-soft/40">
             <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
               {group.label}
             </span>
-            <ChevronDown
-              size={14}
-              className={`text-text-muted transition-transform ${open[group.label] ? '' : '-rotate-90'}`}
-            />
-          </button>
+          </div>
 
-          {open[group.label] && (
-            <div className="grid grid-cols-4 gap-2.5 p-3">
+          <div className="grid grid-cols-4 gap-2.5 p-3">
               {group.gates.map(type => {
                 const def = GATE_DEFS[type]
                 const color = gateColor(type)
@@ -90,8 +76,7 @@ export default function GatePalette({ numQubits, onAppend }) {
                   </div>
                 )
               })}
-            </div>
-          )}
+          </div>
         </div>
       ))}
 

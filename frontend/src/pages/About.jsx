@@ -26,7 +26,7 @@ const PILLARS = [
   {
     icon: Globe,
     title: 'Open & Collaborative',
-    description: 'Q Dojo is being built as an open-source ecosystem for learners, contributors, researchers, and future quantum engineers.',
+    description: 'Uncertainty Hub is being built as an open-source ecosystem for learners, contributors, researchers, and future quantum engineers.',
     ...TRACK_COLORS.research,
   },
 ]
@@ -54,7 +54,7 @@ export default function About() {
             Building the Next Generation <br /> of Quantum Education
           </h1>
           <p className="page-hero-description">
-            Q Dojo by Qaulium AI is an open-source learning and research platform designed to bridge the gap between quantum theory and practical engineering.
+            Uncertainty Hub by Qaulium AI is an open-source learning and research platform designed to bridge the gap between quantum theory and practical engineering.
           </p>
           <p className="page-hero-description">
             From foundational concepts to advanced research domains, we provide structured, interactive pathways for students, engineers, and researchers entering the quantum ecosystem.
@@ -78,7 +78,7 @@ export default function About() {
               Quantum computing education is often fragmented — either deeply theoretical or disconnected from real implementation.
             </p>
             <p>
-              We built Q Dojo to create a more practical and research-oriented learning experience:
+              We built Uncertainty Hub to create a more practical and research-oriented learning experience:
             </p>
             <ul>
               <li>Interactive simulations</li>

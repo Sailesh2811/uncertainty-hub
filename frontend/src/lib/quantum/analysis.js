@@ -55,7 +55,7 @@ export function circuitStats(circuit, sim) {
 // ── Validation ───────────────────────────────────────────────────────────────
 // Returns [{ level: 'error' | 'warning' | 'info', message }]
 
-export function validateCircuit(circuit, sim) {
+export function validateCircuit(circuit, _sim) {
   const issues = []
   const gates = circuit.gates
 

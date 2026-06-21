@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import BlochSphere from '../BlochSphere'
+import MathText from '../MathText.jsx'
+import RichMathText from '../RichMathText.jsx'
 import { resolveSingleQubitBlochState } from '../../lib/blochSphere.js'
 
 const STATES = [
@@ -95,7 +97,7 @@ function AmplitudeBar({ label, amplitude, isTarget }) {
         color: isTarget ? 'var(--accent-strong)' : 'var(--text-primary)',
         transition: 'color 0.3s',
       }}>
-        {label}
+        <MathText value={label} />
       </div>
 
       {/* Probability */}
@@ -143,10 +145,10 @@ export default function SuperpositionExplorer() {
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>Concept Explorer</p>
         <h3 className="section-title">Superposition Visualizer</h3>
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           In superposition a qubit simultaneously has a probability amplitude for |0⟩ <em>and</em> |1⟩.
           The bars below show those amplitudes. Select a state to explore the difference.
-        </p>
+        </RichMathText>
       </div>
 
       {/* ── State selector ── */}
@@ -165,7 +167,7 @@ export default function SuperpositionExplorer() {
               transition: 'all 0.15s',
             }}
           >
-            {s.label}
+            <MathText value={s.label} />
           </button>
         ))}
       </div>
@@ -180,12 +182,8 @@ export default function SuperpositionExplorer() {
       }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', justifyContent: 'space-between' }}>
           <div>
-            <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: 20, color: 'var(--text-primary)' }}>
-              {active.equation}
-            </p>
-            <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
-              {active.description}
-            </p>
+            <MathText value={active.equation} block className="font-mono" />
+            <RichMathText as="p" value={active.description} style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.65 }} />
           </div>
           <span style={{
             padding: '5px 12px', borderRadius: 999, fontSize: 11, fontWeight: 700,
@@ -198,9 +196,7 @@ export default function SuperpositionExplorer() {
             {isSuperposed ? '⚛ Superposed' : '◉ Definite'}
           </span>
         </div>
-        <p style={{ margin: '12px 0 0', fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
-          {active.tip}
-        </p>
+        <RichMathText as="p" value={active.tip} style={{ margin: '12px 0 0', fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }} />
       </div>
 
       {/* ── Amplitude bars ── */}
@@ -209,9 +205,9 @@ export default function SuperpositionExplorer() {
         <h3 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
           State vector components
         </h3>
-        <p style={{ margin: '0 0 20px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+        <RichMathText as="p" style={{ margin: '0 0 20px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
           Bar height = amplitude magnitude. Negative phase shown in red. Probability = amplitude².
-        </p>
+        </RichMathText>
 
         <div style={{ display: 'flex', gap: 20, padding: '8px 0', animation: 'fadeSlideIn 0.3s ease' }}>
           <AmplitudeBar label="|0⟩" amplitude={active.alpha} isTarget={false} />
@@ -224,12 +220,12 @@ export default function SuperpositionExplorer() {
             background: 'rgba(var(--accent-rgb),0.06)',
             border: '1px solid rgba(var(--accent-rgb),0.18)',
           }}>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+            <RichMathText as="p" style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
               <strong style={{ color: 'var(--accent-strong)' }}>Key insight:</strong>{' '}
               Both amplitudes are non-zero, meaning the qubit is in <em>both</em> states at once.
               If you measure it right now, you will randomly collapse to either |0⟩ or |1⟩
               with probability equal to each bar&apos;s amplitude squared.
-            </p>
+            </RichMathText>
           </div>
         )}
       </div>
@@ -241,10 +237,10 @@ export default function SuperpositionExplorer() {
           <h3 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
             Geometric state view
           </h3>
-          <p style={{ margin: '0 0 18px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+          <RichMathText as="p" style={{ margin: '0 0 18px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
             Superposition states live on the <em>equator</em> of the Bloch sphere.
             |0⟩ is the north pole, |1⟩ is the south pole.
-          </p>
+          </RichMathText>
           <BlochSphere
             state={blochState}
             sourceLabel={active.label}
@@ -263,14 +259,14 @@ export default function SuperpositionExplorer() {
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>Why phase matters</p>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 200 }}>
-            <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
-              |+⟩ vs |−⟩
+            <p className="font-mono" style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
+              <MathText value="|+⟩" /> vs <MathText value="|−⟩" />
             </p>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+            <RichMathText as="p" style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
               Both have 50%/50% measurement probabilities. But applying H again to |+⟩ returns |0⟩,
               while H on |−⟩ returns |1⟩. The phase difference causes <em>constructive</em> or
               <em> destructive interference</em> — the heart of quantum speedup.
-            </p>
+            </RichMathText>
           </div>
         </div>
       </div>

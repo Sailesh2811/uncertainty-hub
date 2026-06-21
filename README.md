@@ -59,23 +59,23 @@ Each topic includes dedicated interactive simulators. Research topics feature pu
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                     Frontend                         │
+│                     Frontend                        │
 │  React 19 + Vite 8 + MDX + KaTeX + Custom CSS       │
-│                                                      │
-│  Pages:  Home / Lesson / About / 404                 │
-│  Labs:   BlochSphere / CircuitComposer / 6 Research  │
-│  System: theme.js / lessons.js / auth.js / progress  │
+│                                                     │
+│  Pages:  Home / Lesson / About / 404                │
+│  Labs:   BlochSphere / CircuitComposer / 6 Research │
+│  System: theme.js / lessons.js / auth.js / progress │
 └──────────────────────┬──────────────────────────────┘
                        │ /api (proxied)
 ┌──────────────────────▼──────────────────────────────┐
-│                     Backend                          │
-│  FastAPI + Uvicorn                                   │
-│                                                      │
-│  /api/lessons/:id    → JSON content from filesystem  │
-│  /api/simulate       → Qiskit + Stim execution       │
-│  /api/execute        → Python quantum code compiler  │
-│                                                      │
-│  Content: 22 structured JSON files (no database)     │
+│                     Backend                         │
+│  FastAPI + Uvicorn                                  │
+│                                                     │
+│  /api/lessons/:id    → JSON content from filesystem │
+│  /api/simulate       → Qiskit + Stim execution      │
+│  /api/execute        → Python quantum code compiler │
+│                                                     │
+│  Content: 22 structured JSON files (no database)    │
 └─────────────────────────────────────────────────────┘
 ```
 

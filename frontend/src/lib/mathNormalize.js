@@ -28,12 +28,15 @@ const LATEX_REPLACEMENTS = [
   ['₂', '_2'],
   ['₃', '_3'],
   ['∏', '\\prod'],
+  ['∑', '\\sum'],
   ['⟨', '\\langle'],
   ['âŸ¨', '\\langle'],
   ['⟩', '\\rangle'],
   ['âŸ©', '\\rangle'],
   ['â‚€', '_0'],
-  ['â‚', '_1'],
+  ['â‚', '_1'],
+  ['₀', '_0'],
+  ['₁', '_1'],
   ['²', '^2'],
   ['Â²', '^2'],
   ['α', '\\alpha'],
@@ -63,46 +66,77 @@ const LATEX_REPLACEMENTS = [
   ['Â·', '\\cdot'],
   ['θ', '\\theta'],
   ['φ', '\\phi'],
-  ['Φ', '\\Phi'],
-  ['Ψ', '\\Psi'],
-  ['π', '\\pi'],
   ['∂', '\\partial'],
   ['∇', '\\nabla'],
   ['≤', '\\le'],
   ['≥', '\\ge'],
+  ['⌊', '\\lfloor '],
+  ['⌋', '\\rfloor '],
+  ['⌈', '\\lceil '],
+  ['⌉', '\\rceil '],
 ]
+
+function convertMatrices(text) {
+  return text.replace(/\[\s*\[(.*?)\]\s*\]/g, (_, inner) => {
+    const rows = inner.split(/\s*\]\s*,\s*\[\s*/)
+    const latexRows = rows.map(row => row.split(/\s*,\s*/).join(' & '))
+    return `\\begin{bmatrix} ${latexRows.join(' \\\\ ')} \\end{bmatrix}`
+  })
+}
+
+function convertSimpleFractions(text) {
+  return text.replace(
+    /(\\[a-zA-Z]+|[A-Za-z0-9]+)\s*\/\s*([A-Za-z0-9]+)/g,
+    (_, top, bottom) => `\\frac{${top}}{${bottom}}`,
+  )
+}
+
+function convertRadicalFractions(text) {
+  return text
+    .replace(
+      /\(([^()]*)\)\s*\/\s*\\sqrt\{([^{}]+)\}/g,
+      (_, numerator, radicand) => `\\frac{${numerator.trim()}}{\\sqrt{${radicand}}}`,
+    )
+    .replace(
+      /(\\ket\{[^{}]+\}|\\[a-zA-Z]+|[A-Za-z0-9]+)\s*\/\s*\\sqrt\{([^{}]+)\}/g,
+      (_, numerator, radicand) => `\\frac{${numerator}}{\\sqrt{${radicand}}}`,
+    )
+}
 
 export function normalizeToLatex(value) {
   let text = normalizeQuantumText(value)
   if (!text) return ''
 
+  text = text
+    .replaceAll('&#123;', '{')
+    .replaceAll('&#125;', '}')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+
   LATEX_REPLACEMENTS.forEach(([from, to]) => {
-    // Multi-letter commands (e.g. \pi, \otimes, \cdot) need a trailing space so
-    // they don't glue to a following letter and become an undefined control
-    // sequence: "2πi" must become "2\pi i", never "2\pii".
-    // \sqrt is excluded: it has dedicated wrapping below that consumes the
-    // immediately following token, so it must stay glued to its argument.
-    const replacement = /^\\[a-zA-Z]+$/.test(to) && to !== '\\sqrt' ? `${to} ` : to
+    const replacement = /^\\[a-zA-Z]+$/.test(to) && to !== '\\sqrt'
+      ? `${to} `
+      : to
+
     text = text.split(from).join(replacement)
   })
 
-  // Matrices: convert [[a,b], [c,d]] into \begin{bmatrix} ... \end{bmatrix}
-  text = text.replace(/\[\s*\[(.*?)\]\s*\]/g, (match, inner) => {
-    const rows = inner.split(/\s*\]\s*,\s*\[\s*/)
-    const latexRows = rows.map(row => row.split(/\s*,\s*/).join(' & '))
-    return `\\begin{bmatrix} ${latexRows.join(' \\\\ ')} \\end{bmatrix}`
-  })
-
-  // Fractions: convert (A + B) / C into \frac{A}{C}
-  text = text.replace(/\(([^)]+)\)\s*\/\s*([^\s+=\-]+)/g, '\\frac{$1}{$2}')
+  text = convertMatrices(text)
 
   text = text.replace(/\|([^|]+?)\s*\\rangle/g, '\\ket{$1}')
   text = text.replace(/\\langle\s*([^|]+?)\|/g, '\\bra{$1}')
+
+  text = text.replace(/(^|[^\\A-Za-z])cos\s*\(/g, '$1\\cos(')
+  text = text.replace(/(^|[^\\A-Za-z])sin\s*\(/g, '$1\\sin(')
+  text = text.replace(/(^|[^\\A-Za-z])tan\s*\(/g, '$1\\tan(')
+
+  text = text.replace(/\\sqrt\s*([A-Za-z0-9.]+)/g, '\\sqrt{$1}')
+  text = convertRadicalFractions(text)
+  text = convertSimpleFractions(text)
+
   text = text.replace(/\\Phi\s*([+-])/g, '\\Phi^{$1}')
   text = text.replace(/\\Psi\s*([+-])/g, '\\Psi^{$1}')
-  text = text.replace(/\\sqrt\s*([A-Za-z0-9]+)/g, '\\sqrt{$1}')
   text = text.replace(/\\to\s+([A-Za-z][A-Za-z\s-]*)$/g, (_, label) => `\\to \\text{${label.trim()}}`)
-  text = text.replace(/\s+\/\s+/g, ' / ')
 
-  return text
+  return text.trim()
 }

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import MathText from '../MathText.jsx'
+import RichMathText from '../RichMathText.jsx'
 
 const ALL_STATES = ['00', '01', '10', '11']
 
@@ -192,7 +194,7 @@ function AmplitudeChart({ stage, targetState }) {
                   fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 800,
                   color: isTarget ? 'var(--accent-strong)' : 'var(--text-secondary)',
                 }}>
-                  |{state}⟩
+                  <MathText value={`|${state}⟩`} />
                 </div>
                 <div style={{
                   fontSize: 11, fontWeight: 600,
@@ -290,7 +292,7 @@ export default function GroverExplorer() {
               <div key={label} className="value-card" style={{ minWidth: 90, textAlign: 'center' }}>
                 <span className="value-label">{label}</span>
                 <p style={{ margin: 0, fontSize: 17, fontWeight: 800, fontFamily: mono ? 'var(--font-mono)' : 'inherit', color: 'var(--text-primary)' }}>
-                  {value}
+                  {mono ? <MathText value={value} /> : value}
                 </p>
               </div>
             ))}
@@ -318,7 +320,7 @@ export default function GroverExplorer() {
                 transition: 'all 0.15s',
               }}
             >
-              |{s}⟩
+              <MathText value={`|${s}⟩`} />
             </button>
           ))}
         </div>
@@ -349,9 +351,7 @@ export default function GroverExplorer() {
             <h3 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: 'var(--text-primary)' }}>
               {active.title}
             </h3>
-            <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: 600 }}>
-              {active.subtitle}
-            </p>
+            <RichMathText as="p" value={active.subtitle} style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: 600 }} />
           </div>
           <span style={{
             padding: '5px 12px', borderRadius: 999, fontSize: 11, fontWeight: 700,
@@ -359,7 +359,7 @@ export default function GroverExplorer() {
             background: 'rgba(var(--accent-rgb),0.1)', color: 'var(--accent-strong)',
             border: '1px solid rgba(var(--accent-rgb),0.25)',
           }}>
-            Target |{targetState}⟩
+            Target <MathText value={`|${targetState}⟩`} />
           </span>
         </div>
 
@@ -373,14 +373,14 @@ export default function GroverExplorer() {
             background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.3)',
             animation: 'fadeIn 0.3s ease',
           }}>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
+            <RichMathText as="p" style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
               <strong style={{ color: 'rgb(252,165,165)' }}>Oracle mark:</strong>{' '}
-              The amplitude of |{targetState}⟩ flipped from{' '}
+              The amplitude of <MathText value={`|${targetState}⟩`} /> flipped from{' '}
               <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>+0.50</span> to{' '}
               <span style={{ fontFamily: 'var(--font-mono)', color: 'rgb(252,165,165)' }}>−0.50</span>.
               Measurement probabilities are unchanged (0.25 for all), but the sign difference will be
               exploited by the diffusion step.
-            </p>
+            </RichMathText>
           </div>
         )}
 
@@ -391,13 +391,13 @@ export default function GroverExplorer() {
             background: 'rgba(var(--accent-rgb),0.07)', border: '1px solid rgba(var(--accent-rgb),0.25)',
             animation: 'fadeIn 0.3s ease',
           }}>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
+            <RichMathText as="p" style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
               <strong style={{ color: 'var(--accent-strong)' }}>Diffusion rule:</strong>{' '}
               <span style={{ fontFamily: 'var(--font-mono)' }}>a&apos; = 2·mean − a</span>.{' '}
-              The oracle drove |{targetState}⟩ below the mean. Reflecting about the mean sends it far{' '}
+              The oracle drove <MathText value={`|${targetState}⟩`} /> below the mean. Reflecting about the mean sends it far{' '}
               <em>above</em> — amplifying its probability to{' '}
               <strong style={{ color: 'var(--accent-strong)' }}>{successPct}%</strong>.
-            </p>
+            </RichMathText>
           </div>
         )}
       </div>
@@ -422,7 +422,7 @@ export default function GroverExplorer() {
         ].map(({ label, body }) => (
           <div key={label} className="value-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span className="value-label">{label}</span>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>{body}</p>
+            <RichMathText as="p" value={body} style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }} />
           </div>
         ))}
       </div>

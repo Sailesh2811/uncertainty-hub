@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
+import MathText from './MathText.jsx'
 
 const GATE_META = {
   H:       { name: 'Hadamard', bg: 'rgba(139,92,246,0.18)', border: 'rgba(139,92,246,0.65)', text: 'rgb(167,139,250)' },
@@ -389,7 +390,7 @@ export default function CircuitComposer({
               padding: '8px 6px', textAlign: 'center',
             }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 11 }}>
-                {initialState}
+                <MathText value={initialState} />
               </div>
               <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 8, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                 q0
@@ -437,7 +438,7 @@ export default function CircuitComposer({
               padding: '8px 6px', textAlign: 'center',
             }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 11 }}>
-                |ψ⟩
+                <MathText value="|ψ⟩" />
               </div>
               <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 8, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                 out

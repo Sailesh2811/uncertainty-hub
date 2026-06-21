@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { statevectorEntries, fmtComplex } from '../../lib/quantum/analysis.js'
+import MathText from '../MathText.jsx'
 
 const VIEWS = [
   { key: 'amplitude', label: 'Amplitude' },
@@ -25,7 +26,7 @@ function valueFor(entry, view) {
 
 // Full statevector readout: every populated basis state with amplitude,
 // probability, or phase. The bar reflects probability mass either way.
-export default function StatevectorPanel({ amplitudes = {}, numQubits = 1 }) {
+export default function StatevectorPanel({ amplitudes = {} }) {
   const [view, setView] = useState('amplitude')
   const entries = statevectorEntries(amplitudes)
 
@@ -70,7 +71,7 @@ export default function StatevectorPanel({ amplitudes = {}, numQubits = 1 }) {
                       style={{ background: phaseColor(entry.phaseDeg) }}
                     />
                   )}
-                  <span className="text-sm font-bold text-text-primary">|{entry.label}⟩</span>
+                  <span className="text-sm font-bold text-text-primary"><MathText value={`|${entry.label}⟩`} /></span>
                 </div>
                 <div className="relative text-right">
                   <span className="text-sm font-bold text-text-primary tabular-nums">{text}</span>

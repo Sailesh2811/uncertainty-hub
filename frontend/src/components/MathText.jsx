@@ -1,30 +1,13 @@
-import { BlockMath, InlineMath } from 'react-katex'
+import { useMemo } from 'react'
+import katex from 'katex'
 import 'katex/dist/katex.min.css'
 
 import { normalizeQuantumText } from '../lib/quantumText.js'
 import { KATEX_MACROS, normalizeToLatex } from '../lib/mathNormalize.js'
 
 function repairLatex(value) {
-  let text = normalizeToLatex(value)
-
-  if (!text) return ''
-
-  text = text
-    .replaceAll('&#123;', '{')
-    .replaceAll('&#125;', '}')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-
-  text = text.replace(/\\ket\s*([A-Za-z0-9+\-]+)/g, '\\ket{$1}')
-  text = text.replace(/\\bra\s*([A-Za-z0-9+\-]+)/g, '\\bra{$1}')
-
-  text = text.replace(/\\begin\s*bmatrix/g, '\\begin{bmatrix}')
-  text = text.replace(/\\end\s*bmatrix/g, '\\end{bmatrix}')
-
-  text = text.replace(/\|([^|]+?)\s*\\rangle/g, '\\ket{$1}')
-  text = text.replace(/\\langle\s*([^|]+?)\|/g, '\\bra{$1}')
-
-  return text.trim()
+  const text = normalizeToLatex(value)
+  return text ? text.trim() : ''
 }
 
 function readableFallback(value) {
@@ -56,7 +39,6 @@ function readableFallback(value) {
   text = text.replace(/e\^iφ/g, 'eⁱφ')
 
   text = text.replaceAll('{', '').replaceAll('}', '')
-
   text = text.replace(/eⁱφ(?=sin|cos|tan)/g, 'eⁱφ ')
   text = text.replace(/\s+/g, ' ').trim()
 
@@ -70,36 +52,55 @@ export default function MathText({
   style,
   fallbackClassName = '',
 }) {
-  const latex = repairLatex(value)
+  const latex = useMemo(() => repairLatex(value), [value])
+
+  const html = useMemo(() => {
+    if (!latex) return ''
+
+        try {
+          return katex.renderToString(latex, {
+            displayMode: block,
+        throwOnError: false,
+        strict: false,
+        trust: true,
+        macros: KATEX_MACROS,
+      })
+    } catch {
+      return ''
+    }
+      }, [latex, block])
+
   if (!latex) return null
 
-  const fallback = (
-    <span className={fallbackClassName} style={style}>
-      {readableFallback(value)}
-    </span>
-  )
+  if (!html) {
+    return (
+      <span className={fallbackClassName} style={style}>
+        {readableFallback(value)}
+      </span>
+    )
+  }
+
+  const mathClassName = [
+    'math-text',
+    block ? 'math-text-block' : 'math-text-inline',
+    className,
+  ].filter(Boolean).join(' ')
 
   if (block) {
     return (
-      <div className={className} style={style}>
-        <BlockMath
-          math={latex}
-          macros={KATEX_MACROS}
-          throwOnError={false}
-          renderError={() => fallback}
-        />
-      </div>
+      <div
+        className={mathClassName}
+        style={style}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
     )
   }
 
   return (
-    <span className={className} style={style}>
-      <InlineMath
-        math={latex}
-        macros={KATEX_MACROS}
-        throwOnError={false}
-        renderError={() => fallback}
-      />
-    </span>
+    <span
+      className={mathClassName}
+      style={style}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   )
 }

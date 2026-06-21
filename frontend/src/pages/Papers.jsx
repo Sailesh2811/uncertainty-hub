@@ -1,5 +1,6 @@
 import { BookOpen, ExternalLink, Atom, Zap, Layers, Telescope } from 'lucide-react'
 import Section from '../components/Section'
+import RichMathText from '../components/RichMathText.jsx'
 
 const LEVELS = [
   {
@@ -244,7 +245,7 @@ function PaperCard({ paper, level }) {
           <ExternalLink size={14} className="paper-card-link-icon" />
         </div>
         <h4 className="paper-card-title">{paper.title}</h4>
-        <p className="paper-card-description">{paper.description}</p>
+        <RichMathText as="p" value={paper.description} className="paper-card-description" />
       </div>
     </a>
   )
@@ -267,7 +268,7 @@ function LevelSection({ level }) {
         </div>
       </div>
 
-      <p className="paper-level-description">{level.description}</p>
+      <RichMathText as="p" value={level.description} className="paper-level-description" />
 
       <div className="paper-level-list">
         {level.papers.length === 0 ? (

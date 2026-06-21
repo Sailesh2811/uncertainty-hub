@@ -3,6 +3,7 @@ import { RotateCcw, Play } from 'lucide-react'
 import BlochSphere from '../BlochSphere'
 import ProbabilityChart from '../ProbabilityChart'
 import MathText from '../MathText'
+import RichMathText from '../RichMathText.jsx'
 
 // Preset single-qubit states expressed in Bloch angles (theta, phi).
 // |psi> = cos(theta/2)|0> + e^{i phi} sin(theta/2)|1>
@@ -43,8 +44,8 @@ function AmpCard({ symbol, basis, value, prob, accent }) {
       borderTop: `3px solid ${accent}`,
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 18, fontWeight: 800, color: accent }}>{symbol}</span>
-        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>amplitude for {basis}</span>
+        <MathText value={symbol} style={{ fontSize: 18, fontWeight: 800, color: accent }} />
+        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>amplitude for <MathText value={basis} /></span>
       </div>
       <p className="font-mono" style={{ margin: '8px 0 0', fontSize: 19, fontWeight: 700, color: 'var(--text-primary)' }}>{value}</p>
       <div style={{ marginTop: 10, height: 8, borderRadius: 999, background: 'var(--surface-muted)', overflow: 'hidden' }}>
@@ -65,7 +66,7 @@ function StatTile({ label, value, accent }) {
       <span style={{
         display: 'inline-block', fontSize: 11, fontWeight: 800, letterSpacing: '0.04em',
         color: accent, fontFamily: 'var(--font-mono)',
-      }}>{label}</span>
+      }}><MathText value={label} /></span>
       <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{value}</p>
     </div>
   )
@@ -140,11 +141,11 @@ export default function QubitLab({ simulation }) {
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
         <h3 className="section-title">Qubit Exploration Lab</h3>
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           Steer a single qubit with the θ and φ angles, or jump to a named state. Watch the Bloch
           vector, amplitudes, and measurement probabilities update live — then run real measurement
           shots to see how randomness converges to theory.
-        </p>
+        </RichMathText>
       </div>
 
       {/* ── Preset states ── */}
@@ -165,7 +166,7 @@ export default function QubitLab({ simulation }) {
                 transition: 'all 0.15s',
               }}
             >
-              {preset.label}
+              <MathText value={preset.label} />
             </button>
           )
         })}
@@ -196,7 +197,7 @@ export default function QubitLab({ simulation }) {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <label htmlFor="qubit-theta" style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-                θ (polar angle)
+                <MathText value="\\theta" /> (polar angle)
               </label>
               <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                 {(theta * 180 / Math.PI).toFixed(0)}°
@@ -212,15 +213,15 @@ export default function QubitLab({ simulation }) {
               onChange={e => { setTheta(Number(e.target.value)); setMeasurement(null) }}
               style={{ width: '100%', accentColor: 'var(--accent)' }}
             />
-            <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+            <RichMathText as="p" style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
               Tilts the state from |0⟩ (north pole) toward |1⟩ (south pole).
-            </p>
+            </RichMathText>
           </div>
 
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <label htmlFor="qubit-phi" style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-                φ (phase angle)
+                <MathText value="\\phi" /> (phase angle)
               </label>
               <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                 {(phi * 180 / Math.PI).toFixed(0)}°
@@ -251,7 +252,7 @@ export default function QubitLab({ simulation }) {
               color: 'var(--text-primary)', fontSize: 13, fontWeight: 600,
             }}
           >
-            <RotateCcw size={14} /> Reset to |0⟩
+            <RotateCcw size={14} /> Reset to <MathText value="|0⟩" />
           </button>
         </div>
       </div>

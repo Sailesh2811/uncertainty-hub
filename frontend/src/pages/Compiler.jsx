@@ -5,6 +5,7 @@ import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock } from 'lucide
 import axios from 'axios'
 import { getUser, signIn } from '../lib/auth.js'
 import { canAccessCompiler } from '../lib/access.js'
+import { writeCompilerDraft } from '../lib/notebook/notebookStore.js'
 import AuthModal from '../components/AuthModal'
 
 const TEMPLATES = [
@@ -537,6 +538,13 @@ export default function Compiler() {
       setSelectedSdk(location.state.sdk)
     }
   }, [location.state])
+
+  // Mirror the current editor state to localStorage so the Research Notebook's
+  // code blocks can "Import from Compiler" without a backend round-trip.
+  useEffect(() => {
+    const t = setTimeout(() => writeCompilerDraft({ code, sdk: selectedSdk }), 400)
+    return () => clearTimeout(t)
+  }, [code, selectedSdk])
 
   const [output, setOutput] = useState('')
   const [error, setError] = useState('')

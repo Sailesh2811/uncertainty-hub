@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import BlochSphere from './BlochSphere'
 import MathText from './MathText'
+import RichMathText from './RichMathText.jsx'
 import ProbabilityChart from './ProbabilityChart'
 import { resolveSingleQubitBlochState } from '../lib/blochSphere.js'
 import { isQuantumFormulaLike, normalizeQuantumText } from '../lib/quantumText.js'
@@ -162,9 +163,7 @@ export default function StateVisualizationLab({ simulation }) {
           {isFormulaLike(activeExperiment.formula) ? (
             <MathText value={normalizeQuantumText(activeExperiment.formula)} block fallbackClassName="font-mono" />
           ) : (
-            <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              {normalizeQuantumText(activeExperiment.formula)}
-            </p>
+            <RichMathText as="p" value={normalizeQuantumText(activeExperiment.formula)} style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.7 }} />
           )}
         </div>
       )}

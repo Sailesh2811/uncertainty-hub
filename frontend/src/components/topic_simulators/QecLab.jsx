@@ -1,9 +1,25 @@
 import { useState } from 'react'
 import { ShieldCheck, Zap } from 'lucide-react'
+import MathText from '../MathText.jsx'
+import RichMathText from '../RichMathText.jsx'
 
 // Interactive 3-qubit bit-flip code: encode one logical qubit into three
 // physical qubits, inject an X error, read the syndrome, and correct it.
 const QUBITS = [0, 1, 2]
+
+// One syndrome-check readout cell. Module-scoped (depends only on its props) so
+// it isn't recreated on every render.
+function SyndromeBit({ label, value }) {
+  return (
+    <div className="value-card" style={{ textAlign: 'center' }}>
+      <span className="value-label"><MathText value={label} /></span>
+      <p className="font-mono" style={{
+        margin: '4px 0 0', fontSize: 22, fontWeight: 800,
+        color: value ? '#EA580C' : 'var(--text-primary)',
+      }}>{value}</p>
+    </div>
+  )
+}
 
 export default function QecLab() {
   const [logical, setLogical] = useState(0)
@@ -54,16 +70,6 @@ export default function QecLab() {
     )
   }
 
-  const SyndromeBit = ({ label, value }) => (
-    <div className="value-card" style={{ textAlign: 'center' }}>
-      <span className="value-label">{label}</span>
-      <p className="font-mono" style={{
-        margin: '4px 0 0', fontSize: 22, fontWeight: 800,
-        color: value ? '#EA580C' : 'var(--text-primary)',
-      }}>{value}</p>
-    </div>
-  )
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="soft-panel p-4 md:p-5">
@@ -92,12 +98,10 @@ export default function QecLab() {
                 color: logical === v ? 'var(--accent-strong)' : 'var(--text-secondary)',
               }}
             >
-              |{v}⟩<sub>L</sub>
+              <MathText value={`|${v}⟩_L`} />
             </button>
           ))}
-          <span style={{ alignSelf: 'center', marginLeft: 8, fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-            → encoded as |{logical}{logical}{logical}⟩
-          </span>
+          <RichMathText as="span" value={`→ encoded as |${logical}${logical}${logical}⟩`} style={{ alignSelf: 'center', marginLeft: 8, fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }} />
         </div>
       </div>
 
@@ -134,17 +138,15 @@ export default function QecLab() {
           }}>
             {success ? <ShieldCheck size={24} color="var(--accent-strong)" /> : <Zap size={24} color="#EF4444" />}
             <div>
-              <p className="font-mono" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>
-                Recovered: |{corrected.join('')}⟩ → |{recovered}⟩<sub>L</sub>
-              </p>
+              <RichMathText as="p" value={`Recovered: |${corrected.join('')}⟩ → |${recovered}⟩_L`} className="font-mono" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }} />
               <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--text-secondary)' }}>
                 {success ? 'Logical state restored correctly.' : 'Uncorrectable (needs ≥2 errors).'}
               </p>
             </div>
           </div>
-          <p style={{ margin: '14px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
+          <RichMathText as="p" style={{ margin: '14px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
             A single bit-flip is always corrected. Two errors overwhelm the code — distance-3 protects against ⌊(3−1)/2⌋ = 1 error.
-          </p>
+          </RichMathText>
         </div>
       </div>
     </div>

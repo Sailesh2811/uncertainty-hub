@@ -185,7 +185,7 @@ export default function NotFound() {
           className="hover:scale-[1.02] hover:brightness-105"
         >
           <ArrowLeft size={16} />
-          Return to Dojo
+          Return to Hub
         </Link>
       </div>
     </div>

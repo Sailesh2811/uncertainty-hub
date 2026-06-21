@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import MathText from '../MathText.jsx'
+import RichMathText from '../RichMathText.jsx'
 
 // QFT of a computational basis state |x⟩ on n qubits:
 //   QFT|x⟩ = (1/√N) Σ_k e^{2πi·x·k/N} |k⟩
@@ -29,7 +31,7 @@ export default function QftLab() {
         padding: '10px 4px', borderRadius: 10, background: 'var(--surface-soft)', border: '1px solid var(--border)',
       }}>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--text-muted)' }}>
-          |{o.k.toString(2).padStart(n, '0')}⟩
+          <MathText value={`|${o.k.toString(2).padStart(n, '0')}⟩`} />
         </span>
         <svg width="34" height="34" viewBox="-17 -17 34 34">
           <circle cx="0" cy="0" r="15" fill="none" stroke="var(--border)" strokeWidth="1" />
@@ -49,11 +51,11 @@ export default function QftLab() {
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
         <h3 className="section-title">Quantum Fourier Transform Visualizer</h3>
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           The QFT turns a basis state |x⟩ into a uniform superposition where every amplitude shares the
           magnitude 1/√N but carries a different phase. The phases wind around exactly <strong>x</strong> times —
           encoding x as a frequency. Change x and watch the phase arrows rotate.
-        </p>
+        </RichMathText>
       </div>
 
       <div className="soft-panel p-4 md:p-5">
@@ -75,9 +77,9 @@ export default function QftLab() {
           </div>
           <div style={{ flex: 1, minWidth: 220 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span className="section-eyebrow">Input |x⟩</span>
+              <span className="section-eyebrow">Input <MathText value="|x⟩" /></span>
               <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                x = {x} = |{x.toString(2).padStart(n, '0')}⟩
+                <MathText value={`x = ${x} = |${x.toString(2).padStart(n, '0')}⟩`} />
               </span>
             </div>
             <input type="range" min={0} max={N - 1} step={1} value={x}
@@ -88,10 +90,8 @@ export default function QftLab() {
       </div>
 
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Output state QFT|x⟩ — phase per basis</p>
-        <p style={{ margin: '0 0 16px', fontSize: 13, color: 'var(--text-secondary)' }}>
-          All magnitudes equal 1/√{N} ≈ {mag.toFixed(3)}. Arrow direction = phase, color = phase hue.
-        </p>
+        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Output state <MathText value="QFT|x⟩" /> — phase per basis</p>
+        <RichMathText as="p" value={`All magnitudes equal 1/√N ≈ ${mag.toFixed(3)}. Arrow direction = phase, color = phase hue.`} style={{ margin: '0 0 16px', fontSize: 13, color: 'var(--text-secondary)' }} />
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(N, 8)}, 1fr)`, gap: 8 }}>
           {outputs.map(cell)}
         </div>

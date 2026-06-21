@@ -6,13 +6,14 @@ import TheorySection from '../components/TheorySection'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
 import AuthModal from '../components/AuthModal'
-import { resolveHeaderState } from '../components/Header'
+import { resolveHeaderState } from '../lib/headerState.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import { markVisited, markLessonDB } from '../lib/progress.js'
 import { getUser, signIn } from '../lib/auth.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
+import RichMathText from '../components/RichMathText.jsx'
 
 function WorkflowDiagram({ workflow }) {
   if (!workflow?.steps?.length) return null
@@ -46,7 +47,7 @@ function WorkflowDiagram({ workflow }) {
                   <div className="workflow-step-number">{step.number}</div>
                   <p className="workflow-step-title">{step.title}</p>
                 </div>
-                <p className="workflow-step-description">{step.description}</p>
+                <RichMathText as="p" value={step.description} className="workflow-step-description" />
               </div>
               {index < steps.length - 1 && (
                 <ArrowRight size={20} className="workflow-step-arrow" />
@@ -86,25 +87,32 @@ export default function Lesson() {
   const location = useLocation()
   const navigate = useNavigate()
   const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [showAuthGate, setShowAuthGate] = useState(false)
 
   const user = getUser()
   const hasAccess = canAccessLesson(id, user)
 
+  // Derived: the effect resets data/error before fetching, so we're "loading"
+  // whenever the lesson is accessible but neither has arrived yet. Avoids a
+  // synchronous setState inside the fetch effect.
+  const loading = hasAccess && !data && !error
+
   const headerState = resolveHeaderState(location.pathname)
   const lessonCtx = findLessonContext(id)
   const lessonTrackStyle = trackStyle(lessonCtx?.track.key || 'beginner')
 
   useEffect(() => {
-    if (!hasAccess) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
+    // When the lesson is locked the component returns the auth gate early
+    // (below), so no loading state is needed here — just skip the fetch.
+    if (!hasAccess) return
+    // Clear the previous lesson's data when navigating to a new id so stale
+    // content doesn't flash before the fetch resolves. This is a one-off reset
+    // per navigation, not a render cascade.
+    /* eslint-disable react-hooks/set-state-in-effect */
     setError(null)
     setData(null)
+    /* eslint-enable react-hooks/set-state-in-effect */
     axios
       .get(`/api/lessons/${id}`)
       .then(res => {
@@ -118,7 +126,6 @@ export default function Lesson() {
         console.warn('[Lesson] fetch failed:', err)
         setError('Could not load lesson. Make sure the backend is running.')
       })
-      .finally(() => setLoading(false))
   }, [id, hasAccess])
 
   // Mark lesson as visited once data loads
@@ -197,172 +204,164 @@ export default function Lesson() {
       ? 'Interact with predefined states to observe their properties and components.'
       : 'Run the interactive circuit to inspect amplitudes or measurement results.')
 
-  const scrollTo = (sectionId) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+  // The right column holds the interactive lab plus any knowledge check.
+  const hasRightColumn = hasSimulation || hasQuiz || hasOpenQuestions
+
+  const theoryColumn = (
+    <div className="lesson-sections">
+      <div id="theory">
+        <Section.Shell data-section="theory">
+          <Section.Intro
+            icon={BookOpen}
+            label="Lesson Content"
+            title="Theory and Intuition"
+            accentColor="var(--section-theory)"
+          />
+          <TheorySection lesson={data} />
+        </Section.Shell>
+      </div>
+
+      {hasWorkflow && (
+        <WorkflowDiagram workflow={workflowSource} />
+      )}
+    </div>
+  )
+
+  const labColumn = (
+    <div className="lesson-rail">
+      {hasSimulation && (
+        <div id="simulation">
+          <Section.Shell data-section="simulation">
+            <Section.Intro
+              icon={Cpu}
+              label="Interactive Lab"
+              title={simTitle}
+              subtitle={simSubtitle}
+              accentColor="var(--section-simulation)"
+            />
+            <SimulationSection topic={id} simulation={data?.simulation} theory={data?.theory} lesson={data} />
+          </Section.Shell>
+        </div>
+      )}
+
+      {hasQuiz && (
+        <div id="quiz">
+          <Section.Shell data-section="quiz">
+            <Section.Intro
+              icon={HelpCircle}
+              label="Knowledge Check"
+              title="Quiz and Recap"
+              subtitle="Answer the questions below to confirm you understand the lesson before moving on."
+              accentColor="var(--section-quiz)"
+            />
+            <QuizSection quiz={data?.quiz} lessonId={id} />
+          </Section.Shell>
+        </div>
+      )}
+
+      {hasOpenQuestions && (
+        <div id="open-questions">
+          <Section.Shell data-section="research">
+            <Section.Intro
+              icon={HelpCircle}
+              label="Thought Experiment"
+              title="Open Questions"
+              subtitle="Contemplate these unanswered questions and active research directions."
+              accentColor="var(--section-research)"
+            />
+            <div className="soft-panel about-mission-callout">
+              <ul className="open-questions-list">
+                {openQuestions.map((item, idx) => (
+                  <li key={typeof item === 'string' ? item.slice(0, 40) : (item.question?.slice(0, 40) || idx)} className="open-question-item">
+                    <span className="open-question-index">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div>
+                      {typeof item === 'string' ? item : (
+                        <>
+                          <strong className="open-question-title">{item.question}</strong>
+                          {item.importance && (
+                            <span className="open-question-importance">{item.importance}</span>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Section.Shell>
+        </div>
+      )}
+    </div>
+  )
 
   return (
     <div className="lesson-container" data-level={data?.level} style={lessonTrackStyle}>
-      <article className="lesson-article">
-        {loading && (
-          <div className="lesson-skeleton">
-            <div className="section-shell lesson-skeleton-header">
-              <div className="skeleton-line skeleton-badge" />
-              <div className="skeleton-line skeleton-title" />
-              <div className="skeleton-line skeleton-title-short" />
-              <div className="skeleton-line skeleton-summary" />
-              <div className="skeleton-line skeleton-summary-short" />
-            </div>
-            <div className="section-shell">
-              <div className="skeleton-line skeleton-section-label" />
-              <div className="skeleton-line skeleton-section-heading" />
-              <div className="skeleton-divider" />
-              <div className="skeleton-line skeleton-text" />
-              <div className="skeleton-line skeleton-text" />
-              <div className="skeleton-line skeleton-text-short" />
-              <div className="skeleton-line skeleton-text" />
-              <div className="skeleton-line skeleton-text-mid" />
-            </div>
+      {loading && (
+        <div className="lesson-skeleton">
+          <div className="section-shell lesson-skeleton-header">
+            <div className="skeleton-line skeleton-badge" />
+            <div className="skeleton-line skeleton-title" />
+            <div className="skeleton-line skeleton-title-short" />
+            <div className="skeleton-line skeleton-summary" />
+            <div className="skeleton-line skeleton-summary-short" />
           </div>
-        )}
-
-        {error && (
-          <div className="error-banner">
-            <AlertCircle size={20} className="error-banner-icon" />
-            <p>{error}</p>
+          <div className="section-shell">
+            <div className="skeleton-line skeleton-section-label" />
+            <div className="skeleton-line skeleton-section-heading" />
+            <div className="skeleton-divider" />
+            <div className="skeleton-line skeleton-text" />
+            <div className="skeleton-line skeleton-text" />
+            <div className="skeleton-line skeleton-text-short" />
+            <div className="skeleton-line skeleton-text" />
+            <div className="skeleton-line skeleton-text-mid" />
           </div>
-        )}
+        </div>
+      )}
 
-        {data && (
-          <div className="lesson-sections">
-            <Section.Shell className="lesson-page-header" data-section="header">
-              <div className="lesson-page-badge">
-                <Atom size={14} />
-                {isResearch ? 'Research Track' : 'Quantum Lesson'}
-              </div>
-              <h1 className="lesson-page-title">{data.title}</h1>
-              <p className="lesson-page-summary">{summary}</p>
-              {data?.image && (
-                <div className="lesson-image-wrapper">
-                  <img src={data.image} alt={data.title} />
-                </div>
-              )}
-            </Section.Shell>
-
-            <div id="theory">
-              <Section.Shell data-section="theory">
-                <Section.Intro
-                  icon={BookOpen}
-                  label="Lesson Content"
-                  title="Theory and Intuition"
-                  accentColor="var(--section-theory)"
-                />
-                <TheorySection lesson={data} />
-              </Section.Shell>
-            </div>
-
-            {hasWorkflow && (
-              <WorkflowDiagram workflow={workflowSource} />
-            )}
-
-            {hasSimulation && (
-              <div id="simulation">
-                <Section.Shell data-section="simulation">
-                  <Section.Intro
-                    icon={Cpu}
-                    label="Interactive Lab"
-                    title={simTitle}
-                    subtitle={simSubtitle}
-                    accentColor="var(--section-simulation)"
-                  />
-                  <SimulationSection topic={id} simulation={data.simulation} theory={data.theory} lesson={data} />
-                </Section.Shell>
-              </div>
-            )}
-
-            {hasQuiz && (
-              <div id="quiz">
-                <Section.Shell data-section="quiz">
-                  <Section.Intro
-                    icon={HelpCircle}
-                    label="Knowledge Check"
-                    title="Quiz and Recap"
-                    subtitle="Answer the questions below to confirm you understand the lesson before moving on."
-                    accentColor="var(--section-quiz)"
-                  />
-                  <QuizSection quiz={data.quiz} lessonId={id} />
-                </Section.Shell>
-              </div>
-            )}
-
-            {hasOpenQuestions && (
-              <div id="open-questions">
-                <Section.Shell data-section="research">
-                  <Section.Intro
-                    icon={HelpCircle}
-                    label="Thought Experiment"
-                    title="Open Questions"
-                    subtitle="Contemplate these unanswered questions and active research directions."
-                    accentColor="var(--section-research)"
-                  />
-                  <div className="soft-panel about-mission-callout">
-                    <ul className="open-questions-list">
-                      {openQuestions.map((item, idx) => (
-                        <li key={typeof item === 'string' ? item.slice(0, 40) : (item.question?.slice(0, 40) || idx)} className="open-question-item">
-                          <span className="open-question-index">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <div>
-                            {typeof item === 'string' ? item : (
-                              <>
-                                <strong className="open-question-title">{item.question}</strong>
-                                {item.importance && (
-                                  <span className="open-question-importance">{item.importance}</span>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </Section.Shell>
-              </div>
-            )}
-
-            <div className="next-lesson-bar">
-              <button onClick={() => navigate(headerState.nextPath)} className="next-lesson-button">
-                <div className="next-lesson-label">
-                  <span className="next-lesson-eyebrow">Next</span>
-                  <span className="next-lesson-title">{headerState.nextLabel}</span>
-                </div>
-                <ArrowRight size={24} />
-              </button>
-            </div>
-          </div>
-        )}
-      </article>
+      {error && (
+        <div className="error-banner">
+          <AlertCircle size={20} className="error-banner-icon" />
+          <p>{error}</p>
+        </div>
+      )}
 
       {data && (
-        <aside className="app-shell-right-sidebar">
-          <div className="toc-sticky-container">
-            <p className="toc-label">On this page</p>
-            <nav>
-              <ul className="toc-list">
-                <li><button onClick={() => scrollTo('theory')} className="toc-link">Theory and Intuition</button></li>
-                {hasSimulation && (
-                  <li><button onClick={() => scrollTo('simulation')} className="toc-link">Interactive Lab</button></li>
-                )}
-                {hasQuiz && (
-                  <li><button onClick={() => scrollTo('quiz')} className="toc-link">Knowledge Check</button></li>
-                )}
-                {hasOpenQuestions && (
-                  <li><button onClick={() => scrollTo('open-questions')} className="toc-link">Open Questions</button></li>
-                )}
-              </ul>
-            </nav>
+        <div className="lesson-layout">
+          <Section.Shell className="lesson-page-header" data-section="header">
+            <div className="lesson-page-badge">
+              <Atom size={14} />
+              {isResearch ? 'Research Track' : 'Quantum Lesson'}
+            </div>
+            <h1 className="lesson-page-title">{data.title}</h1>
+            <RichMathText as="p" value={summary} className="lesson-page-summary" />
+            {data?.image && (
+              <div className="lesson-image-wrapper">
+                <img src={data.image} alt={data.title} />
+              </div>
+            )}
+          </Section.Shell>
+
+          {hasRightColumn ? (
+            <div className="lesson-split">
+              <div className="lesson-split-left">{theoryColumn}</div>
+              <aside className="lesson-split-right">{labColumn}</aside>
+            </div>
+          ) : (
+            theoryColumn
+          )}
+
+          <div className="next-lesson-bar">
+            <button onClick={() => navigate(headerState.nextPath)} className="next-lesson-button">
+              <div className="next-lesson-label">
+                <span className="next-lesson-eyebrow">Next</span>
+                <span className="next-lesson-title">{headerState.nextLabel}</span>
+              </div>
+              <ArrowRight size={24} />
+            </button>
           </div>
-        </aside>
+        </div>
       )}
     </div>
   )
