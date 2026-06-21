@@ -8,7 +8,7 @@ export default defineConfig({
     proxy: {
       '/api': {
 
-        target: 'https://s-rank-hunter-dojo.hf.space',
+        target: '',
         changeOrigin: true,
       }
     }
