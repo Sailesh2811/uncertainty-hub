@@ -7,6 +7,7 @@ import brandText from '../assets/Qaulium-text.png'
 const TABS = [
   { label: 'About Us', path: '/about' },
   { label: 'Learning', path: '/' },
+  { label: 'Projects', path: '/projects' },
   { label: 'Research Papers', path: '/papers' },
 ]
 
