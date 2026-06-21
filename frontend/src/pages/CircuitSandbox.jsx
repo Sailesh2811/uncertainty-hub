@@ -162,7 +162,7 @@ export default function CircuitSandbox() {
   const handleExport = (code, sdk) => navigate('/compiler', { state: { code, sdk } })
 
   return (
-    <div className="max-w-[1760px] mx-auto pb-16">
+    <div className="max-w-440 mx-auto pb-16 px-6">
       <div className="border-b border-border pb-4 mt-5 mb-4">
         <span className="text-xs font-bold uppercase tracking-wider text-accent flex items-center gap-1.5 mb-2">
           <Sparkles size={13} /> Developer Playground
