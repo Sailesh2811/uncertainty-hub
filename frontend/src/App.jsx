@@ -14,6 +14,7 @@ const CircuitSandbox = lazy(() => import('./pages/CircuitSandbox'))
 const Notebook = lazy(() => import('./pages/Notebook'))
 const NotebookNote = lazy(() => import('./pages/NotebookNote'))
 const Papers = lazy(() => import('./pages/Papers'))
+const Projects = lazy(() => import('./pages/Projects'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RouteFallback() {
@@ -41,6 +42,7 @@ export default function App() {
             <Route path="notebook" element={<Notebook />} />
             <Route path="notebook/:id" element={<NotebookNote />} />
             <Route path="papers" element={<Papers />} />
+            <Route path="projects" element={<Projects />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
