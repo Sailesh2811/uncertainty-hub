@@ -25,7 +25,7 @@ export default function TemplatesMenu({ onLoad }) {
     <div className="relative min-w-[140px] shrink-0" ref={ref}>
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex h-10 w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-5 text-sm font-semibold rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
+        className="flex h-11 w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-5 text-sm font-semibold rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
       >
         <BookOpen size={14} /> Templates <ChevronDown size={13} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
       </button>

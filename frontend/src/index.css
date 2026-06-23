@@ -1428,22 +1428,84 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .lesson-split {
-    display: grid;
-    /* Reading column gets a touch more room; the lab keeps a comfortable min. */
-    grid-template-columns: minmax(0, 1.12fr) minmax(420px, 0.88fr);
-    gap: var(--space-lg);
-    align-items: start;
+  /* On desktop the lesson fills the viewport: each column scrolls on its own
+     and the Next footer stays pinned at the bottom. */
+  .app-shell-content-scroll:has(.lesson-layout[data-has-rail="true"]) {
+    overflow: hidden;
   }
 
-  /* The lab/quiz rail stays in view while the theory column scrolls past it. */
+  .lesson-container:has([data-has-rail="true"]) {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .lesson-layout[data-has-rail="true"] {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lesson-split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    /* Left fraction is driven by the draggable resizer; the gutter is fixed and
+       the right column (1fr) takes the remainder. */
+    grid-template-columns:
+      minmax(0, calc(var(--lesson-left-frac, 0.56) * 100%))
+      14px
+      minmax(0, 1fr);
+    gap: 0;
+    align-items: stretch;
+    padding: 0 var(--space-lg);
+  }
+
+  /* Each column owns its scroll so theory and the lab move independently. */
+  .lesson-split-left,
   .lesson-split-right {
-    position: sticky;
-    top: 100px;
-    max-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+    height: 100%;
+    min-height: 0;
     overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 2px;
+    overscroll-behavior: contain;
+    padding: 2px 6px var(--space-lg);
+  }
+
+  /* ── Draggable column resizer ── */
+  .lesson-resizer {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .lesson-resizer-grip {
+    width: 4px;
+    height: 48px;
+    border-radius: 999px;
+    background: var(--border);
+    transition: background 0.2s, height 0.2s;
+  }
+
+  .lesson-resizer:hover .lesson-resizer-grip,
+  .lesson-resizer:active .lesson-resizer-grip {
+    background: var(--accent);
+    height: 72px;
+  }
+}
+
+/* Below the split breakpoint the resizer is meaningless — hide it. */
+@media (max-width: 1023px) {
+  .lesson-resizer {
+    display: none;
   }
 }
 
@@ -1460,6 +1522,17 @@ body {
   .lesson-page-header {
     padding: var(--space-lg) var(--card-padding);
   }
+}
+
+/* When the header sits inside the theory column (next to the lab rail),
+   align it left so it reads as the heading for the reading column. */
+.lesson-sections > .lesson-page-header {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.lesson-sections > .lesson-page-header .lesson-page-title {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .lesson-page-badge {
@@ -1680,14 +1753,15 @@ body {
 .next-lesson-bar {
   display: flex;
   justify-content: stretch;
-  padding-top: var(--space-xl);
-  border-top: 1px solid var(--rule);
+  /* Compact button flush against the bottom-right edge — no footer padding. */
+  padding: 0;
+  flex-shrink: 0;
 }
 
 @media (min-width: 768px) {
   .next-lesson-bar {
     justify-content: flex-end;
-    padding-top: var(--space-2xl);
+    padding: 0 var(--space-lg) 0 0;
   }
 }
 
@@ -1696,7 +1770,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: var(--space-md);
-  padding: var(--space-md) var(--space-xl);
+  padding: var(--space-sm) var(--space-lg);
   background: var(--cta);
   border: none;
   color: white;
@@ -6643,11 +6717,11 @@ h6,
 .sandbox-main-stack {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
 .sandbox-viz-section {
-  margin-top: 28px;
+  margin-top: 36px;
 }
 
 @media (max-width: 1279px) {
