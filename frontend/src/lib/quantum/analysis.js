@@ -116,6 +116,96 @@ export function statevectorEntries(amplitudes = {}, { includeZero = false } = {}
     .sort((a, b) => a.label.localeCompare(b.label))
 }
 
+// ── State description (ket + plain-language insight) ─────────────────────────
+// Turns the simulated amplitudes into a readable ket string and a short
+// educational classification (Bell pair, GHZ, basis state, superposition…).
+
+const EQUAL_TOL = 0.02
+
+function normDeg(d) {
+  let x = d % 360
+  if (x > 180) x -= 360
+  if (x < -180) x += 360
+  return x
+}
+
+// Build a compact ket like "(|00⟩ + |11⟩)/√2" or "0.71|0⟩ − 0.71|1⟩".
+function formatKet(entries) {
+  if (entries.length === 1) return `|${entries[0].label}⟩`
+
+  const mags = entries.map(e => e.magnitude)
+  const equal = Math.max(...mags) - Math.min(...mags) < EQUAL_TOL
+  const base = entries[0].phaseDeg
+
+  if (equal) {
+    const terms = entries.map((e, i) => {
+      const delta = Math.abs(normDeg(e.phaseDeg - base))
+      const sign = delta < 12 ? '+' : (Math.abs(delta - 180) < 12 ? '−' : '+')
+      const ket = `|${e.label}⟩`
+      return i === 0 ? ket : `${sign} ${ket}`
+    })
+    const n = entries.length
+    return `(${terms.join(' ')})/√${n}`
+  }
+
+  return entries
+    .map((e, i) => {
+      const m = e.magnitude.toFixed(2)
+      return i === 0 ? `${m}|${e.label}⟩` : `+ ${m}|${e.label}⟩`
+    })
+    .join(' ')
+}
+
+function classifyState(entries, sim, circuit) {
+  const n = circuit?.numQubits ?? 0
+  const count = entries.length
+  const mags = entries.map(e => e.magnitude)
+  const equal = count > 1 && Math.max(...mags) - Math.min(...mags) < EQUAL_TOL
+  const ent = entangledQubitCount(sim)
+  const labels = entries.map(e => e.label)
+
+  if (count === 1) {
+    return { title: 'Basis State', kind: 'basis',
+      detail: 'A definite computational basis state — no superposition or entanglement.' }
+  }
+
+  if (n === 2 && count === 2 && equal) {
+    const s = [...labels].sort()
+    if ((s[0] === '00' && s[1] === '11') || (s[0] === '01' && s[1] === '10')) {
+      return { title: 'Bell State', kind: 'entangled',
+        detail: 'A maximally entangled Bell pair between Q0 and Q1 — measuring one instantly determines the other.' }
+    }
+  }
+
+  if (n >= 3 && count === 2 && equal) {
+    const allZero = '0'.repeat(n)
+    const allOne = '1'.repeat(n)
+    if (labels.includes(allZero) && labels.includes(allOne)) {
+      return { title: 'GHZ State', kind: 'entangled',
+        detail: `All ${n} qubits are entangled in a GHZ state — a register-wide superposition of all-0 and all-1.` }
+    }
+  }
+
+  if (ent > 0) {
+    return { title: 'Entangled State', kind: 'entangled',
+      detail: `${ent} qubit${ent > 1 ? 's are' : ' is'} entangled — their measurement outcomes are correlated.` }
+  }
+
+  if (equal && count === 2 ** n) {
+    return { title: 'Uniform Superposition', kind: 'superposition',
+      detail: `An equal superposition over all ${count} basis states.` }
+  }
+
+  return { title: 'Superposition', kind: 'superposition',
+    detail: `A superposition spread across ${count} basis states.` }
+}
+
+export function describeState(sim, circuit) {
+  const entries = statevectorEntries(sim?.amplitudes || {})
+  if (!entries.length) return null
+  return { ket: formatKet(entries), ...classifyState(entries, sim, circuit) }
+}
+
 // ── Complex / matrix display ─────────────────────────────────────────────────
 
 export function fmtComplex(re, im, digits = 3) {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Copy, Check, Send } from 'lucide-react'
 import { CODEGEN } from '../../lib/quantum/codegen.js'
+import { SECTION } from './sectionStyle.js'
 
 const TABS = [
   { id: 'qiskit', label: 'Qiskit' },
@@ -54,44 +55,47 @@ export default function CodePanel({ circuit, onExport }) {
     <div className="flex flex-col gap-4">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2 bg-surface-soft p-2 rounded-xl border border-border w-fit">
-          {TABS.map(t => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`text-sm font-bold px-4 py-2 rounded-lg transition-all ${tab === t.id
-                ? 'bg-accent text-text-inverse shadow-sm'
-                : 'text-text-secondary hover:bg-surface-muted'
-                }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-14 w-fit">
+          {TABS.map(t => {
+            const active = tab === t.id
+            return (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className="text-[15px] font-bold px-5 py-2.5 rounded-xl transition-all hover:brightness-110"
+                style={active
+                  ? { background: SECTION.export.soft, color: SECTION.export.accent, boxShadow: `inset 0 0 0 1px ${SECTION.export.ring}` }
+                  : { color: 'var(--text-secondary)' }}
+              >
+                {t.label}
+              </button>
+            )
+          })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {onExport && tab !== 'qasm' && (
             <button
               onClick={() => onExport(code, tab)}
-              className="flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-xl bg-surface-muted text-text-primary border border-border hover:bg-surface-soft transition-all"
+              className="flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-surface-muted text-text-primary border border-border hover:bg-surface-soft transition-all"
             >
-              <Send size={13} />
+              <Send size={15} />
               Open in IDE
             </button>
           )}
 
           <button
             onClick={copy}
-            className="flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-xl bg-surface-muted text-text-primary border border-border hover:bg-surface-soft transition-all"
+            className="flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-surface-muted text-text-primary border border-border hover:bg-surface-soft transition-all"
           >
             {copied ? (
               <>
-                <Check size={13} className="text-success" />
+                <Check size={15} className="text-success" />
                 Copied
               </>
             ) : (
               <>
-                <Copy size={13} />
+                <Copy size={15} />
                 Copy
               </>
             )}
