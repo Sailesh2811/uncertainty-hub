@@ -39,22 +39,23 @@ export default function GatePalette({ numQubits, onAppend }) {
   const [hover, setHover] = useState(null) // { type, anchor }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-4">
       {PALETTE_GROUPS.map(group => (
-        <div key={group.label} className="rounded-xl border border-border/60 overflow-hidden">
-          <div className="w-full px-3 py-2 bg-surface-soft/40">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+        <div key={group.label}>
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
               {group.label}
             </span>
+            <span className="h-px flex-1 bg-border/50" />
           </div>
 
-          <div className="grid grid-cols-4 gap-2.5 p-3">
+          <div className="grid grid-cols-3 gap-2.5">
               {group.gates.map(type => {
                 const def = GATE_DEFS[type]
                 const color = gateColor(type)
                 const disabled = def.controls + def.targets > numQubits
                 return (
-                  <div key={type} className="flex flex-col items-center gap-1">
+                  <div key={type} className="flex flex-col items-center gap-1.5">
                     <div
                       draggable={!disabled}
                       onDragStart={e => {
@@ -64,14 +65,14 @@ export default function GatePalette({ numQubits, onAppend }) {
                       onClick={() => !disabled && onAppend(type)}
                       onMouseEnter={e => setHover({ type, anchor: e.currentTarget.getBoundingClientRect() })}
                       onMouseLeave={() => setHover(h => (h?.type === type ? null : h))}
-                      className={`w-full aspect-square max-w-[56px] rounded-lg border-2 flex items-center justify-center cursor-grab active:cursor-grabbing select-none transition-all hover:brightness-125 hover:-translate-y-0.5 active:scale-95 ${color.box} ${
+                      className={`w-full aspect-square rounded-xl border-2 flex items-center justify-center cursor-grab active:cursor-grabbing select-none shadow-sm transition-all hover:brightness-125 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 ${color.box} ${
                         disabled ? 'opacity-25 cursor-not-allowed pointer-events-none grayscale' : ''
                       }`}
                     >
-                      <span className="font-mono font-black text-sm leading-none">{def.glyph}</span>
+                      <span className="font-mono font-black text-lg leading-none">{def.glyph}</span>
                     </div>
-                    <span className="text-[10px] font-semibold text-text-muted text-center leading-tight">
-                      {def.label}
+                    <span className="text-[10px] font-bold font-mono text-text-muted text-center leading-tight tracking-wide">
+                      {type === 'MEASURE' ? 'Measure' : type}
                     </span>
                   </div>
                 )

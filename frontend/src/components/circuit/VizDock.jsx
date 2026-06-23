@@ -1,16 +1,18 @@
 import { useState } from 'react'
-import { Globe, Sparkles, Grid3x3 } from 'lucide-react'
+import { Globe, Sparkles, Grid3x3, BarChart3, ListTree } from 'lucide-react'
 import BlochSphere from '../BlochSphere.jsx'
 import ProbabilityGraph from './ProbabilityGraph.jsx'
 import QSphere from './QSphere.jsx'
+import StatevectorPanel from './StatevectorPanel.jsx'
 import CodePanel from './CodePanel.jsx'
+import { SECTION } from './sectionStyle.js'
 
-function Panel({ title, subtitle, toolbar, children, className = '' }) {
+function Panel({ title, subtitle, accent, toolbar, children, className = '' }) {
   return (
     <div className={`soft-panel p-5 md:p-6 flex flex-col ${className}`}>
       <div className="mb-3 shrink-0">
-        <h3 className="font-bold text-text-primary text-base">{title}</h3>
-        {subtitle && <p className="text-sm text-text-muted mt-0.5">{subtitle}</p>}
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: accent }}>{title}</h3>
+        {subtitle && <p className="text-sm text-text-muted mt-1">{subtitle}</p>}
         {toolbar && <div className="mt-2">{toolbar}</div>}
       </div>
 
@@ -35,27 +37,11 @@ function Tab({ active, onClick, children }) {
   return (
     <button
       onClick={onClick}
-      className={`text-xs font-bold px-2.5 py-1.5 rounded-lg transition-all ${active
-          ? 'bg-accent text-text-inverse shadow-sm'
-          : 'text-text-secondary hover:bg-surface-muted'
-        }`}
+      className="text-[15px] font-bold px-5 py-2.5 rounded-xl transition-all hover:brightness-110"
+      style={active
+        ? { background: SECTION.viz.soft, color: SECTION.viz.accent, boxShadow: `inset 0 0 0 1px ${SECTION.viz.ring}` }
+        : { color: 'var(--text-secondary)' }}
     >
-      {children}
-    </button>
-  )
-}
-
-// Visualization-mode toggle button. Module-scoped (see Tab).
-function SegBtn({ active, onClick, icon: Icon, children }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${active
-          ? 'bg-accent text-text-inverse shadow-sm'
-          : 'text-text-secondary hover:bg-surface-muted'
-        }`}
-    >
-      <Icon size={13} />
       {children}
     </button>
   )
@@ -67,7 +53,7 @@ function BlochNavigator({ circuit, reducedStates }) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex flex-wrap items-center gap-1 bg-surface-soft p-1 rounded-xl border border-border mb-3 self-start">
+      <div className="flex flex-wrap items-center gap-6 mb-4 self-start">
         {Array.from({ length: n }).map((_, q) => (
           <Tab key={q} active={sel === q} onClick={() => setSel(q)}>Q{q}</Tab>
         ))}
@@ -146,88 +132,102 @@ function BlochNavigator({ circuit, reducedStates }) {
   )
 }
 
+// Top-level visualization tab. Coloured with the blue "Visualizations" accent.
+function VizTab({ active, onClick, icon: Icon, children, accent }) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex items-center gap-2 text-[15px] font-bold px-5 py-2.5 rounded-xl transition-all hover:brightness-110"
+      style={active
+        ? { background: SECTION.viz.soft, color: accent, boxShadow: `inset 0 0 0 1px ${SECTION.viz.ring}` }
+        : { color: 'var(--text-secondary)' }}
+    >
+      <Icon size={17} />
+      {children}
+    </button>
+  )
+}
+
 export default function VizDock({ circuit, sim, onExport }) {
   const isMulti = circuit.numQubits > 1
-  const [pref, setPref] = useState(null)
-
-  const mode = pref || (isMulti ? 'qsphere' : 'bloch')
+  const vizAccent = SECTION.viz.accent
+  const exportAccent = SECTION.export.accent
   const hasData = sim && Object.keys(sim.probs || {}).length > 0
 
-  const toggle = (
-    <div className="inline-flex items-center gap-1 bg-surface-soft p-1 rounded-xl border border-border">
-      <SegBtn active={mode === 'qsphere'} onClick={() => setPref('qsphere')} icon={Sparkles}>
-        Q-sphere
-      </SegBtn>
+  // Default visualization depends on register size; user choice overrides.
+  const [pref, setPref] = useState(null)
+  const tab = pref || (isMulti ? 'qsphere' : 'bloch')
 
-      <SegBtn active={mode === 'bloch'} onClick={() => setPref('bloch')} icon={isMulti ? Grid3x3 : Globe}>
-        {isMulti ? `Bloch ×${circuit.numQubits}` : 'Bloch'}
-      </SegBtn>
-    </div>
-  )
+  const TABS = [
+    { key: 'probs', label: 'Probabilities', icon: BarChart3 },
+    { key: 'statevector', label: 'Statevector', icon: ListTree },
+    { key: 'bloch', label: isMulti ? `Bloch ×${circuit.numQubits}` : 'Bloch', icon: isMulti ? Grid3x3 : Globe },
+    { key: 'qsphere', label: 'Q-Sphere', icon: Sparkles },
+  ]
+
+  const subtitle = {
+    probs: 'Measurement outcome distribution over the basis states.',
+    statevector: 'Every populated basis state with amplitude, probability, or phase.',
+    bloch: isMulti ? 'Per-qubit reduced states on the Bloch sphere.' : 'Single-qubit state on the Bloch sphere.',
+    qsphere: 'Amplitude magnitude and phase across basis states.',
+  }[tab]
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
-        <Panel
-          title="State Probabilities"
-          subtitle="Measurement outcome distribution over the basis states."
-          className="h-[390px]"
-        >
-          <div className="flex-1 min-h-0 overflow-auto flex items-center justify-center">
-            <ProbabilityGraph
-              probs={sim?.probs || {}}
-              amplitudes={sim?.amplitudes || {}}
-              numQubits={circuit.numQubits}
-            />
+      <Panel
+        title="Visualizations"
+        subtitle={subtitle}
+        accent={vizAccent}
+        toolbar={
+          <div className="inline-flex flex-wrap items-center gap-14">
+            {TABS.map(t => (
+              <VizTab key={t.key} active={tab === t.key} onClick={() => setPref(t.key)} icon={t.icon} accent={vizAccent}>
+                {t.label}
+              </VizTab>
+            ))}
           </div>
-        </Panel>
+        }
+        className="h-[440px]"
+      >
+        <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
+          {tab === 'probs' && (
+            <div className="h-full flex items-center justify-center">
+              <ProbabilityGraph probs={sim?.probs || {}} amplitudes={sim?.amplitudes || {}} numQubits={circuit.numQubits} />
+            </div>
+          )}
 
-        <Panel
-          title="State Visualization"
-          subtitle={
-            mode === 'qsphere'
-              ? 'Amplitude magnitude and phase across basis states.'
-              : isMulti
-                ? 'Per-qubit reduced states.'
-                : 'Single-qubit state on the Bloch sphere.'
-          }
-          toolbar={toggle}
-          className="h-[390px]"
-        >
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
-            {mode === 'qsphere' ? (
-              hasData ? (
-                <QSphere
-                  amplitudes={sim?.amplitudes || {}}
-                  numQubits={circuit.numQubits}
-                />
-              ) : (
-                <div className="text-sm text-text-muted py-12 text-center border border-dashed border-border rounded-xl">
-                  Add gates to populate the Q-sphere.
-                </div>
-              )
-            ) : isMulti ? (
+          {tab === 'statevector' && (
+            <StatevectorPanel amplitudes={sim?.amplitudes || {}} sim={sim} circuit={circuit} />
+          )}
+
+          {tab === 'bloch' && (
+            isMulti ? (
               <BlochNavigator circuit={circuit} reducedStates={sim?.reducedStates} />
             ) : (
               <div className="flex justify-center items-center h-full">
                 <div className="w-full max-w-[320px]">
-                  <BlochSphere
-                    state={{
-                      vector: sim?.reducedStates?.[0] || { x: 0, y: 0, z: 1 },
-                    }}
-                    sourceLabel="Qubit 0"
-                    showDetails={false}
-                  />
+                  <BlochSphere state={{ vector: sim?.reducedStates?.[0] || { x: 0, y: 0, z: 1 } }} sourceLabel="Qubit 0" showDetails={false} />
                 </div>
               </div>
-            )}
-          </div>
-        </Panel>
-      </div>
+            )
+          )}
+
+          {tab === 'qsphere' && (
+            hasData ? (
+              <QSphere amplitudes={sim?.amplitudes || {}} numQubits={circuit.numQubits} />
+            ) : (
+              <div className="text-sm text-text-muted py-12 text-center border border-dashed border-border rounded-xl">
+                Add gates to populate the Q-sphere.
+              </div>
+            )
+          )}
+        </div>
+      </Panel>
 
       <Panel
         title="Export Code"
         subtitle="Copy this exact circuit, or open it in the IDE compiler."
+        accent={exportAccent}
       >
         <CodePanel circuit={circuit} onExport={onExport} />
       </Panel>
