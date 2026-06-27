@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import * as runtime from 'react/jsx-runtime'
 import MathText from './MathText'
+import { MathContent } from './RichMathText'
 
 const compiledContentCache = new Map()
 
@@ -49,7 +50,7 @@ function Formula({ value, label }) {
   return (
     <div className="lesson-formula-card">
       {label && <span className="lesson-formula-label">{label}</span>}
-      <MathText value={value} block fallbackClassName="font-mono" />
+      <MathText value={value} block fallbackClassName="lesson-math-fallback" />
     </div>
   )
 }
@@ -121,6 +122,16 @@ function TableWrapper(props) {
   )
 }
 
+function mathAwareElement(Tag) {
+  return function MathAwareElement({ children, ...props }) {
+    return (
+      <Tag {...props}>
+        <MathContent>{children}</MathContent>
+      </Tag>
+    )
+  }
+}
+
 const mdxComponents = {
   Formula,
   GateSequence,
@@ -128,6 +139,17 @@ const mdxComponents = {
   Timeline,
   table: TableWrapper,
   MathText,
+  p: mathAwareElement('p'),
+  li: mathAwareElement('li'),
+  td: mathAwareElement('td'),
+  th: mathAwareElement('th'),
+  strong: mathAwareElement('strong'),
+  em: mathAwareElement('em'),
+  h1: mathAwareElement('h1'),
+  h2: mathAwareElement('h2'),
+  h3: mathAwareElement('h3'),
+  h4: mathAwareElement('h4'),
+  blockquote: mathAwareElement('blockquote'),
 }
 
 export default function LessonContentRenderer({ source }) {
@@ -197,10 +219,10 @@ export default function LessonContentRenderer({ source }) {
     compiledState.key === value
       ? compiledState
       : {
-          key: value,
-          Content: null,
-          error: null,
-        }
+        key: value,
+        Content: null,
+        error: null,
+      }
 
   const Content = cachedContent || activeState.Content
   const error = activeState.error

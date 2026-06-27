@@ -1,23 +1,30 @@
 # Quantum Codebook - Application Overview
 
 ## Introduction
-The **Quantum Codebook** is a modern, interactive, full-stack educational platform designed to teach quantum computing concepts. It spans topics from beginner principles (like qubits and superposition) to intermediate algorithms (Grover's, QFT) and cutting-edge research topics (Fault Tolerant Computing, Quantum Machine Learning).
+The **Quantum Codebook** (branded "Qaulium / Qualium AI" in assets) is a modern, interactive, full-stack educational platform designed to teach quantum computing concepts. It spans topics from beginner principles (like qubits and superposition) to intermediate algorithms (Grover's, QFT) and cutting-edge research topics (Fault Tolerant Computing, Quantum Machine Learning).
+
+Beyond structured lessons, it ships hands-on tools: a drag-and-drop **Circuit Sandbox**, a Monaco-based **Python/Qiskit Compiler** that runs real quantum code server-side, and a block-based **Research Notebook**. User accounts and progress tracking are handled via **Supabase** (Google OAuth + lesson/quiz/code persistence).
 
 The application is structured to deliver theory, mathematical foundations, interactive simulations (laboratories), and knowledge checks (quizzes) in a visually stunning, dynamic, and state-driven interface.
 
 ## Tech Stack
 
 ### Frontend
-- **Framework**: React.js (via Vite)
-- **Styling**: Vanilla CSS (`index.css`) emphasizing deep customization, sleek dark modes, glassmorphism (`soft-panel`), and a modern design system using CSS variables.
-- **Routing**: React Router DOM (`/pages/Lesson.jsx`, `/pages/Track.jsx`, etc.)
+- **Framework**: React 19 (via Vite 8)
+- **Styling**: A **vanilla CSS design system** (`index.css`) — deep customization, sleek dark modes, glassmorphism (`soft-panel`), semantic CSS variables — **plus Tailwind CSS 4** (`@tailwindcss/vite`, imported via `@import "tailwindcss"` in `index.css`). Both are used together: utility classes appear throughout components alongside the custom variable-driven system.
+- **Routing**: React Router DOM 7, with all pages lazy-loaded / code-split (`App.jsx`)
+- **Animation**: `framer-motion`
 - **Icons**: `lucide-react`
-- **Markdown/Math Rendering**: `@mdx-js/react`, `rehype-katex`, `remark-math` (used in `LessonContentRenderer.jsx`)
+- **Markdown/Math Rendering**: `@mdx-js/react`, `react-katex`, `rehype-katex`, `remark-math`, `remark-gfm` (used in `LessonContentRenderer.jsx`)
+- **Code editor**: `@monaco-editor/react` (compiler + sandbox code panels)
+- **HTTP**: `axios`
+- **Auth/DB client**: `@supabase/supabase-js`
 
 ### Backend
-- **Framework**: FastAPI (Python), running via Uvicorn.
-- **Data Storage**: JSON-based static content, meticulously categorized into learning tracks.
-- **API**: Serves JSON lessons to the frontend via basic REST endpoints (e.g., `app/routes/lessons.py`).
+- **Framework**: FastAPI (Python), running via Uvicorn; Pydantic v2 for validation.
+- **Data Storage**: JSON-based static content (lessons) **plus Supabase (Postgres)** for user progress, quiz scores, and saved code.
+- **Quantum engines**: **Stim** (Clifford/stabilizer sampling), **Qiskit** + **Qiskit-Aer** (statevector fallback), **PennyLane**, **Cirq**, with **NumPy**/**Matplotlib**.
+- **API**: REST endpoints under `/api` across five routers — `lessons`, `simulate`, `execute`, `progress`, `saved_code`.
 
 ---
 
@@ -27,9 +34,16 @@ The application is structured to deliver theory, mathematical foundations, inter
 quantum codebook/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
+│   │   ├── main.py                    (FastAPI app; lifespan starts the WorkerPool)
+│   │   ├── db.py                      (Supabase client init)
 │   │   ├── routes/
-│   │   │   └── lessons.py
+│   │   │   ├── lessons.py             (read JSON lessons)
+│   │   │   ├── simulate.py            (StimSimulator: Stim + Qiskit fallback)
+│   │   │   ├── execute.py             (sandboxed Python/Qiskit execution)
+│   │   │   ├── progress.py            (lesson + quiz persistence → Supabase)
+│   │   │   └── saved_code.py          (CRUD for saved compiler snippets)
+│   │   ├── simulator/                 (stim_simulator.py — dual-engine)
+│   │   └── services/                  (worker_pool.py, executor_worker.py)
 │   ├── content/
 │   │   ├── beginner/        (JSON content files)
 │   │   ├── intermediate/
@@ -44,18 +58,30 @@ quantum codebook/
 │   │   │   ├── Header.jsx
 │   │   │   ├── LessonContentRenderer.jsx
 │   │   │   ├── QuizSection.jsx
-│   │   │   ├── SimulationSection.jsx
+│   │   │   ├── SimulationSection.jsx  (registry-driven simulator dispatcher)
 │   │   │   ├── TheorySection.jsx
-│   │   │   └── research_simulators/  (Custom interactive visualizations)
+│   │   │   ├── circuit/               (sandbox UI: canvas, palette, panels)
+│   │   │   ├── notebook/              (block-based notebook editor)
+│   │   │   ├── topic_simulators/      (per-topic lesson labs)
+│   │   │   └── research_simulators/   (custom research visualizations)
 │   │   ├── lib/
+│   │   │   ├── quantum/               (pure-JS state-vector sim + circuit model)
+│   │   │   ├── notebook/              (notebookStore, templates)
+│   │   │   ├── auth.js                (Supabase Google OAuth + local fallback)
+│   │   │   ├── access.js              (freemium lesson gating)
+│   │   │   └── progress.js
 │   │   ├── pages/
 │   │   │   ├── Lesson.jsx
-│   │   │   └── Track.jsx
-│   │   ├── index.css                 (Core Design System)
+│   │   │   ├── CircuitSandbox.jsx
+│   │   │   ├── Compiler.jsx
+│   │   │   ├── Notebook.jsx / NotebookNote.jsx
+│   │   │   ├── Home.jsx / About.jsx / Papers.jsx / NotFound.jsx
+│   │   ├── App.jsx                    (router; all pages lazy-loaded)
+│   │   ├── index.css                 (Core Design System + `@import "tailwindcss"`)
 │   │   ├── main.jsx
-│   ├── vite.config.js
+│   ├── vite.config.js                (react + tailwindcss plugins; /api dev proxy)
 │   └── package.json
-└── claude.md                       (You are reading this file)
+└── CLAUDE.md                        (You are reading this file)
 ```
 
 ---
@@ -93,12 +119,26 @@ Simulators are custom React components explicitly tailored to visualize quantum 
 Uses MDX evaluation at runtime to transform strings from the JSON data into styled React components.
 - Handles `<Formula />` cards, inline LaTeX physics equations, inline gate sequence pills (`<GateSequence />`), and callouts (`<Callout />`), allowing the JSON texts to remain incredibly rich.
 
+### 5. Hands-on Tools
+Beyond lessons, three standalone tools share the same shell:
+- **Circuit Sandbox** (`CircuitSandbox.jsx` + `components/circuit/*`): drag-and-drop circuit builder backed by the pure-JS quantum core (`lib/quantum/`). The canonical circuit model (`circuitModel.js`) handles layout/collision/auto-arrange; `simulator.js` recomputes statevector, probabilities, and per-qubit Bloch vectors entirely in the browser; `codegen.js` exports equivalent Qiskit code.
+- **Compiler** (`Compiler.jsx`): Monaco editor that POSTs to `/api/execute`, runs real Qiskit/PennyLane/Cirq in a sandboxed worker subprocess, and renders stdout/stderr + base64 Matplotlib plots. Snippets persist via `/api/code`. Requires sign-in.
+- **Research Notebook** (`Notebook.jsx`/`NotebookNote.jsx` + `components/notebook/*`): custom block-based editor (text, code, circuit, markdown) with its own `notebookStore.js`.
+
+### 6. Quantum Simulation — two engines
+- **Client-side** (`lib/quantum/simulator.js`): instant pure-JS state-vector math powering the sandbox and most labs; no network round-trip.
+- **Server-side** (`backend/app/simulator/stim_simulator.py`): authoritative dual-engine — **Stim** for Clifford circuits with measurement (fast stabilizer sampling), **Qiskit `Statevector`** fallback for non-Clifford gates and pure statevector requests.
+
+### 7. Auth, Persistence & Access
+- **Supabase** (Postgres) stores lesson progress, quiz scores, and saved code. `auth.js` does Google OAuth with a localStorage fallback for local sign-in.
+- **`access.js`** enforces freemium gating: a fixed number of free lessons per track for signed-out users; signed-in users get everything; the compiler requires sign-in.
+
 ---
 
 ## Design Philosophy
 
 The Quantum Codebook commits fully to an **advanced, premium aesthetic**.
-- Eschews generic Tailwind layouts in favor of highly customized, dynamic CSS variables.
+- A custom, variable-driven CSS design system is the primary styling layer; Tailwind 4 utilities are used alongside it for layout/spacing.
 - Utilizes "glassmorphism", subtle border glows (`var(--accent)`), vibrant interactive states, and detailed typography.
 - Uses semantic CSS variables for consistency: `var(--surface-soft)`, `var(--text-primary)`, `var(--accent-strong)`, ensuring a harmonious and distinctly "quantum/high-tech" look across all lessons.
 

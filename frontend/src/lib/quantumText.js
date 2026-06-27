@@ -55,6 +55,10 @@ export function normalizeQuantumText(value) {
     text = text.split(from).join(to)
   })
 
+  text = text
+    .replace(/\|([^|\n<>]{1,24})>/g, '|$1⟩')
+    .replace(/<([^|\n<>]{1,24})\|/g, '⟨$1|')
+
   return text.trim()
 }
 
@@ -145,7 +149,8 @@ export function segmentInlineMath(value) {
       core = core.slice(lead.length)
     }
     const trailMatch = core.match(/[.,;:!?"'“”]+$/)
-    if (trailMatch) {
+    const trailStart = trailMatch ? core.length - trailMatch[0].length : -1
+    if (trailMatch && (trailStart === 0 || core[trailStart - 1] !== '\\')) {
       trail = trailMatch[0]
       core = core.slice(0, core.length - trail.length)
     }
@@ -178,15 +183,20 @@ export function segmentInlineMath(value) {
     // Walk a run of strong/glue word-tokens (and the spaces between them).
     const runIdx = []
     let sawStrong = false
+    let braceDepth = 0
     let j = i
     while (j < tokens.length) {
       const t = tokens[j]
       if (t.kind === 'space') { runIdx.push(j); j += 1; continue }
-      if (t.kind === 'strong' || t.kind === 'glue') {
+      if (t.kind === 'strong' || t.kind === 'glue' || braceDepth > 0) {
         runIdx.push(j)
         if (t.kind === 'strong') sawStrong = true
+        for (const char of t.core) {
+          if (char === '{') braceDepth += 1
+          else if (char === '}') braceDepth = Math.max(0, braceDepth - 1)
+        }
         j += 1
-        if (t.terminates) break // punctuation closed the run
+        if (t.terminates && braceDepth === 0) break // punctuation closed the run
         continue
       }
       break

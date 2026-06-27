@@ -2,6 +2,8 @@ import { useId, useRef, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { getBlochVector } from '../lib/blochSphere.js'
 import { normalizeQuantumText } from '../lib/quantumText.js'
+import MathText from './MathText.jsx'
+import RichMathText from './RichMathText.jsx'
 
 const DEFAULT_VIEW = {
   yaw: Math.PI / 5,
@@ -448,21 +450,17 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note, show
       <div className="space-y-4">
         <div className="value-card">
           <span className="value-label">State View</span>
-          <p style={{ margin: 0, fontSize: 18, fontWeight: 600, color: 'var(--text-primary)' }}>
-            {sourceLabel || 'Single-qubit state'}
-          </p>
+          <RichMathText as="p" value={sourceLabel || 'Single-qubit state'} style={{ margin: 0, fontSize: 18, fontWeight: 600, color: 'var(--text-primary)' }} />
           {normalizedStateLabel && (
-            <p
+            <MathText
+              value={normalizedStateLabel}
+              block
               className="font-mono text-[16px]"
               style={{ marginTop: 10, color: 'var(--text-secondary)', lineHeight: 1.7 }}
-            >
-              {normalizedStateLabel}
-            </p>
+            />
           )}
           {note && (
-            <p className="text-[17px] mt-3" style={{ color: 'var(--text-muted)', lineHeight: 1.7 }}>
-              {note}
-            </p>
+            <RichMathText as="p" value={note} className="text-[17px] mt-3" style={{ color: 'var(--text-muted)', lineHeight: 1.7 }} />
           )}
         </div>
 

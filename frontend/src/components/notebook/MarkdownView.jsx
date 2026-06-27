@@ -6,6 +6,7 @@
 // (inline `$...$`, block `$$...$$`). Math reuses the app's <MathText/>.
 
 import MathText from '../MathText.jsx'
+import { MathContent } from '../RichMathText.jsx'
 
 // ── inline parsing ────────────────────────────────────────────────────────────
 // Find the earliest inline token and render around it, recursively.
@@ -20,10 +21,12 @@ function renderInline(text, keyBase) {
   while (rest.length) {
     const m = rest.match(INLINE_RE)
     if (!m) {
-      nodes.push(rest)
+      nodes.push(<MathContent key={`${keyBase}-plain-${i++}`}>{rest}</MathContent>)
       break
     }
-    if (m.index > 0) nodes.push(rest.slice(0, m.index))
+    if (m.index > 0) {
+      nodes.push(<MathContent key={`${keyBase}-plain-${i++}`}>{rest.slice(0, m.index)}</MathContent>)
+    }
     const token = m[0]
     const key = `${keyBase}-${i++}`
 
@@ -43,7 +46,7 @@ function renderInline(text, keyBase) {
       const linkMatch = token.match(/^\[([^\]]+?)\]\(([^)]+?)\)$/)
       nodes.push(
         <a key={key} href={linkMatch[2]} target="_blank" rel="noopener noreferrer" className="nb-link">
-          {linkMatch[1]}
+          <MathContent>{linkMatch[1]}</MathContent>
         </a>
       )
     }

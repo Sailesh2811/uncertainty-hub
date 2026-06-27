@@ -78,11 +78,11 @@ export const GATE_DEFS = {
 }
 
 export const PALETTE_GROUPS = [
-  { label: 'Single-qubit', gates: ['H', 'X', 'Y', 'Z', 'S', 'T'] },
+  { label: 'Single Qubit', gates: ['H', 'X', 'Y', 'Z'] },
+  { label: 'Phase Gates', gates: ['S', 'T'] },
   { label: 'Rotations', gates: ['RX', 'RY', 'RZ'] },
-  { label: 'Two-qubit', gates: ['CX', 'CY', 'CZ', 'SWAP'] },
-  { label: 'Multi-qubit', gates: ['CCX'] },
-  { label: 'Measure', gates: ['MEASURE'] },
+  { label: 'Controlled Gates', gates: ['CX', 'CY', 'CZ', 'SWAP'] },
+  { label: 'Advanced Gates', gates: ['CCX', 'MEASURE'] },
 ]
 
 // Tailwind class fragments per color (kept static so JIT preserves them)

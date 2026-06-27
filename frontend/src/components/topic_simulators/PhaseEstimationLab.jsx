@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import RichMathText from '../RichMathText.jsx'
+import MathText from '../MathText.jsx'
 
 // Quantum Phase Estimation: a unitary U has eigenphase φ (U|u⟩ = e^{2πiφ}|u⟩).
 // With n counting qubits, the register measures k with probability
@@ -28,18 +30,18 @@ export default function PhaseEstimationLab() {
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
         <h3 className="section-title">Quantum Phase Estimation</h3>
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           Set the true eigenphase φ and the number of counting qubits, then read the measurement
           distribution. The register collapses to the best n-bit estimate of φ — and adding qubits
           sharpens the peak.
-        </p>
+        </RichMathText>
       </div>
 
       <div className="soft-panel p-4 md:p-5">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'flex-end' }}>
           <div style={{ flex: 1, minWidth: 240 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span className="section-eyebrow">True phase φ</span>
+              <span className="section-eyebrow">True phase <MathText value="\\phi" /></span>
               <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{phi.toFixed(3)}</span>
             </div>
             <input type="range" min={0} max={0.999} step={0.001} value={phi}

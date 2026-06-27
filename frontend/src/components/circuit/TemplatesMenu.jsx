@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { BookOpen, ChevronDown } from 'lucide-react'
 import { TEMPLATES, TEMPLATE_LEVELS } from '../../lib/quantum/templates.js'
+import RichMathText from '../RichMathText.jsx'
 
 const LEVEL_COLOR = {
   Beginner: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/30',
@@ -21,16 +22,16 @@ export default function TemplatesMenu({ onLoad }) {
   }, [open])
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative min-w-[140px] shrink-0" ref={ref}>
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
+        className="flex h-11 w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-5 text-sm font-semibold rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
       >
         <BookOpen size={14} /> Templates <ChevronDown size={13} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-80 rounded-2xl border border-border bg-bg-card shadow-2xl p-2 max-h-[70vh] overflow-y-auto">
+        <div className="absolute right-0 z-30 mt-2 w-80 rounded-2xl border border-border bg-[#0C0C0F] shadow-2xl p-2 max-h-[70vh] overflow-y-auto">
           {TEMPLATE_LEVELS.map(level => (
             <div key={level} className="mb-1.5 last:mb-0">
               <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted">{level}</div>
@@ -44,7 +45,7 @@ export default function TemplatesMenu({ onLoad }) {
                     <span className="font-semibold text-text-primary text-sm">{t.label}</span>
                     <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${LEVEL_COLOR[t.level]}`}>{t.level}</span>
                   </div>
-                  <p className="text-[11px] text-text-muted leading-snug mt-0.5">{t.blurb}</p>
+                  <RichMathText as="p" value={t.blurb} className="text-[11px] text-text-muted leading-snug mt-0.5" />
                 </button>
               ))}
             </div>

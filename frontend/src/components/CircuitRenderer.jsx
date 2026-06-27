@@ -1,6 +1,8 @@
 /**
  * CircuitRenderer - SVG-based quantum circuit visualizer.
  */
+import RichMathText from './RichMathText.jsx'
+import { normalizeQuantumText } from '../lib/quantumText.js'
 
 const GATE_COLORS = {
   H: { fill: 'var(--gate-h-fill)', shell: 'var(--gate-h-shell)', stroke: 'var(--gate-h-stroke)', label: 'var(--gate-h-label)' },
@@ -83,7 +85,7 @@ export default function CircuitRenderer({
         className="rounded-xl p-5 text-center text-sm"
         style={{ background: 'var(--surface-soft)', border: '1px dashed var(--border)', color: 'var(--text-muted)' }}
       >
-        No gates applied. The qubit stays in {initialState}
+        <RichMathText value={`No gates applied. The qubit stays in ${initialState}`} />
       </div>
     )
   }
@@ -114,7 +116,7 @@ export default function CircuitRenderer({
         {Array.from({ length: numQubits }).map((_, qi) => {
           const y = WIRE_Y_BASE + qi * QUBIT_GAP + CELL_H / 2 - 4
           const labelParts = initialState.split(/,\s*/)
-          const label = labelParts[qi] || '|0>'
+          const label = normalizeQuantumText(labelParts[qi] || '|0>')
           return (
             <g key={qi}>
               <line

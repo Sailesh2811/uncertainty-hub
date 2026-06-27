@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight, Lock } from 'lucide-react'
@@ -13,6 +13,7 @@ import { markVisited, markLessonDB } from '../lib/progress.js'
 import { getUser, signIn } from '../lib/auth.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
+import RichMathText from '../components/RichMathText.jsx'
 
 function WorkflowDiagram({ workflow }) {
   if (!workflow?.steps?.length) return null
@@ -46,7 +47,7 @@ function WorkflowDiagram({ workflow }) {
                   <div className="workflow-step-number">{step.number}</div>
                   <p className="workflow-step-title">{step.title}</p>
                 </div>
-                <p className="workflow-step-description">{step.description}</p>
+                <RichMathText as="p" value={step.description} className="workflow-step-description" />
               </div>
               {index < steps.length - 1 && (
                 <ArrowRight size={20} className="workflow-step-arrow" />
@@ -91,6 +92,37 @@ export default function Lesson() {
 
   const user = getUser()
   const hasAccess = canAccessLesson(id, user)
+
+  // Draggable split between the theory column (left) and the lab column (right).
+  // Stored as the left column's fraction of the row width.
+  const splitRef = useRef(null)
+  const [leftFrac, setLeftFrac] = useState(0.56)
+
+  const startResize = (e) => {
+    e.preventDefault()
+    const container = splitRef.current
+    if (!container) return
+    const move = (ev) => {
+      const point = ev.touches?.[0]?.clientX ?? ev.clientX
+      const rect = container.getBoundingClientRect()
+      const frac = (point - rect.left) / rect.width
+      setLeftFrac(Math.min(0.72, Math.max(0.32, frac)))
+    }
+    const stop = () => {
+      window.removeEventListener('mousemove', move)
+      window.removeEventListener('mouseup', stop)
+      window.removeEventListener('touchmove', move)
+      window.removeEventListener('touchend', stop)
+      document.body.style.userSelect = ''
+      document.body.style.cursor = ''
+    }
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'col-resize'
+    window.addEventListener('mousemove', move)
+    window.addEventListener('mouseup', stop)
+    window.addEventListener('touchmove', move, { passive: false })
+    window.addEventListener('touchend', stop)
+  }
 
   // Derived: the effect resets data/error before fetching, so we're "loading"
   // whenever the lesson is accessible but neither has arrived yet. Avoids a
@@ -206,8 +238,25 @@ export default function Lesson() {
   // The right column holds the interactive lab plus any knowledge check.
   const hasRightColumn = hasSimulation || hasQuiz || hasOpenQuestions
 
+  const pageHeader = (
+    <Section.Shell className="lesson-page-header" data-section="header">
+      <div className="lesson-page-badge">
+        <Atom size={14} />
+        {isResearch ? 'Research Track' : 'Quantum Lesson'}
+      </div>
+      <h1 className="lesson-page-title">{data?.title}</h1>
+      <RichMathText as="p" value={summary} className="lesson-page-summary" />
+      {data?.image && (
+        <div className="lesson-image-wrapper">
+          <img src={data.image} alt={data.title} />
+        </div>
+      )}
+    </Section.Shell>
+  )
+
   const theoryColumn = (
     <div className="lesson-sections">
+      {pageHeader}
       <div id="theory">
         <Section.Shell data-section="theory">
           <Section.Intro
@@ -327,24 +376,24 @@ export default function Lesson() {
       )}
 
       {data && (
-        <div className="lesson-layout">
-          <Section.Shell className="lesson-page-header" data-section="header">
-            <div className="lesson-page-badge">
-              <Atom size={14} />
-              {isResearch ? 'Research Track' : 'Quantum Lesson'}
-            </div>
-            <h1 className="lesson-page-title">{data.title}</h1>
-            <p className="lesson-page-summary">{summary}</p>
-            {data?.image && (
-              <div className="lesson-image-wrapper">
-                <img src={data.image} alt={data.title} />
-              </div>
-            )}
-          </Section.Shell>
-
+        <div className="lesson-layout" data-has-rail={hasRightColumn ? 'true' : 'false'}>
           {hasRightColumn ? (
-            <div className="lesson-split">
+            <div
+              ref={splitRef}
+              className="lesson-split"
+              style={{ '--lesson-left-frac': leftFrac }}
+            >
               <div className="lesson-split-left">{theoryColumn}</div>
+              <div
+                className="lesson-resizer"
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize columns"
+                onMouseDown={startResize}
+                onTouchStart={startResize}
+              >
+                <span className="lesson-resizer-grip" />
+              </div>
               <aside className="lesson-split-right">{labColumn}</aside>
             </div>
           ) : (
