@@ -33,7 +33,7 @@ function GateNode({ gate, row, selected, onSelect, onDragStart, onNodeDrop }) {
   if (isControl) {
     return (
       <div {...common} className="cursor-grab active:cursor-grabbing">
-        <div className={`w-3.5 h-3.5 rounded-full ring-2 ring-[#141210] ${color.dot} ${ring}`} />
+        <div className={`w-4 h-4 rounded-full ring-2 ring-[#141210] ${color.dot} ${ring}`} />
       </div>
     )
   }
@@ -41,7 +41,7 @@ function GateNode({ gate, row, selected, onSelect, onDragStart, onNodeDrop }) {
   if (isTarget && (gate.type === 'CX' || gate.type === 'CCX')) {
     // Crosshair ⊕ target
     return (
-      <div {...common} className={`relative w-9 h-9 rounded-full border-2 bg-[#141210] flex items-center justify-center cursor-grab active:cursor-grabbing ${color.stroke} ${ring}`}>
+      <div {...common} className={`relative w-10 h-10 rounded-full border-2 bg-[#141210] flex items-center justify-center cursor-grab active:cursor-grabbing ${color.stroke} ${ring}`}>
         <span className={`absolute left-1.5 right-1.5 h-[2px] rounded-full ${color.dot}`} />
         <span className={`absolute top-1.5 bottom-1.5 w-[2px] rounded-full ${color.dot}`} />
       </div>
@@ -51,7 +51,7 @@ function GateNode({ gate, row, selected, onSelect, onDragStart, onNodeDrop }) {
   if (isTarget && gate.type === 'CZ') {
     return (
       <div {...common} className="cursor-grab active:cursor-grabbing">
-        <div className={`w-3.5 h-3.5 rounded-full ring-2 ring-[#141210] ${color.dot} ${ring}`} />
+        <div className={`w-4 h-4 rounded-full ring-2 ring-[#141210] ${color.dot} ${ring}`} />
       </div>
     )
   }
@@ -69,10 +69,10 @@ function GateNode({ gate, row, selected, onSelect, onDragStart, onNodeDrop }) {
   return (
     <div
       {...common}
-      className={`relative flex items-center justify-center rounded-md border-2 shadow-sm cursor-grab active:cursor-grabbing transition-transform hover:scale-105 ${color.box} ${ring}`}
-      style={{ width: 46, height: 46, pointerEvents: 'auto' }}
+      className={`relative flex items-center justify-center rounded-lg border-2 shadow-md cursor-grab active:cursor-grabbing transition-transform hover:scale-105 ${color.box} ${ring}`}
+      style={{ width: 50, height: 50, pointerEvents: 'auto' }}
     >
-      <span className="font-mono font-black text-[16px] leading-none">{def.glyph}</span>
+      <span className="font-mono font-black text-[18px] leading-none">{def.glyph}</span>
       {angle && (
         <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 font-mono text-[8px] px-1 py-px rounded bg-[#141210] border border-border text-text-secondary leading-none whitespace-nowrap">
           {angle}
@@ -131,11 +131,11 @@ export default function CircuitCanvas({
             className="absolute flex items-center gap-2"
             style={{ left: 8, top: rowY(r) - 16, width: GUTTER - 16, height: 32 }}
           >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted w-6">q{r}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted w-6">q{r}</span>
             <button
               onClick={e => { e.stopPropagation(); onCycleInit(r) }}
               title="Click to cycle initial state"
-              className="font-mono text-xs font-bold px-2 py-1 rounded-lg border border-border bg-surface-soft/10 text-text-primary hover:border-accent/60 hover:text-accent transition-colors"
+              className="font-mono text-sm font-bold px-3 py-1.5 rounded-lg border border-border bg-surface-soft/10 text-text-primary hover:border-accent/60 hover:text-accent hover:bg-accent/5 transition-colors"
             >
               {circuit.inits[r]}
             </button>
@@ -245,11 +245,11 @@ export default function CircuitCanvas({
               {/* Delete button (hover or selected) */}
               <button
                 onClick={e => { e.stopPropagation(); onDeleteGate(gate.id) }}
-                className={`absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-danger text-text-inverse flex items-center justify-center shadow-sm transition-opacity ${selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
+                className={`absolute -top-2 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-danger text-text-inverse flex items-center justify-center shadow-lg ring-2 ring-[#141210] transition-all hover:scale-110 hover:brightness-110 ${selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
                 style={{ pointerEvents: 'auto', zIndex: 10 }}
                 title="Remove gate (Del)"
               >
-                <X size={11} strokeWidth={3} />
+                <X size={14} strokeWidth={3} />
               </button>
             </div>
           )
