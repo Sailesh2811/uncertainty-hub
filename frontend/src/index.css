@@ -9006,3 +9006,198 @@ h6,
     transition: none;
   }
 }
+
+/* ---- Surface-code lab (Advanced: error correction) ------------------------ */
+.sc-board-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.sc-board {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  touch-action: manipulation;
+}
+
+.sc-logical-strip {
+  fill: color-mix(in srgb, var(--track-advanced) 14%, transparent);
+  stroke: color-mix(in srgb, var(--track-advanced) 45%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  rx: 8;
+}
+
+.sc-plaquette {
+  fill: color-mix(in srgb, var(--text-muted) 7%, transparent);
+  stroke: var(--border);
+  stroke-width: 1;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.sc-plaquette.is-lit {
+  fill: color-mix(in srgb, #f59e0b 26%, transparent);
+  stroke: color-mix(in srgb, #f59e0b 70%, transparent);
+}
+
+.sc-stab {
+  fill: var(--surface-soft);
+  stroke: var(--border);
+  stroke-width: 1.4;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.sc-stab.is-lit {
+  fill: #f59e0b;
+  stroke: #fbbf24;
+  filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.8));
+}
+
+.sc-qubit-g {
+  cursor: pointer;
+}
+
+.sc-qubit-hit {
+  fill: transparent;
+}
+
+.sc-qubit {
+  fill: var(--bg-card);
+  stroke: var(--text-muted);
+  stroke-width: 1.6;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.sc-qubit-g:hover .sc-qubit {
+  stroke: var(--accent-strong);
+}
+
+.sc-qubit.is-logical {
+  stroke: color-mix(in srgb, var(--track-advanced) 80%, white);
+  stroke-dasharray: 2.5 2;
+}
+
+.sc-qubit.is-error {
+  fill: #ef4444;
+  stroke: #fca5a5;
+  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.7));
+}
+
+.sc-qubit-x {
+  fill: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+.sc-correction-ring {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 2.4;
+  stroke-dasharray: 3 2.5;
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.7));
+}
+
+.sc-match {
+  stroke: color-mix(in srgb, #38bdf8 65%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.sc-match-boundary {
+  stroke-dasharray: 4 3;
+}
+
+.sc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.sc-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sc-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.sc-dot-data { background: var(--bg-card); border: 1.6px solid var(--text-muted); }
+.sc-dot-err { background: #ef4444; }
+.sc-dot-stab { background: var(--surface-soft); border: 1.4px solid var(--border); border-radius: 2px; transform: rotate(45deg); }
+.sc-dot-lit { background: #f59e0b; }
+.sc-dot-corr { background: transparent; border: 2.4px dashed #38bdf8; }
+
+.sc-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: var(--space-sm);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.sc-verdict.is-pass {
+  background: color-mix(in srgb, #22c55e 12%, transparent);
+  border: 1px solid color-mix(in srgb, #22c55e 40%, transparent);
+  color: var(--text-primary);
+}
+
+.sc-verdict.is-fail {
+  background: color-mix(in srgb, #ef4444 12%, transparent);
+  border: 1px solid color-mix(in srgb, #ef4444 40%, transparent);
+  color: var(--text-primary);
+}
+
+.sc-verdict svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sc-sweep-intro {
+  margin: 0 0 var(--space-sm);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.sc-curve {
+  fill: none;
+  stroke-width: 2.2;
+}
+
+.sc-curve-d3 { stroke: #f59e0b; }
+.sc-curve-d5 { stroke: var(--track-advanced); }
+.sc-pt-d3 { fill: #f59e0b; }
+.sc-pt-d5 { fill: var(--track-advanced); }
+
+.sc-threshold-line {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  opacity: 0.6;
+}
+
+.sc-threshold-label {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sc-legend-text {
+  fill: var(--text-secondary);
+  font-size: 11px;
+}

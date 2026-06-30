@@ -165,6 +165,7 @@ const LEVELS = [
     projects: [
       {
         tag: 'Error Correction',
+        slug: 'surface-code-logical-qubit',
         title: 'Build a Logical Qubit with a Surface Code and Measure Its Logical Error Rate',
         description:
           'Implement a small surface code (distance-3, scaling to distance-5) with stabilizer-measurement circuits, decode the syndromes with minimum-weight perfect matching, and empirically measure how the logical error rate scales with code distance and physical error rate. You will internalize the stabilizer formalism, syndrome extraction, the threshold theorem, and why fault tolerance requires physical error rates below threshold. This is the central architecture behind every roadmap to a useful, fault-tolerant quantum computer.',

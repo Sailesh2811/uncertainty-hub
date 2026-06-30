@@ -12,6 +12,7 @@ import QKernelLab from './QKernelLab.jsx'
 import ShorLab from './ShorLab.jsx'
 import QPELab from './QPELab.jsx'
 import QPFinanceLab from './QPFinanceLab.jsx'
+import SurfaceCodeLab from './SurfaceCodeLab.jsx'
 
 export const PROJECT_LABS = {
   'quantum-random-number-generator': QRNGLab,
@@ -26,6 +27,7 @@ export const PROJECT_LABS = {
   'shor-factoring-rsa': ShorLab,
   'quantum-phase-estimation-chemistry': QPELab,
   'portfolio-optimization-quantum-finance': QPFinanceLab,
+  'surface-code-logical-qubit': SurfaceCodeLab,
 }
 
 export function getProjectLab(slug) {
