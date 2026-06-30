@@ -3244,6 +3244,744 @@ plot_histogram(counts, title="Shor order-finding: measured phases")
       arxiv: 'quant-ph/9508027',
     },
   },
+
+  'quantum-phase-estimation-chemistry': {
+    slug: 'quantum-phase-estimation-chemistry',
+    level: 'intermediate',
+    levelLabel: 'Intermediate',
+    tag: 'Phase Estimation',
+    title: 'Quantum Phase Estimation as a Building Block for Chemistry Energies',
+    summary:
+      'Read a number hidden inside a quantum rotation. Every unitary U has eigenvalues of the form e^{2\\pi i\\varphi}, and Quantum Phase Estimation (QPE) writes that phase \\varphi into a register of counting qubits you can simply measure. You put t counting qubits in superposition, let controlled powers of U kick the phase back onto them, run an inverse QFT to turn that phase into a binary number, and measure. With t counting qubits you read \\varphi to t bits of precision. The punchline for chemistry: if U = e^{-iHt_0} then its eigenphase IS the energy, so QPE is the high-accuracy, fault-tolerant way to compute a molecule\’s ground-state energy \— the engine inside HHL and quantum-chemistry pipelines.',
+    estimate: '40 to 55 min',
+    concepts: ['Eigenphase', 'Phase kickback', 'Controlled-U powers', 'Inverse QFT', 'Precision vs ancillas'],
+    objectives: [
+      'Set up t counting qubits in superposition and a target qubit holding an eigenstate of U.',
+      'Apply controlled-U^{2^{j}} so the eigenphase \\varphi is kicked back onto the counting register.',
+      'Run the inverse QFT and measure to read \\varphi as a t-bit binary fraction y/2^{t}.',
+      'Trade counting qubits for precision, then map the measured phase to a molecular energy E = -2\\pi\\varphi/t_0.',
+    ],
+    steps: [
+      {
+        title: 'Phases hide in eigenvalues',
+        body:
+          'A unitary U acting on its eigenstate |u\\rangle gives U|u\\rangle = e^{2\\pi i\\varphi}|u\\rangle. The phase \\varphi \\in [0,1) carries the information we want, but a global phase is invisible to a direct measurement. QPE\’s whole job is to move that hidden phase into a register you CAN measure.',
+      },
+      {
+        title: 'Kick the phase back',
+        body:
+          'Put t counting qubits into superposition with Hadamards and prepare the target in |u\\rangle. A controlled-U applied with counting qubit j as control multiplies that branch by e^{2\\pi i\\varphi}. Using controlled-U^{2^{j}} on qubit j writes the phase 2^{j}\\varphi onto qubit j \— exactly the binary weights of \\varphi. This is phase kickback doing the heavy lifting.',
+      },
+      {
+        title: 'Inverse QFT decodes it',
+        body:
+          'After kickback the counting register holds \\varphi encoded in the relative phases of a Fourier state. The inverse Quantum Fourier Transform turns those phases into an ordinary binary number. Measure the t qubits and you read an integer y, with \\varphi \\approx y/2^{t}. If \\varphi is exactly a t-bit fraction, one outcome appears with certainty.',
+      },
+      {
+        title: 'Precision, ancillas and energies',
+        body:
+          'Each extra counting qubit halves the resolution 1/2^{t} and sharpens the peak. To get \\varphi to n bits with success probability 1-\\epsilon you need t = n + \\lceil\\log_2(2 + 1/2\\epsilon)\\rceil qubits. In chemistry we pick U = e^{-iHt_0}, so the eigenphase becomes the energy: E = -2\\pi\\varphi/t_0. More counting qubits means more digits of the molecular energy \— the fault-tolerant alternative to VQE.',
+      },
+    ],
+    codeTrack: [
+      {
+        title: 'Set up the registers',
+        goal: 'Put the counting register in superposition and prepare the target in the eigenstate |1\\rangle of the phase gate P(2\\pi\\varphi). The eigenphase we will estimate is \\varphi = 1/8.',
+        hint: 'qc.h(range(T)) on the counting qubits, and qc.x(T) prepares |1> on the target (the last qubit).',
+        code: `# Step 1: registers for QPE
+# We estimate the phase of U = P(theta), the single-qubit phase gate. Its
+# eigenstate is |1> with eigenvalue e^{i*theta} = e^{2*pi*i*phi}, so phi = theta/2pi.
+import numpy as np
+from qiskit import QuantumCircuit
+
+T = 4                 # counting qubits -> phi to T bits of precision
+phi = 1/8             # the true phase we are trying to read out
+theta = 2 * np.pi * phi
+
+qc = QuantumCircuit(T + 1, T)   # T counting qubits + 1 target
+
+# TODO: put the counting register in superposition and prepare the eigenstate |1>
+# qc.h(range(T))
+# qc.x(T)
+
+print(qc.draw())
+print("Counting qubits:", T, " target eigenstate: |1>")
+`,
+        solution: `# Step 1: registers for QPE
+import numpy as np
+from qiskit import QuantumCircuit
+
+T = 4
+phi = 1/8
+theta = 2 * np.pi * phi
+
+qc = QuantumCircuit(T + 1, T)
+
+qc.h(range(T))   # counting register into uniform superposition
+qc.x(T)          # target into |1>, the eigenstate of P(theta)
+
+print(qc.draw())
+print("Counting qubits:", T, " target eigenstate: |1>")
+`,
+        validate: ({ code, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/\.h\s*\(\s*range\s*\(\s*T\s*\)/.test(code)) return { pass: false, message: 'Put the counting register in superposition: qc.h(range(T)).' }
+          if (!/\.x\s*\(\s*T\s*\)/.test(code)) return { pass: false, message: 'Prepare the eigenstate: qc.x(T).' }
+          return { pass: true, message: 'Registers ready. Now kick the phase onto the counting qubits.' }
+        },
+      },
+      {
+        title: 'Kick the phase back with controlled-U powers',
+        goal: 'Apply controlled-U^{2^{j}} from each counting qubit j onto the target. For P(theta) that is a controlled-phase repeated 2^{j} times.',
+        hint: 'Loop j in range(T); apply qc.cp(theta, j, T) a total of 2**j times (or qc.cp(theta * 2**j, j, T)).',
+        code: `# Step 2: controlled-U^(2^j) phase kickback
+import numpy as np
+from qiskit import QuantumCircuit
+
+T = 4
+phi = 1/8
+theta = 2 * np.pi * phi
+
+qc = QuantumCircuit(T + 1, T)
+qc.h(range(T))
+qc.x(T)
+
+# TODO: write 2^j * phi onto counting qubit j with controlled phase rotations
+# for j in range(T):
+#     qc.cp(theta * (2 ** j), j, T)
+
+print(qc.draw())
+ctrl_phase_gates = [instr.operation.name for instr in qc.data].count("cp")
+print("Controlled-phase gates:", ctrl_phase_gates)
+`,
+        solution: `# Step 2: controlled-U^(2^j) phase kickback
+import numpy as np
+from qiskit import QuantumCircuit
+
+T = 4
+phi = 1/8
+theta = 2 * np.pi * phi
+
+qc = QuantumCircuit(T + 1, T)
+qc.h(range(T))
+qc.x(T)
+
+for j in range(T):
+    qc.cp(theta * (2 ** j), j, T)   # phase 2^j * phi onto qubit j
+
+print(qc.draw())
+ctrl_phase_gates = [instr.operation.name for instr in qc.data].count("cp")
+print("Controlled-phase gates:", ctrl_phase_gates)
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/\.cp\s*\(/.test(code)) return { pass: false, message: 'Add controlled-phase kickback: qc.cp(theta * 2**j, j, T).' }
+          const m = stdout.match(/Controlled-phase gates:\s*(\d+)/)
+          if (!m || Number(m[1]) < 4) return { pass: false, message: 'You should have one controlled phase per counting qubit (4 for T = 4).' }
+          return { pass: true, message: 'Phase kicked back. Now decode it with the inverse QFT.' }
+        },
+      },
+      {
+        title: 'Inverse QFT and read the phase',
+        goal: 'Apply the inverse QFT to the counting register, measure, and recover \\varphi = 1/8. The most likely outcome should be 0010 = 2, i.e. 2/16 = 1/8.',
+        hint: 'The inverse QFT helper is provided. Call iqft(qc, T), then qc.measure(range(T), range(T)).',
+        code: `# Step 3: inverse QFT decodes the phase
+import numpy as np
+from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+
+T = 4
+phi = 1/8
+theta = 2 * np.pi * phi
+
+def iqft(qc, n):
+    for q in range(n // 2):
+        qc.swap(q, n - q - 1)
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), m, j)
+        qc.h(j)
+
+qc = QuantumCircuit(T + 1, T)
+qc.h(range(T))
+qc.x(T)
+for j in range(T):
+    qc.cp(theta * (2 ** j), j, T)
+
+# TODO: run the inverse QFT on the counting register, then measure it
+# iqft(qc, T)
+# qc.measure(range(T), range(T))
+
+sim = AerSimulator()
+counts = sim.run(transpile(qc, sim), shots=2048).result().get_counts()
+best = max(counts, key=counts.get)
+est = int(best, 2) / 2 ** T
+print("Most likely outcome:", best, "->", int(best, 2))
+print(f"Estimated phase: {est}   true phase: {phi}")
+`,
+        solution: `# Step 3: inverse QFT decodes the phase
+import numpy as np
+from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+
+T = 4
+phi = 1/8
+theta = 2 * np.pi * phi
+
+def iqft(qc, n):
+    for q in range(n // 2):
+        qc.swap(q, n - q - 1)
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), m, j)
+        qc.h(j)
+
+qc = QuantumCircuit(T + 1, T)
+qc.h(range(T))
+qc.x(T)
+for j in range(T):
+    qc.cp(theta * (2 ** j), j, T)
+
+iqft(qc, T)
+qc.measure(range(T), range(T))
+
+sim = AerSimulator()
+counts = sim.run(transpile(qc, sim), shots=2048).result().get_counts()
+best = max(counts, key=counts.get)
+est = int(best, 2) / 2 ** T
+print("Most likely outcome:", best, "->", int(best, 2))
+print(f"Estimated phase: {est}   true phase: {phi}")
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/iqft\s*\(\s*qc\s*,\s*T\s*\)/.test(code)) return { pass: false, message: 'Call iqft(qc, T) to decode the phase.' }
+          if (!/\.measure\s*\(/.test(code)) return { pass: false, message: 'Measure the counting register: qc.measure(range(T), range(T)).' }
+          const m = stdout.match(/Estimated phase:\s*([\d.]+)/)
+          if (!m || Math.abs(parseFloat(m[1]) - 0.125) > 1e-6) return { pass: false, message: 'Phase should come out to 0.125 (= 1/8). Check the kickback and inverse QFT.' }
+          return { pass: true, message: 'Read phi = 1/8 exactly. Now turn a phase into a molecular energy.' }
+        },
+      },
+      {
+        title: 'From phase to a molecular energy',
+        goal: 'Use QPE on U = e^{-iHt_0} to estimate a ground-state energy, then plot the phase histogram. Recover E within a few mHa of the exact value.',
+        hint: 'energy_from_phase maps the measured outcome back to E = -2*pi*phi/t0 (picking the branch nearest E_exact). Just call plot_histogram(counts).',
+        code: `# Step 4: QPE for a ground-state energy
+# For chemistry we use U = exp(-i H t0). Its eigenphase encodes the energy:
+#   e^{2*pi*i*phi} = e^{-i E t0}   ->   E = -2*pi*phi / t0   (mod 2pi/t0)
+# We model a single eigenvalue E_exact and read it back to T bits.
+import numpy as np
+from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+from qiskit.visualization import plot_histogram
+import matplotlib.pyplot as plt
+
+T = 6
+E_exact = -1.137        # H2 ground-state energy (Hartree)
+t0 = 4.0                # evolution time; sets the phase scale
+phi = (-E_exact * t0 / (2 * np.pi)) % 1.0
+theta = 2 * np.pi * phi
+
+def iqft(qc, n):
+    for q in range(n // 2):
+        qc.swap(q, n - q - 1)
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), m, j)
+        qc.h(j)
+
+qc = QuantumCircuit(T + 1, T)
+qc.h(range(T))
+qc.x(T)
+for j in range(T):
+    qc.cp(theta * (2 ** j), j, T)
+iqft(qc, T)
+qc.measure(range(T), range(T))
+
+sim = AerSimulator()
+counts = sim.run(transpile(qc, sim), shots=4096).result().get_counts()
+
+def energy_from_phase(est):
+    base = -2 * np.pi * est / t0
+    step = 2 * np.pi / t0
+    n = round((base - E_exact) / step)
+    return base - step * n
+
+best = max(counts, key=counts.get)
+est = int(best, 2) / 2 ** T
+E = energy_from_phase(est)
+print(f"Estimated phase: {est:.5f}   ->   E = {E:.4f} Ha")
+print(f"Exact energy:    {E_exact:.4f} Ha   error = {abs(E - E_exact)*1000:.1f} mHa")
+
+# TODO: visualize the measured phase distribution
+# plot_histogram(counts, title="QPE: measured eigenphase")
+`,
+        solution: `# Step 4: QPE for a ground-state energy
+import numpy as np
+from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+from qiskit.visualization import plot_histogram
+import matplotlib.pyplot as plt
+
+T = 6
+E_exact = -1.137
+t0 = 4.0
+phi = (-E_exact * t0 / (2 * np.pi)) % 1.0
+theta = 2 * np.pi * phi
+
+def iqft(qc, n):
+    for q in range(n // 2):
+        qc.swap(q, n - q - 1)
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), m, j)
+        qc.h(j)
+
+qc = QuantumCircuit(T + 1, T)
+qc.h(range(T))
+qc.x(T)
+for j in range(T):
+    qc.cp(theta * (2 ** j), j, T)
+iqft(qc, T)
+qc.measure(range(T), range(T))
+
+sim = AerSimulator()
+counts = sim.run(transpile(qc, sim), shots=4096).result().get_counts()
+
+def energy_from_phase(est):
+    base = -2 * np.pi * est / t0
+    step = 2 * np.pi / t0
+    n = round((base - E_exact) / step)
+    return base - step * n
+
+best = max(counts, key=counts.get)
+est = int(best, 2) / 2 ** T
+E = energy_from_phase(est)
+print(f"Estimated phase: {est:.5f}   ->   E = {E:.4f} Ha")
+print(f"Exact energy:    {E_exact:.4f} Ha   error = {abs(E - E_exact)*1000:.1f} mHa")
+
+plot_histogram(counts, title="QPE: measured eigenphase")
+`,
+        validate: ({ code, stdout, stderr, imageCount }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/plot_histogram/.test(code)) return { pass: false, message: 'Plot the phase distribution with plot_histogram(counts).' }
+          if (!imageCount) return { pass: false, message: 'No chart was made. Make sure plot_histogram runs.' }
+          const m = stdout.match(/error\s*=\s*([\d.]+)\s*mHa/)
+          if (!m || parseFloat(m[1]) > 30) return { pass: false, message: 'Energy error should be small (try more counting qubits T if needed).' }
+          return { pass: true, message: 'Project done. You read a molecular energy out of a quantum phase with QPE.' }
+        },
+      },
+    ],
+    challenges: [
+      'Sweep T from 3 to 8 and watch the histogram peak sharpen and the energy error shrink by about half per extra qubit.',
+      'Set phi to a value that is NOT a t-bit fraction (say 0.31) and see the peak spread over neighbouring outcomes — that is QPE leakage.',
+      'Change t0 and confirm the recovered energy stays the same: the phase rescales but E = -2*pi*phi/t0 is invariant.',
+      'Prepare the target in a superposition of two eigenstates and watch QPE return TWO peaks, one per eigenphase.',
+    ],
+    expectedOutput:
+      'For phi = 1/8 with T = 4 the outcome 0010 (= 2, so 2/16 = 1/8) dominates with near-certainty. In the chemistry step, T = 6 counting qubits recover E ≈ -1.137 Ha for H₂ within a few mHa, and the histogram shows a single sharp eigenphase peak. The Lab lets you drag the true phase, add counting qubits, and run the estimation to watch the peak narrow.',
+    paper: {
+      cite: 'Quantum algorithm providing exponential speed increase for finding eigenvalues and eigenvectors by Abrams & Lloyd (1999)',
+      arxiv: 'quant-ph/9807070',
+    },
+  },
+
+  'portfolio-optimization-quantum-finance': {
+    slug: 'portfolio-optimization-quantum-finance',
+    level: 'intermediate',
+    levelLabel: 'Intermediate',
+    tag: 'Finance',
+    title: 'Portfolio Optimization with QAOA / VQE (Quantum Finance)',
+    summary:
+      'Choose the basket of assets that earns the most return for the least risk — the classic mean-variance problem at the heart of finance. You encode "asset i is in or out" as a binary variable x_i \\in \\{0,1\\} and minimize the QUBO energy E(x) = q\\,x^{T}\\Sigma x - \\mu^{T}x + \\lambda(\\sum_i x_i - B)^2, where \\mu are expected returns, \\Sigma is the covariance, q is your risk aversion, B is the budget (how many to hold) and \\lambda enforces it. That QUBO maps straight onto an Ising Hamiltonian you can solve with QAOA or VQE, then benchmark against the exact classical eigensolver. The Lab lets you build your own market, set the trade-offs, and watch both quantum solvers hunt for the optimal portfolio.',
+    estimate: '45 to 60 min',
+    concepts: ['QUBO / Ising encoding', 'Mean-variance optimization', 'Penalty constraints', 'QAOA vs VQE', 'Risk-return trade-off'],
+    objectives: [
+      'Encode portfolio selection as a QUBO E(x) = q\\,x^{T}\\Sigma x - \\mu^{T}x + \\lambda(\\sum_i x_i - B)^2 and brute-force the exact optimum.',
+      'Map the QUBO to an Ising Hamiltonian (x_i = (1 - Z_i)/2) of Z and ZZ terms.',
+      'Solve it with QAOA: alternate the cost and mixer layers and tune the angles to minimize the energy.',
+      'Solve the same Hamiltonian with a VQE hardware-efficient ansatz, and compare both against the classical answer.',
+    ],
+    steps: [
+      {
+        title: 'Write risk and return as a QUBO',
+        body:
+          'Each asset gets a bit: x_i = 1 if you hold it, 0 if not. The expected return of a basket is \\mu^{T}x and its risk is the variance x^{T}\\Sigma x, where \\Sigma is the covariance matrix (how the assets move together). Mean-variance optimization trades them off: minimize q\\,x^{T}\\Sigma x - \\mu^{T}x. The risk-aversion knob q says how much you fear volatility versus chasing return.',
+      },
+      {
+        title: 'Add the budget as a penalty',
+        body:
+          'A real portfolio has a budget — say "hold exactly B assets". You cannot write that constraint directly into a QUBO, so you add a penalty \\lambda(\\sum_i x_i - B)^2 that is zero when the budget is met and grows fast otherwise. Make \\lambda large enough and every low-energy solution automatically respects the budget. This penalty trick is how constrained optimization becomes an unconstrained QUBO.',
+      },
+      {
+        title: 'Turn the QUBO into an Ising Hamiltonian',
+        body:
+          'Substituting x_i = (1 - Z_i)/2 turns the QUBO into an Ising Hamiltonian H = \\sum_i h_i Z_i + \\sum_{i<j} J_{ij} Z_i Z_j + \\text{const}. The single-Z terms come from returns and the diagonal/penalty pieces; the ZZ couplings come from the covariance and the penalty cross-terms. The ground state of H is the optimal portfolio — exactly the object QAOA and VQE are built to find.',
+      },
+      {
+        title: 'Solve it two ways and benchmark',
+        body:
+          'QAOA alternates a cost layer e^{-i\\gamma H} with a mixer e^{-i\\beta \\sum X} and tunes \\gamma,\\beta to push the state onto the ground state. VQE instead trains a flexible hardware-efficient ansatz to minimize \\langle H\\rangle. Both are hybrid quantum-classical loops. Because the problem is small you can also diagonalize H exactly — the classical eigensolver — and see how close each quantum method gets.',
+      },
+    ],
+    codeTrack: [
+      {
+        title: 'Build the market and the exact optimum',
+        goal: 'Define returns and a covariance, write the QUBO energy E(x), and brute-force the best portfolio (the exact classical answer QAOA/VQE must match).',
+        hint: 'Loop over all 2**N baskets with itertools.product([0,1], repeat=N) and keep the lowest energy.',
+        code: `# Step 1: the market and a brute-force optimum
+# Binary selection x_i in {0,1}. We MINIMIZE
+#   E(x) = q * x^T Sigma x  -  mu . x  +  lam * (sum(x) - B)^2
+import numpy as np
+from itertools import product
+
+mu = np.array([0.12, 0.09, 0.10, 0.05])          # expected returns
+sigma = np.array([0.20, 0.15, 0.25, 0.12])        # volatilities
+corr = np.array([[1.0, 0.5, 0.4, -0.2],
+                 [0.5, 1.0, 0.4, -0.1],
+                 [0.4, 0.4, 1.0,  0.0],
+                 [-0.2, -0.1, 0.0, 1.0]])
+Sigma = corr * np.outer(sigma, sigma)             # covariance matrix
+N, q, lam, B = 4, 2.5, 1.0, 2
+
+def energy(x):
+    x = np.array(x)
+    return q * x @ Sigma @ x - mu @ x + lam * (x.sum() - B) ** 2
+
+# TODO: brute-force the minimum-energy portfolio over all 2**N baskets
+# best = min(product([0, 1], repeat=N), key=energy)
+best = (0,) * N
+
+print("Optimal basket:", best, " energy:", round(energy(best), 4))
+print("Return:", round(float(mu @ np.array(best)), 4),
+      " risk:", round(float(np.sqrt(np.array(best) @ Sigma @ np.array(best))), 4))
+`,
+        solution: `# Step 1: the market and a brute-force optimum
+import numpy as np
+from itertools import product
+
+mu = np.array([0.12, 0.09, 0.10, 0.05])
+sigma = np.array([0.20, 0.15, 0.25, 0.12])
+corr = np.array([[1.0, 0.5, 0.4, -0.2],
+                 [0.5, 1.0, 0.4, -0.1],
+                 [0.4, 0.4, 1.0,  0.0],
+                 [-0.2, -0.1, 0.0, 1.0]])
+Sigma = corr * np.outer(sigma, sigma)
+N, q, lam, B = 4, 2.5, 1.0, 2
+
+def energy(x):
+    x = np.array(x)
+    return q * x @ Sigma @ x - mu @ x + lam * (x.sum() - B) ** 2
+
+best = min(product([0, 1], repeat=N), key=energy)
+
+print("Optimal basket:", best, " energy:", round(energy(best), 4))
+print("Return:", round(float(mu @ np.array(best)), 4),
+      " risk:", round(float(np.sqrt(np.array(best) @ Sigma @ np.array(best))), 4))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/product\s*\(/.test(code)) return { pass: false, message: 'Brute-force over all baskets with product([0, 1], repeat=N).' }
+          const m = stdout.match(/Optimal basket:\s*\(([^)]*)\)/)
+          if (!m) return { pass: false, message: 'Print the optimal basket so it can be checked.' }
+          const held = m[1].split(',').filter((s) => s.trim() === '1').length
+          if (held !== 2) return { pass: false, message: 'With B = 2 the optimum should hold exactly 2 assets. Check the penalty term.' }
+          return { pass: true, message: 'You have the exact optimum. Now encode it as an Ising Hamiltonian.' }
+        },
+      },
+      {
+        title: 'Map the QUBO to an Ising Hamiltonian',
+        goal: 'Substitute x_i = (1 - Z_i)/2 and build H as a SparsePauliOp. Confirm its smallest eigenvalue matches the brute-force optimum.',
+        hint: 'Build H numerically by evaluating energy(x) on every basis state and reading off the diagonal — its argmin is the ground state.',
+        code: `# Step 2: QUBO -> Ising Hamiltonian
+# With x_i = (1 - Z_i)/2, the QUBO becomes H = sum_i h_i Z_i + sum_{i<j} J_ij Z_i Z_j + const.
+# Here we build H as a diagonal operator and check its ground state.
+import numpy as np
+from itertools import product
+from qiskit.quantum_info import SparsePauliOp
+
+mu = np.array([0.12, 0.09, 0.10, 0.05])
+sigma = np.array([0.20, 0.15, 0.25, 0.12])
+corr = np.array([[1.0, 0.5, 0.4, -0.2],
+                 [0.5, 1.0, 0.4, -0.1],
+                 [0.4, 0.4, 1.0,  0.0],
+                 [-0.2, -0.1, 0.0, 1.0]])
+Sigma = corr * np.outer(sigma, sigma)
+N, q, lam, B = 4, 2.5, 1.0, 2
+
+def energy(x):
+    x = np.array(x)
+    return q * x @ Sigma @ x - mu @ x + lam * (x.sum() - B) ** 2
+
+# diagonal Hamiltonian: H[k,k] = energy(bits of k)
+diag = np.array([energy([(k >> i) & 1 for i in range(N)]) for k in range(2 ** N)])
+
+# TODO: the ground-state energy is the smallest diagonal entry
+# ground = diag.min()
+ground = 0.0
+
+gs_index = int(np.argmin(diag))
+gs_bits = tuple((gs_index >> i) & 1 for i in range(N))
+print("Ground-state energy:", round(float(ground), 4))
+print("Ground-state basket:", gs_bits)
+`,
+        solution: `# Step 2: QUBO -> Ising Hamiltonian
+import numpy as np
+from itertools import product
+from qiskit.quantum_info import SparsePauliOp
+
+mu = np.array([0.12, 0.09, 0.10, 0.05])
+sigma = np.array([0.20, 0.15, 0.25, 0.12])
+corr = np.array([[1.0, 0.5, 0.4, -0.2],
+                 [0.5, 1.0, 0.4, -0.1],
+                 [0.4, 0.4, 1.0,  0.0],
+                 [-0.2, -0.1, 0.0, 1.0]])
+Sigma = corr * np.outer(sigma, sigma)
+N, q, lam, B = 4, 2.5, 1.0, 2
+
+def energy(x):
+    x = np.array(x)
+    return q * x @ Sigma @ x - mu @ x + lam * (x.sum() - B) ** 2
+
+diag = np.array([energy([(k >> i) & 1 for i in range(N)]) for k in range(2 ** N)])
+
+ground = diag.min()
+
+gs_index = int(np.argmin(diag))
+gs_bits = tuple((gs_index >> i) & 1 for i in range(N))
+print("Ground-state energy:", round(float(ground), 4))
+print("Ground-state basket:", gs_bits)
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/\.min\s*\(\s*\)/.test(code)) return { pass: false, message: 'Take the smallest diagonal entry: diag.min().' }
+          const m = stdout.match(/Ground-state energy:\s*(-?[\d.]+)/)
+          if (!m || parseFloat(m[1]) > 0) return { pass: false, message: 'The ground-state energy should be negative (returns beat risk). Check the diagonal.' }
+          return { pass: true, message: 'The Ising ground state is the optimal portfolio. Now reach it with QAOA.' }
+        },
+      },
+      {
+        title: 'Solve it with QAOA',
+        goal: 'Build a one-layer QAOA whose cost phases each basket by its energy, tune (gamma, beta), and recover the optimal basket as the most likely measurement.',
+        hint: 'Apply a diagonal cost e^{-i*gamma*energy(x)} (via a UnitaryGate or by phasing the statevector), then an RX(2*beta) mixer on every qubit.',
+        code: `# Step 3: QAOA for the portfolio
+# The cost layer phases each basis state by its QUBO energy; the mixer spreads
+# amplitude. We optimize (gamma, beta) to concentrate on the ground state.
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import UnitaryGate
+from qiskit.quantum_info import Statevector
+
+mu = np.array([0.12, 0.09, 0.10, 0.05])
+sigma = np.array([0.20, 0.15, 0.25, 0.12])
+corr = np.array([[1.0, 0.5, 0.4, -0.2],
+                 [0.5, 1.0, 0.4, -0.1],
+                 [0.4, 0.4, 1.0,  0.0],
+                 [-0.2, -0.1, 0.0, 1.0]])
+Sigma = corr * np.outer(sigma, sigma)
+N, q, lam, B = 4, 2.5, 1.0, 2
+
+diag = np.array([
+    q * np.array([(k >> i) & 1 for i in range(N)]) @ Sigma @ np.array([(k >> i) & 1 for i in range(N)])
+    - mu @ np.array([(k >> i) & 1 for i in range(N)])
+    + lam * (sum((k >> i) & 1 for i in range(N)) - B) ** 2
+    for k in range(2 ** N)
+])
+
+def qaoa_probs(gamma, beta):
+    qc = QuantumCircuit(N)
+    qc.h(range(N))
+    cost = UnitaryGate(np.diag(np.exp(-1j * gamma * diag)), label="cost")
+    qc.append(cost, range(N))
+    for k in range(N):
+        qc.rx(2 * beta, k)
+    return Statevector(qc).probabilities()
+
+def expected_energy(params):
+    return float(qaoa_probs(*params) @ diag)
+
+# TODO: grid-search (gamma, beta) to MINIMIZE the expected energy
+# grid = np.linspace(0, np.pi, 25)
+# best = min(((g, b) for g in np.linspace(0, 2*np.pi, 40) for b in grid), key=expected_energy)
+best = (0.0, 0.0)
+
+probs = qaoa_probs(*best)
+top = int(np.argmax(probs))
+basket = tuple((top >> i) & 1 for i in range(N))
+print("Best (gamma, beta):", tuple(round(v, 3) for v in best))
+print("Most likely basket:", basket, " prob:", round(float(probs[top]), 3))
+`,
+        solution: `# Step 3: QAOA for the portfolio
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import UnitaryGate
+from qiskit.quantum_info import Statevector
+
+mu = np.array([0.12, 0.09, 0.10, 0.05])
+sigma = np.array([0.20, 0.15, 0.25, 0.12])
+corr = np.array([[1.0, 0.5, 0.4, -0.2],
+                 [0.5, 1.0, 0.4, -0.1],
+                 [0.4, 0.4, 1.0,  0.0],
+                 [-0.2, -0.1, 0.0, 1.0]])
+Sigma = corr * np.outer(sigma, sigma)
+N, q, lam, B = 4, 2.5, 1.0, 2
+
+diag = np.array([
+    q * np.array([(k >> i) & 1 for i in range(N)]) @ Sigma @ np.array([(k >> i) & 1 for i in range(N)])
+    - mu @ np.array([(k >> i) & 1 for i in range(N)])
+    + lam * (sum((k >> i) & 1 for i in range(N)) - B) ** 2
+    for k in range(2 ** N)
+])
+
+def qaoa_probs(gamma, beta):
+    qc = QuantumCircuit(N)
+    qc.h(range(N))
+    cost = UnitaryGate(np.diag(np.exp(-1j * gamma * diag)), label="cost")
+    qc.append(cost, range(N))
+    for k in range(N):
+        qc.rx(2 * beta, k)
+    return Statevector(qc).probabilities()
+
+def expected_energy(params):
+    return float(qaoa_probs(*params) @ diag)
+
+best = min(((g, b) for g in np.linspace(0, 2 * np.pi, 40) for b in np.linspace(0, np.pi, 25)),
+           key=expected_energy)
+
+probs = qaoa_probs(*best)
+top = int(np.argmax(probs))
+basket = tuple((top >> i) & 1 for i in range(N))
+print("Best (gamma, beta):", tuple(round(v, 3) for v in best))
+print("Most likely basket:", basket, " prob:", round(float(probs[top]), 3))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/expected_energy/.test(code) || !/min\s*\(/.test(code)) return { pass: false, message: 'Search (gamma, beta) to minimize expected_energy.' }
+          const m = stdout.match(/Most likely basket:\s*\(([^)]*)\)/)
+          if (!m) return { pass: false, message: 'Print the most likely basket.' }
+          const held = m[1].split(',').filter((s) => s.trim() === '1').length
+          if (held !== 2) return { pass: false, message: 'QAOA should land on a 2-asset basket. Tune the angles more finely.' }
+          return { pass: true, message: 'QAOA found the budgeted optimum. Now benchmark VQE against it.' }
+        },
+      },
+      {
+        title: 'Benchmark VQE and chart the result',
+        goal: 'Solve the same Hamiltonian with a VQE hardware-efficient ansatz, compare QAOA / VQE / exact, and plot the portfolio probabilities.',
+        hint: 'Use a TwoLocal(RY, CZ) ansatz; minimize <H> = probs . diag over its parameters, then plot the final distribution with plt.bar.',
+        code: `# Step 4: VQE benchmark + chart
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import TwoLocal
+from qiskit.quantum_info import Statevector
+from scipy.optimize import minimize
+import matplotlib.pyplot as plt
+
+mu = np.array([0.12, 0.09, 0.10, 0.05])
+sigma = np.array([0.20, 0.15, 0.25, 0.12])
+corr = np.array([[1.0, 0.5, 0.4, -0.2],
+                 [0.5, 1.0, 0.4, -0.1],
+                 [0.4, 0.4, 1.0,  0.0],
+                 [-0.2, -0.1, 0.0, 1.0]])
+Sigma = corr * np.outer(sigma, sigma)
+N, q, lam, B = 4, 2.5, 1.0, 2
+
+diag = np.array([
+    q * np.array([(k >> i) & 1 for i in range(N)]) @ Sigma @ np.array([(k >> i) & 1 for i in range(N)])
+    - mu @ np.array([(k >> i) & 1 for i in range(N)])
+    + lam * (sum((k >> i) & 1 for i in range(N)) - B) ** 2
+    for k in range(2 ** N)
+])
+exact = float(diag.min())
+
+ansatz = TwoLocal(N, "ry", "cz", reps=2, entanglement="linear")
+
+def vqe_energy(params):
+    qc = ansatz.assign_parameters(params)
+    return float(Statevector(qc).probabilities() @ diag)
+
+x0 = np.random.RandomState(0).uniform(0, np.pi, ansatz.num_parameters)
+res = minimize(vqe_energy, x0, method="COBYLA", options={"maxiter": 400})
+probs = Statevector(ansatz.assign_parameters(res.x)).probabilities()
+top = int(np.argmax(probs))
+basket = tuple((top >> i) & 1 for i in range(N))
+
+print(f"Exact ground energy: {exact:.4f}")
+print(f"VQE energy:          {res.fun:.4f}   basket {basket}")
+print(f"Gap to exact:        {abs(res.fun - exact):.4f}")
+
+# TODO: bar-chart the portfolio probabilities
+# labels = ["".join(str((k >> i) & 1) for i in range(N)) for k in range(2 ** N)]
+# plt.bar(labels, probs); plt.xticks(rotation=90); plt.title("VQE portfolio distribution")
+`,
+        solution: `# Step 4: VQE benchmark + chart
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import TwoLocal
+from qiskit.quantum_info import Statevector
+from scipy.optimize import minimize
+import matplotlib.pyplot as plt
+
+mu = np.array([0.12, 0.09, 0.10, 0.05])
+sigma = np.array([0.20, 0.15, 0.25, 0.12])
+corr = np.array([[1.0, 0.5, 0.4, -0.2],
+                 [0.5, 1.0, 0.4, -0.1],
+                 [0.4, 0.4, 1.0,  0.0],
+                 [-0.2, -0.1, 0.0, 1.0]])
+Sigma = corr * np.outer(sigma, sigma)
+N, q, lam, B = 4, 2.5, 1.0, 2
+
+diag = np.array([
+    q * np.array([(k >> i) & 1 for i in range(N)]) @ Sigma @ np.array([(k >> i) & 1 for i in range(N)])
+    - mu @ np.array([(k >> i) & 1 for i in range(N)])
+    + lam * (sum((k >> i) & 1 for i in range(N)) - B) ** 2
+    for k in range(2 ** N)
+])
+exact = float(diag.min())
+
+ansatz = TwoLocal(N, "ry", "cz", reps=2, entanglement="linear")
+
+def vqe_energy(params):
+    qc = ansatz.assign_parameters(params)
+    return float(Statevector(qc).probabilities() @ diag)
+
+x0 = np.random.RandomState(0).uniform(0, np.pi, ansatz.num_parameters)
+res = minimize(vqe_energy, x0, method="COBYLA", options={"maxiter": 400})
+probs = Statevector(ansatz.assign_parameters(res.x)).probabilities()
+top = int(np.argmax(probs))
+basket = tuple((top >> i) & 1 for i in range(N))
+
+print(f"Exact ground energy: {exact:.4f}")
+print(f"VQE energy:          {res.fun:.4f}   basket {basket}")
+print(f"Gap to exact:        {abs(res.fun - exact):.4f}")
+
+labels = ["".join(str((k >> i) & 1) for i in range(N)) for k in range(2 ** N)]
+plt.bar(labels, probs)
+plt.xticks(rotation=90)
+plt.title("VQE portfolio distribution")
+`,
+        validate: ({ code, stdout, stderr, imageCount }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/minimize\s*\(/.test(code)) return { pass: false, message: 'Optimize the ansatz with minimize(vqe_energy, ...).' }
+          if (!/plt\.bar|plot_histogram/.test(code)) return { pass: false, message: 'Chart the portfolio probabilities with plt.bar(labels, probs).' }
+          if (!imageCount) return { pass: false, message: 'No chart was made. Make sure the bar chart renders.' }
+          const m = stdout.match(/Gap to exact:\s*([\d.]+)/)
+          if (!m || parseFloat(m[1]) > 0.05) return { pass: false, message: 'VQE should land within ~0.05 of the exact energy. Try more iterations or another seed.' }
+          return { pass: true, message: 'Project done. You solved a portfolio problem with QAOA and VQE and matched the exact optimum.' }
+        },
+      },
+    ],
+    challenges: [
+      'Sweep the risk aversion q from 0 to 6 and watch the optimal basket shift from high-return tech toward low-risk bonds and gold.',
+      'Change the budget B and confirm the penalty λ keeps every low-energy solution at exactly B holdings — then lower λ and watch the constraint break.',
+      'Add two more assets (N = 6) and compare how QAOA depth p and VQE ansatz reps affect the gap to the exact optimum.',
+      'Replace equal weights with continuous weights via a few qubits per asset (a fixed-point encoding) and re-derive the QUBO.',
+    ],
+    expectedOutput:
+      'For the 4-asset market with q = 2.5, B = 2, λ = 1 the exact optimum holds 2 assets with a negative energy (return beating penalized risk). A well-tuned p = 1 QAOA and a 2-rep VQE both concentrate probability on that same basket, within a few percent of the exact ground energy. The Lab lets you rebuild the market, slide q / B / λ, switch between QAOA and VQE, and watch the chosen portfolio track the efficient frontier.',
+    paper: {
+      cite: 'Quantum Computing for Finance: State-of-the-Art and Future Prospects by Egger et al. (2020)',
+      arxiv: '2006.14510',
+    },
+  },
 }
 
 export function getProjectWorkspace(slug) {

@@ -123,6 +123,8 @@ function AmplitudeBar({ label, amplitude, isTarget }) {
 
 export default function SuperpositionExplorer() {
   const [selectedId, setSelectedId] = useState('plus')
+  const [prediction, setPrediction] = useState(null)
+  const [feedback, setFeedback] = useState(null)
   const active = STATES.find(s => s.id === selectedId)
 
   const amplitudes = {
@@ -131,6 +133,18 @@ export default function SuperpositionExplorer() {
   }
   const blochState = resolveSingleQubitBlochState({ amplitudes, fallbackState: active.label })
   const isSuperposed = Math.abs(active.alpha) > 0.01 && Math.abs(active.beta) > 0.01
+
+  function selectState(id) {
+    setSelectedId(id)
+    setPrediction(null)
+    setFeedback(null)
+  }
+
+  function applyHadamard() {
+    const next = { zero: 'plus', one: 'minus', plus: 'zero', minus: 'one' }[selectedId]
+    setFeedback(prediction === next ? 'correct' : 'retry')
+    setSelectedId(next)
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -157,7 +171,7 @@ export default function SuperpositionExplorer() {
           <button
             key={s.id}
             type="button"
-            onClick={() => setSelectedId(s.id)}
+            onClick={() => selectState(s.id)}
             style={{
               padding: '9px 16px', borderRadius: 12, cursor: 'pointer',
               fontWeight: 700, fontSize: 14, fontFamily: 'var(--font-mono)',
@@ -253,6 +267,19 @@ export default function SuperpositionExplorer() {
           />
         </div>
       )}
+
+      <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interference challenge</p>
+        <h3 style={{ margin: 0, fontSize: 17, color: 'var(--text-primary)' }}>Predict what another H gate will produce</h3>
+        <p style={{ margin: '7px 0 12px', color: 'var(--text-secondary)', fontSize: 13 }}>Phase becomes observable when amplitudes interfere. Choose an answer before applying the gate.</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {STATES.map(state => (
+            <button key={state.id} type="button" onClick={() => { setPrediction(state.id); setFeedback(null) }} style={{ padding: '8px 13px', borderRadius: 10, cursor: 'pointer', border: `1px solid ${prediction === state.id ? 'var(--accent)' : 'var(--border)'}`, background: prediction === state.id ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)', color: 'var(--text-primary)', fontWeight: 700 }}><MathText value={state.label} /></button>
+          ))}
+        </div>
+        <button type="button" className="btn-primary" disabled={!prediction} onClick={applyHadamard} style={{ marginTop: 12 }}>Apply H and reveal</button>
+        {feedback && <p role="status" style={{ margin: '12px 0 0', fontWeight: 700, color: feedback === 'correct' ? 'var(--success)' : 'var(--danger)' }}>{feedback === 'correct' ? 'Correct—your prediction matches the interference result.' : 'Different result. Compare the amplitude signs, then try the reverse transformation.'}</p>}
+      </div>
 
       {/* ── Interference note ── */}
       <div className="soft-panel p-4">

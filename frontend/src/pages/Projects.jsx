@@ -132,6 +132,7 @@ const LEVELS = [
       },
       {
         tag: 'Phase Estimation',
+        slug: 'quantum-phase-estimation-chemistry',
         title: 'Quantum Phase Estimation as a Building Block for Chemistry Energies',
         description:
           "Implement Quantum Phase Estimation to read out the eigenphase of a unitary (for example a controlled time-evolution operator), then apply it to estimate a molecular ground-state energy, the high-accuracy, fault-tolerant alternative to VQE. You will deeply understand controlled-unitary powers, the inverse QFT, the precision-versus-ancilla-qubit trade-off, and QPE's role as the engine inside HHL and quantum-chemistry pipelines. Real uses span precise chemistry energies and linear-systems solvers.",
@@ -142,6 +143,7 @@ const LEVELS = [
       },
       {
         tag: 'Finance',
+        slug: 'portfolio-optimization-quantum-finance',
         title: 'Portfolio Optimization with QAOA / VQE (Quantum Finance)',
         description:
           'Formulate mean-variance portfolio selection as a QUBO (balancing expected return against risk under a budget constraint), then solve it with both QAOA and VQE and benchmark against the exact classical eigensolver. You will deeply understand QUBO/Ising encodings of constrained optimization, penalty terms for budget constraints, and how ansatz depth and entanglement structure affect convergence. This maps directly to asset allocation and risk management in finance.',

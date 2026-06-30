@@ -10,6 +10,8 @@ import QAOALab from './QAOALab.jsx'
 import VQELab from './VQELab.jsx'
 import QKernelLab from './QKernelLab.jsx'
 import ShorLab from './ShorLab.jsx'
+import QPELab from './QPELab.jsx'
+import QPFinanceLab from './QPFinanceLab.jsx'
 
 export const PROJECT_LABS = {
   'quantum-random-number-generator': QRNGLab,
@@ -22,6 +24,8 @@ export const PROJECT_LABS = {
   'vqe-ground-state-chemistry': VQELab,
   'quantum-kernel-svm': QKernelLab,
   'shor-factoring-rsa': ShorLab,
+  'quantum-phase-estimation-chemistry': QPELab,
+  'portfolio-optimization-quantum-finance': QPFinanceLab,
 }
 
 export function getProjectLab(slug) {

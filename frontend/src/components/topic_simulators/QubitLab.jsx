@@ -72,7 +72,7 @@ function StatTile({ label, value, accent }) {
   )
 }
 
-export default function QubitLab({ simulation }) {
+export default function QubitLab({ simulation, lesson }) {
   const controls = simulation?.controls || {}
   const shotOptions = Array.isArray(controls.measurement_shots) && controls.measurement_shots.length > 0
     ? controls.measurement_shots
@@ -82,6 +82,8 @@ export default function QubitLab({ simulation }) {
   const [phi, setPhi] = useState(0)
   const [shots, setShots] = useState(shotOptions[Math.min(2, shotOptions.length - 1)])
   const [measurement, setMeasurement] = useState(null)
+  const [missionIndex, setMissionIndex] = useState(0)
+  const missions = lesson?.guided_experiments || []
 
   // Amplitudes from Bloch angles.
   const alphaReal = Math.cos(theta / 2)
@@ -124,6 +126,18 @@ export default function QubitLab({ simulation }) {
     setMeasurement({ shots, counts: { '0': shots - ones, '1': ones } })
   }
 
+  function loadMission(index) {
+    setMissionIndex(index)
+    const mission = missions[index]
+    if (mission?.id === 'exp_2') applyPreset(PRESETS[1])
+    else if (mission?.id === 'exp_3') applyPreset(PRESETS[2])
+    else if (mission?.id === 'exp_4') {
+      setTheta(Math.PI / 3)
+      setPhi(Math.PI / 4)
+      setMeasurement(null)
+    } else applyPreset(PRESETS[0])
+  }
+
   const empiricalProbs = measurement
     ? { '0': measurement.counts['0'] / measurement.shots, '1': measurement.counts['1'] / measurement.shots }
     : { '0': p0, '1': p1 }
@@ -147,6 +161,36 @@ export default function QubitLab({ simulation }) {
           shots to see how randomness converges to theory.
         </RichMathText>
       </div>
+
+      {missions.length > 0 && (
+        <div className="soft-panel p-4 md:p-5">
+          <p className="section-eyebrow" style={{ marginBottom: 8 }}>Guided experiments</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+            {missions.map((mission, index) => (
+              <button
+                key={mission.id || mission.title}
+                type="button"
+                onClick={() => loadMission(index)}
+                style={{
+                  padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontWeight: 700,
+                  border: `1px solid ${missionIndex === index ? 'var(--accent)' : 'var(--border)'}`,
+                  background: missionIndex === index ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
+                  color: missionIndex === index ? 'var(--accent-strong)' : 'var(--text-secondary)',
+                }}
+              >{index + 1}. {mission.title}</button>
+            ))}
+          </div>
+          <h3 style={{ margin: 0, fontSize: 17, color: 'var(--text-primary)' }}>{missions[missionIndex]?.goal}</h3>
+          {missions[missionIndex]?.steps?.length > 0 && (
+            <ol style={{ margin: '10px 0 0', paddingLeft: 20, color: 'var(--text-secondary)', lineHeight: 1.75, fontSize: 13 }}>
+              {missions[missionIndex].steps.map(step => <li key={step}>{step}</li>)}
+            </ol>
+          )}
+          <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+            The controls below are live—change the state, make a prediction, then measure to check it.
+          </p>
+        </div>
+      )}
 
       {/* ── Preset states ── */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>

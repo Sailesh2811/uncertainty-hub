@@ -12,6 +12,7 @@ const NoiseModelExplorer = lazy(() => import('./topic_simulators/NoiseModelExplo
 const QAOAExplorer = lazy(() => import('./topic_simulators/QAOAExplorer'))
 const SuperpositionExplorer = lazy(() => import('./topic_simulators/SuperpositionExplorer'))
 const MeasurementExplorer = lazy(() => import('./topic_simulators/MeasurementExplorer'))
+const EntanglementExplorer = lazy(() => import('./topic_simulators/EntanglementExplorer'))
 const QubitLab = lazy(() => import('./topic_simulators/QubitLab'))
 const QftLab = lazy(() => import('./topic_simulators/QftLab'))
 const PhaseEstimationLab = lazy(() => import('./topic_simulators/PhaseEstimationLab'))
@@ -57,6 +58,10 @@ const TOPIC_LABS = {
   },
   measurement: {
     Component: MeasurementExplorer,
+    includeStandard: false,
+  },
+  entanglement: {
+    Component: EntanglementExplorer,
     includeStandard: false,
   },
   qft: {
@@ -119,7 +124,7 @@ function renderSimulator({ topic, simulation, theory, lesson }) {
   }
 
   if (simulation.type === 'quantum_learning_lab') {
-    return <QubitLab key={topic} simulation={simulation} />
+    return <QubitLab key={topic} simulation={simulation} lesson={lesson} />
   }
 
   const ResearchComponent = RESEARCH_SIMULATORS[topic]
