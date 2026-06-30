@@ -12,7 +12,6 @@ LEVEL_FOLDERS = {
     "research": "research",
 }
 
-
 def build_lesson_summary(level: str, file_name: str):
     slug = file_name.replace(".json", "")
     summary = {
@@ -28,7 +27,10 @@ def build_lesson_summary(level: str, file_name: str):
         with open(file_path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        summary["id"] = data.get("id", slug)
+        # The route slug is the file name (e.g. "qft", "vqe", "surface_code").
+        # Some JSON files carry a different internal "id" (e.g.
+        # "quantum_fourier_transform"); using that here would produce links that
+        # 404, since get_lesson() looks up by file name. Always expose the slug.
         summary["title"] = data.get("title", slug)
         summary["level"] = data.get("level", level)
     except (OSError, json.JSONDecodeError):

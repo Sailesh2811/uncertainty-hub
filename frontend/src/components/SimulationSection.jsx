@@ -1,27 +1,33 @@
-import MultiQubitSimulator from './MultiQubitSimulator'
-import StandardCircuitSimulation from './StandardCircuitSimulation'
-import StateVisualizationLab from './StateVisualizationLab'
-import GroverExplorer from './topic_simulators/GroverExplorer'
-import NoiseModelExplorer from './topic_simulators/NoiseModelExplorer'
-import QAOAExplorer from './topic_simulators/QAOAExplorer'
-import SuperpositionExplorer from './topic_simulators/SuperpositionExplorer'
-import MeasurementExplorer from './topic_simulators/MeasurementExplorer'
-import QubitLab from './topic_simulators/QubitLab'
-import QftLab from './topic_simulators/QftLab'
-import PhaseEstimationLab from './topic_simulators/PhaseEstimationLab'
-import QecLab from './topic_simulators/QecLab'
-import VqeLab from './topic_simulators/VqeLab'
-import HamiltonianLab from './topic_simulators/HamiltonianLab'
-import QuantumWalkLab from './topic_simulators/QuantumWalkLab'
-import ShorLab from './topic_simulators/ShorLab'
-import SurfaceCodeLab from './topic_simulators/SurfaceCodeLab'
+import { lazy, Suspense } from 'react'
 
-import QMLSimulator from './research_simulators/QMLSimulator'
-import TopologicalSimulator from './research_simulators/TopologicalSimulator'
-import QuantumChemistrySimulator from './research_simulators/QuantumChemistrySimulator'
-import FaultTolerantSimulator from './research_simulators/FaultTolerantSimulator'
-import QuantumNetworkSimulator from './research_simulators/QuantumNetworkSimulator'
-import VQASimulator from './research_simulators/VQASimulator'
+// Simulators are code-split so visiting a single lesson only downloads the lab
+// that lesson actually uses, instead of pulling every simulator (Shor, QML,
+// surface codes, etc.) into the Lesson chunk. Each entry below becomes its own
+// async chunk that loads on demand when its lesson is opened.
+const MultiQubitSimulator = lazy(() => import('./MultiQubitSimulator'))
+const StandardCircuitSimulation = lazy(() => import('./StandardCircuitSimulation'))
+const StateVisualizationLab = lazy(() => import('./StateVisualizationLab'))
+const GroverExplorer = lazy(() => import('./topic_simulators/GroverExplorer'))
+const NoiseModelExplorer = lazy(() => import('./topic_simulators/NoiseModelExplorer'))
+const QAOAExplorer = lazy(() => import('./topic_simulators/QAOAExplorer'))
+const SuperpositionExplorer = lazy(() => import('./topic_simulators/SuperpositionExplorer'))
+const MeasurementExplorer = lazy(() => import('./topic_simulators/MeasurementExplorer'))
+const QubitLab = lazy(() => import('./topic_simulators/QubitLab'))
+const QftLab = lazy(() => import('./topic_simulators/QftLab'))
+const PhaseEstimationLab = lazy(() => import('./topic_simulators/PhaseEstimationLab'))
+const QecLab = lazy(() => import('./topic_simulators/QecLab'))
+const VqeLab = lazy(() => import('./topic_simulators/VqeLab'))
+const HamiltonianLab = lazy(() => import('./topic_simulators/HamiltonianLab'))
+const QuantumWalkLab = lazy(() => import('./topic_simulators/QuantumWalkLab'))
+const ShorLab = lazy(() => import('./topic_simulators/ShorLab'))
+const SurfaceCodeLab = lazy(() => import('./topic_simulators/SurfaceCodeLab'))
+
+const QMLSimulator = lazy(() => import('./research_simulators/QMLSimulator'))
+const TopologicalSimulator = lazy(() => import('./research_simulators/TopologicalSimulator'))
+const QuantumChemistrySimulator = lazy(() => import('./research_simulators/QuantumChemistrySimulator'))
+const FaultTolerantSimulator = lazy(() => import('./research_simulators/FaultTolerantSimulator'))
+const QuantumNetworkSimulator = lazy(() => import('./research_simulators/QuantumNetworkSimulator'))
+const VQASimulator = lazy(() => import('./research_simulators/VQASimulator'))
 
 const RESEARCH_SIMULATORS = {
   quantum_machine_learning: QMLSimulator,
@@ -87,9 +93,27 @@ const TOPIC_LABS = {
   },
 }
 
+function SimulationFallback() {
+  return (
+    <div className="soft-panel" aria-busy="true" aria-label="Loading simulator">
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text-mid" />
+    </div>
+  )
+}
+
 export default function SimulationSection({ topic, simulation, theory, lesson }) {
   if (!simulation) return null
 
+  return (
+    <Suspense fallback={<SimulationFallback />}>
+      {renderSimulator({ topic, simulation, theory, lesson })}
+    </Suspense>
+  )
+}
+
+function renderSimulator({ topic, simulation, theory, lesson }) {
   if (simulation.type === 'multi_qubit_interactive') {
     return <MultiQubitSimulator simulation={simulation} />
   }
