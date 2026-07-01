@@ -77,7 +77,13 @@ def execute_code(code, plot_dir):
     sys.stdout = stdout_capture
     sys.stderr = stderr_capture
     
-    # Establish a controlled namespace with pre-imported libraries for convenience
+    # Establish a controlled namespace with pre-imported libraries for convenience.
+    # NOTE: exec() is given a SINGLE namespace dict (used as both globals and
+    # locals). Passing separate globals/locals dicts breaks ordinary scripts:
+    # top-level defs/imports/assignments would go into the locals dict, but
+    # functions and comprehensions resolve names via LOAD_GLOBAL (the globals
+    # dict only), so a top-level helper called from inside another function or a
+    # generator expression raises NameError. Using one dict mirrors module scope.
     safe_globals = {
         "__builtins__": __builtins__,
         "np": np,
@@ -87,15 +93,14 @@ def execute_code(code, plot_dir):
         "qml": qml,
         "cirq": cirq,
     }
-    safe_locals = {}
-    
+
     success = True
     try:
         # We override plt.show inside the execution to be a no-op
         if plt is not None:
             plt.show = lambda *args, **kwargs: None
-            
-        exec(code, safe_globals, safe_locals)
+
+        exec(code, safe_globals)
     except Exception:
         sys.stderr.write(traceback.format_exc())
         success = False

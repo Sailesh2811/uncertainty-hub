@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
 
@@ -62,6 +62,7 @@ function HistoryDot({ value }) {
 }
 
 export default function MeasurementExplorer() {
+  const [p0, setP0] = useState(0.5)
   const [history, setHistory] = useState([])
   const [collapsed, setCollapsed] = useState(null)   // '0' | '1' | null
   const [animating, setAnimating] = useState(false)
@@ -71,14 +72,22 @@ export default function MeasurementExplorer() {
   const count1 = history.filter(r => r === '1').length
   const total  = history.length
 
-  function measure() {
+  useEffect(() => () => clearTimeout(timerRef.current), [])
+
+  function measure(batch = 1) {
     if (animating) return
+    if (batch > 1) {
+      const results = Array.from({ length: batch }, () => Math.random() < p0 ? '0' : '1')
+      setHistory(h => [...h, ...results].slice(-2000))
+      setCollapsed(results[results.length - 1])
+      return
+    }
     setAnimating(true)
     setCollapsed(null)
     timerRef.current = setTimeout(() => {
-      const result = Math.random() < 0.5 ? '0' : '1'
+      const result = Math.random() < p0 ? '0' : '1'
       setCollapsed(result)
-      setHistory(h => [...h.slice(-29), result])
+      setHistory(h => [...h, result].slice(-2000))
       setAnimating(false)
     }, COLLAPSE_DELAY_MS)
   }
@@ -90,8 +99,13 @@ export default function MeasurementExplorer() {
     setAnimating(false)
   }
 
-  const prob0Before = 0.5
-  const prob1Before = 0.5
+  function chooseState(nextP0) {
+    setP0(nextP0)
+    reset()
+  }
+
+  const prob0Before = p0
+  const prob1Before = 1 - p0
 
   const BLUE  = { bg: 'rgba(59,130,246,0.35)',  dim: 'rgba(59,130,246,0.1)',  border: 'rgba(59,130,246,0.65)',  text: 'rgb(147,197,253)' }
   const RED   = { bg: 'rgba(239,68,68,0.35)',   dim: 'rgba(239,68,68,0.1)',   border: 'rgba(239,68,68,0.65)',   text: 'rgb(252,165,165)' }
@@ -133,6 +147,30 @@ export default function MeasurementExplorer() {
         </RichMathText>
       </div>
 
+      <div className="soft-panel p-4">
+        <p className="section-eyebrow" style={{ marginBottom: 10 }}>1 · Prepare a state</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {[
+            { label: '|0⟩ · certain', value: 1 },
+            { label: '75 / 25', value: 0.75 },
+            { label: '50 / 50', value: 0.5 },
+            { label: '|1⟩ · certain', value: 0 },
+          ].map(option => (
+            <button
+              key={option.label}
+              type="button"
+              onClick={() => chooseState(option.value)}
+              style={{
+                padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
+                border: `1px solid ${p0 === option.value ? 'var(--accent)' : 'var(--border)'}`,
+                background: p0 === option.value ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
+                color: 'var(--text-primary)', fontWeight: 700,
+              }}
+            >{option.label}</button>
+          ))}
+        </div>
+      </div>
+
       {/* ── State setup info ── */}
       <div style={{
         padding: '14px 18px', borderRadius: 14,
@@ -159,7 +197,7 @@ export default function MeasurementExplorer() {
               background: 'rgba(139,92,246,0.15)', border: '1.5px solid rgba(139,92,246,0.55)',
               color: 'rgb(167,139,250)', fontSize: 20, fontWeight: 900,
             }}>
-              H
+              P
             </span>
             <span style={{ color: 'var(--border)', fontSize: 18 }}>──</span>
             <span style={{
@@ -174,17 +212,17 @@ export default function MeasurementExplorer() {
         </div>
         <div>
           <p style={{ margin: 0, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: 5 }}>
-            State after H gate
+            Prepared measurement distribution
           </p>
-          <MathText value="(|0⟩ + |1⟩) / √2" block className="font-mono" />
+          <MathText value={`P(0) = ${(p0 * 100).toFixed(0)}%, P(1) = ${((1 - p0) * 100).toFixed(0)}%`} block className="font-mono" />
           <RichMathText as="p" style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
-            50% |0⟩ · 50% |1⟩
+            Choose a sample size below and compare observed frequency with this prediction.
           </RichMathText>
         </div>
       </div>
 
       {/* ── Before / After probability bars ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 12, alignItems: 'center' }}>
+      <div className="measurement-before-after" style={{ display: 'grid', gap: 12, alignItems: 'center' }}>
         {/* Before */}
         <div className="soft-panel p-4">
           <p style={{ margin: '0 0 14px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)' }}>
@@ -235,7 +273,7 @@ export default function MeasurementExplorer() {
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center' }}>
         <button
           type="button"
-          onClick={measure}
+          onClick={() => measure(1)}
           disabled={animating}
           style={{
             padding: '12px 32px', borderRadius: 14, fontWeight: 800, fontSize: 15,
@@ -264,6 +302,17 @@ export default function MeasurementExplorer() {
         )}
       </div>
 
+      <div className="soft-panel p-4" style={{ textAlign: 'center' }}>
+        <p className="section-eyebrow" style={{ marginBottom: 10 }}>2 · Repeat the experiment</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+          {[10, 100, 1000].map(batch => (
+            <button key={batch} type="button" className="btn-secondary" onClick={() => measure(batch)}>
+              Run {batch} shots
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* ── History and statistics ── */}
       {total > 0 && (
         <div className="soft-panel p-4 md:p-5" style={{ animation: 'fadeSlideIn 0.3s ease' }}>
@@ -274,7 +323,7 @@ export default function MeasurementExplorer() {
 
           {/* History dots */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
-            {[...history].reverse().map((v, i) => (
+            {[...history].slice(-30).reverse().map((v, i) => (
               <HistoryDot key={i} value={v} />
             ))}
           </div>

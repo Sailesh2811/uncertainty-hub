@@ -382,9 +382,12 @@ export default function StandardCircuitSimulation({ simulation, theory }) {
           />
         )}
 
-        {isCustomizable && ops.length === 0 && simulation?.try_this?.length > 0 && (
+        {isCustomizable && simulation?.try_this?.length > 0 && (
           <div style={{ marginTop: 18 }} className="value-card">
-            <span className="value-label">Try these experiments</span>
+            <span className="value-label">Your next experiments</span>
+            <p style={{ margin: '5px 0 8px', color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>
+              Predict the output first, then change the timeline and run it.
+            </p>
             <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
               {simulation.try_this.map((tip, index) => (
                 <RichMathText as="li" key={index} value={tip} />
