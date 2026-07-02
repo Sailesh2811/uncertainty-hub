@@ -6,13 +6,20 @@
 // (inline `$...$` / `\(...\)`, block `$$...$$` / `\[...\]`).
 // Math reuses the app's <MathText/>.
 
+import { listNotes } from '../../lib/notebook/notebookStore.js'
 import MathText from '../MathText.jsx'
 import { MathContent } from '../RichMathText.jsx'
 
 // ── inline parsing ────────────────────────────────────────────────────────────
 // Find the earliest inline token and render around it, recursively.
 const INLINE_RE =
-  /(\\\([^\\\n]+?\\\))|(\$[^$\n]+?\$)|(`[^`\n]+?`)|(\*\*[^*\n]+?\*\*)|(\*[^*\n]+?\*)|(\[[^\]\n]+?\]\([^)\n]+?\))/
+  /(\\\([^\n]+?\\\))|(\$[^$\n]+?\$)|(\[\[[^\]\n]+?\]\])|(`[^`\n]+?`)|(\*\*[^*\n]+?\*\*)|(\*[^*\n]+?\*)|(\[[^\]\n]+?\]\([^)\n]+?\))/
+
+function noteLinkHref(label) {
+  const title = label.trim().toLowerCase()
+  const match = listNotes().find((note) => (note.title || '').trim().toLowerCase() === title)
+  return match ? `/notebook/${match.id}` : `/notebook?search=${encodeURIComponent(label.trim())}`
+}
 
 function renderInline(text, keyBase) {
   const nodes = []
@@ -35,6 +42,13 @@ function renderInline(text, keyBase) {
       nodes.push(<MathText key={key} value={token.slice(2, -2)} />)
     } else if (token.startsWith('$')) {
       nodes.push(<MathText key={key} value={token.slice(1, -1)} />)
+    } else if (token.startsWith('[[')) {
+      const label = token.slice(2, -2).trim()
+      nodes.push(
+        <a key={key} href={noteLinkHref(label)} className="nb-wiki-link">
+          {label}
+        </a>
+      )
     } else if (token.startsWith('`')) {
       nodes.push(
         <code key={key} className="nb-inline-code">
@@ -65,6 +79,7 @@ const UL_RE = /^[-*]\s+(.*)$/
 const CHECK_RE = /^[-*]\s+\[([ xX])\]\s+(.*)$/
 const OL_RE = /^\d+\.\s+(.*)$/
 const HR_RE = /^(-{3,}|\*{3,}|_{3,})$/
+const CALLOUT_RE = /^\[!(note|tip|warning|formula|question|example)\]\s*(.*)$/i
 
 function readBlockMath(lines, startIndex, opener, closer) {
   const start = lines[startIndex].trim()
@@ -165,6 +180,18 @@ export default function MarkdownView({ markdown = '' }) {
       while (i < lines.length && lines[i].trim().startsWith('>')) {
         quote.push(lines[i].trim().replace(/^>\s?/, ''))
         i++
+      }
+      const calloutMatch = quote[0]?.match(CALLOUT_RE)
+      if (calloutMatch) {
+        const [, type, title] = calloutMatch
+        const body = quote.slice(1).join(' ')
+        blocks.push(
+          <aside key={key++} className={`nb-md-callout nb-md-callout-${type.toLowerCase()}`}>
+            <strong>{title || type}</strong>
+            {body && <span>{renderInline(body, `co${key}`)}</span>}
+          </aside>
+        )
+        continue
       }
       blocks.push(
         <blockquote key={key++} className="nb-md-quote">

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, Tag as TagIcon, X,
   Star, Folder, Copy, Clock3, FileText, Filter,
@@ -73,8 +73,9 @@ function TemplatePicker({ onPick, onClose }) {
 
 export default function Notebook() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [notes, setNotes] = useState(() => listNotes())
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => searchParams.get('search') || '')
   const [activeTag, setActiveTag] = useState(null)
   const [activeFolder, setActiveFolder] = useState('all')
   const [showPinnedOnly, setShowPinnedOnly] = useState(false)
@@ -231,12 +232,13 @@ export default function Notebook() {
       <div className="nb-guide-panel nb-guide-panel-pro">
         <div>
           <strong>Notebook power tools</strong>
-          <span>Pin key notes, group by folder, search inside content, duplicate templates, export Markdown, and write KaTeX with $...$ or $$...$$.</span>
+          <span>Pin key notes, group by folder, link notes with [[...]], export Markdown/PDF, and write KaTeX with $...$ or $$...$$.</span>
         </div>
         <div className="nb-guide-examples">
           <code>{'$\\ket{\\psi}$'}</code>
+          <code>[[Measurement]]</code>
           <code>$$ |\\alpha|^2 + |\\beta|^2 = 1 $$</code>
-          <code>Ctrl+S</code>
+          <code>Ctrl+Shift+P PDF</code>
         </div>
       </div>
 

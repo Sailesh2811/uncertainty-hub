@@ -2,15 +2,18 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
   ArrowLeft, Type, Code2, Cpu, ChevronUp, ChevronDown, Trash2, Plus, X, Check,
-  Copy, Download, Save, Star, Folder, FilePlus, GripVertical,
+  Copy, Download, Save, Star, Folder, FilePlus, GripVertical, Printer, ListTree,
 } from 'lucide-react'
 import {
   getNote, updateNote, deleteNote, duplicateNote, textBlock, codeBlock, circuitBlock,
   allFolders, listNotes, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
+import { portableToCircuit } from '../lib/quantum/persistence.js'
 import TextBlock from '../components/notebook/TextBlock.jsx'
 import CodeBlock from '../components/notebook/CodeBlock.jsx'
 import CircuitBlock from '../components/notebook/CircuitBlock.jsx'
+import MarkdownView from '../components/notebook/MarkdownView.jsx'
+import NotebookCircuitView from '../components/notebook/NotebookCircuitView.jsx'
 
 const BLOCK_TYPES = [
   { id: 'text', label: 'Text', icon: Type, make: () => textBlock('') },
@@ -93,6 +96,85 @@ function deriveTitleFromContent(content = []) {
   return ''
 }
 
+function extractOutline(content = []) {
+  const headings = []
+  for (const block of content) {
+    if (block.type !== 'text' || !block.markdown) continue
+    block.markdown.split('\n').forEach((line) => {
+      const match = line.match(/^(#{1,4})\s+(.+)$/)
+      if (!match) return
+      headings.push({
+        level: match[1].length,
+        title: match[2].replace(/\$+/g, '').trim().slice(0, 90),
+      })
+    })
+  }
+  return headings
+}
+
+function safePortableToCircuit(data) {
+  try {
+    return data ? portableToCircuit(data) : null
+  } catch {
+    return null
+  }
+}
+
+function PrintDocument({ note, wordTotal }) {
+  if (!note) return null
+
+  return (
+    <article className="nb-print-document" aria-hidden="true">
+      <header className="nb-print-header">
+        <p>Quantum Codebook Notebook</p>
+        <h1>{note.title || 'Untitled note'}</h1>
+        <div>
+          <span>{note.folder || DEFAULT_FOLDER}</span>
+          <span>{wordTotal} words</span>
+          {note.tags?.length > 0 && <span>{note.tags.map((tag) => `#${tag}`).join(' ')}</span>}
+        </div>
+      </header>
+
+      {(note.content || []).map((block) => {
+        if (block.type === 'text') {
+          return (
+            <section key={block.id} className="nb-print-block">
+              <MarkdownView markdown={block.markdown || ''} />
+            </section>
+          )
+        }
+
+        if (block.type === 'code') {
+          return (
+            <section key={block.id} className="nb-print-block">
+              <p className="nb-print-block-label">Code · {block.framework || 'python'}</p>
+              <pre className="nb-print-code">{block.code || '# Empty code block'}</pre>
+              {block.lastResult?.output && (
+                <>
+                  <p className="nb-print-block-label">Output</p>
+                  <pre className="nb-print-code">{block.lastResult.output}</pre>
+                </>
+              )}
+            </section>
+          )
+        }
+
+        if (block.type === 'circuit') {
+          const circuit = safePortableToCircuit(block.data)
+          return (
+            <section key={block.id} className="nb-print-block">
+              <p className="nb-print-block-label">Circuit{block.name ? ` · ${block.name}` : ''}</p>
+              {circuit ? <NotebookCircuitView circuit={circuit} /> : <p>No circuit imported.</p>}
+            </section>
+          )
+        }
+
+        return null
+      })}
+    </article>
+  )
+}
+
 function AddBlockBar({ onAdd }) {
   const [open, setOpen] = useState(false)
   return (
@@ -136,6 +218,7 @@ export default function NotebookNote() {
   const [folderDraft, setFolderDraft] = useState(() => getNote(id)?.folder || DEFAULT_FOLDER)
   const [savedAt, setSavedAt] = useState(null)
   const [copiedMarkdown, setCopiedMarkdown] = useState(false)
+  const [printRequested, setPrintRequested] = useState(false)
   const saveTimer = useRef(null)
   const titleEditedRef = useRef(Boolean(getNote(id)?.title && getNote(id)?.title !== 'Untitled note'))
   const dragIndex = useRef(null)
@@ -144,6 +227,7 @@ export default function NotebookNote() {
   const wordTotal = useMemo(() => countWords(note), [note])
   const blockTotal = note?.content?.length || 0
   const folderOptions = useMemo(() => allFolders(listNotes()), [])
+  const outline = useMemo(() => extractOutline(note ? note.content : []), [note])
 
   useEffect(() => {
     if (!note) navigate('/notebook', { replace: true })
@@ -173,12 +257,25 @@ export default function NotebookNote() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault()
         saveNow()
+      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
+        e.preventDefault()
+        saveNow()
+        setPrintRequested(true)
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [saveNow])
+
+  useEffect(() => {
+    if (!printRequested) return
+    const timer = window.setTimeout(() => {
+      window.print()
+      setPrintRequested(false)
+    }, 120)
+    return () => window.clearTimeout(timer)
+  }, [printRequested])
 
   const patchNote = useCallback((patch) => setNote((n) => (n ? { ...n, ...patch } : n)), [])
 
@@ -292,6 +389,11 @@ export default function NotebookNote() {
     URL.revokeObjectURL(url)
   }
 
+  function exportPdf() {
+    saveNow()
+    setPrintRequested(true)
+  }
+
   const saveLabel = savedAt ? 'Saved just now' : 'Editing…'
 
   if (!note) return null
@@ -319,6 +421,9 @@ export default function NotebookNote() {
           </button>
           <button className="nb-note-action" onClick={exportMarkdown} title="Download note as Markdown">
             <Download size={14} /> Export
+          </button>
+          <button className="nb-note-action" onClick={exportPdf} title="Download note as PDF using browser print">
+            <Printer size={14} /> PDF
           </button>
           <button className="nb-delete-note" onClick={handleDeleteNote}>
             <Trash2 size={14} /> Delete
@@ -418,6 +523,21 @@ export default function NotebookNote() {
         <span>Type <code>/</code> in a text block for headings, lists, tables, and math. Select text for quick formatting. Inline math still works with <code>{'$\\ket{\\psi}$'}</code>.</span>
       </div>
 
+      {outline.length > 0 && (
+        <nav className="nb-outline-panel" aria-label="Note outline">
+          <div className="nb-outline-title">
+            <ListTree size={14} /> Note outline
+          </div>
+          <div className="nb-outline-list">
+            {outline.map((item, index) => (
+              <span key={`${item.title}-${index}`} className={`nb-outline-item nb-outline-l${item.level}`}>
+                {item.title}
+              </span>
+            ))}
+          </div>
+        </nav>
+      )}
+
       <div className="nb-blocks">
         {note.content.map((block, index) => (
           <div
@@ -483,6 +603,8 @@ export default function NotebookNote() {
           <AddBlockBar onAdd={(b) => insertBlockAfter(-1, b)} />
         )}
       </div>
+
+      <PrintDocument note={note} wordTotal={wordTotal} />
     </div>
   )
 }
