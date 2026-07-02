@@ -2110,6 +2110,504 @@ plot_histogram(counts, title="QAOA Max-Cut outcomes")
     },
   },
 
+  'qaoa-logistics-scheduling': {
+    slug: 'qaoa-logistics-scheduling',
+    level: 'advanced',
+    levelLabel: 'Advanced',
+    tag: 'Optimization',
+    title: 'QAOA for a Real Logistics Problem (Job-Shop Scheduling)',
+    estimate: '55 to 75 min',
+    summary:
+      'Max-Cut is a toy because every bitstring is a valid answer. Real logistics is not: a schedule that runs one job on two machines, or a route that visits a city twice, is simply illegal. Encoding those hard constraints is the entire craft of applied QAOA. You will take a job-shop / load-balancing problem — assign jobs with processing times p_j to machines to minimise the makespan — and turn it into a constrained QUBO. Feasibility comes from a one-hot rule (each job on exactly one machine), and you enforce it not with special gates but with a penalty term \\lambda\\sum_j(\\sum_m x_{j,m}-1)^2 folded straight into the cost. You will reduce the QUBO to an Ising cost Hamiltonian, build the phase-separation and mixer layers, run the hybrid loop, and study the two dials that decide success: circuit depth p and the penalty weight \\lambda. Get \\lambda wrong and QAOA confidently returns garbage; get it right and it concentrates on the optimal schedule.',
+    concepts: ['Constrained QUBO / Ising', 'Penalty terms & feasibility', 'QUBO-to-Ising reduction', 'Hybrid outer loop', 'Depth vs quality trade-off'],
+    objectives: [
+      'Encode job-shop scheduling as a QUBO: a load-balance objective \\sum_m(\\sum_j p_j x_{j,m})^2 plus a one-hot penalty \\lambda\\sum_j(\\sum_m x_{j,m}-1)^2.',
+      'Reduce the QUBO to an Ising cost Hamiltonian and realise e^{-i\\gamma C} with RZ and RZZ rotations.',
+      'Run multi-layer QAOA with a classical optimizer over \\{\\gamma_k,\\beta_k\\} to minimise the expected cost.',
+      'Study feasibility vs the penalty weight \\lambda and solution quality vs the depth p.',
+    ],
+    steps: [
+      {
+        title: 'Encode the schedule as a constrained QUBO',
+        body:
+          'Give each (job, machine) pair a binary variable x_{j,m}: 1 if job j runs on machine m. The load on machine m is L_m=\\sum_j p_j x_{j,m}, and balancing the machines means minimising \\sum_m L_m^2, which is smallest when the work splits evenly. But nothing so far forbids assigning a job to both machines or neither. The fix is a penalty: \\lambda\\sum_j(\\sum_m x_{j,m}-1)^2 is zero exactly when every job is on one machine, and positive otherwise. The total cost f(x)=\\sum_m L_m^2+\\lambda\\sum_j(\\sum_m x_{j,m}-1)^2 is your QUBO — a pure quadratic function of bits.',
+      },
+      {
+        title: 'Reduce QUBO to an Ising cost Hamiltonian',
+        body:
+          'QAOA phases states by e^{-i\\gamma C}, and C must be a sum of Pauli-Z terms. Substituting x_i=(1-Z_i)/2 turns every linear term a_i x_i and quadratic term b_{ij}x_i x_j into a constant plus single-Z terms (\\propto Z_i) and two-Z terms (\\propto Z_iZ_j). A single-Z coefficient becomes an RZ rotation and a Z_iZ_j coefficient becomes an RZZ rotation, so the whole cost layer is just a set of RZ and RZZ gates with angles proportional to \\gamma.',
+      },
+      {
+        title: 'Run the hybrid loop',
+        body:
+          'Start in the equal superposition, then alternate the cost layer U_C(\\gamma)=e^{-i\\gamma C} with the mixer U_B(\\beta)=e^{-i\\beta\\sum_k X_k}. A classical optimizer evaluates the expected cost \\langle C\\rangle for the current angles and searches for the angles that minimise it. Because the penalty is baked into C, the optimizer is simultaneously pushing toward feasibility and toward a balanced schedule.',
+      },
+      {
+        title: 'Tune the two dials: depth p and penalty \\lambda',
+        body:
+          'Two knobs govern the result. Depth p (the number of layers) buys expressivity: more layers can reach a higher-quality, more concentrated solution, at the cost of more parameters and a harder optimization. The penalty weight \\lambda governs feasibility: too small and the lowest-cost states are illegal schedules, too large and the feasible states all look alike so the balance objective is drowned out. The sweet spot is \\lambda just above the largest objective gain any single constraint violation could buy.',
+      },
+    ],
+    codeTrack: [
+      {
+        title: 'Build the QUBO and brute-force the optimum',
+        goal: 'Define a job-shop instance, write the cost f(x) = load-balance objective + one-hot penalty, and brute-force the best feasible makespan so you have a target.',
+        hint: 'A variable index is v = 2*j + m for M = 2 machines. A schedule is feasible when every job has exactly one machine bit set.',
+        code: `# Step 1: the constrained QUBO for job-shop scheduling
+from itertools import product
+
+JOBS = [3, 2, 4]     # processing times p_j
+M = 2                # machines (A, B)
+LAM = 6.0            # penalty weight lambda
+N = len(JOBS) * M    # one binary var x_{j,m} per (job, machine)
+
+def unpack(bits):
+    # bits[2*j + m] == 1  <=>  job j runs on machine m
+    loads = [0, 0]
+    penalty = 0
+    for j, p in enumerate(JOBS):
+        chosen = bits[2 * j] + bits[2 * j + 1]
+        penalty += (chosen - 1) ** 2          # one-hot: 0 iff exactly one machine
+        loads[0] += p * bits[2 * j]
+        loads[1] += p * bits[2 * j + 1]
+    return loads, penalty
+
+def cost(bits):
+    loads, penalty = unpack(bits)
+    objective = loads[0] ** 2 + loads[1] ** 2  # balance -> minimise
+    return objective + LAM * penalty
+
+# TODO: brute-force the best FEASIBLE makespan over all 2**N schedules
+# best = min(max(unpack(b)[0]) for b in product([0,1], repeat=N) if unpack(b)[1] == 0)
+best = 0
+
+print("qubits:", N, " total work:", sum(JOBS))
+print("best feasible makespan (brute force):", best)
+`,
+        solution: `# Step 1: the constrained QUBO for job-shop scheduling
+from itertools import product
+
+JOBS = [3, 2, 4]
+M = 2
+LAM = 6.0
+N = len(JOBS) * M
+
+def unpack(bits):
+    loads = [0, 0]
+    penalty = 0
+    for j, p in enumerate(JOBS):
+        chosen = bits[2 * j] + bits[2 * j + 1]
+        penalty += (chosen - 1) ** 2
+        loads[0] += p * bits[2 * j]
+        loads[1] += p * bits[2 * j + 1]
+    return loads, penalty
+
+def cost(bits):
+    loads, penalty = unpack(bits)
+    objective = loads[0] ** 2 + loads[1] ** 2
+    return objective + LAM * penalty
+
+best = min(max(unpack(b)[0]) for b in product([0, 1], repeat=N) if unpack(b)[1] == 0)
+
+print("qubits:", N, " total work:", sum(JOBS))
+print("best feasible makespan (brute force):", best)
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/product\s*\(/.test(code) || !/penalty/.test(code)) return { pass: false, message: 'Brute-force the best FEASIBLE schedule (penalty == 0) over all assignments.' }
+          const m = stdout.match(/makespan[^:]*:\s*(\d+)/)
+          if (!m) return { pass: false, message: 'Print the best feasible makespan.' }
+          if (Number(m[1]) !== 5) return { pass: false, message: 'For jobs [3,2,4] the balanced optimum is a makespan of 5 (loads 5 and 4). Check unpack/cost.' }
+          return { pass: true, message: 'Optimal makespan is 5. Now turn this QUBO into an Ising cost layer.' }
+        },
+      },
+      {
+        title: 'Reduce the QUBO to Ising and build one QAOA layer',
+        goal: 'Convert f(x) to Ising Z-coefficients, realise the cost layer with RZ/RZZ, add the RX mixer, and evaluate the expected cost of one layer.',
+        hint: 'With x_i=(1-Z_i)/2, a linear a_i gives RZ angle 2*gamma*(-a_i/2) and a quadratic b_ij gives RZZ angle 2*gamma*(b_ij/4). Evaluate <C> by summing cost(bits)*prob over the statevector.',
+        code: `# Step 2: QUBO -> Ising, then one QAOA layer
+import numpy as np
+from itertools import product
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+JOBS = [3, 2, 4]; M = 2; LAM = 6.0; N = len(JOBS) * M
+
+def unpack(bits):
+    loads = [0, 0]; penalty = 0
+    for j, p in enumerate(JOBS):
+        penalty += (bits[2*j] + bits[2*j+1] - 1) ** 2
+        loads[0] += p * bits[2*j]; loads[1] += p * bits[2*j+1]
+    return loads, penalty
+
+def cost(bits):
+    loads, penalty = unpack(bits)
+    return loads[0]**2 + loads[1]**2 + LAM * penalty
+
+# Build QUBO coefficients: linear[v] and quad[(u,v)] with f = sum linear x + sum quad x x + const
+linear = {v: 0.0 for v in range(N)}
+quad = {}
+def add_quad(u, v, w):
+    if u == v: linear[u] += w
+    else: quad[(min(u,v), max(u,v))] = quad.get((min(u,v), max(u,v)), 0.0) + w
+
+for m in range(M):                     # objective  (sum_j p_j x_{j,m})^2
+    idx = [2*j + m for j in range(len(JOBS))]
+    for a in range(len(idx)):
+        for b in range(len(idx)):
+            add_quad(idx[a], idx[b], JOBS[a] * JOBS[b])
+for j in range(len(JOBS)):             # penalty  LAM*(x_{j,0}+x_{j,1}-1)^2
+    add_quad(2*j, 2*j, -LAM); add_quad(2*j+1, 2*j+1, -LAM)
+    add_quad(2*j, 2*j+1, 2*LAM)
+
+def cost_layer(qc, gamma):
+    for v, a in linear.items():
+        qc.rz(2 * gamma * (-a / 2), v)              # x=(1-Z)/2  ->  RZ term
+    for (u, v), b in quad.items():
+        qc.rzz(2 * gamma * (b / 4), u, v)           # x x -> ZZ term
+
+def qaoa(gamma, beta):
+    qc = QuantumCircuit(N)
+    qc.h(range(N))
+    cost_layer(qc, gamma)
+    for q in range(N):
+        qc.rx(2 * beta, q)                          # mixer
+    return qc
+
+def expected_cost(gamma, beta):
+    probs = Statevector(qaoa(gamma, beta)).probabilities_dict()
+    return sum(p * cost([int(c) for c in b[::-1]]) for b, p in probs.items())
+
+# TODO: print the expected cost of one layer at (gamma=0.03, beta=0.5)
+val = 0.0
+
+print("expected cost (p=1):", round(val, 3))
+`,
+        solution: `# Step 2: QUBO -> Ising, then one QAOA layer
+import numpy as np
+from itertools import product
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+JOBS = [3, 2, 4]; M = 2; LAM = 6.0; N = len(JOBS) * M
+
+def unpack(bits):
+    loads = [0, 0]; penalty = 0
+    for j, p in enumerate(JOBS):
+        penalty += (bits[2*j] + bits[2*j+1] - 1) ** 2
+        loads[0] += p * bits[2*j]; loads[1] += p * bits[2*j+1]
+    return loads, penalty
+
+def cost(bits):
+    loads, penalty = unpack(bits)
+    return loads[0]**2 + loads[1]**2 + LAM * penalty
+
+linear = {v: 0.0 for v in range(N)}
+quad = {}
+def add_quad(u, v, w):
+    if u == v: linear[u] += w
+    else: quad[(min(u,v), max(u,v))] = quad.get((min(u,v), max(u,v)), 0.0) + w
+
+for m in range(M):
+    idx = [2*j + m for j in range(len(JOBS))]
+    for a in range(len(idx)):
+        for b in range(len(idx)):
+            add_quad(idx[a], idx[b], JOBS[a] * JOBS[b])
+for j in range(len(JOBS)):
+    add_quad(2*j, 2*j, -LAM); add_quad(2*j+1, 2*j+1, -LAM)
+    add_quad(2*j, 2*j+1, 2*LAM)
+
+def cost_layer(qc, gamma):
+    for v, a in linear.items():
+        qc.rz(2 * gamma * (-a / 2), v)
+    for (u, v), b in quad.items():
+        qc.rzz(2 * gamma * (b / 4), u, v)
+
+def qaoa(gamma, beta):
+    qc = QuantumCircuit(N)
+    qc.h(range(N))
+    cost_layer(qc, gamma)
+    for q in range(N):
+        qc.rx(2 * beta, q)
+    return qc
+
+def expected_cost(gamma, beta):
+    probs = Statevector(qaoa(gamma, beta)).probabilities_dict()
+    return sum(p * cost([int(c) for c in b[::-1]]) for b, p in probs.items())
+
+val = expected_cost(0.03, 0.5)
+
+print("expected cost (p=1):", round(val, 3))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/\.rzz\s*\(/.test(code) || !/\.rz\s*\(/.test(code)) return { pass: false, message: 'Build the cost layer from RZ (linear) and RZZ (quadratic) Ising terms.' }
+          if (!/\.rx\s*\(/.test(code)) return { pass: false, message: 'Add the RX mixer on every qubit.' }
+          const m = stdout.match(/expected cost[^:]*:\s*([\d.]+)/)
+          if (!m || parseFloat(m[1]) <= 0) return { pass: false, message: 'Expected cost should be a positive number. Check expected_cost.' }
+          return { pass: true, message: `One layer gives <C> = ${m[1]}. Now let the optimizer minimise it.` }
+        },
+      },
+      {
+        title: 'Run the hybrid optimizer',
+        goal: 'Search gamma and beta to MINIMISE the expected cost, then report the tuned cost and the probability the schedule is feasible.',
+        hint: 'A grid search over gamma in np.linspace(0, 0.3, 30) and beta in np.linspace(0, pi, 30) works. Feasible probability = sum of probs where unpack(bits)[1] == 0.',
+        code: `# Step 3: minimise <C> and measure feasibility
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+JOBS = [3, 2, 4]; M = 2; LAM = 6.0; N = len(JOBS) * M
+
+def unpack(bits):
+    loads = [0, 0]; penalty = 0
+    for j, p in enumerate(JOBS):
+        penalty += (bits[2*j] + bits[2*j+1] - 1) ** 2
+        loads[0] += p * bits[2*j]; loads[1] += p * bits[2*j+1]
+    return loads, penalty
+
+def cost(bits):
+    loads, penalty = unpack(bits)
+    return loads[0]**2 + loads[1]**2 + LAM * penalty
+
+linear = {v: 0.0 for v in range(N)}; quad = {}
+def add_quad(u, v, w):
+    if u == v: linear[u] += w
+    else: quad[(min(u,v), max(u,v))] = quad.get((min(u,v), max(u,v)), 0.0) + w
+for m in range(M):
+    idx = [2*j + m for j in range(len(JOBS))]
+    for a in range(len(idx)):
+        for b in range(len(idx)):
+            add_quad(idx[a], idx[b], JOBS[a] * JOBS[b])
+for j in range(len(JOBS)):
+    add_quad(2*j, 2*j, -LAM); add_quad(2*j+1, 2*j+1, -LAM); add_quad(2*j, 2*j+1, 2*LAM)
+
+def state(gamma, beta):
+    qc = QuantumCircuit(N); qc.h(range(N))
+    for v, a in linear.items(): qc.rz(2 * gamma * (-a / 2), v)
+    for (u, v), b in quad.items(): qc.rzz(2 * gamma * (b / 4), u, v)
+    for q in range(N): qc.rx(2 * beta, q)
+    return Statevector(qc).probabilities_dict()
+
+def metrics(gamma, beta):
+    probs = state(gamma, beta)
+    exp_c, feas = 0.0, 0.0
+    for b, p in probs.items():
+        bits = [int(c) for c in b[::-1]]
+        exp_c += p * cost(bits)
+        if unpack(bits)[1] == 0: feas += p
+    return exp_c, feas
+
+best = (1e9, 0.0, 0.0)
+# TODO: grid-search gamma in [0,0.3] and beta in [0,pi]; keep the min expected cost
+# for g in np.linspace(0, 0.3, 30):
+#     for bt in np.linspace(0, np.pi, 30):
+#         c, _ = metrics(g, bt)
+#         if c < best[0]: best = (c, g, bt)
+
+c, feas = metrics(best[1], best[2])
+print("tuned expected cost:", round(best[0], 3))
+print("feasible probability:", round(feas, 3))
+`,
+        solution: `# Step 3: minimise <C> and measure feasibility
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+JOBS = [3, 2, 4]; M = 2; LAM = 6.0; N = len(JOBS) * M
+
+def unpack(bits):
+    loads = [0, 0]; penalty = 0
+    for j, p in enumerate(JOBS):
+        penalty += (bits[2*j] + bits[2*j+1] - 1) ** 2
+        loads[0] += p * bits[2*j]; loads[1] += p * bits[2*j+1]
+    return loads, penalty
+
+def cost(bits):
+    loads, penalty = unpack(bits)
+    return loads[0]**2 + loads[1]**2 + LAM * penalty
+
+linear = {v: 0.0 for v in range(N)}; quad = {}
+def add_quad(u, v, w):
+    if u == v: linear[u] += w
+    else: quad[(min(u,v), max(u,v))] = quad.get((min(u,v), max(u,v)), 0.0) + w
+for m in range(M):
+    idx = [2*j + m for j in range(len(JOBS))]
+    for a in range(len(idx)):
+        for b in range(len(idx)):
+            add_quad(idx[a], idx[b], JOBS[a] * JOBS[b])
+for j in range(len(JOBS)):
+    add_quad(2*j, 2*j, -LAM); add_quad(2*j+1, 2*j+1, -LAM); add_quad(2*j, 2*j+1, 2*LAM)
+
+def state(gamma, beta):
+    qc = QuantumCircuit(N); qc.h(range(N))
+    for v, a in linear.items(): qc.rz(2 * gamma * (-a / 2), v)
+    for (u, v), b in quad.items(): qc.rzz(2 * gamma * (b / 4), u, v)
+    for q in range(N): qc.rx(2 * beta, q)
+    return Statevector(qc).probabilities_dict()
+
+def metrics(gamma, beta):
+    probs = state(gamma, beta)
+    exp_c, feas = 0.0, 0.0
+    for b, p in probs.items():
+        bits = [int(c) for c in b[::-1]]
+        exp_c += p * cost(bits)
+        if unpack(bits)[1] == 0: feas += p
+    return exp_c, feas
+
+best = (1e9, 0.0, 0.0)
+for g in np.linspace(0, 0.3, 30):
+    for bt in np.linspace(0, np.pi, 30):
+        c, _ = metrics(g, bt)
+        if c < best[0]: best = (c, g, bt)
+
+c, feas = metrics(best[1], best[2])
+print("tuned expected cost:", round(best[0], 3))
+print("feasible probability:", round(feas, 3))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/linspace/.test(code)) return { pass: false, message: 'Grid-search the angles with np.linspace over gamma and beta.' }
+          const fm = stdout.match(/feasible probability:\s*([\d.]+)/)
+          const cm = stdout.match(/tuned expected cost:\s*([\d.]+)/)
+          if (!fm || !cm) return { pass: false, message: 'Print both the tuned expected cost and the feasible probability.' }
+          if (parseFloat(fm[1]) < 0.4) return { pass: false, message: 'Feasible probability is low — the penalty is not dominating. Confirm LAM is folded into the cost layer.' }
+          return { pass: true, message: `Tuned: feasible ${(parseFloat(fm[1]) * 100).toFixed(0)}% of the time. Now sample the schedule and study the dials.` }
+        },
+      },
+      {
+        title: 'Sample the schedule and sweep the penalty weight',
+        goal: 'Read out the most-likely feasible schedule, then sweep lambda and plot how the feasible probability responds — the core lesson of constrained QAOA.',
+        hint: 'Rebuild the cost layer inside a function of LAM, compute feasible probability for a range of lambdas, and plt.plot(lams, feas).',
+        code: `# Step 4: read the schedule + sweep the penalty weight
+import numpy as np
+import matplotlib.pyplot as plt
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+JOBS = [3, 2, 4]; M = 2; N = len(JOBS) * M
+GAMMA, BETA = 0.06, 0.79   # good angles from the tuning step
+
+def unpack(bits):
+    loads = [0, 0]; penalty = 0
+    for j, p in enumerate(JOBS):
+        penalty += (bits[2*j] + bits[2*j+1] - 1) ** 2
+        loads[0] += p * bits[2*j]; loads[1] += p * bits[2*j+1]
+    return loads, penalty
+
+def qubo(LAM):
+    linear = {v: 0.0 for v in range(N)}; quad = {}
+    def aq(u, v, w):
+        if u == v: linear[u] += w
+        else: quad[(min(u,v), max(u,v))] = quad.get((min(u,v), max(u,v)), 0.0) + w
+    for m in range(M):
+        idx = [2*j + m for j in range(len(JOBS))]
+        for a in range(len(idx)):
+            for b in range(len(idx)):
+                aq(idx[a], idx[b], JOBS[a] * JOBS[b])
+    for j in range(len(JOBS)):
+        aq(2*j, 2*j, -LAM); aq(2*j+1, 2*j+1, -LAM); aq(2*j, 2*j+1, 2*LAM)
+    return linear, quad
+
+def probs_for(LAM):
+    linear, quad = qubo(LAM)
+    qc = QuantumCircuit(N); qc.h(range(N))
+    for v, a in linear.items(): qc.rz(2 * GAMMA * (-a / 2), v)
+    for (u, v), b in quad.items(): qc.rzz(2 * GAMMA * (b / 4), u, v)
+    for q in range(N): qc.rx(2 * BETA, q)
+    return Statevector(qc).probabilities_dict()
+
+def feasible_prob(LAM):
+    return sum(p for b, p in probs_for(LAM).items()
+               if unpack([int(c) for c in b[::-1]])[1] == 0)
+
+# most-likely feasible schedule at a healthy lambda
+best_b = max((b for b in probs_for(8.0)), key=lambda b: probs_for(8.0)[b])
+loads, _ = unpack([int(c) for c in best_b[::-1]])
+print("top schedule loads: A =", loads[0], "h, B =", loads[1], "h -> makespan", max(loads))
+
+# TODO: sweep lambda and plot the feasible probability
+# lams = np.linspace(0, 20, 15)
+# feas = [feasible_prob(L) for L in lams]
+# plt.plot(lams, feas, "o-"); plt.xlabel("penalty weight lambda"); plt.ylabel("feasible probability")
+# plt.title("Feasibility vs penalty weight")
+`,
+        solution: `# Step 4: read the schedule + sweep the penalty weight
+import numpy as np
+import matplotlib.pyplot as plt
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+JOBS = [3, 2, 4]; M = 2; N = len(JOBS) * M
+GAMMA, BETA = 0.06, 0.79
+
+def unpack(bits):
+    loads = [0, 0]; penalty = 0
+    for j, p in enumerate(JOBS):
+        penalty += (bits[2*j] + bits[2*j+1] - 1) ** 2
+        loads[0] += p * bits[2*j]; loads[1] += p * bits[2*j+1]
+    return loads, penalty
+
+def qubo(LAM):
+    linear = {v: 0.0 for v in range(N)}; quad = {}
+    def aq(u, v, w):
+        if u == v: linear[u] += w
+        else: quad[(min(u,v), max(u,v))] = quad.get((min(u,v), max(u,v)), 0.0) + w
+    for m in range(M):
+        idx = [2*j + m for j in range(len(JOBS))]
+        for a in range(len(idx)):
+            for b in range(len(idx)):
+                aq(idx[a], idx[b], JOBS[a] * JOBS[b])
+    for j in range(len(JOBS)):
+        aq(2*j, 2*j, -LAM); aq(2*j+1, 2*j+1, -LAM); aq(2*j, 2*j+1, 2*LAM)
+    return linear, quad
+
+def probs_for(LAM):
+    linear, quad = qubo(LAM)
+    qc = QuantumCircuit(N); qc.h(range(N))
+    for v, a in linear.items(): qc.rz(2 * GAMMA * (-a / 2), v)
+    for (u, v), b in quad.items(): qc.rzz(2 * GAMMA * (b / 4), u, v)
+    for q in range(N): qc.rx(2 * BETA, q)
+    return Statevector(qc).probabilities_dict()
+
+def feasible_prob(LAM):
+    return sum(p for b, p in probs_for(LAM).items()
+               if unpack([int(c) for c in b[::-1]])[1] == 0)
+
+pr = probs_for(8.0)
+best_b = max(pr, key=pr.get)
+loads, _ = unpack([int(c) for c in best_b[::-1]])
+print("top schedule loads: A =", loads[0], "h, B =", loads[1], "h -> makespan", max(loads))
+
+lams = np.linspace(0, 20, 15)
+feas = [feasible_prob(L) for L in lams]
+plt.plot(lams, feas, "o-")
+plt.xlabel("penalty weight lambda"); plt.ylabel("feasible probability")
+plt.title("Feasibility vs penalty weight")
+`,
+        validate: ({ code, stdout, stderr, imageCount }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/plt\.plot/.test(code)) return { pass: false, message: 'Plot the feasible probability vs lambda with plt.plot.' }
+          if (!imageCount) return { pass: false, message: 'No chart was produced. Make sure the plot renders.' }
+          if (!/top schedule loads/.test(stdout)) return { pass: false, message: 'Print the loads of the most-likely feasible schedule.' }
+          return { pass: true, message: 'Project complete: you encoded a constrained schedule, solved it with QAOA, and saw feasibility rise with the penalty weight.' }
+        },
+      },
+    ],
+    challenges: [
+      'Raise the number of machines to M = 3 (three bits per job, index v = 3*j + m) and confirm the one-hot penalty still forces exactly-one-machine schedules.',
+      'Replace the grid search with scipy.optimize.minimize (COBYLA) over all 2p angles and compare how depth p = 1, 2, 3 changes the tuned expected cost.',
+      'Find the smallest lambda for which the optimal feasible schedule is the global minimum of f(x): it should sit just above the largest objective gain a single constraint violation can buy.',
+      'Swap the objective to true makespan minimisation by adding an inequality (slack-variable) constraint L_m <= T and minimising T, and note how many extra qubits the slack bits cost.',
+    ],
+    expectedOutput:
+      'Step 1 reports 6 qubits and a brute-force optimal makespan of 5 (loads 5 and 4) for jobs [3, 2, 4]. Step 2 builds the cost layer from RZ and RZZ gates and prints a positive expected cost. Step 3 tunes the angles to a low expected cost with a feasible probability comfortably above ~0.5. Step 4 prints a top schedule whose loads are 5 and 4 (makespan 5) and produces a chart where the feasible probability starts low at lambda = 0, then rises and saturates as the penalty grows — the depth/penalty trade-off made visible. In the Lab, a too-small lambda leaves most amplitude on infeasible schedules; raising it and re-tuning drives the feasible probability up and lands the top schedule on the optimal makespan.',
+    paper: {
+      cite: 'A Quantum Approximate Optimization Algorithm by Farhi, Goldstone and Gutmann (2014); constrained encodings follow Lucas, Ising formulations of many NP problems (2014)',
+      arxiv: '1411.4028',
+    },
+  },
+
   'vqe-ground-state-chemistry': {
     slug: 'vqe-ground-state-chemistry',
     level: 'intermediate',
@@ -4297,6 +4795,1774 @@ for d in (3, 5):
     paper: {
       cite: 'Suppressing quantum errors by scaling a surface code logical qubit by Google Quantum AI / Acharya et al. (2022)',
       arxiv: '2207.06431',
+    },
+  },
+
+  'hhl-linear-systems': {
+    slug: 'hhl-linear-systems',
+    level: 'advanced',
+    levelLabel: 'Advanced',
+    tag: 'Linear Systems',
+    title: 'HHL Algorithm for Solving Small Linear Systems',
+    estimate: '55 to 70 min',
+    summary:
+      'Solve a linear system A x = b on a quantum computer — without ever writing down x. The Harrow–Hassidim–Lloyd (HHL) algorithm prepares the right-hand side as a quantum state |b\\rangle, uses quantum phase estimation to expose the eigenvalues \\lambda_j of A, then rotates an ancilla qubit by an angle whose sine is C/\\lambda_j so each eigencomponent is multiplied by 1/\\lambda_j. Uncomputing the phase estimation and post-selecting the ancilla in |1\\rangle leaves a state proportional to A^{-1}b = x. The headline is an exponential speedup, but the fine print is the real lesson: it needs efficient state preparation, a well-conditioned matrix (small \\kappa), sparsity, and you only ever read out an expectation value \\langle x|M|x\\rangle, never the full vector. You will build it end-to-end for a 2×2 system and measure exactly where the speedup lives and where it leaks away.',
+    concepts: ['Quantum phase estimation', 'Eigenvalue inversion', 'Ancilla rotation', 'Condition number', 'Post-selection & readout'],
+    objectives: [
+      'Prepare |b\\rangle and solve A x = b classically for reference, noting the condition number \\kappa = \\lambda_{max}/\\lambda_{min}.',
+      'Use QPE with controlled-e^{iAt} to write the eigenvalues of A into a clock register.',
+      'Rotate an ancilla by \\theta = 2\\arcsin(C/\\lambda) so each eigencomponent is scaled by 1/\\lambda, then uncompute the clock.',
+      'Post-select the ancilla in |1\\rangle and confirm the recovered state matches A^{-1}b, then study how \\kappa and clock qubits control success and fidelity.',
+    ],
+    steps: [
+      {
+        title: 'Encode the problem as quantum states',
+        body:
+          'A x = b becomes a quantum problem the moment you write the right-hand side as a normalised state |b\\rangle = \\sum_j b_j |u_j\\rangle in the eigenbasis of the Hermitian matrix A, where A|u_j\\rangle = \\lambda_j |u_j\\rangle. The exact solution is x = A^{-1}b = \\sum_j (b_j/\\lambda_j)|u_j\\rangle — every eigencomponent divided by its eigenvalue. HHL\\u2019s whole job is to apply that 1/\\lambda factor with quantum gates.',
+      },
+      {
+        title: 'Expose the eigenvalues with phase estimation',
+        body:
+          'You cannot divide by an eigenvalue you cannot see. Simulating U = e^{iAt} makes A\\u2019s eigenvalues into phases: U|u_j\\rangle = e^{i\\lambda_j t}|u_j\\rangle. Quantum phase estimation on U, controlled by a clock register, writes an estimate \\hat\\lambda_j of each eigenvalue into that register — entangled with the matching |u_j\\rangle. Pick t so the eigenvalues land cleanly on the clock grid.',
+      },
+      {
+        title: 'Invert the eigenvalues on an ancilla',
+        body:
+          'Add one ancilla qubit and apply a rotation controlled by the clock value: RY with angle \\theta = 2\\arcsin(C/\\hat\\lambda). That puts amplitude C/\\hat\\lambda on the ancilla being |1\\rangle for each eigencomponent — exactly the 1/\\lambda weighting the solution needs (C is a constant chosen \\le \\lambda_{min} so the sine is valid). Then run phase estimation in reverse to disentangle and reset the clock.',
+      },
+      {
+        title: 'Read out — and respect the fine print',
+        body:
+          'Measure the ancilla. When it reads |1\\rangle (probability \\propto \\sum_j |b_j|^2 (C/\\lambda_j)^2), the system register holds |x\\rangle \\propto A^{-1}b. That success probability shrinks like 1/\\kappa^2, so ill-conditioned matrices make post-selection rare; too few clock qubits blur \\hat\\lambda and cost fidelity; and you only ever extract \\langle x|M|x\\rangle, not all of x. Those four caveats — state prep, condition number, sparsity, readout — are why HHL\\u2019s exponential speedup is real but narrow.',
+      },
+    ],
+    codeTrack: [
+      {
+        title: 'Set up the system and solve it classically',
+        goal: 'Define A and b, prepare the normalised state |b\\rangle, and solve A x = b classically for the reference answer and the condition number \\kappa.',
+        hint: 'Use np.linalg.solve(A, b) for x and np.linalg.eigvalsh(A) for the eigenvalues; kappa = lambda_max / lambda_min.',
+        code: `# Step 1: the linear system, classically
+# HHL solves A x = b. We use the well-conditioned textbook matrix whose
+# eigenvalues are exactly 2/3 and 4/3, so phase estimation will be exact.
+import numpy as np
+
+A = np.array([[1.0, -1/3],
+              [-1/3, 1.0]])
+b = np.array([1.0, 0.0])
+b_state = b / np.linalg.norm(b)      # |b> must be a unit vector
+
+# TODO: solve the system and read off the eigenvalues / condition number
+# x = np.linalg.solve(A, b)
+# evals = np.linalg.eigvalsh(A)
+# kappa = evals.max() / evals.min()
+x = np.zeros(2)
+evals = np.zeros(2)
+kappa = 0.0
+
+print("Prepared |b> =", np.round(b_state, 3))
+print("Classical x  =", np.round(x, 4))
+print("Eigenvalues  =", np.round(evals, 4), " condition number kappa =", round(float(kappa), 3))
+`,
+        solution: `# Step 1: the linear system, classically
+import numpy as np
+
+A = np.array([[1.0, -1/3],
+              [-1/3, 1.0]])
+b = np.array([1.0, 0.0])
+b_state = b / np.linalg.norm(b)
+
+x = np.linalg.solve(A, b)
+evals = np.linalg.eigvalsh(A)
+kappa = evals.max() / evals.min()
+
+print("Prepared |b> =", np.round(b_state, 3))
+print("Classical x  =", np.round(x, 4))
+print("Eigenvalues  =", np.round(evals, 4), " condition number kappa =", round(float(kappa), 3))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/np\.linalg\.solve/.test(code)) return { pass: false, message: 'Solve the system with np.linalg.solve(A, b).' }
+          const m = stdout.match(/kappa\s*=\s*([\d.]+)/)
+          if (!m || Math.abs(parseFloat(m[1]) - 2) > 0.05) return { pass: false, message: 'The condition number should be 2 (eigenvalues 2/3 and 4/3). Check the eigenvalue calc.' }
+          return { pass: true, message: 'System solved classically. Now expose those eigenvalues with QPE.' }
+        },
+      },
+      {
+        title: 'Read the eigenvalues with phase estimation',
+        goal: 'Simulate U = e^{iAt} and run QPE on |b\\rangle so the clock register peaks at the two eigenvalues. Map each clock value y back to \\lambda = 2\\pi(y/2^{n})/t.',
+        hint: 'Add controlled powers: for j in range(nl): qc.append(UnitaryGate(matrix_power(U, 2**j)).control(1), [clock[j], 0]).',
+        code: `# Step 2: QPE turns eigenvalues into measurable clock values
+# U = e^{iAt} has eigenvalues e^{i*lambda*t}. With t = 3*pi/4 the eigenvalues
+# 2/3 and 4/3 map onto clock values y = 1 and y = 2 exactly.
+import numpy as np
+from scipy.linalg import expm
+from qiskit import QuantumCircuit, transpile
+from qiskit.circuit.library import UnitaryGate
+from qiskit_aer import AerSimulator
+
+A = np.array([[1.0, -1/3], [-1/3, 1.0]])
+b = np.array([1.0, 0.0])
+nl = 2                       # clock qubits
+t = 3 * np.pi / 4
+U = expm(1j * A * t)
+clock = [1, 2]
+
+def iqft(qc, qubits):
+    n = len(qubits)
+    for i in range(n // 2):
+        qc.swap(qubits[i], qubits[n - 1 - i])
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), qubits[m], qubits[j])
+        qc.h(qubits[j])
+
+qc = QuantumCircuit(1 + nl, nl)
+qc.initialize(b / np.linalg.norm(b), 0)   # |b> on the system qubit
+for q in clock:
+    qc.h(q)
+
+# TODO: controlled-U^(2^j) from clock qubit j onto the system qubit (qubit 0)
+# for j in range(nl):
+#     Uj = UnitaryGate(np.linalg.matrix_power(U, 2 ** j)).control(1)
+#     qc.append(Uj, [clock[j], 0])
+
+iqft(qc, clock)
+qc.measure(clock, range(nl))
+counts = AerSimulator().run(transpile(qc, AerSimulator()), shots=4096).result().get_counts()
+
+for bits, n in sorted(counts.items()):
+    y = int(bits, 2)
+    lam = 2 * np.pi * (y / 2 ** nl) / t if y else 0.0
+    print(f"  clock {bits} (y={y}) -> lambda = {lam:.3f}   {n/4096*100:4.1f}%")
+print("true eigenvalues:", np.round(np.linalg.eigvalsh(A), 3))
+`,
+        solution: `# Step 2: QPE turns eigenvalues into measurable clock values
+import numpy as np
+from scipy.linalg import expm
+from qiskit import QuantumCircuit, transpile
+from qiskit.circuit.library import UnitaryGate
+from qiskit_aer import AerSimulator
+
+A = np.array([[1.0, -1/3], [-1/3, 1.0]])
+b = np.array([1.0, 0.0])
+nl = 2
+t = 3 * np.pi / 4
+U = expm(1j * A * t)
+clock = [1, 2]
+
+def iqft(qc, qubits):
+    n = len(qubits)
+    for i in range(n // 2):
+        qc.swap(qubits[i], qubits[n - 1 - i])
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), qubits[m], qubits[j])
+        qc.h(qubits[j])
+
+qc = QuantumCircuit(1 + nl, nl)
+qc.initialize(b / np.linalg.norm(b), 0)
+for q in clock:
+    qc.h(q)
+
+for j in range(nl):
+    Uj = UnitaryGate(np.linalg.matrix_power(U, 2 ** j)).control(1)
+    qc.append(Uj, [clock[j], 0])
+
+iqft(qc, clock)
+qc.measure(clock, range(nl))
+counts = AerSimulator().run(transpile(qc, AerSimulator()), shots=4096).result().get_counts()
+
+for bits, n in sorted(counts.items()):
+    y = int(bits, 2)
+    lam = 2 * np.pi * (y / 2 ** nl) / t if y else 0.0
+    print(f"  clock {bits} (y={y}) -> lambda = {lam:.3f}   {n/4096*100:4.1f}%")
+print("true eigenvalues:", np.round(np.linalg.eigvalsh(A), 3))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/\.control\s*\(\s*1\s*\)/.test(code) || !/\.append\s*\(/.test(code)) {
+            return { pass: false, message: 'Add the controlled-U^(2^j) powers with UnitaryGate(...).control(1).' }
+          }
+          const gotLo = /lambda\s*=\s*0\.6[0-9]/.test(stdout)
+          const gotHi = /lambda\s*=\s*1\.3[0-9]/.test(stdout)
+          if (!gotLo || !gotHi) return { pass: false, message: 'The clock should peak at lambda ≈ 0.67 and 1.33. Check the controlled powers.' }
+          return { pass: true, message: 'QPE read both eigenvalues. Now invert them on an ancilla.' }
+        },
+      },
+      {
+        title: 'Invert the eigenvalues and post-select',
+        goal: 'Build the full HHL circuit: QPE, an ancilla rotation \\theta = 2\\arcsin(1/y) for each clock value y, then inverse QPE. Post-select the ancilla in |1\\rangle and match the solution direction to A^{-1}b.',
+        hint: 'For each y in 1..2^{nl}-1: X-mask the clock qubits that should be 0, qc.mcry(2*arcsin(1/y), clock, anc), then undo the X-mask.',
+        code: `# Step 3: eigenvalue inversion + uncompute + post-selection
+# The ancilla rotation puts amplitude C/lambda on |1>. Because lambda_hat = (2y/3)
+# is proportional to the clock value y (with C = lambda_min), the angle is simply
+# 2*arcsin(1/y). Inverse QPE disentangles the clock; post-select ancilla = 1.
+import numpy as np
+from scipy.linalg import expm
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import UnitaryGate
+from qiskit.quantum_info import Statevector
+
+A = np.array([[1.0, -1/3], [-1/3, 1.0]])
+b = np.array([1.0, 0.0])
+nl = 2
+t = 3 * np.pi / 4
+U = expm(1j * A * t)
+sys, clock, anc = 0, [1, 2], 3
+
+def iqft(qc, qubits):
+    n = len(qubits)
+    for i in range(n // 2):
+        qc.swap(qubits[i], qubits[n - 1 - i])
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), qubits[m], qubits[j])
+        qc.h(qubits[j])
+
+def qpe_gate():
+    qc = QuantumCircuit(1 + nl, name="QPE")
+    c = list(range(1, 1 + nl))
+    for q in c:
+        qc.h(q)
+    for j in range(nl):
+        qc.append(UnitaryGate(np.linalg.matrix_power(U, 2 ** j)).control(1), [c[j], 0])
+    iqft(qc, c)
+    return qc.to_gate()
+
+qc = QuantumCircuit(1 + nl + 1)
+qc.initialize(b / np.linalg.norm(b), sys)
+qpe = qpe_gate()
+qc.append(qpe, [sys] + clock)
+
+# TODO: ancilla rotation RY(2*arcsin(1/y)) controlled on each clock value y
+# for y in range(1, 2 ** nl):
+#     angle = 2 * np.arcsin(1.0 / y)
+#     bits = [(y >> k) & 1 for k in range(nl)]
+#     for k in range(nl):
+#         if bits[k] == 0: qc.x(clock[k])
+#     qc.mcry(angle, clock, anc)
+#     for k in range(nl):
+#         if bits[k] == 0: qc.x(clock[k])
+
+qc.append(qpe.inverse(), [sys] + clock)
+
+sv = Statevector(qc).data
+amp0 = sv[(1 << anc)]                 # ancilla=1, clock=0, sys=0
+amp1 = sv[(1 << anc) | (1 << sys)]    # ancilla=1, clock=0, sys=1
+x_hhl = np.real(np.array([amp0, amp1]))
+x_hhl = x_hhl / (np.linalg.norm(x_hhl) or 1)
+
+x_true = np.linalg.solve(A, b)
+x_true = x_true / np.linalg.norm(x_true)
+overlap = abs(float(x_hhl @ x_true))
+print("HHL solution direction :", np.round(x_hhl, 4))
+print("True solution direction:", np.round(x_true, 4))
+print("Direction overlap      :", round(overlap, 4))
+`,
+        solution: `# Step 3: eigenvalue inversion + uncompute + post-selection
+import numpy as np
+from scipy.linalg import expm
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import UnitaryGate
+from qiskit.quantum_info import Statevector
+
+A = np.array([[1.0, -1/3], [-1/3, 1.0]])
+b = np.array([1.0, 0.0])
+nl = 2
+t = 3 * np.pi / 4
+U = expm(1j * A * t)
+sys, clock, anc = 0, [1, 2], 3
+
+def iqft(qc, qubits):
+    n = len(qubits)
+    for i in range(n // 2):
+        qc.swap(qubits[i], qubits[n - 1 - i])
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), qubits[m], qubits[j])
+        qc.h(qubits[j])
+
+def qpe_gate():
+    qc = QuantumCircuit(1 + nl, name="QPE")
+    c = list(range(1, 1 + nl))
+    for q in c:
+        qc.h(q)
+    for j in range(nl):
+        qc.append(UnitaryGate(np.linalg.matrix_power(U, 2 ** j)).control(1), [c[j], 0])
+    iqft(qc, c)
+    return qc.to_gate()
+
+qc = QuantumCircuit(1 + nl + 1)
+qc.initialize(b / np.linalg.norm(b), sys)
+qpe = qpe_gate()
+qc.append(qpe, [sys] + clock)
+
+for y in range(1, 2 ** nl):
+    angle = 2 * np.arcsin(1.0 / y)
+    bits = [(y >> k) & 1 for k in range(nl)]
+    for k in range(nl):
+        if bits[k] == 0:
+            qc.x(clock[k])
+    qc.mcry(angle, clock, anc)
+    for k in range(nl):
+        if bits[k] == 0:
+            qc.x(clock[k])
+
+qc.append(qpe.inverse(), [sys] + clock)
+
+sv = Statevector(qc).data
+amp0 = sv[(1 << anc)]
+amp1 = sv[(1 << anc) | (1 << sys)]
+x_hhl = np.real(np.array([amp0, amp1]))
+x_hhl = x_hhl / (np.linalg.norm(x_hhl) or 1)
+
+x_true = np.linalg.solve(A, b)
+x_true = x_true / np.linalg.norm(x_true)
+overlap = abs(float(x_hhl @ x_true))
+print("HHL solution direction :", np.round(x_hhl, 4))
+print("True solution direction:", np.round(x_true, 4))
+print("Direction overlap      :", round(overlap, 4))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/mcry\s*\(/.test(code)) return { pass: false, message: 'Add the ancilla rotation with qc.mcry(2*arcsin(1/y), clock, anc).' }
+          const m = stdout.match(/overlap\s*:\s*([\d.]+)/)
+          if (!m || parseFloat(m[1]) < 0.99) return { pass: false, message: 'The HHL direction should match A⁻¹b (overlap ≈ 1). Check the rotation angles and the X-masks.' }
+          return { pass: true, message: 'Post-selection recovered A⁻¹b. Now measure the solution and chart it.' }
+        },
+      },
+      {
+        title: 'Measure the solution and chart the fidelity',
+        goal: 'Compute the solution fidelity |\\langle x_{HHL}|x\\rangle|^2 and plot the HHL output probabilities against the true solution.',
+        hint: 'Fidelity is overlap**2. Bar-chart |x_HHL|^2 next to |x_true|^2 with plt.bar.',
+        code: `# Step 4: fidelity + a picture of the recovered solution
+import numpy as np
+from scipy.linalg import expm
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import UnitaryGate
+from qiskit.quantum_info import Statevector
+import matplotlib.pyplot as plt
+
+A = np.array([[1.0, -1/3], [-1/3, 1.0]])
+b = np.array([1.0, 0.0])
+nl = 2
+t = 3 * np.pi / 4
+U = expm(1j * A * t)
+sys, clock, anc = 0, [1, 2], 3
+
+def iqft(qc, qubits):
+    n = len(qubits)
+    for i in range(n // 2):
+        qc.swap(qubits[i], qubits[n - 1 - i])
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), qubits[m], qubits[j])
+        qc.h(qubits[j])
+
+def qpe_gate():
+    qc = QuantumCircuit(1 + nl, name="QPE")
+    c = list(range(1, 1 + nl))
+    for q in c:
+        qc.h(q)
+    for j in range(nl):
+        qc.append(UnitaryGate(np.linalg.matrix_power(U, 2 ** j)).control(1), [c[j], 0])
+    iqft(qc, c)
+    return qc.to_gate()
+
+qc = QuantumCircuit(1 + nl + 1)
+qc.initialize(b / np.linalg.norm(b), sys)
+qpe = qpe_gate()
+qc.append(qpe, [sys] + clock)
+for y in range(1, 2 ** nl):
+    angle = 2 * np.arcsin(1.0 / y)
+    bits = [(y >> k) & 1 for k in range(nl)]
+    for k in range(nl):
+        if bits[k] == 0:
+            qc.x(clock[k])
+    qc.mcry(angle, clock, anc)
+    for k in range(nl):
+        if bits[k] == 0:
+            qc.x(clock[k])
+qc.append(qpe.inverse(), [sys] + clock)
+
+sv = Statevector(qc).data
+x_hhl = np.real(np.array([sv[(1 << anc)], sv[(1 << anc) | (1 << sys)]]))
+x_hhl = x_hhl / (np.linalg.norm(x_hhl) or 1)
+x_true = np.linalg.solve(A, b)
+x_true = x_true / np.linalg.norm(x_true)
+
+fidelity = float(x_hhl @ x_true) ** 2
+print(f"Solution fidelity |<x_HHL|x>|^2 = {fidelity:.4f}")
+
+# TODO: bar-chart the HHL vs true solution probabilities
+# idx = np.arange(2)
+# plt.bar(idx - 0.18, x_true ** 2, width=0.36, label="true A^-1 b")
+# plt.bar(idx + 0.18, x_hhl ** 2, width=0.36, label="HHL")
+# plt.xticks(idx, ["|0>", "|1>"]); plt.ylabel("probability"); plt.legend()
+# plt.title("HHL solution vs classical")
+`,
+        solution: `# Step 4: fidelity + a picture of the recovered solution
+import numpy as np
+from scipy.linalg import expm
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import UnitaryGate
+from qiskit.quantum_info import Statevector
+import matplotlib.pyplot as plt
+
+A = np.array([[1.0, -1/3], [-1/3, 1.0]])
+b = np.array([1.0, 0.0])
+nl = 2
+t = 3 * np.pi / 4
+U = expm(1j * A * t)
+sys, clock, anc = 0, [1, 2], 3
+
+def iqft(qc, qubits):
+    n = len(qubits)
+    for i in range(n // 2):
+        qc.swap(qubits[i], qubits[n - 1 - i])
+    for j in range(n):
+        for m in range(j):
+            qc.cp(-np.pi / 2 ** (j - m), qubits[m], qubits[j])
+        qc.h(qubits[j])
+
+def qpe_gate():
+    qc = QuantumCircuit(1 + nl, name="QPE")
+    c = list(range(1, 1 + nl))
+    for q in c:
+        qc.h(q)
+    for j in range(nl):
+        qc.append(UnitaryGate(np.linalg.matrix_power(U, 2 ** j)).control(1), [c[j], 0])
+    iqft(qc, c)
+    return qc.to_gate()
+
+qc = QuantumCircuit(1 + nl + 1)
+qc.initialize(b / np.linalg.norm(b), sys)
+qpe = qpe_gate()
+qc.append(qpe, [sys] + clock)
+for y in range(1, 2 ** nl):
+    angle = 2 * np.arcsin(1.0 / y)
+    bits = [(y >> k) & 1 for k in range(nl)]
+    for k in range(nl):
+        if bits[k] == 0:
+            qc.x(clock[k])
+    qc.mcry(angle, clock, anc)
+    for k in range(nl):
+        if bits[k] == 0:
+            qc.x(clock[k])
+qc.append(qpe.inverse(), [sys] + clock)
+
+sv = Statevector(qc).data
+x_hhl = np.real(np.array([sv[(1 << anc)], sv[(1 << anc) | (1 << sys)]]))
+x_hhl = x_hhl / (np.linalg.norm(x_hhl) or 1)
+x_true = np.linalg.solve(A, b)
+x_true = x_true / np.linalg.norm(x_true)
+
+fidelity = float(x_hhl @ x_true) ** 2
+print(f"Solution fidelity |<x_HHL|x>|^2 = {fidelity:.4f}")
+
+idx = np.arange(2)
+plt.bar(idx - 0.18, x_true ** 2, width=0.36, label="true A^-1 b")
+plt.bar(idx + 0.18, x_hhl ** 2, width=0.36, label="HHL")
+plt.xticks(idx, ["|0>", "|1>"])
+plt.ylabel("probability")
+plt.legend()
+plt.title("HHL solution vs classical")
+`,
+        validate: ({ code, stdout, stderr, imageCount }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/plt\.bar/.test(code)) return { pass: false, message: 'Chart the solution with plt.bar.' }
+          if (!imageCount) return { pass: false, message: 'No chart was made. Make sure the bar chart renders.' }
+          const m = stdout.match(/fidelity[^=]*=\s*([\d.]+)/)
+          if (!m || parseFloat(m[1]) < 0.99) return { pass: false, message: 'Fidelity should be ≈ 1 for this exact 2-qubit-clock case.' }
+          return { pass: true, message: 'Project done. You solved A x = b end-to-end with the HHL algorithm.' }
+        },
+      },
+    ],
+    challenges: [
+      'Change b (say [1, 1] or [0, 1]) and confirm HHL still returns the direction of A⁻¹b.',
+      'Swap in an ill-conditioned matrix like [[1, 0.9], [0.9, 1]] and watch the ancilla success probability collapse — that is the 1/κ² cost.',
+      'Raise the clock qubits to nl = 3 or 4 for a matrix whose eigenvalues are NOT exact grid points and watch the fidelity climb.',
+      'Instead of reading the whole vector, estimate a single expectation value ⟨x|M|x⟩ (e.g. M = Z) — the only thing HHL actually gives you cheaply.',
+    ],
+    expectedOutput:
+      'Step 1 reports the classical x with κ = 2. Step 2 shows the clock peaking at λ ≈ 0.67 and 1.33 (the true eigenvalues 2/3 and 4/3). Step 3 recovers a solution direction matching A⁻¹b with overlap ≈ 1.0, and Step 4 confirms fidelity ≈ 1.00 with a bar chart where the HHL and classical bars line up. In the Lab, dragging the matrix toward ±1 off-diagonal raises κ and drops the ancilla success rate, while adding clock qubits sharpens the eigenvalue snapping and lifts fidelity.',
+    paper: {
+      cite: 'Quantum algorithm for solving linear systems of equations by Harrow, Hassidim & Lloyd (2009)',
+      arxiv: '0811.3171',
+    },
+  },
+
+  'barren-plateaus-trainability': {
+    slug: 'barren-plateaus-trainability',
+    level: 'research',
+    levelLabel: 'Research',
+    tag: 'Trainability',
+    title: 'Investigating Barren Plateaus in Variational Circuit Training',
+    estimate: '55 to 75 min',
+    summary:
+      'Variational quantum algorithms only work if their cost landscape has a slope to descend. Barren plateaus are the opposite: for random, deep, hardware-efficient ansätze the cost concentrates so tightly around its mean that the gradient \\partial_\\theta C is exponentially small almost everywhere. McClean et al. proved that for a global observable the variance \\mathrm{Var}[\\partial_\\theta C] decays like 2^{-n} in the number of qubits n, so an optimizer sees a flat, featureless surface and cannot train. You will reproduce this numerically — sampling gradients of random circuits with the exact parameter-shift rule and watching the variance collapse as you grow n — then test the two headline mitigations: switching to a local cost function and using identity-block (small-angle) initialisation. This single phenomenon caps the scalability of nearly every variational QML and optimization model, so understanding exactly when it strikes is essential.',
+    concepts: ['Cost-landscape concentration', 'Parameter-shift gradients', 'Gradient variance & 2-designs', 'Global vs local cost functions', 'Identity-block initialisation'],
+    objectives: [
+      'Build a random hardware-efficient ansatz and compute its cost \\langle\\psi(\\theta)|H|\\psi(\\theta)\\rangle exactly.',
+      'Compute a single gradient component \\partial_\\theta C with the parameter-shift rule.',
+      'Estimate \\mathrm{Var}[\\partial_\\theta C] over many random circuits and confirm it shrinks with qubit count.',
+      'Show the global cost decays like 2^{-n} while a local cost stays trainable, and explain identity-block init as a mitigation.',
+    ],
+    steps: [
+      {
+        title: 'Build a random variational circuit',
+        body:
+          'A hardware-efficient ansatz alternates a layer of single-qubit rotations (each a random Pauli axis with a trainable angle) with a ladder of entangling gates. As the depth grows, a random choice of angles makes the circuit behave like a random unitary — an approximate 2-design. That randomness is exactly what flattens the landscape, so start by building one such circuit and measuring its cost \\langle\\psi(\\theta)|H|\\psi(\\theta)\\rangle for an observable H.',
+      },
+      {
+        title: 'Take a gradient with the parameter-shift rule',
+        body:
+          'For a gate e^{-i\\theta P/2} the derivative of the cost is exact: \\partial_\\theta C = \\tfrac12[C(\\theta+\\tfrac\\pi2) - C(\\theta-\\tfrac\\pi2)]. No finite differences, no noise from a step size. Pick one parameter, evaluate the cost at the two shifted points, and you have the true gradient component — the quantity whose statistics decide trainability.',
+      },
+      {
+        title: 'Measure the gradient variance',
+        body:
+          'A single gradient tells you nothing; its distribution does. Sample many random circuits at fixed n, compute the same gradient component in each, and take the variance. On a barren plateau the mean is ~0 and the variance is tiny — the gradients cluster around zero, so a shot-based estimate of the slope is drowned in sampling noise.',
+      },
+      {
+        title: 'Watch it vanish — and mitigate it',
+        body:
+          'Repeat the variance measurement for a range of qubit counts. With a global observable the variance falls geometrically, ~2^{-n} on a log axis — the barren plateau. Then change one thing at a time: a local observable (acting on a few qubits, with a shallow circuit) keeps the variance polynomially large, and small-angle "identity-block" initialisation starts the circuit near the identity so gradients are non-vanishing. Those are the levers that make variational algorithms scalable.',
+      },
+    ],
+    codeTrack: [
+      {
+        title: 'Build the ansatz and compute its cost',
+        goal: 'Assemble a random hardware-efficient ansatz on n qubits and evaluate the global cost C = \\langle Z^{\\otimes n}\\rangle exactly with a statevector.',
+        hint: 'Use random Pauli-rotation gates (rx/ry/rz) per qubit per layer, a CZ ladder between layers, and qiskit.quantum_info.Statevector(qc).expectation_value(Pauli("Z"*n)).',
+        code: `# Step 1: a random hardware-efficient ansatz and its cost
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Pauli
+
+rng = np.random.default_rng(0)
+
+def ansatz(n, depth, angles, axes):
+    qc = QuantumCircuit(n)
+    for q in range(n):
+        qc.ry(np.pi / 4, q)          # initial spread
+    for l in range(depth):
+        for q in range(n):
+            g = [qc.rx, qc.ry, qc.rz][axes[l][q]]
+            g(angles[l][q], q)
+        for q in range(n - 1):
+            qc.cz(q, q + 1)          # entangling ladder
+    return qc
+
+n, depth = 4, 12
+axes = rng.integers(0, 3, size=(depth, n))
+angles = rng.uniform(0, 2 * np.pi, size=(depth, n))
+
+qc = ansatz(n, depth, angles, axes)
+
+# TODO: global cost = expectation of Z on every qubit
+# H = Pauli("Z" * n)
+# cost = Statevector(qc).expectation_value(H).real
+cost = 0.0
+
+print("qubits:", n, " depth:", depth)
+print("global cost <Z^n> =", round(float(cost), 5))
+`,
+        solution: `# Step 1: a random hardware-efficient ansatz and its cost
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Pauli
+
+rng = np.random.default_rng(0)
+
+def ansatz(n, depth, angles, axes):
+    qc = QuantumCircuit(n)
+    for q in range(n):
+        qc.ry(np.pi / 4, q)
+    for l in range(depth):
+        for q in range(n):
+            g = [qc.rx, qc.ry, qc.rz][axes[l][q]]
+            g(angles[l][q], q)
+        for q in range(n - 1):
+            qc.cz(q, q + 1)
+    return qc
+
+n, depth = 4, 12
+axes = rng.integers(0, 3, size=(depth, n))
+angles = rng.uniform(0, 2 * np.pi, size=(depth, n))
+
+qc = ansatz(n, depth, angles, axes)
+
+H = Pauli("Z" * n)
+cost = Statevector(qc).expectation_value(H).real
+
+print("qubits:", n, " depth:", depth)
+print("global cost <Z^n> =", round(float(cost), 5))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/expectation_value/.test(code)) return { pass: false, message: 'Compute the cost with Statevector(qc).expectation_value(...).' }
+          const m = stdout.match(/global cost[^=]*=\s*(-?[\d.]+)/)
+          if (!m) return { pass: false, message: 'Print the global cost <Z^n>.' }
+          if (Math.abs(parseFloat(m[1])) > 0.9) return { pass: false, message: 'A random deep circuit should give a small cost near 0, not near ±1. Check the ansatz.' }
+          return { pass: true, message: 'Ansatz built and cost measured. Now take its gradient.' }
+        },
+      },
+      {
+        title: 'Gradient with the parameter-shift rule',
+        goal: 'Compute \\partial C/\\partial\\theta for the first parameter using the exact shift rule dC/d\\theta = \\tfrac12[C(\\theta+\\tfrac\\pi2)-C(\\theta-\\tfrac\\pi2)].',
+        hint: 'Copy the angles, add +pi/2 and -pi/2 to angles[0][0], rebuild the circuit each time, and subtract the two costs over 2.',
+        code: `# Step 2: exact gradient of one parameter via parameter-shift
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Pauli
+
+rng = np.random.default_rng(0)
+
+def ansatz(n, depth, angles, axes):
+    qc = QuantumCircuit(n)
+    for q in range(n):
+        qc.ry(np.pi / 4, q)
+    for l in range(depth):
+        for q in range(n):
+            [qc.rx, qc.ry, qc.rz][axes[l][q]](angles[l][q], q)
+        for q in range(n - 1):
+            qc.cz(q, q + 1)
+    return qc
+
+def cost(n, depth, angles, axes):
+    H = Pauli("Z" * n)
+    return Statevector(ansatz(n, depth, angles, axes)).expectation_value(H).real
+
+n, depth = 4, 12
+axes = rng.integers(0, 3, size=(depth, n))
+angles = rng.uniform(0, 2 * np.pi, size=(depth, n))
+
+# TODO: shift the first parameter by +-pi/2 and apply the rule
+# plus = angles.copy();  plus[0][0]  += np.pi / 2
+# minus = angles.copy(); minus[0][0] -= np.pi / 2
+# grad = 0.5 * (cost(n, depth, plus, axes) - cost(n, depth, minus, axes))
+grad = 0.0
+
+print("dC/dtheta (first parameter) =", round(float(grad), 6))
+`,
+        solution: `# Step 2: exact gradient of one parameter via parameter-shift
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Pauli
+
+rng = np.random.default_rng(0)
+
+def ansatz(n, depth, angles, axes):
+    qc = QuantumCircuit(n)
+    for q in range(n):
+        qc.ry(np.pi / 4, q)
+    for l in range(depth):
+        for q in range(n):
+            [qc.rx, qc.ry, qc.rz][axes[l][q]](angles[l][q], q)
+        for q in range(n - 1):
+            qc.cz(q, q + 1)
+    return qc
+
+def cost(n, depth, angles, axes):
+    H = Pauli("Z" * n)
+    return Statevector(ansatz(n, depth, angles, axes)).expectation_value(H).real
+
+n, depth = 4, 12
+axes = rng.integers(0, 3, size=(depth, n))
+angles = rng.uniform(0, 2 * np.pi, size=(depth, n))
+
+plus = angles.copy();  plus[0][0]  += np.pi / 2
+minus = angles.copy(); minus[0][0] -= np.pi / 2
+grad = 0.5 * (cost(n, depth, plus, axes) - cost(n, depth, minus, axes))
+
+print("dC/dtheta (first parameter) =", round(float(grad), 6))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/np\.pi\s*\/\s*2/.test(code) || !/0\.5/.test(code)) return { pass: false, message: 'Use the ±π/2 shifts and the ½ prefactor of the parameter-shift rule.' }
+          const m = stdout.match(/dC\/dtheta[^=]*=\s*(-?[\d.eE+-]+)/)
+          if (!m) return { pass: false, message: 'Print the gradient dC/dtheta.' }
+          return { pass: true, message: 'You have an exact gradient. Now sample its variance.' }
+        },
+      },
+      {
+        title: 'Estimate the gradient variance',
+        goal: 'Sample the same gradient component over many random circuits at fixed n and report the mean (≈0) and the variance.',
+        hint: 'Loop ~150 times: draw fresh axes/angles, compute the shift-rule gradient, collect them, then np.mean and np.var.',
+        code: `# Step 3: the statistics of the gradient
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Pauli
+
+def ansatz(n, depth, angles, axes):
+    qc = QuantumCircuit(n)
+    for q in range(n):
+        qc.ry(np.pi / 4, q)
+    for l in range(depth):
+        for q in range(n):
+            [qc.rx, qc.ry, qc.rz][axes[l][q]](angles[l][q], q)
+        for q in range(n - 1):
+            qc.cz(q, q + 1)
+    return qc
+
+def cost(n, depth, angles, axes):
+    return Statevector(ansatz(n, depth, angles, axes)).expectation_value(Pauli("Z" * n)).real
+
+def grad0(n, depth, rng):
+    axes = rng.integers(0, 3, size=(depth, n))
+    angles = rng.uniform(0, 2 * np.pi, size=(depth, n))
+    plus = angles.copy();  plus[0][0]  += np.pi / 2
+    minus = angles.copy(); minus[0][0] -= np.pi / 2
+    return 0.5 * (cost(n, depth, plus, axes) - cost(n, depth, minus, axes))
+
+rng = np.random.default_rng(1)
+n, depth, samples = 4, 12, 150
+
+# TODO: collect 'samples' gradients and take their variance
+# grads = [grad0(n, depth, rng) for _ in range(samples)]
+grads = [0.0]
+
+print(f"n={n}  samples={samples}")
+print("mean gradient =", round(float(np.mean(grads)), 5))
+print("Var[dC/dtheta] =", float(np.var(grads)))
+`,
+        solution: `# Step 3: the statistics of the gradient
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Pauli
+
+def ansatz(n, depth, angles, axes):
+    qc = QuantumCircuit(n)
+    for q in range(n):
+        qc.ry(np.pi / 4, q)
+    for l in range(depth):
+        for q in range(n):
+            [qc.rx, qc.ry, qc.rz][axes[l][q]](angles[l][q], q)
+        for q in range(n - 1):
+            qc.cz(q, q + 1)
+    return qc
+
+def cost(n, depth, angles, axes):
+    return Statevector(ansatz(n, depth, angles, axes)).expectation_value(Pauli("Z" * n)).real
+
+def grad0(n, depth, rng):
+    axes = rng.integers(0, 3, size=(depth, n))
+    angles = rng.uniform(0, 2 * np.pi, size=(depth, n))
+    plus = angles.copy();  plus[0][0]  += np.pi / 2
+    minus = angles.copy(); minus[0][0] -= np.pi / 2
+    return 0.5 * (cost(n, depth, plus, axes) - cost(n, depth, minus, axes))
+
+rng = np.random.default_rng(1)
+n, depth, samples = 4, 12, 150
+
+grads = [grad0(n, depth, rng) for _ in range(samples)]
+
+print(f"n={n}  samples={samples}")
+print("mean gradient =", round(float(np.mean(grads)), 5))
+print("Var[dC/dtheta] =", float(np.var(grads)))
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/np\.var/.test(code)) return { pass: false, message: 'Report the variance with np.var(grads).' }
+          const mean = stdout.match(/mean gradient\s*=\s*(-?[\d.eE+-]+)/)
+          const varm = stdout.match(/Var\[dC\/dtheta\]\s*=\s*(-?[\d.eE+-]+)/)
+          if (!mean || !varm) return { pass: false, message: 'Print both the mean gradient and the variance.' }
+          if (Math.abs(parseFloat(mean[1])) > 0.05) return { pass: false, message: 'The mean gradient should be ≈ 0. Increase the sample count if it is noisy.' }
+          if (parseFloat(varm[1]) > 0.2) return { pass: false, message: 'The variance should already be small (< 0.2) at n=4. Check the global cost.' }
+          return { pass: true, message: 'Variance measured. Now sweep the qubit count to expose the plateau.' }
+        },
+      },
+      {
+        title: 'Expose the plateau and compare a local cost',
+        goal: 'Sweep n = 2..6 for both a global (Z^n) and a local (Z on qubit 0) cost, then plot log Var[∂C] vs n — the global curve should fall like 2^{-n}.',
+        hint: 'Parametrise the observable by cost type, loop n, collect variances, and plt.plot(ns, np.log10(var)) for each cost.',
+        code: `# Step 4: variance vs qubits — the barren plateau appears
+import numpy as np
+import matplotlib.pyplot as plt
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Pauli
+
+def ansatz(n, depth, angles, axes):
+    qc = QuantumCircuit(n)
+    for q in range(n):
+        qc.ry(np.pi / 4, q)
+    for l in range(depth):
+        for q in range(n):
+            [qc.rx, qc.ry, qc.rz][axes[l][q]](angles[l][q], q)
+        for q in range(n - 1):
+            qc.cz(q, q + 1)
+    return qc
+
+def observable(n, kind):
+    return Pauli("Z" * n) if kind == "global" else Pauli("Z" + "I" * (n - 1))
+
+def grad_var(n, depth, kind, rng, samples=120):
+    H = observable(n, kind)
+    def cost(a):
+        return Statevector(ansatz(n, depth, a, axes)).expectation_value(H).real
+    out = []
+    for _ in range(samples):
+        axes = rng.integers(0, 3, size=(depth, n))
+        angles = rng.uniform(0, 2 * np.pi, size=(depth, n))
+        p = angles.copy();  p[0][0]  += np.pi / 2
+        m = angles.copy();  m[0][0]  -= np.pi / 2
+        out.append(0.5 * (cost(p) - cost(m)))
+    return np.var(out)
+
+rng = np.random.default_rng(2)
+ns, depth = range(2, 7), 12
+
+# TODO: collect variances for both cost types and plot log10(var) vs n
+# vg = [grad_var(n, depth, "global", rng) for n in ns]
+# vl = [grad_var(n, depth, "local",  rng) for n in ns]
+vg, vl = [], []
+
+for n, g in zip(ns, vg):
+    print(f"n={n}  global Var={g:.2e}")
+
+# plt.plot(list(ns), np.log10(vg), "o-", label="global cost")
+# plt.plot(list(ns), np.log10(vl), "s-", label="local cost")
+# plt.xlabel("qubits n"); plt.ylabel("log10 Var[dC/dtheta]")
+# plt.legend(); plt.title("Barren plateau: variance vs qubit count")
+`,
+        solution: `# Step 4: variance vs qubits — the barren plateau appears
+import numpy as np
+import matplotlib.pyplot as plt
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, Pauli
+
+def ansatz(n, depth, angles, axes):
+    qc = QuantumCircuit(n)
+    for q in range(n):
+        qc.ry(np.pi / 4, q)
+    for l in range(depth):
+        for q in range(n):
+            [qc.rx, qc.ry, qc.rz][axes[l][q]](angles[l][q], q)
+        for q in range(n - 1):
+            qc.cz(q, q + 1)
+    return qc
+
+def observable(n, kind):
+    return Pauli("Z" * n) if kind == "global" else Pauli("Z" + "I" * (n - 1))
+
+def grad_var(n, depth, kind, rng, samples=120):
+    H = observable(n, kind)
+    def cost(a):
+        return Statevector(ansatz(n, depth, a, axes)).expectation_value(H).real
+    out = []
+    for _ in range(samples):
+        axes = rng.integers(0, 3, size=(depth, n))
+        angles = rng.uniform(0, 2 * np.pi, size=(depth, n))
+        p = angles.copy();  p[0][0]  += np.pi / 2
+        m = angles.copy();  m[0][0]  -= np.pi / 2
+        out.append(0.5 * (cost(p) - cost(m)))
+    return np.var(out)
+
+rng = np.random.default_rng(2)
+ns, depth = range(2, 7), 12
+
+vg = [grad_var(n, depth, "global", rng) for n in ns]
+vl = [grad_var(n, depth, "local",  rng) for n in ns]
+
+for n, g in zip(ns, vg):
+    print(f"n={n}  global Var={g:.2e}")
+
+plt.plot(list(ns), np.log10(vg), "o-", label="global cost")
+plt.plot(list(ns), np.log10(vl), "s-", label="local cost")
+plt.xlabel("qubits n"); plt.ylabel("log10 Var[dC/dtheta]")
+plt.legend(); plt.title("Barren plateau: variance vs qubit count")
+`,
+        validate: ({ code, stdout, stderr, imageCount }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/plt\.plot/.test(code)) return { pass: false, message: 'Plot log10(variance) vs n with plt.plot.' }
+          if (!imageCount) return { pass: false, message: 'No chart was produced. Make sure the plot renders.' }
+          const rows = [...stdout.matchAll(/n=(\d)\s+global Var=([\d.eE+-]+)/g)]
+          if (rows.length < 3) return { pass: false, message: 'Print the global variance for each n in the sweep.' }
+          const first = parseFloat(rows[0][2])
+          const last = parseFloat(rows[rows.length - 1][2])
+          if (!(last < first * 0.5)) return { pass: false, message: 'The global-cost variance should drop sharply as n grows — that is the barren plateau. Check the observable.' }
+          return { pass: true, message: 'Plateau reproduced: global variance decays ~2^-n while the local cost stays flat. Project complete.' }
+        },
+      },
+    ],
+    challenges: [
+      'Sweep the depth at fixed n: a global cost is barren at almost any depth, but a local cost only becomes barren once the circuit is deep — find the crossover.',
+      'Add small-angle "identity-block" initialisation (angles ~ N(0, 0.1)) and show the gradient variance no longer collapses with n.',
+      'Replace the CZ ladder with an all-to-all entangler and check whether the plateau appears at shallower depth (faster approach to a 2-design).',
+      'Estimate how many measurement shots you would need to resolve the gradient sign at n = 8 for the global cost — this is why plateaus are fatal in practice.',
+    ],
+    expectedOutput:
+      'Step 1 gives a small global cost near 0 for a random deep circuit. Step 2 returns an exact parameter-shift gradient. Step 3 reports a mean gradient ≈ 0 with a small variance at n = 4. Step 4 prints a global-cost variance that falls sharply with n and a chart where the global curve drops roughly linearly on a log axis (≈ 2^{-n}) while the local-cost curve stays nearly flat. In the Lab, choosing the global cost with random init traces the dashed 2^{-n} reference almost exactly, and switching to a local cost or identity-block init lifts the curve back into the trainable region.',
+    paper: {
+      cite: 'Barren plateaus in quantum neural network training landscapes by McClean, Boixo, Smelyanskiy, Babbush & Neven (2018)',
+      arxiv: '1803.11173',
+    },
+  },
+
+  'error-mitigation-zne-pec': {
+    slug: 'error-mitigation-zne-pec',
+    level: 'advanced',
+    levelLabel: 'Advanced',
+    tag: 'Error Mitigation',
+    title: 'Zero-Noise Extrapolation and Probabilistic Error Cancellation on NISQ Hardware',
+    estimate: '45 to 60 min',
+    summary:
+      "Today's quantum chips are too noisy to trust a raw answer, but too small for full error correction. Error mitigation bridges that gap: instead of fixing the qubits, it uses clever post-processing to estimate what a clean device would have measured. You will build the two workhorse methods. Zero-Noise Extrapolation (ZNE) deliberately makes the noise worse at known scale factors, then extrapolates the results back to the zero-noise axis. Probabilistic Error Cancellation (PEC) inverts the noise channel mathematically using a quasi-probability decomposition with negative weights, and samples it with a signed estimator. Both recover the true expectation value \\langle Z\\rangle, at the cost of extra shots.",
+    concepts: ['Noise channels', 'Gate folding', 'Richardson extrapolation', 'Quasi-probability', 'Sampling overhead'],
+    objectives: [
+      'Measure an observable on a simulated noisy device and see how far the noise pulls it from the true value.',
+      'Amplify the noise with gate folding to known scale factors \\lambda = 1, 3, 5 without changing the ideal answer.',
+      'Fit and extrapolate the noisy points back to \\lambda \\to 0 to recover a mitigated estimate (ZNE).',
+      'Invert the depolarizing channel with a quasi-probability decomposition and recover the ideal value with a signed Monte-Carlo estimator (PEC).',
+      'Read off the sampling overhead \\gamma and understand why mitigation only stretches, never replaces, fault tolerance.',
+    ],
+    steps: [
+      {
+        title: 'See the damage the noise does',
+        body:
+          'Build a small circuit whose ideal observable you know exactly (here four tiny rotations give \\langle Z\\rangle = \\cos(\\pi/3) = 0.5). Run it once with no noise and once through a depolarizing noise model. The noisy value is pulled toward zero: that gap is the error mitigation has to remove.',
+      },
+      {
+        title: 'Amplify the noise on purpose (gate folding)',
+        body:
+          'You cannot make hardware quieter on demand, but you can make it noisier in a controlled way. Global folding replaces the circuit U with U(U^{\\dagger}U)^{n}, which is mathematically the same operation but runs 3, 5, 7... times as many gates. The ideal result is unchanged while the noise scales up by \\lambda, giving you several points along the noise axis.',
+      },
+      {
+        title: 'Extrapolate back to zero noise (ZNE)',
+        body:
+          'With measured values at \\lambda = 1, 3, 5 you can fit a curve and evaluate it at \\lambda = 0, where the noise would vanish. A straight-line (Richardson) fit is the simplest; an exponential fit matches the real decay better. The extrapolated intercept is your mitigated estimate, much closer to the true 0.5 than the raw noisy number.',
+      },
+      {
+        title: 'Invert the noise directly (PEC)',
+        body:
+          'PEC takes a different route: it writes the inverse of the depolarizing channel as a weighted sum of Pauli operations \\{I, X, Y, Z\\}. Two of the weights come out negative, so the inverse is not a physical channel, but you can still sample it. Apply each Pauli with probability |q|/\\gamma, keep its sign in the average, and the signed mean is an unbiased estimate of the ideal value. The overhead \\gamma = \\sum|q| tells you how many extra shots that costs.',
+      },
+    ],
+    codeTrack: [
+      {
+        title: 'Measure a noisy observable',
+        goal: 'Run the same circuit ideally and through a depolarizing noise model, and print the gap. The noisy \\langle Z\\rangle should sit clearly below the ideal 0.5.',
+        hint: 'Build the noise model with NoiseModel() and add_all_qubit_quantum_error(depolarizing_error(0.04, 1), [...]). Pass it as AerSimulator(noise_model=noise).',
+        code: `# Step 1: how badly does noise bias a measurement?
+# Our circuit has a known ideal answer: <Z> = cos(pi/3) = 0.5.
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error
+
+def build_circuit():
+    qc = QuantumCircuit(1, 1)
+    for _ in range(4):
+        qc.ry(np.pi / 12, 0)   # four small rotations sum to pi/3
+    return qc
+
+def expectation_z(qc, noise_model=None, shots=16384):
+    circ = qc.copy()
+    circ.measure(0, 0)
+    sim = AerSimulator(noise_model=noise_model)
+    counts = sim.run(circ, shots=shots).result().get_counts()
+    p0 = counts.get('0', 0) / shots
+    p1 = counts.get('1', 0) / shots
+    return p0 - p1
+
+# TODO: build a depolarizing noise model (p = 0.04 on every 1-qubit gate)
+# noise = NoiseModel()
+# noise.add_all_qubit_quantum_error(depolarizing_error(0.04, 1), ['ry', 'id'])
+noise = None
+
+ideal = expectation_z(build_circuit())
+noisy = expectation_z(build_circuit(), noise)
+print(f"Ideal  <Z> = {ideal:+.3f}")
+print(f"Noisy  <Z> = {noisy:+.3f}")
+print(f"Error      = {abs(noisy - ideal):.3f}")
+`,
+        solution: `# Step 1: how badly does noise bias a measurement?
+# Our circuit has a known ideal answer: <Z> = cos(pi/3) = 0.5.
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error
+
+def build_circuit():
+    qc = QuantumCircuit(1, 1)
+    for _ in range(4):
+        qc.ry(np.pi / 12, 0)   # four small rotations sum to pi/3
+    return qc
+
+def expectation_z(qc, noise_model=None, shots=16384):
+    circ = qc.copy()
+    circ.measure(0, 0)
+    sim = AerSimulator(noise_model=noise_model)
+    counts = sim.run(circ, shots=shots).result().get_counts()
+    p0 = counts.get('0', 0) / shots
+    p1 = counts.get('1', 0) / shots
+    return p0 - p1
+
+noise = NoiseModel()
+noise.add_all_qubit_quantum_error(depolarizing_error(0.04, 1), ['ry', 'id'])
+
+ideal = expectation_z(build_circuit())
+noisy = expectation_z(build_circuit(), noise)
+print(f"Ideal  <Z> = {ideal:+.3f}")
+print(f"Noisy  <Z> = {noisy:+.3f}")
+print(f"Error      = {abs(noisy - ideal):.3f}")
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/depolarizing_error/.test(code) || !/add_all_qubit_quantum_error/.test(code)) {
+            return { pass: false, message: 'Build the noise model with depolarizing_error and add_all_qubit_quantum_error.' }
+          }
+          const m = stdout.match(/Error\s*=\s*([\d.]+)/)
+          if (!m || parseFloat(m[1]) < 0.02) return { pass: false, message: 'The noisy value should sit clearly below the ideal 0.5. Make sure the noise model is passed in.' }
+          return { pass: true, message: `Noise pulled <Z> off by ${m[1]}. Now amplify that noise on purpose.` }
+        },
+      },
+      {
+        title: 'Amplify the noise with gate folding',
+        goal: 'Implement global folding U -> U(U† U)^n and measure at scale factors 1, 3, 5. The values should decay as the noise grows.',
+        hint: 'For scale = 2n+1, compose the circuit with its inverse then itself, n times: folded = folded.compose(inv).compose(qc).',
+        code: `# Step 2: gate folding amplifies noise WITHOUT changing the ideal answer
+# Global folding maps U -> U (U^dag U)^n. That is the identity mathematically,
+# so the ideal <Z> is unchanged, but it runs (2n+1)x as many noisy gates.
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error
+
+def build_circuit():
+    qc = QuantumCircuit(1)
+    for _ in range(4):
+        qc.ry(np.pi / 12, 0)
+    return qc
+
+def expectation_z(qc, noise_model, shots=16384):
+    circ = qc.copy()
+    circ.measure_all()
+    counts = AerSimulator(noise_model=noise_model).run(circ, shots=shots).result().get_counts()
+    p0 = sum(n for b, n in counts.items() if b[-1] == '0') / shots
+    return 2 * p0 - 1
+
+def fold_global(qc, scale):
+    n = (scale - 1) // 2
+    folded = qc.copy()
+    inv = qc.inverse()
+    # TODO: append (inv then qc) n times to amplify the noise
+    # for _ in range(n):
+    #     folded = folded.compose(inv).compose(qc)
+    return folded
+
+noise = NoiseModel()
+noise.add_all_qubit_quantum_error(depolarizing_error(0.04, 1), ['ry', 'id'])
+
+for scale in (1, 3, 5):
+    val = expectation_z(fold_global(build_circuit(), scale), noise)
+    print(f"lambda = {scale}:  <Z> = {val:+.3f}")
+`,
+        solution: `# Step 2: gate folding amplifies noise WITHOUT changing the ideal answer
+# Global folding maps U -> U (U^dag U)^n. That is the identity mathematically,
+# so the ideal <Z> is unchanged, but it runs (2n+1)x as many noisy gates.
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error
+
+def build_circuit():
+    qc = QuantumCircuit(1)
+    for _ in range(4):
+        qc.ry(np.pi / 12, 0)
+    return qc
+
+def expectation_z(qc, noise_model, shots=16384):
+    circ = qc.copy()
+    circ.measure_all()
+    counts = AerSimulator(noise_model=noise_model).run(circ, shots=shots).result().get_counts()
+    p0 = sum(n for b, n in counts.items() if b[-1] == '0') / shots
+    return 2 * p0 - 1
+
+def fold_global(qc, scale):
+    n = (scale - 1) // 2
+    folded = qc.copy()
+    inv = qc.inverse()
+    for _ in range(n):
+        folded = folded.compose(inv).compose(qc)
+    return folded
+
+noise = NoiseModel()
+noise.add_all_qubit_quantum_error(depolarizing_error(0.04, 1), ['ry', 'id'])
+
+for scale in (1, 3, 5):
+    val = expectation_z(fold_global(build_circuit(), scale), noise)
+    print(f"lambda = {scale}:  <Z> = {val:+.3f}")
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/compose\s*\(/.test(code)) return { pass: false, message: 'Fold the circuit with folded.compose(inv).compose(qc) inside the loop.' }
+          const vals = [...stdout.matchAll(/lambda\s*=\s*\d+:\s*<Z>\s*=\s*([+-][\d.]+)/g)].map((m) => parseFloat(m[1]))
+          if (vals.length < 3) return { pass: false, message: 'Print <Z> at lambda = 1, 3 and 5.' }
+          if (!(vals[0] > vals[1] && vals[1] > vals[2])) {
+            return { pass: false, message: 'The value should decay as lambda grows. Check that folding actually appends gates.' }
+          }
+          return { pass: true, message: 'Noise amplified: the observable decays along the noise axis. Now extrapolate back.' }
+        },
+      },
+      {
+        title: 'Extrapolate to zero noise (ZNE)',
+        goal: 'Fit the folded points and evaluate the fit at \\lambda = 0. The mitigated estimate should land close to the true 0.5, beating the raw noisy value.',
+        hint: 'np.polyfit(scales, values, 1) gives [slope, intercept]; the intercept is the value at lambda = 0. Or fit ln(values) for an exponential model.',
+        code: `# Step 3: extrapolate the noisy points back to zero noise
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error
+
+def build_circuit():
+    qc = QuantumCircuit(1)
+    for _ in range(4):
+        qc.ry(np.pi / 12, 0)
+    return qc
+
+def expectation_z(qc, noise_model, shots=16384):
+    circ = qc.copy()
+    circ.measure_all()
+    counts = AerSimulator(noise_model=noise_model).run(circ, shots=shots).result().get_counts()
+    p0 = sum(n for b, n in counts.items() if b[-1] == '0') / shots
+    return 2 * p0 - 1
+
+def fold_global(qc, scale):
+    n = (scale - 1) // 2
+    folded, inv = qc.copy(), qc.inverse()
+    for _ in range(n):
+        folded = folded.compose(inv).compose(qc)
+    return folded
+
+noise = NoiseModel()
+noise.add_all_qubit_quantum_error(depolarizing_error(0.04, 1), ['ry', 'id'])
+
+IDEAL = 0.5
+scales = np.array([1, 3, 5])
+values = np.array([expectation_z(fold_global(build_circuit(), s), noise) for s in scales])
+noisy = values[0]
+
+# TODO: fit a line to (scales, values) and read off the value at lambda = 0
+# slope, intercept = np.polyfit(scales, values, 1)
+# mitigated = intercept
+mitigated = noisy   # placeholder
+
+print(f"Noisy      <Z> = {noisy:+.3f}   (error {abs(noisy - IDEAL):.3f})")
+print(f"Mitigated  <Z> = {mitigated:+.3f}   (error {abs(mitigated - IDEAL):.3f})")
+print(f"Ideal      <Z> = {IDEAL:+.3f}")
+`,
+        solution: `# Step 3: extrapolate the noisy points back to zero noise
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error
+
+def build_circuit():
+    qc = QuantumCircuit(1)
+    for _ in range(4):
+        qc.ry(np.pi / 12, 0)
+    return qc
+
+def expectation_z(qc, noise_model, shots=16384):
+    circ = qc.copy()
+    circ.measure_all()
+    counts = AerSimulator(noise_model=noise_model).run(circ, shots=shots).result().get_counts()
+    p0 = sum(n for b, n in counts.items() if b[-1] == '0') / shots
+    return 2 * p0 - 1
+
+def fold_global(qc, scale):
+    n = (scale - 1) // 2
+    folded, inv = qc.copy(), qc.inverse()
+    for _ in range(n):
+        folded = folded.compose(inv).compose(qc)
+    return folded
+
+noise = NoiseModel()
+noise.add_all_qubit_quantum_error(depolarizing_error(0.04, 1), ['ry', 'id'])
+
+IDEAL = 0.5
+scales = np.array([1, 3, 5])
+values = np.array([expectation_z(fold_global(build_circuit(), s), noise) for s in scales])
+noisy = values[0]
+
+slope, intercept = np.polyfit(scales, values, 1)
+mitigated = intercept   # the fit evaluated at lambda = 0
+
+print(f"Noisy      <Z> = {noisy:+.3f}   (error {abs(noisy - IDEAL):.3f})")
+print(f"Mitigated  <Z> = {mitigated:+.3f}   (error {abs(mitigated - IDEAL):.3f})")
+print(f"Ideal      <Z> = {IDEAL:+.3f}")
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/polyfit|np\.exp|curve_fit/.test(code)) return { pass: false, message: 'Use np.polyfit (or an exponential fit) to extrapolate to lambda = 0.' }
+          const m = stdout.match(/Mitigated\s*<Z>\s*=\s*([+-][\d.]+)/)
+          if (!m) return { pass: false, message: 'Print the mitigated <Z>.' }
+          const err = Math.abs(parseFloat(m[1]) - 0.5)
+          if (err > 0.12) return { pass: false, message: `Mitigated value is still ${err.toFixed(2)} off the ideal 0.5. Check the extrapolation.` }
+          return { pass: true, message: `ZNE recovered <Z> within ${err.toFixed(3)} of the ideal. Now try inverting the noise directly.` }
+        },
+      },
+      {
+        title: 'Cancel the noise by sampling (PEC)',
+        goal: 'Build the quasi-probability inverse of the depolarizing channel and run the signed estimator. The PEC value should converge to the ideal 0.5.',
+        hint: 'Accumulate gamma * sign(q_j) * z each shot, where z is the noisy Z outcome flipped for X and Y. The average is unbiased.',
+        code: `# Step 4: Probabilistic Error Cancellation inverts the noise channel
+# The inverse of the depolarizing channel is a quasi-probability sum over the
+# Pauli ops {I, X, Y, Z} -- with NEGATIVE weights on X, Y, Z. We can't apply a
+# negative-probability op, but we can sample it and keep the sign.
+import numpy as np
+
+p = 0.10          # depolarizing error probability
+E0 = 0.5          # ideal <Z>
+noisy = (1 - p) * E0   # depolarizing shrinks <Z> by (1-p)
+
+inv = 1 / (1 - p)
+weights = {'I': (1 + 3*inv) / 4, 'X': (1 - inv) / 4, 'Y': (1 - inv) / 4, 'Z': (1 - inv) / 4}
+gamma = sum(abs(q) for q in weights.values())   # sampling overhead
+print("Quasi-probabilities:", {k: round(v, 3) for k, v in weights.items()})
+print(f"Overhead gamma = {gamma:.3f},  shot cost gamma^2 = {gamma**2:.2f}x")
+
+rng = np.random.default_rng(0)
+paulis = list(weights)
+probs = np.array([abs(weights[k]) for k in paulis]) / gamma
+signs = {k: (1 if weights[k] >= 0 else -1) for k in paulis}
+flips = {'I': 1, 'Z': 1, 'X': -1, 'Y': -1}   # X, Y anticommute with Z
+
+shots = 60000
+acc = 0.0
+for _ in range(shots):
+    j = paulis[rng.choice(len(paulis), p=probs)]
+    z = 1 if rng.random() < (1 + noisy) / 2 else -1
+    z *= flips[j]
+    # TODO: add this shot's signed, overhead-scaled contribution to acc
+    # acc += gamma * signs[j] * z
+est = acc / shots
+
+print(f"Noisy   <Z> = {noisy:+.3f}")
+print(f"PEC     <Z> = {est:+.3f}")
+print(f"Ideal   <Z> = {E0:+.3f}")
+`,
+        solution: `# Step 4: Probabilistic Error Cancellation inverts the noise channel
+# The inverse of the depolarizing channel is a quasi-probability sum over the
+# Pauli ops {I, X, Y, Z} -- with NEGATIVE weights on X, Y, Z. We can't apply a
+# negative-probability op, but we can sample it and keep the sign.
+import numpy as np
+
+p = 0.10          # depolarizing error probability
+E0 = 0.5          # ideal <Z>
+noisy = (1 - p) * E0   # depolarizing shrinks <Z> by (1-p)
+
+inv = 1 / (1 - p)
+weights = {'I': (1 + 3*inv) / 4, 'X': (1 - inv) / 4, 'Y': (1 - inv) / 4, 'Z': (1 - inv) / 4}
+gamma = sum(abs(q) for q in weights.values())   # sampling overhead
+print("Quasi-probabilities:", {k: round(v, 3) for k, v in weights.items()})
+print(f"Overhead gamma = {gamma:.3f},  shot cost gamma^2 = {gamma**2:.2f}x")
+
+rng = np.random.default_rng(0)
+paulis = list(weights)
+probs = np.array([abs(weights[k]) for k in paulis]) / gamma
+signs = {k: (1 if weights[k] >= 0 else -1) for k in paulis}
+flips = {'I': 1, 'Z': 1, 'X': -1, 'Y': -1}   # X, Y anticommute with Z
+
+shots = 60000
+acc = 0.0
+for _ in range(shots):
+    j = paulis[rng.choice(len(paulis), p=probs)]
+    z = 1 if rng.random() < (1 + noisy) / 2 else -1
+    z *= flips[j]
+    acc += gamma * signs[j] * z
+est = acc / shots
+
+print(f"Noisy   <Z> = {noisy:+.3f}")
+print(f"PEC     <Z> = {est:+.3f}")
+print(f"Ideal   <Z> = {E0:+.3f}")
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/acc\s*\+=\s*gamma\s*\*\s*signs/.test(code)) {
+            return { pass: false, message: 'Accumulate acc += gamma * signs[j] * z for each shot.' }
+          }
+          const m = stdout.match(/PEC\s*<Z>\s*=\s*([+-][\d.]+)/)
+          if (!m) return { pass: false, message: 'Print the PEC <Z> estimate.' }
+          const err = Math.abs(parseFloat(m[1]) - 0.5)
+          if (err > 0.06) return { pass: false, message: `PEC estimate is ${err.toFixed(3)} off the ideal. Check the signed estimator.` }
+          return { pass: true, message: 'Project done. The signed estimator cancelled the noise and recovered the true value.' }
+        },
+      },
+    ],
+    challenges: [
+      'Add a lambda = 7 fold point and compare a linear fit against an exponential fit — which extrapolation is more accurate?',
+      'Sweep the noise probability p and plot the PEC overhead gamma; confirm the shot cost grows like gamma squared.',
+      'Replace the single-qubit circuit with a 2-qubit Bell circuit and mitigate the ZZ correlator instead of <Z>.',
+      'Read Temme, Bravyi and Gambetta (arXiv:1612.02058) and match their quasi-probability overhead formula to what you measured.',
+    ],
+    expectedOutput:
+      'Step 1: the noisy <Z> sits well below the ideal 0.5. Step 2: the value decays monotonically at lambda = 1, 3, 5. Step 3: the extrapolated (mitigated) value lands within ~0.05 of 0.5, far better than the raw noisy number. Step 4: the quasi-probabilities show negative X/Y/Z weights, the overhead gamma exceeds 1, and the signed PEC estimate converges to the ideal 0.5. In the Lab, the ZNE chart shows the fit crossing the true line at lambda = 0, and the PEC sampler crawls from the noisy value up to the ideal as shots grow.',
+    paper: {
+      cite: 'Error mitigation for short-depth quantum circuits by Temme, Bravyi & Gambetta (2017)',
+      arxiv: '1612.02058',
+    },
+  },
+
+  'quantum-gan-financial-distributions': {
+    slug: 'quantum-gan-financial-distributions',
+    level: 'advanced',
+    levelLabel: 'Advanced',
+    tag: 'Generative QML',
+    title: 'Quantum GAN for Loading and Generating Financial Distributions',
+    estimate: '50 to 70 min',
+    summary:
+      'Quantum Monte-Carlo pricing has a hidden bottleneck: before you can compute anything, you must load a probability distribution into a quantum state, and doing that with rotations costs as many gates as there are outcomes. A quantum GAN (qGAN) learns that state instead. A parameterized generator circuit proposes a distribution over price bins; a classical discriminator tries to tell the real distribution from the generated one; and training them adversarially drives the generator to reproduce the target with a shallow, trainable circuit. You will build the generator, the discriminator, the min-max training loop, and then use the trained circuit to price a simple option, the exact place a qGAN plugs into quantum finance.',
+    concepts: ['Parameterized ansatz', 'Amplitude/probability encoding', 'Adversarial training', 'Generator vs discriminator', 'State preparation'],
+    objectives: [
+      'Build a parameterized generator circuit (RY layers + entangling CZ gates) and read out the distribution it produces.',
+      'Build a discriminator that scores each bin and show it can initially tell the real distribution from the generated one.',
+      'Run the adversarial min-max loop and watch the total-variation distance between generator and target collapse.',
+      'Use the trained generator as a state-preparation circuit to estimate an expected value / option payoff.',
+    ],
+    steps: [
+      {
+        title: 'Propose a distribution with a quantum generator',
+        body:
+          'Encode 8 price bins in 3 qubits. The generator is a shallow ansatz: a layer of RY rotations (one tunable angle per qubit) followed by a ring of CZ entanglers, repeated a few times. Whatever angles it holds, the squared amplitudes |\\langle x|G(\\theta)|0\\rangle|^{2} are a normalized probability distribution. Untrained, it looks nothing like the target log-normal, that gap is what training closes.',
+      },
+      {
+        title: 'Judge it with a discriminator',
+        body:
+          'The discriminator assigns each bin a score D(x) = \\sigma(w_x) in (0, 1): its guess that a sample from that bin is real. Nudging the weights up where the real distribution has more mass and down where the generator does makes D(real) rise and D(generated) fall, so it learns to separate the two. That separation is the training signal the generator will try to erase.',
+      },
+      {
+        title: 'Train them against each other',
+        body:
+          'Now alternate. The discriminator sharpens its verdict; then the generator shifts its angles to put probability where D is high (where the target has more mass than the generator does). Round after round the generated bars slide toward the target and the total-variation distance falls toward zero. When the discriminator can no longer beat a coin flip, the generator has learned the distribution.',
+      },
+      {
+        title: 'Price with the loaded distribution',
+        body:
+          'The trained generator is a compact circuit that prepares the target distribution on demand, the state-preparation step quantum Monte-Carlo needs. Map each bin to a price, and the expectation \\sum_x p(x)\\,\\text{payoff}(x) estimated from the generator matches the true value. That is a European option priced from a quantum-loaded distribution.',
+      },
+    ],
+    codeTrack: [
+      {
+        title: 'Build the quantum generator',
+        goal: 'Fill in the generator ansatz (RY rotations + ring of CZ gates) and print how far its untrained output sits from the target. The initial distance should be large.',
+        hint: 'In each layer, loop qc.ry(params[p], q) over the qubits; between layers add qc.cz(q, (q+1) % N) to entangle them.',
+        code: `# Step 1: a parameterized generator proposes a distribution over 8 price bins
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+N = 3                 # qubits -> 2**3 = 8 bins
+DIM = 2 ** N
+
+def target_distribution():
+    x = np.arange(DIM)   # discretized log-normal: right-skewed, like asset prices
+    v = np.exp(-((np.log(x + 1) - 1.0) ** 2) / (2 * 0.5 ** 2)) / (x + 1)
+    return v / v.sum()
+
+def generator_probs(params, layers):
+    qc = QuantumCircuit(N)
+    p = 0
+    for l in range(layers + 1):
+        # TODO: apply an RY rotation params[p] to every qubit (increment p each time)
+        # for q in range(N):
+        #     qc.ry(params[p], q); p += 1
+        if l < layers:
+            pass
+            # TODO: entangle with a ring of CZ gates
+            # for q in range(N):
+            #     qc.cz(q, (q + 1) % N)
+    return np.abs(Statevector(qc).data) ** 2
+
+layers = 2
+rng = np.random.default_rng(0)
+theta = rng.normal(0, 0.3, N * (layers + 1))
+
+pr = target_distribution()
+pg = generator_probs(theta, layers)
+tv = 0.5 * np.abs(pr - pg).sum()
+print("Target   :", np.round(pr, 3))
+print("Generator:", np.round(pg, 3))
+print(f"Generator sums to {pg.sum():.3f}")
+print(f"Initial TV distance = {tv:.3f}")
+`,
+        solution: `# Step 1: a parameterized generator proposes a distribution over 8 price bins
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+N = 3                 # qubits -> 2**3 = 8 bins
+DIM = 2 ** N
+
+def target_distribution():
+    x = np.arange(DIM)   # discretized log-normal: right-skewed, like asset prices
+    v = np.exp(-((np.log(x + 1) - 1.0) ** 2) / (2 * 0.5 ** 2)) / (x + 1)
+    return v / v.sum()
+
+def generator_probs(params, layers):
+    qc = QuantumCircuit(N)
+    p = 0
+    for l in range(layers + 1):
+        for q in range(N):
+            qc.ry(params[p], q); p += 1
+        if l < layers:
+            for q in range(N):
+                qc.cz(q, (q + 1) % N)
+    return np.abs(Statevector(qc).data) ** 2
+
+layers = 2
+rng = np.random.default_rng(0)
+theta = rng.normal(0, 0.3, N * (layers + 1))
+
+pr = target_distribution()
+pg = generator_probs(theta, layers)
+tv = 0.5 * np.abs(pr - pg).sum()
+print("Target   :", np.round(pr, 3))
+print("Generator:", np.round(pg, 3))
+print(f"Generator sums to {pg.sum():.3f}")
+print(f"Initial TV distance = {tv:.3f}")
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/\.ry\s*\(/.test(code) || !/\.cz\s*\(/.test(code)) {
+            return { pass: false, message: 'Add the RY rotations and the ring of CZ gates to the ansatz.' }
+          }
+          const sum = stdout.match(/sums to\s*([\d.]+)/)
+          if (!sum || Math.abs(parseFloat(sum[1]) - 1) > 0.02) return { pass: false, message: 'The generator output must be a probability distribution (sum to 1).' }
+          const m = stdout.match(/Initial TV distance\s*=\s*([\d.]+)/)
+          if (!m || parseFloat(m[1]) < 0.1) return { pass: false, message: 'The untrained generator should be far from the target (TV > 0.1).' }
+          return { pass: true, message: `Generator built. It starts ${m[1]} away from the target — now train it down.` }
+        },
+      },
+      {
+        title: 'Train the discriminator to spot fakes',
+        goal: 'Update the discriminator weights so D scores the real distribution higher than the generated one. Print both averages — D(real) should clearly exceed D(gen).',
+        hint: 'Gradient ascent: w[x] += lr * (pr[x]*(1 - D[x]) - pg[x]*D[x]) for each bin, with D = sigmoid(w).',
+        code: `# Step 2: a discriminator learns to tell real bins from generated ones
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+N = 3; DIM = 2 ** N
+def target_distribution():
+    x = np.arange(DIM)
+    v = np.exp(-((np.log(x + 1) - 1.0) ** 2) / (2 * 0.5 ** 2)) / (x + 1)
+    return v / v.sum()
+def generator_probs(params, layers):
+    qc = QuantumCircuit(N); p = 0
+    for l in range(layers + 1):
+        for q in range(N): qc.ry(params[p], q); p += 1
+        if l < layers:
+            for q in range(N): qc.cz(q, (q + 1) % N)
+    return np.abs(Statevector(qc).data) ** 2
+def sigmoid(z): return 1 / (1 + np.exp(-z))
+
+layers = 2
+theta = np.random.default_rng(0).normal(0, 0.3, N * (layers + 1))
+pr = target_distribution()
+pg = generator_probs(theta, layers)
+
+w = np.zeros(DIM)          # discriminator log-odds per bin, D(x) = sigmoid(w[x])
+for _ in range(40):
+    D = sigmoid(w)
+    # TODO: push D up where the target has mass, down where the generator has mass
+    # w += 0.5 * (pr * (1 - D) - pg * D)
+
+D = sigmoid(w)
+d_real = (pr * D).sum()    # average score the discriminator gives real samples
+d_gen = (pg * D).sum()     # ... and generated samples
+print(f"mean D(real) = {d_real:.3f}")
+print(f"mean D(gen)  = {d_gen:.3f}")
+print("Discriminator separates real from fake" if d_real > d_gen + 0.1 else "Not separating yet")
+`,
+        solution: `# Step 2: a discriminator learns to tell real bins from generated ones
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+N = 3; DIM = 2 ** N
+def target_distribution():
+    x = np.arange(DIM)
+    v = np.exp(-((np.log(x + 1) - 1.0) ** 2) / (2 * 0.5 ** 2)) / (x + 1)
+    return v / v.sum()
+def generator_probs(params, layers):
+    qc = QuantumCircuit(N); p = 0
+    for l in range(layers + 1):
+        for q in range(N): qc.ry(params[p], q); p += 1
+        if l < layers:
+            for q in range(N): qc.cz(q, (q + 1) % N)
+    return np.abs(Statevector(qc).data) ** 2
+def sigmoid(z): return 1 / (1 + np.exp(-z))
+
+layers = 2
+theta = np.random.default_rng(0).normal(0, 0.3, N * (layers + 1))
+pr = target_distribution()
+pg = generator_probs(theta, layers)
+
+w = np.zeros(DIM)          # discriminator log-odds per bin, D(x) = sigmoid(w[x])
+for _ in range(40):
+    D = sigmoid(w)
+    w += 0.5 * (pr * (1 - D) - pg * D)
+
+D = sigmoid(w)
+d_real = (pr * D).sum()    # average score the discriminator gives real samples
+d_gen = (pg * D).sum()     # ... and generated samples
+print(f"mean D(real) = {d_real:.3f}")
+print(f"mean D(gen)  = {d_gen:.3f}")
+print("Discriminator separates real from fake" if d_real > d_gen + 0.1 else "Not separating yet")
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/w\s*\+=/.test(code)) return { pass: false, message: 'Add the discriminator weight update inside the loop.' }
+          const r = stdout.match(/mean D\(real\)\s*=\s*([\d.]+)/)
+          const g = stdout.match(/mean D\(gen\)\s*=\s*([\d.]+)/)
+          if (!r || !g) return { pass: false, message: 'Print mean D(real) and mean D(gen).' }
+          if (parseFloat(r[1]) <= parseFloat(g[1]) + 0.1) return { pass: false, message: 'D(real) should clearly exceed D(gen). Check the update sign.' }
+          return { pass: true, message: `The discriminator tells them apart (${r[1]} vs ${g[1]}). Now make the generator fight back.` }
+        },
+      },
+      {
+        title: 'Run the adversarial game',
+        goal: 'Complete the min-max loop: discriminator step, then a generator gradient step. Train until the total-variation distance drops below 0.08, and plot the result.',
+        hint: 'Estimate dL_G/dtheta by finite differences (perturb each angle by eps, recompute -sum(pg*log D)), then theta -= lr * grad.',
+        code: `# Step 3: adversarial training drives the generator onto the target
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+import matplotlib.pyplot as plt
+
+N = 3; DIM = 2 ** N
+def target_distribution():
+    x = np.arange(DIM)
+    v = np.exp(-((np.log(x + 1) - 1.0) ** 2) / (2 * 0.5 ** 2)) / (x + 1)
+    return v / v.sum()
+def generator_probs(params, layers):
+    qc = QuantumCircuit(N); p = 0
+    for l in range(layers + 1):
+        for q in range(N): qc.ry(params[p], q); p += 1
+        if l < layers:
+            for q in range(N): qc.cz(q, (q + 1) % N)
+    return np.abs(Statevector(qc).data) ** 2
+def sigmoid(z): return 1 / (1 + np.exp(-z))
+
+layers = 2
+npar = N * (layers + 1)
+theta = np.random.default_rng(0).normal(0, 0.3, npar)
+w = np.zeros(DIM)
+pr = target_distribution()
+tv = lambda pg: 0.5 * np.abs(pr - pg).sum()
+
+for epoch in range(300):
+    pg = generator_probs(theta, layers)
+    # discriminator step
+    for _ in range(2):
+        D = sigmoid(w); w += 0.5 * (pr * (1 - D) - pg * D)
+    D = sigmoid(w); logD = np.log(D + 1e-9)
+    base = -(pg * logD).sum()
+    grad = np.zeros(npar); eps = 1e-3
+    # TODO: finite-difference gradient of the generator loss, then descend
+    # for i in range(npar):
+    #     t2 = theta.copy(); t2[i] += eps
+    #     grad[i] = (-(generator_probs(t2, layers) * logD).sum() - base) / eps
+    # theta -= 0.5 * grad
+
+pg = generator_probs(theta, layers)
+print(f"Final TV distance = {tv(pg):.4f}")
+
+x = np.arange(DIM)
+plt.bar(x - 0.2, pr, width=0.4, label="target", color="#94a3b8")
+plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#34d399")
+plt.legend(); plt.title("qGAN: generated vs target distribution")
+`,
+        solution: `# Step 3: adversarial training drives the generator onto the target
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+import matplotlib.pyplot as plt
+
+N = 3; DIM = 2 ** N
+def target_distribution():
+    x = np.arange(DIM)
+    v = np.exp(-((np.log(x + 1) - 1.0) ** 2) / (2 * 0.5 ** 2)) / (x + 1)
+    return v / v.sum()
+def generator_probs(params, layers):
+    qc = QuantumCircuit(N); p = 0
+    for l in range(layers + 1):
+        for q in range(N): qc.ry(params[p], q); p += 1
+        if l < layers:
+            for q in range(N): qc.cz(q, (q + 1) % N)
+    return np.abs(Statevector(qc).data) ** 2
+def sigmoid(z): return 1 / (1 + np.exp(-z))
+
+layers = 2
+npar = N * (layers + 1)
+theta = np.random.default_rng(0).normal(0, 0.3, npar)
+w = np.zeros(DIM)
+pr = target_distribution()
+tv = lambda pg: 0.5 * np.abs(pr - pg).sum()
+
+for epoch in range(300):
+    pg = generator_probs(theta, layers)
+    # discriminator step
+    for _ in range(2):
+        D = sigmoid(w); w += 0.5 * (pr * (1 - D) - pg * D)
+    D = sigmoid(w); logD = np.log(D + 1e-9)
+    base = -(pg * logD).sum()
+    grad = np.zeros(npar); eps = 1e-3
+    for i in range(npar):
+        t2 = theta.copy(); t2[i] += eps
+        grad[i] = (-(generator_probs(t2, layers) * logD).sum() - base) / eps
+    theta -= 0.5 * grad
+
+pg = generator_probs(theta, layers)
+print(f"Final TV distance = {tv(pg):.4f}")
+
+x = np.arange(DIM)
+plt.bar(x - 0.2, pr, width=0.4, label="target", color="#94a3b8")
+plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#34d399")
+plt.legend(); plt.title("qGAN: generated vs target distribution")
+`,
+        validate: ({ code, stdout, stderr, imageCount }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/theta\s*-=/.test(code)) return { pass: false, message: 'Add the generator gradient descent step: theta -= 0.5 * grad.' }
+          const m = stdout.match(/Final TV distance\s*=\s*([\d.]+)/)
+          if (!m) return { pass: false, message: 'Print the final TV distance.' }
+          if (parseFloat(m[1]) > 0.08) return { pass: false, message: `TV is still ${m[1]}. Let it train — the generator update must run every epoch.` }
+          if (!imageCount) return { pass: false, message: 'Plot the generated vs target distribution.' }
+          return { pass: true, message: `Converged to TV = ${m[1]}. The generator learned the distribution — now put it to work.` }
+        },
+      },
+      {
+        title: 'Price an option with the loaded distribution',
+        goal: 'Map each bin to a price and estimate an expected value / option payoff from the trained generator. It should match the target within a cent or two, and plot it.',
+        hint: 'prices = 100 + 20*arange(DIM); expected value = sum(p * prices); call payoff = maximum(prices - K, 0).',
+        code: `# Step 4: use the trained generator as a state-preparation circuit for pricing
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+import matplotlib.pyplot as plt
+
+N = 3; DIM = 2 ** N
+def target_distribution():
+    x = np.arange(DIM)
+    v = np.exp(-((np.log(x + 1) - 1.0) ** 2) / (2 * 0.5 ** 2)) / (x + 1)
+    return v / v.sum()
+def generator_probs(params, layers):
+    qc = QuantumCircuit(N); p = 0
+    for l in range(layers + 1):
+        for q in range(N): qc.ry(params[p], q); p += 1
+        if l < layers:
+            for q in range(N): qc.cz(q, (q + 1) % N)
+    return np.abs(Statevector(qc).data) ** 2
+def sigmoid(z): return 1 / (1 + np.exp(-z))
+
+# --- quickly retrain the generator (same loop as step 3) ---
+layers = 2; npar = N * (layers + 1)
+theta = np.random.default_rng(0).normal(0, 0.3, npar); w = np.zeros(DIM)
+pr = target_distribution()
+for _ in range(300):
+    pg = generator_probs(theta, layers)
+    for _ in range(2):
+        D = sigmoid(w); w += 0.5 * (pr * (1 - D) - pg * D)
+    D = sigmoid(w); logD = np.log(D + 1e-9); base = -(pg * logD).sum()
+    grad = np.zeros(npar)
+    for i in range(npar):
+        t2 = theta.copy(); t2[i] += 1e-3
+        grad[i] = (-(generator_probs(t2, layers) * logD).sum() - base) / 1e-3
+    theta -= 0.5 * grad
+pg = generator_probs(theta, layers)
+
+prices = 100 + 20 * np.arange(DIM)   # each bin -> an asset price
+STRIKE = 150
+
+# TODO: expected price and expected call payoff under the GENERATED distribution
+# e_price = (pg * prices).sum()
+# payoff = np.maximum(prices - STRIKE, 0)
+# e_option = (pg * payoff).sum()
+e_price = 0.0
+e_option = 0.0
+
+print(f"Expected price  target={(pr*prices).sum():.2f}  generated={e_price:.2f}")
+print(f"Call payoff (K={STRIKE})  target={(pr*np.maximum(prices-STRIKE,0)).sum():.2f}  generated={e_option:.2f}")
+
+plt.bar(prices, pg, width=14, color="#34d399")
+plt.axvline(STRIKE, color="#f87171", linestyle="--", label=f"strike {STRIKE}")
+plt.legend(); plt.title("Quantum-loaded price distribution")
+`,
+        solution: `# Step 4: use the trained generator as a state-preparation circuit for pricing
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+import matplotlib.pyplot as plt
+
+N = 3; DIM = 2 ** N
+def target_distribution():
+    x = np.arange(DIM)
+    v = np.exp(-((np.log(x + 1) - 1.0) ** 2) / (2 * 0.5 ** 2)) / (x + 1)
+    return v / v.sum()
+def generator_probs(params, layers):
+    qc = QuantumCircuit(N); p = 0
+    for l in range(layers + 1):
+        for q in range(N): qc.ry(params[p], q); p += 1
+        if l < layers:
+            for q in range(N): qc.cz(q, (q + 1) % N)
+    return np.abs(Statevector(qc).data) ** 2
+def sigmoid(z): return 1 / (1 + np.exp(-z))
+
+# --- quickly retrain the generator (same loop as step 3) ---
+layers = 2; npar = N * (layers + 1)
+theta = np.random.default_rng(0).normal(0, 0.3, npar); w = np.zeros(DIM)
+pr = target_distribution()
+for _ in range(300):
+    pg = generator_probs(theta, layers)
+    for _ in range(2):
+        D = sigmoid(w); w += 0.5 * (pr * (1 - D) - pg * D)
+    D = sigmoid(w); logD = np.log(D + 1e-9); base = -(pg * logD).sum()
+    grad = np.zeros(npar)
+    for i in range(npar):
+        t2 = theta.copy(); t2[i] += 1e-3
+        grad[i] = (-(generator_probs(t2, layers) * logD).sum() - base) / 1e-3
+    theta -= 0.5 * grad
+pg = generator_probs(theta, layers)
+
+prices = 100 + 20 * np.arange(DIM)   # each bin -> an asset price
+STRIKE = 150
+
+e_price = (pg * prices).sum()
+payoff = np.maximum(prices - STRIKE, 0)
+e_option = (pg * payoff).sum()
+
+print(f"Expected price  target={(pr*prices).sum():.2f}  generated={e_price:.2f}")
+print(f"Call payoff (K={STRIKE})  target={(pr*np.maximum(prices-STRIKE,0)).sum():.2f}  generated={e_option:.2f}")
+
+plt.bar(prices, pg, width=14, color="#34d399")
+plt.axvline(STRIKE, color="#f87171", linestyle="--", label=f"strike {STRIKE}")
+plt.legend(); plt.title("Quantum-loaded price distribution")
+`,
+        validate: ({ code, stdout, stderr, imageCount }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/np\.maximum/.test(code)) return { pass: false, message: 'Compute the call payoff with np.maximum(prices - STRIKE, 0).' }
+          const m = stdout.match(/Expected price\s*target=([\d.]+)\s*generated=([\d.]+)/)
+          if (!m) return { pass: false, message: 'Print the expected price for target and generated.' }
+          if (Math.abs(parseFloat(m[1]) - parseFloat(m[2])) > 3) return { pass: false, message: 'The generated expected price should match the target. Make sure e_price uses pg and prices.' }
+          if (!imageCount) return { pass: false, message: 'Plot the quantum-loaded price distribution.' }
+          return { pass: true, message: 'Project done. You loaded a financial distribution with a trained quantum circuit and priced an option from it.' }
+        },
+      },
+    ],
+    challenges: [
+      'Switch the target to a bimodal (two-regime) distribution and see whether 1 ansatz layer can fit it, or whether you need more depth.',
+      'Track the discriminator and generator losses separately and plot them — can you spot the adversarial back-and-forth?',
+      'Scale to 4 qubits (16 bins) and measure how the parameter count and training time grow.',
+      'Replace the finite-difference gradient with the parameter-shift rule and confirm you get the same result with exact gradients.',
+    ],
+    expectedOutput:
+      'Step 1: the untrained generator is far from the target (TV well above 0.1). Step 2: the discriminator scores the real distribution clearly higher than the generated one. Step 3: adversarial training drives the TV distance below 0.01 and the two bar charts overlap. Step 4: the expected price and option payoff from the generated distribution match the target to within a cent. In the Lab, pressing Train animates the generator bars sliding onto the target while the discriminator curve flattens toward 0.5.',
+    paper: {
+      cite: 'Quantum Generative Adversarial Networks for Learning and Loading Random Distributions by Zoufal, Lucchi & Woerner (2019)',
+      arxiv: '1904.00043',
     },
   },
 }
