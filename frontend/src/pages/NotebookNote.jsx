@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
   ArrowLeft, Type, Code2, Cpu, ChevronUp, ChevronDown, Trash2, Plus, X, Check,
-  Copy, Download, Save, Star, Folder, FilePlus,
+  Copy, Download, Save, Star, Folder, FilePlus, GripVertical,
 } from 'lucide-react'
 import {
   getNote, updateNote, deleteNote, duplicateNote, textBlock, codeBlock, circuitBlock,
@@ -138,6 +138,8 @@ export default function NotebookNote() {
   const [copiedMarkdown, setCopiedMarkdown] = useState(false)
   const saveTimer = useRef(null)
   const titleEditedRef = useRef(Boolean(getNote(id)?.title && getNote(id)?.title !== 'Untitled note'))
+  const dragIndex = useRef(null)
+  const [dragOverIndex, setDragOverIndex] = useState(null)
 
   const wordTotal = useMemo(() => countWords(note), [note])
   const blockTotal = note?.content?.length || 0
@@ -210,6 +212,17 @@ export default function NotebookNote() {
       if (to < 0 || to >= n.content.length) return n
       const content = [...n.content]
       const [moved] = content.splice(index, 1)
+      content.splice(to, 0, moved)
+      return { ...n, content }
+    })
+  }, [])
+
+  const reorderBlock = useCallback((from, to) => {
+    setNote((n) => {
+      if (from == null || to == null || from === to) return n
+      if (from < 0 || from >= n.content.length || to < 0 || to >= n.content.length) return n
+      const content = [...n.content]
+      const [moved] = content.splice(from, 1)
       content.splice(to, 0, moved)
       return { ...n, content }
     })
@@ -402,13 +415,43 @@ export default function NotebookNote() {
 
       <div className="nb-note-tips">
         <strong>Write naturally:</strong>
-        <span>Use <code>{'$\\ket{\\psi}$'}</code> for inline math, <code>$$...$$</code> for display math, # headings, - lists, and - [ ] tasks.</span>
+        <span>Type <code>/</code> in a text block for headings, lists, tables, and math. Select text for quick formatting. Inline math still works with <code>{'$\\ket{\\psi}$'}</code>.</span>
       </div>
 
       <div className="nb-blocks">
         {note.content.map((block, index) => (
-          <div key={block.id} className="nb-block group">
+          <div
+            key={block.id}
+            className={`nb-block group${dragOverIndex === index ? ' is-drop-target' : ''}`}
+            onDragOver={(e) => {
+              if (dragIndex.current == null) return
+              e.preventDefault()
+              if (dragOverIndex !== index) setDragOverIndex(index)
+            }}
+            onDrop={(e) => {
+              e.preventDefault()
+              reorderBlock(dragIndex.current, index)
+              dragIndex.current = null
+              setDragOverIndex(null)
+            }}
+          >
             <div className="nb-block-controls">
+              <button
+                className="nb-block-drag"
+                title="Drag to reorder"
+                draggable
+                onDragStart={(e) => {
+                  dragIndex.current = index
+                  e.dataTransfer.effectAllowed = 'move'
+                  e.dataTransfer.setData('text/plain', String(index))
+                }}
+                onDragEnd={() => {
+                  dragIndex.current = null
+                  setDragOverIndex(null)
+                }}
+              >
+                <GripVertical size={14} />
+              </button>
               <button onClick={() => moveBlock(index, -1)} disabled={index === 0} title="Move up">
                 <ChevronUp size={14} />
               </button>
