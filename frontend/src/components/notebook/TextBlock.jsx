@@ -3,7 +3,7 @@
 // learners can confirm \ket{\psi}, fractions, matrices, and Greek symbols.
 
 import { useState, useRef, useEffect, useMemo } from 'react'
-import { Eye, PencilLine, Type } from 'lucide-react'
+import { Eye, PencilLine, Sparkles, Type } from 'lucide-react'
 import MarkdownView from './MarkdownView.jsx'
 
 const QUICK_INSERTS = [
@@ -36,6 +36,18 @@ const QUICK_INSERTS = [
     apply: (selected) => `$${selected || '\\ket{\\psi}'}$`,
   },
   {
+    id: 'link-note',
+    label: '[[Note]]',
+    title: 'Insert linked note',
+    apply: (selected) => `[[${selected || 'Related note'}]]`,
+  },
+  {
+    id: 'tip',
+    label: 'Tip',
+    title: 'Insert callout',
+    apply: (selected) => `\n> [!tip] Study tip\n> ${selected || 'Write the key reminder here.'}\n`,
+  },
+  {
     id: 'block-math',
     label: '$$',
     title: 'Insert display math',
@@ -48,11 +60,48 @@ const QUICK_INSERTS = [
     apply: () => '$$ |\\alpha|^2 + |\\beta|^2 = 1 $$',
   },
   {
+    id: 'born-rule',
+    label: 'Born',
+    title: 'Insert Born rule',
+    apply: () => '$$ P(x) = |\\langle x | \\psi \\rangle|^2 $$',
+  },
+  {
+    id: 'hadamard',
+    label: 'H gate',
+    title: 'Insert Hadamard transform',
+    apply: () => '$$ H\\ket{0} = \\frac{\\ket{0} + \\ket{1}}{\\sqrt{2}} $$',
+  },
+  {
     id: 'matrix',
     label: 'Matrix',
     title: 'Insert column vector',
     apply: () => '$$ \\ket{0} = \\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix} $$',
   },
+]
+
+const COMMAND_INSERTS = [
+  { id: 'h1', label: 'Heading 1', hint: '# Big section', apply: (selected) => `\n# ${selected || 'Heading'}\n` },
+  { id: 'h2', label: 'Heading 2', hint: '## Section', apply: QUICK_INSERTS[0].apply },
+  { id: 'bullets', label: 'Bullet list', hint: 'Clean study bullets', apply: QUICK_INSERTS[1].apply },
+  { id: 'tasks', label: 'Checklist', hint: 'Revision tasks', apply: QUICK_INSERTS[2].apply },
+  { id: 'inline-math', label: 'Inline math', hint: '$\\ket{\\psi}$', apply: QUICK_INSERTS[3].apply },
+  { id: 'display-math', label: 'Display equation', hint: '$$...$$', apply: QUICK_INSERTS[6].apply },
+  { id: 'callout-tip', label: 'Tip callout', hint: 'Highlighted reminder', apply: QUICK_INSERTS[5].apply },
+  {
+    id: 'callout-formula',
+    label: 'Formula callout',
+    hint: 'Important equation',
+    apply: (selected) => `\n> [!formula] Formula\n> ${selected || '$$ |\\alpha|^2 + |\\beta|^2 = 1 $$'}\n`,
+  },
+  {
+    id: 'callout-question',
+    label: 'Question callout',
+    hint: 'What to revise',
+    apply: (selected) => `\n> [!question] Check yourself\n> ${selected || 'What does this result mean?'}\n`,
+  },
+  { id: 'note-link', label: 'Linked note', hint: '[[Quantum Measurement]]', apply: QUICK_INSERTS[4].apply },
+  { id: 'born', label: 'Born rule', hint: 'Measurement probability', apply: QUICK_INSERTS[8].apply },
+  { id: 'matrix', label: 'Column vector', hint: 'bmatrix', apply: QUICK_INSERTS[10].apply },
 ]
 
 function getStats(markdown = '') {
@@ -69,6 +118,7 @@ function getStats(markdown = '') {
 
 export default function TextBlock({ block, onChange, autoFocus }) {
   const [editing, setEditing] = useState(autoFocus || !block.markdown)
+  const [commandsOpen, setCommandsOpen] = useState(false)
   const ref = useRef(null)
   const stats = useMemo(() => getStats(block.markdown), [block.markdown])
 
@@ -89,6 +139,7 @@ export default function TextBlock({ block, onChange, autoFocus }) {
   }
 
   function insertSnippet(apply) {
+    setCommandsOpen(false)
     if (!editing) {
       setEditing(true)
       requestAnimationFrame(() => insertSnippet(apply))
@@ -117,6 +168,20 @@ export default function TextBlock({ block, onChange, autoFocus }) {
     })
   }
 
+  function handleKeyDown(e) {
+    if (e.key === '/' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const el = e.currentTarget
+      const before = block.markdown.slice(0, el.selectionStart ?? 0)
+      const lineStart = before.lastIndexOf('\n') + 1
+      const currentLine = before.slice(lineStart)
+      if (!currentLine.trim()) {
+        e.preventDefault()
+        setCommandsOpen(true)
+      }
+    }
+    if (e.key === 'Escape') setCommandsOpen(false)
+  }
+
   if (editing) {
     return (
       <div className="nb-text-shell is-editing nb-text-single-screen">
@@ -131,8 +196,33 @@ export default function TextBlock({ block, onChange, autoFocus }) {
             <button className="nb-text-mode-btn" onClick={() => setEditing(false)}>
               <Eye size={13} /> Render preview
             </button>
+            <button
+              type="button"
+              className="nb-text-mode-btn nb-command-menu-btn"
+              onClick={() => setCommandsOpen((open) => !open)}
+            >
+              <Sparkles size={13} /> Commands
+            </button>
           </div>
         </div>
+
+        {commandsOpen && (
+          <div className="nb-slash-menu" role="menu">
+            <div className="nb-slash-menu-head">Insert block content</div>
+            {COMMAND_INSERTS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="nb-slash-item"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => insertSnippet(item.apply)}
+              >
+                <span>{item.label}</span>
+                <small>{item.hint}</small>
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="nb-insert-toolbar" aria-label="Markdown and math shortcuts">
           {QUICK_INSERTS.map((item) => (
@@ -154,6 +244,7 @@ export default function TextBlock({ block, onChange, autoFocus }) {
           className="nb-text-editor nb-text-editor-single"
           value={block.markdown}
           onChange={handleInput}
+          onKeyDown={handleKeyDown}
           placeholder="Write notes here… Try $\ket{\psi}$, $$ |\alpha|^2 + |\beta|^2 = 1 $$, headings, lists, and checklists."
           spellCheck="true"
         />

@@ -56,9 +56,15 @@ export const TEMPLATES = [
 
 Write the core intuition here. Use inline math like $\\ket{\\psi} = \\alpha\\ket{0} + \\beta\\ket{1}$.
 
+> [!tip] Study move
+> Link related topics with [[Quantum Measurement]] or [[Superposition]] so you can jump between notes later.
+
 ## Formula
 
 $$ |\\alpha|^2 + |\\beta|^2 = 1 $$
+
+> [!formula] Born rule
+> $$ P(x) = |\\langle x | \\psi \\rangle|^2 $$
 
 ## Example
 
@@ -96,6 +102,8 @@ What are you testing, and what do you expect to happen?`),
 
 The circuit under test:`),
         circuitBlock({ data: BELL_CIRCUIT, source: 'manual', name: 'Bell state' }),
+        textBlock(`> [!question] Before running
+> What measurement outcomes should this circuit produce, and why?`),
         textBlock(`## Code
 
 Run the experiment and capture the measurement counts:`),
@@ -140,7 +148,10 @@ Classical vs. quantum cost — where is the speedup?
 
 ## Formula / state
 
-$$ \\ket{\\psi} = \\frac{\\ket{0} + \\ket{1}}{\\sqrt{2}} $$`
+$$ \\ket{\\psi} = \\frac{\\ket{0} + \\ket{1}}{\\sqrt{2}} $$
+
+> [!example] Related notes
+> Connect this to [[Quantum Measurement]], [[Superposition]], and [[Entanglement]].`
         ),
         textBlock(`## Reference circuit`),
         circuitBlock({ data: null, source: 'manual', name: '' }),
