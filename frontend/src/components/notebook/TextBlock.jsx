@@ -1,27 +1,22 @@
-import { useState, useRef, useEffect } from 'react'
-import { Bold, Italic, Code2, List, ListOrdered, Link, Sigma, Eye, Pencil } from 'lucide-react'
-import MarkdownView from './MarkdownView.jsx'
+// Text block: edit as markdown in a textarea, render with MarkdownView.
+// Click the rendered note to edit; blur returns to the rendered view.
 
-const TOOLS = [
-  { label: 'Bold', icon: Bold, before: '**', after: '**', fallback: 'bold text' },
-  { label: 'Italic', icon: Italic, before: '*', after: '*', fallback: 'italic text' },
-  { label: 'Inline code', icon: Code2, before: '`', after: '`', fallback: 'code' },
-  { label: 'Bullet list', icon: List, line: '- ' },
-  { label: 'Numbered list', icon: ListOrdered, line: '1. ' },
-  { label: 'Link', icon: Link, before: '[', after: '](https://)', fallback: 'link text' },
-  { label: 'Math', icon: Sigma, before: '$', after: '$', fallback: '\\ket{\\psi}' },
-]
+import { useState, useRef, useEffect } from 'react'
+import MarkdownView from './MarkdownView.jsx'
 
 export default function TextBlock({ block, onChange, autoFocus }) {
   const [editing, setEditing] = useState(autoFocus || !block.markdown)
+  const [commandsOpen, setCommandsOpen] = useState(false)
   const ref = useRef(null)
+  const stats = useMemo(() => getStats(block.markdown), [block.markdown])
 
   useEffect(() => {
-    if (!editing || !ref.current) return
-    const el = ref.current
-    el.style.height = 'auto'
-    el.style.height = `${el.scrollHeight}px`
-    el.focus()
+    if (editing && ref.current) {
+      const el = ref.current
+      el.style.height = 'auto'
+      el.style.height = `${el.scrollHeight}px`
+      el.focus()
+    }
   }, [editing])
 
   function handleInput(e) {
@@ -30,36 +25,74 @@ export default function TextBlock({ block, onChange, autoFocus }) {
     e.target.style.height = `${e.target.scrollHeight}px`
   }
 
-  function format(tool) {
-    const el = ref.current
-    if (!el) return
-    const start = el.selectionStart
-    const end = el.selectionEnd
-    if (tool.line) {
-      const lineStart = block.markdown.lastIndexOf('\n', Math.max(0, start - 1)) + 1
-      onChange({ markdown: block.markdown.slice(0, lineStart) + tool.line + block.markdown.slice(lineStart) })
-      requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = start + tool.line.length })
+  function insertSnippet(apply) {
+    setCommandsOpen(false)
+    if (!editing) {
+      setEditing(true)
+      requestAnimationFrame(() => insertSnippet(apply))
       return
     }
-    const content = block.markdown.slice(start, end) || tool.fallback
-    onChange({ markdown: block.markdown.slice(0, start) + tool.before + content + tool.after + block.markdown.slice(end) })
-    requestAnimationFrame(() => { el.focus(); el.selectionStart = start + tool.before.length; el.selectionEnd = start + tool.before.length + content.length })
+
+    const el = ref.current
+    if (!el) return
+
+    const start = el.selectionStart ?? block.markdown.length
+    const end = el.selectionEnd ?? start
+    const selected = block.markdown.slice(start, end)
+    const insertion = apply(selected)
+    const next = `${block.markdown.slice(0, start)}${insertion}${block.markdown.slice(end)}`
+
+    onChange({ markdown: next })
+
+    requestAnimationFrame(() => {
+      if (!ref.current) return
+      const cursor = start + insertion.length
+      ref.current.focus()
+      ref.current.selectionStart = cursor
+      ref.current.selectionEnd = cursor
+      ref.current.style.height = 'auto'
+      ref.current.style.height = `${ref.current.scrollHeight}px`
+    })
   }
 
-  if (editing) return (
-    <div className="nb-text-compose">
-      <div className="nb-text-toolbar" aria-label="Text formatting">
-        {TOOLS.map((tool) => { const Icon = tool.icon; return <button key={tool.label} type="button" onClick={() => format(tool)} title={tool.label} aria-label={tool.label}><Icon size={14} /></button> })}
-        <span className="nb-text-toolbar-spacer" />
-        <button type="button" className="nb-text-mode" onClick={() => setEditing(false)}><Eye size={14} /> Preview</button>
-      </div>
-      <textarea ref={ref} className="nb-text-editor" value={block.markdown} onChange={handleInput} placeholder="Write your notes… Use the toolbar or Markdown." spellCheck="true" />
-    </div>
-  )
+  function handleKeyDown(e) {
+    if (e.key === '/' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const el = e.currentTarget
+      const before = block.markdown.slice(0, el.selectionStart ?? 0)
+      const lineStart = before.lastIndexOf('\n') + 1
+      const currentLine = before.slice(lineStart)
+      if (!currentLine.trim()) {
+        e.preventDefault()
+        setCommandsOpen(true)
+      }
+    }
+    if (e.key === 'Escape') setCommandsOpen(false)
+  }
+
+  if (editing) {
+    return (
+      <textarea
+        ref={ref}
+        className="nb-text-editor"
+        value={block.markdown}
+        onChange={handleInput}
+        onBlur={() => setEditing(false)}
+        placeholder="Write in markdown… # heading, **bold**, - list, $\ket{\psi}$ for math"
+        spellCheck="true"
+      />
+    )
+  }
 
   return (
-    <div className="nb-text-view" role="button" tabIndex={0} onClick={() => setEditing(true)} onKeyDown={(e) => { if (e.key === 'Enter') setEditing(true) }}>
-      <button type="button" className="nb-text-edit-btn" onClick={(e) => { e.stopPropagation(); setEditing(true) }}><Pencil size={13} /> Edit</button>
+    <div
+      className="nb-text-view"
+      role="button"
+      tabIndex={0}
+      onClick={() => setEditing(true)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') setEditing(true)
+      }}
+    >
       <MarkdownView markdown={block.markdown} />
     </div>
   )
