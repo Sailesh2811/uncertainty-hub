@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
-  ArrowLeft, Type, Code2, Cpu, ChevronUp, ChevronDown, Trash2, Plus, X, Check,
+  ArrowLeft, Type, Code2, Cpu, ChevronUp, ChevronDown, Trash2, Plus, X, Check, Copy,
 } from 'lucide-react'
 import {
   getNote, updateNote, deleteNote, textBlock, codeBlock, circuitBlock,
@@ -58,7 +58,9 @@ export default function NotebookNote() {
   const [note, setNote] = useState(() => getNote(id))
   const [tagDraft, setTagDraft] = useState('')
   const [savedAt, setSavedAt] = useState(null)
+  const [saveState, setSaveState] = useState('saved')
   const saveTimer = useRef(null)
+  const latestNote = useRef(note)
 
   // Redirect if the note doesn't exist.
   useEffect(() => {
@@ -68,13 +70,29 @@ export default function NotebookNote() {
   // Debounced auto-save.
   useEffect(() => {
     if (!note) return
+    latestNote.current = note
+    setSaveState('saving')
     clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
       updateNote(note.id, { title: note.title, content: note.content, tags: note.tags })
       setSavedAt(Date.now())
+      setSaveState('saved')
     }, 400)
-    return () => clearTimeout(saveTimer.current)
   }, [note])
+
+  // Do not lose the last keystrokes when the user navigates away quickly.
+  useEffect(() => {
+    const flush = () => {
+      const current = latestNote.current
+      if (current) updateNote(current.id, { title: current.title, content: current.content, tags: current.tags })
+    }
+    window.addEventListener('pagehide', flush)
+    return () => {
+      clearTimeout(saveTimer.current)
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [])
 
   const patchNote = useCallback((patch) => setNote((n) => ({ ...n, ...patch })), [])
 
@@ -95,6 +113,19 @@ export default function NotebookNote() {
 
   const deleteBlock = useCallback((blockId) => {
     setNote((n) => ({ ...n, content: n.content.filter((b) => b.id !== blockId) }))
+  }, [])
+
+  const duplicateBlock = useCallback((index) => {
+    setNote((n) => {
+      const source = n.content[index]
+      let copy
+      if (source.type === 'text') copy = textBlock(source.markdown)
+      else if (source.type === 'code') copy = codeBlock({ framework: source.framework, code: source.code })
+      else copy = circuitBlock({ data: source.data, source: source.source, name: source.name ? `${source.name} copy` : '' })
+      const content = [...n.content]
+      content.splice(index + 1, 0, copy)
+      return { ...n, content }
+    })
   }, [])
 
   const moveBlock = useCallback((index, dir) => {
@@ -134,7 +165,9 @@ export default function NotebookNote() {
           <ArrowLeft size={15} /> All notes
         </Link>
         <div className="nb-note-topbar-right">
-          <span className="nb-saved-hint">{savedAt ? 'Saved' : 'Editing…'}</span>
+          <span className={`nb-saved-hint is-${saveState}`}>
+            {saveState === 'saving' ? 'Saving…' : savedAt ? 'Saved just now' : 'Saved'}
+          </span>
           <button className="nb-delete-note" onClick={handleDeleteNote}>
             <Trash2 size={14} /> Delete
           </button>
@@ -190,6 +223,9 @@ export default function NotebookNote() {
               <button onClick={() => moveBlock(index, 1)} disabled={index === note.content.length - 1} title="Move down">
                 <ChevronDown size={14} />
               </button>
+              <button onClick={() => duplicateBlock(index)} title="Duplicate block">
+                <Copy size={13} />
+              </button>
               <button onClick={() => deleteBlock(block.id)} title="Delete block" className="nb-block-del">
                 <Trash2 size={13} />
               </button>
@@ -203,7 +239,7 @@ export default function NotebookNote() {
                 <CodeBlock block={block} onChange={(p) => updateBlock(block.id, p)} />
               )}
               {block.type === 'circuit' && (
-                <CircuitBlock block={block} onChange={(p) => updateBlock(block.id, p)} />
+                <CircuitBlock block={block} onChange={(p) => updateBlock(block.id, p)} onCreateCode={(data) => insertBlockAfter(index, codeBlock(data))} />
               )}
             </div>
 

@@ -17,8 +17,9 @@ import {
   encodeShare,
 } from '../../lib/quantum/persistence.js'
 import NotebookCircuitView from './NotebookCircuitView.jsx'
+import { CODEGEN } from '../../lib/quantum/codegen.js'
 
-export default function CircuitBlock({ block, onChange }) {
+export default function CircuitBlock({ block, onChange, onCreateCode }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [error, setError] = useState('')
@@ -72,6 +73,10 @@ export default function CircuitBlock({ block, onChange }) {
 
   const gateCount = circuit ? circuit.gates.length : 0
 
+  function createCodeBlock() {
+    if (circuit) onCreateCode?.({ framework: 'qiskit', code: CODEGEN.qiskit(circuit) })
+  }
+
   return (
     <div className="nb-circuit">
       <div className="nb-circuit-toolbar">
@@ -113,6 +118,12 @@ export default function CircuitBlock({ block, onChange }) {
         <button className="nb-code-icon-btn" onClick={openInComposer} title="Open this circuit in the Composer">
           <ExternalLink size={13} /> Composer
         </button>
+
+        {circuit && (
+          <button className="nb-code-icon-btn nb-circuit-to-code" onClick={createCodeBlock} title="Create a runnable Qiskit block from this circuit">
+            <Cpu size={13} /> Create code
+          </button>
+        )}
 
         {circuit && (
           <button className="nb-code-icon-btn" onClick={() => onChange({ data: null, name: '' })} title="Clear circuit">
