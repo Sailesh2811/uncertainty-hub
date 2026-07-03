@@ -1,11 +1,9 @@
 // Seed templates for new notes. Each returns a fresh content array (block list)
-// so blocks get unique ids on every creation. Templates are *just seed content*
-// once the editor exists — no special-casing downstream.
+// so blocks get unique ids on every creation. Templates are seed content only —
+// after creation, every note behaves the same in the editor.
 
-import { textBlock, codeBlock, circuitBlock } from './notebookStore.js'
+import { textBlock, codeBlock, circuitBlock, DEFAULT_FOLDER } from './notebookStore.js'
 
-// A Bell-state circuit in the portable `qcircuit.json@1` shape, so the
-// Experiment Log opens with a runnable, editable example circuit.
 const BELL_CIRCUIT = {
   n: 2,
   i: ['|0>', '|0>'],
@@ -34,9 +32,10 @@ export const TEMPLATES = [
   {
     id: 'blank',
     label: 'Blank note',
-    description: 'Start from an empty page.',
+    description: 'Start from an empty page with one clean writing block.',
     build: () => ({
       title: 'Untitled note',
+      folder: DEFAULT_FOLDER,
       tags: [],
       content: [textBlock('')],
     }),
@@ -44,13 +43,43 @@ export const TEMPLATES = [
   {
     id: 'study',
     label: 'Study notes',
-    description: 'Headings, key ideas, and inline LaTeX for a concept.',
+    description: 'Concept summary, formulas, examples, mistakes, and review questions.',
     build: () => ({
       title: 'Study notes',
+      folder: 'Quantum Basics',
       tags: ['study'],
       content: [
         textBlock(
-          `# Topic\n\n## Key idea\n\nWrite the core intuition here. Use inline math like $\\ket{\\psi} = \\alpha\\ket{0} + \\beta\\ket{1}$ and block math:\n\n$$ |\\alpha|^2 + |\\beta|^2 = 1 $$\n\n## Things to remember\n\n- First point\n- Second point\n\n## Questions\n\n> What am I still unsure about?`
+          `# Topic
+
+## Key idea
+
+Write the core intuition here. Use inline math like $\\ket{\\psi} = \\alpha\\ket{0} + \\beta\\ket{1}$.
+
+> [!tip] Study move
+> Link related topics with [[Quantum Measurement]] or [[Superposition]] so you can jump between notes later.
+
+## Formula
+
+$$ |\\alpha|^2 + |\\beta|^2 = 1 $$
+
+> [!formula] Born rule
+> $$ P(x) = |\\langle x | \\psi \\rangle|^2 $$
+
+## Example
+
+- Given:
+- Result:
+- Why it matters:
+
+## Common mistake
+
+> What confuses people about this?
+
+## Questions
+
+- [ ] What am I still unsure about?
+- [ ] What should I revise later?`
         ),
       ],
     }),
@@ -61,27 +90,68 @@ export const TEMPLATES = [
     description: 'Objective → circuit → code → results, wired together.',
     build: () => ({
       title: 'Experiment log',
+      folder: 'Lab Work',
       tags: ['experiment'],
       content: [
-        textBlock(`# Experiment log\n\n## Objective\n\nWhat are you testing, and what do you expect to happen?`),
-        textBlock(`## Circuit\n\nThe circuit under test (imported from the Composer):`),
+        textBlock(`# Experiment log
+
+## Objective
+
+What are you testing, and what do you expect to happen?`),
+        textBlock(`## Circuit
+
+The circuit under test:`),
         circuitBlock({ data: BELL_CIRCUIT, source: 'manual', name: 'Bell state' }),
-        textBlock(`## Code\n\nRun the experiment and capture the measurement counts:`),
+        textBlock(`> [!question] Before running
+> What measurement outcomes should this circuit produce, and why?`),
+        textBlock(`## Code
+
+Run the experiment and capture the measurement counts:`),
         codeBlock({ framework: 'qiskit', code: BELL_QISKIT }),
-        textBlock(`## Results & observations\n\n- Expected: roughly 50% \`00\` and 50% \`11\`.\n- Observed:\n- Notes:`),
+        textBlock(`## Results & observations
+
+- Expected: roughly 50% \`00\` and 50% \`11\`.
+- Observed:
+- Notes:`),
       ],
     }),
   },
   {
     id: 'algorithm',
     label: 'Algorithm analysis',
-    description: 'Break down an algorithm: setup, steps, complexity.',
+    description: 'Break down an algorithm: problem, setup, steps, circuit, and complexity.',
     build: () => ({
       title: 'Algorithm analysis',
+      folder: 'Algorithms',
       tags: ['algorithm'],
       content: [
         textBlock(
-          `# Algorithm\n\n## Problem\n\nWhat does this algorithm solve?\n\n## Setup\n\nInitial state and assumptions.\n\n## Steps\n\n1. Step one\n2. Step two\n3. Step three\n\n## Complexity\n\nClassical vs. quantum cost — where is the speedup?`
+          `# Algorithm
+
+## Problem
+
+What does this algorithm solve?
+
+## Setup
+
+Initial state and assumptions.
+
+## Steps
+
+1. Step one
+2. Step two
+3. Step three
+
+## Complexity
+
+Classical vs. quantum cost — where is the speedup?
+
+## Formula / state
+
+$$ \\ket{\\psi} = \\frac{\\ket{0} + \\ket{1}}{\\sqrt{2}} $$
+
+> [!example] Related notes
+> Connect this to [[Quantum Measurement]], [[Superposition]], and [[Entanglement]].`
         ),
         textBlock(`## Reference circuit`),
         circuitBlock({ data: null, source: 'manual', name: '' }),
@@ -94,15 +164,30 @@ export const TEMPLATES = [
     description: 'Formal write-up: abstract, method, data, conclusion.',
     build: () => ({
       title: 'Lab report',
+      folder: 'Lab Work',
       tags: ['report'],
       content: [
         textBlock(
-          `# Lab report\n\n## Abstract\n\nA short summary of what was done and found.\n\n## Method\n\nDescribe the circuit and procedure.`
+          `# Lab report
+
+## Abstract
+
+A short summary of what was done and found.
+
+## Method
+
+Describe the circuit and procedure.`
         ),
         circuitBlock({ data: null, source: 'manual', name: '' }),
         textBlock(`## Code & data`),
         codeBlock({ framework: 'qiskit', code: BELL_QISKIT }),
-        textBlock(`## Results\n\nReport measurements and plots here.\n\n## Conclusion\n\nDid the results match the prediction? Why or why not?`),
+        textBlock(`## Results
+
+Report measurements and plots here.
+
+## Conclusion
+
+Did the results match the prediction? Why or why not?`),
       ],
     }),
   },

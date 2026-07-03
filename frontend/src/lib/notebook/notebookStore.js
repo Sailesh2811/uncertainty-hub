@@ -1,17 +1,13 @@
 // Quantum Research Notebook — persistence + data model.
 //
-// A note is a self-contained JSON document made of ordered "blocks". Embedded
-// circuits are stored inline in the portable `qcircuit.json@1` shape (the same
-// format the Composer/Sandbox exports), so a note never depends on the
-// Composer's internals — only on the agreed JSON contract.
-//
-//   Note  = { id, title, content: Block[], tags: string[], templateType?,
-//             createdAt, updatedAt }
-//   Block = TextBlock | CodeBlock | CircuitBlock
-//
-// Storage mirrors the Sandbox's localStorage approach (lib/quantum/persistence).
+// Notes are local JSON documents made of ordered blocks. The model stays
+// intentionally small and portable: text, runnable code, and embedded circuit
+// snapshots. Folder/pin metadata is optional and backward-compatible with older
+// notes already saved in localStorage.
 
 const STORE_KEY = 'qcb.notebook.notes'
+
+export const DEFAULT_FOLDER = 'General'
 
 // ── ids ───────────────────────────────────────────────────────────────────────
 let _counter = 0
@@ -30,7 +26,6 @@ export function codeBlock({ framework = 'qiskit', code = '' } = {}) {
 }
 
 export function circuitBlock({ data = null, source = 'manual', name = '' } = {}) {
-  // `data` is the portable circuit form ({ n, i, g }) or null when empty.
   return { id: newId('b'), type: 'circuit', format: 'qcircuit.json@1', data, source, name }
 }
 
@@ -41,9 +36,29 @@ export const BLOCK_FACTORIES = {
 }
 
 // ── store ─────────────────────────────────────────────────────────────────────
+function normalizeNote(note) {
+  if (!note || typeof note !== 'object') return null
+
+  return {
+    ...note,
+    title: note.title || 'Untitled note',
+    content: Array.isArray(note.content) ? note.content : [textBlock('')],
+    tags: Array.isArray(note.tags) ? note.tags : [],
+    folder: note.folder || DEFAULT_FOLDER,
+    pinned: Boolean(note.pinned),
+    createdAt: note.createdAt || Date.now(),
+    updatedAt: note.updatedAt || note.createdAt || Date.now(),
+  }
+}
+
 function readStore() {
   try {
-    return JSON.parse(localStorage.getItem(STORE_KEY)) || {}
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY)) || {}
+    return Object.fromEntries(
+      Object.entries(raw)
+        .map(([id, note]) => [id, normalizeNote(note)])
+        .filter(([, note]) => Boolean(note)),
+    )
   } catch {
     return {}
   }
@@ -57,22 +72,34 @@ function writeStore(obj) {
   }
 }
 
-// Newest first.
+// Pinned first, then newest first.
 export function listNotes() {
-  return Object.values(readStore()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+  return Object.values(readStore()).sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
+    return (b.updatedAt || 0) - (a.updatedAt || 0)
+  })
 }
 
 export function getNote(id) {
   return readStore()[id] || null
 }
 
-export function createNote({ title = 'Untitled note', content, tags = [], templateType } = {}) {
+export function createNote({
+  title = 'Untitled note',
+  content,
+  tags = [],
+  folder = DEFAULT_FOLDER,
+  pinned = false,
+  templateType,
+} = {}) {
   const now = Date.now()
   const note = {
     id: newId('note'),
     title,
     content: content && content.length ? content : [textBlock('')],
     tags,
+    folder: folder || DEFAULT_FOLDER,
+    pinned: Boolean(pinned),
     templateType,
     createdAt: now,
     updatedAt: now,
@@ -88,10 +115,28 @@ export function updateNote(id, patch) {
   const store = readStore()
   const existing = store[id]
   if (!existing) return null
-  const next = { ...existing, ...patch, id, updatedAt: Date.now() }
+  const next = normalizeNote({ ...existing, ...patch, id, updatedAt: Date.now() })
   store[id] = next
   writeStore(store)
   return next
+}
+
+export function duplicateNote(id) {
+  const source = getNote(id)
+  if (!source) return null
+
+  return createNote({
+    title: `${source.title || 'Untitled note'} copy`,
+    content: (source.content || []).map((block) => ({
+      ...block,
+      id: newId('b'),
+      lastResult: block.type === 'code' ? null : block.lastResult,
+    })),
+    tags: [...(source.tags || [])],
+    folder: source.folder || DEFAULT_FOLDER,
+    pinned: false,
+    templateType: source.templateType,
+  })
 }
 
 export function deleteNote(id) {
@@ -100,15 +145,13 @@ export function deleteNote(id) {
   writeStore(store)
 }
 
-// ── search & tags ─────────────────────────────────────────────────────────────
-
-// Flatten the searchable text of a note (title + tags + text/code blocks).
+// ── search, folders & tags ───────────────────────────────────────────────────
 function noteHaystack(note) {
-  const parts = [note.title, ...(note.tags || [])]
+  const parts = [note.title, note.folder, ...(note.tags || [])]
   for (const b of note.content || []) {
     if (b.type === 'text') parts.push(b.markdown)
-    else if (b.type === 'code') parts.push(b.code)
-    else if (b.type === 'circuit' && b.name) parts.push(b.name)
+    else if (b.type === 'code') parts.push(b.code, b.framework)
+    else if (b.type === 'circuit') parts.push(b.name, b.source)
   }
   return parts.join('\n').toLowerCase()
 }
@@ -130,9 +173,13 @@ export function allTags(notes) {
   return [...set].sort()
 }
 
+export function allFolders(notes) {
+  const set = new Set([DEFAULT_FOLDER])
+  for (const note of notes) set.add(note.folder || DEFAULT_FOLDER)
+  return [...set].sort((a, b) => (a === DEFAULT_FOLDER ? -1 : b === DEFAULT_FOLDER ? 1 : a.localeCompare(b)))
+}
+
 // ── shared draft from the Compiler ────────────────────────────────────────────
-// The Compiler writes its current editor state here so code blocks can pull it
-// in via "Import from Compiler" without any backend round-trip.
 const COMPILER_DRAFT_KEY = 'qcb.compiler.draft'
 
 export function readCompilerDraft() {
