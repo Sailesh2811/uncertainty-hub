@@ -12,6 +12,12 @@ import QKernelLab from './QKernelLab.jsx'
 import ShorLab from './ShorLab.jsx'
 import QPELab from './QPELab.jsx'
 import QPFinanceLab from './QPFinanceLab.jsx'
+import SurfaceCodeLab from './SurfaceCodeLab.jsx'
+import ErrorMitigationLab from './ErrorMitigationLab.jsx'
+import QGANLab from './QGANLab.jsx'
+import HHLLab from './HHLLab.jsx'
+import BarrenPlateauLab from './BarrenPlateauLab.jsx'
+import QAOALogisticsLab from './QAOALogisticsLab.jsx'
 
 export const PROJECT_LABS = {
   'quantum-random-number-generator': QRNGLab,
@@ -26,6 +32,12 @@ export const PROJECT_LABS = {
   'shor-factoring-rsa': ShorLab,
   'quantum-phase-estimation-chemistry': QPELab,
   'portfolio-optimization-quantum-finance': QPFinanceLab,
+  'surface-code-logical-qubit': SurfaceCodeLab,
+  'error-mitigation-zne-pec': ErrorMitigationLab,
+  'quantum-gan-financial-distributions': QGANLab,
+  'hhl-linear-systems': HHLLab,
+  'barren-plateaus-trainability': BarrenPlateauLab,
+  'qaoa-logistics-scheduling': QAOALogisticsLab,
 }
 
 export function getProjectLab(slug) {
