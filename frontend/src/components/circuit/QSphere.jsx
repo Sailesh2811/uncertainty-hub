@@ -147,7 +147,7 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
       {/* Rich hover tooltip */}
       {hover && (
         <div
-          className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-full -mt-2 rounded-lg border border-border bg-[#0C0C0F] shadow-xl px-3 py-2 whitespace-nowrap"
+          className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-full -mt-2 rounded-lg border border-border bg-[var(--surface-overlay)] shadow-xl px-3 py-2 whitespace-nowrap"
           style={{ left: `${(hover.p.x / SIZE) * 100}%`, top: `${(hover.p.y / SIZE) * 100}%` }}
         >
           <div className="font-mono text-sm font-bold text-text-primary mb-1"><MathText value={`|${hover.label}⟩`} /></div>

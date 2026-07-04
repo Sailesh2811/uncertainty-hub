@@ -1,0 +1,11 @@
+// Barrel export for shared UI primitives. Import from here:
+//   import { Button, IconButton, Panel, Stepper, Segmented, StatCard } from '../ui'
+export { default as Button } from './Button.jsx'
+export { default as IconButton } from './IconButton.jsx'
+export { default as Panel } from './Panel.jsx'
+export { default as Stepper } from './Stepper.jsx'
+export { default as Segmented } from './Segmented.jsx'
+export { default as StatCard } from './StatCard.jsx'
+export { default as Select } from './Select.jsx'
+export { default as Badge } from './Badge.jsx'
+export { default as Tabs } from './Tabs.jsx'

@@ -111,3 +111,38 @@ export function pillarStyle(color, rgb) {
     '--_pillar-rgb': rgb,
   }
 }
+
+// ── Light / Dark mode switching ──
+// Persisted to localStorage and applied as `data-theme` on <html>. An inline
+// script in index.html applies the saved value before first paint (no flash);
+// these helpers are the runtime source of truth after mount.
+const THEME_KEY = 'qualium-theme'
+
+export function getThemeMode() {
+  try {
+    return localStorage.getItem(THEME_KEY) || 'dark'
+  } catch {
+    return 'dark'
+  }
+}
+
+export function applyThemeMode(mode) {
+  const el = document.documentElement
+  el.dataset.theme = mode
+  el.style.colorScheme = mode
+}
+
+export function setThemeMode(mode) {
+  try {
+    localStorage.setItem(THEME_KEY, mode)
+  } catch {
+    /* ignore */
+  }
+  applyThemeMode(mode)
+}
+
+export function toggleThemeMode() {
+  const next = getThemeMode() === 'light' ? 'dark' : 'light'
+  setThemeMode(next)
+  return next
+}

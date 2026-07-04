@@ -4,6 +4,7 @@ import {
   listProjects, saveProject, loadProject, deleteProject,
   downloadCircuit, circuitFromJSON, shareURL,
 } from '../../lib/quantum/persistence.js'
+import { Button } from '../ui'
 
 // A single menu row. Hoisted to module scope so it isn't recreated on every
 // render of ProjectMenu.
@@ -69,16 +70,19 @@ export default function ProjectMenu({ circuit, onLoad }) {
   }
 
   return (
-    <div className="relative min-w-[130px] shrink-0" ref={ref}>
-      <button
+    <div className="relative shrink-0" ref={ref}>
+      <Button
         onClick={toggleMenu}
-        className="flex h-11 w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-5 text-sm font-semibold rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
+        leftIcon={FolderOpen}
+        rightIcon={ChevronDown}
+        aria-expanded={open}
+        className={open ? '[&>svg:last-child]:rotate-180 [&>svg]:transition-transform' : '[&>svg]:transition-transform'}
       >
-        <FolderOpen size={14} /> Project <ChevronDown size={13} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
-      </button>
+        Project
+      </Button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-border bg-[#0C0C0F] shadow-2xl p-2">
+        <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-border bg-[var(--surface-overlay)] shadow-2xl p-2">
           <Item icon={Save} label="Save to browser" onClick={handleSave} />
           <Item icon={Download} label="Export as JSON" onClick={() => downloadCircuit(circuit, 'circuit')} />
           <Item icon={Upload} label="Import JSON file" onClick={() => fileRef.current?.click()} />

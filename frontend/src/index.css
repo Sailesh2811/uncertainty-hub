@@ -64,6 +64,12 @@
   --border-hover: #52525B;
   --rule: #1B1B1F;
 
+  /* ── Circuit-studio surfaces (canvas / code editor) ── */
+  --surface-canvas: #0E0E11;      /* circuit canvas + gate punch-out shell */
+  --surface-code: #0C0A09;        /* code editor — stays dark in both themes */
+  --surface-code-text: #E4E4E7;
+  --surface-overlay: #0C0C0F;     /* dropdowns, tooltips, popovers */
+
   /* ── Text ── */
   --text-primary: #FAFAFA;
   --text-secondary: #A1A1AA;
@@ -209,9 +215,52 @@
 }
 
 /* ══════════════════════════════════════════════════════════
-   SINGLE THEME — the pitch-black palette in :root above is the
-   only theme. The compiler/sandbox inherit it; the rule below
-   just pins native controls (scrollbars, form widgets) to dark.
+   LIGHT THEME — warm "cream" palette. Applied via
+   <html data-theme="light">. Accent teal is kept (reads well on
+   both). Code editor + Bloch/Q-sphere viewports stay dark by
+   design (they are syntax / 3D scenes).
+══════════════════════════════════════════════════════════ */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-primary: #FBF8F1;
+  --bg-secondary: #F4EFE4;
+  --bg-card: #FFFFFF;
+  --surface-soft: #F7F2E9;
+  --surface-muted: #ECE6D9;
+  --border: #E4DDCD;
+  --border-hover: #C7BCA4;
+  --rule: #ECE6D9;
+
+  /* Circuit canvas + gate palette stay a dark "instrument" surface in both
+     themes so the vivid gate colours (light glyphs) always read correctly. */
+  --surface-canvas: #141418;
+  --surface-overlay: #FFFFFF;
+
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #8B857A;
+  --text-inverse: #FFFFFF;
+
+  --accent-dim: rgba(20, 184, 166, 0.12);
+
+  --soft-hover: #EFE9DD;
+  --scrollbar-thumb: #D8D0BF;
+  --selection: rgba(20, 184, 166, 0.20);
+
+  --card-shadow: 0 1px 2px rgba(41, 37, 36, 0.05), 0 8px 24px rgba(41, 37, 36, 0.08);
+
+  --topbar-bg: #FFFFFF;
+  --sidebar-bg: #FBF8F1;
+  --sidebar-footer-bg: #F4EFE4;
+  --content-bg: #FBF8F1;
+
+  /* Bloch/Q-sphere viewports stay dark (3D scenes) — inherit the dark defaults. */
+}
+
+/* ══════════════════════════════════════════════════════════
+   The compiler/sandbox inherit the active theme; the rule below
+   just pins the compiler's code gutter to dark regardless.
 ══════════════════════════════════════════════════════════ */
 
 /* Compiler stays dark even when the app is in light mode — pins the
@@ -760,6 +809,52 @@ body {
   to {
     transform: translateX(0);
   }
+}
+
+/* Top-level tab navigation inside the mobile menu overlay. Always shown so
+   About / Projects / Papers are reachable on phones (the header tabs are
+   hidden < 768px). */
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.mobile-nav-link {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--card-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.mobile-nav-link:hover {
+  background: var(--soft-hover);
+  color: var(--text-primary);
+}
+
+.mobile-nav-link.is-active {
+  color: var(--accent);
+  font-weight: 700;
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: rgba(var(--accent-rgb), 0.25);
+}
+
+/* When the lesson sidebar sits below the nav in the mobile overlay it must
+   fill the remaining height and scroll internally (its default height:100%
+   would overflow past the nav). */
+.mobile-sidebar > .app-sidebar-shell {
+  flex: 1;
+  min-height: 0;
+  height: auto;
 }
 
 /* ══════════════════ CONTENT AREA ══════════════════ */
@@ -6823,6 +6918,8 @@ h6,
 .lesson-formula-card .katex-display {
   margin: 0;
   text-align: left;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .lesson-formula-card .katex {
@@ -6856,6 +6953,32 @@ h6,
 .math-text-block > .katex-display {
   margin: 0.3em 0;
   text-align: left;
+}
+
+/* ══════════════════ MOBILE RESPONSIVENESS PATCHES ══════════════════ */
+/* On narrow screens a long inline formula (with white-space:nowrap) can push
+   the page wider than the viewport. Turn it into a self-scrolling inline box so
+   it never forces horizontal page overflow. Desktop keeps the inline flow. */
+@media (max-width: 640px) {
+  .math-text-inline {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+  }
+
+  /* Multi-column simulator "log table" rows are illegible when squeezed into a
+     360px width. Shrink the type and let each row scroll inside its own box. */
+  .qk-log-row {
+    font-size: 0.72rem;
+    gap: 3px;
+    padding: 0.35rem 0.4rem;
+  }
+
+  .qk-log-shor {
+    font-size: 0.72rem;
+  }
 }
 /* Circuit Sandbox layout breathing room */
 .sandbox-page {

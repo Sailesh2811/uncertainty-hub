@@ -84,7 +84,7 @@ export default function StatevectorPanel({ amplitudes = {}, sim, circuit }) {
             return (
               <div
                 key={entry.label}
-                className="relative flex items-center justify-between rounded-xl border border-border/70 bg-[#141210] px-3.5 py-2.5 overflow-hidden"
+                className="relative flex items-center justify-between rounded-xl border border-border/70 bg-surface-muted px-3.5 py-2.5 overflow-hidden"
               >
                 {/* probability mass bar */}
                 <div

@@ -58,34 +58,25 @@ export function columnCount(circuit, minCols = 8) {
   return Math.max(minCols, maxColumn(circuit) + 2)
 }
 
-// Build a default gate instance of `type` targeting `row`, choosing sensible
-// control/extra-target wires that fit within numQubits.
+// Build a default gate instance of `type` near the drop `row`. Multi-qubit gates
+// occupy a COMPACT, CONTIGUOUS block of wires anchored so the primary target
+// sits on `row` (clamped to stay on-grid). Convention: controls on the wires
+// above the target(s). This keeps gates local to where the user drops them
+// instead of stretching across the whole register.
 export function makeGate(type, row, numQubits) {
   const def = GATE_DEFS[type]
   const gate = { id: newId(), type, targets: [], controls: [], column: 0 }
   if (def.param) gate.params = [Math.PI / 2]
 
-  if (def.targets === 2) {
-    // SWAP: two targets
-    const other = row === 0 ? Math.min(1, numQubits - 1) : row - 1
-    gate.targets = [row, other === row ? (row + 1) % numQubits : other]
-  } else {
-    gate.targets = [row]
-  }
+  const total = def.controls + def.targets
 
-  if (def.controls >= 1) {
-    const used = new Set(gate.targets)
-    const controls = []
-    let q = 0
-    while (controls.length < def.controls && q < numQubits) {
-      if (!used.has(q)) {
-        controls.push(q)
-        used.add(q)
-      }
-      q += 1
-    }
-    gate.controls = controls
-  }
+  // Top of the contiguous block so the LAST wire (primary target) lands on `row`.
+  let top = row - (total - 1)
+  top = Math.max(0, Math.min(top, numQubits - total))
+
+  const wires = Array.from({ length: total }, (_, i) => top + i)
+  gate.controls = wires.slice(0, def.controls)     // controls first (top)
+  gate.targets = wires.slice(def.controls)          // target(s) at the bottom
   return gate
 }
 
@@ -102,11 +93,15 @@ export function placeNewGate(circuit, type, row, col) {
   return { ...circuit, gates: [...circuit.gates, gate] }
 }
 
-export function moveGate(circuit, id, row, col) {
+// Move a gate so the grabbed wire (`grabRow`, the node the user actually picked
+// up) lands on `row`. Falls back to the top wire when no grab wire is given.
+// The whole multi-qubit shape shifts together and is clamped to stay on-grid.
+export function moveGate(circuit, id, row, col, grabRow = null) {
   const gate = circuit.gates.find(g => g.id === id)
   if (!gate) return circuit
 
-  const delta = row - Math.min(...gateWires(gate))
+  const anchor = grabRow != null ? grabRow : Math.min(...gateWires(gate))
+  const delta = row - anchor
   let targets = gate.targets.map(t => t + delta)
   let controls = (gate.controls || []).map(c => c + delta)
 

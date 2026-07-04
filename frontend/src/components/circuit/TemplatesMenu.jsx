@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { BookOpen, ChevronDown } from 'lucide-react'
 import { TEMPLATES, TEMPLATE_LEVELS } from '../../lib/quantum/templates.js'
 import RichMathText from '../RichMathText.jsx'
+import { Button } from '../ui'
 
 const LEVEL_COLOR = {
   Beginner: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/30',
@@ -22,16 +23,19 @@ export default function TemplatesMenu({ onLoad }) {
   }, [open])
 
   return (
-    <div className="relative min-w-[140px] shrink-0" ref={ref}>
-      <button
+    <div className="relative shrink-0" ref={ref}>
+      <Button
         onClick={() => setOpen(o => !o)}
-        className="flex h-11 w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-5 text-sm font-semibold rounded-xl border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted transition-all"
+        leftIcon={BookOpen}
+        rightIcon={ChevronDown}
+        aria-expanded={open}
+        className={open ? '[&>svg:last-child]:rotate-180 [&>svg]:transition-transform' : '[&>svg]:transition-transform'}
       >
-        <BookOpen size={14} /> Templates <ChevronDown size={13} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
-      </button>
+        Templates
+      </Button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-80 rounded-2xl border border-border bg-[#0C0C0F] shadow-2xl p-2 max-h-[70vh] overflow-y-auto">
+        <div className="absolute right-0 z-30 mt-2 w-80 rounded-2xl border border-border bg-[var(--surface-overlay)] shadow-2xl p-2 max-h-[70vh] overflow-y-auto">
           {TEMPLATE_LEVELS.map(level => (
             <div key={level} className="mb-1.5 last:mb-0">
               <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted">{level}</div>
