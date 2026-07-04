@@ -9727,6 +9727,12 @@ h6,
   background: var(--accent-dim);
 }
 
+.nb-note-action.is-active {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
 .nb-note-tips {
   display: flex;
   gap: 8px;
@@ -10455,4 +10461,350 @@ h6,
   .nb-grid-pro {
     grid-template-columns: 1fr;
   }
+}
+
+/* ── Notebook rich text editor (TextBlock) ─────────────────────────────────── */
+.nb-rte {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  overflow: visible;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.nb-rte.is-active {
+  border-color: var(--border);
+  background: var(--surface-soft);
+}
+
+.nb-rte-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(var(--accent-rgb), 0.05);
+  border-radius: 12px 12px 0 0;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.nb-tb-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+  margin-right: 2px;
+  border-right: 1px solid var(--border);
+}
+.nb-tb-group:last-of-type { border-right: 0; }
+
+.nb-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  min-width: 30px;
+  justify-content: center;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.nb-tb-btn:hover {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.nb-tb-btn-wide { padding: 0 10px; }
+.nb-tb-btn.is-open,
+.nb-tb-btn.is-active {
+  background: var(--accent-dim);
+  color: var(--accent-strong);
+  border-color: var(--accent);
+}
+
+.nb-tb-spacer { flex: 1 1 auto; }
+
+/* palettes */
+.nb-tb-menu { position: relative; }
+.nb-tb-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.nb-tb-pop-symbols { width: 300px; max-width: min(300px, calc(100vw - 40px)); }
+.nb-tb-pop-formula { width: 320px; max-width: min(320px, calc(100vw - 40px)); max-height: 360px; overflow-y: auto; }
+
+.nb-tb-popgroup { margin-bottom: 12px; }
+.nb-tb-popgroup:last-child { margin-bottom: 0; }
+.nb-tb-poplabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.nb-tb-symgrid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.nb-tb-sym {
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.1s ease, border-color 0.1s ease;
+}
+.nb-tb-sym:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+}
+
+.nb-tb-formula {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+.nb-tb-formula:hover {
+  background: var(--surface-soft);
+  border-color: var(--border);
+}
+.nb-tb-formula-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.nb-tb-formula-preview { overflow-x: auto; }
+
+/* ── ProseMirror editable surface (.nb-prose) ──────────────────────────────── */
+.nb-rte-content { width: 100%; }
+
+.nb-prose {
+  outline: none;
+  padding: 12px 14px;
+  min-height: 60px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+.nb-rte.is-active .nb-prose { min-height: 120px; }
+
+/* placeholder (Placeholder extension) */
+.nb-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.nb-prose > * + * { margin-top: 0.7em; }
+.nb-prose h1 { font-family: var(--font-display); font-size: 1.7em; font-weight: 800; line-height: 1.2; }
+.nb-prose h2 { font-family: var(--font-display); font-size: 1.35em; font-weight: 700; line-height: 1.25; }
+.nb-prose h3 { font-family: var(--font-display); font-size: 1.12em; font-weight: 700; }
+.nb-prose ul, .nb-prose ol { padding-left: 1.4em; }
+.nb-prose ul { list-style: disc; }
+.nb-prose ol { list-style: decimal; }
+.nb-prose li { margin: 0.2em 0; }
+.nb-prose li > p { margin: 0; }
+.nb-prose a { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 2px; }
+.nb-prose strong { color: var(--text-primary); font-weight: 700; }
+.nb-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--accent-strong);
+  background: var(--surface-muted, rgba(var(--accent-rgb), 0.1));
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.nb-prose blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 2px 0 2px 14px;
+  color: var(--text-secondary);
+}
+.nb-prose pre {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: #09090b;
+  color: #e4e4e7;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+.nb-prose pre code { background: none; color: inherit; padding: 0; }
+
+/* math nodes (@tiptap/extension-mathematics) */
+.nb-prose .inline-math,
+.nb-prose .tiptap-mathematics-render { cursor: pointer; }
+.nb-prose .inline-math .tiptap-mathematics-render {
+  padding: 0 2px;
+  border-radius: 4px;
+}
+.nb-prose .block-math {
+  display: block;
+  margin: 12px 0;
+  padding: 10px 12px;
+  text-align: center;
+  border-radius: 10px;
+  background: rgba(var(--accent-rgb), 0.055);
+  border: 1px solid rgba(var(--accent-rgb), 0.14);
+  overflow-x: auto;
+}
+.nb-prose .tiptap-mathematics-render--editable:hover {
+  background: var(--accent-dim);
+}
+.ProseMirror-selectednode > .tiptap-mathematics-render,
+.nb-prose .inline-math.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+@media (max-width: 720px) {
+  .nb-tb-symgrid { grid-template-columns: repeat(6, 1fr); }
+}
+
+/* ── Notebook single-note editor: full-screen, document-like ────────────────── */
+/* Full-bleed: the note editor manages its own width + padding. */
+.app-shell-content-scroll:has(.nb-note-page-pro) {
+  padding: 0;
+  background: var(--bg-primary);
+}
+
+.nb-note-page-pro {
+  width: 100%;
+  max-width: min(100%, 1080px);
+  margin: 0 auto;
+  padding: 26px clamp(20px, 5vw, 72px) 160px;
+}
+
+/* Sticky, full-width top bar */
+.nb-note-page-pro .nb-note-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 0 22px;
+  padding: 6px 0 12px;
+  background: color-mix(in srgb, var(--bg-primary) 90%, transparent);
+  backdrop-filter: blur(10px);
+}
+.nb-topbar-count { font-size: 12px; color: var(--text-muted); }
+
+/* Actions overflow menu */
+.nb-more-menu { position: relative; }
+.nb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.nb-icon-btn:hover,
+.nb-icon-btn.is-open {
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.nb-more-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 210px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+.nb-more-pop button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.nb-more-pop button:hover { background: var(--surface-soft); color: var(--text-primary); }
+.nb-more-sep { height: 1px; margin: 5px 4px; background: var(--border); }
+.nb-more-pop .nb-more-danger:hover { color: var(--danger); }
+
+/* Big document title */
+.nb-note-page-pro .nb-note-title {
+  font-size: clamp(30px, 4vw, 42px);
+  margin: 6px 0 10px;
+}
+
+/* Slim, subtle organizer (folder + tags) under the title */
+.nb-note-organizer-slim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+.nb-note-organizer-slim:hover,
+.nb-note-organizer-slim:focus-within { opacity: 1; }
+.nb-note-organizer-slim .nb-folder-editor { gap: 5px; }
+.nb-note-organizer-slim .nb-folder-editor input { font-size: 12.5px; }
+
+/* Document-grade writing surface */
+.nb-note-page-pro .nb-blocks { margin-top: 4px; }
+.nb-note-page-pro .nb-block { padding-left: 36px; }
+.nb-note-page-pro .nb-prose {
+  font-size: 16.5px;
+  line-height: 1.8;
+  padding: 6px 4px;
+}
+.nb-note-page-pro .nb-rte.is-active .nb-prose { padding: 10px 12px; }
+
+@media (max-width: 768px) {
+  .nb-note-page-pro { padding: 14px 16px 120px; }
+  .nb-note-page-pro .nb-block { padding-left: 0; }
 }

@@ -36,6 +36,11 @@ export default function Layout() {
     location.pathname.startsWith('/sandbox') ||
     location.pathname.startsWith('/notebook')
 
+  // The single-note editor is a distraction-free, full-width writing surface:
+  // no sidebar, so the document uses the whole screen.
+  const isNoteEditor = /^\/notebook\/[^/]+/.test(location.pathname)
+  const showSidebar = isLearningPage && !isNoteEditor
+
   // Check for Supabase session on mount (handles Google OAuth redirect)
   useEffect(() => {
     checkSession().then(u => {
@@ -89,7 +94,7 @@ export default function Layout() {
   return (
     <div className="app-shell-frame">
       <div 
-        className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!isLearningPage ? ' no-sidebar' : ''}`}
+        className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!showSidebar ? ' no-sidebar' : ''}`}
         style={{ '--sidebar-width': '280px' }}
       >
         <Header
@@ -100,8 +105,8 @@ export default function Layout() {
           onSignOut={handleSignOut}
         />
 
-        {/* Desktop sidebar — only on learning pages */}
-        {!isMobile && isLearningPage && (
+        {/* Desktop sidebar — learning pages, but not the full-screen note editor */}
+        {!isMobile && showSidebar && (
           <aside className="app-shell-sidebar">
             <Sidebar
               isCollapsed={false}
@@ -112,7 +117,7 @@ export default function Layout() {
         )}
 
         {/* Mobile sidebar — overlay, only on learning pages */}
-        {isMobile && sidebarOpen && isLearningPage && (
+        {isMobile && sidebarOpen && showSidebar && (
           <>
             <div className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
             <aside className="mobile-sidebar">

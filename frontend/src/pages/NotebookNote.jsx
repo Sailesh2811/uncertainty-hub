@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
   ArrowLeft, Type, Code2, Cpu, ChevronUp, ChevronDown, Trash2, Plus, X, Check,
+  Folder, Copy, Star, Download, Printer, ClipboardCheck, MoreHorizontal,
 } from 'lucide-react'
 import {
   getNote, updateNote, deleteNote, duplicateNote, textBlock, codeBlock, circuitBlock,
@@ -93,22 +94,6 @@ function deriveTitleFromContent(content = []) {
     if (heading) return heading.slice(0, 80)
   }
   return ''
-}
-
-function extractOutline(content = []) {
-  const headings = []
-  for (const block of content) {
-    if (block.type !== 'text' || !block.markdown) continue
-    block.markdown.split('\n').forEach((line) => {
-      const match = line.match(/^(#{1,4})\s+(.+)$/)
-      if (!match) return
-      headings.push({
-        level: match[1].length,
-        title: match[2].replace(/\$+/g, '').trim().slice(0, 90),
-      })
-    })
-  }
-  return headings
 }
 
 function safePortableToCircuit(data) {
@@ -216,7 +201,25 @@ export default function NotebookNote() {
   const [tagDraft, setTagDraft] = useState('')
   const [folderDraft, setFolderDraft] = useState(() => getNote(id)?.folder || DEFAULT_FOLDER)
   const [savedAt, setSavedAt] = useState(null)
+  const [printRequested, setPrintRequested] = useState(false)
+  const [copiedMarkdown, setCopiedMarkdown] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const saveTimer = useRef(null)
+  const latestNote = useRef(note)
+  const titleEditedRef = useRef(false)
+
+  const wordTotal = useMemo(() => countWords(note), [note])
+  const folderOptions = allFolders(listNotes())
+
+  // Close the actions menu on an outside click.
+  useEffect(() => {
+    if (!menuOpen) return
+    function onDown(e) {
+      if (!e.target.closest?.('.nb-more-menu')) setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [menuOpen])
 
   // Redirect if the note doesn't exist.
   useEffect(() => {
@@ -238,10 +241,15 @@ export default function NotebookNote() {
   useEffect(() => {
     if (!note) return
     latestNote.current = note
-    setSaveState('saving')
     clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
-      updateNote(note.id, { title: note.title, content: note.content, tags: note.tags })
+      updateNote(note.id, {
+        title: note.title,
+        content: note.content,
+        tags: note.tags,
+        folder: note.folder || DEFAULT_FOLDER,
+        pinned: Boolean(note.pinned),
+      })
       setSavedAt(Date.now())
     }, 400)
     return () => clearTimeout(saveTimer.current)
@@ -345,12 +353,6 @@ export default function NotebookNote() {
     navigate('/notebook')
   }
 
-  function addBlockToEnd(type) {
-    const make = BLOCK_TYPES.find((b) => b.id === type)?.make
-    if (!make) return
-    insertBlockAfter((note?.content?.length || 0) - 1, make())
-  }
-
   function togglePin() {
     patchNote({ pinned: !note.pinned })
   }
@@ -402,10 +404,42 @@ export default function NotebookNote() {
           <ArrowLeft size={15} /> All notes
         </Link>
         <div className="nb-note-topbar-right">
-          <span className="nb-saved-hint">{savedAt ? 'Saved' : 'Editing…'}</span>
-          <button className="nb-delete-note" onClick={handleDeleteNote}>
-            <Trash2 size={14} /> Delete
-          </button>
+          <span className="nb-saved-hint">{saveLabel}</span>
+          <span className="nb-topbar-count">{wordTotal} words</span>
+          <div className="nb-more-menu">
+            <button
+              className={`nb-icon-btn${menuOpen ? ' is-open' : ''}`}
+              onClick={() => setMenuOpen((o) => !o)}
+              title="Note actions"
+              aria-label="Note actions"
+            >
+              <MoreHorizontal size={18} />
+            </button>
+            {menuOpen && (
+              <div className="nb-more-pop">
+                <button onClick={() => { togglePin(); setMenuOpen(false) }}>
+                  <Star size={15} /> {note.pinned ? 'Unpin note' : 'Pin note'}
+                </button>
+                <button onClick={() => { handleDuplicate() }}>
+                  <Copy size={15} /> Duplicate
+                </button>
+                <button onClick={() => { copyMarkdown() }}>
+                  {copiedMarkdown ? <ClipboardCheck size={15} /> : <Copy size={15} />}
+                  {copiedMarkdown ? 'Copied' : 'Copy as Markdown'}
+                </button>
+                <button onClick={() => { exportMarkdown(); setMenuOpen(false) }}>
+                  <Download size={15} /> Export .md
+                </button>
+                <button onClick={() => { exportPdf(); setMenuOpen(false) }}>
+                  <Printer size={15} /> Export PDF
+                </button>
+                <div className="nb-more-sep" />
+                <button className="nb-more-danger" onClick={() => { setMenuOpen(false); handleDeleteNote() }}>
+                  <Trash2 size={15} /> Delete note
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -419,17 +453,9 @@ export default function NotebookNote() {
         placeholder="Untitled note"
       />
 
-      <div className="nb-note-meta">
-        <span>{wordTotal} words</span>
-        <span>{blockTotal} block{blockTotal === 1 ? '' : 's'}</span>
-        <span>{note.tags.length} tag{note.tags.length === 1 ? '' : 's'}</span>
-        <span>{note.folder || DEFAULT_FOLDER}</span>
-        <span>Ctrl+S to save</span>
-      </div>
-
-      <div className="nb-note-organizer">
+      <div className="nb-note-organizer nb-note-organizer-slim">
         <div className="nb-folder-editor">
-          <Folder size={14} />
+          <Folder size={13} />
           <input
             list="nb-folder-options"
             value={folderDraft}
@@ -478,43 +504,6 @@ export default function NotebookNote() {
           </span>
         </div>
       </div>
-
-      <div className="nb-editor-commandbar">
-        <div>
-          <span className="nb-command-title">Add a block</span>
-          <span className="nb-command-sub">Build with clean notes, runnable code, or saved circuits.</span>
-        </div>
-        <div className="nb-command-actions">
-          {BLOCK_TYPES.map((t) => {
-            const Icon = t.icon
-            return (
-              <button key={t.id} className="nb-command-btn" onClick={() => addBlockToEnd(t.id)}>
-                <Icon size={14} /> {t.label}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="nb-note-tips">
-        <strong>Write naturally:</strong>
-        <span>Use <code>{'$\\ket{\\psi}$'}</code> for inline math, <code>$$...$$</code> for display math, <code>[[Linked note]]</code>, callouts, # headings, - lists, and - [ ] tasks.</span>
-      </div>
-
-      {outline.length > 0 && (
-        <nav className="nb-outline-panel" aria-label="Note outline">
-          <div className="nb-outline-title">
-            <ListTree size={14} /> Note outline
-          </div>
-          <div className="nb-outline-list">
-            {outline.map((item, index) => (
-              <span key={`${item.title}-${index}`} className={`nb-outline-item nb-outline-l${item.level}`}>
-                {item.title}
-              </span>
-            ))}
-          </div>
-        </nav>
-      )}
 
       <div className="nb-blocks">
         {note.content.map((block, index) => (
