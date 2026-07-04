@@ -5,8 +5,10 @@ import {
   CheckCircle2, FlaskConical, Code2, PartyPopper,
 } from 'lucide-react'
 import { getProjectWorkspace } from '../lib/projectWorkspaces.js'
+import { getResearchWorkspace } from '../lib/researchWorkspaces.js'
 import { getProjectLab } from '../components/projects/labRegistry.js'
 import GuidedCodeTrack from '../components/projects/GuidedCodeTrack.jsx'
+import ResearchWorkspace from './ResearchWorkspace.jsx'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
 
 function NotFoundBrief() {
@@ -26,6 +28,13 @@ function NotFoundBrief() {
 }
 
 export default function ProjectWorkspace() {
+  const { slug } = useParams()
+  const research = getResearchWorkspace(slug)
+  if (research) return <ResearchWorkspace data={research} />
+  return <ProjectWorkspaceInner />
+}
+
+function ProjectWorkspaceInner() {
   const { slug } = useParams()
   const project = getProjectWorkspace(slug)
   const Lab = getProjectLab(slug)

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 
 /**
  * Dilution refrigerator illustration — Qrivara-inspired.
@@ -98,11 +98,31 @@ function HeatExchangers({ cx, y, skew, w }) {
 
 export default function QuantumComputer3D() {
   const [rot, setRot] = useState({ x: 12, y: -18 })
+  // gentle idle sway, paused while the user is dragging
+  const [sway, setSway] = useState(0)
+  const draggingRef = useRef(false)
+
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduce) return undefined
+    let raf
+    const start = performance.now()
+    const tick = (now) => {
+      if (!draggingRef.current) {
+        setSway(Math.sin((now - start) / 2600) * 14)
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
   // Drag to orbit. The move/up handlers are local to the gesture so they close
   // over the start point directly and unbind themselves on pointer-up.
   const onPointerDown = useCallback((e) => {
     e.preventDefault()
+    draggingRef.current = true
+    setSway(0)
     const start = { sx: e.clientX, sy: e.clientY, sr: { ...rot } }
 
     const onMove = (ev) => {
@@ -112,6 +132,7 @@ export default function QuantumComputer3D() {
       })
     }
     const onUp = () => {
+      draggingRef.current = false
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
     }
@@ -120,7 +141,9 @@ export default function QuantumComputer3D() {
     window.addEventListener('pointerup', onUp)
   }, [rot])
 
-  const skew = rot.y / 60
+  // sway is frozen to 0 while dragging (see onPointerDown), so this stays a
+  // pure render with no ref access.
+  const skew = clamp((rot.y + sway) / 60, -1, 1)
   const cx = 190
   const baseY = 50
 
@@ -172,6 +195,35 @@ export default function QuantumComputer3D() {
           {/* Heat exchangers between stages 2-3 and 3-4 */}
           <HeatExchangers cx={cx} y={baseY + 155} skew={skew} w={160} />
           <HeatExchangers cx={cx} y={baseY + 250} skew={skew} w={130} />
+
+          {/* Qubit control signals flowing down toward the QPU */}
+          {(() => {
+            const topY = baseY + 70
+            const botY = baseY + 478
+            const beams = [-14, 0, 14]
+            return (
+              <g>
+                {beams.map((dx, i) => {
+                  const x1 = cx + skew * 8 + dx
+                  const x2 = cx + skew * 20 + dx * 0.5
+                  return (
+                    <g key={i}>
+                      <line x1={x1} y1={topY} x2={x2} y2={botY} stroke="#14B8A6" strokeWidth="1" opacity="0.12" />
+                      <circle r="2.6" fill="#5EEAD4">
+                        <animateMotion
+                          dur={`${2.4 + i * 0.5}s`}
+                          begin={`${i * 0.7}s`}
+                          repeatCount="indefinite"
+                          path={`M${x1} ${topY} L${x2} ${botY}`}
+                        />
+                        <animate attributeName="opacity" values="0;0.9;0.9;0" dur={`${2.4 + i * 0.5}s`} begin={`${i * 0.7}s`} repeatCount="indefinite" />
+                      </circle>
+                    </g>
+                  )
+                })}
+              </g>
+            )
+          })()}
 
           {/* QPU at bottom */}
           {(() => {

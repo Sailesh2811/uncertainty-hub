@@ -165,6 +165,7 @@ const LEVELS = [
     projects: [
       {
         tag: 'Error Correction',
+        slug: 'surface-code-logical-qubit',
         title: 'Build a Logical Qubit with a Surface Code and Measure Its Logical Error Rate',
         description:
           'Implement a small surface code (distance-3, scaling to distance-5) with stabilizer-measurement circuits, decode the syndromes with minimum-weight perfect matching, and empirically measure how the logical error rate scales with code distance and physical error rate. You will internalize the stabilizer formalism, syndrome extraction, the threshold theorem, and why fault tolerance requires physical error rates below threshold. This is the central architecture behind every roadmap to a useful, fault-tolerant quantum computer.',
@@ -175,6 +176,7 @@ const LEVELS = [
       },
       {
         tag: 'Error Mitigation',
+        slug: 'error-mitigation-zne-pec',
         title: 'Zero-Noise Extrapolation and Probabilistic Error Cancellation on NISQ Hardware',
         description:
           "Implement two error-mitigation pipelines, zero-noise extrapolation via gate folding / pulse stretching with Richardson extrapolation, and probabilistic error cancellation using an inverse quasi-probability noise model, then benchmark recovered expectation values against noisy and ideal baselines on a real chemistry or magnetism observable. You will deeply understand noise channels, quasi-probability decompositions, and the sampling-overhead cost of mitigation. This is how practitioners extract usable answers from today's pre-fault-tolerant devices.",
@@ -185,6 +187,7 @@ const LEVELS = [
       },
       {
         tag: 'Generative QML',
+        slug: 'quantum-gan-financial-distributions',
         title: 'Quantum GAN for Loading and Generating Financial Distributions',
         description:
           "Build a quantum generative adversarial network with a parameterized-circuit generator and a (quantum or classical) discriminator, train it adversarially with quantum-computed gradients, and use it to load a target probability distribution into a quantum state, the costly state-preparation step that gates quantum Monte Carlo pricing and risk analysis. You will deeply understand adversarial training dynamics, the quantum generator's expressivity, and amplitude encoding of distributions. The payoff is generative modelling and efficient data loading for quantitative finance and ML.",
@@ -195,6 +198,7 @@ const LEVELS = [
       },
       {
         tag: 'Linear Systems',
+        slug: 'hhl-linear-systems',
         title: 'HHL Algorithm for Solving Small Linear Systems',
         description:
           'Implement the Harrow–Hassidim–Lloyd algorithm end-to-end, quantum phase estimation of the system matrix, ancilla-rotation eigenvalue inversion, and uncomputation, to solve a small Ax = b system and read out an expectation value of the solution. You will deeply understand the exponential-speedup conditions and their fine print (state preparation, condition number, sparsity, readout), which is essential for honestly evaluating quantum linear-algebra claims. Linear solvers underpin regression, PDE discretizations, and engineering simulation.',
@@ -204,6 +208,7 @@ const LEVELS = [
       },
       {
         tag: 'Trainability',
+        slug: 'barren-plateaus-trainability',
         title: 'Investigating Barren Plateaus in Variational Circuit Training',
         description:
           'Numerically reproduce the barren-plateau phenomenon by sampling gradients of random parameterized circuits across increasing qubit counts and depths, showing the gradient variance vanishing exponentially, then test mitigation strategies (local cost functions, shallow or structured ansätze, identity-block initialization). You will deeply understand cost-landscape concentration, the role of expressibility and 2-designs, and why naive deep variational algorithms are untrainable. This directly determines the scalability of every variational quantum-ML and optimization model.',
@@ -213,6 +218,7 @@ const LEVELS = [
       },
       {
         tag: 'Optimization',
+        slug: 'qaoa-logistics-scheduling',
         title: 'QAOA for a Real Logistics Problem (Vehicle Routing / Job-Shop Scheduling)',
         description:
           'Formulate an operations-research problem (capacitated vehicle routing or job-shop scheduling) as a constrained QUBO/Ising model with penalty terms, run multi-layer QAOA with a classical outer optimizer, and study how solution quality scales with circuit depth and the parameter-initialization strategy. You will deeply understand problem encoding, the adiabatic-to-QAOA connection, and depth-versus-quality trade-offs under realistic constraints. This maps directly to high-value industrial scheduling and routing optimization.',
@@ -233,6 +239,7 @@ const LEVELS = [
     projects: [
       {
         tag: 'Fault Tolerance',
+        slug: 'fault-tolerant-surface-code-lattice-surgery',
         title: 'Fault-Tolerant Logical Qubit via Surface Code + Lattice Surgery',
         description:
           'Implement a distance-d rotated surface code with a full stabilizer-measurement cycle and a matching / MWPM (or correlated) decoder, then add lattice surgery (split/merge operations) to perform a logical CNOT between two patches. Benchmark the logical error rate per cycle as you scale d and demonstrate error suppression in the sub-threshold regime. You gain deep mastery of the stabilizer formalism, decoding, and 2D-local fault-tolerant architectures, the leading route to scalable fault-tolerant quantum computing.',

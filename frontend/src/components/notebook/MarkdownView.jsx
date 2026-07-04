@@ -3,15 +3,23 @@
 // Deliberately small (no remark/MDX pipeline) — it covers the subset learners
 // actually use in notes: headings, lists, checklists, blockquotes, rules,
 // fenced code, inline emphasis/code/links, and LaTeX via KaTeX
-// (inline `$...$`, block `$$...$$`). Math reuses the app's <MathText/>.
+// (inline `$...$` / `\(...\)`, block `$$...$$` / `\[...\]`).
+// Math reuses the app's <MathText/>.
 
+import { listNotes } from '../../lib/notebook/notebookStore.js'
 import MathText from '../MathText.jsx'
 import { MathContent } from '../RichMathText.jsx'
 
 // ── inline parsing ────────────────────────────────────────────────────────────
 // Find the earliest inline token and render around it, recursively.
 const INLINE_RE =
-  /(\$[^$\n]+?\$)|(`[^`\n]+?`)|(\*\*[^*\n]+?\*\*)|(\*[^*\n]+?\*)|(\[[^\]\n]+?\]\([^)\n]+?\))/
+  /(\\\([^\n]+?\\\))|(\$[^$\n]+?\$)|(\[\[[^\]\n]+?\]\])|(`[^`\n]+?`)|(\*\*[^*\n]+?\*\*)|(\*[^*\n]+?\*)|(\[[^\]\n]+?\]\([^)\n]+?\))/
+
+function noteLinkHref(label) {
+  const title = label.trim().toLowerCase()
+  const match = listNotes().find((note) => (note.title || '').trim().toLowerCase() === title)
+  return match ? `/notebook/${match.id}` : `/notebook?search=${encodeURIComponent(label.trim())}`
+}
 
 function renderInline(text, keyBase) {
   const nodes = []
@@ -30,8 +38,17 @@ function renderInline(text, keyBase) {
     const token = m[0]
     const key = `${keyBase}-${i++}`
 
-    if (token.startsWith('$')) {
+    if (token.startsWith('\\(')) {
+      nodes.push(<MathText key={key} value={token.slice(2, -2)} />)
+    } else if (token.startsWith('$')) {
       nodes.push(<MathText key={key} value={token.slice(1, -1)} />)
+    } else if (token.startsWith('[[')) {
+      const label = token.slice(2, -2).trim()
+      nodes.push(
+        <a key={key} href={noteLinkHref(label)} className="nb-wiki-link">
+          {label}
+        </a>
+      )
     } else if (token.startsWith('`')) {
       nodes.push(
         <code key={key} className="nb-inline-code">
@@ -62,6 +79,32 @@ const UL_RE = /^[-*]\s+(.*)$/
 const CHECK_RE = /^[-*]\s+\[([ xX])\]\s+(.*)$/
 const OL_RE = /^\d+\.\s+(.*)$/
 const HR_RE = /^(-{3,}|\*{3,}|_{3,})$/
+const CALLOUT_RE = /^\[!(note|tip|warning|formula|question|example)\]\s*(.*)$/i
+
+function readBlockMath(lines, startIndex, opener, closer) {
+  const start = lines[startIndex].trim()
+  const buf = []
+  const inline = start.slice(opener.length)
+
+  if (inline.trim().endsWith(closer) && inline.trim().length > closer.length) {
+    buf.push(inline.trim().slice(0, -closer.length))
+    return { value: buf.join('\n'), nextIndex: startIndex + 1 }
+  }
+
+  if (inline.trim()) buf.push(inline)
+  let i = startIndex + 1
+  while (i < lines.length && !lines[i].trim().endsWith(closer)) {
+    buf.push(lines[i])
+    i++
+  }
+  if (i < lines.length) {
+    const last = lines[i].trim()
+    if (last !== closer) buf.push(last.slice(0, -closer.length))
+    i++
+  }
+
+  return { value: buf.join('\n'), nextIndex: i }
+}
 
 export default function MarkdownView({ markdown = '' }) {
   if (!markdown.trim()) {
@@ -100,28 +143,13 @@ export default function MarkdownView({ markdown = '' }) {
       continue
     }
 
-    // block math $$ ... $$
-    if (trimmed.startsWith('$$')) {
-      const buf = []
-      // same-line close: $$ x $$
-      const inline = trimmed.slice(2)
-      if (inline.trim().endsWith('$$') && inline.trim().length > 2) {
-        buf.push(inline.trim().slice(0, -2))
-        i++
-      } else {
-        if (inline.trim()) buf.push(inline)
-        i++
-        while (i < lines.length && !lines[i].trim().endsWith('$$')) {
-          buf.push(lines[i])
-          i++
-        }
-        if (i < lines.length) {
-          const last = lines[i].trim()
-          if (last !== '$$') buf.push(last.slice(0, -2))
-          i++
-        }
-      }
-      blocks.push(<MathText key={key++} value={buf.join('\n')} block className="nb-md-blockmath" />)
+    // block math $$ ... $$ or \[ ... \]
+    if (trimmed.startsWith('$$') || trimmed.startsWith('\\[')) {
+      const opener = trimmed.startsWith('$$') ? '$$' : '\\['
+      const closer = opener === '$$' ? '$$' : '\\]'
+      const math = readBlockMath(lines, i, opener, closer)
+      blocks.push(<MathText key={key++} value={math.value} block className="nb-md-blockmath" />)
+      i = math.nextIndex
       continue
     }
 
@@ -152,6 +180,18 @@ export default function MarkdownView({ markdown = '' }) {
       while (i < lines.length && lines[i].trim().startsWith('>')) {
         quote.push(lines[i].trim().replace(/^>\s?/, ''))
         i++
+      }
+      const calloutMatch = quote[0]?.match(CALLOUT_RE)
+      if (calloutMatch) {
+        const [, type, title] = calloutMatch
+        const body = quote.slice(1).join(' ')
+        blocks.push(
+          <aside key={key++} className={`nb-md-callout nb-md-callout-${type.toLowerCase()}`}>
+            <strong>{title || type}</strong>
+            {body && <span>{renderInline(body, `co${key}`)}</span>}
+          </aside>
+        )
+        continue
       }
       blocks.push(
         <blockquote key={key++} className="nb-md-quote">
@@ -195,11 +235,7 @@ export default function MarkdownView({ markdown = '' }) {
       continue
     }
 
-    // paragraph (gather consecutive plain lines). The current line reached this
-    // branch by failing every block rule above, so consume it unconditionally —
-    // this guarantees `i` always advances and the outer loop can never stall on
-    // a line that no branch claims (e.g. `#tag` / `###`, a `#` not part of a
-    // heading, which HEADING_RE rejects). Subsequent lines stop at block starts.
+    // paragraph
     const para = [trimmed]
     i++
     while (i < lines.length) {
@@ -210,6 +246,7 @@ export default function MarkdownView({ markdown = '' }) {
         t.startsWith('>') ||
         t.startsWith('```') ||
         t.startsWith('$$') ||
+        t.startsWith('\\[') ||
         HR_RE.test(t) ||
         CHECK_RE.test(t) ||
         UL_RE.test(t) ||
