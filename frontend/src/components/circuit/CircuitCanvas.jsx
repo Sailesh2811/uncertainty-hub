@@ -1,24 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { GATE_DEFS, gateColor } from '../../lib/quantum/gates.js'
 import { gateSpan, gateWires, columnCount } from '../../lib/quantum/circuitModel.js'
-import { dragBus, endDrag } from './dragBus.js'
+import { subscribe, getSnapshot, registerDrop, armDrag, consumeClickSuppression } from './dragBus.js'
 
-// Given the current drag and a hovered wire, return the list of wires the gate
-// would occupy if dropped there (mirrors makeGate / moveGate anchoring). Used to
-// preview a multi-qubit drop across every wire it will touch.
-function previewWires(row, numQubits) {
-  const d = dragBus.active
-  if (!d) return [row]
-  if (d.kind === 'new') {
-    const size = d.size
+// Given the active drag descriptor and a hovered wire, return the list of wires
+// the gate would occupy if dropped there (mirrors makeGate / moveGate anchoring).
+// Used to preview a multi-qubit drop across every wire it will touch.
+function previewWires(active, row, numQubits) {
+  if (!active) return [row]
+  if (active.kind === 'new') {
+    const size = active.size
     let top = row - (size - 1)
     top = Math.max(0, Math.min(top, numQubits - size))
     return Array.from({ length: size }, (_, i) => top + i)
   }
   // move: shift the whole shape so the grabbed wire lands on `row`, then clamp.
-  const wires = gateWires(d.gate)
-  let shifted = wires.map(w => w + (row - d.grabRow))
+  const wires = gateWires(active.gate)
+  let shifted = wires.map(w => w + (row - active.grabRow))
   const lo = Math.min(...shifted)
   const hi = Math.max(...shifted)
   if (lo < 0) shifted = shifted.map(w => w - lo)
@@ -36,21 +36,25 @@ const rowY = r => PAD + r * ROW_H + ROW_H / 2
 const colX = c => GUTTER + c * COL_W + COL_W / 2
 
 // A single rendered node inside a gate (target box, control dot, swap ×, etc.)
-function GateNode({ gate, row, selected, onSelect, onDragStart, onNodeDrop }) {
+function GateNode({ gate, row, selected, onSelect }) {
   const def = GATE_DEFS[gate.type]
   const color = gateColor(gate.type)
   const isControl = (gate.controls || []).includes(row)
   const isTarget = (gate.targets || []).includes(row)
 
   const common = {
-    draggable: true,
-    onClick: e => { e.stopPropagation(); onSelect(gate.id) },
-    onDragStart: e => onDragStart(e, gate.id, row),
-    onDragEnd: () => endDrag(),
-    // Let a drop that lands on the glyph fall through to this gate's cell
-    onDragOver: e => e.preventDefault(),
-    onDrop: e => onNodeDrop(e, row),
-    style: { pointerEvents: 'auto' },
+    onClick: e => {
+      e.stopPropagation()
+      if (consumeClickSuppression()) return // a drag just ended — don't also select
+      onSelect(gate.id)
+    },
+    // Pointer-based grab (mouse + touch). A tap selects; a drag past the
+    // threshold moves the gate. touchAction:none stops the page scrolling.
+    onPointerDown: e => {
+      e.stopPropagation()
+      armDrag({ kind: 'move', gate, grabRow: row, glyph: def.glyph, boxClass: color.box }, e)
+    },
+    style: { pointerEvents: 'auto', touchAction: 'none' },
   }
   const ring = selected ? 'ring-2 ring-amber-300/90 ring-offset-1 ring-offset-[var(--surface-canvas)]' : ''
 
@@ -117,31 +121,28 @@ export default function CircuitCanvas({
 }) {
   const { numQubits } = circuit
   const cols = columnCount(circuit)
-  const [hover, setHover] = useState(null) // { col, wires:number[] }
+
+  // Shared pointer-drag state (works for mouse + touch). { active, x, y, target }
+  const drag = useSyncExternalStore(subscribe, getSnapshot)
 
   const width = GUTTER + cols * COL_W
   const height = PAD * 2 + numQubits * ROW_H
 
-  function handleDrop(e, row, col) {
-    e.preventDefault()
-    setHover(null)
-    const newType = e.dataTransfer.getData('application/x-gate-type')
-    const moveId = e.dataTransfer.getData('application/x-gate-id')
-    const grab = e.dataTransfer.getData('application/x-grab-row')
-    endDrag()
-    if (newType) onDropNewGate(newType, row, col)
-    else if (moveId) onMoveGate(moveId, row, col, grab === '' ? null : Number(grab))
-  }
+  // Tell the drag bus how a completed drop should mutate the circuit.
+  useEffect(() => {
+    registerDrop((active, target) => {
+      if (active.kind === 'new') onDropNewGate(active.type, target.row, target.col)
+      else if (active.kind === 'move') onMoveGate(active.gate.id, target.row, target.col, active.grabRow)
+    })
+    return () => registerDrop(null)
+  }, [onDropNewGate, onMoveGate])
 
-  function handleNodeDragStart(e, id, row) {
-    e.dataTransfer.setData('application/x-gate-id', id)
-    e.dataTransfer.setData('application/x-grab-row', String(row))
-    e.dataTransfer.effectAllowed = 'move'
-    const g = circuit.gates.find(x => x.id === id)
-    if (g) dragBus.active = { kind: 'move', gate: g, grabRow: row }
-  }
-
-  const setHoverAt = (row, col) => setHover({ col, wires: previewWires(row, numQubits) })
+  // Preview: which (col, wires) the current drag would occupy if dropped now.
+  const previewCol = drag.active && drag.target ? drag.target.col : null
+  const previewSet =
+    drag.active && drag.target
+      ? new Set(previewWires(drag.active, drag.target.row, numQubits))
+      : null
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-[var(--surface-canvas)] p-2">
@@ -149,7 +150,6 @@ export default function CircuitCanvas({
         className="relative"
         style={{ width, height, minWidth: width }}
         onClick={() => onSelect(null)}
-        onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setHover(null) }}
       >
         {/* ── Qubit wires ── */}
         {Array.from({ length: numQubits }).map((_, r) => (
@@ -178,15 +178,19 @@ export default function CircuitCanvas({
           </div>
         ))}
 
-        {/* ── Drop-target cell grid (with multi-wire drop preview) ── */}
+        {/* ── Drop-target cell grid (with multi-wire drop preview) ──
+            These are hit-tested by the pointer-drag bus via elementFromPoint,
+            so they carry data-drop-* attributes. While a drag is active they are
+            raised above the gates so hit-testing lands on the cell, not a gate. */}
         {Array.from({ length: numQubits }).map((_, r) =>
           Array.from({ length: cols }).map((__, col) => {
-            const isHover = hover && hover.col === col && hover.wires.includes(r)
+            const isHover = previewCol === col && previewSet && previewSet.has(r)
             return (
               <div
                 key={`cell-${r}-${col}`}
-                onDragOver={e => { e.preventDefault(); setHoverAt(r, col) }}
-                onDrop={e => handleDrop(e, r, col)}
+                data-drop-cell=""
+                data-drop-row={r}
+                data-drop-col={col}
                 className="absolute rounded-lg transition-colors"
                 style={{
                   left: colX(col) - COL_W / 2 + 4,
@@ -195,6 +199,7 @@ export default function CircuitCanvas({
                   height: ROW_H - 8,
                   background: isHover ? 'rgba(45,212,191,0.12)' : 'transparent',
                   outline: isHover ? '1.5px dashed rgba(45,212,191,0.55)' : 'none',
+                  zIndex: drag.active ? 30 : undefined,
                 }}
               />
             )
@@ -271,8 +276,6 @@ export default function CircuitCanvas({
                     row={r}
                     selected={selected}
                     onSelect={onSelect}
-                    onDragStart={handleNodeDragStart}
-                    onNodeDrop={(e, rr) => handleDrop(e, rr, gate.column)}
                   />
                 </div>
               ))}
@@ -290,6 +293,22 @@ export default function CircuitCanvas({
           )
         })}
       </div>
+
+      {/* ── Floating drag ghost (follows the pointer; mouse + touch) ── */}
+      {drag.active && createPortal(
+        <div
+          className="pointer-events-none fixed z-[999]"
+          style={{ left: drag.x, top: drag.y, transform: 'translate(-50%, -50%)' }}
+        >
+          <div
+            className={`flex items-center justify-center rounded-lg border-2 shadow-xl ${drag.active.boxClass || ''}`}
+            style={{ width: 44, height: 44, opacity: 0.92 }}
+          >
+            <span className="font-mono font-black text-[17px] leading-none">{drag.active.glyph}</span>
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   )
 }

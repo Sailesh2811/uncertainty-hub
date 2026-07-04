@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { PALETTE_GROUPS, GATE_DEFS, gateColor } from '../../lib/quantum/gates.js'
 import { gateDisplayMatrix } from '../../lib/quantum/analysis.js'
 import RichMathText from '../RichMathText.jsx'
-import { beginNewGateDrag, endDrag } from './dragBus.js'
+import { armDrag, consumeClickSuppression } from './dragBus.js'
 
 // Floating info card shown on hover: name, matrix, purpose, example.
 function GateTooltip({ type, anchor }) {
@@ -58,18 +58,24 @@ export default function GatePalette({ numQubits, onAppend }) {
                 return (
                   <button
                     key={type}
-                    draggable={!disabled}
                     disabled={disabled}
-                    onDragStart={e => {
-                      e.dataTransfer.setData('application/x-gate-type', type)
-                      e.dataTransfer.effectAllowed = 'copy'
-                      beginNewGateDrag(def.controls + def.targets)
+                    onPointerDown={e => {
+                      if (disabled) return
+                      armDrag(
+                        { kind: 'new', size: def.controls + def.targets, type, glyph: def.glyph, boxClass: color.box },
+                        e,
+                      )
                     }}
-                    onDragEnd={endDrag}
-                    onClick={() => !disabled && onAppend(type)}
+                    onClick={() => {
+                      // A drag just completed → swallow the trailing click so we
+                      // don't also append the gate at the end of the circuit.
+                      if (consumeClickSuppression()) return
+                      if (!disabled) onAppend(type)
+                    }}
                     onMouseEnter={e => setHover({ type, anchor: e.currentTarget.getBoundingClientRect() })}
                     onMouseLeave={() => setHover(h => (h?.type === type ? null : h))}
                     title={def.label}
+                    style={{ touchAction: 'none' }}
                     className={`group/tile flex h-[54px] flex-col items-center justify-center gap-0.5 rounded-xl border cursor-grab active:cursor-grabbing select-none transition-all hover:brightness-125 hover:-translate-y-0.5 active:scale-95 ${color.box} ${
                       disabled ? 'opacity-20 cursor-not-allowed pointer-events-none grayscale' : ''
                     }`}

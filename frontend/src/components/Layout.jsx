@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback, startTransition } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Header from './Header'
+import { TABS } from '../lib/nav.js'
 import AuthModal from './AuthModal'
 import { getUser, signIn, signOut, checkSession, onAuthChange } from '../lib/auth.js'
 
@@ -28,6 +29,7 @@ export default function Layout() {
   const [showAuth, setShowAuth] = useState(false)
   const isMobile = useIsMobile()
   const location = useLocation()
+  const navigate = useNavigate()
 
   const isLearningPage =
     location.pathname === '/' ||
@@ -111,17 +113,33 @@ export default function Layout() {
           </aside>
         )}
 
-        {/* Mobile sidebar — overlay, only on learning pages */}
-        {isMobile && sidebarOpen && isLearningPage && (
+        {/* Mobile menu — overlay on every page. Top-level tabs are always
+            available (the header tabs are hidden < 768px); the lesson sidebar
+            is appended only on learning pages. */}
+        {isMobile && sidebarOpen && (
           <>
             <div className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
             <aside className="mobile-sidebar">
-              <Sidebar
-                isCollapsed={false}
-                onToggleCollapse={() => {}}
-                onNavigate={() => setSidebarOpen(false)}
-                onRequireAuth={() => { setSidebarOpen(false); setShowAuth(true) }}
-              />
+              <nav className="mobile-nav">
+                {TABS.map(tab => (
+                  <button
+                    key={tab.path}
+                    className={`mobile-nav-link${location.pathname === tab.path ? ' is-active' : ''}`}
+                    onClick={() => { setSidebarOpen(false); navigate(tab.path) }}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </nav>
+
+              {isLearningPage && (
+                <Sidebar
+                  isCollapsed={false}
+                  onToggleCollapse={() => {}}
+                  onNavigate={() => setSidebarOpen(false)}
+                  onRequireAuth={() => { setSidebarOpen(false); setShowAuth(true) }}
+                />
+              )}
             </aside>
           </>
         )}

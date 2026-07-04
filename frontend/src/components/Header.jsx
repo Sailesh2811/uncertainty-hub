@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Bell, Menu, X, LogOut, Sun, Moon } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 import { getThemeMode, toggleThemeMode } from '../lib/theme.js'
+import { TABS } from '../lib/nav.js'
 import brandText from '../assets/Qaulium-text.png'
 
 // Light/dark toggle. Reads the current mode on mount and flips it on click.
@@ -20,13 +21,6 @@ function ThemeToggle() {
     </button>
   )
 }
-
-const TABS = [
-  { label: 'About Us', path: '/about' },
-  { label: 'Learning', path: '/' },
-  { label: 'Projects', path: '/projects' },
-  { label: 'Research Papers', path: '/papers' },
-]
 
 function UserMenu({ user, onSignOut }) {
   const [open, setOpen] = useState(false)

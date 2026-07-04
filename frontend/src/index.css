@@ -811,6 +811,52 @@ body {
   }
 }
 
+/* Top-level tab navigation inside the mobile menu overlay. Always shown so
+   About / Projects / Papers are reachable on phones (the header tabs are
+   hidden < 768px). */
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.mobile-nav-link {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--card-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.mobile-nav-link:hover {
+  background: var(--soft-hover);
+  color: var(--text-primary);
+}
+
+.mobile-nav-link.is-active {
+  color: var(--accent);
+  font-weight: 700;
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: rgba(var(--accent-rgb), 0.25);
+}
+
+/* When the lesson sidebar sits below the nav in the mobile overlay it must
+   fill the remaining height and scroll internally (its default height:100%
+   would overflow past the nav). */
+.mobile-sidebar > .app-sidebar-shell {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
 /* ══════════════════ CONTENT AREA ══════════════════ */
 .app-shell-content {
   overflow: hidden;
@@ -6872,6 +6918,8 @@ h6,
 .lesson-formula-card .katex-display {
   margin: 0;
   text-align: left;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .lesson-formula-card .katex {
@@ -6905,6 +6953,32 @@ h6,
 .math-text-block > .katex-display {
   margin: 0.3em 0;
   text-align: left;
+}
+
+/* ══════════════════ MOBILE RESPONSIVENESS PATCHES ══════════════════ */
+/* On narrow screens a long inline formula (with white-space:nowrap) can push
+   the page wider than the viewport. Turn it into a self-scrolling inline box so
+   it never forces horizontal page overflow. Desktop keeps the inline flow. */
+@media (max-width: 640px) {
+  .math-text-inline {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+  }
+
+  /* Multi-column simulator "log table" rows are illegible when squeezed into a
+     360px width. Shrink the type and let each row scroll inside its own box. */
+  .qk-log-row {
+    font-size: 0.72rem;
+    gap: 3px;
+    padding: 0.35rem 0.4rem;
+  }
+
+  .qk-log-shor {
+    font-size: 0.72rem;
+  }
 }
 /* Circuit Sandbox layout breathing room */
 .sandbox-page {
