@@ -16,6 +16,10 @@ const NotebookNote = lazy(() => import('./pages/NotebookNote'))
 const Papers = lazy(() => import('./pages/Papers'))
 const Projects = lazy(() => import('./pages/Projects'))
 const ProjectWorkspace = lazy(() => import('./pages/ProjectWorkspace'))
+const Login = lazy(() => import('./pages/Login'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Settings = lazy(() => import('./pages/Settings'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RouteFallback() {
@@ -33,9 +37,15 @@ export default function App() {
     <BrowserRouter>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
+          {/* Standalone full-screen auth routes (no app chrome) */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="about" element={<About />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="settings" element={<Settings />} />
             <Route path="track/:level" element={<Navigate to="/" replace />} />
             <Route path="lesson/:id" element={<Lesson />} />
             <Route path="compiler" element={<Compiler />} />

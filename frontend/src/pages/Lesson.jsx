@@ -5,12 +5,11 @@ import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight, Lock } from '
 import TheorySection from '../components/TheorySection'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
-import AuthModal from '../components/AuthModal'
 import { resolveHeaderState } from '../lib/headerState.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import { markVisited, markLessonDB } from '../lib/progress.js'
-import { getUser, signIn } from '../lib/auth.js'
+import { getUser } from '../lib/auth.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
 import RichMathText from '../components/RichMathText.jsx'
@@ -88,7 +87,6 @@ export default function Lesson() {
   const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
-  const [showAuthGate, setShowAuthGate] = useState(false)
 
   const user = getUser()
   const hasAccess = canAccessLesson(id, user)
@@ -180,21 +178,10 @@ export default function Lesson() {
           <p className="lesson-locked-description">
             This lesson requires a free account. Sign in to access all lessons, quizzes, and the quantum compiler.
           </p>
-          <button className="btn-cta" onClick={() => setShowAuthGate(true)}>
+          <button className="btn-cta" onClick={() => navigate('/login', { state: { from: location.pathname } })}>
             Sign in to continue
           </button>
         </div>
-
-        {showAuthGate && (
-          <AuthModal
-            onClose={() => setShowAuthGate(false)}
-            onSignIn={(creds) => {
-              signIn(creds)
-              setShowAuthGate(false)
-              window.location.reload()
-            }}
-          />
-        )}
       </div>
     )
   }

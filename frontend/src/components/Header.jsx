@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Menu, X, LogOut, Sun, Moon } from 'lucide-react'
+import { Bell, Menu, X, LogOut, Sun, Moon, LayoutDashboard, Settings } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 import { getThemeMode, toggleThemeMode } from '../lib/theme.js'
 import { TABS } from '../lib/nav.js'
@@ -25,6 +25,12 @@ function ThemeToggle() {
 function UserMenu({ user, onSignOut }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
+  const navigate = useNavigate()
+
+  function go(path) {
+    setOpen(false)
+    navigate(path)
+  }
 
   useEffect(() => {
     if (!open) return
@@ -51,6 +57,16 @@ function UserMenu({ user, onSignOut }) {
             <p style={{ margin: 0, fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-primary)' }}>{user.name}</p>
             <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{user.email}</p>
           </div>
+          <button className="app-topbar-dropdown-item" onClick={() => go('/dashboard')}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <LayoutDashboard size={14} /> Dashboard
+            </span>
+          </button>
+          <button className="app-topbar-dropdown-item" onClick={() => go('/settings')}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Settings size={14} /> Settings
+            </span>
+          </button>
           <button
             className="app-topbar-dropdown-item app-topbar-dropdown-item--danger"
             onClick={() => { onSignOut(); setOpen(false) }}

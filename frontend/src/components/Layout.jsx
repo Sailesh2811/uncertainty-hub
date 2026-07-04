@@ -3,8 +3,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Header from './Header'
 import { TABS } from '../lib/nav.js'
-import AuthModal from './AuthModal'
-import { getUser, signIn, signOut, checkSession, onAuthChange } from '../lib/auth.js'
+import { getUser, signOut, checkSession, onAuthChange } from '../lib/auth.js'
+import { AmbientMotifs } from './QuantumMotifs'
 
 const MOBILE_BREAKPOINT = 768
 
@@ -26,7 +26,6 @@ function useIsMobile() {
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [user, setUser] = useState(getUser)
-  const [showAuth, setShowAuth] = useState(false)
   const isMobile = useIsMobile()
   const location = useLocation()
   const navigate = useNavigate()
@@ -43,31 +42,26 @@ export default function Layout() {
   const isNoteEditor = /^\/notebook\/[^/]+/.test(location.pathname)
   const showSidebar = isLearningPage && !isNoteEditor
 
+  // Ambient quantum-motif backdrop on every page — except the distraction-free
+  // note editor. Spans the full content width, so it also fills the wide edge
+  // gutters that centered page content leaves blank.
+  const showAmbient = !isNoteEditor
+
   // Check for Supabase session on mount (handles Google OAuth redirect)
   useEffect(() => {
-    checkSession().then(u => {
-      if (u) { setUser(u); setShowAuth(false) }
-    })
+    checkSession().then(u => setUser(u))
   }, [])
 
   // Listen for Supabase auth state changes
   useEffect(() => {
-    const subscription = onAuthChange((u) => {
-      setUser(u)
-      if (u) setShowAuth(false)
-    })
+    const subscription = onAuthChange((u) => setUser(u))
     return () => subscription?.unsubscribe()
   }, [])
-
-  function handleSignIn(credentials) {
-    const u = signIn(credentials)
-    setUser(u)
-    setShowAuth(false)
-  }
 
   async function handleSignOut() {
     await signOut()
     setUser(null)
+    navigate('/')
   }
 
   const toggleSidebar = useCallback(() => setSidebarOpen(prev => !prev), [])
@@ -103,7 +97,7 @@ export default function Layout() {
           isSidebarOpen={sidebarOpen}
           onToggleSidebar={toggleSidebar}
           user={user}
-          onSignInClick={() => setShowAuth(true)}
+          onSignInClick={() => navigate('/login')}
           onSignOut={handleSignOut}
         />
 
@@ -113,7 +107,7 @@ export default function Layout() {
             <Sidebar
               isCollapsed={false}
               onNavigate={() => {}}
-              onRequireAuth={() => setShowAuth(true)}
+              onRequireAuth={() => navigate('/login')}
             />
           </aside>
         )}
@@ -140,7 +134,7 @@ export default function Layout() {
                   isCollapsed={false}
                   onToggleCollapse={() => {}}
                   onNavigate={() => setSidebarOpen(false)}
-                  onRequireAuth={() => { setSidebarOpen(false); setShowAuth(true) }}
+                  onRequireAuth={() => { setSidebarOpen(false); navigate('/login') }}
                 />
               )}
             </aside>
@@ -148,15 +142,12 @@ export default function Layout() {
         )}
 
         <section className="app-shell-content">
+          {showAmbient && <AmbientMotifs />}
           <main className="app-shell-content-scroll">
             <Outlet />
           </main>
         </section>
       </div>
-
-      {showAuth && (
-        <AuthModal onClose={() => setShowAuth(false)} onSignIn={handleSignIn} />
-      )}
     </div>
   )
 }

@@ -55,7 +55,7 @@ async def update_code(snippet_id: str, req: UpdateCodeRequest):
     if not updates:
         raise HTTPException(status_code=400, detail="Nothing to update")
 
-    updates["updated_at"] = "now()"
+    # updated_at is maintained by the DB trigger trg_saved_code_updated_at
 
     result = supabase.table("saved_code") \
         .update(updates) \

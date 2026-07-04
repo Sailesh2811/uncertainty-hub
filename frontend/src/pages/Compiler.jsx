@@ -1,12 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
 import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock } from 'lucide-react'
 import axios from 'axios'
-import { getUser, signIn } from '../lib/auth.js'
+import { getUser } from '../lib/auth.js'
 import { canAccessCompiler } from '../lib/access.js'
 import { writeCompilerDraft } from '../lib/notebook/notebookStore.js'
-import AuthModal from '../components/AuthModal'
 
 const TEMPLATES = [
   {
@@ -491,7 +490,7 @@ function summarizeError(stderr) {
 }
 
 function CompilerGate() {
-  const [showAuth, setShowAuth] = useState(false)
+  const navigate = useNavigate()
 
   return (
     <div className="lesson-locked-gate">
@@ -503,21 +502,10 @@ function CompilerGate() {
         <p className="lesson-locked-description">
           The quantum code compiler requires a free account. Sign in to write and run Qiskit, Cirq, and PennyLane code.
         </p>
-        <button className="btn-cta" onClick={() => setShowAuth(true)}>
+        <button className="btn-cta" onClick={() => navigate('/login', { state: { from: '/compiler' } })}>
           Sign in to continue
         </button>
       </div>
-
-      {showAuth && (
-        <AuthModal
-          onClose={() => setShowAuth(false)}
-          onSignIn={(creds) => {
-            signIn(creds)
-            setShowAuth(false)
-            window.location.reload()
-          }}
-        />
-      )}
     </div>
   )
 }

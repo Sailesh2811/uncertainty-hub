@@ -10,6 +10,10 @@ import {
 import Section from '../components/Section'
 import QuantumComputer3D from '../components/QuantumComputer3D'
 import QubitPlayground from '../components/QubitPlayground'
+import ParticleField from '../components/ParticleField'
+import QuantumMotifs, { MotifIcon } from '../components/QuantumMotifs'
+import LearningPathVisual from '../components/LearningPathVisual'
+import MissionVisual from '../components/MissionVisual'
 import { pillarStyle, SECTION_COLORS, TRACK_COLORS } from '../lib/theme.js'
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 
@@ -32,36 +36,42 @@ const STATS = [
 const FEATURES = [
   {
     icon: Cpu,
+    motif: 'Circuit',
     title: 'Interactive Quantum Labs',
     desc: 'Every lesson ships a purpose-built simulator. A pure-JavaScript state-vector engine runs in your browser for instant feedback, with a Stim + Qiskit backend for heavier circuits.',
     ...SECTION_COLORS.simulation,
   },
   {
     icon: CircuitBoard,
+    motif: 'Chip',
     title: 'Drag-and-Drop Circuit Sandbox',
     desc: 'Build circuits gate by gate and watch the statevector, probabilities, and per-qubit Bloch vectors update live — then export the equivalent Qiskit code in one click.',
     ...TRACK_COLORS.beginner,
   },
   {
     icon: Terminal,
+    motif: 'Meter',
     title: 'Real Python / Qiskit Compiler',
     desc: 'A Monaco editor that runs real Qiskit, PennyLane, and Cirq server-side in a sandboxed worker, returning stdout and Matplotlib plots — not a fake simulation.',
     ...TRACK_COLORS.intermediate,
   },
   {
     icon: FlaskConical,
+    motif: 'Bloch',
     title: 'Hands-On Project Environments',
     desc: '24 guided projects from your first random-number generator to surface-code error correction, each pairing an interactive lab with a step-by-step code track.',
     ...TRACK_COLORS.advanced,
   },
   {
     icon: NotebookPen,
+    motif: 'Wave',
     title: 'Block-Based Research Notebook',
     desc: 'Mix text, math, runnable code, and circuit blocks in one workspace to capture experiments and reasoning as you learn.',
     ...SECTION_COLORS.research,
   },
   {
     icon: Layers,
+    motif: 'Interferometer',
     title: 'Structured Learning Paths',
     desc: 'Progress through Beginner, Intermediate, Advanced, and Research tracks — theory, mathematical foundations, live simulation, and quizzes in every lesson.',
     ...TRACK_COLORS.research,
@@ -71,24 +81,28 @@ const FEATURES = [
 const PILLARS = [
   {
     icon: Atom,
+    motif: 'Atom',
     title: 'Built on Real Engines',
     description: 'Stim, Qiskit, Qiskit-Aer, PennyLane, and Cirq power the simulations — the same tools used in quantum research and industry.',
     ...SECTION_COLORS.simulation,
   },
   {
     icon: Layers,
+    motif: 'Circuit',
     title: 'Theory Meets Practice',
     description: 'Each topic moves from intuition to mathematical foundations to a simulation you can manipulate, then checks understanding with a quiz.',
     ...TRACK_COLORS.beginner,
   },
   {
     icon: BookOpen,
+    motif: 'Bloch',
     title: 'Frontier-Ready',
     description: 'Go beyond the basics into Quantum Machine Learning, variational algorithms, quantum chemistry, and fault-tolerant computing.',
     ...TRACK_COLORS.advanced,
   },
   {
     icon: Globe,
+    motif: 'Chip',
     title: 'For Every Learner',
     description: 'Designed for students, engineers, and researchers — accounts, progress tracking, and saved code keep your journey in one place.',
     ...TRACK_COLORS.research,
@@ -100,11 +114,6 @@ const TRACKS = [
   { key: 'intermediate', label: 'Intermediate', lessons: 10, blurb: 'Multi-qubit systems, QFT, Grover’s, and error correction.' },
   { key: 'advanced', label: 'Advanced', lessons: 5, blurb: 'QAOA, Shor’s algorithm, and surface codes.' },
   { key: 'research', label: 'Research', lessons: 6, blurb: 'QML, variational algorithms, chemistry, fault tolerance.' },
-]
-
-const TECH = [
-  'Stim', 'Qiskit', 'Qiskit-Aer', 'PennyLane', 'Cirq',
-  'NumPy', 'Matplotlib', 'React 19', 'FastAPI', 'Supabase',
 ]
 
 const prefersReducedMotion = () =>
@@ -171,20 +180,30 @@ function TiltCard({ children, className = '', style }) {
   )
 }
 
-function FeatureCard({ icon: Icon, title, desc, color, rgb }) {
+function FeatureCard({ icon: Icon, motif, title, desc, color, rgb, index = 0 }) {
   return (
-    <TiltCard className="about-feature" style={pillarStyle(color, rgb)}>
-      <div className="about-feature-glow" />
-      <div className="about-feature-icon"><Icon size={22} /></div>
-      <h3 className="about-feature-title">{title}</h3>
-      <p className="about-feature-desc">{desc}</p>
-    </TiltCard>
+    <Motion.div
+      className="about-feature-wrap"
+      initial={{ opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.5, delay: (index % 3) * 0.09, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <TiltCard className="about-feature" style={pillarStyle(color, rgb)}>
+        {motif && <span className="card-motif" aria-hidden="true"><MotifIcon name={motif} /></span>}
+        <div className="about-feature-glow" />
+        <div className="about-feature-icon"><Icon size={22} /></div>
+        <h3 className="about-feature-title">{title}</h3>
+        <p className="about-feature-desc">{desc}</p>
+      </TiltCard>
+    </Motion.div>
   )
 }
 
-function PillarCard({ icon: Icon, title, description, color, rgb }) {
+function PillarCard({ icon: Icon, motif, title, description, color, rgb }) {
   return (
     <Section.Shell className="pillar-card" style={pillarStyle(color, rgb)}>
+      {motif && <span className="card-motif" aria-hidden="true"><MotifIcon name={motif} /></span>}
       <div className="pillar-header">
         <div className="pillar-icon"><Icon size={24} /></div>
         <h3 className="pillar-title">{title}</h3>
@@ -197,6 +216,17 @@ function PillarCard({ icon: Icon, title, description, color, rgb }) {
 export default function About() {
   return (
     <div className="page-container about-page">
+      {/* ── Quantum-optics backdrop: gradient light, photonics motifs, particles ── */}
+      <div className="about-backdrop" aria-hidden="true">
+        <div className="about-orb about-orb--teal" />
+        <div className="about-orb about-orb--orange" />
+        <div className="about-orb about-orb--violet" />
+        <div className="about-beams" />
+        <div className="about-fringes" />
+        <QuantumMotifs />
+        <ParticleField />
+      </div>
+
       {/* ── Hero ── */}
       <div className="page-hero about-hero">
         <Motion.div
@@ -255,27 +285,34 @@ export default function About() {
 
       {/* ── Mission ── */}
       <Motion.div className="about-section" {...reveal}>
-        <Section.Shell>
+        <Section.Shell className="about-mission-card">
+          <span className="card-motif card-motif--tr" aria-hidden="true"><MotifIcon name="EnergyLevels" /></span>
+          <span className="card-motif card-motif--bl" aria-hidden="true"><MotifIcon name="Entangle" /></span>
           <Section.Intro
             icon={Globe}
             label="Our Mission"
             title="Bridging the Theory–Practice Gap"
             accentColor="var(--section-theory)"
           />
-          <div className="about-mission-body">
-            <p>
-              Quantum computing education is often fragmented — either deeply theoretical or
-              disconnected from how the algorithms actually run.
-            </p>
-            <p>We built {PRODUCT_NAME} to make learning practical and engineering-focused:</p>
-            <ul>
-              <li>Interactive, browser-native simulations in every lesson</li>
-              <li>Real circuit experimentation with exportable Qiskit code</li>
-              <li>Research-grade tooling powered by industry engines</li>
-              <li>A structured path from fundamentals to frontier topics</li>
-            </ul>
-            <div className="soft-panel about-mission-callout">
-              <p>Make advanced quantum learning accessible, interactive, and engineering-focused.</p>
+          <div className="about-mission-layout">
+            <div className="about-mission-body">
+              <p>
+                Quantum computing education is often fragmented — either deeply theoretical or
+                disconnected from how the algorithms actually run.
+              </p>
+              <p>We built {PRODUCT_NAME} to make learning practical and engineering-focused:</p>
+              <ul>
+                <li>Interactive, browser-native simulations in every lesson</li>
+                <li>Real circuit experimentation with exportable Qiskit code</li>
+                <li>Research-grade tooling powered by industry engines</li>
+                <li>A structured path from fundamentals to frontier topics</li>
+              </ul>
+              <div className="soft-panel about-mission-callout">
+                <p>Make advanced quantum learning accessible, interactive, and engineering-focused.</p>
+              </div>
+            </div>
+            <div className="about-mission-visual">
+              <MissionVisual />
             </div>
           </div>
         </Section.Shell>
@@ -287,13 +324,15 @@ export default function About() {
           <Boxes size={22} className="about-heading-icon" /> What’s Inside
         </h2>
         <div className="about-features-grid">
-          {FEATURES.map((f) => <FeatureCard key={f.title} {...f} />)}
+          {FEATURES.map((f, i) => <FeatureCard key={f.title} index={i} {...f} />)}
         </div>
       </Motion.div>
 
       {/* ── Interactive qubit ── */}
       <Motion.div className="about-section" {...reveal}>
         <div className="about-qubit soft-panel">
+          <span className="card-motif card-motif--tl" aria-hidden="true"><MotifIcon name="Spin" /></span>
+          <span className="card-motif card-motif--br" aria-hidden="true"><MotifIcon name="Photon" /></span>
           <div className="about-qubit-copy">
             <span className="about-hero-eyebrow">
               <Atom size={14} /> Try it yourself
@@ -381,39 +420,45 @@ export default function About() {
 
       {/* ── Learning tracks roadmap ── */}
       <Motion.div className="about-section" {...reveal}>
-        <h2 className="about-pillars-heading">A Path From Curious to Capable</h2>
-        <div className="about-tracks">
-          {TRACKS.map((tr, i) => {
-            const c = TRACK_COLORS[tr.key]
-            return (
-              <div
-                key={tr.key}
-                className="about-track"
-                style={{ '--_tk': c.color, '--_tk-rgb': c.rgb }}
-              >
-                <div className="about-track-rail">
-                  <span className="about-track-dot" />
-                  {i < TRACKS.length - 1 && <span className="about-track-line" />}
-                </div>
-                <div className="about-track-body">
-                  <div className="about-track-head">
-                    <span className="about-track-label">{tr.label}</span>
-                    <span className="about-track-count">{tr.lessons} lessons</span>
+        <Section.Shell className="about-tracks-card">
+          <span className="card-motif card-motif--corner" aria-hidden="true"><MotifIcon name="Interferometer" /></span>
+          <span className="card-motif card-motif--bl" aria-hidden="true"><MotifIcon name="GradCap" /></span>
+          <Section.Intro
+            icon={Layers}
+            label="Learning Path"
+            title="A Path From Curious to Capable"
+            accentColor="var(--section-quiz)"
+          />
+          <div className="about-tracks-layout about-tracks-layout--swapped">
+            <div className="about-tracks">
+              {TRACKS.map((tr, i) => {
+                const c = TRACK_COLORS[tr.key]
+                return (
+                  <div
+                    key={tr.key}
+                    className="about-track"
+                    style={{ '--_tk': c.color, '--_tk-rgb': c.rgb }}
+                  >
+                    <div className="about-track-rail">
+                      <span className="about-track-dot" />
+                      {i < TRACKS.length - 1 && <span className="about-track-line" />}
+                    </div>
+                    <div className="about-track-body">
+                      <div className="about-track-head">
+                        <span className="about-track-label">{tr.label}</span>
+                        <span className="about-track-count">{tr.lessons} lessons</span>
+                      </div>
+                      <p className="about-track-blurb">{tr.blurb}</p>
+                    </div>
                   </div>
-                  <p className="about-track-blurb">{tr.blurb}</p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </Motion.div>
-
-      {/* ── Tech stack ── */}
-      <Motion.div className="about-section" {...reveal}>
-        <h2 className="about-pillars-heading">Powered By</h2>
-        <div className="about-tech">
-          {TECH.map((t) => <span key={t} className="about-tech-badge">{t}</span>)}
-        </div>
+                )
+              })}
+            </div>
+            <div className="about-tracks-visual">
+              <LearningPathVisual />
+            </div>
+          </div>
+        </Section.Shell>
       </Motion.div>
 
       {/* ── CTA ── */}
