@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { GATE_DEFS } from '../../lib/quantum/gates.js'
 import { gateDisplayMatrix } from '../../lib/quantum/analysis.js'
 import MathText from '../MathText.jsx'
+import { Button, Badge, Select } from '../ui'
 
 // 2×2 operator matrix for the selected gate, bracketed like linear algebra.
 function MatrixView({ gate }) {
@@ -21,17 +22,12 @@ function MatrixView({ gate }) {
 }
 
 function QubitSelect({ value, exclude, numQubits, onChange }) {
-  return (
-    <select
-      value={value}
-      onChange={e => onChange(Number(e.target.value))}
-      className="text-xs rounded-lg border border-border bg-[#0C0C0F] text-text-primary px-2 py-1.5 focus:border-accent outline-none"
-    >
-      {Array.from({ length: numQubits }).map((_, i) => (
-        <option key={i} value={i} disabled={exclude.includes(i)}>q{i}</option>
-      ))}
-    </select>
-  )
+  const options = Array.from({ length: numQubits }, (_, i) => ({
+    value: i,
+    label: `q${i}`,
+    disabled: exclude.includes(i),
+  }))
+  return <Select value={value} options={options} onChange={onChange} />
 }
 
 // Inline editor for the selected gate.
@@ -43,9 +39,7 @@ export default function GateInspector({ circuit, gate, onSetControl, onSetTarget
   return (
     <div className="p-4 border border-accent/25 bg-accent/5 rounded-2xl flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3">
-        <span className="text-[10px] font-bold px-2 py-1 rounded-md bg-accent/15 text-accent uppercase tracking-wider">
-          {def.label}
-        </span>
+        <Badge>{def.label}</Badge>
         <span className="text-xs text-text-muted font-mono">{gate.type}</span>
         <span className="text-xs text-text-muted">Step {gate.column + 1}</span>
         <MatrixView gate={gate} />
@@ -111,12 +105,9 @@ export default function GateInspector({ circuit, gate, onSetControl, onSetTarget
           </div>
         )}
 
-        <button
-          onClick={() => onDelete(gate.id)}
-          className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-danger/10 text-danger hover:bg-danger/20 transition-all"
-        >
-          <Trash2 size={12} /> Remove
-        </button>
+        <Button variant="danger" size="sm" leftIcon={Trash2} iconSize={13} onClick={() => onDelete(gate.id)}>
+          Remove
+        </Button>
       </div>
     </div>
   )

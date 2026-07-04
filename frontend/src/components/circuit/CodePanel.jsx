@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Copy, Check, Send } from 'lucide-react'
 import { CODEGEN } from '../../lib/quantum/codegen.js'
 import { SECTION } from './sectionStyle.js'
+import { Button, Tabs } from '../ui'
 
 const TABS = [
-  { id: 'qiskit', label: 'Qiskit' },
-  { id: 'cirq', label: 'Cirq' },
-  { id: 'pennylane', label: 'PennyLane' },
-  { id: 'qasm', label: 'OpenQASM' },
+  { key: 'qiskit', label: 'Qiskit' },
+  { key: 'cirq', label: 'Cirq' },
+  { key: 'pennylane', label: 'PennyLane' },
+  { key: 'qasm', label: 'OpenQASM' },
 ]
 
 const TOKEN_RE =
@@ -52,74 +53,29 @@ export default function CodePanel({ circuit, onExport }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Header */}
+    <div className="flex flex-col gap-3">
+      {/* Header: language tabs + actions */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-14 w-fit">
-          {TABS.map(t => {
-            const active = tab === t.id
-            return (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className="text-[15px] font-bold px-5 py-2.5 rounded-xl transition-all hover:brightness-110"
-                style={active
-                  ? { background: SECTION.export.soft, color: SECTION.export.accent, boxShadow: `inset 0 0 0 1px ${SECTION.export.ring}` }
-                  : { color: 'var(--text-secondary)' }}
-              >
-                {t.label}
-              </button>
-            )
-          })}
-        </div>
+        <Tabs tabs={TABS} value={tab} onChange={setTab} accent={SECTION.export} />
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {onExport && tab !== 'qasm' && (
-            <button
-              onClick={() => onExport(code, tab)}
-              className="flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-surface-muted text-text-primary border border-border hover:bg-surface-soft transition-all"
-            >
-              <Send size={15} />
+            <Button size="sm" leftIcon={Send} onClick={() => onExport(code, tab)}>
               Open in IDE
-            </button>
+            </Button>
           )}
 
-          <button
-            onClick={copy}
-            className="flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-surface-muted text-text-primary border border-border hover:bg-surface-soft transition-all"
-          >
-            {copied ? (
-              <>
-                <Check size={15} className="text-success" />
-                Copied
-              </>
-            ) : (
-              <>
-                <Copy size={15} />
-                Copy
-              </>
-            )}
-          </button>
+          <Button size="sm" leftIcon={copied ? Check : Copy} onClick={copy}>
+            {copied ? 'Copied' : 'Copy'}
+          </Button>
         </div>
       </div>
 
-      {/* Code Editor */}
-      <div className="rounded-md border border-border bg-[#0C0A09] overflow-hidden shadow-inner">
+      {/* Code block (stays dark in both themes for syntax legibility) */}
+      <div className="rounded-xl border border-border overflow-hidden" style={{ background: 'var(--surface-code)' }}>
         <pre
-          className="
-            font-mono
-            text-sm
-            text-[#E4E4E7]
-            overflow-auto
-            whitespace-pre
-            leading-8
-            max-h-[420px]
-            min-h-[260px]
-            px-20
-            py-6
-            pb-12
-            m-0
-          "
+          className="font-mono text-[13px] overflow-auto whitespace-pre leading-relaxed max-h-[420px] min-h-[220px] px-5 py-4 m-0"
+          style={{ color: 'var(--surface-code-text)' }}
           dangerouslySetInnerHTML={{ __html: highlight(code) }}
         />
       </div>

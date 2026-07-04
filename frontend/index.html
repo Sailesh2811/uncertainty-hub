@@ -9,9 +9,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
-      // Single pitch-black theme — pin it before first paint to avoid any flash.
-      document.documentElement.dataset.theme = 'dark'
-      document.documentElement.style.colorScheme = 'dark'
+      // Apply the saved theme before first paint to avoid a flash of the wrong theme.
+      try {
+        var t = localStorage.getItem('qualium-theme') || 'dark'
+        document.documentElement.dataset.theme = t
+        document.documentElement.style.colorScheme = t
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark'
+      }
     </script>
     <title>Qaulium AI | Uncertainty Hub</title>
   </head>

@@ -4,6 +4,7 @@
  * Gates are dragged from the palette or clicked to add, and dropped onto qubit wires.
  */
 import { useState, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import axios from 'axios'
 import { Play, Loader2, RotateCcw, Trash2, Zap, Info } from 'lucide-react'
 import ProbabilityChart from './ProbabilityChart'
@@ -114,36 +115,26 @@ function ampProb(amp) {
   return r * r + i * i
 }
 
-function writeDraggedGateId(event, gateId) {
-  event.dataTransfer.effectAllowed = 'copy'
-  event.dataTransfer.setData('application/quantum-gate-id', gateId)
-  event.dataTransfer.setData('text/plain', gateId)
-  event.dataTransfer.setData('gateId', gateId)
-}
-
-function readDraggedGateId(event) {
-  return (
-    event.dataTransfer.getData('application/quantum-gate-id') ||
-    event.dataTransfer.getData('text/plain') ||
-    event.dataTransfer.getData('gateId')
-  )
+// Find the drop slot under a viewport point (pointer-drag hit-testing). Slots
+// opt in via data-mq-slot / data-mq-qubit / data-mq-slotidx.
+function hitSlot(x, y) {
+  const el = document.elementFromPoint(x, y)
+  const slot = el && el.closest ? el.closest('[data-mq-slot]') : null
+  if (!slot) return null
+  return { qubit: Number(slot.dataset.mqQubit), slotIdx: Number(slot.dataset.mqSlotidx) }
 }
 
 // ─── Sub-components ──────────────────────────────────────────
 
-/** Draggable gate tile in the palette */
-function PaletteTile({ gateId, disabled, onDragStart, onClick }) {
+/** Draggable gate tile in the palette (pointer-based: mouse + touch) */
+function PaletteTile({ gateId, disabled, onGrab, onClick }) {
   const [hovered, setHovered] = useState(false)
   const def = GATE_DEFS[gateId]
   if (!def) return null
 
   return (
     <div
-      draggable={!disabled}
-      onDragStart={e => {
-        writeDraggedGateId(e, gateId)
-        onDragStart?.(gateId)
-      }}
+      onPointerDown={e => { if (!disabled) onGrab?.(gateId, e) }}
       onClick={() => !disabled && onClick?.(gateId)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -159,6 +150,7 @@ function PaletteTile({ gateId, disabled, onDragStart, onClick }) {
         gap: 4,
         cursor: disabled ? 'not-allowed' : 'grab',
         userSelect: 'none',
+        touchAction: 'none',
         background: def.color.bg,
         border: `2px solid ${hovered && !disabled ? def.color.text : def.color.border}`,
         color: def.color.text,
@@ -204,7 +196,9 @@ function PaletteTile({ gateId, disabled, onDragStart, onClick }) {
 }
 
 /** A single qubit wire row with drop zones between steps */
-function QubitWire({ qubitIdx, ops, activeStep, onDrop, onRemoveOp, isDragActive }) {
+function QubitWire({ qubitIdx, ops, activeStep, onRemoveOp, isDragActive, dragTarget }) {
+  const isOver = (slotIdx) =>
+    !!dragTarget && dragTarget.qubit === qubitIdx && dragTarget.slotIdx === slotIdx
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 0, position: 'relative', minHeight: ROW_H }}>
       {/* Qubit label */}
@@ -226,7 +220,7 @@ function QubitWire({ qubitIdx, ops, activeStep, onDrop, onRemoveOp, isDragActive
 
         {/* Gate + drop zone flex row */}
         <div style={{ display: 'flex', alignItems: 'center', gap: INNER_G, zIndex: 1, flexWrap: 'nowrap' }}>
-          <DropSlot qubitIdx={qubitIdx} slotIdx={0} onDrop={onDrop} isDragActive={isDragActive} />
+          <DropSlot qubitIdx={qubitIdx} slotIdx={0} isOver={isOver(0)} isDragActive={isDragActive} />
 
           {ops.map((op, colIdx) => {
             const isTarget  = op.target === qubitIdx || op.target1 === qubitIdx || op.target2 === qubitIdx
@@ -254,7 +248,7 @@ function QubitWire({ qubitIdx, ops, activeStep, onDrop, onRemoveOp, isDragActive
                   )}
                 </div>
 
-                <DropSlot qubitIdx={qubitIdx} slotIdx={colIdx + 1} onDrop={onDrop} isDragActive={isDragActive} />
+                <DropSlot qubitIdx={qubitIdx} slotIdx={colIdx + 1} isOver={isOver(colIdx + 1)} isDragActive={isDragActive} />
               </div>
             )
           })}
@@ -310,29 +304,22 @@ function GateButton({ op, qubitIdx, isControl, isTarget, isActive, def, onRemove
   )
 }
 
-function DropSlot({ qubitIdx, slotIdx, onDrop, isDragActive }) {
-  const [over, setOver] = useState(false)
-
+function DropSlot({ qubitIdx, slotIdx, isOver, isDragActive }) {
   return (
     <div
-      onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setOver(true) }}
-      onDragLeave={() => setOver(false)}
-      onDrop={e => {
-        e.preventDefault()
-        const gateId = readDraggedGateId(e)
-        setOver(false)
-        if (gateId) onDrop(gateId, qubitIdx, slotIdx)
-      }}
+      data-mq-slot=""
+      data-mq-qubit={qubitIdx}
+      data-mq-slotidx={slotIdx}
       style={{
         width: isDragActive ? 48 : 20,
         height: 44, borderRadius: 9,
-        border: `2px dashed ${over ? 'var(--accent)' : isDragActive ? 'rgba(var(--accent-rgb),0.35)' : 'transparent'}`,
-        background: over ? 'rgba(var(--accent-rgb),0.12)' : isDragActive ? 'rgba(var(--accent-rgb),0.04)' : 'transparent',
+        border: `2px dashed ${isOver ? 'var(--accent)' : isDragActive ? 'rgba(var(--accent-rgb),0.35)' : 'transparent'}`,
+        background: isOver ? 'rgba(var(--accent-rgb),0.12)' : isDragActive ? 'rgba(var(--accent-rgb),0.04)' : 'transparent',
         transition: 'all 0.15s',
         display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
       }}
     >
-      {(over || isDragActive) && (
+      {(isOver || isDragActive) && (
         <span style={{ fontSize: 14, color: 'var(--accent)', pointerEvents: 'none' }}>+</span>
       )}
     </div>
@@ -448,7 +435,9 @@ export default function MultiQubitSimulator({ simulation }) {
   const [numQubits, setNumQubits] = useState(2)
   const [ops, setOps] = useState([])
   const [isDragActive, setIsDragActive] = useState(false)
+  const [drag, setDrag] = useState(null) // { gateId, x, y, target } while pointer-dragging
   const [pendingDrop, setPendingDrop] = useState(null)
+  const suppressClickRef = useRef(false)
 
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
@@ -513,7 +502,43 @@ export default function MultiQubitSimulator({ simulation }) {
     setIsDragActive(false)
   }
 
+  // Pointer-based drag (mouse + touch). Arms on pointerdown; only becomes a real
+  // drag once the pointer moves past a small threshold, so a plain tap still
+  // fires the tile's onClick (click-to-add). Works where HTML5 DnD can't (touch).
+  function startGrab(gateId, e) {
+    if (ops.length >= MAX_GATES) return
+    const startX = e.clientX
+    const startY = e.clientY
+    let armed = false
+
+    const move = ev => {
+      if (!armed) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return
+        armed = true
+        setIsDragActive(true)
+      }
+      setDrag({ gateId, x: ev.clientX, y: ev.clientY, target: hitSlot(ev.clientX, ev.clientY) })
+    }
+    const up = ev => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      if (armed) {
+        const t = hitSlot(ev.clientX, ev.clientY)
+        suppressClickRef.current = true // swallow the trailing click so we don't also add to q0
+        setTimeout(() => { suppressClickRef.current = false }, 0)
+        if (t) handleWireDrop(gateId, t.qubit, t.slotIdx)
+      }
+      setDrag(null)
+      setIsDragActive(false)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
+
   function handlePaletteClick(gateId) {
+    if (suppressClickRef.current) return // a drag just completed
     const def = GATE_DEFS[gateId]
     if (!def || ops.length >= MAX_GATES) return
     if (def.type === 'single') {
@@ -626,12 +651,7 @@ export default function MultiQubitSimulator({ simulation }) {
       </div>
 
       {/* ── Gate palette ── */}
-      <div
-        className="soft-panel"
-        style={{ padding: '16px 20px' }}
-        onDragStart={() => setIsDragActive(true)}
-        onDragEnd={() => setIsDragActive(false)}
-      >
+      <div className="soft-panel" style={{ padding: '16px 20px' }}>
         {singleGates.length > 0 && (
           <>
             <p style={labelStyle}>Single-qubit gates — click to add to q0, or drag onto a wire</p>
@@ -641,7 +661,7 @@ export default function MultiQubitSimulator({ simulation }) {
                   key={g}
                   gateId={g}
                   disabled={ops.length >= MAX_GATES}
-                  onDragStart={() => setIsDragActive(true)}
+                  onGrab={startGrab}
                   onClick={handlePaletteClick}
                 />
               ))}
@@ -658,7 +678,7 @@ export default function MultiQubitSimulator({ simulation }) {
                   key={g}
                   gateId={g}
                   disabled={ops.length >= MAX_GATES || numQubits < 2}
-                  onDragStart={() => setIsDragActive(true)}
+                  onGrab={startGrab}
                   onClick={handlePaletteClick}
                 />
               ))}
@@ -714,9 +734,9 @@ export default function MultiQubitSimulator({ simulation }) {
                 qubitIdx={qi}
                 ops={ops}
                 activeStep={activeStep}
-                onDrop={handleWireDrop}
                 onRemoveOp={removeOp}
                 isDragActive={isDragActive}
+                dragTarget={drag?.target}
               />
               {/* Multi-gate config popup */}
               {pendingDrop && pendingDrop.qubitIdx === qi && (
@@ -810,6 +830,27 @@ export default function MultiQubitSimulator({ simulation }) {
             </div>
           )}
         </div>
+      )}
+
+      {/* ── Floating drag ghost (follows the pointer; mouse + touch) ── */}
+      {drag && GATE_DEFS[drag.gateId] && createPortal(
+        <div
+          style={{
+            position: 'fixed', left: drag.x, top: drag.y, transform: 'translate(-50%, -50%)',
+            zIndex: 999, pointerEvents: 'none',
+            width: 48, height: 48, borderRadius: 11,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: 'monospace', fontWeight: 900,
+            fontSize: GATE_DEFS[drag.gateId].label.length > 2 ? 13 : 18,
+            background: GATE_DEFS[drag.gateId].color.bg,
+            border: `2px solid ${GATE_DEFS[drag.gateId].color.border}`,
+            color: GATE_DEFS[drag.gateId].color.text,
+            opacity: 0.92, boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+          }}
+        >
+          {GATE_DEFS[drag.gateId].label}
+        </div>,
+        document.body,
       )}
     </div>
   )

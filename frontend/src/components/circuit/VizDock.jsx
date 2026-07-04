@@ -6,17 +6,18 @@ import QSphere from './QSphere.jsx'
 import StatevectorPanel from './StatevectorPanel.jsx'
 import CodePanel from './CodePanel.jsx'
 import { SECTION } from './sectionStyle.js'
+import { Tabs } from '../ui'
 
 function Panel({ title, subtitle, accent, toolbar, children, className = '' }) {
   return (
     <div className={`soft-panel p-5 md:p-6 flex flex-col ${className}`}>
-      <div className="mb-3 shrink-0">
+      <div className="shrink-0">
         <h3 className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: accent }}>{title}</h3>
         {subtitle && <p className="text-sm text-text-muted mt-1">{subtitle}</p>}
-        {toolbar && <div className="mt-2">{toolbar}</div>}
+        {toolbar && <div className="mt-3">{toolbar}</div>}
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 flex flex-col mt-4">
         {children}
       </div>
     </div>
@@ -32,32 +33,19 @@ function blochInfo(v) {
   }
 }
 
-// Qubit selector tab. Module-scoped so it isn't recreated each render.
-function Tab({ active, onClick, children }) {
-  return (
-    <button
-      onClick={onClick}
-      className="text-[15px] font-bold px-5 py-2.5 rounded-xl transition-all hover:brightness-110"
-      style={active
-        ? { background: SECTION.viz.soft, color: SECTION.viz.accent, boxShadow: `inset 0 0 0 1px ${SECTION.viz.ring}` }
-        : { color: 'var(--text-secondary)' }}
-    >
-      {children}
-    </button>
-  )
-}
-
 function BlochNavigator({ circuit, reducedStates }) {
   const n = circuit.numQubits
   const [sel, setSel] = useState(0)
 
+  const blochTabs = [
+    ...Array.from({ length: n }, (_, q) => ({ key: q, label: `Q${q}` })),
+    { key: 'all', label: 'All' },
+  ]
+
   return (
     <div className="flex flex-col h-full">
-      <div className="flex flex-wrap items-center gap-6 mb-4 self-start">
-        {Array.from({ length: n }).map((_, q) => (
-          <Tab key={q} active={sel === q} onClick={() => setSel(q)}>Q{q}</Tab>
-        ))}
-        <Tab active={sel === 'all'} onClick={() => setSel('all')}>All</Tab>
+      <div className="mb-4 self-start">
+        <Tabs tabs={blochTabs} value={sel} onChange={setSel} accent={SECTION.viz} />
       </div>
 
       {sel === 'all' ? (
@@ -69,7 +57,8 @@ function BlochNavigator({ circuit, reducedStates }) {
             return (
               <div
                 key={q}
-                className="p-4 border border-border/70 rounded-2xl bg-[#141210] flex flex-col items-center"
+                className="p-4 border border-border/70 rounded-2xl flex flex-col items-center"
+                style={{ background: 'var(--surface-canvas)' }}
               >
                 <div className="flex items-center justify-between w-full mb-1">
                   <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">
@@ -132,22 +121,6 @@ function BlochNavigator({ circuit, reducedStates }) {
   )
 }
 
-// Top-level visualization tab. Coloured with the blue "Visualizations" accent.
-function VizTab({ active, onClick, icon: Icon, children, accent }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex items-center gap-2 text-[15px] font-bold px-5 py-2.5 rounded-xl transition-all hover:brightness-110"
-      style={active
-        ? { background: SECTION.viz.soft, color: accent, boxShadow: `inset 0 0 0 1px ${SECTION.viz.ring}` }
-        : { color: 'var(--text-secondary)' }}
-    >
-      <Icon size={17} />
-      {children}
-    </button>
-  )
-}
-
 export default function VizDock({ circuit, sim, onExport }) {
   const isMulti = circuit.numQubits > 1
   const vizAccent = SECTION.viz.accent
@@ -178,15 +151,7 @@ export default function VizDock({ circuit, sim, onExport }) {
         title="Visualizations"
         subtitle={subtitle}
         accent={vizAccent}
-        toolbar={
-          <div className="inline-flex flex-wrap items-center gap-14">
-            {TABS.map(t => (
-              <VizTab key={t.key} active={tab === t.key} onClick={() => setPref(t.key)} icon={t.icon} accent={vizAccent}>
-                {t.label}
-              </VizTab>
-            ))}
-          </div>
-        }
+        toolbar={<Tabs tabs={TABS} value={tab} onChange={setPref} accent={SECTION.viz} />}
         className="h-[440px]"
       >
         <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
