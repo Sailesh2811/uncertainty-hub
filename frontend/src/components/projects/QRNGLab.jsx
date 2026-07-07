@@ -1,28 +1,48 @@
 import { useMemo, useState } from 'react'
-import { Dices, Zap, RotateCcw, Plus, Minus } from 'lucide-react'
+import {
+  Dices, Zap, RotateCcw, Plus, Minus, Award, Target,
+  Gauge, Activity, BarChart3, ShieldCheck, AlertTriangle, CheckCircle2,
+} from 'lucide-react'
 
 // Interactive "instrument" for the Quantum Random Number Generator project.
 //
-// Students perform the experiment by hand: toggle a Hadamard on each qubit,
-// pick how many shots to take, then measure. With a Hadamard the qubit is a
-// 50/50 superposition; without one it stays |0> and biases the outcomes, which
-// is exactly what the histogram reveals.
+// Students act as hardware engineers commissioning a real QRNG. They wire up a
+// qubit register (a Hadamard on a qubit makes it a 50/50 source; a bare qubit
+// stays |0> and contributes no randomness), dial in a *hardware bias* fault
+// that skews the detector, pick a shot budget, then measure. The lab then runs
+// the same certification a real QRNG must pass — per-bit balance, min-entropy,
+// a chi-square uniformity test, and outcome coverage — and grades the result
+// FAIL / BRONZE / SILVER / GOLD. Nothing is fixed: the grade is computed from
+// the student's own choices and measured data, so a lazy or biased build fails.
 
 const MIN_QUBITS = 1
 const MAX_QUBITS = 5
+const MAX_BIAS = 0.4 // strongest detector skew the student can dial in
 
-// One physical sample: every qubit with a Hadamard collapses to a random bit,
-// every bare qubit reads 0. We read qubit 0 as the most-significant bit.
-function sampleOnce(hadamards) {
-  return hadamards.map((h) => (h ? (Math.random() < 0.5 ? 0 : 1) : 0))
+// One physical sample. A superposed qubit reads 1 with probability (0.5 - bias)
+// — a perfect detector (bias 0) is a fair coin; a biased one drifts toward 0.
+// A bare qubit always reads 0.
+function sampleOnce(hadamards, bias) {
+  const p1 = 0.5 - bias
+  return hadamards.map((h) => (h ? (Math.random() < p1 ? 1 : 0) : 0))
 }
 
+// We read qubit 0 as the most-significant bit.
 function bitsToValue(bits) {
   return bits.reduce((acc, bit) => acc * 2 + bit, 0)
 }
 
+// A grade badge's visual + copy, keyed by tier.
+const GRADES = {
+  gold: { label: 'GOLD', tone: 'gold', blurb: 'Certified. This generator is production-grade.' },
+  silver: { label: 'SILVER', tone: 'silver', blurb: 'Solid randomness — tighten it up for gold.' },
+  bronze: { label: 'BRONZE', tone: 'bronze', blurb: 'Works, but a real audit would flag it.' },
+  fail: { label: 'NOT CERTIFIED', tone: 'fail', blurb: 'This would be rejected as a randomness source.' },
+}
+
 export default function QRNGLab() {
   const [hadamards, setHadamards] = useState([true, true, true])
+  const [bias, setBias] = useState(0)
   const [shots, setShots] = useState(512)
   const [counts, setCounts] = useState(null) // { [value]: n }
   const [stream, setStream] = useState([])
@@ -32,23 +52,100 @@ export default function QRNGLab() {
   const n = hadamards.length
   const outcomes = 1 << n // 2^n
   const activeCount = hadamards.filter(Boolean).length
+  const p1 = 0.5 - bias
 
-  const stats = useMemo(() => {
+  // Full certification report, computed from the *measured* data — so sampling
+  // noise from too few shots shows up honestly, exactly like real hardware.
+  const report = useMemo(() => {
     if (!counts) return null
     const total = Object.values(counts).reduce((a, b) => a + b, 0)
     if (!total) return null
-    const expected = total / outcomes
-    let maxDev = 0
-    for (let v = 0; v < outcomes; v++) {
-      const dev = Math.abs((counts[v] || 0) - expected)
-      if (dev > maxDev) maxDev = dev
-    }
-    // Reachable outcomes: only qubits in superposition vary, so the number of
-    // distinct values you can ever see is 2^(active qubits).
+
+    // Which outcomes are physically reachable: inactive qubits are pinned to 0.
     const reachable = 1 << activeCount
-    const maxDevPct = expected ? (maxDev / expected) * 100 : 0
-    return { total, expected, maxDevPct, reachable }
-  }, [counts, outcomes, activeCount])
+    const isReachable = (v) => {
+      for (let i = 0; i < n; i++) {
+        if (!hadamards[i] && ((v >> (n - 1 - i)) & 1)) return false
+      }
+      return true
+    }
+
+    // Per-qubit P(1) straight from the shot tally.
+    const ones = Array(n).fill(0)
+    for (const [v, c] of Object.entries(counts)) {
+      const val = Number(v)
+      for (let i = 0; i < n; i++) if ((val >> (n - 1 - i)) & 1) ones[i] += c
+    }
+    const perBit = ones.map((o) => o / total)
+
+    // Min-entropy per qubit: H_inf = -log2(max(p0, p1)). A perfect fair qubit
+    // gives 1 bit; a pinned or biased one gives less. This is the metric real
+    // QRNG certifications (NIST SP 800-90B) actually report.
+    let minEntropy = 0
+    let worstBalance = 0
+    hadamards.forEach((h, i) => {
+      if (!h) return
+      const p = perBit[i]
+      const pmax = Math.max(p, 1 - p, 1e-9)
+      minEntropy += -Math.log2(pmax)
+      worstBalance = Math.max(worstBalance, Math.abs(p - 0.5))
+    })
+    const entropyPerQubit = activeCount ? minEntropy / activeCount : 0
+
+    // Chi-square uniformity over the reachable outcomes.
+    const expected = total / reachable
+    let chi = 0
+    for (let v = 0; v < outcomes; v++) {
+      if (!isReachable(v)) continue
+      const obs = counts[v] || 0
+      chi += ((obs - expected) ** 2) / expected
+    }
+    const df = reachable - 1
+    const reducedChi = df > 0 ? chi / df : 0
+    // A meaningful test needs a reasonable shot budget per bin.
+    const enoughShots = total >= 10 * reachable
+    const uniform = df === 0 ? true : enoughShots && reducedChi < 1.6
+
+    const coverage = n ? activeCount / n : 0
+    const distinctSeen = Object.values(counts).filter((c) => c > 0).length
+
+    // Grade — depends entirely on the student's build + data.
+    let tier
+    if (activeCount === 0) tier = 'fail'
+    else if (coverage === 1 && entropyPerQubit >= 0.97 && uniform && total >= 20 * reachable) tier = 'gold'
+    else if (coverage === 1 && entropyPerQubit >= 0.9) tier = 'silver'
+    else if (coverage >= 0.5 && entropyPerQubit >= 0.7) tier = 'bronze'
+    else tier = 'fail'
+
+    // Actionable checklist toward the next tier.
+    const checks = [
+      {
+        ok: coverage === 1,
+        label: coverage === 1
+          ? `Full coverage — all ${n} qubits generating`
+          : `Turn on every Hadamard (${activeCount}/${n} active) for full coverage`,
+      },
+      {
+        ok: entropyPerQubit >= 0.97,
+        label: entropyPerQubit >= 0.97
+          ? `High entropy — ${entropyPerQubit.toFixed(3)} bits per qubit`
+          : `Lower the hardware bias to raise entropy (now ${entropyPerQubit.toFixed(2)} bits/qubit)`,
+      },
+      {
+        ok: uniform,
+        label: uniform
+          ? `Passes uniformity — reduced χ² = ${reducedChi.toFixed(2)}`
+          : !enoughShots
+            ? `Take more shots for a valid uniformity test (need ≥ ${10 * reachable})`
+            : `Distribution not flat yet — reduced χ² = ${reducedChi.toFixed(2)} (want < 1.6)`,
+      },
+    ]
+
+    return {
+      total, reachable, perBit, minEntropy, entropyPerQubit, worstBalance,
+      reducedChi, uniform, enoughShots, coverage, distinctSeen, tier, checks, expected,
+    }
+  }, [counts, hadamards, n, outcomes, activeCount])
 
   function toggleHadamard(i) {
     setHadamards((prev) => prev.map((h, idx) => (idx === i ? !h : h)))
@@ -72,7 +169,7 @@ export default function QRNGLab() {
   }
 
   function measureOnce() {
-    const bits = sampleOnce(hadamards)
+    const bits = sampleOnce(hadamards, bias)
     const value = bitsToValue(bits)
     setLastShot(bits)
     setCounts((prev) => ({ ...(prev || {}), [value]: ((prev && prev[value]) || 0) + 1 }))
@@ -86,7 +183,7 @@ export default function QRNGLab() {
       const tally = {}
       const recent = []
       for (let s = 0; s < shots; s++) {
-        const v = bitsToValue(sampleOnce(hadamards))
+        const v = bitsToValue(sampleOnce(hadamards, bias))
         tally[v] = (tally[v] || 0) + 1
         if (recent.length < 28) recent.push(v)
       }
@@ -98,14 +195,33 @@ export default function QRNGLab() {
   }
 
   const maxCount = counts ? Math.max(1, ...Object.values(counts)) : 1
+  const grade = report ? GRADES[report.tier] : null
 
   return (
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
-        Build your generator: switch a <strong>Hadamard (H)</strong> on to put that qubit into a
-        50/50 superposition, or leave it as <code>|0&gt;</code>. Then measure to harvest random
-        numbers. Turn a Hadamard <em>off</em> and watch the distribution lose its randomness.
+        You are commissioning a real <strong>Quantum Random Number Generator</strong>. Wire up the
+        register, dial the <strong>hardware bias</strong>, choose a shot budget, then measure — the
+        lab runs the same <strong>certification</strong> a real QRNG must pass. Your grade depends on
+        the build you ship.
       </p>
+
+      {/* Mission */}
+      <div className="qrng-mission">
+        <span className="qrng-mission-icon"><Target size={16} /></span>
+        <div className="qrng-mission-body">
+          <span className="qrng-mission-label">Mission</span>
+          <span className="qrng-mission-text">
+            Ship a generator that earns <strong>GOLD</strong> certification: full coverage,
+            ≥ 0.97 bits of entropy per qubit, and a passing uniformity test.
+          </span>
+        </div>
+        {grade && (
+          <span className={`qrng-grade-pill is-${grade.tone}`}>
+            <Award size={14} /> {grade.label}
+          </span>
+        )}
+      </div>
 
       {/* Qubit register */}
       <div className="qrng-register">
@@ -137,7 +253,9 @@ export default function QRNGLab() {
             </button>
             <span className="qrng-wire" aria-hidden="true" />
             <span className="qrng-lane-state">
-              {h ? '(|0⟩+|1⟩)/√2' : '|0⟩'}
+              {h
+                ? bias > 0 ? `P(1) = ${p1.toFixed(2)}` : '(|0⟩+|1⟩)/√2'
+                : '|0⟩'}
             </span>
             {lastShot && (
               <span className={`qrng-lane-readout${lastShot[i] ? ' is-one' : ''}`}>
@@ -159,6 +277,20 @@ export default function QRNGLab() {
             step="32"
             value={shots}
             onChange={(e) => setShots(Number(e.target.value))}
+          />
+        </label>
+        <label className="qrng-shots">
+          <span className={bias > 0 ? 'qrng-bias-hot' : undefined}>
+            Hardware bias: <strong>{(bias * 100).toFixed(0)}%</strong>
+            {bias > 0 && <> · detector drifts to 0</>}
+          </span>
+          <input
+            type="range"
+            min="0"
+            max={MAX_BIAS}
+            step="0.02"
+            value={bias}
+            onChange={(e) => { setBias(Number(e.target.value)); clearResults() }}
           />
         </label>
         <div className="qrng-control-btns">
@@ -187,22 +319,62 @@ export default function QRNGLab() {
         </div>
       )}
 
+      {/* Certification report */}
+      {report && grade && (
+        <div className={`qrng-report is-${grade.tone}`}>
+          <div className="qrng-report-head">
+            <div className={`qrng-grade-badge is-${grade.tone}`}>
+              {grade.tone === 'fail' ? <AlertTriangle size={18} /> : <ShieldCheck size={18} />}
+              <div>
+                <span className="qrng-grade-title">{grade.label}</span>
+                <span className="qrng-grade-blurb">{grade.blurb}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="qrng-metrics">
+            <div className="qrng-metric">
+              <span className="qrng-metric-icon"><Activity size={15} /></span>
+              <span className="qrng-metric-value">{report.entropyPerQubit.toFixed(3)}</span>
+              <span className="qrng-metric-label">bits entropy / qubit</span>
+              <span className="qrng-metric-sub">min-entropy H∞ (ideal 1.000)</span>
+            </div>
+            <div className="qrng-metric">
+              <span className="qrng-metric-icon"><Gauge size={15} /></span>
+              <span className="qrng-metric-value">{(report.worstBalance * 100).toFixed(1)}%</span>
+              <span className="qrng-metric-label">worst bias</span>
+              <span className="qrng-metric-sub">|P(1) − 0.5| across qubits</span>
+            </div>
+            <div className="qrng-metric">
+              <span className="qrng-metric-icon"><BarChart3 size={15} /></span>
+              <span className="qrng-metric-value">{report.reducedChi.toFixed(2)}</span>
+              <span className="qrng-metric-label">reduced χ²</span>
+              <span className="qrng-metric-sub">{report.uniform ? 'uniform (want < 1.6)' : 'not flat yet'}</span>
+            </div>
+            <div className="qrng-metric">
+              <span className="qrng-metric-icon"><Target size={15} /></span>
+              <span className="qrng-metric-value">{report.distinctSeen}/{report.reachable}</span>
+              <span className="qrng-metric-label">values covered</span>
+              <span className="qrng-metric-sub">{report.total} total shots</span>
+            </div>
+          </div>
+
+          <ul className="qrng-checklist">
+            {report.checks.map((c, i) => (
+              <li key={i} className={`qrng-check${c.ok ? ' is-ok' : ''}`}>
+                {c.ok ? <CheckCircle2 size={15} /> : <AlertTriangle size={15} />}
+                <span>{c.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Histogram */}
       {counts && (
         <div className="qrng-histogram">
           <div className="qrng-hist-head">
             <span className="qrng-stream-label">Distribution over {outcomes} outcomes</span>
-            {stats && (
-              <span className={`qrng-uniformity${stats.maxDevPct < 18 ? ' is-good' : ' is-biased'}`}>
-                {activeCount === 0
-                  ? 'No randomness, always 0'
-                  : stats.reachable < outcomes
-                    ? `Biased · only ${stats.reachable} of ${outcomes} values reachable`
-                    : stats.maxDevPct < 18
-                      ? `Looks uniform · max deviation ${stats.maxDevPct.toFixed(0)}%`
-                      : `Add shots to smooth out · max deviation ${stats.maxDevPct.toFixed(0)}%`}
-              </span>
-            )}
           </div>
           <div className="qrng-bars" style={{ '--_bars': outcomes }}>
             {Array.from({ length: outcomes }, (_, v) => {
@@ -222,7 +394,7 @@ export default function QRNGLab() {
       )}
 
       {!counts && (
-        <p className="qrng-empty">Press <strong>Measure</strong> to run the experiment and harvest your first quantum random numbers.</p>
+        <p className="qrng-empty">Press <strong>Measure</strong> to run the experiment and put your generator through certification.</p>
       )}
     </div>
   )

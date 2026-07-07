@@ -8423,6 +8423,198 @@ h6,
   border-radius: 10px;
 }
 
+/* ---- QRNG mission banner ---- */
+.qrng-mission {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--_level-color) 30%, var(--border));
+  background: color-mix(in srgb, var(--_level-color) 7%, var(--bg-card));
+}
+
+.qrng-mission-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: var(--_level-color);
+  background: color-mix(in srgb, var(--_level-color) 14%, transparent);
+}
+
+.qrng-mission-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.qrng-mission-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--_level-color);
+}
+
+.qrng-mission-text {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.qrng-grade-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Grade tones — shared by pill, badge, report frame */
+.qrng-grade-pill.is-gold, .qrng-report.is-gold { --_grade: #f5b301; }
+.qrng-grade-pill.is-silver, .qrng-report.is-silver { --_grade: #9aa7b4; }
+.qrng-grade-pill.is-bronze, .qrng-report.is-bronze { --_grade: #cd7f32; }
+.qrng-grade-pill.is-fail, .qrng-report.is-fail { --_grade: #ef4444; }
+
+.qrng-grade-pill.is-gold,
+.qrng-grade-pill.is-silver,
+.qrng-grade-pill.is-bronze,
+.qrng-grade-pill.is-fail {
+  color: var(--_grade);
+  background: color-mix(in srgb, var(--_grade) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--_grade) 40%, transparent);
+}
+
+/* ---- QRNG bias control ---- */
+.qrng-bias-hot {
+  color: #f59e0b;
+}
+
+.qrng-shots input[type="range"] {
+  cursor: pointer;
+}
+
+/* ---- QRNG certification report ---- */
+.qrng-report {
+  padding: var(--space-md);
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--_grade) 35%, var(--border));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--_grade) 7%, transparent), transparent 60%),
+    var(--bg-card);
+}
+
+.qrng-report-head {
+  margin-bottom: var(--space-md);
+}
+
+.qrng-grade-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--_grade);
+}
+
+.qrng-grade-badge > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.qrng-grade-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.qrng-grade-blurb {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.qrng-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: var(--space-md);
+}
+
+.qrng-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.qrng-metric-icon {
+  color: var(--_level-color);
+  margin-bottom: 2px;
+}
+
+.qrng-metric-value {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.qrng-metric-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.qrng-metric-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.qrng-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.qrng-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.8rem;
+  color: #f59e0b;
+}
+
+.qrng-check svg {
+  flex-shrink: 0;
+}
+
+.qrng-check.is-ok {
+  color: var(--success, #22c55e);
+}
+
+.qrng-check span {
+  color: var(--text-secondary);
+}
+
 /* ===== Bell / entanglement lab ===== */
 .bell-gate-row {
   display: flex;

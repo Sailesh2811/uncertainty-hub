@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
 import {
   ArrowRight, Cpu, Layers, BookOpen, Globe, CircuitBoard, Terminal,
-  FlaskConical, NotebookPen, Atom, Sparkles, MousePointer2, Boxes,
+  FlaskConical, NotebookPen, Atom, Sparkles, Boxes,
 } from 'lucide-react'
 import Section from '../components/Section'
 import QuantumComputer3D from '../components/QuantumComputer3D'
@@ -267,9 +267,6 @@ export default function About() {
         >
           <div className="about-hero-glow" aria-hidden="true" />
           <QuantumComputer3D />
-          <span className="about-hero-caption">
-            <MousePointer2 size={12} /> Drag the dilution refrigerator to orbit
-          </span>
         </Motion.div>
       </div>
 
