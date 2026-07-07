@@ -2,16 +2,16 @@
 Saved code snippets endpoints for the compiler.
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 from typing import Optional
 from app.db import supabase
+from app.auth import get_authenticated_user
 
 router = APIRouter()
 
 
 class SaveCodeRequest(BaseModel):
-    user_email: str
     title: str
     code: str
 
@@ -22,22 +22,24 @@ class UpdateCodeRequest(BaseModel):
 
 
 @router.post("/code/save")
-async def save_code(req: SaveCodeRequest):
-    """Save a new code snippet."""
+async def save_code(request: Request, req: SaveCodeRequest):
+    """Save a new code snippet for the authenticated user."""
+    user = await get_authenticated_user(request)
     result = supabase.table("saved_code").insert({
-        "user_email": req.user_email,
+        "user_email": user.email,
         "title": req.title,
         "code": req.code,
     }).execute()
     return {"status": "ok", "id": result.data[0]["id"] if result.data else None}
 
 
-@router.get("/code/{user_email}")
-async def get_saved_code(user_email: str):
-    """Get all saved snippets for a user."""
+@router.get("/code")
+async def get_saved_code(request: Request):
+    """Get all saved snippets for the authenticated user."""
+    user = await get_authenticated_user(request)
     result = supabase.table("saved_code") \
         .select("id, title, code, created_at, updated_at") \
-        .eq("user_email", user_email) \
+        .eq("user_email", user.email) \
         .order("updated_at", desc=True) \
         .execute()
     return {"snippets": result.data}

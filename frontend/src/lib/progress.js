@@ -4,6 +4,7 @@
  */
 
 import axios from 'axios'
+import { supabase } from './auth.js'
 
 const STORAGE_KEY = 'qlearn-progress'
 
@@ -42,19 +43,23 @@ export function getVisitedLessons() {
 // ── Database API (when signed in) ──
 
 /** Mark lesson in database */
+async function authHeaders() {
+  const { data: { session } } = await supabase.auth.getSession()
+  return session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}
+}
+
 export async function markLessonDB(userEmail, lessonId) {
   try {
     await axios.post('/api/progress/mark', {
-      user_email: userEmail,
       lesson_id: lessonId,
-    })
+    }, { headers: await authHeaders() })
   } catch { /* silent — localStorage is the fallback */ }
 }
 
 /** Get progress from database */
 export async function getProgressDB(userEmail) {
   try {
-    const res = await axios.get(`/api/progress/${encodeURIComponent(userEmail)}`)
+    const res = await axios.get('/api/progress', { headers: await authHeaders() })
     return new Set(res.data.lessons.map(l => l.lesson_id))
   } catch {
     return getVisitedLessons()
@@ -65,18 +70,17 @@ export async function getProgressDB(userEmail) {
 export async function submitQuizDB(userEmail, lessonId, score, total) {
   try {
     await axios.post('/api/quiz/submit', {
-      user_email: userEmail,
       lesson_id: lessonId,
       score,
       total,
-    })
+    }, { headers: await authHeaders() })
   } catch (err) { console.warn('[progress] quiz sync failed:', err?.message) }
 }
 
 /** Get quiz scores from database */
 export async function getQuizScoresDB(userEmail) {
   try {
-    const res = await axios.get(`/api/quiz/${encodeURIComponent(userEmail)}`)
+    const res = await axios.get('/api/quiz', { headers: await authHeaders() })
     return res.data.scores
   } catch {
     return []

@@ -2,50 +2,52 @@
 Lesson progress and quiz scores endpoints.
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 from app.db import supabase
+from app.auth import get_authenticated_user
 
 router = APIRouter()
 
 
 class ProgressRequest(BaseModel):
-    user_email: str
     lesson_id: str
 
 
 class QuizScoreRequest(BaseModel):
-    user_email: str
     lesson_id: str
     score: int
     total: int
 
 
 @router.post("/progress/mark")
-async def mark_lesson(req: ProgressRequest):
-    """Mark a lesson as completed for a user."""
+async def mark_lesson(request: Request, req: ProgressRequest):
+    """Mark a lesson as completed for the authenticated user."""
+    user = await get_authenticated_user(request)
     result = supabase.table("lesson_progress").upsert({
-        "user_email": req.user_email,
+        "user_email": user.email,
         "lesson_id": req.lesson_id,
     }, on_conflict="user_email,lesson_id").execute()
     return {"status": "ok"}
 
 
-@router.get("/progress/{user_email}")
-async def get_progress(user_email: str):
-    """Get all completed lessons for a user."""
+@router.get("/progress")
+async def get_progress(request: Request):
+    """Get all completed lessons for the authenticated user."""
+    user = await get_authenticated_user(request)
     result = supabase.table("lesson_progress") \
         .select("lesson_id, completed_at") \
-        .eq("user_email", user_email) \
+        .eq("user_email", user.email) \
         .execute()
     return {"lessons": result.data}
 
 
 @router.post("/quiz/submit")
-async def submit_quiz(req: QuizScoreRequest):
-    """Save a quiz score."""
+async def submit_quiz(request: Request, req: QuizScoreRequest):
+    """Save a quiz score for the authenticated user."""
+    user = await get_authenticated_user(request)
     result = supabase.table("quiz_scores").insert({
-        "user_email": req.user_email,
+        "user_email": user.email,
         "lesson_id": req.lesson_id,
         "score": req.score,
         "total": req.total,
@@ -53,12 +55,13 @@ async def submit_quiz(req: QuizScoreRequest):
     return {"status": "ok"}
 
 
-@router.get("/quiz/{user_email}")
-async def get_quiz_scores(user_email: str):
-    """Get all quiz scores for a user."""
+@router.get("/quiz")
+async def get_quiz_scores(request: Request):
+    """Get all quiz scores for the authenticated user."""
+    user = await get_authenticated_user(request)
     result = supabase.table("quiz_scores") \
         .select("lesson_id, score, total, submitted_at") \
-        .eq("user_email", user_email) \
+        .eq("user_email", user.email) \
         .order("submitted_at", desc=True) \
         .execute()
     return {"scores": result.data}
