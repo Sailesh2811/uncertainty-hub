@@ -48,7 +48,7 @@ async function authHeaders() {
   return session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}
 }
 
-export async function markLessonDB(userEmail, lessonId) {
+export async function markLessonDB(_userEmail, lessonId) {
   try {
     await axios.post('/api/progress/mark', {
       lesson_id: lessonId,
@@ -57,7 +57,7 @@ export async function markLessonDB(userEmail, lessonId) {
 }
 
 /** Get progress from database */
-export async function getProgressDB(userEmail) {
+export async function getProgressDB(_userEmail) {
   try {
     const res = await axios.get('/api/progress', { headers: await authHeaders() })
     return new Set(res.data.lessons.map(l => l.lesson_id))
@@ -67,7 +67,7 @@ export async function getProgressDB(userEmail) {
 }
 
 /** Submit quiz score to database */
-export async function submitQuizDB(userEmail, lessonId, score, total) {
+export async function submitQuizDB(_userEmail, lessonId, score, total) {
   try {
     await axios.post('/api/quiz/submit', {
       lesson_id: lessonId,
@@ -78,7 +78,7 @@ export async function submitQuizDB(userEmail, lessonId, score, total) {
 }
 
 /** Get quiz scores from database */
-export async function getQuizScoresDB(userEmail) {
+export async function getQuizScoresDB(_userEmail) {
   try {
     const res = await axios.get('/api/quiz', { headers: await authHeaders() })
     return res.data.scores

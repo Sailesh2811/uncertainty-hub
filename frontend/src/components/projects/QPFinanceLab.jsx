@@ -316,7 +316,6 @@ export default function QPFinanceLab() {
       {/* Risk/return frontier */}
       <FrontierChart
         active={active}
-        energies={energies}
         bestX={analysis.bestX}
         optX={analysis.optX}
         B={B}
@@ -415,7 +414,6 @@ export default function QPFinanceLab() {
         <div className="bell-amps">
           {analysis.top.map((x) => {
             const isOpt = Math.abs(energies[x] - energies[analysis.optX]) < 1e-9
-            const st = portfolioStats(x, active)
             const names = active.filter((_, a) => (x >> a) & 1).map((i) => MARKET[i].name).join(' ') || '∅'
             return (
               <div key={x} className="bell-amp-row">
@@ -444,7 +442,7 @@ export default function QPFinanceLab() {
 }
 
 // ---- risk/return scatter with the efficient frontier --------------------------
-function FrontierChart({ active, energies, bestX, optX, B }) {
+function FrontierChart({ active, bestX, optX, B }) {
   const n = active.length
   const dim = 1 << n
   const W = 620, H = 230, padL = 44, padB = 34, padT = 14

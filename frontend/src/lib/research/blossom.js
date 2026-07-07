@@ -228,7 +228,7 @@ export function maxWeightMatching(edges, maxcardinality = false) {
     while (blossomparent[t] !== b) t = blossomparent[t]
     if (t >= nvertex) augmentBlossom(t, v)
     const i0 = blossomchilds[b].indexOf(t)
-    let i = i0, j = i0
+    let j = i0
     let jstep, endptrick
     if (i0 & 1) { j -= blossomchilds[b].length; jstep = 1; endptrick = 0 }
     else { jstep = -1; endptrick = 1 }

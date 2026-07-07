@@ -1131,7 +1131,7 @@ for s in secrets:
     got = recover(s)
     print(f"secret {s}: recovered {got}  ok={got == s}  quantum_queries=1  classical_queries={len(s)}")
 `,
-        validate: ({ code, stdout, stderr }) => {
+        validate: ({ _code, stdout, stderr }) => {
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
           const oks = [...stdout.matchAll(/ok=(True|False)/g)].map((m) => m[1])
           if (oks.length < 2) return { pass: false, message: 'Loop over the secrets and print the result for each.' }
@@ -1280,7 +1280,7 @@ sent = sum(1 for instr in qc.data if instr.operation.name == "measure")
 print("Classical bits Alice will send to Bob:", sent)
 print("Gates:", [instr.operation.name for instr in qc.data])
 `,
-        validate: ({ code, stdout, stderr }) => {
+        validate: ({ code, _stdout, stderr }) => {
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
           if (!/\.cx\s*\(\s*0\s*,\s*1/.test(code) || !/\.h\s*\(\s*0/.test(code)) {
             return { pass: false, message: 'Rotate into the Bell basis: qc.cx(0, 1) then qc.h(0).' }
@@ -1677,7 +1677,7 @@ key_b = [b_results[i] for i in range(N) if a_bases[i] == b_bases[i]]
 errors = sum(x != y for x, y in zip(key_a, key_b))
 print(f"sifted {len(key_a)} bits, QBER = {errors/len(key_a)*100:.1f}%")
 `,
-        validate: ({ code, stdout, stderr }) => {
+        validate: ({ stdout, stderr }) => {
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
           const m = stdout.match(/QBER\s*=\s*([\d.]+)%/)
           if (!m) return { pass: false, message: 'Print the QBER after sifting.' }
@@ -1766,7 +1766,7 @@ plt.bar(["No Eve", "With Eve"], [clean, spied], color=["#2dd4bf", "#f87171"])
 plt.axhline(11, ls="--", color="gray", label="abort threshold ~11%")
 plt.ylabel("QBER (%)"); plt.legend(); plt.title("BB84 eavesdropper detection")
 `,
-        validate: ({ code, stdout, stderr, imageCount }) => {
+        validate: ({ code, _stdout, stderr, imageCount }) => {
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
           if (!/plt\.(bar|axhline)/.test(code)) return { pass: false, message: 'Bar-chart the two QBER values with matplotlib.' }
           if (!imageCount) return { pass: false, message: 'No chart was made. Make sure the plot runs.' }
@@ -3750,7 +3750,7 @@ plot_histogram(counts, title="Shor order-finding: measured phases")
     tag: 'Phase Estimation',
     title: 'Quantum Phase Estimation as a Building Block for Chemistry Energies',
     summary:
-      'Read a number hidden inside a quantum rotation. Every unitary U has eigenvalues of the form e^{2\\pi i\\varphi}, and Quantum Phase Estimation (QPE) writes that phase \\varphi into a register of counting qubits you can simply measure. You put t counting qubits in superposition, let controlled powers of U kick the phase back onto them, run an inverse QFT to turn that phase into a binary number, and measure. With t counting qubits you read \\varphi to t bits of precision. The punchline for chemistry: if U = e^{-iHt_0} then its eigenphase IS the energy, so QPE is the high-accuracy, fault-tolerant way to compute a molecule\’s ground-state energy \— the engine inside HHL and quantum-chemistry pipelines.',
+      'Read a number hidden inside a quantum rotation. Every unitary U has eigenvalues of the form e^{2\\pi i\\varphi}, and Quantum Phase Estimation (QPE) writes that phase \\varphi into a register of counting qubits you can simply measure. You put t counting qubits in superposition, let controlled powers of U kick the phase back onto them, run an inverse QFT to turn that phase into a binary number, and measure. With t counting qubits you read \\varphi to t bits of precision. The punchline for chemistry: if U = e^{-iHt_0} then its eigenphase IS the energy, so QPE is the high-accuracy, fault-tolerant way to compute a molecule’s ground-state energy — the engine inside HHL and quantum-chemistry pipelines.',
     estimate: '40 to 55 min',
     concepts: ['Eigenphase', 'Phase kickback', 'Controlled-U powers', 'Inverse QFT', 'Precision vs ancillas'],
     objectives: [
@@ -3763,12 +3763,12 @@ plot_histogram(counts, title="Shor order-finding: measured phases")
       {
         title: 'Phases hide in eigenvalues',
         body:
-          'A unitary U acting on its eigenstate |u\\rangle gives U|u\\rangle = e^{2\\pi i\\varphi}|u\\rangle. The phase \\varphi \\in [0,1) carries the information we want, but a global phase is invisible to a direct measurement. QPE\’s whole job is to move that hidden phase into a register you CAN measure.',
+          'A unitary U acting on its eigenstate |u\\rangle gives U|u\\rangle = e^{2\\pi i\\varphi}|u\\rangle. The phase \\varphi \\in [0,1) carries the information we want, but a global phase is invisible to a direct measurement. QPE’s whole job is to move that hidden phase into a register you CAN measure.',
       },
       {
         title: 'Kick the phase back',
         body:
-          'Put t counting qubits into superposition with Hadamards and prepare the target in |u\\rangle. A controlled-U applied with counting qubit j as control multiplies that branch by e^{2\\pi i\\varphi}. Using controlled-U^{2^{j}} on qubit j writes the phase 2^{j}\\varphi onto qubit j \— exactly the binary weights of \\varphi. This is phase kickback doing the heavy lifting.',
+          'Put t counting qubits into superposition with Hadamards and prepare the target in |u\\rangle. A controlled-U applied with counting qubit j as control multiplies that branch by e^{2\\pi i\\varphi}. Using controlled-U^{2^{j}} on qubit j writes the phase 2^{j}\\varphi onto qubit j — exactly the binary weights of \\varphi. This is phase kickback doing the heavy lifting.',
       },
       {
         title: 'Inverse QFT decodes it',
@@ -3778,7 +3778,7 @@ plot_histogram(counts, title="Shor order-finding: measured phases")
       {
         title: 'Precision, ancillas and energies',
         body:
-          'Each extra counting qubit halves the resolution 1/2^{t} and sharpens the peak. To get \\varphi to n bits with success probability 1-\\epsilon you need t = n + \\lceil\\log_2(2 + 1/2\\epsilon)\\rceil qubits. In chemistry we pick U = e^{-iHt_0}, so the eigenphase becomes the energy: E = -2\\pi\\varphi/t_0. More counting qubits means more digits of the molecular energy \— the fault-tolerant alternative to VQE.',
+          'Each extra counting qubit halves the resolution 1/2^{t} and sharpens the peak. To get \\varphi to n bits with success probability 1-\\epsilon you need t = n + \\lceil\\log_2(2 + 1/2\\epsilon)\\rceil qubits. In chemistry we pick U = e^{-iHt_0}, so the eigenphase becomes the energy: E = -2\\pi\\varphi/t_0. More counting qubits means more digits of the molecular energy — the fault-tolerant alternative to VQE.',
       },
     ],
     codeTrack: [

@@ -73,7 +73,6 @@ export default function QPELab() {
   const estEnergy = energyOfPhase(est, Eref)
   const phaseError = Math.min(Math.abs(phi - est), 1 - Math.abs(phi - est))
   const peakProb = dist[peak]
-  const shown = measured ?? peak
   const isExact = Math.abs(phi * N - Math.round(phi * N)) < 1e-9
 
   function clearTimers() {

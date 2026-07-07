@@ -121,8 +121,8 @@ export function correctionFromPairs(defects, pairs, L) {
 
 // residual = error XOR correction; logical error iff non-trivial homology
 export function logicalOutcome(eH, eV, cH, cV, L) {
-  const rH = Array.from({ length: L }, (_, r) => new Uint8Array(L))
-  const rV = Array.from({ length: L }, (_, r) => new Uint8Array(L))
+  const rH = Array.from({ length: L }, () => new Uint8Array(L))
+  const rV = Array.from({ length: L }, () => new Uint8Array(L))
   for (let r = 0; r < L; r++) {
     for (let c = 0; c < L; c++) {
       rH[r][c] = eH[r][c] ^ cH[r][c]

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft, Target, ListChecks, Lightbulb, ExternalLink, Atom,
@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import { getProjectWorkspace } from '../lib/projectWorkspaces.js'
 import { getResearchWorkspace } from '../lib/researchWorkspaces.js'
-import { getProjectLab } from '../components/projects/labRegistry.js'
+import { PROJECT_LABS } from '../components/projects/labRegistry.js'
 import GuidedCodeTrack from '../components/projects/GuidedCodeTrack.jsx'
 import ResearchWorkspace from './ResearchWorkspace.jsx'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
@@ -31,23 +31,16 @@ export default function ProjectWorkspace() {
   const { slug } = useParams()
   const research = getResearchWorkspace(slug)
   if (research) return <ResearchWorkspace data={research} />
-  return <ProjectWorkspaceInner />
+  return <ProjectWorkspaceInner key={slug} slug={slug} />
 }
 
-function ProjectWorkspaceInner() {
-  const { slug } = useParams()
+function ProjectWorkspaceInner({ slug }) {
   const project = getProjectWorkspace(slug)
-  const Lab = getProjectLab(slug)
+  const LabComponent = PROJECT_LABS[slug]
 
-  const [tab, setTab] = useState(Lab ? 'lab' : 'code')
+  const [tab, setTab] = useState(() => (LabComponent ? 'lab' : 'code'))
   const [doneSteps, setDoneSteps] = useState({})
   const [completed, setCompleted] = useState(false)
-
-  useEffect(() => {
-    setTab(Lab ? 'lab' : 'code')
-    setDoneSteps({})
-    setCompleted(false)
-  }, [slug, Lab])
 
   if (!project) return <NotFoundBrief />
 
@@ -155,7 +148,7 @@ function ProjectWorkspaceInner() {
         {/* Workbench (right) */}
         <div className="pw-workbench">
           <div className="pw-tabs" role="tablist">
-            {Lab && (
+            {LabComponent && (
               <button
                 role="tab"
                 aria-selected={tab === 'lab'}
@@ -179,7 +172,7 @@ function ProjectWorkspaceInner() {
           </div>
 
           <div className="pw-tabpanel">
-            {tab === 'lab' && Lab && <Lab />}
+            {tab === 'lab' && LabComponent && <LabComponent />}
             {tab === 'code' && (
               project.codeTrack
                 ? <GuidedCodeTrack steps={project.codeTrack} onComplete={() => setCompleted(true)} />

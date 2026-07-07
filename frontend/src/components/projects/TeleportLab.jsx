@@ -17,6 +17,30 @@ const CORRECTIONS = {
   '11': 'Z then X',
 }
 
+function StateBars({ label, p0, p1, accent }) {
+  return (
+    <div className="qrng-histogram" style={{ marginTop: 0 }}>
+      <div className="qrng-hist-head">
+        <span className="qrng-stream-label">{label}</span>
+      </div>
+      <div className="bell-amps">
+        {[['|0⟩', p0], ['|1⟩', p1]].map(([ket, p]) => (
+          <div key={ket} className="bell-amp-row">
+            <span className="bell-amp-ket">{ket}</span>
+            <span className="bell-amp-track">
+              <span
+                className="bell-amp-fill"
+                style={{ width: `${p * 100}%`, ...(accent ? { background: 'var(--accent-strong)' } : {}) }}
+              />
+            </span>
+            <span className="bell-amp-val">{(p * 100).toFixed(1)}%</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function TeleportLab() {
   const [theta, setTheta] = useState(70) // degrees
   const [bits, setBits] = useState(null) // [c0(q0), c1(q1)] random Bell outcome
@@ -39,30 +63,6 @@ export default function TeleportLab() {
   function reset() {
     setBits(null)
     setSent(false)
-  }
-
-  function StateBars({ label, p0, p1, accent }) {
-    return (
-      <div className="qrng-histogram" style={{ marginTop: 0 }}>
-        <div className="qrng-hist-head">
-          <span className="qrng-stream-label">{label}</span>
-        </div>
-        <div className="bell-amps">
-          {[['|0⟩', p0], ['|1⟩', p1]].map(([ket, p]) => (
-            <div key={ket} className="bell-amp-row">
-              <span className="bell-amp-ket">{ket}</span>
-              <span className="bell-amp-track">
-                <span
-                  className="bell-amp-fill"
-                  style={{ width: `${p * 100}%`, ...(accent ? { background: 'var(--accent-strong)' } : {}) }}
-                />
-              </span>
-              <span className="bell-amp-val">{(p * 100).toFixed(1)}%</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    )
   }
 
   return (
