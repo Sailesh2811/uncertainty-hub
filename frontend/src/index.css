@@ -7338,12 +7338,24 @@ h6,
   background: linear-gradient(160deg, color-mix(in srgb, var(--_level-color) 5%, var(--bg-card)), var(--bg-card));
   box-shadow: var(--card-shadow);
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+  color: inherit;
 }
 
+a.project-card {
+  cursor: pointer;
+}
+
+.project-card.is-launchable:hover,
 .project-card:hover {
   transform: translateY(-3px);
   border-color: var(--_level-color);
   box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+}
+
+.project-card.is-launchable:focus-visible {
+  outline: 2px solid var(--_level-color);
+  outline-offset: 3px;
 }
 
 .project-card-head {
@@ -7397,72 +7409,6 @@ h6,
   margin: 0;
 }
 
-.project-card-papers {
-  margin-top: auto;
-  padding-top: var(--space-sm);
-  border-top: 1px dashed var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.project-card-papers-label {
-  margin: 0 0 2px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.project-paper {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
-  text-decoration: none;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.project-paper:hover {
-  border-color: var(--_level-color);
-  background: color-mix(in srgb, var(--_level-color) 8%, var(--surface-soft));
-}
-
-.project-paper:focus-visible {
-  outline: 2px solid var(--_level-color);
-  outline-offset: 2px;
-}
-
-.project-paper-body {
-  min-width: 0;
-  flex: 1;
-}
-
-.project-paper-cite {
-  display: block;
-  font-size: 0.76rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
-}
-
-.project-paper-arxiv {
-  display: inline-block;
-  margin-top: 3px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--_level-color);
-}
-
-.project-paper-icon {
-  flex-shrink: 0;
-  color: var(--_level-color);
-  margin-top: 2px;
-}
-
 /* Launchable project cards (interactive environment available) */
 .project-card.is-launchable {
   border-color: color-mix(in srgb, var(--_level-color) 38%, var(--border));
@@ -7486,33 +7432,24 @@ h6,
   border: 1px solid color-mix(in srgb, var(--_level-color) 32%, transparent);
 }
 
-.project-card-launch {
+.project-card-cta {
+  margin-top: auto;
+  padding-top: var(--space-sm);
+  border-top: 1px dashed var(--border);
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 2px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 0.85rem;
+  gap: 6px;
+  font-size: 0.82rem;
   font-weight: 700;
-  text-decoration: none;
-  color: #fff;
-  background: linear-gradient(135deg, var(--_level-color), color-mix(in srgb, var(--_level-color) 70%, #000));
-  border: 1px solid color-mix(in srgb, var(--_level-color) 60%, transparent);
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--_level-color) 22%, transparent);
-  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+  color: var(--_level-color);
 }
 
-.project-card-launch:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.06);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--_level-color) 32%, transparent);
+.project-card-cta svg {
+  transition: transform 0.2s;
 }
 
-.project-card-launch:focus-visible {
-  outline: 2px solid var(--_level-color);
-  outline-offset: 2px;
+.project-card.is-launchable:hover .project-card-cta svg {
+  transform: translateX(3px);
 }
 
 /* ===== Project workspace (interactive environment) ===== */
@@ -9281,7 +9218,7 @@ h6,
   }
 
   .project-card,
-  .project-paper,
+  .project-card-cta svg,
   .projects-levelnav-btn {
     transition: none;
   }

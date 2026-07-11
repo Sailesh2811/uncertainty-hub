@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Wrench, Atom, Zap, Layers, Telescope, ExternalLink, Compass, Beaker, ArrowRight } from 'lucide-react'
+import { Wrench, Atom, Zap, Layers, Telescope, Compass, Beaker, ArrowRight } from 'lucide-react'
 import Section from '../components/Section'
 import RichMathText from '../components/RichMathText.jsx'
-
-function arxivUrl(id) {
-  return `https://arxiv.org/abs/${id}`
-}
 
 const LEVELS = [
   {
@@ -306,11 +302,10 @@ const TOTAL_PROJECTS = LEVELS.reduce((sum, level) => sum + level.projects.length
 
 function ProjectCard({ project, index }) {
   const number = String(index + 1).padStart(2, '0')
-  const multiplePapers = project.papers.length > 1
   const launchable = Boolean(project.slug)
 
-  return (
-    <article className={`project-card${launchable ? ' is-launchable' : ''}`}>
+  const inner = (
+    <>
       <div className="project-card-head">
         <span className="project-card-number" aria-hidden="true">{number}</span>
         <div className="project-card-head-copy">
@@ -327,33 +322,26 @@ function ProjectCard({ project, index }) {
       <RichMathText as="p" value={project.description} className="project-card-desc" />
 
       {launchable && (
-        <Link to={`/projects/${project.slug}`} className="project-card-launch">
-          <Beaker size={15} /> Open project environment <ArrowRight size={15} />
-        </Link>
+        <span className="project-card-cta">
+          Open project environment <ArrowRight size={15} aria-hidden="true" />
+        </span>
       )}
-
-      <div className="project-card-papers">
-        <p className="project-card-papers-label">
-          {multiplePapers ? 'Reference papers' : 'Reference paper'}
-        </p>
-        {project.papers.map((paper) => (
-          <a
-            key={paper.arxiv}
-            href={arxivUrl(paper.arxiv)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="project-paper"
-          >
-            <span className="project-paper-body">
-              <span className="project-paper-cite">{paper.cite}</span>
-              <span className="project-paper-arxiv">arXiv:{paper.arxiv}</span>
-            </span>
-            <ExternalLink size={14} className="project-paper-icon" aria-hidden="true" />
-          </a>
-        ))}
-      </div>
-    </article>
+    </>
   )
+
+  if (launchable) {
+    return (
+      <Link
+        to={`/projects/${project.slug}`}
+        className="project-card is-launchable"
+        aria-label={`Open ${project.title} project environment`}
+      >
+        {inner}
+      </Link>
+    )
+  }
+
+  return <article className="project-card">{inner}</article>
 }
 
 function DifficultyMeter({ rank, color }) {
