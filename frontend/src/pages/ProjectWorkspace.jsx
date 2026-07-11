@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft, Target, ListChecks, Lightbulb, ExternalLink, Atom,
@@ -172,7 +172,11 @@ function ProjectWorkspaceInner({ slug }) {
           </div>
 
           <div className="pw-tabpanel">
-            {tab === 'lab' && LabComponent && <LabComponent />}
+            {tab === 'lab' && LabComponent && (
+              <Suspense fallback={<div className="pw-lab-loading" style={{ padding: 'var(--space-md)' }}>Loading lab…</div>}>
+                <LabComponent />
+              </Suspense>
+            )}
             {tab === 'code' && (
               project.codeTrack
                 ? <GuidedCodeTrack steps={project.codeTrack} onComplete={() => setCompleted(true)} />

@@ -1,6 +1,9 @@
-import { useMemo } from 'react'
-import LessonContentRenderer from './LessonContentRenderer'
+import { useMemo, lazy, Suspense } from 'react'
 import { buildLessonTheorySource } from '../lib/lessonContent.js'
+
+// The renderer pulls in the runtime MDX compiler (@mdx-js/mdx + remark/rehype),
+// which is heavy; code-split it so the lesson shell paints before it arrives.
+const LessonContentRenderer = lazy(() => import('./LessonContentRenderer'))
 
 export default function TheorySection({ lesson, theory, examples }) {
   // Building the MDX source walks the entire lesson JSON; it's deterministic per
@@ -12,5 +15,9 @@ export default function TheorySection({ lesson, theory, examples }) {
 
   if (!source) return null
 
-  return <LessonContentRenderer source={source} />
+  return (
+    <Suspense fallback={null}>
+      <LessonContentRenderer source={source} />
+    </Suspense>
+  )
 }

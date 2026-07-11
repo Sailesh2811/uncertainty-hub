@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
   ArrowLeft, Type, Code2, Cpu, ChevronUp, ChevronDown, Trash2, Plus, X, Check,
@@ -9,11 +9,14 @@ import {
   allFolders, listNotes, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
 import { portableToCircuit } from '../lib/quantum/persistence.js'
-import TextBlock from '../components/notebook/TextBlock.jsx'
-import CodeBlock from '../components/notebook/CodeBlock.jsx'
-import CircuitBlock from '../components/notebook/CircuitBlock.jsx'
 import MarkdownView from '../components/notebook/MarkdownView.jsx'
 import NotebookCircuitView from '../components/notebook/NotebookCircuitView.jsx'
+
+// The text and code blocks embed heavy editors (TipTap, Monaco). Code-split them
+// so the note shell loads first and each editor streams in on demand.
+const TextBlock = lazy(() => import('../components/notebook/TextBlock.jsx'))
+const CodeBlock = lazy(() => import('../components/notebook/CodeBlock.jsx'))
+const CircuitBlock = lazy(() => import('../components/notebook/CircuitBlock.jsx'))
 
 const BLOCK_TYPES = [
   { id: 'text', label: 'Text', icon: Type, make: () => textBlock('') },
@@ -524,15 +527,17 @@ export default function NotebookNote() {
             </div>
 
             <div className="nb-block-body">
-              {block.type === 'text' && (
-                <TextBlock block={block} onChange={(p) => updateBlock(block.id, p)} />
-              )}
-              {block.type === 'code' && (
-                <CodeBlock block={block} onChange={(p) => updateBlock(block.id, p)} />
-              )}
-              {block.type === 'circuit' && (
-                <CircuitBlock block={block} onChange={(p) => updateBlock(block.id, p)} onCreateCode={(data) => insertBlockAfter(index, codeBlock(data))} />
-              )}
+              <Suspense fallback={<div className="nb-block-loading">Loading editor…</div>}>
+                {block.type === 'text' && (
+                  <TextBlock block={block} onChange={(p) => updateBlock(block.id, p)} />
+                )}
+                {block.type === 'code' && (
+                  <CodeBlock block={block} onChange={(p) => updateBlock(block.id, p)} />
+                )}
+                {block.type === 'circuit' && (
+                  <CircuitBlock block={block} onChange={(p) => updateBlock(block.id, p)} onCreateCode={(data) => insertBlockAfter(index, codeBlock(data))} />
+                )}
+              </Suspense>
             </div>
 
             <AddBlockBar onAdd={(b) => insertBlockAfter(index, b)} />

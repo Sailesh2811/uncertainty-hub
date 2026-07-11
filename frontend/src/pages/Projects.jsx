@@ -250,6 +250,7 @@ const LEVELS = [
       },
       {
         tag: 'Quantum Advantage',
+        slug: 'random-circuit-sampling-xeb',
         title: 'Random Circuit Sampling and Cross-Entropy Benchmarking for Quantum-Advantage Verification',
         description:
           'Reproduce the random-circuit-sampling protocol: generate Haar-random two-qubit-gate circuits, simulate the output distributions classically up to the tractable limit, and implement the linear cross-entropy benchmarking (XEB) fidelity estimator. Study how XEB tracks circuit fidelity, the convergence to Porter–Thomas statistics, and the evidentiary basis for claims of quantum computational advantage.',
@@ -259,6 +260,7 @@ const LEVELS = [
       },
       {
         tag: 'qLDPC Codes',
+        slug: 'qldpc-low-overhead-decoding',
         title: 'Decoding Quantum LDPC Codes for Low-Overhead Fault Tolerance',
         description:
           "Implement a high-rate qLDPC code family (for example the bivariate-bicycle 'gross' codes), construct its depth-7 nearest-neighbour syndrome-extraction circuit, and build a decoder (BP+OSD or relay / ordered-statistics) to benchmark the circuit-level threshold (about 0.8%) and the dramatic qubit-overhead reduction versus the surface code. You master code construction, Tanner-graph decoding, and the overhead arguments now driving practical error correction at scale.",
@@ -268,6 +270,7 @@ const LEVELS = [
       },
       {
         tag: 'Error Mitigation',
+        slug: 'utility-scale-trotter-pec',
         title: 'Utility-Scale Trotterized Ising Dynamics with Probabilistic Error Cancellation',
         description:
           "Reproduce the 'utility before fault tolerance' workflow: Trotterize a 2D transverse-field Ising evolution on a heavy-hex lattice, learn a sparse Pauli–Lindblad noise model, and apply probabilistic error cancellation (PEC) and zero-noise extrapolation to recover unbiased observables at large circuit volume, validating against tensor-network and other classical baselines. You gain deep command of error-mitigation theory, noise learning, and the sampling-overhead trade-offs that define near-term useful computation.",
@@ -277,6 +280,7 @@ const LEVELS = [
       },
       {
         tag: 'Provable QML',
+        slug: 'provable-quantum-kernel-speedup',
         title: 'Quantum Kernel Methods with a Provable Speed-up and Generalization Study',
         description:
           'Implement the discrete-log-based quantum feature map and quantum-kernel SVM that admits a rigorous, robust separation from classical learners, reproduce the hardness construction, and empirically study kernel estimation under finite-shot noise and generalization on the engineered dataset. You build rigorous foundations in learning theory, kernel methods, and what provable (versus heuristic) quantum advantage in machine learning actually requires.',
@@ -286,6 +290,7 @@ const LEVELS = [
       },
       {
         tag: 'Pulse Control',
+        slug: 'pulse-level-drag-control',
         title: 'Pulse-Level Optimal Control: DRAG and Leakage-Suppressed High-Fidelity Gates',
         description:
           'Model a weakly anharmonic transmon as a qutrit, derive and implement DRAG (Derivative Removal by Adiabatic Gate) pulse shaping, and optimize the in-phase / quadrature envelopes to suppress leakage; benchmark the gate error via randomized benchmarking and compare against GRAPE-style numerical optimal control. You gain hands-on mastery of open-system dynamics, control-theoretic pulse design, and the leakage / coherence trade-offs that set hardware gate fidelity.',

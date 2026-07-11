@@ -545,6 +545,10 @@ export default function Compiler() {
   const editorRef = useRef(null)
   const templateRef = useRef(null)
   const runIdRef = useRef(0)
+  // Monaco's addCommand captures its callback once at mount, so it would freeze
+  // onto the initial `runCode` closure (stale `code`). Route the keybinding
+  // through a ref that always points at the latest runCode instead.
+  const runCodeRef = useRef(null)
   const sdkTemplates = getTemplatesForSdk(selectedSdk)
   const selectedSdkLabel = SDK_OPTIONS.find((sdk) => sdk.id === selectedSdk)?.label || 'Qiskit'
 
@@ -617,6 +621,10 @@ export default function Compiler() {
     }
   }, [code, running])
 
+  // Keep the ref pointed at the freshest runCode so the Ctrl+Enter keybinding
+  // always runs the current editor contents, not the code captured at mount.
+  useEffect(() => { runCodeRef.current = runCode }, [runCode])
+
   function resetCode() {
     setCode(getDefaultTemplate(selectedSdk).code)
     setOutput('')
@@ -657,11 +665,20 @@ export default function Compiler() {
     editorRef.current = editor
     editor.addCommand(
       monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
-      () => runCode()
+      () => runCodeRef.current?.()
     )
   }
 
   if (!hasCompilerAccess) return <CompilerGate />
+
+  // Return-channel job status: makes the write → dispatch → return loop visible.
+  const jobStatus = running ? 'executing' : error ? 'error' : (output || images.length > 0) ? 'returned' : 'ready'
+  const statusMeta = {
+    ready: { label: 'Ready', glyph: '●' },
+    executing: { label: 'Executing', glyph: '◐' },
+    returned: { label: 'Returned', glyph: '●' },
+    error: { label: 'Halted', glyph: '▲' },
+  }[jobStatus]
 
   return (
     <div className="compiler-page">
@@ -732,7 +749,8 @@ export default function Compiler() {
         {/* Editor (left) */}
         <div className="compiler-editor-pane">
           <div className="compiler-pane-header">
-            <span className="compiler-pane-label">{selectedSdkLabel}</span>
+            <span className="compiler-pane-label">Source</span>
+            <span className="compiler-backend-chip"><span className="compiler-backend-dot" /> {selectedSdkLabel}</span>
           </div>
           <Editor
             height="100%"
@@ -756,29 +774,39 @@ export default function Compiler() {
           />
         </div>
 
-        {/* Output (right) */}
+        {/* Output (right) — the return channel */}
         <div className="compiler-output-pane">
-          <div className="compiler-pane-header">
-            <span className="compiler-pane-label">Output</span>
+          <div className={`compiler-pane-header compiler-return-header is-${jobStatus}`}>
+            <span className="compiler-status" aria-live="polite">
+              <span className="compiler-status-led" aria-hidden="true">{statusMeta.glyph}</span>
+              <span className="compiler-status-label">{statusMeta.label}</span>
+              <span className="compiler-status-sep">·</span>
+              <span className="compiler-status-backend">
+                {jobStatus === 'executing' ? `${selectedSdkLabel}…`
+                  : jobStatus === 'returned' ? `exit 0 · ${(durationMs / 1000).toFixed(2)}s`
+                  : jobStatus === 'error' ? 'exit 1' : selectedSdkLabel}
+              </span>
+            </span>
             <div className="compiler-output-actions">
-              {durationMs !== null && (
-                <span className="compiler-runtime">{(durationMs / 1000).toFixed(2)}s</span>
-              )}
               {(output || error || images.length > 0) && (
                 <button className="compiler-copy-btn" onClick={copyOutput} aria-label="Copy output to clipboard">
                   {copied ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
                 </button>
               )}
             </div>
+            {running && <span className="compiler-scanline" aria-hidden="true" />}
           </div>
           <div className="compiler-output-body">
             {!output && !error && !running && images.length === 0 && (
-              <p className="compiler-placeholder">Click "Run" to execute your code and see the output here.</p>
+              <div className="compiler-placeholder">
+                <span className="compiler-placeholder-prompt">$</span>
+                <p>No output yet. Run your program to send it to the {selectedSdkLabel} runtime — printed results, measurement counts, and plots return here.</p>
+              </div>
             )}
             {running && (
               <div className="compiler-running">
                 <Loader2 size={18} className="animate-spin" />
-                <span>Executing...</span>
+                <span>Executing on {selectedSdkLabel}…</span>
               </div>
             )}
 
