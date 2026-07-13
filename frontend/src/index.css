@@ -3605,6 +3605,16 @@ a:focus-visible,
   background: var(--soft-hover);
 }
 
+.gct-toolbar .compiler-run-btn {
+  background: var(--_level-color);
+}
+
+.gct-toolbar .compiler-run-btn:hover:not(:disabled) {
+  background: var(--_level-color);
+  filter: brightness(1.08);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--_level-color) 40%, transparent);
+}
+
 .compiler-template-wrap {
   position: relative;
   flex-shrink: 0;
@@ -7120,13 +7130,32 @@ h6,
 
 /* ══════════════════ PROJECTS PAGE ══════════════════ */
 .projects-hero {
+  position: relative;
   text-align: center;
   max-width: 760px;
   margin: 0 auto var(--space-xl);
+  padding-top: var(--space-md);
   animation: fadeInUp 0.5s ease-out both;
 }
 
+.projects-hero::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  width: 640px;
+  height: 360px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+    radial-gradient(circle at 72% 45%, color-mix(in srgb, var(--cta) 12%, transparent), transparent 55%);
+  filter: blur(10px);
+  pointer-events: none;
+  z-index: -1;
+}
+
 .projects-hero-icon {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7137,11 +7166,14 @@ h6,
   background: var(--accent-dim);
   color: var(--accent);
   border: 1px solid rgba(var(--accent-rgb), 0.2);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 6%, transparent), 0 12px 28px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .projects-hero-title {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
   margin-bottom: var(--space-md);
   background: var(--hero-gradient);
@@ -7151,18 +7183,40 @@ h6,
 }
 
 .projects-hero-description {
-  font-size: 1rem;
-  color: var(--text-secondary);
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 1.05rem;
+  color: var(--text-primary);
   line-height: 1.7;
   margin-bottom: var(--space-md);
 }
 
+.projects-hero-description + .projects-hero-description {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  max-width: 580px;
+}
+
 .projects-hero-stats {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-sm);
-  margin-top: var(--space-lg);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+}
+
+.projects-hero-stats::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 48px;
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
 }
 
 .projects-hero-stat {
@@ -7176,6 +7230,12 @@ h6,
   font-size: 0.82rem;
   color: var(--text-secondary);
   box-shadow: var(--card-shadow);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.projects-hero-stat:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  transform: translateY(-1px);
 }
 
 .projects-hero-stat strong {
@@ -7192,14 +7252,14 @@ h6,
   flex-wrap: wrap;
   gap: var(--space-xs);
   justify-content: center;
-  padding: 12px;
+  padding: 6px;
   margin-bottom: var(--space-xl);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--bg-card) 86%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .projects-levelnav-btn {
@@ -7207,16 +7267,16 @@ h6,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 9px 16px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 12px;
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
 .projects-levelnav-btn:hover {
@@ -7226,8 +7286,9 @@ h6,
 }
 
 .projects-levelnav-btn.is-active {
-  color: var(--_lc);
-  background: color-mix(in srgb, var(--_lc) 14%, transparent);
+  color: #fff;
+  background: var(--_lc);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--_lc) 45%, transparent);
   border-color: color-mix(in srgb, var(--_lc) 45%, transparent);
 }
 
@@ -7245,17 +7306,42 @@ h6,
   color: var(--_lc);
 }
 
+.projects-levelnav-btn.is-active .projects-levelnav-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
 .projects-levels {
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
 }
 
-.project-level-section {
+.projects-levels > .project-level-section {
+  position: relative;
   scroll-margin-top: 84px;
   margin-bottom: 0;
-  border-top: 3px solid var(--_level-color, var(--accent));
+  padding: var(--space-md) 0 0;
+  background: none;
+  border: none;
+  box-shadow: none;
   transition: border-color 0.2s;
+}
+
+.projects-levels > .project-level-section + .project-level-section {
+  border-top: 1px solid var(--rule);
+}
+
+.project-level-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--_level-color, var(--accent));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--_level-color, var(--accent)) 60%, transparent);
 }
 
 .project-level-header {
@@ -7273,6 +7359,7 @@ h6,
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--_level-color, var(--accent)) 45%, transparent);
 }
 
 .project-level-heading {
@@ -7329,17 +7416,30 @@ h6,
 }
 
 .project-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
   padding: var(--space-md);
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--_level-color) 18%, var(--border));
   background: linear-gradient(160deg, color-mix(in srgb, var(--_level-color) 5%, var(--bg-card)), var(--bg-card));
   box-shadow: var(--card-shadow);
-  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
   text-decoration: none;
   color: inherit;
+  overflow: hidden;
+}
+
+.project-card::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--_level-color);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
 }
 
 a.project-card {
@@ -7348,14 +7448,25 @@ a.project-card {
 
 .project-card.is-launchable:hover,
 .project-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   border-color: var(--_level-color);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 18px 38px -8px color-mix(in srgb, var(--_level-color) 30%, rgba(0, 0, 0, 0.55));
+}
+
+.project-card:hover::after {
+  transform: scaleX(1);
 }
 
 .project-card.is-launchable:focus-visible {
   outline: 2px solid var(--_level-color);
   outline-offset: 3px;
+}
+
+.project-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .project-card-head {
@@ -7379,6 +7490,13 @@ a.project-card {
   color: var(--_level-color);
   background: color-mix(in srgb, var(--_level-color) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--_level-color) 30%, transparent);
+  transition: background 0.22s ease, transform 0.22s ease;
+}
+
+.project-card:hover .project-card-number {
+  background: var(--_level-color);
+  color: #fff;
+  transform: scale(1.04);
 }
 
 .project-card-head-copy {
@@ -7469,7 +7587,7 @@ a.project-card {
   flex-wrap: wrap;
   padding: 10px 18px;
   border-bottom: 1px solid var(--border);
-  background: var(--surface-soft);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--_level-color) 6%, var(--surface-soft)), var(--surface-soft));
 }
 
 .pw-back {
@@ -7572,6 +7690,11 @@ a.project-card {
   color: var(--_level-color);
   background: color-mix(in srgb, var(--_level-color) 10%, transparent);
   border: 1px solid color-mix(in srgb, var(--_level-color) 22%, transparent);
+  transition: background 0.2s ease;
+}
+
+.pw-concept:hover {
+  background: color-mix(in srgb, var(--_level-color) 18%, transparent);
 }
 
 .pw-block {
@@ -7722,12 +7845,19 @@ a.project-card {
   background: var(--surface-soft);
   text-decoration: none;
   color: var(--text-secondary);
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
 
 .pw-paper:hover {
   border-color: var(--_level-color);
   background: color-mix(in srgb, var(--_level-color) 6%, var(--surface-soft));
+  transform: translateX(2px);
+}
+
+.pw-paper svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--_level-color);
 }
 
 .pw-paper-body {
@@ -7829,12 +7959,28 @@ a.project-card {
   color: var(--text-primary);
 }
 
+.pw-tab {
+  position: relative;
+}
+
 .pw-tab.is-active {
   color: var(--_level-color);
   background: var(--bg-card);
   border-color: var(--border);
   border-bottom-color: var(--bg-card);
   margin-bottom: -1px;
+}
+
+.pw-tab.is-active::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: -1px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--_level-color);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--_level-color) 70%, transparent);
 }
 
 .pw-tab-sub {
@@ -7881,10 +8027,11 @@ a.project-card {
 }
 
 .gct-stepper {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 12px 14px 6px;
+  padding: 14px 14px 8px;
   flex-wrap: wrap;
 }
 
@@ -7892,7 +8039,7 @@ a.project-card {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
@@ -7900,13 +8047,18 @@ a.project-card {
   background: var(--surface-soft);
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.gct-step-dot:not(:disabled):hover {
+  transform: translateY(-1px);
 }
 
 .gct-step-dot.is-active {
-  color: var(--_level-color);
+  color: #fff;
   border-color: var(--_level-color);
-  background: color-mix(in srgb, var(--_level-color) 12%, transparent);
+  background: var(--_level-color);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--_level-color) 40%, transparent);
 }
 
 .gct-step-dot.is-done {
@@ -8122,6 +8274,16 @@ a.project-card {
   border-color: var(--_level-color);
 }
 
+.gct-nav-btn.is-primary:not(:disabled):hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.gct-nav-btn:not(:disabled):not(.is-primary):hover {
+  border-color: color-mix(in srgb, var(--_level-color) 45%, var(--border));
+  color: var(--text-primary);
+}
+
 /* ===== QRNG interactive lab ===== */
 .qrng-lab {
   flex: 1;
@@ -8131,6 +8293,9 @@ a.project-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+  background-image: radial-gradient(color-mix(in srgb, var(--_level-color) 22%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -6px -6px;
 }
 
 .qrng-lab-intro {
@@ -8153,6 +8318,7 @@ a.project-card {
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--bg-card);
+  box-shadow: var(--card-shadow);
 }
 
 .qrng-register-head {
@@ -8289,6 +8455,7 @@ a.project-card {
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-soft);
+  box-shadow: var(--card-shadow);
 }
 
 .qrng-shots {
@@ -8304,6 +8471,13 @@ a.project-card {
 .qrng-shots input[type="range"] {
   accent-color: var(--_level-color);
   width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.qrng-shots input[type="range"]::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--_level-color) 20%, transparent);
 }
 
 .qrng-control-btns {
@@ -8334,6 +8508,12 @@ a.project-card {
 
 .qrng-btn-primary:hover:not(:disabled) {
   filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--_level-color) 38%, transparent);
+}
+
+.qrng-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .qrng-btn-ghost {
@@ -8384,6 +8564,7 @@ a.project-card {
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--bg-card);
+  box-shadow: var(--card-shadow);
 }
 
 .qrng-hist-head {
@@ -8434,6 +8615,8 @@ a.project-card {
   display: flex;
   align-items: flex-end;
   min-height: 0;
+  border-radius: 4px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--border) 60%, transparent) 100%);
 }
 
 .qrng-bar-fill {
@@ -8674,14 +8857,24 @@ a.project-card {
   background: var(--surface-soft);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.bell-toggle:hover {
+  border-color: color-mix(in srgb, var(--_level-color) 55%, var(--border));
+  color: var(--text-primary);
+}
+
+.bell-toggle:active {
+  transform: translateY(1px);
 }
 
 .bell-toggle.is-on {
   color: #fff;
   background: var(--_level-color);
   border-color: var(--_level-color);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--_level-color) 30%, transparent);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22), 0 4px 14px color-mix(in srgb, var(--_level-color) 40%, transparent), 0 0 0 3px color-mix(in srgb, var(--_level-color) 18%, transparent);
 }
 
 .bell-toggle-label {
@@ -8722,6 +8915,7 @@ a.project-card {
   border-radius: 7px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
   overflow: hidden;
 }
 
@@ -8729,12 +8923,12 @@ a.project-card {
   display: block;
   height: 100%;
   border-radius: 7px;
-  background: var(--_level-color);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--_level-color) 70%, transparent), var(--_level-color));
   transition: width 0.25s ease;
 }
 
 .bell-amp-fill.is-neg {
-  background: #f59e0b;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cta) 70%, transparent), var(--cta));
 }
 
 .bell-amp-val {
