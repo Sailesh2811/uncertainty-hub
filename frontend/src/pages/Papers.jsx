@@ -1,6 +1,64 @@
 import { BookOpen, ExternalLink, Atom, Zap, Layers, Telescope } from 'lucide-react'
 import Section from '../components/Section'
 import RichMathText from '../components/RichMathText.jsx'
+import ParticleField from '../components/ParticleField.jsx'
+
+// Import research paper images
+import qaoaImg from '../assets/papers/advanced/A Review on Quantum Approximate Optimization Algorithm and its Variants.png'
+import decodingImg from '../assets/papers/advanced/Decoding algorithms for surface codes.png'
+import surfaceImg from '../assets/papers/advanced/Surface codes Towards practical large-scale quantum computation.png'
+
+// Research section images
+import vqaImg from '../assets/papers/research/Variational Quantum Algorithms.png'
+import ftVqaImg from '../assets/papers/research/A Review of Variational Quantum Algorithms Insights into Fault-Tolerant Quantum Computing.png'
+import mlVqaImg from '../assets/papers/research/Variational Quantum Algorithms for Machine Learning Theory and Applications.png'
+
+// Intermediate custom unique images
+import intermediateEntanglementImg from '../assets/papers/intermediate/entanglement.png'
+import intermediateFourierImg from '../assets/papers/intermediate/fourier.png'
+import intermediateAlgorithmImg from '../assets/papers/intermediate/algorithm.png'
+import intermediateSearchImg from '../assets/papers/intermediate/search.png'
+import intermediateVariationalImg from '../assets/papers/intermediate/variational.png'
+import intermediateDecoherenceImg from '../assets/papers/intermediate/decoherence.png'
+
+// General topic fallback images
+import measurementImg from '../assets/papers/beginner/measurement.png'
+import entanglementImg from '../assets/papers/beginner/entanglement.png'
+import fourierImg from '../assets/papers/intermediate/fourier.png'
+import searchImg from '../assets/papers/intermediate/search.png'
+import correctionImg from '../assets/papers/intermediate/correction.png'
+import algorithmImg from '../assets/papers/intermediate/algorithm.png'
+import statesImg from '../assets/papers/beginner/states.png'
+import foundationsImg from '../assets/papers/beginner/foundations.png'
+
+const PAPER_IMAGES = {
+  'A Review on Quantum Approximate Optimization Algorithm and its Variants': qaoaImg,
+  'Decoding Algorithms for Surface Codes': decodingImg,
+  'Surface Codes: Towards Practical Large-Scale Quantum Computation': surfaceImg,
+  'Variational Quantum Algorithms': vqaImg,
+  'A Review of Variational Quantum Algorithms: Insights into Fault-Tolerant Quantum Computing': ftVqaImg,
+  'Variational Quantum Algorithms for Machine Learning: Theory and Applications': mlVqaImg,
+  'A Brief Introduction to Multipartite Entanglement': intermediateEntanglementImg,
+  'A Presentation of the Quantum Fourier Transform from a Recursive Viewpoint': intermediateFourierImg,
+  'Quantum Algorithms Revisited': intermediateAlgorithmImg,
+  "Grover's Algorithm: Quantum Database Search": intermediateSearchImg,
+  'The Variational Quantum Eigensolver: A Review of Methods and Best Practices': intermediateVariationalImg,
+  'Introduction to Dissipation and Decoherence in Quantum Systems': intermediateDecoherenceImg,
+}
+
+const TOPIC_IMAGES = {
+  measurement: measurementImg,
+  entanglement: entanglementImg,
+  fourier: fourierImg,
+  search: searchImg,
+  variational: vqaImg,
+  correction: correctionImg,
+  learning: mlVqaImg,
+  algorithm: algorithmImg,
+  states: statesImg,
+  foundations: foundationsImg,
+}
+
 
 const LEVELS = [
   {
@@ -216,11 +274,190 @@ function getPaperVisualKey(title) {
   return 'foundations'
 }
 
+// Beautiful, unique, inline vector diagrams for papers that don't have image assets.
+const INLINE_PAPER_SVGS = {
+  'Quantum Error Correction: An Introductory Guide': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      <text x="10" y="25" fontSize="10" fontFamily="monospace" fill="#4b5563">q[0]</text>
+      <text x="10" y="55" fontSize="10" fontFamily="monospace" fill="#4b5563">q[1]</text>
+      <text x="10" y="85" fontSize="10" fontFamily="monospace" fill="#4b5563">q[2]</text>
+      <line x1="40" y1="20" x2="180" y2="20" />
+      <line x1="40" y1="50" x2="180" y2="50" />
+      <line x1="40" y1="80" x2="180" y2="80" />
+      {/* CNOT 1 */}
+      <circle cx="80" cy="20" r="3" fill="#1f2937" />
+      <line x1="80" y1="20" x2="80" y2="50" />
+      <circle cx="80" cy="50" r="6" />
+      {/* CNOT 2 */}
+      <circle cx="120" cy="20" r="3" fill="#1f2937" />
+      <line x1="120" y1="20" x2="120" y2="80" />
+      <circle cx="120" cy="80" r="6" />
+      {/* Error block */}
+      <rect x="145" y="10" width="20" height="20" fill="#fee2e2" stroke="#ef4444" rx="3" />
+      <text x="151" y="24" fontSize="11" fill="#b91c1c" fontWeight="bold">X</text>
+    </svg>
+  ),
+  'A Minimal Introduction to Quantum Computing': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      <circle cx="100" cy="55" r="40" strokeDasharray="3 3" stroke="#9ca3af" />
+      <line x1="100" y1="10" x2="100" y2="100" stroke="#9ca3af" />
+      <line x1="55" y1="55" x2="145" y2="55" stroke="#9ca3af" />
+      {/* Qubit vector */}
+      <line x1="100" y1="55" x2="128" y2="27" stroke="#10b981" strokeWidth="2.5" />
+      <polygon points="128,27 122,33 125,36" fill="#10b981" />
+      <text x="96" y="22" fontSize="12" fill="#1f2937" fontWeight="bold">|0⟩</text>
+      <text x="96" y="102" fontSize="12" fill="#1f2937" fontWeight="bold">|1⟩</text>
+      <text x="134" y="32" fontSize="10" fill="#10b981" fontWeight="bold">|ψ⟩</text>
+    </svg>
+  ),
+  'Diagrams of States in Quantum Information — An Illustrative Tutorial': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      <circle cx="60" cy="55" r="30" />
+      <circle cx="140" cy="55" r="30" />
+      <line x1="60" y1="55" x2="80" y2="35" stroke="#f97316" strokeWidth="2" />
+      <line x1="140" y1="55" x2="120" y2="75" stroke="#3b82f6" strokeWidth="2" />
+      <circle cx="80" cy="35" r="3" fill="#f97316" stroke="none" />
+      <circle cx="120" cy="75" r="3" fill="#3b82f6" stroke="none" />
+    </svg>
+  ),
+  'Quantum Computing: Lecture Notes': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      {/* Logic Gates Grid */}
+      <rect x="25" y="40" width="30" height="30" rx="4" />
+      <text x="35" y="60" fontSize="14" fontWeight="bold" stroke="none" fill="#1f2937">H</text>
+      <rect x="85" y="40" width="30" height="30" rx="4" />
+      <text x="95" y="60" fontSize="14" fontWeight="bold" stroke="none" fill="#1f2937">X</text>
+      <rect x="145" y="40" width="30" height="30" rx="4" />
+      <text x="155" y="60" fontSize="14" fontWeight="bold" stroke="none" fill="#1f2937">Z</text>
+    </svg>
+  ),
+  'Lecture Notes on Quantum Computing': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      <circle cx="100" cy="55" r="38" />
+      <ellipse cx="100" cy="55" rx="38" ry="12" stroke="#9ca3af" />
+      <line x1="100" y1="17" x2="100" y2="93" strokeDasharray="2 2" />
+      <line x1="100" y1="55" x2="128" y2="35" stroke="#f43f5e" strokeWidth="2" />
+      <circle cx="128" cy="35" r="3" fill="#f43f5e" stroke="none" />
+    </svg>
+  ),
+  'An Introduction to Quantum Measurements with a Historical Motivation': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      <path d="M 40 85 A 60 60 0 0 1 160 85" stroke="#9ca3af" strokeWidth="2" />
+      <line x1="100" y1="85" x2="135" y2="40" stroke="#1f2937" strokeWidth="2.5" />
+      <circle cx="100" cy="85" r="4" fill="#1f2937" />
+      <path d="M 60 85 L 70 65 L 80 85 L 90 40 L 100 85" stroke="#ef4444" strokeWidth="1.5" />
+    </svg>
+  ),
+  'A Straightforward Introduction to Continuous Quantum Measurement': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.6" fill="none" style={{ width: '100%', height: '100%', padding: '12px' }}>
+      {/* Bloch sphere outline */}
+      <circle cx="100" cy="55" r="40" stroke="#9ca3af" strokeWidth="1.2" strokeDasharray="3 3" />
+      <ellipse cx="100" cy="55" rx="40" ry="12" stroke="#9ca3af" strokeWidth="1" strokeDasharray="2 2" />
+      <line x1="100" y1="15" x2="100" y2="95" stroke="#9ca3af" strokeWidth="1" />
+      
+      {/* Stochastic measurement trajectory */}
+      <path d="M 100 55 L 104 52 L 102 48 L 108 49 L 105 43 L 112 40 L 109 35 L 115 32 L 110 26 L 105 24 L 108 19 L 101 16 L 100 15" stroke="#3b82f6" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      
+      {/* Starting point node */}
+      <circle cx="100" cy="55" r="2.5" fill="#f97316" stroke="none" />
+      
+      {/* Final collapsed state node */}
+      <circle cx="100" cy="15" r="3" fill="#10b981" stroke="none" />
+      
+      {/* Labels */}
+      <text x="105" y="58" fontSize="8" fill="#f97316" fontWeight="bold" stroke="none">start</text>
+      <text x="106" y="18" fontSize="8" fill="#10b981" fontWeight="bold" stroke="none">collapse</text>
+      <text x="82" y="58" fontSize="9" fill="#1f2937" stroke="none">|ψ(t)⟩</text>
+    </svg>
+  ),
+  'Quantum Interference Needs Convention — Overlap-Determinability and Unified No-Superposition Principle': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      <path d="M 20 55 C 50 15, 50 95, 80 55 C 110 15, 110 95, 140 55 C 170 15, 170 95, 180 55" stroke="#8b5cf6" strokeWidth="2" />
+      <path d="M 20 55 C 50 95, 50 15, 80 55 C 110 95, 110 15, 140 55 C 170 95, 170 15, 180 55" stroke="#a78bfa" strokeWidth="1" strokeDasharray="3 3" />
+    </svg>
+  ),
+  'Foundational Patterns for Efficient Quantum Computing': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      <rect x="20" y="35" width="45" height="40" rx="3" fill="#ecfdf5" />
+      <text x="32" y="58" fontSize="10" stroke="none" fill="#065f46" fontWeight="bold">State</text>
+      <line x1="65" y1="55" x2="85" y2="55" />
+      <polygon points="85,55 79,51 79,59" fill="#1f2937" />
+      <rect x="85" y="35" width="45" height="40" rx="3" fill="#fefff3" stroke="#eab308" />
+      <text x="96" y="58" fontSize="11" stroke="none" fill="#854d0e" fontWeight="bold">QFT</text>
+      <line x1="130" y1="55" x2="150" y2="55" />
+      <polygon points="150,55 144,51 144,59" fill="#1f2937" />
+      <rect x="150" y="35" width="35" height="40" rx="3" />
+      <text x="163" y="58" fontSize="12" stroke="none" fill="#1f2937" fontWeight="bold">M</text>
+    </svg>
+  ),
+  'Quantum Entanglement': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      <circle cx="50" cy="55" r="8" fill="#10b981" stroke="none" />
+      <circle cx="150" cy="55" r="8" fill="#10b981" stroke="none" />
+      <path d="M 58 55 Q 100 25, 142 55" stroke="#10b981" strokeDasharray="3 3" />
+      <path d="M 58 55 Q 100 85, 142 55" stroke="#10b981" strokeDasharray="3 3" />
+    </svg>
+  ),
+  'Entanglement and Its Verification — A Tutorial on Classical and Quantum Correlations': () => (
+    <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
+      <line x1="30" y1="55" x2="100" y2="55" />
+      <line x1="100" y1="55" x2="100" y2="15" />
+      <line x1="100" y1="55" x2="170" y2="55" />
+      <line x1="88" y1="43" x2="112" y2="67" strokeWidth="3" />
+      <rect x="90" y="10" width="20" height="8" rx="1" fill="#1f2937" />
+      <rect x="165" y="45" width="8" height="20" rx="1" fill="#1f2937" />
+      <text x="35" y="48" fontSize="8" stroke="none" fill="#4b5563">source</text>
+    </svg>
+  ),
+}
+
 function PaperVisual({ title, className = 'paper-card-visual' }) {
+  // Check exact title match first
+  const customImg = PAPER_IMAGES[title]
+  
+  // Check if we have an inline SVG for this title
+  const InlineSvg = INLINE_PAPER_SVGS[title]
+
+  if (customImg) {
+    return (
+      <div className={className} style={{ position: 'relative', overflow: 'hidden', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <img 
+          src={customImg} 
+          alt={title} 
+          style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', borderRadius: 'inherit', padding: '6px' }} 
+        />
+      </div>
+    )
+  }
+
+  if (InlineSvg) {
+    return (
+      <div className={className} style={{ position: 'relative', overflow: 'hidden', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <InlineSvg />
+      </div>
+    )
+  }
+
+  // If not found, fall back to topic-based image
+  const visualKey = getPaperVisualKey(title)
+  const imageToUse = TOPIC_IMAGES[visualKey]
+
+  if (imageToUse) {
+    return (
+      <div className={className} style={{ position: 'relative', overflow: 'hidden', background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <img 
+          src={imageToUse} 
+          alt={title} 
+          style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', borderRadius: 'inherit', padding: '6px' }} 
+        />
+      </div>
+    )
+  }
+
   return (
     <div
       className={className}
-      data-visual={getPaperVisualKey(title)}
+      data-visual={visualKey}
       role="img"
       aria-label={`${title} soft topic illustration`}
     >
@@ -317,6 +554,7 @@ export default function Papers() {
   return (
     <div className="page-container">
       <div className="papers-hero">
+        <ParticleField density={14000} maxLinkDist={140} />
         <div className="papers-hero-icon">
           <BookOpen size={28} />
         </div>
