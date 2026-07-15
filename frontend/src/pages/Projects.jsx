@@ -474,28 +474,49 @@ export default function Projects() {
 
   return (
     <div className="page-container">
-      <div className="projects-hero">
-        <div className="projects-hero-icon">
-          <Wrench size={28} />
+      <header className="projects-hero">
+        <div className="projects-hero-main">
+          <span className="projects-hero-eyebrow">
+            <Wrench size={13} aria-hidden="true" /> Applied Quantum · Build-first curriculum
+          </span>
+          <h1 className="projects-hero-title">Hands-On Projects</h1>
+          <p className="projects-hero-lead">
+            A roadmap of {TOTAL_PROJECTS} buildable quantum-computing projects that take you from your
+            first circuit to publishable research — each one chosen to build deep conceptual
+            understanding, map onto a real-world problem worth solving, and pair with the foundational
+            paper behind it.
+          </p>
+          <div className="projects-hero-stats">
+            <span className="projects-hero-stat"><strong>{TOTAL_PROJECTS}</strong> projects</span>
+            <span className="projects-hero-stat"><strong>{LEVELS.length}</strong> skill levels</span>
+            <span className="projects-hero-stat"><strong>Build</strong> first, then read</span>
+          </div>
         </div>
-        <h1 className="projects-hero-title">Hands-On Projects</h1>
-        <p className="projects-hero-description">
-          A roadmap of {TOTAL_PROJECTS} buildable quantum-computing projects that take you from your
-          first circuit to publishable research. Every project is chosen to do two things, build deep
-          conceptual understanding, and map onto a real-world problem worth solving, and each is paired
-          with the foundational paper behind it.
-        </p>
-        <p className="projects-hero-description">
-          Pick your level, build the project end-to-end on a simulator or free quantum hardware (Qiskit,
-          PennyLane, or Cirq), then read the linked paper and compare what you expected against what the
-          theory predicts. Reproducing one result at small scale teaches more than skimming ten.
-        </p>
-        <div className="projects-hero-stats">
-          <span className="projects-hero-stat"><strong>{TOTAL_PROJECTS}</strong> projects</span>
-          <span className="projects-hero-stat"><strong>{LEVELS.length}</strong> skill levels</span>
-          <span className="projects-hero-stat"><strong>Build</strong> first, then read</span>
-        </div>
-      </div>
+
+        <aside className="projects-hero-glance" aria-label="Curriculum at a glance">
+          <p className="projects-hero-glance-title">Curriculum at a glance</p>
+          <ul className="projects-hero-glance-list">
+            {LEVELS.map((level) => {
+              const Icon = level.icon
+              return (
+                <li key={level.key}>
+                  <button
+                    type="button"
+                    className="projects-glance-row"
+                    style={{ '--_lc': level.color }}
+                    onClick={() => handleJump(level.key)}
+                  >
+                    <span className="projects-glance-icon"><Icon size={16} aria-hidden="true" /></span>
+                    <span className="projects-glance-label">{level.label}</span>
+                    <span className="projects-glance-count">{level.projects.length}</span>
+                    <ArrowRight size={14} className="projects-glance-arrow" aria-hidden="true" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </aside>
+      </header>
 
       <LevelNav activeLevel={activeLevel} onJump={handleJump} />
 
