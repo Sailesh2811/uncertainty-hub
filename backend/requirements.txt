@@ -1,21 +1,11 @@
-# --- Web API / server ---
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
-pydantic>=2.0,<3.0
-
-# --- Database / config ---
-supabase>=2.30,<3.0
-python-dotenv>=1.0,<2.0
-
-# --- Core numerics / plotting ---
-numpy>=2.0,<3.0
-matplotlib>=3.10,<4.0
-
-# --- Quantum simulation / code executor ("compiler") ---
 stim>=1.13,<2.0
-qiskit>=2.0,<3.0
-qiskit-aer>=0.17,<1.0
-pennylane>=0.45,<1.0
-cirq>=1.6,<2.0
-
-pylatexenc>=2.10,<3.0
+numpy>=2.0,<3.0
+supabase>=2.0.0,<3.0.0
+qiskit>=1.0.0
+qiskit-aer>=0.14.0
+cirq>=1.4.0
+pennylane>=0.44.0
+matplotlib>=3.9.0
+pylatexenc>=2.10

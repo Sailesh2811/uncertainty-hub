@@ -7132,9 +7132,9 @@ h6,
 .projects-hero {
   position: relative;
   text-align: center;
-  max-width: 760px;
-  margin: 0 auto var(--space-xl);
-  padding-top: var(--space-md);
+  max-width: 800px;
+  margin: 0 auto var(--space-lg);
+  padding-top: var(--space-sm);
   animation: fadeInUp 0.5s ease-out both;
 }
 
@@ -7246,20 +7246,22 @@ h6,
 
 .projects-levelnav {
   position: sticky;
-  top: 0;
+  top: 16px;
   z-index: 20;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  gap: var(--space-xs);
   padding: 6px;
-  margin-bottom: var(--space-xl);
-  border: 1px solid var(--border);
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto var(--space-xl);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--bg-card) 86%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  background: rgba(12, 12, 15, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .projects-levelnav-btn {
@@ -7390,7 +7392,11 @@ h6,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-left: auto;
+  margin-left: var(--space-sm);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .project-level-difficulty-dot {
@@ -7410,9 +7416,21 @@ h6,
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: 1fr;
   gap: var(--space-md);
   margin-top: var(--space-lg);
+}
+
+@media (min-width: 640px) {
+  .project-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .project-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .project-card {
@@ -7420,12 +7438,14 @@ h6,
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: var(--space-md);
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--_level-color) 18%, var(--border));
-  background: linear-gradient(160deg, color-mix(in srgb, var(--_level-color) 5%, var(--bg-card)), var(--bg-card));
-  box-shadow: var(--card-shadow);
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  padding: var(--space-lg);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, rgba(16, 16, 20, 0.65) 0%, rgba(10, 10, 12, 0.85) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
   text-decoration: none;
   color: inherit;
   overflow: hidden;
@@ -7434,12 +7454,12 @@ h6,
 .project-card::after {
   content: '';
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
+  inset: auto 0 0 0;
+  height: 3px;
   background: var(--_level-color);
   transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease;
+  transform-origin: center;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 a.project-card {
@@ -7448,9 +7468,11 @@ a.project-card {
 
 .project-card.is-launchable:hover,
 .project-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--_level-color);
-  box-shadow: 0 18px 38px -8px color-mix(in srgb, var(--_level-color) 30%, rgba(0, 0, 0, 0.55));
+  transform: translateY(-6px) scale(1.02);
+  border-color: color-mix(in srgb, var(--_level-color) 40%, rgba(255, 255, 255, 0.2));
+  box-shadow: 
+    0 20px 40px -15px rgba(0, 0, 0, 0.7),
+    0 0 25px -5px color-mix(in srgb, var(--_level-color) 35%, transparent);
 }
 
 .project-card:hover::after {
@@ -7472,7 +7494,7 @@ a.project-card {
 .project-card-head {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-md);
 }
 
 .project-card-number {
@@ -7568,6 +7590,12 @@ a.project-card {
 
 .project-card.is-launchable:hover .project-card-cta svg {
   transform: translateX(3px);
+}
+
+/* Custom full-screen override for project workspaces to remove padding and scrollbar */
+.app-shell-content-scroll:has(.project-workspace) {
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 
 /* ===== Project workspace (interactive environment) ===== */
