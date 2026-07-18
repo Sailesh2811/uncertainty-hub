@@ -15,10 +15,10 @@ const PATH_D =
 
 // Bottom → top: Beginner, Intermediate, Advanced, Research.
 const NODES = [
-  { cx: 55, cy: 336, color: '#14B8A6' },
-  { cx: 150, cy: 254, color: '#3B82F6' },
-  { cx: 70, cy: 160, color: '#A855F7' },
-  { cx: 162, cy: 68, color: '#FB923C' },
+  { cx: 55, cy: 336, color: '#06B6D4' },
+  { cx: 150, cy: 254, color: '#06B6D4' },
+  { cx: 70, cy: 160, color: '#0891B2' },
+  { cx: 162, cy: 68, color: '#EC4899' },
 ]
 
 // Small twinkling photons dotted around the scene.
@@ -66,7 +66,7 @@ export default function LearningPathVisual() {
 
       {/* electron orbiting the summit (Research) node */}
       <g className="lpath-orbit">
-        <circle cx="188" cy="68" r="3.4" fill="#FB923C" />
+        <circle cx="188" cy="68" r="3.4" fill="#EC4899" />
       </g>
       <ellipse
         className="lpath-orbit-ring"
@@ -74,7 +74,7 @@ export default function LearningPathVisual() {
         cy="68"
         rx="26"
         ry="10"
-        stroke="#FB923C"
+        stroke="#EC4899"
       />
 
       {/* photon travelling up the path */}

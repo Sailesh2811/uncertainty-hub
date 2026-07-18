@@ -22,7 +22,7 @@ function CylinderStage({ cx, y, w, h, depth, label, warm, skew }) {
   const ry = depth / 2
   const xShift = skew * w * 0.08
   const x = cx + xShift
-  const color = warm ? '#C47A30' : '#14B8A6'
+  const color = warm ? '#C47A30' : '#06B6D4'
   const fillOpacity = warm ? 0.12 : 0.1
   const strokeOpacity = warm ? 0.55 : 0.5
 
@@ -33,15 +33,15 @@ function CylinderStage({ cx, y, w, h, depth, label, warm, skew }) {
       <line x1={x + rx} y1={y} x2={x + rx} y2={y + h} stroke={color} strokeWidth="1.2" opacity={strokeOpacity} />
 
       {/* Bottom ellipse (back) */}
-      <ellipse cx={x} cy={y + h} rx={rx} ry={ry} fill={`rgba(${warm ? '196,122,48' : '20,184,166'}, ${fillOpacity * 0.6})`}
+      <ellipse cx={x} cy={y + h} rx={rx} ry={ry} fill={`rgba(${warm ? '196,122,48' : '6, 182, 212'}, ${fillOpacity * 0.6})`}
         stroke={color} strokeWidth="1" opacity={strokeOpacity * 0.6} />
 
       {/* Side fill */}
       <rect x={x - rx} y={y} width={rx * 2} height={h}
-        fill={`rgba(${warm ? '196,122,48' : '20,184,166'}, ${fillOpacity * 0.5})`} />
+        fill={`rgba(${warm ? '196,122,48' : '6, 182, 212'}, ${fillOpacity * 0.5})`} />
 
       {/* Top ellipse */}
-      <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={`rgba(${warm ? '196,122,48' : '20,184,166'}, ${fillOpacity})`}
+      <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={`rgba(${warm ? '196,122,48' : '6, 182, 212'}, ${fillOpacity})`}
         stroke={color} strokeWidth="1.5" opacity={strokeOpacity + 0.15} />
 
       {/* Inner ring on top */}
@@ -162,8 +162,8 @@ export default function QuantumComputer3D() {
         <svg viewBox="0 0 400 570" className="qc3d-svg">
           <defs>
             <radialGradient id="qc-glow" cx="50%" cy="45%" r="50%">
-              <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#14B8A6" stopOpacity="0" />
+              <stop offset="0%" stopColor="#06B6D4" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#06B6D4" stopOpacity="0" />
             </radialGradient>
           </defs>
 
@@ -208,8 +208,8 @@ export default function QuantumComputer3D() {
                   const x2 = cx + skew * 20 + dx * 0.5
                   return (
                     <g key={i}>
-                      <line x1={x1} y1={topY} x2={x2} y2={botY} stroke="#14B8A6" strokeWidth="1" opacity="0.12" />
-                      <circle r="2.6" fill="#5EEAD4">
+                      <line x1={x1} y1={topY} x2={x2} y2={botY} stroke="#06B6D4" strokeWidth="1" opacity="0.12" />
+                      <circle r="2.6" fill="#67E8F9">
                         <animateMotion
                           dur={`${2.4 + i * 0.5}s`}
                           begin={`${i * 0.7}s`}
@@ -232,22 +232,22 @@ export default function QuantumComputer3D() {
             return (
               <g>
                 {/* QPU glow */}
-                <circle cx={qX} cy={qY} r="28" fill="#14B8A6" opacity="0.06">
+                <circle cx={qX} cy={qY} r="28" fill="#06B6D4" opacity="0.06">
                   <animate attributeName="r" values="24;32;24" dur="3s" repeatCount="indefinite" />
                   <animate attributeName="opacity" values="0.04;0.1;0.04" dur="3s" repeatCount="indefinite" />
                 </circle>
                 {/* QPU box */}
                 <rect x={qX - 22} y={qY - 14} width="44" height="28" rx="5"
-                  fill="#14B8A6" opacity="0.15" stroke="#14B8A6" strokeWidth="1.5" />
+                  fill="#06B6D4" opacity="0.15" stroke="#06B6D4" strokeWidth="1.5" />
                 {/* QPU grid */}
                 {[-8, 0, 8].map(dx => (
-                  <circle key={dx} cx={qX + dx} cy={qY} r="3" fill="#14B8A6" opacity="0.5" />
+                  <circle key={dx} cx={qX + dx} cy={qY} r="3" fill="#06B6D4" opacity="0.5" />
                 ))}
                 {[-8, 0, 8].map(dx => (
-                  <circle key={`b${dx}`} cx={qX + dx} cy={qY - 7} r="1.5" fill="#14B8A6" opacity="0.3" />
+                  <circle key={`b${dx}`} cx={qX + dx} cy={qY - 7} r="1.5" fill="#06B6D4" opacity="0.3" />
                 ))}
                 {/* Label */}
-                <text x={qX} y={qY + 30} textAnchor="middle" fill="#14B8A6"
+                <text x={qX} y={qY + 30} textAnchor="middle" fill="#06B6D4"
                   fontSize="11" fontWeight="700" fontFamily="JetBrains Mono, monospace">
                   QPU
                 </text>

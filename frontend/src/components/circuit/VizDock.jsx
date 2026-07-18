@@ -66,7 +66,7 @@ function BlochNavigator({ circuit, reducedStates }) {
                   </span>
 
                   {mixed && (
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-300 border border-pink-400/30">
                       mixed
                     </span>
                   )}
@@ -95,7 +95,7 @@ function BlochNavigator({ circuit, reducedStates }) {
           return (
             <div className="flex flex-col items-center justify-center h-full">
               {mixed && (
-                <div className="mb-3 text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-400/30 text-center">
+                <div className="mb-3 text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-pink-500/10 text-pink-300 border border-pink-400/30 text-center">
                   Entangled — reduced state is mixed. Purity {purity.toFixed(2)}.
                 </div>
               )}

@@ -9,10 +9,10 @@ import { useEffect, useRef } from 'react'
  */
 
 const COLORS = [
-  'rgba(20, 184, 166, ',   // teal (accent)
-  'rgba(94, 234, 212, ',   // teal-light
-  'rgba(251, 146, 60, ',   // orange (cta)
-  'rgba(168, 85, 247, ',   // violet
+  'rgba(6, 182, 212, ',    // quantum cyan (accent)
+  'rgba(103, 232, 249, ',  // ice
+  'rgba(236, 72, 153, ',   // entanglement pink
+  'rgba(148, 163, 184, ',  // slate
 ]
 
 export default function ParticleField({ density = 24000, maxLinkDist = 130 }) {
@@ -67,7 +67,7 @@ export default function ParticleField({ density = 24000, maxLinkDist = 130 }) {
           const d2 = dx * dx + dy * dy
           if (d2 < maxLinkDist * maxLinkDist) {
             const t = 1 - Math.sqrt(d2) / maxLinkDist
-            ctx.strokeStyle = `rgba(20, 184, 166, ${t * 0.14})`
+            ctx.strokeStyle = `rgba(6, 182, 212, ${t * 0.14})`
             ctx.lineWidth = 0.6
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)

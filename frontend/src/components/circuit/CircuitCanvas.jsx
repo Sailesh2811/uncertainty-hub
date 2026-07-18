@@ -56,7 +56,9 @@ function GateNode({ gate, row, selected, onSelect }) {
     },
     style: { pointerEvents: 'auto', touchAction: 'none' },
   }
-  const ring = selected ? 'ring-2 ring-amber-300/90 ring-offset-1 ring-offset-[var(--surface-canvas)]' : ''
+  // Selection is a bright neutral rather than a hue: gates are already cyan, so
+  // a cyan ring would disappear, and pink here would compete with real errors.
+  const ring = selected ? 'ring-2 ring-slate-100/90 ring-offset-1 ring-offset-[var(--surface-canvas)]' : ''
 
   if (isControl) {
     return (
@@ -87,7 +89,7 @@ function GateNode({ gate, row, selected, onSelect }) {
   if (isTarget && gate.type === 'SWAP') {
     return (
       <div {...common} className="cursor-grab active:cursor-grabbing">
-        <span className={`font-black text-2xl leading-none select-none ${color.box.split(' ').find(x => x.startsWith('text-'))} ${ring ? 'drop-shadow-[0_0_6px_rgba(252,211,77,0.8)]' : ''}`}>×</span>
+        <span className={`font-black text-2xl leading-none select-none ${color.box.split(' ').find(x => x.startsWith('text-'))} ${ring ? 'drop-shadow-[0_0_6px_rgba(226,232,240,0.8)]' : ''}`}>×</span>
       </div>
     )
   }

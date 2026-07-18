@@ -1,26 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Menu, X, LogOut, Sun, Moon, LayoutDashboard, Settings } from 'lucide-react'
+import { Bell, Menu, X, LogOut, LayoutDashboard, Settings } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
-import { getThemeMode, toggleThemeMode } from '../lib/theme.js'
 import { TABS } from '../lib/nav.js'
 import brandText from '../assets/Qaulium-text.png'
-
-// Light/dark toggle. Reads the current mode on mount and flips it on click.
-function ThemeToggle() {
-  const [mode, setMode] = useState(getThemeMode)
-  const isLight = mode === 'light'
-  return (
-    <button
-      className="app-topbar-icon-button"
-      onClick={() => setMode(toggleThemeMode())}
-      aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-      title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-    >
-      {isLight ? <Moon size={16} /> : <Sun size={16} />}
-    </button>
-  )
-}
 
 function UserMenu({ user, onSignOut }) {
   const [open, setOpen] = useState(false)
@@ -125,7 +108,6 @@ export default function Header({
 
         <div className="app-topbar-actions">
           <div className="app-topbar-icon-group">
-            <ThemeToggle />
             <button className="app-topbar-icon-button" aria-label="Notifications" title="Notifications coming soon" style={{ opacity: 0.5, cursor: 'default' }}>
               <Bell size={16} />
             </button>

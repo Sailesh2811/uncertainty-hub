@@ -49,7 +49,7 @@ function HistoryDot({ value }) {
   return (
     <div style={{
       width: 22, height: 22, borderRadius: '50%',
-      background: is0 ? 'rgba(59,130,246,0.7)' : 'rgba(239,68,68,0.7)',
+      background: is0 ? 'rgba(236, 72, 153,0.7)' : 'rgba(239,68,68,0.7)',
       border: `2px solid ${is0 ? 'rgb(147,197,253)' : 'rgb(252,165,165)'}`,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 800,
@@ -107,7 +107,7 @@ export default function MeasurementExplorer() {
   const prob0Before = p0
   const prob1Before = 1 - p0
 
-  const BLUE  = { bg: 'rgba(59,130,246,0.35)',  dim: 'rgba(59,130,246,0.1)',  border: 'rgba(59,130,246,0.65)',  text: 'rgb(147,197,253)' }
+  const BLUE  = { bg: 'rgba(236, 72, 153,0.35)',  dim: 'rgba(236, 72, 153,0.1)',  border: 'rgba(236, 72, 153,0.65)',  text: 'rgb(147,197,253)' }
   const RED   = { bg: 'rgba(239,68,68,0.35)',   dim: 'rgba(239,68,68,0.1)',   border: 'rgba(239,68,68,0.65)',   text: 'rgb(252,165,165)' }
 
   const prob0After = collapsed !== null ? (collapsed === '0' ? 1 : 0) : prob0Before
@@ -195,7 +195,7 @@ export default function MeasurementExplorer() {
               width: 48, height: 44, borderRadius: 10, display: 'flex', flexDirection: 'column',
               alignItems: 'center', justifyContent: 'center', gap: 2,
               background: 'rgba(139,92,246,0.15)', border: '1.5px solid rgba(139,92,246,0.55)',
-              color: 'rgb(167,139,250)', fontSize: 20, fontWeight: 900,
+              color: 'rgb(148, 163, 184)', fontSize: 20, fontWeight: 900,
             }}>
               P
             </span>
@@ -332,7 +332,7 @@ export default function MeasurementExplorer() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
             <div style={{
               padding: '12px 14px', borderRadius: 12,
-              background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.3)',
+              background: 'rgba(236, 72, 153,0.1)', border: '1px solid rgba(236, 72, 153,0.3)',
               textAlign: 'center',
             }}>
               <p style={{ margin: 0, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgb(147,197,253)', marginBottom: 5 }}>

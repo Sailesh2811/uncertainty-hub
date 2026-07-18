@@ -4,19 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0B0F19" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
-      // Apply the saved theme before first paint to avoid a flash of the wrong theme.
-      try {
-        var t = localStorage.getItem('qualium-theme') || 'dark'
-        document.documentElement.dataset.theme = t
-        document.documentElement.style.colorScheme = t
-      } catch (e) {
-        document.documentElement.dataset.theme = 'dark'
-      }
+      // The app is dark-only. Anyone still carrying the retired light-theme
+      // preference would otherwise get light-styled native controls (scrollbars,
+      // form widgets) against the dark palette, so clear it on the way through.
+      try { localStorage.removeItem('qualium-theme') } catch (e) {}
+      document.documentElement.dataset.theme = 'dark'
+      document.documentElement.style.colorScheme = 'dark'
     </script>
     <title>Qaulium AI | Uncertainty Hub</title>
   </head>

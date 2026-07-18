@@ -13,12 +13,12 @@ const GATE_COLORS = {
   T: { fill: 'var(--gate-z-fill)', shell: 'var(--gate-z-shell)', stroke: 'var(--gate-z-stroke)', label: 'var(--gate-z-label)' },
   CNOT: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
   CZ: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
-  'CONTROLLED-U': { fill: 'rgba(129, 140, 248, 0.16)', shell: 'var(--gate-cnot-shell)', stroke: '#818CF8', label: '#C7D2FE' },
-  'CONTROLLED-U^2': { fill: 'rgba(129, 140, 248, 0.16)', shell: 'var(--gate-cnot-shell)', stroke: '#818CF8', label: '#C7D2FE' },
-  'QFT†': { fill: 'rgba(96, 165, 250, 0.16)', shell: 'var(--gate-x-shell)', stroke: '#60A5FA', label: '#93C5FD' },
-  IQFT: { fill: 'rgba(96, 165, 250, 0.16)', shell: 'var(--gate-x-shell)', stroke: '#60A5FA', label: '#93C5FD' },
-  SHIFT_LEFT: { fill: 'rgba(52, 211, 153, 0.16)', shell: 'var(--gate-h-shell)', stroke: '#34D399', label: '#6EE7B7' },
-  SHIFT_RIGHT: { fill: 'rgba(52, 211, 153, 0.16)', shell: 'var(--gate-h-shell)', stroke: '#34D399', label: '#6EE7B7' },
+  'CONTROLLED-U': { fill: 'rgba(6, 182, 212, 0.16)', shell: 'var(--gate-cnot-shell)', stroke: '#94A3B8', label: '#C7D2FE' },
+  'CONTROLLED-U^2': { fill: 'rgba(6, 182, 212, 0.16)', shell: 'var(--gate-cnot-shell)', stroke: '#94A3B8', label: '#C7D2FE' },
+  'QFT†': { fill: 'rgba(148, 163, 184, 0.16)', shell: 'var(--gate-x-shell)', stroke: '#94A3B8', label: '#67E8F9' },
+  IQFT: { fill: 'rgba(148, 163, 184, 0.16)', shell: 'var(--gate-x-shell)', stroke: '#94A3B8', label: '#67E8F9' },
+  SHIFT_LEFT: { fill: 'rgba(45, 212, 191, 0.16)', shell: 'var(--gate-h-shell)', stroke: '#2DD4BF', label: '#6EE7B7' },
+  SHIFT_RIGHT: { fill: 'rgba(45, 212, 191, 0.16)', shell: 'var(--gate-h-shell)', stroke: '#2DD4BF', label: '#6EE7B7' },
   MEASURE: { fill: 'var(--gate-measure-fill)', shell: 'var(--gate-measure-shell)', stroke: 'var(--gate-measure-stroke)', label: 'var(--gate-measure-label)' },
 }
 

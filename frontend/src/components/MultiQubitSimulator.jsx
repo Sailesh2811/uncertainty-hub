@@ -15,7 +15,7 @@ const GATE_DEFS = {
   H: {
     label: 'H',
     fullName: 'Hadamard',
-    color: { bg: 'rgba(139,92,246,0.18)', border: 'rgba(139,92,246,0.55)', text: 'rgb(167,139,250)' },
+    color: { bg: 'rgba(139,92,246,0.18)', border: 'rgba(139,92,246,0.55)', text: 'rgb(148, 163, 184)' },
     tip: 'Superposition: |0⟩ → (|0⟩+|1⟩)/√2',
     type: 'single',
   },
@@ -36,14 +36,14 @@ const GATE_DEFS = {
   Z: {
     label: 'Z',
     fullName: 'Pauli-Z',
-    color: { bg: 'rgba(59,130,246,0.18)', border: 'rgba(59,130,246,0.55)', text: 'rgb(147,197,253)' },
+    color: { bg: 'rgba(236, 72, 153,0.18)', border: 'rgba(236, 72, 153,0.55)', text: 'rgb(147,197,253)' },
     tip: 'Phase-flip: |1⟩ → −|1⟩',
     type: 'single',
   },
   S: {
     label: 'S',
     fullName: 'S Gate',
-    color: { bg: 'rgba(20,184,166,0.18)', border: 'rgba(20,184,166,0.55)', text: 'rgb(94,234,212)' },
+    color: { bg: 'rgba(6, 182, 212,0.18)', border: 'rgba(6, 182, 212,0.55)', text: 'rgb(94,234,212)' },
     tip: '90° phase: |1⟩ → i|1⟩',
     type: 'single',
   },
@@ -57,7 +57,7 @@ const GATE_DEFS = {
   CNOT: {
     label: 'CX',
     fullName: 'CNOT',
-    color: { bg: 'rgba(168,85,247,0.18)', border: 'rgba(168,85,247,0.55)', text: 'rgb(196,148,255)' },
+    color: { bg: 'rgba(148, 163, 184,0.18)', border: 'rgba(148, 163, 184,0.55)', text: 'rgb(196,148,255)' },
     tip: 'Flip target if control=|1⟩. Drop on target wire.',
     type: 'multi',
     needsControl: true,

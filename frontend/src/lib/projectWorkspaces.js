@@ -1724,7 +1724,7 @@ spied = run_bb84(eve=True)
 print(f"QBER clean: {clean:.1f}%   QBER with Eve: {spied:.1f}%")
 
 # TODO: bar-chart the two QBERs and draw the ~11% security threshold
-# plt.bar(["No Eve", "With Eve"], [clean, spied], color=["#2dd4bf", "#f87171"])
+# plt.bar(["No Eve", "With Eve"], [clean, spied], color=["#2dd4bf", "#EC4899"])
 # plt.axhline(11, ls="--", color="gray", label="abort threshold ~11%")
 # plt.ylabel("QBER (%)"); plt.legend(); plt.title("BB84 eavesdropper detection")
 `,
@@ -1762,7 +1762,7 @@ clean = run_bb84(eve=False)
 spied = run_bb84(eve=True)
 print(f"QBER clean: {clean:.1f}%   QBER with Eve: {spied:.1f}%")
 
-plt.bar(["No Eve", "With Eve"], [clean, spied], color=["#2dd4bf", "#f87171"])
+plt.bar(["No Eve", "With Eve"], [clean, spied], color=["#2dd4bf", "#EC4899"])
 plt.axhline(11, ls="--", color="gray", label="abort threshold ~11%")
 plt.ylabel("QBER (%)"); plt.legend(); plt.title("BB84 eavesdropper detection")
 `,
@@ -6373,7 +6373,7 @@ print(f"Final TV distance = {tv(pg):.4f}")
 
 x = np.arange(DIM)
 plt.bar(x - 0.2, pr, width=0.4, label="target", color="#94a3b8")
-plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#34d399")
+plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#2DD4BF")
 plt.legend(); plt.title("qGAN: generated vs target distribution")
 `,
         solution: `# Step 3: adversarial training drives the generator onto the target
@@ -6421,7 +6421,7 @@ print(f"Final TV distance = {tv(pg):.4f}")
 
 x = np.arange(DIM)
 plt.bar(x - 0.2, pr, width=0.4, label="target", color="#94a3b8")
-plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#34d399")
+plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#2DD4BF")
 plt.legend(); plt.title("qGAN: generated vs target distribution")
 `,
         validate: ({ code, stdout, stderr, imageCount }) => {
@@ -6487,8 +6487,8 @@ e_option = 0.0
 print(f"Expected price  target={(pr*prices).sum():.2f}  generated={e_price:.2f}")
 print(f"Call payoff (K={STRIKE})  target={(pr*np.maximum(prices-STRIKE,0)).sum():.2f}  generated={e_option:.2f}")
 
-plt.bar(prices, pg, width=14, color="#34d399")
-plt.axvline(STRIKE, color="#f87171", linestyle="--", label=f"strike {STRIKE}")
+plt.bar(prices, pg, width=14, color="#2DD4BF")
+plt.axvline(STRIKE, color="#EC4899", linestyle="--", label=f"strike {STRIKE}")
 plt.legend(); plt.title("Quantum-loaded price distribution")
 `,
         solution: `# Step 4: use the trained generator as a state-preparation circuit for pricing
@@ -6537,8 +6537,8 @@ e_option = (pg * payoff).sum()
 print(f"Expected price  target={(pr*prices).sum():.2f}  generated={e_price:.2f}")
 print(f"Call payoff (K={STRIKE})  target={(pr*np.maximum(prices-STRIKE,0)).sum():.2f}  generated={e_option:.2f}")
 
-plt.bar(prices, pg, width=14, color="#34d399")
-plt.axvline(STRIKE, color="#f87171", linestyle="--", label=f"strike {STRIKE}")
+plt.bar(prices, pg, width=14, color="#2DD4BF")
+plt.axvline(STRIKE, color="#EC4899", linestyle="--", label=f"strike {STRIKE}")
 plt.legend(); plt.title("Quantum-loaded price distribution")
 `,
         validate: ({ code, stdout, stderr, imageCount }) => {

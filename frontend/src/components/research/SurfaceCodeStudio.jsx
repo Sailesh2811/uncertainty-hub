@@ -322,7 +322,7 @@ function ThresholdChart({ data, studyDs }) {
   const W = 620, H = 300, padL = 52, padR = 16, padT = 18, padB = 42
   const xOf = (p) => padL + (p - 0.01) / (0.19 - 0.01) * (W - padL - padR)
   const yOf = (pl) => padT + (1 - pl) * (H - padT - padB) // linear 0..1
-  const colors = { 3: 'var(--accent)', 5: '#a78bfa', 7: '#f472b6', 9: '#fbbf24' }
+  const colors = { 3: 'var(--accent)', 5: '#94A3B8', 7: '#f472b6', 9: '#F472B6' }
 
   return (
     <div className="vqe-chart" style={{ width: '100%' }}>

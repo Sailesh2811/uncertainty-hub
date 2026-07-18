@@ -4,10 +4,12 @@ import { TEMPLATES, TEMPLATE_LEVELS } from '../../lib/quantum/templates.js'
 import RichMathText from '../RichMathText.jsx'
 import { Button } from '../ui'
 
+// Same luminance ramp the learning tracks use: difficulty reads as depth of
+// cyan, not as a change of subject.
 const LEVEL_COLOR = {
-  Beginner: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/30',
-  Intermediate: 'text-sky-300 bg-sky-500/10 border-sky-400/30',
-  Advanced: 'text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-400/30',
+  Beginner: 'text-cyan-200 bg-cyan-400/10 border-cyan-300/30',
+  Intermediate: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/30',
+  Advanced: 'text-cyan-400 bg-cyan-600/15 border-cyan-500/30',
 }
 
 // Dropdown of predefined example circuits, grouped by level.

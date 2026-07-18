@@ -42,7 +42,7 @@ export default function StatevectorPanel({ amplitudes = {}, sim, circuit }) {
         <div
           className="shrink-0 mb-4 rounded-2xl px-5 py-4 overflow-x-auto"
           style={{
-            background: 'linear-gradient(135deg, rgba(96,165,250,0.10), rgba(96,165,250,0.02))',
+            background: 'linear-gradient(135deg, rgba(148, 163, 184,0.10), rgba(148, 163, 184,0.02))',
             boxShadow: `inset 0 0 0 1px ${SECTION.viz.ring}`,
           }}
         >

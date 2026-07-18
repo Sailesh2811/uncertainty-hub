@@ -293,8 +293,8 @@ const INLINE_PAPER_SVGS = {
       <line x1="120" y1="20" x2="120" y2="80" />
       <circle cx="120" cy="80" r="6" />
       {/* Error block */}
-      <rect x="145" y="10" width="20" height="20" fill="#fee2e2" stroke="#ef4444" rx="3" />
-      <text x="151" y="24" fontSize="11" fill="#b91c1c" fontWeight="bold">X</text>
+      <rect x="145" y="10" width="20" height="20" fill="#fee2e2" stroke="#EC4899" rx="3" />
+      <text x="151" y="24" fontSize="11" fill="#9D174D" fontWeight="bold">X</text>
     </svg>
   ),
   'A Minimal Introduction to Quantum Computing': () => (
@@ -303,11 +303,11 @@ const INLINE_PAPER_SVGS = {
       <line x1="100" y1="10" x2="100" y2="100" stroke="#9ca3af" />
       <line x1="55" y1="55" x2="145" y2="55" stroke="#9ca3af" />
       {/* Qubit vector */}
-      <line x1="100" y1="55" x2="128" y2="27" stroke="#10b981" strokeWidth="2.5" />
-      <polygon points="128,27 122,33 125,36" fill="#10b981" />
+      <line x1="100" y1="55" x2="128" y2="27" stroke="#2DD4BF" strokeWidth="2.5" />
+      <polygon points="128,27 122,33 125,36" fill="#2DD4BF" />
       <text x="96" y="22" fontSize="12" fill="#1f2937" fontWeight="bold">|0⟩</text>
       <text x="96" y="102" fontSize="12" fill="#1f2937" fontWeight="bold">|1⟩</text>
-      <text x="134" y="32" fontSize="10" fill="#10b981" fontWeight="bold">|ψ⟩</text>
+      <text x="134" y="32" fontSize="10" fill="#2DD4BF" fontWeight="bold">|ψ⟩</text>
     </svg>
   ),
   'Diagrams of States in Quantum Information — An Illustrative Tutorial': () => (
@@ -315,9 +315,9 @@ const INLINE_PAPER_SVGS = {
       <circle cx="60" cy="55" r="30" />
       <circle cx="140" cy="55" r="30" />
       <line x1="60" y1="55" x2="80" y2="35" stroke="#f97316" strokeWidth="2" />
-      <line x1="140" y1="55" x2="120" y2="75" stroke="#3b82f6" strokeWidth="2" />
+      <line x1="140" y1="55" x2="120" y2="75" stroke="#06B6D4" strokeWidth="2" />
       <circle cx="80" cy="35" r="3" fill="#f97316" stroke="none" />
-      <circle cx="120" cy="75" r="3" fill="#3b82f6" stroke="none" />
+      <circle cx="120" cy="75" r="3" fill="#06B6D4" stroke="none" />
     </svg>
   ),
   'Quantum Computing: Lecture Notes': () => (
@@ -345,7 +345,7 @@ const INLINE_PAPER_SVGS = {
       <path d="M 40 85 A 60 60 0 0 1 160 85" stroke="#9ca3af" strokeWidth="2" />
       <line x1="100" y1="85" x2="135" y2="40" stroke="#1f2937" strokeWidth="2.5" />
       <circle cx="100" cy="85" r="4" fill="#1f2937" />
-      <path d="M 60 85 L 70 65 L 80 85 L 90 40 L 100 85" stroke="#ef4444" strokeWidth="1.5" />
+      <path d="M 60 85 L 70 65 L 80 85 L 90 40 L 100 85" stroke="#EC4899" strokeWidth="1.5" />
     </svg>
   ),
   'A Straightforward Introduction to Continuous Quantum Measurement': () => (
@@ -356,24 +356,24 @@ const INLINE_PAPER_SVGS = {
       <line x1="100" y1="15" x2="100" y2="95" stroke="#9ca3af" strokeWidth="1" />
       
       {/* Stochastic measurement trajectory */}
-      <path d="M 100 55 L 104 52 L 102 48 L 108 49 L 105 43 L 112 40 L 109 35 L 115 32 L 110 26 L 105 24 L 108 19 L 101 16 L 100 15" stroke="#3b82f6" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M 100 55 L 104 52 L 102 48 L 108 49 L 105 43 L 112 40 L 109 35 L 115 32 L 110 26 L 105 24 L 108 19 L 101 16 L 100 15" stroke="#06B6D4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       
       {/* Starting point node */}
       <circle cx="100" cy="55" r="2.5" fill="#f97316" stroke="none" />
       
       {/* Final collapsed state node */}
-      <circle cx="100" cy="15" r="3" fill="#10b981" stroke="none" />
+      <circle cx="100" cy="15" r="3" fill="#2DD4BF" stroke="none" />
       
       {/* Labels */}
       <text x="105" y="58" fontSize="8" fill="#f97316" fontWeight="bold" stroke="none">start</text>
-      <text x="106" y="18" fontSize="8" fill="#10b981" fontWeight="bold" stroke="none">collapse</text>
+      <text x="106" y="18" fontSize="8" fill="#2DD4BF" fontWeight="bold" stroke="none">collapse</text>
       <text x="82" y="58" fontSize="9" fill="#1f2937" stroke="none">|ψ(t)⟩</text>
     </svg>
   ),
   'Quantum Interference Needs Convention — Overlap-Determinability and Unified No-Superposition Principle': () => (
     <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
       <path d="M 20 55 C 50 15, 50 95, 80 55 C 110 15, 110 95, 140 55 C 170 15, 170 95, 180 55" stroke="#8b5cf6" strokeWidth="2" />
-      <path d="M 20 55 C 50 95, 50 15, 80 55 C 110 95, 110 15, 140 55 C 170 95, 170 15, 180 55" stroke="#a78bfa" strokeWidth="1" strokeDasharray="3 3" />
+      <path d="M 20 55 C 50 95, 50 15, 80 55 C 110 95, 110 15, 140 55 C 170 95, 170 15, 180 55" stroke="#94A3B8" strokeWidth="1" strokeDasharray="3 3" />
     </svg>
   ),
   'Foundational Patterns for Efficient Quantum Computing': () => (
@@ -392,10 +392,10 @@ const INLINE_PAPER_SVGS = {
   ),
   'Quantum Entanglement': () => (
     <svg viewBox="0 0 200 110" stroke="#1f2937" strokeWidth="1.8" fill="none" style={{ width: '100%', height: '100%', padding: '16px' }}>
-      <circle cx="50" cy="55" r="8" fill="#10b981" stroke="none" />
-      <circle cx="150" cy="55" r="8" fill="#10b981" stroke="none" />
-      <path d="M 58 55 Q 100 25, 142 55" stroke="#10b981" strokeDasharray="3 3" />
-      <path d="M 58 55 Q 100 85, 142 55" stroke="#10b981" strokeDasharray="3 3" />
+      <circle cx="50" cy="55" r="8" fill="#2DD4BF" stroke="none" />
+      <circle cx="150" cy="55" r="8" fill="#2DD4BF" stroke="none" />
+      <path d="M 58 55 Q 100 25, 142 55" stroke="#2DD4BF" strokeDasharray="3 3" />
+      <path d="M 58 55 Q 100 85, 142 55" stroke="#2DD4BF" strokeDasharray="3 3" />
     </svg>
   ),
   'Entanglement and Its Verification — A Tutorial on Classical and Quantum Correlations': () => (

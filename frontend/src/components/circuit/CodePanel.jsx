@@ -25,16 +25,16 @@ function highlight(code) {
       return `<span style="color:#78716c;font-style:italic">${comment}</span>`
 
     if (str)
-      return `<span style="color:#fdba74">${str}</span>`
+      return `<span style="color:#F9A8D4">${str}</span>`
 
     if (kw)
       return `<span style="color:#f43f5e;font-weight:bold">${kw}</span>`
 
     if (name)
-      return `<span style="color:#38bdf8;font-weight:bold">${name}</span>`
+      return `<span style="color:#22D3EE;font-weight:bold">${name}</span>`
 
     if (num)
-      return `<span style="color:#34d399">${num}</span>`
+      return `<span style="color:#2DD4BF">${num}</span>`
 
     return m
   })
