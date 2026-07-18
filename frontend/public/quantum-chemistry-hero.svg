@@ -2,120 +2,120 @@
   <defs>
     <!-- Background Gradient -->
     <linearGradient id="qchem-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF8E7" />
-      <stop offset="100%" stop-color="#FFF1D6" />
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#1E293B" />
     </linearGradient>
     
     <!-- Element Gradients -->
     <linearGradient id="oxygen-grad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FB923C" />
-      <stop offset="100%" stop-color="#EA580C" />
+      <stop offset="0%" stop-color="#EC4899" />
+      <stop offset="100%" stop-color="#DB2777" />
     </linearGradient>
     <linearGradient id="hydrogen-grad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#2DD4BF" />
-      <stop offset="100%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#164E63" />
     </linearGradient>
     
     <!-- Standard Marker -->
     <marker id="qc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0,0 L10,5 L0,10Z" fill="#14B8A6" />
+      <path d="M0,0 L10,5 L0,10Z" fill="#06B6D4" />
     </marker>
     <marker id="qc-arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0,0 L10,5 L0,10Z" fill="#A855F7" />
+      <path d="M0,0 L10,5 L0,10Z" fill="#94A3B8" />
     </marker>
   </defs>
 
   <!-- Background -->
   <rect width="900" height="420" rx="24" fill="url(#qchem-bg)" />
-  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#273449" stroke-width="1" />
 
   <!-- Title & Subtitle -->
-  <text x="450" y="48" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Chemistry Simulation</text>
-  <text x="450" y="70" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Molecular Hamiltonian &#x2192; Fermion Mapping &#x2192; Ground State VQE Loop</text>
+  <text x="450" y="48" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Chemistry Simulation</text>
+  <text x="450" y="70" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="13">Molecular Hamiltonian &#x2192; Fermion Mapping &#x2192; Ground State VQE Loop</text>
 
   <!-- LEFT PANEL: Molecular Hamiltonian (O + H + H) -->
-  <rect x="50" y="100" width="240" height="260" rx="20" fill="#FFFDF7" stroke="#E8DCC8" stroke-width="1.5" />
-  <text x="170" y="130" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.1em">1. MOLECULAR STRUCTURE</text>
+  <rect x="50" y="100" width="240" height="260" rx="20" fill="#111827" stroke="#273449" stroke-width="1.5" />
+  <text x="170" y="130" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.1em">1. MOLECULAR STRUCTURE</text>
   
   <!-- Molecular Orbital Rings -->
-  <ellipse cx="170" cy="230" rx="75" ry="40" fill="none" stroke="#14B8A6" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.3" transform="rotate(-15 170 230)" />
-  <ellipse cx="170" cy="230" rx="85" ry="30" fill="none" stroke="#FB923C" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.2" transform="rotate(35 170 230)" />
+  <ellipse cx="170" cy="230" rx="75" ry="40" fill="none" stroke="#06B6D4" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.3" transform="rotate(-15 170 230)" />
+  <ellipse cx="170" cy="230" rx="85" ry="30" fill="none" stroke="#EC4899" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.2" transform="rotate(35 170 230)" />
 
   <!-- Bonds -->
-  <line x1="170" y1="230" x2="120" y2="280" stroke="#8C857E" stroke-width="3" stroke-linecap="round" opacity="0.6" />
-  <line x1="170" y1="230" x2="220" y2="280" stroke="#8C857E" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+  <line x1="170" y1="230" x2="120" y2="280" stroke="#64748B" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+  <line x1="170" y1="230" x2="220" y2="280" stroke="#64748B" stroke-width="3" stroke-linecap="round" opacity="0.6" />
 
   <!-- Oxygen Nucleus -->
   <circle cx="170" cy="230" r="24" fill="url(#oxygen-grad)" />
-  <text x="170" y="235" text-anchor="middle" fill="#FFFDF7" font-family="Outfit, sans-serif" font-size="14" font-weight="800">O</text>
-  <text x="170" y="246" text-anchor="middle" fill="#FFEFEA" font-family="Outfit, sans-serif" font-size="8" font-weight="600">8e⁻</text>
+  <text x="170" y="235" text-anchor="middle" fill="#111827" font-family="Outfit, sans-serif" font-size="14" font-weight="800">O</text>
+  <text x="170" y="246" text-anchor="middle" fill="#1E293B" font-family="Outfit, sans-serif" font-size="8" font-weight="600">8e⁻</text>
 
   <!-- Hydrogen 1 -->
   <circle cx="120" cy="280" r="16" fill="url(#hydrogen-grad)" />
-  <text x="120" y="284" text-anchor="middle" fill="#FFFDF7" font-family="Outfit, sans-serif" font-size="11" font-weight="800">H₁</text>
+  <text x="120" y="284" text-anchor="middle" fill="#111827" font-family="Outfit, sans-serif" font-size="11" font-weight="800">H₁</text>
 
   <!-- Hydrogen 2 -->
   <circle cx="220" cy="280" r="16" fill="url(#hydrogen-grad)" />
-  <text x="220" y="284" text-anchor="middle" fill="#FFFDF7" font-family="Outfit, sans-serif" font-size="11" font-weight="800">H₂</text>
+  <text x="220" y="284" text-anchor="middle" fill="#111827" font-family="Outfit, sans-serif" font-size="11" font-weight="800">H₂</text>
 
   <!-- Floating electron indicators -->
-  <circle cx="110" cy="210" r="3" fill="#14B8A6" />
-  <circle cx="235" cy="215" r="3" fill="#FB923C" />
-  <circle cx="140" cy="270" r="3.5" fill="#14B8A6" />
-  <circle cx="200" cy="270" r="3.5" fill="#14B8A6" />
+  <circle cx="110" cy="210" r="3" fill="#06B6D4" />
+  <circle cx="235" cy="215" r="3" fill="#EC4899" />
+  <circle cx="140" cy="270" r="3.5" fill="#06B6D4" />
+  <circle cx="200" cy="270" r="3.5" fill="#06B6D4" />
 
   <!-- Flow Arrow 1 -->
-  <path d="M305 230 L350 230" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qc-arrow)" />
+  <path d="M305 230 L350 230" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qc-arrow)" />
 
   <!-- CENTER PANEL: Jordan-Wigner Mapping -->
-  <rect x="365" y="100" width="220" height="260" rx="20" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
-  <text x="475" y="130" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.1em">2. MOLECULAR MAPPING</text>
+  <rect x="365" y="100" width="220" height="260" rx="20" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="475" y="130" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.1em">2. MOLECULAR MAPPING</text>
 
   <!-- Fermionic Operators Card -->
-  <rect x="385" y="155" width="180" height="42" rx="8" fill="#FFEFEA" stroke="#FB923C" stroke-width="1.2" />
-  <text x="475" y="174" text-anchor="middle" fill="#EA580C" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">Fermions: a⁺_p , a_q</text>
-  <text x="475" y="190" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="9">Second Quantization Orbitals</text>
+  <rect x="385" y="155" width="180" height="42" rx="8" fill="#1E293B" stroke="#EC4899" stroke-width="1.2" />
+  <text x="475" y="174" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">Fermions: a⁺_p , a_q</text>
+  <text x="475" y="190" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="9">Second Quantization Orbitals</text>
 
   <!-- Transform Math Link -->
-  <path d="M475 204 L475 244" stroke="#8C857E" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#qc-arrow-purple)" />
-  <text x="485" y="228" fill="#A855F7" font-family="Outfit, sans-serif" font-size="10" font-weight="700">Jordan-Wigner</text>
+  <path d="M475 204 L475 244" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#qc-arrow-purple)" />
+  <text x="485" y="228" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="10" font-weight="700">Jordan-Wigner</text>
 
   <!-- Qubit Pauli String Card -->
-  <rect x="385" y="258" width="180" height="46" rx="8" fill="#F3E8FF" stroke="#A855F7" stroke-width="1.2" />
-  <text x="475" y="278" text-anchor="middle" fill="#7C3AED" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Qubits: X ⊗ Y ⊗ Z ⊗ I</text>
-  <text x="475" y="294" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="9">Pauli Operators on Hardware</text>
+  <rect x="385" y="258" width="180" height="46" rx="8" fill="#1E293B" stroke="#94A3B8" stroke-width="1.2" />
+  <text x="475" y="278" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Qubits: X ⊗ Y ⊗ Z ⊗ I</text>
+  <text x="475" y="294" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="9">Pauli Operators on Hardware</text>
 
-  <text x="475" y="335" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="10" font-weight="600">Preserves Anti-commutation</text>
+  <text x="475" y="335" text-anchor="middle" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="10" font-weight="600">Preserves Anti-commutation</text>
 
   <!-- Flow Arrow 2 -->
-  <path d="M600 230 L645 230" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qc-arrow-purple)" />
+  <path d="M600 230 L645 230" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qc-arrow-purple)" />
 
   <!-- RIGHT PANEL: VQE Optimization -->
-  <rect x="660" y="100" width="190" height="260" rx="20" fill="#FFFDF7" stroke="#E8DCC8" stroke-width="1.5" />
-  <text x="755" y="130" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.1em">3. MINIMUM ENERGY</text>
+  <rect x="660" y="100" width="190" height="260" rx="20" fill="#111827" stroke="#273449" stroke-width="1.5" />
+  <text x="755" y="130" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.1em">3. MINIMUM ENERGY</text>
 
   <!-- VQE Loop Grid / Convergence Plot -->
-  <rect x="678" y="150" width="154" height="110" rx="10" fill="#FFFDF7" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="678" y="150" width="154" height="110" rx="10" fill="#111827" stroke="#E2E8F0" stroke-width="1" />
   <!-- Grid Lines -->
   <line x1="688" y1="160" x2="688" y2="250" stroke="#E2E8F0" stroke-width="1" />
   <line x1="688" y1="250" x2="822" y2="250" stroke="#E2E8F0" stroke-width="1" />
   <line x1="688" y1="205" x2="822" y2="205" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4" />
-  <text x="815" y="201" fill="#8C857E" font-family="JetBrains Mono, monospace" font-size="7">E_0</text>
+  <text x="815" y="201" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="7">E_0</text>
 
   <!-- Energy Curve -->
-  <path d="M693 165 C715 235 735 210 755 206 C775 203 795 205 818 205" fill="none" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M693 165 C715 235 735 210 755 206 C775 203 795 205 818 205" fill="none" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round" />
   <!-- Energy Point Indicator -->
-  <circle cx="818" cy="205" r="4.5" fill="#EA580C" />
+  <circle cx="818" cy="205" r="4.5" fill="#DB2777" />
   
   <!-- Plot Labels -->
-  <text x="702" y="174" fill="#EA580C" font-family="Outfit, sans-serif" font-size="9" font-weight="600">VQE Trial</text>
-  <text x="755" y="244" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="9">Iterations</text>
+  <text x="702" y="174" fill="#DB2777" font-family="Outfit, sans-serif" font-size="9" font-weight="600">VQE Trial</text>
+  <text x="755" y="244" text-anchor="middle" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="9">Iterations</text>
   
   <!-- Expectation Value Card -->
-  <rect x="678" y="275" width="154" height="42" rx="8" fill="#F0FDF4" stroke="#10B981" stroke-width="1.2" />
-  <text x="755" y="293" text-anchor="middle" fill="#047857" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">⟨H⟩ = ⟨ψ(θ)|H|ψ(θ)⟩</text>
-  <text x="755" y="307" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="9">Optimizing parameters θ</text>
+  <rect x="678" y="275" width="154" height="42" rx="8" fill="#1E293B" stroke="#2DD4BF" stroke-width="1.2" />
+  <text x="755" y="293" text-anchor="middle" fill="#0E7490" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">⟨H⟩ = ⟨ψ(θ)|H|ψ(θ)⟩</text>
+  <text x="755" y="307" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="9">Optimizing parameters θ</text>
 
   <!-- Bottom Badge text -->
-  <text x="450" y="398" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="600">Achieves Chemical Accuracy on Quantum Hardware</text>
+  <text x="450" y="398" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="600">Achieves Chemical Accuracy on Quantum Hardware</text>
 </svg>

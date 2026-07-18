@@ -8,6 +8,16 @@
 @import "@fontsource/inter/600.css";
 
 @import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+/* Reading voice. IBM Plex Serif was drawn for technical and engineering
+   documentation — the register this platform's theory sections are actually
+   written in — and it is the type family of Qiskit's own house, which is the
+   toolchain these lessons teach. Italic is loaded because scientific prose
+   genuinely uses it: quantities, operators, first-use terms. */
+@import "@fontsource/ibm-plex-serif/400.css";
+@import "@fontsource/ibm-plex-serif/400-italic.css";
+@import "@fontsource/ibm-plex-serif/600.css";
 
 /* ═══════════════════════════════════════════════════════════
    QUALIUM AI — QUANTUM CODEBOOK DESIGN SYSTEM
@@ -56,12 +66,48 @@
   --color-rule: var(--rule);
   --color-soft-hover: var(--soft-hover);
 
+  /* ── Four voices, four jobs ──
+     The app asks the reader to do two different things — study a text, and
+     operate an instrument — and until now one face did both. It now reads
+     as what it is at each moment:
+
+       serif    reading   lesson prose, theory, the argument being made
+       sans     operating UI chrome: nav, controls, panels, labels
+       mono     data      measured or entered values, never decoration
+       display  titling   product-level headings on tool and index pages
+
+     Do not reach for a voice because a line "looks better" in it. Pick the
+     one that matches what the line is. */
+  --font-serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', Consolas, monospace;
-  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+  /* ── Type scale ──
+     A 1.25 (major third) ramp off a 16px body. Stated as tokens so headings
+     stop being invented per-component; step names describe rank, not size. */
+  --text-2xs: 0.6875rem;   /* 11px — eyebrows, figure numbers, dense data */
+  --text-xs:  0.75rem;     /* 12px — captions, table data, meta */
+  --text-sm:  0.875rem;    /* 14px — secondary UI, help text */
+  --text-base: 1rem;       /* 16px — UI default */
+  --text-read: 1.0625rem;  /* 17px — lesson prose; serif sets small, so it
+                              gets a step of its own to match sans at 16 */
+  --text-lg:  1.25rem;     /* 20px — sub-headings */
+  --text-xl:  1.5625rem;   /* 25px — section titles */
+  --text-2xl: 1.953rem;    /* 31px — page titles */
+  --text-3xl: 2.441rem;    /* 39px — hero */
+  --text-4xl: 3.052rem;    /* 49px — display hero */
+
+  /* Measure: the width prose is actually comfortable to read at. Roughly
+     66 characters in Plex Serif at --text-read. */
+  --measure: 34rem;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-body: 1.7;   /* UI copy */
+  --leading-read: 1.75;  /* long-form serif prose wants a little more air */
+
+  --tracking-eyebrow: 0.12em;
 
   /* ── Surface & Background — deep-space elevation ladder ──
      #0B0F19 page; slate-blue shades climb with elevation so cards, panels
@@ -934,37 +980,44 @@ body {
   min-width: 0;
 }
 
+/* The eyebrow is a running head — it says which kind of material follows.
+   Mono, because it is a label on the apparatus, not part of the argument. */
 .section-intro-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  font-family: var(--font-display);
-  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  color: var(--_section-color, var(--accent));
+  margin-bottom: 6px;
 }
 
+/* Section titles belong to the text, so they are set in the reading voice. */
 .section-intro-title {
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 600;
   color: var(--text-primary);
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  letter-spacing: -0.01em;
+  line-height: var(--leading-tight);
 }
 
 .section-intro-subtitle {
   margin-top: var(--space-sm);
   color: var(--text-secondary);
-  font-size: 0.875rem;
-  line-height: 1.6;
-  max-width: 640px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  max-width: var(--measure);
 }
 
+/* A hairline, not a gradient bar. A rule in a journal is a rule: it separates
+   the heading from the body and then gets out of the way. */
 .section-intro-divider {
-  height: 2px;
-  margin-top: 20px;
-  background: linear-gradient(90deg, var(--_section-color, var(--accent)) 0%, transparent 100%);
-  opacity: 0.45;
-  border-radius: 1px;
+  height: 1px;
+  margin-top: 18px;
+  background: var(--border);
+  border-radius: 0;
+  opacity: 1;
 }
 
 /* ── Section Shell Colored Left Border ── */
@@ -1799,41 +1852,43 @@ body {
   font-size: clamp(1.5rem, 3vw, 2.5rem);
 }
 
+/* The track marker reads as a running head on a paper, not a pill on a
+   marketing page: mono, ruled underneath, no capsule. */
 .lesson-page-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: 6px var(--space-md);
-  background: rgba(var(--_track-rgb, var(--accent-rgb)), 0.1);
-  border: 1px solid rgba(var(--_track-rgb, var(--accent-rgb)), 0.25);
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  padding: 0 0 6px;
+  border-bottom: 1px solid rgba(var(--_track-rgb, var(--accent-rgb)), 0.4);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--_track-color, var(--accent));
-  font-family: var(--font-display);
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
 }
 
+/* A paper's title is ink, not a gradient. The reading voice at its largest
+   size does more for authority here than any fill could. */
 .lesson-page-title {
-  font-size: clamp(1.5rem, 4vw, 3.5rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin-bottom: var(--space-sm);
-  max-width: 800px;
-  background: var(--hero-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3.4vw, var(--text-3xl));
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
+  margin-bottom: var(--space-md);
+  max-width: 22ch;
 }
 
+/* The abstract. */
 .lesson-page-summary {
-  font-size: 1.25rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
   color: var(--text-secondary);
-  line-height: 1.6;
-  max-width: 680px;
+  line-height: var(--leading-snug);
+  max-width: var(--measure);
 }
 
 /* ── Research lesson: marginally tighter than the compact base ── */
@@ -2187,33 +2242,73 @@ body {
   margin: 0 auto var(--space-xl);
 }
 
-/* ══════════════════ LESSON PROSE ══════════════════ */
+/* ══════════════════ LESSON PROSE ══════════════════
+   This is the one place in the app the reader is asked to sit and read, so
+   it is set as a text: serif, generous leading, and a measure that stops
+   before the line gets tiring. Everything else on the page is chrome. */
+.lesson-prose {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-primary);
+}
+
 .lesson-prose p {
   margin-bottom: 20px;
+  max-width: var(--measure);
 }
 
 .lesson-prose h2,
 .lesson-prose h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: var(--leading-snug);
   margin-top: var(--space-xl);
   margin-bottom: 12px;
 }
+
+.lesson-prose h2 { font-size: var(--text-xl); }
+.lesson-prose h3 { font-size: var(--text-lg); }
 
 .lesson-prose ul,
 .lesson-prose ol {
   margin-bottom: var(--space-lg);
   padding-left: var(--space-lg);
+  max-width: var(--measure);
 }
 
 .lesson-prose li {
   margin-bottom: var(--space-sm);
 }
 
+/* Terms and quantities on first use — the italic does real work here. */
+.lesson-prose em {
+  font-style: italic;
+  color: var(--text-primary);
+}
+
+.lesson-prose strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Inline code stays mono and steps down: it is a value, dropped into a
+   sentence, and should not out-shout the sentence. */
+.lesson-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+/* ── Displayed equation ──
+   Set off from the text the way a numbered equation is in a paper: full
+   measure, its own air, a rule on the left rather than a coloured slab. */
 .lesson-formula-card {
   margin: var(--space-lg) 0;
-  padding: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
   background: var(--bg-secondary);
-  border-left: 4px solid var(--accent);
-  border-radius: 0 var(--card-radius) var(--card-radius) 0;
+  border-left: 2px solid var(--accent);
+  border-radius: 0;
 }
 
 /* ══════════════════ RIGHT SIDEBAR (TOC) ══════════════════ */
