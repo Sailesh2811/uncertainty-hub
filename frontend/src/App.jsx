@@ -6,7 +6,7 @@ import Layout from './components/Layout'
 // Monaco editor on /compiler and /sandbox, the MDX + KaTeX lesson renderer on
 // /lesson) are only downloaded when that route is actually visited. This keeps
 // the initial bundle for the home page small.
-const Home = lazy(() => import('./pages/Home'))
+const Learn = lazy(() => import('./pages/Learn'))
 const Lesson = lazy(() => import('./pages/Lesson'))
 const About = lazy(() => import('./pages/About'))
 const Compiler = lazy(() => import('./pages/Compiler'))
@@ -42,11 +42,16 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
 
           <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="about" element={<About />} />
+            {/* The overview is the landing page: it makes the argument for why
+                any of this matters before offering a curriculum. The lesson
+                index lives at /learn, and /about is kept as a permanent
+                redirect so existing links and bookmarks still resolve. */}
+            <Route index element={<About />} />
+            <Route path="learn" element={<Learn />} />
+            <Route path="about" element={<Navigate to="/" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="settings" element={<Settings />} />
-            <Route path="track/:level" element={<Navigate to="/" replace />} />
+            <Route path="track/:level" element={<Navigate to="/learn" replace />} />
             <Route path="lesson/:id" element={<Lesson />} />
             <Route path="compiler" element={<Compiler />} />
             <Route path="sandbox" element={<CircuitSandbox />} />

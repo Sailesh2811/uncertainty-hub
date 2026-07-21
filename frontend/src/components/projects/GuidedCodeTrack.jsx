@@ -133,10 +133,18 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
 
   const canAdvance = passed[stepIndex] && stepIndex < steps.length - 1
 
+  const doneCount = passed.filter(Boolean).length
+
   return (
     <div className="gct">
-      {/* Stepper */}
-      <div className="gct-stepper">
+      {/* Build checklist — the steps as a connected rail */}
+      <div className="gct-stepper" role="tablist" aria-label="Build steps">
+        <span className="gct-stepper-track" aria-hidden="true">
+          <span
+            className="gct-stepper-fill"
+            style={{ width: steps.length > 1 ? `${(doneCount / steps.length) * 100}%` : '0%' }}
+          />
+        </span>
         {steps.map((s, i) => {
           const locked = i > furthestUnlocked
           const state = passed[i] ? 'done' : i === stepIndex ? 'active' : locked ? 'locked' : 'open'
@@ -144,6 +152,8 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
             <button
               key={i}
               type="button"
+              role="tab"
+              aria-selected={i === stepIndex}
               className={`gct-step-dot is-${state}`}
               onClick={() => goTo(i)}
               disabled={locked}
@@ -162,94 +172,115 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
 
       {/* Current step header */}
       <div className="gct-head">
-        <div className="gct-head-copy">
-          <span className="gct-step-kicker">Step {stepIndex + 1} of {steps.length}</span>
-          <h3 className="gct-step-title">{step.title}</h3>
-          <p className="gct-step-goal"><MathContent value={step.goal} /></p>
-        </div>
-      </div>
-
-      {/* Toolbar */}
-      <div className="gct-toolbar">
-        <button className="compiler-run-btn" onClick={runAndCheck} disabled={running} aria-busy={running}>
-          {running
-            ? <><Loader2 size={16} className="animate-spin" /> Checking...</>
-            : <><Play size={16} /> Run &amp; check</>}
-        </button>
-        <button className="compiler-reset-btn" onClick={resetStep}>
-          <RotateCcw size={14} /> <span className="compiler-btn-text">Reset</span>
-        </button>
-        <button className="compiler-reset-btn" onClick={() => setShowHint((v) => !v)}>
-          <Lightbulb size={14} /> <span className="compiler-btn-text">Hint</span>
-        </button>
-        {step.solution && (
-          <button
-            className={`compiler-reset-btn${showSolution ? ' is-active' : ''}`}
-            onClick={() => setShowSolution((v) => !v)}
-          >
-            {showSolution ? <EyeOff size={14} /> : <Eye size={14} />}
-            <span className="compiler-btn-text">Solution</span>
-          </button>
-        )}
-        <span className="pw-toolbar-hint">Ctrl + Enter</span>
+        <span className="gct-step-kicker">Step {stepIndex + 1} / {steps.length}</span>
+        <h3 className="gct-step-title">{step.title}</h3>
+        <p className="gct-step-goal"><MathContent value={step.goal} /></p>
       </div>
 
       {showHint && step.hint && (
-        <div className="gct-hint"><Lightbulb size={14} /> {step.hint}</div>
+        <div className="gct-hint"><Lightbulb size={15} /> <span>{step.hint}</span></div>
       )}
 
       {showSolution && step.solution && (
         <div className="gct-solution">
           <div className="gct-solution-head">
-            <span className="gct-solution-label">Solution</span>
+            <span className="gct-solution-label">Reference solution</span>
             <button className="gct-solution-apply" onClick={applySolution}>
               <ClipboardCheck size={14} /> Apply to my code
             </button>
           </div>
           <pre className="gct-solution-code">{step.solution}</pre>
-          <p className="gct-solution-note">Try the step yourself first. Peeking is fine when you are stuck. "Apply" replaces your editor with this code.</p>
+          <p className="gct-solution-note">Try it yourself first — peeking is fine when you're stuck. Apply replaces your editor with this code.</p>
         </div>
       )}
 
-      {/* Editor */}
-      <div className="gct-editor">
-        <Editor
-          height="100%"
-          defaultLanguage="python"
-          path={`step-${stepIndex}.py`}
-          value={code}
-          onChange={updateCode}
-          onMount={handleEditorMount}
-          theme="vs-dark"
-          options={{
-            fontSize: 14,
-            fontFamily: "'JetBrains Mono', Consolas, monospace",
-            minimap: { enabled: false },
-            scrollBeyondLastLine: false,
-            padding: { top: 14, bottom: 14 },
-            lineNumbersMinChars: 3,
-            tabSize: 4,
-            wordWrap: 'on',
-            automaticLayout: true,
-          }}
-        />
-      </div>
-
-      {/* Result + output */}
-      <div className="gct-output">
-        {checkResult && (
-          <div className={`gct-verdict${checkResult.pass ? ' is-pass' : ' is-fail'}`}>
-            {checkResult.pass ? <Check size={16} /> : <CircleDot size={16} />}
-            <span>{checkResult.message}</span>
-            {canAdvance && (
-              <button className="gct-next-inline" onClick={() => goTo(stepIndex + 1)}>
-                Next step <ChevronRight size={15} />
+      {/* Editor window */}
+      <div className="gct-window">
+        <div className="gct-window-bar">
+          <span className="gct-filename">
+            <span className="gct-file-dot" aria-hidden="true" />
+            step-{stepIndex + 1}.py
+          </span>
+          <div className="gct-window-actions">
+            <button className="gct-icon-btn" onClick={resetStep} title="Reset to starter code">
+              <RotateCcw size={14} /> <span className="gct-icon-btn-text">Reset</span>
+            </button>
+            <button
+              className={`gct-icon-btn${showHint ? ' is-active' : ''}`}
+              onClick={() => setShowHint((v) => !v)}
+              title="Show a hint"
+            >
+              <Lightbulb size={14} /> <span className="gct-icon-btn-text">Hint</span>
+            </button>
+            {step.solution && (
+              <button
+                className={`gct-icon-btn${showSolution ? ' is-active' : ''}`}
+                onClick={() => setShowSolution((v) => !v)}
+                title="Reveal the solution"
+              >
+                {showSolution ? <EyeOff size={14} /> : <Eye size={14} />}
+                <span className="gct-icon-btn-text">Solution</span>
               </button>
             )}
+            <button className="gct-run-btn" onClick={runAndCheck} disabled={running} aria-busy={running}>
+              {running
+                ? <><Loader2 size={15} className="animate-spin" /> Checking…</>
+                : <><Play size={15} /> Run &amp; check</>}
+              <kbd className="gct-run-kbd">⌘⏎</kbd>
+            </button>
           </div>
-        )}
+        </div>
+        <div className="gct-editor">
+          <Editor
+            height="100%"
+            defaultLanguage="python"
+            path={`step-${stepIndex}.py`}
+            value={code}
+            onChange={updateCode}
+            onMount={handleEditorMount}
+            theme="vs-dark"
+            options={{
+              fontSize: 14,
+              fontFamily: "'JetBrains Mono', Consolas, monospace",
+              minimap: { enabled: false },
+              scrollBeyondLastLine: false,
+              padding: { top: 14, bottom: 14 },
+              lineNumbersMinChars: 3,
+              tabSize: 4,
+              wordWrap: 'on',
+              automaticLayout: true,
+            }}
+          />
+        </div>
+      </div>
 
-        <div className="gct-output-body">
+      {/* Console — verdict + program output */}
+      <div className="gct-console">
+        <div className="gct-console-bar">
+          <span className="gct-console-title">
+            <span className="gct-console-prompt">›_</span> Console
+          </span>
+          {checkResult && (
+            <span className={`gct-status${checkResult.pass ? ' is-pass' : ' is-fail'}`}>
+              {checkResult.pass ? <Check size={13} /> : <CircleDot size={13} />}
+              {checkResult.pass ? 'Step passed' : 'Not passing yet'}
+            </span>
+          )}
+        </div>
+
+        <div className="gct-console-body">
+          {checkResult && (
+            <div className={`gct-verdict${checkResult.pass ? ' is-pass' : ' is-fail'}`}>
+              {checkResult.pass ? <Check size={16} /> : <CircleDot size={16} />}
+              <span>{checkResult.message}</span>
+              {canAdvance && (
+                <button className="gct-next-inline" onClick={() => goTo(stepIndex + 1)}>
+                  Next step <ChevronRight size={15} />
+                </button>
+              )}
+            </div>
+          )}
+
           {output && (
             <section className="compiler-result-block">
               <span className="compiler-result-label">Output</span>
@@ -273,8 +304,8 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
               <pre className="compiler-stderr">{error}</pre>
             </section>
           )}
-          {!output && !error && !images.length && !running && (
-            <p className="compiler-placeholder">Edit the code, then press <strong>Run &amp; check</strong> to pass this step.</p>
+          {!output && !error && !images.length && !running && !checkResult && (
+            <p className="compiler-placeholder">Edit the code, then <strong>Run &amp; check</strong> to pass this step.</p>
           )}
         </div>
       </div>
@@ -284,6 +315,7 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
         <button className="gct-nav-btn" onClick={() => goTo(stepIndex - 1)} disabled={stepIndex === 0}>
           <ChevronLeft size={15} /> Back
         </button>
+        <span className="gct-nav-count">{doneCount} / {steps.length} steps done</span>
         <button className="gct-nav-btn is-primary" onClick={() => goTo(stepIndex + 1)} disabled={!canAdvance}>
           Next <ChevronRight size={15} />
         </button>

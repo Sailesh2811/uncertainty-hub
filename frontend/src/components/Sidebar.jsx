@@ -241,7 +241,7 @@ export default function Sidebar({
             {isCollapsed ? (
               <div className="flex flex-col items-center gap-2 mb-4">
                 <NavLink
-                  to="/"
+                  to="/learn"
                   end
                   style={{ width: 44, height: 44 }}
                   className={({ isActive }) =>
@@ -262,7 +262,7 @@ export default function Sidebar({
                 <p className="app-sidebar-section-label">Navigation</p>
                 <div className="app-sidebar-link-stack">
                   <NavLink
-                    to="/"
+                    to="/learn"
                     end
                     className={({ isActive }) =>
                       `app-sidebar-link${isActive ? ' is-active' : ''}`

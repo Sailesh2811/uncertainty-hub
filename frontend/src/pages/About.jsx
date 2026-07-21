@@ -1,480 +1,544 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback, Fragment } from 'react'
 import { Link } from 'react-router-dom'
 // Aliased to a capitalized name: the project's no-unused-vars only tracks
 // capitalized identifiers as JSX components.
 import { motion as Motion } from 'framer-motion'
-import {
-  ArrowRight, Cpu, Layers, BookOpen, Globe, CircuitBoard, Terminal,
-  FlaskConical, NotebookPen, Atom, Sparkles, Boxes,
-} from 'lucide-react'
-import Section from '../components/Section'
-import QuantumComputer3D from '../components/QuantumComputer3D'
+import { ArrowRight, ArrowDown } from 'lucide-react'
+import Cryostat3D from '../components/Cryostat3D'
+import { STAGES } from '../lib/cryostatStages'
 import QubitPlayground from '../components/QubitPlayground'
-import ParticleField from '../components/ParticleField'
-import QuantumMotifs, { MotifIcon } from '../components/QuantumMotifs'
-import LearningPathVisual from '../components/LearningPathVisual'
-import MissionVisual from '../components/MissionVisual'
-import { pillarStyle, SECTION_COLORS, TRACK_COLORS } from '../lib/theme.js'
-import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
+import './About.css'
+import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 
-// ── Scroll-reveal preset (respected by framer-motion's whileInView) ──
+/**
+ * About — written as a figure-led paper rather than a product page.
+ *
+ * The conversion skeleton is conventional on purpose (hero → evidence →
+ * apparatus → live demonstration → curriculum → call to action), but every
+ * surface speaks the vernacular of an experimental physics lab: numbered
+ * figures in ruled boxes with labelled header bars, quantities carrying
+ * units, captions under the visuals, prose in the serif reading voice.
+ */
+
 const reveal = {
-  initial: { opacity: 0, y: 28 },
+  initial: { opacity: 0, y: 20 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+  viewport: { once: true, margin: '-70px' },
+  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
 }
 
-// ── Accurate platform numbers (see backend/content + pages/Projects) ──
-const STATS = [
-  { value: 4, suffix: '', label: 'Learning tracks' },
-  { value: 26, suffix: '', label: 'Guided lessons' },
-  { value: 24, suffix: '', label: 'Hands-on projects' },
-  { value: 5, suffix: '', label: 'Quantum engines' },
+// ── The record card: a paper's metadata block, above the abstract ──
+const RECORD = [
+  { k: 'Subject', v: 'Superconducting quantum computation' },
+  { k: 'Level', v: 'Undergraduate through research' },
+  { k: 'Method', v: 'Theory, formalism, live simulation, assessment' },
+  { k: 'Toolchain', v: 'Qiskit · Stim · PennyLane · Cirq' },
+  { k: 'Assumes', v: 'Linear algebra and complex numbers' },
 ]
 
-const FEATURES = [
-  {
-    icon: Cpu,
-    motif: 'Circuit',
-    title: 'Interactive Quantum Labs',
-    desc: 'Every lesson ships a purpose-built simulator. A pure-JavaScript state-vector engine runs in your browser for instant feedback, with a Stim + Qiskit backend for heavier circuits.',
-    ...SECTION_COLORS.simulation,
-  },
-  {
-    icon: CircuitBoard,
-    motif: 'Chip',
-    title: 'Drag-and-Drop Circuit Sandbox',
-    desc: 'Build circuits gate by gate and watch the statevector, probabilities, and per-qubit Bloch vectors update live — then export the equivalent Qiskit code in one click.',
-    ...TRACK_COLORS.beginner,
-  },
-  {
-    icon: Terminal,
-    motif: 'Meter',
-    title: 'Real Python / Qiskit Compiler',
-    desc: 'A Monaco editor that runs real Qiskit, PennyLane, and Cirq server-side in a sandboxed worker, returning stdout and Matplotlib plots — not a fake simulation.',
-    ...TRACK_COLORS.intermediate,
-  },
-  {
-    icon: FlaskConical,
-    motif: 'Bloch',
-    title: 'Hands-On Project Environments',
-    desc: '24 guided projects from your first random-number generator to surface-code error correction, each pairing an interactive lab with a step-by-step code track.',
-    ...TRACK_COLORS.advanced,
-  },
-  {
-    icon: NotebookPen,
-    motif: 'Wave',
-    title: 'Block-Based Research Notebook',
-    desc: 'Mix text, math, runnable code, and circuit blocks in one workspace to capture experiments and reasoning as you learn.',
-    ...SECTION_COLORS.research,
-  },
-  {
-    icon: Layers,
-    motif: 'Interferometer',
-    title: 'Structured Learning Paths',
-    desc: 'Progress through Beginner, Intermediate, Advanced, and Research tracks — theory, mathematical foundations, live simulation, and quizzes in every lesson.',
-    ...TRACK_COLORS.research,
-  },
+// ── Measured quantities, not marketing counters. Units carry the meaning. ──
+const READOUT = [
+  { value: '26', unit: 'lessons', note: 'theory, mathematics, simulation, assessment' },
+  { value: '24', unit: 'projects', note: 'guided builds with paired code tracks' },
+  { value: '5', unit: 'engines', note: 'Stim · Qiskit · Aer · PennyLane · Cirq' },
+  { value: '6', unit: 'qubits max', note: 'in-browser state-vector sandbox' },
 ]
 
-const PILLARS = [
+const APPARATUS = [
   {
-    icon: Atom,
-    motif: 'Atom',
-    title: 'Built on Real Engines',
-    description: 'Stim, Qiskit, Qiskit-Aer, PennyLane, and Cirq power the simulations — the same tools used in quantum research and industry.',
-    ...SECTION_COLORS.simulation,
+    panel: 'a',
+    title: 'Per-lesson simulators',
+    body: 'Every topic ships an instrument built for it alone. A pure-JavaScript state-vector engine runs in the browser for instant response, and a Stim + Qiskit backend takes the circuits too heavy to solve locally.',
+    figure: 'Bloch',
   },
   {
-    icon: Layers,
-    motif: 'Circuit',
-    title: 'Theory Meets Practice',
-    description: 'Each topic moves from intuition to mathematical foundations to a simulation you can manipulate, then checks understanding with a quiz.',
-    ...TRACK_COLORS.beginner,
+    panel: 'b',
+    title: 'Circuit sandbox',
+    body: 'Assemble circuits gate by gate. The statevector, measurement probabilities, and per-qubit Bloch vectors recompute on every placement, and the equivalent Qiskit source exports in one action.',
+    figure: 'Circuit',
   },
   {
-    icon: BookOpen,
-    motif: 'Bloch',
-    title: 'Frontier-Ready',
-    description: 'Go beyond the basics into Quantum Machine Learning, variational algorithms, quantum chemistry, and fault-tolerant computing.',
-    ...TRACK_COLORS.advanced,
+    panel: 'c',
+    title: 'Python compiler',
+    body: 'A Monaco editor executing real Qiskit, PennyLane, and Cirq server-side in a sandboxed worker. It returns genuine stdout and Matplotlib figures — the same output you would get from a local install.',
+    figure: 'Terminal',
   },
   {
-    icon: Globe,
-    motif: 'Chip',
-    title: 'For Every Learner',
-    description: 'Designed for students, engineers, and researchers — accounts, progress tracking, and saved code keep your journey in one place.',
-    ...TRACK_COLORS.research,
+    panel: 'd',
+    title: 'Project environments',
+    body: 'Twenty-four builds running from a first quantum random-number generator through to surface-code error correction, each pairing a live laboratory with a stepwise code track.',
+    figure: 'Flask',
+  },
+  {
+    panel: 'e',
+    title: 'Research notebook',
+    body: 'A block-based workspace mixing prose, mathematics, runnable code, and circuit diagrams, so the reasoning behind an experiment stays attached to the experiment itself.',
+    figure: 'Notebook',
+  },
+  {
+    panel: 'f',
+    title: 'Structured tracks',
+    body: 'Four sequences from first principles to open research problems. Each lesson moves through intuition, mathematical foundation, manipulable simulation, and a check on understanding.',
+    figure: 'Layers',
   },
 ]
 
-const TRACKS = [
-  { key: 'beginner', label: 'Beginner', lessons: 5, blurb: 'Qubits, gates, superposition, entanglement, measurement.' },
-  { key: 'intermediate', label: 'Intermediate', lessons: 10, blurb: 'Multi-qubit systems, QFT, Grover’s, and error correction.' },
-  { key: 'advanced', label: 'Advanced', lessons: 5, blurb: 'QAOA, Shor’s algorithm, and surface codes.' },
-  { key: 'research', label: 'Research', lessons: 6, blurb: 'QML, variational algorithms, chemistry, fault tolerance.' },
+const CURRICULUM = [
+  {
+    key: 'beginner',
+    label: 'Beginner',
+    count: '5 lessons',
+    scope: 'Qubits and state vectors, single-qubit gates, superposition, entanglement, measurement.',
+    prereq: 'Complex numbers and basic linear algebra.',
+  },
+  {
+    key: 'intermediate',
+    label: 'Intermediate',
+    count: '10 lessons',
+    scope: 'Multi-qubit registers, the quantum Fourier transform, Grover search, noise models, error correction.',
+    prereq: 'The beginner track, or equivalent familiarity with Dirac notation.',
+  },
+  {
+    key: 'advanced',
+    label: 'Advanced',
+    count: '5 lessons',
+    scope: 'QAOA, Shor factoring, phase estimation, Hamiltonian simulation, surface codes.',
+    prereq: 'Comfort with unitary operators and computational complexity.',
+  },
+  {
+    key: 'research',
+    label: 'Research',
+    count: '6 studios',
+    scope: 'Quantum machine learning, variational algorithms, quantum chemistry, fault tolerance, pulse control.',
+    prereq: 'Working knowledge of the advanced track and its mathematics.',
+  },
 ]
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-// Count up to a target number once it scrolls into view.
-function CountUp({ to, suffix = '', duration = 1400 }) {
-  // Start at the final value when motion is reduced, so the effect never needs a
-  // synchronous setState.
-  const [val, setVal] = useState(() => (prefersReducedMotion() ? to : 0))
-  const ref = useRef(null)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el || prefersReducedMotion()) return undefined
-    let raf
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      const t0 = performance.now()
-      const step = (now) => {
-        const p = Math.min((now - t0) / duration, 1)
-        const eased = 1 - Math.pow(1 - p, 3)
-        setVal(Math.round(eased * to))
-        if (p < 1) raf = requestAnimationFrame(step)
-      }
-      raf = requestAnimationFrame(step)
-      io.disconnect()
-    }, { threshold: 0.4 })
-    io.observe(el)
-    return () => { io.disconnect(); cancelAnimationFrame(raf) }
-  }, [to, duration])
-
-  return <span ref={ref}>{val}{suffix}</span>
-}
-
-// Pointer-tracking 3D tilt wrapper.
-function TiltCard({ children, className = '', style }) {
-  const ref = useRef(null)
-  const [t, setT] = useState({ rx: 0, ry: 0, active: false })
-
-  function onMove(e) {
-    const el = ref.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width - 0.5
-    const py = (e.clientY - r.top) / r.height - 0.5
-    setT({ rx: -py * 9, ry: px * 11, active: true })
+/* ── Figure glyphs: line-drawn, single-weight, paper-figure register ── */
+function FigureGlyph({ name }) {
+  const c = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round' }
+  const paths = {
+    Bloch: (
+      <>
+        <circle cx="16" cy="16" r="10" {...c} />
+        <ellipse cx="16" cy="16" rx="10" ry="3.6" {...c} opacity="0.5" />
+        <path d="M16 16 L22 9" {...c} />
+        <circle cx="22" cy="9" r="1.6" fill="currentColor" stroke="none" />
+      </>
+    ),
+    Circuit: (
+      <>
+        <path d="M4 11h24M4 21h24" {...c} opacity="0.45" />
+        <rect x="9" y="7" width="8" height="8" rx="1" {...c} />
+        <circle cx="22" cy="11" r="2" fill="currentColor" stroke="none" />
+        <path d="M22 11v10" {...c} />
+        <circle cx="22" cy="21" r="3.2" {...c} />
+      </>
+    ),
+    Terminal: (
+      <>
+        <rect x="4" y="6" width="24" height="20" rx="2" {...c} />
+        <path d="M9 13l4 3-4 3M16 19h7" {...c} />
+      </>
+    ),
+    Flask: (
+      <>
+        <path d="M13 4v9L6 25a2 2 0 002 3h16a2 2 0 002-3l-7-12V4" {...c} />
+        <path d="M11 4h10" {...c} />
+        <path d="M9.5 19h13" {...c} opacity="0.5" />
+      </>
+    ),
+    Notebook: (
+      <>
+        <rect x="7" y="4" width="19" height="24" rx="2" {...c} />
+        <path d="M12 4v24" {...c} opacity="0.5" />
+        <path d="M16 11h6M16 16h6M16 21h3" {...c} />
+      </>
+    ),
+    Layers: (
+      <>
+        <path d="M16 5l11 5.5L16 16 5 10.5z" {...c} />
+        <path d="M5 16l11 5.5L27 16" {...c} opacity="0.6" />
+        <path d="M5 21.5L16 27l11-5.5" {...c} opacity="0.35" />
+      </>
+    ),
   }
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      onMouseMove={onMove}
-      onMouseLeave={() => setT({ rx: 0, ry: 0, active: false })}
-      style={{
-        ...style,
-        transform: `perspective(900px) rotateX(${t.rx}deg) rotateY(${t.ry}deg) translateZ(0)`,
-        transition: t.active ? 'transform 0.05s linear' : 'transform 0.4s ease',
-      }}
-    >
-      {children}
-    </div>
-  )
+  return <svg viewBox="0 0 32 32" aria-hidden="true">{paths[name] ?? paths.Bloch}</svg>
 }
 
-function FeatureCard({ icon: Icon, motif, title, desc, color, rgb, index = 0 }) {
+/* ── Section header set as a figure caption line ── */
+function FigureHead({ n, label, title, lede }) {
   return (
-    <Motion.div
-      className="about-feature-wrap"
-      initial={{ opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.5, delay: (index % 3) * 0.09, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <TiltCard className="about-feature" style={pillarStyle(color, rgb)}>
-        {motif && <span className="card-motif" aria-hidden="true"><MotifIcon name={motif} /></span>}
-        <div className="about-feature-glow" />
-        <div className="about-feature-icon"><Icon size={22} /></div>
-        <h3 className="about-feature-title">{title}</h3>
-        <p className="about-feature-desc">{desc}</p>
-      </TiltCard>
-    </Motion.div>
-  )
-}
-
-function PillarCard({ icon: Icon, motif, title, description, color, rgb }) {
-  return (
-    <Section.Shell className="pillar-card" style={pillarStyle(color, rgb)}>
-      {motif && <span className="card-motif" aria-hidden="true"><MotifIcon name={motif} /></span>}
-      <div className="pillar-header">
-        <div className="pillar-icon"><Icon size={24} /></div>
-        <h3 className="pillar-title">{title}</h3>
+    <header className="fig-head">
+      <div className="fig-marker">
+        <span className="fig-n">Fig.&nbsp;{n}</span>
+        <span className="fig-rule" aria-hidden="true" />
+        <span className="fig-label">{label}</span>
       </div>
-      <p className="pillar-description">{description}</p>
-    </Section.Shell>
+      <h2 className="fig-title">{title}</h2>
+      {lede && <p className="fig-lede">{lede}</p>}
+    </header>
   )
 }
 
 export default function About() {
+  const [active, setActive] = useState(0)
+  const stageRefs = useRef([])
+
+  // Walk the cryostat as the reader scrolls the stage descriptions. The 3D
+  // scene is a pure function of `active`, so this is the only wiring needed.
+  useEffect(() => {
+    const els = stageRefs.current.filter(Boolean)
+    if (!els.length) return undefined
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (visible) {
+          const i = els.indexOf(visible.target)
+          if (i >= 0) setActive(i)
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.5, 1] },
+    )
+
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
+  const setStageRef = useCallback((i) => (el) => { stageRefs.current[i] = el }, [])
+
   return (
-    <div className="page-container about-page">
-      {/* ── Quantum-optics backdrop: gradient light, photonics motifs, particles ── */}
-      <div className="about-backdrop" aria-hidden="true">
-        <div className="about-orb about-orb--teal" />
-        <div className="about-orb about-orb--orange" />
-        <div className="about-orb about-orb--violet" />
-        <div className="about-beams" />
-        <div className="about-fringes" />
-        <QuantumMotifs />
-        <ParticleField />
-      </div>
-
-      {/* ── Hero ── */}
-      <div className="page-hero about-hero">
+    <div className="about-lab">
+      {/* ══ Hero: title, abstract, and the record card ══ */}
+      <section className="lab-hero">
         <Motion.div
-          className="page-hero-content"
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="about-hero-eyebrow">
-            <Sparkles size={14} /> {BRAND_NAME} · {PRODUCT_NAME}
-          </span>
-          <h1 className="page-hero-title">
-            Where Quantum Theory <br /> Becomes Something You Build
+          <div className="lab-eyebrow">
+            <span className="lab-eyebrow-dot" aria-hidden="true" />
+            {BRAND_NAME} · {PRODUCT_NAME}
+          </div>
+          <h1 className="lab-title">
+            Quantum computing is a
+            <em> physical </em>
+            discipline. We teach it that way.
           </h1>
-          <p className="page-hero-description">
-            {PRODUCT_NAME} by {BRAND_NAME} is an interactive learning and research platform that closes the gap
-            between quantum theory and real implementation — “{TAGLINE}.”
+          <p className="lab-abstract">
+            A qubit is not an abstraction that happens to need hardware. It is a superconducting
+            circuit held ten millikelvin above absolute zero, and almost everything difficult about
+            quantum computing follows from that fact. {PRODUCT_NAME} pairs the mathematics with the
+            machine: every concept arrives with its theory, its formalism, and a live simulation you
+            can take apart.
           </p>
-          <p className="page-hero-description">
-            From your first qubit to surface-code error correction, every concept comes with theory,
-            the mathematics behind it, and a live simulation you can take apart.
-          </p>
-          <div className="about-hero-actions">
-            <Link to="/lesson/qubits_states" className="btn-cta">
-              Start Learning <ArrowRight size={18} />
+          <div className="lab-actions">
+            <Link to="/lesson/qubits_states" className="lab-btn">
+              Begin the first lesson <ArrowRight size={16} />
             </Link>
-            <Link to="/projects" className="about-hero-secondary">
-              Explore projects <ArrowRight size={15} />
+            <Link to="/projects" className="lab-link">
+              Browse projects <ArrowRight size={14} />
             </Link>
           </div>
+          <p className="cryo-cue">
+            <ArrowDown size={13} /> Scroll to descend the refrigerator
+          </p>
         </Motion.div>
 
         <Motion.div
-          className="about-hero-graphic"
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+          className="lab-hero-side"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="about-hero-glow" aria-hidden="true" />
-          <QuantumComputer3D />
-        </Motion.div>
-      </div>
-
-      {/* ── Animated stats band ── */}
-      <Motion.div className="about-stats" {...reveal}>
-        {STATS.map((s) => (
-          <div key={s.label} className="about-stat">
-            <span className="about-stat-value"><CountUp to={s.value} suffix={s.suffix} /></span>
-            <span className="about-stat-label">{s.label}</span>
-          </div>
-        ))}
-      </Motion.div>
-
-      {/* ── Mission ── */}
-      <Motion.div className="about-section" {...reveal}>
-        <Section.Shell className="about-mission-card">
-          <span className="card-motif card-motif--tr" aria-hidden="true"><MotifIcon name="EnergyLevels" /></span>
-          <span className="card-motif card-motif--bl" aria-hidden="true"><MotifIcon name="Entangle" /></span>
-          <Section.Intro
-            icon={Globe}
-            label="Our Mission"
-            title="Bridging the Theory–Practice Gap"
-            accentColor="var(--section-theory)"
-          />
-          <div className="about-mission-layout">
-            <div className="about-mission-body">
-              <p>
-                Quantum computing education is often fragmented — either deeply theoretical or
-                disconnected from how the algorithms actually run.
-              </p>
-              <p>We built {PRODUCT_NAME} to make learning practical and engineering-focused:</p>
-              <ul>
-                <li>Interactive, browser-native simulations in every lesson</li>
-                <li>Real circuit experimentation with exportable Qiskit code</li>
-                <li>Research-grade tooling powered by industry engines</li>
-                <li>A structured path from fundamentals to frontier topics</li>
-              </ul>
-              <div className="soft-panel about-mission-callout">
-                <p>Make advanced quantum learning accessible, interactive, and engineering-focused.</p>
-              </div>
+          <div className="box record">
+            <div className="box-bar">
+              <span>Record</span>
+              <b>Open access</b>
             </div>
-            <div className="about-mission-visual">
-              <MissionVisual />
+            <dl>
+              {RECORD.map((r) => (
+                <Fragment key={r.k}>
+                  <dt>{r.k}</dt>
+                  <dd>{r.v}</dd>
+                </Fragment>
+              ))}
+            </dl>
+          </div>
+
+          <div className="box lab-readout">
+            <div className="box-bar">
+              <span>Contents</span>
+              <b>Measured</b>
             </div>
-          </div>
-        </Section.Shell>
-      </Motion.div>
-
-      {/* ── What's inside (3D tilt feature cards) ── */}
-      <Motion.div className="about-section" {...reveal}>
-        <h2 className="about-pillars-heading">
-          <Boxes size={22} className="about-heading-icon" /> What’s Inside
-        </h2>
-        <div className="about-features-grid">
-          {FEATURES.map((f, i) => <FeatureCard key={f.title} index={i} {...f} />)}
-        </div>
-      </Motion.div>
-
-      {/* ── Interactive qubit ── */}
-      <Motion.div className="about-section" {...reveal}>
-        <div className="about-qubit soft-panel">
-          <span className="card-motif card-motif--tl" aria-hidden="true"><MotifIcon name="Spin" /></span>
-          <span className="card-motif card-motif--br" aria-hidden="true"><MotifIcon name="Photon" /></span>
-          <div className="about-qubit-copy">
-            <span className="about-hero-eyebrow">
-              <Atom size={14} /> Try it yourself
-            </span>
-            <h2 className="about-qubit-title">A qubit is more than 0 or 1</h2>
-            <p className="about-qubit-text">
-              Drag the sphere to steer the state vector. A qubit lives on the surface of the Bloch
-              sphere as
-              {' '}<code>|ψ⟩ = cos(θ/2)|0⟩ + e^{'{iφ}'} sin(θ/2)|1⟩</code> — the same mathematics every
-              simulation on this platform is built on. Watch the measurement probabilities shift as you
-              move between the poles.
-            </p>
-            <Link to="/sandbox" className="about-hero-secondary">
-              Build a full circuit <ArrowRight size={15} />
-            </Link>
-          </div>
-          <div className="about-qubit-stage">
-            <QubitPlayground />
-          </div>
-        </div>
-      </Motion.div>
-
-      {/* ── See real code run (lab preview) ── */}
-      <Motion.div className="about-section" {...reveal}>
-        <div className="lab-preview-section">
-          <div className="visualizer-pane">
-            <Section.Intro
-              icon={Terminal}
-              label="Real Compiler"
-              title="Write Qiskit, Run It For Real"
-              accentColor="var(--accent)"
-            />
-            <p className="about-labpreview-text">
-              The compiler isn’t a mockup — your Python runs server-side on real Qiskit, PennyLane,
-              and Cirq in a sandboxed worker, and returns stdout plus Matplotlib plots. The drag-and-drop
-              sandbox mirrors it with an instant in-browser statevector engine.
-            </p>
-            <div className="visualizer-output-grid">
-              <div className="visualizer-indicator-box">
-                <div className="visualizer-indicator-label">Simulation engine</div>
-                <div className="visualizer-indicator-val" style={{ color: 'var(--success)' }}>Qiskit · Stim</div>
-              </div>
-              <div className="visualizer-indicator-box">
-                <div className="visualizer-indicator-label">Sandbox qubits</div>
-                <div className="visualizer-indicator-val">Up to 6</div>
-              </div>
-            </div>
-            <Link to="/compiler" className="about-hero-secondary">
-              Open the compiler <ArrowRight size={15} />
-            </Link>
-          </div>
-
-          <div className="code-editor-mockup" aria-hidden="true">
-            <div className="code-editor-header">
-              <div className="code-editor-tabs">
-                <div className="code-editor-tab active">bell_state.py</div>
-                <div className="code-editor-tab">grover.py</div>
-              </div>
-              <Terminal size={14} style={{ color: 'var(--text-muted)' }} />
-            </div>
-            <div className="code-editor-body">
-              <div><span className="code-keyword">from</span> qiskit <span className="code-keyword">import</span> QuantumCircuit</div>
-              <div><span className="code-keyword">from</span> qiskit_aer <span className="code-keyword">import</span> AerSimulator</div>
-              <br />
-              <div><span className="code-comment"># A 2-qubit Bell state</span></div>
-              <div>qc = <span className="code-class">QuantumCircuit</span>(<span className="code-string">2</span>, <span className="code-string">2</span>)</div>
-              <div>qc.<span className="code-method">h</span>(<span className="code-string">0</span>)              <span className="code-comment"># superposition</span></div>
-              <div>qc.<span className="code-method">cx</span>(<span className="code-string">0</span>, <span className="code-string">1</span>)           <span className="code-comment"># entangle</span></div>
-              <div>qc.<span className="code-method">measure</span>([<span className="code-string">0</span>, <span className="code-string">1</span>], [<span className="code-string">0</span>, <span className="code-string">1</span>])</div>
-              <br />
-              <div>counts = <span className="code-class">AerSimulator</span>().<span className="code-method">run</span>(qc).<span className="code-method">result</span>().<span className="code-method">get_counts</span>()</div>
-              <div><span className="code-method">print</span>(counts)   <span className="code-comment"># {'{'}'00': ~512, '11': ~512{'}'}</span></div>
-            </div>
-          </div>
-        </div>
-      </Motion.div>
-
-      {/* ── Core pillars ── */}
-      <Motion.div className="about-section" {...reveal}>
-        <h2 className="about-pillars-heading">Why It Works</h2>
-        <div className="pillars-grid">
-          {PILLARS.map((p) => <PillarCard key={p.title} {...p} />)}
-        </div>
-      </Motion.div>
-
-      {/* ── Learning tracks roadmap ── */}
-      <Motion.div className="about-section" {...reveal}>
-        <Section.Shell className="about-tracks-card">
-          <span className="card-motif card-motif--corner" aria-hidden="true"><MotifIcon name="Interferometer" /></span>
-          <span className="card-motif card-motif--bl" aria-hidden="true"><MotifIcon name="GradCap" /></span>
-          <Section.Intro
-            icon={Layers}
-            label="Learning Path"
-            title="A Path From Curious to Capable"
-            accentColor="var(--section-quiz)"
-          />
-          <div className="about-tracks-layout about-tracks-layout--swapped">
-            <div className="about-tracks">
-              {TRACKS.map((tr, i) => {
-                const c = TRACK_COLORS[tr.key]
-                return (
-                  <div
-                    key={tr.key}
-                    className="about-track"
-                    style={{ '--_tk': c.color, '--_tk-rgb': c.rgb }}
-                  >
-                    <div className="about-track-rail">
-                      <span className="about-track-dot" />
-                      {i < TRACKS.length - 1 && <span className="about-track-line" />}
-                    </div>
-                    <div className="about-track-body">
-                      <div className="about-track-head">
-                        <span className="about-track-label">{tr.label}</span>
-                        <span className="about-track-count">{tr.lessons} lessons</span>
-                      </div>
-                      <p className="about-track-blurb">{tr.blurb}</p>
-                    </div>
+            <div className="readout-grid">
+              {READOUT.map((r) => (
+                <div key={r.unit} className="readout-cell">
+                  <div className="readout-value">
+                    {r.value} <span className="readout-unit">{r.unit}</span>
                   </div>
-                )
-              })}
-            </div>
-            <div className="about-tracks-visual">
-              <LearningPathVisual />
+                  <p className="readout-note">{r.note}</p>
+                </div>
+              ))}
             </div>
           </div>
-        </Section.Shell>
-      </Motion.div>
+        </Motion.div>
+      </section>
 
-      {/* ── CTA ── */}
-      <Motion.div className="cta-section about-cta" {...reveal}>
-        <div className="about-cta-shine" aria-hidden="true" />
-        <h2 className="cta-title">Start Building With Quantum Systems</h2>
-        <p className="cta-description">
-          Explore interactive lessons, experiment with real quantum circuits, and work through
-          hands-on projects from fundamentals to the research frontier.
+      {/* ══ Fig. 1 — the cryostat, walked stage by stage ══ */}
+      <section className="cryo-section">
+        <div className="cryo-layout">
+          <div className="cryo-sticky">
+            <Motion.div
+              className="cryo-frame"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+            >
+              <div className="cryo-viewport">
+                <Cryostat3D active={active} />
+                {/* aria-hidden: the stage log below carries the same text, so
+                    this would otherwise read every stage twice. */}
+                <div className="cryo-hud" aria-hidden="true">
+                  <span className="cryo-hud-temp">{STAGES[active].temp}</span>
+                  <span className="cryo-hud-name">{STAGES[active].name}</span>
+                </div>
+                <div className="cryo-scale" aria-hidden="true">
+                  {STAGES.map((s, i) => (
+                    <span key={s.id} className={`cryo-tick${i === active ? ' is-active' : ''}`}>
+                      <i />
+                      {s.temp}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className="fig-caption cryo-caption">
+                <b>Fig. 1</b> Six cooling stages inside the vacuum chamber, plate radii to scale.
+                Pulse tube at right, still pumping line at left, control looms clamped and heat-sunk
+                at every plate. The dilution column runs down the axis to the processor at 10 mK.
+              </p>
+            </Motion.div>
+          </div>
+
+          <ol className="cryo-log">
+            {STAGES.map((s, i) => (
+              <li
+                key={s.id}
+                ref={setStageRef(i)}
+                className={`cryo-entry${i === active ? ' is-active' : ''}`}
+              >
+                <div className="cryo-entry-head">
+                  <span className="cryo-entry-temp">{s.temp}</span>
+                  <span className="cryo-entry-name">{s.name}</span>
+                </div>
+                <p className="cryo-entry-body">{s.detail}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ══ Fig. 2 — apparatus ══ */}
+      <Motion.section className="lab-section" {...reveal}>
+        <FigureHead
+          n="2"
+          label="Apparatus"
+          title="What you get to work with"
+          lede="Six instruments, each doing one job well. Nothing here is a mockup — the simulators run real state-vector mathematics and the compiler runs real Python."
+        />
+        <div className="box">
+          <div className="box-bar">
+            <span>Fig. 2 — Instrument inventory</span>
+            <b>6 panels</b>
+          </div>
+          <div className="apparatus-grid">
+            {APPARATUS.map((a) => (
+              <article key={a.panel} className="apparatus">
+                <div className="apparatus-head">
+                  <span className="apparatus-figure"><FigureGlyph name={a.figure} /></span>
+                  <h3 className="apparatus-title">{a.title}</h3>
+                  <span className="apparatus-panel">({a.panel})</span>
+                </div>
+                <p className="apparatus-body">{a.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </Motion.section>
+
+      {/* ══ Fig. 3 — the Bloch sphere ══ */}
+      <Motion.section className="lab-section" {...reveal}>
+        <div className="demo-split">
+          <div className="demo-copy">
+            <FigureHead
+              n="3"
+              label="Demonstration"
+              title="A qubit is not a bit that hasn't decided yet"
+              lede="Drag the sphere to steer the state vector and watch the measurement probabilities respond."
+            />
+            <p className="lab-prose">
+              Any pure single-qubit state is a point on the surface of the Bloch sphere, written{' '}
+              <code className="lab-eq">|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)·sin(θ/2)|1⟩</code>. The polar angle
+              θ fixes how the measurement outcome is weighted between the poles; the azimuthal angle φ
+              carries relative phase, which has no classical counterpart and does not show up in the
+              probabilities at all — yet it is precisely what interference algorithms manipulate.
+            </p>
+            <p className="lab-prose">
+              This is the same mathematics running underneath every simulation on the platform.
+            </p>
+            <Link to="/sandbox" className="lab-link">
+              Build a full circuit <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="demo-stage">
+            <div className="box demo-figure">
+              <div className="box-bar">
+                <span>Fig. 3 — Bloch sphere</span>
+                <b>Interactive</b>
+              </div>
+              <div className="demo-figure-body">
+                <QubitPlayground />
+              </div>
+              <p className="fig-caption">
+                <b>Fig. 3</b> Pure single-qubit state on the Bloch sphere. Polar angle sets the
+                measurement weighting; azimuth carries relative phase.
+              </p>
+            </div>
+          </div>
+        </div>
+      </Motion.section>
+
+      {/* ══ Fig. 4 — the compiler ══ */}
+      <Motion.section className="lab-section" {...reveal}>
+        <div className="demo-split demo-split--flip">
+          <div className="demo-copy">
+            <FigureHead
+              n="4"
+              label="Execution"
+              title="Your Python runs. Actually runs."
+              lede="Not a scripted response — a sandboxed worker process with the real toolchain installed."
+            />
+            <p className="lab-prose">
+              Code submitted from the compiler executes server-side against Qiskit, Qiskit-Aer,
+              PennyLane, and Cirq, and returns whatever those libraries produce: standard output,
+              tracebacks when you get it wrong, and Matplotlib figures rendered inline. The
+              drag-and-drop sandbox mirrors the same circuits with an in-browser state-vector engine
+              when you want the answer immediately.
+            </p>
+            <div className="box spec-list">
+              <div className="spec">
+                <span className="spec-key">Backend</span>
+                <span className="spec-val">Stim · Qiskit · Aer</span>
+              </div>
+              <div className="spec">
+                <span className="spec-key">Client</span>
+                <span className="spec-val">JS state vector</span>
+              </div>
+              <div className="spec">
+                <span className="spec-key">Access</span>
+                <span className="spec-val">Sign-in required</span>
+              </div>
+            </div>
+            <Link to="/compiler" className="lab-link">
+              Open the compiler <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="demo-stage">
+            <div className="box term">
+              <div className="box-bar">
+                <span className="term-tabs">
+                  <span className="term-tab is-active">bell_state.py</span>
+                  <span className="term-tab">grover.py</span>
+                </span>
+                <b>Qiskit-Aer</b>
+              </div>
+              <pre className="term-body" aria-hidden="true">
+                <code>
+                  <span className="tk-kw">from</span> qiskit <span className="tk-kw">import</span> QuantumCircuit{'\n'}
+                  <span className="tk-kw">from</span> qiskit_aer <span className="tk-kw">import</span> AerSimulator{'\n'}
+                  {'\n'}
+                  <span className="tk-cm"># Maximally entangled two-qubit state</span>{'\n'}
+                  qc = <span className="tk-cl">QuantumCircuit</span>(<span className="tk-nu">2</span>, <span className="tk-nu">2</span>){'\n'}
+                  qc.<span className="tk-fn">h</span>(<span className="tk-nu">0</span>){'          '}<span className="tk-cm"># superposition</span>{'\n'}
+                  qc.<span className="tk-fn">cx</span>(<span className="tk-nu">0</span>, <span className="tk-nu">1</span>){'       '}<span className="tk-cm"># entangle</span>{'\n'}
+                  qc.<span className="tk-fn">measure</span>([<span className="tk-nu">0</span>, <span className="tk-nu">1</span>], [<span className="tk-nu">0</span>, <span className="tk-nu">1</span>]){'\n'}
+                  {'\n'}
+                  counts = <span className="tk-cl">AerSimulator</span>().<span className="tk-fn">run</span>(qc).<span className="tk-fn">result</span>().<span className="tk-fn">get_counts</span>(){'\n'}
+                  <span className="tk-fn">print</span>(counts)
+                </code>
+              </pre>
+              <div className="term-out">
+                <span className="term-out-tag">stdout</span>
+                <code>{"{'00': 497, '11': 527}"}</code>
+              </div>
+              <p className="fig-caption">
+                <b>Fig. 4</b> Bell state over 1024 shots. Outcomes 01 and 10 never occur — the
+                two qubits are perfectly correlated.
+              </p>
+            </div>
+          </div>
+        </div>
+      </Motion.section>
+
+      {/* ══ Fig. 5 — curriculum ══ */}
+      <Motion.section className="lab-section" {...reveal}>
+        <FigureHead
+          n="5"
+          label="Curriculum"
+          title="An ordered path, with stated prerequisites"
+          lede="The sequence matters. Each track assumes the one before it and says so plainly."
+        />
+        <div className="box">
+          <div className="box-bar">
+            <span>Table 1 — Track sequence</span>
+            <b>26 lessons · 4 tracks</b>
+          </div>
+          <table className="track-table">
+            <thead>
+              <tr>
+                <th className="track-mark" aria-label="Track" />
+                <th>Track</th>
+                <th>Length</th>
+                <th>Scope</th>
+                <th>Assumes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CURRICULUM.map((t) => (
+                <tr key={t.key} className={`track--${t.key}`}>
+                  <td className="track-mark"><span /></td>
+                  <td className="track-name">{t.label}</td>
+                  <td className="track-count">{t.count}</td>
+                  <td className="track-scope">{t.scope}</td>
+                  <td className="track-prereq">{t.prereq}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Motion.section>
+
+      {/* ══ Closing ══ */}
+      <Motion.section className="box lab-close" {...reveal}>
+        <h2 className="lab-close-title">Start at ten millikelvin</h2>
+        <p className="lab-close-body">
+          Open the first lesson, or go straight to the sandbox and put a Hadamard on a qubit to see
+          what happens. Both are free, and neither needs an account.
         </p>
-        <div className="about-hero-actions about-cta-actions">
-          <Link to="/lesson/qubits_states" className="btn-cta">
-            Start Learning <ArrowRight size={18} />
+        <div className="lab-actions lab-actions--center">
+          <Link to="/lesson/qubits_states" className="lab-btn">
+            Begin the first lesson <ArrowRight size={16} />
           </Link>
-          <Link to="/compiler" className="about-hero-secondary">
-            Open the compiler <ArrowRight size={15} />
+          <Link to="/sandbox" className="lab-link">
+            Open the sandbox <ArrowRight size={14} />
           </Link>
         </div>
-      </Motion.div>
+      </Motion.section>
     </div>
   )
 }

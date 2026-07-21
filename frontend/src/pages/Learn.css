@@ -1,0 +1,414 @@
+/* ═══════════════════════════════════════════════════════════
+   LEARN — "Syllabus"
+
+   The companion register to About.css. Where that page is a figure-led
+   paper, this one is the syllabus at the front of it: a numbered table
+   of contents, parts announced by ruled header bars, entries set on
+   leader rules the way a printed contents page sets them.
+
+   Same discipline as the rest of the site — serif for reading, mono for
+   anything numbered, measured or labelled, display for headings, and
+   luminance rather than hue to separate one part from the next. The one
+   place hue appears is the atom figure, where it encodes phase.
+
+   Scoped under .learn-page so none of it reaches shared components.
+═══════════════════════════════════════════════════════════ */
+
+.learn-page {
+  --sy-pad: clamp(1.25rem, 3.5vw, 3rem);
+  --sy-max: 92rem;
+  --sy-hair: rgba(148, 163, 184, 0.14);
+  --sy-hair-strong: rgba(148, 163, 184, 0.24);
+  --sy-radius: 4px;
+
+  max-width: var(--sy-max);
+  margin: 0 auto;
+  padding: 0 var(--sy-pad) 5rem;
+  color: var(--text-primary);
+}
+
+/* ── Masthead ─────────────────────────────────────────────── */
+
+.learn-masthead {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(2rem, 4vw, 3.5rem);
+  border-bottom: 1px solid var(--sy-hair-strong);
+}
+
+@media (min-width: 900px) {
+  .learn-masthead {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
+.learn-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 1.1rem;
+}
+
+.learn-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.8vw, var(--text-4xl));
+  line-height: var(--leading-tight);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 1.35rem;
+}
+
+.learn-standfirst {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: var(--measure);
+  margin: 0 0 1.9rem;
+}
+
+.learn-masthead-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.learn-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1.35rem;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--text-inverse);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  text-decoration: none;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.learn-start:hover {
+  background: var(--accent-strong);
+  box-shadow: var(--shadow-glow);
+}
+
+.learn-secondary {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--sy-hair-strong);
+  padding-bottom: 1px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.learn-secondary:hover {
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent);
+}
+
+/* ── The atom figure ──────────────────────────────────────── */
+
+.learn-figure {
+  margin: 0;
+}
+
+.learn-figure .hero-atom-wrapper,
+.learn-figure-placeholder {
+  width: 100%;
+  height: clamp(19rem, 42vh, 27rem);
+  border: 1px solid var(--sy-hair);
+  border-radius: var(--sy-radius);
+  /* Same room treatment as the cryostat viewport: a vignette so the figure
+     is the brightest thing in its own frame, over a cold pool of light. */
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, rgba(3, 6, 14, 0.7) 100%),
+    radial-gradient(ellipse 55% 55% at 50% 46%, rgba(129, 140, 248, 0.10), transparent 72%),
+    linear-gradient(180deg, #131A2A 0%, var(--surface-canvas) 55%, #080C15 100%);
+}
+
+.learn-figure figcaption {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+/* ── Parts ────────────────────────────────────────────────── */
+
+.learn-parts {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 4vw, 3rem);
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.syllabus-part {
+  border: 1px solid var(--sy-hair-strong);
+  border-radius: var(--sy-radius);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* Header bar in the same utility voice as About's boxes, so a reader moving
+   between the two pages recognises the furniture. */
+.syllabus-part-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--sy-hair-strong);
+  background: var(--bg-secondary);
+}
+
+.syllabus-part-number,
+.syllabus-part-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.syllabus-part-number { color: var(--accent); }
+.syllabus-part-count { margin-left: auto; }
+
+/* Level mark, matching the chip on /projects and /papers. */
+.syllabus-part-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex-shrink: 0;
+  align-self: center;
+  border-radius: 3px;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+}
+
+.syllabus-part-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.syllabus-part-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  padding: clamp(1.35rem, 3vw, 2rem);
+}
+
+@media (min-width: 860px) {
+  .syllabus-part-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  }
+}
+
+.syllabus-scope {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  margin: 0 0 1.4rem;
+  max-width: var(--measure);
+}
+
+/* Prerequisite / outcome pairs, set as a definition list because that is
+   literally what they are. */
+.syllabus-meta {
+  margin: 0 0 1.6rem;
+  padding: 0.9rem 0 0;
+  border-top: 1px solid var(--sy-hair);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.syllabus-meta dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.syllabus-meta dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.syllabus-begin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0.55rem 1rem;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 3px;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.syllabus-begin:hover {
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+/* ── Contents list ────────────────────────────────────────── */
+
+.syllabus-contents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--sy-hair);
+}
+
+@media (min-width: 860px) {
+  .syllabus-contents {
+    border-top: none;
+    border-left: 1px solid var(--sy-hair);
+    padding-left: clamp(1.25rem, 2.5vw, 2rem);
+  }
+}
+
+.syllabus-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.62rem 0;
+  border-bottom: 1px solid var(--sy-hair);
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.syllabus-contents li:last-child .syllabus-entry { border-bottom: none; }
+
+.syllabus-entry-num {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  /* Fixed width so the numbers form a column and the labels align, which is
+     the whole point of numbering a contents page. */
+  min-width: 3.1em;
+  transition: color 0.16s ease;
+}
+
+/* The lesson's own mark. Muted at rest so the column reads as texture beside
+   the numbers rather than as a row of badges; it takes the accent with the
+   number on hover. Fixed width so the labels stay aligned. */
+.syllabus-entry-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  opacity: 0.75;
+  transition: color 0.16s ease, opacity 0.16s ease;
+  /* nudged to sit optically on the text baseline row */
+  transform: translateY(0.15em);
+}
+
+.syllabus-entry:hover .syllabus-entry-mark {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.syllabus-entry-label {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+  transition: color 0.16s ease;
+}
+
+/* Leader rule filling the gap out to the right edge, as on a printed
+   contents page. Purely a reading aid — it ties label to row. */
+.syllabus-entry-rule {
+  flex: 1;
+  height: 1px;
+  min-width: 1rem;
+  background: linear-gradient(90deg, var(--sy-hair), transparent);
+}
+
+.syllabus-entry:hover .syllabus-entry-label { color: var(--text-primary); }
+.syllabus-entry:hover .syllabus-entry-num { color: var(--accent); }
+
+.syllabus-entry:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ── Colophon ─────────────────────────────────────────────── */
+
+.learn-colophon {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--sy-hair-strong);
+}
+
+.learn-colophon h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  margin: 0 0 0.9rem;
+}
+
+.learn-colophon p {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: var(--measure);
+  margin: 0 0 1.5rem;
+}
+
+.learn-colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.75rem;
+}
+
+.learn-colophon-links a {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.learn-colophon-links a:hover {
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent);
+}

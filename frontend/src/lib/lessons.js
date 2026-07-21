@@ -1,4 +1,4 @@
-import { Atom, Zap, Layers, Telescope } from 'lucide-react'
+import { KetIcon, CnotIcon, PlaquetteIcon, FrontierIcon } from '../components/LevelIcons.jsx'
 import { TRACK_COLORS } from './theme.js'
 
 // ── Single source of truth for all lesson/track data ──
@@ -45,7 +45,7 @@ export const TRACKS = [
   {
     key: 'beginner',
     label: 'Beginner',
-    icon: Atom,
+    icon: KetIcon,
     lessons: BEGINNER_LESSONS,
     linkPrefix: '/lesson/',
     ...TRACK_COLORS.beginner,
@@ -53,7 +53,7 @@ export const TRACKS = [
   {
     key: 'intermediate',
     label: 'Intermediate',
-    icon: Zap,
+    icon: CnotIcon,
     lessons: INTERMEDIATE_LESSONS,
     linkPrefix: '/lesson/',
     ...TRACK_COLORS.intermediate,
@@ -61,7 +61,7 @@ export const TRACKS = [
   {
     key: 'advance',
     label: 'Advanced',
-    icon: Layers,
+    icon: PlaquetteIcon,
     lessons: ADVANCED_LESSONS,
     linkPrefix: '/lesson/',
     ...TRACK_COLORS.advanced,
@@ -69,7 +69,7 @@ export const TRACKS = [
   {
     key: 'research',
     label: 'Research',
-    icon: Telescope,
+    icon: FrontierIcon,
     lessons: RESEARCH_LESSONS,
     linkPrefix: '/lesson/',
     suffix: '?level=research',

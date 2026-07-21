@@ -26,19 +26,28 @@ function UserMenu({ user, onSignOut }) {
 
   return (
     <div className="app-topbar-user-wrap" ref={ref}>
-      <button className="app-topbar-user" onClick={() => setOpen(prev => !prev)}>
-        <span className="app-topbar-user-name">{user.name}</span>
+      <button
+        className="app-topbar-user"
+        onClick={() => setOpen(prev => !prev)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+      >
+        <span className="app-topbar-user-copy">
+          <span className="app-topbar-user-name">{user.name}</span>
+          <span className="app-topbar-user-role">Reader</span>
+        </span>
         {user.avatar
-          ? <img src={user.avatar} alt={user.name} className="app-topbar-avatar-img" referrerPolicy="no-referrer" />
-          : <span className="app-topbar-avatar">{user.initials}</span>
+          ? <img src={user.avatar} alt="" className="app-topbar-avatar-img" referrerPolicy="no-referrer" />
+          : <span className="app-topbar-avatar" aria-hidden="true">{user.initials}</span>
         }
       </button>
 
       {open && (
-        <div className="app-topbar-user-dropdown">
-          <div style={{ padding: '8px 16px', borderBottom: '1px solid var(--border)' }}>
-            <p style={{ margin: 0, fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-primary)' }}>{user.name}</p>
-            <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{user.email}</p>
+        <div className="app-topbar-user-dropdown" role="menu">
+          <div className="app-topbar-dropdown-head">
+            <span className="app-topbar-dropdown-label">Signed in as</span>
+            <p className="app-topbar-dropdown-name">{user.name}</p>
+            <p className="app-topbar-dropdown-email">{user.email}</p>
           </div>
           <button className="app-topbar-dropdown-item" onClick={() => go('/dashboard')}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
