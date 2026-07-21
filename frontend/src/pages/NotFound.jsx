@@ -41,7 +41,7 @@ export default function NotFound() {
         
         // Randomly select between Teal and Orange brand colors
         const isTeal = Math.random() > 0.35
-        ctx.fillStyle = isTeal ? 'rgba(45, 212, 191, 0.85)' : 'rgba(251, 146, 60, 0.85)'
+        ctx.fillStyle = isTeal ? 'rgba(45, 212, 191, 0.85)' : 'rgba(236, 72, 153, 0.85)'
         ctx.font = `bold ${fontSize}px monospace`
         
         const x = i * fontSize
@@ -119,9 +119,9 @@ export default function NotFound() {
             display: 'inline-flex',
             padding: '16px',
             borderRadius: '20px',
-            background: 'rgba(251, 146, 60, 0.12)',
-            border: '1px solid rgba(251, 146, 60, 0.3)',
-            color: '#FDBA74',
+            background: 'rgba(236, 72, 153, 0.12)',
+            border: '1px solid rgba(236, 72, 153, 0.3)',
+            color: '#F9A8D4',
             marginBottom: '24px'
           }}
         >

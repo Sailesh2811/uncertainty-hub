@@ -26,7 +26,7 @@ import { Wand2, RotateCcw, Plus, Minus, Sparkles, Gauge, Boxes } from 'lucide-re
 // dominate; too large and the objective landscape is washed out.
 
 const M = 2 // machines (A, B)
-const JOB_COLORS = ['#6ee7ff', '#a78bfa', '#f472b6', '#fbbf24', '#34d399']
+const JOB_COLORS = ['#6ee7ff', '#94A3B8', '#f472b6', '#F472B6', '#2DD4BF']
 const MACHINE_LABEL = ['A', 'B']
 const MIN_JOBS = 2
 const MAX_JOBS = 4

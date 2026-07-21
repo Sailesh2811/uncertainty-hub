@@ -319,14 +319,14 @@ export default function QubitLab({ simulation, lesson }) {
             {/* Amplitudes */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
               <AmpCard symbol="α" basis="|0⟩" value={formatComplex(alphaReal, 0)} prob={p0} accent="var(--accent-strong)" />
-              <AmpCard symbol="β" basis="|1⟩" value={formatComplex(betaReal, betaImag)} prob={p1} accent="#EA580C" />
+              <AmpCard symbol="β" basis="|1⟩" value={formatComplex(betaReal, betaImag)} prob={p1} accent="#DB2777" />
             </div>
 
             {/* Bloch coordinates */}
             <div>
               <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Bloch vector</span>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-                <StatTile label="X" value={fmt(blochX)} accent="#EF4444" />
+                <StatTile label="X" value={fmt(blochX)} accent="#EC4899" />
                 <StatTile label="Y" value={fmt(blochY)} accent="#16A34A" />
                 <StatTile label="Z" value={fmt(blochZ)} accent="#2563EB" />
               </div>
@@ -336,8 +336,8 @@ export default function QubitLab({ simulation, lesson }) {
             <div>
               <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Angles</span>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
-                <StatTile label="θ" value={`${(theta * 180 / Math.PI).toFixed(0)}°`} accent="#A855F7" />
-                <StatTile label="φ" value={`${(phi * 180 / Math.PI).toFixed(0)}°`} accent="#A855F7" />
+                <StatTile label="θ" value={`${(theta * 180 / Math.PI).toFixed(0)}°`} accent="#0891B2" />
+                <StatTile label="φ" value={`${(phi * 180 / Math.PI).toFixed(0)}°`} accent="#0891B2" />
               </div>
             </div>
 

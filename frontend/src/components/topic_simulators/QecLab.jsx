@@ -15,7 +15,7 @@ function SyndromeBit({ label, value }) {
       <span className="value-label"><MathText value={label} /></span>
       <p className="font-mono" style={{
         margin: '4px 0 0', fontSize: 22, fontWeight: 800,
-        color: value ? '#EA580C' : 'var(--text-primary)',
+        color: value ? '#DB2777' : 'var(--text-primary)',
       }}>{value}</p>
     </div>
   )
@@ -58,14 +58,14 @@ export default function QecLab() {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontFamily: 'var(--font-mono)', fontSize: 20, fontWeight: 800,
           background: isError ? 'rgba(239,68,68,0.15)' : 'var(--surface-soft)',
-          border: `2.5px solid ${isError ? '#EF4444' : isDetected ? 'var(--accent)' : 'var(--border)'}`,
-          color: isError ? '#B91C1C' : 'var(--text-primary)',
+          border: `2.5px solid ${isError ? '#EC4899' : isDetected ? 'var(--accent)' : 'var(--border)'}`,
+          color: isError ? '#9D174D' : 'var(--text-primary)',
           transition: 'all 0.18s',
         }}>
           {data[index]}
         </div>
         <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>q{index}</span>
-        {isError && <span style={{ fontSize: 10, fontWeight: 700, color: '#B91C1C' }}>X error</span>}
+        {isError && <span style={{ fontSize: 10, fontWeight: 700, color: '#9D174D' }}>X error</span>}
       </button>
     )
   }
@@ -133,10 +133,10 @@ export default function QecLab() {
           <div style={{
             display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
             borderRadius: 12,
-            background: success ? 'rgba(20,184,166,0.08)' : 'rgba(239,68,68,0.08)',
-            border: `1px solid ${success ? 'rgba(20,184,166,0.3)' : 'rgba(239,68,68,0.3)'}`,
+            background: success ? 'rgba(6, 182, 212,0.08)' : 'rgba(239,68,68,0.08)',
+            border: `1px solid ${success ? 'rgba(6, 182, 212,0.3)' : 'rgba(239,68,68,0.3)'}`,
           }}>
-            {success ? <ShieldCheck size={24} color="var(--accent-strong)" /> : <Zap size={24} color="#EF4444" />}
+            {success ? <ShieldCheck size={24} color="var(--accent-strong)" /> : <Zap size={24} color="#EC4899" />}
             <div>
               <RichMathText as="p" value={`Recovered: |${corrected.join('')}⟩ → |${recovered}⟩_L`} className="font-mono" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }} />
               <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--text-secondary)' }}>

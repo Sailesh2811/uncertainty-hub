@@ -157,7 +157,7 @@ function GramMatrix({ K, labels, title, tone }) {
               key={`${i}-${j}`}
               x={1 + j * cell} y={1 + i * cell}
               width={Math.ceil(cell)} height={Math.ceil(cell)}
-              fill={tone === 'q' ? 'var(--track-research)' : '#f59e0b'}
+              fill={tone === 'q' ? 'var(--track-research)' : '#EC4899'}
               opacity={Math.max(0, Math.min(1, v)) * 0.92 + 0.02}
             />
           )))}

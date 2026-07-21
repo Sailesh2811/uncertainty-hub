@@ -17,7 +17,7 @@ export default function MissionVisual() {
       <line className="mvis-flow" x1="112" y1="105" x2="228" y2="105" />
 
       {/* ── Theory: an atom in a soft halo ── */}
-      <g style={{ color: '#14B8A6' }}>
+      <g style={{ color: '#06B6D4' }}>
         <circle className="mvis-panel" cx="62" cy="105" r="52" />
         <circle cx="62" cy="105" r="4.5" fill="currentColor" stroke="none" />
         <ellipse cx="62" cy="105" rx="34" ry="13" {...St} strokeWidth="1.5" />
@@ -29,7 +29,7 @@ export default function MissionVisual() {
       </g>
 
       {/* ── Practice: a photonic chip ── */}
-      <g style={{ color: '#FB923C' }}>
+      <g style={{ color: '#EC4899' }}>
         <rect className="mvis-panel" x="232" y="58" width="96" height="94" rx="14" />
         <path d="M226 78h6M226 105h6M226 132h6M328 78h8M328 105h8M328 132h8" {...St} strokeWidth="1.4" />
         <path d="M244 84c18 0 18 21 36 21s18-21 36-21" {...St} strokeWidth="1.6" />

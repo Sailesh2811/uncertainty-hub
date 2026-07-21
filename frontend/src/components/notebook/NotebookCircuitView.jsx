@@ -89,7 +89,7 @@ export default function NotebookCircuitView({ circuit }) {
               <g key={g.id}>
                 {connector}
                 {controlDots}
-                <circle cx={x} cy={ty} r="15" fill="var(--bg-card, #0c0c0f)" stroke={stroke} strokeWidth="2.5" />
+                <circle cx={x} cy={ty} r="15" fill="var(--bg-card, #151C2C)" stroke={stroke} strokeWidth="2.5" />
                 <line x1={x - 15} y1={ty} x2={x + 15} y2={ty} stroke={stroke} strokeWidth="2.5" />
                 <line x1={x} y1={ty - 15} x2={x} y2={ty + 15} stroke={stroke} strokeWidth="2.5" />
               </g>

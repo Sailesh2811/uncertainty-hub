@@ -2,7 +2,8 @@ import { useState, Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft, Target, ListChecks, Lightbulb, ExternalLink, Atom,
-  CheckCircle2, FlaskConical, Code2, PartyPopper,
+  CheckCircle2, FlaskConical, Code2, PartyPopper, Beaker, Sparkles,
+  Clock, FileText,
 } from 'lucide-react'
 import { getProjectWorkspace } from '../lib/projectWorkspaces.js'
 import { getResearchWorkspace } from '../lib/researchWorkspaces.js'
@@ -10,19 +11,20 @@ import { PROJECT_LABS } from '../components/projects/labRegistry.js'
 import GuidedCodeTrack from '../components/projects/GuidedCodeTrack.jsx'
 import ResearchWorkspace from './ResearchWorkspace.jsx'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
+// The not-found fallback below is styled as part of the practicals page.
+import './Projects.css'
 
 function NotFoundBrief() {
   return (
-    <div className="page-container">
-      <div className="projects-hero">
-        <h1 className="projects-hero-title">Project not found</h1>
-        <p className="projects-hero-description">
-          This project doesn’t have an interactive environment yet.
-        </p>
-        <Link to="/projects" className="btn-cta" style={{ marginTop: '1rem' }}>
-          <ArrowLeft size={16} /> Back to projects
-        </Link>
-      </div>
+    <div className="practicals-notfound">
+      <h1>No workspace at this address</h1>
+      <p>
+        This practical doesn’t have an interactive environment yet. The rest of
+        the schedule is on the practicals page.
+      </p>
+      <Link to="/projects" className="practicals-back">
+        <ArrowLeft size={16} /> Back to the practicals
+      </Link>
     </div>
   )
 }
@@ -52,101 +54,128 @@ function ProjectWorkspaceInner({ slug }) {
 
   return (
     <div className={`project-workspace is-${project.level || 'beginner'}`}>
-      {/* Header bar */}
+      {/* Spec strip */}
       <div className="pw-topbar">
         <Link to="/projects" className="pw-back">
-          <ArrowLeft size={15} /> Projects
+          <ArrowLeft size={15} /> All projects
         </Link>
         <div className="pw-topbar-meta">
           <span className="pw-level-chip">
             <Atom size={13} /> {project.levelLabel}
           </span>
           <span className="pw-tag-chip">{project.tag}</span>
-          <span className="pw-estimate">{project.estimate}</span>
+          <span className="pw-estimate"><Clock size={12} /> {project.estimate}</span>
         </div>
       </div>
 
       <div className="pw-split">
-        {/* Brief (left) */}
+        {/* Brief (left) — a build spec that reads top-to-bottom */}
         <aside className="pw-brief">
-          <h1 className="pw-title">{project.title}</h1>
-          <RichMathText as="p" value={project.summary} className="pw-summary" />
-
-          <div className="pw-concepts">
-            {project.concepts.map((c) => (
-              <span key={c} className="pw-concept">{c}</span>
-            ))}
-          </div>
-
-          <section className="pw-block">
-            <h2 className="pw-block-title">
-              <Target size={16} /> Objectives
-              <span className="pw-progress">{objectivesDone}/{project.objectives.length}</span>
-            </h2>
-            <ul className="pw-objectives">
-              {project.objectives.map((obj, i) => (
-                <li key={i}>
-                  <button
-                    type="button"
-                    className={`pw-objective${doneSteps[i] ? ' is-done' : ''}`}
-                    onClick={() => toggleObjective(i)}
-                  >
-                    <CheckCircle2 size={16} className="pw-objective-check" />
-                    <span><MathContent value={obj} /></span>
-                  </button>
-                </li>
+          <header className="pw-brief-head">
+            <p className="pw-eyebrow"><Beaker size={12} /> {project.levelLabel} build brief</p>
+            <h1 className="pw-title">{project.title}</h1>
+            <RichMathText as="p" value={project.summary} className="pw-summary" />
+            <div className="pw-concepts">
+              {project.concepts.map((c) => (
+                <span key={c} className="pw-concept">{c}</span>
               ))}
-            </ul>
-          </section>
+            </div>
+          </header>
 
-          <section className="pw-block">
-            <h2 className="pw-block-title"><ListChecks size={16} /> How to run the experiment</h2>
-            <ol className="pw-steps">
-              {project.steps.map((step, i) => (
-                <li key={i} className="pw-step">
-                  <span className="pw-step-num">{i + 1}</span>
-                  <div>
-                    <h3 className="pw-step-title">{step.title}</h3>
-                    <RichMathText as="p" value={step.body} className="pw-step-body" />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="pw-block">
-            <h2 className="pw-block-title"><Lightbulb size={16} /> Take it further</h2>
-            <ul className="pw-challenges">
-              {project.challenges.map((c, i) => <li key={i}><MathContent value={c} /></li>)}
-            </ul>
-          </section>
-
-          {project.expectedOutput && (
-            <section className="pw-block pw-expected">
-              <h2 className="pw-block-title">Expected result</h2>
-              <RichMathText as="p" value={project.expectedOutput} className="pw-step-body" />
+          <div className="pw-log">
+            <section className="pw-block">
+              <h2 className="pw-block-title">
+                <span className="pw-block-node"><Target size={14} /></span>
+                <span className="pw-block-label">Objectives</span>
+                <span className="pw-progress">{objectivesDone}/{project.objectives.length}</span>
+              </h2>
+              <ul className="pw-objectives">
+                {project.objectives.map((obj, i) => (
+                  <li key={i}>
+                    <button
+                      type="button"
+                      className={`pw-objective${doneSteps[i] ? ' is-done' : ''}`}
+                      onClick={() => toggleObjective(i)}
+                      aria-pressed={Boolean(doneSteps[i])}
+                    >
+                      <CheckCircle2 size={16} className="pw-objective-check" />
+                      <span><MathContent value={obj} /></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </section>
-          )}
 
-          {project.paper && (
-            <a
-              className="pw-paper"
-              href={`https://arxiv.org/abs/${project.paper.arxiv}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span className="pw-paper-body">
-                <span className="pw-paper-label">Reference paper</span>
-                <span className="pw-paper-cite">{project.paper.cite}</span>
-                <span className="pw-paper-arxiv">arXiv:{project.paper.arxiv}</span>
-              </span>
-              <ExternalLink size={14} />
-            </a>
-          )}
+            <section className="pw-block">
+              <h2 className="pw-block-title">
+                <span className="pw-block-node"><ListChecks size={14} /></span>
+                <span className="pw-block-label">Procedure</span>
+              </h2>
+              <ol className="pw-steps">
+                {project.steps.map((step, i) => (
+                  <li key={i} className="pw-step">
+                    <span className="pw-step-num">{i + 1}</span>
+                    <div className="pw-step-copy">
+                      <h3 className="pw-step-title">{step.title}</h3>
+                      <RichMathText as="p" value={step.body} className="pw-step-body" />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section className="pw-block">
+              <h2 className="pw-block-title">
+                <span className="pw-block-node"><Lightbulb size={14} /></span>
+                <span className="pw-block-label">Take it further</span>
+              </h2>
+              <ul className="pw-challenges">
+                {project.challenges.map((c, i) => <li key={i}><MathContent value={c} /></li>)}
+              </ul>
+            </section>
+
+            {project.expectedOutput && (
+              <section className="pw-block pw-expected">
+                <h2 className="pw-block-title">
+                  <span className="pw-block-node"><Sparkles size={14} /></span>
+                  <span className="pw-block-label">Expected result</span>
+                </h2>
+                <RichMathText as="p" value={project.expectedOutput} className="pw-step-body" />
+              </section>
+            )}
+
+            {project.paper && (
+              <section className="pw-block">
+                <h2 className="pw-block-title">
+                  <span className="pw-block-node"><FileText size={14} /></span>
+                  <span className="pw-block-label">Reference paper</span>
+                </h2>
+                <a
+                  className="pw-paper"
+                  href={`https://arxiv.org/abs/${project.paper.arxiv}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="pw-paper-body">
+                    <span className="pw-paper-cite">{project.paper.cite}</span>
+                    <span className="pw-paper-arxiv">arXiv:{project.paper.arxiv}</span>
+                  </span>
+                  <ExternalLink size={14} />
+                </a>
+              </section>
+            )}
+          </div>
         </aside>
 
-        {/* Workbench (right) */}
+        {/* Workbench (right) — the live instrument */}
         <div className="pw-workbench">
+          <div className="pw-bezel">
+            <span className="pw-bezel-label"><span className="pw-bezel-dot" /> Workbench</span>
+            <span className="pw-bezel-readout">
+              {tab === 'lab' ? 'Interactive lab' : 'Guided build'}
+            </span>
+          </div>
+
           <div className="pw-tabs" role="tablist">
             {LabComponent && (
               <button
@@ -186,7 +215,7 @@ function ProjectWorkspaceInner({ slug }) {
 
           {completed && (
             <div className="pw-complete-banner">
-              <PartyPopper size={16} /> Experiment complete. You built and verified a working {project.title}.
+              <PartyPopper size={16} /> Build complete — you shipped a working {project.title}.
             </div>
           )}
         </div>

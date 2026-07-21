@@ -30,8 +30,10 @@ export default function Layout() {
   const location = useLocation()
   const navigate = useNavigate()
 
+  // The lesson sidebar belongs to the learning surfaces only. Note that '/' is
+  // the overview, not the lesson index — the index is at '/learn'.
   const isLearningPage =
-    location.pathname === '/' ||
+    location.pathname === '/learn' ||
     location.pathname.startsWith('/lesson/') ||
     location.pathname.startsWith('/compiler') ||
     location.pathname.startsWith('/sandbox') ||

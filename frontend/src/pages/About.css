@@ -1,0 +1,1012 @@
+/* ═══════════════════════════════════════════════════════════
+   ABOUT — "Laboratory Record"
+
+   Set as a figure-led paper: numbered figures, ruled boxes, captions
+   beneath the visuals, quantities carrying units, prose in the serif
+   reading voice. Scoped under .about-lab so none of it reaches the
+   shared component styles in index.css.
+
+   Structure rule: every block of content sits in a ruled box with a
+   labelled header bar, the way apparatus and data are boxed in a
+   journal figure. Boxes share one hairline and one radius so the page
+   reads as one instrument panel rather than a stack of cards.
+
+   Palette discipline is unchanged: cyan means live or interactive,
+   luminance separates category, pink is not spent here at all —
+   nothing on this page is an error or a collapsed state.
+═══════════════════════════════════════════════════════════ */
+
+.about-lab {
+  --lab-pad: clamp(1.25rem, 3.5vw, 3rem);
+  --lab-max: 96rem;
+  --lab-hair: rgba(148, 163, 184, 0.14);
+  --lab-hair-strong: rgba(148, 163, 184, 0.24);
+  --lab-radius: 4px;
+
+  position: relative;
+  max-width: var(--lab-max);
+  margin: 0 auto;
+  padding: 0 var(--lab-pad) 5rem;
+  color: var(--text-primary);
+}
+
+/* ── The box system ─────────────────────────────────────── */
+
+.about-lab .box {
+  border: 1px solid var(--lab-hair-strong);
+  border-radius: var(--lab-radius);
+  background: var(--bg-card);
+}
+
+/* Header bar: every box announces what it holds, in utility voice */
+.about-lab .box-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--lab-hair-strong);
+  background: var(--bg-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.about-lab .box-bar b {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.about-lab .box-body { padding: 1.5rem; }
+
+/* ── Shared type ────────────────────────────────────────── */
+
+.about-lab .lab-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+.about-lab .lab-eyebrow-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16);
+}
+
+.about-lab .lab-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.4vw, var(--text-4xl));
+  line-height: var(--leading-tight);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0 0 1.35rem;
+  max-width: 22ch;
+}
+
+/* Italic serif inside the display heading — the one place the two
+   voices meet, marking the word the sentence turns on. */
+.about-lab .lab-title em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent-strong);
+}
+
+.about-lab .lab-abstract,
+.about-lab .lab-prose {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: var(--measure);
+  margin: 0 0 1.15rem;
+}
+
+.about-lab .lab-abstract { margin-bottom: 1.85rem; }
+
+.about-lab .lab-eq {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: var(--accent-strong);
+  background: rgba(6, 182, 212, 0.08);
+  border: 1px solid rgba(6, 182, 212, 0.18);
+  border-radius: 3px;
+  padding: 0.1em 0.4em;
+  white-space: nowrap;
+}
+
+/* ── Actions ────────────────────────────────────────────── */
+
+.about-lab .lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.about-lab .lab-actions--center { justify-content: center; }
+
+.about-lab .lab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-inverse);
+  background: var(--accent-strong);
+  border-radius: var(--lab-radius);
+  padding: 0.72rem 1.3rem;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.about-lab .lab-btn:hover {
+  background: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px -8px rgba(6, 182, 212, 0.6);
+}
+
+.about-lab .lab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--accent-strong);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(34, 211, 238, 0.3);
+  padding-bottom: 2px;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.about-lab .lab-link:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-strong);
+}
+
+.about-lab .lab-btn:focus-visible,
+.about-lab .lab-link:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+/* ── Figure heads & captions ────────────────────────────── */
+
+.about-lab .fig-head { margin-bottom: 2rem; }
+
+.about-lab .fig-marker {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+}
+
+.about-lab .fig-n {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.about-lab .fig-rule {
+  flex: 0 0 2.25rem;
+  height: 1px;
+  background: var(--lab-hair-strong);
+}
+
+.about-lab .fig-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.about-lab .fig-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.6vw, var(--text-2xl));
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: var(--leading-snug);
+  color: var(--text-primary);
+  margin: 0 0 0.8rem;
+  max-width: 26ch;
+}
+
+.about-lab .fig-lede {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: var(--measure);
+  margin: 0;
+}
+
+/* Caption sits inside the box, under a rule — journal placement */
+.about-lab .fig-caption {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--lab-hair-strong);
+  background: var(--bg-secondary);
+}
+
+.about-lab .fig-caption b {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* ── Hero ───────────────────────────────────────────────── */
+
+.about-lab .lab-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+  padding: clamp(2.5rem, 6vh, 4.5rem) 0 3rem;
+}
+
+/* The hero's right column carries the record and the contents block —
+   together they fill the height of the title and abstract, which was
+   dead space when the title sat alone. */
+.about-lab .lab-hero-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Record card: the metadata block a paper carries above its abstract. */
+.about-lab .record dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.about-lab .record dt,
+.about-lab .record dd {
+  margin: 0;
+  padding: 0.72rem 1rem;
+  border-bottom: 1px solid var(--lab-hair);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.about-lab .record dt {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  border-right: 1px solid var(--lab-hair);
+}
+
+.about-lab .record dd {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+.about-lab .record dt:last-of-type,
+.about-lab .record dd:last-of-type { border-bottom: none; }
+
+.about-lab .record dd em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* ── Fig. 1 — cryostat ──────────────────────────────────── */
+
+.about-lab .cryo-section { padding-bottom: 4rem; }
+
+.about-lab .cryo-cue {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 2rem 0 0;
+}
+
+.about-lab .cryo-cue svg { animation: cryo-bob 2.4s ease-in-out infinite; }
+
+@keyframes cryo-bob {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50%      { transform: translateY(3px); opacity: 1; }
+}
+
+.about-lab .cryo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.about-lab .cryo-sticky {
+  position: sticky;
+  top: 5rem;
+  padding-block: 0.5rem;
+}
+
+/* No frame: the machine sits directly on the page. Nothing to clip against,
+   so let the light pool bleed past the stage bounds. */
+.about-lab .cryo-frame { overflow: visible; }
+
+/* Unframed, the viewport is not a lit room any more — no vignette and no
+   panel gradient, or it reads as a card again. What stays is a cold pool of
+   light behind the stack so the machine has something to sit in, plus the
+   floor grid below for ground and scale. */
+.about-lab .cryo-viewport {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 40%, rgba(6, 182, 212, 0.10), transparent 70%);
+}
+
+/* Grid only belongs on the floor. Fading it out above the midline stops it
+   reading as graph paper taped up behind the machine. Sits under the canvas,
+   which is transparent, so the 3D scene still draws over it. */
+.about-lab .cryo-viewport::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px) 0 0 / 100% 34px,
+    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px) 0 0 / 34px 100%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 44%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 44%, #000 100%);
+}
+
+.about-lab .cryo-stage { z-index: 1; }
+
+.about-lab .cryo-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(26rem, 62vh, 40rem);
+  cursor: grab;
+}
+
+.about-lab .cryo-stage:active { cursor: grabbing; }
+
+/* Zoom controls. Wheel zoom only engages once the reader has grabbed the
+   scene — the section is scroll-driven — so these buttons are the always-
+   available affordance, and they say "this thing zooms" before you try. */
+.about-lab .cryo-zoom {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--border-soft);
+  backdrop-filter: blur(8px);
+}
+
+.about-lab .cryo-zoom button {
+  display: grid;
+  place-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 0;
+  cursor: pointer;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--surface-canvas) 78%, transparent);
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.about-lab .cryo-zoom button:hover {
+  color: var(--accent-strong);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-canvas));
+}
+
+.about-lab .cryo-zoom button:focus-visible {
+  outline: 1px solid var(--accent-strong);
+  outline-offset: -2px;
+}
+
+/* The 3D scene is a lazy chunk and takes a beat to compile shaders.
+   Without this the frame reads as a broken empty box on first paint. */
+.about-lab .cryo-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.9rem;
+  justify-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.about-lab .cryo-loading-bar {
+  width: 6rem;
+  height: 1px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.about-lab .cryo-loading-bar::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--accent);
+  animation: cryo-cool 1.4s ease-in-out infinite;
+}
+
+@keyframes cryo-cool {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+/* Live temperature readout, set as instrument type */
+/* Insets shrink now that there is no card edge to clear — these measure from
+   the bare viewport, so the old 1.1rem pushed the readout in over the model. */
+.about-lab .cryo-hud {
+  position: absolute;
+  left: 0.25rem;
+  bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  pointer-events: none;
+}
+
+.about-lab .cryo-hud-temp {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: var(--accent-strong);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-lab .cryo-hud-name {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* Vertical temperature scale on the right edge of the stage */
+.about-lab .cryo-scale {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  pointer-events: none;
+}
+
+.about-lab .cryo-tick {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  opacity: 0.4;
+  transition: opacity 0.35s ease, color 0.35s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-lab .cryo-tick i {
+  display: block;
+  width: 12px;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.35s ease;
+}
+
+.about-lab .cryo-tick.is-active { opacity: 1; color: var(--accent-strong); }
+.about-lab .cryo-tick.is-active i { width: 22px; }
+
+/* Fig. 1 has no frame, so its caption cannot keep the footer treatment the
+   other figures use — no rule above it, no filled bar, and a measure that
+   stops it running the full column. */
+.about-lab .cryo-caption {
+  border-top: none;
+  background: none;
+  padding: 0.9rem 0 0;
+  max-width: 62ch;
+}
+
+/* Scrolling stage log — each entry is its own box */
+.about-lab .cryo-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.about-lab .cryo-entry {
+  border: 1px solid var(--lab-hair);
+  border-left: 2px solid var(--surface-muted);
+  border-radius: var(--lab-radius);
+  background: var(--bg-card);
+  padding: 1.4rem 1.5rem;
+  opacity: 0.5;
+  transition: opacity 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+}
+
+.about-lab .cryo-entry.is-active {
+  opacity: 1;
+  border-left-color: var(--accent);
+  background: var(--surface-soft);
+}
+
+.about-lab .cryo-entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--lab-hair);
+}
+
+.about-lab .cryo-entry-temp {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+  min-width: 4.5ch;
+}
+
+.about-lab .cryo-entry-name {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.about-lab .cryo-entry-body {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ── Readout band ───────────────────────────────────────── */
+
+.about-lab .readout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.about-lab .readout-cell {
+  padding: 1.15rem 1.1rem;
+  border-right: 1px solid var(--lab-hair);
+  border-bottom: 1px solid var(--lab-hair);
+}
+
+/* 2×2: strip the outer edges so the block closes cleanly on the box */
+.about-lab .readout-cell:nth-child(2n) { border-right: none; }
+.about-lab .readout-cell:nth-last-child(-n + 2) { border-bottom: none; }
+
+.about-lab .readout-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-lab .readout-unit {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.about-lab .readout-note {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── Sections ───────────────────────────────────────────── */
+
+.about-lab .lab-section { padding: 0 0 clamp(3.5rem, 8vh, 5.5rem); }
+
+/* ── Fig. 2 — apparatus grid ────────────────────────────── */
+
+/* Fixed at three columns, not auto-fit: there are exactly six panels, and
+   auto-fit resolves to four at wide widths, leaving two dead cells. */
+.about-lab .apparatus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.about-lab .apparatus {
+  position: relative;
+  padding: 1.75rem 1.6rem;
+  border-right: 1px solid var(--lab-hair);
+  border-bottom: 1px solid var(--lab-hair);
+  transition: background 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Close the grid on the box edge — no rules hanging off the outside */
+.about-lab .apparatus:nth-child(3n) { border-right: none; }
+.about-lab .apparatus:nth-last-child(-n + 3) { border-bottom: none; }
+
+.about-lab .apparatus:hover { background: var(--surface-soft); }
+
+.about-lab .apparatus-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--lab-hair);
+}
+
+.about-lab .apparatus-figure {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--accent);
+  transition: color 0.25s ease;
+}
+
+.about-lab .apparatus:hover .apparatus-figure { color: var(--accent-strong); }
+.about-lab .apparatus-figure svg { width: 100%; height: 100%; }
+
+.about-lab .apparatus-title {
+  flex: 1;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.about-lab .apparatus-panel {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.about-lab .apparatus-body {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.68;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ── Figs. 3 & 4 — split demonstrations ─────────────────── */
+
+.about-lab .demo-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.about-lab .demo-split--flip .demo-copy { order: 2; }
+.about-lab .demo-split--flip .demo-stage { order: 1; }
+
+.about-lab .demo-copy .fig-head { margin-bottom: 1.5rem; }
+.about-lab .demo-stage { min-width: 0; }
+
+.about-lab .demo-figure { overflow: hidden; }
+
+.about-lab .demo-figure-body {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(6, 182, 212, 0.05), transparent 70%),
+    var(--surface-canvas);
+}
+
+.about-lab .spec-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  margin: 1.5rem 0;
+}
+
+.about-lab .spec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  border-right: 1px solid var(--lab-hair);
+}
+
+.about-lab .spec:last-child { border-right: none; }
+
+.about-lab .spec-key {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.about-lab .spec-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--accent-strong);
+}
+
+/* ── Terminal mock ──────────────────────────────────────── */
+
+.about-lab .term { overflow: hidden; }
+
+.about-lab .term-tabs { display: flex; gap: 0.35rem; }
+
+.about-lab .term-tab {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  padding: 0.22rem 0.6rem;
+  border-radius: 3px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.about-lab .term-tab.is-active {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.about-lab .term-body {
+  margin: 0;
+  padding: 1.3rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.85;
+  color: var(--surface-code-text);
+  background: var(--surface-code);
+  overflow-x: auto;
+}
+
+.about-lab .term-out {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem 1.25rem;
+  border-top: 1px solid var(--lab-hair-strong);
+  background: var(--bg-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+  overflow-x: auto;
+}
+
+.about-lab .term-out-tag {
+  flex: none;
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--success);
+}
+
+.about-lab .tk-kw { color: #22D3EE; }
+.about-lab .tk-cm { color: var(--text-muted); font-style: italic; }
+.about-lab .tk-cl { color: #67E8F9; }
+.about-lab .tk-fn { color: #E2E8F0; }
+.about-lab .tk-nu { color: #94A3B8; }
+
+/* ── Fig. 5 — curriculum, set as a real table ───────────── */
+
+.about-lab .track-table { width: 100%; border-collapse: collapse; }
+
+.about-lab .track-table thead th {
+  text-align: left;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--lab-hair-strong);
+  background: var(--bg-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.about-lab .track-table tbody td {
+  padding: 1.15rem 1rem;
+  border-bottom: 1px solid var(--lab-hair);
+  vertical-align: top;
+}
+
+.about-lab .track-table tbody tr:last-child td { border-bottom: none; }
+.about-lab .track-table tbody tr { transition: background 0.2s ease; }
+.about-lab .track-table tbody tr:hover { background: var(--surface-soft); }
+
+/* Four luminances of one hue — the tracks are ordered, not different
+   in kind, so they must not read as four competing categories. */
+.about-lab tr.track--beginner     { --_tk: #22D3EE; }
+.about-lab tr.track--intermediate { --_tk: #06B6D4; }
+.about-lab tr.track--advanced     { --_tk: #0891B2; }
+.about-lab tr.track--research     { --_tk: #67E8F9; }
+
+.about-lab .track-mark {
+  width: 1px;
+  padding-right: 0 !important;
+}
+
+.about-lab .track-mark span {
+  display: block;
+  width: 3px;
+  height: 1.5rem;
+  border-radius: 2px;
+  background: var(--_tk);
+}
+
+.about-lab .track-name {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--_tk);
+  white-space: nowrap;
+}
+
+.about-lab .track-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-lab .track-scope {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.about-lab .track-prereq {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ── Closing ────────────────────────────────────────────── */
+
+.about-lab .lab-close {
+  text-align: center;
+  padding: clamp(2.5rem, 6vh, 4rem) 1.5rem;
+}
+
+.about-lab .lab-close-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.4vw, var(--text-3xl));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0 0 1rem;
+}
+
+.about-lab .lab-close-body {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: 46ch;
+  margin: 0 auto 2rem;
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+  .about-lab .lab-hero { grid-template-columns: minmax(0, 1fr); }
+  .about-lab .cryo-layout { grid-template-columns: minmax(0, 1fr); }
+
+  /* The instrument pins to the top and the log scrolls beneath it, so
+     the stage/temperature link survives on a narrow screen. */
+  .about-lab .cryo-sticky {
+    position: sticky;
+    top: 4rem;
+    z-index: 2;
+    margin-bottom: 1.5rem;
+  }
+
+  .about-lab .cryo-stage { height: 22rem; }
+}
+
+@media (max-width: 900px) {
+  /* minmax(0, 1fr) rather than 1fr: a bare 1fr floors at min-content,
+     which lets the code block's intrinsic width push the whole page
+     sideways instead of scrolling inside its own frame. */
+  .about-lab .demo-split { grid-template-columns: minmax(0, 1fr); }
+  .about-lab .demo-split--flip .demo-copy,
+  .about-lab .demo-split--flip .demo-stage { order: 0; }
+
+  .about-lab .apparatus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-lab .apparatus:nth-child(3n) { border-right: 1px solid var(--lab-hair); }
+  .about-lab .apparatus:nth-child(2n) { border-right: none; }
+  .about-lab .apparatus:nth-last-child(-n + 3) { border-bottom: 1px solid var(--lab-hair); }
+  .about-lab .apparatus:nth-last-child(-n + 2) { border-bottom: none; }
+
+  /* The curriculum table stops being a table and becomes stacked
+     records — five columns cannot survive this width honestly. */
+  .about-lab .track-table thead { display: none; }
+  .about-lab .track-table,
+  .about-lab .track-table tbody,
+  .about-lab .track-table tr,
+  .about-lab .track-table td { display: block; width: auto; }
+
+  .about-lab .track-table tbody tr {
+    border-bottom: 1px solid var(--lab-hair);
+    padding: 1rem 0;
+  }
+
+  .about-lab .track-table tbody td {
+    border-bottom: none;
+    padding: 0.25rem 1rem;
+  }
+
+  .about-lab .track-mark { display: none !important; }
+  .about-lab .track-name { font-size: var(--text-lg); }
+}
+
+@media (max-width: 620px) {
+  .about-lab .apparatus-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-lab .apparatus { border-right: none !important; }
+  .about-lab .apparatus:not(:last-child) { border-bottom: 1px solid var(--lab-hair) !important; }
+  .about-lab .apparatus:last-child { border-bottom: none !important; }
+}
+
+@media (max-width: 560px) {
+  .about-lab .cryo-scale { display: none; }
+  .about-lab .readout-cell { border-right: none; border-bottom: 1px solid var(--lab-hair); }
+  .about-lab .spec { border-right: none; border-bottom: 1px solid var(--lab-hair); }
+  .about-lab .box-body { padding: 1.15rem; }
+}
+
+/* ── Reduced motion ─────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-lab .cryo-cue svg { animation: none; }
+  .about-lab *,
+  .about-lab *::before,
+  .about-lab *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

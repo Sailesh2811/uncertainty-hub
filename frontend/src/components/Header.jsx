@@ -1,26 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Menu, X, LogOut, Sun, Moon, LayoutDashboard, Settings } from 'lucide-react'
+import { Bell, Menu, X, LogOut, LayoutDashboard, Settings } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
-import { getThemeMode, toggleThemeMode } from '../lib/theme.js'
 import { TABS } from '../lib/nav.js'
 import brandText from '../assets/Qaulium-text.png'
-
-// Light/dark toggle. Reads the current mode on mount and flips it on click.
-function ThemeToggle() {
-  const [mode, setMode] = useState(getThemeMode)
-  const isLight = mode === 'light'
-  return (
-    <button
-      className="app-topbar-icon-button"
-      onClick={() => setMode(toggleThemeMode())}
-      aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-      title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-    >
-      {isLight ? <Moon size={16} /> : <Sun size={16} />}
-    </button>
-  )
-}
 
 function UserMenu({ user, onSignOut }) {
   const [open, setOpen] = useState(false)
@@ -43,19 +26,28 @@ function UserMenu({ user, onSignOut }) {
 
   return (
     <div className="app-topbar-user-wrap" ref={ref}>
-      <button className="app-topbar-user" onClick={() => setOpen(prev => !prev)}>
-        <span className="app-topbar-user-name">{user.name}</span>
+      <button
+        className="app-topbar-user"
+        onClick={() => setOpen(prev => !prev)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+      >
+        <span className="app-topbar-user-copy">
+          <span className="app-topbar-user-name">{user.name}</span>
+          <span className="app-topbar-user-role">Reader</span>
+        </span>
         {user.avatar
-          ? <img src={user.avatar} alt={user.name} className="app-topbar-avatar-img" referrerPolicy="no-referrer" />
-          : <span className="app-topbar-avatar">{user.initials}</span>
+          ? <img src={user.avatar} alt="" className="app-topbar-avatar-img" referrerPolicy="no-referrer" />
+          : <span className="app-topbar-avatar" aria-hidden="true">{user.initials}</span>
         }
       </button>
 
       {open && (
-        <div className="app-topbar-user-dropdown">
-          <div style={{ padding: '8px 16px', borderBottom: '1px solid var(--border)' }}>
-            <p style={{ margin: 0, fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-primary)' }}>{user.name}</p>
-            <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{user.email}</p>
+        <div className="app-topbar-user-dropdown" role="menu">
+          <div className="app-topbar-dropdown-head">
+            <span className="app-topbar-dropdown-label">Signed in as</span>
+            <p className="app-topbar-dropdown-name">{user.name}</p>
+            <p className="app-topbar-dropdown-email">{user.email}</p>
           </div>
           <button className="app-topbar-dropdown-item" onClick={() => go('/dashboard')}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -125,7 +117,6 @@ export default function Header({
 
         <div className="app-topbar-actions">
           <div className="app-topbar-icon-group">
-            <ThemeToggle />
             <button className="app-topbar-icon-button" aria-label="Notifications" title="Notifications coming soon" style={{ opacity: 0.5, cursor: 'default' }}>
               <Bell size={16} />
             </button>

@@ -542,8 +542,8 @@ function DecisionPlane({ train, test, field, kind, probe, onPlane, trainable }) 
 
         {probe && (
           <g>
-            <line x1={px(probe.x) - 8} y1={py(probe.y)} x2={px(probe.x) + 8} y2={py(probe.y)} stroke="#fbbf24" strokeWidth="2" />
-            <line x1={px(probe.x)} y1={py(probe.y) - 8} x2={px(probe.x)} y2={py(probe.y) + 8} stroke="#fbbf24" strokeWidth="2" />
+            <line x1={px(probe.x) - 8} y1={py(probe.y)} x2={px(probe.x) + 8} y2={py(probe.y)} stroke="#F472B6" strokeWidth="2" />
+            <line x1={px(probe.x)} y1={py(probe.y) - 8} x2={px(probe.x)} y2={py(probe.y) + 8} stroke="#F472B6" strokeWidth="2" />
           </g>
         )}
 

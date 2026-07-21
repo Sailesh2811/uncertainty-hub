@@ -118,7 +118,7 @@ function EnergyCurve({ distance, energy, equilibrium }) {
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" role="img" aria-label="Potential energy surface">
         <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="var(--rule)" />
         <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="var(--rule)" />
-        <line x1={padding} y1={getY(-0.174)} x2={width - padding} y2={getY(-0.174)} stroke="rgba(52, 211, 153, 0.28)" strokeDasharray="5 6" />
+        <line x1={padding} y1={getY(-0.174)} x2={width - padding} y2={getY(-0.174)} stroke="rgba(45, 212, 191, 0.28)" strokeDasharray="5 6" />
         <path d={path} fill="none" stroke="rgba(56, 189, 248, 0.92)" strokeWidth="3" strokeLinecap="round" />
         <circle cx={getX(distance)} cy={getY(energy)} r="5" fill="var(--success)" />
         <text x={padding} y={18} fill="rgba(148, 163, 184, 0.86)" fontSize="11">Energy</text>

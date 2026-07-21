@@ -354,7 +354,7 @@ function PhaseChart({ P, t, r, usable, shotY }) {
         ) : (
           <>
             {peaks.map((py, i) => (
-              <line key={`pk${i}`} x1={xOf(py)} y1={pad - 4} x2={xOf(py)} y2={H - pad} stroke="rgba(52,211,153,0.5)" strokeWidth="1" strokeDasharray="3 3" />
+              <line key={`pk${i}`} x1={xOf(py)} y1={pad - 4} x2={xOf(py)} y2={H - pad} stroke="rgba(45, 212, 191,0.5)" strokeWidth="1" strokeDasharray="3 3" />
             ))}
             <path
               d={'M' + Array.from(P).map((p, y) => `${xOf(y).toFixed(1)},${yOf(p).toFixed(1)}`).join(' L')}
@@ -362,8 +362,8 @@ function PhaseChart({ P, t, r, usable, shotY }) {
             />
             {shotY != null && (
               <g>
-                <line x1={xOf(shotY)} y1={pad - 6} x2={xOf(shotY)} y2={H - pad} stroke="#fbbf24" strokeWidth="2" />
-                <circle cx={xOf(shotY)} cy={pad - 6} r={3.5} fill="#fbbf24" />
+                <line x1={xOf(shotY)} y1={pad - 6} x2={xOf(shotY)} y2={H - pad} stroke="#F472B6" strokeWidth="2" />
+                <circle cx={xOf(shotY)} cy={pad - 6} r={3.5} fill="#F472B6" />
               </g>
             )}
           </>

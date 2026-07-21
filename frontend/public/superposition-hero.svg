@@ -1,50 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
   <defs>
     <linearGradient id="sp-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF8E7" />
-      <stop offset="100%" stop-color="#FFF1D6" />
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#1E293B" />
     </linearGradient>
     <marker id="sp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0,0 L10,5 L0,10Z" fill="#14B8A6" />
+      <path d="M0,0 L10,5 L0,10Z" fill="#06B6D4" />
     </marker>
   </defs>
 
   <rect width="900" height="420" rx="24" fill="url(#sp-bg)" />
-  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#273449" stroke-width="1" />
 
-  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Superposition</text>
-  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">A Hadamard gate turns a definite |0&#x27E9; into an equal blend of both outcomes</text>
+  <text x="450" y="50" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Superposition</text>
+  <text x="450" y="72" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="13">A Hadamard gate turns a definite |0&#x27E9; into an equal blend of both outcomes</text>
 
   <!-- Definite |0> (left) -->
-  <rect x="60" y="160" width="150" height="150" rx="16" fill="#FFFDF7" stroke="#E8DCC8" stroke-width="1.5" />
-  <text x="135" y="190" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.08em">DEFINITE</text>
-  <text x="135" y="252" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="40" font-weight="700">|0&#x27E9;</text>
-  <text x="135" y="288" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">100% outcome 0</text>
+  <rect x="60" y="160" width="150" height="150" rx="16" fill="#111827" stroke="#273449" stroke-width="1.5" />
+  <text x="135" y="190" text-anchor="middle" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.08em">DEFINITE</text>
+  <text x="135" y="252" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="40" font-weight="700">|0&#x27E9;</text>
+  <text x="135" y="288" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">100% outcome 0</text>
 
   <!-- Arrow + H -->
-  <path d="M222 235 L300 235" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round" marker-end="url(#sp-arrow)" />
-  <rect x="244" y="208" width="34" height="34" rx="7" fill="#CCFBF1" stroke="#14B8A6" stroke-width="2" />
-  <text x="261" y="231" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">H</text>
+  <path d="M222 235 L300 235" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round" marker-end="url(#sp-arrow)" />
+  <rect x="244" y="208" width="34" height="34" rx="7" fill="#0E3A44" stroke="#06B6D4" stroke-width="2" />
+  <text x="261" y="231" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">H</text>
 
   <!-- Superposition state (center) -->
-  <rect x="320" y="140" width="240" height="200" rx="20" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
-  <text x="440" y="172" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.08em">SUPERPOSITION</text>
-  <text x="440" y="205" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="18" font-weight="700">(|0&#x27E9; + |1&#x27E9;) / &#x221A;2</text>
+  <rect x="320" y="140" width="240" height="200" rx="20" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="440" y="172" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.08em">SUPERPOSITION</text>
+  <text x="440" y="205" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="18" font-weight="700">(|0&#x27E9; + |1&#x27E9;) / &#x221A;2</text>
   <!-- equal bars -->
-  <rect x="370" y="240" width="60" height="80" rx="6" fill="#14B8A6" opacity="0.85" />
-  <rect x="450" y="240" width="60" height="80" rx="6" fill="#FB923C" opacity="0.85" />
-  <text x="400" y="335" text-anchor="middle" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">|0&#x27E9; 50%</text>
-  <text x="480" y="335" text-anchor="middle" fill="#EA580C" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">|1&#x27E9; 50%</text>
+  <rect x="370" y="240" width="60" height="80" rx="6" fill="#06B6D4" opacity="0.85" />
+  <rect x="450" y="240" width="60" height="80" rx="6" fill="#EC4899" opacity="0.85" />
+  <text x="400" y="335" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">|0&#x27E9; 50%</text>
+  <text x="480" y="335" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">|1&#x27E9; 50%</text>
 
   <!-- Arrow to coin -->
-  <path d="M572 235 L640 235" stroke="#A855F7" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#sp-arrow-p)" />
-  <defs><marker id="sp-arrow-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#A855F7" /></marker></defs>
+  <path d="M572 235 L640 235" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4" marker-end="url(#sp-arrow-p)" />
+  <defs><marker id="sp-arrow-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#94A3B8" /></marker></defs>
 
   <!-- Spinning coin analogy (right) -->
-  <rect x="650" y="150" width="190" height="180" rx="16" fill="#F5F3FF" stroke="#A855F7" stroke-width="2" />
-  <text x="745" y="180" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">INTUITION</text>
-  <ellipse cx="745" cy="245" rx="26" ry="52" fill="none" stroke="#A855F7" stroke-width="2.5" />
-  <ellipse cx="745" cy="245" rx="9" ry="52" fill="none" stroke="#A855F7" stroke-width="1.5" opacity="0.5" />
-  <path d="M712 215 Q745 200 778 215" stroke="#A855F7" stroke-width="1.5" fill="none" opacity="0.5" />
-  <text x="745" y="318" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="11">A spinning coin &#x2014; not yet heads or tails</text>
+  <rect x="650" y="150" width="190" height="180" rx="16" fill="#1E293B" stroke="#94A3B8" stroke-width="2" />
+  <text x="745" y="180" text-anchor="middle" fill="#475569" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">INTUITION</text>
+  <ellipse cx="745" cy="245" rx="26" ry="52" fill="none" stroke="#94A3B8" stroke-width="2.5" />
+  <ellipse cx="745" cy="245" rx="9" ry="52" fill="none" stroke="#94A3B8" stroke-width="1.5" opacity="0.5" />
+  <path d="M712 215 Q745 200 778 215" stroke="#94A3B8" stroke-width="1.5" fill="none" opacity="0.5" />
+  <text x="745" y="318" text-anchor="middle" fill="#475569" font-family="Outfit, sans-serif" font-size="11">A spinning coin &#x2014; not yet heads or tails</text>
 </svg>

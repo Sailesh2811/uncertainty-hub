@@ -74,10 +74,10 @@ export default function VqeLab() {
           {/* axis */}
           <line x1={PAD} y1={yPix(0)} x2={W - PAD} y2={yPix(0)} stroke="var(--border)" strokeWidth="1" />
           {/* curve */}
-          <polyline points={curve} fill="none" stroke="#A855F7" strokeWidth="2.5" strokeLinecap="round" />
+          <polyline points={curve} fill="none" stroke="#0891B2" strokeWidth="2.5" strokeLinecap="round" />
           {/* current point */}
           <line x1={xPix(theta)} y1={PAD} x2={xPix(theta)} y2={Hgt - PAD} stroke="var(--border)" strokeWidth="1" strokeDasharray="3 3" />
-          <circle cx={xPix(theta)} cy={yPix(e)} r="7" fill="#FB923C" stroke="#FFFDF7" strokeWidth="2" />
+          <circle cx={xPix(theta)} cy={yPix(e)} r="7" fill="#EC4899" stroke="#FFFDF7" strokeWidth="2" />
           <text x={PAD} y={Hgt - 10} fill="var(--text-muted)" fontFamily="var(--font-mono)" fontSize="10">θ = 0</text>
           <text x={W - PAD} y={Hgt - 10} textAnchor="end" fill="var(--text-muted)" fontFamily="var(--font-mono)" fontSize="10">θ = 2π</text>
         </svg>
@@ -128,7 +128,7 @@ export default function VqeLab() {
           <span className="value-label">Gap above ground</span>
           <p className="font-mono" style={{
             margin: '4px 0 0', fontSize: 24, fontWeight: 800,
-            color: gap < 0.01 ? 'var(--accent-strong)' : '#EA580C',
+            color: gap < 0.01 ? 'var(--accent-strong)' : '#DB2777',
           }}>{gap.toFixed(4)}</p>
         </div>
       </div>

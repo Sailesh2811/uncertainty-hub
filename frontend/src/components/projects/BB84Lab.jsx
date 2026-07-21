@@ -166,10 +166,10 @@ export default function BB84Lab() {
                 <div
                   key={i}
                   className={`bell-toggle${s.err ? '' : ' is-on'}`}
-                  style={{ cursor: 'default', ...(s.err ? { borderColor: 'var(--danger, #f87171)' } : {}) }}
+                  style={{ cursor: 'default', ...(s.err ? { borderColor: 'var(--danger, #EC4899)' } : {}) }}
                   title={s.err ? 'mismatch (Eve disturbed this bit)' : 'agree'}
                 >
-                  <span className="bell-toggle-label" style={s.err ? { color: 'var(--danger, #f87171)' } : undefined}>
+                  <span className="bell-toggle-label" style={s.err ? { color: 'var(--danger, #EC4899)' } : undefined}>
                     {s.aBit}/{s.bBit}
                   </span>
                   <span className="bell-toggle-sub">{s.err ? 'error' : 'match'}</span>

@@ -3,11 +3,11 @@ import { Trash2 } from 'lucide-react'
 import MathText from './MathText.jsx'
 
 const GATE_META = {
-  H:       { name: 'Hadamard', bg: 'rgba(139,92,246,0.18)', border: 'rgba(139,92,246,0.65)', text: 'rgb(167,139,250)' },
+  H:       { name: 'Hadamard', bg: 'rgba(139,92,246,0.18)', border: 'rgba(139,92,246,0.65)', text: 'rgb(148, 163, 184)' },
   X:       { name: 'Pauli-X',  bg: 'rgba(239,68,68,0.18)',  border: 'rgba(239,68,68,0.65)',  text: 'rgb(252,165,165)' },
   Y:       { name: 'Pauli-Y',  bg: 'rgba(34,197,94,0.18)',  border: 'rgba(34,197,94,0.65)',  text: 'rgb(74,222,128)'  },
-  Z:       { name: 'Pauli-Z',  bg: 'rgba(59,130,246,0.18)', border: 'rgba(59,130,246,0.65)', text: 'rgb(147,197,253)' },
-  S:       { name: 'S Gate',   bg: 'rgba(20,184,166,0.18)', border: 'rgba(20,184,166,0.65)', text: 'rgb(94,234,212)'  },
+  Z:       { name: 'Pauli-Z',  bg: 'rgba(236, 72, 153,0.18)', border: 'rgba(236, 72, 153,0.65)', text: 'rgb(147,197,253)' },
+  S:       { name: 'S Gate',   bg: 'rgba(6, 182, 212,0.18)', border: 'rgba(6, 182, 212,0.65)', text: 'rgb(94,234,212)'  },
   T:       { name: 'T Gate',   bg: 'rgba(245,158,11,0.18)', border: 'rgba(245,158,11,0.65)', text: 'rgb(252,211,77)'  },
   MEASURE: { name: 'Measure',  bg: 'rgba(99,102,241,0.18)', border: 'rgba(99,102,241,0.65)', text: 'rgb(165,180,252)' },
 }

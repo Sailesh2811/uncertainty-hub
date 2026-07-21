@@ -1,99 +1,99 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
   <defs>
     <linearGradient id="qml-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF8E7" />
-      <stop offset="100%" stop-color="#FFF1D6" />
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#1E293B" />
     </linearGradient>
     <linearGradient id="qml-accent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#14B8A6" />
-      <stop offset="100%" stop-color="#0D9488" />
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#164E63" />
     </linearGradient>
     <linearGradient id="qml-warm" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FB923C" />
-      <stop offset="100%" stop-color="#EA580C" />
+      <stop offset="0%" stop-color="#EC4899" />
+      <stop offset="100%" stop-color="#DB2777" />
     </linearGradient>
   </defs>
 
   <!-- Background -->
   <rect width="900" height="420" rx="24" fill="url(#qml-bg)" />
-  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#273449" stroke-width="1" />
 
   <!-- Classical Data (left) -->
-  <rect x="60" y="120" width="160" height="180" rx="16" fill="#FFFDF7" stroke="#E8DCC8" stroke-width="1.5" />
-  <text x="140" y="155" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="13" font-weight="700">CLASSICAL DATA</text>
+  <rect x="60" y="120" width="160" height="180" rx="16" fill="#111827" stroke="#273449" stroke-width="1.5" />
+  <text x="140" y="155" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="13" font-weight="700">CLASSICAL DATA</text>
   <!-- Data dots -->
-  <circle cx="100" cy="200" r="6" fill="#14B8A6" opacity="0.8" />
-  <circle cx="130" cy="220" r="6" fill="#14B8A6" opacity="0.6" />
-  <circle cx="160" cy="195" r="6" fill="#14B8A6" opacity="0.7" />
-  <circle cx="110" cy="245" r="6" fill="#FB923C" opacity="0.8" />
-  <circle cx="150" cy="260" r="6" fill="#FB923C" opacity="0.6" />
-  <circle cx="180" cy="240" r="6" fill="#FB923C" opacity="0.7" />
+  <circle cx="100" cy="200" r="6" fill="#06B6D4" opacity="0.8" />
+  <circle cx="130" cy="220" r="6" fill="#06B6D4" opacity="0.6" />
+  <circle cx="160" cy="195" r="6" fill="#06B6D4" opacity="0.7" />
+  <circle cx="110" cy="245" r="6" fill="#EC4899" opacity="0.8" />
+  <circle cx="150" cy="260" r="6" fill="#EC4899" opacity="0.6" />
+  <circle cx="180" cy="240" r="6" fill="#EC4899" opacity="0.7" />
 
   <!-- Arrow: Data to Encoding -->
-  <path d="M230 210 L280 210" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qml-arrow)" />
-  <defs><marker id="qml-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#14B8A6" /></marker></defs>
+  <path d="M230 210 L280 210" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qml-arrow)" />
+  <defs><marker id="qml-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#06B6D4" /></marker></defs>
 
   <!-- Quantum Circuit (center) -->
-  <rect x="290" y="90" width="280" height="240" rx="20" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
-  <text x="430" y="125" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="13" font-weight="700" letter-spacing="0.1em">QUANTUM CIRCUIT</text>
+  <rect x="290" y="90" width="280" height="240" rx="20" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="430" y="125" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="13" font-weight="700" letter-spacing="0.1em">QUANTUM CIRCUIT</text>
 
   <!-- Qubit wires -->
-  <line x1="310" y1="170" x2="550" y2="170" stroke="#14B8A6" stroke-width="1.5" opacity="0.3" />
-  <line x1="310" y1="210" x2="550" y2="210" stroke="#14B8A6" stroke-width="1.5" opacity="0.3" />
-  <line x1="310" y1="250" x2="550" y2="250" stroke="#14B8A6" stroke-width="1.5" opacity="0.3" />
-  <line x1="310" y1="290" x2="550" y2="290" stroke="#14B8A6" stroke-width="1.5" opacity="0.3" />
+  <line x1="310" y1="170" x2="550" y2="170" stroke="#06B6D4" stroke-width="1.5" opacity="0.3" />
+  <line x1="310" y1="210" x2="550" y2="210" stroke="#06B6D4" stroke-width="1.5" opacity="0.3" />
+  <line x1="310" y1="250" x2="550" y2="250" stroke="#06B6D4" stroke-width="1.5" opacity="0.3" />
+  <line x1="310" y1="290" x2="550" y2="290" stroke="#06B6D4" stroke-width="1.5" opacity="0.3" />
 
   <!-- Encoding gates (Ry) -->
-  <rect x="340" y="157" width="36" height="26" rx="5" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.5" />
-  <text x="358" y="174" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Ry</text>
-  <rect x="340" y="197" width="36" height="26" rx="5" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.5" />
-  <text x="358" y="214" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Ry</text>
-  <rect x="340" y="237" width="36" height="26" rx="5" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.5" />
-  <text x="358" y="254" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Ry</text>
-  <rect x="340" y="277" width="36" height="26" rx="5" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.5" />
-  <text x="358" y="294" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Ry</text>
+  <rect x="340" y="157" width="36" height="26" rx="5" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.5" />
+  <text x="358" y="174" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Ry</text>
+  <rect x="340" y="197" width="36" height="26" rx="5" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.5" />
+  <text x="358" y="214" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Ry</text>
+  <rect x="340" y="237" width="36" height="26" rx="5" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.5" />
+  <text x="358" y="254" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Ry</text>
+  <rect x="340" y="277" width="36" height="26" rx="5" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.5" />
+  <text x="358" y="294" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Ry</text>
 
   <!-- Entangling gates (CNOT lines) -->
-  <circle cx="420" cy="170" r="4" fill="#14B8A6" />
-  <circle cx="420" cy="210" r="8" fill="none" stroke="#14B8A6" stroke-width="2" />
-  <line x1="420" y1="174" x2="420" y2="202" stroke="#14B8A6" stroke-width="1.5" />
-  <circle cx="420" cy="250" r="4" fill="#14B8A6" />
-  <circle cx="420" cy="290" r="8" fill="none" stroke="#14B8A6" stroke-width="2" />
-  <line x1="420" y1="254" x2="420" y2="282" stroke="#14B8A6" stroke-width="1.5" />
+  <circle cx="420" cy="170" r="4" fill="#06B6D4" />
+  <circle cx="420" cy="210" r="8" fill="none" stroke="#06B6D4" stroke-width="2" />
+  <line x1="420" y1="174" x2="420" y2="202" stroke="#06B6D4" stroke-width="1.5" />
+  <circle cx="420" cy="250" r="4" fill="#06B6D4" />
+  <circle cx="420" cy="290" r="8" fill="none" stroke="#06B6D4" stroke-width="2" />
+  <line x1="420" y1="254" x2="420" y2="282" stroke="#06B6D4" stroke-width="1.5" />
 
   <!-- Variational gates (Rz) -->
-  <rect x="460" y="157" width="36" height="26" rx="5" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5" />
-  <text x="478" y="174" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Rz</text>
-  <rect x="460" y="197" width="36" height="26" rx="5" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5" />
-  <text x="478" y="214" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Rz</text>
-  <rect x="460" y="237" width="36" height="26" rx="5" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5" />
-  <text x="478" y="254" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Rz</text>
-  <rect x="460" y="277" width="36" height="26" rx="5" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5" />
-  <text x="478" y="294" text-anchor="middle" fill="#9A3412" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Rz</text>
+  <rect x="460" y="157" width="36" height="26" rx="5" fill="#1E293B" stroke="#EC4899" stroke-width="1.5" />
+  <text x="478" y="174" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Rz</text>
+  <rect x="460" y="197" width="36" height="26" rx="5" fill="#1E293B" stroke="#EC4899" stroke-width="1.5" />
+  <text x="478" y="214" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Rz</text>
+  <rect x="460" y="237" width="36" height="26" rx="5" fill="#1E293B" stroke="#EC4899" stroke-width="1.5" />
+  <text x="478" y="254" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Rz</text>
+  <rect x="460" y="277" width="36" height="26" rx="5" fill="#1E293B" stroke="#EC4899" stroke-width="1.5" />
+  <text x="478" y="294" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Rz</text>
 
   <!-- Measurement -->
-  <rect x="520" y="157" width="26" height="26" rx="5" fill="#F5F3FF" stroke="#A855F7" stroke-width="1.5" />
-  <text x="533" y="174" text-anchor="middle" fill="#6B21A8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">M</text>
+  <rect x="520" y="157" width="26" height="26" rx="5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="533" y="174" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">M</text>
 
   <!-- Arrow: Circuit to Optimizer -->
-  <path d="M580 210 L630 210" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qml-arrow-o)" />
-  <defs><marker id="qml-arrow-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#FB923C" /></marker></defs>
+  <path d="M580 210 L630 210" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qml-arrow-o)" />
+  <defs><marker id="qml-arrow-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#EC4899" /></marker></defs>
 
   <!-- Classical Optimizer (right) -->
-  <rect x="640" y="130" width="200" height="160" rx="16" fill="#FFFDF7" stroke="#FB923C" stroke-width="2" />
-  <text x="740" y="165" text-anchor="middle" fill="#EA580C" font-family="Outfit, sans-serif" font-size="13" font-weight="700" letter-spacing="0.08em">OPTIMIZER</text>
+  <rect x="640" y="130" width="200" height="160" rx="16" fill="#111827" stroke="#EC4899" stroke-width="2" />
+  <text x="740" y="165" text-anchor="middle" fill="#DB2777" font-family="Outfit, sans-serif" font-size="13" font-weight="700" letter-spacing="0.08em">OPTIMIZER</text>
 
   <!-- Loss curve inside optimizer -->
-  <path d="M670 260 Q700 190 730 220 Q760 250 790 200 Q810 180 820 190" stroke="#FB923C" stroke-width="2.5" fill="none" stroke-linecap="round" />
-  <circle cx="820" cy="190" r="4" fill="#FB923C" />
-  <text x="740" y="215" text-anchor="middle" fill="#57534E" font-family="Outfit, sans-serif" font-size="11">Cost convergence</text>
+  <path d="M670 260 Q700 190 730 220 Q760 250 790 200 Q810 180 820 190" stroke="#EC4899" stroke-width="2.5" fill="none" stroke-linecap="round" />
+  <circle cx="820" cy="190" r="4" fill="#EC4899" />
+  <text x="740" y="215" text-anchor="middle" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="11">Cost convergence</text>
 
   <!-- Feedback arrow (bottom) -->
-  <path d="M740 300 L740 370 L430 370 L430 340" stroke="#A855F7" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4" fill="none" marker-end="url(#qml-arrow-p)" />
-  <defs><marker id="qml-arrow-p" viewBox="0 0 10 10" refX="5" refY="0" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,10 L5,0 L10,10Z" fill="#A855F7" /></marker></defs>
-  <text x="580" y="388" text-anchor="middle" fill="#A855F7" font-family="Outfit, sans-serif" font-size="11" font-weight="600">Update parameters</text>
+  <path d="M740 300 L740 370 L430 370 L430 340" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4" fill="none" marker-end="url(#qml-arrow-p)" />
+  <defs><marker id="qml-arrow-p" viewBox="0 0 10 10" refX="5" refY="0" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,10 L5,0 L10,10Z" fill="#94A3B8" /></marker></defs>
+  <text x="580" y="388" text-anchor="middle" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="11" font-weight="600">Update parameters</text>
 
   <!-- Title -->
-  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Machine Learning Pipeline</text>
-  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Data encoding &#x2192; Parameterized circuit &#x2192; Classical optimization loop</text>
+  <text x="450" y="50" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Machine Learning Pipeline</text>
+  <text x="450" y="72" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="13">Data encoding &#x2192; Parameterized circuit &#x2192; Classical optimization loop</text>
 </svg>

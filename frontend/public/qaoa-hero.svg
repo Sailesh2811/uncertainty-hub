@@ -1,55 +1,55 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
   <defs>
     <linearGradient id="qa-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF8E7" />
-      <stop offset="100%" stop-color="#FFF1D6" />
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#1E293B" />
     </linearGradient>
     <marker id="qa-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0,0 L10,5 L0,10Z" fill="#14B8A6" />
+      <path d="M0,0 L10,5 L0,10Z" fill="#06B6D4" />
     </marker>
     <marker id="qa-arrow-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0,0 L10,5 L0,10Z" fill="#FB923C" />
+      <path d="M0,0 L10,5 L0,10Z" fill="#EC4899" />
     </marker>
     <marker id="qa-fb" viewBox="0 0 10 10" refX="5" refY="0" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0,10 L5,0 L10,10Z" fill="#A855F7" />
+      <path d="M0,10 L5,0 L10,10Z" fill="#94A3B8" />
     </marker>
   </defs>
 
   <rect width="900" height="420" rx="24" fill="url(#qa-bg)" />
-  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#273449" stroke-width="1" />
 
-  <text x="450" y="46" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Approximate Optimization Algorithm</text>
-  <text x="450" y="68" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">Alternating cost &amp; mixer layers search for the best bitstring of a hard problem</text>
+  <text x="450" y="46" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Approximate Optimization Algorithm</text>
+  <text x="450" y="68" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="13">Alternating cost &amp; mixer layers search for the best bitstring of a hard problem</text>
 
   <!-- Alternating layers circuit -->
-  <rect x="55" y="100" width="300" height="215" rx="18" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
-  <text x="205" y="128" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">p LAYERS</text>
-  <line x1="80" y1="170" x2="330" y2="170" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
-  <line x1="80" y1="215" x2="330" y2="215" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
-  <line x1="80" y1="260" x2="330" y2="260" stroke="#14B8A6" stroke-width="1.4" opacity="0.35" />
+  <rect x="55" y="100" width="300" height="215" rx="18" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="205" y="128" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">p LAYERS</text>
+  <line x1="80" y1="170" x2="330" y2="170" stroke="#06B6D4" stroke-width="1.4" opacity="0.35" />
+  <line x1="80" y1="215" x2="330" y2="215" stroke="#06B6D4" stroke-width="1.4" opacity="0.35" />
+  <line x1="80" y1="260" x2="330" y2="260" stroke="#06B6D4" stroke-width="1.4" opacity="0.35" />
   <g font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">
-    <rect x="100" y="150" width="44" height="130" rx="7" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.6" /><text x="122" y="220" text-anchor="middle" fill="#9A3412" transform="rotate(-90 122 220)">e&#x207B;&#x2071;&#x3B3;C</text>
-    <rect x="160" y="150" width="44" height="130" rx="7" fill="#CCFBF1" stroke="#14B8A6" stroke-width="1.6" /><text x="182" y="220" text-anchor="middle" fill="#0F766E" transform="rotate(-90 182 220)">e&#x207B;&#x2071;&#x3B2;B</text>
-    <rect x="230" y="150" width="44" height="130" rx="7" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.6" /><text x="252" y="220" text-anchor="middle" fill="#9A3412" transform="rotate(-90 252 220)">e&#x207B;&#x2071;&#x3B3;C</text>
-    <rect x="285" y="150" width="40" height="130" rx="7" fill="#F5F3FF" stroke="#A855F7" stroke-width="1.6" /><text x="305" y="220" text-anchor="middle" fill="#6B21A8" transform="rotate(-90 305 220)">measure</text>
+    <rect x="100" y="150" width="44" height="130" rx="7" fill="#1E293B" stroke="#EC4899" stroke-width="1.6" /><text x="122" y="220" text-anchor="middle" fill="#9D174D" transform="rotate(-90 122 220)">e&#x207B;&#x2071;&#x3B3;C</text>
+    <rect x="160" y="150" width="44" height="130" rx="7" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.6" /><text x="182" y="220" text-anchor="middle" fill="#164E63" transform="rotate(-90 182 220)">e&#x207B;&#x2071;&#x3B2;B</text>
+    <rect x="230" y="150" width="44" height="130" rx="7" fill="#1E293B" stroke="#EC4899" stroke-width="1.6" /><text x="252" y="220" text-anchor="middle" fill="#9D174D" transform="rotate(-90 252 220)">e&#x207B;&#x2071;&#x3B3;C</text>
+    <rect x="285" y="150" width="40" height="130" rx="7" fill="#1E293B" stroke="#94A3B8" stroke-width="1.6" /><text x="305" y="220" text-anchor="middle" fill="#475569" transform="rotate(-90 305 220)">measure</text>
   </g>
-  <text x="205" y="302" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">cost (&#x3B3;) then mixer (&#x3B2;)</text>
+  <text x="205" y="302" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">cost (&#x3B3;) then mixer (&#x3B2;)</text>
 
-  <path d="M362 200 L400 200" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qa-arrow-o)" />
+  <path d="M362 200 L400 200" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qa-arrow-o)" />
 
   <!-- Optimization landscape (right) -->
-  <rect x="410" y="120" width="240" height="180" rx="16" fill="#FFFDF7" stroke="#A855F7" stroke-width="2" />
-  <text x="530" y="150" text-anchor="middle" fill="#6B21A8" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">COST LANDSCAPE</text>
-  <path d="M435 250 Q470 175 505 215 Q540 255 575 180 Q600 150 625 240" stroke="#A855F7" stroke-width="2.5" fill="none" stroke-linecap="round" />
-  <circle cx="575" cy="180" r="5" fill="#A855F7" />
-  <text x="530" y="285" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">minimize &#x27E8;C&#x27E9; over &#x3B2;, &#x3B3;</text>
+  <rect x="410" y="120" width="240" height="180" rx="16" fill="#111827" stroke="#94A3B8" stroke-width="2" />
+  <text x="530" y="150" text-anchor="middle" fill="#475569" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">COST LANDSCAPE</text>
+  <path d="M435 250 Q470 175 505 215 Q540 255 575 180 Q600 150 625 240" stroke="#94A3B8" stroke-width="2.5" fill="none" stroke-linecap="round" />
+  <circle cx="575" cy="180" r="5" fill="#94A3B8" />
+  <text x="530" y="285" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">minimize &#x27E8;C&#x27E9; over &#x3B2;, &#x3B3;</text>
 
   <!-- Optimizer + feedback -->
-  <rect x="680" y="135" width="165" height="120" rx="16" fill="#FFFDF7" stroke="#FB923C" stroke-width="2" />
-  <text x="762" y="165" text-anchor="middle" fill="#EA580C" font-family="Outfit, sans-serif" font-size="12" font-weight="700">OPTIMIZER</text>
-  <text x="762" y="205" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="12">tune angles</text>
-  <text x="762" y="228" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">&#x3B2;, &#x3B3;</text>
-  <path d="M655 210 L660 210" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qa-arrow-o)" />
-  <path d="M762 260 L762 350 L205 350 L205 320" stroke="#A855F7" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4" fill="none" marker-end="url(#qa-fb)" />
-  <text x="480" y="372" text-anchor="middle" fill="#A855F7" font-family="Outfit, sans-serif" font-size="11" font-weight="600">feed updated angles back into the circuit</text>
+  <rect x="680" y="135" width="165" height="120" rx="16" fill="#111827" stroke="#EC4899" stroke-width="2" />
+  <text x="762" y="165" text-anchor="middle" fill="#DB2777" font-family="Outfit, sans-serif" font-size="12" font-weight="700">OPTIMIZER</text>
+  <text x="762" y="205" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="12">tune angles</text>
+  <text x="762" y="228" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">&#x3B2;, &#x3B3;</text>
+  <path d="M655 210 L660 210" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qa-arrow-o)" />
+  <path d="M762 260 L762 350 L205 350 L205 320" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4" fill="none" marker-end="url(#qa-fb)" />
+  <text x="480" y="372" text-anchor="middle" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="11" font-weight="600">feed updated angles back into the circuit</text>
 </svg>

@@ -104,9 +104,9 @@ export default function Dashboard() {
       <div className="dash-stats">
         <StatCard icon={Target} label="Overall progress" value={`${overallPct}%`}
           sub={`${doneCount} / ${totalLessons} lessons`} color="#2DD4BF" />
-        <StatCard icon={BookOpen} label="Lessons completed" value={doneCount} color="#3B82F6" />
-        <StatCard icon={Trophy} label="Quizzes taken" value={quizzesTaken} color="#A855F7" />
-        <StatCard icon={Sparkles} label="Avg. quiz score" value={quizzesTaken ? `${avgQuiz}%` : '—'} color="#FB923C" />
+        <StatCard icon={BookOpen} label="Lessons completed" value={doneCount} color="#06B6D4" />
+        <StatCard icon={Trophy} label="Quizzes taken" value={quizzesTaken} color="#0891B2" />
+        <StatCard icon={Sparkles} label="Avg. quiz score" value={quizzesTaken ? `${avgQuiz}%` : '—'} color="#EC4899" />
       </div>
 
       {/* Per-track progress */}

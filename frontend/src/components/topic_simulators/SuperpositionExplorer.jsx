@@ -48,7 +48,7 @@ const STATES = [
 ]
 
 const GATE_COLORS = {
-  H: { bg: 'rgba(139,92,246,0.15)', border: 'rgba(139,92,246,0.6)', text: 'rgb(167,139,250)' },
+  H: { bg: 'rgba(139,92,246,0.15)', border: 'rgba(139,92,246,0.6)', text: 'rgb(148, 163, 184)' },
   X: { bg: 'rgba(239,68,68,0.15)',  border: 'rgba(239,68,68,0.6)',  text: 'rgb(252,165,165)' },
 }
 

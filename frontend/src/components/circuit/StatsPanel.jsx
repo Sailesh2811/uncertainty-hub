@@ -10,13 +10,13 @@ export default function StatsPanel({ circuit, sim }) {
 
   const items = [
     { icon: Atom, value: stats.qubits, label: stats.qubits === 1 ? 'Qubit' : 'Qubits', accent: '#22d3ee' },
-    { icon: Boxes, value: stats.gates, label: stats.gates === 1 ? 'Gate' : 'Gates', accent: '#60a5fa' },
-    { icon: Layers, value: stats.depth, label: 'Circuit Depth', accent: '#a78bfa' },
+    { icon: Boxes, value: stats.gates, label: stats.gates === 1 ? 'Gate' : 'Gates', accent: '#94A3B8' },
+    { icon: Layers, value: stats.depth, label: 'Circuit Depth', accent: '#94A3B8' },
     {
       icon: Gauge,
       value: stats.measurements,
       label: stats.measurements === 1 ? 'Measurement' : 'Measurements',
-      accent: '#fbbf24',
+      accent: '#F472B6',
     },
     {
       icon: Link2,

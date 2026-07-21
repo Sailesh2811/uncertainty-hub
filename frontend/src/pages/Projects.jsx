@@ -1,18 +1,44 @@
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Wrench, Atom, Zap, Layers, Telescope, Compass, Beaker, ArrowRight } from 'lucide-react'
-import Section from '../components/Section'
-import RichMathText from '../components/RichMathText.jsx'
+// Aliased to a capitalized name: the project's no-unused-vars only tracks
+// capitalized identifiers as JSX components.
+import { motion as Motion } from 'framer-motion'
+import { ArrowRight } from 'lucide-react'
+import { KetIcon, CnotIcon, PlaquetteIcon, FrontierIcon } from '../components/LevelIcons.jsx'
+import './Projects.css'
+
+/**
+ * Projects — the practicals, set as a schedule.
+ *
+ * This page used to carry three separate ways to jump between four levels (a
+ * hero ladder, a sticky pill nav, and a scroll-spy), difficulty meters that
+ * restated the level name, "Live" badges that were true of every card, and 24
+ * cards each holding a 90-word paragraph. All of it competed with the one
+ * thing a reader is here to do: pick a project.
+ *
+ * It is now the practical schedule that runs alongside the syllabus on
+ * /learn — the same furniture (ruled level bars, mono numbering, serif prose),
+ * one contents line instead of three navigations, and each project as a card
+ * carrying only what you need to choose it. The citation moved into the
+ * workspace, where you actually read the paper.
+ */
+
+const reveal = {
+  initial: { opacity: 0, y: 18 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-60px' },
+  transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+}
 
 const LEVELS = [
   {
     key: 'beginner',
     label: 'Beginner',
-    rank: 1,
-    icon: Atom,
+    level: 1,
+    icon: KetIcon,
     color: 'var(--track-beginner)',
-    description:
-      'New to quantum computing and comfortable with basic Python. These projects build rock-solid intuition for superposition, entanglement, measurement, and the first famous quantum algorithms, each tied to a concrete real-world application.',
+    scope:
+      'The phenomena themselves, one circuit at a time: superposition harvested as randomness, entanglement tested against a bound it should not be able to beat, and the oracle algorithms that first showed interference doing real work.',
+    assumes: 'Basic Python. No quantum background.',
     projects: [
       {
         tag: 'Randomness',
@@ -79,11 +105,12 @@ const LEVELS = [
   {
     key: 'intermediate',
     label: 'Intermediate',
-    rank: 2,
-    icon: Zap,
+    level: 2,
+    icon: CnotIcon,
     color: 'var(--track-intermediate)',
-    description:
-      'Comfortable with gates, circuits, and a framework like Qiskit or PennyLane. Step up to variational algorithms and real applications across chemistry, optimization, finance, and machine learning.',
+    scope:
+      'Variational methods and the classical problems they are aimed at — chemistry, routing, portfolios, classification — alongside the two algorithms, factoring and phase estimation, that fault-tolerant hardware is being built to run.',
+    assumes: 'Gates and circuits, and working knowledge of Qiskit or PennyLane.',
     projects: [
       {
         tag: 'Optimization',
@@ -153,11 +180,12 @@ const LEVELS = [
   {
     key: 'advanced',
     label: 'Advanced',
-    rank: 3,
-    icon: Layers,
+    level: 3,
+    icon: PlaquetteIcon,
     color: 'var(--track-advanced)',
-    description:
-      'You have built VQE / QAOA, understand noise, and can read research papers. Tackle quantum error correction, error mitigation, and advanced QML on real NISQ hardware.',
+    scope:
+      'What it takes to get a number you can trust out of imperfect hardware: surface-code decoding, two mitigation pipelines measured against ideal baselines, and the trainability limits that decide whether a variational model scales at all.',
+    assumes: 'A VQE or QAOA you built yourself, and comfort reading papers.',
     projects: [
       {
         tag: 'Error Correction',
@@ -227,11 +255,12 @@ const LEVELS = [
   {
     key: 'researcher',
     label: 'Researcher',
-    rank: 4,
-    icon: Telescope,
+    level: 4,
+    icon: FrontierIcon,
     color: 'var(--track-research)',
-    description:
-      'Graduate-level and able to reproduce papers. Frontier, publishable-flavoured directions in fault tolerance, useful quantum advantage, scalable error correction, and rigorous quantum machine learning.',
+    scope:
+      'Reproductions at the edge of the literature. Each pairs a recent result with a studio you can run, and each has at least one place where the published answer is still open.',
+    assumes: 'Graduate-level, and the ability to work from a methods section.',
     projects: [
       {
         tag: 'Fault Tolerance',
@@ -300,244 +329,129 @@ const LEVELS = [
 
 const TOTAL_PROJECTS = LEVELS.reduce((sum, level) => sum + level.projects.length, 0)
 
-function ProjectCard({ project, index }) {
-  const number = String(index + 1).padStart(2, '0')
-  const launchable = Boolean(project.slug)
+/**
+ * The brief for each project is written as "what you build. what you will
+ * understand. where it is used." Only the first of those helps someone
+ * choosing from a list — the rest belongs in the workspace, where they have
+ * already chosen. Take the opening sentence and leave it at that.
+ */
+function opener(text) {
+  const match = /^(.*?[.?!])\s/.exec(text)
+  return match ? match[1] : text
+}
 
-  const inner = (
-    <>
-      <div className="project-card-head">
-        <span className="project-card-number" aria-hidden="true">{number}</span>
-        <div className="project-card-head-copy">
-          <p className="project-card-kicker">{project.tag}</p>
-          <h3 className="project-card-title">{project.title}</h3>
-        </div>
-        {launchable && (
-          <span className="project-card-live" title="Interactive environment available">
-            <Beaker size={13} /> Live
-          </span>
-        )}
-      </div>
-
-      <RichMathText as="p" value={project.description} className="project-card-desc" />
-
-      {launchable && (
-        <span className="project-card-cta">
-          Open project environment <ArrowRight size={15} aria-hidden="true" />
-        </span>
-      )}
-    </>
-  )
-
-  if (launchable) {
-    return (
+function Practical({ project, level, index }) {
+  return (
+    <li>
       <Link
         to={`/projects/${project.slug}`}
-        className="project-card is-launchable"
-        aria-label={`Open ${project.title} project environment`}
+        className="practical-card"
+        aria-label={`Open ${project.title}`}
       >
-        {inner}
+        <span className="practical-card-top">
+          <span className="practical-num">
+            {level}.{String(index + 1).padStart(2, '0')}
+          </span>
+          <span className="practical-topic">{project.tag}</span>
+        </span>
+
+        <h3 className="practical-title">{project.title}</h3>
+        <p className="practical-summary">{opener(project.description)}</p>
+
+        <span className="practical-open">
+          Open workspace <ArrowRight size={14} aria-hidden="true" />
+        </span>
       </Link>
-    )
-  }
-
-  return <article className="project-card">{inner}</article>
-}
-
-function DifficultyMeter({ rank, color }) {
-  return (
-    <span
-      className="project-level-difficulty"
-      role="img"
-      aria-label={`Difficulty ${rank} of 4`}
-      title={`Difficulty ${rank} of 4`}
-    >
-      {[1, 2, 3, 4].map((dot) => (
-        <span
-          key={dot}
-          className={`project-level-difficulty-dot${dot <= rank ? ' is-on' : ''}`}
-          style={dot <= rank ? { background: color } : undefined}
-        />
-      ))}
-    </span>
+    </li>
   )
 }
 
-function LevelSection({ level }) {
+function Part({ level, index }) {
   const Icon = level.icon
 
   return (
-    <Section.Shell
+    <Motion.section
       id={`level-${level.key}`}
-      className="project-level-section"
-      style={{ '--_level-color': level.color }}
-      aria-label={`${level.label} projects`}
+      className="practicals-part"
+      style={{ '--_part-color': level.color }}
+      aria-label={`${level.label} practicals`}
+      {...reveal}
+      transition={{ ...reveal.transition, delay: index * 0.06 }}
     >
-      <header className="project-level-header">
-        <div
-          className="project-level-icon"
-          style={{
-            color: level.color,
-            background: `color-mix(in srgb, ${level.color} 10%, transparent)`,
-            border: `1px solid color-mix(in srgb, ${level.color} 25%, transparent)`,
-          }}
-        >
-          <Icon size={22} />
-        </div>
-        <div className="project-level-heading">
-          <div className="project-level-title-row">
-            <h2 className="project-level-title">{level.label}</h2>
-            <span className="project-level-count">{level.projects.length} projects</span>
-            <DifficultyMeter rank={level.rank} color={level.color} />
-          </div>
-          <RichMathText as="p" value={level.description} className="project-level-description" />
-        </div>
+      <header className="practicals-part-head">
+        <span className="practicals-part-icon" aria-hidden="true">
+          <Icon size={17} />
+        </span>
+        <span className="practicals-part-number">Level {level.level}</span>
+        <h2 className="practicals-part-title">{level.label}</h2>
+        <span className="practicals-part-count">{level.projects.length} practicals</span>
       </header>
 
-      <div className="project-grid">
-        {level.projects.map((project, index) => (
-          <ProjectCard key={project.title} project={project} index={index} />
-        ))}
+      <div className="practicals-part-intro">
+        <p className="practicals-scope">{level.scope}</p>
+        <p className="practicals-assumes">
+          <span>Assumes</span>
+          {level.assumes}
+        </p>
       </div>
-    </Section.Shell>
-  )
-}
 
-function LevelNav({ activeLevel, onJump }) {
-  return (
-    <nav className="projects-levelnav" aria-label="Jump to skill level">
-      {LEVELS.map((level) => {
-        const Icon = level.icon
-        return (
-          <button
-            key={level.key}
-            type="button"
-            className={`projects-levelnav-btn${activeLevel === level.key ? ' is-active' : ''}`}
-            style={{ '--_lc': level.color }}
-            aria-current={activeLevel === level.key ? 'true' : undefined}
-            onClick={() => onJump(level.key)}
-          >
-            <Icon size={15} aria-hidden="true" />
-            <span className="projects-levelnav-label">{level.label}</span>
-            <span className="projects-levelnav-count">{level.projects.length}</span>
-          </button>
-        )
-      })}
-    </nav>
+      <ol className="practicals-grid">
+        {level.projects.map((project, i) => (
+          <Practical key={project.slug} project={project} level={level.level} index={i} />
+        ))}
+      </ol>
+    </Motion.section>
   )
 }
 
 export default function Projects() {
-  const [activeLevel, setActiveLevel] = useState(LEVELS[0].key)
-  const prefersReducedMotion = useRef(false)
-
-  useEffect(() => {
-    prefersReducedMotion.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  }, [])
-
-  useEffect(() => {
-    const scroller = document.querySelector('.app-shell-content-scroll')
-    const sections = LEVELS
-      .map((level) => document.getElementById(`level-${level.key}`))
-      .filter(Boolean)
-    if (!sections.length) return undefined
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        if (visible.length) {
-          setActiveLevel(visible[0].target.id.replace('level-', ''))
-        }
-      },
-      {
-        root: scroller || null,
-        rootMargin: '-20% 0px -65% 0px',
-        threshold: [0, 0.2, 0.5, 1],
-      }
-    )
-
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
-  }, [])
-
-  function handleJump(key) {
-    const el = document.getElementById(`level-${key}`)
-    if (!el) return
-    el.scrollIntoView({
-      behavior: prefersReducedMotion.current ? 'auto' : 'smooth',
-      block: 'start',
-    })
-    setActiveLevel(key)
-  }
-
   return (
-    <div className="page-container">
-      <header className="projects-hero">
-        <div className="projects-hero-main">
-          <span className="projects-hero-eyebrow">
-            <Wrench size={13} aria-hidden="true" /> Applied Quantum · Build-first curriculum
-          </span>
-          <h1 className="projects-hero-title">Hands-On Projects</h1>
-          <p className="projects-hero-lead">
-            A roadmap of {TOTAL_PROJECTS} buildable quantum-computing projects that take you from your
-            first circuit to publishable research — each one chosen to build deep conceptual
-            understanding, map onto a real-world problem worth solving, and pair with the foundational
-            paper behind it.
-          </p>
-          <div className="projects-hero-stats">
-            <span className="projects-hero-stat"><strong>{TOTAL_PROJECTS}</strong> projects</span>
-            <span className="projects-hero-stat"><strong>{LEVELS.length}</strong> skill levels</span>
-            <span className="projects-hero-stat"><strong>Build</strong> first, then read</span>
+    <div className="practicals-page">
+      {/* ── Masthead ── */}
+      <header className="practicals-masthead">
+        <div className="practicals-masthead-top">
+          <div>
+            <p className="practicals-eyebrow">Practicals</p>
+            <h1 className="practicals-title">Every one of these was a paper first</h1>
           </div>
+          <p className="practicals-standfirst">
+            {TOTAL_PROJECTS} builds across four levels, ordered to run alongside the
+            syllabus. Each opens a workspace holding the circuit, the code track,
+            the measurements, and the paper it reproduces — so you can check your
+            result against the one that was published.
+          </p>
         </div>
 
-        <aside className="projects-hero-glance" aria-label="Curriculum at a glance">
-          <p className="projects-hero-glance-title">Curriculum at a glance</p>
-          <ul className="projects-hero-glance-list">
-            {LEVELS.map((level) => {
-              const Icon = level.icon
-              return (
-                <li key={level.key}>
-                  <button
-                    type="button"
-                    className="projects-glance-row"
-                    style={{ '--_lc': level.color }}
-                    onClick={() => handleJump(level.key)}
-                  >
-                    <span className="projects-glance-icon"><Icon size={16} aria-hidden="true" /></span>
-                    <span className="projects-glance-label">{level.label}</span>
-                    <span className="projects-glance-count">{level.projects.length}</span>
-                    <ArrowRight size={14} className="projects-glance-arrow" aria-hidden="true" />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </aside>
+        <nav className="practicals-contents" aria-label="Jump to a level">
+          <span className="practicals-contents-cap">Contents</span>
+          {LEVELS.map((level) => (
+            <a key={level.key} href={`#level-${level.key}`}>
+              {level.level} · {level.label}
+            </a>
+          ))}
+        </nav>
       </header>
 
-      <LevelNav activeLevel={activeLevel} onJump={handleJump} />
-
-      <div className="projects-levels">
-        {LEVELS.map((level) => (
-          <LevelSection key={level.key} level={level} />
+      {/* ── The schedule ── */}
+      <div className="practicals-parts">
+        {LEVELS.map((level, i) => (
+          <Part key={level.key} level={level} index={i} />
         ))}
       </div>
 
-      <Section.Shell className="projects-progression soft-panel">
-        <h2 className="projects-progression-title">
-          <Compass size={18} aria-hidden="true" /> Suggested progression
-        </h2>
-        <p className="projects-progression-text">
-          Aim to complete at least three projects per level before advancing, and keep a short write-up
-          of each: what you built, what you measured, and how it compared to the cited paper. Move up
-          only when the lower-level concepts feel automatic. The real-world framing matters, whenever
-          possible, run a project on a problem from your own domain (your data, your molecules, your
-          network), which is exactly the kind of work this platform is designed to build toward.
+      {/* ── How to work through them ── */}
+      <Motion.section className="practicals-colophon" {...reveal}>
+        <h2>Working through them</h2>
+        <p>
+          Finish three practicals in a level before moving up, and keep a short
+          write-up of each: what you built, what you measured, and where your
+          number sat relative to the paper's. The gap is usually the
+          interesting part. Where a practical maps onto something from your own
+          field — your data, your molecules, your network — run it on that
+          instead of the toy instance.
         </p>
-      </Section.Shell>
+      </Motion.section>
     </div>
   )
 }
+

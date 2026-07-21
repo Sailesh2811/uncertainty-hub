@@ -52,13 +52,13 @@ export default function VisualizationPanel({ history, isOptimizing }) {
             y1={referenceLine}
             x2={width - padding}
             y2={referenceLine}
-            stroke="rgba(52, 211, 153, 0.2)"
+            stroke="rgba(45, 212, 191, 0.2)"
             strokeDasharray="4 5"
           />
           <text
             x={padding + 6}
             y={referenceLine - 8}
-            fill="rgba(52, 211, 153, 0.75)"
+            fill="rgba(45, 212, 191, 0.75)"
             fontSize="9"
             fontFamily="var(--font-mono)"
           >

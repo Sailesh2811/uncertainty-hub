@@ -1,61 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
   <defs>
     <linearGradient id="qb-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF8E7" />
-      <stop offset="100%" stop-color="#FFF1D6" />
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#1E293B" />
     </linearGradient>
     <radialGradient id="qb-sphere" cx="38%" cy="32%" r="72%">
-      <stop offset="0%" stop-color="#CCFBF1" />
-      <stop offset="60%" stop-color="#5EEAD4" />
-      <stop offset="100%" stop-color="#0D9488" />
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="60%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#164E63" />
     </radialGradient>
     <marker id="qb-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0,0 L10,5 L0,10Z" fill="#FB923C" />
+      <path d="M0,0 L10,5 L0,10Z" fill="#EC4899" />
     </marker>
   </defs>
 
   <rect width="900" height="420" rx="24" fill="url(#qb-bg)" />
-  <rect width="900" height="420" rx="24" fill="none" stroke="#E8DCC8" stroke-width="1" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#273449" stroke-width="1" />
 
   <!-- Title -->
-  <text x="450" y="50" text-anchor="middle" fill="#292524" font-family="Outfit, sans-serif" font-size="20" font-weight="700">The Qubit: Unit of Quantum Information</text>
-  <text x="450" y="72" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="13">A single qubit lives on the Bloch sphere &#x2014; a superposition of |0&#x27E9; and |1&#x27E9;</text>
+  <text x="450" y="50" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="20" font-weight="700">The Qubit: Unit of Quantum Information</text>
+  <text x="450" y="72" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="13">A single qubit lives on the Bloch sphere &#x2014; a superposition of |0&#x27E9; and |1&#x27E9;</text>
 
   <!-- Bloch sphere (left) -->
   <g transform="translate(230, 250)">
-    <ellipse cx="0" cy="0" rx="110" ry="110" fill="url(#qb-sphere)" fill-opacity="0.92" stroke="#0D9488" stroke-width="1.5" />
-    <ellipse cx="0" cy="0" rx="110" ry="34" fill="none" stroke="#0F766E" stroke-width="1.2" opacity="0.45" />
-    <ellipse cx="0" cy="0" rx="34" ry="110" fill="none" stroke="#0F766E" stroke-width="1.2" opacity="0.3" />
-    <ellipse cx="-22" cy="-30" rx="34" ry="20" fill="#FFFFFF" opacity="0.25" transform="rotate(-18)" />
+    <ellipse cx="0" cy="0" rx="110" ry="110" fill="url(#qb-sphere)" fill-opacity="0.5" stroke="#0891B2" stroke-width="1.5" />
+    <ellipse cx="0" cy="0" rx="110" ry="34" fill="none" stroke="#164E63" stroke-width="1.2" opacity="0.45" />
+    <ellipse cx="0" cy="0" rx="34" ry="110" fill="none" stroke="#164E63" stroke-width="1.2" opacity="0.3" />
+    <ellipse cx="-22" cy="-30" rx="34" ry="20" fill="#A5F3FC" opacity="0.16" transform="rotate(-18)" />
     <!-- axis -->
-    <line x1="0" y1="-110" x2="0" y2="110" stroke="#0F766E" stroke-width="1.3" opacity="0.5" />
+    <line x1="0" y1="-110" x2="0" y2="110" stroke="#164E63" stroke-width="1.3" opacity="0.5" />
     <!-- state vector -->
-    <line x1="0" y1="0" x2="64" y2="-78" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round" />
-    <circle cx="64" cy="-78" r="8" fill="#FB923C" stroke="#FFFDF7" stroke-width="2" />
-    <circle cx="0" cy="0" r="4.5" fill="#292524" opacity="0.8" />
-    <text x="0" y="-124" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">|0&#x27E9;</text>
-    <text x="0" y="138" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">|1&#x27E9;</text>
-    <text x="84" y="-86" fill="#EA580C" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">|&#x3C8;&#x27E9;</text>
+    <line x1="0" y1="0" x2="64" y2="-78" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
+    <circle cx="64" cy="-78" r="8" fill="#EC4899" stroke="#111827" stroke-width="2" />
+    <circle cx="0" cy="0" r="4.5" fill="#E2E8F0" opacity="0.8" />
+    <text x="0" y="-124" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">|0&#x27E9;</text>
+    <text x="0" y="138" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">|1&#x27E9;</text>
+    <text x="84" y="-86" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">|&#x3C8;&#x27E9;</text>
   </g>
 
   <!-- Arrow -->
-  <path d="M370 250 L430 250" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qb-arrow)" />
+  <path d="M370 250 L430 250" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qb-arrow)" />
 
   <!-- State + amplitudes (right) -->
-  <rect x="450" y="135" width="390" height="230" rx="20" fill="#FFFDF7" stroke="#14B8A6" stroke-width="2" />
-  <text x="645" y="170" text-anchor="middle" fill="#0D9488" font-family="Outfit, sans-serif" font-size="13" font-weight="700" letter-spacing="0.08em">STATE VECTOR</text>
-  <text x="645" y="205" text-anchor="middle" fill="#292524" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">|&#x3C8;&#x27E9; = &#x3B1;|0&#x27E9; + &#x3B2;|1&#x27E9;</text>
+  <rect x="450" y="135" width="390" height="230" rx="20" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="645" y="170" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="13" font-weight="700" letter-spacing="0.08em">STATE VECTOR</text>
+  <text x="645" y="205" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">|&#x3C8;&#x27E9; = &#x3B1;|0&#x27E9; + &#x3B2;|1&#x27E9;</text>
 
   <!-- amplitude bars -->
-  <text x="500" y="248" fill="#57534E" font-family="Outfit, sans-serif" font-size="12" font-weight="600">P(0) = |&#x3B1;|&#xB2;</text>
-  <rect x="500" y="258" width="290" height="16" rx="8" fill="#E8DCC8" />
-  <rect x="500" y="258" width="174" height="16" rx="8" fill="#14B8A6" />
-  <text x="800" y="271" text-anchor="end" fill="#0D9488" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">60%</text>
+  <text x="500" y="248" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="12" font-weight="600">P(0) = |&#x3B1;|&#xB2;</text>
+  <rect x="500" y="258" width="290" height="16" rx="8" fill="#273449" />
+  <rect x="500" y="258" width="174" height="16" rx="8" fill="#06B6D4" />
+  <text x="800" y="271" text-anchor="end" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">60%</text>
 
-  <text x="500" y="305" fill="#57534E" font-family="Outfit, sans-serif" font-size="12" font-weight="600">P(1) = |&#x3B2;|&#xB2;</text>
-  <rect x="500" y="315" width="290" height="16" rx="8" fill="#E8DCC8" />
-  <rect x="500" y="315" width="116" height="16" rx="8" fill="#FB923C" />
-  <text x="800" y="328" text-anchor="end" fill="#EA580C" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">40%</text>
+  <text x="500" y="305" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="12" font-weight="600">P(1) = |&#x3B2;|&#xB2;</text>
+  <rect x="500" y="315" width="290" height="16" rx="8" fill="#273449" />
+  <rect x="500" y="315" width="116" height="16" rx="8" fill="#EC4899" />
+  <text x="800" y="328" text-anchor="end" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">40%</text>
 
-  <text x="645" y="354" text-anchor="middle" fill="#8C857E" font-family="Outfit, sans-serif" font-size="11">Normalization: |&#x3B1;|&#xB2; + |&#x3B2;|&#xB2; = 1</text>
+  <text x="645" y="354" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">Normalization: |&#x3B1;|&#xB2; + |&#x3B2;|&#xB2; = 1</text>
 </svg>
