@@ -208,6 +208,12 @@ export default function Cryostat3D({ active = 0, interactive = true }) {
   // The section is scroll-driven, so the wheel belongs to the page until the
   // reader deliberately grabs the scene — then it belongs to the camera.
   const [engaged, setEngaged] = useState(false)
+  // The whole metal scene is expensive to draw. It sits in a sticky viewport
+  // inside a tall section, so once the reader scrolls past it the canvas would
+  // otherwise keep rendering every frame, unseen — pure wasted GPU and battery.
+  // We gate the render loop on visibility and freeze it when off-screen.
+  const [onScreen, setOnScreen] = useState(true)
+  const stageRef = useRef(null)
   const api = useRef(null)
 
   useEffect(() => {
@@ -219,13 +225,25 @@ export default function Cryostat3D({ active = 0, interactive = true }) {
     return () => mq.removeEventListener?.('change', apply)
   }, [])
 
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined
+    // A little margin so the scene is already live by the time it scrolls in.
+    const io = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry.isIntersecting),
+      { rootMargin: '200px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   const grab = () => {
     setSpin(false)
     setEngaged(true)
   }
 
   return (
-    <div className="cryo-stage" onPointerDown={grab} onPointerLeave={() => setEngaged(false)}>
+    <div ref={stageRef} className="cryo-stage" onPointerDown={grab} onPointerLeave={() => setEngaged(false)}>
       {!ready && (
         <div className="cryo-loading">
           <span className="cryo-loading-bar" />
@@ -234,10 +252,14 @@ export default function Cryostat3D({ active = 0, interactive = true }) {
       )}
       <Canvas
         onCreated={() => setReady(true)}
+        // Freeze the loop entirely when scrolled out of view; run it normally
+        // while on screen (the scene has continuous motion — spin and pulses —
+        // so on-screen it genuinely needs every frame).
+        frameloop={onScreen ? 'always' : 'never'}
         shadows
         dpr={[1, 2]}
         camera={{ position: [7.4, 3.8, 7.4], fov: 36 }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <Suspense fallback={null}>
           <Env />

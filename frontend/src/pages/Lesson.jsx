@@ -13,6 +13,7 @@ import { getUser } from '../lib/auth.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
 import RichMathText from '../components/RichMathText.jsx'
+import { LessonHero, hasLessonHero } from '../components/lesson_heroes/index.js'
 
 function WorkflowDiagram({ workflow }) {
   if (!workflow?.steps?.length) return null
@@ -233,9 +234,9 @@ export default function Lesson() {
       </div>
       <h1 className="lesson-page-title">{data?.title}</h1>
       <RichMathText as="p" value={summary} className="lesson-page-summary" />
-      {data?.image && (
+      {(hasLessonHero(id) || data?.image) && (
         <div className="lesson-image-wrapper">
-          <img src={data.image} alt={data.title} />
+          <LessonHero id={id} image={data?.image} title={data?.title} />
         </div>
       )}
     </Section.Shell>
