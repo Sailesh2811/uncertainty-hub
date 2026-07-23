@@ -96,7 +96,7 @@ export default function ProvableKernelStudio() {
           <GramMatrix K={R.gramQ} labels={R.gramLabels} title="Quantum feature-map kernel" tone="q" />
           <GramMatrix K={R.gramC} labels={R.gramLabels} title="Classical RBF kernel (raw x)" tone="c" />
         </div>
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           The quantum Gram matrix shows two bright diagonal blocks — points sharing a label are close in
           the log domain, so the kernel is large within a class and small across it. The classical kernel
           on the same points is structureless: the discrete log has scrambled any relation between x and

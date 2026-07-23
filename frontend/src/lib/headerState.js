@@ -15,12 +15,15 @@ export function resolveHeaderState(pathname) {
     const ctx = findLessonContext(parts[1])
     if (ctx) {
       const nextLesson = ctx.track.lessons[ctx.index + 1]
+      const prevLesson = ctx.track.lessons[ctx.index - 1]
       const suffix = ctx.track.suffix || ''
       return {
         eyebrow: 'Now Reading',
         title: ctx.lesson.label,
         nextLabel: nextLesson ? nextLesson.label : 'Choose Track',
         nextPath: nextLesson ? `/lesson/${nextLesson.id}${suffix}` : '/',
+        prevLabel: prevLesson ? prevLesson.label : null,
+        prevPath: prevLesson ? `/lesson/${prevLesson.id}${suffix}` : null,
       }
     }
     return {
@@ -28,6 +31,8 @@ export function resolveHeaderState(pathname) {
       title: LESSON_TITLES[parts[1]] ?? 'Lesson',
       nextLabel: 'Choose Track',
       nextPath: '/',
+      prevLabel: null,
+      prevPath: null,
     }
   }
 

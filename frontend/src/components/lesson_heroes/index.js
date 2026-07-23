@@ -11,6 +11,10 @@ import { lazy, Suspense, createElement } from 'react'
  */
 const HEROES = {
   qubits_states: lazy(() => import('./QubitHero.jsx')),
+  single_gates: lazy(() => import('./SingleGatesHero.jsx')),
+  measurement: lazy(() => import('./MeasurementHero.jsx')),
+  superposition: lazy(() => import('./SuperpositionHero.jsx')),
+  entanglement: lazy(() => import('./EntanglementHero.jsx')),
 }
 
 export function hasLessonHero(id) {

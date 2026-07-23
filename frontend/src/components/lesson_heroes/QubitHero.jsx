@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { animate } from 'animejs'
+import SvgFormula from './SvgFormula.jsx'
 
 /**
  * QubitHero — the animated hero for the "Qubits and States" lesson.
@@ -206,19 +207,19 @@ export default function QubitHero() {
         {/* State + amplitudes panel */}
         <rect x="450" y="135" width="390" height="230" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
         <text x="645" y="171" textAnchor="middle" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="13" fontWeight="700" letterSpacing="0.08em">STATE VECTOR</text>
-        <text x="645" y="206" textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="22" fontWeight="700">|&#x3C8;&#x27E9; = &#x3B1;|0&#x27E9; + &#x3B2;|1&#x27E9;</text>
+        <SvgFormula x="450" y="184" width="390" height="42" tex="|\psi\rangle = \alpha\,|0\rangle + \beta\,|1\rangle" fontSize={22} weight={700} />
 
-        <text x={BAR_X} y="249" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="600">P(0) = |&#x3B1;|&#xB2;</text>
+        <SvgFormula x={BAR_X} y="239" width="120" height="18" tex="P(0) = |\alpha|^2" fontSize={12} color="#94A3B8" weight={600} align="start" />
         <rect x={BAR_X} y="258" width={BAR_W} height="16" rx="8" fill="#273449" />
         <rect ref={fill0Ref} x={BAR_X} y="258" width={BAR_W} height="16" rx="8" fill="#06B6D4" />
         <text ref={pct0Ref} x="810" y="270" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">100%</text>
 
-        <text x={BAR_X} y="306" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="600">P(1) = |&#x3B2;|&#xB2;</text>
+        <SvgFormula x={BAR_X} y="296" width="120" height="18" tex="P(1) = |\beta|^2" fontSize={12} color="#94A3B8" weight={600} align="start" />
         <rect x={BAR_X} y="315" width={BAR_W} height="16" rx="8" fill="#273449" />
         <rect ref={fill1Ref} x={BAR_X} y="315" width="0" height="16" rx="8" fill="#EC4899" />
         <text ref={pct1Ref} x="810" y="327" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">0%</text>
 
-        <text x="645" y="355" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">Normalization: |&#x3B1;|&#xB2; + |&#x3B2;|&#xB2; = 1</text>
+        <SvgFormula x="450" y="345" width="390" height="20" tex="\text{Normalization:}\ \ |\alpha|^2 + |\beta|^2 = 1" fontSize={12} color="#64748B" />
       </svg>
 
       {/* narration slideshow — one beat at a time, in sync with the animation */}

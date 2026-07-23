@@ -7,12 +7,15 @@ import { logicalCNOTfromState } from '../../lib/research/latticeSurgery.js'
 // the verified exact simulator, so the measured byproducts and the corrected
 // result are real, not scripted.
 
+// Amplitudes are indexed k = c | (t<<1) — control is bit 0, target is bit 1 —
+// to match logicalCNOTfromState. `expect` lists the ket indices (same encoding)
+// where an ideal CNOT should place probability, so the panel can verify itself.
 const INPUTS = [
-  { id: '00', label: '|00⟩', re: [1, 0, 0, 0] },
-  { id: '01', label: '|01⟩ (t=1)', re: [0, 1, 0, 0] },
-  { id: '10', label: '|10⟩ (c=1)', re: [0, 0, 1, 0] },
-  { id: '11', label: '|11⟩', re: [0, 0, 0, 1] },
-  { id: '+0', label: '|+⟩|0⟩ → Bell', re: [Math.SQRT1_2, 0, Math.SQRT1_2, 0] },
+  { id: '00', label: '|00⟩', hint: 'control 0 · target 0', re: [1, 0, 0, 0], expect: [0] },
+  { id: '01', label: '|01⟩', hint: 'control 0 · target 1', re: [0, 0, 1, 0], expect: [2] },
+  { id: '10', label: '|10⟩', hint: 'control 1 · target 0', re: [0, 1, 0, 0], expect: [3] },
+  { id: '11', label: '|11⟩', hint: 'control 1 · target 1', re: [0, 0, 0, 1], expect: [1] },
+  { id: '+0', label: '|+⟩|0⟩', hint: 'control superposed → Bell pair', re: [Math.SQRT1_2, Math.SQRT1_2, 0, 0], expect: [0, 3] },
 ]
 
 const KET = ['|00⟩', '|10⟩', '|01⟩', '|11⟩'] // index k = c | (t<<1): c is bit0, t is bit1
@@ -27,45 +30,55 @@ export default function LatticeSurgeryPanel() {
   function run() {
     const { out, m1, m2, m3 } = logicalCNOTfromState(input.re, input.re.map(() => 0), null)
     const probs = KET.map((_, k) => out.re[k] * out.re[k] + out.im[k] * out.im[k])
-    setResult({ probs, m1, m2, m3, out })
+    // Verify against the ideal CNOT: probability must sit only on the expected
+    // kets. The merge outcomes m1..m3 are random per run, so a pass proves the
+    // Pauli byproducts were tracked and undone correctly.
+    const expected = new Set(input.expect)
+    const ok = probs.every((pr, k) => (expected.has(k) ? pr > 0.01 : pr < 0.01))
+    setResult({ probs, m1, m2, m3, out, expect: input.expect, ok })
     setMerged(true)
   }
 
   return (
     <div className="qrng-lab" style={{ padding: 0 }}>
       <p className="qrng-lab-intro">
-        A logical CNOT needs no transversal two-qubit gate — lattice surgery does it by{' '}
-        <strong>merging</strong> and <strong>splitting</strong> code patches. A Z-boundary merge
-        measures the joint parity <em>Z<sub>L</sub>⊗Z<sub>L</sub></em>; an X-boundary merge measures{' '}
-        <em>X<sub>L</sub>⊗X<sub>L</sub></em>. With one ancilla patch in |+⟩, the sequence
-        ZZ-merge → XX-merge → measure ancilla realises a genuine CNOT (up to Pauli byproducts that are
-        tracked in software). Pick an input and run it.
+        You can't just run a two-qubit gate across two surface-code patches — that would break the
+        protection. <strong>Lattice surgery</strong> gets around this: temporarily <strong>merge</strong>{' '}
+        two patches along a shared boundary to measure their <em>joint parity</em>, then <strong>split</strong>{' '}
+        them apart again. A Z-boundary merge reads <em>Z<sub>L</sub>⊗Z<sub>L</sub></em>; an X-boundary
+        merge reads <em>X<sub>L</sub>⊗X<sub>L</sub></em> — neither reveals a single logical qubit. With one
+        ancilla patch in |+⟩, the sequence below performs a real <strong>logical CNOT</strong>. Pick an
+        input and run it; the corrected output is computed by an exact simulator, so you can check it
+        against the CNOT truth table yourself.
       </p>
 
       <div className="rw-patches">
         <PatchGlyph label="Control" active={merged} />
         <div className="rw-merge-zone">
-          {merged ? <Merge size={22} /> : <Split size={22} />}
-          <span>{merged ? 'merged: ZZ parity measured' : 'split patches'}</span>
+          <span className="rw-step-num">1</span>
+          {merged ? <Merge size={20} /> : <Split size={20} />}
+          <span>{merged ? 'ZZ merge · control · ancilla' : 'ZZ merge'}</span>
         </div>
         <PatchGlyph label="Ancilla |+⟩" active={merged} />
         <div className="rw-merge-zone">
-          {merged ? <Merge size={22} /> : <Split size={22} />}
-          <span>{merged ? 'merged: XX parity measured' : 'split patches'}</span>
+          <span className="rw-step-num">2</span>
+          {merged ? <Merge size={20} /> : <Split size={20} />}
+          <span>{merged ? 'XX merge · ancilla · target' : 'XX merge'}</span>
         </div>
         <PatchGlyph label="Target" active={merged} />
       </div>
 
       <div className="qrng-register" style={{ marginTop: 12 }}>
         <div className="qrng-register-head">
-          <span className="qrng-register-title">Logical input (control, target)</span>
-          <span className="vqe-bond-readout">CNOT should flip the target iff control = 1</span>
+          <span className="qrng-register-title">Logical input |control target⟩</span>
+          <span className="vqe-bond-readout">CNOT flips the target only when the control is 1</span>
         </div>
         <div className="bell-gate-row">
           {INPUTS.map((i) => (
-            <button key={i.id} type="button" className={`qaoa-pill${inputId === i.id ? ' is-on' : ''}`}
+            <button key={i.id} type="button" className={`bell-toggle${inputId === i.id ? ' is-on' : ''}`}
               onClick={() => { setInputId(i.id); setMerged(false); setResult(null) }}>
-              {i.label}
+              <span className="bell-toggle-label">{i.label}</span>
+              <span className="bell-toggle-sub">{i.hint}</span>
             </button>
           ))}
         </div>
@@ -101,22 +114,36 @@ export default function LatticeSurgeryPanel() {
             </div>
           </div>
 
+          <p className="rw-note">
+            The three outcomes are random every run — that's projective measurement. But together they
+            tell you exactly which Pauli byproducts (a Z on the control, an X on the target) to undo in
+            software, so the corrected output is always the same clean CNOT.
+          </p>
+
           <div className="qrng-histogram">
             <div className="qrng-hist-head">
               <span className="qrng-stream-label">Corrected logical output</span>
-              <span className="qrng-uniformity is-good">byproducts removed</span>
+              <span className={`qrng-uniformity${result.ok ? ' is-good' : ''}`}>
+                {result.ok ? '✓ matches ideal CNOT' : 'unexpected — check inputs'}
+              </span>
             </div>
             <div className="bell-amps">
-              {KET.map((ket, k) => (
-                <div key={k} className="bell-amp-row">
-                  <span className="bell-amp-ket">{ket}</span>
-                  <span className="bell-amp-track">
-                    <span className="bell-amp-fill" style={{ width: `${result.probs[k] * 100}%` }} />
-                  </span>
-                  <span className="bell-amp-val">{(result.probs[k] * 100).toFixed(0)}%</span>
-                </div>
-              ))}
+              {KET.map((ket, k) => {
+                const expected = result.expect.includes(k)
+                return (
+                  <div key={k} className={`bell-amp-row${expected ? ' is-expected' : ''}`}>
+                    <span className="bell-amp-ket">{ket}</span>
+                    <span className="bell-amp-track">
+                      <span className="bell-amp-fill" style={{ width: `${result.probs[k] * 100}%` }} />
+                    </span>
+                    <span className="bell-amp-val">{(result.probs[k] * 100).toFixed(0)}%</span>
+                  </div>
+                )
+              })}
             </div>
+            <p className="rw-hist-caption">
+              Highlighted rows are what an ideal CNOT predicts for this input.
+            </p>
           </div>
         </>
       )}

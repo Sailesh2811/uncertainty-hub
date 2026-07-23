@@ -108,7 +108,7 @@ export default function GeneralizationLab() {
           xLabel="shots per kernel entry (log scale)"
           xMin={Math.log2(SHOTS[0])} xMax={Math.log2(SHOTS[SHOTS.length - 1])}
         />
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           Each kernel entry is a fidelity estimated from a Binomial(R, F) count, so its error shrinks like
           1/√R. The learner tolerates surprisingly few shots — the class blocks are large kernel values that
           survive the noise — which is what makes the speed-up <em>robust</em>, not just an artifact of
@@ -139,7 +139,7 @@ export default function GeneralizationLab() {
             <span className="qaoa-stat-sub">under DLP hardness</span>
           </div>
         </div>
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           Liu, Arunachalam & Temme prove that <em>any</em> classical learner that could match the quantum
           kernel's accuracy on this family would yield an efficient discrete-log algorithm — contradicting a
           standard cryptographic assumption. The gap you see is therefore not a tuning artefact: it is a

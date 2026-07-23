@@ -155,7 +155,7 @@ export default function LeakageBenchmarkLab() {
             { label: 'decoherence', cls: 'pulse-decoh-line', pts: sweep.map((r) => ({ x: lx(r.tg), y: lyErr(r.decoherence) })) },
           ]}
         />
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           The Gaussian curve rises steeply toward short gates — that is leakage. DRAG and GRAPE flatten it,
           so their total error tracks the rising decoherence line down to a much shorter optimal gate. The
           gap between DRAG and GRAPE is the extra squeeze from optimising amplitude as well as the DRAG
@@ -191,7 +191,7 @@ export default function LeakageBenchmarkLab() {
             <span className="qaoa-stat-sub">≈ −λ, λ = 0.5</span>
           </div>
         </div>
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           Motzoi et al. showed the derivative pulse removes leakage to first order in 1/Δ — an analytic
           result requiring no optimisation, which is why DRAG is the workhorse on real hardware. GRAPE, a
           gradient-based numerical optimiser over a free pulse shape, is the fallback when the anharmonicity

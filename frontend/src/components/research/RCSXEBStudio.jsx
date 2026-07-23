@@ -67,6 +67,7 @@ export default function RCSXEBStudio() {
   const xebPct = (exp.xeb * 100)
   const predPct = (exp.fidelity * 100)
   const agreement = exp.fidelity > 0 ? exp.xeb / exp.fidelity : 0
+  const fmtAmps = (v) => v < 1000 ? `${v}` : v < 1e6 ? `${(v / 1000).toFixed(1)}K` : `${(v / 1e6).toFixed(1)}M`
 
   return (
     <div className="qrng-lab">
@@ -154,8 +155,8 @@ export default function RCSXEBStudio() {
             <span className="qaoa-stat-sub">≈1 ⇒ XEB tracks fidelity</span>
           </div>
           <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Classical hardness</span>
-            <span className="qaoa-stat-value">{stateSpace >= 1024 ? `${(stateSpace / 1e6).toFixed(stateSpace >= 1e6 ? 1 : 3)}M` : stateSpace}</span>
+            <span className="qaoa-stat-label">Classical cost</span>
+            <span className="qaoa-stat-value">{fmtAmps(stateSpace)}</span>
             <span className="qaoa-stat-sub">amplitudes to store</span>
           </div>
         </div>
@@ -169,7 +170,7 @@ export default function RCSXEBStudio() {
           <span className="vqe-bond-readout">top 32 of 2ⁿ bitstrings</span>
         </div>
         <SpeckleBars top={top} />
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           A deep random circuit <strong>anti-concentrates</strong>: no single bitstring dominates, and
           the rescaled heights <em>y = 2ⁿp</em> scatter around 1 following Porter–Thomas. That spread —
           not any peak — is the fingerprint XEB detects. Explore it fully in the Porter–Thomas lab tab.
@@ -245,14 +246,15 @@ function XEBGauge({ xeb, predicted }) {
   const clamp = (v) => Math.max(0, Math.min(1, v))
   const xw = clamp(xeb) * track
   const pw = clamp(predicted) * track
+  const labelX = Math.max(padL + 40, Math.min(W - padR - 40, padL + pw))
   return (
     <div className="vqe-chart" style={{ width: '100%', marginTop: 10 }}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="XEB versus predicted fidelity">
         <rect x={padL} y={20} width={track} height={16} rx={8} className="rcs-gauge-track" />
         <rect x={padL} y={20} width={xw} height={16} rx={8} className="rcs-gauge-fill" />
         <line x1={padL + pw} y1={14} x2={padL + pw} y2={42} className="rcs-gauge-marker" />
-        <text x={padL + pw} y={11} textAnchor="middle" className="vqe-axis">predicted {(predicted * 100).toFixed(0)}%</text>
-        <text x={padL} y={52} className="vqe-axis">0</text>
+        <text x={labelX} y={11} textAnchor="middle" className="vqe-axis">predicted fidelity {(predicted * 100).toFixed(0)}%</text>
+        <text x={padL} y={52} className="vqe-axis">F = 0 (uniform)</text>
         <text x={W - padR} y={52} textAnchor="end" className="vqe-axis">F = 1 (ideal)</text>
       </svg>
     </div>

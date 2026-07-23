@@ -1413,12 +1413,12 @@ body {
 .lesson-container {
   max-width: none;
   margin: 0;
-  padding: var(--space-lg) var(--space-md);
+  padding: var(--space-md) var(--space-sm);
 }
 
 @media (min-width: 768px) {
   .lesson-container {
-    padding: var(--page-padding-y) var(--space-lg);
+    padding: var(--space-lg) var(--space-md);
   }
 }
 
@@ -1427,6 +1427,8 @@ body {
   .app-shell-content-scroll:has(.lesson-container) {
     padding-left: 0;
     padding-right: 0;
+    padding-top: var(--space-xs);
+    padding-bottom: var(--space-xs);
   }
 }
 
@@ -1636,7 +1638,7 @@ body {
       minmax(0, 1fr);
     gap: 0;
     align-items: stretch;
-    padding: 0 var(--space-lg);
+    padding: 0 var(--space-sm);
   }
 
   /* Each column owns its scroll so theory and the lab move independently. */
@@ -1695,7 +1697,7 @@ body {
 
 @media (min-width: 768px) {
   .lesson-page-header {
-    padding: var(--space-lg) var(--card-padding);
+    padding: var(--space-md) var(--space-md);
   }
 }
 
@@ -1708,6 +1710,18 @@ body {
 
 .lesson-sections > .lesson-page-header .lesson-page-title {
   font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* In the theory column the header has the full column width to work with, so
+   let the title and summary run wider than the narrow reading measure. Fewer
+   wrapped lines means the text fills the space to the right and the header
+   sits shorter. */
+.lesson-sections > .lesson-page-header .lesson-page-title {
+  max-width: 34ch;
+}
+
+.lesson-sections > .lesson-page-header .lesson-page-summary {
+  max-width: 100%;
 }
 
 /* The track marker reads as a running head on a paper, not a pill on a
@@ -1935,66 +1949,107 @@ body {
   flex-shrink: 0;
 }
 
-/* ── Next Lesson Button ── */
-.next-lesson-bar {
+/* ── Lesson pager ──────────────────────────────────────────────────────
+   A ruled footer that spans the whole lesson, in place of the floating pill
+   that used to hover over the lab column. Previous on the left, Next on the
+   right, split by a single hairline — the way a chapter hands off to the next
+   one. It reclaims the dead band the pill left at the bottom of the page. */
+.lesson-pager {
   display: flex;
-  justify-content: stretch;
-  /* Compact button flush against the bottom-right edge — no footer padding. */
-  padding: 0;
-  flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-  .next-lesson-bar {
-    justify-content: flex-end;
-    padding: 0 var(--space-lg) 0 0;
-  }
-}
-
-.next-lesson-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: space-between;
   gap: var(--space-md);
-  padding: var(--space-sm) var(--space-lg);
-  background: var(--cta);
-  border: none;
-  color: white;
-  cursor: pointer;
-  border-radius: 999px;
-  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
-  width: 100%;
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  padding: var(--space-md) 0 0;
 }
 
-@media (min-width: 768px) {
-  .next-lesson-button {
-    width: auto;
+@media (min-width: 1024px) {
+  .lesson-pager {
+    padding: var(--space-md) var(--space-lg);
   }
 }
 
-.next-lesson-button:hover {
-  transform: translateX(4px);
-  background: var(--cta-strong);
-  box-shadow: 0 4px 20px rgba(var(--cta-rgb), 0.35);
+.lesson-pager-spacer {
+  flex: 1;
 }
 
-.next-lesson-label {
+.lesson-pager-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 48%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.lesson-pager-link.is-next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.lesson-pager-link:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg-card));
+  color: var(--text-primary);
+}
+
+.lesson-pager-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lesson-pager-label {
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.lesson-pager-link.is-next .lesson-pager-label {
   align-items: flex-end;
-  line-height: 1.3;
 }
 
-.next-lesson-eyebrow {
-  font-size: 10px;
+.lesson-pager-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  letter-spacing: 0.2em;
-  opacity: 0.7;
+  color: var(--text-muted);
 }
 
-.next-lesson-title {
-  font-size: 1.125rem;
-  font-weight: 600;
+.lesson-pager-title {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.lesson-pager-arrow {
+  flex-shrink: 0;
+  color: var(--accent);
+  transition: transform 0.18s ease;
+}
+
+.lesson-pager-link.is-next:hover .lesson-pager-arrow {
+  transform: translateX(3px);
+}
+
+.lesson-pager-link.is-prev:hover .lesson-pager-arrow {
+  transform: translateX(-3px);
 }
 
 /* ── Page Footer ── */
@@ -5567,7 +5622,7 @@ h6,
 .pillar-title,
 .quiz-question-text,
 .workflow-step-title,
-.next-lesson-title,
+.lesson-pager-title,
 .about-pillars-heading,
 .page-footer-title {
   font-family: 'Space Grotesk', 'Inter', sans-serif !important;
@@ -12945,6 +13000,45 @@ h6,
 
 .rw-merge-zone span { max-width: 110px; line-height: 1.35; }
 
+.rw-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--bg-page, #04121a);
+  background: var(--_level-color, var(--track-research));
+}
+
+/* plain-language note + histogram caption inside a studio */
+.rw-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--_level-color, var(--track-research));
+  background: color-mix(in srgb, var(--_level-color, var(--track-research)) 5%, var(--bg-card));
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.rw-hist-caption {
+  margin: 8px 0 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* expected-outcome highlight in the corrected-output histogram */
+.bell-amp-row.is-expected .bell-amp-ket { color: var(--_level-color, var(--track-research)); font-weight: 700; }
+.bell-amp-row.is-expected .bell-amp-fill {
+  background: var(--_level-color, var(--track-research));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--_level-color, var(--track-research)) 45%, transparent);
+}
+
 /* --- RCS + XEB studio (Quantum Advantage research workspace) -------------- */
 .rcs-wire { stroke: color-mix(in srgb, var(--text-muted) 40%, transparent); stroke-width: 1; }
 
@@ -13085,6 +13179,9 @@ h6,
 .em-point { fill: var(--text-secondary); stroke: var(--bg-card); stroke-width: 1; }
 .em-est-linear { fill: #94A3B8; stroke: #fff; stroke-width: 1; }
 .em-est-exp { fill: #2DD4BF; stroke: #fff; stroke-width: 1; }
+
+/* current-parameter position guide (e.g. the θ_h marker on the sweep chart) */
+.sc-threshold-line { stroke: var(--_level-color, var(--track-research)); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.5; }
 
 /* comparison bars */
 .em-bar-raw { fill: color-mix(in srgb, var(--text-muted) 50%, transparent); }

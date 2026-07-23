@@ -117,7 +117,7 @@ export default function PulseStudio() {
             { label: '|2⟩ leakage (×20)', cls: 'pulse-p2', pts: traj.map((s) => ({ x: s.t, y: Math.min(1, s.p2 * 20) })) },
           ]}
         />
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           The |2⟩ curve is magnified ×20 to be visible. Without DRAG it swells mid-pulse and leaves a
           residue at the end; at the optimal β the quadrature drive steers that amplitude back down so the
           gate ends cleanly inside the {'{'}|0⟩,|1⟩{'}'} subspace.

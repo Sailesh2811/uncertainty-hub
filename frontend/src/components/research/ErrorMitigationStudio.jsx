@@ -154,7 +154,7 @@ export default function ErrorMitigationStudio() {
             <span className="qaoa-stat-sub">vs {Math.abs(R.unmit.value - R.ideal).toFixed(3)} raw</span>
           </div>
         </div>
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           <strong>The trade-off:</strong> ZNE is cheap (a few noise levels) but its extrapolation adds
           variance and keeps a small model bias; PEC is unbiased but its cost γ² = e^(2Γ) explodes with
           circuit volume. Push the error rate and depth up and watch the PEC overhead run away — that is

@@ -116,7 +116,7 @@ export default function OverheadLab() {
 }
 
 function OverheadBars({ ov, d }) {
-  const W = 620, H = 120, padL = 130, padR = 60
+  const W = 620, H = 120, padL = 130, padR = 16
   const max = Math.max(ov.surfacePerLogical, ov.bbPerLogical)
   const barOf = (v) => (v / max) * (W - padL - padR)
   const rows = [
@@ -128,11 +128,20 @@ function OverheadBars({ ov, d }) {
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Overhead comparison">
         {rows.map((r, i) => {
           const y = 24 + i * 48
+          const end = padL + barOf(r.v)
+          const val = `${r.v.toFixed(1)} qubits/logical`
+          // Keep the value label on-canvas: sit it outside the bar when there's
+          // room, otherwise tuck it inside the right end of the bar.
+          const inside = end > W - 130
           return (
             <g key={r.label}>
               <text x={padL - 10} y={y + 16} textAnchor="end" className="vqe-axis">{r.label}</text>
               <rect x={padL} y={y} width={Math.max(2, barOf(r.v))} height={26} rx={5} className={r.cls} />
-              <text x={padL + barOf(r.v) + 8} y={y + 18} className="vqe-axis">{r.v.toFixed(1)} qubits/logical</text>
+              <text x={inside ? end - 10 : end + 8} y={y + 18}
+                textAnchor={inside ? 'end' : 'start'}
+                className="vqe-axis" fill={inside ? 'var(--text-primary)' : undefined}>
+                {val}
+              </text>
             </g>
           )
         })}
@@ -185,7 +194,7 @@ function DecoderStudy({ code }) {
         <span className="qrng-register-title">Why BP needs OSD</span>
         <span className="vqe-bond-readout">success rate at p = {(p * 100).toFixed(1)}%</span>
       </div>
-      <p className="qrng-lab-intro" style={{ marginBottom: 10 }}>
+      <p className="rw-note" style={{ marginTop: 0, marginBottom: 12 }}>
         Quantum codes are highly <strong>degenerate</strong> — many distinct errors share a syndrome —
         so plain belief propagation often fails to converge. Ordered-statistics post-processing (OSD)
         solves those stuck cases exactly on a reliable sub-set of qubits. Run both and compare.

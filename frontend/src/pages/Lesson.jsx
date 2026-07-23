@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight, Lock } from 'lucide-react'
+import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight, ArrowLeft, Lock } from 'lucide-react'
 import TheorySection from '../components/TheorySection'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
@@ -388,15 +388,35 @@ export default function Lesson() {
             theoryColumn
           )}
 
-          <div className="next-lesson-bar">
-            <button onClick={() => navigate(headerState.nextPath)} className="next-lesson-button">
-              <div className="next-lesson-label">
-                <span className="next-lesson-eyebrow">Next</span>
-                <span className="next-lesson-title">{headerState.nextLabel}</span>
-              </div>
-              <ArrowRight size={24} />
+          <nav className="lesson-pager" aria-label="Lesson navigation">
+            {headerState.prevPath ? (
+              <button
+                type="button"
+                onClick={() => navigate(headerState.prevPath)}
+                className="lesson-pager-link is-prev"
+              >
+                <ArrowLeft size={16} className="lesson-pager-arrow" />
+                <span className="lesson-pager-label">
+                  <span className="lesson-pager-eyebrow">Previous</span>
+                  <span className="lesson-pager-title">{headerState.prevLabel}</span>
+                </span>
+              </button>
+            ) : (
+              <span className="lesson-pager-spacer" />
+            )}
+
+            <button
+              type="button"
+              onClick={() => navigate(headerState.nextPath)}
+              className="lesson-pager-link is-next"
+            >
+              <span className="lesson-pager-label">
+                <span className="lesson-pager-eyebrow">Next</span>
+                <span className="lesson-pager-title">{headerState.nextLabel}</span>
+              </span>
+              <ArrowRight size={16} className="lesson-pager-arrow" />
             </button>
-          </div>
+          </nav>
         </div>
       )}
     </div>

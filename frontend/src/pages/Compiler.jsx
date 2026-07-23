@@ -266,6 +266,7 @@ sim = AerSimulator()
 result = sim.run(qc, shots=1024).result()
 counts = result.get_counts()
 
+
 print("GHZ State Results:")
 print("Expected: only |000> and |111>\\n")
 for state, count in sorted(counts.items()):

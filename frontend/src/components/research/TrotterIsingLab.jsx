@@ -134,7 +134,7 @@ export default function TrotterIsingLab() {
             <span className="qaoa-stat-sub">signal lost to noise</span>
           </div>
         </div>
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           Noise multiplies every Pauli observable by e^(−Γ), Γ ∝ depth × error rate — so the measured
           signal decays exponentially with circuit volume. Recovering the exact value is the job of the
           error-mitigation tab (ZNE + PEC).

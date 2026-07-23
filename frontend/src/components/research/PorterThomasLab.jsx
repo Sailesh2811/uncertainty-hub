@@ -111,7 +111,7 @@ export default function PorterThomasLab() {
             <span className="qaoa-stat-sub">1/2ⁿ (fully mixed)</span>
           </div>
         </div>
-        <p className="qrng-empty" style={{ marginTop: 8 }}>
+        <p className="rw-note">
           At low depth the histogram is spiked near y = 0 (most strings nearly forbidden, a few likely)
           and the collision ratio is well above 1. Increase depth: the curve relaxes onto{' '}
           <em>e<sup>−y</sup></em>, the variance approaches 1, and Σp² approaches the Porter–Thomas value
