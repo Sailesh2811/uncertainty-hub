@@ -1,5 +1,5 @@
 {
-  "id": "quantum_fourier_transform",
+  "id": "qft",
   "title": "Quantum Fourier Transform (QFT)",
   "level": "intermediate",
   "image": "/qft-hero.svg",

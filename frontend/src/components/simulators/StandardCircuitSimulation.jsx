@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import axios from 'axios'
 import { Loader2, Play, RotateCcw } from 'lucide-react'
-import BlochSphere from './BlochSphere'
-import CircuitComposer from './CircuitComposer'
-import CircuitRenderer from './CircuitRenderer'
-import MathText from './MathText'
-import RichMathText from './RichMathText.jsx'
-import ProbabilityChart from './ProbabilityChart'
-import { resolveSingleQubitBlochState } from '../lib/blochSphere.js'
-import { isQuantumFormulaLike, normalizeQuantumText } from '../lib/quantumText.js'
+import BlochSphere from '../BlochSphere'
+import CircuitComposer from '../CircuitComposer'
+import CircuitRenderer from '../CircuitRenderer'
+import MathText from '../MathText'
+import RichMathText from '../RichMathText.jsx'
+import ProbabilityChart from '../ProbabilityChart'
+import { resolveSingleQubitBlochState } from '../../lib/blochSphere.js'
+import { isQuantumFormulaLike, normalizeQuantumText } from '../../lib/quantumText.js'
 
 const actionButtonBase = {
   display: 'flex',

@@ -38,6 +38,25 @@ function contentIds(folder) {
     .map(f => f.replace(/\.json$/, ''))
 }
 
+// The file name is the canonical lesson id (routes and progress keys use it).
+// A JSON whose internal "id" field disagrees is a latent 404 trap — the backend
+// currently papers over it by ignoring the field, but the drift should not grow.
+function internalIdMismatches(folder) {
+  const out = []
+  for (const file of readdirSync(join(contentBase, folder)).filter(f => f.endsWith('.json'))) {
+    const slug = file.replace(/\.json$/, '')
+    try {
+      const data = JSON.parse(readFileSync(join(contentBase, folder, file), 'utf-8'))
+      if (typeof data.id === 'string' && data.id !== slug) {
+        out.push({ file: `${folder}/${file}`, internal: data.id, slug })
+      }
+    } catch {
+      // Malformed JSON is surfaced elsewhere; skip here.
+    }
+  }
+  return out
+}
+
 let problems = 0
 for (const { array, folder } of TRACKS) {
   const roster = new Set(rosterIds(array))
@@ -52,6 +71,11 @@ for (const { array, folder } of TRACKS) {
   }
   for (const id of missingFromContent) {
     console.error(`✗ [${folder}] ${array} lists "${id}" but content/${folder}/${id}.json is missing (dead link)`)
+    problems++
+  }
+
+  for (const { file, internal, slug } of internalIdMismatches(folder)) {
+    console.error(`✗ [${folder}] ${file} has internal id "${internal}" but must equal its file name "${slug}" (latent 404)`)
     problems++
   }
 }

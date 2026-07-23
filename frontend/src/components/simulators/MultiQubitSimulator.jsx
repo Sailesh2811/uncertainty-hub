@@ -7,8 +7,8 @@ import { useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import axios from 'axios'
 import { Play, Loader2, RotateCcw, Trash2, Zap, Info } from 'lucide-react'
-import ProbabilityChart from './ProbabilityChart'
-import RichMathText from './RichMathText.jsx'
+import ProbabilityChart from '../ProbabilityChart'
+import RichMathText from '../RichMathText.jsx'
 
 // ─── Gate catalog ────────────────────────────────────────────
 const GATE_DEFS = {

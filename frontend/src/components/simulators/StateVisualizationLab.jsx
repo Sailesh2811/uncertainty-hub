@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import BlochSphere from './BlochSphere'
-import MathText from './MathText'
-import RichMathText from './RichMathText.jsx'
-import ProbabilityChart from './ProbabilityChart'
-import { resolveSingleQubitBlochState } from '../lib/blochSphere.js'
-import { isQuantumFormulaLike, normalizeQuantumText } from '../lib/quantumText.js'
+import BlochSphere from '../BlochSphere'
+import MathText from '../MathText'
+import RichMathText from '../RichMathText.jsx'
+import ProbabilityChart from '../ProbabilityChart'
+import { resolveSingleQubitBlochState } from '../../lib/blochSphere.js'
+import { isQuantumFormulaLike, normalizeQuantumText } from '../../lib/quantumText.js'
 
 function amplitudeProbability(amplitude) {
   const real = Number(amplitude?.real || 0)

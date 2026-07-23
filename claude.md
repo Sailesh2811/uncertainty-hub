@@ -16,6 +16,19 @@ The application is structured to deliver theory, mathematical foundations, inter
 - **Two simulation engines, different jobs.** Client-side `lib/quantum/simulator.js` (pure JS statevector) powers the sandbox and most lesson labs with no network round-trip. Server-side `backend/app/simulator/stim_simulator.py` is dual-engine: **Stim** for Clifford circuits with measurement, falling back to **Qiskit `Statevector`** for non-Clifford gates and pure statevector requests.
 - **`lib/quantum/circuitModel.js` is the canonical circuit model** — layout, collision, and auto-arrange all belong there, not in individual components.
 - **Lesson content is JSON, rendered through MDX at runtime** (`LessonContentRenderer.jsx`). JSON strings may contain `<Formula />`, `<GateSequence />`, and `<Callout />` components plus inline LaTeX, so content edits are code-adjacent.
+- **A lesson's canonical id is its content file name.** Routes and progress keys use it; `backend/content/<level>/<id>.json`, the `src/lib/lessons.js` roster entry, and the JSON's own `"id"` field must all agree. `npm run check:roster` enforces this (roster↔content and internal-id↔filename) — run it after touching lessons.
+
+---
+
+## Where things live (folder conventions)
+
+Interactive simulators split by **feature**, not by a shared "simulator" bucket. Put new work in the matching home; do not invent a new one:
+
+- **`components/simulators/`** — lesson simulators shown inside a lesson. All of them are dispatched from `SimulationSection.jsx` (topic→component maps); adding one means dropping the file here and registering it there. This is the single home — do not recreate `topic_simulators/` or `research_simulators/`.
+- **`components/research/`** — self-contained "studios" for the Research Workspace, wired via `lib/researchWorkspaces.js`.
+- **`components/projects/`** — project "labs", wired via `components/projects/labRegistry.js`.
+
+Naming follows the folder: a lesson simulator is free-named, a Research studio ends in `Studio`, a project lab ends in `Lab`. `lib/quantum/circuitModel.js` remains the only place for circuit layout/collision logic.
 
 ---
 
