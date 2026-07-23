@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,9 +20,21 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Quantum Codebook API", lifespan=lifespan)
 
+# Allowed browser origins. This endpoint runs user-submitted Python, so the
+# API must not be callable from arbitrary origins in production. Configure via
+# CORS_ALLOW_ORIGINS (comma-separated) at deploy time; defaults to local dev.
+# Note: the CORS spec forbids "*" together with credentials, so an explicit
+# allow-list is required whenever allow_credentials=True.
+_default_origins = "http://localhost:5173,http://127.0.0.1:5173"
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ALLOW_ORIGINS", _default_origins).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

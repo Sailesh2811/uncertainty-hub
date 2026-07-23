@@ -1,5 +1,5 @@
 {
-  "id": "variational_quantum_eigensolver",
+  "id": "vqe",
   "title": "Variational Quantum Eigensolver (VQE)",
   "level": "intermediate",
   "image": "/vqe-hero.svg",
