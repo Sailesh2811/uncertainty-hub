@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
+import { Reorder, useDragControls } from 'framer-motion'
 import {
   ArrowLeft, Type, Code2, Cpu, ChevronUp, ChevronDown, Trash2, Plus, X, Check,
   Folder, Copy, Star, Download, Printer, ClipboardCheck, MoreHorizontal,
+  GripVertical, MoreVertical, Repeat2,
 } from 'lucide-react'
 import {
   getNote, updateNote, deleteNote, duplicateNote, textBlock, codeBlock, circuitBlock,
@@ -196,6 +198,74 @@ function AddBlockBar({ onAdd }) {
   )
 }
 
+const CONVERT_TARGETS = {
+  text: [{ type: 'code', label: 'Code' }, { type: 'circuit', label: 'Circuit' }],
+  code: [{ type: 'text', label: 'Text' }, { type: 'circuit', label: 'Circuit' }],
+  circuit: [{ type: 'text', label: 'Text' }, { type: 'code', label: 'Code' }],
+}
+
+// One outer block with the shared interaction model: gutter (add + drag handle),
+// the block editor, and an overflow menu (duplicate / move / convert / delete).
+function NotebookBlock({
+  block, index, total, onUpdateBlock, insertBlockAfter, onDuplicate, onDelete, onMove, onConvert, onInsertOuterAfter,
+}) {
+  const controls = useDragControls()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onDown = (e) => { if (!e.target.closest?.('.nb-block-menu')) setMenuOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [menuOpen])
+
+  return (
+    <Reorder.Item as="div" value={block} dragListener={false} dragControls={controls} className="nb-block group" transition={{ duration: 0.18 }}>
+      <div className="nb-block-gutter">
+        <button className="nb-gutter-btn" title="Add block below" onClick={() => insertBlockAfter(index, textBlock(''))}>
+          <Plus size={15} />
+        </button>
+        <button className="nb-gutter-btn nb-gutter-drag" title="Drag to reorder" onPointerDown={(e) => controls.start(e)}>
+          <GripVertical size={15} />
+        </button>
+      </div>
+
+      <div className="nb-block-body">
+        <Suspense fallback={<div className="nb-block-loading">Loading editor…</div>}>
+          {block.type === 'text' && (
+            <TextBlock block={block} onChange={(p) => onUpdateBlock(block.id, p)} onInsertOuter={(type) => onInsertOuterAfter(index, type)} />
+          )}
+          {block.type === 'code' && (
+            <CodeBlock block={block} onChange={(p) => onUpdateBlock(block.id, p)} />
+          )}
+          {block.type === 'circuit' && (
+            <CircuitBlock block={block} onChange={(p) => onUpdateBlock(block.id, p)} onCreateCode={(data) => insertBlockAfter(index, codeBlock(data))} />
+          )}
+        </Suspense>
+      </div>
+
+      <div className="nb-block-menu">
+        <button className="nb-block-menu-btn" title="Block actions" onClick={() => setMenuOpen((o) => !o)}>
+          <MoreVertical size={16} />
+        </button>
+        {menuOpen && (
+          <div className="nb-block-menu-pop">
+            <button onClick={() => { onDuplicate(index); setMenuOpen(false) }}><Copy size={14} /> Duplicate</button>
+            <button onClick={() => { onMove(index, -1); setMenuOpen(false) }} disabled={index === 0}><ChevronUp size={14} /> Move up</button>
+            <button onClick={() => { onMove(index, 1); setMenuOpen(false) }} disabled={index === total - 1}><ChevronDown size={14} /> Move down</button>
+            <div className="nb-block-menu-label"><Repeat2 size={13} /> Convert to</div>
+            {CONVERT_TARGETS[block.type].map((t) => (
+              <button key={t.type} className="nb-block-menu-sub" onClick={() => { onConvert(index, t.type); setMenuOpen(false) }}>{t.label}</button>
+            ))}
+            <div className="nb-block-menu-sep" />
+            <button className="nb-block-menu-danger" onClick={() => { onDelete(block.id); setMenuOpen(false) }}><Trash2 size={14} /> Delete</button>
+          </div>
+        )}
+      </div>
+    </Reorder.Item>
+  )
+}
+
 export default function NotebookNote() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -329,6 +399,44 @@ export default function NotebookNote() {
       const content = [...n.content]
       const [moved] = content.splice(index, 1)
       content.splice(to, 0, moved)
+      return { ...n, content }
+    })
+  }, [])
+
+  const handleReorder = useCallback((newOrder) => {
+    setNote((n) => (n ? { ...n, content: newOrder } : n))
+  }, [])
+
+  // Insert a new outer code/circuit block after `index` (fired by the text
+  // block's slash menu, and the gutter).
+  const insertOuterAfter = useCallback((index, type) => {
+    const make = type === 'circuit' ? circuitBlock() : codeBlock()
+    insertBlockAfter(index, make)
+  }, [insertBlockAfter])
+
+  const convertBlock = useCallback((index, toType) => {
+    setNote((n) => {
+      const src = n.content[index]
+      if (!src || src.type === toType) return n
+      const nonEmpty =
+        (src.type === 'text' && src.markdown?.trim()) ||
+        (src.type === 'code' && src.code?.trim()) ||
+        (src.type === 'circuit' && src.data)
+      if (nonEmpty && !window.confirm(`Convert this ${src.type} block to ${toType}? Its current content may be lost.`)) return n
+
+      let next
+      if (toType === 'text') {
+        const md = src.type === 'code' && src.code?.trim()
+          ? `\`\`\`${src.framework || 'python'}\n${src.code}\n\`\`\``
+          : ''
+        next = textBlock(md)
+      } else if (toType === 'code') {
+        next = codeBlock({ code: src.type === 'text' ? src.markdown || '' : '' })
+      } else {
+        next = circuitBlock()
+      }
+      const content = [...n.content]
+      content[index] = next
       return { ...n, content }
     })
   }, [])
@@ -508,46 +616,29 @@ export default function NotebookNote() {
         </div>
       </div>
 
-      <div className="nb-blocks">
-        {note.content.map((block, index) => (
-          <div key={block.id} className="nb-block group">
-            <div className="nb-block-controls">
-              <button onClick={() => moveBlock(index, -1)} disabled={index === 0} title="Move up">
-                <ChevronUp size={14} />
-              </button>
-              <button onClick={() => moveBlock(index, 1)} disabled={index === note.content.length - 1} title="Move down">
-                <ChevronDown size={14} />
-              </button>
-              <button onClick={() => duplicateBlock(index)} title="Duplicate block">
-                <Copy size={13} />
-              </button>
-              <button onClick={() => deleteBlock(block.id)} title="Delete block" className="nb-block-del">
-                <Trash2 size={13} />
-              </button>
-            </div>
-
-            <div className="nb-block-body">
-              <Suspense fallback={<div className="nb-block-loading">Loading editor…</div>}>
-                {block.type === 'text' && (
-                  <TextBlock block={block} onChange={(p) => updateBlock(block.id, p)} />
-                )}
-                {block.type === 'code' && (
-                  <CodeBlock block={block} onChange={(p) => updateBlock(block.id, p)} />
-                )}
-                {block.type === 'circuit' && (
-                  <CircuitBlock block={block} onChange={(p) => updateBlock(block.id, p)} onCreateCode={(data) => insertBlockAfter(index, codeBlock(data))} />
-                )}
-              </Suspense>
-            </div>
-
-            <AddBlockBar onAdd={(b) => insertBlockAfter(index, b)} />
-          </div>
-        ))}
-
-        {note.content.length === 0 && (
+      {note.content.length === 0 ? (
+        <div className="nb-blocks">
           <AddBlockBar onAdd={(b) => insertBlockAfter(-1, b)} />
-        )}
-      </div>
+        </div>
+      ) : (
+        <Reorder.Group as="div" axis="y" values={note.content} onReorder={handleReorder} className="nb-blocks">
+          {note.content.map((block, index) => (
+            <NotebookBlock
+              key={block.id}
+              block={block}
+              index={index}
+              total={note.content.length}
+              onUpdateBlock={updateBlock}
+              insertBlockAfter={insertBlockAfter}
+              onDuplicate={duplicateBlock}
+              onDelete={deleteBlock}
+              onMove={moveBlock}
+              onConvert={convertBlock}
+              onInsertOuterAfter={insertOuterAfter}
+            />
+          ))}
+        </Reorder.Group>
+      )}
 
       <PrintDocument note={note} wordTotal={wordTotal} />
     </div>

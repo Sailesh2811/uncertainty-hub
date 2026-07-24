@@ -13,7 +13,7 @@ import { MathContent } from '../RichMathText.jsx'
 // ── inline parsing ────────────────────────────────────────────────────────────
 // Find the earliest inline token and render around it, recursively.
 const INLINE_RE =
-  /(\\\([^\n]+?\\\))|(\$[^$\n]+?\$)|(\[\[[^\]\n]+?\]\])|(`[^`\n]+?`)|(\*\*[^*\n]+?\*\*)|(\*[^*\n]+?\*)|(\[[^\]\n]+?\]\([^)\n]+?\))/
+  /(\\\([^\n]+?\\\))|(\$[^$\n]+?\$)|(\[\[[^\]\n]+?\]\])|(`[^`\n]+?`)|(==[^\n]+?==)|(~~[^~\n]+?~~)|(\*\*[^*\n]+?\*\*)|(\*[^*\n]+?\*)|(\[[^\]\n]+?\]\([^)\n]+?\))/
 
 function noteLinkHref(label) {
   const title = label.trim().toLowerCase()
@@ -55,6 +55,10 @@ function renderInline(text, keyBase) {
           {token.slice(1, -1)}
         </code>
       )
+    } else if (token.startsWith('==')) {
+      nodes.push(<mark key={key} className="nb-md-mark">{renderInline(token.slice(2, -2), key)}</mark>)
+    } else if (token.startsWith('~~')) {
+      nodes.push(<del key={key}>{renderInline(token.slice(2, -2), key)}</del>)
     } else if (token.startsWith('**')) {
       nodes.push(<strong key={key}>{renderInline(token.slice(2, -2), key)}</strong>)
     } else if (token.startsWith('*')) {
