@@ -196,3 +196,11 @@ Did the results match the prediction? Why or why not?`),
 export function getTemplate(id) {
   return TEMPLATES.find((t) => t.id === id) || TEMPLATES[0]
 }
+
+// Distinct block types a template seeds (for the picker's "Includes …" chips).
+// Order: text → code → circuit so cards read consistently.
+export function templateBlockTypes(template) {
+  const seen = new Set()
+  for (const block of template.build().content || []) seen.add(block.type)
+  return ['text', 'code', 'circuit'].filter((t) => seen.has(t))
+}

@@ -1,13 +1,35 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, Tag as TagIcon, X,
-  Star, Folder, Copy, Clock3, FileText, Filter,
+  Star, Folder, Copy, Clock3, FileText, Filter, Command,
 } from 'lucide-react'
 import {
-  listNotes, createNote, searchNotes, allTags, allFolders, updateNote, duplicateNote, DEFAULT_FOLDER,
+  listNotes, createNote, searchNotes, allTags, allFolders, updateNote, duplicateNote,
+  getRecentNotes, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
-import { TEMPLATES } from '../lib/notebook/templates.js'
+import { TEMPLATES, templateBlockTypes } from '../lib/notebook/templates.js'
+import { tagColor } from '../lib/notebook/noteUtils.js'
+import CommandPalette from '../components/notebook/CommandPalette.jsx'
+
+const BLOCK_CHIP = {
+  text: { Icon: Type, label: 'Notes' },
+  code: { Icon: Code2, label: 'Code' },
+  circuit: { Icon: Cpu, label: 'Circuit' },
+}
+
+// Highlight query matches inside a plain-text snippet.
+function highlightMatch(text, query) {
+  const q = (query || '').trim()
+  if (!q || !text) return text
+  const terms = q.split(/\s+/).filter(Boolean).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  if (!terms.length) return text
+  const splitRe = new RegExp(`(${terms.join('|')})`, 'ig')
+  const testRe = new RegExp(`^(?:${terms.join('|')})$`, 'i')
+  return text.split(splitRe).map((part, i) =>
+    testRe.test(part) ? <mark key={i} className="nb-hit">{part}</mark> : part,
+  )
+}
 
 function relativeTime(ts) {
   if (!ts) return ''
@@ -59,12 +81,25 @@ function TemplatePicker({ onPick, onClose }) {
           </button>
         </div>
         <div className="nb-template-grid">
-          {TEMPLATES.map((t) => (
-            <button key={t.id} className="nb-template-card" onClick={() => onPick(t.id)}>
-              <span className="nb-template-label">{t.label}</span>
-              <span className="nb-template-desc">{t.description}</span>
-            </button>
-          ))}
+          {TEMPLATES.map((t) => {
+            const types = templateBlockTypes(t)
+            return (
+              <button key={t.id} className="nb-template-card" onClick={() => onPick(t.id)}>
+                <span className="nb-template-label">{t.label}</span>
+                <span className="nb-template-desc">{t.description}</span>
+                <span className="nb-template-chips">
+                  {types.map((type) => {
+                    const chip = BLOCK_CHIP[type]
+                    return (
+                      <span key={type} className="nb-template-chip">
+                        <chip.Icon size={11} /> {chip.label}
+                      </span>
+                    )
+                  })}
+                </span>
+              </button>
+            )
+          })}
         </div>
       </div>
     </div>
@@ -80,9 +115,23 @@ export default function Notebook() {
   const [activeFolder, setActiveFolder] = useState('all')
   const [showPinnedOnly, setShowPinnedOnly] = useState(false)
   const [picking, setPicking] = useState(false)
+  const [cmdOpen, setCmdOpen] = useState(false)
 
   const tags = useMemo(() => allTags(notes), [notes])
   const folders = useMemo(() => allFolders(notes), [notes])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when the note set changes
+  const recent = useMemo(() => getRecentNotes(5), [notes])
+
+  useEffect(() => {
+    function onKey(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCmdOpen((o) => !o)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const totalBlocks = useMemo(
     () => notes.reduce((sum, note) => sum + (note.content?.length || 0), 0),
@@ -129,6 +178,23 @@ export default function Notebook() {
     if (copy) navigate(`/notebook/${copy.id}`)
   }
 
+  const commandItems = useMemo(() => {
+    const create = [
+      { key: 'new-blank', section: 'Create', title: 'New blank note', Icon: Plus, run: handleBlankNote },
+      ...TEMPLATES.map((t) => ({
+        key: `new-${t.id}`, section: 'Create', title: `New: ${t.label}`, hint: t.description, Icon: Plus,
+        run: () => handlePick(t.id),
+      })),
+    ]
+    const open = notes.slice(0, 40).map((n) => ({
+      key: `open-${n.id}`, section: 'Open note', title: n.title || 'Untitled note', hint: n.folder,
+      Icon: FileText, keywords: (n.tags || []).join(' '),
+      run: () => navigate(`/notebook/${n.id}`),
+    }))
+    return [...create, ...open]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notes])
+
   return (
     <div className="nb-dash">
       <div className="nb-dash-header nb-dash-header-pro">
@@ -142,6 +208,9 @@ export default function Notebook() {
           </p>
         </div>
         <div className="nb-header-actions">
+          <button className="nb-new-btn nb-new-btn-secondary" onClick={() => setCmdOpen(true)} title="Command palette (Ctrl+K)">
+            <Command size={16} /> Search
+          </button>
           {recentNote && (
             <button className="nb-new-btn nb-new-btn-secondary" onClick={() => navigate(`/notebook/${recentNote.id}`)}>
               <Clock3 size={16} /> Continue latest
@@ -174,6 +243,19 @@ export default function Notebook() {
           <strong>{recentNote ? relativeTime(recentNote.updatedAt) : 'No notes yet'}</strong>
         </div>
       </div>
+
+      {!query && recent.length > 0 && (
+        <div className="nb-recent" aria-label="Recently opened">
+          <span className="nb-recent-label"><Clock3 size={13} /> Recent</span>
+          <div className="nb-recent-chips">
+            {recent.map((n) => (
+              <button key={n.id} className="nb-recent-chip" onClick={() => navigate(`/notebook/${n.id}`)} title={n.title}>
+                <FileText size={12} /> {n.title || 'Untitled note'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="nb-folder-row" aria-label="Folder filters">
         <button
@@ -220,6 +302,7 @@ export default function Notebook() {
               <button
                 key={t}
                 className={`nb-tagfilter-chip${activeTag === t ? ' is-active' : ''}`}
+                style={activeTag === t ? tagColor(t) : undefined}
                 onClick={() => setActiveTag((cur) => (cur === t ? null : t))}
               >
                 {t}
@@ -275,8 +358,8 @@ export default function Notebook() {
                     <Star size={14} />
                   </button>
                 </div>
-                <h3 className="nb-card-title">{note.title || 'Untitled note'}</h3>
-                <p className="nb-card-snippet">{snippet(note) || 'Empty note — open it and start writing.'}</p>
+                <h3 className="nb-card-title">{highlightMatch(note.title || 'Untitled note', query)}</h3>
+                <p className="nb-card-snippet">{highlightMatch(snippet(note), query) || 'Empty note — open it and start writing.'}</p>
                 <div className="nb-card-badges">
                   {counts.text > 0 && <span className="nb-badge"><Type size={11} /> {counts.text}</span>}
                   {counts.code > 0 && <span className="nb-badge"><Code2 size={11} /> {counts.code}</span>}
@@ -285,7 +368,7 @@ export default function Notebook() {
                 {note.tags?.length > 0 && (
                   <div className="nb-card-tags">
                     {note.tags.map((t) => (
-                      <span key={t} className="nb-card-tag">{t}</span>
+                      <span key={t} className="nb-card-tag" style={tagColor(t)}>{t}</span>
                     ))}
                   </div>
                 )}
@@ -302,6 +385,7 @@ export default function Notebook() {
       )}
 
       {picking && <TemplatePicker onPick={handlePick} onClose={() => setPicking(false)} />}
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
     </div>
   )
 }

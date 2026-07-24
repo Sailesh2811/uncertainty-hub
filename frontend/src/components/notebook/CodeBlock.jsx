@@ -6,7 +6,10 @@
 import { useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { Play, Loader2, Copy, Check, Download, ExternalLink, ChevronDown } from 'lucide-react'
+import {
+  Play, Loader2, Copy, Check, Download, ExternalLink, ChevronDown, ChevronRight,
+  CircleCheck, CircleX,
+} from 'lucide-react'
 import { readCompilerDraft } from '../../lib/notebook/notebookStore.js'
 
 const FRAMEWORKS = [
@@ -24,6 +27,7 @@ export default function CodeBlock({ block, onChange }) {
   const [running, setRunning] = useState(false)
   const [copied, setCopied] = useState(false)
   const [fwOpen, setFwOpen] = useState(false)
+  const [outputCollapsed, setOutputCollapsed] = useState(false)
   const taRef = useRef(null)
   const result = block.lastResult
 
@@ -162,19 +166,29 @@ export default function CodeBlock({ block, onChange }) {
 
       {result && (
         <div className={`nb-code-output${result.status === 'error' ? ' is-error' : ''}`}>
-          <div className="nb-code-output-head">
-            <span>Output</span>
+          <button className="nb-code-output-head" onClick={() => setOutputCollapsed((c) => !c)} aria-expanded={!outputCollapsed}>
+            {outputCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
+            <span className={`nb-code-status nb-code-status-${result.status === 'error' ? 'error' : 'ok'}`}>
+              {result.status === 'error' ? <CircleX size={12} /> : <CircleCheck size={12} />}
+              {result.status === 'error' ? 'Error' : 'Success'}
+            </span>
+            <span className="nb-code-output-label">Output</span>
+            <span className="nb-code-output-spacer" />
             {result.durationMs != null && <span className="nb-code-runtime">{(result.durationMs / 1000).toFixed(2)}s</span>}
-          </div>
-          {result.output && <pre className="nb-code-stdout">{result.output}</pre>}
-          {result.images?.length > 0 && (
-            <div className="nb-code-images">
-              {result.images.map((b64, i) => (
-                <img key={i} src={`data:image/png;base64,${b64}`} alt={`Plot ${i + 1}`} className="nb-code-plot" />
-              ))}
-            </div>
+          </button>
+          {!outputCollapsed && (
+            <>
+              {result.output && <pre className="nb-code-stdout">{result.output}</pre>}
+              {result.images?.length > 0 && (
+                <div className="nb-code-images">
+                  {result.images.map((b64, i) => (
+                    <img key={i} src={`data:image/png;base64,${b64}`} alt={`Plot ${i + 1}`} className="nb-code-plot" />
+                  ))}
+                </div>
+              )}
+              {result.error && <pre className="nb-code-stderr">{result.error}</pre>}
+            </>
           )}
-          {result.error && <pre className="nb-code-stderr">{result.error}</pre>}
         </div>
       )}
     </div>

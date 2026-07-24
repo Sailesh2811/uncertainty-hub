@@ -4,15 +4,20 @@ import { Reorder, useDragControls } from 'framer-motion'
 import {
   ArrowLeft, Type, Code2, Cpu, ChevronUp, ChevronDown, Trash2, Plus, X, Check,
   Folder, Copy, Star, Download, Printer, ClipboardCheck, MoreHorizontal,
-  GripVertical, MoreVertical, Repeat2,
+  GripVertical, MoreVertical, Repeat2, ListTree, Command, Keyboard, FileText,
 } from 'lucide-react'
 import {
-  getNote, updateNote, deleteNote, duplicateNote, textBlock, codeBlock, circuitBlock,
-  allFolders, listNotes, DEFAULT_FOLDER,
+  getNote, createNote, updateNote, deleteNote, duplicateNote, textBlock, codeBlock, circuitBlock,
+  allFolders, allTags, listNotes, pushRecentNote, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
+import { TEMPLATES } from '../lib/notebook/templates.js'
+import { extractOutline, tagColor } from '../lib/notebook/noteUtils.js'
 import { portableToCircuit } from '../lib/quantum/persistence.js'
 import MarkdownView from '../components/notebook/MarkdownView.jsx'
 import NotebookCircuitView from '../components/notebook/NotebookCircuitView.jsx'
+import CommandPalette from '../components/notebook/CommandPalette.jsx'
+import OutlinePanel from '../components/notebook/OutlinePanel.jsx'
+import ShortcutsHelp from '../components/notebook/ShortcutsHelp.jsx'
 
 // The text and code blocks embed heavy editors (TipTap, Monaco). Code-split them
 // so the note shell loads first and each editor streams in on demand.
@@ -220,7 +225,7 @@ function NotebookBlock({
   }, [menuOpen])
 
   return (
-    <Reorder.Item as="div" value={block} dragListener={false} dragControls={controls} className="nb-block group" transition={{ duration: 0.18 }}>
+    <Reorder.Item as="div" id={`nbblk-${block.id}`} value={block} dragListener={false} dragControls={controls} className="nb-block group" transition={{ duration: 0.18 }}>
       <div className="nb-block-gutter">
         <button className="nb-gutter-btn" title="Add block below" onClick={() => insertBlockAfter(index, textBlock(''))}>
           <Plus size={15} />
@@ -277,12 +282,32 @@ export default function NotebookNote() {
   const [printRequested, setPrintRequested] = useState(false)
   const [copiedMarkdown, setCopiedMarkdown] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [cmdOpen, setCmdOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [showOutline, setShowOutline] = useState(true)
   const saveTimer = useRef(null)
   const latestNote = useRef(note)
   const titleEditedRef = useRef(false)
 
   const wordTotal = useMemo(() => countWords(note), [note])
   const folderOptions = allFolders(listNotes())
+  const tagOptions = useMemo(() => allTags(listNotes()), [])
+  const outline = useMemo(() => extractOutline(note), [note])
+
+  // Track this note as recently opened (for the dashboard's Recent list).
+  useEffect(() => {
+    if (id) pushRecentNote(id)
+  }, [id])
+
+  // Scroll to a heading's block, then to the specific heading text within it.
+  const jumpToOutline = useCallback((item) => {
+    const el = document.getElementById(`nbblk-${item.blockId}`)
+    if (!el) return
+    const heading = [...el.querySelectorAll('h1, h2, h3')].find(
+      (h) => h.textContent.trim() === item.text,
+    )
+    ;(heading || el).scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
 
   // Close the actions menu on an outside click.
   useEffect(() => {
@@ -330,13 +355,24 @@ export default function NotebookNote() {
 
   useEffect(() => {
     function handleKeyDown(e) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCmdOpen((o) => !o)
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault()
         saveNow()
       } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
         e.preventDefault()
         saveNow()
         setPrintRequested(true)
+      } else if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
+        // only when not typing into a field / the editor
+        const el = e.target
+        const typing = el.isContentEditable || /^(INPUT|TEXTAREA)$/.test(el.tagName)
+        if (!typing) {
+          e.preventDefault()
+          setHelpOpen(true)
+        }
       }
     }
 
@@ -504,6 +540,36 @@ export default function NotebookNote() {
     setPrintRequested(true)
   }
 
+  const commandItems = useMemo(() => {
+    if (!note) return []
+    const actions = [
+      { key: 'pin', section: 'This note', title: note.pinned ? 'Unpin note' : 'Pin note', Icon: Star, run: togglePin },
+      { key: 'dup', section: 'This note', title: 'Duplicate note', Icon: Copy, run: handleDuplicate },
+      { key: 'copymd', section: 'This note', title: 'Copy as Markdown', Icon: Copy, run: copyMarkdown },
+      { key: 'exportmd', section: 'This note', title: 'Export .md', Icon: Download, run: exportMarkdown },
+      { key: 'exportpdf', section: 'This note', title: 'Export PDF', hint: 'Ctrl+Shift+P', Icon: Printer, run: exportPdf },
+      { key: 'outline', section: 'This note', title: showOutline ? 'Hide outline' : 'Show outline', Icon: ListTree, run: () => setShowOutline((o) => !o) },
+      { key: 'help', section: 'This note', title: 'Keyboard shortcuts', hint: '?', Icon: Keyboard, run: () => setHelpOpen(true) },
+      { key: 'delete', section: 'This note', title: 'Delete note', Icon: Trash2, run: handleDeleteNote },
+    ]
+    const create = [
+      { key: 'new-blank', section: 'Create', title: 'New blank note', Icon: Plus, run: () => navigate(`/notebook/${createNote({ folder: note.folder }).id}`) },
+      ...TEMPLATES.map((t) => ({
+        key: `new-${t.id}`, section: 'Create', title: `New: ${t.label}`, hint: t.description, Icon: Plus,
+        run: () => navigate(`/notebook/${createNote({ ...t.build(), templateType: t.id }).id}`),
+      })),
+    ]
+    const openNotes = listNotes()
+      .filter((n) => n.id !== note.id)
+      .slice(0, 30)
+      .map((n) => ({
+        key: `open-${n.id}`, section: 'Open note', title: n.title || 'Untitled note', hint: n.folder, Icon: FileText, keywords: (n.tags || []).join(' '),
+        run: () => navigate(`/notebook/${n.id}`),
+      }))
+    return [...actions, ...create, ...openNotes]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [note, showOutline])
+
   const saveLabel = savedAt ? 'Saved just now' : 'Editing…'
 
   if (!note) return null
@@ -517,6 +583,17 @@ export default function NotebookNote() {
         <div className="nb-note-topbar-right">
           <span className="nb-saved-hint">{saveLabel}</span>
           <span className="nb-topbar-count">{wordTotal} words</span>
+          {outline.length > 0 && (
+            <button className={`nb-icon-btn${showOutline ? ' is-open' : ''}`} onClick={() => setShowOutline((o) => !o)} title="Toggle outline" aria-label="Toggle outline">
+              <ListTree size={17} />
+            </button>
+          )}
+          <button className="nb-icon-btn" onClick={() => setCmdOpen(true)} title="Command palette (Ctrl+K)" aria-label="Command palette">
+            <Command size={17} />
+          </button>
+          <button className="nb-icon-btn" onClick={() => setHelpOpen(true)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+            <Keyboard size={17} />
+          </button>
           <div className="nb-more-menu">
             <button
               className={`nb-icon-btn${menuOpen ? ' is-open' : ''}`}
@@ -587,7 +664,7 @@ export default function NotebookNote() {
 
         <div className="nb-tagbar">
           {note.tags.map((t) => (
-            <span key={t} className="nb-tag">
+            <span key={t} className="nb-tag" style={tagColor(t)}>
               {t}
               <button onClick={() => removeTag(t)} aria-label={`Remove tag ${t}`}>
                 <X size={11} />
@@ -597,6 +674,7 @@ export default function NotebookNote() {
           <span className="nb-tag-input-wrap">
             <input
               className="nb-tag-input"
+              list="nb-tag-options"
               value={tagDraft}
               onChange={(e) => setTagDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -607,6 +685,9 @@ export default function NotebookNote() {
               }}
               placeholder="add tag"
             />
+            <datalist id="nb-tag-options">
+              {tagOptions.map((t) => <option key={t} value={t} />)}
+            </datalist>
             {tagDraft && (
               <button className="nb-tag-add" onClick={addTag} aria-label="Add tag">
                 <Check size={12} />
@@ -641,6 +722,10 @@ export default function NotebookNote() {
       )}
 
       <PrintDocument note={note} wordTotal={wordTotal} />
+
+      {showOutline && <OutlinePanel items={outline} onJump={jumpToOutline} onClose={() => setShowOutline(false)} />}
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
+      <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   )
 }
