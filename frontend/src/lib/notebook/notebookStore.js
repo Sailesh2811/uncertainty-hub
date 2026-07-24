@@ -179,6 +179,32 @@ export function allFolders(notes) {
   return [...set].sort((a, b) => (a === DEFAULT_FOLDER ? -1 : b === DEFAULT_FOLDER ? 1 : a.localeCompare(b)))
 }
 
+// ── recently opened notes ─────────────────────────────────────────────────────
+const RECENT_KEY = 'qcb.notebook.recent'
+const RECENT_MAX = 8
+
+export function pushRecentNote(id) {
+  if (!id) return
+  try {
+    const prev = JSON.parse(localStorage.getItem(RECENT_KEY)) || []
+    const next = [id, ...prev.filter((x) => x !== id)].slice(0, RECENT_MAX)
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next))
+  } catch {
+    /* ignore */
+  }
+}
+
+// Returns recent notes as full note objects, skipping ones since deleted.
+export function getRecentNotes(limit = RECENT_MAX) {
+  try {
+    const ids = JSON.parse(localStorage.getItem(RECENT_KEY)) || []
+    const store = readStore()
+    return ids.map((id) => store[id]).filter(Boolean).slice(0, limit)
+  } catch {
+    return []
+  }
+}
+
 // ── shared draft from the Compiler ────────────────────────────────────────────
 const COMPILER_DRAFT_KEY = 'qcb.compiler.draft'
 

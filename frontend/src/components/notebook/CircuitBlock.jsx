@@ -18,6 +18,7 @@ import {
 } from '../../lib/quantum/persistence.js'
 import NotebookCircuitView from './NotebookCircuitView.jsx'
 import { CODEGEN } from '../../lib/quantum/codegen.js'
+import { maxColumn } from '../../lib/quantum/circuitModel.js'
 
 export default function CircuitBlock({ block, onChange, onCreateCode }) {
   const navigate = useNavigate()
@@ -72,9 +73,23 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
   }
 
   const gateCount = circuit ? circuit.gates.length : 0
+  const depth = circuit ? maxColumn(circuit) + 1 : 0
 
   function createCodeBlock() {
     if (circuit) onCreateCode?.({ framework: 'qiskit', code: CODEGEN.qiskit(circuit) })
+  }
+
+  function exportJson() {
+    if (!block.data) return
+    const blob = new Blob([JSON.stringify(block.data, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${(block.name || 'circuit').replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'circuit'}.json`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
   }
 
   return (
@@ -139,10 +154,15 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
       {circuit ? (
         <>
           <NotebookCircuitView circuit={circuit} />
-          <p className="nb-circuit-meta">
-            {circuit.numQubits} qubit{circuit.numQubits === 1 ? '' : 's'} · {gateCount} gate{gateCount === 1 ? '' : 's'}
-            {block.source === 'composer-import' ? ' · imported from Composer' : ''}
-          </p>
+          <div className="nb-circuit-stats">
+            <span className="nb-circuit-stat"><strong>{circuit.numQubits}</strong> qubit{circuit.numQubits === 1 ? '' : 's'}</span>
+            <span className="nb-circuit-stat"><strong>{gateCount}</strong> gate{gateCount === 1 ? '' : 's'}</span>
+            <span className="nb-circuit-stat"><strong>{depth}</strong> depth</span>
+            {block.source === 'composer-import' && <span className="nb-circuit-stat nb-circuit-stat-muted">imported</span>}
+            <button className="nb-circuit-stat-action" onClick={exportJson} title="Export circuit JSON">
+              <Download size={12} /> Export
+            </button>
+          </div>
         </>
       ) : (
         <button className="nb-circuit-empty" onClick={() => setMenuOpen(true)}>
