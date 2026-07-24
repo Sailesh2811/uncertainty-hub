@@ -10851,18 +10851,14 @@ h6,
   .nb-tb-symgrid { grid-template-columns: repeat(6, 1fr); }
 }
 
-/* ── Notebook single-note editor: full-screen, document-like ────────────────── */
-/* Full-bleed: the note editor manages its own width + padding. */
-.app-shell-content-scroll:has(.nb-note-page-pro) {
-  padding: 0;
-  background: var(--bg-primary);
-}
-
+/* ── Notebook single-note editor: an academic reading column inside the app ──── */
+/* Lives in the normal app shell (sidebar + header stay visible); a centered,
+   paper-like measure keeps prose readable. */
 .nb-note-page-pro {
   width: 100%;
-  max-width: min(100%, 1080px);
+  max-width: 820px;
   margin: 0 auto;
-  padding: 26px clamp(20px, 5vw, 72px) 160px;
+  padding: 6px 0 140px;
 }
 
 /* Sticky, full-width top bar */
@@ -10953,19 +10949,51 @@ h6,
 .nb-note-organizer-slim .nb-folder-editor { gap: 5px; }
 .nb-note-organizer-slim .nb-folder-editor input { font-size: 12.5px; }
 
-/* Document-grade writing surface */
-.nb-note-page-pro .nb-blocks { margin-top: 4px; }
-.nb-note-page-pro .nb-block { padding-left: 36px; }
-.nb-note-page-pro .nb-prose {
-  font-size: 16.5px;
-  line-height: 1.8;
-  padding: 6px 4px;
+/* Academic writing surface — serif reading column, paper-like scale. */
+.nb-note-page-pro .nb-note-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
-.nb-note-page-pro .nb-rte.is-active .nb-prose { padding: 10px 12px; }
+.nb-doc-prose {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.85;
+  color: var(--text-primary);
+  padding: 4px 2px;
+}
+.nb-doc-prose > * + * { margin-top: 0.95em; }
+.nb-doc-prose p { margin: 0; }
+.nb-doc-prose h1,
+.nb-doc-prose h2,
+.nb-doc-prose h3 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+}
+.nb-doc-prose h1 { font-size: 1.62em; font-weight: 600; line-height: 1.25; margin-top: 1.3em; }
+.nb-doc-prose h2 {
+  font-size: 1.3em; font-weight: 600; line-height: 1.3; margin-top: 1.35em;
+  padding-bottom: 0.22em; border-bottom: 1px solid var(--border);
+}
+.nb-doc-prose h3 { font-size: 1.1em; font-weight: 600; margin-top: 1.1em; }
+.nb-doc-prose blockquote {
+  font-style: italic;
+  border-left: 2px solid var(--accent);
+  padding: 2px 0 2px 1.1em;
+  color: var(--text-secondary);
+  background: none;
+}
+/* Symbols read better monospaced — keep code upright even inside serif prose. */
+.nb-doc-prose code,
+.nb-doc-prose pre,
+.nb-doc-prose pre code { font-family: var(--font-mono); font-style: normal; }
+/* KaTeX display math: a touch more air, centered like a paper. */
+.nb-doc-prose .block-math { margin: 0.4em 0; }
 
 @media (max-width: 768px) {
-  .nb-note-page-pro { padding: 14px 16px 120px; }
-  .nb-note-page-pro .nb-block { padding-left: 0; }
+  .nb-note-page-pro { padding: 6px 0 120px; }
+  .nb-doc-prose { font-size: 17px; }
 }
 
 /* ══════════════════ AUTH PAGES (login / reset) ══════════════════ */
@@ -13827,3 +13855,215 @@ circle.pulse-grape-line { fill: #2DD4BF; stroke: var(--bg-card); }
 
 /* Search-hit highlight on note cards */
 .nb-hit { background: rgba(var(--accent-rgb), 0.28); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+/* ── Notebook: Monaco code editor shell ────────────────────────────────────── */
+.nb-code-editor-monaco {
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  background: #1e1e1e; /* matches Monaco vs-dark canvas so corners don't flash */
+}
+
+/* ── Notebook: save-state hint tones ───────────────────────────────────────── */
+.nb-saved-hint.nb-saved-saving { color: var(--accent); }
+.nb-saved-hint.nb-saved-saved { color: var(--text-muted); }
+.nb-saved-hint.nb-saved-error { color: #f87171; font-weight: 650; }
+
+/* ── Notebook: toasts ──────────────────────────────────────────────────────── */
+.nb-toast-host {
+  position: fixed; z-index: 4000; right: 20px; bottom: 20px;
+  display: flex; flex-direction: column; gap: 10px; max-width: min(92vw, 380px);
+}
+.nb-toast {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 12px 11px 13px; border-radius: 12px;
+  background: var(--surface-soft, rgba(20, 24, 34, 0.92));
+  border: 1px solid var(--border); backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+  color: var(--text-primary); font-size: 13px; line-height: 1.4;
+  animation: nb-toast-in 0.18s ease;
+}
+@keyframes nb-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.nb-toast-icon { flex: 0 0 auto; margin-top: 1px; }
+.nb-toast-msg { flex: 1 1 auto; }
+.nb-toast-close {
+  flex: 0 0 auto; border: 0; background: transparent; color: var(--text-muted);
+  cursor: pointer; padding: 0; line-height: 0; margin-top: 1px;
+}
+.nb-toast-close:hover { color: var(--text-primary); }
+.nb-toast-success { border-color: rgba(45, 212, 191, 0.5); }
+.nb-toast-success .nb-toast-icon { color: #2dd4bf; }
+.nb-toast-error { border-color: rgba(248, 113, 113, 0.5); }
+.nb-toast-error .nb-toast-icon { color: #f87171; }
+.nb-toast-info .nb-toast-icon { color: var(--accent-strong); }
+
+/* ── Notebook: confirm dialog ──────────────────────────────────────────────── */
+.nb-confirm-backdrop {
+  position: fixed; inset: 0; z-index: 4100;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(4, 6, 12, 0.62); backdrop-filter: blur(4px);
+  animation: nb-toast-in 0.14s ease;
+}
+.nb-confirm {
+  width: min(100%, 420px); padding: 22px 22px 18px;
+  border-radius: 16px; border: 1px solid var(--border);
+  background: var(--surface, #10141f); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.nb-confirm-glyph {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px; margin-bottom: 12px;
+}
+.nb-confirm-glyph-danger { background: rgba(248, 113, 113, 0.14); color: #f87171; }
+.nb-confirm-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.nb-confirm-message { margin: 0 0 18px; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); }
+.nb-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.nb-confirm-cancel, .nb-confirm-ok {
+  padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border);
+}
+.nb-confirm-cancel { background: transparent; color: var(--text-secondary); }
+.nb-confirm-cancel:hover { border-color: var(--accent); color: var(--text-primary); }
+.nb-confirm-ok { background: var(--accent); border-color: var(--accent); color: #06121f; }
+.nb-confirm-ok.is-danger { background: #f87171; border-color: #f87171; color: #1a0808; }
+.nb-confirm-ok:hover { filter: brightness(1.08); }
+
+/* ── Notebook: backlinks panel ─────────────────────────────────────────────── */
+.nb-backlinks {
+  margin: 28px 0 8px; padding: 16px 18px;
+  border: 1px solid var(--border); border-radius: 14px;
+  background: rgba(var(--accent-rgb), 0.04);
+}
+.nb-backlinks-head {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.nb-backlinks-count {
+  padding: 1px 8px; border-radius: 999px; background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent-strong); font-size: 11px;
+}
+.nb-backlinks-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nb-backlink {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface-soft); color: var(--text-primary);
+  cursor: pointer; text-align: left; font: inherit;
+}
+.nb-backlink:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.08); }
+.nb-backlink-title { flex: 1 1 auto; font-size: 13.5px; font-weight: 600; }
+.nb-backlink-folder {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; color: var(--text-muted);
+}
+
+/* ── Notebook: storage-full warning banner ─────────────────────────────────── */
+.nb-storage-warn {
+  display: flex; align-items: center; gap: 10px; margin: 4px 0 18px;
+  padding: 11px 14px; border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.08);
+  color: var(--text-secondary); font-size: 13px;
+}
+.nb-storage-warn > svg { flex: 0 0 auto; color: #fbbf24; }
+.nb-storage-warn-action {
+  border: 0; background: transparent; padding: 0 0 0 4px;
+  color: var(--accent-strong); font: inherit; font-weight: 650; cursor: pointer; text-decoration: underline;
+}
+
+/* ── Notebook: single-document editor ──────────────────────────────────────── */
+.nb-doc { margin-top: 6px; }
+.nb-doc-content { width: 100%; }
+.nb-doc-prose { min-height: 55vh; outline: none; }
+.nb-doc-prose:focus { outline: none; }
+/* Give embedded code/circuit nodes breathing room within the prose flow. */
+.nb-doc-prose > .nb-nodeview { margin: 22px 0; }
+
+/* Node-view chrome (code / circuit blocks embedded in the document). The hover
+   toolbar floats just above the card edge so it never overlaps the block's own
+   toolbar. */
+/* Embedded code/circuit chrome stays in the app sans font, not the prose serif. */
+.nb-nodeview { position: relative; font-family: var(--font-sans); }
+.nb-nodeview-gutter {
+  position: absolute; top: -13px; right: 12px; z-index: 3;
+  display: flex; gap: 4px; opacity: 0; transition: opacity 0.14s ease;
+  pointer-events: none;
+}
+.nb-nodeview:hover .nb-nodeview-gutter,
+.nb-nodeview.ProseMirror-selectednode .nb-nodeview-gutter { opacity: 1; pointer-events: auto; }
+.nb-nodeview-handle, .nb-nodeview-del {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface, #10141f);
+  color: var(--text-muted); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.nb-nodeview-handle { cursor: grab; }
+.nb-nodeview-handle:hover { color: var(--text-primary); border-color: var(--accent); }
+.nb-nodeview-del:hover { color: #f87171; border-color: rgba(248, 113, 113, 0.6); }
+.nb-nodeview.ProseMirror-selectednode {
+  outline: 2px solid rgba(var(--accent-rgb), 0.5); outline-offset: 4px; border-radius: 12px;
+}
+.nb-nodeview-body { position: relative; }
+
+/* ── Notebook: equation editor popover ─────────────────────────────────────── */
+.nb-mathed-backdrop {
+  position: fixed; inset: 0; z-index: 4200;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(4, 6, 12, 0.62); backdrop-filter: blur(4px);
+  animation: nb-toast-in 0.14s ease;
+}
+.nb-mathed {
+  width: min(100%, 540px); padding: 18px;
+  border-radius: 16px; border: 1px solid var(--border);
+  background: var(--bg-card, #10141f); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.nb-mathed-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.nb-mathed-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.nb-mathed-kind {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--accent-strong); padding: 2px 8px; border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.12);
+}
+.nb-mathed-preview {
+  min-height: 62px; display: flex; align-items: center; justify-content: center;
+  padding: 12px 14px; margin-bottom: 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-soft);
+  overflow-x: auto; color: var(--text-primary);
+}
+.nb-mathed-preview.is-error { border-color: rgba(248, 113, 113, 0.4); }
+.nb-mathed-preview-empty { color: var(--text-muted); font-size: 13px; font-style: italic; }
+.nb-mathed-input {
+  width: 100%; resize: vertical; box-sizing: border-box;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-soft);
+  color: var(--text-primary); font-family: var(--font-mono); font-size: 13px; line-height: 1.5;
+}
+.nb-mathed-input:focus { outline: none; border-color: var(--accent); }
+.nb-mathed-symbols {
+  display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 4px;
+  max-height: 132px; overflow-y: auto;
+}
+.nb-mathed-symgroup { display: flex; flex-wrap: wrap; gap: 4px; }
+.nb-mathed-sym {
+  min-width: 30px; height: 30px; padding: 0 7px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 7px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-secondary);
+  font-size: 14px; cursor: pointer;
+}
+.nb-mathed-sym:hover { border-color: var(--accent); color: var(--text-primary); background: rgba(var(--accent-rgb), 0.08); }
+.nb-mathed-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.nb-mathed-spacer { flex: 1 1 auto; }
+.nb-mathed-del {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+}
+.nb-mathed-del:hover { color: #f87171; border-color: rgba(248, 113, 113, 0.5); }
+.nb-mathed-cancel {
+  padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); background: transparent; color: var(--text-secondary);
+}
+.nb-mathed-cancel:hover { color: var(--text-primary); border-color: var(--accent); }
+.nb-mathed-ok {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 650; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: #06121f;
+}
+.nb-mathed-ok:hover { filter: brightness(1.08); }

@@ -63,8 +63,9 @@ Write the core intuition here. Use inline math like $\\ket{\\psi} = \\alpha\\ket
 
 $$ |\\alpha|^2 + |\\beta|^2 = 1 $$
 
-> [!formula] Born rule
-> $$ P(x) = |\\langle x | \\psi \\rangle|^2 $$
+> [!formula] Born rule — the probability of measuring outcome $x$ is $P(x)$.
+
+$$ P(x) = |\\langle x | \\psi \\rangle|^2 $$
 
 ## Example
 

@@ -20,6 +20,31 @@ export function extractOutline(note) {
   return out
 }
 
+// All `[[wiki-link]]` labels used inside a note's text blocks (lower-cased).
+export function outgoingLinks(note) {
+  const labels = new Set()
+  for (const block of note?.content || []) {
+    if (block.type !== 'text' || !block.markdown) continue
+    for (const m of block.markdown.matchAll(/\[\[([^\]\n]+?)\]\]/g)) {
+      const label = m[1].trim().toLowerCase()
+      if (label) labels.add(label)
+    }
+  }
+  return labels
+}
+
+// Notes that link *to* `target` via `[[Title]]`. `[[...]]` stores only a label
+// (see WikiLink), so we match a link's label against the target's title. Returns
+// a lightweight list of { id, title, folder } sorted by recency.
+export function findBacklinks(target, allNotes) {
+  const title = (target?.title || '').trim().toLowerCase()
+  if (!title) return []
+  return (allNotes || [])
+    .filter((n) => n.id !== target.id && outgoingLinks(n).has(title))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+    .map((n) => ({ id: n.id, title: n.title || 'Untitled note', folder: n.folder }))
+}
+
 // Deterministic tag colour: same tag → same hue, every session. Returns inline
 // style props tuned for the dark theme.
 export function tagColor(tag) {

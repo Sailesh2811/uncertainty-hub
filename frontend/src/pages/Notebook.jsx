@@ -1,16 +1,18 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, Tag as TagIcon, X,
-  Star, Folder, Copy, Clock3, FileText, Filter, Command,
+  Star, Folder, Copy, Clock3, FileText, Filter, Command, Download, Upload, AlertTriangle,
 } from 'lucide-react'
 import {
   listNotes, createNote, searchNotes, allTags, allFolders, updateNote, duplicateNote,
-  getRecentNotes, DEFAULT_FOLDER,
+  getRecentNotes, exportAllNotes, importNotes, getStorageInfo, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
 import { TEMPLATES, templateBlockTypes } from '../lib/notebook/templates.js'
 import { tagColor } from '../lib/notebook/noteUtils.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
+import ToastHost from '../components/notebook/ui/ToastHost.jsx'
+import { toastSuccess, toastError } from '../components/notebook/ui/toast.js'
 
 const BLOCK_CHIP = {
   text: { Icon: Type, label: 'Notes' },
@@ -149,8 +151,50 @@ export default function Notebook() {
     return result
   }, [notes, query, activeFolder, activeTag, showPinnedOnly])
 
+  const importRef = useRef(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute footprint when the note set changes
+  const storage = useMemo(() => getStorageInfo(), [notes])
+
   function refreshNotes() {
     setNotes(listNotes())
+  }
+
+  // Local-only notes need an escape hatch: export the whole notebook to a JSON
+  // file the user can re-import on another browser or after a cleared cache.
+  function exportBackup() {
+    const bundle = exportAllNotes()
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `quantum-notebook-${new Date().toISOString().slice(0, 10)}.json`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+    toastSuccess(`Exported ${bundle.notes.length} note${bundle.notes.length === 1 ? '' : 's'}`)
+  }
+
+  function importBackup(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const payload = JSON.parse(String(reader.result))
+        const { imported, ok } = importNotes(payload, { mode: 'merge' })
+        if (!ok) {
+          toastError('Import failed — the file was unreadable or storage is full.')
+          return
+        }
+        refreshNotes()
+        toastSuccess(`Imported ${imported} note${imported === 1 ? '' : 's'}`)
+      } catch {
+        toastError("That file isn't a valid notebook export.")
+      }
+    }
+    reader.readAsText(file)
   }
 
   function handlePick(templateId) {
@@ -216,14 +260,32 @@ export default function Notebook() {
               <Clock3 size={16} /> Continue latest
             </button>
           )}
+          <button className="nb-new-btn nb-new-btn-secondary" onClick={exportBackup} title="Download all notes as a JSON backup">
+            <Download size={16} /> Export
+          </button>
+          <button className="nb-new-btn nb-new-btn-secondary" onClick={() => importRef.current?.click()} title="Import notes from a JSON backup">
+            <Upload size={16} /> Import
+          </button>
           <button className="nb-new-btn nb-new-btn-secondary" onClick={handleBlankNote}>
             <Plus size={16} /> Blank note
           </button>
           <button className="nb-new-btn" onClick={() => setPicking(true)}>
             <Plus size={16} /> New from template
           </button>
+          <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
         </div>
       </div>
+
+      {storage.ratio > 0.75 && (
+        <div className="nb-storage-warn" role="alert">
+          <AlertTriangle size={15} />
+          <span>
+            Local storage is {Math.round(storage.ratio * 100)}% full. Notes are saved only in this browser —
+            <button className="nb-storage-warn-action" onClick={exportBackup}>export a backup</button>
+            to avoid losing them.
+          </span>
+        </div>
+      )}
 
       <div className="nb-overview-grid" aria-label="Notebook overview">
         <div className="nb-overview-card">
@@ -386,6 +448,7 @@ export default function Notebook() {
 
       {picking && <TemplatePicker onPick={handlePick} onClose={() => setPicking(false)} />}
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
+      <ToastHost />
     </div>
   )
 }

@@ -3,14 +3,23 @@
 // never runs its own engine. Output (stdout/stderr/plots) renders inline and is
 // persisted with the note so results survive a reload.
 
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
+import Editor from '@monaco-editor/react'
 import {
   Play, Loader2, Copy, Check, Download, ExternalLink, ChevronDown, ChevronRight,
   CircleCheck, CircleX,
 } from 'lucide-react'
 import { readCompilerDraft } from '../../lib/notebook/notebookStore.js'
+import { toastSuccess, toastError } from './ui/toast.js'
+
+// Rough editor height: grow with the code, clamped so a long script scrolls
+// internally instead of pushing the whole note down.
+function editorHeight(code) {
+  const lines = (code || '').split('\n').length
+  return Math.min(520, Math.max(140, lines * 20 + 24))
+}
 
 const FRAMEWORKS = [
   { id: 'qiskit', label: 'Qiskit' },
@@ -28,7 +37,7 @@ export default function CodeBlock({ block, onChange }) {
   const [copied, setCopied] = useState(false)
   const [fwOpen, setFwOpen] = useState(false)
   const [outputCollapsed, setOutputCollapsed] = useState(false)
-  const taRef = useRef(null)
+  const runRef = useRef(null)
   const result = block.lastResult
 
   const run = useCallback(async () => {
@@ -57,6 +66,15 @@ export default function CodeBlock({ block, onChange }) {
     }
   }, [block.code, running, onChange])
 
+  // Keep a stable ref so the Monaco Ctrl+Enter command always runs the latest.
+  useEffect(() => {
+    runRef.current = run
+  }, [run])
+
+  function handleEditorMount(editor, monaco) {
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current?.())
+  }
+
   function importFromCompiler() {
     const draft = readCompilerDraft()
     if (!draft || !draft.code) {
@@ -80,32 +98,14 @@ export default function CodeBlock({ block, onChange }) {
   }
 
   function copy() {
-    navigator.clipboard.writeText(block.code)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1600)
-  }
-
-  function handleCodeChange(e) {
-    onChange({ code: e.target.value })
-  }
-
-  // Tab inserts 4 spaces instead of moving focus.
-  function handleKeyDown(e) {
-    if (e.key === 'Tab') {
-      e.preventDefault()
-      const el = e.target
-      const start = el.selectionStart
-      const end = el.selectionEnd
-      const next = block.code.slice(0, start) + '    ' + block.code.slice(end)
-      onChange({ code: next })
-      requestAnimationFrame(() => {
-        el.selectionStart = el.selectionEnd = start + 4
-      })
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      e.preventDefault()
-      run()
-    }
+    navigator.clipboard.writeText(block.code).then(
+      () => {
+        setCopied(true)
+        toastSuccess('Code copied to clipboard')
+        setTimeout(() => setCopied(false), 1600)
+      },
+      () => toastError("Couldn't copy — clipboard blocked"),
+    )
   }
 
   const fwLabel = FRAMEWORKS.find((f) => f.id === block.framework)?.label || 'Qiskit'
@@ -153,16 +153,31 @@ export default function CodeBlock({ block, onChange }) {
         </button>
       </div>
 
-      <textarea
-        ref={taRef}
-        className="nb-code-editor"
-        value={block.code}
-        onChange={handleCodeChange}
-        onKeyDown={handleKeyDown}
-        spellCheck="false"
-        placeholder="# Write quantum code here — Ctrl+Enter to run"
-        rows={Math.min(24, Math.max(4, block.code.split('\n').length + 1))}
-      />
+      <div className="nb-code-editor-monaco" style={{ height: editorHeight(block.code) }}>
+        <Editor
+          height="100%"
+          defaultLanguage="python"
+          language="python"
+          value={block.code}
+          onChange={(val) => onChange({ code: val || '' })}
+          onMount={handleEditorMount}
+          theme="vs-dark"
+          loading={<div className="nb-block-loading">Loading editor…</div>}
+          options={{
+            fontSize: 13.5,
+            fontFamily: "'JetBrains Mono', Consolas, monospace",
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            padding: { top: 12, bottom: 12 },
+            lineNumbersMinChars: 3,
+            renderLineHighlight: 'line',
+            tabSize: 4,
+            wordWrap: 'on',
+            automaticLayout: true,
+            scrollbar: { alwaysConsumeMouseWheel: false },
+          }}
+        />
+      </div>
 
       {result && (
         <div className={`nb-code-output${result.status === 'error' ? ' is-error' : ''}`}>

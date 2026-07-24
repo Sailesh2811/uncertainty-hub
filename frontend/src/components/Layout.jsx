@@ -31,7 +31,9 @@ export default function Layout() {
   const navigate = useNavigate()
 
   // The lesson sidebar belongs to the learning surfaces only. Note that '/' is
-  // the overview, not the lesson index — the index is at '/learn'.
+  // the overview, not the lesson index — the index is at '/learn'. The single
+  // note editor keeps the sidebar too, so it stays consistent with the rest of
+  // the app instead of dropping the user onto a bare full-screen page.
   const isLearningPage =
     location.pathname === '/learn' ||
     location.pathname.startsWith('/lesson/') ||
@@ -39,15 +41,10 @@ export default function Layout() {
     location.pathname.startsWith('/sandbox') ||
     location.pathname.startsWith('/notebook')
 
-  // The single-note editor is a distraction-free, full-width writing surface:
-  // no sidebar, so the document uses the whole screen.
-  const isNoteEditor = /^\/notebook\/[^/]+/.test(location.pathname)
-  const showSidebar = isLearningPage && !isNoteEditor
+  const showSidebar = isLearningPage
 
-  // Ambient quantum-motif backdrop on every page — except the distraction-free
-  // note editor. Spans the full content width, so it also fills the wide edge
-  // gutters that centered page content leaves blank.
-  const showAmbient = !isNoteEditor
+  // Ambient quantum-motif backdrop on every page.
+  const showAmbient = true
 
   // Check for Supabase session on mount (handles Google OAuth redirect)
   useEffect(() => {

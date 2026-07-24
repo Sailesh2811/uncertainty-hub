@@ -51,25 +51,63 @@ function normalizeNote(note) {
   }
 }
 
+// Parsing + normalizing every note on each read is wasteful when the notebook
+// re-reads on every keystroke (search, backlinks). Cache the parsed result keyed
+// by the raw JSON string, so an unchanged store — including one changed in
+// another tab — is only ever parsed once.
+let _cacheRaw = null
+let _cacheVal = null
+
 function readStore() {
+  let raw
   try {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY)) || {}
-    return Object.fromEntries(
-      Object.entries(raw)
+    raw = localStorage.getItem(STORE_KEY) || '{}'
+  } catch {
+    return {}
+  }
+  if (raw === _cacheRaw && _cacheVal) return _cacheVal
+  try {
+    const parsed = JSON.parse(raw) || {}
+    const value = Object.fromEntries(
+      Object.entries(parsed)
         .map(([id, note]) => [id, normalizeNote(note)])
         .filter(([, note]) => Boolean(note)),
     )
+    _cacheRaw = raw
+    _cacheVal = value
+    return value
   } catch {
     return {}
   }
 }
 
+// Returns true on success, false if the write was rejected (quota exceeded or
+// storage disabled) so callers can surface a real "couldn't save" state instead
+// of silently losing data.
 function writeStore(obj) {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(obj))
+    const raw = JSON.stringify(obj)
+    localStorage.setItem(STORE_KEY, raw)
+    _cacheRaw = raw
+    _cacheVal = obj
+    return true
   } catch {
-    /* quota / disabled */
+    _cacheRaw = null // force a fresh read next time
+    return false
   }
+}
+
+// Rough localStorage footprint for the notebook, in bytes, plus a usage ratio
+// against the ~5 MB budget most browsers enforce. Used to warn before saves fail.
+const STORAGE_BUDGET_BYTES = 5 * 1024 * 1024
+export function getStorageInfo() {
+  let used = 0
+  try {
+    used = (localStorage.getItem(STORE_KEY) || '').length * 2 // UTF-16 code units
+  } catch {
+    /* ignore */
+  }
+  return { usedBytes: used, budgetBytes: STORAGE_BUDGET_BYTES, ratio: used / STORAGE_BUDGET_BYTES }
 }
 
 // Pinned first, then newest first.
@@ -104,21 +142,21 @@ export function createNote({
     createdAt: now,
     updatedAt: now,
   }
-  const store = readStore()
-  store[note.id] = note
+  const store = { ...readStore(), [note.id]: note }
   writeStore(store)
   return note
 }
 
-// Patch is shallow-merged; `updatedAt` is always refreshed.
+// Patch is shallow-merged; `updatedAt` is always refreshed. Returns the saved
+// note, or `null` if it doesn't exist OR the write was rejected (e.g. storage
+// full) — callers that autosave should treat `null` as "save failed".
 export function updateNote(id, patch) {
   const store = readStore()
   const existing = store[id]
   if (!existing) return null
   const next = normalizeNote({ ...existing, ...patch, id, updatedAt: Date.now() })
-  store[id] = next
-  writeStore(store)
-  return next
+  const ok = writeStore({ ...store, [id]: next })
+  return ok ? next : null
 }
 
 export function duplicateNote(id) {
@@ -140,9 +178,40 @@ export function duplicateNote(id) {
 }
 
 export function deleteNote(id) {
-  const store = readStore()
-  delete store[id]
-  writeStore(store)
+  // Don't mutate the object readStore() may be caching — clone without `id`.
+  const { [id]: _removed, ...rest } = readStore()
+  return writeStore(rest)
+}
+
+// ── backup / restore ──────────────────────────────────────────────────────────
+// Notes live only in this browser's localStorage, so an explicit export is the
+// user's safety net against a cleared cache or a full-storage silent failure.
+export function exportAllNotes() {
+  return {
+    format: 'qcb.notebook.export@1',
+    exportedAt: new Date().toISOString(),
+    notes: Object.values(readStore()),
+  }
+}
+
+// Import notes from a previously exported bundle. `mode: 'merge'` keeps existing
+// notes (new ids for collisions); `mode: 'replace'` swaps the whole store.
+// Returns { imported, ok }.
+export function importNotes(payload, { mode = 'merge' } = {}) {
+  const incoming = Array.isArray(payload) ? payload : payload?.notes
+  if (!Array.isArray(incoming)) return { imported: 0, ok: false }
+
+  const clean = incoming.map(normalizeNote).filter(Boolean)
+  const base = mode === 'replace' ? {} : readStore()
+  const next = { ...base }
+  let imported = 0
+  for (const note of clean) {
+    const id = mode === 'merge' && next[note.id] ? newId('note') : note.id
+    next[id] = { ...note, id }
+    imported += 1
+  }
+  const ok = writeStore(next)
+  return { imported: ok ? imported : 0, ok }
 }
 
 // ── search, folders & tags ───────────────────────────────────────────────────

@@ -1,10 +1,9 @@
 // Slash-menu item definitions. No JSX here (this is a .js module) — icons are
 // stored as lucide component references and rendered by SuggestionList.
 //
-// Items are of two kinds:
-//   • in-block  → run a TipTap command inside the current text block
-//   • outer     → bubble up to NotebookNote to insert a new code/circuit block
-// The Image item opens a file picker wired in TextBlock.
+// Items run a TipTap command inside the single note document: prose commands,
+// or inserting a runnable-code / circuit atom node at the cursor. The Image item
+// opens a file picker wired in NoteDocument.
 
 import {
   Type, Heading1, Heading2, Heading3, TextQuote, Minus, List, ListOrdered,
@@ -13,7 +12,7 @@ import {
 import { FORMULA_TEMPLATES } from '../editorActions.js'
 
 // Each entry: { key, title, subtitle, Icon, keywords, run({ editor, range }) }
-export function buildSlashItems({ onInsertOuter, onPickImage }) {
+export function buildSlashItems({ onPickImage, onInsertEquation }) {
   const inline = (fn) => ({ editor, range }) => fn(editor.chain().focus().deleteRange(range)).run()
 
   const items = [
@@ -63,9 +62,12 @@ export function buildSlashItems({ onInsertOuter, onPickImage }) {
       run: inline((c) => c.toggleTaskList()),
     },
     {
-      key: 'equation', title: 'Equation', subtitle: 'Block KaTeX', Icon: Sigma,
+      key: 'equation', title: 'Equation', subtitle: 'Write a formula with live preview', Icon: Sigma,
       keywords: 'equation math formula latex katex block',
-      run: inline((c) => c.insertBlockMath({ latex: 'E = mc^2' })),
+      run: ({ editor, range }) => {
+        editor.chain().focus().deleteRange(range).run()
+        onInsertEquation?.()
+      },
     },
     {
       key: 'callout', title: 'Callout', subtitle: 'Note / tip / warning card', Icon: Info,
@@ -75,18 +77,14 @@ export function buildSlashItems({ onInsertOuter, onPickImage }) {
     {
       key: 'code', title: 'Code block', subtitle: 'Runnable quantum code', Icon: Code2,
       keywords: 'code qiskit python run execute',
-      run: ({ editor, range }) => {
-        editor.chain().focus().deleteRange(range).run()
-        onInsertOuter?.('code')
-      },
+      run: ({ editor, range }) =>
+        editor.chain().focus().deleteRange(range).insertContent({ type: 'runnableCode' }).run(),
     },
     {
       key: 'circuit', title: 'Circuit', subtitle: 'Embed a saved circuit', Icon: Cpu,
       keywords: 'circuit quantum composer gates',
-      run: ({ editor, range }) => {
-        editor.chain().focus().deleteRange(range).run()
-        onInsertOuter?.('circuit')
-      },
+      run: ({ editor, range }) =>
+        editor.chain().focus().deleteRange(range).insertContent({ type: 'circuitNode' }).run(),
     },
     {
       key: 'image', title: 'Image', subtitle: 'Insert from your device', Icon: ImageIcon,

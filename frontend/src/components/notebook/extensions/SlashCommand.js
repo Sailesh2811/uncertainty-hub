@@ -14,16 +14,16 @@ export const SlashCommand = Extension.create({
 
   addOptions() {
     return {
-      onInsertOuter: null,
       onPickImage: null,
+      onInsertEquation: null,
     }
   },
 
   addProseMirrorPlugins() {
     const options = this.options
     const items = buildSlashItems({
-      onInsertOuter: (type) => options.onInsertOuter?.(type),
       onPickImage: () => options.onPickImage?.(),
+      onInsertEquation: () => options.onInsertEquation?.(),
     })
 
     return [
