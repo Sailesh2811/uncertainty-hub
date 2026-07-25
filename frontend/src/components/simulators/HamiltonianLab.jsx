@@ -60,8 +60,6 @@ export default function HamiltonianLab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
-        <h3 className="section-title">Hamiltonian Time Evolution</h3>
         <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           A qubit starting in |0⟩ evolves under H = X + Z. Slide time t to watch the state precess on the
           Bloch sphere, and change the number of Trotter steps to see how the digital approximation
@@ -90,7 +88,11 @@ export default function HamiltonianLab() {
 
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 14 }}>Exact state on the Bloch sphere</p>
-        <div className="grid gap-4 lg:grid-cols-2">
+        {/* auto-fit rather than lg:grid-cols-2 — that breakpoint keys off the
+            viewport, but this lab renders inside the lesson's right rail, which
+            is under 500px on a 1512px screen. The wide-window case therefore
+            forced two columns into a container half that size. */}
+        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
           <BlochSphere state={blochState} sourceLabel="|ψ(t)⟩" stateLabel="|ψ(t)⟩" showDetails={false} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div className="value-card" style={{ textAlign: 'center' }}>

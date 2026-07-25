@@ -28,8 +28,6 @@ export default function PhaseEstimationLab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
-        <h3 className="section-title">Quantum Phase Estimation</h3>
         <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           Set the true eigenphase φ and the number of counting qubits, then read the measurement
           distribution. The register collapses to the best n-bit estimate of φ — and adding qubits

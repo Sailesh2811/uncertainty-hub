@@ -57,8 +57,6 @@ export default function VqeLab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
-        <h3 className="section-title">VQE Energy Minimization</h3>
         <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           Tune the ansatz angle θ to minimize the energy ⟨ψ(θ)|H|ψ(θ)⟩ of the Hamiltonian
           H = Z + 0.6·X, or let the classical optimizer descend to the ground state for you.

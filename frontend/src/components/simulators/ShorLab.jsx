@@ -51,8 +51,6 @@ export default function ShorLab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
-        <h3 className="section-title">Shor's Period Finding</h3>
         <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           Pick a number N to factor and a base a. The function f(x) = aˣ mod N is periodic — the quantum
           subroutine finds its period r, and a little classical number theory turns r into the factors of N.

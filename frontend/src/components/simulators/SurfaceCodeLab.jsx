@@ -37,8 +37,6 @@ export default function SurfaceCodeLab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
-        <h3 className="section-title">Surface-Code Syndrome Detector</h3>
         <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           Click data qubits to inject X errors. Each plaquette stabilizer measures the parity of its four
           neighbours and lights up when that parity is odd. Notice how a single error always lights the

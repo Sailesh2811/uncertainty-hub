@@ -26,8 +26,14 @@ function TrackSection({
   isCollapsed
 }) {
   const TrackIcon = track.icon
-  const completedCount = track.lessons.filter((l) => visited.has(l.id)).length
-  const total = track.lessons.length
+  // Count only the lessons this visitor can actually open. Progress lives in
+  // localStorage and survives signing out, so counting the whole track showed
+  // "Beginner 5/5" beside two padlocked lessons — a completion claim for
+  // lessons the visitor cannot reach. Both halves are clamped, so the ratio
+  // always describes the same set of lessons the list below is showing.
+  const reachable = track.lessons.filter((l) => user || isLessonFree(l.id))
+  const completedCount = reachable.filter((l) => visited.has(l.id)).length
+  const total = reachable.length
 
   if (isCollapsed) {
     return (
