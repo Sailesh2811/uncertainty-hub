@@ -388,11 +388,26 @@ function Part({ level, index }) {
       </header>
 
       <div className="practicals-part-intro">
-        <p className="practicals-scope">{level.scope}</p>
-        <p className="practicals-assumes">
-          <span>Assumes</span>
-          {level.assumes}
-        </p>
+        <div className="practicals-intro-main">
+          <p className="practicals-scope">{level.scope}</p>
+          <p className="practicals-assumes">
+            <span>Assumes</span>
+            {level.assumes}
+          </p>
+        </div>
+        <aside className="practicals-intro-index" aria-label={`Topics in ${level.label}`}>
+          <p className="practicals-index-cap">In this level</p>
+          <ol className="practicals-index-list">
+            {level.projects.map((project, i) => (
+              <li key={project.slug}>
+                <span className="practicals-index-num">
+                  {level.level}.{String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="practicals-index-tag">{project.tag}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
       </div>
 
       <ol className="practicals-grid">
@@ -441,15 +456,29 @@ export default function Projects() {
 
       {/* ── How to work through them ── */}
       <Motion.section className="practicals-colophon" {...reveal}>
-        <h2>Working through them</h2>
-        <p>
-          Finish three practicals in a level before moving up, and keep a short
-          write-up of each: what you built, what you measured, and where your
-          number sat relative to the paper's. The gap is usually the
-          interesting part. Where a practical maps onto something from your own
-          field — your data, your molecules, your network — run it on that
-          instead of the toy instance.
-        </p>
+        <div className="practicals-colophon-main">
+          <h2>Working through them</h2>
+          <p>
+            Finish three practicals in a level before moving up, and keep a short
+            write-up of each: what you built, what you measured, and where your
+            number sat relative to the paper's. The gap is usually the
+            interesting part. Where a practical maps onto something from your own
+            field — your data, your molecules, your network — run it on that
+            instead of the toy instance.
+          </p>
+        </div>
+        <aside className="practicals-colophon-aside" aria-label="The four levels">
+          <p className="practicals-index-cap">The path</p>
+          <ol className="practicals-ladder">
+            {LEVELS.map((l) => (
+              <li key={l.key} style={{ '--_part-color': l.color }}>
+                <span className="practicals-ladder-num">{l.level}</span>
+                <span className="practicals-ladder-label">{l.label}</span>
+                <span className="practicals-ladder-count">{l.projects.length}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
       </Motion.section>
     </div>
   )
