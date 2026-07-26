@@ -32,7 +32,7 @@
 /* ── Masthead ─────────────────────────────────────────────── */
 
 .practicals-masthead {
-  padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+  padding: clamp(1.75rem, 4vw, 3.25rem) 0 clamp(1.5rem, 3vw, 2.25rem);
   border-bottom: 1px solid var(--pr-hair-strong);
 }
 
@@ -135,9 +135,12 @@
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  padding: 0.7rem 1.25rem;
+  padding: 0.95rem 1.35rem;
   border-bottom: 1px solid var(--pr-hair-strong);
-  background: var(--bg-secondary);
+  /* a hairline of the track colour along the top edge makes each level bar
+     read as a section divider without introducing any new colour */
+  border-top: 2px solid color-mix(in srgb, var(--_part-color, var(--accent)) 55%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--_part-color, var(--accent)) 5%, var(--bg-secondary)), var(--bg-secondary));
 }
 
 .practicals-part-number,
@@ -170,15 +173,21 @@
 
 .practicals-part-title {
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   margin: 0;
 }
 
 .practicals-part-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(210px, 24vw, 290px);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
   padding: clamp(1.35rem, 3vw, 1.9rem) clamp(1.35rem, 3vw, 2rem) 0;
 }
+
+.practicals-intro-main { min-width: 0; }
 
 .practicals-scope {
   font-family: var(--font-serif);
@@ -187,6 +196,52 @@
   color: var(--text-secondary);
   max-width: var(--measure);
   margin: 0 0 0.9rem;
+}
+
+/* Right-hand "In this level" index — fills what used to be dead space with a
+   scannable table of contents built from each practical's tag. */
+.practicals-intro-index {
+  padding-left: clamp(1rem, 2vw, 1.6rem);
+  border-left: 1px solid var(--pr-hair-strong);
+}
+
+.practicals-index-cap {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.practicals-index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.practicals-index-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.practicals-index-num {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--_part-color, var(--accent)) 85%, var(--text-muted));
+}
+
+.practicals-index-tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
 }
 
 .practicals-assumes {
@@ -241,9 +296,11 @@
 }
 
 .practical-card:hover {
-  border-color: color-mix(in srgb, var(--_part-color, var(--accent)) 45%, transparent);
+  border-color: color-mix(in srgb, var(--_part-color, var(--accent)) 55%, transparent);
   background: var(--surface-soft);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md),
+    0 0 0 1px color-mix(in srgb, var(--_part-color, var(--accent)) 22%, transparent);
 }
 
 .practical-card:focus-visible {
@@ -266,11 +323,11 @@
   flex-shrink: 0;
 }
 
-.practical-topic { color: var(--text-muted); }
+.practical-topic { color: var(--text-secondary); }
 
 .practical-title {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 500;
   line-height: var(--leading-snug);
   letter-spacing: -0.01em;
@@ -311,10 +368,16 @@
 /* ── Colophon ─────────────────────────────────────────────── */
 
 .practicals-colophon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(210px, 24vw, 290px);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
   margin-top: clamp(3rem, 6vw, 5rem);
   padding-top: clamp(2rem, 4vw, 3rem);
   border-top: 1px solid var(--pr-hair-strong);
 }
+
+.practicals-colophon-main { min-width: 0; }
 
 .practicals-colophon h2 {
   font-family: var(--font-display);
@@ -330,6 +393,74 @@
   color: var(--text-secondary);
   max-width: var(--measure);
   margin: 0;
+}
+
+/* Right-hand "The path" ladder — the four levels with their counts. */
+.practicals-colophon-aside {
+  padding-left: clamp(1rem, 2vw, 1.6rem);
+  border-left: 1px solid var(--pr-hair-strong);
+}
+
+.practicals-ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.practicals-ladder li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.practicals-ladder-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--_part-color, var(--accent));
+  background: color-mix(in srgb, var(--_part-color, var(--accent)) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--_part-color, var(--accent)) 28%, transparent);
+}
+
+.practicals-ladder-label {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.practicals-ladder-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* Stack the two-column intro / footer on narrower screens. */
+@media (max-width: 860px) {
+  .practicals-part-intro,
+  .practicals-colophon {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+  .practicals-intro-index,
+  .practicals-colophon-aside {
+    padding-left: 0;
+    border-left: none;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--pr-hair-strong);
+  }
 }
 
 /* ── Not-found fallback (shared with ProjectWorkspace) ────── */

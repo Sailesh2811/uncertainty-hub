@@ -8439,6 +8439,365 @@ h6,
   border-top: 1px solid color-mix(in srgb, var(--_level-color) 30%, var(--border));
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   Workspace — resizable learning IDE (drag divider + brief section tabs)
+   (UI-only; reuses existing tokens, no new colours)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Three real columns, all always visible: brief · divider · workbench.
+   Brief width is driven by --pw-brief-w (set inline from React state); the
+   minmax floors stop either panel from being dragged into uselessness. */
+.pw-split {
+  grid-template-columns:
+    minmax(280px, var(--pw-brief-w, 44%))
+    10px
+    minmax(360px, 1fr);
+}
+
+/* ── Draggable divider ── */
+.pw-divider {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--pw-hair-strong);
+  border-right: 1px solid var(--pw-hair-strong);
+  touch-action: none;
+  transition: background 0.16s ease;
+}
+
+.pw-divider::before {
+  /* a hairline that lights up on hover, so the seam reads as a handle */
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: transparent;
+  transition: background 0.16s ease;
+}
+
+.pw-divider:hover,
+.pw-divider:active {
+  background: color-mix(in srgb, var(--_level-color) 8%, var(--bg-secondary));
+}
+
+.pw-divider:hover::before,
+.pw-divider:active::before {
+  background: color-mix(in srgb, var(--_level-color) 55%, transparent);
+}
+
+.pw-divider-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 34px;
+  border-radius: 5px;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--pw-hair-strong);
+  transition: color 0.16s ease, border-color 0.16s ease;
+  z-index: 1;
+}
+
+.pw-divider:hover .pw-divider-grip {
+  color: var(--_level-color);
+  border-color: color-mix(in srgb, var(--_level-color) 45%, var(--pw-hair-strong));
+}
+
+/* ── Brief becomes a fixed-frame column: pinned header + tabs, scrolling body.
+   Padding moves onto the inner parts so the header and tab strip sit flush. ── */
+.pw-brief {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.pw-brief-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--space-lg) clamp(1.35rem, 2.4vw, 2rem) var(--space-md);
+  border-bottom: 1px solid var(--pw-hair);
+}
+
+.pw-brief-header .pw-summary {
+  /* the summary can breathe to the panel width rather than a narrow measure */
+  max-width: none;
+}
+
+.pw-brief-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+/* Always-visible objectives progress */
+.pw-progress-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.pw-progress-inline-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.pw-progress-inline-track {
+  display: block;
+  width: 108px;
+  max-width: 30vw;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--pw-hair-strong);
+  overflow: hidden;
+}
+
+.pw-progress-inline-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--_level-color);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--_level-color) 55%, transparent);
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pw-progress-inline-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--_level-color);
+}
+
+/* Resize preset segmented control */
+.pw-presets {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--pw-hair-strong);
+  background: var(--bg-card);
+}
+
+.pw-preset {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.pw-preset:hover { color: var(--text-primary); }
+
+.pw-preset.is-active {
+  color: var(--_level-color);
+  background: color-mix(in srgb, var(--_level-color) 12%, transparent);
+}
+
+.pw-preset:focus-visible {
+  outline: 2px solid var(--_level-color);
+  outline-offset: 1px;
+}
+
+/* ── Brief section tabs (LeetCode-style Description / Editorial switcher) ── */
+.pw-brief-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 clamp(1.35rem, 2.4vw, 2rem);
+  border-bottom: 1px solid var(--pw-hair-strong);
+  background: var(--bg-secondary);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pw-brief-tabs::-webkit-scrollbar { display: none; }
+
+.pw-brief-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 12px;
+  border: none;
+  background: transparent;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.pw-brief-tab:hover { color: var(--text-primary); }
+
+.pw-brief-tab.is-active { color: var(--_level-color); }
+
+.pw-brief-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--_level-color);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--_level-color) 70%, transparent);
+}
+
+.pw-brief-tab-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--_level-color);
+  background: color-mix(in srgb, var(--_level-color) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--_level-color) 22%, transparent);
+}
+
+.pw-brief-tab.is-active .pw-brief-tab-badge {
+  background: color-mix(in srgb, var(--_level-color) 18%, transparent);
+}
+
+/* ── Brief body: the one scroll region ── */
+.pw-brief-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-lg) clamp(1.35rem, 2.4vw, 2rem) var(--space-2xl);
+}
+
+.pw-section { max-width: 46rem; }
+
+.pw-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.pw-section-title > svg {
+  color: var(--_level-color);
+  flex-shrink: 0;
+}
+
+.pw-section-title .pw-progress {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--_level-color);
+  padding: 2px 8px;
+  border-radius: var(--pw-radius);
+  background: color-mix(in srgb, var(--_level-color) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--_level-color) 22%, transparent);
+}
+
+.pw-expected .pw-step-body {
+  max-width: none;
+  padding: 13px 15px;
+  border-radius: var(--pw-radius);
+  background: color-mix(in srgb, var(--_level-color) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--_level-color) 18%, var(--pw-hair-strong));
+}
+
+/* ── Responsive: stack, and stand the divider down ── */
+@media (max-width: 900px) {
+  .pw-divider { display: none; }
+  .pw-brief {
+    overflow: visible;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .pw-brief-body { overflow: visible; }
+  /* section tabs already keep the brief compact on mobile */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-progress-inline-fill { transition: none; }
+}
+
+/* ── Research workspace: reuse the shared resizable shell, minus the objectives
+   progress (research has none) — so presets sit on the right, and each section
+   sits cleanly in the scrolling body without the multi-entry spine. ── */
+.rw-brief .pw-brief-meta { justify-content: flex-end; }
+
+.rw-brief .pw-brief-body .rw-section {
+  padding-top: 4px;
+  padding-bottom: var(--space-md);
+}
+
+/* Researcher only: the intro header is tall, so instead of pinning it and
+   trapping section content in a short scroll box at the bottom, the whole
+   theory column scrolls. The section tabs stay sticky so you can still switch
+   sections while reading, and each switch lands on the section content. */
+.pw-brief.rw-brief {
+  overflow-y: auto;
+  position: relative;
+}
+
+.rw-brief .pw-brief-body {
+  flex: initial;
+  overflow: visible;
+}
+
+.rw-brief .pw-brief-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--bg-secondary);
+}
+
+/* The overview and concept tags now live in a default "Overview" tab instead of
+   the pinned header, so the always-visible top stays compact. */
+.rw-section-overview .rw-overview-concepts {
+  margin-top: var(--space-md);
+}
+
+.rw-brief .pw-brief-header {
+  gap: 10px;
+  padding-top: var(--space-md);
+  padding-bottom: var(--space-sm);
+}
+
+
 /* ===== Guided code track — a build station ===== */
 .gct {
   display: flex;
