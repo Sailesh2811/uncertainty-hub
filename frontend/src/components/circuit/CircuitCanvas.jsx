@@ -26,11 +26,15 @@ function previewWires(active, row, numQubits) {
   return shifted
 }
 
-// Layout constants (spec §3.1) — roomy, never congested.
-const ROW_H = 64
-const COL_W = 76
-const GUTTER = 132
-const PAD = 28
+// Layout constants — a ruled score, roomy enough that a gate never collides
+// with its neighbour or its angle caption.
+const ROW_H = 58
+const COL_W = 62
+const GUTTER = 112
+// Top pad clears the step ruler *and* the remove control that hangs above a
+// gate sitting on wire 0.
+const PAD = 34
+const NODE = 38
 
 const rowY = r => PAD + r * ROW_H + ROW_H / 2
 const colX = c => GUTTER + c * COL_W + COL_W / 2
@@ -38,9 +42,10 @@ const colX = c => GUTTER + c * COL_W + COL_W / 2
 // A single rendered node inside a gate (target box, control dot, swap ×, etc.)
 function GateNode({ gate, row, selected, onSelect }) {
   const def = GATE_DEFS[gate.type]
-  const color = gateColor(gate.type)
+  const accent = gateColor(gate.type).accent
   const isControl = (gate.controls || []).includes(row)
   const isTarget = (gate.targets || []).includes(row)
+  const sel = selected ? ' is-selected' : ''
 
   const common = {
     onClick: e => {
@@ -52,62 +57,42 @@ function GateNode({ gate, row, selected, onSelect }) {
     // threshold moves the gate. touchAction:none stops the page scrolling.
     onPointerDown: e => {
       e.stopPropagation()
-      armDrag({ kind: 'move', gate, grabRow: row, glyph: def.glyph, boxClass: color.box }, e)
+      armDrag({ kind: 'move', gate, grabRow: row, glyph: def.glyph, accent }, e)
     },
-    style: { pointerEvents: 'auto', touchAction: 'none' },
+    style: { pointerEvents: 'auto', '--_g': accent },
   }
-  // Selection is a bright neutral rather than a hue: gates are already cyan, so
-  // a cyan ring would disappear, and pink here would compete with real errors.
-  const ring = selected ? 'ring-2 ring-slate-100/90 ring-offset-1 ring-offset-[var(--surface-canvas)]' : ''
 
-  if (isControl) {
-    return (
-      <div {...common} className="cursor-grab active:cursor-grabbing">
-        <div className={`w-4 h-4 rounded-full ring-2 ring-[var(--surface-canvas)] ${color.dot} ${ring}`} />
-      </div>
-    )
+  // Control wire, and CZ's target, are both the same solid dot.
+  if (isControl || (isTarget && gate.type === 'CZ')) {
+    return <div {...common} className={`cs-dot${sel}`} />
   }
 
   if (isTarget && (gate.type === 'CX' || gate.type === 'CCX')) {
-    // Crosshair ⊕ target
-    return (
-      <div {...common} className={`relative w-10 h-10 rounded-full border-2 bg-[var(--surface-canvas)] flex items-center justify-center cursor-grab active:cursor-grabbing ${color.stroke} ${ring}`}>
-        <span className={`absolute left-1.5 right-1.5 h-[2px] rounded-full ${color.dot}`} />
-        <span className={`absolute top-1.5 bottom-1.5 w-[2px] rounded-full ${color.dot}`} />
-      </div>
-    )
-  }
-
-  if (isTarget && gate.type === 'CZ') {
-    return (
-      <div {...common} className="cursor-grab active:cursor-grabbing">
-        <div className={`w-4 h-4 rounded-full ring-2 ring-[var(--surface-canvas)] ${color.dot} ${ring}`} />
-      </div>
-    )
+    return <div {...common} className={`cs-crosshair${sel}`} />
   }
 
   if (isTarget && gate.type === 'SWAP') {
     return (
-      <div {...common} className="cursor-grab active:cursor-grabbing">
-        <span className={`font-black text-2xl leading-none select-none ${color.box.split(' ').find(x => x.startsWith('text-'))} ${ring ? 'drop-shadow-[0_0_6px_rgba(226,232,240,0.8)]' : ''}`}>×</span>
+      <div
+        {...common}
+        className={`cs-node${sel}`}
+        style={{ ...common.style, width: 26, height: 26, background: 'transparent', border: 'none', fontSize: 20 }}
+      >
+        ×
       </div>
     )
   }
 
-  // Single-qubit, rotation, CY, MEASURE → square box
+  // Single-qubit, rotation, CY, MEASURE → a labelled box carrying its symbol.
   const angle = def.param ? `${Math.round((gate.params?.[0] / Math.PI) * 100) / 100}π` : null
   return (
     <div
       {...common}
-      className={`relative flex items-center justify-center rounded-lg border-2 shadow-md cursor-grab active:cursor-grabbing transition-transform hover:scale-105 ${color.box} ${ring}`}
-      style={{ width: 50, height: 50, pointerEvents: 'auto' }}
+      className={`cs-node${sel}`}
+      style={{ ...common.style, position: 'relative', width: NODE, height: NODE, fontSize: def.glyph.length > 1 ? 12 : 15 }}
     >
-      <span className="font-mono font-black text-[18px] leading-none">{def.glyph}</span>
-      {angle && (
-        <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 font-mono text-[8px] px-1 py-px rounded bg-[var(--surface-canvas)] border border-white/15 text-zinc-300 leading-none whitespace-nowrap">
-          {angle}
-        </span>
-      )}
+      {def.glyph}
+      {angle && <span className="cs-angle">{angle}</span>}
     </div>
   )
 }
@@ -127,7 +112,7 @@ export default function CircuitCanvas({
   // Shared pointer-drag state (works for mouse + touch). { active, x, y, target }
   const drag = useSyncExternalStore(subscribe, getSnapshot)
 
-  const width = GUTTER + cols * COL_W
+  const width = GUTTER + cols * COL_W + 16
   const height = PAD * 2 + numQubits * ROW_H
 
   // Tell the drag bus how a completed drop should mutate the circuit.
@@ -147,7 +132,7 @@ export default function CircuitCanvas({
       : null
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-[var(--surface-canvas)] p-2">
+    <div className="cs-canvas-scroll">
       <div
         className="relative"
         style={{ width, height, minWidth: width }}
@@ -157,23 +142,23 @@ export default function CircuitCanvas({
         {Array.from({ length: numQubits }).map((_, r) => (
           <div
             key={`wire-${r}`}
-            className="absolute bg-border/40"
-            style={{ left: GUTTER - 8, right: 8, top: rowY(r), height: 1 }}
+            className="absolute"
+            style={{ left: GUTTER - 12, right: 8, top: rowY(r), height: 1, background: 'var(--cs-hair-strong)' }}
           />
         ))}
 
-        {/* ── Left gutter: labels + init pills ── */}
+        {/* ── Left gutter: wire index + initial state ── */}
         {Array.from({ length: numQubits }).map((_, r) => (
           <div
             key={`gutter-${r}`}
             className="absolute flex items-center gap-2"
-            style={{ left: 8, top: rowY(r) - 16, width: GUTTER - 16, height: 32 }}
+            style={{ left: 10, top: rowY(r) - 14, width: GUTTER - 22, height: 28 }}
           >
-            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 w-6">q{r}</span>
+            <span className="cs-wire-label" style={{ width: 18 }}>q{r}</span>
             <button
+              className="cs-init"
               onClick={e => { e.stopPropagation(); onCycleInit(r) }}
-              title="Click to cycle initial state"
-              className="font-mono text-sm font-bold px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 text-zinc-100 hover:border-accent/60 hover:text-accent hover:bg-accent/10 transition-colors"
+              title="Click to cycle the initial state of this qubit"
             >
               {circuit.inits[r]}
             </button>
@@ -193,14 +178,15 @@ export default function CircuitCanvas({
                 data-drop-cell=""
                 data-drop-row={r}
                 data-drop-col={col}
-                className="absolute rounded-lg transition-colors"
+                className="absolute transition-colors"
                 style={{
-                  left: colX(col) - COL_W / 2 + 4,
-                  top: rowY(r) - ROW_H / 2 + 4,
-                  width: COL_W - 8,
-                  height: ROW_H - 8,
-                  background: isHover ? 'rgba(45,212,191,0.12)' : 'transparent',
-                  outline: isHover ? '1.5px dashed rgba(45,212,191,0.55)' : 'none',
+                  left: colX(col) - COL_W / 2 + 3,
+                  top: rowY(r) - ROW_H / 2 + 3,
+                  width: COL_W - 6,
+                  height: ROW_H - 6,
+                  borderRadius: 4,
+                  background: isHover ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'transparent',
+                  outline: isHover ? '1px dashed var(--accent)' : 'none',
                   zIndex: drag.active ? 30 : undefined,
                 }}
               />
@@ -208,12 +194,12 @@ export default function CircuitCanvas({
           }),
         )}
 
-        {/* ── Column step labels ── */}
+        {/* ── Step ruler ── */}
         {Array.from({ length: cols }).map((_, col) => (
           <span
             key={`col-${col}`}
-            className="absolute text-[9px] font-bold text-zinc-500 select-none"
-            style={{ left: colX(col) - 14, top: 6, width: 28, textAlign: 'center' }}
+            className="cs-step-label absolute"
+            style={{ left: colX(col) - 14, top: 5, width: 28, textAlign: 'center' }}
           >
             {col + 1}
           </span>
@@ -222,15 +208,11 @@ export default function CircuitCanvas({
         {/* ── Empty state ── */}
         {circuit.gates.length === 0 && (
           <div
-            className="absolute flex flex-col items-center justify-center text-center pointer-events-none"
+            className="absolute flex flex-col items-center justify-center pointer-events-none cs-canvas-empty"
             style={{ left: GUTTER, right: 8, top: PAD, bottom: PAD }}
           >
-            <p className="text-sm font-semibold text-zinc-300">
-              Drag a gate onto a wire to begin building a quantum program.
-            </p>
-            <p className="text-xs text-zinc-500 mt-1">
-              Or load a ready-made circuit from <span className="font-semibold text-zinc-300">Templates</span>.
-            </p>
+            <p style={{ margin: 0 }}>Drag a gate from the palette onto a wire to begin.</p>
+            <p style={{ margin: '4px 0 0', fontSize: '0.85rem' }}>Or load a worked example from Templates.</p>
           </div>
         )}
 
@@ -241,14 +223,14 @@ export default function CircuitCanvas({
           const min = span.min
           const cx = colX(gate.column)
           const selected = gate.id === selectedId
-          const color = gateColor(gate.type)
+          const accent = gateColor(gate.type).accent
           const containerTop = rowY(min) - ROW_H / 2
           const containerHeight = (span.max - min) * ROW_H + ROW_H
 
           return (
             <div
               key={gate.id}
-              className="absolute group"
+              className="absolute cs-gate-wrap"
               style={{ left: cx - COL_W / 2, top: containerTop, width: COL_W, height: containerHeight, pointerEvents: 'none', zIndex: selected ? 8 : 6 }}
             >
               {/* Connector line across the reserved span */}
@@ -256,12 +238,11 @@ export default function CircuitCanvas({
                 <div
                   className="absolute"
                   style={{
-                    left: COL_W / 2 - 1,
+                    left: COL_W / 2 - 0.5,
                     top: ROW_H / 2,
-                    width: 2,
+                    width: 1.5,
                     height: (span.max - min) * ROW_H,
-                    background: color.accent,
-                    opacity: 0.9,
+                    background: accent,
                   }}
                 />
               )}
@@ -282,14 +263,14 @@ export default function CircuitCanvas({
                 </div>
               ))}
 
-              {/* Delete button (hover or selected) */}
+              {/* Delete affordance (hover or selected) */}
               <button
                 onClick={e => { e.stopPropagation(); onDeleteGate(gate.id) }}
-                className={`absolute -top-2 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-danger text-text-inverse flex items-center justify-center shadow-lg ring-2 ring-[var(--surface-canvas)] transition-all hover:scale-110 hover:brightness-110 ${selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
+                className={`cs-gate-remove${selected ? ' is-shown' : ''}`}
                 style={{ pointerEvents: 'auto', zIndex: 10 }}
                 title="Remove gate (Del)"
               >
-                <X size={14} strokeWidth={3} />
+                <X size={11} strokeWidth={2.5} />
               </button>
             </div>
           )
@@ -303,10 +284,16 @@ export default function CircuitCanvas({
           style={{ left: drag.x, top: drag.y, transform: 'translate(-50%, -50%)' }}
         >
           <div
-            className={`flex items-center justify-center rounded-lg border-2 shadow-xl ${drag.active.boxClass || ''}`}
-            style={{ width: 44, height: 44, opacity: 0.92 }}
+            className="cs-node"
+            style={{
+              '--_g': drag.active.accent || 'var(--accent-strong)',
+              width: NODE,
+              height: NODE,
+              opacity: 0.9,
+              fontSize: (drag.active.glyph || '').length > 1 ? 12 : 15,
+            }}
           >
-            <span className="font-mono font-black text-[17px] leading-none">{drag.active.glyph}</span>
+            {drag.active.glyph}
           </div>
         </div>,
         document.body,

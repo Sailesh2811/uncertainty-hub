@@ -147,7 +147,7 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
       {/* Rich hover tooltip */}
       {hover && (
         <div
-          className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-full -mt-2 rounded-lg border border-border bg-[var(--surface-overlay)] shadow-xl px-3 py-2 whitespace-nowrap"
+          className="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-full -mt-2 rounded-[4px] border border-[var(--cs-hair-strong,var(--border))] bg-[var(--surface-overlay)] shadow-xl px-3 py-2 whitespace-nowrap"
           style={{ left: `${(hover.p.x / SIZE) * 100}%`, top: `${(hover.p.y / SIZE) * 100}%` }}
         >
           <div className="font-mono text-sm font-bold text-text-primary mb-1"><MathText value={`|${hover.label}⟩`} /></div>
@@ -162,7 +162,7 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
         </div>
       )}
       </div>
-      <RichMathText as="p" className="text-[11px] text-text-muted mt-2 text-center max-w-[300px]">
+      <RichMathText as="p" className="cs-caption text-center max-w-[320px]">
         Dot <span className="text-text-secondary font-semibold">size</span> = probability,
         {' '}<span className="text-text-secondary font-semibold">color</span> = phase. Top pole |0…0⟩, bottom |1…1⟩. Drag to rotate.
       </RichMathText>

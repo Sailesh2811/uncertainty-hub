@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Copy, Check, Send } from 'lucide-react'
 import { CODEGEN } from '../../lib/quantum/codegen.js'
-import { SECTION } from './sectionStyle.js'
-import { Button, Tabs } from '../ui'
 
 const TABS = [
   { key: 'qiskit', label: 'Qiskit' },
@@ -53,32 +51,37 @@ export default function CodePanel({ circuit, onExport }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Header: language tabs + actions */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Tabs tabs={TABS} value={tab} onChange={setTab} accent={SECTION.export} />
-
-        <div className="flex items-center gap-2">
-          {onExport && tab !== 'qasm' && (
-            <Button size="sm" leftIcon={Send} onClick={() => onExport(code, tab)}>
-              Open in IDE
-            </Button>
-          )}
-
-          <Button size="sm" leftIcon={copied ? Check : Copy} onClick={copy}>
-            {copied ? 'Copied' : 'Copy'}
-          </Button>
+    <>
+      <div className="cs-toolbar">
+        <div className="cs-tabs">
+          {TABS.map(t => (
+            <button
+              key={t.key}
+              className={`cs-tab${t.key === tab ? ' is-active' : ''}`}
+              onClick={() => setTab(t.key)}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
+
+        <span className="cs-toolbar-spacer" />
+
+        {onExport && tab !== 'qasm' && (
+          <button className="cs-btn" onClick={() => onExport(code, tab)}>
+            <Send size={12} /> Open in IDE
+          </button>
+        )}
+
+        <button className="cs-btn" onClick={copy}>
+          {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? 'Copied' : 'Copy'}
+        </button>
       </div>
 
-      {/* Code block (stays dark in both themes for syntax legibility) */}
-      <div className="rounded-xl border border-border overflow-hidden" style={{ background: 'var(--surface-code)' }}>
-        <pre
-          className="font-mono text-[13px] overflow-auto whitespace-pre leading-relaxed max-h-[420px] min-h-[220px] px-5 py-4 m-0"
-          style={{ color: 'var(--surface-code-text)' }}
-          dangerouslySetInnerHTML={{ __html: highlight(code) }}
-        />
+      {/* Code stays on the deep-space floor for syntax legibility. */}
+      <div className="cs-code">
+        <pre dangerouslySetInnerHTML={{ __html: highlight(code) }} />
       </div>
-    </div>
+    </>
   )
 }

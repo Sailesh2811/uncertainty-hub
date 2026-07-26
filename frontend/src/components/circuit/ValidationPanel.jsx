@@ -1,38 +1,34 @@
 import { AlertTriangle, XCircle, Info, CheckCircle2 } from 'lucide-react'
 import { validateCircuit } from '../../lib/quantum/analysis.js'
 
-// Severity escalates through the pink end of the palette; info stays cyan,
-// which is the interface's ordinary "here is something live" colour.
-const STYLES = {
-  error: { icon: XCircle, cls: 'text-pink-300 border-pink-400/40 bg-pink-500/10' },
-  warning: { icon: AlertTriangle, cls: 'text-pink-200 border-pink-300/30 bg-pink-400/10' },
-  info: { icon: Info, cls: 'text-cyan-300 border-cyan-400/30 bg-cyan-500/10' },
-}
+// Severity is carried by the marginal rule beside each note, not by a filled
+// card: errors are pink, hints stay cyan, a clean circuit reads teal.
+const ICONS = { error: XCircle, warning: AlertTriangle, info: Info }
 
-// Live circuit validation — surfaces errors, warnings, and gentle hints.
+// Live circuit validation, set as marginal remarks under the composer.
 export default function ValidationPanel({ circuit, sim }) {
   const issues = validateCircuit(circuit, sim)
   const onlyInfo = issues.every(i => i.level === 'info')
 
   if (issues.length === 0 || onlyInfo) {
     return (
-      <div className="flex items-center gap-2.5 rounded-xl border border-teal-400/30 bg-teal-500/10 px-3.5 py-2.5 text-teal-300">
-        <CheckCircle2 size={15} className="shrink-0" />
-        <span className="text-[13px] font-semibold">
-          {issues.length === 0 ? 'Circuit looks good.' : issues[0].message}
-        </span>
+      <div className="cs-notes">
+        <div className="cs-note is-ok">
+          <CheckCircle2 size={14} />
+          <span>{issues.length === 0 ? 'Circuit is well formed.' : issues[0].message}</span>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-2">
+    <div className="cs-notes">
       {issues.map((issue, i) => {
-        const { icon: Icon, cls } = STYLES[issue.level] || STYLES.info
+        const Icon = ICONS[issue.level] || Info
         return (
-          <div key={i} className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 ${cls}`}>
-            <Icon size={15} className="shrink-0 mt-0.5" />
-            <span className="text-[13px] font-medium leading-snug">{issue.message}</span>
+          <div key={i} className={`cs-note is-${issue.level}`}>
+            <Icon size={14} />
+            <span>{issue.message}</span>
           </div>
         )
       })}

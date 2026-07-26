@@ -1,10 +1,9 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Sparkles, Wand2, Undo2, Redo2, Trash2, Zap,
+  CircuitBoard, Wand2, Undo2, Redo2, Trash2, Zap, Minus, Plus,
   PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react'
-import { Button, IconButton, Panel, Stepper, Segmented } from '../components/ui'
 import {
   emptyCircuit, placeNewGate, moveGate as moveGateModel, removeGate, updateGate,
   setInit, setNumQubits, autoArrange, optimizeCircuit, maxColumn, gateSpan, findFreeColumn,
@@ -20,7 +19,6 @@ import StatsPanel from '../components/circuit/StatsPanel.jsx'
 import ValidationPanel from '../components/circuit/ValidationPanel.jsx'
 import TemplatesMenu from '../components/circuit/TemplatesMenu.jsx'
 import ProjectMenu from '../components/circuit/ProjectMenu.jsx'
-import { SECTION } from '../components/circuit/sectionStyle.js'
 
 function initialCircuit() {
   let c = emptyCircuit(3)
@@ -164,124 +162,139 @@ export default function CircuitSandbox() {
   const handleExport = (code, sdk) => navigate('/compiler', { state: { code, sdk } })
 
   return (
-    <div className="sandbox-page sandbox-lock-layout max-w-[1640px] mx-auto px-4 md:px-8 pt-7 pb-6">
-      <div className="sandbox-hero pb-5 mb-6">
-        <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 mb-2" style={{ color: SECTION.circuit.accent }}>
-          <Sparkles size={13} /> Build • Simulate • Visualize
-        </span>
-
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-text-primary">
-          Quantum Circuit Studio
-        </h1>
-
-        <p className="text-text-secondary mt-2 max-w-2xl text-[15px] leading-relaxed">
-          Drag gates onto the wires to build a circuit. State updates live — inspect probabilities,
-          Bloch spheres, the Q-sphere, and export to Qiskit, Cirq, or PennyLane.
+    <div className="sandbox-page max-w-[1560px] mx-auto px-4 md:px-8 pt-7 pb-10">
+      <header className="cs-head">
+        <p className="cs-eyebrow">
+          <CircuitBoard size={13} /> Circuit Studio
         </p>
-      </div>
 
-      <div className="mb-6">
-        <StatsPanel circuit={circuit} sim={sim} />
-      </div>
+        <h1 className="cs-title">Build, simulate, and read a quantum circuit</h1>
 
-      <div className={`grid grid-cols-1 gap-6 items-start ${paletteOpen ? 'xl:grid-cols-[280px_minmax(0,1fr)]' : ''}`}>
-          {paletteOpen ? (
-            <aside className="flex flex-col">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: SECTION.circuit.accent }}>
-                  Gate Palette
-                </h3>
-                <IconButton
-                  icon={PanelLeftClose}
-                  label="Hide palette"
-                  variant="soft"
-                  iconSize={17}
-                  onClick={() => setPaletteOpen(false)}
-                />
+        <p className="cs-summary">
+          Place gates on the wires and the state is recomputed on every edit. Below the
+          composer, the same circuit is reported four ways — as outcome probabilities, as a
+          statevector, on the Bloch sphere, and on the Q-sphere — then transcribed into
+          Qiskit, Cirq, PennyLane, or OpenQASM.
+        </p>
+      </header>
+
+      <StatsPanel circuit={circuit} sim={sim} />
+
+      <div className={`cs-layout${paletteOpen ? '' : ' is-collapsed'}`}>
+        {paletteOpen && (
+          <aside className="cs-panel cs-rail">
+            <div className="cs-panel-head">
+              <div className="cs-panel-heading">
+                <h2 className="cs-panel-title">Gate Palette</h2>
+                <p className="cs-panel-sub">Drag onto a wire, or click to append. Hover for the operator.</p>
               </div>
 
-              <p className="text-xs text-text-muted mb-4 leading-relaxed">
-                Drag a gate onto a wire, or click to append it.
-              </p>
+              <button
+                className="cs-btn is-icon"
+                onClick={() => setPaletteOpen(false)}
+                title="Hide palette"
+                aria-label="Hide palette"
+              >
+                <PanelLeftClose size={14} />
+              </button>
+            </div>
 
+            <div className="cs-panel-body">
               <GatePalette numQubits={circuit.numQubits} onAppend={appendGate} />
-            </aside>
-          ) : null}
+            </div>
+          </aside>
+        )}
 
-        <section className="min-w-0">
-          {!paletteOpen && (
-            <Button
-              onClick={() => setPaletteOpen(true)}
-              leftIcon={PanelLeftOpen}
-              className="mb-4"
-            >
-              Show Gate Palette
-            </Button>
-          )}
-
-          <div className="sandbox-main-stack">
-            <Panel
-              accent={SECTION.circuit.accent}
-              title="Circuit Composer"
-              subtitle="Drag to place · click a gate to edit · Del to remove"
-              actions={
-                <Stepper
-                  label="Qubits"
-                  value={circuit.numQubits}
-                  min={1}
-                  max={6}
-                  onDecrement={() => changeQubits(-1)}
-                  onIncrement={() => changeQubits(1)}
-                  decLabel="Remove a qubit wire"
-                  incLabel="Add a qubit wire"
-                />
-              }
-            >
-              <div className="my-4 h-px bg-border/60" />
-
-              <div className="flex flex-wrap items-center gap-2">
-                <Segmented>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    leftIcon={Undo2}
-                    onClick={undo}
-                    disabled={!past.length}
-                    title={`Undo (Ctrl+Z) — ${past.length} step${past.length === 1 ? '' : 's'}`}
-                  >
-                    Undo
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    leftIcon={Redo2}
-                    onClick={redo}
-                    disabled={!future.length}
-                    title={`Redo (Ctrl+Y) — ${future.length} step${future.length === 1 ? '' : 's'}`}
-                  >
-                    Redo
-                  </Button>
-                </Segmented>
-
-                <TemplatesMenu onLoad={handleLoadTemplate} />
-
-                <ProjectMenu circuit={circuit} onLoad={handleLoadTemplate} />
-
-                <Button leftIcon={Wand2} onClick={handleAutoArrange} title="Tidy gate spacing">
-                  Auto Arrange
-                </Button>
-
-                <Button leftIcon={Zap} onClick={handleOptimize} title="Cancel inverse pairs & merge rotations">
-                  Optimize
-                </Button>
-
-                <div className="flex-1 min-w-0" />
-
-                <Button variant="danger" leftIcon={Trash2} onClick={handleClear} title="Clear circuit">
-                  Clear
-                </Button>
+        <div className="cs-column">
+          <section className="cs-panel">
+            <div className="cs-panel-head">
+              <div className="cs-panel-heading">
+                <h2 className="cs-panel-title">Composer</h2>
+                <p className="cs-panel-sub">
+                  Drag to place · click a gate to edit it · Del removes · Ctrl+Z undoes
+                </p>
               </div>
-            </Panel>
+
+              <div className="cs-panel-actions">
+                <div className="cs-stepper">
+                  <span className="cs-stepper-label">Qubits</span>
+                  <button
+                    onClick={() => changeQubits(-1)}
+                    disabled={circuit.numQubits <= 1}
+                    title="Remove a qubit wire"
+                    aria-label="Remove a qubit wire"
+                  >
+                    <Minus size={13} />
+                  </button>
+                  <span className="cs-stepper-value">{circuit.numQubits}</span>
+                  <button
+                    onClick={() => changeQubits(1)}
+                    disabled={circuit.numQubits >= 6}
+                    title="Add a qubit wire"
+                    aria-label="Add a qubit wire"
+                  >
+                    <Plus size={13} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="cs-toolbar">
+              {!paletteOpen && (
+                <>
+                  <button className="cs-btn" onClick={() => setPaletteOpen(true)}>
+                    <PanelLeftOpen size={13} /> Palette
+                  </button>
+                  <span className="cs-toolbar-rule" />
+                </>
+              )}
+
+              <div className="cs-group">
+                <button
+                  className="cs-btn"
+                  onClick={undo}
+                  disabled={!past.length}
+                  title={`Undo (Ctrl+Z) — ${past.length} step${past.length === 1 ? '' : 's'}`}
+                >
+                  <Undo2 size={13} /> Undo
+                </button>
+                <button
+                  className="cs-btn"
+                  onClick={redo}
+                  disabled={!future.length}
+                  title={`Redo (Ctrl+Y) — ${future.length} step${future.length === 1 ? '' : 's'}`}
+                >
+                  <Redo2 size={13} /> Redo
+                </button>
+              </div>
+
+              <span className="cs-toolbar-rule" />
+
+              <div className="cs-group">
+                <button className="cs-btn" onClick={handleAutoArrange} title="Tidy gate spacing">
+                  <Wand2 size={13} /> Arrange
+                </button>
+                <button className="cs-btn" onClick={handleOptimize} title="Cancel inverse pairs & merge rotations">
+                  <Zap size={13} /> Optimize
+                </button>
+              </div>
+
+              <span className="cs-toolbar-rule" />
+
+              <TemplatesMenu onLoad={handleLoadTemplate} />
+              <ProjectMenu circuit={circuit} onLoad={handleLoadTemplate} />
+
+              <span className="cs-toolbar-spacer" />
+
+              <button
+                className="cs-btn is-danger"
+                onClick={handleClear}
+                disabled={!circuit.gates.length}
+                title="Remove every gate"
+              >
+                <Trash2 size={13} /> Clear
+              </button>
+            </div>
 
             <CircuitCanvas
               circuit={circuit}
@@ -305,12 +318,10 @@ export default function CircuitSandbox() {
             )}
 
             <ValidationPanel circuit={circuit} sim={sim} />
-          </div>
+          </section>
 
-          <div className="sandbox-viz-section">
-            <VizDock circuit={circuit} sim={sim} onExport={handleExport} />
-          </div>
-        </section>
+          <VizDock circuit={circuit} sim={sim} onExport={handleExport} />
+        </div>
       </div>
     </div>
   )

@@ -4,14 +4,13 @@ import {
   listProjects, saveProject, loadProject, deleteProject,
   downloadCircuit, circuitFromJSON, shareURL,
 } from '../../lib/quantum/persistence.js'
-import { Button } from '../ui'
 
 // A single menu row. Hoisted to module scope so it isn't recreated on every
 // render of ProjectMenu.
 function Item({ icon: Icon, label, onClick }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-text-secondary hover:bg-surface-muted/60 hover:text-text-primary transition-colors">
-      <Icon size={15} className="shrink-0" /> {label}
+    <button onClick={onClick} className="cs-menu-item">
+      <Icon size={14} className="shrink-0" /> {label}
     </button>
   )
 }
@@ -71,47 +70,47 @@ export default function ProjectMenu({ circuit, onLoad }) {
 
   return (
     <div className="relative shrink-0" ref={ref}>
-      <Button
+      <button
+        className={`cs-btn${open ? ' is-active' : ''}`}
         onClick={toggleMenu}
-        leftIcon={FolderOpen}
-        rightIcon={ChevronDown}
         aria-expanded={open}
-        className={open ? '[&>svg:last-child]:rotate-180 [&>svg]:transition-transform' : '[&>svg]:transition-transform'}
       >
-        Project
-      </Button>
+        <FolderOpen size={13} /> Project <ChevronDown size={12} />
+      </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-border bg-[var(--surface-overlay)] shadow-2xl p-2">
+        <div className="cs-menu" style={{ width: '17rem' }}>
           <Item icon={Save} label="Save to browser" onClick={handleSave} />
           <Item icon={Download} label="Export as JSON" onClick={() => downloadCircuit(circuit, 'circuit')} />
           <Item icon={Upload} label="Import JSON file" onClick={() => fileRef.current?.click()} />
-          <Item icon={copied ? Check : Link2} label={copied ? 'Link copied!' : 'Copy share link'} onClick={handleShare} />
+          <Item icon={copied ? Check : Link2} label={copied ? 'Link copied' : 'Copy share link'} onClick={handleShare} />
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImport} />
 
-          {error && <p className="text-[11px] text-danger px-2.5 py-1">{error}</p>}
+          {error && <p className="cs-menu-item-blurb" style={{ color: 'var(--danger)', padding: '2px 9px' }}>{error}</p>}
 
           {projects.length > 0 && (
-            <div className="mt-2 pt-2 border-t border-border">
-              <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">Saved circuits</div>
+            <>
+              <hr className="cs-menu-sep" />
+              <div className="cs-menu-label">Saved circuits</div>
               {projects.map(name => (
-                <div key={name} className="flex items-center gap-1 group">
+                <div key={name} className="flex items-center gap-1">
                   <button
                     onClick={() => { const c = loadProject(name); if (c) { onLoad(c); setOpen(false) } }}
-                    className="flex-1 text-left px-2.5 py-1.5 rounded-lg text-sm text-text-secondary hover:bg-surface-muted/60 hover:text-text-primary transition-colors truncate"
+                    className="cs-menu-item truncate"
                   >
                     {name}
                   </button>
                   <button
                     onClick={() => { deleteProject(name); refresh() }}
                     title="Delete"
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-text-muted hover:bg-danger/10 hover:text-danger transition-colors"
+                    className="cs-btn is-icon is-danger"
+                    style={{ height: 26, width: 26 }}
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={12} />
                   </button>
                 </div>
               ))}
-            </div>
+            </>
           )}
         </div>
       )}

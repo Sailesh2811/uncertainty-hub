@@ -13,7 +13,7 @@
 const DRAG_THRESHOLD = 6 // px the pointer must travel before a drag "arms"
 
 let state = {
-  active: null, // { kind:'new'|'move', size, type?, gate?, grabRow?, glyph?, boxClass? }
+  active: null, // { kind:'new'|'move', size, type?, gate?, grabRow?, glyph?, accent? }
   x: 0,
   y: 0,
   target: null, // { row, col } of the hovered drop cell, or null

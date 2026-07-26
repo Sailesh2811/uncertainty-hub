@@ -29,15 +29,15 @@ export default function ProbabilityGraph({ probs = {}, amplitudes = {}, numQubit
 
   if (labels.length === 0) {
     return (
-      <div className="text-sm text-text-muted py-12 text-center border border-dashed border-border rounded-xl">
-        No probability data yet — add gates to simulate.
-      </div>
+      <div className="cs-empty">No probability data yet — add gates to simulate.</div>
     )
   }
 
   const values = labels.map(l => probs[l] || 0)
   const maxProb = Math.max(...values, 0.05)
-  const maxY = Math.min(1, Math.ceil(maxProb * 4) / 4) || 1
+  // Ceiling from a ladder whose quarters are all whole percentages, so the
+  // axis reads 0/5/10/15/20 rather than 0/19/38/56/75.
+  const maxY = [0.2, 0.4, 0.6, 0.8, 1].find(t => maxProb <= t) || 1
 
   const plotW = labels.length * SLOT
   const width = M.left + plotW + M.right
@@ -120,12 +120,12 @@ export default function ProbabilityGraph({ probs = {}, amplitudes = {}, numQubit
       </div>
 
       {canShowAllBasis && total > 16 && (
-        <button onClick={() => setShowAll(s => !s)} className="text-[11px] font-semibold text-accent hover:underline mt-1">
+        <button onClick={() => setShowAll(s => !s)} className="cs-linkbtn mt-2">
           {showAll ? 'Show only populated states' : `Show all ${total} basis states`}
         </button>
       )}
-      <p className="text-[11px] text-text-muted mt-2">
-        X-axis: basis states · Y-axis: measurement probability. Hover a bar for amplitude &amp; phase.
+      <p className="cs-caption">
+        Basis states along x, measurement probability along y. Hover a bar for its amplitude and phase.
       </p>
     </div>
   )
