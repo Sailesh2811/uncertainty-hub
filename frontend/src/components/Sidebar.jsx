@@ -34,7 +34,7 @@ function TrackSection({
       <div className="flex flex-col items-center" style={{ marginBottom: 28 }}>
         <button
           onClick={onToggle}
-          title={track.label}
+          title={track.topic}
           style={{ width: 44, height: 44 }}
           className={`rounded-xl flex items-center justify-center transition-all ${
             isOpen
@@ -102,7 +102,7 @@ function TrackSection({
       <button className="app-sidebar-section-toggle" onClick={onToggle}>
         <span className="app-sidebar-section-toggle-copy">
           <TrackIcon size={18} style={{ flexShrink: 0 }} />
-          <span>{track.label}</span>
+          <span>{track.topic}</span>
         </span>
         <span className="app-sidebar-toggle-right">
           {completedCount > 0 && (

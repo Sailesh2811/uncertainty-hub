@@ -19,8 +19,8 @@
 .practicals-page {
   --pr-pad: clamp(1.25rem, 3.5vw, 3rem);
   --pr-max: 92rem;
-  --pr-hair: rgba(148, 163, 184, 0.14);
-  --pr-hair-strong: rgba(148, 163, 184, 0.24);
+  --pr-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
+  --pr-hair-strong: var(--border-strong);
   --pr-radius: 4px;
 
   max-width: var(--pr-max);

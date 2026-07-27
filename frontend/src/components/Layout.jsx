@@ -70,14 +70,6 @@ export default function Layout() {
     startTransition(() => setSidebarOpen(false))
   }, [location.pathname, isMobile])
 
-  // Single pitch-black theme — pin it once on mount.
-  useEffect(() => {
-    document.documentElement.dataset.theme = 'dark'
-    document.documentElement.style.colorScheme = 'dark'
-    const meta = document.querySelector("meta[name='theme-color']")
-    if (meta) meta.setAttribute('content', '#000000')
-  }, [])
-
   // Prevent body scroll when mobile sidebar is open
   useEffect(() => {
     if (isMobile && sidebarOpen) {

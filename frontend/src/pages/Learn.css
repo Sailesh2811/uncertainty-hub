@@ -17,8 +17,8 @@
 .learn-page {
   --sy-pad: clamp(1.25rem, 3.5vw, 3rem);
   --sy-max: 92rem;
-  --sy-hair: rgba(148, 163, 184, 0.14);
-  --sy-hair-strong: rgba(148, 163, 184, 0.24);
+  --sy-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
+  --sy-hair-strong: var(--border-strong);
   --sy-radius: 4px;
 
   max-width: var(--sy-max);
@@ -131,9 +131,9 @@
   /* Same room treatment as the cryostat viewport: a vignette so the figure
      is the brightest thing in its own frame, over a cold pool of light. */
   background:
-    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, rgba(3, 6, 14, 0.7) 100%),
-    radial-gradient(ellipse 55% 55% at 50% 46%, rgba(129, 140, 248, 0.10), transparent 72%),
-    linear-gradient(180deg, #131A2A 0%, var(--surface-canvas) 55%, #080C15 100%);
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, var(--viewport-vignette) 100%),
+    radial-gradient(ellipse 55% 55% at 50% 46%, var(--viewport-pool), transparent 72%),
+    linear-gradient(180deg, var(--viewport-top) 0%, var(--surface-canvas) 55%, var(--viewport-bottom) 100%);
 }
 
 .learn-figure figcaption {

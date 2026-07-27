@@ -85,7 +85,7 @@ export const PALETTE_GROUPS = [
   { label: 'Advanced Gates', gates: ['CCX', 'MEASURE'] },
 ]
 
-// Tailwind class fragments per role (kept static so JIT preserves them).
+// Accent colour per gate role.
 //
 // Gates used to carry eleven unrelated hues, which made the palette read as a
 // colour chart and told the learner nothing: violet-vs-rose says nothing about
@@ -93,12 +93,23 @@ export const PALETTE_GROUPS = [
 // actually shared within a group — what kind of operation it is — and the
 // glyph does the identifying. Measurement is the only non-unitary gate here,
 // the only one that destroys the state, so it is the only one in pink.
+//
+// These are CSS variable references, not literals: every consumer feeds
+// `.accent` into a style prop or a custom property, so the browser resolves it
+// against whichever theme is active. They used to be raw hex, which meant the
+// gate palette stayed dark-theme cyan on a light page.
+//
+// Each entry borrows the swatch of the gate that best represents its role, so
+// the palette, the canvas and the rendered diagram all agree on what an H is.
+// (This map previously also carried `box`/`dot`/`stroke` Tailwind class
+// strings hardcoded to cyan and pink. Nothing read them — every call site uses
+// `.accent` — and they could not follow the theme, so they are gone.)
 export const GATE_COLORS = {
-  unitary:    { box: 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200',    dot: 'bg-cyan-400',  stroke: 'border-cyan-400',  accent: '#22D3EE' },
-  phase:      { box: 'border-cyan-600/60 bg-cyan-700/20 text-cyan-300',    dot: 'bg-cyan-600',  stroke: 'border-cyan-600',  accent: '#0891B2' },
-  rotation:   { box: 'border-cyan-300/50 bg-cyan-400/10 text-cyan-100',    dot: 'bg-cyan-300',  stroke: 'border-cyan-300',  accent: '#67E8F9' },
-  controlled: { box: 'border-slate-400/60 bg-slate-500/15 text-slate-200', dot: 'bg-slate-400', stroke: 'border-slate-400', accent: '#94A3B8' },
-  measure:    { box: 'border-pink-400/60 bg-pink-500/15 text-pink-200',    dot: 'bg-pink-400',  stroke: 'border-pink-400',  accent: '#EC4899' },
+  unitary:    { accent: 'var(--gate-h-stroke)' },
+  phase:      { accent: 'var(--gate-z-stroke)' },
+  rotation:   { accent: 'var(--gate-y-stroke)' },
+  controlled: { accent: 'var(--gate-cnot-stroke)' },
+  measure:    { accent: 'var(--gate-measure-stroke)' },
 }
 
 export function gateColor(type) {
