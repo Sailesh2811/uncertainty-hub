@@ -49,8 +49,6 @@ export default function QftLab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
-        <h3 className="section-title">Quantum Fourier Transform Visualizer</h3>
         <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           The QFT turns a basis state |x⟩ into a uniform superposition where every amplitude shares the
           magnitude 1/√N but carries a different phase. The phases wind around exactly <strong>x</strong> times —

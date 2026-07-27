@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="dj-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <marker id="dj-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#94A3B8" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#dj-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#273449" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Deutsch&#x2013;Jozsa Algorithm</text>
+  <text x="450" y="72" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="13">One query separates constant from balanced &#x2014; classically you may need 2&#x207F;&#x207B;&#xB9; + 1</text>
+
+  <!-- The two possible oracles (left) -->
+  <rect x="55" y="120" width="240" height="90" rx="14" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="175" y="147" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">CONSTANT</text>
+  <text x="175" y="176" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">f(x) = 0 for all x</text>
+  <text x="175" y="196" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">every input agrees</text>
+
+  <rect x="55" y="228" width="240" height="90" rx="14" fill="#111827" stroke="#EC4899" stroke-width="2" />
+  <text x="175" y="255" text-anchor="middle" fill="#DB2777" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">BALANCED</text>
+  <text x="175" y="284" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">half 0, half 1</text>
+  <text x="175" y="304" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">exactly 2&#x207F;&#x207B;&#xB9; of each</text>
+
+  <path d="M308 219 L368 219" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#dj-arrow)" />
+
+  <!-- Single oracle query (centre) -->
+  <rect x="383" y="150" width="134" height="138" rx="16" fill="#1E293B" stroke="#94A3B8" stroke-width="2" />
+  <text x="450" y="178" text-anchor="middle" fill="#475569" font-family="Outfit, sans-serif" font-size="11" font-weight="700" letter-spacing="0.06em">ONE QUERY</text>
+  <text x="450" y="216" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="17" font-weight="700">U&#x1D69;</text>
+  <text x="450" y="244" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="12">H&#x207F; &#x2192; U&#x1D69; &#x2192; H&#x207F;</text>
+  <text x="450" y="268" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">interference does the work</text>
+
+  <path d="M530 219 L590 219" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#dj-arrow)" />
+
+  <!-- Measured outcome (right) -->
+  <rect x="605" y="120" width="240" height="198" rx="18" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="725" y="148" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">MEASURE ALL n QUBITS</text>
+
+  <rect x="632" y="166" width="82" height="54" rx="8" fill="#0B0F19" stroke="#06B6D4" stroke-width="1.5" />
+  <text x="673" y="192" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="17" font-weight="700">00&#x2026;0</text>
+  <text x="673" y="211" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="10" font-weight="700">CONSTANT</text>
+
+  <rect x="736" y="166" width="82" height="54" rx="8" fill="#0B0F19" stroke="#EC4899" stroke-width="1.5" />
+  <text x="777" y="192" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="17" font-weight="700">anything</text>
+  <text x="777" y="211" text-anchor="middle" fill="#DB2777" font-family="Outfit, sans-serif" font-size="10" font-weight="700">BALANCED</text>
+
+  <text x="725" y="252" text-anchor="middle" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="12">the all-zero string appears only if f is constant</text>
+  <text x="725" y="288" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">1 query vs 2&#x207F;&#x207B;&#xB9; + 1</text>
+
+  <text x="450" y="372" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="12">The first algorithm to show an exponential separation &#x2014; on a promise problem, with certainty</text>
+</svg>

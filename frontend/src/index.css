@@ -1223,15 +1223,23 @@ body {
   line-height: 1.5;
 }
 
+/* auto-fit rather than a viewport media query. The quiz renders inside the
+   lesson's right rail, which is around 374px wide on a 1512px screen — so the
+   `@media (min-width: 640px) { 1fr 1fr }` below fired on every desktop and
+   forced two columns into a container far too narrow for them, and the options
+   overflowed their own grid. auto-fit measures the space that is actually
+   there: the options pair up when the rail is wide and stack when it is not. */
 .quiz-options-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--space-sm);
 }
 
+/* The two-column override this media query used to apply is now handled by
+   auto-fit above, which reacts to the container instead of the window. Only the
+   wider gap is still worth taking at desktop sizes. */
 @media (min-width: 640px) {
   .quiz-options-grid {
-    grid-template-columns: 1fr 1fr;
     gap: var(--space-md);
   }
 }
@@ -4278,9 +4286,17 @@ a:focus-visible,
   white-space: nowrap;
 }
 
+/* auto-fit, so the column count follows the container rather than the viewport.
+   Two columns with 280px and 300px minimums need 580px plus the gap, but every
+   research studio renders inside the lesson's right rail — about 424px wide on
+   a 1512px screen. Those minimums could not be met, so all six studios
+   overflowed the rail by the same 140px. The `1fr` fallback further down is a
+   viewport media query, which never fired because the window was wide even
+   though the container was not. auto-fit drops to one column exactly when two
+   no longer fit, at any window size. */
 .vqa-lab-grid {
   display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(300px, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: var(--space-md);
   align-items: start;
 }

@@ -73,8 +73,6 @@ export default function QecLab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interactive Lab</p>
-        <h3 className="section-title">3-Qubit Bit-Flip Code</h3>
         <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           One logical qubit is encoded across three physical qubits. Click a qubit to inject a bit-flip (X)
           error, then watch the stabilizer checks locate it and correct it — without ever measuring the data itself.
