@@ -3,7 +3,7 @@
     {
       "source": "/api/:path*",
       
-      "destination": "https://s-rank-hunter-dojo.hf.space/api/:path*"
+      "destination": "quantum-codebook-production.up.railway.app/api/:path*"
     }
   ]
 }
