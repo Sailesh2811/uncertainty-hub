@@ -8,7 +8,8 @@ export default defineConfig({
     proxy: {
       '/api': {
         //target: 'https://s-rank-hunter-dojo.hf.space',
-        target: 'http://127.0.0.1:8000',
+       // target: 'http://127.0.0.1:8000',
+        target: 'quantum-codebook.railway.internal',
         changeOrigin: true,
       }
     }
