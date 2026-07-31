@@ -12,7 +12,7 @@ export const STAGES = [
     kelvin: 300,
     name: 'Room-temperature flange',
     detail:
-      'The top plate is simply the lab. Control electronics, arbitrary waveform generators, and readout digitisers all live outside at ambient temperature and reach in through coaxial lines.',
+      'The top plate is just the lab. Control electronics, waveform generators, and readout digitisers all sit outside at room temperature and reach in through coaxial cables.',
     y: 2.60, r: 2.0, cold: 0,
   },
   {
@@ -21,7 +21,7 @@ export const STAGES = [
     kelvin: 50,
     name: 'Pulse-tube first stage',
     detail:
-      'A mechanical pulse-tube cooler takes the first step. Its job is bulk heat-lifting: intercepting thermal radiation from the room so the colder stages never see it.',
+      'A mechanical pulse-tube cooler handles the first step. Its job is bulk heat removal: catching the heat radiating in from the room so the colder stages never feel it.',
     y: 1.70, r: 1.80, cold: 0.12,
   },
   {
@@ -30,7 +30,7 @@ export const STAGES = [
     kelvin: 4,
     name: 'Liquid-helium stage',
     detail:
-      'At 4 kelvin the coaxial lines become superconducting and the low-noise amplifiers used for qubit readout switch on. This is the coldest a pulse tube alone can reach.',
+      'At 4 kelvin the coaxial cables turn superconducting and the low-noise amplifiers that read the qubits switch on. This is as cold as a pulse tube alone can get.',
     y: 0.75, r: 1.60, cold: 0.3,
   },
   {
@@ -39,7 +39,7 @@ export const STAGES = [
     kelvin: 0.8,
     name: 'Still plate',
     detail:
-      'Below 4 K the helium-3 / helium-4 dilution cycle takes over. The still evaporates helium-3 from the mixture, and that evaporation is what drives the cooling further down.',
+      'Below 4 K a helium-3 / helium-4 mixture takes over. The still boils helium-3 out of that mixture, and the evaporation is what pulls the temperature down further.',
     y: -0.25, r: 1.34, cold: 0.55,
   },
   {
@@ -48,7 +48,7 @@ export const STAGES = [
     kelvin: 0.1,
     name: 'Cold plate',
     detail:
-      'Heat exchangers pre-cool the returning helium-3 here. Attenuators on every control line sit at this stage to strip room-temperature thermal noise off the incoming pulses.',
+      'Heat exchangers pre-cool the returning helium-3 here. Every control line carries an attenuator at this stage, to strip room-temperature noise off the incoming pulses.',
     y: -1.20, r: 1.12, cold: 0.78,
   },
   {
@@ -57,7 +57,7 @@ export const STAGES = [
     kelvin: 0.01,
     name: 'Mixing chamber',
     detail:
-      'The processor mounts here, at roughly one hundredth of a degree above absolute zero — colder than deep space. Only at this temperature does thermal energy fall far enough below the qubit transition for superposition to survive long enough to compute with.',
+      'The processor bolts on here, about a hundredth of a degree above absolute zero — colder than deep space. Only down here does the surrounding heat drop far enough below the qubit’s own energy gap for superposition to last long enough to compute with.',
     y: -2.20, r: 0.92, cold: 1,
   },
 ]

@@ -6,6 +6,7 @@ import axios from 'axios'
 import { getUser } from '../lib/auth.js'
 import { canAccessCompiler } from '../lib/access.js'
 import { writeCompilerDraft } from '../lib/notebook/notebookStore.js'
+import { useMonacoTheme } from '../lib/editorTheme.js'
 
 const TEMPLATES = [
   {
@@ -544,6 +545,8 @@ export default function Compiler() {
   const [durationMs, setDurationMs] = useState(null)
   const [zoomedImage, setZoomedImage] = useState(null)
   const editorRef = useRef(null)
+  // Registers the palette-derived editor theme and re-registers it on switch.
+  const { beforeMount: monacoBeforeMount, theme: monacoTheme } = useMonacoTheme()
   const templateRef = useRef(null)
   const runIdRef = useRef(0)
   // Monaco's addCommand captures its callback once at mount, so it would freeze
@@ -759,7 +762,8 @@ export default function Compiler() {
             value={code}
             onChange={(val) => setCode(val || '')}
             onMount={handleEditorMount}
-            theme="vs-dark"
+            beforeMount={monacoBeforeMount}
+            theme={monacoTheme}
             options={{
               fontSize: 14,
               fontFamily: "'JetBrains Mono', Consolas, monospace",

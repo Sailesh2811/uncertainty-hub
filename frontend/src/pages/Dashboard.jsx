@@ -120,7 +120,7 @@ export default function Dashboard() {
               <div className="dash-track-head">
                 <div className="dash-track-title">
                   <track.icon size={16} />
-                  <span>{track.label}</span>
+                  <span>{track.topic}</span>
                 </div>
                 <span className="dash-track-count">{done}/{track.lessons.length}</span>
               </div>

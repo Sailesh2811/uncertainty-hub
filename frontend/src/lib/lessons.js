@@ -41,10 +41,21 @@ export const RESEARCH_LESSONS = [
   { id: 'quantum_networking', label: 'Quantum Networking' },
 ]
 
+/**
+ * `topic` names a track by what it is *about*, which is what a reader choosing
+ * where to start actually needs — "Intermediate" describes a person, not a
+ * subject. It replaced a `label` field carrying the difficulty word, and no
+ * ordering is lost by that: tracks display in array order, are numbered Level
+ * 1–4 on the syllabus, and each one states what it assumes.
+ *
+ * `key` is a stable identifier — progress keys, access gating, CSS track
+ * colours and the content folders all use it, so it keeps the old spelling
+ * (including 'advance', which the content directory is named after).
+ */
 export const TRACKS = [
   {
     key: 'beginner',
-    label: 'Beginner',
+    topic: 'Qubits & Gates',
     icon: KetIcon,
     lessons: BEGINNER_LESSONS,
     linkPrefix: '/lesson/',
@@ -52,7 +63,7 @@ export const TRACKS = [
   },
   {
     key: 'intermediate',
-    label: 'Intermediate',
+    topic: 'Algorithms & Protocols',
     icon: CnotIcon,
     lessons: INTERMEDIATE_LESSONS,
     linkPrefix: '/lesson/',
@@ -60,7 +71,7 @@ export const TRACKS = [
   },
   {
     key: 'advance',
-    label: 'Advanced',
+    topic: 'Scaling & Error Correction',
     icon: PlaquetteIcon,
     lessons: ADVANCED_LESSONS,
     linkPrefix: '/lesson/',
@@ -68,7 +79,7 @@ export const TRACKS = [
   },
   {
     key: 'research',
-    label: 'Research',
+    topic: 'Research Frontiers',
     icon: FrontierIcon,
     lessons: RESEARCH_LESSONS,
     linkPrefix: '/lesson/',

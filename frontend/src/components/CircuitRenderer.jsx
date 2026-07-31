@@ -13,12 +13,15 @@ const GATE_COLORS = {
   T: { fill: 'var(--gate-z-fill)', shell: 'var(--gate-z-shell)', stroke: 'var(--gate-z-stroke)', label: 'var(--gate-z-label)' },
   CNOT: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
   CZ: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
-  'CONTROLLED-U': { fill: 'rgba(6, 182, 212, 0.16)', shell: 'var(--gate-cnot-shell)', stroke: '#94A3B8', label: '#C7D2FE' },
-  'CONTROLLED-U^2': { fill: 'rgba(6, 182, 212, 0.16)', shell: 'var(--gate-cnot-shell)', stroke: '#94A3B8', label: '#C7D2FE' },
-  'QFT†': { fill: 'rgba(148, 163, 184, 0.16)', shell: 'var(--gate-x-shell)', stroke: '#94A3B8', label: '#67E8F9' },
-  IQFT: { fill: 'rgba(148, 163, 184, 0.16)', shell: 'var(--gate-x-shell)', stroke: '#94A3B8', label: '#67E8F9' },
-  SHIFT_LEFT: { fill: 'rgba(45, 212, 191, 0.16)', shell: 'var(--gate-h-shell)', stroke: '#2DD4BF', label: '#6EE7B7' },
-  SHIFT_RIGHT: { fill: 'rgba(45, 212, 191, 0.16)', shell: 'var(--gate-h-shell)', stroke: '#2DD4BF', label: '#6EE7B7' },
+  // Composite gates borrow the controlled/unitary swatches rather than
+  // inventing their own: these six used to carry raw hex and so stayed dark-
+  // theme cyan no matter which theme was active.
+  'CONTROLLED-U': { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
+  'CONTROLLED-U^2': { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
+  'QFT†': { fill: 'var(--gate-x-fill)', shell: 'var(--gate-x-shell)', stroke: 'var(--gate-x-stroke)', label: 'var(--gate-x-label)' },
+  IQFT: { fill: 'var(--gate-x-fill)', shell: 'var(--gate-x-shell)', stroke: 'var(--gate-x-stroke)', label: 'var(--gate-x-label)' },
+  SHIFT_LEFT: { fill: 'var(--gate-h-fill)', shell: 'var(--gate-h-shell)', stroke: 'var(--gate-h-stroke)', label: 'var(--gate-h-label)' },
+  SHIFT_RIGHT: { fill: 'var(--gate-h-fill)', shell: 'var(--gate-h-shell)', stroke: 'var(--gate-h-stroke)', label: 'var(--gate-h-label)' },
   MEASURE: { fill: 'var(--gate-measure-fill)', shell: 'var(--gate-measure-shell)', stroke: 'var(--gate-measure-stroke)', label: 'var(--gate-measure-label)' },
 }
 

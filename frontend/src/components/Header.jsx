@@ -1,9 +1,29 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Menu, X, LogOut, LayoutDashboard, Settings } from 'lucide-react'
+import { Bell, Menu, X, LogOut, LayoutDashboard, Settings, Sun, Moon } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 import { TABS } from '../lib/nav.js'
+import { useTheme } from '../lib/useTheme.js'
 import brandText from '../assets/Qaulium-text.png'
+
+function ThemeToggle() {
+  const { isDark, toggleTheme } = useTheme()
+  // The icon shows the theme you would switch *to*, which is what a single
+  // toggle button is asking about. Labelling it with the current theme instead
+  // reads as a status indicator and gets clicked by accident.
+  const target = isDark ? 'light' : 'dark'
+
+  return (
+    <button
+      className="app-topbar-icon-button app-topbar-theme-toggle"
+      onClick={toggleTheme}
+      aria-label={`Switch to ${target} theme`}
+      title={`Switch to ${target} theme`}
+    >
+      {isDark ? <Sun size={16} /> : <Moon size={16} />}
+    </button>
+  )
+}
 
 function UserMenu({ user, onSignOut }) {
   const [open, setOpen] = useState(false)
@@ -117,6 +137,7 @@ export default function Header({
 
         <div className="app-topbar-actions">
           <div className="app-topbar-icon-group">
+            <ThemeToggle />
             <button className="app-topbar-icon-button" aria-label="Notifications" title="Notifications coming soon" style={{ opacity: 0.5, cursor: 'default' }}>
               <Bell size={16} />
             </button>

@@ -5,10 +5,12 @@ import { Link } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
 import { ArrowRight, ArrowDown } from 'lucide-react'
 import Cryostat3D from '../components/Cryostat3D'
+import MathText from '../components/MathText.jsx'
 import { STAGES } from '../lib/cryostatStages'
 import QubitPlayground from '../components/QubitPlayground'
 import './About.css'
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
+import { TRACKS } from '../lib/lessons.js'
 
 /**
  * About — written as a figure-led paper rather than a product page.
@@ -29,90 +31,101 @@ const reveal = {
 
 // ── The record card: a paper's metadata block, above the abstract ──
 const RECORD = [
-  { k: 'Subject', v: 'Superconducting quantum computation' },
-  { k: 'Level', v: 'Undergraduate through research' },
-  { k: 'Method', v: 'Theory, formalism, live simulation, assessment' },
+  { k: 'Subject', v: 'Quantum computing' },
+  { k: 'Level', v: 'Undergraduate to research' },
+  { k: 'Method', v: 'Theory, math, live simulation, quizzes' },
   { k: 'Toolchain', v: 'Qiskit · Stim · PennyLane · Cirq' },
-  { k: 'Assumes', v: 'Linear algebra and complex numbers' },
+  { k: 'Assumes', v: 'Complex numbers and basic matrix algebra' },
 ]
+
+const TOTAL_LESSONS = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
 
 // ── Measured quantities, not marketing counters. Units carry the meaning. ──
 const READOUT = [
-  { value: '26', unit: 'lessons', note: 'theory, mathematics, simulation, assessment' },
-  { value: '24', unit: 'projects', note: 'guided builds with paired code tracks' },
+  { value: String(TOTAL_LESSONS), unit: 'lessons', note: 'theory, math, simulation, and a quiz in each' },
+  { value: '24', unit: 'projects', note: 'guided builds, each with a code walkthrough' },
   { value: '5', unit: 'engines', note: 'Stim · Qiskit · Aer · PennyLane · Cirq' },
-  { value: '6', unit: 'qubits max', note: 'in-browser state-vector sandbox' },
+  { value: '6', unit: 'qubits max', note: 'simulated in your browser, nothing to install' },
 ]
 
 const APPARATUS = [
   {
     panel: 'a',
     title: 'Per-lesson simulators',
-    body: 'Every topic ships an instrument built for it alone. A pure-JavaScript state-vector engine runs in the browser for instant response, and a Stim + Qiskit backend takes the circuits too heavy to solve locally.',
+    body: 'Each topic gets a simulator built for that topic alone. A JavaScript state-vector engine runs in your browser so results appear instantly, and a Stim + Qiskit backend picks up the circuits that are too heavy to solve locally.',
     figure: 'Bloch',
   },
   {
     panel: 'b',
     title: 'Circuit sandbox',
-    body: 'Assemble circuits gate by gate. The statevector, measurement probabilities, and per-qubit Bloch vectors recompute on every placement, and the equivalent Qiskit source exports in one action.',
+    body: 'Build circuits one gate at a time. The state vector, the measurement probabilities, and each qubit’s Bloch vector update the moment you drop a gate, and the matching Qiskit code exports in one click.',
     figure: 'Circuit',
   },
   {
     panel: 'c',
     title: 'Python compiler',
-    body: 'A Monaco editor executing real Qiskit, PennyLane, and Cirq server-side in a sandboxed worker. It returns genuine stdout and Matplotlib figures — the same output you would get from a local install.',
+    body: 'A Monaco editor that runs real Qiskit, PennyLane, and Cirq code on the server, inside a sandboxed worker. You get the real output back — printed text, error tracebacks, and Matplotlib plots — exactly as if you had run it on your own machine.',
     figure: 'Terminal',
   },
   {
     panel: 'd',
     title: 'Project environments',
-    body: 'Twenty-four builds running from a first quantum random-number generator through to surface-code error correction, each pairing a live laboratory with a stepwise code track.',
+    body: 'Twenty-four builds, starting with a quantum random-number generator and ending at surface-code error correction. Each one pairs a live lab with a step-by-step code track.',
     figure: 'Flask',
   },
   {
     panel: 'e',
     title: 'Research notebook',
-    body: 'A block-based workspace mixing prose, mathematics, runnable code, and circuit diagrams, so the reasoning behind an experiment stays attached to the experiment itself.',
+    body: 'A block-based workspace where writing, math, runnable code, and circuit diagrams sit in the same document, so your reasoning stays next to the experiment it explains.',
     figure: 'Notebook',
   },
   {
     panel: 'f',
     title: 'Structured tracks',
-    body: 'Four sequences from first principles to open research problems. Each lesson moves through intuition, mathematical foundation, manipulable simulation, and a check on understanding.',
+    body: 'Four tracks that run from first principles to open research questions. Every lesson follows the same shape: the intuition, then the math, then a simulation you can change, then a check that it stuck.',
     figure: 'Layers',
   },
 ]
 
+/* Tracks are named for what they cover, not for how hard they are: a reader
+   deciding where to start is choosing a subject, and "Intermediate" tells them
+   nothing about one. The name and the lesson count both come from
+   lib/lessons.js, so this table cannot drift from the syllabus — only the
+   editorial columns are written here. `css` keys the track colour ramp and is
+   kept separate from the roster's own key, which spells it "advance". */
 const CURRICULUM = [
   {
-    key: 'beginner',
-    label: 'Beginner',
-    count: '5 lessons',
+    track: 'beginner',
+    css: 'beginner',
     scope: 'Qubits and state vectors, single-qubit gates, superposition, entanglement, measurement.',
-    prereq: 'Complex numbers and basic linear algebra.',
+    prereq: 'Complex numbers and basic matrix algebra.',
   },
   {
-    key: 'intermediate',
-    label: 'Intermediate',
-    count: '10 lessons',
-    scope: 'Multi-qubit registers, the quantum Fourier transform, Grover search, noise models, error correction.',
-    prereq: 'The beginner track, or equivalent familiarity with Dirac notation.',
+    track: 'intermediate',
+    css: 'intermediate',
+    scope: 'Multi-qubit registers, the quantum Fourier transform, Grover search, phase estimation, teleportation, noise and error correction.',
+    prereq: 'The first track, or already comfortable with Dirac notation.',
   },
   {
-    key: 'advanced',
-    label: 'Advanced',
-    count: '5 lessons',
-    scope: 'QAOA, Shor factoring, phase estimation, Hamiltonian simulation, surface codes.',
-    prereq: 'Comfort with unitary operators and computational complexity.',
+    track: 'advance',
+    css: 'advanced',
+    scope: 'QAOA, Shor factoring, quantum walks, Hamiltonian simulation, surface codes.',
+    prereq: 'Comfort with unitary matrices and the basics of complexity.',
   },
   {
-    key: 'research',
-    label: 'Research',
-    count: '6 studios',
-    scope: 'Quantum machine learning, variational algorithms, quantum chemistry, fault tolerance, pulse control.',
-    prereq: 'Working knowledge of the advanced track and its mathematics.',
+    track: 'research',
+    css: 'research',
+    scope: 'Quantum machine learning, variational algorithms, quantum chemistry, fault tolerance, topological qubits, networking.',
+    prereq: 'Everything above, and the math behind it.',
   },
-]
+].map((row) => {
+  const track = TRACKS.find((t) => t.key === row.track)
+  return {
+    ...row,
+    label: track.topic,
+    count: `${track.lessons.length} ${row.track === 'research' ? 'studios' : 'lessons'}`,
+  }
+})
 
 /* ── Figure glyphs: line-drawn, single-weight, paper-figure register ── */
 function FigureGlyph({ name }) {
@@ -224,27 +237,25 @@ export default function About() {
             {BRAND_NAME} · {PRODUCT_NAME}
           </div>
           <h1 className="lab-title">
-            Quantum computing is a
-            <em> physical </em>
-            discipline. We teach it that way.
+            Quantum computing is
+            <em> physics</em>, not just math. We teach it that way.
           </h1>
           <p className="lab-abstract">
-            A qubit is not an abstraction that happens to need hardware. It is a superconducting
-            circuit held ten millikelvin above absolute zero, and almost everything difficult about
-            quantum computing follows from that fact. {PRODUCT_NAME} pairs the mathematics with the
-            machine: every concept arrives with its theory, its formalism, and a live simulation you
-            can take apart.
+            A qubit is not an idea that happens to need hardware. It is a superconducting circuit
+            held ten millikelvin above absolute zero, and nearly everything hard about quantum
+            computing follows from that one fact. {PRODUCT_NAME} teaches both sides at once: every
+            concept comes with the theory, the equations, and a live simulation you can pull apart.
           </p>
           <div className="lab-actions">
             <Link to="/lesson/qubits_states" className="lab-btn">
-              Begin the first lesson <ArrowRight size={16} />
+              Start the first lesson <ArrowRight size={16} />
             </Link>
             <Link to="/projects" className="lab-link">
               Browse projects <ArrowRight size={14} />
             </Link>
           </div>
           <p className="cryo-cue">
-            <ArrowDown size={13} /> Scroll to descend the refrigerator
+            <ArrowDown size={13} /> Scroll down to travel through the fridge
           </p>
         </Motion.div>
 
@@ -316,9 +327,10 @@ export default function About() {
                 </div>
               </div>
               <p className="fig-caption cryo-caption">
-                <b>Fig. 1</b> Six cooling stages inside the vacuum chamber, plate radii to scale.
-                Pulse tube at right, still pumping line at left, control looms clamped and heat-sunk
-                at every plate. The dilution column runs down the axis to the processor at 10 mK.
+                <b>Fig. 1</b> Six cooling stages inside the vacuum chamber, with plate radii drawn
+                to scale. Pulse tube on the right, still pumping line on the left, control cables
+                clamped and heat-sunk at every plate. The dilution column runs down the middle to
+                the processor at 10 mK.
               </p>
             </Motion.div>
           </div>
@@ -347,7 +359,7 @@ export default function About() {
           n="2"
           label="Apparatus"
           title="What you get to work with"
-          lede="Six instruments, each doing one job well. Nothing here is a mockup — the simulators run real state-vector mathematics and the compiler runs real Python."
+          lede="Six tools, each doing one job well. Nothing here is a mockup: the simulators run real state-vector math, and the compiler runs real Python."
         />
         <div className="box">
           <div className="box-bar">
@@ -377,17 +389,24 @@ export default function About() {
               n="3"
               label="Demonstration"
               title="A qubit is not a bit that hasn't decided yet"
-              lede="Drag the sphere to steer the state vector and watch the measurement probabilities respond."
+              lede="Drag the sphere to move the state vector, and watch the measurement probabilities react."
             />
             <p className="lab-prose">
-              Any pure single-qubit state is a point on the surface of the Bloch sphere, written{' '}
-              <code className="lab-eq">|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)·sin(θ/2)|1⟩</code>. The polar angle
-              θ fixes how the measurement outcome is weighted between the poles; the azimuthal angle φ
-              carries relative phase, which has no classical counterpart and does not show up in the
-              probabilities at all — yet it is precisely what interference algorithms manipulate.
+              Any pure single-qubit state is one point on the surface of the Bloch sphere:
+            </p>
+            <MathText
+              block
+              value="\ket{\psi} = \cos\!\left(\tfrac{\theta}{2}\right)\ket{0} + e^{i\varphi}\sin\!\left(\tfrac{\theta}{2}\right)\ket{1}"
+              className="lab-eq-display"
+            />
+            <p className="lab-prose">
+              The polar angle <MathText value="\theta" /> sets how likely each measurement outcome
+              is. The azimuthal angle <MathText value="\varphi" /> carries the relative phase. Phase
+              has no classical equivalent and never shows up in the probabilities at all — yet it is
+              exactly what interference algorithms push around.
             </p>
             <p className="lab-prose">
-              This is the same mathematics running underneath every simulation on the platform.
+              This is the same math running under every simulation on the platform.
             </p>
             <Link to="/sandbox" className="lab-link">
               Build a full circuit <ArrowRight size={14} />
@@ -404,8 +423,8 @@ export default function About() {
                 <QubitPlayground />
               </div>
               <p className="fig-caption">
-                <b>Fig. 3</b> Pure single-qubit state on the Bloch sphere. Polar angle sets the
-                measurement weighting; azimuth carries relative phase.
+                <b>Fig. 3</b> A pure single-qubit state on the Bloch sphere. The polar angle sets
+                the measurement odds; the azimuth carries the relative phase.
               </p>
             </div>
           </div>
@@ -420,14 +439,14 @@ export default function About() {
               n="4"
               label="Execution"
               title="Your Python runs. Actually runs."
-              lede="Not a scripted response — a sandboxed worker process with the real toolchain installed."
+              lede="No canned answers — a sandboxed worker process with the real libraries installed."
             />
             <p className="lab-prose">
-              Code submitted from the compiler executes server-side against Qiskit, Qiskit-Aer,
-              PennyLane, and Cirq, and returns whatever those libraries produce: standard output,
-              tracebacks when you get it wrong, and Matplotlib figures rendered inline. The
-              drag-and-drop sandbox mirrors the same circuits with an in-browser state-vector engine
-              when you want the answer immediately.
+              Code you send from the compiler runs on the server against Qiskit, Qiskit-Aer,
+              PennyLane, and Cirq, and you get back whatever those libraries produce: printed output,
+              a traceback when you get it wrong, and Matplotlib figures drawn inline. When you want
+              the answer immediately instead, the drag-and-drop sandbox builds the same circuits
+              with a state-vector engine right in your browser.
             </p>
             <div className="box spec-list">
               <div className="spec">
@@ -462,7 +481,7 @@ export default function About() {
                   <span className="tk-kw">from</span> qiskit <span className="tk-kw">import</span> QuantumCircuit{'\n'}
                   <span className="tk-kw">from</span> qiskit_aer <span className="tk-kw">import</span> AerSimulator{'\n'}
                   {'\n'}
-                  <span className="tk-cm"># Maximally entangled two-qubit state</span>{'\n'}
+                  <span className="tk-cm"># Two qubits, fully entangled</span>{'\n'}
                   qc = <span className="tk-cl">QuantumCircuit</span>(<span className="tk-nu">2</span>, <span className="tk-nu">2</span>){'\n'}
                   qc.<span className="tk-fn">h</span>(<span className="tk-nu">0</span>){'          '}<span className="tk-cm"># superposition</span>{'\n'}
                   qc.<span className="tk-fn">cx</span>(<span className="tk-nu">0</span>, <span className="tk-nu">1</span>){'       '}<span className="tk-cm"># entangle</span>{'\n'}
@@ -477,8 +496,8 @@ export default function About() {
                 <code>{"{'00': 497, '11': 527}"}</code>
               </div>
               <p className="fig-caption">
-                <b>Fig. 4</b> Bell state over 1024 shots. Outcomes 01 and 10 never occur — the
-                two qubits are perfectly correlated.
+                <b>Fig. 4</b> A Bell state over 1024 shots. The outcomes 01 and 10 never appear —
+                the two qubits always agree.
               </p>
             </div>
           </div>
@@ -490,13 +509,13 @@ export default function About() {
         <FigureHead
           n="5"
           label="Curriculum"
-          title="An ordered path, with stated prerequisites"
-          lede="The sequence matters. Each track assumes the one before it and says so plainly."
+          title="One ordered path, with the prerequisites spelled out"
+          lede="The order matters. Each track builds on the one before it, and tells you what it expects you to know."
         />
         <div className="box">
           <div className="box-bar">
             <span>Table 1 — Track sequence</span>
-            <b>26 lessons · 4 tracks</b>
+            <b>{TOTAL_LESSONS} lessons · {TRACKS.length} tracks</b>
           </div>
           <table className="track-table">
             <thead>
@@ -510,7 +529,7 @@ export default function About() {
             </thead>
             <tbody>
               {CURRICULUM.map((t) => (
-                <tr key={t.key} className={`track--${t.key}`}>
+                <tr key={t.track} className={`track--${t.css}`}>
                   <td className="track-mark"><span /></td>
                   <td className="track-name">{t.label}</td>
                   <td className="track-count">{t.count}</td>
@@ -527,12 +546,12 @@ export default function About() {
       <Motion.section className="box lab-close" {...reveal}>
         <h2 className="lab-close-title">Start at ten millikelvin</h2>
         <p className="lab-close-body">
-          Open the first lesson, or go straight to the sandbox and put a Hadamard on a qubit to see
-          what happens. Both are free, and neither needs an account.
+          Open the first lesson, or go straight to the sandbox and drop a Hadamard gate on a qubit to
+          see what it does. Both are free, and neither needs an account.
         </p>
         <div className="lab-actions lab-actions--center">
           <Link to="/lesson/qubits_states" className="lab-btn">
-            Begin the first lesson <ArrowRight size={16} />
+            Start the first lesson <ArrowRight size={16} />
           </Link>
           <Link to="/sandbox" className="lab-link">
             Open the sandbox <ArrowRight size={14} />

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { readCompilerDraft } from '../../lib/notebook/notebookStore.js'
 import { toastSuccess, toastError } from './ui/toast.js'
+import { useMonacoTheme } from '../../lib/editorTheme.js'
 
 // Rough editor height: grow with the code, clamped so a long script scrolls
 // internally instead of pushing the whole note down.
@@ -70,6 +71,8 @@ export default function CodeBlock({ block, onChange }) {
   useEffect(() => {
     runRef.current = run
   }, [run])
+
+  const { beforeMount: monacoBeforeMount, theme: monacoTheme } = useMonacoTheme()
 
   function handleEditorMount(editor, monaco) {
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current?.())
@@ -161,7 +164,8 @@ export default function CodeBlock({ block, onChange }) {
           value={block.code}
           onChange={(val) => onChange({ code: val || '' })}
           onMount={handleEditorMount}
-          theme="vs-dark"
+          beforeMount={monacoBeforeMount}
+          theme={monacoTheme}
           loading={<div className="nb-block-loading">Loading editor…</div>}
           options={{
             fontSize: 13.5,

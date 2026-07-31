@@ -37,27 +37,27 @@ const reveal = {
 const PARTS = {
   beginner: {
     part: '1',
-    scope: 'The state vector and what can be done to it. Qubits as unit vectors in a two-dimensional complex space, the single-qubit gates as rotations, and the two phenomena with no classical analogue — superposition and entanglement — introduced through measurement rather than metaphor.',
+    scope: 'The state vector, and what you can do to it. A qubit as a unit vector in a two-dimensional complex space, single-qubit gates as rotations, and the two things with no classical version — superposition and entanglement — introduced through measurement instead of metaphor.',
     prereq: 'Complex numbers, and matrix multiplication.',
-    outcome: 'Read and write a single-qubit state in Dirac notation, and predict the measurement statistics of a short circuit.',
+    outcome: 'Write a single-qubit state in Dirac notation, and predict what a short circuit will measure.',
   },
   intermediate: {
     part: '2',
-    scope: 'Registers of several qubits, and the first algorithms that beat their classical counterparts. The Fourier transform and phase estimation are developed as the shared machinery behind most of what follows, and the track closes on why noise makes error correction unavoidable.',
-    prereq: 'Level 1, or equivalent fluency with Dirac notation and the tensor product.',
-    outcome: 'Trace an algorithm through its interference argument, and explain what a code distance buys you.',
+    scope: 'Registers of several qubits, and the first algorithms that beat their classical rivals. The Fourier transform and phase estimation come early, because most of what follows is built out of them. The level ends on why noise makes error correction unavoidable.',
+    prereq: 'Level 1, or the same fluency with Dirac notation and the tensor product.',
+    outcome: 'Follow an algorithm through its interference argument, and say what a code distance buys you.',
   },
   advance: {
     part: '3',
-    scope: 'Full algorithms carried through to their complexity claims: factoring, Hamiltonian simulation, optimisation by variational methods, and the surface code as the leading route to a fault-tolerant machine.',
+    scope: 'Whole algorithms, carried through to what they actually cost: factoring, Hamiltonian simulation, optimisation by variational methods, and the surface code as the leading route to a machine that survives its own errors.',
     prereq: 'Level 2, plus comfort with unitary operators and asymptotic complexity.',
-    outcome: 'Reason about the resource cost of a quantum algorithm, in qubits and in gate depth.',
+    outcome: 'Work out the price of a quantum algorithm, in qubits and in gate depth.',
   },
   research: {
     part: '4',
-    scope: 'Open problems, presented as they actually stand. Each topic pairs a survey of the current position with a research-grade studio you can run — no claim here is settled, and the simulators are built to let you find the places where the theory bends.',
-    prereq: 'Level 3 and its mathematics.',
-    outcome: 'Locate the live disagreements in a subfield, and test one of them yourself.',
+    scope: 'Open problems, as they actually stand. Each topic pairs a survey of where the field is with a research-grade studio you can run. Nothing here is settled, and the simulators are built so you can find the places where the theory bends.',
+    prereq: 'Level 3 and its math.',
+    outcome: 'Find the live disagreements in a subfield, and test one of them yourself.',
   },
 }
 
@@ -74,7 +74,7 @@ function Part({ track, index }) {
           <TrackIcon size={17} />
         </span>
         <span className="syllabus-part-number">Level {meta.part}</span>
-        <h2 className="syllabus-part-title">{track.label}</h2>
+        <h2 className="syllabus-part-title">{track.topic}</h2>
         <span className="syllabus-part-count">
           {track.lessons.length} {track.key === 'research' ? 'studios' : 'lessons'}
         </span>
@@ -144,9 +144,9 @@ export default function Learn() {
           </h1>
           <p className="learn-standfirst">
             Four levels and {total} lessons, ordered so that nothing depends on
-            something you have not met. Each lesson moves through intuition, the
-            mathematics that makes it precise, a simulator you can manipulate,
-            and a check on whether it landed.
+            something you have not met yet. Every lesson goes through the
+            intuition, the math that makes it exact, a simulator you can take
+            apart, and a check that it landed.
           </p>
 
           <div className="learn-masthead-actions">
@@ -164,8 +164,8 @@ export default function Learn() {
             <HeroAtom3D />
           </Suspense>
           <figcaption>
-            Fig. 1 — Electron shells as probability density rather than orbit.
-            Hue marks phase, from cyan through to magenta.
+            Fig. 1 — Electron shells drawn as probability density, not as orbits.
+            Hue marks phase.
           </figcaption>
         </figure>
       </header>
@@ -183,8 +183,8 @@ export default function Learn() {
         <p>
           The lessons are the argument; the tools are where you test it. The
           sandbox builds circuits gate by gate against a live state vector, the
-          compiler runs real Qiskit server-side, and the project workspaces pair
-          each build with a stepwise code track.
+          compiler runs real Qiskit on the server, and each project workspace
+          pairs a build with a step-by-step code track.
         </p>
         <nav className="learn-colophon-links">
           <Link to="/sandbox">Circuit sandbox</Link>

@@ -4,18 +4,32 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0B0F19" />
+    <meta name="theme-color" content="#F4F7FB" />
     <!-- Fonts are self-hosted through @fontsource and imported in index.css.
          The Google Fonts request that used to sit here pulled Outfit and
          Orbitron, neither of which appears anywhere in the source, and
          re-fetched JetBrains Mono over the network on every load. -->
     <script>
-      // The app is dark-only. Anyone still carrying the retired light-theme
-      // preference would otherwise get light-styled native controls (scrollbars,
-      // form widgets) against the dark palette, so clear it on the way through.
-      try { localStorage.removeItem('qualium-theme') } catch (e) {}
-      document.documentElement.dataset.theme = 'dark'
-      document.documentElement.style.colorScheme = 'dark'
+      // Resolve the theme BEFORE first paint. This has to be an inline,
+      // render-blocking script in <head>: if React set the attribute instead,
+      // the first frame would paint with :root's light defaults and a dark-mode
+      // user would get a white flash on every navigation-triggered reload.
+      // Kept in sync with resolveInitialTheme() in src/lib/themeMode.js.
+      (function () {
+        var theme
+        try { theme = localStorage.getItem('qualium-theme') } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          // No stored choice: follow the OS. Anyone who has told their machine
+          // they want dark should not have to tell us a second time.
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B0F19' : '#F4F7FB')
+      })()
     </script>
     <title>Qaulium AI | Uncertainty Hub</title>
   </head>

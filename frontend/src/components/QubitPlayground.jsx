@@ -3,6 +3,8 @@ import { Canvas, useFrame, useThree, extend } from '@react-three/fiber'
 import { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/controls/OrbitControls.js'
 import * as THREE from 'three'
 
+import { useTheme } from '../lib/useTheme.js'
+
 /**
  * QubitPlayground — the interactive Bloch sphere on the overview page (Fig. 3).
  *
@@ -25,10 +27,18 @@ import * as THREE from 'three'
  * |0⟩ then |i⟩ and the arc you see is the rotation that would implement it.
  *
  * ── On colour ──
- * Hue carries meaning, as everywhere else on the site: cyan is |0⟩, pink is
- * |1⟩, and the state vector is mixed between them by cos²(θ/2) — so the arrow's
- * colour *is* the measurement weighting, reading off the same number as the
- * probability bars underneath it.
+ * Hue carries meaning, as everywhere else on the site: the accent is |0⟩, pink
+ * is |1⟩, and the state vector is mixed between them by cos²(θ/2) — so the
+ * arrow's colour *is* the measurement weighting, reading off the same number as
+ * the probability bars underneath it.
+ *
+ * Both themes are drawn from the same tokens the surrounding CSS uses, read out
+ * of the document at render time — the scene cannot drift from the page it sits
+ * on, and the pole dots always match their HTML labels. Two things need more
+ * than a colour swap, because they are lighting effects rather than paint:
+ * additive blending only brightens, so over paper the trail and the tip glow
+ * would blend to nothing. In light they switch to normal blending and fade
+ * toward the surface colour instead of toward black.
  *
  * ── Two gestures, one canvas ──
  * A fixed camera made a genuinely three-dimensional object read as a diagram,
@@ -41,10 +51,67 @@ import * as THREE from 'three'
  * first and preventDefault() cannot take it back from them.
  */
 
-const ZERO = new THREE.Color('#22D3EE') // |0⟩ — the site's primary accent
-const ONE = new THREE.Color('#F472B6') // |1⟩ — its second
-const WIRE = '#3A4A64'
 const EPS = 1e-4
+
+/* ── Theme ──
+ * Every colour in the scene comes from a design token, so WebGL and CSS stay in
+ * step. The fallbacks are the dark-theme values: they are only reached if a
+ * token is missing, and being wrong in one theme beats rendering nothing.
+ */
+const TOKENS = {
+  zero: ['--accent-strong', '#22D3EE'], // matches .bloch-pole.is-zero
+  one: ['--warning', '#F472B6'], //        matches .bloch-pole.is-one
+  // A mid-tone in both themes by construction — lighter than a dark page,
+  // darker than paper — so one token draws the wireframe either way.
+  wire: ['--text-muted', '#909EB4'],
+  // The body of the globe is the one thing that cannot share a token: it has to
+  // sit a step *away* from the card it is drawn on, and that step runs in
+  // opposite directions. Deep blue recedes on dark; on paper it has to be a
+  // faint cool grey, or the sphere has no silhouette at all.
+  fillDark: ['--bg-primary', '#0B0F19'],
+  fillLight: ['--surface-muted', '#EAF0F7'],
+}
+
+function readPalette(isDark) {
+  const css = getComputedStyle(document.documentElement)
+
+  // `new THREE.Color(hex)` converts sRGB into three's linear working space,
+  // which is what a material wants. `raw` skips that conversion by declaring
+  // the input already-linear, leaving the sRGB numbers verbatim — needed
+  // because the arrow's colour is mixed in HSL, and HSL over linear components
+  // is not the ramp anyone designed: it washes a saturated blue out to lavender.
+  const pick = ([name, fallback], raw = false) => {
+    const value = css.getPropertyValue(name).trim() || fallback
+    const color = new THREE.Color()
+    try {
+      color.setStyle(value, raw ? THREE.LinearSRGBColorSpace : THREE.SRGBColorSpace)
+    } catch {
+      color.setStyle(fallback, raw ? THREE.LinearSRGBColorSpace : THREE.SRGBColorSpace)
+    }
+    return color
+  }
+
+  return {
+    isDark,
+    zero: pick(TOKENS.zero),
+    one: pick(TOKENS.one),
+    zeroRaw: pick(TOKENS.zero, true),
+    oneRaw: pick(TOKENS.one, true),
+    wire: pick(TOKENS.wire),
+    fill: pick(isDark ? TOKENS.fillDark : TOKENS.fillLight),
+    // Near-opaque on paper: the light fill is only a few percent away from the
+    // card, so any transparency erases the silhouette entirely.
+    fillOpacity: isDark ? 0.55 : 0.95,
+    ringOpacity: isDark ? 0.6 : 0.55,
+    ringFaintOpacity: isDark ? 0.26 : 0.24,
+    axisOpacity: isDark ? 0.4 : 0.38,
+    dropOpacity: isDark ? 0.5 : 0.5,
+    // Additive blending is a glow: it only ever brightens what is behind it,
+    // which is invisible over a light surface. See the header note.
+    blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
+    glowOpacity: isDark ? 0.35 : 0.2,
+  }
+}
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)) }
 
@@ -80,7 +147,7 @@ function ring(axis) {
 
 const TRAIL_MAX = 72
 
-function Sphere({ target, reduced, onLive }) {
+function Sphere({ target, reduced, onLive, palette }) {
   const arrow = useRef()
   const tip = useRef()
   const drop = useRef()
@@ -124,6 +191,7 @@ function Sphere({ target, reduced, onLive }) {
   const UP = useMemo(() => new THREE.Vector3(0, 1, 0), [])
   const axis = useMemo(() => new THREE.Vector3(), [])
   const scratch = useMemo(() => new THREE.Color(), [])
+  const fade = useMemo(() => new THREE.Color(), [])
 
   useFrame((_, dt) => {
     const v = cur.current
@@ -187,7 +255,10 @@ function Sphere({ target, reduced, onLive }) {
     // is a saturated violet and the arrow stays legible the whole way. It also
     // puts the sweep on the same cyan → indigo → magenta arc the atom figure
     // uses for phase.
-    scratch.copy(ONE).lerpHSL(ZERO, w)
+    // Mixed on the raw sRGB components, then converted into the renderer's
+    // working space in one step — see the note on `pick`.
+    scratch.copy(palette.oneRaw).lerpHSL(palette.zeroRaw, w)
+    THREE.ColorManagement.colorSpaceToWorking(scratch, THREE.SRGBColorSpace)
     if (shaftMat.current) shaftMat.current.color.copy(scratch)
     if (headMat.current) headMat.current.color.copy(scratch)
     if (tipMat.current) tipMat.current.color.copy(scratch)
@@ -210,7 +281,17 @@ function Sphere({ target, reduced, onLive }) {
       for (let i = 0; i < pts.length; i++) {
         pos.setXYZ(i, pts[i][0], pts[i][1], pts[i][2])
         const age = i / Math.max(pts.length - 1, 1) // 0 oldest → 1 newest
-        col.setXYZ(i, scratch.r * age * 0.9, scratch.g * age * 0.9, scratch.b * age * 0.9)
+        if (palette.isDark) {
+          // Additive over a dark stage: darkening toward black *is* fading out,
+          // and it costs no alpha blending.
+          col.setXYZ(i, scratch.r * age * 0.9, scratch.g * age * 0.9, scratch.b * age * 0.9)
+        } else {
+          // Over paper the same trick would darken the trail into a smudge that
+          // gets *more* visible with age. Fade toward the surface colour, so the
+          // oldest end genuinely disappears into the background.
+          fade.copy(palette.fill).lerp(scratch, age * 0.9 + 0.1)
+          col.setXYZ(i, fade.r, fade.g, fade.b)
+        }
       }
       pos.needsUpdate = true
       col.needsUpdate = true
@@ -234,17 +315,26 @@ function Sphere({ target, reduced, onLive }) {
     <group>
       {/* The sphere itself: a faint solid so the wireframe reads as a surface
           and not as three loose hoops floating in space. */}
-      <mesh>
+      <mesh renderOrder={0}>
         <sphereGeometry args={[0.995, 48, 32]} />
-        <meshBasicMaterial color="#0E1626" transparent opacity={0.55} depthWrite={false} />
+        {/* toneMapped={false} matters here, not just for consistency with the
+            rest of the scene: tone mapping compresses highlights, so the light
+            theme's near-white fill came out as a mid-grey ball. */}
+        <meshBasicMaterial
+          color={palette.fill}
+          transparent
+          opacity={palette.fillOpacity}
+          depthWrite={false}
+          toneMapped={false}
+        />
       </mesh>
 
       {rings.map((g, i) => (
         <lineLoop key={i} geometry={g}>
           <lineBasicMaterial
-            color={WIRE}
+            color={palette.wire}
             transparent
-            opacity={i === 0 ? 0.75 : 0.32}
+            opacity={i === 0 ? palette.ringOpacity : palette.ringFaintOpacity}
             toneMapped={false}
           />
         </lineLoop>
@@ -258,21 +348,26 @@ function Sphere({ target, reduced, onLive }) {
             args={[new Float32Array([0, -1, 0, 0, 1, 0]), 3]}
           />
         </bufferGeometry>
-        <lineBasicMaterial color={WIRE} transparent opacity={0.5} toneMapped={false} />
+        <lineBasicMaterial
+          color={palette.wire}
+          transparent
+          opacity={palette.axisOpacity}
+          toneMapped={false}
+        />
       </line>
 
       {/* Poles */}
       <mesh position={[0, 1, 0]}>
         <sphereGeometry args={[0.028, 12, 12]} />
-        <meshBasicMaterial color={ZERO} toneMapped={false} />
+        <meshBasicMaterial color={palette.zero} toneMapped={false} />
       </mesh>
       <mesh position={[0, -1, 0]}>
         <sphereGeometry args={[0.028, 12, 12]} />
-        <meshBasicMaterial color={ONE} toneMapped={false} />
+        <meshBasicMaterial color={palette.one} toneMapped={false} />
       </mesh>
 
-      {/* The path trail. Colours fade toward black with age over the dark
-          stage, which reads as fading out and costs no alpha blending. */}
+      {/* The path trail. Its per-vertex colours fade with age — toward black in
+          dark, toward the surface in light. See the frame loop. */}
       {/* frustumCulled off: the bounding sphere is derived from a buffer that
           is mostly zeros while the trail is short, so culling would sometimes
           drop the line even when its live points are plainly in view. */}
@@ -284,7 +379,7 @@ function Sphere({ target, reduced, onLive }) {
         <lineBasicMaterial
           vertexColors
           transparent
-          blending={THREE.AdditiveBlending}
+          blending={palette.blending}
           depthWrite={false}
           toneMapped={false}
         />
@@ -297,28 +392,41 @@ function Sphere({ target, reduced, onLive }) {
             args={[new Float32Array(6), 3]}
           />
         </bufferGeometry>
-        <lineBasicMaterial color={WIRE} transparent opacity={0.55} toneMapped={false} />
+        <lineBasicMaterial
+          color={palette.wire}
+          transparent
+          opacity={palette.dropOpacity}
+          toneMapped={false}
+        />
       </line>
 
-      {/* State vector, modelled along +Y and aimed by quaternion each frame. */}
-      <group ref={arrow}>
+      {/* State vector, modelled along +Y and aimed by quaternion each frame.
+          The arrow lives inside the sphere, so it has to be drawn *after* the
+          fill or the fill paints over it. three renders the whole opaque list
+          before the whole transparent one, and renderOrder only sorts within a
+          list — so an opaque arrow can never win, however it is ordered. Marking
+          these materials transparent (at full opacity, so nothing actually
+          blends) moves them into the same list as the fill, where renderOrder
+          decides. Without this the light theme's near-opaque body erased the
+          arrow almost completely. */}
+      <group ref={arrow} renderOrder={2}>
         <mesh position={[0, 0.43, 0]}>
           <cylinderGeometry args={[0.012, 0.012, 0.86, 10]} />
-          <meshBasicMaterial ref={shaftMat} toneMapped={false} />
+          <meshBasicMaterial ref={shaftMat} transparent toneMapped={false} />
         </mesh>
         <mesh position={[0, 0.93, 0]}>
           <coneGeometry args={[0.05, 0.14, 18]} />
-          <meshBasicMaterial ref={headMat} toneMapped={false} />
+          <meshBasicMaterial ref={headMat} transparent toneMapped={false} />
         </mesh>
       </group>
 
-      <mesh ref={tip}>
+      <mesh ref={tip} renderOrder={3}>
         <sphereGeometry args={[0.055, 20, 20]} />
         <meshBasicMaterial
           ref={tipMat}
           transparent
-          opacity={0.35}
-          blending={THREE.AdditiveBlending}
+          opacity={palette.glowOpacity}
+          blending={palette.blending}
           depthWrite={false}
           toneMapped={false}
         />
@@ -465,6 +573,12 @@ export default function QubitPlayground() {
   const [reduced, setReduced] = useState(false)
   const [touch, setTouch] = useState(false)
 
+  // Re-read the tokens whenever the theme flips. useTheme re-renders on the
+  // change, and the attribute is already on <html> by then, so the computed
+  // values here are the new theme's.
+  const { theme } = useTheme()
+  const palette = useMemo(() => readPalette(theme === 'dark'), [theme])
+
   const stageRef = useRef(null)
   const controlsApi = useRef(null)
   // A ref, not state: the frame loop reads it every frame, and retiring the
@@ -592,7 +706,7 @@ export default function QubitPlayground() {
           onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
         >
           <Suspense fallback={null}>
-            <Sphere target={target} reduced={reduced} onLive={onLive} />
+            <Sphere target={target} reduced={reduced} onLive={onLive} palette={palette} />
           </Suspense>
           <Controls apiRef={controlsApi} reduced={reduced} idleRef={idleRef} />
           <PoleLabels hostRef={stageRef} />

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import axios from 'axios'
 import { MathContent } from '../RichMathText.jsx'
+import { useMonacoTheme } from '../../lib/editorTheme.js'
 
 function summarizeError(stderr) {
   if (!stderr) return null
@@ -20,6 +21,7 @@ function summarizeError(stderr) {
 }
 
 export default function GuidedCodeTrack({ steps, onComplete }) {
+  const { beforeMount: monacoBeforeMount, theme: monacoTheme } = useMonacoTheme()
   const [stepIndex, setStepIndex] = useState(0)
   const [codes, setCodes] = useState(() => steps.map((s) => s.code))
   const [passed, setPassed] = useState(() => steps.map(() => false))
@@ -238,7 +240,8 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
             value={code}
             onChange={updateCode}
             onMount={handleEditorMount}
-            theme="vs-dark"
+            beforeMount={monacoBeforeMount}
+            theme={monacoTheme}
             options={{
               fontSize: 14,
               fontFamily: "'JetBrains Mono', Consolas, monospace",
