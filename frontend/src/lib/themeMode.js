@@ -46,11 +46,11 @@ function prefersDark() {
 }
 
 /**
- * The theme to start in: an explicit past choice, otherwise the OS preference.
+ * The theme to start in: an explicit past choice, otherwise light.
  * Must stay in sync with the inline bootstrap in index.html.
  */
 export function resolveInitialTheme() {
-  return storedTheme() ?? (prefersDark() ? 'dark' : 'light')
+  return storedTheme() ?? 'light'
 }
 
 /** True when the user has never picked a theme, so we are still mirroring

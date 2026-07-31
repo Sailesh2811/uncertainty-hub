@@ -19,11 +19,8 @@
         var theme
         try { theme = localStorage.getItem('qualium-theme') } catch (e) {}
         if (theme !== 'light' && theme !== 'dark') {
-          // No stored choice: follow the OS. Anyone who has told their machine
-          // they want dark should not have to tell us a second time.
-          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light'
+          // Default to light theme when no explicit preference is stored
+          theme = 'light'
         }
         document.documentElement.dataset.theme = theme
         document.documentElement.style.colorScheme = theme
