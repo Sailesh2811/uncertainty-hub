@@ -1,15 +1,12 @@
 """
-Code execution endpoint — runs user Python/Qiskit code in a sandboxed subprocess.
-Supports matplotlib image capture via base64.
+Code execution endpoint — dispatches user Python/Qiskit code to the persistent
+worker pool. Plot capture and base64 encoding happen inside the worker.
 """
 
-import subprocess
 import tempfile
 import os
 import re
 import glob
-import base64
-import sys
 import time
 from typing import Optional
 from fastapi import APIRouter, HTTPException
@@ -52,41 +49,7 @@ BLOCKED_PATTERNS = [
 
 MAX_OUTPUT_SIZE = 50_000
 TIMEOUT_SECONDS = 30
-PLOT_KEYWORDS = (
-    "matplotlib",
-    "pyplot",
-    "plt.",
-    "plt ",
-    "plot_",
-    "plot(",
-    "draw_mpl",
-    "output='mpl'",
-    'output="mpl"',
-)
 TRUNCATION_MARKER = "\n\n... [OUTPUT TRUNCATED — exceeded 50KB limit]"
-
-PLOT_HOOK = '''
-import matplotlib as _mpl
-_mpl.use("Agg")
-import matplotlib.pyplot as _plt
-import atexit as _atexit
-import os as _os
-
-_PLOT_DIR = _os.environ.get("_PLOT_DIR", ".")
-
-def _save_all_plots():
-    figs = [_plt.figure(n) for n in _plt.get_fignums()]
-    for i, fig in enumerate(figs):
-        fig.savefig(_os.path.join(_PLOT_DIR, f"_plot_{i}.png"), dpi=120, bbox_inches="tight",
-                    facecolor="white", edgecolor="none")
-    _plt.close("all")
-
-_atexit.register(_save_all_plots)
-_plt.show = lambda *a, **kw: None
-'''
-
-# Only pass safe env vars to the subprocess
-SAFE_ENV_KEYS = {'PATH', 'HOME', 'USERPROFILE', 'SYSTEMROOT', 'TEMP', 'TMP', 'COMSPEC'}
 
 
 class CodeRequest(BaseModel):
@@ -112,10 +75,6 @@ def truncate(text: str, limit: int = MAX_OUTPUT_SIZE) -> str:
     if len(text) > limit:
         return text[:limit] + TRUNCATION_MARKER
     return text
-
-
-def needs_plot_capture(code: str) -> bool:
-    return any(keyword in code for keyword in PLOT_KEYWORDS)
 
 
 def add_runtime_hint(stderr: str) -> str:

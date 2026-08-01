@@ -113,26 +113,50 @@ class WorkerProcess:
         self.job_count = 0
 
 
+DEFAULT_POOL_SIZE = 2
+
+
+def _configured_pool_size():
+    try:
+        size = int(os.environ.get("EXECUTOR_POOL_SIZE", DEFAULT_POOL_SIZE))
+    except ValueError:
+        return DEFAULT_POOL_SIZE
+    return max(1, size)
+
+
 class WorkerPool:
-    def __init__(self, size=4, max_jobs=50):
-        self.size = size
+    def __init__(self, size=None, max_jobs=50):
+        self.size = _configured_pool_size() if size is None else size
         self.max_jobs = max_jobs
         self.queue = asyncio.Queue()
         self.all_workers = []
-        self._running = False
-        
+        self._started = False
+        self._stopped = False
+        self._start_lock = asyncio.Lock()
+
     async def start(self):
-        self._running = True
-        for _ in range(self.size):
-            worker = WorkerProcess()
-            await worker.start()
-            self.all_workers.append(worker)
-            await self.queue.put(worker)
-            
+        """Spawn the workers. Idempotent and safe under concurrent callers."""
+        async with self._start_lock:
+            if self._started or self._stopped:
+                return
+            for _ in range(self.size):
+                worker = WorkerProcess()
+                await worker.start()
+                self.all_workers.append(worker)
+                await self.queue.put(worker)
+            self._started = True
+
     async def execute(self, code, plot_dir, timeout=30):
-        if not self._running:
-            raise RuntimeError("WorkerPool is not running")
-            
+        if self._stopped:
+            raise RuntimeError("WorkerPool has been shut down")
+
+        # Workers are spawned on first use rather than at boot. Each one holds
+        # ~100 MB resident, and a deployment nobody is compiling on should not
+        # pay for them. Cost: the first request after a cold start waits for
+        # the interpreters to come up.
+        if not self._started:
+            await self.start()
+
         worker = await self.queue.get()
         try:
             result = await worker.execute(code, plot_dir, timeout)
@@ -160,7 +184,8 @@ class WorkerPool:
             await self.queue.put(worker)
             
     async def shutdown(self):
-        self._running = False
+        self._stopped = True
+        self._started = False
         # Empty the queue
         while not self.queue.empty():
             try:
@@ -180,5 +205,5 @@ _pool = None
 def get_pool() -> WorkerPool:
     global _pool
     if _pool is None:
-        _pool = WorkerPool(size=4, max_jobs=50)
+        _pool = WorkerPool(max_jobs=50)
     return _pool

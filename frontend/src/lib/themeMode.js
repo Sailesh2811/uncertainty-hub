@@ -37,14 +37,6 @@ function storedTheme() {
   }
 }
 
-/** Whether the OS asks for dark. Guarded because matchMedia is absent in SSR
- *  and in some test environments. */
-function prefersDark() {
-  return typeof window !== 'undefined'
-    && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-color-scheme: dark)').matches
-}
-
 /**
  * The theme to start in: an explicit past choice, otherwise light.
  * Must stay in sync with the inline bootstrap in index.html.

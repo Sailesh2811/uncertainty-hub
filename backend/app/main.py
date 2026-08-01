@@ -12,9 +12,10 @@ from app.services.worker_pool import get_pool
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Start the persistent worker pool
+    # Construct the pool under the running loop, but do not spawn workers here:
+    # they start on the first /api/execute call and stay warm afterwards, so an
+    # idle deployment holds no executor memory.
     pool = get_pool()
-    await pool.start()
     yield
     await pool.shutdown()
 

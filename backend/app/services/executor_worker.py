@@ -13,7 +13,8 @@ try:
 except ImportError:
     plt = None
 
-# Pre-import heavy libraries to warm up the process
+# Pre-import the libraries that most submissions actually use, to warm up the
+# process. Measured resident cost of this set is ~100 MB per worker.
 try:
     import numpy as np
 except ImportError:
@@ -26,17 +27,47 @@ except ImportError:
     qiskit = None
     QuantumCircuit = None
 
-try:
-    import pennylane as qml
-except ImportError:
-    qml = None
-
-try:
-    import cirq
-except ImportError:
-    cirq = None
-
 from multiprocessing.connection import Client
+
+
+class _LazyModule:
+    """Stand-in for a module that is only imported once user code touches it.
+
+    PennyLane and Cirq are offered as codegen targets, so the names have to be
+    pre-bound in the execution namespace — but importing both costs ~190 MB per
+    worker, and most submissions are Qiskit-only and never reference them. This
+    proxy keeps the convenience binding while deferring that cost to first use.
+
+    If the module is genuinely missing, the import error surfaces at first
+    attribute access, where `add_runtime_hint` in routes/execute.py turns it
+    into an install hint — better than the AttributeError a None binding gave.
+    """
+
+    def __init__(self, module_name):
+        self._module_name = module_name
+        self._module = None
+
+    def _load(self):
+        if self._module is None:
+            import importlib
+            self._module = importlib.import_module(self._module_name)
+        return self._module
+
+    def __getattr__(self, attr):
+        return getattr(self._load(), attr)
+
+    def __dir__(self):
+        return dir(self._load())
+
+    def __repr__(self):
+        if self._module is None:
+            return f"<module '{self._module_name}' (not yet loaded)>"
+        return repr(self._module)
+
+
+# Module-level singletons so a loaded module stays cached across executions.
+qml = _LazyModule("pennylane")
+cirq = _LazyModule("cirq")
 
 def save_plots(plot_dir):
     images = []
