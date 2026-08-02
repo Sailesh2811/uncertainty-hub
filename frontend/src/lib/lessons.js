@@ -6,8 +6,10 @@ import { TRACK_COLORS } from './theme.js'
 export const BEGINNER_LESSONS = [
   { id: 'qubits_states', label: 'Qubits and States' },
   { id: 'single_gates', label: 'Single Gates' },
-  { id: 'measurement', label: 'Measurement' },
+  // Superposition precedes measurement: the measurement lesson opens by assuming
+  // the learner already knows what a superposition is.
   { id: 'superposition', label: 'Superposition' },
+  { id: 'measurement', label: 'Measurement' },
   { id: 'entanglement', label: 'Entanglement' },
 ]
 

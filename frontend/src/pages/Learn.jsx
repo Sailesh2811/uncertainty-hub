@@ -37,27 +37,58 @@ const reveal = {
 const PARTS = {
   beginner: {
     part: '1',
-    scope: 'The state vector, and what you can do to it. A qubit as a unit vector in a two-dimensional complex space, single-qubit gates as rotations, and the two things with no classical version — superposition and entanglement — introduced through measurement instead of metaphor.',
-    prereq: 'Complex numbers, and matrix multiplication.',
-    outcome: 'Write a single-qubit state in Dirac notation, and predict what a short circuit will measure.',
+    name: 'Beginner',
+    cta: 'Begin Level 1',
+    scope: 'Build a strong foundation in quantum computing by learning qubits, quantum states, superposition, measurement, quantum gates, and entanglement. This level introduces the core concepts that form the basis of every quantum algorithm.',
+    prereq: 'Basic knowledge of complex numbers and matrix multiplication.',
+    outcomes: [
+      'Represent quantum states using Dirac notation.',
+      'Understand single-qubit gates and measurements.',
+      'Build and analyze simple quantum circuits.',
+      'Explain the principles of superposition and entanglement.',
+    ],
   },
   intermediate: {
     part: '2',
-    scope: 'Registers of several qubits, and the first algorithms that beat their classical rivals. The Fourier transform and phase estimation come early, because most of what follows is built out of them. The level ends on why noise makes error correction unavoidable.',
-    prereq: 'Level 1, or the same fluency with Dirac notation and the tensor product.',
-    outcome: 'Follow an algorithm through its interference argument, and say what a code distance buys you.',
+    name: 'Intermediate',
+    cta: 'Begin Level 2',
+    scope: 'Expand from individual qubits to multi-qubit systems and quantum algorithms. Explore quantum interference, the Quantum Fourier Transform, Phase Estimation, and understand why quantum error correction is essential for practical quantum computing.',
+    prereq: 'Completion of Level 1 or an equivalent understanding of Dirac notation and tensor products.',
+    outcomes: [
+      'Work with multi-qubit quantum systems.',
+      'Explain the operation of major quantum algorithms.',
+      'Analyze quantum interference.',
+      'Understand the fundamentals of quantum error correction.',
+    ],
   },
   advance: {
     part: '3',
-    scope: 'Whole algorithms, carried through to what they actually cost: factoring, Hamiltonian simulation, optimisation by variational methods, and the surface code as the leading route to a machine that survives its own errors.',
-    prereq: 'Level 2, plus comfort with unitary operators and asymptotic complexity.',
-    outcome: 'Work out the price of a quantum algorithm, in qubits and in gate depth.',
+    name: 'Advanced',
+    cta: 'Begin Level 3',
+    // Named to match the actual lesson list: Shor, Hamiltonian simulation,
+    // QAOA, quantum walks, surface codes. The variational lessons live in
+    // Level 2 (VQE) and Level 4 (VQA), so they are not claimed here.
+    scope: 'Study advanced quantum algorithms — Shor’s factoring, Hamiltonian simulation, QAOA for optimization, and quantum walks — then fault-tolerant computing through the surface code. Learn how quantum algorithms are designed, analyzed, and evaluated for real-world quantum hardware.',
+    prereq: 'Completion of Level 2 and familiarity with unitary operators and computational complexity.',
+    outcomes: [
+      'Analyze advanced quantum algorithms.',
+      'Estimate qubit requirements and circuit depth.',
+      'Evaluate computational complexity.',
+      'Understand modern approaches to fault-tolerant quantum computing.',
+    ],
   },
   research: {
     part: '4',
-    scope: 'Open problems, as they actually stand. Each topic pairs a survey of where the field is with a research-grade studio you can run. Nothing here is settled, and the simulators are built so you can find the places where the theory bends.',
-    prereq: 'Level 3 and its math.',
-    outcome: 'Find the live disagreements in a subfield, and test one of them yourself.',
+    name: 'Research',
+    cta: 'Begin Research',
+    scope: 'Explore the latest developments in quantum computing through research-oriented lessons, each paired with a simulator built for that topic. Investigate current challenges while experimenting with ideas inspired by real scientific research.',
+    prereq: 'Completion of Level 3 and a strong understanding of the mathematical foundations of quantum computing.',
+    outcomes: [
+      'Read and understand quantum computing research papers.',
+      'Explore active research areas.',
+      'Reproduce and analyze published techniques.',
+      'Develop and evaluate your own research ideas.',
+    ],
   },
 }
 
@@ -74,9 +105,15 @@ function Part({ track, index }) {
           <TrackIcon size={17} />
         </span>
         <span className="syllabus-part-number">Level {meta.part}</span>
-        <h2 className="syllabus-part-title">{track.topic}</h2>
+        <h2 className="syllabus-part-title">
+          {meta.name}
+          <span className="syllabus-part-topic">{track.topic}</span>
+        </h2>
+        {/* "lessons" for every track: the research entries are lessons too
+            (theory + a simulator, no quiz). "Studio" means the Research
+            Workspace, which is a different feature and not linked from here. */}
         <span className="syllabus-part-count">
-          {track.lessons.length} {track.key === 'research' ? 'studios' : 'lessons'}
+          {track.lessons.length} lessons
         </span>
       </header>
 
@@ -86,17 +123,22 @@ function Part({ track, index }) {
 
           <dl className="syllabus-meta">
             <div>
-              <dt>Assumes</dt>
+              <dt>Prerequisites</dt>
               <dd>{meta.prereq}</dd>
             </div>
             <div>
-              <dt>By the end</dt>
-              <dd>{meta.outcome}</dd>
+              <dt>Learning outcomes</dt>
+              <dd>
+                By the end of this level, you will be able to:
+                <ul className="syllabus-outcomes">
+                  {meta.outcomes.map(o => <li key={o}>{o}</li>)}
+                </ul>
+              </dd>
             </div>
           </dl>
 
           <Link to={`${track.linkPrefix}${first.id}${track.suffix || ''}`} className="syllabus-begin">
-            Begin Level {meta.part} <ArrowRight size={14} />
+            {meta.cta} <ArrowRight size={14} />
           </Link>
         </div>
 
@@ -138,23 +180,29 @@ export default function Learn() {
         <div className="learn-masthead-copy">
           <p className="learn-eyebrow">Curriculum</p>
           <h1 className="learn-title">
-            Quantum computing,
+            Learn Quantum Computing from the
             <br />
-            from the state vector up
+            Fundamentals to Research
           </h1>
+          {/* "coding exercises" is deliberately not claimed here: no lesson has
+              a code section — code lives in the Compiler and the project
+              workspaces, both linked below. Assessments run to Level 3; the
+              research lessons carry open questions instead of a quiz. */}
           <p className="learn-standfirst">
-            Four levels and {total} lessons, ordered so that nothing depends on
-            something you have not met yet. Every lesson goes through the
-            intuition, the math that makes it exact, a simulator you can take
-            apart, and a check that it landed.
+            A structured curriculum with <strong>four levels and {total} lessons</strong>,
+            carefully designed to build your knowledge step by step. Every lesson
+            combines intuitive explanations, mathematical foundations, and
+            interactive simulations to help you truly understand quantum
+            computing—not just memorize it. Levels 1–3 close with an assessment;
+            Level 4 closes with the open research questions.
           </p>
 
           <div className="learn-masthead-actions">
             <Link to="/lesson/qubits_states" className="learn-start">
-              Start at the beginning <ArrowRight size={15} />
+              Start Learning <ArrowRight size={15} />
             </Link>
             <Link to="/sandbox" className="learn-secondary">
-              Or open the sandbox
+              Explore Sandbox
             </Link>
           </div>
         </div>
@@ -163,9 +211,11 @@ export default function Learn() {
           <Suspense fallback={<div className="learn-figure-placeholder" />}>
             <HeroAtom3D />
           </Suspense>
+          {/* Caption verified against HeroAtom3D: the shells are point clouds,
+              not rings, and shell colour runs the cyan→magenta phase arc. */}
           <figcaption>
-            Fig. 1 — Electron shells drawn as probability density, not as orbits.
-            Hue marks phase.
+            <strong>Fig. 1</strong> — Probability density representation of an
+            electron. Colors represent the quantum phase.
           </figcaption>
         </figure>
       </header>
@@ -179,18 +229,19 @@ export default function Learn() {
 
       {/* ── Colophon: where to go once the reading runs out ── */}
       <Motion.section className="learn-colophon" {...reveal}>
-        <h2>Beyond the syllabus</h2>
+        <h2>Beyond the Curriculum</h2>
         <p>
-          The lessons are the argument; the tools are where you test it. The
-          sandbox builds circuits gate by gate against a live state vector, the
-          compiler runs real Qiskit on the server, and each project workspace
-          pairs a build with a step-by-step code track.
+          Learning extends beyond the lessons. Use our interactive tools to
+          design quantum circuits, execute code, build real-world projects, and
+          explore research papers that connect theory with practical
+          applications.
         </p>
+        <p className="learn-colophon-label">Explore more</p>
         <nav className="learn-colophon-links">
-          <Link to="/sandbox">Circuit sandbox</Link>
-          <Link to="/compiler">Python compiler</Link>
-          <Link to="/projects">Project workspaces</Link>
-          <Link to="/papers">Research papers</Link>
+          <Link to="/sandbox">Quantum Sandbox</Link>
+          <Link to="/compiler">Quantum Compiler</Link>
+          <Link to="/projects">Project Hub</Link>
+          <Link to="/papers">Research Library</Link>
         </nav>
       </Motion.section>
     </div>

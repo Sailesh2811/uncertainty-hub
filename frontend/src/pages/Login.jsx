@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
-import { Loader2, ArrowLeft } from 'lucide-react'
+import {
+  Loader2, ArrowLeft, Mail, Lock, User, Eye, EyeOff,
+  AlertCircle, CheckCircle2, FlaskConical, TerminalSquare, NotebookPen,
+} from 'lucide-react'
 import {
   signInWithPassword,
   signUpWithPassword,
@@ -8,7 +11,7 @@ import {
   sendPasswordReset,
   checkSession,
 } from '../lib/auth.js'
-import { BRAND_NAME } from '../lib/branding.js'
+import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 
 function GoogleIcon() {
   return (
@@ -21,6 +24,36 @@ function GoogleIcon() {
   )
 }
 
+/* A two-qubit circuit fragment — H on q0, CNOT, measurement — drawn in the
+   accent so the brand rail carries the subject matter rather than ornament. */
+function CircuitMotif() {
+  return (
+    <svg className="auth-motif" viewBox="0 0 320 108" fill="none" aria-hidden="true">
+      <line x1="8" y1="30" x2="312" y2="30" />
+      <line x1="8" y1="78" x2="312" y2="78" />
+      <line className="auth-motif-link" x1="152" y1="30" x2="152" y2="78" />
+      <rect className="auth-motif-gate" x="62" y="12" width="36" height="36" rx="7" />
+      <text className="auth-motif-label" x="80" y="36">H</text>
+      <circle className="auth-motif-dot" cx="152" cy="30" r="6" />
+      <circle className="auth-motif-target" cx="152" cy="78" r="13" />
+      <line className="auth-motif-link" x1="152" y1="65" x2="152" y2="91" />
+      <line className="auth-motif-link" x1="139" y1="78" x2="165" y2="78" />
+      <rect className="auth-motif-gate" x="222" y="12" width="36" height="36" rx="7" />
+      <path className="auth-motif-meter" d="M230 38a10 10 0 0 1 20 0" />
+      <line className="auth-motif-meter" x1="240" y1="38" x2="248" y2="26" />
+      <rect className="auth-motif-gate" x="222" y="60" width="36" height="36" rx="7" />
+      <path className="auth-motif-meter" d="M230 86a10 10 0 0 1 20 0" />
+      <line className="auth-motif-meter" x1="240" y1="86" x2="248" y2="74" />
+    </svg>
+  )
+}
+
+const PERKS = [
+  { icon: FlaskConical, title: 'Interactive labs', copy: 'Run every concept in a live simulator as you read it.' },
+  { icon: TerminalSquare, title: 'Qiskit compiler', copy: 'Write and execute real quantum code in the browser.' },
+  { icon: NotebookPen, title: 'Research notebook', copy: 'Keep derivations, results, and notes in one place.' },
+]
+
 export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -30,6 +63,7 @@ export default function Login() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -45,6 +79,7 @@ export default function Login() {
     setError('')
     setNotice('')
     setPassword('')
+    setShowPassword(false)
   }
 
   async function handleSubmit(e) {
@@ -105,94 +140,173 @@ export default function Login() {
 
   const titles = {
     signin: 'Welcome back',
-    signup: `Join ${BRAND_NAME}`,
+    signup: 'Create your account',
     forgot: 'Reset your password',
   }
   const subtitles = {
-    signin: 'Sign in to track your learning progress',
-    signup: 'Create an account to save progress, code, and notes',
-    forgot: "Enter your email and we'll send you a reset link",
+    signin: 'Pick up where you left off.',
+    signup: `Save your progress, code, and notes across ${PRODUCT_NAME}.`,
+    forgot: "Enter your email and we'll send you a reset link.",
   }
 
   return (
     <div className="auth-page">
-      <div className="auth-card soft-panel">
-        <div className="auth-header">
-          <h1 className="auth-title">{titles[mode]}</h1>
-          <p className="auth-subtitle">{subtitles[mode]}</p>
-        </div>
+      <div className="auth-shell">
+        {/* ── Brand rail — what the account is actually for ── */}
+        <aside className="auth-brand">
+          <Link to="/" className="auth-brand-mark">
+            <span className="auth-brand-glyph" aria-hidden="true">Q</span>
+            <span>{BRAND_NAME}</span>
+          </Link>
 
-        {mode !== 'forgot' && (
-          <>
-            <button className="auth-google-btn" onClick={handleGoogle} disabled={googleBusy}>
-              <GoogleIcon />
-              {googleBusy ? 'Redirecting…' : 'Continue with Google'}
-            </button>
-            <div className="auth-divider"><span>or</span></div>
-          </>
-        )}
-
-        <form onSubmit={handleSubmit} className="auth-form">
-          {mode === 'signup' && (
-            <div className="auth-field">
-              <label htmlFor="name" className="auth-label">Full name</label>
-              <input id="name" type="text" className="auth-input" placeholder="Ada Lovelace"
-                value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" />
-            </div>
-          )}
-
-          <div className="auth-field">
-            <label htmlFor="email" className="auth-label">Email</label>
-            <input id="email" type="email" className="auth-input" placeholder="you@example.com"
-              value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
+          <div className="auth-brand-body">
+            <p className="auth-brand-eyebrow">{PRODUCT_NAME}</p>
+            <h2 className="auth-brand-headline">{TAGLINE}</h2>
+            <p className="auth-brand-copy">
+              An account keeps your lessons, circuits, and experiments in sync —
+              from your first qubit to fault-tolerant codes.
+            </p>
           </div>
 
+          <ul className="auth-perks">
+            {PERKS.map(({ icon: Icon, title, copy }) => (
+              <li key={title} className="auth-perk">
+                <span className="auth-perk-icon"><Icon size={16} /></span>
+                <div>
+                  <p className="auth-perk-title">{title}</p>
+                  <p className="auth-perk-copy">{copy}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <CircuitMotif />
+        </aside>
+
+        {/* ── Form panel ── */}
+        <main className="auth-card">
+          <Link to="/" className="auth-mobile-mark">
+            <span className="auth-brand-glyph" aria-hidden="true">Q</span>
+            <span>{BRAND_NAME}</span>
+          </Link>
+
+          <header className="auth-head">
+            <h1 className="auth-title">{titles[mode]}</h1>
+            <p className="auth-subtitle">{subtitles[mode]}</p>
+          </header>
+
           {mode !== 'forgot' && (
-            <div className="auth-field">
-              <div className="auth-label-row">
-                <label htmlFor="password" className="auth-label">Password</label>
-                {mode === 'signin' && (
-                  <button type="button" className="auth-link-sm" onClick={() => switchMode('forgot')}>
-                    Forgot?
-                  </button>
-                )}
-              </div>
-              <input id="password" type="password" className="auth-input" placeholder="••••••••"
-                value={password} onChange={e => setPassword(e.target.value)}
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
+            <div className="auth-tabs" role="tablist" aria-label="Account access">
+              <button
+                type="button" role="tab" aria-selected={mode === 'signin'}
+                className={`auth-tab ${mode === 'signin' ? 'is-active' : ''}`}
+                onClick={() => switchMode('signin')}
+              >
+                Sign in
+              </button>
+              <button
+                type="button" role="tab" aria-selected={mode === 'signup'}
+                className={`auth-tab ${mode === 'signup' ? 'is-active' : ''}`}
+                onClick={() => switchMode('signup')}
+              >
+                Create account
+              </button>
             </div>
           )}
 
-          {error && <p className="auth-error">{error}</p>}
-          {notice && <p className="auth-notice">{notice}</p>}
-
-          <button type="submit" className="btn-cta auth-submit" disabled={busy}>
-            {busy && <Loader2 size={16} className="spin" />}
-            {mode === 'signin' && 'Sign in'}
-            {mode === 'signup' && 'Create account'}
-            {mode === 'forgot' && 'Send reset link'}
-          </button>
-        </form>
-
-        <div className="auth-switch">
-          {mode === 'signin' && (
-            <p>New here?{' '}
-              <button className="auth-link" onClick={() => switchMode('signup')}>Create an account</button>
-            </p>
+          {mode !== 'forgot' && (
+            <>
+              <button className="auth-google-btn" onClick={handleGoogle} disabled={googleBusy}>
+                {googleBusy ? <Loader2 size={18} className="spin" /> : <GoogleIcon />}
+                {googleBusy ? 'Redirecting…' : 'Continue with Google'}
+              </button>
+              <div className="auth-divider"><span>or use your email</span></div>
+            </>
           )}
-          {mode === 'signup' && (
-            <p>Already have an account?{' '}
-              <button className="auth-link" onClick={() => switchMode('signin')}>Sign in</button>
-            </p>
-          )}
-          {mode === 'forgot' && (
-            <button className="auth-link auth-back" onClick={() => switchMode('signin')}>
-              <ArrowLeft size={14} /> Back to sign in
+
+          <form onSubmit={handleSubmit} className="auth-form">
+            {mode === 'signup' && (
+              <div className="auth-field">
+                <label htmlFor="name" className="auth-label">Full name</label>
+                <div className="auth-input-wrap">
+                  <User size={16} className="auth-input-icon" aria-hidden="true" />
+                  <input id="name" type="text" className="auth-input" placeholder="Ada Lovelace"
+                    value={fullName} onChange={e => setFullName(e.target.value)} autoComplete="name" />
+                </div>
+              </div>
+            )}
+
+            <div className="auth-field">
+              <label htmlFor="email" className="auth-label">Email</label>
+              <div className="auth-input-wrap">
+                <Mail size={16} className="auth-input-icon" aria-hidden="true" />
+                <input id="email" type="email" className="auth-input" placeholder="you@example.com"
+                  value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
+              </div>
+            </div>
+
+            {mode !== 'forgot' && (
+              <div className="auth-field">
+                <div className="auth-label-row">
+                  <label htmlFor="password" className="auth-label">Password</label>
+                  {mode === 'signin' && (
+                    <button type="button" className="auth-link-sm" onClick={() => switchMode('forgot')}>
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <div className="auth-input-wrap">
+                  <Lock size={16} className="auth-input-icon" aria-hidden="true" />
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    className="auth-input auth-input--password"
+                    placeholder={mode === 'signup' ? 'At least 6 characters' : 'Enter your password'}
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  />
+                  <button
+                    type="button"
+                    className="auth-input-toggle"
+                    onClick={() => setShowPassword(v => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {error && (
+              <p className="auth-error" role="alert">
+                <AlertCircle size={15} /> <span>{error}</span>
+              </p>
+            )}
+            {notice && (
+              <p className="auth-notice" role="status">
+                <CheckCircle2 size={15} /> <span>{notice}</span>
+              </p>
+            )}
+
+            <button type="submit" className="btn-cta auth-submit" disabled={busy}>
+              {busy && <Loader2 size={16} className="spin" />}
+              {mode === 'signin' && 'Sign in'}
+              {mode === 'signup' && 'Create account'}
+              {mode === 'forgot' && 'Send reset link'}
             </button>
-          )}
-        </div>
+          </form>
 
-        <Link to="/" className="auth-home-link">← Back to {BRAND_NAME}</Link>
+          <div className="auth-foot">
+            {mode === 'forgot' ? (
+              <button className="auth-link" onClick={() => switchMode('signin')}>
+                <ArrowLeft size={14} /> Back to sign in
+              </button>
+            ) : (
+              <Link to="/" className="auth-home-link">← Back to {BRAND_NAME}</Link>
+            )}
+          </div>
+        </main>
       </div>
     </div>
   )

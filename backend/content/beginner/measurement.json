@@ -126,10 +126,13 @@
       {
         "title": "Multiple Measurements",
         "content": [
-          "Measuring the same qubit again gives the same result",
-          "Because the state is already collapsed",
-          "Repeated measurements do not change the outcome"
-        ]
+          "Measuring the same qubit again in the same basis gives the same result",
+          "This is because the first measurement already collapsed the state onto a basis state",
+          "Repeating that identical measurement therefore adds no new information",
+          "Change the basis, though, and the repeat is random again",
+          "Measure |0⟩ in the Z-basis and you get 0; measure that same |0⟩ in the X-basis and it is a 50/50 coin flip"
+        ],
+        "important_note": "The phrase 'measurement is repeatable' only holds within a fixed basis. Measuring Z then X then Z again can easily return a different value than the first Z measurement — the intervening X measurement destroyed the Z information."
       },
 
       {
@@ -164,13 +167,15 @@
       "result": "Second measurement gives same result as first"
     },
     {
-      "title": "Measurement in X-Basis",
-      "description": "Apply H before measurement to change basis.",
+      "title": "Measurement in the X-Basis",
+      "description": "Prepare |+⟩ with the first H, then use a second H to rotate the X-basis onto the Z-basis before measuring.",
       "circuit": [
+        { "gate": "H", "target": 0 },
         { "gate": "H", "target": 0 },
         { "gate": "MEASURE", "target": 0 }
       ],
-      "note": "Equivalent to measuring in |+⟩, |−⟩ basis"
+      "result": "Always 0, with no randomness at all",
+      "note": "Hardware can only measure in the Z-basis, so measuring in another basis means rotating that basis onto Z first. The state |+⟩ is random in the Z-basis but completely definite in the X-basis — the second H is what exposes that. Contrast this with the first example above, which uses the same H but measures a genuine superposition."
     },
     {
       "title": "Biased Measurement",
@@ -181,11 +186,30 @@
   ],
 
   "common_mistakes": [
-    "Thinking measurement reveals the full quantum state",
-    "Confusing randomness with lack of rules",
-    "Ignoring the role of basis in measurement",
-    "Assuming phase affects direct measurement outcome",
-    "Thinking measurement can be undone"
+    {
+      "mistake": "Measurement reveals the qubit's full quantum state.",
+      "correction": "It returns a single classical bit. Recovering the amplitudes takes many repeated preparations and measurements, and even then you learn the magnitudes but not the phases."
+    },
+    {
+      "mistake": "Measurement outcomes are random, so there are no rules.",
+      "correction": "Individual outcomes are unpredictable, but the probabilities are fixed exactly by the Born rule. Run enough shots and the distribution is entirely predictable."
+    },
+    {
+      "mistake": "The basis does not matter — measurement is just measurement.",
+      "correction": "Every measurement is made with respect to a basis. The state |+⟩ is perfectly random in the Z-basis and perfectly definite in the X-basis; the qubit did not change, only the question you asked."
+    },
+    {
+      "mistake": "Phase changes the outcome of a measurement.",
+      "correction": "Probabilities depend only on |α|² and |β|², so phase is invisible to an immediate measurement. It steers interference in earlier gates, which then changes what you measure."
+    },
+    {
+      "mistake": "A measurement can be undone if you are careful.",
+      "correction": "Collapse is irreversible. Unlike gates, measurement is not unitary — this is exactly why quantum algorithms delay measurement until the very end."
+    },
+    {
+      "mistake": "Measuring the same qubit twice always gives the same answer.",
+      "correction": "Only if both measurements use the same basis. Measure in Z, then X, then Z again, and the final result can differ from the first."
+    }
   ],
 
   "simulation": {
@@ -226,21 +250,32 @@
       "explanation": "By the Born rule, the probability of each outcome is the squared magnitude of its amplitude, e.g. P(0) = |α|²."
     },
     {
-      "question": "What happens if you measure twice?",
+      "question": "You measure a qubit in the Z-basis and get 0. You immediately measure it again in the Z-basis. What do you get?",
       "options": [
-        "Different results",
-        "Same result",
-        "Random error",
-        "System resets"
+        "0 again, with certainty",
+        "0 or 1 with equal probability",
+        "A different result every time",
+        "The qubit resets to its original state"
       ],
-      "answer": "Same result",
-      "explanation": "After the first measurement the state has already collapsed, so measuring again in the same basis repeats the same outcome."
+      "answer": "0 again, with certainty",
+      "explanation": "The first measurement collapsed the state to |0⟩, so repeating the identical measurement adds nothing new. This only holds within one basis — measuring in the X-basis in between would randomize the Z result again."
     },
     {
-      "question": "Does phase affect direct measurement outcome?",
-      "options": ["Yes", "No"],
-      "answer": "No",
-      "explanation": "Only amplitude magnitudes affect measurement probabilities."
+      "question": "A qubit is in the state 0.6|0⟩ − 0.8|1⟩. What is the probability of measuring 1?",
+      "options": ["0.64", "−0.8", "0.36", "0.8"],
+      "answer": "0.64",
+      "explanation": "P(1) = |−0.8|² = 0.64. Squaring removes the minus sign, so this state has exactly the same measurement statistics as 0.6|0⟩ + 0.8|1⟩ — the phase is real but invisible to a direct measurement."
+    },
+    {
+      "question": "The state |+⟩ = (|0⟩ + |1⟩)/√2 is measured in the X-basis. What is the outcome?",
+      "options": [
+        "Completely random, 50/50",
+        "Deterministic — |+⟩ every time",
+        "Always |0⟩",
+        "Measurement in the X-basis is not possible"
+      ],
+      "answer": "Deterministic — |+⟩ every time",
+      "explanation": "|+⟩ is a basis state of the X-basis, so measuring it there is certain. The same state measured in the Z-basis is a 50/50 coin flip. Randomness is a property of the state and the basis together, never of the state alone."
     }
   ]
 }
