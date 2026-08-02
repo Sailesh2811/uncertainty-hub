@@ -19,24 +19,42 @@ import { useTheme } from './useTheme.js'
 
 export const QUALIUM_THEME = 'qualium'
 
+/**
+ * Monaco accepts only full-length `#RRGGBB` / `#RRGGBBAA` and throws
+ * "Illegal value for token color" on anything else. Values read back out of the
+ * stylesheet cannot be assumed to be six digits: the production CSS minifier
+ * rewrites `#FFFFFF` to `#fff`, so `--surface-code` reads as `#FFFFFF` under
+ * `vite dev` but `#fff` in a built bundle. Expanding shorthand here is what
+ * keeps the two environments behaving the same.
+ */
+function normalizeHex(value, fallback = '#000000') {
+  const v = (value || '').trim()
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])([0-9a-f])?$/i.exec(v)
+  if (short) {
+    const [, r, g, b, a] = short
+    return `#${r}${r}${g}${g}${b}${b}${a ? a + a : ''}`
+  }
+  return /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v) ? v : fallback
+}
+
 /** Read a custom property off :root. Only ever reads the *active* theme, which
  *  is why the theme is redefined on every switch rather than registered twice
  *  up front — the inactive theme's values are not in the computed style. */
 function token(css, name, fallback = '#000000') {
-  const value = css.getPropertyValue(name).trim()
-  return value || fallback
+  return normalizeHex(css.getPropertyValue(name), fallback)
 }
 
 /** Monaco wants bare `RRGGBB` in rule foregrounds, not `#RRGGBB`. */
 function bare(hex) {
-  return hex.replace('#', '')
+  return normalizeHex(hex).slice(1, 7)
 }
 
 /** Append an 8-bit alpha to a `#RRGGBB`, for the few colours Monaco allows to
- *  be translucent (selection, line highlight). */
+ *  be translucent (selection, line highlight). Any alpha already on the input
+ *  is dropped so the result is never longer than `#RRGGBBAA`. */
 function withAlpha(hex, alpha) {
   const a = Math.round(Math.min(Math.max(alpha, 0), 1) * 255)
-  return `${hex}${a.toString(16).padStart(2, '0')}`
+  return `${normalizeHex(hex).slice(0, 7)}${a.toString(16).padStart(2, '0')}`
 }
 
 /**
@@ -62,6 +80,22 @@ export function applyMonacoTheme(monaco) {
   const accent = token(css, '--accent')
   const muted = token(css, '--text-muted')
   const border = token(css, '--border')
+
+  // defineTheme validates every colour and throws on a malformed one. This runs
+  // from beforeMount, so an uncaught throw propagates into React and unmounts
+  // the whole page — a blank screen caused purely by editor styling. Degrade to
+  // Monaco's stock theme instead.
+  try {
+    defineQualiumTheme(monaco, { isDark, keyword, cls, fn, string, number, comment, operator, bg, fg, accent, muted, border, css })
+    monaco.editor.setTheme(QUALIUM_THEME)
+  } catch (error) {
+    console.error('[editorTheme] falling back to the stock Monaco theme:', error)
+    monaco.editor.setTheme(isDark ? 'vs-dark' : 'vs')
+  }
+}
+
+function defineQualiumTheme(monaco, t) {
+  const { isDark, keyword, cls, fn, string, number, comment, operator, bg, fg, accent, muted, border, css } = t
 
   monaco.editor.defineTheme(QUALIUM_THEME, {
     // Inheriting from the matching built-in means any token type not listed
@@ -108,8 +142,6 @@ export function applyMonacoTheme(monaco) {
       'scrollbarSlider.hoverBackground': withAlpha(muted, 0.45),
     },
   })
-
-  monaco.editor.setTheme(QUALIUM_THEME)
 }
 
 /**
