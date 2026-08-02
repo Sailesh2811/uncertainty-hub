@@ -9,7 +9,7 @@
 
     "start_from_zero": "In classical computing, a bit is always either 0 or 1. There is no in-between. But a qubit can be in a mixture of both states until we measure it.",
 
-    "why_it_matters": "Superposition allows quantum computers to process many possibilities at once. This is the foundation of quantum speedup and enables powerful algorithms.",
+    "why_it_matters": "Superposition lets a quantum computer hold amplitudes for many possibilities at once — but that alone buys you nothing, because a measurement still returns just one answer chosen at random. What makes superposition powerful is that those amplitudes carry signs and phases, so they can cancel and reinforce. A quantum algorithm puts the register into superposition, then engineers interference so the amplitudes on wrong answers destructively cancel and the amplitude on the right answer grows. Superposition is the raw material; interference is the mechanism.",
 
     "core_idea": "A qubit in superposition is described as a weighted combination of |0⟩ and |1⟩, where the weights are called probability amplitudes.",
 
@@ -81,10 +81,13 @@
       {
         "title": "Superposition and Parallelism",
         "content": [
-          "A qubit in superposition represents multiple possibilities at once",
-          "Quantum algorithms use this to explore many paths simultaneously",
-          "However, measurement gives only one result, so algorithms must use interference cleverly"
-        ]
+          "A register of n qubits in superposition carries 2ⁿ amplitudes at once",
+          "It is tempting to call this 'trying every answer in parallel'",
+          "But measurement returns exactly one of those outcomes, chosen at random",
+          "Reading out a random answer is no better than guessing",
+          "The real work is interference: arranging for wrong answers to cancel before you measure"
+        ],
+        "important_note": "'Quantum computers try all possibilities at once' is the most widespread misconception in the field. Superposition without engineered interference gives you an expensive random number generator, which is why only some problems admit a quantum speedup."
       }
     ]
   },
@@ -116,11 +119,30 @@
   ],
 
   "common_mistakes": [
-    "Thinking a qubit is literally both 0 and 1 physically",
-    "Confusing superposition with classical randomness",
-    "Ignoring amplitudes and focusing only on probabilities",
-    "Assuming superposition means we get both outputs after measurement",
-    "Forgetting that measurement destroys superposition"
+    {
+      "mistake": "A qubit in superposition is literally both 0 and 1 at the same time.",
+      "correction": "It is in one definite quantum state described by two amplitudes. 'Both at once' suggests two stored classical values, which is not what the mathematics says."
+    },
+    {
+      "mistake": "Superposition is just classical randomness we cannot see yet.",
+      "correction": "A random bit already has a value you happen not to know. A superposition has no value to know, and it produces interference — apply H twice and you recover |0⟩ exactly, which no coin flip could ever do."
+    },
+    {
+      "mistake": "Only the probabilities matter, so amplitudes are a technical detail.",
+      "correction": "Amplitudes carry signs and phases that probabilities throw away. |+⟩ and |−⟩ have identical probabilities but behave completely differently under a Hadamard."
+    },
+    {
+      "mistake": "Superposition means you get all the outputs when you measure.",
+      "correction": "You get exactly one outcome per measurement. The superposition determines how likely each is, and then it is gone."
+    },
+    {
+      "mistake": "A quantum computer tries every possibility in parallel and reads off the answer.",
+      "correction": "Measurement returns one random outcome, so raw parallelism is worthless. Algorithms must first use interference to cancel the amplitudes of wrong answers."
+    },
+    {
+      "mistake": "Measurement leaves the superposition intact.",
+      "correction": "Measurement collapses it irreversibly. To measure the same superposition again you must prepare it again from scratch."
+    }
   ],
 
   "simulation": {
@@ -166,10 +188,32 @@
       "explanation": "Measurement projects the superposition onto a single basis state, destroying the superposition."
     },
     {
-      "question": "Is superposition the same as classical randomness?",
-      "options": ["Yes", "No"],
-      "answer": "No",
-      "explanation": "Superposition is a quantum phenomenon with interference effects."
+      "question": "Which observation best shows that superposition is not just classical randomness?",
+      "options": [
+        "Measurement outcomes look random",
+        "Applying H twice to |0⟩ returns |0⟩ with certainty",
+        "The probabilities always sum to 1",
+        "A qubit can be biased towards 0"
+      ],
+      "answer": "Applying H twice to |0⟩ returns |0⟩ with certainty",
+      "explanation": "If the first H genuinely randomized the qubit, no second operation could restore certainty. Recovering |0⟩ exactly proves the amplitudes were still there and able to interfere. The other options are all equally true of a classical random bit."
+    },
+    {
+      "question": "The state |ψ⟩ = √0.8|0⟩ + √0.2|1⟩ is measured 1000 times. Roughly how many results are 1?",
+      "options": ["200", "450", "800", "20"],
+      "answer": "200",
+      "explanation": "P(1) = |√0.2|² = 0.2, so about 200 of 1000 shots. Squaring the amplitude is the step people skip — √0.2 ≈ 0.447 is the amplitude, not the probability."
+    },
+    {
+      "question": "How do (|0⟩ + |1⟩)/√2 and (|0⟩ − |1⟩)/√2 differ?",
+      "options": [
+        "They have different measurement probabilities",
+        "They are the same state",
+        "Same probabilities, but a different relative phase",
+        "The second is not a valid quantum state"
+      ],
+      "answer": "Same probabilities, but a different relative phase",
+      "explanation": "Both give 50/50 outcomes because squaring discards the sign. They sit at opposite points on the Bloch sphere's equator, and a Hadamard sends the first to |0⟩ and the second to |1⟩."
     }
   ]
 }

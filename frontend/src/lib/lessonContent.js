@@ -404,24 +404,34 @@ function renderGate(gate) {
   return blocks.filter(Boolean).join('\n\n')
 }
 
+// Columns are derived from the rows themselves rather than hardcoded, so a
+// lesson can compare whatever dimensions it likes (gates, product vs entangled
+// states, ...) without the renderer needing to know the subject in advance.
 function renderLessonComparisons(comparisons) {
   if (!Array.isArray(comparisons) || comparisons.length === 0) return ''
 
-  const header = [
-    '| Gate | Effect | Changes probability | Changes phase | Bloch motion |',
-    '| --- | --- | --- | --- | --- |',
-  ]
+  const rows = comparisons.filter(item => item && typeof item === 'object' && !Array.isArray(item))
+  if (rows.length === 0) return ''
 
-  const rows = comparisons.map(item => {
-    const gate = escapeMdxText(item.gate || '').replaceAll('|', '\\|')
-    const effect = escapeMdxText(item.effect || '').replaceAll('|', '\\|')
-    const probability = item.changes_probability ? 'Yes' : 'No'
-    const phase = item.changes_phase ? 'Yes' : 'No'
-    const blochMotion = escapeMdxText(item.bloch_motion || '').replaceAll('|', '\\|')
-    return `| ${gate} | ${effect} | ${probability} | ${phase} | ${blochMotion} |`
-  })
+  const columns = []
+  for (const row of rows) {
+    for (const key of Object.keys(row)) {
+      if (!columns.includes(key)) columns.push(key)
+    }
+  }
+  if (columns.length === 0) return ''
 
-  return [...header, ...rows].join('\n')
+  const cell = value => {
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+    if (value === null || value === undefined) return ''
+    return escapeMdxText(String(value)).replaceAll('|', '\\|')
+  }
+
+  return [
+    `| ${columns.map(key => escapeMdxText(formatLabel(key))).join(' | ')} |`,
+    `| ${columns.map(() => '---').join(' | ')} |`,
+    ...rows.map(row => `| ${columns.map(key => cell(row[key])).join(' | ')} |`),
+  ].join('\n')
 }
 
 function renderStepList(steps) {
@@ -1554,7 +1564,10 @@ export function buildLessonTheorySource(lesson) {
   }
 
   if (lesson?.common_mistakes?.length > 0) {
-    blocks.push(joinSource(['## Common Mistakes', renderList(lesson.common_mistakes)]))
+    // Entries may be {mistake, correction} pairs (rendered as a two-column table)
+    // or bare strings from older lessons, which fall back to a plain list.
+    const mistakes = renderMistakesTable(lesson.common_mistakes) || renderList(lesson.common_mistakes)
+    if (mistakes) blocks.push(joinSource(['## Common Mistakes', mistakes]))
   }
 
   if (theory.real_world_note) {

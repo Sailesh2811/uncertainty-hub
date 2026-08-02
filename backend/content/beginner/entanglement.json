@@ -159,11 +159,30 @@
     }
   ],
   "common_mistakes": [
-    "Thinking entanglement allows faster-than-light communication",
-    "Believing each entangled qubit secretly had a definite value all along",
-    "Confusing quantum entanglement with ordinary classical correlation",
-    "Assuming entangled qubits can be drawn as two separate Bloch spheres",
-    "Forgetting that measuring one qubit collapses the whole entangled state"
+    {
+      "mistake": "Entanglement allows faster-than-light communication.",
+      "correction": "Each local outcome is uniformly random, so the receiving party sees nothing but noise. The correlation only appears once the two results are compared over an ordinary classical channel, which travels no faster than light."
+    },
+    {
+      "mistake": "Each entangled qubit secretly had a definite value all along.",
+      "correction": "This is the hidden-variable picture, and Bell's theorem rules it out. Entangled qubits violate limits that any pre-assigned-values model must obey, and experiments have confirmed the violation repeatedly."
+    },
+    {
+      "mistake": "Entanglement is just ordinary correlation, like two matching socks.",
+      "correction": "Classical correlation can be reproduced by agreeing on values in advance. Entangled correlations are stronger than anything such an agreement can produce, and they persist across every choice of measurement basis."
+    },
+    {
+      "mistake": "Entangled qubits can be drawn as two separate Bloch spheres.",
+      "correction": "Neither qubit has a pure state of its own. Each one on its own is maximally mixed and sits at the centre of its sphere — all the information lives in the joint state, not in either part."
+    },
+    {
+      "mistake": "Measuring one qubit leaves the other untouched.",
+      "correction": "The measurement collapses the entire joint state. In |Φ+⟩, observing the first qubit as 0 leaves the second in |0⟩ with certainty, even though it was not measured."
+    },
+    {
+      "mistake": "Any circuit with two qubits produces entanglement.",
+      "correction": "Single-qubit gates can never entangle. You need a genuine two-qubit gate such as CNOT, and it must act on a control qubit that is already in superposition — CNOT on |00⟩ alone leaves the state separable."
+    }
   ],
   "simulation": {
     "initial_state": "|00⟩",
@@ -215,10 +234,26 @@
       "explanation": "In |Φ+⟩ the qubits are perfectly correlated, so you only ever see 00 or 11 — never 01 or 10."
     },
     {
-      "question": "Can entanglement be used to send information faster than light?",
-      "options": ["Yes", "No"],
-      "answer": "No",
-      "explanation": "Each local measurement outcome is random. The correlation only becomes visible when results are compared over a classical channel, so causality is preserved."
+      "question": "Why can entanglement not be used to send information faster than light?",
+      "options": [
+        "The correlation is too weak to carry data",
+        "Each local outcome is random, so the receiver sees only noise until results are compared classically",
+        "Entanglement breaks down over long distances",
+        "The qubits must stay physically connected"
+      ],
+      "answer": "Each local outcome is random, so the receiver sees only noise until results are compared classically",
+      "explanation": "Measuring your half of a Bell pair gives a uniformly random bit no matter what the other party does. The correlation is real, but extracting it requires comparing both records over an ordinary channel — which respects the speed of light."
+    },
+    {
+      "question": "Which circuit on |00⟩ leaves the two qubits NOT entangled?",
+      "options": [
+        "H on qubit 0, then CNOT(0 → 1)",
+        "CNOT(0 → 1) on its own",
+        "H on qubit 0, then CNOT(0 → 1), then Z on qubit 1",
+        "H on qubit 0, then CNOT(0 → 1), then X on qubit 1"
+      ],
+      "answer": "CNOT(0 → 1) on its own",
+      "explanation": "CNOT on |00⟩ leaves |00⟩, which factors as |0⟩ ⊗ |0⟩ — separable. The control must already be in superposition for CNOT to entangle. The other three all produce Bell states (|Φ+⟩, |Φ−⟩ and |Ψ+⟩ respectively)."
     }
   ]
 }

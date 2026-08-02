@@ -12763,7 +12763,14 @@ h6,
   .nb-doc-prose { font-size: 17px; }
 }
 
-/* ══════════════════ AUTH PAGES (login / reset) ══════════════════ */
+/* ══════════════════ AUTH PAGES (login / reset) ══════════════════
+   A split shell: a brand rail that says what the account is *for*, and a
+   raised card carrying the form. Everything below is scoped to .auth-page so
+   the in-app auth modal (see AUTH MODAL, above) keeps its own compact styling.
+
+   Elevation follows the paper ladder — the floor is --bg-primary, the rail
+   sits on --surface-soft, and the form card rises to --bg-card. Colour is
+   token-only, so the whole page flips with Quantum Deep. */
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 0.8s linear infinite; }
 
@@ -12774,55 +12781,419 @@ h6,
   justify-content: center;
   padding: var(--space-lg);
   background:
-    radial-gradient(1100px 500px at 50% -10%, var(--accent-dim), transparent 60%),
+    radial-gradient(900px 460px at 15% -10%, var(--accent-dim), transparent 62%),
+    radial-gradient(760px 420px at 92% 108%, rgba(var(--danger-rgb), 0.06), transparent 60%),
     var(--bg-primary);
 }
 
+.auth-shell {
+  width: 100%;
+  max-width: 1000px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-xl);
+  align-items: stretch;
+  animation: fadeInUp 0.35s ease-out;
+}
+
+@media (min-width: 960px) {
+  .auth-shell {
+    grid-template-columns: 1.05fr 1fr;
+    gap: var(--space-2xl);
+  }
+}
+
+/* Reset-password has no brand rail — keep it a single centred column. */
+.auth-shell--solo { max-width: 460px; }
+@media (min-width: 960px) {
+  .auth-shell--solo { grid-template-columns: 1fr; }
+}
+
+/* ── Brand rail ── */
+.auth-brand {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-xl);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background:
+    linear-gradient(160deg, var(--accent-dim), transparent 46%),
+    var(--surface-soft);
+}
+
+@media (min-width: 960px) {
+  .auth-brand { display: flex; }
+}
+
+.auth-brand-mark,
+.auth-mobile-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+/* Typographic mark. The PNG wordmark in assets/ is near-white on transparency
+   and reads as a wordmark, so it both vanishes on the light card and repeats
+   the brand name beside it — this is set in type instead and works in both
+   themes. */
+.auth-brand-glyph {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.auth-brand-body { margin-top: auto; }
+
+.auth-brand-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--accent);
+  margin: 0 0 var(--space-sm);
+}
+
+.auth-brand-headline {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 var(--space-md);
+}
+
+.auth-brand-copy {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: 36ch;
+  margin: 0;
+}
+
+.auth-perks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.auth-perk {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.auth-perk-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+
+.auth-perk-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 2px;
+}
+
+.auth-perk-copy {
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── Circuit motif — subject matter, not decoration ── */
+.auth-motif {
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+  opacity: 0.55;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.auth-motif-gate {
+  fill: var(--bg-card);
+  stroke: var(--accent);
+}
+
+.auth-motif-label {
+  fill: var(--accent);
+  stroke: none;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 500;
+  text-anchor: middle;
+}
+
+.auth-motif-dot { fill: var(--accent); stroke: none; }
+.auth-motif-target { fill: var(--bg-card); stroke: var(--accent); }
+.auth-motif-link { stroke: var(--accent); }
+.auth-motif-meter { stroke: var(--danger); fill: none; }
+
+/* ── Form card ── */
 .auth-card {
   width: 100%;
-  max-width: 420px;
-  padding: var(--space-2xl);
-  border-radius: 18px;
-  animation: fadeInUp 0.35s ease-out;
+  max-width: 460px;
+  justify-self: center;
+  padding: var(--space-xl);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-lg);
+}
+
+@media (min-width: 560px) {
+  .auth-card { padding: var(--space-2xl); }
+}
+
+.auth-mobile-mark { margin-bottom: var(--space-lg); }
+
+@media (min-width: 960px) {
+  .auth-mobile-mark { display: none; }
+  /* The reset page has no brand rail, so its mark always shows. */
+  .auth-mobile-mark--always { display: inline-flex; }
+}
+
+.auth-page .auth-head {
+  margin-bottom: var(--space-lg);
+}
+
+.auth-page .auth-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 var(--space-xs);
+}
+
+.auth-page .auth-subtitle {
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── Segmented mode switch ── */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+.auth-tab {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 9px 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.auth-tab:hover { color: var(--text-secondary); }
+
+.auth-tab.is-active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Google + divider (page variants of the shared modal styles) ── */
+.auth-page .auth-google-btn {
+  padding: 12px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+}
+
+.auth-page .auth-google-btn:hover:not(:disabled) {
+  background: var(--surface-soft);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-page .auth-divider {
+  margin: var(--space-lg) 0;
+  font-size: var(--text-xs);
+}
+
+/* ── Fields ── */
+.auth-page .auth-form { gap: var(--space-md); }
+
+.auth-page .auth-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-secondary);
 }
 
 .auth-label-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-icon {
+  position: absolute;
+  left: 13px;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: color 0.2s;
+}
+
+.auth-input-wrap:focus-within .auth-input-icon { color: var(--accent); }
+
+.auth-page .auth-input {
+  width: 100%;
+  padding: 12px 14px 12px 38px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  font-size: var(--text-sm);
+}
+
+.auth-page .auth-input--password { padding-right: 42px; }
+
+.auth-page .auth-input:focus {
+  background: var(--bg-card);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.auth-input-toggle {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+
+.auth-input-toggle:hover {
+  color: var(--text-primary);
+  background: var(--soft-hover);
 }
 
 .auth-link-sm {
   background: none;
   border: none;
   color: var(--accent);
-  font-size: 0.75rem;
+  font-family: inherit;
+  font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
   padding: 0;
 }
 .auth-link-sm:hover { text-decoration: underline; }
 
-.auth-notice {
-  font-size: 0.82rem;
-  color: var(--success);
+/* ── Feedback rows ── */
+.auth-page .auth-error,
+.auth-page .auth-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
   margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
 }
 
-.auth-switch {
-  margin-top: var(--space-lg);
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--text-muted);
+.auth-page .auth-error {
+  color: var(--danger);
+  background: rgba(var(--danger-rgb), 0.09);
+  border: 1px solid rgba(var(--danger-rgb), 0.22);
 }
-.auth-switch p { margin: 0; }
+
+.auth-page .auth-notice {
+  color: var(--success);
+  background: rgba(var(--success-rgb), 0.10);
+  border: 1px solid rgba(var(--success-rgb), 0.24);
+}
+
+.auth-page .auth-error svg,
+.auth-page .auth-notice svg { flex: none; margin-top: 1px; }
+
+.auth-page .auth-submit {
+  width: 100%;
+  justify-content: center;
+  padding: 13px var(--space-lg);
+  margin-top: var(--space-xs);
+  /* .btn-cta hardcodes white, which is right on the light theme's blue fill
+     but low-contrast on Quantum Deep's cyan. --on-accent flips with the theme. */
+  color: var(--on-accent);
+}
+
+.auth-page .auth-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Footer ── */
+.auth-foot {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--rule);
+  text-align: center;
+}
 
 .auth-link {
   background: none;
   border: none;
   color: var(--accent);
   font-weight: 600;
-  font-size: inherit;
+  font-size: var(--text-sm);
   font-family: inherit;
   cursor: pointer;
   padding: 0;
@@ -12834,12 +13205,11 @@ h6,
 .auth-back { margin-top: 4px; }
 
 .auth-home-link {
-  display: block;
-  margin-top: var(--space-lg);
-  text-align: center;
-  font-size: 0.78rem;
+  display: inline-block;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   text-decoration: none;
+  transition: color 0.2s;
 }
 .auth-home-link:hover { color: var(--text-secondary); }
 
