@@ -9,7 +9,7 @@ export default defineConfig({
       '/api': {
         // Production : target: 'quantum-codebook-production.up.railway.app',
         // Local Deployment : taget: 'localhost:8000,
-        target: 'quantum-codebook-production.up.railway.app'
+        target: 'quantum-codebook-production.up.railway.app',
         changeOrigin: true,
       }
     }
