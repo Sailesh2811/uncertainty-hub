@@ -13,7 +13,6 @@ const Compiler = lazy(() => import('./pages/Compiler'))
 const CircuitSandbox = lazy(() => import('./pages/CircuitSandbox'))
 const Notebook = lazy(() => import('./pages/Notebook'))
 const NotebookNote = lazy(() => import('./pages/NotebookNote'))
-const Papers = lazy(() => import('./pages/Papers'))
 const Projects = lazy(() => import('./pages/Projects'))
 const ProjectWorkspace = lazy(() => import('./pages/ProjectWorkspace'))
 const Login = lazy(() => import('./pages/Login'))
@@ -57,7 +56,6 @@ export default function App() {
             <Route path="sandbox" element={<CircuitSandbox />} />
             <Route path="notebook" element={<Notebook />} />
             <Route path="notebook/:id" element={<NotebookNote />} />
-            <Route path="papers" element={<Papers />} />
             <Route path="projects" element={<Projects />} />
             <Route path="projects/:slug" element={<ProjectWorkspace />} />
             <Route path="*" element={<NotFound />} />

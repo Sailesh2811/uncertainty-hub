@@ -4,5 +4,4 @@ export const TABS = [
   { label: 'Overview', path: '/' },
   { label: 'Learning', path: '/learn' },
   { label: 'Projects', path: '/projects' },
-  { label: 'Research Papers', path: '/papers' },
 ]

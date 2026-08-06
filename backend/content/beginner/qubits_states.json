@@ -5,11 +5,11 @@
   "image": "/qubits-hero.svg",
 
   "theory": {
-    "introduction": "A qubit is the fundamental unit of quantum information — the quantum counterpart of the classical bit. A bit is a switch that is either off or on. A qubit is something richer: a direction in a two-dimensional space of possibilities, described by a pair of numbers called amplitudes. Everything else in quantum computing is built on understanding what those two numbers mean and what happens to them when you look.",
+    "introduction": "A qubit is the fundamental unit of quantum information, the quantum counterpart of the classical bit. A bit is a switch that is either off or on. A qubit is something richer: a direction in a two-dimensional space of possibilities, described by a pair of numbers called amplitudes. Everything else in quantum computing is built on understanding what those two numbers mean and what happens to them when you look.",
 
-    "start_from_zero": "Forget quantum mechanics for a moment. A classical bit has two labelled states, 0 and 1, and at any instant it is sitting in exactly one of them. A qubit keeps those same two labels — we write them |0⟩ and |1⟩, and the angled bracket notation just means 'this is a quantum state' — but it drops the rule that you must be sitting in one of them. Instead, a qubit carries a weight for each label at the same time. Those weights are what we call amplitudes. When both weights are non-zero, the qubit is in a superposition, and it genuinely has no single classical value until you measure it.",
+    "start_from_zero": "Forget quantum mechanics for a moment. A classical bit has two labelled states, 0 and 1, and at any instant it is sitting in exactly one of them. A qubit keeps those same two labels (we write them |0⟩ and |1⟩, and the angled bracket notation just means 'this is a quantum state'), but it drops the rule that you must be sitting in one of them. Instead, a qubit carries a weight for each label at the same time. Those weights are what we call amplitudes. When both weights are non-zero, the qubit is in a superposition, and it genuinely has no single classical value until you measure it.",
 
-    "why_it_matters": "A qubit's amplitudes can be negative, or complex, in a way that probabilities never can. That is the whole game. Because amplitudes carry a sign and a phase, contributions pointing in opposite directions can cancel out — interference. Quantum algorithms are engineered so that the amplitudes leading to wrong answers cancel and the amplitudes leading to the right answer reinforce. A qubit is not valuable because it 'stores more' than a bit; it is valuable because its description supports interference.",
+    "why_it_matters": "A qubit's amplitudes can be negative, or complex, in a way that probabilities never can. That is the whole game. Because amplitudes carry a sign and a phase, contributions pointing in opposite directions can cancel out; this is interference. Quantum algorithms are engineered so that the amplitudes leading to wrong answers cancel and the amplitudes leading to the right answer reinforce. A qubit is not valuable because it 'stores more' than a bit; it is valuable because its description supports interference.",
 
     "core_idea": "A single qubit's state is a vector of two complex amplitudes, α and β, whose squared magnitudes give the probability of measuring 0 or 1. Those probabilities must sum to 1, which forces the vector to have length 1.",
 
@@ -32,7 +32,7 @@
 
     "key_points": [
       "A qubit's state is written |ψ⟩ = α|0⟩ + β|1⟩, where α and β are complex amplitudes",
-      "Amplitudes are not probabilities — you square their magnitude to get a probability",
+      "Amplitudes are not probabilities: you square their magnitude to get a probability",
       "Normalization: |α|² + |β|² = 1, because the probabilities must account for every outcome",
       "The Born rule connects the maths to the lab: P(0) = |α|², P(1) = |β|²",
       "Amplitudes carry a sign and a phase, which is what allows quantum interference",
@@ -43,7 +43,7 @@
     "step_by_step_understanding": [
       "Step 1: Write down the two basis states, |0⟩ and |1⟩, as the column vectors [1, 0] and [0, 1]",
       "Step 2: Build a general state by mixing them: |ψ⟩ = α|0⟩ + β|1⟩, which is the column vector [α, β]",
-      "Step 3: Check normalization — compute |α|² + |β|² and confirm it equals 1",
+      "Step 3: Check normalization by computing |α|² + |β|² and confirming it equals 1",
       "Step 4: Read off the measurement probabilities directly: P(0) = |α|² and P(1) = |β|²",
       "Step 5: Locate the state on the Bloch sphere using the angles θ and φ",
       "Step 6: Measure. You get a single bit, and the qubit is left in whichever basis state you observed"
@@ -54,21 +54,21 @@
       "normalization": "|\\alpha|^2 + |\\beta|^2 = 1",
       "born_rule": "P(0) = |\\alpha|^2, \\quad P(1) = |\\beta|^2",
       "bloch_parameterization": "|\\psi\\rangle = \\cos(\\theta/2)\\,|0\\rangle + e^{i\\phi}\\sin(\\theta/2)\\,|1\\rangle",
-      "explanation": "α and β are complex numbers, so each carries both a magnitude and a phase. The magnitude decides how likely an outcome is; the phase decides how that contribution combines with others when gates are applied. Normalization is not an extra rule imposed from outside — it is just the statement that the qubit must produce some outcome when measured, so the probabilities have to add to 1. The Bloch parameterization rewrites the same two complex numbers using two real angles, which is possible because normalization removes one degree of freedom and global phase removes another."
+      "explanation": "α and β are complex numbers, so each carries both a magnitude and a phase. The magnitude decides how likely an outcome is; the phase decides how that contribution combines with others when gates are applied. Normalization is not an extra rule imposed from outside. It is just the statement that the qubit must produce some outcome when measured, so the probabilities have to add to 1. The Bloch parameterization rewrites the same two complex numbers using two real angles, which is possible because normalization removes one degree of freedom and global phase removes another."
     },
 
     "intuition": {
       "compass_needle": "Think of a qubit as a needle that can point anywhere on a globe, not a switch with two positions. |0⟩ is the north pole, |1⟩ is the south pole, and every other direction is a valid state.",
       "weighted_recipe": "The amplitudes are like the proportions in a recipe: they say how much of |0⟩ and how much of |1⟩ went into the mixture. Unlike a recipe, a proportion here can be negative.",
-      "not_a_hidden_value": "A qubit in superposition is not a coin already showing heads under your hand. There is no hidden answer waiting to be uncovered — the outcome does not exist until measurement creates it."
+      "not_a_hidden_value": "A qubit in superposition is not a coin already showing heads under your hand. There is no hidden answer waiting to be uncovered. The outcome does not exist until measurement creates it."
     },
 
     "bloch_sphere": {
-      "description": "The Bloch sphere is a unit sphere on which every pure single-qubit state is exactly one point. It works because a normalized two-amplitude state, once you discard the physically meaningless global phase, has just two real degrees of freedom — the polar angle θ and the azimuthal angle φ. Those are precisely the two angles you need to name a point on a sphere.",
+      "description": "The Bloch sphere is a unit sphere on which every pure single-qubit state is exactly one point. It works because a normalized two-amplitude state, once you discard the physically meaningless global phase, has just two real degrees of freedom: the polar angle θ and the azimuthal angle φ. Those are precisely the two angles you need to name a point on a sphere.",
       "details": [
         "θ is the angle down from the north pole and controls the balance of probabilities: P(0) = cos²(θ/2)",
         "φ is the rotation around the vertical axis and sets the relative phase between |0⟩ and |1⟩",
-        "|0⟩ sits at the north pole and |1⟩ at the south pole — these are opposite points, not perpendicular vectors, even though the states are orthogonal",
+        "|0⟩ sits at the north pole and |1⟩ at the south pole. These are opposite points, not perpendicular vectors, even though the states are orthogonal",
         "|+⟩ = (|0⟩ + |1⟩)/√2 sits on the positive X-axis, and |−⟩ = (|0⟩ − |1⟩)/√2 on the negative X-axis",
         "Everything on the equator is an equal superposition; the states differ only in phase",
         "The closer a point sits to a pole, the more predictable its measurement outcome becomes"
@@ -82,8 +82,8 @@
         "content": [
           "A single-qubit state is a column of two numbers, [α, β]",
           "The top entry is the amplitude of |0⟩ and the bottom entry is the amplitude of |1⟩",
-          "|0⟩ is [1, 0] — all weight on the first label, none on the second",
-          "|1⟩ is [0, 1] — all weight on the second label",
+          "|0⟩ is [1, 0]: all weight on the first label, none on the second",
+          "|1⟩ is [0, 1]: all weight on the second label",
           "Any other pair of numbers with length 1 is a legitimate qubit state"
         ],
         "examples": [
@@ -111,23 +111,23 @@
           "That is why every state lies on the surface of the sphere rather than anywhere in space",
           "Quantum gates are unitary precisely so they preserve this length"
         ],
-        "important_note": "If you write down amplitudes that do not satisfy |α|² + |β|² = 1, you have not described an unlikely quantum state — you have described no physical state at all."
+        "important_note": "If you write down amplitudes that do not satisfy |α|² + |β|² = 1, you have not described an unlikely quantum state. You have described no physical state at all."
       },
       {
         "title": "Global Phase vs Relative Phase",
         "content": [
           "Multiplying an entire state by a phase factor changes nothing observable",
-          "|ψ⟩ and e^{iγ}|ψ⟩ are the same physical state — this is global phase",
+          "|ψ⟩ and e^{iγ}|ψ⟩ are the same physical state; this is global phase",
           "The phase difference between α and β is a different matter entirely",
           "This relative phase is physically real and shows up as a position on the equator",
           "It has no effect on an immediate measurement, but it steers interference in later steps"
         ],
-        "intuition": "Global phase is like agreeing to measure every altitude from a different sea level — nothing changes. Relative phase is a real height difference between two points."
+        "intuition": "Global phase is like agreeing to measure every altitude from a different sea level: nothing changes. Relative phase is a real height difference between two points."
       },
       {
         "title": "What Measurement Actually Gives You",
         "content": [
-          "One measurement of one qubit yields exactly one classical bit — 0 or 1",
+          "One measurement of one qubit yields exactly one classical bit: 0 or 1",
           "It does not reveal α or β, and it never will",
           "After measuring, the qubit is left in the state you observed, superposition gone",
           "To learn the probabilities, you must prepare and measure the state many times",
@@ -159,7 +159,7 @@
         "P(0) = |1|² = 1, P(1) = |0|² = 0"
       ],
       "result": "Measurement returns 0 every single time",
-      "insight": "On the Bloch sphere this is the north pole — as far from ambiguity as a qubit can get."
+      "insight": "On the Bloch sphere this is the north pole, as far from ambiguity as a qubit can get."
     },
     {
       "title": "Equal Superposition |+⟩",
@@ -202,7 +202,7 @@
   "common_mistakes": [
     {
       "mistake": "A qubit physically holds both 0 and 1 at the same time.",
-      "correction": "A qubit holds two amplitudes, not two stored values. Superposition is a single state described by a pair of numbers — it is not two classical bits hidden in one place."
+      "correction": "A qubit holds two amplitudes, not two stored values. Superposition is a single state described by a pair of numbers. It is not two classical bits hidden in one place."
     },
     {
       "mistake": "Amplitudes are just probabilities.",
@@ -361,7 +361,7 @@
         "The second one is not normalized"
       ],
       "answer": "Same probabilities, but they are different states",
-      "explanation": "Both give 50/50 outcomes because squaring removes the minus sign. The relative phase still makes them physically distinct — a Hadamard sends the first to |0⟩ and the second to |1⟩."
+      "explanation": "Both give 50/50 outcomes because squaring removes the minus sign. The relative phase still makes them physically distinct: a Hadamard sends the first to |0⟩ and the second to |1⟩."
     },
     {
       "question": "What does a single measurement of one qubit give you?",

@@ -47,6 +47,12 @@ const MdTaskItem = TaskItem.extend({
   },
 })
 
+// Screen readers get nothing from a bare embedded image, so default the alt
+// text to the file name — better than silence, even if not hand-written.
+function altFromFileName(name) {
+  return (name || '').replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').trim() || 'Embedded image'
+}
+
 function insertImageFile(editor, file) {
   if (!file || !file.type.startsWith('image/')) return
   if (file.size > IMAGE_MAX_BYTES) {
@@ -54,7 +60,8 @@ function insertImageFile(editor, file) {
     return
   }
   const reader = new FileReader()
-  reader.onload = () => editor.chain().focus().setImage({ src: String(reader.result) }).run()
+  reader.onload = () =>
+    editor.chain().focus().setImage({ src: String(reader.result), alt: altFromFileName(file.name) }).run()
   reader.readAsDataURL(file)
 }
 

@@ -67,13 +67,21 @@ export function applyMonacoTheme(monaco) {
   const css = getComputedStyle(document.documentElement)
   const isDark = document.documentElement.dataset.theme === 'dark'
 
-  const keyword = token(css, '--syn-keyword')
-  const cls = token(css, '--syn-class')
-  const fn = token(css, '--syn-function')
-  const string = token(css, '--syn-string')
-  const number = token(css, '--syn-number')
-  const comment = token(css, '--syn-comment')
-  const operator = token(css, '--syn-operator')
+  // The editor gets its own syntax palette rather than reusing --syn-* as-is.
+  // --syn-* also colours static snippets on the About page and in lesson
+  // content, so retuning it here would rewrite Monaco intent to fit reads
+  // like the interface's design system, but a code *editor* reads better with
+  // the high-contrast, IDE-familiar palette developers already have muscle
+  // memory for. In light mode this is VS Code Light+'s scheme (blue
+  // keywords, brick-red strings, green comments) — dark mode keeps the
+  // existing --syn-* values, which already read as a proper dark IDE theme.
+  const keyword = isDark ? token(css, '--syn-keyword') : '#0000FF'
+  const cls = isDark ? token(css, '--syn-class') : '#267F99'
+  const fn = isDark ? token(css, '--syn-function') : '#795E26'
+  const string = isDark ? token(css, '--syn-string') : '#A31515'
+  const number = isDark ? token(css, '--syn-number') : '#098658'
+  const comment = isDark ? token(css, '--syn-comment') : '#008000'
+  const operator = isDark ? token(css, '--syn-operator') : '#000000'
 
   const bg = token(css, '--surface-code')
   const fg = token(css, '--surface-code-text')

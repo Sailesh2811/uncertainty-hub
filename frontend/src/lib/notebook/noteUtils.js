@@ -45,15 +45,12 @@ export function findBacklinks(target, allNotes) {
     .map((n) => ({ id: n.id, title: n.title || 'Untitled note', folder: n.folder }))
 }
 
-// Deterministic tag colour: same tag → same hue, every session. Returns inline
-// style props tuned for the dark theme.
+// Deterministic tag colour: same tag → same hue, every session. Only sets the
+// hue as a custom property — .nb-tag in index.css derives lightness/alpha per
+// theme so tags stay legible in both "Quantum Clear" and "Quantum Deep".
 export function tagColor(tag) {
   let hash = 0
   for (let i = 0; i < tag.length; i += 1) hash = (hash * 31 + tag.charCodeAt(i)) | 0
   const hue = Math.abs(hash) % 360
-  return {
-    color: `hsl(${hue} 70% 74%)`,
-    background: `hsl(${hue} 60% 50% / 0.14)`,
-    borderColor: `hsl(${hue} 60% 55% / 0.4)`,
-  }
+  return { '--tag-hue': hue }
 }

@@ -430,7 +430,7 @@ export default function NotebookNote() {
           <span className={`nb-saved-hint nb-saved-${saveState}`}>{saveLabel}</span>
           <span className="nb-topbar-count">{wordTotal} words</span>
           {outline.length > 0 && (
-            <button className={`nb-icon-btn${showOutline ? ' is-open' : ''}`} onClick={() => setShowOutline((o) => !o)} title="Toggle outline" aria-label="Toggle outline">
+            <button className={`nb-icon-btn nb-outline-toggle${showOutline ? ' is-open' : ''}`} onClick={() => setShowOutline((o) => !o)} title="Toggle outline" aria-label="Toggle outline">
               <ListTree size={17} />
             </button>
           )}
@@ -543,7 +543,7 @@ export default function NotebookNote() {
         </div>
       </div>
 
-      <Suspense fallback={<div className="nb-block-loading">Loading editor…</div>}>
+      <Suspense fallback={<div className="nb-editor-skeleton" aria-hidden="true" />}>
         <NoteDocument
           key={note.id}
           initialContent={note.content}

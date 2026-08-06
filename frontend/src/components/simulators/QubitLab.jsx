@@ -157,9 +157,8 @@ export default function QubitLab({ simulation, lesson }) {
           printed both twice, one card nested inside another. Only the part that
           is not duplicated survives: what this lab actually does. */}
       <RichMathText as="p" style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
-        Steer a single qubit with the θ and φ angles, or jump to a named state. Watch the Bloch
-        vector, amplitudes, and measurement probabilities update live — then run real measurement
-        shots to see how randomness converges to theory.
+        Steer a qubit with θ and φ, or pick a named state, and watch the Bloch vector, amplitudes,
+        and probabilities update live. Then measure to see randomness converge to theory.
       </RichMathText>
 
       {missions.length > 0 && (
@@ -205,7 +204,7 @@ export default function QubitLab({ simulation, lesson }) {
             </ol>
           )}
           <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
-            The controls below are live—change the state, make a prediction, then measure to check it.
+            Change the state below, predict the outcome, then measure to check.
           </p>
         </div>
       )}
@@ -369,8 +368,8 @@ export default function QubitLab({ simulation, lesson }) {
 
             <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
               {isSuperposed
-                ? 'In superposition — the vector points away from the poles.'
-                : 'A definite basis state — the vector rests on a pole.'}
+                ? 'In superposition: the vector points away from the poles.'
+                : 'A definite basis state: the vector rests on a pole.'}
             </p>
           </div>
         </div>
@@ -422,8 +421,8 @@ export default function QubitLab({ simulation, lesson }) {
           </div>
           {measurement && (
             <p style={{ margin: '12px 0 0', fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
-              Measured results approach the theoretical {(p0 * 100).toFixed(0)}% / {(p1 * 100).toFixed(0)}%
-              split as the number of shots grows.
+              Results approach the theoretical {(p0 * 100).toFixed(0)}% / {(p1 * 100).toFixed(0)}% split
+              as shots increase.
             </p>
           )}
         </div>

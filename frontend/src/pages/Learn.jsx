@@ -232,16 +232,14 @@ export default function Learn() {
         <h2>Beyond the Curriculum</h2>
         <p>
           Learning extends beyond the lessons. Use our interactive tools to
-          design quantum circuits, execute code, build real-world projects, and
-          explore research papers that connect theory with practical
-          applications.
+          design quantum circuits, execute code, and build real-world
+          projects.
         </p>
         <p className="learn-colophon-label">Explore more</p>
         <nav className="learn-colophon-links">
           <Link to="/sandbox">Quantum Sandbox</Link>
           <Link to="/compiler">Quantum Compiler</Link>
           <Link to="/projects">Project Hub</Link>
-          <Link to="/papers">Research Library</Link>
         </nav>
       </Motion.section>
     </div>

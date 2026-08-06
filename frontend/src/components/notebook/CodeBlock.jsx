@@ -151,7 +151,7 @@ export default function CodeBlock({ block, onChange }) {
         <button className="nb-code-icon-btn" onClick={openInCompiler} title="Open this code in the Compiler">
           <ExternalLink size={13} /> Compiler
         </button>
-        <button className="nb-code-icon-btn" onClick={copy} title="Copy code">
+        <button className="nb-code-icon-btn" onClick={copy} title="Copy code" aria-label="Copy code">
           {copied ? <Check size={13} /> : <Copy size={13} />}
         </button>
       </div>

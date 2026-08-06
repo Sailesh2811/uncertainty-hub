@@ -141,7 +141,7 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
         )}
 
         {circuit && (
-          <button className="nb-code-icon-btn" onClick={() => onChange({ data: null, name: '' })} title="Clear circuit">
+          <button className="nb-code-icon-btn" onClick={() => onChange({ data: null, name: '' })} title="Clear circuit" aria-label="Clear circuit">
             <Trash2 size={13} />
           </button>
         )}

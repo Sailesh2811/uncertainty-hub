@@ -14,7 +14,7 @@ import { iconBase } from '../lib/iconBase.js'
  *   3  A stabilizer plaquette on a lattice — error correction and its overhead.
  *   4  A measured series with the fit running past the last point — the frontier.
  *
- * Shared by /projects and /papers so both pages label a level the same way.
+ * Shared by pages that label a level, e.g. /projects.
  */
 
 /**

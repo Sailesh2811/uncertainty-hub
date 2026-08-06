@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, Tag as TagIcon, X,
   Star, Folder, Copy, Clock3, FileText, Filter, Command, Download, Upload, AlertTriangle,
+  MoreHorizontal, Lightbulb,
 } from 'lucide-react'
 import {
   listNotes, createNote, searchNotes, allTags, allFolders, updateNote, duplicateNote,
@@ -13,6 +14,8 @@ import { tagColor } from '../lib/notebook/noteUtils.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
 import ToastHost from '../components/notebook/ui/ToastHost.jsx'
 import { toastSuccess, toastError } from '../components/notebook/ui/toast.js'
+
+const GUIDE_DISMISSED_KEY = 'qcb.notebook.guideDismissed'
 
 const BLOCK_CHIP = {
   text: { Icon: Type, label: 'Notes' },
@@ -118,6 +121,10 @@ export default function Notebook() {
   const [showPinnedOnly, setShowPinnedOnly] = useState(false)
   const [picking, setPicking] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [guideDismissed, setGuideDismissed] = useState(
+    () => localStorage.getItem(GUIDE_DISMISSED_KEY) === '1',
+  )
 
   const tags = useMemo(() => allTags(notes), [notes])
   const folders = useMemo(() => allFolders(notes), [notes])
@@ -134,6 +141,20 @@ export default function Notebook() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  useEffect(() => {
+    if (!moreOpen) return
+    function onDown(e) {
+      if (!e.target.closest?.('.nb-more-menu')) setMoreOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [moreOpen])
+
+  function dismissGuide() {
+    localStorage.setItem(GUIDE_DISMISSED_KEY, '1')
+    setGuideDismissed(true)
+  }
 
   const totalBlocks = useMemo(
     () => notes.reduce((sum, note) => sum + (note.content?.length || 0), 0),
@@ -260,17 +281,34 @@ export default function Notebook() {
               <Clock3 size={16} /> Continue latest
             </button>
           )}
-          <button className="nb-new-btn nb-new-btn-secondary" onClick={exportBackup} title="Download all notes as a JSON backup">
-            <Download size={16} /> Export
-          </button>
-          <button className="nb-new-btn nb-new-btn-secondary" onClick={() => importRef.current?.click()} title="Import notes from a JSON backup">
-            <Upload size={16} /> Import
-          </button>
-          <button className="nb-new-btn nb-new-btn-secondary" onClick={handleBlankNote}>
-            <Plus size={16} /> Blank note
-          </button>
+          <div className="nb-more-menu nb-dash-more-menu">
+            <button
+              className={`nb-icon-btn${moreOpen ? ' is-open' : ''}`}
+              onClick={() => setMoreOpen((o) => !o)}
+              title="More actions"
+              aria-label="More actions"
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+            >
+              <MoreHorizontal size={18} />
+            </button>
+            {moreOpen && (
+              <div className="nb-more-pop">
+                <button onClick={() => { handleBlankNote() }}>
+                  <Plus size={15} /> Blank note
+                </button>
+                <div className="nb-more-sep" />
+                <button onClick={() => { exportBackup(); setMoreOpen(false) }}>
+                  <Download size={15} /> Export backup
+                </button>
+                <button onClick={() => { importRef.current?.click(); setMoreOpen(false) }}>
+                  <Upload size={15} /> Import backup
+                </button>
+              </div>
+            )}
+          </div>
           <button className="nb-new-btn" onClick={() => setPicking(true)}>
-            <Plus size={16} /> New from template
+            <Plus size={16} /> New note
           </button>
           <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
         </div>
@@ -374,18 +412,24 @@ export default function Notebook() {
         )}
       </div>
 
-      <div className="nb-guide-panel nb-guide-panel-pro">
-        <div>
-          <strong>Notebook power tools</strong>
-          <span>Pin key notes, group by folder, link notes with [[...]], export Markdown/PDF, and write KaTeX with $...$ or $$...$$.</span>
+      {!guideDismissed && (
+        <div className="nb-guide-panel nb-guide-panel-pro">
+          <Lightbulb size={16} className="nb-guide-icon" />
+          <div>
+            <strong>Notebook power tools</strong>
+            <span>Pin key notes, group by folder, link notes with [[...]], export Markdown/PDF, and write KaTeX with $...$ or $$...$$.</span>
+          </div>
+          <div className="nb-guide-examples">
+            <code>{'$\\ket{\\psi}$'}</code>
+            <code>[[Measurement]]</code>
+            <code>$$ |\\alpha|^2 + |\\beta|^2 = 1 $$</code>
+            <code>Ctrl+Shift+P PDF</code>
+          </div>
+          <button className="nb-guide-dismiss" onClick={dismissGuide} title="Dismiss" aria-label="Dismiss power tools guide">
+            <X size={14} />
+          </button>
         </div>
-        <div className="nb-guide-examples">
-          <code>{'$\\ket{\\psi}$'}</code>
-          <code>[[Measurement]]</code>
-          <code>$$ |\\alpha|^2 + |\\beta|^2 = 1 $$</code>
-          <code>Ctrl+Shift+P PDF</code>
-        </div>
-      </div>
+      )}
 
       {visible.length === 0 ? (
         <div className="nb-empty">

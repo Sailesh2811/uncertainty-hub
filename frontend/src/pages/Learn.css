@@ -185,7 +185,7 @@
 .syllabus-part-number { color: var(--accent); }
 .syllabus-part-count { margin-left: auto; }
 
-/* Level mark, matching the chip on /projects and /papers. */
+/* Level mark, matching the chip on /projects. */
 .syllabus-part-icon {
   display: inline-flex;
   align-items: center;

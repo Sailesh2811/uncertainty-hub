@@ -1,29 +1,35 @@
 import asyncio
+import base64
+import secrets
 import subprocess
 import sys
 import os
 from multiprocessing.connection import Listener
 
 class WorkerProcess:
-    def __init__(self, authkey=b"quantum_codebook_secret"):
+    def __init__(self, authkey=None):
         self.proc = None
         self.conn = None
         self.listener = None
         self.port = None
-        self.authkey = authkey
+        # Random per-worker IPC secret rather than a hardcoded constant, so a
+        # co-located process can't attach to the loopback listener just by
+        # knowing a shared string baked into the source.
+        self.authkey = authkey if authkey is not None else secrets.token_bytes(32)
         self.job_count = 0
         self.lock = asyncio.Lock()
-        
+
     async def start(self):
         async with self.lock:
             # Create a socket listener on a random free port
             self.listener = Listener(('127.0.0.1', 0), authkey=self.authkey)
             self.port = self.listener.address[1]
-            
+
             # Start worker script in a subprocess using the exact same python interpreter
             script_path = os.path.join(os.path.dirname(__file__), "executor_worker.py")
+            authkey_arg = base64.urlsafe_b64encode(self.authkey).decode("ascii")
             self.proc = subprocess.Popen(
-                [sys.executable, script_path, str(self.port)],
+                [sys.executable, script_path, str(self.port), authkey_arg],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE
             )
@@ -96,10 +102,11 @@ class WorkerProcess:
         
         self.listener = Listener(('127.0.0.1', 0), authkey=self.authkey)
         self.port = self.listener.address[1]
-        
+
         script_path = os.path.join(os.path.dirname(__file__), "executor_worker.py")
+        authkey_arg = base64.urlsafe_b64encode(self.authkey).decode("ascii")
         self.proc = subprocess.Popen(
-            [sys.executable, script_path, str(self.port)],
+            [sys.executable, script_path, str(self.port), authkey_arg],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE
         )
@@ -170,8 +177,18 @@ class WorkerPool:
                 
             return result
         except Exception as e:
-            # If the execution threw an exception, the worker was already restarted inside execute()
-            # So it is safe to put it back in the queue
+            # worker.execute() already tried to restart itself on failure, but
+            # that inner restart can itself fail (e.g. a port-bind race), which
+            # leaves worker.conn as None. Requeuing it unconditionally would
+            # hand a half-dead worker to the next caller, who'd only discover
+            # it needs restarting after paying for a queue round-trip. Retry
+            # the restart here so the worker that comes out of this branch is
+            # healthy whenever possible.
+            if worker.conn is None:
+                try:
+                    await worker.restart()
+                except Exception as restart_error:
+                    print(f"Error restarting worker after failure: {restart_error}", file=sys.stderr)
             await self.queue.put(worker)
             raise e
             

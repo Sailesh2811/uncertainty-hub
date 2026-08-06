@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import {
   Bold, Italic, Underline, Strikethrough, Highlighter, Code, Link as LinkIcon,
-  Sigma, Heading1, Heading2, List, ListOrdered, ChevronDown,
+  Heading1, Heading2, List, ListOrdered, ChevronDown,
 } from 'lucide-react'
 import { SYMBOL_GROUPS } from './editorActions.js'
 
@@ -61,7 +61,7 @@ export default function BubbleToolbar({ editor }) {
 
       <span className="nb-bm-sep" />
 
-      <Btn title="Turn selection into an equation" onClick={wrapSelectionAsMath}><Sigma size={15} /></Btn>
+      <Btn title="Turn selection into an equation" onClick={wrapSelectionAsMath}><span className="nb-bm-glyph">∑</span></Btn>
 
       <div className="nb-bm-menu">
         <button
@@ -71,7 +71,7 @@ export default function BubbleToolbar({ editor }) {
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setSymOpen((o) => !o)}
         >
-          Ω <ChevronDown size={12} />
+          <span className="nb-bm-glyph">Ω</span> <ChevronDown size={12} />
         </button>
         {symOpen && (
           <div className="nb-bm-pop">

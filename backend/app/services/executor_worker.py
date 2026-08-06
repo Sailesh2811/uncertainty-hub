@@ -4,6 +4,7 @@ import os
 import traceback
 import base64
 import json
+import builtins as _builtins_module
 
 # Force Agg backend for matplotlib before importing pyplot
 try:
@@ -69,6 +70,52 @@ class _LazyModule:
 qml = _LazyModule("pennylane")
 cirq = _LazyModule("cirq")
 
+
+# The actual sandbox boundary. execute.py's regex pre-filter is cosmetic —
+# this is what stands between submitted code and the host. Two parts:
+#   1. Only these package roots may be imported by user code. Filesystem,
+#      process, and network access all live outside this list (os, sys,
+#      subprocess, socket, shutil, ctypes, io, pathlib are deliberately
+#      excluded — io/pathlib both reach real file descriptors and would
+#      undo the missing `open`).
+#   2. `__builtins__` handed to exec() is a filtered copy, not the live
+#      module, so eval/exec/compile/open/__import__ are simply absent —
+#      not blocked by name-matching, so `getattr(__builtins__, 'ex'+'ec')`
+#      finds nothing regardless of how the name is spelled or obfuscated.
+ALLOWED_IMPORT_ROOTS = frozenset({
+    "qiskit", "qiskit_aer", "qiskit_ibm_runtime",
+    "cirq", "pennylane", "pennylane_lightning",
+    "stim", "numpy", "scipy", "sympy", "networkx", "matplotlib",
+    "math", "cmath", "random", "statistics", "fractions", "decimal", "numbers",
+    "itertools", "functools", "collections", "typing", "dataclasses", "enum",
+    "abc", "operator", "array", "bisect", "heapq",
+    "json", "re", "string", "textwrap", "pprint", "copy", "warnings", "datetime",
+})
+
+_BLOCKED_BUILTIN_NAMES = frozenset({
+    "eval", "exec", "compile", "open", "input", "__import__",
+    "breakpoint", "exit", "quit", "help", "copyright", "credits", "license",
+})
+
+
+def _guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+    root = name.split(".", 1)[0]
+    if root not in ALLOWED_IMPORT_ROOTS:
+        raise ImportError(
+            f"Import of '{name}' is not permitted in the compiler sandbox."
+        )
+    return __import__(name, globals, locals, fromlist, level)
+
+
+def _build_safe_builtins():
+    safe = {
+        name: value
+        for name, value in vars(_builtins_module).items()
+        if name not in _BLOCKED_BUILTIN_NAMES
+    }
+    safe["__import__"] = _guarded_import
+    return safe
+
 def save_plots(plot_dir):
     images = []
     if plt is None:
@@ -116,7 +163,7 @@ def execute_code(code, plot_dir):
     # dict only), so a top-level helper called from inside another function or a
     # generator expression raises NameError. Using one dict mirrors module scope.
     safe_globals = {
-        "__builtins__": __builtins__,
+        "__builtins__": _build_safe_builtins(),
         "np": np,
         "plt": plt,
         "qiskit": qiskit,
@@ -153,13 +200,14 @@ def execute_code(code, plot_dir):
     }
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: executor_worker.py <port>", file=sys.stderr)
+    if len(sys.argv) < 3:
+        print("Usage: executor_worker.py <port> <authkey_b64>", file=sys.stderr)
         sys.exit(1)
-        
+
+    import base64
     port = int(sys.argv[1])
-    authkey = b"quantum_codebook_secret"
-    
+    authkey = base64.urlsafe_b64decode(sys.argv[2])
+
     try:
         conn = Client(('127.0.0.1', port), authkey=authkey)
     except Exception as e:

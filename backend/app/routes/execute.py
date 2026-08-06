@@ -15,36 +15,22 @@ from app.services.worker_pool import get_pool
 
 router = APIRouter()
 
+# This is a fast, best-effort pre-filter only — it exists to reject obviously
+# hostile submissions before they consume a worker slot, and to give a nicer
+# "Blocked: ..." message than a raw traceback. It is NOT the security
+# boundary: it's a regex over source text, so any of these are bypassable by
+# construction (string concatenation, getattr, etc). The real boundary is the
+# import allowlist + restricted builtins the worker execs code under — see
+# _guarded_import and _build_safe_builtins in executor_worker.py. Because that
+# boundary is authoritative, this list only needs the handful of patterns
+# blunt enough to catch copy-pasted malicious snippets; it must not duplicate
+# the worker's allowlist or it starts rejecting legitimate library code (a
+# past version blocked bare `open(` and `signal.`, breaking valid lessons).
 BLOCKED_PATTERNS = [
     r'\bos\.system\b',
     r'\bos\.popen\b',
-    r'\bos\.exec\b',
-    r'\bos\.remove\b',
-    r'\bos\.rmdir\b',
-    r'\bos\.unlink\b',
-    r'\bos\.rename\b',
-    r'\bos\.makedirs\b',
-    r'\bos\.mkdir\b',
     r'\bshutil\.',
     r'\bsubprocess\.',
-    r'\b__import__\b',
-    r'\bimportlib\.',
-    r'\bgetattr\s*\(\s*__builtins__',
-    r'\bcompile\s*\(',
-    r'\beval\s*\(',
-    r'\bexec\s*\(',
-    r'\bopen\s*\(',
-    r'\bpathlib\.Path\b.*\.write',
-    r'\bpathlib\.Path\b.*\.unlink',
-    r'\bpathlib\.Path\b.*\.rmdir',
-    r'\bcodecs\.open\b',
-    r'\bio\.open\b',
-    r'\bsocket\.',
-    r'\brequests\.',
-    r'\burllib\.',
-    r'\bhttp\.',
-    r'\bctypes\.',
-    r'\bsignal\.',
 ]
 
 MAX_OUTPUT_SIZE = 50_000
@@ -130,12 +116,13 @@ async def execute_code(request: CodeRequest):
         )
 
     except TimeoutError as e:
+        duration_ms = int((time.perf_counter() - started_at) * 1000)
         return CodeResponse(
             stdout="",
             stderr=str(e),
             success=False,
             images=[],
-            duration_ms=TIMEOUT_SECONDS * 1000,
+            duration_ms=duration_ms,
         )
     except Exception as e:
         return CodeResponse(
