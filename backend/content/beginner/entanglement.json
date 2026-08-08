@@ -4,18 +4,18 @@
   "level": "beginner",
   "image": "/entanglement-hero.svg",
   "theory": {
-    "introduction": "Quantum entanglement is a phenomenon where multiple qubits become linked so deeply that their states cannot be described independently. No matter how far apart the qubits are, the system must be treated as a single, inseparable whole. Einstein famously called it 'spooky action at a distance.'",
+    "introduction": "Quantum entanglement happens when multiple qubits share one joint state that cannot be split into separate states for each qubit. Even if the qubits are far apart, the correct description belongs to the pair as a whole.",
 
     "start_from_zero": "Classically, if you know everything about two objects individually, you know everything about the pair. Entanglement breaks this rule: you can have complete knowledge of the joint two-qubit system while each individual qubit has no definite state of its own.",
 
     "why_it_matters": "Entanglement is the central resource that gives quantum computers their power. It enables quantum teleportation, superdense coding, quantum key distribution, and the correlations exploited by algorithms like Shor's and Grover's. Without entanglement, a quantum computer could be efficiently simulated by a classical one.",
 
-    "core_idea": "Two qubits are entangled when their combined state cannot be factored into a product of two separate single-qubit states. Measuring one instantly determines the correlated outcome of the other.",
+    "core_idea": "Two qubits are entangled when their combined state cannot be factored into a product of two separate single-qubit states. Measuring one gives an outcome that is correlated with what you will find when you measure the other.",
 
     "key_points": [
       "Entangled qubits form a single combined (non-separable) state",
       "The state of one qubit cannot be described without the other",
-      "Measurement of one qubit determines the correlated outcome of the other",
+      "Measurement outcomes are correlated in ways that cannot be explained by ordinary shared randomness",
       "Entanglement is stronger than any classical correlation",
       "It is the key resource in teleportation, cryptography, and computing"
     ],
@@ -25,7 +25,7 @@
       "Step 2: Apply a Hadamard gate to the first qubit, creating superposition",
       "Step 3: Apply a CNOT with qubit 0 as control and qubit 1 as target",
       "Step 4: The qubits are now entangled in the Bell state (|00⟩ + |11⟩)/√2",
-      "Step 5: Measuring either qubit instantly fixes the other's outcome"
+      "Step 5: Measuring either qubit gives a random result, but the two results always match for this Bell state"
     ],
 
     "math": {
@@ -36,7 +36,7 @@
     },
 
     "intuition": {
-      "coins": "Imagine two perfectly synchronized coins that always match when observed, even though neither had a fixed outcome in advance.",
+      "shared_state": "The useful picture is not two separate objects sending messages. It is one shared quantum state that produces linked results when both parts are measured.",
       "gloves": "Unlike a pair of gloves (where finding a left glove merely reveals pre-existing facts), entangled qubits genuinely have no individual outcome until one is measured.",
       "whole_over_parts": "The information lives in the relationship between the qubits, not in either qubit alone."
     },
@@ -86,7 +86,7 @@
       {
         "title": "Measurement Behavior",
         "content": [
-          "Measuring one qubit instantly fixes the correlated outcome of the other",
+          "Measuring one qubit gives a random result, but the other qubit will match it in the |Φ+⟩ Bell state",
           "If the first qubit is 0, the second is also 0 in |Φ+⟩",
           "If the first qubit is 1, the second is also 1 in |Φ+⟩",
           "Before measurement, neither qubit has a definite classical value"
@@ -95,9 +95,9 @@
       {
         "title": "Not Faster-Than-Light Communication",
         "content": [
-          "Entanglement does not let us send information instantly",
+          "Entanglement does not let us send information faster than light",
           "Measurement outcomes are still random",
-          "The correlation appears only after comparing results",
+          "The correlation becomes useful only after comparing results",
           "This preserves causality"
         ]
       },
@@ -199,6 +199,65 @@
     ],
     "expected_result": "(|00⟩ + |11⟩)/√2"
   },
+
+  "guided_experiments": [
+    {
+      "id": "ent_exp_1",
+      "title": "Random Is Not Entangled",
+      "goal": "Separate the two ideas that beginners most often merge.",
+      "steps": [
+        "Choose the separable preparation (H on both qubits) and step through it.",
+        "Note that both qubits are perfectly random, yet |r| stays at 1.00 for each.",
+        "Measure 200 pairs and confirm all four outcomes appear at about 25%.",
+        "Now build Φ⁺ and compare: same per-qubit randomness, completely different correlations."
+      ]
+    },
+    {
+      "id": "ent_exp_2",
+      "title": "Where the State Goes",
+      "goal": "Watch each qubit lose its individual description.",
+      "steps": [
+        "Start Φ⁺ and read |r| for both qubits after the H: still 1.00 for B.",
+        "Apply the CNOT and read |r| again: both drop to 0.00.",
+        "Recall that |r| = 0 is the centre of the Bloch sphere, not a point on its surface.",
+        "Explain why an entangled qubit cannot be drawn as its own Bloch vector."
+      ]
+    },
+    {
+      "id": "ent_exp_3",
+      "title": "Measure One, Decide Both",
+      "goal": "See B become certain without anything touching B.",
+      "steps": [
+        "Build the full Φ⁺ state and note that B reads 50/50.",
+        "Press 'Measure qubit A only'.",
+        "Read B's distribution now: it is 100/0, fixed by A's outcome alone.",
+        "Ask what B's owner would observe if they had not yet heard A's result."
+      ]
+    },
+    {
+      "id": "ent_exp_4",
+      "title": "Correlation Survives a Change of Question",
+      "goal": "Find the effect that no pre-agreed classical list can reproduce.",
+      "steps": [
+        "With Φ⁺ prepared, set both bases to Z and run 200 pairs. Agreement is 100%.",
+        "Set both bases to X and run again. Agreement is still 100%.",
+        "Now set A to Z and B to X and run once more.",
+        "Observe agreement collapse to about 50%, and note that the correlation depends on the pair of questions, not on hidden values."
+      ]
+    },
+    {
+      "id": "ent_exp_5",
+      "title": "Anti-Correlation Is Just as Strange",
+      "goal": "Confirm the effect is about strength, not about matching.",
+      "steps": [
+        "Build the Ψ⁺ preparation and step through all four gates.",
+        "Predict the joint outcomes before measuring.",
+        "Run 200 pairs and confirm the two qubits disagree every time.",
+        "Note that perfect disagreement carries exactly as much entanglement as perfect agreement."
+      ]
+    }
+  ],
+
   "quiz": [
     {
       "question": "What is entanglement?",

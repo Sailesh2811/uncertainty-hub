@@ -20,7 +20,7 @@ import TaskItem from '@tiptap/extension-task-item'
 import Image from '@tiptap/extension-image'
 import 'katex/dist/katex.min.css'
 import { KATEX_MACROS } from '../../lib/mathNormalize.js'
-import { listNotes } from '../../lib/notebook/notebookStore.js'
+import { listNotes, createNote } from '../../lib/notebook/notebookStore.js'
 import { blocksToDoc, docToBlocks } from '../../lib/notebook/docBlocks.js'
 import BubbleToolbar from './BubbleToolbar.jsx'
 import WikiLink from './extensions/WikiLink.js'
@@ -30,6 +30,7 @@ import CircuitNode from './extensions/CircuitNode.js'
 import { SlashCommand } from './extensions/SlashCommand.js'
 import { WikiSuggestion } from './extensions/WikiSuggestion.js'
 import { toastError } from './ui/toast.js'
+import { useConfirm } from './ui/useConfirm.jsx'
 import MathPopover from './MathPopover.jsx'
 
 const IMAGE_MAX_BYTES = 1.5 * 1024 * 1024 // keep localStorage sane (~5 MB cap)
@@ -53,6 +54,18 @@ function altFromFileName(name) {
   return (name || '').replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').trim() || 'Embedded image'
 }
 
+// A wiki link resolves by stored note id first (survives renaming the target),
+// then by title for links that were never bound to one.
+function resolveWikiTarget(noteId, label) {
+  const notes = listNotes()
+  const wanted = (label || '').trim().toLowerCase()
+  return (
+    (noteId && notes.find((n) => n.id === noteId)) ||
+    notes.find((n) => (n.title || '').trim().toLowerCase() === wanted) ||
+    null
+  )
+}
+
 function insertImageFile(editor, file) {
   if (!file || !file.type.startsWith('image/')) return
   if (file.size > IMAGE_MAX_BYTES) {
@@ -72,6 +85,23 @@ export default function NoteDocument({ initialContent, onChange, autoFocus }) {
   const fileRef = useRef(null)
   const editorRef = useRef(null)
   const mathClickRef = useRef(null)
+  const onDeadLinkRef = useRef(null)
+  const [confirm, confirmEl] = useConfirm()
+
+  // renderHTML can only judge a link by whether it stored a note id, but a bare
+  // `[[Label]]` still resolves if some note carries that title. Re-check against
+  // live titles after every render so "unresolved" styling tells the truth.
+  const syncWikiLinkStates = useCallback((ed) => {
+    const root = ed?.view?.dom
+    if (!root) return
+    for (const el of root.querySelectorAll('a[data-type="wiki-link"]')) {
+      const resolved = Boolean(
+        resolveWikiTarget(el.getAttribute('data-note-id') || null, el.getAttribute('data-label') || ''),
+      )
+      el.classList.toggle('is-unresolved', !resolved)
+      el.title = resolved ? 'Open linked note' : 'No note with this title yet — click to create it'
+    }
+  }, [])
 
   // Equation editor session: null | {mode:'insert'|'edit', display, latex, pos, typeName}
   const [mathEdit, setMathEdit] = useState(null)
@@ -86,6 +116,37 @@ export default function NoteDocument({ initialContent, onChange, autoFocus }) {
     () => setMathEdit({ mode: 'insert', display: 'block', latex: '', seq: Date.now() }),
     [],
   )
+
+  // Clicking a dead `[[link]]` offers to create the note it points at, then
+  // binds the link to the new note's id so it stays resolved through renames.
+  useEffect(() => {
+    onDeadLinkRef.current = async (label, nodePos) => {
+      const title = (label || '').trim()
+      if (!title) return
+      const ok = await confirm({
+        title: `Create "${title}"?`,
+        message: 'No note has this title yet. Creating one links it here and opens it.',
+        confirmLabel: 'Create note',
+      })
+      if (!ok) return
+      const created = createNote({ title })
+      const editor = editorRef.current
+      if (editor && typeof nodePos === 'number') {
+        editor
+          .chain()
+          .command(({ tr }) => {
+            if (tr.doc.nodeAt(nodePos)) tr.setNodeAttribute(nodePos, 'noteId', created.id)
+            return true
+          })
+          .run()
+      }
+      // Let the binding land in the parent's state before leaving. Navigating in
+      // the same tick makes its save-on-exit flush the pre-binding content, since
+      // that runs before the effect which refreshes the parent's note ref. (The
+      // link would still resolve by title — this just keeps the id binding too.)
+      setTimeout(() => navigate(`/notebook/${created.id}`), 0)
+    }
+  }, [confirm, navigate])
 
   // Clicking a rendered math node opens the editor on it.
   useEffect(() => {
@@ -137,11 +198,14 @@ export default function NoteDocument({ initialContent, onChange, autoFocus }) {
         if (node.type.name !== 'wikiLink') return false
         event.preventDefault()
         const { label, noteId } = node.attrs
-        const notes = listNotes()
-        const target =
-          (noteId && notes.find((n) => n.id === noteId)) ||
-          notes.find((n) => (n.title || '').trim().toLowerCase() === (label || '').trim().toLowerCase())
-        navigate(target ? `/notebook/${target.id}` : `/notebook?search=${encodeURIComponent(label || '')}`)
+        const target = resolveWikiTarget(noteId, label)
+        if (target) {
+          navigate(`/notebook/${target.id}`)
+          return true
+        }
+        // Dead link. It used to dump the user on a search page that, by
+        // definition, found nothing — offer to create the note instead.
+        onDeadLinkRef.current?.(label || '', nodePos)
         return true
       },
       handlePaste: (view, event) => {
@@ -172,8 +236,10 @@ export default function NoteDocument({ initialContent, onChange, autoFocus }) {
       } catch {
         /* leave the empty doc if the stored content can't be parsed */
       }
+      syncWikiLinkStates(editor)
     },
     onUpdate: ({ editor }) => {
+      syncWikiLinkStates(editor)
       const manager = editor.storage.markdown?.manager
       if (!manager) return
       onChangeRef.current?.(docToBlocks(manager, editor.getJSON()))
@@ -248,6 +314,7 @@ export default function NoteDocument({ initialContent, onChange, autoFocus }) {
       {mathEdit && (
         <MathPopover key={mathEdit.seq} state={mathEdit} onSubmit={submitMath} onDelete={deleteMath} onClose={closeMath} />
       )}
+      {confirmEl}
     </div>
   )
 }

@@ -107,7 +107,7 @@
         "Whether the function is invertible"
       ],
       "answer": "Whether f is constant or balanced",
-      "explanation": "Deutsch-Jozsa determines a global property of the function — constant vs balanced — rather than finding individual function values."
+      "explanation": "Deutsch-Jozsa determines a global property of the function (constant vs balanced) rather than finding individual function values."
     },
     {
       "question": "Why is the target qubit prepared in the (|0⟩ - |1⟩)/√2 state?",

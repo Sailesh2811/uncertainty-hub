@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { PALETTE_GROUPS, GATE_DEFS, gateColor } from '../../lib/quantum/gates.js'
 import { gateDisplayMatrix } from '../../lib/quantum/analysis.js'
 import RichMathText from '../RichMathText.jsx'
@@ -9,10 +10,19 @@ function GateCard({ type, anchor }) {
   const def = GATE_DEFS[type]
   if (!def || !anchor) return null
   const matrix = gateDisplayMatrix({ type, params: [Math.PI / 2], targets: [0], controls: [] })
-  const top = Math.min(anchor.top, window.innerHeight - 250)
+  const top = Math.max(8, Math.min(anchor.top, window.innerHeight - 250))
+  // Flip to the left of the tile when the card would run off the right edge.
+  const CARD_W = 256
+  const left = anchor.right + 12 + CARD_W > window.innerWidth
+    ? Math.max(8, anchor.left - CARD_W - 12)
+    : anchor.right + 12
 
-  return (
-    <div className="cs-gatecard" style={{ left: anchor.right + 12, top }}>
+  // Portalled to <body>: .sandbox-page is a CSS container (container-type),
+  // which makes it a containing block for position:fixed descendants — a card
+  // rendered in place would be offset by the page's origin instead of the
+  // viewport's, landing well below and right of the tile it describes.
+  return createPortal(
+    <div className="cs-gatecard" style={{ left, top }}>
       <div className="cs-gatecard-head">
         <span className="cs-gatecard-name">{def.label}</span>
         <span className="cs-gatecard-type">{def.type}</span>
@@ -29,7 +39,8 @@ function GateCard({ type, anchor }) {
       )}
 
       <RichMathText as="div" value={def.example} className="cs-gatecard-example" />
-    </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -87,6 +98,17 @@ export default function GatePalette({ numQubits, onAppend }) {
           </div>
         </div>
       ))}
+
+      {/* The rail spans the full height of the layout and a short circuit
+          leaves most of it empty, so the keys the studio listens for are
+          printed here rather than left to be discovered. */}
+      <dl className="cs-keys">
+        <div><dt>Click tile</dt><dd>append at the end</dd></div>
+        <div><dt>Drag tile</dt><dd>drop on a wire</dd></div>
+        <div><dt>Tab / ↑↓←→</dt><dd>focus and nudge a gate</dd></div>
+        <div><dt>Del</dt><dd>remove selected</dd></div>
+        <div><dt>Ctrl+Z / Ctrl+Y</dt><dd>undo / redo</dd></div>
+      </dl>
 
       {hover && <GateCard type={hover.type} anchor={hover.anchor} />}
     </div>

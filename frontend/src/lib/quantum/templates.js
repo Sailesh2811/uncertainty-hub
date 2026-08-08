@@ -52,7 +52,8 @@ export const TEMPLATES = [
     id: 'teleportation',
     label: 'Quantum Teleportation',
     level: 'Intermediate',
-    blurb: 'Prepares a Bell pair on q1/q2, entangles the message qubit q0, then measures.',
+    blurb: 'Prepares a Bell pair on q1/q2, entangles the message qubit q0, then measures both. ' +
+      'The sandbox samples real outcomes but has no classical-control step, so it shows the entangling + measurement half of the protocol, not the corrective X/Z on q2.',
     make: () => build(3, [
       { type: 'H', targets: [1] },
       { type: 'CX', targets: [2], controls: [1] },
@@ -80,13 +81,13 @@ export const TEMPLATES = [
     id: 'qft3',
     label: 'Quantum Fourier Transform',
     level: 'Advanced',
-    blurb: '3-qubit QFT: Hadamards interleaved with controlled phase rotations, then a swap.',
+    blurb: '3-qubit QFT: Hadamards interleaved with controlled phase rotations (π/2, π/4), then a swap.',
     make: () => build(3, [
       { type: 'H', targets: [0] },
-      { type: 'CZ', targets: [1], controls: [0] }, // stand-in controlled-phase
+      { type: 'CP', targets: [1], controls: [0], params: [Math.PI / 2] },
       { type: 'H', targets: [1] },
-      { type: 'CZ', targets: [2], controls: [0] },
-      { type: 'CZ', targets: [2], controls: [1] },
+      { type: 'CP', targets: [2], controls: [0], params: [Math.PI / 4] },
+      { type: 'CP', targets: [2], controls: [1], params: [Math.PI / 2] },
       { type: 'H', targets: [2] },
       { type: 'SWAP', targets: [0, 2] },
     ]),

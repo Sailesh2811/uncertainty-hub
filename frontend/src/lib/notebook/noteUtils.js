@@ -1,5 +1,46 @@
 // Small pure helpers shared across notebook navigation/organization features.
 
+// ── callouts ──────────────────────────────────────────────────────────────────
+// The single source of truth for admonition types, shared by the editor node
+// (extensions/Callout.js) and the markdown renderer used for print/PDF
+// (MarkdownView.jsx) — they used to keep separate lists, and `info` rendered as
+// a plain blockquote on export because only one of them knew about it.
+export const CALLOUT_TYPES = ['note', 'tip', 'warning', 'info', 'question', 'example', 'formula']
+
+// ── wiki links ────────────────────────────────────────────────────────────────
+// A wiki link is stored as `[[id|Label]]` once resolved to a note, and
+// `[[Label]]` while unresolved (see extensions/WikiLink.js). Every reader of
+// stored markdown goes through these two helpers so the outline, backlinks and
+// the print renderer can't drift apart from the editor's serializer again.
+const WIKI_LINK_SOURCE = '\\[\\[([^\\]\\n|]+)(?:\\|([^\\]\\n]+))?\\]\\]'
+
+export function wikiLinkRegex(flags = '') {
+  return new RegExp(WIKI_LINK_SOURCE, flags)
+}
+
+// Takes the two capture groups of `wikiLinkRegex` and returns the link's parts.
+// `[[id|Label]]` → { noteId: 'id', label: 'Label' }; `[[Label]]` → { noteId: null, label }.
+export function wikiLinkParts(first, second) {
+  const hasId = second !== undefined && second !== null
+  return {
+    noteId: hasId ? String(first).trim() : null,
+    label: String(hasId ? second : first).trim(),
+  }
+}
+
+// Canonical circuit block → markdown, shared by the full-note export
+// (NotebookNote.jsx) and the editor's per-node markdown safety net
+// (extensions/CircuitNode.js) so the two paths can't drift apart.
+export function circuitBlockToMarkdown({ name, data } = {}) {
+  const lines = [`> Circuit: ${name || 'Untitled circuit'}`]
+  if (data) {
+    lines.push('', '```json', JSON.stringify(data, null, 2), '```')
+  } else {
+    lines.push('> No circuit imported yet.')
+  }
+  return lines.join('\n')
+}
+
 // Headings across all text blocks → a flat outline. Each entry knows which
 // block it lives in so the UI can scroll to it.
 export function extractOutline(note) {
@@ -11,7 +52,8 @@ export function extractOutline(note) {
       if (!m) continue
       const text = m[2]
         .replace(/[*_`~]/g, '')
-        .replace(/\[\[([^\]]+)\]\]/g, '$1')
+        // Show the link's label, never the `id|` prefix a resolved link carries.
+        .replace(wikiLinkRegex('g'), (_, first, second) => wikiLinkParts(first, second).label)
         .replace(/\$[^$]+\$/g, '')
         .trim()
       if (text) out.push({ level: m[1].length, text, blockId: block.id })
@@ -20,27 +62,35 @@ export function extractOutline(note) {
   return out
 }
 
-// All `[[wiki-link]]` labels used inside a note's text blocks (lower-cased).
+// Every wiki link a note points at, split by how it was stored: `ids` for links
+// resolved to a note (stable across renames), `labels` for unresolved ones
+// (lower-cased, matched against titles).
 export function outgoingLinks(note) {
+  const ids = new Set()
   const labels = new Set()
   for (const block of note?.content || []) {
     if (block.type !== 'text' || !block.markdown) continue
-    for (const m of block.markdown.matchAll(/\[\[([^\]\n]+?)\]\]/g)) {
-      const label = m[1].trim().toLowerCase()
-      if (label) labels.add(label)
+    for (const m of block.markdown.matchAll(wikiLinkRegex('g'))) {
+      const { noteId, label } = wikiLinkParts(m[1], m[2])
+      if (noteId) ids.add(noteId)
+      else if (label) labels.add(label.toLowerCase())
     }
   }
-  return labels
+  return { ids, labels }
 }
 
-// Notes that link *to* `target` via `[[Title]]`. `[[...]]` stores only a label
-// (see WikiLink), so we match a link's label against the target's title. Returns
-// a lightweight list of { id, title, folder } sorted by recency.
+// Notes that link *to* `target`. A resolved link matches on the stored note id,
+// so a backlink survives renaming the target; an unresolved `[[Label]]` still
+// falls back to title matching. Returns { id, title, folder } sorted by recency.
 export function findBacklinks(target, allNotes) {
-  const title = (target?.title || '').trim().toLowerCase()
-  if (!title) return []
+  if (!target?.id) return []
+  const title = (target.title || '').trim().toLowerCase()
   return (allNotes || [])
-    .filter((n) => n.id !== target.id && outgoingLinks(n).has(title))
+    .filter((n) => {
+      if (n.id === target.id) return false
+      const { ids, labels } = outgoingLinks(n)
+      return ids.has(target.id) || (Boolean(title) && labels.has(title))
+    })
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
     .map((n) => ({ id: n.id, title: n.title || 'Untitled note', folder: n.folder }))
 }

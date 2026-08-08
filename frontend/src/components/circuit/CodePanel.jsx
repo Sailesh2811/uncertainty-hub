@@ -67,8 +67,17 @@ export default function CodePanel({ circuit, onExport }) {
 
         <span className="cs-toolbar-spacer" />
 
-        {onExport && tab !== 'qasm' && (
-          <button className="cs-btn" onClick={() => onExport(code, tab)}>
+        {/* Stays visible but disabled on OpenQASM rather than disappearing —
+            a control that vanishes when you switch tabs reads as a bug. */}
+        {onExport && (
+          <button
+            className="cs-btn"
+            onClick={() => onExport(code, tab)}
+            disabled={tab === 'qasm'}
+            title={tab === 'qasm'
+              ? 'The in-app compiler runs Python — copy the QASM instead'
+              : `Send this ${TABS.find(t => t.key === tab).label} program to the compiler`}
+          >
             <Send size={12} /> Open in IDE
           </button>
         )}

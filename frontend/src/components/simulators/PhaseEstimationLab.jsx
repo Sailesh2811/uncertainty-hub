@@ -39,7 +39,7 @@ export default function PhaseEstimationLab() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'flex-end' }}>
           <div style={{ flex: 1, minWidth: 240 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span className="section-eyebrow">True phase <MathText value="\\phi" /></span>
+              <span className="section-eyebrow">True phase <MathText value="\phi" /></span>
               <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{phi.toFixed(3)}</span>
             </div>
             <input type="range" min={0} max={0.999} step={0.001} value={phi}

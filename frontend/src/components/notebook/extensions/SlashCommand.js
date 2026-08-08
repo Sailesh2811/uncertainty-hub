@@ -33,6 +33,12 @@ export const SlashCommand = Extension.create({
         char: '/',
         startOfLine: false,
         allowSpaces: false,
+        // Only open the block menu when `/` starts a word. Without this it fired
+        // inside `and/or`, `1/2` and every URL the user typed.
+        allow: ({ state, range }) => {
+          const before = state.doc.textBetween(Math.max(0, range.from - 1), range.from, '￼', '￼')
+          return before === '' || /\s|￼/.test(before)
+        },
         command: ({ editor, range, props }) => props.run({ editor, range }),
         items: ({ query }) => filterSlashItems(items, query).slice(0, 12),
         render: createSuggestionRender(SuggestionList),

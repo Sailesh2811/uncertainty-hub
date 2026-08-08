@@ -258,7 +258,7 @@ export default function QubitLab({ simulation, lesson }) {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <label htmlFor="qubit-theta" style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-                <MathText value="\\theta" /> (polar angle)
+                <MathText value="\theta" /> (polar angle)
               </label>
               <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                 {(theta * 180 / Math.PI).toFixed(0)}°
@@ -282,7 +282,7 @@ export default function QubitLab({ simulation, lesson }) {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <label htmlFor="qubit-phi" style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-                <MathText value="\\phi" /> (phase angle)
+                <MathText value="\phi" /> (phase angle)
               </label>
               <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                 {(phi * 180 / Math.PI).toFixed(0)}°

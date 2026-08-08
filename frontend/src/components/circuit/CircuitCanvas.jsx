@@ -1,6 +1,6 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { X, Sparkle } from 'lucide-react'
 import { GATE_DEFS, gateColor } from '../../lib/quantum/gates.js'
 import { gateSpan, gateWires, columnCount } from '../../lib/quantum/circuitModel.js'
 import { subscribe, getSnapshot, registerDrop, armDrag, consumeClickSuppression } from './dragBus.js'
@@ -28,26 +28,38 @@ function previewWires(active, row, numQubits) {
 
 // Layout constants — a ruled score, roomy enough that a gate never collides
 // with its neighbour or its angle caption.
-const ROW_H = 58
-const COL_W = 62
-const GUTTER = 112
+const ROW_H = 56
+const COL_W = 56
+// Wide enough for "q7" + the |0>/|+> init button and nothing more; the old
+// 112px left a ~30px dead strip on every circuit.
+const GUTTER = 96
 // Top pad clears the step ruler *and* the remove control that hangs above a
 // gate sitting on wire 0.
-const PAD = 34
+const PAD = 32
 const NODE = 38
+const RIGHT_PAD = 12
 
 const rowY = r => PAD + r * ROW_H + ROW_H / 2
 const colX = c => GUTTER + c * COL_W + COL_W / 2
 
 // A single rendered node inside a gate (target box, control dot, swap ×, etc.)
-function GateNode({ gate, row, selected, onSelect }) {
+// Keyboard-focusable so a mouse/touch is not the only way to select, move, or
+// remove a gate: arrows nudge it a wire/column at a time, Delete removes it,
+// Enter/Space opens the inspector — mirroring what pointer drag + the × button do.
+function GateNode({ gate, row, selected, onSelect, onMove, onDelete, outcome }) {
   const def = GATE_DEFS[gate.type]
   const accent = gateColor(gate.type).accent
   const isControl = (gate.controls || []).includes(row)
   const isTarget = (gate.targets || []).includes(row)
   const sel = selected ? ' is-selected' : ''
+  const role = isControl ? 'control' : 'target'
+  const label = `${def.label} ${role} on qubit ${row}, step ${gate.column + 1}`
 
   const common = {
+    role: 'button',
+    tabIndex: 0,
+    'aria-label': label,
+    'aria-pressed': selected,
     onClick: e => {
       e.stopPropagation()
       if (consumeClickSuppression()) return // a drag just ended — don't also select
@@ -58,6 +70,27 @@ function GateNode({ gate, row, selected, onSelect }) {
     onPointerDown: e => {
       e.stopPropagation()
       armDrag({ kind: 'move', gate, grabRow: row, glyph: def.glyph, accent }, e)
+    },
+    onKeyDown: e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        onSelect(gate.id)
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault()
+        onDelete(gate.id)
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        onMove(gate.id, row - 1, gate.column, row)
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        onMove(gate.id, row + 1, gate.column, row)
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        onMove(gate.id, row, gate.column - 1, row)
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        onMove(gate.id, row, gate.column + 1, row)
+      }
     },
     style: { pointerEvents: 'auto', '--_g': accent },
   }
@@ -93,26 +126,56 @@ function GateNode({ gate, row, selected, onSelect }) {
     >
       {def.glyph}
       {angle && <span className="cs-angle">{angle}</span>}
+      {gate.type === 'MEASURE' && outcome != null && (
+        <span className="cs-angle" title={`Sampled outcome — ${Math.round(outcome.probability * 100)}% chance`}>
+          → {outcome.outcome}
+        </span>
+      )}
     </div>
   )
 }
 
 export default function CircuitCanvas({
   circuit,
+  sim,
   selectedId,
   onSelect,
   onDropNewGate,
   onMoveGate,
   onCycleInit,
   onDeleteGate,
+  onQuickStart,
 }) {
   const { numQubits } = circuit
-  const cols = columnCount(circuit)
+  const measurementById = new Map((sim?.measurements || []).map(m => [m.id, m]))
 
   // Shared pointer-drag state (works for mouse + touch). { active, x, y, target }
   const drag = useSyncExternalStore(subscribe, getSnapshot)
 
-  const width = GUTTER + cols * COL_W + 16
+  // The step grid is drawn to fill whatever width the composer column has,
+  // rather than to a fixed count. A fixed count either overflowed into a
+  // horizontal scrollbar on a two-gate circuit or left a band of unusable
+  // canvas on a wide one; here the empty drop columns are exactly the ones
+  // that fit, and the scrollbar only appears once the circuit is genuinely
+  // deeper than the panel.
+  const scrollRef = useRef(null)
+  const [availW, setAvailW] = useState(0)
+
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => setAvailW(entry.contentRect.width))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const fitCols = availW
+    ? Math.max(4, Math.floor((availW - GUTTER - RIGHT_PAD) / COL_W))
+    : 8
+  const cols = Math.max(columnCount(circuit, 4), fitCols)
+  const lastCol = circuit.gates.reduce((m, g) => Math.max(m, g.column), -1)
+
+  const width = GUTTER + cols * COL_W + RIGHT_PAD
   const height = PAD * 2 + numQubits * ROW_H
 
   // Tell the drag bus how a completed drop should mutate the circuit.
@@ -132,10 +195,10 @@ export default function CircuitCanvas({
       : null
 
   return (
-    <div className="cs-canvas-scroll">
+    <div className="cs-canvas-scroll" ref={scrollRef}>
       <div
-        className="relative"
-        style={{ width, height, minWidth: width }}
+        className="relative cs-canvas-stage"
+        style={{ '--cs-canvas-min': `${width}px`, height }}
         onClick={() => onSelect(null)}
       >
         {/* ── Qubit wires ── */}
@@ -178,6 +241,7 @@ export default function CircuitCanvas({
                 data-drop-cell=""
                 data-drop-row={r}
                 data-drop-col={col}
+                aria-hidden="true"
                 className="absolute transition-colors"
                 style={{
                   left: colX(col) - COL_W / 2 + 3,
@@ -194,11 +258,13 @@ export default function CircuitCanvas({
           }),
         )}
 
-        {/* ── Step ruler ── */}
+        {/* ── Step ruler. Columns past the last gate are free space to drop
+              into, not steps of the circuit — numbering them at full strength
+              made a 2-gate circuit look 14 steps deep. ── */}
         {Array.from({ length: cols }).map((_, col) => (
           <span
             key={`col-${col}`}
-            className="cs-step-label absolute"
+            className={`cs-step-label absolute${col > lastCol ? ' is-empty' : ''}`}
             style={{ left: colX(col) - 14, top: 5, width: 28, textAlign: 'center' }}
           >
             {col + 1}
@@ -208,11 +274,19 @@ export default function CircuitCanvas({
         {/* ── Empty state ── */}
         {circuit.gates.length === 0 && (
           <div
-            className="absolute flex flex-col items-center justify-center pointer-events-none cs-canvas-empty"
-            style={{ left: GUTTER, right: 8, top: PAD, bottom: PAD }}
+            className="absolute flex flex-col items-center justify-center cs-canvas-empty"
+            style={{ left: GUTTER, right: 8, top: PAD, bottom: PAD, pointerEvents: 'none' }}
           >
             <p style={{ margin: 0 }}>Drag a gate from the palette onto a wire to begin.</p>
-            <p style={{ margin: '4px 0 0', fontSize: '0.85rem' }}>Or load a worked example from Templates.</p>
+            {onQuickStart && (
+              <button
+                className="cs-btn"
+                style={{ pointerEvents: 'auto', marginTop: 10 }}
+                onClick={e => { e.stopPropagation(); onQuickStart() }}
+              >
+                <Sparkle size={13} /> Build me a Bell state
+              </button>
+            )}
           </div>
         )}
 
@@ -259,6 +333,9 @@ export default function CircuitCanvas({
                     row={r}
                     selected={selected}
                     onSelect={onSelect}
+                    onMove={onMoveGate}
+                    onDelete={onDeleteGate}
+                    outcome={measurementById.get(gate.id)}
                   />
                 </div>
               ))}

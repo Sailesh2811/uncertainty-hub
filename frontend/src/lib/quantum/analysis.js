@@ -1,7 +1,7 @@
 // Pure analysis helpers derived from a Circuit (+ its simulation result).
 // Kept side-effect free so the UI stays deterministic and these are testable.
 
-import { GATE_DEFS, STATIC_MATRICES, rotationMatrix } from './gates.js'
+import { GATE_DEFS, STATIC_MATRICES, rotationMatrix, phaseMatrix } from './gates.js'
 import { gateWires } from './circuitModel.js'
 
 // ── Circuit statistics ───────────────────────────────────────────────────────
@@ -92,9 +92,12 @@ export function validateCircuit(circuit, _sim) {
     }
   }
 
-  // No measurement ⇒ you can't sample outcomes on hardware.
+  // No measurement is a note, not a fault. This sandbox reports the full
+  // statevector, so a measurement-free circuit is the normal case — flagging it
+  // amber put a warning rule under a perfectly correct Bell pair and taught
+  // learners to read the notes strip as noise.
   if (!gates.some(g => g.type === 'MEASURE')) {
-    issues.push({ level: 'warning', message: 'No measurement operation — add a Measure gate to read outcomes.' })
+    issues.push({ level: 'info', message: 'No measurement — the full state is shown below. Add a Measure gate to sample a single outcome instead.' })
   }
 
   return issues
@@ -224,7 +227,9 @@ export function gateDisplayMatrix(gate) {
   const def = GATE_DEFS[gate.type]
   if (!def) return null
   let m
-  if (def.param) {
+  if (gate.type === 'CP') {
+    m = phaseMatrix(gate.params?.[0] ?? 0)
+  } else if (def.param) {
     m = rotationMatrix(gate.type, gate.params?.[0] ?? 0)
   } else if (gate.type === 'CX') m = STATIC_MATRICES.X
   else if (gate.type === 'CY') m = STATIC_MATRICES.Y

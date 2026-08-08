@@ -1,20 +1,23 @@
-import { useState, useMemo, useEffect, useCallback } from 'react'
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   CircuitBoard, Wand2, Undo2, Redo2, Trash2, Zap, Minus, Plus,
-  PanelLeftClose, PanelLeftOpen,
+  PanelLeftClose, PanelLeftOpen, Dices, Sparkle, X,
 } from 'lucide-react'
 import {
   emptyCircuit, placeNewGate, moveGate as moveGateModel, removeGate, updateGate,
   setInit, setNumQubits, autoArrange, optimizeCircuit, maxColumn, gateSpan, findFreeColumn,
+  MIN_QUBITS, MAX_QUBITS,
 } from '../lib/quantum/circuitModel.js'
 import { readSharedCircuit } from '../lib/quantum/persistence.js'
 import { INIT_ORDER } from '../lib/quantum/gates.js'
+import { TEMPLATES } from '../lib/quantum/templates.js'
 import { simulate } from '../lib/quantum/simulator.js'
 import GatePalette from '../components/circuit/GatePalette.jsx'
 import CircuitCanvas from '../components/circuit/CircuitCanvas.jsx'
 import GateInspector from '../components/circuit/GateInspector.jsx'
 import VizDock from '../components/circuit/VizDock.jsx'
+import ExportPanel from '../components/circuit/ExportPanel.jsx'
 import StatsPanel from '../components/circuit/StatsPanel.jsx'
 import ValidationPanel from '../components/circuit/ValidationPanel.jsx'
 import TemplatesMenu from '../components/circuit/TemplatesMenu.jsx'
@@ -38,11 +41,16 @@ export default function CircuitSandbox() {
   const [future, setFuture] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [paletteOpen, setPaletteOpen] = useState(true)
+  const [shotTick, setShotTick] = useState(0)
+  // One-shot message for actions that change the circuit out from under the
+  // user (Optimize, Arrange, template load). Cleared by the next edit.
+  const [notice, setNotice] = useState(null)
 
   const commit = useCallback((next) => {
     setPast(p => [...p.slice(-49), circuit])
     setFuture([])
     setCircuitRaw(next)
+    setNotice(null)
   }, [circuit])
 
   const undo = useCallback(() => {
@@ -50,6 +58,7 @@ export default function CircuitSandbox() {
     setFuture(f => [circuit, ...f])
     setCircuitRaw(past[past.length - 1])
     setPast(p => p.slice(0, -1))
+    setNotice(null)
   }, [past, circuit])
 
   const redo = useCallback(() => {
@@ -57,10 +66,15 @@ export default function CircuitSandbox() {
     setPast(p => [...p, circuit])
     setCircuitRaw(future[0])
     setFuture(f => f.slice(1))
+    setNotice(null)
   }, [future, circuit])
 
-  const sim = useMemo(() => simulate(circuit), [circuit])
+  // shotTick has no bearing on the circuit itself — it exists purely to force a
+  // fresh Math.random() draw for Measure gates when the user asks to re-roll.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sim = useMemo(() => simulate(circuit), [circuit, shotTick])
   const selectedGate = circuit.gates.find(g => g.id === selectedId) || null
+  const hasMeasurements = circuit.gates.some(g => g.type === 'MEASURE')
 
   const dropNewGate = useCallback((type, row, col) => {
     const next = placeNewGate(circuit, type, row, col)
@@ -110,23 +124,69 @@ export default function CircuitSandbox() {
     applyWireChange(id, { targets })
   }, [circuit, applyWireChange])
 
+  // Dragging the angle slider fires onChange continuously; pushing every tick
+  // onto the undo stack would make Ctrl+Z step one degree at a time. Instead
+  // the pre-drag circuit is captured once and pushed as a single undo step
+  // when the drag ends (paramDragStart/paramDragEnd, wired to pointer up/down).
+  const paramBaseline = useRef(null)
+
   const setParam = useCallback((id, value) => {
     setCircuitRaw(c => updateGate(c, id, { params: [value] }))
   }, [])
 
-  const handleLoadTemplate = useCallback((tpl) => {
+  const paramDragStart = useCallback(() => {
+    // Guard against key-repeat re-arming the baseline mid-hold, which would
+    // shrink the eventual undo step down to just the last tick.
+    if (paramBaseline.current == null) paramBaseline.current = circuit
+  }, [circuit])
+
+  const paramDragEnd = useCallback(() => {
+    const baseline = paramBaseline.current
+    paramBaseline.current = null
+    if (!baseline || baseline === circuit) return
+    setPast(p => [...p.slice(-49), baseline])
+    setFuture([])
+  }, [circuit])
+
+  const handleLoadTemplate = useCallback((tpl, label) => {
     commit(tpl)
     setSelectedId(null)
+    if (label) setNotice(`Loaded ${label}. Ctrl+Z returns to your circuit.`)
   }, [commit])
 
   const handleAutoArrange = useCallback(() => {
-    commit(autoArrange(circuit))
+    const next = autoArrange(circuit)
+    commit(next)
+    const before = maxColumn(circuit) + 1
+    const after = maxColumn(next) + 1
+    setNotice(
+      after < before
+        ? `Arranged: packed ${before} steps into ${after}.`
+        : 'Arranged — gates were already packed as tightly as they can be.',
+    )
   }, [circuit, commit])
 
+  // Optimize rewrites the user's circuit — H·H vanishes, two RZs become one.
+  // Doing that silently is indistinguishable from losing your work, so it
+  // reports what it removed and the note stays until the next edit.
   const handleOptimize = useCallback(() => {
-    commit(optimizeCircuit(circuit).circuit)
+    const { circuit: next, removed } = optimizeCircuit(circuit)
+    commit(next)
     setSelectedId(null)
+    setNotice(
+      removed === 0
+        ? 'Nothing to cancel — no inverse pairs or mergeable rotations here.'
+        : `Optimized: ${removed} gate${removed === 1 ? '' : 's'} cancelled or merged. Ctrl+Z restores them.`,
+    )
   }, [circuit, commit])
+
+  // An empty canvas used to offer nothing but instructions. Drag-and-drop is
+  // the thing a first-time visitor is least sure of, so the empty state now
+  // hands them a working circuit in one click and lets them take it apart.
+  const handleQuickStart = useCallback(() => {
+    const tpl = TEMPLATES.find(t => t.id === 'bell')
+    if (tpl) handleLoadTemplate(tpl.make(), tpl.label)
+  }, [handleLoadTemplate])
 
   const handleClear = useCallback(() => {
     commit({ ...circuit, gates: [] })
@@ -162,7 +222,7 @@ export default function CircuitSandbox() {
   const handleExport = (code, sdk) => navigate('/compiler', { state: { code, sdk } })
 
   return (
-    <div className="sandbox-page max-w-[1560px] mx-auto px-4 md:px-8 pt-7 pb-10">
+    <div className="sandbox-page max-w-[1880px] mx-auto px-4 md:px-8 pt-7 pb-10">
       <header className="cs-head">
         <p className="cs-eyebrow">
           <CircuitBoard size={13} /> Circuit Studio
@@ -185,8 +245,10 @@ export default function CircuitSandbox() {
           <aside className="cs-panel cs-rail">
             <div className="cs-panel-head">
               <div className="cs-panel-heading">
+                {/* No sub-line: the legend at the foot of the rail already
+                    says how tiles are placed, and a wrapped two-line caption
+                    here just pushed the first gate group further down. */}
                 <h2 className="cs-panel-title">Gate Palette</h2>
-                <p className="cs-panel-sub">Drag onto a wire, or click to append. Hover for the operator.</p>
               </div>
 
               <button
@@ -205,70 +267,81 @@ export default function CircuitSandbox() {
           </aside>
         )}
 
-        <div className="cs-column">
-          <section className="cs-panel">
+        <section className="cs-panel cs-composer-col cs-numbered-panel">
             <div className="cs-panel-head">
               <div className="cs-panel-heading">
                 <h2 className="cs-panel-title">Composer</h2>
                 <p className="cs-panel-sub">
-                  Drag to place · click a gate to edit it · Del removes · Ctrl+Z undoes
+                  Drag to place · click to edit · Del removes
                 </p>
               </div>
 
+              {/* Load/save live on the title row rather than the toolbar: they
+                  act on the whole document, not on the gates, and the title row
+                  was otherwise empty while the toolbar was overflowing. */}
               <div className="cs-panel-actions">
-                <div className="cs-stepper">
-                  <span className="cs-stepper-label">Qubits</span>
-                  <button
-                    onClick={() => changeQubits(-1)}
-                    disabled={circuit.numQubits <= 1}
-                    title="Remove a qubit wire"
-                    aria-label="Remove a qubit wire"
-                  >
-                    <Minus size={13} />
-                  </button>
-                  <span className="cs-stepper-value">{circuit.numQubits}</span>
-                  <button
-                    onClick={() => changeQubits(1)}
-                    disabled={circuit.numQubits >= 6}
-                    title="Add a qubit wire"
-                    aria-label="Add a qubit wire"
-                  >
-                    <Plus size={13} />
-                  </button>
-                </div>
+                <TemplatesMenu onLoad={handleLoadTemplate} />
+                <ProjectMenu circuit={circuit} onLoad={handleLoadTemplate} />
               </div>
             </div>
 
+            {/* One control row. The qubit stepper used to live in the panel head,
+                which cost a whole extra band of chrome above a canvas that is
+                itself only ~240px tall. Everything that acts on the circuit now
+                sits on the same line as everything else that acts on it. */}
             <div className="cs-toolbar">
               {!paletteOpen && (
                 <>
-                  <button className="cs-btn" onClick={() => setPaletteOpen(true)}>
-                    <PanelLeftOpen size={13} /> Palette
+                  <button className="cs-btn is-icon" onClick={() => setPaletteOpen(true)} title="Show palette" aria-label="Show palette">
+                    <PanelLeftOpen size={13} />
                   </button>
                   <span className="cs-toolbar-rule" />
                 </>
               )}
 
-              <div className="cs-group">
+              <div className="cs-stepper">
+                <span className="cs-stepper-label">Qubits</span>
                 <button
-                  className="cs-btn"
-                  onClick={undo}
-                  disabled={!past.length}
-                  title={`Undo (Ctrl+Z) — ${past.length} step${past.length === 1 ? '' : 's'}`}
+                  onClick={() => changeQubits(-1)}
+                  disabled={circuit.numQubits <= MIN_QUBITS}
+                  title="Remove a qubit wire"
+                  aria-label="Remove a qubit wire"
                 >
-                  <Undo2 size={13} /> Undo
+                  <Minus size={13} />
                 </button>
+                <span className="cs-stepper-value">{circuit.numQubits}</span>
                 <button
-                  className="cs-btn"
-                  onClick={redo}
-                  disabled={!future.length}
-                  title={`Redo (Ctrl+Y) — ${future.length} step${future.length === 1 ? '' : 's'}`}
+                  onClick={() => changeQubits(1)}
+                  disabled={circuit.numQubits >= MAX_QUBITS}
+                  title="Add a qubit wire"
+                  aria-label="Add a qubit wire"
                 >
-                  <Redo2 size={13} /> Redo
+                  <Plus size={13} />
                 </button>
               </div>
 
               <span className="cs-toolbar-rule" />
+
+              <div className="cs-group">
+                <button
+                  className="cs-btn is-icon"
+                  onClick={undo}
+                  disabled={!past.length}
+                  aria-label="Undo"
+                  title={`Undo (Ctrl+Z) — ${past.length} step${past.length === 1 ? '' : 's'}`}
+                >
+                  <Undo2 size={13} />
+                </button>
+                <button
+                  className="cs-btn is-icon"
+                  onClick={redo}
+                  disabled={!future.length}
+                  aria-label="Redo"
+                  title={`Redo (Ctrl+Y) — ${future.length} step${future.length === 1 ? '' : 's'}`}
+                >
+                  <Redo2 size={13} />
+                </button>
+              </div>
 
               <div className="cs-group">
                 <button className="cs-btn" onClick={handleAutoArrange} title="Tidy gate spacing">
@@ -279,31 +352,39 @@ export default function CircuitSandbox() {
                 </button>
               </div>
 
-              <span className="cs-toolbar-rule" />
-
-              <TemplatesMenu onLoad={handleLoadTemplate} />
-              <ProjectMenu circuit={circuit} onLoad={handleLoadTemplate} />
+              {hasMeasurements && (
+                <button
+                  className="cs-btn"
+                  onClick={() => setShotTick(t => t + 1)}
+                  title="Measurement is random — draw a fresh shot"
+                >
+                  <Dices size={13} /> Re-roll
+                </button>
+              )}
 
               <span className="cs-toolbar-spacer" />
 
               <button
-                className="cs-btn is-danger"
+                className="cs-btn is-icon is-danger"
                 onClick={handleClear}
                 disabled={!circuit.gates.length}
+                aria-label="Clear circuit"
                 title="Remove every gate"
               >
-                <Trash2 size={13} /> Clear
+                <Trash2 size={13} />
               </button>
             </div>
 
             <CircuitCanvas
               circuit={circuit}
+              sim={sim}
               selectedId={selectedId}
               onSelect={setSelectedId}
               onDropNewGate={dropNewGate}
               onMoveGate={handleMove}
               onCycleInit={cycleInit}
               onDeleteGate={handleDelete}
+              onQuickStart={handleQuickStart}
             />
 
             {selectedGate && (
@@ -313,15 +394,34 @@ export default function CircuitSandbox() {
                 onSetControl={setControl}
                 onSetTarget={setTarget}
                 onSetParam={setParam}
+                onParamDragStart={paramDragStart}
+                onParamDragEnd={paramDragEnd}
                 onDelete={handleDelete}
               />
             )}
 
-            <ValidationPanel circuit={circuit} sim={sim} />
-          </section>
+            {notice && (
+              <div className="cs-notes">
+                <div className="cs-note is-info">
+                  <Sparkle size={14} />
+                  <span>{notice}</span>
+                  <button
+                    className="cs-note-dismiss"
+                    onClick={() => setNotice(null)}
+                    aria-label="Dismiss"
+                    title="Dismiss"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              </div>
+            )}
 
-          <VizDock circuit={circuit} sim={sim} onExport={handleExport} />
-        </div>
+            <ValidationPanel circuit={circuit} sim={sim} />
+        </section>
+
+        <VizDock circuit={circuit} sim={sim} />
+        <ExportPanel circuit={circuit} onExport={handleExport} />
       </div>
     </div>
   )

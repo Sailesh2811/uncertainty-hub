@@ -7,18 +7,32 @@
 // Math reuses the app's <MathText/>.
 
 import { listNotes } from '../../lib/notebook/notebookStore.js'
+import { wikiLinkRegex, wikiLinkParts, CALLOUT_TYPES } from '../../lib/notebook/noteUtils.js'
 import MathText from '../MathText.jsx'
 import { MathContent } from '../RichMathText.jsx'
 
 // ── inline parsing ────────────────────────────────────────────────────────────
-// Find the earliest inline token and render around it, recursively.
+// Find the earliest inline token and render around it, recursively. The image
+// alternative must precede the plain-link one so `![alt](src)` isn't matched as
+// a link with a stray leading `!`. `++text++` is how TipTap serializes underline.
 const INLINE_RE =
-  /(\\\([^\n]+?\\\))|(\$[^$\n]+?\$)|(\[\[[^\]\n]+?\]\])|(`[^`\n]+?`)|(==[^\n]+?==)|(~~[^~\n]+?~~)|(\*\*[^*\n]+?\*\*)|(\*[^*\n]+?\*)|(\[[^\]\n]+?\]\([^)\n]+?\))/
+  /(\\\([^\n]+?\\\))|(\$[^$\n]+?\$)|(\[\[[^\]\n]+?\]\])|(`[^`\n]+?`)|(==[^\n]+?==)|(\+\+[^\n]+?\+\+)|(~~[^~\n]+?~~)|(\*\*[^*\n]+?\*\*)|(\*[^*\n]+?\*)|(!\[[^\]\n]*?\]\([^)\n]+?\))|(\[[^\]\n]+?\]\([^)\n]+?\))/
 
-function noteLinkHref(label) {
-  const title = label.trim().toLowerCase()
-  const match = listNotes().find((note) => (note.title || '').trim().toLowerCase() === title)
-  return match ? `/notebook/${match.id}` : `/notebook?search=${encodeURIComponent(label.trim())}`
+// Resolve a `[[…]]` token to a route. A link stored with a note id keeps
+// pointing at that note; a bare label falls back to matching a title, then to
+// the dashboard search so the user can still find (or create) the target.
+function noteLinkTarget(token) {
+  const m = token.match(wikiLinkRegex())
+  const { noteId, label } = m ? wikiLinkParts(m[1], m[2]) : { noteId: null, label: token.slice(2, -2).trim() }
+  const notes = listNotes()
+  const match =
+    (noteId && notes.find((note) => note.id === noteId)) ||
+    notes.find((note) => (note.title || '').trim().toLowerCase() === label.toLowerCase())
+  return {
+    label,
+    href: match ? `/notebook/${match.id}` : `/notebook?search=${encodeURIComponent(label)}`,
+    resolved: Boolean(match),
+  }
 }
 
 function renderInline(text, keyBase) {
@@ -43,9 +57,9 @@ function renderInline(text, keyBase) {
     } else if (token.startsWith('$')) {
       nodes.push(<MathText key={key} value={token.slice(1, -1)} />)
     } else if (token.startsWith('[[')) {
-      const label = token.slice(2, -2).trim()
+      const { label, href, resolved } = noteLinkTarget(token)
       nodes.push(
-        <a key={key} href={noteLinkHref(label)} className="nb-wiki-link">
+        <a key={key} href={href} className={`nb-wiki-link${resolved ? '' : ' is-unresolved'}`}>
           {label}
         </a>
       )
@@ -57,12 +71,19 @@ function renderInline(text, keyBase) {
       )
     } else if (token.startsWith('==')) {
       nodes.push(<mark key={key} className="nb-md-mark">{renderInline(token.slice(2, -2), key)}</mark>)
+    } else if (token.startsWith('++')) {
+      nodes.push(<u key={key}>{renderInline(token.slice(2, -2), key)}</u>)
     } else if (token.startsWith('~~')) {
       nodes.push(<del key={key}>{renderInline(token.slice(2, -2), key)}</del>)
     } else if (token.startsWith('**')) {
       nodes.push(<strong key={key}>{renderInline(token.slice(2, -2), key)}</strong>)
     } else if (token.startsWith('*')) {
       nodes.push(<em key={key}>{renderInline(token.slice(1, -1), key)}</em>)
+    } else if (token.startsWith('![')) {
+      const imgMatch = token.match(/^!\[([^\]]*?)\]\(([^)]+?)\)$/)
+      nodes.push(
+        <img key={key} src={imgMatch[2]} alt={imgMatch[1] || 'Embedded image'} className="nb-md-img" />
+      )
     } else {
       const linkMatch = token.match(/^\[([^\]]+?)\]\(([^)]+?)\)$/)
       nodes.push(
@@ -83,7 +104,7 @@ const UL_RE = /^[-*]\s+(.*)$/
 const CHECK_RE = /^[-*]\s+\[([ xX])\]\s+(.*)$/
 const OL_RE = /^\d+\.\s+(.*)$/
 const HR_RE = /^(-{3,}|\*{3,}|_{3,})$/
-const CALLOUT_RE = /^\[!(note|tip|warning|formula|question|example)\]\s*(.*)$/i
+const CALLOUT_RE = new RegExp(`^\\[!(${CALLOUT_TYPES.join('|')})\\]\\s*(.*)$`, 'i')
 
 function readBlockMath(lines, startIndex, opener, closer) {
   const start = lines[startIndex].trim()

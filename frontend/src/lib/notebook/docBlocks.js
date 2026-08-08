@@ -12,6 +12,18 @@
 
 import { newId, textBlock } from './notebookStore.js'
 
+// Last-resort text extraction from ProseMirror JSON, used when markdown
+// serialization throws so the user's words survive even if the formatting can't.
+function plainTextOf(nodes) {
+  let out = ''
+  for (const node of nodes || []) {
+    if (typeof node?.text === 'string') out += node.text
+    if (Array.isArray(node?.content)) out += plainTextOf(node.content)
+    if (node?.type && node.type !== 'text') out += '\n'
+  }
+  return out
+}
+
 // Build a single ProseMirror doc (JSON) from the stored block array.
 export function blocksToDoc(manager, content) {
   const nodes = []
@@ -64,10 +76,19 @@ export function docToBlocks(manager, docJSON) {
   const flush = () => {
     if (buffer.length === 0) return
     let markdown = ''
+    let failed = false
     try {
       markdown = manager.serialize({ type: 'doc', content: buffer }).trim()
     } catch {
-      markdown = ''
+      failed = true
+    }
+    if (failed) {
+      // Serialization broke on this run. The old behaviour fell through to the
+      // "drop empty blocks" path below, which persisted the loss — the user
+      // watched their paragraph disappear. Keep the raw text instead: a block
+      // with lost formatting beats a block with lost words.
+      markdown = plainTextOf(buffer).trim()
+      console.warn('[notebook] markdown serialization failed — kept plain text for this run')
     }
     // Drop runs that serialize to nothing (e.g. a single empty trailing paragraph)
     // so a note doesn't accumulate blank text blocks around every embed.

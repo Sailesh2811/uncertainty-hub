@@ -28,7 +28,7 @@ function QubitSelect({ value, exclude, numQubits, onChange }) {
 
 // Inline editor for the selected gate: what it is on the left, its wiring and
 // parameters on the right.
-export default function GateInspector({ circuit, gate, onSetControl, onSetTarget, onSetParam, onDelete }) {
+export default function GateInspector({ circuit, gate, onSetControl, onSetTarget, onSetParam, onParamDragStart, onParamDragEnd, onDelete }) {
   if (!gate) return null
   const def = GATE_DEFS[gate.type]
   const n = circuit.numQubits
@@ -98,6 +98,11 @@ export default function GateInspector({ circuit, gate, onSetControl, onSetTarget
             step={Math.PI / 16}
             value={gate.params[0]}
             onChange={e => onSetParam(gate.id, Number(e.target.value))}
+            onPointerDown={onParamDragStart}
+            onPointerUp={onParamDragEnd}
+            onKeyDown={onParamDragStart}
+            onKeyUp={onParamDragEnd}
+            onBlur={onParamDragEnd}
           />
         </label>
       )}

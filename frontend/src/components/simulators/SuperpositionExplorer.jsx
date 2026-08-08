@@ -1,301 +1,278 @@
-import { useState } from 'react'
-import BlochSphere from '../BlochSphere'
+import { useMemo, useState } from 'react'
 import MathText from '../MathText.jsx'
-import RichMathText from '../RichMathText.jsx'
-import { resolveSingleQubitBlochState } from '../../lib/blochSphere.js'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
-const STATES = [
-  {
-    id: 'zero',
-    label: '|0⟩',
-    alpha: 1,
-    beta: 0,
-    phase: 1,
-    description: 'Ground state — no superposition. Measurement always gives 0.',
-    equation: '|ψ⟩ = |0⟩',
-    tip: 'This is the starting state for most circuits (before any gates are applied).',
-  },
-  {
-    id: 'plus',
-    label: '|+⟩',
-    alpha: 1 / Math.sqrt(2),
-    beta: 1 / Math.sqrt(2),
-    phase: 1,
-    description: 'After a Hadamard gate — perfectly equal superposition of |0⟩ and |1⟩.',
-    equation: '|ψ⟩ = (|0⟩ + |1⟩) / √2',
-    tip: 'Both amplitudes are equal (≈0.707). Measurement gives 0 or 1 with exactly 50% each.',
-  },
-  {
-    id: 'minus',
-    label: '|−⟩',
-    alpha: 1 / Math.sqrt(2),
-    beta: -1 / Math.sqrt(2),
-    phase: -1,
-    description: 'Hadamard on |1⟩ — equal amplitudes but opposite phase on |1⟩.',
-    equation: '|ψ⟩ = (|0⟩ − |1⟩) / √2',
-    tip: 'Same measurement probabilities as |+⟩, but the phase difference enables interference.',
-  },
-  {
-    id: 'one',
-    label: '|1⟩',
-    alpha: 0,
-    beta: 1,
-    phase: 1,
-    description: 'Excited state — no superposition. Measurement always gives 1.',
-    equation: '|ψ⟩ = |1⟩',
-    tip: 'Apply an X (Pauli-X / NOT) gate to |0⟩ to reach this state.',
-  },
+// Interference sandwich: |0> --H-- P(phi) --H-- measure.
+// Stage 2 is 50/50 for every phi; stage 3 is cos^2(phi/2). That contrast is
+// the whole lab, so the UI shows the three stages side by side and nothing else.
+//
+// Layout note: this lab lives in a rail the reader can drag down to ~330px, so
+// every grid here is container-relative (.lab-grid) and the circuit scrolls
+// sideways in its own box (.lab-strip) rather than reflowing into nonsense.
+
+const SQRT1_2 = Math.SQRT1_2
+const TAU = Math.PI * 2
+
+const PRESETS = [
+  { label: 'I', phi: 0 },
+  { label: 'T', phi: Math.PI / 4 },
+  { label: 'S', phi: Math.PI / 2 },
+  { label: 'Z', phi: Math.PI },
 ]
 
-const GATE_COLORS = {
-  H: { bg: 'rgba(139,92,246,0.15)', border: 'rgba(139,92,246,0.6)', text: 'rgb(148, 163, 184)' },
-  X: { bg: 'rgba(239,68,68,0.15)',  border: 'rgba(239,68,68,0.6)',  text: 'rgb(252,165,165)' },
+const cAdd = (a, b) => ({ re: a.re + b.re, im: a.im + b.im })
+const cSub = (a, b) => ({ re: a.re - b.re, im: a.im - b.im })
+const cScale = (a, k) => ({ re: a.re * k, im: a.im * k })
+const cMag = a => Math.hypot(a.re, a.im)
+
+function fmt(a) {
+  const re = Math.abs(a.re) < 1e-9 ? 0 : a.re
+  const im = Math.abs(a.im) < 1e-9 ? 0 : a.im
+  if (im === 0) return re.toFixed(2)
+  if (re === 0) return `${im.toFixed(2)}i`
+  return `${re.toFixed(2)}${im >= 0 ? '+' : '−'}${Math.abs(im).toFixed(2)}i`
 }
 
-function AmplitudeBar({ label, amplitude, isTarget }) {
-  const prob = amplitude * amplitude
-  const pct = Math.abs(prob * 100).toFixed(1)
-  const ampAbs = Math.abs(amplitude)
-  const isNegative = amplitude < 0
-  const barHeight = Math.round(ampAbs * 96)
+/** Direction of an amplitude in the complex plane. */
+function PhaseDial({ amplitude, accent }) {
+  const size = 30
+  const r = size / 2 - 3
+  const angle = Math.atan2(amplitude.im, amplitude.re)
+  const faded = cMag(amplitude) < 0.02
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, minWidth: 0, gap: 8 }}>
-      {/* Amplitude value */}
-      <div style={{
-        fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 700,
-        color: isNegative ? 'rgb(252,165,165)' : isTarget ? 'var(--accent-strong)' : 'var(--text-secondary)',
-        letterSpacing: '-0.01em',
-      }}>
-        {amplitude >= 0 ? '+' : ''}{amplitude.toFixed(3)}
-      </div>
+    <svg width={size} height={size} aria-hidden="true" style={{ opacity: faded ? 0.2 : 1, flexShrink: 0 }}>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--border)" strokeWidth="1.5" />
+      <line
+        x1={size / 2} y1={size / 2}
+        x2={size / 2 + r * Math.cos(-angle)} y2={size / 2 + r * Math.sin(-angle)}
+        stroke={accent} strokeWidth="2.5" strokeLinecap="round"
+      />
+    </svg>
+  )
+}
 
-      {/* Bar chart area */}
-      <div style={{ position: 'relative', width: '100%', height: 120, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-        {/* Zero baseline */}
+function Amplitude({ ket, amplitude, accent }) {
+  const magnitude = cMag(amplitude)
+
+  return (
+    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+      <PhaseDial amplitude={amplitude} accent={accent} />
+
+      <div style={{ position: 'relative', width: '100%', height: 64, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
         <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 2, background: 'var(--border)', borderRadius: 1 }} />
-
-        {/* Amplitude bar */}
         <div style={{
-          width: '70%',
-          marginLeft: '15%',
-          height: Math.max(barHeight, 3),
-          borderRadius: '6px 6px 2px 2px',
-          background: isNegative
-            ? 'linear-gradient(180deg, rgba(239,68,68,0.15), rgba(239,68,68,0.4))'
-            : isTarget
-              ? 'linear-gradient(180deg, rgba(var(--accent-rgb),0.5), rgba(var(--accent-rgb),0.2))'
-              : 'linear-gradient(180deg, rgba(148,163,184,0.35), rgba(148,163,184,0.15))',
-          border: `1.5px solid ${isNegative ? 'rgba(239,68,68,0.65)' : isTarget ? 'var(--accent)' : 'var(--border)'}`,
-          transition: 'height 0.45s cubic-bezier(0.34,1.56,0.64,1), background 0.3s, border-color 0.3s',
+          width: '60%', marginLeft: '20%',
+          height: Math.max(magnitude * 62, 2),
+          borderRadius: '5px 5px 1px 1px',
+          background: accent, opacity: 0.32,
+          border: `1.5px solid ${accent}`,
+          transition: 'height 0.3s cubic-bezier(0.34,1.3,0.64,1)',
         }} />
       </div>
 
-      {/* State label */}
-      <div style={{
-        fontFamily: 'var(--font-mono)', fontSize: 15, fontWeight: 800,
-        color: isTarget ? 'var(--accent-strong)' : 'var(--text-primary)',
-        transition: 'color 0.3s',
-      }}>
-        <MathText value={label} />
+      <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 800, color: 'var(--text-primary)' }}>
+        <MathText value={ket} />
       </div>
-
-      {/* Probability */}
-      <div style={{
-        fontSize: 12, fontWeight: 600,
-        color: isTarget ? 'var(--accent)' : 'var(--text-muted)',
-      }}>
-        P = {pct}%
+      <div className="font-mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', textAlign: 'center' }}>
+        {fmt(amplitude)}
       </div>
-
-      {isNegative && (
-        <div style={{
-          fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase',
-          color: 'rgb(252,165,165)', padding: '2px 8px', borderRadius: 999,
-          background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
-        }}>
-          − phase
-        </div>
-      )}
+      <div style={{ fontSize: 11, fontWeight: 700, color: accent }}>
+        {(magnitude * magnitude * 100).toFixed(0)}%
+      </div>
     </div>
   )
 }
 
-export default function SuperpositionExplorer() {
-  const [selectedId, setSelectedId] = useState('plus')
-  const [prediction, setPrediction] = useState(null)
-  const [feedback, setFeedback] = useState(null)
-  const active = STATES.find(s => s.id === selectedId)
+function Stage({ step, title, caption, state, accents }) {
+  return (
+    <div className="soft-panel p-3">
+      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: 'var(--text-primary)' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginRight: 6 }}>{step}</span>
+        {title}
+      </p>
+      <p style={{ margin: '2px 0 10px', fontSize: 11, color: 'var(--text-muted)' }}>{caption}</p>
+      <div style={{ display: 'flex', gap: 10 }}>
+        <Amplitude ket="|0⟩" amplitude={state[0]} accent={accents[0]} />
+        <Amplitude ket="|1⟩" amplitude={state[1]} accent={accents[1]} />
+      </div>
+    </div>
+  )
+}
 
-  const amplitudes = {
-    '0': { real: active.alpha, imag: 0 },
-    '1': { real: active.beta,  imag: 0 },
-  }
-  const blochState = resolveSingleQubitBlochState({ amplitudes, fallbackState: active.label })
-  const isSuperposed = Math.abs(active.alpha) > 0.01 && Math.abs(active.beta) > 0.01
+export default function SuperpositionExplorer({ lesson }) {
+  const [phi, setPhi] = useState(0)
 
-  function selectState(id) {
-    setSelectedId(id)
-    setPrediction(null)
-    setFeedback(null)
-  }
+  const ACCENT_0 = 'var(--accent)'
+  const ACCENT_1 = 'var(--gate-measure-stroke)'
 
-  function applyHadamard() {
-    const next = { zero: 'plus', one: 'minus', plus: 'zero', minus: 'one' }[selectedId]
-    setFeedback(prediction === next ? 'correct' : 'retry')
-    setSelectedId(next)
-  }
+  const stages = useMemo(() => {
+    const afterH = [{ re: SQRT1_2, im: 0 }, { re: SQRT1_2, im: 0 }]
+
+    // P(phi): rotate the |1> amplitude. Magnitudes unchanged.
+    const afterPhase = [
+      afterH[0],
+      {
+        re: afterH[1].re * Math.cos(phi),
+        im: afterH[1].re * Math.sin(phi),
+      },
+    ]
+
+    // The second H recombines the paths, turning phase into probability.
+    const afterFinalH = [
+      cScale(cAdd(afterPhase[0], afterPhase[1]), SQRT1_2),
+      cScale(cSub(afterPhase[0], afterPhase[1]), SQRT1_2),
+    ]
+
+    return { afterH, afterPhase, afterFinalH }
+  }, [phi])
+
+  const p0 = cMag(stages.afterFinalH[0]) ** 2
+  const p1 = cMag(stages.afterFinalH[1]) ** 2
+  const degrees = Math.round((phi * 180) / Math.PI)
+
+  const verdict =
+    p0 > 0.995 ? '|1⟩ paths cancel'
+    : p1 > 0.995 ? '|0⟩ paths cancel'
+    : Math.abs(p0 - 0.5) < 0.01 ? 'no cancellation'
+    : 'partial cancellation'
+
+  const circuit = [
+    { glyph: '|0⟩', accent: 'var(--gate-cnot-stroke)' },
+    { glyph: 'H', accent: 'var(--gate-h-stroke)' },
+    { glyph: `P(${degrees}°)`, accent: 'var(--gate-z-stroke)' },
+    { glyph: 'H', accent: 'var(--gate-h-stroke)' },
+    { glyph: 'M', accent: 'var(--gate-measure-stroke)' },
+  ]
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <style>{`
-        @keyframes fadeSlideIn {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-
-      {/* ── Header ── */}
-      <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Concept Explorer</p>
-        <h3 className="section-title">Superposition Visualizer</h3>
-        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
-          In superposition a qubit simultaneously has a probability amplitude for |0⟩ <em>and</em> |1⟩.
-          The bars below show those amplitudes. Select a state to explore the difference.
-        </RichMathText>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="soft-panel p-4">
+        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interference Lab</p>
+        <h3 className="section-title">Phase decides the answer</h3>
+        <p className="section-subtitle" style={{ marginTop: 6 }}>
+          Invisible at stage 2. Decisive at stage 3.
+        </p>
       </div>
 
-      {/* ── State selector ── */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-        {STATES.map(s => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => selectState(s.id)}
-            style={{
-              padding: '9px 16px', borderRadius: 12, cursor: 'pointer',
-              fontWeight: 700, fontSize: 14, fontFamily: 'var(--font-mono)',
-              border: `2px solid ${selectedId === s.id ? 'var(--accent)' : 'var(--border)'}`,
-              background: selectedId === s.id ? 'rgba(var(--accent-rgb),0.12)' : 'var(--surface-soft)',
-              color: selectedId === s.id ? 'var(--accent-strong)' : 'var(--text-secondary)',
-              transition: 'all 0.15s',
-            }}
-          >
-            <MathText value={s.label} />
-          </button>
-        ))}
+      <GuidedExperiments experiments={lesson?.guided_experiments} footnote="Set φ, then read stage 2 against stage 3." />
+
+      {/* ── Circuit + φ ── */}
+      <div className="soft-panel p-4">
+        <div className="lab-strip" style={{ marginBottom: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 'max-content' }}>
+            {circuit.map((box, index) => (
+              <span key={index} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                {index > 0 && <span style={{ width: 14, height: 2, background: 'var(--diagram-wire)', borderRadius: 999 }} />}
+                <span style={{
+                  minWidth: 44, height: 40, padding: '0 8px', borderRadius: 10,
+                  display: 'grid', placeItems: 'center',
+                  background: 'var(--surface-soft)', border: `1.5px solid ${box.accent}`,
+                  color: box.accent, fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 800,
+                }}>{box.glyph}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
+          <label htmlFor="phi" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
+            Phase <MathText value="\varphi" /> on <MathText value="|1\rangle" />
+          </label>
+          <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{degrees}°</span>
+        </div>
+        <input
+          id="phi"
+          type="range"
+          min={0}
+          max={TAU}
+          step={0.01}
+          value={phi}
+          onChange={event => setPhi(Number(event.target.value))}
+          style={{ width: '100%', accentColor: 'var(--accent)' }}
+        />
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+          {PRESETS.map(preset => {
+            const active = Math.abs(phi - preset.phi) < 0.02
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => setPhi(preset.phi)}
+                aria-pressed={active}
+                style={{
+                  padding: '6px 14px', borderRadius: 9, cursor: 'pointer',
+                  fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 13,
+                  border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
+                  background: active ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
+                  color: active ? 'var(--accent-strong)' : 'var(--text-secondary)',
+                }}
+              >{preset.label}</button>
+            )
+          })}
+        </div>
       </div>
 
-      {/* ── State info card ── */}
+      {/* ── Stages ── */}
+      <div className="lab-grid">
+        <Stage step="1" title="After H" caption="Even split." state={stages.afterH} accents={[ACCENT_0, ACCENT_1]} />
+        <Stage step="2" title={`After P(${degrees}°)`} caption="Dial turns. Bars don't." state={stages.afterPhase} accents={[ACCENT_0, ACCENT_1]} />
+        <Stage step="3" title="After H" caption="Paths recombine." state={stages.afterFinalH} accents={[ACCENT_0, ACCENT_1]} />
+      </div>
+
+      {/* ── Readout ── */}
       <div style={{
-        padding: '16px 18px', borderRadius: 16,
-        background: isSuperposed ? 'rgba(var(--accent-rgb),0.06)' : 'var(--surface-soft)',
-        border: `1px solid ${isSuperposed ? 'rgba(var(--accent-rgb),0.22)' : 'var(--border)'}`,
-        transition: 'all 0.3s',
-        animation: 'fadeSlideIn 0.3s ease',
+        padding: '12px 16px', borderRadius: 12,
+        background: 'rgba(var(--accent-rgb),0.06)', border: '1px solid rgba(var(--accent-rgb),0.2)',
+        display: 'flex', flexWrap: 'wrap', gap: '4px 16px', alignItems: 'baseline',
       }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          <div>
-            <MathText value={active.equation} block className="font-mono" />
-            <RichMathText as="p" value={active.description} style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.65 }} />
-          </div>
-          <span style={{
-            padding: '5px 12px', borderRadius: 999, fontSize: 11, fontWeight: 700,
-            letterSpacing: '0.08em', textTransform: 'uppercase',
-            background: isSuperposed ? 'rgba(var(--accent-rgb),0.15)' : 'var(--surface-muted)',
-            color: isSuperposed ? 'var(--accent-strong)' : 'var(--text-muted)',
-            border: `1px solid ${isSuperposed ? 'rgba(var(--accent-rgb),0.3)' : 'var(--border)'}`,
-            whiteSpace: 'nowrap',
-          }}>
-            {isSuperposed ? '⚛ Superposed' : '◉ Definite'}
-          </span>
-        </div>
-        <RichMathText as="p" value={active.tip} style={{ margin: '12px 0 0', fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }} />
+        <span className="font-mono" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)' }}>
+          P(0) = {(p0 * 100).toFixed(1)}%
+        </span>
+        <span className="font-mono" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)' }}>
+          P(1) = {(p1 * 100).toFixed(1)}%
+        </span>
+        <span style={{ fontSize: 12.5, color: 'var(--accent-strong)', fontWeight: 600 }}>{verdict}</span>
+        <span className="font-mono" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+          cos²(φ/2)
+        </span>
       </div>
 
-      {/* ── Amplitude bars ── */}
-      <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Amplitude Chart</p>
-        <h3 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
-          State vector components
-        </h3>
-        <RichMathText as="p" style={{ margin: '0 0 20px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          Bar height = amplitude magnitude. Negative phase shown in red. Probability = amplitude².
-        </RichMathText>
-
-        <div style={{ display: 'flex', gap: 20, padding: '8px 0', animation: 'fadeSlideIn 0.3s ease' }}>
-          <AmplitudeBar label="|0⟩" amplitude={active.alpha} isTarget={false} />
-          <AmplitudeBar label="|1⟩" amplitude={active.beta}  isTarget={isSuperposed} />
-        </div>
-
-        {isSuperposed && (
-          <div style={{
-            marginTop: 18, padding: '12px 16px', borderRadius: 12,
-            background: 'rgba(var(--accent-rgb),0.06)',
-            border: '1px solid rgba(var(--accent-rgb),0.18)',
-          }}>
-            <RichMathText as="p" style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              <strong style={{ color: 'var(--accent-strong)' }}>Key insight:</strong>{' '}
-              Both amplitudes are non-zero, meaning the qubit is in <em>both</em> states at once.
-              If you measure it right now, you will randomly collapse to either |0⟩ or |1⟩
-              with probability equal to each bar&apos;s amplitude squared.
-            </RichMathText>
-          </div>
-        )}
-      </div>
-
-      {/* ── Bloch sphere ── */}
-      {blochState && (
-        <div className="soft-panel p-4 md:p-5">
-          <p className="section-eyebrow" style={{ marginBottom: 6 }}>Bloch Sphere</p>
-          <h3 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
-            Geometric state view
-          </h3>
-          <RichMathText as="p" style={{ margin: '0 0 18px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            Superposition states live on the <em>equator</em> of the Bloch sphere.
-            |0⟩ is the north pole, |1⟩ is the south pole.
-          </RichMathText>
-          <BlochSphere
-            state={blochState}
-            sourceLabel={active.label}
-            stateLabel={active.label}
-            note={
-              isSuperposed
-                ? 'The state vector points to the equator — equal weight between |0⟩ and |1⟩.'
-                : 'The state vector points to a pole — no superposition, definite classical value.'
-            }
-          />
-        </div>
-      )}
-
-      <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interference challenge</p>
-        <h3 style={{ margin: 0, fontSize: 17, color: 'var(--text-primary)' }}>Predict what another H gate will produce</h3>
-        <p style={{ margin: '7px 0 12px', color: 'var(--text-secondary)', fontSize: 13 }}>Phase becomes observable when amplitudes interfere. Choose an answer before applying the gate.</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {STATES.map(state => (
-            <button key={state.id} type="button" onClick={() => { setPrediction(state.id); setFeedback(null) }} style={{ padding: '8px 13px', borderRadius: 10, cursor: 'pointer', border: `1px solid ${prediction === state.id ? 'var(--accent)' : 'var(--border)'}`, background: prediction === state.id ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)', color: 'var(--text-primary)', fontWeight: 700 }}><MathText value={state.label} /></button>
+      {/* ── Qubit vs coin ── */}
+      <div className="soft-panel p-4">
+        <p className="section-eyebrow" style={{ marginBottom: 10 }}>Same circuit, classical coin</p>
+        <div className="lab-grid" data-min="narrow">
+          {[
+            { title: 'Qubit', values: [p0, p1], accent: ACCENT_0 },
+            { title: 'Coin', values: [0.5, 0.5], accent: 'var(--gate-cnot-stroke)' },
+          ].map(row => (
+            <div key={row.title} style={{ padding: '10px 12px', borderRadius: 11, background: 'var(--surface-soft)', border: '1px solid var(--border)' }}>
+              <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 800, color: 'var(--text-primary)' }}>{row.title}</p>
+              {row.values.map((value, index) => (
+                <div key={index} style={{ marginBottom: 6 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 3 }}>
+                    <span className="font-mono" style={{ color: 'var(--text-secondary)' }}>
+                      <MathText value={`|${index}\\rangle`} />
+                    </span>
+                    <span className="font-mono" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
+                      {(value * 100).toFixed(0)}%
+                    </span>
+                  </div>
+                  <div style={{ height: 6, borderRadius: 999, background: 'var(--surface-muted)', overflow: 'hidden' }}>
+                    <div style={{
+                      width: `${value * 100}%`, height: '100%', borderRadius: 999,
+                      background: row.accent, opacity: 0.75, transition: 'width 0.3s ease',
+                    }} />
+                  </div>
+                </div>
+              ))}
+            </div>
           ))}
         </div>
-        <button type="button" className="btn-primary" disabled={!prediction} onClick={applyHadamard} style={{ marginTop: 12 }}>Apply H and reveal</button>
-        {feedback && <p role="status" style={{ margin: '12px 0 0', fontWeight: 700, color: feedback === 'correct' ? 'var(--success)' : 'var(--danger)' }}>{feedback === 'correct' ? 'Correct—your prediction matches the interference result.' : 'Different result. Compare the amplitude signs, then try the reverse transformation.'}</p>}
-      </div>
-
-      {/* ── Interference note ── */}
-      <div className="soft-panel p-4">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Why phase matters</p>
-        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <p className="font-mono" style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
-              <MathText value="|+⟩" /> vs <MathText value="|−⟩" />
-            </p>
-            <RichMathText as="p" style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              Both have 50%/50% measurement probabilities. But applying H again to |+⟩ returns |0⟩,
-              while H on |−⟩ returns |1⟩. The phase difference causes <em>constructive</em> or
-              <em> destructive interference</em> — the heart of quantum speedup.
-            </RichMathText>
-          </div>
-        </div>
+        <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+          The coin never leaves 50/50. Probabilities have no sign to cancel with.
+        </p>
       </div>
     </div>
   )

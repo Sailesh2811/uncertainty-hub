@@ -4,72 +4,60 @@
   "level": "intermediate",
   "image": "/multi-qubit-hero.svg",
   "theory": {
-    "introduction": "When we combine multiple qubits, we enter the domain of multi-qubit systems. These systems unlock the most powerful quantum phenomena — entanglement, interference, and genuine quantum parallelism. A system of n qubits can represent 2^n states simultaneously, giving quantum computers their exponential power.",
-    "start_from_zero": "A single qubit has two basis states: |0⟩ and |1⟩. When we have multiple qubits, we combine them using a mathematical operation called the tensor product. For example, two qubits create four basis states: |00⟩, |01⟩, |10⟩, and |11⟩. Three qubits create eight basis states.",
-    "why_it_matters": "Multi-qubit systems are where quantum computing becomes truly powerful. Entanglement exists only in multi-qubit systems and enables correlations that are impossible in classical systems. Almost all useful quantum algorithms operate on multiple qubits.",
-    "core_idea": "Multiple qubits are described by a joint state vector in a combined Hilbert space. The joint state is the tensor product of individual qubit states — unless the qubits are entangled, in which case the joint state cannot be separated into individual parts.",
+    "introduction": "A single qubit lives in a 2-dimensional space. Put several qubits together and the combined system does not just add those spaces, it multiplies them: n qubits span 2^n dimensions. That multiplication is where the two defining phenomena of quantum computing come from: entanglement, where qubits become correlated in a way no classical system can reproduce, and interference, where the paths through that huge space can reinforce or cancel each other.",
+    "start_from_zero": "A single qubit has two basis states, |0⟩ and |1⟩. To describe two qubits together, you don't add their state spaces, you take their tensor product: every basis state of the first qubit gets paired with every basis state of the second. That gives four combinations: |00⟩, |01⟩, |10⟩, and |11⟩. Add a third qubit and each of those four again splits into two, giving eight: |000⟩ through |111⟩. Each additional qubit doubles the number of basis states.",
+    "why_it_matters": "Almost every quantum algorithm with a real advantage, teleportation, superdense coding, Grover's search, Shor's algorithm, needs more than one qubit, because entanglement only exists between qubits, never within a single one. It is the correlation between qubits, not any single qubit's state, that classical computers cannot efficiently reproduce.",
+    "core_idea": "The joint state of several qubits is a single vector in a combined Hilbert space of dimension 2^n. When the qubits are unentangled, that joint state factors cleanly into a tensor product of each qubit's own state. When they are entangled, it does not: there is no way to assign each qubit its own separate state, even in principle. The qubits' properties only make sense taken together.",
     "key_points": [
-      "n qubits span a 2^n dimensional state space",
-      "Two-qubit basis states: |00⟩, |01⟩, |10⟩, |11⟩",
-      "Three qubits produce 8 basis states",
-      "State of multiple qubits is described using tensor products",
-      "Entangled states cannot be written as a product of individual qubit states",
-      "Multi-qubit gates allow qubits to interact",
-      "CNOT is the most important entangling gate",
-      "Measurement of one qubit can affect outcomes of others"
+      "n qubits span a state space of dimension 2^n, so the space doubles with every qubit added, not just grows by one more state",
+      "Two qubits: 4 basis states, |00⟩, |01⟩, |10⟩, |11⟩. Three qubits: 8 basis states, |000⟩ through |111⟩",
+      "An unentangled joint state is the tensor product of the individual qubit states; an entangled one cannot be factored that way at all",
+      "Multi-qubit gates like CNOT and CZ act on two or more qubits at once and are what create entanglement in the first place",
+      "Measuring one qubit of an entangled pair instantly fixes what a measurement of its partner will show, even though nothing was sent between them",
+      "The four Bell states are the maximally entangled two-qubit states and the benchmark example of entanglement"
     ],
-    "mathematical_representation": {
+    "step_by_step_understanding": [
+      "Step 1: Start with two independent qubits, one in α|0⟩ + β|1⟩ and the other in γ|0⟩ + δ|1⟩",
+      "Step 2: Their tensor product pairs every term of the first with every term of the second, giving a 4-term joint state: αγ|00⟩ + αδ|01⟩ + βγ|10⟩ + βδ|11⟩",
+      "Step 3: As long as the state stays in that product form, the qubits are unentangled: each one still has its own well-defined state",
+      "Step 4: Apply a two-qubit gate such as CNOT and the joint state can leave that product form entirely, for example turning into (|00⟩ + |11⟩)/√2",
+      "Step 5: That result cannot be written as (qubit A's state) ⊗ (qubit B's state) for any choice of amplitudes. The qubits are now entangled"
+    ],
+    "math": {
       "two_qubit_state": "|ψ⟩ = α|00⟩ + β|01⟩ + γ|10⟩ + δ|11⟩",
       "three_qubit_state": "|ψ⟩ = α|000⟩ + β|001⟩ + γ|010⟩ + δ|011⟩ + ε|100⟩ + ζ|101⟩ + η|110⟩ + θ|111⟩",
-      "normalization": "Sum of squared amplitudes equals 1",
-      "tensor_product_example": "|0⟩ ⊗ |1⟩ = |01⟩",
+      "normalization": "The squared magnitudes of all 2^n amplitudes must sum to 1, just as with a single qubit; for two qubits that means |α|² + |β|² + |γ|² + |δ|² = 1.",
+      "tensor_product_rule": "(α|0⟩ + β|1⟩) ⊗ (γ|0⟩ + δ|1⟩) = αγ|00⟩ + αδ|01⟩ + βγ|10⟩ + βδ|11⟩",
       "bell_state": "(|00⟩ + |11⟩)/√2"
     },
-    "tensor_product": {
-      "description": "The tensor product combines multiple qubit states into one joint state. If qubit A is in state α|0⟩ + β|1⟩ and qubit B is in state γ|0⟩ + δ|1⟩, their combined state contains all possible combinations of both qubits.",
-      "general_rule": "α γ |00⟩ + α δ |01⟩ + β γ |10⟩ + β δ |11⟩"
+    "intuition": {
+      "why_multiply_not_add": "Each qubit doubles the number of ways the whole system can be configured, the same reason two coins have 4 possible outcomes and three have 8, not 2+2 or 2+2+2. That doubling per qubit is what makes the state space grow exponentially rather than linearly.",
+      "what_entanglement_really_means": "An unentangled pair of qubits is really just two separate qubits you happen to be tracking together; you could hand them to two different people and each state still makes sense on its own. An entangled pair is a single object with two handles. Neither handle has a state of its own, only the pair does, which is why measuring one immediately tells you something about the other.",
+      "why_gates_matter": "Without gates that act on two or more qubits at once, like CNOT or CZ, every qubit would evolve completely independently and a multi-qubit computer would be no more powerful than several single-qubit computers running side by side. Multi-qubit gates are the only way to create the correlations and interference patterns that give quantum algorithms their advantage."
     },
-    "multi_qubit_gates": {
-      "description": "Multi-qubit gates operate on two or more qubits simultaneously. These gates allow qubits to interact with each other, enabling conditional operations and entanglement.",
-      "why_important": "Without multi-qubit gates, qubits would behave independently and quantum computers would lose their advantage. These gates allow correlations and interference patterns required for algorithms like Grover search and Quantum Fourier Transform.",
-      "key_gates": [
-        {
-          "name": "CNOT Gate",
-          "symbol": "CX",
-          "description": "Flips the target qubit only when the control qubit is |1⟩.",
-          "intuition": "Acts like a quantum IF statement.",
-          "example": "|10⟩ → |11⟩",
-          "importance": "Main gate used to create entanglement"
-        },
-        {
-          "name": "CZ Gate",
-          "symbol": "CZ",
-          "description": "Applies a phase flip only when both qubits are |1⟩.",
-          "intuition": "Changes phase of |11⟩ but keeps probabilities same.",
-          "example": "|11⟩ → -|11⟩",
-          "importance": "Useful for phase-based algorithms"
-        },
-        {
-          "name": "SWAP Gate",
-          "symbol": "SWAP",
-          "description": "Exchanges the states of two qubits.",
-          "intuition": "Moves quantum information between qubits.",
-          "example": "|01⟩ → |10⟩",
-          "importance": "Helps reorganize qubits in circuits"
-        }
-      ],
-      "core_idea": "Multi-qubit gates create conditional behavior between qubits. This interaction produces correlations not possible in classical systems."
-    },
-    "entanglement": {
-      "description": "Entanglement is a uniquely quantum phenomenon where qubits become strongly correlated. The state of one qubit cannot be described independently of the other.",
-      "example": "(|00⟩ + |11⟩)/√2",
-      "creation": "Apply Hadamard to qubit 0, then apply CNOT with qubit 0 as control and qubit 1 as target."
-    },
-    "cnot_gate": {
-      "description": "The Controlled-NOT gate flips the target qubit only when the control qubit is |1⟩.",
-      "truth_table": "|00⟩→|00⟩, |01⟩→|01⟩, |10⟩→|11⟩, |11⟩→|10⟩",
-      "use_case": "Used to create entanglement and perform conditional logic"
-    },
+    "gates": [
+      {
+        "name": "CNOT (Controlled-NOT)",
+        "symbol": "CX",
+        "description": "A two-qubit gate that flips the target qubit if and only if the control qubit is |1⟩. It leaves the control qubit unchanged.",
+        "transformation": "|00⟩ → |00⟩, |01⟩ → |01⟩, |10⟩ → |11⟩, |11⟩ → |10⟩",
+        "intuition": "Behaves like a quantum if statement: 'if the control is 1, flip the target.' It is the standard gate for creating entanglement, most often used right after a Hadamard on the control qubit."
+      },
+      {
+        "name": "CZ (Controlled-Z)",
+        "symbol": "CZ",
+        "description": "A two-qubit gate that applies a phase flip only when both qubits are |1⟩. Every basis state's probability of being measured is unchanged; only the |11⟩ amplitude's sign flips.",
+        "transformation": "|11⟩ → -|11⟩ (all other basis states are unaffected)",
+        "intuition": "Useful precisely because it changes phase without changing any measurement probability on its own, which is what algorithms that rely on interference, such as Grover's search and the Quantum Fourier Transform, build on."
+      },
+      {
+        "name": "SWAP",
+        "symbol": "SWAP",
+        "description": "Exchanges the states of two qubits completely.",
+        "transformation": "|01⟩ → |10⟩, |10⟩ → |01⟩",
+        "intuition": "Moves quantum information from one physical qubit to another without measuring it, useful for routing information between qubits that a hardware layout does not let interact directly."
+      }
+    ],
     "sections": [
       {
         "title": "State Space Grows Exponentially",
@@ -77,27 +65,27 @@
           "1 qubit → 2 basis states",
           "2 qubits → 4 basis states",
           "3 qubits → 8 basis states",
-          "n qubits → 2^n basis states",
-          "State space grows exponentially"
-        ]
+          "n qubits → 2^n basis states"
+        ],
+        "intuition": "Every qubit you add doubles the space; it never just adds two more states on top of what was already there."
       },
       {
-        "title": "Bell States (Maximally Entangled)",
+        "title": "The Four Bell States",
         "content": [
-          "(|00⟩ + |11⟩)/√2",
-          "(|00⟩ - |11⟩)/√2",
-          "(|01⟩ + |10⟩)/√2",
-          "(|01⟩ - |10⟩)/√2",
-          "These represent strongest possible correlations between two qubits"
-        ]
+          "|Φ+⟩ = (|00⟩ + |11⟩)/√2",
+          "|Φ-⟩ = (|00⟩ - |11⟩)/√2",
+          "|Ψ+⟩ = (|01⟩ + |10⟩)/√2",
+          "|Ψ-⟩ = (|01⟩ - |10⟩)/√2"
+        ],
+        "intuition": "These four states are maximally entangled: measuring either qubit gives a completely random result on its own, but the two results are perfectly correlated (or anti-correlated) with each other. They are also the four states superdense coding and quantum teleportation are built on."
       },
       {
-        "title": "Creating Entanglement Step by Step",
+        "title": "Creating a Bell State, Step by Step",
         "content": [
-          "Start with |00⟩",
-          "Apply H on q0 → superposition",
-          "Apply CNOT(q0,q1)",
-          "Final state becomes entangled Bell state"
+          "Start with two qubits in |00⟩",
+          "Apply a Hadamard to qubit 0, giving (|00⟩ + |10⟩)/√2",
+          "Apply CNOT with qubit 0 as control and qubit 1 as target",
+          "The result is (|00⟩ + |11⟩)/√2, the Bell state |Φ+⟩, entangled and no longer separable into two individual qubit states"
         ]
       }
     ]

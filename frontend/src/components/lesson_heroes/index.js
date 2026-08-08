@@ -15,6 +15,16 @@ const HEROES = {
   measurement: lazy(() => import('./MeasurementHero.jsx')),
   superposition: lazy(() => import('./SuperpositionHero.jsx')),
   entanglement: lazy(() => import('./EntanglementHero.jsx')),
+  multi_qubit_system: lazy(() => import('./MultiQubitHero.jsx')),
+  superdense_coding: lazy(() => import('./SuperdenseHero.jsx')),
+  quantum_teleportation: lazy(() => import('./TeleportationHero.jsx')),
+  deutsch_jozsa: lazy(() => import('./DeutschJozsaHero.jsx')),
+  qft: lazy(() => import('./QFTHero.jsx')),
+  phase_estimation: lazy(() => import('./PhaseEstimationHero.jsx')),
+  grovers_algorithm: lazy(() => import('./GroversHero.jsx')),
+  vqe: lazy(() => import('./VQEHero.jsx')),
+  noise_model: lazy(() => import('./NoiseModelHero.jsx')),
+  quantum_error_correction: lazy(() => import('./QuantumErrorCorrectionHero.jsx')),
 }
 
 export function hasLessonHero(id) {

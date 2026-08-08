@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo, useDeferredValue, memo, lazy, Suspense } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
   ArrowLeft, Trash2, Plus, X, Check,
@@ -6,11 +6,11 @@ import {
   ListTree, Command, Keyboard, FileText,
 } from 'lucide-react'
 import {
-  getNote, createNote, updateNote, deleteNote, duplicateNote,
-  allFolders, allTags, listNotes, pushRecentNote, DEFAULT_FOLDER,
+  getNote, createNote, updateNote, deleteNote, duplicateNote, restoreNote,
+  allFolders, allTags, listNotes, pushRecentNote, syncWithRemote, fetchNoteRemote, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
 import { TEMPLATES } from '../lib/notebook/templates.js'
-import { extractOutline, tagColor, findBacklinks } from '../lib/notebook/noteUtils.js'
+import { extractOutline, tagColor, findBacklinks, circuitBlockToMarkdown } from '../lib/notebook/noteUtils.js'
 import { portableToCircuit } from '../lib/quantum/persistence.js'
 import MarkdownView from '../components/notebook/MarkdownView.jsx'
 import NotebookCircuitView from '../components/notebook/NotebookCircuitView.jsx'
@@ -19,7 +19,7 @@ import OutlinePanel from '../components/notebook/OutlinePanel.jsx'
 import ShortcutsHelp from '../components/notebook/ShortcutsHelp.jsx'
 import BacklinksPanel from '../components/notebook/BacklinksPanel.jsx'
 import ToastHost from '../components/notebook/ui/ToastHost.jsx'
-import { toastSuccess, toastError } from '../components/notebook/ui/toast.js'
+import { toast, toastSuccess, toastError } from '../components/notebook/ui/toast.js'
 import { useConfirm } from '../components/notebook/ui/useConfirm.jsx'
 
 // The whole-note editor embeds heavy libraries (TipTap, Monaco, KaTeX). Code-split
@@ -64,15 +64,7 @@ function noteToMarkdown(note) {
     }
 
     if (block.type === 'circuit') {
-      lines.push(`> Circuit: ${block.name || 'Untitled circuit'}`)
-      if (block.data) {
-        lines.push('')
-        lines.push('```json')
-        lines.push(JSON.stringify(block.data, null, 2))
-        lines.push('```')
-      } else {
-        lines.push('> No circuit imported yet.')
-      }
+      lines.push(circuitBlockToMarkdown({ name: block.name, data: block.data }))
     }
   }
 
@@ -109,7 +101,10 @@ function safePortableToCircuit(data) {
   }
 }
 
-function PrintDocument({ note, wordTotal }) {
+// Print-only mirror of the note. It stays mounted (see the render site) so the
+// browser's native print works, and is memoized + fed a deferred note so
+// re-rendering it never blocks typing in the editor.
+const PrintDocument = memo(function PrintDocument({ note, wordTotal }) {
   if (!note) return null
 
   return (
@@ -162,7 +157,7 @@ function PrintDocument({ note, wordTotal }) {
       })}
     </article>
   )
-}
+})
 
 export default function NotebookNote() {
   const { id } = useParams()
@@ -170,23 +165,68 @@ export default function NotebookNote() {
 
   const [confirm, confirmEl] = useConfirm()
   const [note, setNote] = useState(() => getNote(id))
+  // True while we're still checking Supabase for a note this browser hasn't
+  // synced locally yet (e.g. a link followed on a device that never opened
+  // the dashboard). Guards the "redirect if missing" effect below from firing
+  // before that check resolves.
+  const [checkingRemote, setCheckingRemote] = useState(() => !getNote(id))
   const [tagDraft, setTagDraft] = useState('')
   const [folderDraft, setFolderDraft] = useState(() => getNote(id)?.folder || DEFAULT_FOLDER)
-  const [saveState, setSaveState] = useState('idle') // idle | saving | saved | error
+  // Starts at 'saved': a freshly opened note matches storage by definition, and
+  // now that autosave no longer fires on open, nothing else would clear 'idle'.
+  const [saveState, setSaveState] = useState('saved') // idle | saving | saved | error
   const [printRequested, setPrintRequested] = useState(false)
   const [copiedMarkdown, setCopiedMarkdown] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
-  const [showOutline, setShowOutline] = useState(true)
+  // Open by default only where the rail sits beside the text. Narrower than that
+  // it overlays the note, so it should be opt-in via the toggle.
+  const [showOutline, setShowOutline] = useState(
+    () => typeof window === 'undefined' || window.innerWidth >= 1280,
+  )
   const saveTimer = useRef(null)
   const titleEditedRef = useRef(false)
+  // True between an edit and the autosave that persists it. While it's set we
+  // never adopt a remote version — the user's in-flight typing outranks it.
+  const dirtyRef = useRef(false)
+  // `epoch` is bumped when we adopt content from another device; it's part of the
+  // editor's key, so the editor actually reloads instead of silently keeping (and
+  // then re-saving) the stale document it captured on mount. `adoptedId` records
+  // which note that was, so a reload the user didn't ask for doesn't grab the
+  // caret — while opening a note still does.
+  const [editorReload, setEditorReload] = useState({ epoch: 0, adoptedId: null })
 
-  const wordTotal = useMemo(() => countWords(note), [note])
-  const folderOptions = allFolders(listNotes())
-  const tagOptions = useMemo(() => allTags(listNotes()), [])
-  const outline = useMemo(() => extractOutline(note), [note])
-  const backlinks = useMemo(() => (note ? findBacklinks(note, listNotes()) : []), [note])
+  // Everything below the editor — word count, outline, the print mirror — is
+  // read-only chrome that doesn't need to be frame-exact with the caret. Deriving
+  // it from a deferred copy of the note keeps that work off the typing path;
+  // React renders it at low priority once keystrokes settle.
+  const deferredNote = useDeferredValue(note)
+  const wordTotal = useMemo(() => countWords(deferredNote), [deferredNote])
+  const outline = useMemo(() => extractOutline(deferredNote), [deferredNote])
+
+  // Backlinks depend on the *other* notes and on this note's identity — never on
+  // its body. Scanning every note's markdown on each keystroke (the old `[note]`
+  // dep) was pure waste; a title edit is the only local change that can affect
+  // the result, since unresolved links match on title.
+  const backlinks = useMemo(
+    () => (note ? findBacklinks({ id: note.id, title: note.title }, listNotes()) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- body changes can't alter this note's backlinks
+    [note?.id, note?.title],
+  )
+
+  // Datalist options: per-note, not per-render (folders) and not once-per-mount
+  // (tags, which used `[]` and went stale for the whole session).
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh when the open note changes
+  const folderOptions = useMemo(() => allFolders(listNotes()), [id])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh when the open note changes
+  const tagOptions = useMemo(() => allTags(listNotes()), [id])
+
+  // Latest note, readable from async callbacks without re-running their effects.
+  const noteRef = useRef(note)
+  useEffect(() => {
+    noteRef.current = note
+  }, [note])
 
   // Track this note as recently opened (for the dashboard's Recent list).
   useEffect(() => {
@@ -197,10 +237,56 @@ export default function NotebookNote() {
   // command palette), so reload the note when the id actually changes. The
   // NoteDocument editor is keyed by note.id and remounts with the new content.
   useEffect(() => {
+    // The outgoing note was already flushed by the cleanup above; clear the flag
+    // so a failed flush can't make the incoming note look unsaved and get
+    // rewritten on its first render.
+    dirtyRef.current = false
     const fresh = getNote(id)
-    setNote((cur) => (cur && cur.id === id ? cur : fresh))
-    if (fresh) setFolderDraft(fresh.folder || DEFAULT_FOLDER)
-    titleEditedRef.current = false
+    if (fresh) {
+      setNote(fresh)
+      setCheckingRemote(false)
+      setFolderDraft(fresh.folder || DEFAULT_FOLDER)
+      titleEditedRef.current = false
+      return
+    }
+    // Not found locally — try Supabase once before giving up (see checkingRemote).
+    setNote(null)
+    setCheckingRemote(true)
+    let cancelled = false
+    fetchNoteRemote(id).then((remote) => {
+      if (cancelled) return
+      setCheckingRemote(false)
+      if (remote) {
+        setNote(remote)
+        setFolderDraft(remote.folder || DEFAULT_FOLDER)
+        titleEditedRef.current = false
+      }
+    })
+    return () => { cancelled = true }
+  }, [id])
+
+  // Signed-in users: catch edits made on another device to the note already open
+  // here. Adopting one means reloading the editor (see editorReload) — updating
+  // `note` alone left the editor holding the old document, which the next
+  // keystroke then wrote back over the newer remote version.
+  useEffect(() => {
+    let cancelled = false
+    syncWithRemote().then(({ synced }) => {
+      if (cancelled || !synced) return
+      const fresh = getNote(id)
+      const cur = noteRef.current
+      if (!fresh || !cur || cur.id !== fresh.id) return
+      if ((fresh.updatedAt || 0) <= (cur.updatedAt || 0)) return
+      // Unsaved local edits win: replacing the doc under the caret would lose
+      // what the user is typing. Their save will push and become the newer side.
+      if (dirtyRef.current) return
+      setNote(fresh)
+      setFolderDraft(fresh.folder || DEFAULT_FOLDER)
+      titleEditedRef.current = false
+      setEditorReload((r) => ({ epoch: r.epoch + 1, adoptedId: fresh.id }))
+      toastSuccess('Loaded newer changes to this note from another device')
+    })
+    return () => { cancelled = true }
   }, [id])
 
   // Outline items are derived from the same content in document order, so match
@@ -222,10 +308,11 @@ export default function NotebookNote() {
     return () => document.removeEventListener('mousedown', onDown)
   }, [menuOpen])
 
-  // Redirect if the note doesn't exist.
+  // Redirect if the note doesn't exist — but only after the remote check
+  // above (if any) has had a chance to resolve.
   useEffect(() => {
-    if (!note) navigate('/notebook', { replace: true })
-  }, [note, navigate])
+    if (!note && !checkingRemote) navigate('/notebook', { replace: true })
+  }, [note, checkingRemote, navigate])
 
   // A single place that persists the note and reports whether the write landed.
   // updateNote returns null when localStorage rejected the write (quota full),
@@ -239,6 +326,7 @@ export default function NotebookNote() {
       pinned: Boolean(n.pinned),
     })
     if (ok) {
+      dirtyRef.current = false
       setSaveState('saved')
     } else {
       setSaveState('error')
@@ -251,13 +339,29 @@ export default function NotebookNote() {
     if (note) persist(note)
   }, [note, persist])
 
+  // Autosave — but only for changes the user actually made. This effect also runs
+  // on mount and whenever a note is loaded or adopted from sync, and saving then
+  // rewrote the note, bumped `updatedAt` and pushed it to Supabase just for being
+  // opened. `dirtyRef` is set by the edit paths (patchNote / handleContentChange).
   useEffect(() => {
-    if (!note) return
+    if (!note || !dirtyRef.current) return
     setSaveState('saving')
     clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => persist(note), 400)
     return () => clearTimeout(saveTimer.current)
   }, [note, persist])
+
+  // Leaving a note inside the 400ms autosave window used to drop the edit: the
+  // effect above clears its timer and nothing else wrote it. Keyed on `id` so the
+  // cleanup fires both on unmount and when navigating note→note (wiki-links,
+  // backlinks, palette) — that transition was the worse case, because the stale
+  // dirty flag then made the *incoming* note absorb the outgoing note's save.
+  useEffect(
+    () => () => {
+      if (dirtyRef.current && noteRef.current) persist(noteRef.current)
+    },
+    [id, persist],
+  )
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -295,11 +399,15 @@ export default function NotebookNote() {
     return () => window.clearTimeout(timer)
   }, [printRequested])
 
-  const patchNote = useCallback((patch) => setNote((n) => (n ? { ...n, ...patch } : n)), [])
+  const patchNote = useCallback((patch) => {
+    dirtyRef.current = true
+    setNote((n) => (n ? { ...n, ...patch } : n))
+  }, [])
 
   // The single editor emits the whole note's block array on every change. Derive
   // the title from the first heading until the user names the note themselves.
   const handleContentChange = useCallback((content) => {
+    dirtyRef.current = true
     setNote((n) => {
       if (!n) return n
       const derivedTitle = deriveTitleFromContent(content)
@@ -329,13 +437,28 @@ export default function NotebookNote() {
   async function handleDeleteNote() {
     const ok = await confirm({
       title: 'Delete this note?',
-      message: 'This note and all its blocks will be permanently removed. This cannot be undone.',
+      message: 'This note and all its blocks will be removed. You can undo this from the notification.',
       confirmLabel: 'Delete note',
       danger: true,
     })
     if (!ok) return
+    // Snapshot before deleting so Undo can put the note back under its original
+    // id — anything linking to it keeps resolving.
+    const snapshot = note
+    dirtyRef.current = false // don't let the unmount flush resurrect it
     deleteNote(note.id)
     navigate('/notebook')
+    toast(`Deleted "${snapshot.title || 'Untitled note'}"`, {
+      duration: 8000,
+      action: {
+        label: 'Undo',
+        run: () => {
+          const back = restoreNote(snapshot)
+          if (back) navigate(`/notebook/${back.id}`)
+          else toastError("Couldn't restore that note.")
+        },
+      },
+    })
   }
 
   function togglePin() {
@@ -400,9 +523,9 @@ export default function NotebookNote() {
         run: () => navigate(`/notebook/${createNote({ ...t.build(), templateType: t.id }).id}`),
       })),
     ]
+    // No slice — the palette filters the full list and caps only what it renders.
     const openNotes = listNotes()
       .filter((n) => n.id !== note.id)
-      .slice(0, 30)
       .map((n) => ({
         key: `open-${n.id}`, section: 'Open note', title: n.title || 'Untitled note', hint: n.folder, Icon: FileText, keywords: (n.tags || []).join(' '),
         run: () => navigate(`/notebook/${n.id}`),
@@ -545,16 +668,19 @@ export default function NotebookNote() {
 
       <Suspense fallback={<div className="nb-editor-skeleton" aria-hidden="true" />}>
         <NoteDocument
-          key={note.id}
+          key={`${note.id}:${editorReload.epoch}`}
           initialContent={note.content}
           onChange={handleContentChange}
-          autoFocus
+          autoFocus={editorReload.adoptedId !== note.id}
         />
       </Suspense>
 
       <BacklinksPanel links={backlinks} onOpen={(nid) => navigate(`/notebook/${nid}`)} />
 
-      {printRequested && <PrintDocument note={note} wordTotal={wordTotal} />}
+      {/* Always mounted (display:none off-print). The print stylesheet hides
+          every other element, so if this only rendered on the in-app export the
+          browser's own Ctrl+P would print a blank page. */}
+      <PrintDocument note={deferredNote} wordTotal={wordTotal} />
 
       {showOutline && <OutlinePanel items={outline} onJump={jumpToOutline} onClose={() => setShowOutline(false)} />}
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />

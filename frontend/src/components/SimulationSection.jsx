@@ -141,19 +141,22 @@ function renderSimulator({ topic, simulation, theory, lesson }) {
 
   const topicLab = TOPIC_LABS[topic]
   if (!topicLab) {
-    return <StandardCircuitSimulation key={topic} simulation={simulation} theory={theory} />
+    return <StandardCircuitSimulation key={topic} simulation={simulation} theory={theory} lesson={lesson} />
   }
 
   const TopicComponent = topicLab.Component
 
+  // Topic labs used to be mounted with no props at all, so a lesson's
+  // `guided_experiments` could only ever reach QubitLab. Passing `lesson`
+  // through lets any lab render its own mission list.
   if (topicLab.includeStandard === false) {
-    return <TopicComponent />
+    return <TopicComponent lesson={lesson} simulation={simulation} />
   }
 
   return (
     <div className="space-y-6">
-      <TopicComponent />
-      <StandardCircuitSimulation key={`${topic}-standard`} simulation={simulation} theory={theory} />
+      <TopicComponent lesson={lesson} simulation={simulation} />
+      <StandardCircuitSimulation key={`${topic}-standard`} simulation={simulation} theory={theory} lesson={lesson} />
     </div>
   )
 }

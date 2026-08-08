@@ -28,6 +28,13 @@ export function rotationMatrix(type, theta) {
   return [[c(co, -si), c(0)], [c(0), c(co, si)]]
 }
 
+// Phase matrix applied to the target when a Controlled-Phase gate's control
+// is |1⟩: diag(1, e^{iθ}). Unlike RZ this carries no global-phase ambiguity —
+// it's the same convention as Qiskit's `cp`/OpenQASM's `cu1`.
+export function phaseMatrix(theta) {
+  return [[c(1), c(0)], [c(0), c(Math.cos(theta), Math.sin(theta))]]
+}
+
 // Per-qubit initial states (single-qubit amplitude pairs [a0, a1])
 export const INIT_PRESETS = {
   '|0>': [c(1), c(0)],
@@ -69,19 +76,28 @@ export const GATE_DEFS = {
     purpose: 'Applies Y to the target iff the control is |1⟩.', example: '|11⟩ → −i|10⟩' },
   CZ: { type: 'CZ', label: 'Controlled-Z', glyph: 'Z', category: 'two', controls: 1, targets: 1, color: 'controlled',
     purpose: 'Phase-flips |11⟩. Symmetric in control/target.', example: '|11⟩ → −|11⟩' },
+  CP: { type: 'CP', label: 'Controlled-Phase', glyph: 'P', category: 'two', controls: 1, targets: 1, color: 'controlled', param: true,
+    purpose: 'Applies a tunable phase e^{iθ} to |11⟩ — the building block of QFT and QPE.', example: '|11⟩ → e^{iθ}|11⟩' },
   SWAP: { type: 'SWAP', label: 'Swap', glyph: '×', category: 'two', controls: 0, targets: 2, color: 'controlled',
     purpose: 'Exchanges the states of two qubits.', example: '|01⟩ → |10⟩' },
   CCX: { type: 'CCX', label: 'Toffoli', glyph: '⊕', category: 'multi', controls: 2, targets: 1, color: 'controlled',
     purpose: 'Flips the target iff both controls are |1⟩. Universal for classical logic.', example: '|110⟩ → |111⟩' },
   MEASURE: { type: 'MEASURE', label: 'Measure', glyph: 'M', category: 'meas', controls: 0, targets: 1, color: 'measure',
-    purpose: 'Collapses the qubit to |0⟩ or |1⟩ and records the bit.', example: '(|0⟩+|1⟩)/√2 → 0 or 1' },
+    purpose: 'Samples a random outcome, collapsing the qubit to |0⟩ or |1⟩. Re-roll to sample again.', example: '(|0⟩+|1⟩)/√2 → 0 or 1, ~50/50' },
+  BARRIER: { type: 'BARRIER', label: 'Barrier', glyph: '❙', category: 'meas', controls: 0, targets: 1, color: 'measure',
+    purpose: 'A visual divider marking a stage boundary — has no effect on the simulation.', example: '|ψ⟩ → |ψ⟩ (unchanged)' },
 }
 
 export const PALETTE_GROUPS = [
   { label: 'Single Qubit', gates: ['H', 'X', 'Y', 'Z'] },
   { label: 'Phase Gates', gates: ['S', 'T'] },
   { label: 'Rotations', gates: ['RX', 'RY', 'RZ'] },
-  { label: 'Controlled Gates', gates: ['CX', 'CY', 'CZ', 'SWAP'] },
+  { label: 'Controlled Gates', gates: ['CX', 'CY', 'CZ', 'CP', 'SWAP'] },
+  // BARRIER is deliberately absent. It is a transpiler hint: the statevector
+  // simulator no-ops it, so a learner who places one sees the state, the
+  // probabilities, the Bloch vectors and the Q-sphere all stay identical and
+  // concludes the tool is broken. The gate stays defined in GATE_DEFS and in
+  // codegen so circuits saved or imported with one still load and export.
   { label: 'Advanced Gates', gates: ['CCX', 'MEASURE'] },
 ]
 

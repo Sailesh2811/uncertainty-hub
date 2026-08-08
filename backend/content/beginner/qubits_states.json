@@ -59,8 +59,8 @@
 
     "intuition": {
       "compass_needle": "Think of a qubit as a needle that can point anywhere on a globe, not a switch with two positions. |0⟩ is the north pole, |1⟩ is the south pole, and every other direction is a valid state.",
-      "weighted_recipe": "The amplitudes are like the proportions in a recipe: they say how much of |0⟩ and how much of |1⟩ went into the mixture. Unlike a recipe, a proportion here can be negative.",
-      "not_a_hidden_value": "A qubit in superposition is not a coin already showing heads under your hand. There is no hidden answer waiting to be uncovered. The outcome does not exist until measurement creates it."
+      "weighted_recipe": "The amplitudes are like the proportions in a recipe: they say how much |0⟩ and how much |1⟩ contribute to the state. Unlike a recipe, a quantum amplitude can be negative or complex.",
+      "not_a_hidden_value": "A qubit in superposition is not a classical object with a secret value waiting to be uncovered. Quantum mechanics gives probabilities for possible outcomes, and measurement produces one of them."
     },
 
     "bloch_sphere": {
@@ -210,7 +210,7 @@
     },
     {
       "mistake": "Measurement reveals a value the qubit secretly had all along.",
-      "correction": "There is no pre-existing hidden value. Quantum mechanics predicts only the probability of each outcome, and Bell tests have ruled out the hidden-value picture experimentally."
+      "correction": "There is no local pre-existing value that measurement simply reveals. Quantum mechanics predicts the probability of each outcome, and Bell tests rule out local hidden-variable explanations."
     },
     {
       "mistake": "Any pair of numbers α and β describes a valid qubit.",

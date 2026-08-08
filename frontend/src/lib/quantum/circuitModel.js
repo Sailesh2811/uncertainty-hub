@@ -6,6 +6,12 @@
 
 import { GATE_DEFS, INIT_ORDER } from './gates.js'
 
+// Single source of truth for register size — the dense statevector simulator
+// is O(2^n), and every layer (UI stepper, model, persistence) must agree or a
+// circuit built at one limit can silently violate another when loaded.
+export const MIN_QUBITS = 1
+export const MAX_QUBITS = 8
+
 let _idCounter = 0
 export function newId() {
   _idCounter += 1
@@ -136,7 +142,7 @@ export function removeGate(circuit, id) {
 }
 
 export function setNumQubits(circuit, n) {
-  const next = Math.max(1, Math.min(8, n))
+  const next = Math.max(MIN_QUBITS, Math.min(MAX_QUBITS, n))
   // Drop gates that no longer fit; grow/shrink inits.
   const gates = circuit.gates.filter(g => gateWires(g).every(w => w < next))
   const inits = Array.from({ length: next }, (_, i) => circuit.inits[i] || INIT_ORDER[0])

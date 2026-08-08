@@ -50,7 +50,8 @@ export default function BubbleToolbar({ editor }) {
       <Btn title="Strikethrough" active={editor.isActive('strike')} onClick={() => cmd((c) => c.toggleStrike())}><Strikethrough size={15} /></Btn>
       <Btn title="Highlight" active={editor.isActive('highlight')} onClick={() => cmd((c) => c.toggleHighlight())}><Highlighter size={15} /></Btn>
       <Btn title="Inline code" active={editor.isActive('code')} onClick={() => cmd((c) => c.toggleCode())}><Code size={15} /></Btn>
-      <Btn title="Link (Ctrl+K)" active={editor.isActive('link')} onClick={setLink}><LinkIcon size={15} /></Btn>
+      {/* Not Ctrl+K — the notebook binds that to the command palette. */}
+      <Btn title="Link" active={editor.isActive('link')} onClick={setLink}><LinkIcon size={15} /></Btn>
 
       <span className="nb-bm-sep" />
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import axios from 'axios'
 import { Loader2, Play, RotateCcw } from 'lucide-react'
 import BlochSphere from '../BlochSphere'
@@ -9,6 +9,8 @@ import RichMathText from '../RichMathText.jsx'
 import ProbabilityChart from '../ProbabilityChart'
 import { resolveSingleQubitBlochState } from '../../lib/blochSphere.js'
 import { isQuantumFormulaLike, normalizeQuantumText } from '../../lib/quantumText.js'
+import { canSimulateLocally, runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 const actionButtonBase = {
   display: 'flex',
@@ -70,14 +72,16 @@ function amplitudeProbability(amplitude) {
   return real * real + imag * imag
 }
 
+// Three decimals, not six: 0.707107 tells a beginner nothing 0.707 does not,
+// and the extra digits wrap in a narrow rail.
 function formatAmplitude(amplitude) {
   const real = Number(amplitude?.real || 0)
   const imag = Number(amplitude?.imag || 0)
 
-  if (Math.abs(imag) < 1e-8) return real.toFixed(6)
-  if (Math.abs(real) < 1e-8) return `${imag.toFixed(6)}i`
+  if (Math.abs(imag) < 1e-8) return real.toFixed(3)
+  if (Math.abs(real) < 1e-8) return `${imag.toFixed(3)}i`
 
-  return `${real.toFixed(6)} ${imag >= 0 ? '+' : '-'} ${Math.abs(imag).toFixed(6)}i`
+  return `${real.toFixed(3)} ${imag >= 0 ? '+' : '−'} ${Math.abs(imag).toFixed(3)}i`
 }
 
 function deriveProbabilities(amplitudes) {
@@ -87,17 +91,6 @@ function deriveProbabilities(amplitudes) {
       amplitudeProbability(amplitude),
     ]),
   )
-}
-
-function createComposerSlots(maxGates, operations = []) {
-  const visibleCells = Math.max(maxGates || 1, 1)
-  const slots = Array.from({ length: visibleCells }, () => null)
-
-  operations.slice(0, visibleCells).forEach((operation, index) => {
-    slots[index] = operation ?? null
-  })
-
-  return slots
 }
 
 function AmplitudeGrid({ amplitudes }) {
@@ -111,15 +104,15 @@ function AmplitudeGrid({ amplitudes }) {
     <div className="section-grid" data-columns="2">
       {entries.map(([state, amplitude]) => (
         <div key={state} className="value-card">
-          <span className="value-label"><MathText value={`|${state}⟩`} /> amplitude</span>
+          <span className="value-label"><MathText value={`|${state}\\rangle`} /></span>
           <p
             className="font-mono"
-            style={{ margin: 0, fontSize: 17, fontWeight: 600, color: 'var(--text-primary)' }}
+            style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', wordBreak: 'break-word' }}
           >
             {formatAmplitude(amplitude)}
           </p>
-          <p className="text-base mt-2" style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-            Probability {(amplitudeProbability(amplitude) * 100).toFixed(1)}%
+          <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
+            {(amplitudeProbability(amplitude) * 100).toFixed(1)}%
           </p>
         </div>
       ))}
@@ -127,96 +120,128 @@ function AmplitudeGrid({ amplitudes }) {
   )
 }
 
-export default function StandardCircuitSimulation({ simulation, theory }) {
-  const [result, setResult] = useState(null)
+export default function StandardCircuitSimulation({ simulation, theory, lesson }) {
+  const [remoteResult, setRemoteResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [ran, setRan] = useState(false)
+  const [remoteRan, setRemoteRan] = useState(false)
   const [activeStep, setActiveStep] = useState(null)
   const [isAnimating, setIsAnimating] = useState(false)
+  // Bumping this re-samples the local measurement shots, so "Run again" draws a
+  // fresh set of outcomes instead of memoizing the first one forever.
+  const [runSeed, setRunSeed] = useState(0)
 
   const isCustomizable = simulation?.customizable
   const availableGates = simulation?.available_gates || []
   const maxGates = simulation?.max_gates || 2
-  const [customSlots, setCustomSlots] = useState(() => createComposerSlots(maxGates, simulation?.operations || []))
+  const [customOperations, setCustomOperations] = useState(
+    () => (simulation?.operations || []).filter(Boolean).slice(0, maxGates),
+  )
   const [prevSimulation, setPrevSimulation] = useState(simulation)
-  const [prevMaxGates, setPrevMaxGates] = useState(maxGates)
-  const [prevIsCustomizable, setPrevIsCustomizable] = useState(isCustomizable)
 
-  if (simulation !== prevSimulation || maxGates !== prevMaxGates || isCustomizable !== prevIsCustomizable) {
+  if (simulation !== prevSimulation) {
     setPrevSimulation(simulation)
-    setPrevMaxGates(maxGates)
-    setPrevIsCustomizable(isCustomizable)
     if (isCustomizable) {
-      setCustomSlots(createComposerSlots(maxGates, simulation?.operations || []))
+      setCustomOperations((simulation?.operations || []).filter(Boolean).slice(0, maxGates))
     }
   }
 
-  const ops = isCustomizable ? customSlots.filter(Boolean) : (simulation?.operations || [])
+  // Memoized because it feeds the simulation below: `simulation?.operations || []`
+  // hands back a fresh array whenever a lesson has no operations, and a measured
+  // circuit costs `shots` full simulations to evaluate — re-running that on every
+  // render would be thousands of statevector passes per keystroke.
+  const ops = useMemo(
+    () => (isCustomizable ? customOperations : (simulation?.operations || [])),
+    [isCustomizable, customOperations, simulation],
+  )
   const hasOps = ops.length > 0
+  const shots = simulation?.shots || 1000
+
+  // Most lessons describe circuits the browser can run outright. Those get a
+  // live state that updates the moment a gate is placed — no server, no round
+  // trip, no "is the backend running?" dead end. Lessons whose operations name
+  // whole subroutines (CONTROLLED-U, QFT†, SHIFT_RIGHT) have no local matrix,
+  // so they still post to the backend simulator.
+  const isLocal = useMemo(() => hasOps && canSimulateLocally(ops), [ops, hasOps])
+
+  const localResult = useMemo(() => {
+    if (!isLocal) return null
+    void runSeed
+    return runLocalSimulation(ops, { shots })
+  }, [isLocal, ops, shots, runSeed])
+
+  const result = isLocal ? localResult : remoteResult
+  const ran = isLocal ? Boolean(localResult) && !isAnimating : remoteRan
   const canRun = hasOps && !loading && !isAnimating
 
   function reset() {
-    setResult(null)
-    setRan(false)
+    setRemoteResult(null)
+    setRemoteRan(false)
     setError(null)
     setActiveStep(null)
     setIsAnimating(false)
+  }
+
+  // Walk the highlight along the circuit, then hand back control.
+  function playSteps(onDone) {
+    setIsAnimating(true)
+    let currentStep = 0
+    setActiveStep(0)
+
+    const timer = setInterval(() => {
+      currentStep += 1
+      if (currentStep >= ops.length) {
+        clearInterval(timer)
+        setActiveStep(null)
+        setIsAnimating(false)
+        onDone?.()
+        return
+      }
+      setActiveStep(currentStep)
+    }, 520)
   }
 
   async function runSim() {
     if (!hasOps) return
 
+    if (isLocal) {
+      setError(null)
+      setRunSeed(seed => seed + 1)
+      playSteps()
+      return
+    }
+
     setLoading(true)
-    setRan(false)
-    setResult(null)
+    setRemoteRan(false)
+    setRemoteResult(null)
     setError(null)
     setActiveStep(null)
     setIsAnimating(false)
 
     try {
-      const response = isCustomizable
-        ? await axios.post('/api/simulate/custom', { operations: ops, shots: 1000 })
-        : await axios.post('/api/simulate/custom', { operations: ops, shots: simulation?.shots || 1000 })
-
+      const response = await axios.post('/api/simulate/custom', { operations: ops, shots })
       setLoading(false)
-
-      setIsAnimating(true)
-      let currentStep = 0
-      setActiveStep(0)
-
-      const timer = setInterval(() => {
-        currentStep += 1
-
-        if (currentStep >= ops.length) {
-          clearInterval(timer)
-          setActiveStep(null)
-          setIsAnimating(false)
-          setResult(response.data)
-          setRan(true)
-          return
-        }
-
-        setActiveStep(currentStep)
-      }, 520)
+      playSteps(() => {
+        setRemoteResult(response.data)
+        setRemoteRan(true)
+      })
     } catch (requestError) {
       setError(requestError?.response?.data?.detail || 'Simulation failed. Is the backend running?')
       setLoading(false)
     }
   }
 
-  const shots = simulation?.shots || 1000
   const simulatorResult = result?.result
   const measuredProbabilities = simulatorResult?.probabilities || {}
   const counts = simulatorResult?.counts || {}
   const amplitudes = simulatorResult?.amplitudes || {}
   const preMeasurementAmplitudes = simulatorResult?.pre_measurement_state?.amplitudes || {}
-  const hasMeasurementData = Object.keys(measuredProbabilities).length > 0
+  const hasMeasureGate = ops.some(op => String(op.gate).toUpperCase() === 'MEASURE')
+  const hasMeasurementData = hasMeasureGate && Object.keys(counts).length > 0
   const hasAmplitudeData = Object.keys(amplitudes).length > 0
   const hasPreMeasurementState = Object.keys(preMeasurementAmplitudes).length > 0
   const probabilities = hasMeasurementData ? measuredProbabilities : deriveProbabilities(amplitudes)
   const resultTitle = hasMeasurementData ? 'Measurement probabilities' : 'State probabilities'
-  const hasMeasureGate = ops.some(op => op.gate === 'MEASURE')
 
   const blochState = resolveSingleQubitBlochState({
     amplitudes: hasPreMeasurementState ? preMeasurementAmplitudes : (hasAmplitudeData ? amplitudes : {}),
@@ -240,12 +265,12 @@ export default function StandardCircuitSimulation({ simulation, theory }) {
     ? simulation?.expected_result || simulation?.initial_state
     : simulation?.initial_state
   const blochNote = hasPreMeasurementState && hasMeasurementData
-    ? 'The Bloch sphere shows the superposition state right before measurement collapses it.'
+    ? 'The state just before collapse.'
     : hasMeasureGate && !ran
-      ? 'Run the circuit to see how measurement turns a superposition into a concrete classical outcome.'
+      ? 'Run to collapse this state.'
       : hasOps
-        ? 'Before you run the circuit, the sphere shows the lesson starting state. After a run, it updates to the simulated state.'
-        : 'No gates are applied yet, so the sphere shows the starting state directly.'
+        ? isLocal ? 'Live — updates as you place gates.' : 'Updates after a run.'
+        : 'Starting state.'
 
   return (
     <div className="space-y-6">
@@ -259,19 +284,17 @@ export default function StandardCircuitSimulation({ simulation, theory }) {
           </h3>
           <p className="section-subtitle">
             {isCustomizable
-              ? 'Place gates in the timeline, then run the circuit to inspect amplitudes, probabilities, and the Bloch sphere.'
+              ? isLocal
+                ? 'State updates as you place gates.'
+                : 'Place gates, then run.'
               : hasMeasureGate
-                ? ran
-                  ? 'Measurement collapsed the superposition. The chart below shows the observed outcomes.'
-                  : 'Run the circuit to see how the MEASURE gate collapses the state.'
-                : hasOps
-                  ? 'Run the circuit to inspect the resulting state, amplitudes, measurement probabilities, and Bloch sphere view.'
-                  : 'Inspect the lesson starting state before any gates are applied.'}
+                ? ran ? 'Collapsed. Outcomes below.' : 'Run to collapse the state.'
+                : hasOps ? 'Run to see the resulting state.' : 'Starting state, no gates applied.'}
           </p>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          {ran && (
+          {remoteRan && (
             <button
               type="button"
               onClick={reset}
@@ -297,13 +320,22 @@ export default function StandardCircuitSimulation({ simulation, theory }) {
                   ? 'Fetching...'
                   : isAnimating
                     ? 'Simulating...'
-                    : ran
-                      ? 'Run again'
-                      : 'Run simulation'}
+                    : isLocal && hasMeasureGate
+                      ? `Re-sample ${shots} shots`
+                      : isLocal
+                        ? 'Replay step by step'
+                        : ran
+                          ? 'Run again'
+                          : 'Run simulation'}
             </button>
           )}
         </div>
       </div>
+
+      <GuidedExperiments
+        experiments={lesson?.guided_experiments}
+        footnote="Build each circuit in the composer below. The state updates as you place gates."
+      />
 
       <div className="section-grid" data-columns="3">
         <div className="value-card">
@@ -319,92 +351,65 @@ export default function StandardCircuitSimulation({ simulation, theory }) {
           <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
             {ops.length} gate{ops.length === 1 ? '' : 's'}
           </p>
-          <p className="text-sm mt-2" style={{ color: 'var(--text-secondary)' }}>
-            {isCustomizable && ops.length === 0
-              ? 'Build your circuit below'
-              : hasOps
-                ? ops.map(op => op.gate).join(' -> ')
-                : 'No gates configured for this lesson yet.'}
+          <p className="text-sm mt-2 font-mono" style={{ color: 'var(--text-secondary)', wordBreak: 'break-word' }}>
+            {hasOps ? ops.map(op => op.gate).join(' · ') : '—'}
           </p>
         </div>
       </div>
 
       {hasMeasureGate && (
-        <div
-          style={{
-            display: 'flex',
-            gap: 12,
-            alignItems: 'flex-start',
-            padding: '14px 18px',
-            borderRadius: 14,
-            background: 'var(--surface-soft)',
-            border: '1px solid var(--border)',
-          }}
-        >
-          <span style={{ fontSize: 18, flexShrink: 0, marginTop: 1, color: 'var(--accent)' }}>i</span>
-          <div>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: 14, color: 'var(--text-primary)', marginBottom: 4 }}>
-              How measurement works
-            </p>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              The gates before measurement prepare the quantum state. The MEASURE gate turns that superposition into a classical
-              readout sampled according to the state&apos;s probability distribution.
-            </p>
+        <p style={{
+          margin: 0, padding: '10px 14px', borderRadius: 12,
+          background: 'var(--surface-soft)', border: '1px solid var(--border)',
+          fontSize: 12.5, color: 'var(--text-secondary)',
+        }}>
+          Gates before M prepare the state. M samples one outcome from it.
+        </p>
+      )}
+
+      {/* The composer brings its own panels. Wrapping it in another one nested a
+          card inside a card and printed a second, redundant heading. */}
+      {isCustomizable && (
+        <>
+          <CircuitComposer
+            availableGates={availableGates}
+            operations={customOperations}
+            initialState={simulation?.initial_state || '|0>'}
+            maxGates={maxGates}
+            activeStep={activeStep}
+            onChange={setCustomOperations}
+            onResetResult={reset}
+          />
+
+          {simulation?.try_this?.length > 0 && (
+            <div className="value-card">
+              <span className="value-label">Try</span>
+              <ul style={{ margin: '6px 0 0', paddingLeft: 18, color: 'var(--text-secondary)', lineHeight: 1.65, fontSize: 13 }}>
+                {simulation.try_this.map((tip, index) => (
+                  <RichMathText as="li" key={index} value={tip} />
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+
+      {!isCustomizable && hasOps && (
+        <div className="soft-panel p-4">
+          <p className="section-eyebrow" style={{ marginBottom: 10 }}>Circuit</p>
+          <div className="lab-strip">
+            <CircuitRenderer
+              operations={ops}
+              initialState={simulation?.initial_state || '|0>'}
+              activeStep={activeStep}
+            />
           </div>
         </div>
       )}
 
-      <div className="soft-panel p-4 md:p-5" style={{ overflow: 'visible' }}>
-        <header className="mb-4">
-          <p className="section-eyebrow" style={{ marginBottom: 4 }}>Circuit View</p>
-          <h3 className="text-xl md:text-2xl font-bold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-            {isCustomizable ? 'Composer timeline and preview' : hasMeasureGate ? 'Measurement circuit' : 'Gate layout'}
-          </h3>
-        </header>
-
-        {isCustomizable && (
-          <CircuitComposer
-            availableGates={availableGates}
-            operations={customSlots}
-            initialState={simulation?.initial_state || '|0>'}
-            maxGates={maxGates}
-            activeStep={activeStep}
-            onChange={setCustomSlots}
-            onResetResult={reset}
-          />
-        )}
-
-        {!isCustomizable && hasOps && (
-          <CircuitRenderer
-            operations={ops}
-            initialState={simulation?.initial_state || '|0>'}
-            activeStep={activeStep}
-          />
-        )}
-
-        {isCustomizable && simulation?.try_this?.length > 0 && (
-          <div style={{ marginTop: 18 }} className="value-card">
-            <span className="value-label">Your next experiments</span>
-            <p style={{ margin: '5px 0 8px', color: 'var(--text-primary)', fontWeight: 700, fontSize: 13 }}>
-              Predict the output first, then change the timeline and run it.
-            </p>
-            <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-              {simulation.try_this.map((tip, index) => (
-                <RichMathText as="li" key={index} value={tip} />
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-
       {showBlochSphere && (
-        <div className="soft-panel p-4 md:p-5">
-          <header className="mb-5">
-            <p className="section-eyebrow" style={{ marginBottom: 8 }}>Bloch Sphere</p>
-            <h3 className="text-xl md:text-2xl font-bold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-              Single-qubit state view
-            </h3>
-          </header>
+        <div className="soft-panel p-4">
+          <p className="section-eyebrow" style={{ marginBottom: 12 }}>Bloch Sphere</p>
           <BlochSphere
             state={blochState}
             sourceLabel={blochSourceLabel}
@@ -436,27 +441,17 @@ export default function StandardCircuitSimulation({ simulation, theory }) {
       )}
 
       {ran && Object.keys(probabilities).length > 0 && (
-        <div className="soft-panel p-4 md:p-5">
-          <header className="mb-5">
-            <p className="section-eyebrow" style={{ marginBottom: 8 }}>
-              {hasMeasurementData ? 'Measurement output' : 'State analysis'}
-            </p>
-            <h3 className="text-xl md:text-2xl font-bold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-              {resultTitle}
-            </h3>
-          </header>
+        <div className="soft-panel p-4">
+          <p className="section-eyebrow" style={{ marginBottom: 12 }}>{resultTitle}</p>
           <ProbabilityChart probabilities={probabilities} counts={counts} shots={shots} />
         </div>
       )}
 
       {ran && hasAmplitudeData && (
-        <div className="soft-panel p-4 md:p-5">
-          <header className="mb-5">
-            <p className="section-eyebrow" style={{ marginBottom: 8 }}>Statevector output</p>
-            <h3 className="text-xl md:text-2xl font-bold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-              Basis amplitudes
-            </h3>
-          </header>
+        <div className="soft-panel p-4">
+          <p className="section-eyebrow" style={{ marginBottom: 12 }}>
+            {hasMeasurementData ? 'Amplitudes after collapse' : 'Amplitudes'}
+          </p>
           <AmplitudeGrid amplitudes={amplitudes} />
         </div>
       )}

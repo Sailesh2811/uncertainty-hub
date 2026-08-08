@@ -4,6 +4,21 @@
 // intentionally small and portable: text, runnable code, and embedded circuit
 // snapshots. Folder/pin metadata is optional and backward-compatible with older
 // notes already saved in localStorage.
+//
+// Local-first + best-effort cloud sync (signed-in users only): every mutation
+// still writes to localStorage synchronously first — that's the source of
+// truth the UI reads — then fires an async Supabase upsert/delete in the
+// background (see remoteUpsert/remoteDelete). A failed remote call is logged
+// and swallowed; the local write already succeeded, matching the fallback
+// pattern used by lib/progress.js. syncWithRemote() (called on notebook page
+// mount) pulls newer remote notes into the local store and backfills any
+// local notes the remote doesn't have yet — this is what makes a first sign-in
+// upload existing local notes, and what pulls notes made on another device.
+// Known gap: deleting a note removes its remote row, but another device that
+// already has a local copy won't have that deletion propagated to it (no
+// tombstone tracking) — a documented v1 limitation, not a bug.
+
+import { supabase, getUser } from '../auth.js'
 
 const STORE_KEY = 'qcb.notebook.notes'
 
@@ -110,6 +125,170 @@ export function getStorageInfo() {
   return { usedBytes: used, budgetBytes: STORAGE_BUDGET_BYTES, ratio: used / STORAGE_BUDGET_BYTES }
 }
 
+// ── remote sync (Supabase, signed-in users only) ────────────────────────────
+const REMOTE_TABLE = 'notebook_notes'
+
+function rowToNote(row) {
+  return normalizeNote({
+    id: row.id,
+    title: row.title,
+    content: row.content,
+    tags: row.tags || [],
+    folder: row.folder,
+    pinned: row.pinned,
+    templateType: row.template_type || undefined,
+    createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+    updatedAt: row.updated_at ? new Date(row.updated_at).getTime() : Date.now(),
+  })
+}
+
+function noteToRow(note, userId) {
+  return {
+    id: note.id,
+    user_id: userId,
+    title: note.title,
+    content: note.content,
+    tags: note.tags,
+    folder: note.folder,
+    pinned: note.pinned,
+    template_type: note.templateType || null,
+    created_at: new Date(note.createdAt || Date.now()).toISOString(),
+    updated_at: new Date(note.updatedAt || Date.now()).toISOString(),
+  }
+}
+
+async function remoteUpsert(note) {
+  const userId = getUser()?.id
+  if (!userId) return
+  try {
+    const { error } = await supabase.from(REMOTE_TABLE).upsert(noteToRow(note, userId))
+    if (error) throw error
+  } catch (err) {
+    console.warn('[notebook] remote save failed, kept locally:', err?.message)
+  }
+}
+
+// The editor autosaves every ~400ms while typing. Pushing each of those to
+// Supabase meant a full-note upload several times a second for as long as
+// someone kept writing. Coalesce instead: hold the latest version of each note
+// and push once the user pauses. The local write already happened synchronously,
+// so nothing here is on the critical path — and syncWithRemote() is the backstop
+// that pushes anything a closed tab never got around to sending.
+const REMOTE_PUSH_DELAY_MS = 2500 // quiet period before pushing
+const REMOTE_PUSH_MAX_WAIT_MS = 15000 // …but never sit on an edit longer than this
+const _pendingPush = new Map() // id → latest note
+let _pushTimer = null
+let _oldestPendingAt = 0
+
+function flushRemoteUpserts() {
+  clearTimeout(_pushTimer)
+  _pushTimer = null
+  _oldestPendingAt = 0
+  if (_pendingPush.size === 0) return
+  const notes = [..._pendingPush.values()]
+  _pendingPush.clear()
+  for (const note of notes) remoteUpsert(note)
+}
+
+function scheduleRemoteUpsert(note) {
+  if (!getUser()?.id) return
+  const now = Date.now()
+  if (_pendingPush.size === 0) _oldestPendingAt = now
+  _pendingPush.set(note.id, note)
+  // A plain trailing debounce would starve: autosave fires every ~400ms while
+  // someone types, resetting the timer each time, so a long writing session
+  // would never reach the server. Cap the wait so a push always lands.
+  const delay = Math.min(REMOTE_PUSH_DELAY_MS, Math.max(0, REMOTE_PUSH_MAX_WAIT_MS - (now - _oldestPendingAt)))
+  clearTimeout(_pushTimer)
+  _pushTimer = setTimeout(flushRemoteUpserts, delay)
+}
+
+// A pending push must never outlive the note it belongs to, or a delete would be
+// undone by an upsert that was still in the queue.
+function cancelPendingPush(id) {
+  _pendingPush.delete(id)
+}
+
+// Don't sit on unsent edits when the tab goes away. `visibilitychange` is the
+// reliable one (`beforeunload` often gets no chance to finish an async call),
+// and it also covers tab-switching, which is when people usually stop typing.
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushRemoteUpserts()
+  })
+  window.addEventListener('pagehide', flushRemoteUpserts)
+}
+
+async function remoteDelete(id) {
+  const userId = getUser()?.id
+  if (!userId) return
+  try {
+    const { error } = await supabase.from(REMOTE_TABLE).delete().eq('id', id).eq('user_id', userId)
+    if (error) throw error
+  } catch (err) {
+    console.warn('[notebook] remote delete failed:', err?.message)
+  }
+}
+
+// Pull remote notes newer than (or missing from) the local store, then push
+// any local notes the remote doesn't have yet or is behind on. Safe to call
+// repeatedly (e.g. on every notebook page mount) — a no-op once both sides
+// agree. Returns { synced: false } when signed out or the fetch failed.
+export async function syncWithRemote() {
+  const userId = getUser()?.id
+  if (!userId) return { synced: false }
+
+  try {
+    const { data, error } = await supabase.from(REMOTE_TABLE).select('*').eq('user_id', userId)
+    if (error) throw error
+
+    const remoteRows = data || []
+    const remoteById = new Map(remoteRows.map((row) => [row.id, rowToNote(row)]))
+
+    const store = readStore()
+    const merged = { ...store }
+    let changed = false
+    for (const [id, remoteNote] of remoteById) {
+      const local = merged[id]
+      if (!local || (remoteNote.updatedAt || 0) > (local.updatedAt || 0)) {
+        merged[id] = remoteNote
+        changed = true
+      }
+    }
+    if (changed) writeStore(merged)
+
+    const toPush = Object.values(merged).filter((note) => {
+      const remote = remoteById.get(note.id)
+      return !remote || (note.updatedAt || 0) > (remote.updatedAt || 0)
+    })
+    for (const note of toPush) await remoteUpsert(note)
+
+    return { synced: true }
+  } catch (err) {
+    console.warn('[notebook] sync failed:', err?.message)
+    return { synced: false }
+  }
+}
+
+// Pull a single note by id directly from Supabase (bypassing the local-store
+// merge above) — used when a note is opened by id but isn't in this browser's
+// localStorage yet, e.g. a link followed on a device that hasn't synced.
+export async function fetchNoteRemote(id) {
+  const userId = getUser()?.id
+  if (!userId) return null
+  try {
+    const { data, error } = await supabase.from(REMOTE_TABLE).select('*').eq('id', id).eq('user_id', userId).maybeSingle()
+    if (error) throw error
+    if (!data) return null
+    const note = rowToNote(data)
+    writeStore({ ...readStore(), [note.id]: note })
+    return note
+  } catch (err) {
+    console.warn('[notebook] remote fetch failed:', err?.message)
+    return null
+  }
+}
+
 // Pinned first, then newest first.
 export function listNotes() {
   return Object.values(readStore()).sort((a, b) => {
@@ -144,6 +323,7 @@ export function createNote({
   }
   const store = { ...readStore(), [note.id]: note }
   writeStore(store)
+  remoteUpsert(note)
   return note
 }
 
@@ -156,6 +336,8 @@ export function updateNote(id, patch) {
   if (!existing) return null
   const next = normalizeNote({ ...existing, ...patch, id, updatedAt: Date.now() })
   const ok = writeStore({ ...store, [id]: next })
+  // Debounced: this is the autosave path and runs on a keystroke cadence.
+  if (ok) scheduleRemoteUpsert(next)
   return ok ? next : null
 }
 
@@ -177,10 +359,27 @@ export function duplicateNote(id) {
   })
 }
 
+// Put a deleted note back exactly as it was — same id, same timestamps, so
+// wiki-links and backlinks pointing at it resolve again. This is what the
+// "Undo" on the delete toast calls; `createNote` can't be used because it mints
+// a new id, which would silently orphan every link to the note.
+export function restoreNote(note) {
+  const clean = normalizeNote(note)
+  if (!clean?.id) return null
+  const ok = writeStore({ ...readStore(), [clean.id]: clean })
+  if (ok) remoteUpsert(clean)
+  return ok ? clean : null
+}
+
 export function deleteNote(id) {
   // Don't mutate the object readStore() may be caching — clone without `id`.
   const { [id]: _removed, ...rest } = readStore()
-  return writeStore(rest)
+  const ok = writeStore(rest)
+  if (ok) {
+    cancelPendingPush(id)
+    remoteDelete(id)
+  }
+  return ok
 }
 
 // ── backup / restore ──────────────────────────────────────────────────────────
@@ -204,25 +403,38 @@ export function importNotes(payload, { mode = 'merge' } = {}) {
   const clean = incoming.map(normalizeNote).filter(Boolean)
   const base = mode === 'replace' ? {} : readStore()
   const next = { ...base }
-  let imported = 0
+  const importedNotes = []
   for (const note of clean) {
     const id = mode === 'merge' && next[note.id] ? newId('note') : note.id
     next[id] = { ...note, id }
-    imported += 1
+    importedNotes.push(next[id])
   }
   const ok = writeStore(next)
-  return { imported: ok ? imported : 0, ok }
+  if (ok) for (const note of importedNotes) remoteUpsert(note)
+  return { imported: ok ? importedNotes.length : 0, ok }
 }
 
 // ── search, folders & tags ───────────────────────────────────────────────────
+// Flattening every note's body into a lower-cased search string is the expensive
+// part of a search, and the dashboard searches on every keystroke. readStore()
+// hands back the same note objects until the store actually changes, so a
+// WeakMap keyed on the note lets a whole search session reuse one pass — and
+// entries drop out on their own once a note object is replaced.
+const _haystacks = new WeakMap()
+
 function noteHaystack(note) {
+  const cached = _haystacks.get(note)
+  if (cached !== undefined) return cached
+
   const parts = [note.title, note.folder, ...(note.tags || [])]
   for (const b of note.content || []) {
     if (b.type === 'text') parts.push(b.markdown)
     else if (b.type === 'code') parts.push(b.code, b.framework)
     else if (b.type === 'circuit') parts.push(b.name, b.source)
   }
-  return parts.join('\n').toLowerCase()
+  const hay = parts.join('\n').toLowerCase()
+  _haystacks.set(note, hay)
+  return hay
 }
 
 // Client-side filter: every whitespace-separated term must appear somewhere.

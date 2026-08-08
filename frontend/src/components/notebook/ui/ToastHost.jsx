@@ -16,7 +16,8 @@ export default function ToastHost() {
 
   useEffect(() => {
     return subscribeToast((t) => {
-      setItems((cur) => [...cur, t])
+      // Ids are stable, so a replayed toast (see subscribeToast) can't double up.
+      setItems((cur) => (cur.some((x) => x.id === t.id) ? cur : [...cur, t]))
       if (t.duration > 0) {
         window.setTimeout(() => dismiss(t.id), t.duration)
       }
@@ -33,6 +34,17 @@ export default function ToastHost() {
           <div key={t.id} className={`nb-toast nb-toast-${t.tone}`}>
             <Icon size={16} className="nb-toast-icon" />
             <span className="nb-toast-msg">{t.message}</span>
+            {t.action && (
+              <button
+                className="nb-toast-action"
+                onClick={() => {
+                  dismiss(t.id)
+                  t.action.run?.()
+                }}
+              >
+                {t.action.label}
+              </button>
+            )}
             <button className="nb-toast-close" onClick={() => dismiss(t.id)} aria-label="Dismiss">
               <X size={14} />
             </button>

@@ -2,10 +2,11 @@
 // autocomplete). Keyboard-navigable; the parent suggestion render bridge calls
 // the imperative `onKeyDown` handle. Items: { key, title, subtitle, Icon }.
 
-import { forwardRef, useImperativeHandle, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 
 const SuggestionList = forwardRef(function SuggestionList({ items = [], command, empty = 'No results' }, ref) {
   const [selected, setSelected] = useState(0)
+  const listRef = useRef(null)
   // Reset the highlight whenever the result set changes (render-phase adjustment,
   // the React-recommended alternative to a setState-in-effect).
   const [seenItems, setSeenItems] = useState(items)
@@ -13,6 +14,13 @@ const SuggestionList = forwardRef(function SuggestionList({ items = [], command,
     setSeenItems(items)
     setSelected(0)
   }
+
+  // The popup scrolls (max-height + overflow-y), but arrowing down only moved the
+  // highlight — it walked straight past the bottom edge and out of sight. Keep
+  // the active row in view, including when Arrow-Up wraps back to the end.
+  useEffect(() => {
+    listRef.current?.querySelector('.nb-suggest-item.is-active')?.scrollIntoView({ block: 'nearest' })
+  }, [selected, items])
 
   useImperativeHandle(ref, () => ({
     onKeyDown: ({ event }) => {
@@ -42,7 +50,7 @@ const SuggestionList = forwardRef(function SuggestionList({ items = [], command,
   }
 
   return (
-    <div className="nb-suggest" role="listbox">
+    <div className="nb-suggest" role="listbox" ref={listRef}>
       {items.map((item, i) => {
         const Icon = item.Icon
         return (

@@ -5,6 +5,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, CornerDownLeft } from 'lucide-react'
 
+// How many results to render at once. Filtering happens over everything first.
+const MAX_VISIBLE = 50
+
 export default function CommandPalette({ open, onClose, items = [] }) {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(0)
@@ -26,16 +29,28 @@ export default function CommandPalette({ open, onClose, items = [] }) {
     return () => clearTimeout(t)
   }, [open])
 
+  // Keep the highlighted row visible — arrowing down a long result list used to
+  // walk the selection straight off the bottom of the scroll box.
+  useEffect(() => {
+    if (!open) return
+    listRef.current?.querySelector('.nb-cmd-item.is-active')?.scrollIntoView({ block: 'nearest' })
+  }, [open, selected])
+
+  // Filter the *whole* list, then cap what's rendered. Callers used to hand in a
+  // pre-truncated slice of notes, so searching for anything past the cut-off
+  // returned "No matches" for a note that plainly existed.
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return items
-    return items.filter(
-      (it) =>
-        it.title.toLowerCase().includes(q) ||
-        (it.hint || '').toLowerCase().includes(q) ||
-        (it.keywords || '').toLowerCase().includes(q) ||
-        (it.section || '').toLowerCase().includes(q),
-    )
+    const matches = !q
+      ? items
+      : items.filter(
+          (it) =>
+            it.title.toLowerCase().includes(q) ||
+            (it.hint || '').toLowerCase().includes(q) ||
+            (it.keywords || '').toLowerCase().includes(q) ||
+            (it.section || '').toLowerCase().includes(q),
+        )
+    return matches.length > MAX_VISIBLE ? matches.slice(0, MAX_VISIBLE) : matches
   }, [items, query])
 
   // Reset the highlight when the result set changes (render-phase adjustment).
@@ -83,7 +98,14 @@ export default function CommandPalette({ open, onClose, items = [] }) {
 
   return (
     <div className="nb-cmd-backdrop" onMouseDown={onClose}>
-      <div className="nb-cmd" onMouseDown={(e) => e.stopPropagation()} onKeyDown={onKeyDown}>
+      <div
+        className="nb-cmd"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        onMouseDown={(e) => e.stopPropagation()}
+        onKeyDown={onKeyDown}
+      >
         <div className="nb-cmd-search">
           <Search size={16} />
           <input

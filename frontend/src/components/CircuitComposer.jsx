@@ -1,247 +1,195 @@
-import { useState } from 'react'
-import { Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Trash2, X } from 'lucide-react'
 import MathText from './MathText.jsx'
+import { GATE_DEFS, gateColor } from '../lib/quantum/gates.js'
 
-const GATE_META = {
-  H:       { name: 'Hadamard', bg: 'rgba(139,92,246,0.18)', border: 'rgba(139,92,246,0.65)', text: 'rgb(148, 163, 184)' },
-  X:       { name: 'Pauli-X',  bg: 'rgba(239,68,68,0.18)',  border: 'rgba(239,68,68,0.65)',  text: 'rgb(252,165,165)' },
-  Y:       { name: 'Pauli-Y',  bg: 'rgba(34,197,94,0.18)',  border: 'rgba(34,197,94,0.65)',  text: 'rgb(74,222,128)'  },
-  Z:       { name: 'Pauli-Z',  bg: 'rgba(236, 72, 153,0.18)', border: 'rgba(236, 72, 153,0.65)', text: 'rgb(147,197,253)' },
-  S:       { name: 'S Gate',   bg: 'rgba(6, 182, 212,0.18)', border: 'rgba(6, 182, 212,0.65)', text: 'rgb(94,234,212)'  },
-  T:       { name: 'T Gate',   bg: 'rgba(245,158,11,0.18)', border: 'rgba(245,158,11,0.65)', text: 'rgb(252,211,77)'  },
-  MEASURE: { name: 'Measure',  bg: 'rgba(99,102,241,0.18)', border: 'rgba(99,102,241,0.65)', text: 'rgb(165,180,252)' },
+// The circuit is a sequence, not a row of fixed slots: you drop between gates
+// and everything after shifts right. One rule, no silent failures.
+//
+// Drag targeting is done by pointer position against a single handler on the
+// row, not by a drop handler per gap. Per-gap handlers meant `dragleave` fired
+// every time the cursor crossed into a gap's own child element, so the
+// insertion marker flickered and a drop landing on the marker itself could be
+// swallowed. One handler measuring tile centres has neither problem.
+
+const TILE = 46
+
+function gateMeta(type) {
+  const def = GATE_DEFS[type]
+  return {
+    label: def?.label || type,
+    glyph: def?.glyph || type,
+    purpose: def?.purpose || '',
+    // CSS variable reference: the palette follows the active theme.
+    accent: gateColor(type).accent,
+  }
 }
 
-const FALLBACK_META = { name: 'Gate', bg: 'var(--surface-soft)', border: 'var(--border)', text: 'var(--text-primary)' }
-
-function getMeta(gate) {
-  return GATE_META[gate] || FALLBACK_META
-}
-
-function gateSymbol(gate) {
-  return gate === 'MEASURE' ? 'M' : gate
-}
-
-function encodeDragPayload(payload) {
+function encode(payload) {
   return JSON.stringify(payload)
 }
 
-function decodeDragPayload(event) {
+function decode(event) {
   const raw =
     event.dataTransfer.getData('application/quantum-gate') ||
     event.dataTransfer.getData('text/plain')
   if (!raw) return null
   try {
-    return JSON.parse(raw)
+    const payload = JSON.parse(raw)
+    return payload && (payload.source === 'palette' || payload.source === 'circuit') ? payload : null
   } catch {
     return null
   }
 }
 
-function normalizeSlots(items, maxGates) {
-  const visibleCells = Math.max(maxGates, 1)
-  const slots = Array.from({ length: visibleCells }, () => null)
-  items.slice(0, visibleCells).forEach((item, index) => {
-    slots[index] = item ?? null
-  })
-  return slots
-}
-
-function countPlacedGates(slots) {
-  return slots.filter(Boolean).length
-}
-
-function firstEmptySlot(slots) {
-  return slots.findIndex(slot => !slot)
-}
-
-function placeGateInSlot(slots, slotIndex, operation) {
-  if (slotIndex < 0 || slotIndex >= slots.length) return slots
-  const next = [...slots]
-  if (!next[slotIndex]) {
-    next[slotIndex] = operation
-    return next
-  }
-  const emptyIndex = next.findIndex((slot, index) => index > slotIndex && !slot)
-  if (emptyIndex === -1) return next
-  for (let index = emptyIndex; index > slotIndex; index -= 1) {
-    next[index] = next[index - 1]
-  }
-  next[slotIndex] = operation
+function insertAt(operations, position, operation) {
+  const next = [...operations]
+  next.splice(Math.max(0, Math.min(position, next.length)), 0, operation)
   return next
 }
 
-function moveGateBetweenSlots(slots, fromIndex, toIndex) {
-  if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return slots
-  if (fromIndex >= slots.length || toIndex >= slots.length) return slots
-  const next = [...slots]
-  const draggedGate = next[fromIndex]
-  if (!draggedGate) return slots
-  if (!next[toIndex]) {
-    next[fromIndex] = null
-    next[toIndex] = draggedGate
-    return next
-  }
-  next[fromIndex] = next[toIndex]
-  next[toIndex] = draggedGate
+function moveTo(operations, from, position) {
+  const next = [...operations]
+  const [moved] = next.splice(from, 1)
+  // Removing the gate shifts every gap after it one place left.
+  const target = position > from ? position - 1 : position
+  next.splice(Math.max(0, Math.min(target, next.length)), 0, moved)
   return next
 }
 
-function removeGateFromSlots(slots, slotIndex) {
-  if (slotIndex < 0 || slotIndex >= slots.length) return slots
-  const next = [...slots]
-  next[slotIndex] = null
-  return next
-}
+// ── Palette tile ──────────────────────────────────────────────
 
-function getActiveSlotIndex(slots, activeStep) {
-  if (activeStep === null || activeStep === undefined) return null
-  let placedCount = 0
-  for (let index = 0; index < slots.length; index += 1) {
-    if (!slots[index]) continue
-    if (placedCount === activeStep) return index
-    placedCount += 1
-  }
-  return null
-}
-
-// ── Palette gate tile ─────────────────────────────────────────
-
-function PaletteGate({ gate, disabled, onAdd, onDragStateChange }) {
-  const meta = getMeta(gate)
+function PaletteGate({ type, disabled, onAdd, onDragStart, onDragEnd }) {
+  const meta = gateMeta(type)
   const [hovered, setHovered] = useState(false)
 
   return (
     <button
       type="button"
       draggable={!disabled}
+      aria-label={`Add ${meta.label} gate`}
+      title={disabled ? 'Circuit is full' : `${meta.label} — ${meta.purpose}`}
       onDragStart={event => {
-        const payload = encodeDragPayload({ type: 'palette', gate })
+        const payload = encode({ source: 'palette', type })
         event.dataTransfer.effectAllowed = 'copy'
         event.dataTransfer.setData('application/quantum-gate', payload)
         event.dataTransfer.setData('text/plain', payload)
-        onDragStateChange(true)
+        onDragStart()
       }}
-      onDragEnd={() => onDragStateChange(false)}
-      onClick={() => { if (!disabled) onAdd(gate) }}
+      onDragEnd={onDragEnd}
+      onClick={() => { if (!disabled) onAdd(type) }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      disabled={disabled}
       style={{
-        width: 54,
-        height: 56,
-        borderRadius: 10,
-        border: `2px solid ${hovered && !disabled ? meta.text : meta.border}`,
-        background: meta.bg,
-        color: meta.text,
+        width: TILE, height: TILE, borderRadius: 11,
+        border: `2px solid ${meta.accent}`,
+        background: hovered && !disabled ? meta.accent : 'var(--surface-soft)',
+        color: hovered && !disabled ? 'var(--text-inverse)' : meta.accent,
         cursor: disabled ? 'not-allowed' : 'grab',
-        opacity: disabled ? 0.4 : 1,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 3,
-        transition: 'border-color 0.15s, opacity 0.15s',
+        opacity: disabled ? 0.35 : 1,
+        display: 'grid', placeItems: 'center',
+        fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: 18, lineHeight: 1,
+        transition: 'background 0.15s ease, color 0.15s ease, opacity 0.15s ease',
         flexShrink: 0,
       }}
-      title={disabled ? 'Circuit is full' : `Click or drag to add ${meta.name}`}
     >
-      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 900, fontSize: 18, lineHeight: 1 }}>
-        {gateSymbol(gate)}
-      </span>
-      <span style={{ fontSize: 9, fontWeight: 600, opacity: 0.65, letterSpacing: '0.02em' }}>
-        {meta.name}
-      </span>
+      {meta.glyph}
     </button>
   )
 }
 
-// ── Empty drop slot ───────────────────────────────────────────
+// ── Placed gate ───────────────────────────────────────────────
 
-function DropSlot({ isVisible, isActive }) {
+function PlacedGate({ type, index, isActive, onRemove, onMove, onDragStart, onDragEnd }) {
+  const meta = gateMeta(type)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const showRemove = hovered || focused
+
   return (
     <div
-      style={{
-        width: 66,
-        minWidth: 66,
-        height: 60,
-        borderRadius: 12,
-        border: `2px dashed ${
-          isActive
-            ? 'var(--accent)'
-            : isVisible
-              ? 'rgba(var(--accent-rgb), 0.3)'
-              : 'var(--border)'
-        }`,
-        background: isActive
-          ? 'rgba(var(--accent-rgb), 0.1)'
-          : isVisible
-            ? 'rgba(var(--accent-rgb), 0.04)'
-            : 'var(--surface-soft)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        transition: 'all 0.16s ease',
-        flexShrink: 0,
-      }}
+      data-gate-index={index}
+      style={{ position: 'relative', flexShrink: 0 }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-      <span style={{ color: 'var(--accent)', fontSize: 20, fontWeight: 700, opacity: isActive ? 1 : 0.4 }}>
-        +
-      </span>
+      <div
+        role="button"
+        tabIndex={0}
+        draggable
+        aria-label={`${meta.label}, step ${index + 1}. Arrow keys move, Delete removes.`}
+        title={`${meta.label} · drag to reorder`}
+        onDragStart={event => {
+          const payload = encode({ source: 'circuit', type, index })
+          event.dataTransfer.effectAllowed = 'move'
+          event.dataTransfer.setData('application/quantum-gate', payload)
+          event.dataTransfer.setData('text/plain', payload)
+          onDragStart()
+        }}
+        onDragEnd={onDragEnd}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onKeyDown={event => {
+          if (event.key === 'Delete' || event.key === 'Backspace') {
+            event.preventDefault()
+            onRemove(index)
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault()
+            onMove(index, index - 1)
+          } else if (event.key === 'ArrowRight') {
+            event.preventDefault()
+            onMove(index, index + 2)
+          }
+        }}
+        style={{
+          width: TILE, height: TILE, borderRadius: 11,
+          border: `2px solid ${meta.accent}`,
+          background: isActive ? meta.accent : 'var(--surface-soft)',
+          color: isActive ? 'var(--text-inverse)' : meta.accent,
+          boxShadow: isActive ? '0 0 0 4px rgba(var(--accent-rgb), 0.22)' : 'none',
+          cursor: 'grab',
+          display: 'grid', placeItems: 'center',
+          fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: 18, lineHeight: 1,
+          transition: 'background 0.15s ease, color 0.15s ease, box-shadow 0.2s ease',
+        }}
+      >
+        {meta.glyph}
+      </div>
+
+      <button
+        type="button"
+        aria-label={`Remove ${meta.label} at step ${index + 1}`}
+        onClick={() => onRemove(index)}
+        style={{
+          position: 'absolute', top: -7, right: -7,
+          width: 18, height: 18, borderRadius: 999,
+          display: 'grid', placeItems: 'center',
+          border: '1px solid var(--danger-border)',
+          background: 'var(--danger-soft)', color: 'var(--danger)',
+          cursor: 'pointer', padding: 0,
+          opacity: showRemove ? 1 : 0,
+          pointerEvents: showRemove ? 'auto' : 'none',
+          transition: 'opacity 0.14s ease',
+        }}
+      >
+        <X size={10} strokeWidth={3} />
+      </button>
     </div>
   )
 }
 
-// ── Placed gate in circuit ────────────────────────────────────
-
-function PlacedGate({ gate, index, isActive, onRemove, onDragStateChange }) {
-  const meta = getMeta(gate)
-  const [hovered, setHovered] = useState(false)
-
+/** A caret marking where a dropped gate will land. */
+function Marker({ visible }) {
   return (
-    <button
-      type="button"
-      draggable
-      onDragStart={event => {
-        const payload = encodeDragPayload({ type: 'existing', gate, index })
-        event.dataTransfer.effectAllowed = 'move'
-        event.dataTransfer.setData('application/quantum-gate', payload)
-        event.dataTransfer.setData('text/plain', payload)
-        onDragStateChange(true)
-      }}
-      onDragEnd={() => onDragStateChange(false)}
-      onClick={() => onRemove(index)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        width: 54,
-        minWidth: 54,
-        height: 50,
-        borderRadius: 10,
-        border: `2px solid ${
-          isActive ? meta.text
-          : hovered ? 'rgba(239,68,68,0.7)'
-          : meta.border
-        }`,
-        background: isActive
-          ? meta.bg
-          : hovered
-            ? 'rgba(239,68,68,0.1)'
-            : meta.bg,
-        color: isActive ? meta.text : hovered ? 'rgb(252,165,165)' : meta.text,
-        cursor: 'grab',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        boxShadow: isActive ? `0 0 0 3px ${meta.border}` : 'none',
-        transition: 'all 0.15s',
-        flexShrink: 0,
-      }}
-      title="Drag to reposition · Click to remove"
-    >
-      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 900, fontSize: hovered ? 15 : 18, lineHeight: 1, transition: 'font-size 0.1s' }}>
-        {hovered ? '×' : gateSymbol(gate)}
-      </span>
-    </button>
+    <div aria-hidden="true" style={{
+      width: visible ? 4 : 2,
+      height: TILE + 6,
+      borderRadius: 999,
+      background: visible ? 'var(--accent)' : 'transparent',
+      transition: 'width 0.12s ease, background 0.12s ease',
+      flexShrink: 0,
+    }} />
   )
 }
 
@@ -256,220 +204,224 @@ export default function CircuitComposer({
   onChange,
   onResetResult,
 }) {
+  const rowRef = useRef(null)
   const [isDragging, setIsDragging] = useState(false)
-  const [activeSlot, setActiveSlot] = useState(null)
+  const [dropIndex, setDropIndex] = useState(null)
   const [isTrashActive, setIsTrashActive] = useState(false)
-  const slots = normalizeSlots(operations, maxGates)
-  const placedGateCount = countPlacedGates(slots)
-  const activeSlotIndex = getActiveSlotIndex(slots, activeStep)
-  const visibleCells = slots.length
+  const [notice, setNotice] = useState(null)
 
-  function commit(nextOperations) {
-    onChange(normalizeSlots(nextOperations, maxGates))
+  const placed = operations.filter(Boolean)
+  const isFull = placed.length >= maxGates
+
+  const endDrag = useCallback(() => {
+    setIsDragging(false)
+    setDropIndex(null)
+    setIsTrashActive(false)
+  }, [])
+
+  // `dragend` on the source element does not fire reliably when a drop is
+  // handled by another window or cancelled by Escape, which used to leave the
+  // insertion marker stuck on screen. A document-level listener always clears.
+  useEffect(() => {
+    if (!isDragging) return undefined
+    window.addEventListener('dragend', endDrag)
+    window.addEventListener('drop', endDrag)
+    return () => {
+      window.removeEventListener('dragend', endDrag)
+      window.removeEventListener('drop', endDrag)
+    }
+  }, [isDragging, endDrag])
+
+  function commit(next) {
+    setNotice(null)
+    onChange(next.slice(0, maxGates))
     onResetResult?.()
   }
 
-  function addGate(gate, slotIndex = firstEmptySlot(slots)) {
-    if (placedGateCount >= maxGates || slotIndex === -1) return
-    commit(placeGateInSlot(slots, slotIndex, { gate, target: 0 }))
+  function addGate(type, position = placed.length) {
+    if (isFull) {
+      setNotice(`Limit is ${maxGates} gates.`)
+      return
+    }
+    commit(insertAt(placed, position, { gate: type, target: 0 }))
   }
 
-  function moveGate(fromIndex, slotIndex) {
-    commit(moveGateBetweenSlots(slots, fromIndex, slotIndex))
+  function moveGate(from, position) {
+    if (from < 0 || from >= placed.length) return
+    // Dropping a gate back where it already is is a no-op, not an error.
+    if (position === from || position === from + 1) return
+    commit(moveTo(placed, from, position))
   }
 
   function removeGate(index) {
-    commit(removeGateFromSlots(slots, index))
+    commit(placed.filter((_, i) => i !== index))
   }
 
-  function handleSlotDrop(slotIndex, event) {
-    const payload = decodeDragPayload(event)
-    setActiveSlot(null)
+  /** Insertion index for a pointer position: count tiles whose centre is left of it. */
+  function indexForPointer(clientX) {
+    const row = rowRef.current
+    if (!row) return placed.length
+    const tiles = row.querySelectorAll('[data-gate-index]')
+    for (let i = 0; i < tiles.length; i += 1) {
+      const rect = tiles[i].getBoundingClientRect()
+      if (clientX < rect.left + rect.width / 2) return i
+    }
+    return tiles.length
+  }
+
+  function handleRowDragOver(event) {
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
+    setIsDragging(true)
+    setDropIndex(indexForPointer(event.clientX))
+  }
+
+  function handleRowDrop(event) {
+    event.preventDefault()
+    const payload = decode(event)
+    const position = indexForPointer(event.clientX)
+    endDrag()
     if (!payload) return
-    if (payload.type === 'palette') {
-      addGate(payload.gate, slotIndex)
-      return
-    }
-    if (payload.type === 'existing') {
-      moveGate(payload.index, slotIndex)
-    }
+    if (payload.source === 'palette') addGate(payload.type, position)
+    else moveGate(payload.index, position)
   }
 
   function handleTrashDrop(event) {
     event.preventDefault()
-    setIsDragging(false)
-    setActiveSlot(null)
-    setIsTrashActive(false)
-    const payload = decodeDragPayload(event)
-    if (!payload || payload.type !== 'existing') return
-    removeGate(payload.index)
+    const payload = decode(event)
+    endDrag()
+    if (payload?.source === 'circuit') removeGate(payload.index)
   }
 
-  const isFull = placedGateCount >= maxGates
-
   return (
-    <div className="space-y-4">
-      {/* ── Gate palette ── */}
-      <div className="soft-panel p-4 md:p-5">
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
-          <div>
-            <p className="section-eyebrow" style={{ marginBottom: 6 }}>Gate Palette</p>
-            <h3 style={{ margin: 0, color: 'var(--text-primary)', fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em' }}>
-              Click or drag gates into the circuit
-            </h3>
-            <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)', fontSize: 13, lineHeight: 1.6 }}>
-              Each gate is color-coded by type. Click to append, or drag to a specific slot.
-            </p>
-          </div>
+    <div className="space-y-3">
+      {/* ── Palette ── */}
+      <div className="soft-panel p-4">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
+          <p className="section-eyebrow" style={{ margin: 0 }}>Gates</p>
           <span style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            borderRadius: 999,
-            border: '1px solid var(--border)',
+            borderRadius: 999, border: '1px solid var(--border)',
             background: isFull ? 'var(--accent)' : 'var(--surface-muted)',
             color: isFull ? 'var(--text-inverse)' : 'var(--text-muted)',
-            padding: '6px 12px', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
+            padding: '4px 10px', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em',
+            fontFamily: 'var(--font-mono)',
           }}>
-            {placedGateCount} / {maxGates} gates
+            {placed.length}/{maxGates}
           </span>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          {availableGates.map(gate => (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {availableGates.map(type => (
             <PaletteGate
-              key={gate}
-              gate={gate}
+              key={type}
+              type={type}
               disabled={isFull}
-              onAdd={clickedGate => addGate(clickedGate)}
-              onDragStateChange={dragging => {
-                setIsDragging(dragging)
-                if (!dragging) { setActiveSlot(null); setIsTrashActive(false) }
-              }}
+              onAdd={addGate}
+              onDragStart={() => setIsDragging(true)}
+              onDragEnd={endDrag}
             />
           ))}
         </div>
+
+        <p style={{ margin: '10px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
+          Click to append. Drag to place.
+        </p>
+
+        {notice && (
+          <p role="status" style={{ margin: '8px 0 0', fontSize: 12.5, fontWeight: 600, color: 'var(--danger)' }}>
+            {notice}
+          </p>
+        )}
       </div>
 
-      {/* ── Circuit wire ── */}
-      <div className="soft-panel p-4 md:p-5">
-        <div style={{ position: 'relative', overflowX: 'auto', paddingBottom: 10 }}>
-          {/* Horizontal wire line */}
-          <div style={{
-            position: 'absolute',
-            top: 64,
-            left: 68,
-            right: 60,
-            height: 2,
-            background: 'var(--diagram-wire)',
-            borderRadius: 999,
-            pointerEvents: 'none',
-          }} />
+      {/* ── Timeline ── */}
+      <div className="soft-panel p-4">
+        <div className="lab-strip">
+          <div
+            ref={rowRef}
+            onDragOver={handleRowDragOver}
+            onDragLeave={event => {
+              // Only clear when the pointer actually leaves the row, not when it
+              // crosses into one of the row's own children.
+              if (!event.currentTarget.contains(event.relatedTarget)) setDropIndex(null)
+            }}
+            onDrop={handleRowDrop}
+            style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 4, minWidth: 'max-content', padding: '6px 0' }}
+          >
+            <div aria-hidden="true" style={{
+              position: 'absolute', left: 46, right: 46, top: '50%',
+              height: 2, background: 'var(--diagram-wire)', borderRadius: 999, pointerEvents: 'none',
+            }} />
 
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: `60px repeat(${visibleCells}, 54px) 60px`,
-            gap: 8,
-            minWidth: 'max-content',
-            alignItems: 'center',
-          }}>
-            {/* Step numbers row */}
-            <div />
-            {Array.from({ length: visibleCells }).map((_, slotIndex) => (
-              <div key={`step-${slotIndex}`} style={{
-                textAlign: 'center', color: 'var(--text-muted)',
-                fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
-              }}>
-                {slotIndex + 1}
-              </div>
-            ))}
-            <div />
-
-            {/* Initial state pill */}
             <div style={{
-              borderRadius: 10, border: '1px solid var(--border)',
+              position: 'relative', borderRadius: 9, border: '1px solid var(--border)',
               background: 'var(--surface-muted)', color: 'var(--text-primary)',
-              padding: '8px 6px', textAlign: 'center',
+              padding: '7px 9px', textAlign: 'center', flexShrink: 0,
+              fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 12,
             }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 11 }}>
-                <MathText value={initialState} />
-              </div>
-              <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 8, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                q0
-              </div>
+              <MathText value={initialState} />
             </div>
 
-            {/* Gate slots */}
-            {slots.map((operation, slotIndex) => {
-              const slotNode = operation ? (
+            {placed.map((operation, index) => (
+              <span key={`gate-${index}`} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <Marker visible={isDragging && dropIndex === index} />
                 <PlacedGate
-                  gate={operation.gate}
-                  index={slotIndex}
-                  isActive={activeSlotIndex === slotIndex}
+                  type={operation.gate}
+                  index={index}
+                  isActive={activeStep === index}
                   onRemove={removeGate}
-                  onDragStateChange={dragging => {
-                    setIsDragging(dragging)
-                    if (!dragging) { setActiveSlot(null); setIsTrashActive(false) }
-                  }}
+                  onMove={moveGate}
+                  onDragStart={() => setIsDragging(true)}
+                  onDragEnd={endDrag}
                 />
-              ) : (
-                <DropSlot isVisible={isDragging || !operation} isActive={activeSlot === slotIndex} />
-              )
+              </span>
+            ))}
 
-              return (
-                <div
-                  key={`cell-${slotIndex}`}
-                  onDragOver={event => {
-                    event.preventDefault()
-                    event.dataTransfer.dropEffect = operation ? 'move' : 'copy'
-                    setIsDragging(true)
-                    setActiveSlot(slotIndex)
-                  }}
-                  onDragLeave={() => { if (activeSlot === slotIndex) setActiveSlot(null) }}
-                  onDrop={event => { handleSlotDrop(slotIndex, event); setIsDragging(false) }}
-                >
-                  {slotNode}
-                </div>
-              )
-            })}
+            <Marker visible={isDragging && dropIndex === placed.length} />
 
-            {/* Output state pill */}
+            {placed.length === 0 && (
+              <div style={{
+                width: TILE * 2, height: TILE, borderRadius: 11,
+                border: '2px dashed var(--border)',
+                display: 'grid', placeItems: 'center',
+                color: 'var(--text-muted)', fontSize: 11.5, fontWeight: 600,
+                background: 'var(--surface-soft)', flexShrink: 0,
+              }}>
+                empty
+              </div>
+            )}
+
             <div style={{
-              borderRadius: 10, border: '1px solid var(--border)',
+              position: 'relative', marginLeft: 8, borderRadius: 9, border: '1px solid var(--border)',
               background: 'var(--bg-card)', color: 'var(--text-primary)',
-              padding: '8px 6px', textAlign: 'center',
+              padding: '7px 9px', textAlign: 'center', flexShrink: 0,
+              fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 12,
             }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 11 }}>
-                <MathText value="|ψ⟩" />
-              </div>
-              <div style={{ marginTop: 2, color: 'var(--text-muted)', fontSize: 8, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                out
-              </div>
+              <MathText value="|\psi\rangle" />
             </div>
           </div>
         </div>
 
-        {/* Trash zone */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 14 }}>
-          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 12, lineHeight: 1.6 }}>
-            Drop gates exactly where you want them. Drag a placed gate to reorder, or click it to remove.
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 12 }}>
+          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 11.5 }}>
+            Drag to reorder. ✕ or Delete to remove.
           </p>
           <div
             onDragOver={event => { event.preventDefault(); setIsTrashActive(true) }}
             onDragLeave={() => setIsTrashActive(false)}
             onDrop={handleTrashDrop}
             style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
+              display: 'inline-flex', alignItems: 'center', gap: 7,
               borderRadius: 999,
               border: `1px solid ${isTrashActive ? 'var(--danger)' : 'var(--border)'}`,
               background: isTrashActive ? 'var(--danger-soft)' : 'var(--surface-soft)',
-              color: isTrashActive ? 'var(--danger)' : 'var(--text-secondary)',
-              padding: '8px 14px', fontSize: 12, fontWeight: 700,
-              letterSpacing: '0.08em', textTransform: 'uppercase',
-              minWidth: 140, justifyContent: 'center',
+              color: isTrashActive ? 'var(--danger)' : 'var(--text-muted)',
+              padding: '6px 12px', fontSize: 11.5, fontWeight: 700,
               transition: 'all 0.15s',
             }}
           >
-            <Trash2 size={13} />
-            Drop to Remove
+            <Trash2 size={12} />
+            Drop to remove
           </div>
         </div>
       </div>

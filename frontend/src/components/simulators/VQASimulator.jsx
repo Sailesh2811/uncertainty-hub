@@ -282,7 +282,7 @@ export default function VQASimulator() {
 
               <div className="vqa-lab-field">
                 <label className="vqa-lab-field-label">
-                  Learning Rate <MathText value="\\alpha" />: {learningRate.toFixed(2)}
+                  Learning Rate <MathText value="\alpha" />: {learningRate.toFixed(2)}
                 </label>
                 <input
                   type="range"
@@ -331,7 +331,7 @@ export default function VQASimulator() {
           >
             <p className="vqa-lab-card-copy">
               Every entry below corresponds to one tunable circuit angle. The optimizer updates these{' '}
-              <MathText value="\\theta" /> values after each cost evaluation.
+              <MathText value="\theta" /> values after each cost evaluation.
             </p>
             <div className="vqa-param-grid">
               {params.map((parameter, index) => (

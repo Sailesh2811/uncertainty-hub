@@ -54,7 +54,7 @@ export default function ProjectMenu({ circuit, onLoad }) {
     if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
-      try { onLoad(circuitFromJSON(String(reader.result))); setError(null); setOpen(false) }
+      try { onLoad(circuitFromJSON(String(reader.result)), file.name); setError(null); setOpen(false) }
       catch (err) { setError(err.message || 'Could not read file.') }
     }
     reader.readAsText(file)
@@ -95,7 +95,7 @@ export default function ProjectMenu({ circuit, onLoad }) {
               {projects.map(name => (
                 <div key={name} className="flex items-center gap-1">
                   <button
-                    onClick={() => { const c = loadProject(name); if (c) { onLoad(c); setOpen(false) } }}
+                    onClick={() => { const c = loadProject(name); if (c) { onLoad(c, name); setOpen(false) } }}
                     className="cs-menu-item truncate"
                   >
                     {name}

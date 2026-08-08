@@ -80,20 +80,14 @@ export default function CodeBlock({ block, onChange }) {
 
   function importFromCompiler() {
     const draft = readCompilerDraft()
+    // A missing draft isn't a failed run. Writing it into `lastResult` rendered
+    // it in the red execution-output panel, as though the code had crashed.
     if (!draft || !draft.code) {
-      onChange({
-        lastResult: {
-          status: 'error',
-          output: '',
-          error: 'No Compiler draft found. Open the Compiler, write some code, then try again.',
-          images: [],
-          durationMs: null,
-          runAt: Date.now(),
-        },
-      })
+      toastError('No Compiler draft found. Open the Compiler, write some code, then try again.')
       return
     }
     onChange({ code: draft.code, framework: draft.sdk || block.framework, lastResult: null })
+    toastSuccess('Imported the current Compiler draft')
   }
 
   function openInCompiler() {

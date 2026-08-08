@@ -48,8 +48,11 @@ export default function ProbabilityGraph({ probs = {}, amplitudes = {}, numQubit
   const rotate = labels.length > 8
 
   return (
-    <div>
-      <div className="overflow-x-auto">
+    <div style={{ minWidth: 0 }}>
+      {/* The chart keeps its intrinsic bar spacing and scrolls inside this box
+          when the register is wider than the panel; it must never widen the
+          panel itself. */}
+      <div className="overflow-x-auto" style={{ minWidth: 0, maxWidth: '100%', scrollbarWidth: 'thin' }}>
         <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="block" style={{ minWidth: '100%' }}>
           {/* Y gridlines + labels */}
           {ticks.map((t, i) => (

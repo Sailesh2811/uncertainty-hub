@@ -1,100 +1,424 @@
 import { useMemo, useState } from 'react'
-import { Link2, Play, RotateCcw } from 'lucide-react'
+import { Play, RotateCcw, Link2, Unlink } from 'lucide-react'
 import MathText from '../MathText.jsx'
 import ProbabilityChart from '../ProbabilityChart.jsx'
+import GuidedExperiments from './GuidedExperiments.jsx'
+import { simulate } from '../../lib/quantum/simulator.js'
 
-const STEPS = [
-  { title: 'Start separately', state: '|00\\rangle', note: 'Both qubits have definite, independent values.' },
-  { title: 'Create superposition', state: '(|00\\rangle + |10\\rangle)/\\sqrt{2}', note: 'H makes qubit A uncertain; qubit B is still 0.' },
-  { title: 'Link the qubits', state: '(|00\\rangle + |11\\rangle)/\\sqrt{2}', note: 'CNOT stores the information in the relationship between A and B.' },
+// The old lab was a three-slide walkthrough: the states were hardcoded strings
+// and "measuring" was a coin flip that could only ever print 00 or 11. Nothing
+// was simulated, so the one thing the lesson is about — measure A and watch B
+// stop being random — could not be shown at all. This runs the real two-qubit
+// statevector through lib/quantum/simulator.js.
+
+const PREPARATIONS = [
+  {
+    id: 'phi_plus',
+    label: 'Φ⁺ (Bell)',
+    latex: '(|00\\rangle + |11\\rangle)/\\sqrt{2}',
+    entangled: true,
+    steps: [
+      { gate: null, caption: 'Both qubits start at 0, independent and definite.' },
+      { type: 'H', targets: [0], caption: 'H makes qubit A uncertain. B is untouched and still definite.' },
+      { type: 'CX', targets: [1], controls: [0], caption: 'CNOT ties them together. Neither qubit now has a state of its own.' },
+    ],
+  },
+  {
+    id: 'psi_plus',
+    label: 'Ψ⁺ (anti-correlated)',
+    latex: '(|01\\rangle + |10\\rangle)/\\sqrt{2}',
+    entangled: true,
+    steps: [
+      { gate: null, caption: 'Both qubits start at 0.' },
+      { type: 'H', targets: [0], caption: 'H makes qubit A uncertain.' },
+      { type: 'CX', targets: [1], controls: [0], caption: 'CNOT entangles them into the Φ⁺ Bell state.' },
+      { type: 'X', targets: [1], caption: 'One X flips B, turning perfect agreement into perfect disagreement.' },
+    ],
+  },
+  {
+    id: 'product',
+    label: 'Separable (H on both)',
+    latex: '(|00\\rangle + |01\\rangle + |10\\rangle + |11\\rangle)/2',
+    entangled: false,
+    steps: [
+      { gate: null, caption: 'Both qubits start at 0.' },
+      { type: 'H', targets: [0], caption: 'H makes qubit A uncertain.' },
+      { type: 'H', targets: [1], caption: 'H makes B uncertain too — but separately. This is NOT entanglement.' },
+    ],
+  },
 ]
 
-function Qubit({ label, value, linked }) {
+const BASES = ['Z', 'X']
+
+function buildGates(preparation, upTo) {
+  const gates = []
+  preparation.steps.slice(0, upTo + 1).forEach((step, index) => {
+    if (!step.type) return
+    gates.push({
+      id: `s${index}`,
+      type: step.type,
+      targets: step.targets,
+      controls: step.controls || [],
+      column: index,
+    })
+  })
+  return gates
+}
+
+/** Basis-rotation gates: reading in X means an H first. */
+function basisGates(basisA, basisB, startColumn) {
+  const gates = []
+  if (basisA === 'X') gates.push({ id: 'ra', type: 'H', targets: [0], controls: [], column: startColumn })
+  if (basisB === 'X') gates.push({ id: 'rb', type: 'H', targets: [1], controls: [], column: startColumn })
+  return gates
+}
+
+function QubitDisk({ label, blochLength, outcome, linked }) {
+  // |r| = 1 means the qubit has a pure state of its own. |r| = 0 means it has
+  // none — all the information sits in the correlation, which is precisely the
+  // "Bloch Sphere Limitation" point in the lesson text.
+  const isMixed = blochLength < 0.02
   return (
     <div style={{ display: 'grid', placeItems: 'center', gap: 6 }}>
       <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{label}</span>
       <div style={{
-        width: 70, height: 70, borderRadius: '50%', display: 'grid', placeItems: 'center',
-        background: linked ? 'rgba(var(--accent-rgb),0.14)' : 'var(--surface-soft)',
-        border: `2px solid ${linked ? 'var(--accent)' : 'var(--border)'}`,
-        color: linked ? 'var(--accent-strong)' : 'var(--text-primary)', fontWeight: 800,
-      }}><MathText value={value} /></div>
+        width: 76, height: 76, borderRadius: '50%', display: 'grid', placeItems: 'center',
+        background: linked ? 'rgba(var(--accent-rgb),0.12)' : 'var(--surface-soft)',
+        border: `2px ${isMixed && outcome === null ? 'dashed' : 'solid'} ${linked ? 'var(--accent)' : 'var(--border)'}`,
+        color: linked ? 'var(--accent-strong)' : 'var(--text-primary)',
+        fontWeight: 800, fontSize: 18,
+      }}>
+        {outcome !== null ? <MathText value={`|${outcome}\\rangle`} /> : isMixed ? '?' : <MathText value="|\\psi\\rangle" />}
+      </div>
+      <span className="font-mono" style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
+        |r| = {blochLength.toFixed(2)}
+      </span>
+      <span style={{ fontSize: 10, color: 'var(--text-muted)', maxWidth: 96, textAlign: 'center', lineHeight: 1.35 }}>
+        {outcome !== null ? 'measured' : isMixed ? 'no state of its own' : 'has its own state'}
+      </span>
     </div>
   )
 }
 
-export default function EntanglementExplorer() {
+export default function EntanglementExplorer({ lesson }) {
+  const [prepId, setPrepId] = useState('phi_plus')
   const [step, setStep] = useState(0)
+  const [basisA, setBasisA] = useState('Z')
+  const [basisB, setBasisB] = useState('Z')
+  const [collapse, setCollapse] = useState(null)
+  const [shotRun, setShotRun] = useState(null)
   const [prediction, setPrediction] = useState(null)
-  const [counts, setCounts] = useState(null)
-  const linked = step === 2
 
-  const probabilities = useMemo(() => linked ? { '00': 0.5, '11': 0.5 } : step === 1 ? { '00': 0.5, '10': 0.5 } : { '00': 1 }, [step, linked])
+  const prep = PREPARATIONS.find(p => p.id === prepId)
+  const lastStep = prep.steps.length - 1
+  const isComplete = step === lastStep
 
-  function advance() {
-    setStep(current => Math.min(current + 1, 2))
-    setCounts(null)
-  }
+  const circuitGates = useMemo(() => buildGates(prep, step), [prep, step])
 
-  function measure(shots = 100) {
-    let zeros = 0
-    for (let i = 0; i < shots; i += 1) if (Math.random() < 0.5) zeros += 1
-    setCounts({ '00': zeros, '11': shots - zeros })
-  }
+  // The state as prepared, before any basis rotation or readout.
+  const prepared = useMemo(
+    () => simulate({ numQubits: 2, gates: circuitGates }),
+    [circuitGates],
+  )
+
+  const blochA = prepared.reducedStates[0]
+  const blochB = prepared.reducedStates[1]
+  const lengthA = Math.hypot(blochA.x, blochA.y, blochA.z)
+  const lengthB = Math.hypot(blochB.x, blochB.y, blochB.z)
+  const isEntangled = isComplete && prep.entangled
+
+  // Measurement circuit: prepare, rotate into the chosen bases, read both out.
+  const measurementGates = useMemo(() => {
+    const rotationColumn = prep.steps.length
+    return [
+      ...circuitGates,
+      ...basisGates(basisA, basisB, rotationColumn),
+      { id: 'ma', type: 'MEASURE', targets: [0], controls: [], column: rotationColumn + 1 },
+      { id: 'mb', type: 'MEASURE', targets: [1], controls: [], column: rotationColumn + 1 },
+    ]
+  }, [circuitGates, basisA, basisB, prep])
 
   function reset() {
     setStep(0)
+    setCollapse(null)
+    setShotRun(null)
     setPrediction(null)
-    setCounts(null)
   }
+
+  function choosePrep(id) {
+    setPrepId(id)
+    setStep(0)
+    setCollapse(null)
+    setShotRun(null)
+    setPrediction(null)
+  }
+
+  function advance() {
+    setStep(current => Math.min(current + 1, lastStep))
+    setCollapse(null)
+    setShotRun(null)
+  }
+
+  /**
+   * Measure qubit A only, then report what B's distribution became. This is the
+   * lesson's whole claim, run for real: B's probabilities before the click are
+   * 50/50, and after it they are certain, without any gate touching B.
+   */
+  function measureAOnly() {
+    const rotationColumn = prep.steps.length
+    const gates = [
+      ...circuitGates,
+      ...basisGates(basisA, basisB, rotationColumn),
+      { id: 'ma', type: 'MEASURE', targets: [0], controls: [], column: rotationColumn + 1 },
+    ]
+    const run = simulate({ numQubits: 2, gates })
+    const outcomeA = run.measurements[0].outcome
+
+    // B's marginal after A collapsed: sum the joint probabilities over A's bit.
+    let pB1 = 0
+    Object.entries(run.probs).forEach(([label, probability]) => {
+      // labelOf prints qubit 1 leftmost, qubit 0 rightmost.
+      if (label[0] === '1') pB1 += probability
+    })
+
+    setCollapse({ outcomeA, pB1, pB0: 1 - pB1 })
+    setShotRun(null)
+  }
+
+  function runShots(shots = 200) {
+    const counts = {}
+    for (let i = 0; i < shots; i += 1) {
+      const run = simulate({ numQubits: 2, gates: measurementGates })
+      const key = run.measurements.map(m => m.outcome).join('')
+      counts[key] = (counts[key] || 0) + 1
+    }
+    const probabilities = Object.fromEntries(
+      Object.entries(counts).map(([key, count]) => [key, count / shots]),
+    )
+    setShotRun({ counts, probabilities, shots })
+    setCollapse(null)
+  }
+
+  const agreementRate = shotRun
+    ? ((shotRun.counts['00'] || 0) + (shotRun.counts['11'] || 0)) / shotRun.shots
+    : null
+
+  const outcomeLabel = basis => (basis === 'X' ? '+ / −' : '0 / 1')
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Guided Bell-pair lab</p>
-        <h3 className="section-title">Build entanglement one gate at a time</h3>
-        <p className="section-subtitle">Watch information move from two separate qubits into one shared relationship.</p>
+        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Two-qubit lab</p>
+        <h3 className="section-title">Build a Bell pair and watch one measurement decide both qubits</h3>
+        <p className="section-subtitle">
+          Every number below comes from a real two-qubit statevector, not a script.
+        </p>
       </div>
 
+      <GuidedExperiments
+        experiments={lesson?.guided_experiments}
+        footnote="Run the separable preparation as your control whenever a result looks surprising."
+      />
+
+      {/* ── Choose preparation ── */}
+      <div className="soft-panel p-4">
+        <p className="section-eyebrow" style={{ marginBottom: 10 }}>1 · Choose what to prepare</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {PREPARATIONS.map(option => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => choosePrep(option.id)}
+              aria-pressed={prepId === option.id}
+              style={{
+                padding: '8px 13px', borderRadius: 10, cursor: 'pointer', fontWeight: 700, fontSize: 13,
+                border: `1px solid ${prepId === option.id ? 'var(--accent)' : 'var(--border)'}`,
+                background: prepId === option.id ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
+                color: prepId === option.id ? 'var(--accent-strong)' : 'var(--text-primary)',
+              }}
+            >{option.label}</button>
+          ))}
+        </div>
+        <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--text-muted)' }}>
+          The separable option is the control experiment: both qubits random, but not entangled.
+        </p>
+      </div>
+
+      {/* ── Step through the circuit ── */}
       <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 12 }}>2 · Apply the gates</p>
+
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 18 }}>
-          {STEPS.map((item, index) => (
-            <div key={item.title} style={{ flex: 1, textAlign: 'center', opacity: index <= step ? 1 : 0.38 }}>
-              <div style={{ width: 28, height: 28, borderRadius: 999, margin: '0 auto 6px', display: 'grid', placeItems: 'center', background: index <= step ? 'var(--accent)' : 'var(--surface-muted)', color: index <= step ? 'var(--text-inverse)' : 'var(--text-muted)', fontWeight: 800 }}>{index + 1}</div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)' }}>{item.title}</span>
+          {prep.steps.map((item, index) => (
+            <div key={index} style={{ flex: 1, textAlign: 'center', opacity: index <= step ? 1 : 0.35 }}>
+              <div style={{
+                width: 28, height: 28, borderRadius: 999, margin: '0 auto 6px', display: 'grid', placeItems: 'center',
+                background: index <= step ? 'var(--accent)' : 'var(--surface-muted)',
+                color: index <= step ? 'var(--text-inverse)' : 'var(--text-muted)',
+                fontWeight: 800, fontSize: 12, fontFamily: 'var(--font-mono)',
+              }}>{item.type || '0'}</div>
+              <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-secondary)' }}>
+                {index === 0 ? 'start' : `step ${index}`}
+              </span>
             </div>
           ))}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, minHeight: 100 }}>
-          <Qubit label="Qubit A" value={linked ? '?' : step === 1 ? '|+\\rangle' : '|0\\rangle'} linked={linked} />
-          <div style={{ color: linked ? 'var(--accent)' : 'var(--border)', transition: 'color .25s' }}><Link2 size={linked ? 40 : 28} /></div>
-          <Qubit label="Qubit B" value={linked ? '?' : '|0\\rangle'} linked={linked} />
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20, minHeight: 110 }}>
+          <QubitDisk label="Qubit A" blochLength={lengthA} outcome={collapse ? collapse.outcomeA : null} linked={isEntangled} />
+          <div style={{ color: isEntangled ? 'var(--accent)' : 'var(--border)', transition: 'color .25s' }}>
+            {isEntangled ? <Link2 size={38} /> : <Unlink size={26} />}
+          </div>
+          <QubitDisk
+            label="Qubit B"
+            blochLength={lengthB}
+            outcome={collapse ? (collapse.pB1 > 0.999 ? 1 : collapse.pB0 > 0.999 ? 0 : null) : null}
+            linked={isEntangled}
+          />
         </div>
 
         <div style={{ marginTop: 16, padding: 14, borderRadius: 12, background: 'var(--surface-soft)', textAlign: 'center' }}>
-          <MathText value={STEPS[step].state} block />
-          <p style={{ margin: '7px 0 0', color: 'var(--text-secondary)', fontSize: 13 }}>{STEPS[step].note}</p>
+          <ProbabilityChart probabilities={prepared.probs} shots={100} />
+          <p style={{ margin: '10px 0 0', color: 'var(--text-secondary)', fontSize: 13 }}>{prep.steps[step].caption}</p>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
-          {step < 2 && <button type="button" className="btn-primary" onClick={advance}><Play size={14} /> Apply {step === 0 ? 'H to A' : 'CNOT A → B'}</button>}
+          {step < lastStep && (
+            <button type="button" className="btn-primary" onClick={advance}>
+              <Play size={14} /> Apply {prep.steps[step + 1].type}
+            </button>
+          )}
           <button type="button" className="btn-secondary" onClick={reset}><RotateCcw size={14} /> Reset</button>
         </div>
+
+        {isComplete && (
+          <p style={{
+            margin: '14px 0 0', padding: '10px 14px', borderRadius: 10, fontSize: 13, lineHeight: 1.65,
+            background: 'rgba(var(--accent-rgb),0.06)', border: '1px solid rgba(var(--accent-rgb),0.18)',
+            color: 'var(--text-secondary)',
+          }}>
+            <strong style={{ color: 'var(--accent-strong)' }}>
+              {prep.entangled ? 'Entangled.' : 'Separable.'}
+            </strong>{' '}
+            {prep.entangled
+              ? `Each qubit's Bloch vector has collapsed to length ${lengthA.toFixed(2)} — it sits at the dead centre of the sphere, which is why an entangled qubit cannot be drawn as a point on the surface. The state exists, but only for the pair.`
+              : `Both Bloch vectors still have length ${lengthA.toFixed(2)}, so each qubit keeps a perfectly good state of its own. Random is not the same thing as entangled.`}
+          </p>
+        )}
       </div>
 
-      {linked && (
+      {/* ── Measure ── */}
+      {isComplete && (
         <div className="soft-panel p-4 md:p-5">
-          <p className="section-eyebrow" style={{ marginBottom: 6 }}>Predict, then test</p>
-          <h3 style={{ margin: 0, fontSize: 17 }}>What outcomes can this Bell pair produce?</h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '14px 0' }}>
-            {['00 or 11', '01 or 10', 'Any pair'].map(choice => (
-              <button key={choice} type="button" onClick={() => setPrediction(choice)} style={{ padding: '8px 12px', borderRadius: 10, cursor: 'pointer', border: `1px solid ${prediction === choice ? 'var(--accent)' : 'var(--border)'}`, background: prediction === choice ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)', color: 'var(--text-primary)' }}>{choice}</button>
+          <p className="section-eyebrow" style={{ marginBottom: 10 }}>3 · Measure</p>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginBottom: 16 }}>
+            {[
+              { label: 'Qubit A basis', value: basisA, set: setBasisA },
+              { label: 'Qubit B basis', value: basisB, set: setBasisB },
+            ].map(control => (
+              <div key={control.label}>
+                <p style={{ margin: '0 0 6px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+                  {control.label}
+                </p>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {BASES.map(basis => (
+                    <button
+                      key={basis}
+                      type="button"
+                      onClick={() => { control.set(basis); setCollapse(null); setShotRun(null) }}
+                      aria-pressed={control.value === basis}
+                      style={{
+                        padding: '6px 14px', borderRadius: 8, cursor: 'pointer',
+                        fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 13,
+                        border: `1px solid ${control.value === basis ? 'var(--accent)' : 'var(--border)'}`,
+                        background: control.value === basis ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
+                        color: control.value === basis ? 'var(--accent-strong)' : 'var(--text-secondary)',
+                      }}
+                    >{basis}</button>
+                  ))}
+                </div>
+                <p style={{ margin: '5px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+                  outcomes {outcomeLabel(control.value)}
+                </p>
+              </div>
             ))}
           </div>
-          {prediction && <p style={{ color: prediction === '00 or 11' ? 'var(--success)' : 'var(--danger)', fontWeight: 700, fontSize: 13 }}>{prediction === '00 or 11' ? 'Correct—the individual result is random, but the pair always matches.' : 'Not quite. In this Bell state the two results must match.'}</p>}
-          <button type="button" className="btn-primary" onClick={() => measure(100)} disabled={!prediction}>Measure 100 pairs</button>
-          {counts && <div style={{ marginTop: 16 }}><ProbabilityChart probabilities={probabilities} counts={counts} shots={100} /><p style={{ margin: '10px 0 0', color: 'var(--text-secondary)', fontSize: 13 }}>Notice what never appears: 01 and 10. Random outcomes can still have perfect correlation.</p></div>}
+
+          {/* Predict, then test */}
+          <div style={{ marginBottom: 14 }}>
+            <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
+              Predict: which joint outcomes can this state produce?
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {['Only matching pairs', 'Only opposite pairs', 'All four equally'].map(choice => (
+                <button
+                  key={choice}
+                  type="button"
+                  onClick={() => setPrediction(choice)}
+                  style={{
+                    padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                    border: `1px solid ${prediction === choice ? 'var(--accent)' : 'var(--border)'}`,
+                    background: prediction === choice ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
+                    color: 'var(--text-primary)',
+                  }}
+                >{choice}</button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <button type="button" className="btn-primary" onClick={measureAOnly}>
+              <Play size={14} /> Measure qubit A only
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => runShots(200)}>
+              Measure both, 200 pairs
+            </button>
+          </div>
+
+          {/* Single-qubit collapse result */}
+          {collapse && (
+            <div style={{
+              marginTop: 16, padding: '14px 16px', borderRadius: 12,
+              background: 'var(--surface-soft)', border: '1px solid var(--accent)',
+            }}>
+              <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 800, color: 'var(--accent-strong)' }}>
+                A returned {collapse.outcomeA}. Nothing was done to B.
+              </p>
+              <p className="font-mono" style={{ margin: 0, fontSize: 14, color: 'var(--text-primary)' }}>
+                B is now P(0) = {(collapse.pB0 * 100).toFixed(0)}% · P(1) = {(collapse.pB1 * 100).toFixed(0)}%
+              </p>
+              <p style={{ margin: '8px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
+                {collapse.pB0 > 0.999 || collapse.pB1 > 0.999
+                  ? 'B was a 50/50 coin a moment ago and is now certain — the correlation was already in the shared state, waiting. No signal travelled: you cannot steer which value A returns, so B’s owner sees nothing but noise until the two of you compare notes.'
+                  : 'B is still a 50/50 coin. Measuring A told you nothing about B, because this state was never entangled.'}
+              </p>
+            </div>
+          )}
+
+          {/* Joint statistics */}
+          {shotRun && (
+            <div style={{ marginTop: 16 }}>
+              <ProbabilityChart probabilities={shotRun.probabilities} counts={shotRun.counts} shots={shotRun.shots} />
+              <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+                <strong style={{ color: 'var(--text-primary)' }}>
+                  Agreement rate {(agreementRate * 100).toFixed(1)}%.
+                </strong>{' '}
+                {prep.id === 'phi_plus' && basisA === basisB
+                  ? 'The two results match every single time, in whichever basis you both pick — and they match in the X-basis too, which no pre-agreed classical list of answers can reproduce. Individually each column is still perfectly random.'
+                  : prep.id === 'phi_plus'
+                    ? 'With A and B read in different bases the perfect correlation is gone: mismatched questions give roughly 50/50. Correlation lives in the pair *and* the choice of basis.'
+                    : prep.id === 'psi_plus'
+                      ? 'The results disagree every time. Perfect anti-correlation is just as non-classical as perfect agreement.'
+                      : 'All four outcomes appear at roughly 25%. Two independently random qubits produce no correlation at all — this is the control case.'}
+              </p>
+              {prediction && (
+                <p style={{ margin: '10px 0 0', fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>
+                  You predicted &ldquo;{prediction}&rdquo;. The data above is the verdict.
+                </p>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -20,13 +20,24 @@ import NotebookCircuitView from './NotebookCircuitView.jsx'
 import { CODEGEN } from '../../lib/quantum/codegen.js'
 import { maxColumn } from '../../lib/quantum/circuitModel.js'
 
+// Stored circuit JSON can be malformed (hand-edited note, a bad import, an older
+// schema). Never let that throw during render — it would blank the whole note.
+function safePortableToCircuit(data) {
+  try {
+    return data ? portableToCircuit(data) : null
+  } catch {
+    return null
+  }
+}
+
 export default function CircuitBlock({ block, onChange, onCreateCode }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [error, setError] = useState('')
   const fileRef = useRef(null)
 
-  const circuit = block.data ? portableToCircuit(block.data) : null
+  const circuit = safePortableToCircuit(block.data)
+  const unreadable = Boolean(block.data) && !circuit
   const projects = listProjects()
 
   function importModel(model, source, name) {
@@ -65,7 +76,7 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
   }
 
   function openInComposer() {
-    if (!block.data) {
+    if (!circuit) {
       navigate('/sandbox')
       return
     }
@@ -140,7 +151,8 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
           </button>
         )}
 
-        {circuit && (
+        {/* Keyed off `data`, not `circuit`, so an unreadable circuit can still be cleared. */}
+        {block.data && (
           <button className="nb-code-icon-btn" onClick={() => onChange({ data: null, name: '' })} title="Clear circuit" aria-label="Clear circuit">
             <Trash2 size={13} />
           </button>
@@ -150,6 +162,12 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
       </div>
 
       {error && <p className="nb-circuit-error">{error}</p>}
+
+      {unreadable && (
+        <p className="nb-circuit-error">
+          This circuit&apos;s saved data couldn&apos;t be read. Import it again, or clear the block to start over.
+        </p>
+      )}
 
       {circuit ? (
         <>

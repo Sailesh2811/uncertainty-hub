@@ -2,7 +2,7 @@
 // A circuit is plain data ({ numQubits, gates, inits }); we store a compact,
 // id-free "portable" form and regenerate ids on load.
 
-import { newId } from './circuitModel.js'
+import { newId, MIN_QUBITS, MAX_QUBITS } from './circuitModel.js'
 import { GATE_DEFS, INIT_ORDER } from './gates.js'
 
 const STORE_KEY = 'qcb.sandbox.projects'
@@ -16,7 +16,7 @@ function toPortable(circuit) {
 }
 
 function fromPortable(p) {
-  const numQubits = Math.max(1, Math.min(8, p.n | 0))
+  const numQubits = Math.max(MIN_QUBITS, Math.min(MAX_QUBITS, p.n | 0))
   const inits = Array.from({ length: numQubits }, (_, i) => p.i?.[i] || INIT_ORDER[0])
   const gates = (p.g || [])
     .filter(g => GATE_DEFS[g.t] && Array.isArray(g.tg))

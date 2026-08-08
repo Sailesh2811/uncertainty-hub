@@ -4,7 +4,6 @@ import BlochSphere from '../BlochSphere.jsx'
 import ProbabilityGraph from './ProbabilityGraph.jsx'
 import QSphere from './QSphere.jsx'
 import StatevectorPanel from './StatevectorPanel.jsx'
-import CodePanel from './CodePanel.jsx'
 
 function blochInfo(v) {
   const length = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z)
@@ -91,15 +90,18 @@ function BlochNavigator({ circuit, reducedStates }) {
   )
 }
 
-// Renders as two sibling sections so the studio's section counter numbers them
-// alongside the composer rather than restarting inside a wrapper.
-export default function VizDock({ circuit, sim, onExport }) {
+// A sticky rail beside the composer on wide screens (see .cs-viz-rail), so the
+// result of an edit is visible without scrolling away from the canvas.
+export default function VizDock({ circuit, sim }) {
   const isMulti = circuit.numQubits > 1
   const hasData = sim && Object.keys(sim.probs || {}).length > 0
 
-  // Default visualization depends on register size; user choice overrides.
+  // Probabilities is the landing view for every register size. It used to be
+  // the Q-sphere for anything multi-qubit, which meant the first thing a
+  // learner saw after building a Bell pair was an abstract 3D dot cloud rather
+  // than the two 50% bars that actually answer "what did I just build".
   const [pref, setPref] = useState(null)
-  const tab = pref || (isMulti ? 'qsphere' : 'bloch')
+  const tab = pref || 'probs'
 
   const TABS = [
     { key: 'probs', label: 'Probabilities', icon: BarChart3 },
@@ -116,14 +118,13 @@ export default function VizDock({ circuit, sim, onExport }) {
   }[tab]
 
   return (
-    <>
-      <section className="cs-panel">
-        <div className="cs-panel-head">
-          <div className="cs-panel-heading">
-            <h2 className="cs-panel-title">State Analysis</h2>
-            <p className="cs-panel-sub">{subtitle}</p>
-          </div>
+    <section className="cs-panel cs-viz-rail cs-numbered-panel">
+      <div className="cs-panel-head">
+        <div className="cs-panel-heading">
+          <h2 className="cs-panel-title">State Analysis</h2>
+          <p className="cs-panel-sub">{subtitle}</p>
         </div>
+      </div>
 
         <div className="cs-toolbar">
           <div className="cs-tabs">
@@ -143,8 +144,11 @@ export default function VizDock({ circuit, sim, onExport }) {
         </div>
 
         <div className="cs-viz-body">
+          {/* min-w-0: a flex/grid child defaults to min-width:auto, so the
+              chart's intrinsic width pushed the whole analysis rail wider than
+              its column instead of scrolling inside its own box. */}
           {tab === 'probs' && (
-            <div className="flex items-center justify-center">
+            <div style={{ minWidth: 0 }}>
               <ProbabilityGraph probs={sim?.probs || {}} amplitudes={sim?.amplitudes || {}} numQubits={circuit.numQubits} />
             </div>
           )}
@@ -175,18 +179,6 @@ export default function VizDock({ circuit, sim, onExport }) {
             )
           )}
         </div>
-      </section>
-
-      <section className="cs-panel">
-        <div className="cs-panel-head">
-          <div className="cs-panel-heading">
-            <h2 className="cs-panel-title">Export</h2>
-            <p className="cs-panel-sub">This exact circuit, transcribed into a working SDK program.</p>
-          </div>
-        </div>
-
-        <CodePanel circuit={circuit} onExport={onExport} />
-      </section>
-    </>
+    </section>
   )
 }

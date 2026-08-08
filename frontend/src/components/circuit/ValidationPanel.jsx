@@ -10,13 +10,27 @@ export default function ValidationPanel({ circuit, sim }) {
   const issues = validateCircuit(circuit, sim)
   const onlyInfo = issues.every(i => i.level === 'info')
 
+  // Nothing wrong with the circuit: lead with the all-clear, then any notes.
+  // (Previously only the first info note survived, so a circuit with two
+  // remarks silently dropped one.)
   if (issues.length === 0 || onlyInfo) {
+    // An empty circuit isn't "well formed", it's just empty — claiming both at
+    // once reads as the panel not knowing what it's looking at.
+    const empty = circuit.gates.length === 0
     return (
       <div className="cs-notes">
-        <div className="cs-note is-ok">
-          <CheckCircle2 size={14} />
-          <span>{issues.length === 0 ? 'Circuit is well formed.' : issues[0].message}</span>
-        </div>
+        {!empty && (
+          <div className="cs-note is-ok">
+            <CheckCircle2 size={14} />
+            <span>Circuit is well formed.</span>
+          </div>
+        )}
+        {issues.map((issue, i) => (
+          <div key={i} className="cs-note is-info">
+            <Info size={14} />
+            <span>{issue.message}</span>
+          </div>
+        ))}
       </div>
     )
   }

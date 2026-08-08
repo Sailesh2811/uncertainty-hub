@@ -1818,11 +1818,76 @@ body {
 
 .lesson-layout,
 .lesson-sections,
+/* ── Interactive lab primitives ───────────────────────────────────────────
+   The labs sit in a rail the reader can drag between 32% and 68% of the row,
+   so on a 1512px screen the lab can be under 350px wide while the *viewport*
+   is still "desktop". Every responsive rule in here therefore keys off the
+   container, never off `@media`. `.lesson-split-right` is the container; it
+   exists at every breakpoint, so these work on mobile too. */
+
+.lesson-split-right {
+  container-type: inline-size;
+  container-name: lab;
+}
+
+/* Two columns when the rail is wide, one when it is not. The floor is set by
+   what the content actually needs, so cards never get squeezed narrower than
+   their own text.
+
+   `auto-fit` + `minmax` does the responsiveness on its own: the column count
+   falls out of the space that actually exists, with no breakpoint to pick and
+   nothing keyed to the window. `min(100%, …)` keeps a single card from
+   overflowing a container narrower than the floor. */
+.lab-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.lab-grid[data-min="narrow"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+}
+
+/* `.section-grid` is used in 19 places across the labs and had no CSS anywhere
+   in the project, so every one of those "grids" was rendering as a plain block
+   and stacking its cards vertically. `data-columns` is treated as a hint for
+   the column floor rather than a fixed count — inside a rail the reader can
+   drag, a hard `repeat(3, 1fr)` is the wrong answer more often than not. */
+.section-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.section-grid[data-columns="2"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.section-grid[data-columns="3"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
+}
+
+.section-grid[data-columns="4"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+}
+
+/* Circuit diagrams and gate timelines cannot usefully reflow — a circuit read
+   top-to-bottom is not a circuit. They scroll sideways inside their own box
+   instead, so the page itself never scrolls horizontally. */
+.lab-strip {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 4px;
+}
+
 .measurement-before-after {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
-@media (max-width: 640px) {
+/* Was a `@media (max-width: 640px)` rule, which measures the window. Dragging
+   the rail narrow on a wide screen left this at three columns and the bars
+   overflowed their panel. */
+@container lab (max-width: 620px) {
   .measurement-before-after {
     grid-template-columns: 1fr;
   }
@@ -6934,13 +6999,22 @@ h6,
   --cs-radius: 4px;
   --cs-gutter: 2.4rem;
   --cs-accent: var(--accent-strong);
+
+  /* The studio sits inside the app shell, whose sidebar can be open or closed.
+     Viewport media queries therefore lie about how much room the studio
+     actually has — at 1512px viewport with the sidebar open the studio only
+     gets ~1260px, and a viewport-keyed 3-column rule crushed the composer to
+     549px (narrower than the canvas needs) while the analysis rail overlapped
+     the export panel. Every breakpoint below is keyed off THIS box instead. */
+  container-type: inline-size;
+  container-name: cs;
 }
 
 /* ── Masthead ── */
 .cs-head {
-  max-width: 62rem;
-  padding-bottom: 20px;
-  margin-bottom: 26px;
+  max-width: 72rem;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
   border-bottom: 1px solid var(--cs-hair-strong);
 }
 
@@ -6969,7 +7043,7 @@ h6,
 
 .cs-summary {
   margin: 10px 0 0;
-  max-width: var(--measure);
+  max-width: 68rem;
   font-family: var(--font-serif);
   font-size: var(--text-read);
   line-height: var(--leading-read);
@@ -6985,7 +7059,7 @@ h6,
   border: 1px solid var(--cs-hair-strong);
   border-radius: var(--cs-radius);
   background: var(--bg-secondary);
-  margin-bottom: 26px;
+  margin-bottom: 20px;
   overflow: hidden;
 }
 
@@ -7038,48 +7112,90 @@ h6,
   color: var(--cs-accent);
 }
 
-@media (max-width: 900px) {
+@container cs (max-width: 900px) {
   .cs-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-metric:nth-child(odd) { border-left: none; }
   .cs-metric:nth-child(n + 3) { border-top: 1px solid var(--cs-hair); }
 }
 
-/* ── Working layout: palette rail + composer column ── */
+/* ── Working layout: palette | composer | state analysis, with export under
+      the composer. Named grid areas (not DOM order) so the visual arrangement
+      can differ by breakpoint without reshuffling markup.
+      Narrow (< 800px of studio width): one column, everything stacked. ── */
 .cs-layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 26px;
-  align-items: start;
-}
-
-.cs-layout.is-collapsed {
   grid-template-columns: minmax(0, 1fr);
-}
-
-/* The palette follows you down the page — the analysis sections below the
-   composer are long, and having to scroll back up to fetch a gate is the
-   single most tedious thing about building a circuit here. */
-.cs-rail {
-  position: sticky;
-  top: 12px;
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-}
-
-@media (max-width: 1179px) {
-  .cs-rail { position: static; max-height: none; }
-}
-
-.cs-column {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
+  grid-template-areas:
+    "palette"
+    "composer"
+    "viz"
+    "export";
+  gap: 20px;
+  align-items: start;
   counter-reset: cs-section;
 }
 
-@media (max-width: 1179px) {
-  .cs-layout { grid-template-columns: minmax(0, 1fr); }
+.cs-layout.is-collapsed {
+  grid-template-areas:
+    "composer"
+    "viz"
+    "export";
+}
+
+.cs-rail { grid-area: palette; }
+.cs-composer-col { grid-area: composer; min-width: 0; }
+.cs-viz-rail { grid-area: viz; min-width: 0; }
+.cs-export-row { grid-area: export; min-width: 0; }
+
+/* ≥800px of studio width: the palette becomes a left rail that follows you
+   down the page — the analysis sections below the composer are long, and
+   having to scroll back up to fetch a gate is the single most tedious thing
+   about building a circuit here. It spans every row, so the dead space beside
+   a short circuit belongs to the rail rather than to nothing. */
+@container cs (min-width: 800px) {
+  .cs-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-areas:
+      "palette composer"
+      "palette viz"
+      "palette export";
+  }
+  .cs-layout.is-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-rail {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
+}
+
+/* ≥1160px of studio width: room for a true third column — state analysis sits
+   beside the canvas and stays in view while you build, instead of forcing a
+   scroll down and back up to see what an edit did.
+   Analysis spans BOTH rows so export slots underneath the composer only. The
+   previous "export spans composer+viz" arrangement put a full-width panel
+   under a sticky rail, and the rail scrolled straight over the top of it. */
+@container cs (min-width: 1160px) {
+  .cs-layout {
+    grid-template-columns: 260px minmax(0, 1fr) 348px;
+    grid-template-areas:
+      "palette composer viz"
+      "palette export   viz";
+  }
+  .cs-layout.is-collapsed {
+    grid-template-columns: minmax(0, 1fr) 348px;
+    grid-template-areas:
+      "composer viz"
+      "export   viz";
+  }
+  .cs-viz-rail {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
 }
 
 /* ── Panel: one species for every section of the studio ── */
@@ -7106,12 +7222,15 @@ h6,
   flex: 1 1 140px;
 }
 
-/* Section index, hung in the gutter like a numbered clause. */
-.cs-column > .cs-panel {
+/* Section index, hung in the gutter like a numbered clause. Keyed off a class
+   rather than DOM nesting (cs-layout counter-reset below) so numbering stays
+   in build order (Composer → State Analysis → Export) regardless of which
+   grid area each section lands in at a given breakpoint. */
+.cs-numbered-panel {
   counter-increment: cs-section;
 }
 
-.cs-column > .cs-panel .cs-panel-title::before {
+.cs-numbered-panel .cs-panel-title::before {
   content: counter(cs-section, decimal-leading-zero) " ";
   color: var(--cs-accent);
   font-weight: 600;
@@ -7355,10 +7474,16 @@ h6,
   background: var(--cs-hair);
 }
 
+/* Fixed-size tiles (not 1fr) so every gate is the same size regardless of how
+   many tiles its group has — 1fr previously stretched a 2-tile row (Phase
+   Gates) to fill the same width as a 5-tile row (Controlled Gates), making S
+   and T balloon to 3x the size of H/X/Y/Z. auto-fill just adds as many
+   fixed-width columns as fit, wrapping a group's overflow to its own next
+   row without inflating anything. */
 .cs-palette-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, 40px);
+  gap: 5px;
 }
 
 /* A gate tile: the symbol, squared, in the colour of its operation class.
@@ -7369,12 +7494,13 @@ h6,
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 40px;
   aspect-ratio: 1;
   border: 1px solid color-mix(in srgb, var(--_g) 40%, transparent);
   border-radius: var(--cs-radius);
   background: color-mix(in srgb, var(--_g) 9%, transparent);
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--_g);
@@ -7401,6 +7527,40 @@ h6,
   font-size: 0.62rem;
   letter-spacing: 0.02em;
   opacity: 0.75;
+}
+
+/* Shortcut legend at the foot of the palette rail. */
+.cs-keys {
+  margin: 20px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--cs-hair);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cs-keys > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cs-keys dt {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.cs-keys dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--font-serif);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-muted);
 }
 
 /* Hover card — a catalogue entry: name, operator, one line of prose. */
@@ -7489,8 +7649,15 @@ h6,
 /* ── Canvas ── */
 .cs-canvas-scroll {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
   background: var(--surface-canvas);
   border-bottom: 1px solid var(--cs-hair);
+}
+
+.cs-canvas-stage {
+  width: max(100%, var(--cs-canvas-min));
+  min-width: var(--cs-canvas-min);
 }
 
 .cs-wire-label {
@@ -7529,6 +7696,32 @@ h6,
   user-select: none;
 }
 
+/* Past the last gate: free space to drop into, not a step of the circuit. */
+.cs-step-label.is-empty { opacity: 0.35; }
+
+/* Dismiss control on a transient notice. */
+.cs-note-dismiss {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.cs-note-dismiss:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
 /* A placed gate. Same construction as the palette tile so the thing you
    dragged is the thing you see on the wire. */
 .cs-node {
@@ -7555,6 +7748,15 @@ h6,
 .cs-dot.is-selected,
 .cs-crosshair.is-selected {
   box-shadow: 0 0 0 1px var(--surface-canvas), 0 0 0 2.5px var(--text-primary);
+}
+
+/* Keyboard focus (Tab, then arrows to move / Enter to select / Delete to
+   remove) needs its own visible ring — these nodes have no native outline. */
+.cs-node:focus-visible,
+.cs-dot:focus-visible,
+.cs-crosshair:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
 }
 
 .cs-dot {
@@ -7809,8 +8011,8 @@ h6,
 /* Grows to its figure rather than capping and scrolling: a Bloch sphere with
    its components clipped off the bottom is worse than a taller page. */
 .cs-viz-body {
-  min-height: 20rem;
-  padding: 16px;
+  min-height: 16rem;
+  padding: 14px;
 }
 
 .cs-figure {
@@ -7956,7 +8158,7 @@ h6,
 
 @media (max-width: 1179px) {
   .sandbox-page { padding-left: 20px; padding-right: 20px; }
-  .cs-layout, .cs-column { gap: 20px; }
+  .cs-layout { gap: 20px; }
 }
 
 /* Custom full-screen override for project workspaces to remove padding and scrollbar */
@@ -11306,6 +11508,47 @@ h6,
   height: 30px;
 }
 
+/* The card is an <article> now, with a stretched link over the title doing the
+   "open" job. The action buttons sit above that overlay so they stay clickable
+   — and, unlike the old nested <button>s, are reachable by keyboard. */
+.nb-card { position: relative; }
+.nb-card-actions {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  gap: 6px;
+  /* The folder label is hidden for unfiled notes, so don't rely on the head's
+     space-between to keep these on the right. */
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+.nb-card:hover .nb-card-actions,
+.nb-card:focus-within .nb-card-actions { opacity: 1; }
+/* Touch devices never hover, so reveal-on-hover would hide these permanently. */
+@media (hover: none) {
+  .nb-card-actions { opacity: 1; }
+}
+
+.nb-card-open { color: inherit; text-decoration: none; }
+.nb-card-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+}
+.nb-card:has(.nb-card-open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nb-card-open:focus-visible { outline: none; }
+
+.nb-card-icon-danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .nb-card-duplicate {
   padding: 5px 8px;
 }
@@ -11374,6 +11617,23 @@ h6,
 .nb-wiki-link:hover {
   color: var(--cta);
   border-bottom-color: var(--cta);
+}
+
+/* A link whose target note doesn't exist (yet) — muted so a dead link reads as
+   dead instead of looking identical to a working one. */
+.nb-wiki-link.is-unresolved {
+  color: var(--text-muted);
+  border-bottom-color: currentColor;
+  opacity: 0.85;
+}
+
+.nb-md-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
 }
 
 .nb-md-callout {
@@ -14776,7 +15036,10 @@ circle.pulse-grape-line { fill: var(--success); stroke: var(--bg-card); }
 .nb-outline {
   position: fixed;
   top: 132px;
-  left: 24px;
+  /* The note page keeps the app sidebar (--sidebar-width, set on the shell), so
+     pinning the rail to the viewport's left edge parked it on top of the nav.
+     Sit just inside the content column instead. */
+  left: calc(var(--sidebar-width, 280px) + 20px);
   width: 214px;
   max-height: 68vh;
   display: flex;
@@ -14817,7 +15080,21 @@ circle.pulse-grape-line { fill: var(--success); stroke: var(--bg-card); }
 .nb-outline-item:hover { background: var(--bg-card); color: var(--text-primary); border-left-color: var(--accent); }
 .nb-outline-l2 { padding-left: 18px; font-size: 12px; }
 .nb-outline-l3 { padding-left: 28px; font-size: 11.5px; color: var(--text-muted); }
-@media (max-width: 1360px) {
+/* Below the width where a rail fits beside the text, the outline becomes an
+   explicit overlay instead of vanishing. It used to hide itself *and* its toggle
+   at 1360px, which took the feature away from every 1280px laptop with no
+   fallback and no way to ask for it back. */
+@media (max-width: 1279px) {
+  .nb-outline {
+    left: 16px;
+    z-index: 60;
+    box-shadow: var(--shadow-lg, 0 18px 44px rgba(0, 0, 0, 0.28));
+    background: var(--bg-card, var(--surface-soft));
+  }
+}
+
+/* Phones: a floating panel would cover the note, so keep it out of the way. */
+@media (max-width: 720px) {
   .nb-outline { display: none; }
   .nb-outline-toggle { display: none; }
 }
@@ -14915,6 +15192,19 @@ circle.pulse-grape-line { fill: var(--success); stroke: var(--bg-card); }
   cursor: pointer; padding: 0; line-height: 0; margin-top: 1px;
 }
 .nb-toast-close:hover { color: var(--text-primary); }
+/* Inline action (e.g. "Undo" on a delete) — the primary thing in the toast. */
+.nb-toast-action {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-soft);
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 700;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.nb-toast-action:hover { border-color: var(--accent); background: var(--bg-card); }
 .nb-toast-success { border-color: rgba(var(--success-rgb), 0.5); }
 .nb-toast-success .nb-toast-icon { color: var(--success); }
 .nb-toast-error { border-color: rgba(var(--danger-rgb), 0.5); }
@@ -14988,6 +15278,12 @@ circle.pulse-grape-line { fill: var(--success); stroke: var(--bg-card); }
   color: var(--text-secondary); font-size: 13px;
 }
 .nb-storage-warn > svg { flex: 0 0 auto; color: var(--warning); }
+/* Same shape as the storage warning, but informational rather than urgent. */
+.nb-local-only {
+  border-color: var(--border);
+  background: var(--surface-soft);
+}
+.nb-local-only > svg { color: var(--text-muted); }
 .nb-storage-warn-action {
   border: 0; background: transparent; padding: 0 0 0 4px;
   color: var(--accent-strong); font: inherit; font-weight: 650; cursor: pointer; text-decoration: underline;

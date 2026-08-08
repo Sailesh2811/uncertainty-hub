@@ -7,7 +7,7 @@
 
 import { Node, mergeAttributes } from '@tiptap/core'
 
-export const CALLOUT_TYPES = ['note', 'tip', 'warning', 'info', 'question', 'example', 'formula']
+export { CALLOUT_TYPES } from '../../../lib/notebook/noteUtils.js'
 
 export const Callout = Node.create({
   name: 'callout',

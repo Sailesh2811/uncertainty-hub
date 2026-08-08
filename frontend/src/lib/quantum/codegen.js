@@ -19,6 +19,10 @@ const fmtAngle = (v) => {
   return `${rounded} * pi`
 }
 
+// A bare fraction of pi (for APIs that take "turns" rather than radians, e.g.
+// cirq's *PowGate `exponent`).
+const fmtTurns = (v) => Math.round((v / Math.PI) * 1000) / 1000
+
 // Init-state prep lines (only for non-|0> qubits) so exported code matches viz.
 function initPrep(circuit, emit) {
   const lines = []
@@ -62,9 +66,11 @@ export function generateQiskit(circuit) {
       case 'CX': lines.push(`qc.cx(${cs[0]}, ${t[0]})`); break
       case 'CY': lines.push(`qc.cy(${cs[0]}, ${t[0]})`); break
       case 'CZ': lines.push(`qc.cz(${cs[0]}, ${t[0]})`); break
+      case 'CP': lines.push(`qc.cp(${fmtAngle(a)}, ${cs[0]}, ${t[0]})`); break
       case 'CCX': lines.push(`qc.ccx(${cs[0]}, ${cs[1]}, ${t[0]})`); break
       case 'SWAP': lines.push(`qc.swap(${t[0]}, ${t[1]})`); break
       case 'MEASURE': lines.push(`qc.measure(${t[0]}, ${t[0]})`); break
+      case 'BARRIER': lines.push(`qc.barrier(${t[0]})`); break
       default: break
     }
   }
@@ -107,6 +113,7 @@ export function generateCirq(circuit) {
       case 'CX': lines.push(`cirq.CNOT(q[${cs[0]}], q[${t[0]}])`); break
       case 'CY': lines.push(`cirq.Y(q[${t[0]}]).controlled_by(q[${cs[0]}])`); break
       case 'CZ': lines.push(`cirq.CZ(q[${cs[0]}], q[${t[0]}])`); break
+      case 'CP': lines.push(`cirq.CZPowGate(exponent=${fmtTurns(a)})(q[${cs[0]}], q[${t[0]}])`); break
       case 'CCX': lines.push(`cirq.CCNOT(q[${cs[0]}], q[${cs[1]}], q[${t[0]}])`); break
       case 'SWAP': lines.push(`cirq.SWAP(q[${t[0]}], q[${t[1]}])`); break
       case 'MEASURE': lines.push(`cirq.measure(q[${t[0]}], key='m${t[0]}')`); break
@@ -154,6 +161,7 @@ export function generatePennyLane(circuit) {
       case 'CX': lines.push(`qml.CNOT(wires=[${cs[0]}, ${t[0]}])`); break
       case 'CY': lines.push(`qml.CY(wires=[${cs[0]}, ${t[0]}])`); break
       case 'CZ': lines.push(`qml.CZ(wires=[${cs[0]}, ${t[0]}])`); break
+      case 'CP': lines.push(`qml.ControlledPhaseShift(${fmtAngle(a)}, wires=[${cs[0]}, ${t[0]}])`); break
       case 'CCX': lines.push(`qml.Toffoli(wires=[${cs[0]}, ${cs[1]}, ${t[0]}])`); break
       case 'SWAP': lines.push(`qml.SWAP(wires=[${t[0]}, ${t[1]}])`); break
       case 'MEASURE': lines.push(`# measurement on wire ${t[0]}`); break
@@ -198,9 +206,11 @@ export function generateQASM(circuit) {
       case 'CX': lines.push(`cx q[${cs[0]}],q[${t[0]}];`); break
       case 'CY': lines.push(`cy q[${cs[0]}],q[${t[0]}];`); break
       case 'CZ': lines.push(`cz q[${cs[0]}],q[${t[0]}];`); break
+      case 'CP': lines.push(`cu1(${fmtAngle(a)}) q[${cs[0]}],q[${t[0]}];`); break
       case 'CCX': lines.push(`ccx q[${cs[0]}],q[${cs[1]}],q[${t[0]}];`); break
       case 'SWAP': lines.push(`swap q[${t[0]}],q[${t[1]}];`); break
       case 'MEASURE': lines.push(`measure q[${t[0]}] -> c[${t[0]}];`); break
+      case 'BARRIER': lines.push(`barrier q[${t[0]}];`); break
       default: break
     }
   }

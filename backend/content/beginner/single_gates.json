@@ -19,7 +19,7 @@
       "Unitarity is why every gate has an inverse — quantum circuits never destroy information",
       "Whether a gate changes measurement probabilities depends on the input state, not on the gate alone",
       "Gates generally do not commute: applying H then Z differs from Z then H",
-      "Geometrically, every single-qubit gate is a rotation of the Bloch sphere about some axis",
+      "Geometrically, every single-qubit gate acts like a rotation of the Bloch sphere, up to an unobservable global phase",
       "H and T together are universal for single-qubit operations"
     ],
 
@@ -38,7 +38,7 @@
       "unitarity": "U^{\\dagger}U = UU^{\\dagger} = I",
       "reversibility": "U^{-1} = U^{\\dagger}",
       "general_rotation": "R_{\\hat{n}}(\\theta) = \\cos(\\theta/2)\\,I - i\\sin(\\theta/2)\\,(\\hat{n}\\cdot\\vec{\\sigma})",
-      "explanation": "Applying a gate is a matrix–vector product and nothing more. The condition U†U = I (where U† is the conjugate transpose) is what makes the operation unitary, and it has two consequences worth holding onto. First, the length of the state vector is preserved, so a normalized state stays normalized and probabilities keep summing to 1. Second, the inverse of any gate is just its conjugate transpose, so every quantum operation can be undone. The general rotation formula shows that every single-qubit gate is a rotation by some angle θ about some axis n̂ on the Bloch sphere — the named gates below are simply the most useful special cases."
+      "explanation": "Applying a gate is a matrix–vector product and nothing more. The condition U†U = I (where U† is the conjugate transpose) is what makes the operation unitary, and it has two consequences worth holding onto. First, the length of the state vector is preserved, so a normalized state stays normalized and probabilities keep summing to 1. Second, the inverse of any gate is just its conjugate transpose, so every quantum operation can be undone. Up to an unobservable global phase, every single-qubit gate is a rotation by some angle θ about some axis n̂ on the Bloch sphere. The named gates below are simply the most useful special cases."
     },
 
     "intuition": {
@@ -48,7 +48,7 @@
     },
 
     "bloch_sphere_connection": {
-      "description": "Every single-qubit gate corresponds to rotating the Bloch sphere about some axis by some angle. Naming the axis and the angle tells you everything about what the gate does.",
+      "description": "Every single-qubit gate corresponds to rotating the Bloch sphere about some axis by some angle, ignoring any global phase that cannot be measured. Naming the axis and the angle tells you the observable effect of the gate.",
       "examples": [
         "X is a 180° rotation about the X-axis, swapping the north and south poles",
         "Y is a 180° rotation about the Y-axis",
@@ -104,7 +104,7 @@
         "intuition": "An X flip and a Z sign change performed together, up to a factor of i.",
         "bloch_effect": "180° rotation about the Y-axis",
         "example": "|ψ⟩ = |0⟩ → Y → i|1⟩",
-        "deep_note": "Y = iXZ, so it is not an independent idea so much as a convenient package. The leading factor of i on |0⟩ → i|1⟩ is a global phase when acting on a basis state, so it is unobservable there — but as part of a larger circuit it becomes a relative phase and does matter.",
+        "deep_note": "Y = iXZ, so it is not an independent idea so much as a convenient package. On a single basis state such as |0⟩, the factor i in |0⟩ → i|1⟩ is only a global phase, so it cannot be measured. On a superposition, Y changes the relative phases between components, and those relative phases can affect later interference.",
         "simulation": {
           "initial_state": "|0⟩",
           "operations": [{ "gate": "Y", "target": 0 }],
@@ -141,7 +141,7 @@
         "deep_note": "S² = Z, which is why S is often called the square root of Z. It leaves computational-basis probabilities untouched but shifts the relative phase, letting you reach points on the equator that H and Z alone cannot. Its inverse S† rotates the other way.",
         "simulation": {
           "initial_state": "(|0⟩ + |1⟩)/√2",
-          "operations": [{ "gate": "H", "target": 0 }, { "gate": "S", "target": 0 }],
+          "operations": [{ "gate": "S", "target": 0 }],
           "expected_result": "(|0⟩ + i|1⟩)/√2"
         }
       },
@@ -158,7 +158,7 @@
         "deep_note": "T is the gate that makes universal quantum computing possible: H and T together can approximate any single-qubit operation as closely as you like. It is also the expensive one — on error-corrected hardware, X, Z, H and S are comparatively cheap while every T gate costs significantly more, so circuit designers count T gates carefully.",
         "simulation": {
           "initial_state": "(|0⟩ + |1⟩)/√2",
-          "operations": [{ "gate": "H", "target": 0 }, { "gate": "T", "target": 0 }],
+          "operations": [{ "gate": "T", "target": 0 }],
           "expected_result": "(|0⟩ + e^{iπ/4}|1⟩)/√2"
         }
       },
@@ -371,13 +371,13 @@
   "simulation": {
     "initial_state": "|0⟩",
     "customizable": true,
-    "available_gates": ["X", "Y", "Z", "H", "S", "T"],
+    "available_gates": ["X", "Y", "Z", "H", "S", "T", "MEASURE"],
     "max_gates": 6,
     "operations": [
       { "gate": "H", "target": 0 },
       { "gate": "X", "target": 0 }
     ],
-    "expected_result": "(|0⟩ + |1⟩)/√2 (for the default circuit)",
+    "expected_result": "(|0⟩ + |1⟩)/√2 (for the default circuit — X leaves |+⟩ unchanged)",
     "try_this": [
       "Apply H then measure repeatedly, and watch the split approach 50/50",
       "Apply H, then Z, then H — confirm you land on |1⟩, proving HZH = X",
@@ -386,6 +386,64 @@
       "Compare H-then-X against X-then-H to see that order matters"
     ]
   },
+
+  "guided_experiments": [
+    {
+      "id": "gate_exp_1",
+      "title": "Every Gate Is Reversible",
+      "goal": "Undo a gate with itself and watch the state come back exactly.",
+      "steps": [
+        "Clear the timeline, then place a single H. The state reads (|0⟩ + |1⟩)/√2.",
+        "Place a second H. The state snaps back to |0⟩ with no residue.",
+        "Repeat with X twice, then Z twice, and confirm each is its own inverse.",
+        "Note that no gate anywhere in this palette can lose information."
+      ]
+    },
+    {
+      "id": "gate_exp_2",
+      "title": "Order Matters",
+      "goal": "Prove that gates do not commute.",
+      "steps": [
+        "Build H then X and read the amplitudes.",
+        "Drag the X in front of the H so the circuit reads X then H.",
+        "Compare the two results. On |0⟩ the first gives |+⟩ and the second gives |−⟩.",
+        "The measurement probabilities match, so check the sign of the |1⟩ amplitude to tell them apart."
+      ]
+    },
+    {
+      "id": "gate_exp_3",
+      "title": "Quarter Turns Add Up",
+      "goal": "Verify S² = Z and T⁴ = Z by construction.",
+      "steps": [
+        "Place H first so there is a phase for the gates to act on.",
+        "Add two S gates and note the resulting amplitudes.",
+        "Clear back to H, then add a single Z and compare — they agree.",
+        "Now try four T gates against one Z, and confirm 45° four times is 180°."
+      ]
+    },
+    {
+      "id": "gate_exp_4",
+      "title": "The Invisible Gate",
+      "goal": "Find a gate that changes the state without changing any probability.",
+      "steps": [
+        "Build H, then Z, then MEASURE, and run the shots.",
+        "Remove the Z and run again. The distributions are the same 50/50.",
+        "Now build H, Z, H and read the state: it is |1⟩, not |0⟩.",
+        "Explain how a gate that never moves a probability can still invert the final answer."
+      ]
+    },
+    {
+      "id": "gate_exp_5",
+      "title": "X Is Not Always a NOT",
+      "goal": "Break the habit of reading X as a classical bit flip.",
+      "steps": [
+        "Apply X to |0⟩ and confirm you land on |1⟩ — this is the classical intuition.",
+        "Now build H then X.",
+        "Read the amplitudes: they are identical to H alone. X left |+⟩ completely unchanged.",
+        "Conclude that X swaps amplitudes, and swapping two equal amplitudes does nothing."
+      ]
+    }
+  ],
 
   "quiz": [
     {

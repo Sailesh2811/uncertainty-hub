@@ -36,7 +36,7 @@ export default function TemplatesMenu({ onLoad }) {
                   key={t.id}
                   className="cs-menu-item"
                   style={{ display: 'block' }}
-                  onClick={() => { onLoad(t.make()); setOpen(false) }}
+                  onClick={() => { onLoad(t.make(), t.label); setOpen(false) }}
                 >
                   <span className="cs-menu-item-title">
                     {t.label}

@@ -31,9 +31,9 @@
       "explanation": "Alice's local operations map the shared EPR state onto one of the four orthogonal Bell states. Because these states are completely orthogonal, Bob can distinguish them with 100% accuracy using a joint Bell measurement."
     },
     "intuition": {
-      "locked_box": "Think of the EPR pair as a shared locked box. Alice's operation modifies the relative relationship of the two components. Bob can only see the modification by looking at both components together.",
-      "information_density": "Entanglement acts as a pre-existing communication channel helper. The information isn't strictly inside Alice's qubit alone; it's in the relationship between Alice's and Bob's qubits.",
-      "physical_qubit": "Although Alice only sends one physical qubit, the correlation between that qubit and Bob's remaining qubit allows him to decode 2 bits of information."
+      "locked_box": "Think of the EPR pair as one object split across two locations. Alice's local gate changes how her half relates to Bob's half, without her ever touching Bob's qubit. That change is invisible if Bob looks at his qubit alone; he can only read it by measuring both qubits together.",
+      "information_density": "The 2 bits of information are not stored inside Alice's qubit by itself; a single qubit can never hold two classical bits. They are stored in the relationship between Alice's qubit and Bob's, which is why the pre-shared entanglement has to be set up before Alice knows what she wants to send.",
+      "physical_qubit": "Alice sends only one physical qubit, but Bob already holds the other half of the same entangled pair. It's the correlation between the two, not either qubit alone, that lets him recover both bits."
     },
     "sections": [
       {

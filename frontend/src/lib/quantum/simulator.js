@@ -2,7 +2,7 @@
 // A Circuit -> { statevector, probs, reducedStates }.
 // Convention: little-endian (Qiskit). Qubit q == bit q of the state index.
 
-import { STATIC_MATRICES, rotationMatrix, INIT_PRESETS } from './gates.js'
+import { STATIC_MATRICES, rotationMatrix, phaseMatrix, INIT_PRESETS } from './gates.js'
 
 const cMul = (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re })
 const cAdd = (a, b) => ({ re: a.re + b.re, im: a.im + b.im })
@@ -62,6 +62,7 @@ function gateMatrix(gate) {
   if (gate.type === 'RX' || gate.type === 'RY' || gate.type === 'RZ') {
     return rotationMatrix(gate.type, gate.params?.[0] ?? Math.PI / 2)
   }
+  if (gate.type === 'CP') return phaseMatrix(gate.params?.[0] ?? Math.PI / 2)
   if (gate.type === 'CX') return STATIC_MATRICES.X
   if (gate.type === 'CY') return STATIC_MATRICES.Y
   if (gate.type === 'CZ') return STATIC_MATRICES.Z
@@ -71,7 +72,6 @@ function gateMatrix(gate) {
 
 function applyGate(state, numQubits, gate) {
   switch (gate.type) {
-    case 'MEASURE':
     case 'BARRIER':
     case 'I':
       return
@@ -81,6 +81,26 @@ function applyGate(state, numQubits, gate) {
     default:
       applyControlled(state, numQubits, gateMatrix(gate), gate.targets[0], gate.controls || [])
   }
+}
+
+// Sample a computational-basis outcome for `qubit`, then project the state
+// onto that outcome and renormalize — a real collapse, not a cosmetic marker.
+function measureQubit(state, numQubits, qubit, rng) {
+  const qBit = 1 << qubit
+  let p1 = 0
+  for (let i = 0; i < state.length; i++) {
+    if (i & qBit) p1 += state[i].re * state[i].re + state[i].im * state[i].im
+  }
+  const outcome = rng() < p1 ? 1 : 0
+  const probability = outcome ? p1 : 1 - p1
+  const norm = probability > 1e-12 ? 1 / Math.sqrt(probability) : 0
+  for (let i = 0; i < state.length; i++) {
+    const bit = (i & qBit) ? 1 : 0
+    state[i] = bit === outcome
+      ? { re: state[i].re * norm, im: state[i].im * norm }
+      : { re: 0, im: 0 }
+  }
+  return { outcome, probability }
 }
 
 // Per-qubit reduced Bloch vector via partial trace.
@@ -114,9 +134,11 @@ function labelOf(i, numQubits) {
 
 /**
  * Run the simulation. `circuit` = { numQubits, gates: [...], inits: [...] }.
- * Gates are applied in (column, then min-row) order.
+ * Gates are applied in (column, then min-row) order. A Measure gate samples
+ * a real outcome (via `rng`, default Math.random) and collapses the state —
+ * pass a fixed `rng` to reproduce a specific shot.
  */
-export function simulate(circuit) {
+export function simulate(circuit, { rng = Math.random } = {}) {
   const { numQubits, gates = [], inits } = circuit
   const state = buildInitialState(numQubits, inits)
 
@@ -124,7 +146,17 @@ export function simulate(circuit) {
     if (a.column !== b.column) return a.column - b.column
     return Math.min(...spanRows(a)) - Math.min(...spanRows(b))
   })
-  for (const gate of ordered) applyGate(state, numQubits, gate)
+
+  const measurements = []
+  for (const gate of ordered) {
+    if (gate.type === 'MEASURE') {
+      const qubit = gate.targets[0]
+      const { outcome, probability } = measureQubit(state, numQubits, qubit, rng)
+      measurements.push({ id: gate.id, qubit, column: gate.column, outcome, probability })
+      continue
+    }
+    applyGate(state, numQubits, gate)
+  }
 
   // Probabilities
   const probs = {}
@@ -143,7 +175,7 @@ export function simulate(circuit) {
     amplitudes[labelOf(i, numQubits)] = { real: state[i].re, imag: state[i].im }
   }
 
-  return { statevector: state, amplitudes, probs, reducedStates }
+  return { statevector: state, amplitudes, probs, reducedStates, measurements }
 }
 
 function spanRows(gate) {

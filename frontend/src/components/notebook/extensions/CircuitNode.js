@@ -1,12 +1,14 @@
 // CircuitNode — an atom block node embedding a saved circuit snapshot inside the
 // single-document note editor. Attributes hold the portable qcircuit.json@1 form
 // and live only in the ProseMirror JSON; the stored block-array keeps a separate
-// `circuit` block (see docBlocks.js). renderMarkdown mirrors the export shape
-// noteToMarkdown already produces, as a whole-doc safety net.
+// `circuit` block (see docBlocks.js). renderMarkdown reuses circuitBlockToMarkdown
+// (noteUtils.js) — the same helper NotebookNote.jsx's export uses — as a whole-doc
+// safety net, so the two serializations can't diverge.
 
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer } from '@tiptap/react'
 import CircuitNodeView from '../nodeViews/CircuitNodeView.jsx'
+import { circuitBlockToMarkdown } from '../../../lib/notebook/noteUtils.js'
 
 export const CircuitNode = Node.create({
   name: 'circuitNode',
@@ -36,7 +38,7 @@ export const CircuitNode = Node.create({
     return ReactNodeViewRenderer(CircuitNodeView)
   },
 
-  renderMarkdown: (node) => `> Circuit: ${node.attrs?.name || 'Untitled circuit'}`,
+  renderMarkdown: (node) => circuitBlockToMarkdown({ name: node.attrs?.name, data: node.attrs?.data }),
 })
 
 export default CircuitNode

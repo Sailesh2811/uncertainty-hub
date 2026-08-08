@@ -512,7 +512,7 @@ export default function QMLSimulator({ lesson }) {
             </div>
 
             <p className="vqa-lab-card-copy">
-              The classical optimizer updates <MathText value="\\theta" /> after each measurement round, while the encoded
+              The classical optimizer updates <MathText value="\theta" /> after each measurement round, while the encoded
               quantum state determines how separable the learned feature space becomes.
             </p>
           </LabCard>
@@ -537,7 +537,7 @@ export default function QMLSimulator({ lesson }) {
 
             <div className="vqa-lab-field">
               <label className="vqa-lab-field-label">
-                Learning Rate <MathText value="\\eta" />: {learningRate.toFixed(2)}
+                Learning Rate <MathText value="\eta" />: {learningRate.toFixed(2)}
               </label>
               <input
                 type="range"

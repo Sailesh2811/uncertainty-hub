@@ -60,26 +60,51 @@ function WorkflowDiagram({ workflow }) {
   )
 }
 
+const FALLBACK_INTRO = 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+
+function extractIntroText(value) {
+  if (!value) return ''
+  if (typeof value === 'string') return value
+  if (typeof value === 'object') {
+    const text = value.content || value.description || value.summary || ''
+    return typeof text === 'string' ? text : ''
+  }
+  return ''
+}
+
+function firstParagraph(value) {
+  return extractIntroText(value).split(/\n\s*\n/)[0].trim()
+}
+
 function extractIntro(lesson) {
-  if (!lesson) return 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+  if (!lesson) return FALLBACK_INTRO
   if (lesson.header_intro) return lesson.header_intro
 
-  const extract = (v) => {
-    if (!v) return ''
-    if (typeof v === 'string') return v
-    if (typeof v === 'object') return v.content || v.description || v.summary || ''
-    return ''
-  }
-
   const source = lesson.level === 'research'
-    ? extract(lesson.theory?.introduction) || extract(lesson.summary) || extract(lesson.theory?.why_it_matters)
-    : extract(lesson.summary) || extract(lesson.theory?.introduction) || extract(lesson.theory?.why_it_matters)
+    ? firstParagraph(lesson.theory?.introduction) || firstParagraph(lesson.summary) || firstParagraph(lesson.theory?.why_it_matters)
+    : firstParagraph(lesson.summary) || firstParagraph(lesson.theory?.introduction) || firstParagraph(lesson.theory?.why_it_matters)
 
-  if (typeof source === 'string') {
-    return source.split(/\n\s*\n/)[0].trim() || 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
-  }
+  return source || FALLBACK_INTRO
+}
 
-  return extract(lesson.summary) || 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+// The lesson body already renders theory.introduction, overview, why_it_matters
+// and summary as prose, so when the header intro is lifted verbatim from one of
+// them the same paragraph appears twice — once under the title and again a few
+// lines down. In that case the header drops its paragraph and keeps the title +
+// hero only. `header_intro` is authored for the header alone, so it always stays.
+function introRepeatsBody(lesson, intro) {
+  if (!lesson || !intro || lesson.header_intro) return false
+
+  const normalize = text => text.replace(/\s+/g, ' ').trim().toLowerCase()
+  const target = normalize(intro)
+  if (!target) return false
+
+  return [
+    lesson.theory?.introduction,
+    lesson.theory?.why_it_matters,
+    lesson.overview,
+    lesson.summary,
+  ].some(source => normalize(firstParagraph(source)) === target)
 }
 
 export default function Lesson() {
@@ -216,6 +241,7 @@ export default function Lesson() {
       : null
   const hasWorkflow = Boolean(workflowSource)
   const summary = extractIntro(data)
+  const showSummary = !introRepeatsBody(data, summary)
   const simTitle = data?.simulation?.section_title
     || (data?.simulation?.type === 'state_visualization' ? 'State Visualizer' : 'Quantum Simulator')
   const simSubtitle = data?.simulation?.section_subtitle
@@ -233,7 +259,7 @@ export default function Lesson() {
         {isResearch ? 'Research Track' : 'Quantum Lesson'}
       </div>
       <h1 className="lesson-page-title">{data?.title}</h1>
-      <RichMathText as="p" value={summary} className="lesson-page-summary" />
+      {showSummary && <RichMathText as="p" value={summary} className="lesson-page-summary" />}
       {(hasLessonHero(id) || data?.image) && (
         <div className="lesson-image-wrapper">
           <LessonHero id={id} image={data?.image} title={data?.title} />

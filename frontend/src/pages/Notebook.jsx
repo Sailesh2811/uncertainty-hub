@@ -1,19 +1,22 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, Tag as TagIcon, X,
   Star, Folder, Copy, Clock3, FileText, Filter, Command, Download, Upload, AlertTriangle,
-  MoreHorizontal, Lightbulb,
+  MoreHorizontal, Lightbulb, Trash2, CloudOff,
 } from 'lucide-react'
 import {
   listNotes, createNote, searchNotes, allTags, allFolders, updateNote, duplicateNote,
-  getRecentNotes, exportAllNotes, importNotes, getStorageInfo, DEFAULT_FOLDER,
+  deleteNote, restoreNote, getRecentNotes, exportAllNotes, importNotes, getStorageInfo,
+  syncWithRemote, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
+import { getUser } from '../lib/auth.js'
 import { TEMPLATES, templateBlockTypes } from '../lib/notebook/templates.js'
 import { tagColor } from '../lib/notebook/noteUtils.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
 import ToastHost from '../components/notebook/ui/ToastHost.jsx'
-import { toastSuccess, toastError } from '../components/notebook/ui/toast.js'
+import { useConfirm } from '../components/notebook/ui/useConfirm.jsx'
+import { toast, toastSuccess, toastError } from '../components/notebook/ui/toast.js'
 
 const GUIDE_DISMISSED_KEY = 'qcb.notebook.guideDismissed'
 
@@ -114,7 +117,9 @@ function TemplatePicker({ onPick, onClose }) {
 export default function Notebook() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const [confirm, confirmEl] = useConfirm()
   const [notes, setNotes] = useState(() => listNotes())
+  const [signedIn, setSignedIn] = useState(() => Boolean(getUser()))
   const [query, setQuery] = useState(() => searchParams.get('search') || '')
   const [activeTag, setActiveTag] = useState(null)
   const [activeFolder, setActiveFolder] = useState('all')
@@ -128,6 +133,9 @@ export default function Notebook() {
 
   const tags = useMemo(() => allTags(notes), [notes])
   const folders = useMemo(() => allFolders(notes), [notes])
+  // `allFolders` always seeds the default, so "more than the default" is the
+  // test for whether filtering by folder can actually narrow anything.
+  const hasRealFolders = useMemo(() => folders.some((f) => f !== DEFAULT_FOLDER), [folders])
   // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when the note set changes
   const recent = useMemo(() => getRecentNotes(5), [notes])
 
@@ -142,6 +150,18 @@ export default function Notebook() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Signed-in users: pull/push against Supabase so notes follow them across
+  // devices. No-op (and no UI change) when signed out.
+  useEffect(() => {
+    let cancelled = false
+    syncWithRemote().then(({ synced }) => {
+      if (cancelled) return
+      setSignedIn(Boolean(getUser()))
+      if (synced) setNotes(listNotes())
+    })
+    return () => { cancelled = true }
+  }, [])
+
   useEffect(() => {
     if (!moreOpen) return
     function onDown(e) {
@@ -150,6 +170,12 @@ export default function Notebook() {
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
   }, [moreOpen])
+
+  // A filter can outlive its folder (last note in it deleted or moved), and with
+  // the row hidden there'd be no chip left to clear it — just an empty list.
+  useEffect(() => {
+    if (activeFolder !== 'all' && !folders.includes(activeFolder)) setActiveFolder('all')
+  }, [folders, activeFolder])
 
   function dismissGuide() {
     localStorage.setItem(GUIDE_DISMISSED_KEY, '1')
@@ -162,7 +188,13 @@ export default function Notebook() {
   )
 
   const pinnedCount = useMemo(() => notes.filter((note) => note.pinned).length, [notes])
-  const recentNote = useMemo(() => notes[0] || null, [notes])
+  // `listNotes()` sorts pinned-first, so notes[0] is the top *pinned* note, not
+  // the latest edit. Both "Continue latest" and the "Last updated" stat mean the
+  // most recently updated note — find it explicitly.
+  const recentNote = useMemo(
+    () => notes.reduce((latest, n) => ((n.updatedAt || 0) > (latest?.updatedAt || 0) ? n : latest), null),
+    [notes],
+  )
 
   const visible = useMemo(() => {
     let result = searchNotes(notes, query)
@@ -221,7 +253,13 @@ export default function Notebook() {
   function handlePick(templateId) {
     const tpl = TEMPLATES.find((t) => t.id === templateId)
     const seed = tpl.build()
-    const note = createNote({ ...seed, templateType: templateId })
+    // Creating a note while a folder is filtered should put it in that folder —
+    // blank notes already did this, templates ignored it and used their own.
+    const note = createNote({
+      ...seed,
+      folder: activeFolder === 'all' ? seed.folder : activeFolder,
+      templateType: templateId,
+    })
     navigate(`/notebook/${note.id}`)
   }
 
@@ -230,17 +268,39 @@ export default function Notebook() {
     navigate(`/notebook/${note.id}`)
   }
 
-  function togglePin(note, event) {
-    event.stopPropagation()
+  function togglePin(note) {
     updateNote(note.id, { pinned: !note.pinned })
     refreshNotes()
   }
 
-  function handleDuplicate(note, event) {
-    event.stopPropagation()
+  function handleDuplicate(note) {
     const copy = duplicateNote(note.id)
     refreshNotes()
     if (copy) navigate(`/notebook/${copy.id}`)
+  }
+
+  // Delete from the dashboard, with the same undo the note page offers — the
+  // snapshot restores the original id so links to the note keep resolving.
+  async function handleDelete(note) {
+    const ok = await confirm({
+      title: `Delete "${note.title || 'Untitled note'}"?`,
+      message: 'The note and all its blocks will be removed. You can undo this from the notification.',
+      confirmLabel: 'Delete note',
+      danger: true,
+    })
+    if (!ok) return
+    deleteNote(note.id)
+    refreshNotes()
+    toast(`Deleted "${note.title || 'Untitled note'}"`, {
+      duration: 8000,
+      action: {
+        label: 'Undo',
+        run: () => {
+          if (restoreNote(note)) refreshNotes()
+          else toastError("Couldn't restore that note.")
+        },
+      },
+    })
   }
 
   const commandItems = useMemo(() => {
@@ -251,7 +311,8 @@ export default function Notebook() {
         run: () => handlePick(t.id),
       })),
     ]
-    const open = notes.slice(0, 40).map((n) => ({
+    // No slice — the palette filters the full list and caps only what it renders.
+    const open = notes.map((n) => ({
       key: `open-${n.id}`, section: 'Open note', title: n.title || 'Untitled note', hint: n.folder,
       Icon: FileText, keywords: (n.tags || []).join(' '),
       run: () => navigate(`/notebook/${n.id}`),
@@ -314,6 +375,20 @@ export default function Notebook() {
         </div>
       </div>
 
+      {/* Signed-out notes live only in this browser's localStorage — clearing
+          site data loses them. That was only ever surfaced once storage was
+          already 75% full, i.e. far too late to be a warning. */}
+      {!signedIn && notes.length > 0 && (
+        <div className="nb-storage-warn nb-local-only" role="note">
+          <CloudOff size={15} />
+          <span>
+            These notes are saved on this device only. Sign in to sync them across devices, or
+            <button className="nb-storage-warn-action" onClick={exportBackup}>export a backup</button>
+            to keep a copy.
+          </span>
+        </div>
+      )}
+
       {storage.ratio > 0.75 && (
         <div className="nb-storage-warn" role="alert">
           <AlertTriangle size={15} />
@@ -357,23 +432,29 @@ export default function Notebook() {
         </div>
       )}
 
-      <div className="nb-folder-row" aria-label="Folder filters">
-        <button
-          className={`nb-folder-chip${activeFolder === 'all' ? ' is-active' : ''}`}
-          onClick={() => setActiveFolder('all')}
-        >
-          <Folder size={13} /> All folders
-        </button>
-        {folders.map((folder) => (
+      {/* Folder filters only mean something once notes are actually spread
+          across folders. Until then the row is just "All folders / General" —
+          two chips that filter nothing. "All folders" stays when it has a job:
+          clearing an active filter. */}
+      {hasRealFolders && (
+        <div className="nb-folder-row" aria-label="Folder filters">
           <button
-            key={folder}
-            className={`nb-folder-chip${activeFolder === folder ? ' is-active' : ''}`}
-            onClick={() => setActiveFolder(folder)}
+            className={`nb-folder-chip${activeFolder === 'all' ? ' is-active' : ''}`}
+            onClick={() => setActiveFolder('all')}
           >
-            <Folder size={13} /> {folder}
+            <Folder size={13} /> All folders
           </button>
-        ))}
-      </div>
+          {folders.map((folder) => (
+            <button
+              key={folder}
+              className={`nb-folder-chip${activeFolder === folder ? ' is-active' : ''}`}
+              onClick={() => setActiveFolder(folder)}
+            >
+              <Folder size={13} /> {folder}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="nb-controls">
         <div className="nb-search">
@@ -453,18 +534,50 @@ export default function Notebook() {
           {visible.map((note) => {
             const counts = blockCounts(note)
             return (
-              <button key={note.id} className={`nb-card${note.pinned ? ' is-pinned' : ''}`} onClick={() => navigate(`/notebook/${note.id}`)}>
+              // The card used to be a <button> wrapping the pin/duplicate
+              // buttons — invalid HTML, and neither keyboard nor screen readers
+              // could reach the inner controls reliably. It's an article now,
+              // with one stretched link for "open" and real buttons beside it.
+              <article key={note.id} className={`nb-card${note.pinned ? ' is-pinned' : ''}`}>
                 <div className="nb-card-head">
-                  <span className="nb-card-folder"><Folder size={12} /> {note.folder || DEFAULT_FOLDER}</span>
-                  <button
-                    className={`nb-card-icon-btn${note.pinned ? ' is-active' : ''}`}
-                    title={note.pinned ? 'Unpin note' : 'Pin note'}
-                    onClick={(event) => togglePin(note, event)}
-                  >
-                    <Star size={14} />
-                  </button>
+                  {/* Only worth showing when it says something — every card
+                      reading "General" was noise on an unfiled notebook. */}
+                  {note.folder && note.folder !== DEFAULT_FOLDER && (
+                    <span className="nb-card-folder"><Folder size={12} /> {note.folder}</span>
+                  )}
+                  <div className="nb-card-actions">
+                    <button
+                      className={`nb-card-icon-btn${note.pinned ? ' is-active' : ''}`}
+                      title={note.pinned ? 'Unpin note' : 'Pin note'}
+                      aria-label={note.pinned ? `Unpin ${note.title || 'Untitled note'}` : `Pin ${note.title || 'Untitled note'}`}
+                      aria-pressed={Boolean(note.pinned)}
+                      onClick={() => togglePin(note)}
+                    >
+                      <Star size={14} />
+                    </button>
+                    <button
+                      className="nb-card-icon-btn"
+                      title="Duplicate note"
+                      aria-label={`Duplicate ${note.title || 'Untitled note'}`}
+                      onClick={() => handleDuplicate(note)}
+                    >
+                      <Copy size={13} />
+                    </button>
+                    <button
+                      className="nb-card-icon-btn nb-card-icon-danger"
+                      title="Delete note"
+                      aria-label={`Delete ${note.title || 'Untitled note'}`}
+                      onClick={() => handleDelete(note)}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
                 </div>
-                <h3 className="nb-card-title">{highlightMatch(note.title || 'Untitled note', query)}</h3>
+                <h3 className="nb-card-title">
+                  <Link className="nb-card-open" to={`/notebook/${note.id}`}>
+                    {highlightMatch(note.title || 'Untitled note', query)}
+                  </Link>
+                </h3>
                 <p className="nb-card-snippet">{highlightMatch(snippet(note), query) || 'Empty note — open it and start writing.'}</p>
                 <div className="nb-card-badges">
                   {counts.text > 0 && <span className="nb-badge"><Type size={11} /> {counts.text}</span>}
@@ -480,11 +593,8 @@ export default function Notebook() {
                 )}
                 <div className="nb-card-footer">
                   <span className="nb-card-time">{relativeTime(note.updatedAt)}</span>
-                  <button className="nb-card-duplicate" onClick={(event) => handleDuplicate(note, event)} title="Duplicate note">
-                    <Copy size={12} /> Duplicate
-                  </button>
                 </div>
-              </button>
+              </article>
             )
           })}
         </div>
@@ -492,6 +602,7 @@ export default function Notebook() {
 
       {picking && <TemplatePicker onPick={handlePick} onClose={() => setPicking(false)} />}
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
+      {confirmEl}
       <ToastHost />
     </div>
   )
