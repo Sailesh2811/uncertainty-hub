@@ -8,7 +8,7 @@ export default defineConfig({
     proxy: {
       '/api': {
         // Production : target: 'quantum-codebook-production.up.railway.app',
-        // Local Deployment : taget: 'localhost:8000,
+        // target: 'http://127.0.0.1:8000'
         target: 'quantum-codebook-production.up.railway.app',
         changeOrigin: true,
       }
