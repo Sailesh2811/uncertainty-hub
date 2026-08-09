@@ -137,22 +137,74 @@
   ],
 
   "simulation": {
-    "initial_state": "|000⟩",
+    "initial_state": "|00000⟩",
     "operations": [
+      { "gate": "RY", "target": 0, "angle": 1.1 },
       { "gate": "CNOT", "control": 0, "target": 1 },
       { "gate": "CNOT", "control": 0, "target": 2 },
       { "gate": "X", "target": 1 },
-      { "gate": "CNOT", "control": 0, "target": 1 },
-      { "gate": "CNOT", "control": 0, "target": 2 },
-      { "gate": "MEASURE", "target": 0 }
+      { "gate": "CNOT", "control": 0, "target": 3 },
+      { "gate": "CNOT", "control": 1, "target": 3 },
+      { "gate": "CNOT", "control": 1, "target": 4 },
+      { "gate": "CNOT", "control": 2, "target": 4 },
+      { "gate": "MEASURE", "target": 3 },
+      { "gate": "MEASURE", "target": 4 }
     ],
-    "expected_result": "|0⟩ — error detected and corrected by majority vote",
+    "expected_result": "Syndrome 11 — the error is on q1",
     "try_this": [
-      "First two CNOTs encode the logical qubit into all 3 physical qubits",
-      "X on qubit 1 simulates a bit-flip error on one physical qubit",
-      "Final CNOTs perform syndrome measurement to detect and correct the error"
+      "Ry(θ) prepares a genuine superposition, not a bit: that is what the code has to protect.",
+      "The two CNOTs after it spread it across q0, q1 and q2 as α|000⟩ + β|111⟩.",
+      "q3 and q4 are ancillas. Four CNOTs copy the parities Z₀Z₁ and Z₁Z₂ onto them.",
+      "Only the ancillas are measured, so the syndrome names the faulty qubit without touching α or β."
     ]
   },
+
+  "guided_experiments": [
+    {
+      "id": "qec_exp_1",
+      "title": "A Superposition Survives",
+      "goal": "Protect something a classical code could not.",
+      "steps": [
+        "Set θ away from 0° and 180° so the encoded state is a real superposition.",
+        "Inject a bit flip on any qubit and read the syndrome.",
+        "The fidelity after correction is 1.0000 — α and β came through untouched.",
+        "Note that nothing ever measured a data qubit."
+      ]
+    },
+    {
+      "id": "qec_exp_2",
+      "title": "The Syndrome Names the Qubit",
+      "goal": "Read the diagnosis without reading the data.",
+      "steps": [
+        "Move the error between q0, q1 and q2 and watch the two ancillas.",
+        "Each position gives a different pair: 10, 11, 01.",
+        "Syndrome 00 means the checks saw nothing.",
+        "Explain how two bits can single out one of three qubits."
+      ]
+    },
+    {
+      "id": "qec_exp_3",
+      "title": "The Code Has a Blind Spot",
+      "goal": "Find the error this code cannot see.",
+      "steps": [
+        "Keep a superposition and switch the error to a phase flip.",
+        "The syndrome reads 00 — the parity checks are satisfied.",
+        "The fidelity has still dropped: the state was damaged and nothing noticed.",
+        "Now set θ to 0° and try again; explain why the damage disappears."
+      ]
+    },
+    {
+      "id": "qec_exp_4",
+      "title": "Why Parity Checks Miss Phase",
+      "goal": "Connect the blind spot to what the checks measure.",
+      "steps": [
+        "Compare the encoded state before and after a phase flip.",
+        "A sign changed; no amplitude moved between basis states.",
+        "Z₀Z₁ and Z₁Z₂ compare populations, and populations did not move.",
+        "Work out what kind of check you would need to add to catch it."
+      ]
+    }
+  ],
 
   "quiz": [
     {

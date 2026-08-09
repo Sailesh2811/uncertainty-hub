@@ -4,7 +4,7 @@
  */
 
 import axios from 'axios'
-import { supabase } from './auth.js'
+import { authHeaders } from './auth.js'
 
 const STORAGE_KEY = 'qlearn-progress'
 
@@ -43,11 +43,6 @@ export function getVisitedLessons() {
 // ── Database API (when signed in) ──
 
 /** Mark lesson in database */
-async function authHeaders() {
-  const { data: { session } } = await supabase.auth.getSession()
-  return session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}
-}
-
 export async function markLessonDB(_userEmail, lessonId) {
   try {
     await axios.post('/api/progress/mark', {

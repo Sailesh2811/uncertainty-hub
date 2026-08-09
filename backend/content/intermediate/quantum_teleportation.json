@@ -81,8 +81,44 @@
       { "gate": "CNOT", "control": 1, "target": 2 },
       { "gate": "CZ", "control": 0, "target": 2 }
     ],
-    "expected_result": "|ψ_Bob⟩ = (|0⟩ + i|1⟩)/√2 on Qubit 2"
+    "expected_result": "(|0⟩ + i|1⟩)/√2 on qubit 2"
   },
+
+  "guided_experiments": [
+    {
+      "id": "tp_exp_1",
+      "title": "The Bits Are Pure Noise",
+      "goal": "Show that Alice's message says nothing about the state.",
+      "steps": [
+        "Set θ and φ to any values you like and press Run again several times.",
+        "The two bits change from run to run with no pattern.",
+        "Change the state being teleported and run again — the bits are still uniform.",
+        "Explain why this is required for teleportation not to violate no-signalling."
+      ]
+    },
+    {
+      "id": "tp_exp_2",
+      "title": "The Correction Is the Whole Point",
+      "goal": "See what Bob holds before he applies it.",
+      "steps": [
+        "Run until Alice's outcome is 00 and read Bob's uncorrected state.",
+        "Run again until you get 11, and read it again.",
+        "The uncorrected fidelity drops whenever a flip is needed.",
+        "After correction the fidelity is 1.000 for every one of the four outcomes."
+      ]
+    },
+    {
+      "id": "tp_exp_3",
+      "title": "Nothing Was Cloned",
+      "goal": "Check that the original is gone.",
+      "steps": [
+        "Note the state Alice was given at the top of the panel.",
+        "Her Bell measurement destroys it — only Bob's qubit holds it afterwards.",
+        "Teleport |0⟩ and then |+⟩ and confirm both arrive exactly.",
+        "State why an unmeasured copy would contradict the no-cloning theorem."
+      ]
+    }
+  ],
   "quiz": [
     {
       "question": "What is destroyed on Alice's side during quantum teleportation?",

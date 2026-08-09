@@ -95,8 +95,55 @@
       { "gate": "H", "target": 0 },
       { "gate": "MEASURE", "target": 0 }
     ],
-    "expected_result": "1 (balanced Oracle f(x)=x applied)"
+    "expected_result": "1 — balanced"
   },
+
+  "guided_experiments": [
+    {
+      "id": "dj_exp_1",
+      "title": "One Query Either Way",
+      "goal": "Compare the two kinds of oracle with the same circuit.",
+      "steps": [
+        "Pick Constant 0 and read the register: all zeros.",
+        "Pick Balanced — first bit: the register is no longer all zeros.",
+        "Neither run used more than a single oracle call.",
+        "Classically you would need to check more than half the inputs to be sure."
+      ]
+    },
+    {
+      "id": "dj_exp_2",
+      "title": "A Constant Oracle Can Still Do Something",
+      "goal": "Show that a global phase is invisible.",
+      "steps": [
+        "Compare Constant 0 against Constant 1.",
+        "Constant 1 flips the target for every input, yet the verdict is identical.",
+        "That flip is a global phase, and global phase never affects a measurement.",
+        "Conclude what the algorithm is actually detecting."
+      ]
+    },
+    {
+      "id": "dj_exp_3",
+      "title": "The Register Names the Function",
+      "goal": "Read more than a yes/no answer out of the outcome.",
+      "steps": [
+        "Set 3 input qubits and select Balanced — first bit; the register reads 100.",
+        "Switch to Balanced — parity; it reads 111.",
+        "The measured string is exactly the set of bits the oracle depends on.",
+        "Predict the register for a balanced oracle that used only the second bit."
+      ]
+    },
+    {
+      "id": "dj_exp_4",
+      "title": "Where the Gap Grows",
+      "goal": "Watch the classical cost climb while the quantum cost does not.",
+      "steps": [
+        "Step the input count from 1 to 2 to 3 and watch the classical figure.",
+        "It doubles each time; the quantum figure stays at 1.",
+        "At 3 input qubits classical needs 5 queries in the worst case.",
+        "Work out how many it would need at 10 input qubits."
+      ]
+    }
+  ],
   "quiz": [
     {
       "question": "What does the Deutsch-Jozsa algorithm determine about a black-box function?",

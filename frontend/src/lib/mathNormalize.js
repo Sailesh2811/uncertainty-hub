@@ -84,9 +84,15 @@ function convertMatrices(text) {
   })
 }
 
+// The denominator may carry an exponent — `π/2^{k-1}`, `N/2^n`, `1/2^{n/2}` are
+// all ordinary in this material. Without the exponent in the pattern the
+// converter stopped at the base and left the power stranded outside the
+// fraction, so `π/2^{k-1}` rendered as `(π/2)^{k-1}`: a different number.
+const EXPONENT = String.raw`(?:\^\{[^{}]+\}|\^[A-Za-z0-9])?`
+
 function convertSimpleFractions(text) {
   return text.replace(
-    /(\\[a-zA-Z]+|[A-Za-z0-9]+)\s*\/\s*([A-Za-z0-9]+)/g,
+    new RegExp(String.raw`(\\[a-zA-Z]+|[A-Za-z0-9]+)\s*\/\s*([A-Za-z0-9]+${EXPONENT})`, 'g'),
     (_, top, bottom) => `\\frac{${top}}{${bottom}}`,
   )
 }

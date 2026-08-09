@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "check:auth": "node scripts/check-auth-policy.mjs",
     "check:roster": "node scripts/check-roster.mjs",
     "check:cryostat": "node scripts/check-cryostat.mjs"
   },

@@ -132,6 +132,53 @@
       "Increase depolarizing strength and watch the state shrink toward the center."
     ]
   },
+
+  "guided_experiments": [
+    {
+      "id": "nm_exp_1",
+      "title": "Phase Noise Hides in the Z Basis",
+      "goal": "Find an error the computational basis cannot see.",
+      "steps": [
+        "Choose |+⟩ and the phase-flip channel, then raise the error probability.",
+        "The Z-basis bars stay locked at 50/50 the whole way.",
+        "The X-basis bars move immediately.",
+        "Conclude what a histogram of measured bits can and cannot tell you."
+      ]
+    },
+    {
+      "id": "nm_exp_2",
+      "title": "Bit Flips Are the Mirror Image",
+      "goal": "Swap which basis is blind.",
+      "steps": [
+        "Choose |0⟩ and the bit-flip channel.",
+        "Now the Z basis moves and the X basis does not.",
+        "Compare the two Bloch vectors: each channel shrinks a different pair of axes.",
+        "State which channel a purely classical error model would miss."
+      ]
+    },
+    {
+      "id": "nm_exp_3",
+      "title": "Depolarising Loses Everything",
+      "goal": "Watch a state forget its direction entirely.",
+      "steps": [
+        "Choose any state and the depolarising channel, then push strength to 1.",
+        "The Bloch vector shrinks to the centre — length zero.",
+        "Both bases read 50/50 and nothing distinguishes the state from any other.",
+        "Explain what a zero-length Bloch vector means physically."
+      ]
+    },
+    {
+      "id": "nm_exp_4",
+      "title": "Damping Has a Destination",
+      "goal": "Spot the channel that is not symmetric.",
+      "steps": [
+        "Choose |1⟩ and amplitude damping, then raise the strength.",
+        "The point does not shrink toward the centre — it drifts toward |0⟩.",
+        "Try it from |0⟩ and nothing happens at all.",
+        "Say what physical process this asymmetry is modelling."
+      ]
+    }
+  ],
   "quiz": [
     {
       "question": "Which noise model directly swaps |0> and |1> information?",

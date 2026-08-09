@@ -20,9 +20,10 @@ import './Learn.css'
  * serif for reading, mono for anything measured or labelled.
  */
 
-// Three.js is a heavy dependency and the atom is decorative. Split it out so
-// the syllabus paints first and the figure arrives when it arrives.
-const HeroAtom3D = lazy(() => import('../components/HeroAtom3D'))
+// Three.js is a heavy dependency and the figure is illustrative rather than
+// load-bearing. Split it out so the syllabus paints first and the apparatus
+// arrives when it arrives.
+const HeroPhotonic3D = lazy(() => import('../components/HeroPhotonic3D'))
 
 const reveal = {
   initial: { opacity: 0, y: 18 },
@@ -209,13 +210,16 @@ export default function Learn() {
 
         <figure className="learn-figure">
           <Suspense fallback={<div className="learn-figure-placeholder" />}>
-            <HeroAtom3D />
+            <HeroPhotonic3D />
           </Suspense>
-          {/* Caption verified against HeroAtom3D: the shells are point clouds,
-              not rings, and shell colour runs the cyan→magenta phase arc. */}
+          {/* Caption verified against HeroPhotonic3D: the arms are balanced, the
+              phase shifter sits in arm A only, and the detector percentages on
+              screen are the cos²/sin² pair quoted here. */}
           <figcaption>
-            <strong>Fig. 1</strong> — Probability density representation of an
-            electron. Colors represent the quantum phase.
+            <strong>Fig. 1</strong> — A photonic Mach–Zehnder interferometer. One
+            photon takes both arms at once; the phase shifter advances arm A by φ,
+            and the second beamsplitter turns that phase into detection
+            probabilities cos²(φ/2) and sin²(φ/2). Colour tracks the phase.
           </figcaption>
         </figure>
       </header>

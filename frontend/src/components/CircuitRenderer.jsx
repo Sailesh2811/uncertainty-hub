@@ -13,6 +13,9 @@ const GATE_COLORS = {
   T: { fill: 'var(--gate-z-fill)', shell: 'var(--gate-z-shell)', stroke: 'var(--gate-z-stroke)', label: 'var(--gate-z-label)' },
   CNOT: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
   CZ: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
+  CP: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
+  CPHASE: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
+  SWAP: { fill: 'var(--gate-cnot-fill)', shell: 'var(--gate-cnot-shell)', stroke: 'var(--gate-cnot-stroke)', label: 'var(--gate-cnot-label)' },
   // Composite gates borrow the controlled/unitary swatches rather than
   // inventing their own: these six used to carry raw hex and so stayed dark-
   // theme cyan no matter which theme was active.
@@ -67,8 +70,12 @@ function resolveTargetQubits(op) {
   return []
 }
 
-function resolveGateLabel(gate) {
-  return GATE_LABELS[gate] || gate
+// An operation may carry its own display label. A QFT's controlled-phase
+// gates are all `CP` to the simulator but R2, R3, R4… to the reader, and the
+// distinction between them is the whole point of the circuit.
+function resolveGateLabel(op) {
+  if (op?.label) return op.label
+  return GATE_LABELS[op?.gate] || op?.gate
 }
 
 function resolveQubitY(qubitIndex) {
@@ -163,7 +170,7 @@ export default function CircuitRenderer({
           const primaryTarget = targetQubits[0] ?? op.target ?? 0
           const targetY = resolveQubitY(primaryTarget)
           const c = GATE_COLORS[op.gate] || DEFAULT_GATE_COLORS
-          const displayLabel = resolveGateLabel(op.gate)
+          const displayLabel = resolveGateLabel(op)
           const isActive = op.col === activeStep
           
           const gProps = {

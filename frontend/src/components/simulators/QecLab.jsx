@@ -1,150 +1,227 @@
-import { useState } from 'react'
-import { ShieldCheck, Zap } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ShieldCheck, ShieldAlert } from 'lucide-react'
+import CircuitRenderer from '../CircuitRenderer'
 import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
+import { runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
+import { stateLatex } from '../../lib/quantum/stateLatex.js'
+import { DATA_QUBITS, encodeOps, errorOps, fullCircuit, runCode } from '../../lib/quantum/bitFlipCode.js'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
-// Interactive 3-qubit bit-flip code: encode one logical qubit into three
-// physical qubits, inject an X error, read the syndrome, and correct it.
-const QUBITS = [0, 1, 2]
+// The three-qubit bit-flip code, protecting a state the reader chooses.
+//
+// The previous lab tracked three classical bits through a lookup table, so the
+// logical state could only be 0 or 1 — which quietly removed the entire subject.
+// A repetition code on classical bits is not interesting; what is interesting is
+// that a *superposition* comes through intact, and that the syndrome says where
+// the error was without saying anything about the amplitudes it is guarding.
+// Choosing a superposition also exposes the code's blind spot: a phase error
+// reads as syndrome 00 and passes straight through.
 
-// One syndrome-check readout cell. Module-scoped (depends only on its props) so
-// it isn't recreated on every render.
-function SyndromeBit({ label, value }) {
+const PRESETS = [
+  { label: '|0⟩', theta: 0 },
+  { label: '|1⟩', theta: Math.PI },
+  { label: '|+⟩', theta: Math.PI / 2 },
+]
+
+const ERROR_TYPES = [
+  { id: 'none', label: 'No error', detail: 'The code should report a clean syndrome.' },
+  { id: 'bit', label: 'Bit flip (X)', detail: 'What this code is built to catch.' },
+  { id: 'phase', label: 'Phase flip (Z)', detail: 'Invisible to parity checks — watch what happens.' },
+]
+
+function Chip({ active, onClick, children, mono = true }) {
   return (
-    <div className="value-card" style={{ textAlign: 'center' }}>
-      <span className="value-label"><MathText value={label} /></span>
-      <p className="font-mono" style={{
-        margin: '4px 0 0', fontSize: 22, fontWeight: 800,
-        color: value ? '#DB2777' : 'var(--text-primary)',
-      }}>{value}</p>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      style={{
+        padding: '6px 14px', borderRadius: 9, cursor: 'pointer',
+        fontFamily: mono ? 'var(--font-mono)' : 'var(--font-sans)',
+        fontWeight: 700, fontSize: 13,
+        border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
+        background: active ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
+        color: active ? 'var(--accent-strong)' : 'var(--text-secondary)',
+        transition: 'border-color .15s ease, background .15s ease, color .15s ease',
+      }}
+    >{children}</button>
   )
 }
 
-export default function QecLab() {
-  const [logical, setLogical] = useState(0)
-  const [errorQubit, setErrorQubit] = useState(null)
+export default function QecLab({ lesson }) {
+  const [theta, setTheta] = useState(1.1)
+  const [errorType, setErrorType] = useState('bit')
+  const [errorQubit, setErrorQubit] = useState(1)
 
-  const encoded = [logical, logical, logical]
-  const data = encoded.map((b, i) => (errorQubit === i ? b ^ 1 : b))
+  const activeQubit = errorType === 'none' ? null : errorQubit
 
-  // Stabilizer (parity) checks: Z0Z1 and Z1Z2
-  const s1 = data[0] ^ data[1]
-  const s2 = data[1] ^ data[2]
+  const encodedLatex = useMemo(() => {
+    const amplitudes = runLocalSimulation(encodeOps(theta), { shots: 1, minQubits: 3 })?.result?.amplitudes || {}
+    return stateLatex(amplitudes)
+  }, [theta])
 
-  let detected = null
-  if (s1 === 1 && s2 === 0) detected = 0
-  else if (s1 === 1 && s2 === 1) detected = 1
-  else if (s1 === 0 && s2 === 1) detected = 2
+  const damagedLatex = useMemo(() => {
+    const amplitudes = runLocalSimulation(
+      [...encodeOps(theta), ...errorOps(activeQubit, errorType)],
+      { shots: 1, minQubits: 3 },
+    )?.result?.amplitudes || {}
+    return stateLatex(amplitudes)
+  }, [theta, activeQubit, errorType])
 
-  const corrected = data.map((b, i) => (i === detected ? b ^ 1 : b))
-  const recovered = corrected[0]
-  const success = corrected.every(b => b === logical)
-
-  const QubitDot = ({ index }) => {
-    const isError = errorQubit === index
-    const isDetected = detected === index
-    return (
-      <button
-        type="button"
-        onClick={() => setErrorQubit(errorQubit === index ? null : index)}
-        style={{
-          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
-          background: 'none', border: 'none', cursor: 'pointer',
-        }}
-      >
-        <div style={{
-          width: 56, height: 56, borderRadius: '50%',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontFamily: 'var(--font-mono)', fontSize: 20, fontWeight: 800,
-          background: isError ? 'rgba(239,68,68,0.15)' : 'var(--surface-soft)',
-          border: `2.5px solid ${isError ? '#EC4899' : isDetected ? 'var(--accent)' : 'var(--border)'}`,
-          color: isError ? '#9D174D' : 'var(--text-primary)',
-          transition: 'all 0.18s',
-        }}>
-          {data[index]}
-        </div>
-        <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>q{index}</span>
-        {isError && <span style={{ fontSize: 10, fontWeight: 700, color: '#9D174D' }}>X error</span>}
-      </button>
-    )
-  }
+  const result = useMemo(() => runCode(theta, activeQubit, errorType), [theta, activeQubit, errorType])
+  const recovered = result.fidelity > 0.9999
+  const circuit = fullCircuit(theta, activeQubit, errorType)
+  const degrees = Math.round((theta * 180) / Math.PI)
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div className="soft-panel p-4 md:p-5">
-        <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
-          One logical qubit is encoded across three physical qubits. Click a qubit to inject a bit-flip (X)
-          error, then watch the stabilizer checks locate it and correct it — without ever measuring the data itself.
-        </p>
+        <div className="section-heading" style={{ marginBottom: 10 }}>
+          <p className="section-eyebrow">Bit-Flip Code</p>
+          <h3 className="section-title">Locate the error without looking at the data</h3>
+        </div>
+        <RichMathText as="p" style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 13.5, lineHeight: 1.7 }}>
+          One logical qubit is spread across three physical ones. Two parity checks are copied onto
+          ancillas and measured there — the data qubits are never measured, so whatever superposition
+          they carry survives the diagnosis.
+        </RichMathText>
       </div>
 
-      {/* Logical input */}
+      <GuidedExperiments
+        experiments={lesson?.guided_experiments}
+        footnote="Try each error on a basis state first, then on a superposition. Only one of those tells you the truth."
+      />
+
+      {/* ── Controls ── */}
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 10 }}>Logical state to protect</p>
-        <div style={{ display: 'flex', gap: 10 }}>
-          {[0, 1].map(v => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => { setLogical(v); setErrorQubit(null) }}
-              style={{
-                padding: '9px 20px', borderRadius: 12, cursor: 'pointer',
-                fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 15,
-                border: `2px solid ${logical === v ? 'var(--accent)' : 'var(--border)'}`,
-                background: logical === v ? 'rgba(var(--accent-rgb),0.12)' : 'var(--surface-soft)',
-                color: logical === v ? 'var(--accent-strong)' : 'var(--text-secondary)',
-              }}
-            >
-              <MathText value={`|${v}⟩_L`} />
-            </button>
+        <p className="section-eyebrow" style={{ marginBottom: 8 }}>Logical state to protect</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+          {PRESETS.map(preset => (
+            <Chip key={preset.label} active={Math.abs(theta - preset.theta) < 0.02} onClick={() => setTheta(preset.theta)}>
+              {preset.label}
+            </Chip>
           ))}
-          <RichMathText as="span" value={`→ encoded as |${logical}${logical}${logical}⟩`} style={{ alignSelf: 'center', marginLeft: 8, fontSize: 13, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }} />
+          <span className="font-mono" style={{ alignSelf: 'center', fontSize: 12, color: 'var(--text-muted)' }}>θ = {degrees}°</span>
         </div>
+        <input
+          type="range" min={0} max={Math.PI} step={0.01} value={theta}
+          onChange={event => setTheta(Number(event.target.value))}
+          style={{ width: '100%', accentColor: 'var(--accent)' }}
+        />
+
+        <p className="section-eyebrow" style={{ margin: '16px 0 8px' }}>Error</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {ERROR_TYPES.map(entry => (
+            <Chip key={entry.id} mono={false} active={errorType === entry.id} onClick={() => setErrorType(entry.id)}>
+              {entry.label}
+            </Chip>
+          ))}
+        </div>
+        <p style={{ margin: '8px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
+          {ERROR_TYPES.find(entry => entry.id === errorType)?.detail}
+        </p>
+
+        {errorType !== 'none' && (
+          <>
+            <p className="section-eyebrow" style={{ margin: '14px 0 8px' }}>On which qubit</p>
+            <div style={{ display: 'flex', gap: 6 }}>
+              {DATA_QUBITS.map(q => (
+                <Chip key={q} active={errorQubit === q} onClick={() => setErrorQubit(q)}>q{q}</Chip>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Qubits */}
-      <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 16 }}>Physical qubits (click to inject error)</p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 40, marginBottom: 10 }}>
-          {QUBITS.map(i => <QubitDot key={i} index={i} />)}
-        </div>
-      </div>
-
-      {/* Syndrome + result */}
-      <div className="section-grid" data-columns="2">
-        <div className="soft-panel p-4 md:p-5 h-full">
-          <p className="section-eyebrow" style={{ marginBottom: 12 }}>Syndrome measurement</p>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <SyndromeBit label="Z₀Z₁" value={s1} />
-            <SyndromeBit label="Z₁Z₂" value={s2} />
+      {/* ── State before and after the error ── */}
+      <div className="lab-grid">
+        <div className="soft-panel p-3">
+          <span className="value-label">Encoded</span>
+          <div className="lab-strip" style={{ marginTop: 6 }}>
+            <div style={{ fontSize: 14, minWidth: 'max-content', color: 'var(--text-primary)' }}>
+              {encodedLatex ? <MathText raw value={encodedLatex} /> : '—'}
+            </div>
           </div>
-          <p style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            {detected === null
-              ? 'Syndrome 00 — no error detected.'
-              : `Syndrome ${s1}${s2} points to an error on q${detected}.`}
+          <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+            A superposition of <MathText raw value="\ket{000}" /> and <MathText raw value="\ket{111}" />, not three copies of a bit.
+          </p>
+        </div>
+        <div className="soft-panel p-3">
+          <span className="value-label">After the error</span>
+          <div className="lab-strip" style={{ marginTop: 6 }}>
+            <div style={{ fontSize: 14, minWidth: 'max-content', color: 'var(--text-secondary)' }}>
+              {damagedLatex ? <MathText raw value={damagedLatex} /> : '—'}
+            </div>
+          </div>
+          <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+            {errorType === 'phase'
+              ? 'A sign moved. No population moved with it.'
+              : errorType === 'bit'
+                ? `Qubit ${errorQubit} disagrees with the other two.`
+                : 'Untouched.'}
+          </p>
+        </div>
+      </div>
+
+      {/* ── Syndrome and outcome ── */}
+      <div className="lab-grid">
+        <div className="soft-panel p-4">
+          <p className="section-eyebrow" style={{ marginBottom: 12 }}>Syndrome (measured on ancillas)</p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            {[['Z_0Z_1', result.s1], ['Z_1Z_2', result.s2]].map(([label, value]) => (
+              <div key={label} className="value-card" style={{ textAlign: 'center' }}>
+                <span className="value-label"><MathText raw value={label} /></span>
+                <p className="font-mono" style={{
+                  margin: '4px 0 0', fontSize: 22, fontWeight: 800,
+                  color: value ? 'var(--accent-strong)' : 'var(--text-primary)',
+                }}>{value}</p>
+              </div>
+            ))}
+          </div>
+          <p style={{ margin: '14px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+            {result.accused === null
+              ? 'Syndrome 00 — the parity checks see nothing to fix.'
+              : `Syndrome ${result.s1}${result.s2} points at q${result.accused}. Apply X there.`}
           </p>
         </div>
 
-        <div className="soft-panel p-4 md:p-5 h-full">
-          <p className="section-eyebrow" style={{ marginBottom: 12 }}>Correction</p>
+        <div className="soft-panel p-4">
+          <p className="section-eyebrow" style={{ marginBottom: 12 }}>After correction</p>
           <div style={{
-            display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
-            borderRadius: 12,
-            background: success ? 'rgba(6, 182, 212,0.08)' : 'rgba(239,68,68,0.08)',
-            border: `1px solid ${success ? 'rgba(6, 182, 212,0.3)' : 'rgba(239,68,68,0.3)'}`,
+            display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 12,
+            background: recovered ? 'rgba(var(--accent-rgb),0.08)' : 'var(--danger-soft)',
+            border: `1px solid ${recovered ? 'rgba(var(--accent-rgb),0.3)' : 'var(--danger-border)'}`,
           }}>
-            {success ? <ShieldCheck size={24} color="var(--accent-strong)" /> : <Zap size={24} color="#EC4899" />}
+            {recovered
+              ? <ShieldCheck size={24} color="var(--accent-strong)" />
+              : <ShieldAlert size={24} color="var(--danger)" />}
             <div>
-              <RichMathText as="p" value={`Recovered: |${corrected.join('')}⟩ → |${recovered}⟩_L`} className="font-mono" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }} />
+              <p className="font-mono" style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>
+                fidelity {result.fidelity.toFixed(4)}
+              </p>
               <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                {success ? 'Logical state restored correctly.' : 'Uncorrectable (needs ≥2 errors).'}
+                {recovered
+                  ? 'The logical state came through exactly.'
+                  : 'The logical state was damaged and the code never noticed.'}
               </p>
             </div>
           </div>
-          <RichMathText as="p" style={{ margin: '14px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
-            A single bit-flip is always corrected. Two errors overwhelm the code — distance-3 protects against ⌊(3−1)/2⌋ = 1 error.
-          </RichMathText>
+          <p style={{ margin: '12px 0 0', fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+            {errorType === 'phase'
+              ? 'Parity checks compare populations, and a Z error moves none. This code is blind to phase — which is why the surface code needs both kinds of check.'
+              : 'Any single bit flip is caught and undone. Two at once would out-vote the third and the code would "correct" the wrong qubit.'}
+          </p>
+        </div>
+      </div>
+
+      <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 4 }}>The circuit</p>
+        <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-muted)' }}>
+          Encode, inject, then four CNOTs copy the two parities onto q3 and q4. Only the ancillas are measured.
+        </p>
+        <div className="lab-strip">
+          <CircuitRenderer operations={circuit} initialState="|00000>" />
         </div>
       </div>
     </div>

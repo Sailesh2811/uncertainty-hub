@@ -104,8 +104,44 @@
       { "gate": "MEASURE", "target": 0 },
       { "gate": "MEASURE", "target": 1 }
     ],
-    "expected_result": "11 (message encoded as X and Z gates)"
+    "expected_result": "|11⟩"
   },
+
+  "guided_experiments": [
+    {
+      "id": "sd_exp_1",
+      "title": "The Pair Carries No Message",
+      "goal": "Confirm that the shared state is identical before Alice acts.",
+      "steps": [
+        "Step through all four messages and watch stage 1.",
+        "It reads (|00⟩ + |11⟩)/√2 every time, whatever Alice intends to send.",
+        "The pair can therefore be distributed long before the message exists.",
+        "Explain why this means no information travels when the pair is shared."
+      ]
+    },
+    {
+      "id": "sd_exp_2",
+      "title": "One Gate, Two Bits",
+      "goal": "Trace how a single local operation encodes two bits.",
+      "steps": [
+        "Select 00 and note that Alice applies nothing at all.",
+        "Select 01, 10, then 11 and watch stage 2 move to a different Bell state each time.",
+        "Bob's readout matches Alice's two bits on every shot.",
+        "Count what actually travelled: one qubit."
+      ]
+    },
+    {
+      "id": "sd_exp_3",
+      "title": "Why Bob Never Guesses",
+      "goal": "Connect perfect decoding to orthogonality.",
+      "steps": [
+        "Compare the four stage-2 states written out in full.",
+        "Check that no two of them share a common term with the same sign.",
+        "Orthogonal states can be told apart with certainty, never probabilistically.",
+        "Predict what would happen if two encodings produced the same Bell state."
+      ]
+    }
+  ],
   "quiz": [
     {
       "question": "How many classical bits are sent using how many qubits in Superdense Coding?",

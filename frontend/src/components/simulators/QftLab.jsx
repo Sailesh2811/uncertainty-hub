@@ -1,97 +1,200 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import CircuitRenderer from '../CircuitRenderer'
 import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
+import { runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
+import { prepareBasisState, qftGateCount, qftOps } from '../../lib/quantum/qft.js'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 // QFT of a computational basis state |x⟩ on n qubits:
 //   QFT|x⟩ = (1/√N) Σ_k e^{2πi·x·k/N} |k⟩
 // Every output amplitude has equal magnitude 1/√N; the information lives
 // entirely in the phases, which wind around x times across the register.
-export default function QftLab() {
+//
+// The dials below are read out of a real simulation of the H + controlled-
+// rotation + swap circuit rather than from that formula, so the circuit shown
+// and the phases shown cannot drift apart.
+
+function PhaseCell({ label, amplitude, magnitude }) {
+  const angle = Math.atan2(amplitude.imag, amplitude.real)
+  let degrees = Math.round((angle * 180) / Math.PI)
+  if (degrees < 0) degrees += 360
+
+  const ax = Math.cos(angle - Math.PI / 2) * 13
+  const ay = Math.sin(angle - Math.PI / 2) * 13
+
+  return (
+    <div style={{
+      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5,
+      padding: '9px 4px', borderRadius: 10,
+      background: 'var(--surface-soft)', border: '1px solid var(--border)',
+      minWidth: 0,
+    }}>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--text-muted)' }}>
+        <MathText raw value={`\\ket{${label}}`} />
+      </span>
+      <svg width="32" height="32" viewBox="-17 -17 34 34" aria-hidden="true" style={{ flexShrink: 0 }}>
+        <circle cx="0" cy="0" r="15" fill="none" stroke="var(--border)" strokeWidth="1" />
+        <line
+          x1="0" y1="0" x2={ax.toFixed(1)} y2={ay.toFixed(1)}
+          stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round"
+          style={{ opacity: magnitude < 0.01 ? 0.15 : 1 }}
+        />
+        <circle cx="0" cy="0" r="2" fill="var(--text-primary)" />
+      </svg>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-secondary)' }}>
+        {degrees}°
+      </span>
+    </div>
+  )
+}
+
+export default function QftLab({ lesson }) {
   const [n, setN] = useState(3)
   const N = 2 ** n
   const [xRaw, setXraw] = useState(1)
   const x = Math.min(Math.max(0, xRaw), N - 1)
 
-  function setX(v) { setXraw(Math.max(0, Math.min(v, N - 1))) }
+  function setX(value) { setXraw(Math.max(0, Math.min(value, N - 1))) }
 
-  const mag = 1 / Math.sqrt(N)
-  const outputs = Array.from({ length: N }, (_, k) => {
-    let phaseDeg = ((360 * x * k) / N) % 360
-    if (phaseDeg < 0) phaseDeg += 360
-    return { k, phaseDeg }
-  })
+  const circuit = useMemo(() => [...prepareBasisState(x, n), ...qftOps(n)], [x, n])
 
-  const cell = (o) => {
-    const rad = (o.phaseDeg * Math.PI) / 180
-    const ax = Math.cos(rad - Math.PI / 2) * 13
-    const ay = Math.sin(rad - Math.PI / 2) * 13
-    return (
-      <div key={o.k} style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
-        padding: '10px 4px', borderRadius: 10, background: 'var(--surface-soft)', border: '1px solid var(--border)',
-      }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--text-muted)' }}>
-          <MathText value={`|${o.k.toString(2).padStart(n, '0')}⟩`} />
-        </span>
-        <svg width="34" height="34" viewBox="-17 -17 34 34">
-          <circle cx="0" cy="0" r="15" fill="none" stroke="var(--border)" strokeWidth="1" />
-          <line x1="0" y1="0" x2={ax.toFixed(1)} y2={ay.toFixed(1)}
-            stroke={`hsl(${o.phaseDeg}, 70%, 50%)`} strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx="0" cy="0" r="2" fill="var(--text-primary)" />
-        </svg>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-secondary)' }}>
-          {Math.round(o.phaseDeg)}°
-        </span>
-      </div>
-    )
-  }
+  const amplitudes = useMemo(
+    () => runLocalSimulation(circuit, { shots: 1, minQubits: n })?.result?.amplitudes || {},
+    [circuit, n],
+  )
+
+  const outputs = useMemo(
+    () => Object.entries(amplitudes)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([label, amplitude]) => ({
+        label,
+        amplitude,
+        magnitude: Math.hypot(amplitude.real, amplitude.imag),
+      })),
+    [amplitudes],
+  )
+
+  const counts = qftGateCount(n)
+  const magnitude = 1 / Math.sqrt(N)
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div className="soft-panel p-4 md:p-5">
-        <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
+        <div className="section-heading" style={{ marginBottom: 10 }}>
+          <p className="section-eyebrow">Fourier Lab</p>
+          <h3 className="section-title">Amplitude becomes phase</h3>
+        </div>
+        <RichMathText
+          as="p"
+          style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 13.5, lineHeight: 1.7 }}
+        >
           The QFT turns a basis state |x⟩ into a uniform superposition where every amplitude shares the
           magnitude 1/√N but carries a different phase. The phases wind around exactly <strong>x</strong> times —
-          encoding x as a frequency. Change x and watch the phase arrows rotate.
+          encoding x as a frequency. Change x and watch the arrows rotate.
         </RichMathText>
       </div>
+
+      <GuidedExperiments
+        experiments={lesson?.guided_experiments}
+        footnote="Count the turns the arrows make across the register, then compare that number to x."
+      />
 
       <div className="soft-panel p-4 md:p-5">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'center' }}>
           <div>
             <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Qubits</span>
             <div style={{ display: 'flex', gap: 6 }}>
-              {[2, 3, 4].map(v => (
-                <button key={v} type="button" onClick={() => { setN(v); setXraw(1) }}
+              {[2, 3, 4].map(value => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => { setN(value); setXraw(1) }}
+                  aria-pressed={n === value}
                   style={{
                     padding: '6px 14px', borderRadius: 8, cursor: 'pointer',
                     fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 14,
-                    border: `2px solid ${n === v ? 'var(--accent)' : 'var(--border)'}`,
-                    background: n === v ? 'rgba(var(--accent-rgb),0.12)' : 'var(--surface-soft)',
-                    color: n === v ? 'var(--accent-strong)' : 'var(--text-secondary)',
-                  }}>{v}</button>
+                    border: `2px solid ${n === value ? 'var(--accent)' : 'var(--border)'}`,
+                    background: n === value ? 'rgba(var(--accent-rgb),0.12)' : 'var(--surface-soft)',
+                    color: n === value ? 'var(--accent-strong)' : 'var(--text-secondary)',
+                  }}
+                >{value}</button>
               ))}
             </div>
           </div>
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span className="section-eyebrow">Input <MathText value="|x⟩" /></span>
-              <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                <MathText value={`x = ${x} = |${x.toString(2).padStart(n, '0')}⟩`} />
+          <div style={{ flex: 1, minWidth: 200 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, gap: 8 }}>
+              <span className="section-eyebrow">Input <MathText raw value="\ket{x}" /></span>
+              <span className="font-mono" style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                <MathText raw value={`x = ${x} = \\ket{${x.toString(2).padStart(n, '0')}}`} />
               </span>
             </div>
-            <input type="range" min={0} max={N - 1} step={1} value={x}
-              onChange={e => setX(Number(e.target.value))}
-              style={{ width: '100%', accentColor: 'var(--accent)' }} />
+            <input
+              type="range" min={0} max={N - 1} step={1} value={x}
+              onChange={event => setX(Number(event.target.value))}
+              style={{ width: '100%', accentColor: 'var(--accent)' }}
+            />
           </div>
         </div>
       </div>
 
+      {/* ── The circuit that produces it ── */}
       <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Output state <MathText value="QFT|x⟩" /> — phase per basis</p>
-        <RichMathText as="p" value={`All magnitudes equal 1/√N ≈ ${mag.toFixed(3)}. Arrow direction = phase, color = phase hue.`} style={{ margin: '0 0 16px', fontSize: 13, color: 'var(--text-secondary)' }} />
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(N, 8)}, 1fr)`, gap: 8 }}>
-          {outputs.map(cell)}
+        <p className="section-eyebrow" style={{ marginBottom: 4 }}>The circuit</p>
+        <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-muted)' }}>
+          One Hadamard per qubit, one controlled rotation per pair, then swaps to undo the bit reversal.
+          <MathText raw value={`\\;R_k = \\pi/2^{k-1}`} />
+        </p>
+        <div className="lab-strip">
+          <CircuitRenderer operations={circuit} initialState={`|${'0'.repeat(n)}>`} />
+        </div>
+        <div className="section-grid" data-columns="4" style={{ marginTop: 14 }}>
+          <div className="value-card">
+            <span className="value-label">Hadamards</span>
+            <p style={{ margin: 0, fontSize: 17, fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>{counts.hadamards}</p>
+          </div>
+          <div className="value-card">
+            <span className="value-label">Rotations</span>
+            <p style={{ margin: 0, fontSize: 17, fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>{counts.rotations}</p>
+          </div>
+          <div className="value-card">
+            <span className="value-label">Total gates</span>
+            <p style={{ margin: 0, fontSize: 17, fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--accent-strong)' }}>{counts.total}</p>
+            <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
+              <MathText raw value="O(n^2)" />
+            </p>
+          </div>
+          <div className="value-card">
+            <span className="value-label">Classical FFT</span>
+            <p style={{ margin: 0, fontSize: 17, fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>
+              {(N * Math.log2(N)).toLocaleString()}
+            </p>
+            <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
+              <MathText raw value="N\log N" />
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Output phases ──
+          The grid wraps instead of holding a fixed eight columns of fixed-width
+          cells, which used to overflow the panel and put a horizontal scrollbar
+          across the whole lab whenever the rail was dragged narrow. */}
+      <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 6 }}>
+          Output <MathText raw value="\mathrm{QFT}\ket{x}" /> — phase per basis state
+        </p>
+        <p style={{ margin: '0 0 14px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+          Every magnitude equals <MathText raw value={`\\tfrac{1}{\\sqrt{${N}}} \\approx ${magnitude.toFixed(3)}`} />. Only the angles differ.
+        </p>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 62px), 1fr))',
+          gap: 8,
+        }}>
+          {outputs.map(output => (
+            <PhaseCell key={output.label} label={output.label} amplitude={output.amplitude} magnitude={output.magnitude} />
+          ))}
         </div>
       </div>
     </div>

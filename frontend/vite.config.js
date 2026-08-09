@@ -7,9 +7,9 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        // Production : target: 'quantum-codebook-production.up.railway.app',
-        // target: 'http://127.0.0.1:8000'
-        target: 'quantum-codebook-production.up.railway.app',
+        //target: 'https://s-rank-hunter-dojo.hf.space',
+        target: 'http://127.0.0.1:8000',
+        //target: 'quantum-codebook-production.up.railway.app',
         changeOrigin: true,
       }
     }

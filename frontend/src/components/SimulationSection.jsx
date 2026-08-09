@@ -14,6 +14,9 @@ const GroverExplorer = lazy(() => import('./simulators/GroverExplorer'))
 const NoiseModelExplorer = lazy(() => import('./simulators/NoiseModelExplorer'))
 const QAOAExplorer = lazy(() => import('./simulators/QAOAExplorer'))
 const SuperpositionExplorer = lazy(() => import('./simulators/SuperpositionExplorer'))
+const SuperdenseCodingLab = lazy(() => import('./simulators/SuperdenseCodingLab'))
+const TeleportationLab = lazy(() => import('./simulators/TeleportationLab'))
+const DeutschJozsaLab = lazy(() => import('./simulators/DeutschJozsaLab'))
 const MeasurementExplorer = lazy(() => import('./simulators/MeasurementExplorer'))
 const EntanglementExplorer = lazy(() => import('./simulators/EntanglementExplorer'))
 const QubitLab = lazy(() => import('./simulators/QubitLab'))
@@ -45,7 +48,10 @@ const RESEARCH_SIMULATORS = {
 const TOPIC_LABS = {
   grovers_algorithm: {
     Component: GroverExplorer,
-    includeStandard: true,
+    // The explorer now draws the iteration circuit itself, so the extra
+    // StandardCircuitSimulation underneath was a second, fixed copy of the same
+    // twelve gates that could not be varied.
+    includeStandard: false,
   },
   qaoa: {
     Component: QAOAExplorer,
@@ -65,6 +71,22 @@ const TOPIC_LABS = {
   },
   entanglement: {
     Component: EntanglementExplorer,
+    includeStandard: false,
+  },
+  // These three used to fall through to StandardCircuitSimulation, which shows
+  // one fixed circuit and a Run button. Each protocol has exactly one thing a
+  // reader needs to vary — Alice's message, the oracle, the state being sent —
+  // and none of them could be varied.
+  superdense_coding: {
+    Component: SuperdenseCodingLab,
+    includeStandard: false,
+  },
+  quantum_teleportation: {
+    Component: TeleportationLab,
+    includeStandard: false,
+  },
+  deutsch_jozsa: {
+    Component: DeutschJozsaLab,
     includeStandard: false,
   },
   qft: {
@@ -123,7 +145,7 @@ export default function SimulationSection({ topic, simulation, theory, lesson })
 
 function renderSimulator({ topic, simulation, theory, lesson }) {
   if (simulation.type === 'multi_qubit_interactive') {
-    return <MultiQubitSimulator simulation={simulation} />
+    return <MultiQubitSimulator simulation={simulation} lesson={lesson} />
   }
 
   if (simulation.type === 'quantum_learning_lab') {
