@@ -399,6 +399,20 @@
   cursor: grab;
 }
 
+/* Three.js arrives in its own chunk, so both figures below hold their exact
+   box while it downloads — the reserved height is what stops the abstract
+   above them from jumping once the scene mounts. */
+.about-lab .cryo-stage-placeholder {
+  width: 100%;
+  height: clamp(26rem, 62vh, 40rem);
+}
+
+.about-lab .bloch-placeholder {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1 / 1;
+}
+
 .about-lab .cryo-stage:active { cursor: grabbing; }
 
 /* Zoom controls. Wheel zoom only engages once the reader has grabbed the
@@ -965,7 +979,8 @@
     margin-bottom: 1.5rem;
   }
 
-  .about-lab .cryo-stage { height: 22rem; }
+  .about-lab .cryo-stage,
+  .about-lab .cryo-stage-placeholder { height: 22rem; }
 }
 
 @media (max-width: 900px) {

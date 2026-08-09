@@ -1,14 +1,19 @@
-import { useEffect, useRef, useState, useCallback, Fragment } from 'react'
+import { useEffect, useRef, useState, useCallback, Fragment, lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 // Aliased to a capitalized name: the project's no-unused-vars only tracks
 // capitalized identifiers as JSX components.
 import { motion as Motion } from 'framer-motion'
 import { ArrowRight, ArrowDown } from 'lucide-react'
-import Cryostat3D from '../components/Cryostat3D'
 import MathText from '../components/MathText.jsx'
 import { STAGES } from '../lib/cryostatStages'
-import QubitPlayground from '../components/QubitPlayground'
 import './About.css'
+
+// Three.js is by far the heaviest dependency in the app, and both figures that
+// use it sit below the fold on what is also the landing page. Splitting them
+// out keeps the abstract and the record card painting on the first chunk; the
+// apparatus streams in behind. Same treatment as the hero figure on /learn.
+const Cryostat3D = lazy(() => import('../components/Cryostat3D'))
+const QubitPlayground = lazy(() => import('../components/QubitPlayground'))
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 import { TRACKS } from '../lib/lessons.js'
 
@@ -310,7 +315,9 @@ export default function About() {
               transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
             >
               <div className="cryo-viewport">
-                <Cryostat3D active={active} />
+                <Suspense fallback={<div className="cryo-stage-placeholder" />}>
+                  <Cryostat3D active={active} />
+                </Suspense>
                 {/* aria-hidden: the stage log below carries the same text, so
                     this would otherwise read every stage twice. */}
                 <div className="cryo-hud" aria-hidden="true">
@@ -420,7 +427,9 @@ export default function About() {
                 <b>Interactive</b>
               </div>
               <div className="demo-figure-body">
-                <QubitPlayground />
+                <Suspense fallback={<div className="bloch-placeholder" />}>
+                  <QubitPlayground />
+                </Suspense>
               </div>
               <p className="fig-caption">
                 <b>Fig. 3</b> A pure single-qubit state on the Bloch sphere. The polar angle sets
