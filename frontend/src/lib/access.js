@@ -7,7 +7,7 @@
 // Number of free lessons per track (counted from the top)
 const FREE_LESSONS = {
   beginner: 3,      // qubits_states, single_gates, superposition
-  intermediate: 2,  // multi_qubit_system, qft
+  intermediate: 2,  // multi_qubit_system, superdense_coding
   advance: 2,       // shors_algorithm, hamiltonian_simulation
   research: 2,      // variational_quantum_algorithms, quantum_machine_learning
 }

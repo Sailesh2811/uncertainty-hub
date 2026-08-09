@@ -5,14 +5,38 @@
  * hashing, sessions, password reset). A lightweight copy of the signed-in
  * user is mirrored to localStorage so the UI can render an initial value
  * synchronously before the async session check resolves.
+ *
+ * Configuration comes from Vite env vars so dev, staging, and production can
+ * point at different Supabase projects and the key can be rotated without a
+ * code change. See frontend/.env.example.
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { safeNext } from './redirects.js'
 
-const SUPABASE_URL = 'https://ijvdvtdcyanoroeysaxt.supabase.co'
-const SUPABASE_ANON_KEY = 'sb_publishable_XngStRQ2gbe6eVBZUqPsIQ_DBsDkI0l'
+export { safeNext }
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  throw new Error(
+    'VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be set. ' +
+    'Copy frontend/.env.example to frontend/.env for local development, and set ' +
+    'both variables in your hosting provider for deployed builds.',
+  )
+}
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    // PKCE keeps the authorization code exchange off the URL fragment, so a
+    // token is never exposed in browser history, Referer headers, or logs.
+    flowType: 'pkce',
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+})
 
 const STORAGE_KEY = 'qlearn-user'
 
@@ -64,19 +88,83 @@ function userFromSession(session) {
   })
 }
 
+// ── error normalisation ─────────────────────────────────────────────────────
+
+/**
+ * Supabase error *messages* are English prose that changes between releases;
+ * `error.code` (and the HTTP status) is the stable contract. Map to our own
+ * symbolic reasons so the UI never string-matches on server copy.
+ *
+ * Note `user_already_exists` is deliberately absent: signup must not reveal
+ * whether an address is registered. See signUpWithPassword.
+ */
+export const AuthError = {
+  INVALID_CREDENTIALS: 'invalid_credentials',
+  EMAIL_NOT_CONFIRMED: 'email_not_confirmed',
+  WEAK_PASSWORD: 'weak_password',
+  RATE_LIMITED: 'rate_limited',
+  SAME_PASSWORD: 'same_password',
+  NETWORK: 'network',
+  UNKNOWN: 'unknown',
+}
+
+const CODE_MAP = {
+  invalid_credentials: AuthError.INVALID_CREDENTIALS,
+  email_not_confirmed: AuthError.EMAIL_NOT_CONFIRMED,
+  weak_password: AuthError.WEAK_PASSWORD,
+  over_request_rate_limit: AuthError.RATE_LIMITED,
+  over_email_send_rate_limit: AuthError.RATE_LIMITED,
+  same_password: AuthError.SAME_PASSWORD,
+}
+
+/** An auth failure with a stable `reason` the UI can switch on. */
+export class AuthFailure extends Error {
+  constructor(reason, cause) {
+    super(cause?.message || reason)
+    this.name = 'AuthFailure'
+    this.reason = reason
+    this.cause = cause
+  }
+}
+
+function toAuthFailure(error) {
+  if (!error) return new AuthFailure(AuthError.UNKNOWN)
+  if (CODE_MAP[error.code]) return new AuthFailure(CODE_MAP[error.code], error)
+  if (error.status === 429) return new AuthFailure(AuthError.RATE_LIMITED, error)
+  // supabase-js surfaces transport failures with no status at all.
+  if (error.status === 0 || error.status === undefined) {
+    return new AuthFailure(AuthError.NETWORK, error)
+  }
+  return new AuthFailure(AuthError.UNKNOWN, error)
+}
+
 // ── auth actions ────────────────────────────────────────────────────────────
 
-/** Create a new account with email + password. Returns a user (session) when
- *  email confirmation is disabled, or null when a confirmation email was sent. */
+/**
+ * Create a new account with email + password.
+ *
+ * Returns `{ user }` when a session was issued (email confirmation disabled),
+ * or `{ user: null }` when a confirmation email was sent. An address that is
+ * already registered takes the *same* `{ user: null }` path rather than
+ * throwing, so the response cannot be used to enumerate accounts — Supabase
+ * mails the existing owner instead of creating a duplicate.
+ */
 export async function signUpWithPassword({ email, password, fullName }) {
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password,
-    options: { data: { full_name: (fullName || '').trim() } },
+    options: {
+      data: { full_name: (fullName || '').trim() },
+      emailRedirectTo: `${window.location.origin}/login`,
+    },
   })
-  if (error) throw error
-  if (data.session) return userFromSession(data.session)
-  return null // awaiting email confirmation
+  if (error) {
+    // Not an enumeration leak: this only fires for genuine policy failures.
+    if (error.code === 'user_already_exists') return { user: null }
+    throw toAuthFailure(error)
+  }
+  if (data.session) return { user: userFromSession(data.session) }
+  return { user: null } // awaiting email confirmation
 }
 
 /** Sign in with email + password. */
@@ -85,17 +173,24 @@ export async function signInWithPassword({ email, password }) {
     email: email.trim().toLowerCase(),
     password,
   })
-  if (error) throw error
+  if (error) throw toAuthFailure(error)
   return userFromSession(data.session)
 }
 
-/** Sign in with Google via Supabase OAuth (redirect flow). */
-export async function signInWithGoogle() {
+/**
+ * Sign in with Google via Supabase OAuth (redirect flow).
+ *
+ * `next` rides back on the callback URL so a user who was deep-linked to a
+ * gated page lands there rather than on the dashboard.
+ */
+export async function signInWithGoogle(next) {
+  const target = safeNext(next)
+  const redirectTo = `${window.location.origin}/login?next=${encodeURIComponent(target)}`
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.origin },
+    options: { redirectTo },
   })
-  if (error) throw error
+  if (error) throw toAuthFailure(error)
 }
 
 /** Email a password-reset link that returns the user to /reset-password. */
@@ -104,19 +199,37 @@ export async function sendPasswordReset(email) {
     email.trim().toLowerCase(),
     { redirectTo: `${window.location.origin}/reset-password` },
   )
-  if (error) throw error
+  if (error) throw toAuthFailure(error)
+}
+
+/** Re-send the signup confirmation email. */
+export async function resendConfirmation(email) {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: email.trim().toLowerCase(),
+    options: { emailRedirectTo: `${window.location.origin}/login` },
+  })
+  if (error) throw toAuthFailure(error)
 }
 
 /** Set a new password for the currently authenticated user. */
 export async function updatePassword(newPassword) {
   const { error } = await supabase.auth.updateUser({ password: newPassword })
-  if (error) throw error
+  if (error) throw toAuthFailure(error)
 }
 
-/** Sign out and clear the local cache. */
-export async function signOut() {
+/**
+ * Sign out of this browser.
+ *
+ * Defaults to `local` because that is what the header's "Sign out" means to a
+ * user — killing their session on a phone because they closed a laptop tab
+ * would be surprising. Pass 'global' to revoke every refresh token on the
+ * account; ResetPassword does exactly that, since a reset may be a response to
+ * a compromise and leaving an attacker's token alive would defeat it.
+ */
+export async function signOut(scope = 'local') {
   clearUser()
-  try { await supabase.auth.signOut() } catch { /* silent */ }
+  try { await supabase.auth.signOut({ scope }) } catch { /* silent */ }
 }
 
 /** Resolve the current session on load / after an OAuth redirect. */
@@ -134,6 +247,20 @@ export function onAuthChange(callback) {
     else { clearUser(); callback(null) }
   })
   return subscription
+}
+
+// ── API authorization ───────────────────────────────────────────────────────
+
+/**
+ * Bearer header for backend calls. Reads through `getSession()` so an expired
+ * access token is refreshed before the request rather than after a 401.
+ * Returns `{}` when signed out, letting callers hit public endpoints unchanged.
+ */
+export async function authHeaders() {
+  const { data: { session } } = await supabase.auth.getSession()
+  return session?.access_token
+    ? { Authorization: `Bearer ${session.access_token}` }
+    : {}
 }
 
 // ── profile (public.profiles, RLS-protected) ────────────────────────────────

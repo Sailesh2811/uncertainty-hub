@@ -2,6 +2,7 @@ import { useState } from 'react'
 import BlochSphere from '../BlochSphere'
 import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 const INPUT_STATES = {
   '|0>': {
@@ -144,7 +145,7 @@ function ProbabilityPair({ label, positiveLabel, negativeLabel, values, tone = '
   )
 }
 
-export default function NoiseModelExplorer() {
+export default function NoiseModelExplorer({ lesson }) {
   const [selectedState, setSelectedState] = useState('|+>')
   const [selectedNoise, setSelectedNoise] = useState('phase_flip')
   const [strength, setStrength] = useState(0.25)
@@ -199,6 +200,11 @@ export default function NoiseModelExplorer() {
           </div>
         </div>
       </div>
+
+      <GuidedExperiments
+        experiments={lesson?.guided_experiments}
+        footnote="Read both bases every time — the Z histogram alone will not tell you what happened."
+      />
 
       <div className="section-grid" data-columns="2">
         <div className="soft-panel p-4 md:p-5">
@@ -280,7 +286,11 @@ export default function NoiseModelExplorer() {
         </div>
       </div>
 
-      <div className="section-grid" data-columns="2">
+      {/* Each of these panels holds a Bloch sphere *and* its own two-column
+          detail readout, so the usual two-column floor put four ~116px columns
+          in one rail and wrapped every label to a word per line. This pair
+          needs real width before it may sit side by side. */}
+      <div className="noise-sphere-pair">
         <div className="soft-panel p-4 md:p-5">
           <p className="section-eyebrow" style={{ marginBottom: 8 }}>3D Bloch Sphere</p>
           <BlochSphere

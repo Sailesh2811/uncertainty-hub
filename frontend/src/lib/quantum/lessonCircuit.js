@@ -24,9 +24,41 @@ const GATE_ALIASES = {
   CZ: 'CZ',
   SWAP: 'SWAP',
   MEASURE: 'MEASURE',
+  // Controlled phase. The QFT is built from these, so without the alias the
+  // one circuit the QFT lesson most needs could not run in the browser.
+  // CPHASE/CU1 are the OpenQASM spellings lesson JSON already uses.
+  CP: 'CP',
+  CPHASE: 'CP',
+  CU1: 'CP',
 }
 
 const ROTATIONS = new Set(['RX', 'RY', 'RZ'])
+// Gates whose matrix comes from an angle rather than STATIC_MATRICES.
+const PARAMETERIZED = new Set(['RX', 'RY', 'RZ', 'CP'])
+
+/**
+ * Angles in lesson JSON are written the way the textbook writes them —
+ * "π/2", "-pi/4", "2π/3" — not as float literals. Anything already numeric
+ * passes straight through.
+ */
+function parseAngle(value) {
+  if (value === undefined || value === null || value === '') return undefined
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined
+
+  const text = String(value).trim().replace(/pi/gi, 'π')
+  const match = text.match(/^([+-]?)\s*(\d*(?:\.\d+)?)\s*π\s*(?:\/\s*(\d*(?:\.\d+)?))?$/)
+  if (!match) {
+    const plain = Number(text)
+    return Number.isFinite(plain) ? plain : undefined
+  }
+
+  const [, sign, numerator, denominator] = match
+  const scale = numerator === '' ? 1 : Number(numerator)
+  const divisor = denominator === undefined || denominator === '' ? 1 : Number(denominator)
+  if (!Number.isFinite(scale) || !Number.isFinite(divisor) || divisor === 0) return undefined
+
+  return (sign === '-' ? -1 : 1) * (scale * Math.PI) / divisor
+}
 
 function resolveType(gate) {
   if (typeof gate !== 'string') return null
@@ -45,11 +77,14 @@ function resolveType(gate) {
  * Returns null when any operation names a gate the client simulator cannot
  * apply, so the caller can fall back to the backend simulator.
  */
-export function toCircuit(operations = []) {
+export function toCircuit(operations = [], { minQubits = 1 } = {}) {
   if (!Array.isArray(operations) || operations.length === 0) return null
 
   const gates = []
-  let maxQubit = 0
+  // The register can be wider than the gates placed on it — a builder set to
+  // three qubits with one gate on q0 is still a three-qubit register, and
+  // sizing purely from the operations reported it as one qubit.
+  let maxQubit = Math.max(0, minQubits - 1)
 
   for (let index = 0; index < operations.length; index += 1) {
     const operation = operations[index]
@@ -58,9 +93,14 @@ export function toCircuit(operations = []) {
     const type = resolveType(operation.gate)
     if (!type) return null
 
+    // `target1`/`target2` is the shape the circuit builders emit for SWAP, and
+    // CircuitRenderer already understands it; without it here a swapped pair
+    // silently failed the two-target check and fell through to the backend.
     const targets = Array.isArray(operation.targets)
       ? operation.targets.map(Number)
-      : [Number(operation.target ?? 0)]
+      : operation.target1 !== undefined && operation.target2 !== undefined
+        ? [Number(operation.target1), Number(operation.target2)]
+        : [Number(operation.target ?? 0)]
     const controls = operation.control === undefined || operation.control === null
       ? []
       : [Number(operation.control)]
@@ -74,13 +114,19 @@ export function toCircuit(operations = []) {
       if (qubit > maxQubit) maxQubit = qubit
     }
 
+    const angle = parseAngle(operation.angle)
+    // A parameterized gate with an unreadable angle would silently fall back to
+    // the simulator's default, which is a wrong circuit rendered as a right
+    // one. Send it to the backend instead.
+    if (PARAMETERIZED.has(type) && operation.angle !== undefined && angle === undefined) return null
+
     gates.push({
       id: `op-${index}`,
       type,
       targets,
       controls,
       column: index,
-      params: operation.angle === undefined ? undefined : [Number(operation.angle)],
+      params: angle === undefined ? undefined : [angle],
     })
   }
 
@@ -108,8 +154,8 @@ export function stripMeasurements(operations = []) {
  * counts, `amplitudes` is the collapsed state of one representative shot, and
  * `pre_measurement_state` holds the superposition that collapse destroyed.
  */
-export function runLocalSimulation(operations, { shots = 1000, rng = Math.random } = {}) {
-  const circuit = toCircuit(operations)
+export function runLocalSimulation(operations, { shots = 1000, rng = Math.random, minQubits = 1 } = {}) {
+  const circuit = toCircuit(operations, { minQubits })
   if (!circuit) return null
 
   const measured = operations.some(op => resolveType(op?.gate) === 'MEASURE')
@@ -120,7 +166,7 @@ export function runLocalSimulation(operations, { shots = 1000, rng = Math.random
   }
 
   // The state the measurement acts on — every gate except the measurements.
-  const preCircuit = toCircuit(stripMeasurements(operations))
+  const preCircuit = toCircuit(stripMeasurements(operations), { minQubits })
   const preMeasurement = preCircuit ? simulate(preCircuit, { rng }) : null
 
   const counts = {}

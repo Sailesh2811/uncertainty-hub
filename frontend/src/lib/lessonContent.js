@@ -256,14 +256,30 @@ function isFormulaCandidate(value) {
   return isQuantumFormulaLike(value)
 }
 
-function renderNamedParagraphs(value) {
+function renderNamedParagraphs(value, depth = 0) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return ''
 
   return Object.entries(value)
     .map(([key, item]) => {
+      const label = escapeMdxText(formatLabel(key))
       const text = renderParagraph(item)
-      if (!text) return ''
-      return `**${escapeMdxText(formatLabel(key))}:** ${text}`
+      if (text) return `**${label}:** ${text}`
+
+      // `renderParagraph` only speaks string, so a nested group — QFT's
+      // `intuition.comparison_classical`, holding the classical and quantum
+      // costs — used to disappear without a trace. One level of nesting is
+      // enough for the shapes lesson JSON actually uses.
+      if (depth < 1 && item && typeof item === 'object' && !Array.isArray(item)) {
+        const nested = renderNamedParagraphs(item, depth + 1)
+        return nested ? joinSource([`**${label}**`, nested]) : ''
+      }
+
+      if (Array.isArray(item) && item.length > 0) {
+        const list = renderList(item)
+        return list ? joinSource([`**${label}**`, list]) : ''
+      }
+
+      return ''
     })
     .filter(Boolean)
     .join('\n\n')
@@ -446,6 +462,40 @@ function renderStepList(steps) {
     })
     .filter(Boolean)
     .join('\n')
+}
+
+/**
+ * `circuit_structure`: a prose description, the primitives the circuit is
+ * assembled from, and (for rotation-based algorithms) the table of angles.
+ * The rotation table is the part a reader needs most — "R_k is a phase
+ * rotation of π/2^(k-1)" is the recipe — so it renders as a table, not prose.
+ */
+function renderCircuitStructure(structure) {
+  if (!structure || typeof structure !== 'object') return ''
+  if (typeof structure === 'string') return renderParagraph(structure)
+
+  const blocks = []
+
+  if (structure.description) blocks.push(renderParagraph(structure.description))
+
+  if (Array.isArray(structure.building_blocks) && structure.building_blocks.length > 0) {
+    blocks.push(joinSource(['### Building Blocks', renderList(structure.building_blocks)]))
+  }
+
+  if (structure.rotation_gates && typeof structure.rotation_gates === 'object') {
+    const rows = Object.entries(structure.rotation_gates)
+      .filter(([, value]) => value !== null && value !== undefined && value !== '')
+      .map(([key, value]) => `| ${escapeMdxText(key)} | ${renderProseWithMath(String(value))} |`)
+    if (rows.length > 0) {
+      blocks.push(joinSource(['### Rotation Gates', ['| Gate | Rotation |', '| --- | --- |', ...rows].join('\n')]))
+    }
+  }
+
+  if (Array.isArray(structure.steps) && structure.steps.length > 0) {
+    blocks.push(joinSource(['### Steps', renderStepList(structure.steps)]))
+  }
+
+  return joinSource(blocks)
 }
 
 function renderAlgorithmStructure(structure) {
@@ -1455,6 +1505,12 @@ export function buildLessonTheorySource(lesson) {
     blocks.push(renderParagraph(theory.introduction))
   }
 
+  // Only the research builder had a prerequisites branch, so an intermediate
+  // lesson that listed what it assumes never showed the list.
+  if (Array.isArray(lesson?.prerequisites) && lesson.prerequisites.length > 0) {
+    blocks.push(joinSource(['## Prerequisites', renderList(lesson.prerequisites)]))
+  }
+
   if (theory.start_from_zero) {
     blocks.push(joinSource(['## Start From Zero', renderParagraph(theory.start_from_zero)]))
   }
@@ -1481,6 +1537,25 @@ export function buildLessonTheorySource(lesson) {
 
   if (theory.math) {
     blocks.push(joinSource(['## Core Math', renderMath(theory.math)]))
+  }
+
+  // `theory.core_problem` states what the algorithm is *for*. VQE's — "find the
+  // ground state energy (minimum eigenvalue) of a Hamiltonian H" — had no
+  // branch anywhere, so the lesson never said what it was solving.
+  if (theory.core_problem) {
+    blocks.push(
+      joinSource([
+        '## The Problem',
+        typeof theory.core_problem === 'string'
+          ? renderParagraph(theory.core_problem)
+          : joinSource([
+            renderParagraph(theory.core_problem.description),
+            theory.core_problem.importance
+              ? renderCallout('Why It Matters', renderParagraph(theory.core_problem.importance), 'tip')
+              : '',
+          ]),
+      ]),
+    )
   }
 
   if (theory.measurement) {
@@ -1580,6 +1655,17 @@ export function buildLessonTheorySource(lesson) {
     blocks.push(joinSource(['## Algorithm Structure', renderAlgorithmStructure(lesson.algorithm_structure)]))
   }
 
+  // `circuit_structure` and a top-level `step_by_step` describe how a circuit
+  // is *built* — for the QFT lesson that is the whole subject, and both keys
+  // used to fall through every branch and never reach the page.
+  if (lesson?.circuit_structure) {
+    blocks.push(joinSource(['## Circuit Structure', renderCircuitStructure(lesson.circuit_structure)]))
+  }
+
+  if (Array.isArray(lesson?.step_by_step) && lesson.step_by_step.length > 0) {
+    blocks.push(joinSource(['## Building the Circuit', renderStepList(lesson.step_by_step)]))
+  }
+
   if (lesson?.circuit_examples?.length > 0) {
     blocks.push(joinSource(['## Circuit Examples', renderCircuitExamples(lesson.circuit_examples)]))
   }
@@ -1625,6 +1711,45 @@ export function buildLessonTheorySource(lesson) {
       }).filter(Boolean).join('\n\n')
       if (vizText) blocks.push(joinSource(['## Visualization Notes', vizText]))
     }
+  }
+
+  // The speedup is the reason the algorithm exists, so a lesson that states its
+  // classical and quantum cost should print them side by side rather than drop
+  // them for want of a branch.
+  if (lesson?.complexity && typeof lesson.complexity === 'object' && !Array.isArray(lesson.complexity)) {
+    const rows = Object.entries(lesson.complexity)
+      .filter(([, value]) => value !== null && value !== undefined && value !== '')
+      .map(([key, value]) => `| ${escapeMdxText(formatLabel(key))} | ${renderProseWithMath(String(value))} |`)
+    if (rows.length > 0) {
+      blocks.push(joinSource(['## Complexity', ['| Approach | Cost |', '| --- | --- |', ...rows].join('\n')]))
+    }
+  }
+
+  // `precision` (how resolution scales with register size) and the
+  // `connection_to_*` cross-references are short but load-bearing: they are the
+  // "why this many qubits" and "how this lesson attaches to the next one"
+  // paragraphs, and every one of them used to fall through unrendered.
+  if (lesson?.precision) {
+    blocks.push(joinSource(['## Precision', renderNamedParagraphs(lesson.precision)]))
+  }
+
+  for (const [key, heading] of [
+    ['connection_to_qft', 'Connection to the QFT'],
+    ['connection_to_noise', 'Connection to Noise'],
+  ]) {
+    const value = lesson?.[key]
+    if (!value) continue
+    const text = typeof value === 'string' ? renderParagraph(value) : renderNamedParagraphs(value)
+    if (text) blocks.push(joinSource([`## ${heading}`, text]))
+  }
+
+  if (lesson?.importance) {
+    const text = Array.isArray(lesson.importance)
+      ? renderList(lesson.importance)
+      : typeof lesson.importance === 'string'
+        ? renderParagraph(lesson.importance)
+        : renderNamedParagraphs(lesson.importance)
+    if (text) blocks.push(joinSource(['## Why It Matters', text]))
   }
 
   if (lesson?.applications) {

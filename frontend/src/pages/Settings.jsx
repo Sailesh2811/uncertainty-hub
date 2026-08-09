@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Loader2, Check, User, KeyRound } from 'lucide-react'
-import { checkSession, getProfile, updateProfile, updatePassword } from '../lib/auth.js'
+import { checkSession, getProfile, updateProfile, updatePassword, AuthError } from '../lib/auth.js'
+import { validatePassword, MAX_LENGTH } from '../lib/passwordPolicy.js'
 
 function Toast({ msg }) {
   if (!msg) return null
@@ -67,7 +68,9 @@ export default function Settings() {
   async function savePassword(e) {
     e.preventDefault()
     setPassErr(''); setPassMsg('')
-    if (pass.length < 6) return setPassErr('Password must be at least 6 characters')
+    // Same policy object as signup and reset, so the three cannot drift.
+    const check = validatePassword(pass, { email: user?.email })
+    if (!check.ok) return setPassErr(check.error)
     if (pass !== passConfirm) return setPassErr('Passwords do not match')
     setPassBusy(true)
     try {
@@ -76,7 +79,15 @@ export default function Settings() {
       setPassMsg('Password updated')
       setTimeout(() => setPassMsg(''), 2500)
     } catch (err) {
-      setPassErr(err.message || 'Could not update password')
+      setPassErr(
+        err.reason === AuthError.SAME_PASSWORD
+          ? 'Choose a password you have not used before'
+          : err.reason === AuthError.WEAK_PASSWORD
+            ? 'That password does not meet the security requirements'
+            : err.reason === AuthError.RATE_LIMITED
+              ? 'Too many attempts. Wait a minute and try again.'
+              : 'Could not update password',
+      )
     } finally {
       setPassBusy(false)
     }
@@ -152,12 +163,14 @@ export default function Settings() {
             <div className="auth-field">
               <label htmlFor="s-pass" className="auth-label">New password</label>
               <input id="s-pass" type="password" className="auth-input" value={pass}
-                onChange={e => setPass(e.target.value)} placeholder="••••••••" autoComplete="new-password" />
+                onChange={e => setPass(e.target.value)} placeholder="••••••••"
+                autoComplete="new-password" maxLength={MAX_LENGTH} />
             </div>
             <div className="auth-field">
               <label htmlFor="s-pass2" className="auth-label">Confirm new password</label>
               <input id="s-pass2" type="password" className="auth-input" value={passConfirm}
-                onChange={e => setPassConfirm(e.target.value)} placeholder="••••••••" autoComplete="new-password" />
+                onChange={e => setPassConfirm(e.target.value)} placeholder="••••••••"
+                autoComplete="new-password" maxLength={MAX_LENGTH} />
             </div>
             {passErr && <p className="auth-error">{passErr}</p>}
             <div className="settings-actions">

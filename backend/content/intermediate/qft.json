@@ -47,26 +47,26 @@
     "rotation_gates": {
       "R2": "Phase rotation of π/2",
       "R3": "Phase rotation of π/4",
-      "Rk": "Phase rotation of π / 2^(k-1)"
+      "Rk": "Phase rotation of π/2^{k-1}"
     }
   },
 
   "step_by_step": [
     {
       "step": 1,
-      "description": "Apply Hadamard gate to first qubit"
+      "description": "Apply a Hadamard to the most significant qubit — the one carrying the highest-order bit."
     },
     {
       "step": 2,
-      "description": "Apply controlled phase rotations with increasing precision"
+      "description": "From every less significant qubit, apply a controlled rotation onto it: R2 (π/2) from the next one down, R3 (π/4) from the one after, and so on."
     },
     {
       "step": 3,
-      "description": "Repeat process for remaining qubits"
+      "description": "Repeat for each remaining qubit in descending order. Each needs one fewer rotation than the last, giving n(n−1)/2 rotations in total."
     },
     {
       "step": 4,
-      "description": "Reverse qubit order using swap gates"
+      "description": "Swap the qubits end for end. The construction leaves the register bit-reversed, and the swaps undo it."
     }
   ],
 
@@ -76,11 +76,11 @@
       "description": "Basic QFT circuit for 2 qubits",
 
       "circuit": [
-        { "gate": "H", "target": 0 },
-
-        { "gate": "CPHASE", "control": 1, "target": 0, "angle": "π/2" },
-
         { "gate": "H", "target": 1 },
+
+        { "gate": "CPHASE", "control": 0, "target": 1, "angle": "π/2" },
+
+        { "gate": "H", "target": 0 },
 
         { "gate": "SWAP", "targets": [0, 1] }
       ]
@@ -88,16 +88,16 @@
 
     {
       "name": "3-Qubit QFT Structure",
-      "description": "Illustrates layered phase rotations",
+      "description": "Illustrates layered phase rotations. Qubit 2 is the most significant bit, so it is processed first and each later qubit needs one fewer rotation.",
 
       "circuit_pattern": [
-        "H on qubit 0",
-        "Controlled R2 from qubit 1",
-        "Controlled R3 from qubit 2",
-        "H on qubit 1",
-        "Controlled R2 from qubit 2",
         "H on qubit 2",
-        "Swap qubit order"
+        "Controlled R2 (π/2) from qubit 1 onto qubit 2",
+        "Controlled R3 (π/4) from qubit 0 onto qubit 2",
+        "H on qubit 1",
+        "Controlled R2 (π/2) from qubit 0 onto qubit 1",
+        "H on qubit 0",
+        "Swap qubits 0 and 2 to restore bit order"
       ]
     }
   ],
@@ -138,17 +138,55 @@
   "simulation": {
     "initial_state": "|00⟩",
     "operations": [
+      { "gate": "X", "target": 0 },
+      { "gate": "H", "target": 1 },
+      { "gate": "CP", "control": 0, "target": 1, "angle": "π/2" },
       { "gate": "H", "target": 0 },
-      { "gate": "CNOT", "control": 1, "target": 0 },
-      { "gate": "H", "target": 1 }
+      { "gate": "SWAP", "targets": [0, 1] }
     ],
-    "expected_result": "QFT-transformed superposition state",
+    "expected_result": "(|00⟩ + i|01⟩ − |10⟩ − i|11⟩)/2",
     "try_this": [
-      "Observe how the Hadamard gates create superposition in both qubits",
-      "The CNOT introduces the phase relationship required for QFT",
-      "Compare amplitudes to see the phase encoding in action"
+      "x = 0 is the trivial case: every phase is 0, so QFT|00⟩ is what plain Hadamards already give.",
+      "Raise x by one and every phase arrow gains one extra turn across the register.",
+      "The controlled-phase gates do all the work — remove them and only the magnitudes survive."
     ]
   },
+
+  "guided_experiments": [
+    {
+      "id": "qft_exp_1",
+      "title": "x Counts the Turns",
+      "goal": "Read the input straight off the phase arrows.",
+      "steps": [
+        "Set 3 qubits and x = 1, then follow the arrows from |000⟩ to |111⟩.",
+        "They rotate through exactly one full turn across the register.",
+        "Set x = 2 and count again: two turns.",
+        "Predict the number of turns for x = 5 before you move the slider."
+      ]
+    },
+    {
+      "id": "qft_exp_2",
+      "title": "Magnitudes Carry Nothing",
+      "goal": "Confirm the transform hides its answer entirely in phase.",
+      "steps": [
+        "Change x across its whole range and watch the stated magnitude.",
+        "It stays at 1/√N for every basis state and every x.",
+        "A measurement in the computational basis would therefore be uniform.",
+        "Explain why the QFT is always followed by something other than a plain measurement."
+      ]
+    },
+    {
+      "id": "qft_exp_3",
+      "title": "The Rotations Do the Work",
+      "goal": "Connect the circuit to the phases it produces.",
+      "steps": [
+        "At x = 0 every arrow points the same way — plain Hadamards would give this.",
+        "Raise x and the arrows fan out; only the controlled R gates can do that.",
+        "Step the qubit count from 2 to 4 and watch the rotation count grow as n(n−1)/2.",
+        "Compare the total gate count against the classical FFT figure beside it."
+      ]
+    }
+  ],
 
   "quiz": [
     {

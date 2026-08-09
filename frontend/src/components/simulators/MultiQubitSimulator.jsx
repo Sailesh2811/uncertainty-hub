@@ -3,61 +3,74 @@
  * Clean drag-and-drop circuit builder for 1–3 qubits.
  * Gates are dragged from the palette or clicked to add, and dropped onto qubit wires.
  */
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import axios from 'axios'
 import { Play, Loader2, RotateCcw, Trash2, Zap, Info } from 'lucide-react'
 import ProbabilityChart from '../ProbabilityChart'
 import RichMathText from '../RichMathText.jsx'
+import { gateColor } from '../../lib/quantum/gates.js'
+import { runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 // ─── Gate catalog ────────────────────────────────────────────
+// Colour comes from the shared catalogue, not from a private table. The table
+// this replaced carried eleven hardcoded rgba values picked against the dark
+// theme, so in "Quantum Clear" the tiles rendered pastel-on-pastel and their
+// captions were unreadable — and X was red, which reads as danger everywhere
+// else in the app. `gateColor` returns CSS variable references, so the palette
+// now follows whichever theme is active and matches the beginner labs.
+const tone = type => {
+  const accent = gateColor(type).accent
+  return { bg: 'var(--surface-soft)', border: accent, text: accent }
+}
+
 const GATE_DEFS = {
   H: {
     label: 'H',
     fullName: 'Hadamard',
-    color: { bg: 'rgba(139,92,246,0.18)', border: 'rgba(139,92,246,0.55)', text: 'rgb(148, 163, 184)' },
+    color: tone('H'),
     tip: 'Superposition: |0⟩ → (|0⟩+|1⟩)/√2',
     type: 'single',
   },
   X: {
     label: 'X',
     fullName: 'Pauli-X (NOT)',
-    color: { bg: 'rgba(239,68,68,0.18)', border: 'rgba(239,68,68,0.55)', text: 'rgb(252,165,165)' },
+    color: tone('X'),
     tip: 'Bit-flip: |0⟩ ↔ |1⟩',
     type: 'single',
   },
   Y: {
     label: 'Y',
     fullName: 'Pauli-Y',
-    color: { bg: 'rgba(34,197,94,0.18)', border: 'rgba(34,197,94,0.55)', text: 'rgb(74,222,128)' },
+    color: tone('Y'),
     tip: 'Bit+Phase flip: |0⟩→i|1⟩, |1⟩→−i|0⟩',
     type: 'single',
   },
   Z: {
     label: 'Z',
     fullName: 'Pauli-Z',
-    color: { bg: 'rgba(236, 72, 153,0.18)', border: 'rgba(236, 72, 153,0.55)', text: 'rgb(147,197,253)' },
+    color: tone('Z'),
     tip: 'Phase-flip: |1⟩ → −|1⟩',
     type: 'single',
   },
   S: {
     label: 'S',
     fullName: 'S Gate',
-    color: { bg: 'rgba(6, 182, 212,0.18)', border: 'rgba(6, 182, 212,0.55)', text: 'rgb(94,234,212)' },
+    color: tone('S'),
     tip: '90° phase: |1⟩ → i|1⟩',
     type: 'single',
   },
   T: {
     label: 'T',
     fullName: 'T Gate',
-    color: { bg: 'rgba(245,158,11,0.18)', border: 'rgba(245,158,11,0.55)', text: 'rgb(252,211,77)' },
+    color: tone('T'),
     tip: '45° phase: |1⟩ → e^(iπ/4)|1⟩',
     type: 'single',
   },
   CNOT: {
     label: 'CX',
     fullName: 'CNOT',
-    color: { bg: 'rgba(148, 163, 184,0.18)', border: 'rgba(148, 163, 184,0.55)', text: 'rgb(196,148,255)' },
+    color: tone('CX'),
     tip: 'Flip target if control=|1⟩. Drop on target wire.',
     type: 'multi',
     needsControl: true,
@@ -65,7 +78,7 @@ const GATE_DEFS = {
   CZ: {
     label: 'CZ',
     fullName: 'CZ Gate',
-    color: { bg: 'rgba(99,102,241,0.18)', border: 'rgba(99,102,241,0.55)', text: 'rgb(165,180,252)' },
+    color: tone('CZ'),
     tip: 'Phase-flip |11⟩. Drop on target wire.',
     type: 'multi',
     needsControl: true,
@@ -73,14 +86,26 @@ const GATE_DEFS = {
   SWAP: {
     label: 'SW',
     fullName: 'SWAP',
-    color: { bg: 'rgba(236,72,153,0.18)', border: 'rgba(236,72,153,0.55)', text: 'rgb(249,168,212)' },
+    color: tone('SWAP'),
     tip: 'Exchange two qubits. Drop on first wire.',
     type: 'multi',
     needsSecond: true,
   },
+  // Without a measurement the "1000 shots" this lab asks for can never produce
+  // a single count, so the whole outcome panel stayed empty no matter what you
+  // built.
+  MEASURE: {
+    label: 'M',
+    fullName: 'Measure',
+    color: tone('MEASURE'),
+    tip: 'Collapse this qubit to 0 or 1 and record the outcome.',
+    type: 'single',
+  },
 }
 
-const DEFAULT_ALLOWED = ['H', 'X', 'Z', 'CNOT', 'CZ', 'SWAP']
+const SHOTS = 1000
+
+const DEFAULT_ALLOWED = ['H', 'X', 'Z', 'CNOT', 'CZ', 'SWAP', 'MEASURE']
 
 // ─── Circuit layout constants (used for SVG connector overlay) ─
 const ROW_H   = 64   // minHeight of each QubitWire
@@ -181,7 +206,7 @@ function PaletteTile({ gateId, disabled, onGrab, onClick }) {
             borderRadius: 10,
             background: 'var(--bg-card)',
             border: '1px solid var(--border)',
-            boxShadow: '0 12px 28px rgba(0,0,0,0.45)',
+            boxShadow: '0 12px 28px rgba(0,0,0,0.18)',
             color: 'var(--text-secondary)',
             fontFamily: 'var(--font-sans)',
             fontSize: 12,
@@ -282,9 +307,9 @@ function GateButton({ op, qubitIdx, isControl, isTarget, isActive, def, onRemove
       title="Click to remove"
       style={{
         width: 52, height: 48, borderRadius: 11,
-        background: hovered ? 'rgba(239,68,68,0.15)' : def.color.bg,
-        border: `2px solid ${isActive ? def.color.text : hovered ? 'rgba(239,68,68,0.65)' : def.color.border}`,
-        color: hovered ? 'rgb(252,165,165)' : def.color.text,
+        background: hovered ? 'var(--danger-soft)' : def.color.bg,
+        border: `2px solid ${isActive ? def.color.text : hovered ? 'var(--danger-border)' : def.color.border}`,
+        color: hovered ? 'var(--danger)' : def.color.text,
         fontWeight: 900, fontFamily: 'monospace',
         fontSize: isControl ? 20 : (def.label.length > 2 ? 11 : 18),
         cursor: 'pointer', transition: 'all 0.15s',
@@ -327,22 +352,33 @@ function DropSlot({ qubitIdx, slotIdx, isOver, isDragActive }) {
 }
 
 /** Config popup for multi-qubit gates */
-function MultiGateConfig({ gateId, numQubits, existingQubits, onConfirm, onCancel }) {
+function MultiGateConfig({ gateId, numQubits, targetQubit, existingQubits, onConfirm, onCancel }) {
   const def = GATE_DEFS[gateId]
   const isSWAP = gateId === 'SWAP'
   const otherQubits = Array.from({ length: numQubits }, (_, i) => i).filter(i => !existingQubits.includes(i))
   const [selectedQ, setSelectedQ] = useState(otherQubits[0] ?? null)
+  const rootRef = useRef(null)
+
+  // This panel used to be `position: absolute; top: 100%` on the qubit row,
+  // which put it inside an `overflow: auto` panel and hung its Add button
+  // ~46px past the clip edge — invisible on open, with no scroll-into-view, so
+  // no controlled gate could be added without discovering a nested scrollbar.
+  // It also covered the very wire it was asking about. It is now a block in
+  // normal flow below the circuit, and it brings itself into view.
+  useEffect(() => {
+    rootRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [])
 
   if (!def) return null
 
   return (
-    <div style={{
-      position: 'absolute', top: '100%', left: 0, zIndex: 50, marginTop: 8,
-      padding: '14px 16px', borderRadius: 14, background: 'var(--bg-card)',
-      border: `1.5px solid ${def.color.border}`, minWidth: 220, boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+    <div ref={rootRef} style={{
+      marginTop: 12,
+      padding: '14px 16px', borderRadius: 14, background: 'var(--surface-muted)',
+      border: `1.5px solid ${def.color.border}`, boxShadow: '0 8px 32px rgba(0,0,0,0.16)',
     }}>
       <p style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 700, color: def.color.text }}>
-        {isSWAP ? 'Pick second qubit to swap' : 'Pick control qubit'}
+        {def.fullName} on q{targetQubit} — {isSWAP ? 'pick the second qubit to swap' : 'pick the control qubit'}
       </p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {Array.from({ length: numQubits }, (_, i) => {
@@ -428,7 +464,7 @@ function ConnectorOverlay({ ops, numQubits }) {
 }
 
 // ─── Main component ──────────────────────────────────────────
-export default function MultiQubitSimulator({ simulation }) {
+export default function MultiQubitSimulator({ simulation, lesson }) {
   const allowedGates = simulation?.allowed_gates || DEFAULT_ALLOWED
   const MAX_GATES = 12
 
@@ -544,9 +580,11 @@ export default function MultiQubitSimulator({ simulation }) {
     if (def.type === 'single') {
       addSingleGateOp(gateId, 0, ops.length)
     } else {
-      // For multi-qubit gates via click, target q0, ask for second qubit
+      // Target the second wire and let q0 be the control, so a click builds
+      // the circuit the lesson describes (H on q0, then CNOT q0→q1) rather
+      // than its mirror image. Dropping onto a wire still targets that wire.
       if (numQubits < 2) return
-      setPendingDrop({ gateId, qubitIdx: 0, slotIdx: ops.length })
+      setPendingDrop({ gateId, qubitIdx: 1, slotIdx: ops.length })
     }
   }
 
@@ -555,32 +593,46 @@ export default function MultiQubitSimulator({ simulation }) {
     setActiveStep(null); setIsAnimating(false)
   }
 
-  async function runSim() {
+  // Runs in the browser. This used to POST to /api/simulate/custom while every
+  // beginner lab ran locally, so the first lesson of the track died without the
+  // API and gained nothing for the round trip — every gate here has a local
+  // matrix. `minQubits` carries the register width the reader selected, which
+  // was never sent at all: a 2-qubit register with one gate on q0 came back
+  // labelled |0>/|1> instead of |00>/|10>.
+  function runSim() {
     if (ops.length === 0 || loading || isAnimating) return
     setLoading(true); setRan(false); setResult(null); setError(null)
     setActiveStep(null); setIsAnimating(false)
-    try {
-      const res = await axios.post('/api/simulate/custom', { operations: ops, shots: 1000 })
-      setLoading(false)
-      setIsAnimating(true)
-      let step = 0
-      setActiveStep(0)
-      const timer = setInterval(() => {
-        step++
-        if (step >= ops.length) {
-          clearInterval(timer)
-          setActiveStep(null); setIsAnimating(false)
-          setResult(res.data); setRan(true)
-        } else setActiveStep(step)
-      }, 460)
-    } catch (e) {
-      setError(e?.response?.data?.detail || 'Simulation failed.')
-      setLoading(false)
+
+    const data = runLocalSimulation(ops, { shots: SHOTS, minQubits: numQubits })
+    setLoading(false)
+
+    if (!data) {
+      setError('This circuit cannot be simulated.')
+      return
     }
+
+    setIsAnimating(true)
+    let step = 0
+    setActiveStep(0)
+    const timer = setInterval(() => {
+      step++
+      if (step >= ops.length) {
+        clearInterval(timer)
+        setActiveStep(null); setIsAnimating(false)
+        setResult(data); setRan(true)
+      } else setActiveStep(step)
+    }, 460)
   }
 
+  const hasMeasurement = ops.some(op => op.gate === 'MEASURE')
   const simResult      = result?.result
-  const amplitudes     = simResult?.amplitudes    || {}
+  // With a measurement in the circuit, `amplitudes` is one collapsed shot —
+  // showing that under the heading "Resulting Amplitudes" reads as though the
+  // circuit deterministically produced a basis state. The superposition the
+  // measurement acted on is the interesting one.
+  const preMeasurement = simResult?.pre_measurement_state?.amplitudes
+  const amplitudes     = preMeasurement || simResult?.amplitudes || {}
   const probabilities  = simResult?.probabilities || {}
   const counts         = simResult?.counts        || {}
   const isRunDisabled  = loading || isAnimating || ops.length === 0
@@ -650,6 +702,11 @@ export default function MultiQubitSimulator({ simulation }) {
         </div>
       </div>
 
+      <GuidedExperiments
+        experiments={lesson?.guided_experiments}
+        footnote="Build the circuit, then run it and read the register the gates actually produced."
+      />
+
       {/* ── Gate palette ── */}
       <div className="soft-panel" style={{ padding: '16px 20px' }}>
         {singleGates.length > 0 && (
@@ -717,7 +774,7 @@ export default function MultiQubitSimulator({ simulation }) {
               {ops.length} / {MAX_GATES}
             </span>
             {ops.length > 0 && (
-              <button onClick={clearAll} style={{ ...btnSecondary, fontSize: 12, padding: '5px 12px', color: 'rgb(252,165,165)', borderColor: 'rgba(239,68,68,0.3)' }}>
+              <button onClick={clearAll} style={{ ...btnSecondary, fontSize: 12, padding: '5px 12px', color: 'var(--danger)', borderColor: 'var(--danger-border)' }}>
                 <Trash2 size={12} /> Clear
               </button>
             )}
@@ -738,24 +795,26 @@ export default function MultiQubitSimulator({ simulation }) {
                 isDragActive={isDragActive}
                 dragTarget={drag?.target}
               />
-              {/* Multi-gate config popup */}
-              {pendingDrop && pendingDrop.qubitIdx === qi && (
-                <div ref={configRef} style={{ position: 'relative', zIndex: 40 }}>
-                  <MultiGateConfig
-                    gateId={pendingDrop.gateId}
-                    numQubits={numQubits}
-                    existingQubits={[qi]}
-                    onConfirm={(secondQ) => {
-                      addMultiGateOp(pendingDrop.gateId, pendingDrop.qubitIdx, secondQ, pendingDrop.slotIdx)
-                      setPendingDrop(null)
-                    }}
-                    onCancel={() => setPendingDrop(null)}
-                  />
-                </div>
-              )}
             </div>
           ))}
         </div>
+
+        {pendingDrop && (
+          <div ref={configRef}>
+            <MultiGateConfig
+              key={`${pendingDrop.gateId}-${pendingDrop.qubitIdx}-${pendingDrop.slotIdx}`}
+              gateId={pendingDrop.gateId}
+              numQubits={numQubits}
+              targetQubit={pendingDrop.qubitIdx}
+              existingQubits={[pendingDrop.qubitIdx]}
+              onConfirm={(secondQ) => {
+                addMultiGateOp(pendingDrop.gateId, pendingDrop.qubitIdx, secondQ, pendingDrop.slotIdx)
+                setPendingDrop(null)
+              }}
+              onCancel={() => setPendingDrop(null)}
+            />
+          </div>
+        )}
 
         {ops.length === 0 && (
           <div style={{
@@ -798,9 +857,9 @@ export default function MultiQubitSimulator({ simulation }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, animation: 'fadeIn 0.35s ease' }}>
           {Object.keys(amplitudes).length > 0 && (
             <div className="soft-panel" style={{ padding: '18px 20px' }}>
-              <p style={labelStyle}>State vector</p>
+              <p style={labelStyle}>{preMeasurement ? 'State before measurement' : 'State vector'}</p>
               <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                Resulting Amplitudes
+                {preMeasurement ? 'Amplitudes the measurement acted on' : 'Resulting Amplitudes'}
               </h3>
               <div className="section-grid" data-columns="2">
                 {Object.entries(amplitudes)
@@ -826,7 +885,7 @@ export default function MultiQubitSimulator({ simulation }) {
               <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
                 Probability Distribution
               </h3>
-              <ProbabilityChart probabilities={probabilities} counts={counts} shots={1000} />
+              <ProbabilityChart probabilities={probabilities} counts={counts} shots={hasMeasurement ? SHOTS : 0} />
             </div>
           )}
         </div>

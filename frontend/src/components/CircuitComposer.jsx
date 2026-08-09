@@ -1,18 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Trash2, X } from 'lucide-react'
 import MathText from './MathText.jsx'
 import { GATE_DEFS, gateColor } from '../lib/quantum/gates.js'
+import { gateMatrixLatex } from '../lib/quantum/stateLatex.js'
 
 // The circuit is a sequence, not a row of fixed slots: you drop between gates
 // and everything after shifts right. One rule, no silent failures.
 //
-// Drag targeting is done by pointer position against a single handler on the
-// row, not by a drop handler per gap. Per-gap handlers meant `dragleave` fired
-// every time the cursor crossed into a gap's own child element, so the
-// insertion marker flickered and a drop landing on the marker itself could be
-// swallowed. One handler measuring tile centres has neither problem.
+// Dragging is built on pointer events, not the HTML5 drag-and-drop API. That
+// API was the source of every drop that "did nothing": a palette tile declared
+// `effectAllowed = 'copy'` while the row answered `dropEffect = 'move'`, and a
+// dropEffect outside effectAllowed makes the browser cancel the drag before
+// `drop` ever fires. It also never worked on touch at all, and its drag image
+// is unstyleable. Pointer events are one code path for mouse, pen and touch,
+// so what you see under the cursor is what lands.
 
 const TILE = 46
+// Vertical slack around the timeline. A drop should not need the pointer to
+// stay inside a 46px band; anywhere near the row means "put it here".
+const ROW_TOLERANCE = 90
+const DRAG_THRESHOLD = 6
 
 function gateMeta(type) {
   const def = GATE_DEFS[type]
@@ -20,25 +28,9 @@ function gateMeta(type) {
     label: def?.label || type,
     glyph: def?.glyph || type,
     purpose: def?.purpose || '',
+    example: def?.example || '',
     // CSS variable reference: the palette follows the active theme.
     accent: gateColor(type).accent,
-  }
-}
-
-function encode(payload) {
-  return JSON.stringify(payload)
-}
-
-function decode(event) {
-  const raw =
-    event.dataTransfer.getData('application/quantum-gate') ||
-    event.dataTransfer.getData('text/plain')
-  if (!raw) return null
-  try {
-    const payload = JSON.parse(raw)
-    return payload && (payload.source === 'palette' || payload.source === 'circuit') ? payload : null
-  } catch {
-    return null
   }
 }
 
@@ -57,41 +49,53 @@ function moveTo(operations, from, position) {
   return next
 }
 
+function tileStyle({ accent, filled, grabbing }) {
+  return {
+    width: TILE,
+    height: TILE,
+    borderRadius: 11,
+    border: `2px solid ${accent}`,
+    background: filled ? accent : 'var(--surface-soft)',
+    color: filled ? 'var(--text-inverse)' : accent,
+    display: 'grid',
+    placeItems: 'center',
+    fontFamily: 'var(--font-mono)',
+    fontWeight: 800,
+    fontSize: 18,
+    lineHeight: 1,
+    flexShrink: 0,
+    // Without this a touch drag scrolls the page and cancels the pointer.
+    touchAction: 'none',
+    userSelect: 'none',
+    cursor: grabbing ? 'grabbing' : 'grab',
+  }
+}
+
 // ── Palette tile ──────────────────────────────────────────────
 
-function PaletteGate({ type, disabled, onAdd, onDragStart, onDragEnd }) {
+function PaletteGate({ type, disabled, onAdd, onInspect, onDragStart, isDragSource }) {
   const meta = gateMeta(type)
   const [hovered, setHovered] = useState(false)
+  const filled = hovered && !disabled && !isDragSource
 
   return (
     <button
       type="button"
-      draggable={!disabled}
       aria-label={`Add ${meta.label} gate`}
       title={disabled ? 'Circuit is full' : `${meta.label} — ${meta.purpose}`}
-      onDragStart={event => {
-        const payload = encode({ source: 'palette', type })
-        event.dataTransfer.effectAllowed = 'copy'
-        event.dataTransfer.setData('application/quantum-gate', payload)
-        event.dataTransfer.setData('text/plain', payload)
-        onDragStart()
-      }}
-      onDragEnd={onDragEnd}
-      onClick={() => { if (!disabled) onAdd(type) }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       disabled={disabled}
+      onPointerDown={event => { if (!disabled) onDragStart(event, { source: 'palette', type }) }}
+      // Pointer-up handles the tap-to-add case, so this only needs to catch
+      // clicks the keyboard synthesised (Enter/Space), which carry detail 0.
+      onClick={event => { if (!disabled && event.detail === 0) onAdd(type) }}
+      onMouseEnter={() => { setHovered(true); onInspect(type) }}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => onInspect(type)}
       style={{
-        width: TILE, height: TILE, borderRadius: 11,
-        border: `2px solid ${meta.accent}`,
-        background: hovered && !disabled ? meta.accent : 'var(--surface-soft)',
-        color: hovered && !disabled ? 'var(--text-inverse)' : meta.accent,
+        ...tileStyle({ accent: meta.accent, filled, grabbing: isDragSource }),
+        opacity: disabled ? 0.35 : isDragSource ? 0.4 : 1,
         cursor: disabled ? 'not-allowed' : 'grab',
-        opacity: disabled ? 0.35 : 1,
-        display: 'grid', placeItems: 'center',
-        fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: 18, lineHeight: 1,
         transition: 'background 0.15s ease, color 0.15s ease, opacity 0.15s ease',
-        flexShrink: 0,
       }}
     >
       {meta.glyph}
@@ -101,34 +105,26 @@ function PaletteGate({ type, disabled, onAdd, onDragStart, onDragEnd }) {
 
 // ── Placed gate ───────────────────────────────────────────────
 
-function PlacedGate({ type, index, isActive, onRemove, onMove, onDragStart, onDragEnd }) {
+function PlacedGate({ type, index, isActive, isDragSource, onRemove, onMove, onInspect, onDragStart }) {
   const meta = gateMeta(type)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const showRemove = hovered || focused
+  const showRemove = (hovered || focused) && !isDragSource
 
   return (
     <div
       data-gate-index={index}
       style={{ position: 'relative', flexShrink: 0 }}
-      onMouseEnter={() => setHovered(true)}
+      onMouseEnter={() => { setHovered(true); onInspect(type) }}
       onMouseLeave={() => setHovered(false)}
     >
       <div
         role="button"
         tabIndex={0}
-        draggable
         aria-label={`${meta.label}, step ${index + 1}. Arrow keys move, Delete removes.`}
         title={`${meta.label} · drag to reorder`}
-        onDragStart={event => {
-          const payload = encode({ source: 'circuit', type, index })
-          event.dataTransfer.effectAllowed = 'move'
-          event.dataTransfer.setData('application/quantum-gate', payload)
-          event.dataTransfer.setData('text/plain', payload)
-          onDragStart()
-        }}
-        onDragEnd={onDragEnd}
-        onFocus={() => setFocused(true)}
+        onPointerDown={event => onDragStart(event, { source: 'circuit', type, index })}
+        onFocus={() => { setFocused(true); onInspect(type) }}
         onBlur={() => setFocused(false)}
         onKeyDown={event => {
           if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -143,15 +139,10 @@ function PlacedGate({ type, index, isActive, onRemove, onMove, onDragStart, onDr
           }
         }}
         style={{
-          width: TILE, height: TILE, borderRadius: 11,
-          border: `2px solid ${meta.accent}`,
-          background: isActive ? meta.accent : 'var(--surface-soft)',
-          color: isActive ? 'var(--text-inverse)' : meta.accent,
+          ...tileStyle({ accent: meta.accent, filled: isActive, grabbing: isDragSource }),
+          opacity: isDragSource ? 0.35 : 1,
           boxShadow: isActive ? '0 0 0 4px rgba(var(--accent-rgb), 0.22)' : 'none',
-          cursor: 'grab',
-          display: 'grid', placeItems: 'center',
-          fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: 18, lineHeight: 1,
-          transition: 'background 0.15s ease, color 0.15s ease, box-shadow 0.2s ease',
+          transition: 'background 0.15s ease, color 0.15s ease, box-shadow 0.2s ease, opacity 0.15s ease',
         }}
       >
         {meta.glyph}
@@ -179,17 +170,77 @@ function PlacedGate({ type, index, isActive, onRemove, onMove, onDragStart, onDr
   )
 }
 
-/** A caret marking where a dropped gate will land. */
+/**
+ * A caret marking where a dropped gate will land.
+ *
+ * The slot keeps its width whether or not the caret is lit, so the timeline
+ * never shifts sideways under the pointer while you are aiming at it — the
+ * old marker grew from 2px to 4px and nudged every tile after it.
+ */
 function Marker({ visible }) {
   return (
-    <div aria-hidden="true" style={{
-      width: visible ? 4 : 2,
-      height: TILE + 6,
-      borderRadius: 999,
-      background: visible ? 'var(--accent)' : 'transparent',
-      transition: 'width 0.12s ease, background 0.12s ease',
-      flexShrink: 0,
-    }} />
+    <div aria-hidden="true" style={{ width: 6, height: TILE + 6, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+      <div style={{
+        width: 4, height: '100%', borderRadius: 999,
+        background: visible ? 'var(--accent)' : 'transparent',
+        transform: visible ? 'scaleY(1)' : 'scaleY(0.6)',
+        transition: 'background 0.12s ease, transform 0.12s ease',
+      }} />
+    </div>
+  )
+}
+
+/** The tile that rides the pointer during a drag. */
+function DragGhost({ type, x, y }) {
+  const meta = gateMeta(type)
+
+  return createPortal(
+    <div
+      aria-hidden="true"
+      style={{
+        ...tileStyle({ accent: meta.accent, filled: true, grabbing: true }),
+        position: 'fixed',
+        left: x,
+        top: y,
+        transform: 'translate(-50%, -50%) scale(1.08)',
+        pointerEvents: 'none',
+        zIndex: 9999,
+        boxShadow: '0 10px 24px rgba(0, 0, 0, 0.28)',
+      }}
+    >
+      {meta.glyph}
+    </div>,
+    document.body,
+  )
+}
+
+/** One line of real mathematics for whichever gate the reader is pointing at. */
+function GateInspector({ type }) {
+  if (!type) return null
+  const meta = gateMeta(type)
+  const matrix = gateMatrixLatex(type)
+
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 12px',
+      marginTop: 12, padding: '9px 12px', borderRadius: 10,
+      background: 'var(--surface-muted)', border: '1px solid var(--border)',
+      minHeight: 44,
+    }}>
+      <span style={{ fontSize: 12, fontWeight: 800, color: meta.accent, letterSpacing: '0.02em' }}>
+        {meta.label}
+      </span>
+      {/* Measurement has no unitary to show, and its example line ("~50/50",
+          "0 or 1") is prose — pushing it through the math renderer turned it
+          into a fraction and a run of italic variables. */}
+      <span
+        className={matrix ? undefined : 'font-mono'}
+        style={{ fontSize: matrix ? 14 : 12.5, color: matrix ? 'var(--text-primary)' : 'var(--text-secondary)' }}
+      >
+        {matrix ? <MathText raw value={`${type} = ${matrix}`} /> : meta.example}
+      </span>
+      <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{meta.purpose}</span>
+    </div>
   )
 }
 
@@ -205,32 +256,20 @@ export default function CircuitComposer({
   onResetResult,
 }) {
   const rowRef = useRef(null)
-  const [isDragging, setIsDragging] = useState(false)
+  const trashRef = useRef(null)
+  // Live drag bookkeeping. It lives in a ref because the window listeners are
+  // registered once per drag and must read the newest targets on pointerup
+  // without re-subscribing on every move.
+  const dragRef = useRef(null)
+  const [dragging, setDragging] = useState(false)
+  const [ghost, setGhost] = useState(null)
   const [dropIndex, setDropIndex] = useState(null)
   const [isTrashActive, setIsTrashActive] = useState(false)
   const [notice, setNotice] = useState(null)
+  const [inspected, setInspected] = useState(availableGates[0] || null)
 
   const placed = operations.filter(Boolean)
   const isFull = placed.length >= maxGates
-
-  const endDrag = useCallback(() => {
-    setIsDragging(false)
-    setDropIndex(null)
-    setIsTrashActive(false)
-  }, [])
-
-  // `dragend` on the source element does not fire reliably when a drop is
-  // handled by another window or cancelled by Escape, which used to leave the
-  // insertion marker stuck on screen. A document-level listener always clears.
-  useEffect(() => {
-    if (!isDragging) return undefined
-    window.addEventListener('dragend', endDrag)
-    window.addEventListener('drop', endDrag)
-    return () => {
-      window.removeEventListener('dragend', endDrag)
-      window.removeEventListener('drop', endDrag)
-    }
-  }, [isDragging, endDrag])
 
   function commit(next) {
     setNotice(null)
@@ -258,40 +297,127 @@ export default function CircuitComposer({
   }
 
   /** Insertion index for a pointer position: count tiles whose centre is left of it. */
-  function indexForPointer(clientX) {
+  const indexForPointer = useCallback(clientX => {
     const row = rowRef.current
-    if (!row) return placed.length
+    if (!row) return 0
     const tiles = row.querySelectorAll('[data-gate-index]')
     for (let i = 0; i < tiles.length; i += 1) {
       const rect = tiles[i].getBoundingClientRect()
       if (clientX < rect.left + rect.width / 2) return i
     }
     return tiles.length
-  }
+  }, [])
 
-  function handleRowDragOver(event) {
-    event.preventDefault()
-    event.dataTransfer.dropEffect = 'move'
-    setIsDragging(true)
-    setDropIndex(indexForPointer(event.clientX))
-  }
+  const clearDrag = useCallback(() => {
+    dragRef.current = null
+    setDragging(false)
+    setGhost(null)
+    setDropIndex(null)
+    setIsTrashActive(false)
+  }, [])
 
-  function handleRowDrop(event) {
-    event.preventDefault()
-    const payload = decode(event)
-    const position = indexForPointer(event.clientX)
-    endDrag()
-    if (!payload) return
-    if (payload.source === 'palette') addGate(payload.type, position)
-    else moveGate(payload.index, position)
-  }
+  /** Resolve what is under the pointer: the trash, a gap in the row, or nothing. */
+  const updateTargets = useCallback((clientX, clientY) => {
+    const drag = dragRef.current
+    if (!drag) return
 
-  function handleTrashDrop(event) {
-    event.preventDefault()
-    const payload = decode(event)
-    endDrag()
-    if (payload?.source === 'circuit') removeGate(payload.index)
-  }
+    const trash = trashRef.current?.getBoundingClientRect()
+    if (trash
+      && clientX >= trash.left - 8 && clientX <= trash.right + 8
+      && clientY >= trash.top - 8 && clientY <= trash.bottom + 8) {
+      drag.overTrash = true
+      drag.dropIndex = null
+      setIsTrashActive(true)
+      setDropIndex(null)
+      return
+    }
+
+    drag.overTrash = false
+    setIsTrashActive(false)
+
+    const row = rowRef.current?.getBoundingClientRect()
+    if (!row || clientY < row.top - ROW_TOLERANCE || clientY > row.bottom + ROW_TOLERANCE) {
+      drag.dropIndex = null
+      setDropIndex(null)
+      return
+    }
+
+    const index = indexForPointer(clientX)
+    drag.dropIndex = index
+    setDropIndex(index)
+  }, [indexForPointer])
+
+  const startDrag = useCallback((event, payload) => {
+    if (event.button !== undefined && event.button > 0) return
+    dragRef.current = {
+      ...payload,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      active: false,
+      dropIndex: null,
+      overTrash: false,
+    }
+    setDragging(true)
+  }, [])
+
+  // One subscription per drag. `pointermove` is non-passive so the gesture can
+  // preventDefault and stop touch scrolling once it has become a real drag.
+  useEffect(() => {
+    if (!dragging) return undefined
+
+    function handleMove(event) {
+      const drag = dragRef.current
+      if (!drag || event.pointerId !== drag.pointerId) return
+
+      if (!drag.active) {
+        const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY)
+        if (distance < DRAG_THRESHOLD) return
+        drag.active = true
+      }
+
+      event.preventDefault()
+      setGhost({ type: drag.type, x: event.clientX, y: event.clientY })
+      updateTargets(event.clientX, event.clientY)
+    }
+
+    function handleUp(event) {
+      const drag = dragRef.current
+      if (!drag || event.pointerId !== drag.pointerId) return
+      clearDrag()
+
+      // Under the threshold the gesture was a tap, which appends — the same
+      // thing a click on a palette tile has always done.
+      if (!drag.active) {
+        if (drag.source === 'palette') addGate(drag.type)
+        return
+      }
+
+      if (drag.overTrash) {
+        if (drag.source === 'circuit') removeGate(drag.index)
+        return
+      }
+
+      if (drag.dropIndex === null) return
+      if (drag.source === 'palette') addGate(drag.type, drag.dropIndex)
+      else moveGate(drag.index, drag.dropIndex)
+    }
+
+    function handleCancel() {
+      clearDrag()
+    }
+
+    window.addEventListener('pointermove', handleMove, { passive: false })
+    window.addEventListener('pointerup', handleUp)
+    window.addEventListener('pointercancel', handleCancel)
+    return () => {
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleUp)
+      window.removeEventListener('pointercancel', handleCancel)
+    }
+  })
+
+  const dragSource = dragRef.current?.active ? dragRef.current : null
 
   return (
     <div className="space-y-3">
@@ -317,15 +443,14 @@ export default function CircuitComposer({
               type={type}
               disabled={isFull}
               onAdd={addGate}
-              onDragStart={() => setIsDragging(true)}
-              onDragEnd={endDrag}
+              onInspect={setInspected}
+              onDragStart={startDrag}
+              isDragSource={dragSource?.source === 'palette' && dragSource.type === type}
             />
           ))}
         </div>
 
-        <p style={{ margin: '10px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
-          Click to append. Drag to place.
-        </p>
+        <GateInspector type={inspected} />
 
         {notice && (
           <p role="status" style={{ margin: '8px 0 0', fontSize: 12.5, fontWeight: 600, color: 'var(--danger)' }}>
@@ -339,14 +464,7 @@ export default function CircuitComposer({
         <div className="lab-strip">
           <div
             ref={rowRef}
-            onDragOver={handleRowDragOver}
-            onDragLeave={event => {
-              // Only clear when the pointer actually leaves the row, not when it
-              // crosses into one of the row's own children.
-              if (!event.currentTarget.contains(event.relatedTarget)) setDropIndex(null)
-            }}
-            onDrop={handleRowDrop}
-            style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 4, minWidth: 'max-content', padding: '6px 0' }}
+            style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 2, minWidth: 'max-content', padding: '6px 0' }}
           >
             <div aria-hidden="true" style={{
               position: 'absolute', left: 46, right: 46, top: '50%',
@@ -363,21 +481,22 @@ export default function CircuitComposer({
             </div>
 
             {placed.map((operation, index) => (
-              <span key={`gate-${index}`} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Marker visible={isDragging && dropIndex === index} />
+              <span key={`gate-${index}`} style={{ display: 'flex', alignItems: 'center' }}>
+                <Marker visible={dropIndex === index} />
                 <PlacedGate
                   type={operation.gate}
                   index={index}
                   isActive={activeStep === index}
+                  isDragSource={dragSource?.source === 'circuit' && dragSource.index === index}
                   onRemove={removeGate}
                   onMove={moveGate}
-                  onDragStart={() => setIsDragging(true)}
-                  onDragEnd={endDrag}
+                  onInspect={setInspected}
+                  onDragStart={startDrag}
                 />
               </span>
             ))}
 
-            <Marker visible={isDragging && dropIndex === placed.length} />
+            <Marker visible={dropIndex === placed.length} />
 
             {placed.length === 0 && (
               <div style={{
@@ -404,12 +523,10 @@ export default function CircuitComposer({
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 12 }}>
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 11.5 }}>
-            Drag to reorder. ✕ or Delete to remove.
+            Tap a gate to append · drag to place or reorder
           </p>
           <div
-            onDragOver={event => { event.preventDefault(); setIsTrashActive(true) }}
-            onDragLeave={() => setIsTrashActive(false)}
-            onDrop={handleTrashDrop}
+            ref={trashRef}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 7,
               borderRadius: 999,
@@ -425,6 +542,8 @@ export default function CircuitComposer({
           </div>
         </div>
       </div>
+
+      {ghost && <DragGhost type={ghost.type} x={ghost.x} y={ghost.y} />}
     </div>
   )
 }

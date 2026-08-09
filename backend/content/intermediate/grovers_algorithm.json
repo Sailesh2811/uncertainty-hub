@@ -140,6 +140,53 @@
       "Notice that the oracle changes phase first and probability only later."
     ]
   },
+
+  "guided_experiments": [
+    {
+      "id": "gr_exp_1",
+      "title": "The Oracle Moves Nothing",
+      "goal": "Confirm that marking is invisible to a measurement.",
+      "steps": [
+        "Set N = 4 and scrub the timeline to the oracle step.",
+        "The marked bar flips below the axis but its height is unchanged.",
+        "Every state still reads 25%, so measuring here would tell you nothing.",
+        "Step once more and watch the diffusion convert that sign into height."
+      ]
+    },
+    {
+      "id": "gr_exp_2",
+      "title": "Too Many Iterations Undo the Work",
+      "goal": "Break the algorithm by running it too long.",
+      "steps": [
+        "Set N = 4, note the optimal count is 1, then scrub past it.",
+        "After the second iteration the marked item is back down to 25%.",
+        "Grover is a rotation, and past the optimum you rotate away again.",
+        "Predict the hit probability after three iterations before you look."
+      ]
+    },
+    {
+      "id": "gr_exp_3",
+      "title": "Iterations Grow Like √N",
+      "goal": "Trace the cost as the search space grows.",
+      "steps": [
+        "Step N through 4, 8 and 16 and read the optimal iteration count each time.",
+        "It goes 1, 2, 3 while the classical average goes 2, 4, 8.",
+        "The quantum count tracks √N; the classical one tracks N.",
+        "Estimate the optimal count for a million items."
+      ]
+    },
+    {
+      "id": "gr_exp_4",
+      "title": "Success Is Not Certain",
+      "goal": "Find a size where even the best run can fail.",
+      "steps": [
+        "Set N = 8 and go to the optimal iteration count.",
+        "The peak sits near 94.5%, not 100%.",
+        "N = 4 was the exception: there the rotation happens to land exactly.",
+        "Describe what you would do about the remaining 5.5% in practice."
+      ]
+    }
+  ],
   "quiz": [
     {
       "question": "What is the classical query complexity of unstructured search over N items?",

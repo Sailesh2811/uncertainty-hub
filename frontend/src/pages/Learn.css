@@ -116,13 +116,13 @@
   border-bottom-color: var(--accent);
 }
 
-/* ── The atom figure ──────────────────────────────────────── */
+/* ── The apparatus figure ─────────────────────────────────── */
 
 .learn-figure {
   margin: 0;
 }
 
-.learn-figure .hero-atom-wrapper,
+.learn-figure .hero-photonic-wrapper,
 .learn-figure-placeholder {
   width: 100%;
   height: clamp(19rem, 42vh, 27rem);
@@ -134,6 +134,73 @@
     radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, var(--viewport-vignette) 100%),
     radial-gradient(ellipse 55% 55% at 50% 46%, var(--viewport-pool), transparent 72%),
     linear-gradient(180deg, var(--viewport-top) 0%, var(--surface-canvas) 55%, var(--viewport-bottom) 100%);
+}
+
+/* The wrapper is the positioning context for the projected part labels, and it
+   clips them: a label whose component sits near the frame edge would otherwise
+   spill over the masthead text. */
+.learn-figure .hero-photonic-wrapper {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-photonic-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Each label is placed by a transform written from the render loop; `top`/`left`
+   stay at 0 so the transform alone carries the position. */
+.hero-photonic-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  /* A drilled breadboard is a busy backdrop, so each name sits on its own
+     scrap of glass rather than trusting a text-shadow to carry it. Same glass
+     tokens as the rest of the site's floating furniture, so it flips with the
+     theme without a second definition. */
+  padding: 0.1rem 0.36rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 5px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(3px);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.hero-photonic-label-name {
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.hero-photonic-label-note {
+  font-size: 0.62rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+/* The three live readings — φ and the two detection probabilities — are the
+   only numbers on the figure, so they take the accent and a chip to separate a
+   measured quantity from a part name. */
+.hero-photonic-label.is-live .hero-photonic-label-val {
+  padding: 0.05rem 0.3rem;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 999px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .learn-figure figcaption {

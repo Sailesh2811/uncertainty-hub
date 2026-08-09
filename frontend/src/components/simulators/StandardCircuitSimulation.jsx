@@ -10,6 +10,7 @@ import ProbabilityChart from '../ProbabilityChart'
 import { resolveSingleQubitBlochState } from '../../lib/blochSphere.js'
 import { isQuantumFormulaLike, normalizeQuantumText } from '../../lib/quantumText.js'
 import { canSimulateLocally, runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
+import { amplitudeLatex, stateEquationLatex } from '../../lib/quantum/stateLatex.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
 
 const actionButtonBase = {
@@ -105,14 +106,13 @@ function AmplitudeGrid({ amplitudes }) {
       {entries.map(([state, amplitude]) => (
         <div key={state} className="value-card">
           <span className="value-label"><MathText value={`|${state}\\rangle`} /></span>
-          <p
-            className="font-mono"
-            style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', wordBreak: 'break-word' }}
-          >
-            {formatAmplitude(amplitude)}
+          {/* Exact value first, decimal underneath: 1/sqrt(2) is the form the
+              lesson teaches, 0.707 is the form that makes it checkable. */}
+          <p style={{ margin: 0, fontSize: 17, fontWeight: 600, color: 'var(--text-primary)' }}>
+            <MathText raw value={amplitudeLatex(amplitude)} />
           </p>
-          <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-            {(amplitudeProbability(amplitude) * 100).toFixed(1)}%
+          <p className="text-sm mt-1 font-mono" style={{ color: 'var(--text-secondary)' }}>
+            {formatAmplitude(amplitude)} · {(amplitudeProbability(amplitude) * 100).toFixed(1)}%
           </p>
         </div>
       ))}
@@ -243,6 +243,18 @@ export default function StandardCircuitSimulation({ simulation, theory, lesson }
   const probabilities = hasMeasurementData ? measuredProbabilities : deriveProbabilities(amplitudes)
   const resultTitle = hasMeasurementData ? 'Measurement probabilities' : 'State probabilities'
 
+  // The headline equation. Locally-simulable circuits have amplitudes the
+  // moment a gate lands, so this tracks the composer without a run; circuits
+  // that need the server fall back to the lesson's written expectation.
+  const liveStateLatex = stateEquationLatex(
+    hasPreMeasurementState ? preMeasurementAmplitudes : amplitudes,
+  )
+  const liveStateLabel = !liveStateLatex
+    ? (hasOps ? 'Expected result' : 'Initial state')
+    : hasMeasureGate
+      ? 'State before measurement'
+      : 'Output state'
+
   const blochState = resolveSingleQubitBlochState({
     amplitudes: hasPreMeasurementState ? preMeasurementAmplitudes : (hasAmplitudeData ? amplitudes : {}),
     fallbackState: simulation?.initial_state || simulation?.expected_result,
@@ -261,9 +273,12 @@ export default function StandardCircuitSimulation({ simulation, theory, lesson }
     : hasAmplitudeData
       ? 'Simulated single-qubit state'
       : 'Initial single-qubit state'
-  const blochStateLabel = hasAmplitudeData || hasPreMeasurementState
-    ? simulation?.expected_result || simulation?.initial_state
-    : simulation?.initial_state
+  // The headline equation above already prints the live state, and it prints
+  // the *computed* one — repeating the lesson's written `expected_result` here
+  // put a stale second equation on screen the moment a gate was added.
+  const blochStateLabel = liveStateLatex
+    ? null
+    : simulation?.initial_state || simulation?.expected_result
   const blochNote = hasPreMeasurementState && hasMeasurementData
     ? 'The state just before collapse.'
     : hasMeasureGate && !ran
@@ -337,35 +352,31 @@ export default function StandardCircuitSimulation({ simulation, theory, lesson }
         footnote="Build each circuit in the composer below. The state updates as you place gates."
       />
 
-      <div className="section-grid" data-columns="3">
-        <div className="value-card">
-          <span className="value-label">Initial state</span>
-          <StatePill value={simulation?.initial_state || '|0>'} />
+      {/* One line of live mathematics instead of three cards of prose. It reads
+          as the equation the lesson just taught — start state, gates applied,
+          resulting superposition — and it updates as gates are placed. */}
+      <div className="soft-panel p-4">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 10px', marginBottom: liveStateLatex ? 10 : 0 }}>
+          <span className="section-eyebrow" style={{ margin: 0 }}>{liveStateLabel}</span>
+          <span className="font-mono" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+            {hasOps ? ops.map(op => op.gate).join(' · ') : 'no gates'}
+          </span>
         </div>
-        <div className="value-card">
-          <span className="value-label">Expected result</span>
-          <StatePill value={simulation?.expected_result || '?'} />
-        </div>
-        <div className="value-card">
-          <span className="value-label">Operations</span>
-          <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
-            {ops.length} gate{ops.length === 1 ? '' : 's'}
-          </p>
-          <p className="text-sm mt-2 font-mono" style={{ color: 'var(--text-secondary)', wordBreak: 'break-word' }}>
-            {hasOps ? ops.map(op => op.gate).join(' · ') : '—'}
-          </p>
-        </div>
-      </div>
 
-      {hasMeasureGate && (
-        <p style={{
-          margin: 0, padding: '10px 14px', borderRadius: 12,
-          background: 'var(--surface-soft)', border: '1px solid var(--border)',
-          fontSize: 12.5, color: 'var(--text-secondary)',
-        }}>
-          Gates before M prepare the state. M samples one outcome from it.
-        </p>
-      )}
+        <div className="lab-strip">
+          <div style={{ fontSize: 18, color: 'var(--text-primary)', minWidth: 'max-content', paddingBottom: 2 }}>
+            {liveStateLatex
+              ? <MathText raw value={liveStateLatex} />
+              : <StatePill value={simulation?.expected_result || simulation?.initial_state || '|0>'} />}
+          </div>
+        </div>
+
+        {hasMeasureGate && (
+          <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+            Gates before M prepare this state. M samples one outcome from it.
+          </p>
+        )}
+      </div>
 
       {/* The composer brings its own panels. Wrapping it in another one nested a
           card inside a card and printed a second, redundant heading. */}

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
 import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock } from 'lucide-react'
 import axios from 'axios'
-import { getUser } from '../lib/auth.js'
+import { getUser, authHeaders } from '../lib/auth.js'
 import { canAccessCompiler } from '../lib/access.js'
 import { writeCompilerDraft } from '../lib/notebook/notebookStore.js'
 import { useMonacoTheme } from '../lib/editorTheme.js'
@@ -598,7 +598,9 @@ export default function Compiler() {
     setDurationMs(null)
 
     try {
-      const res = await axios.post('/api/execute', { code })
+      // /api/execute is authenticated server-side; authHeaders() refreshes an
+      // expired access token before the request rather than after a 401.
+      const res = await axios.post('/api/execute', { code }, { headers: await authHeaders() })
       // Only update state if this is still the latest run
       if (runIdRef.current !== thisRunId) return
       if (res.data.success) {
@@ -614,6 +616,10 @@ export default function Compiler() {
       if (runIdRef.current !== thisRunId) return
       if (err.code === 'ERR_NETWORK') {
         setError('Cannot connect to the server. Is the backend running?')
+      } else if (err.response?.status === 401) {
+        setError('Your session has expired. Sign in again to run code.')
+      } else if (err.response?.status === 429) {
+        setError(err.response.data?.detail || 'Rate limit reached. Wait a moment and try again.')
       } else if (err.response?.status === 400) {
         setError(err.response.data.detail)
       } else {

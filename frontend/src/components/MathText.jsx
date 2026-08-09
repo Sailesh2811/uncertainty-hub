@@ -51,8 +51,16 @@ export default function MathText({
   className = '',
   style,
   fallbackClassName = '',
+  raw = false,
 }) {
-  const latex = useMemo(() => repairLatex(value), [value])
+  // `repairLatex` exists to rescue hand-written lesson strings (unicode kets,
+  // `sqrt2`, ASCII arrows). LaTeX generated in code is already correct, and
+  // running it through the repair pass rewrites its fractions and matrices —
+  // so generated math opts out with `raw`.
+  const latex = useMemo(
+    () => (raw ? String(value ?? '').trim() : repairLatex(value)),
+    [value, raw],
+  )
 
   const html = useMemo(() => {
     if (!latex) return ''

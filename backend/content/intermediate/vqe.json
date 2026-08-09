@@ -193,23 +193,55 @@
   ],
 
   "simulation": {
-    "initial_state": "|00⟩",
+    "initial_state": "|0⟩",
     "operations": [
-      { "gate": "H", "target": 0 },
-      { "gate": "Y", "target": 1 },
-      { "gate": "CNOT", "control": 0, "target": 1 },
-      { "gate": "Z", "target": 1 },
-      { "gate": "MEASURE", "target": 0 },
-      { "gate": "MEASURE", "target": 1 }
+      { "gate": "RY", "target": 0, "angle": 0.6 },
+      { "gate": "MEASURE", "target": 0 }
     ],
-    "expected_result": "Parameterised ansatz state measured to estimate expectation value",
+    "expected_result": "⟨Z⟩ = cos θ, sampled one shot at a time",
     "try_this": [
-      "H and Y gates approximate rotation gates (Ry) for a simple variational ansatz",
-      "CNOT creates entanglement between qubits, essential for capturing correlations",
-      "Z adjusts the phase, simulating a second rotation (Rz) parameter",
-      "In real VQE, a classical optimizer would adjust these angles to minimize energy"
+      "The ansatz is a single Ry(θ). θ is the parameter the classical optimizer moves.",
+      "⟨Z⟩ comes straight off this circuit; ⟨X⟩ needs a Hadamard first to rotate X onto Z.",
+      "The energy E = ⟨Z⟩ + 0.6⟨X⟩ is added up classically — the device never measures H itself.",
+      "Only the measurement is quantum. The search for the minimum is ordinary gradient descent."
     ]
   },
+
+  "guided_experiments": [
+    {
+      "id": "vqe_exp_1",
+      "title": "Two Circuits, One Energy",
+      "goal": "See why the device cannot measure H in one go.",
+      "steps": [
+        "Read the two term cards: ⟨Z⟩ comes straight off the ansatz.",
+        "⟨X⟩ needs an extra Hadamard to rotate X onto the measurement axis.",
+        "The energy is their weighted sum, added up classically.",
+        "Say how many circuits a Hamiltonian with ten Pauli terms would need."
+      ]
+    },
+    {
+      "id": "vqe_exp_2",
+      "title": "The Quantum Part Never Optimises",
+      "goal": "Locate the division of labour.",
+      "steps": [
+        "Drag θ by hand and watch the energy follow the curve.",
+        "Press Optimize and watch the same point walk downhill on its own.",
+        "The circuit never changed shape — only its one angle did.",
+        "Name which half of the loop is quantum and which is ordinary calculus."
+      ]
+    },
+    {
+      "id": "vqe_exp_3",
+      "title": "Find the Ground State",
+      "goal": "Reach the minimum and recognise it.",
+      "steps": [
+        "Sweep θ until the gap above ground reads 0.0000.",
+        "Note the angle: it is where the two terms balance, not where either is extreme.",
+        "Compare the energy to the dashed ground line — they meet.",
+        "Explain why no choice of θ can ever go below that line."
+      ]
+    }
+  ],
 
   "quiz": [
     {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import MathText from '../MathText.jsx'
+import { magnitudeLatex } from '../../lib/quantum/stateLatex.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
 
 // Interference sandwich: |0> --H-- P(phi) --H-- measure.
@@ -25,12 +26,10 @@ const cSub = (a, b) => ({ re: a.re - b.re, im: a.im - b.im })
 const cScale = (a, k) => ({ re: a.re * k, im: a.im * k })
 const cMag = a => Math.hypot(a.re, a.im)
 
-function fmt(a) {
-  const re = Math.abs(a.re) < 1e-9 ? 0 : a.re
-  const im = Math.abs(a.im) < 1e-9 ? 0 : a.im
-  if (im === 0) return re.toFixed(2)
-  if (re === 0) return `${im.toFixed(2)}i`
-  return `${re.toFixed(2)}${im >= 0 ? '+' : '−'}${Math.abs(im).toFixed(2)}i`
+/** Degrees in (-180, 180], the way the phase dial reads. */
+function angleDegrees(a) {
+  const degrees = Math.round((Math.atan2(a.im, a.re) * 180) / Math.PI)
+  return degrees <= -180 ? degrees + 360 : degrees
 }
 
 /** Direction of an amplitude in the complex plane. */
@@ -74,8 +73,11 @@ function Amplitude({ ket, amplitude, accent }) {
       <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 800, color: 'var(--text-primary)' }}>
         <MathText value={ket} />
       </div>
-      <div className="font-mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', textAlign: 'center' }}>
-        {fmt(amplitude)}
+      {/* Polar, not rectangular: this lab is about a magnitude that stays put
+          while an angle turns, and `0.50+0.50i` hides exactly that. */}
+      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' }}>
+        <MathText raw value={magnitude < 0.005 ? '0' : (magnitudeLatex(magnitude) || '1')} />
+        {magnitude > 0.02 && <span className="font-mono"> ∠{angleDegrees(amplitude)}°</span>}
       </div>
       <div style={{ fontSize: 11, fontWeight: 700, color: accent }}>
         {(magnitude * magnitude * 100).toFixed(0)}%
@@ -147,18 +149,18 @@ export default function SuperpositionExplorer({ lesson }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div className="soft-panel p-4">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Interference Lab</p>
-        <h3 className="section-title">Phase decides the answer</h3>
-        <p className="section-subtitle" style={{ marginTop: 6 }}>
-          Invisible at stage 2. Decisive at stage 3.
-        </p>
-      </div>
-
       <GuidedExperiments experiments={lesson?.guided_experiments} footnote="Set φ, then read stage 2 against stage 3." />
 
       {/* ── Circuit + φ ── */}
       <div className="soft-panel p-4">
+        {/* The title used to own a panel of its own, three lines tall, above a
+            lab that is already three panels deep. It belongs on the circuit. */}
+        <div className="section-heading" style={{ marginBottom: 14 }}>
+          <p className="section-eyebrow">Interference Lab</p>
+          <h3 className="section-title">Phase decides the answer</h3>
+          <p className="section-subtitle" style={{ marginTop: 4 }}>Invisible at stage 2. Decisive at stage 3.</p>
+        </div>
+
         <div className="lab-strip" style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 'max-content' }}>
             {circuit.map((box, index) => (
@@ -227,16 +229,13 @@ export default function SuperpositionExplorer({ lesson }) {
         background: 'rgba(var(--accent-rgb),0.06)', border: '1px solid rgba(var(--accent-rgb),0.2)',
         display: 'flex', flexWrap: 'wrap', gap: '4px 16px', alignItems: 'baseline',
       }}>
-        <span className="font-mono" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)' }}>
-          P(0) = {(p0 * 100).toFixed(1)}%
+        <span style={{ fontSize: 15, color: 'var(--text-primary)' }}>
+          <MathText raw value={`P(0) = \\cos^2\\!\\tfrac{\\varphi}{2} = ${p0.toFixed(3)}`} />
         </span>
-        <span className="font-mono" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)' }}>
-          P(1) = {(p1 * 100).toFixed(1)}%
+        <span style={{ fontSize: 15, color: 'var(--text-primary)' }}>
+          <MathText raw value={`P(1) = \\sin^2\\!\\tfrac{\\varphi}{2} = ${p1.toFixed(3)}`} />
         </span>
         <span style={{ fontSize: 12.5, color: 'var(--accent-strong)', fontWeight: 600 }}>{verdict}</span>
-        <span className="font-mono" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-          cos²(φ/2)
-        </span>
       </div>
 
       {/* ── Qubit vs coin ── */}

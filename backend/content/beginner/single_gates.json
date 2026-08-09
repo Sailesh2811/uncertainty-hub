@@ -377,13 +377,11 @@
       { "gate": "H", "target": 0 },
       { "gate": "X", "target": 0 }
     ],
-    "expected_result": "(|0⟩ + |1⟩)/√2 (for the default circuit — X leaves |+⟩ unchanged)",
+    "expected_result": "(|0⟩ + |1⟩)/√2",
     "try_this": [
-      "Apply H then measure repeatedly, and watch the split approach 50/50",
-      "Apply H, then Z, then H — confirm you land on |1⟩, proving HZH = X",
-      "Apply S twice and check it matches a single Z",
-      "Apply T four times and check it matches a single Z",
-      "Compare H-then-X against X-then-H to see that order matters"
+      "H · Z · H lands on |1⟩ — so HZH = X.",
+      "S twice equals one Z; T four times equals one Z.",
+      "H then X versus X then H: same probabilities, opposite sign on |1⟩."
     ]
   },
 

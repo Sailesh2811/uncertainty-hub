@@ -21,7 +21,7 @@ export default function ProbabilityChart({ probabilities = {}, counts = {}, shot
       {entries.map(([state, prob], i) => {
         const pct = (prob * 100).toFixed(1)
         const color = STATE_COLORS[i % STATE_COLORS.length]
-        const count = counts[state] ?? Math.round(prob * shots)
+        const count = counts[state] ?? (shots > 0 ? Math.round(prob * shots) : null)
 
         return (
           <div key={state}>
@@ -33,9 +33,11 @@ export default function ProbabilityChart({ probabilities = {}, counts = {}, shot
                 <MathText value={`|${state}⟩`} />
               </span>
               <div className="flex items-center gap-3">
-                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  {count} shots
-                </span>
+                {count !== null && (
+                  <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    {count} shots
+                  </span>
+                )}
                 <span className="text-sm font-bold" style={{ color }}>
                   {pct}%
                 </span>
@@ -62,7 +64,7 @@ export default function ProbabilityChart({ probabilities = {}, counts = {}, shot
       })}
 
       <p className="text-xs pt-1" style={{ color: 'var(--text-muted)' }}>
-        Sampled over {shots} shots
+        {shots > 0 ? `Sampled over ${shots} shots` : 'Exact state probabilities — add a measurement to sample them'}
       </p>
     </div>
   )
