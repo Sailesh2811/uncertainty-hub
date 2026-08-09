@@ -5,7 +5,7 @@ import {
   CheckCircle2, FlaskConical, Code2, PartyPopper, Beaker, Sparkles,
   Clock, FileText, GripVertical,
 } from 'lucide-react'
-import { getProjectWorkspace } from '../lib/projectWorkspaces.js'
+import { loadProjectWorkspace } from '../lib/projectWorkspaces.js'
 import { getResearchWorkspace } from '../lib/researchWorkspaces.js'
 import { PROJECT_LABS } from '../components/projects/labRegistry.js'
 import GuidedCodeTrack from '../components/projects/GuidedCodeTrack.jsx'
@@ -41,6 +41,19 @@ function NotFoundBrief() {
   )
 }
 
+// Shown for the one frame it takes the brief's chunk to arrive. Deliberately
+// the same skeleton language as the route fallback in App.jsx, so a slow
+// network reads as one continuous load rather than two different waits.
+function BriefSkeleton() {
+  return (
+    <div className="practicals-notfound" aria-busy="true" aria-label="Loading project">
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text-mid" />
+    </div>
+  )
+}
+
 export default function ProjectWorkspace() {
   const { slug } = useParams()
   const research = getResearchWorkspace(slug)
@@ -49,7 +62,11 @@ export default function ProjectWorkspace() {
 }
 
 function ProjectWorkspaceInner({ slug }) {
-  const project = getProjectWorkspace(slug)
+  // Briefs are fetched per slug rather than bundled together: the full set is
+  // hundreds of kilobytes of prose and validators, and a reader opens one.
+  // The resolved slug is stored alongside the brief so a result that lands
+  // after the slug changed is recognised as stale rather than rendered.
+  const [loaded, setLoaded] = useState(null)
   const LabComponent = PROJECT_LABS[slug]
 
   const [tab, setTab] = useState(() => (LabComponent ? 'lab' : 'code'))
@@ -85,6 +102,16 @@ function ProjectWorkspaceInner({ slug }) {
     }
   }, [dragging])
 
+  useEffect(() => {
+    let cancelled = false
+    loadProjectWorkspace(slug).then((data) => {
+      if (!cancelled) setLoaded({ slug, project: data })
+    })
+    return () => { cancelled = true }
+  }, [slug])
+
+  if (loaded?.slug !== slug) return <BriefSkeleton />
+  const project = loaded.project
   if (!project) return <NotFoundBrief />
 
   const objectivesDone = project.objectives.filter((_, i) => doneSteps[i]).length
