@@ -52,6 +52,7 @@ export default defineConfig({
       '/api': {
         //target: 'https://s-rank-hunter-dojo.hf.space',
         //target: 'http://127.0.0.1:8000',
+        //using railway
         target: 'quantum-codebook-production.up.railway.app',
         changeOrigin: true,
       }
