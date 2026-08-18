@@ -19,7 +19,13 @@ export default function ResetPassword() {
   const [done, setDone] = useState(false)
 
   const alive = useRef(true)
-  useEffect(() => () => { alive.current = false }, [])
+  useEffect(() => {
+    // Re-arm on every mount. StrictMode runs an extra mount/unmount cycle
+    // in development, so a ref that is only ever cleared stays false for
+    // the real mount — silently swallowing every guarded state update.
+    alive.current = true
+    return () => { alive.current = false }
+  }, [])
 
   const errorId = useId()
   const rulesId = useId()

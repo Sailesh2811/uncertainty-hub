@@ -10,6 +10,7 @@ import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import { markVisited, markLessonDB } from '../lib/progress.js'
 import { getUser } from '../lib/auth.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
 import RichMathText from '../components/RichMathText.jsx'
@@ -114,7 +115,7 @@ export default function Lesson() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
 
-  const user = getUser()
+  const user = useSessionUser()
   const hasAccess = canAccessLesson(id, user)
 
   // Draggable split between the theory column (left) and the lab column (right).
@@ -188,7 +189,7 @@ export default function Lesson() {
     if (data && id) {
       markVisited(id)
       const u = getUser()
-      if (u?.email) markLessonDB(u.email, id)
+      if (u) markLessonDB(id)
     }
   }, [data, id])
 

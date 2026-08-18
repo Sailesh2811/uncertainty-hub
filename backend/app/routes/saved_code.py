@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from typing import Optional
 from app.db import supabase
 from app.auth import get_authenticated_user
+from app.services.db_errors import require_rows, run_query
 
 router = APIRouter()
 
@@ -25,29 +26,40 @@ class UpdateCodeRequest(BaseModel):
 async def save_code(request: Request, req: SaveCodeRequest):
     """Save a new code snippet for the authenticated user."""
     user = await get_authenticated_user(request)
-    result = supabase.table("saved_code").insert({
-        "user_email": user.email,
-        "title": req.title,
-        "code": req.code,
-    }).execute()
-    return {"status": "ok", "id": result.data[0]["id"] if result.data else None}
+    result = run_query(
+        supabase.table("saved_code").insert({
+            "user_id": user.id,
+            "title": req.title,
+            "code": req.code,
+        }),
+        "save your snippet",
+    )
+    # Previously this returned {"status": "ok", "id": None} when the insert
+    # came back empty — telling the editor the snippet was stored while giving
+    # it no id to update later.
+    rows = require_rows(result, "save your snippet")
+    return {"status": "ok", "id": rows[0]["id"]}
 
 
 @router.get("/code")
 async def get_saved_code(request: Request):
     """Get all saved snippets for the authenticated user."""
     user = await get_authenticated_user(request)
-    result = supabase.table("saved_code") \
-        .select("id, title, code, created_at, updated_at") \
-        .eq("user_email", user.email) \
-        .order("updated_at", desc=True) \
-        .execute()
+    result = run_query(
+        supabase.table("saved_code")
+        .select("id, title, code, created_at, updated_at")
+        .eq("user_id", user.id)
+        .order("updated_at", desc=True),
+        "load your snippets",
+    )
     return {"snippets": result.data}
 
 
 @router.put("/code/{snippet_id}")
-async def update_code(snippet_id: str, req: UpdateCodeRequest):
-    """Update a saved snippet."""
+async def update_code(request: Request, snippet_id: str, req: UpdateCodeRequest):
+    """Update a saved snippet owned by the authenticated user."""
+    user = await get_authenticated_user(request)
+
     updates = {}
     if req.title is not None:
         updates["title"] = req.title
@@ -58,19 +70,43 @@ async def update_code(snippet_id: str, req: UpdateCodeRequest):
         raise HTTPException(status_code=400, detail="Nothing to update")
 
     # updated_at is maintained by the DB trigger trg_saved_code_updated_at
+    #
+    # The user_id filter is not redundant with the auth check above: db.py
+    # builds its client from the service_role key, which bypasses RLS, so
+    # without it any authenticated user could rewrite any snippet by id.
+    result = run_query(
+        supabase.table("saved_code")
+        .update(updates)
+        .eq("id", snippet_id)
+        .eq("user_id", user.id),
+        "update your snippet",
+    )
 
-    result = supabase.table("saved_code") \
-        .update(updates) \
-        .eq("id", snippet_id) \
-        .execute()
+    # Postgres reports zero affected rows for both "no such snippet" and
+    # "someone else's snippet". Collapsing them into one 404 is deliberate —
+    # a distinct 403 would confirm the id exists to a caller probing for it.
+    # (Note this is why the update path cannot use require_rows: here an empty
+    # result is a client error, not a database failure.)
+    if not result.data:
+        raise HTTPException(status_code=404, detail="Snippet not found")
+
     return {"status": "ok"}
 
 
 @router.delete("/code/{snippet_id}")
-async def delete_code(snippet_id: str):
-    """Delete a saved snippet."""
-    supabase.table("saved_code") \
-        .delete() \
-        .eq("id", snippet_id) \
-        .execute()
+async def delete_code(request: Request, snippet_id: str):
+    """Delete a saved snippet owned by the authenticated user."""
+    user = await get_authenticated_user(request)
+
+    result = run_query(
+        supabase.table("saved_code")
+        .delete()
+        .eq("id", snippet_id)
+        .eq("user_id", user.id),
+        "delete your snippet",
+    )
+
+    if not result.data:
+        raise HTTPException(status_code=404, detail="Snippet not found")
+
     return {"status": "ok"}

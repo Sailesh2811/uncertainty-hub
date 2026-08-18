@@ -103,13 +103,21 @@ export function validatePassword(password, { email } = {}) {
   return { ok: error === null, error, met }
 }
 
-/** 0–4 coarse strength score, for the meter only. Never gates submission. */
-export function strengthScore(password) {
+/**
+ * 0–4 coarse strength score, for the meter only. Never gates submission.
+ *
+ * Takes the same options as validatePassword: a meter reading "Strong" for a
+ * password the submit handler is about to reject reads as a bug, so anything
+ * that fails validation outright is capped below the top of the scale.
+ */
+export function strengthScore(password, options = {}) {
   if (!password) return 0
-  const { met } = validatePassword(password)
+  const { met, ok } = validatePassword(password, options)
   let score = met.size
   if (password.length >= 16) score = Math.min(4, score + 1)
+  // Caps come last, so a long-but-rejected password cannot bonus past them.
   if (password.length < MIN_LENGTH) score = Math.min(score, 2)
+  if (!ok) score = Math.min(score, 2)
   return score
 }
 

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import RequireAuth from './components/RequireAuth'
 
 // Route components are code-split so heavy, route-specific dependencies (the
 // Monaco editor on /compiler and /sandbox, the MDX + KaTeX lesson renderer on
@@ -48,8 +49,14 @@ export default function App() {
             <Route index element={<About />} />
             <Route path="learn" element={<Learn />} />
             <Route path="about" element={<Navigate to="/" replace />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="settings" element={<Settings />} />
+            {/* Account surfaces: nothing here renders without a verified
+                session, so the guard sits on the route rather than inside
+                each page. Learning routes stay open — lib/access.js gates
+                those by lesson count, not by a session. */}
+            <Route element={<RequireAuth />}>
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="settings" element={<Settings />} />
+            </Route>
             <Route path="track/:level" element={<Navigate to="/learn" replace />} />
             <Route path="lesson/:id" element={<Lesson />} />
             <Route path="compiler" element={<Compiler />} />

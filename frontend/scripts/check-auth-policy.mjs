@@ -1,7 +1,7 @@
 /**
- * Guards the two pure-logic pieces of the auth flow that are security
- * decisions rather than UI: which redirect targets are accepted, and which
- * passwords are accepted.
+ * Guards the pure-logic pieces of the auth flow that are decisions rather than
+ * UI: which redirect targets are accepted, which passwords are accepted, and
+ * how a provider callback URL is read.
  *
  * Runs under plain node (no test runner), matching check-roster.mjs.
  * Usage: npm run check:auth
@@ -10,6 +10,10 @@
 import assert from 'node:assert/strict'
 import { safeNext } from '../src/lib/redirects.js'
 import { validatePassword, strengthScore, MIN_LENGTH, MAX_LENGTH } from '../src/lib/passwordPolicy.js'
+import {
+  callbackError, hasPendingGrant, withoutCallbackParams,
+  OAUTH_CANCELLED, OAUTH_FAILED,
+} from '../src/lib/authCallback.js'
 
 let failures = 0
 function check(name, fn) {
@@ -110,6 +114,57 @@ check('strength score is monotonic and bounded', () => {
   assert.ok(strengthScore('abc') <= 2)
   assert.ok(strengthScore('Entangle7!bell') >= 3)
   assert.ok(strengthScore('Entangle7!bellSuperposition') <= 4)
+})
+
+check('the meter never flatters a password the form will reject', () => {
+  // Every class rule satisfied and 16+ chars, so the raw score would top out
+  // — but it is predictable, so the meter must not read "Strong".
+  assert.ok(strengthScore('Password12345678!') <= 2)
+  // Same for the email rule, which only applies when the option is passed.
+  const opts = { email: 'janakiram@example.com' }
+  assert.ok(strengthScore('janakiram2008!Xy', opts) <= 2)
+  assert.ok(strengthScore('janakiram2008!Xy') > 2, 'unchanged without the email')
+})
+
+console.log('\nCallback URLs')
+
+check('reports nothing for an ordinary /login visit', () => {
+  assert.equal(callbackError('', ''), null)
+  assert.equal(callbackError('?next=%2Fcompiler', ''), null)
+})
+
+check('reads a cancelled consent screen as cancelled, not broken', () => {
+  const r = callbackError('?error=access_denied&error_description=The+user+denied', '')
+  assert.equal(r.reason, OAUTH_CANCELLED)
+  assert.equal(r.description, 'The user denied')
+})
+
+check('treats any other provider error as a failure', () => {
+  assert.equal(callbackError('?error=server_error', '').reason, OAUTH_FAILED)
+  assert.equal(callbackError('?error_code=validation_failed', '').reason, OAUTH_FAILED)
+})
+
+check('reads errors out of the hash for implicit-flow links', () => {
+  assert.equal(callbackError('', '#error=access_denied&error_code=access_denied').reason, OAUTH_CANCELLED)
+})
+
+check('a pending grant is a credential and nothing else', () => {
+  assert.equal(hasPendingGrant('?code=abc123', ''), true)
+  assert.equal(hasPendingGrant('?token_hash=abc123', ''), true)
+  assert.equal(hasPendingGrant('', '#access_token=abc123'), true)
+  assert.equal(hasPendingGrant('?next=%2Fdashboard', ''), false)
+  // An error settles it: there is no exchange left to wait for.
+  assert.equal(hasPendingGrant('?code=abc&error=access_denied', ''), false)
+})
+
+check('stripping callback params keeps the destination', () => {
+  const { search, hash } = withoutCallbackParams(
+    '?next=%2Fcompiler&error=access_denied&error_description=nope&state=xyz',
+    '#access_token=abc&error=access_denied',
+  )
+  assert.equal(search, '?next=%2Fcompiler')
+  assert.equal(hash, '#access_token=abc')
+  assert.deepEqual(withoutCallbackParams('?error=server_error', ''), { search: '', hash: '' })
 })
 
 if (failures) {

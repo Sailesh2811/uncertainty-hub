@@ -16,9 +16,17 @@ class StimSimulator:
     # STIM GATE SUPPORT CHECK
     # -------------------------
     def _stim_supported(self, gate):
+        # Clifford gates only. Stim is a stabilizer simulator, so a
+        # non-Clifford gate has no representation in it at all — any gate
+        # outside this set must fall through to the Qiskit statevector path.
+        #
+        # T belongs to that fallback and must never be listed here: it used to
+        # be, mapped to SQRT_Z, but SQRT_Z *is* S (a quarter turn, not the
+        # eighth turn T performs). That silently substituted S for every T and
+        # returned confidently wrong distributions with no error raised.
         return gate in [
             "H", "X", "Y", "Z",
-            "S", "T",
+            "S",
             "CNOT", "CZ",
             "SWAP",
             "MEASURE"
@@ -44,9 +52,6 @@ class StimSimulator:
 
         elif gate == "S":
             self.circuit.append("S", [op["target"]])
-
-        elif gate == "T":
-            self.circuit.append("SQRT_Z", [op["target"]])
 
         elif gate == "CNOT":
             self.circuit.append("CX", [op["control"], op["target"]])
@@ -351,8 +356,12 @@ class StimSimulator:
     # -------------------------
     def _format_measurement_results(self, samples):
 
+        # sampler.sample() returns numpy bools, so str() on them would yield
+        # "True"/"False" and produce keys like "TrueTrue". Every other engine
+        # path keys counts by a bitstring ("11"), and callers compare the two,
+        # so the cast to int here is what keeps the formats interchangeable.
         results = [
-            "".join(map(str, sample))
+            "".join(str(int(bit)) for bit in sample)
             for sample in samples
         ]
 

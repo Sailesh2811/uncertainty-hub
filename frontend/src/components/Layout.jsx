@@ -46,9 +46,11 @@ export default function Layout() {
   // Ambient quantum-motif backdrop on every page.
   const showAmbient = true
 
-  // Check for Supabase session on mount (handles Google OAuth redirect)
+  // Check for Supabase session on mount (handles Google OAuth redirect).
+  // A rejection means unreachable or timed out; the header falls back to the
+  // signed-out state rather than leaving an unhandled promise behind.
   useEffect(() => {
-    checkSession().then(u => setUser(u))
+    checkSession().then(u => setUser(u)).catch(() => setUser(null))
   }, [])
 
   // Listen for Supabase auth state changes

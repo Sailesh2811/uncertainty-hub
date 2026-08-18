@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Loader2, Check, User, KeyRound } from 'lucide-react'
-import { checkSession, getProfile, updateProfile, updatePassword, AuthError } from '../lib/auth.js'
+import { getProfile, updateProfile, updatePassword, AuthError } from '../lib/auth.js'
+import { useAuthUser } from '../lib/authContext.js'
 import { validatePassword, MAX_LENGTH } from '../lib/passwordPolicy.js'
 
 function Toast({ msg }) {
@@ -10,8 +10,8 @@ function Toast({ msg }) {
 }
 
 export default function Settings() {
-  const navigate = useNavigate()
-  const [user, setUser] = useState(null)
+  // Session already verified by RequireAuth on the route.
+  const user = useAuthUser()
   const [loading, setLoading] = useState(true)
 
   // profile form
@@ -31,19 +31,16 @@ export default function Settings() {
 
   useEffect(() => {
     let alive = true
-    checkSession().then(async u => {
-      if (!alive) return
-      if (!u) { navigate('/login', { state: { from: '/settings' }, replace: true }); return }
-      setUser(u)
+    ;(async () => {
       const prof = await getProfile().catch(() => null)
       if (!alive) return
-      setFullName(prof?.full_name || u.name || '')
+      setFullName(prof?.full_name || user.name || '')
       setBio(prof?.bio || '')
       setAvatarUrl(prof?.avatar_url || '')
       setLoading(false)
-    })
+    })()
     return () => { alive = false }
-  }, [navigate])
+  }, [user])
 
   async function saveProfile(e) {
     e.preventDefault()

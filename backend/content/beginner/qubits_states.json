@@ -119,7 +119,7 @@
           "Multiplying an entire state by a phase factor changes nothing observable",
           "|ψ⟩ and e^{iγ}|ψ⟩ are the same physical state; this is global phase",
           "The phase difference between α and β is a different matter entirely",
-          "This relative phase is physically real and shows up as a position on the equator",
+          "The relative phase determines the azimuthal angle φ on the Bloch sphere. For equal-magnitude superpositions, these states lie on the equator.",
           "It has no effect on an immediate measurement, but it steers interference in later steps"
         ],
         "intuition": "Global phase is like agreeing to measure every altitude from a different sea level: nothing changes. Relative phase is a real height difference between two points."

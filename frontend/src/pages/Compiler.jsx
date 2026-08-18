@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
-import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock } from 'lucide-react'
+import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock, Save, Trash2 } from 'lucide-react'
 import axios from 'axios'
-import { getUser, authHeaders } from '../lib/auth.js'
+import { authHeaders } from '../lib/auth.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
 import { canAccessCompiler } from '../lib/access.js'
 import { writeCompilerDraft } from '../lib/notebook/notebookStore.js'
 import { useMonacoTheme } from '../lib/editorTheme.js'
+import { deleteSnippet, listSnippets, saveSnippet } from '../lib/savedCode.js'
 
 const TEMPLATES = [
   {
@@ -504,7 +506,7 @@ function CompilerGate() {
         <p className="lesson-locked-description">
           The quantum code compiler requires a free account. Sign in to write and run Qiskit, Cirq, and PennyLane code.
         </p>
-        <button className="btn-cta" onClick={() => navigate('/login', { state: { from: '/compiler' } })}>
+        <button className="btn-cta" onClick={() => navigate(`/login?next=${encodeURIComponent('/compiler')}`)}>
           Sign in to continue
         </button>
       </div>
@@ -512,9 +514,37 @@ function CompilerGate() {
   )
 }
 
+/**
+ * Close a dropdown on click-outside or Escape.
+ *
+ * `setOpen` rather than a close callback on purpose: a state setter has a
+ * stable identity, so the effect subscribes once instead of tearing down and
+ * re-attaching both listeners on every render.
+ */
+function useDismiss(open, ref, setOpen) {
+  useEffect(() => {
+    if (!open) return
+    function handleClick(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
+    }
+    function handleKey(e) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('mousedown', handleClick)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [open, ref, setOpen])
+}
+
 export default function Compiler() {
   const location = useLocation()
-  const user = getUser()
+  // Verified against Supabase rather than read straight from the localStorage
+  // mirror, so a dead session shows the sign-in gate instead of an editor
+  // whose every run 401s.
+  const user = useSessionUser()
   const hasCompilerAccess = canAccessCompiler(user)
 
   const [selectedSdk, setSelectedSdk] = useState(() => location.state?.sdk || 'qiskit')
@@ -542,12 +572,22 @@ export default function Compiler() {
   const [running, setRunning] = useState(false)
   const [copied, setCopied] = useState(false)
   const [templateOpen, setTemplateOpen] = useState(false)
+  const [snippetsOpen, setSnippetsOpen] = useState(false)
+  const [snippets, setSnippets] = useState([])
+  const [snippetsBusy, setSnippetsBusy] = useState(false)
+  const [snippetError, setSnippetError] = useState('')
+  const [snippetTitle, setSnippetTitle] = useState('')
+  // Id awaiting a second click before it is actually deleted. An inline
+  // two-step beats confirm(): a native modal blocks the whole page and looks
+  // nothing like the rest of the app.
+  const [confirmDelete, setConfirmDelete] = useState(null)
   const [durationMs, setDurationMs] = useState(null)
   const [zoomedImage, setZoomedImage] = useState(null)
   const editorRef = useRef(null)
   // Registers the palette-derived editor theme and re-registers it on switch.
   const { beforeMount: monacoBeforeMount, theme: monacoTheme } = useMonacoTheme()
   const templateRef = useRef(null)
+  const snippetsRef = useRef(null)
   const runIdRef = useRef(0)
   // Monaco's addCommand captures its callback once at mount, so it would freeze
   // onto the initial `runCode` closure (stale `code`). Route the keybinding
@@ -556,27 +596,22 @@ export default function Compiler() {
   const sdkTemplates = getTemplatesForSdk(selectedSdk)
   const selectedSdkLabel = SDK_OPTIONS.find((sdk) => sdk.id === selectedSdk)?.label || 'Qiskit'
 
-  // Close dropdown on click-outside
-  useEffect(() => {
-    if (!templateOpen) return
-    function handleClick(e) {
-      if (templateRef.current && !templateRef.current.contains(e.target)) {
-        setTemplateOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
-  }, [templateOpen])
+  useDismiss(templateOpen, templateRef, setTemplateOpen)
+  useDismiss(snippetsOpen, snippetsRef, setSnippetsOpen)
 
-  // Close dropdown on Escape
+  // Snippets are fetched when the menu opens rather than on mount: most visits
+  // never open it, and the list is stale the moment another tab saves anything.
   useEffect(() => {
-    if (!templateOpen) return
-    function handleKey(e) {
-      if (e.key === 'Escape') setTemplateOpen(false)
-    }
-    document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
-  }, [templateOpen])
+    if (!snippetsOpen) return
+    let cancelled = false
+    setSnippetsBusy(true)
+    setSnippetError('')
+    listSnippets()
+      .then((rows) => { if (!cancelled) setSnippets(rows) })
+      .catch((err) => { if (!cancelled) setSnippetError(err.message) })
+      .finally(() => { if (!cancelled) setSnippetsBusy(false) })
+    return () => { cancelled = true }
+  }, [snippetsOpen])
 
   // Close the plot lightbox on Escape
   useEffect(() => {
@@ -690,6 +725,51 @@ export default function Compiler() {
     error: { label: 'Halted', glyph: '▲' },
   }[jobStatus]
 
+  async function handleSaveSnippet(e) {
+    e.preventDefault()
+    const title = snippetTitle.trim()
+    if (!title || snippetsBusy) return
+    setSnippetsBusy(true)
+    setSnippetError('')
+    try {
+      const id = await saveSnippet(title, code)
+      // Prepended rather than refetched: the list is ordered by updated_at
+      // descending, so a new snippet belongs at the top either way.
+      setSnippets((prev) => [{ id, title, code }, ...prev])
+      setSnippetTitle('')
+    } catch (err) {
+      setSnippetError(err.message)
+    } finally {
+      setSnippetsBusy(false)
+    }
+  }
+
+  async function handleDeleteSnippet(id) {
+    setSnippetsBusy(true)
+    setSnippetError('')
+    try {
+      await deleteSnippet(id)
+      setSnippets((prev) => prev.filter((s) => s.id !== id))
+    } catch (err) {
+      setSnippetError(err.message)
+    } finally {
+      setConfirmDelete(null)
+      setSnippetsBusy(false)
+    }
+  }
+
+  function loadSnippet(snippet) {
+    setCode(snippet.code)
+    setSnippetsOpen(false)
+  }
+
+  function toggleSnippets() {
+    // Drop a half-armed delete when the menu closes, so reopening it later
+    // does not leave a row one stray click from disappearing.
+    setConfirmDelete(null)
+    setSnippetsOpen((open) => !open)
+  }
+
   return (
     <div className="compiler-page">
       {/* Toolbar */}
@@ -743,6 +823,79 @@ export default function Compiler() {
                   <button key={`${t.sdk}-${t.label}`} className="compiler-template-item" role="menuitem" onClick={() => loadTemplate(t)}>
                     {t.label}
                   </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Saved snippets */}
+          <div className="compiler-template-wrap" ref={snippetsRef}>
+            <button
+              className="compiler-template-btn"
+              onClick={toggleSnippets}
+              aria-haspopup="menu"
+              aria-expanded={snippetsOpen}
+              aria-label="Saved snippets"
+            >
+              <Save size={14} /> <span className="compiler-btn-text">Snippets</span> <ChevronDown size={14} />
+            </button>
+            {snippetsOpen && (
+              <div className="compiler-template-dropdown compiler-snippet-dropdown" role="menu">
+                <form className="compiler-snippet-save" onSubmit={handleSaveSnippet}>
+                  <input
+                    className="compiler-snippet-input"
+                    value={snippetTitle}
+                    onChange={(e) => setSnippetTitle(e.target.value)}
+                    placeholder="Save current code as..."
+                    aria-label="Snippet title"
+                    maxLength={120}
+                  />
+                  <button
+                    type="submit"
+                    className="compiler-snippet-save-btn"
+                    disabled={!snippetTitle.trim() || snippetsBusy}
+                  >
+                    Save
+                  </button>
+                </form>
+
+                {snippetError && (
+                  <p className="compiler-snippet-error" role="alert">{snippetError}</p>
+                )}
+
+                {snippetsBusy && snippets.length === 0 && (
+                  <p className="compiler-snippet-empty">Loading...</p>
+                )}
+
+                {!snippetsBusy && snippets.length === 0 && !snippetError && (
+                  <p className="compiler-snippet-empty">No saved snippets yet.</p>
+                )}
+
+                {snippets.map((snippet) => (
+                  <div key={snippet.id} className="compiler-snippet-row">
+                    <button
+                      className="compiler-template-item compiler-snippet-load"
+                      role="menuitem"
+                      onClick={() => loadSnippet(snippet)}
+                      title={snippet.title}
+                    >
+                      {snippet.title}
+                    </button>
+                    <button
+                      className={`compiler-snippet-delete${confirmDelete === snippet.id ? ' is-confirming' : ''}`}
+                      onClick={() => (
+                        confirmDelete === snippet.id
+                          ? handleDeleteSnippet(snippet.id)
+                          : setConfirmDelete(snippet.id)
+                      )}
+                      disabled={snippetsBusy}
+                      aria-label={confirmDelete === snippet.id
+                        ? `Confirm deleting ${snippet.title}`
+                        : `Delete ${snippet.title}`}
+                    >
+                      {confirmDelete === snippet.id ? <Check size={14} /> : <Trash2 size={14} />}
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
