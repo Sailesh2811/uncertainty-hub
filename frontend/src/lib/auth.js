@@ -13,30 +13,48 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { safeNext } from './redirects.js'
+import { OAUTH_CANCELLED, OAUTH_FAILED } from './authCallback.js'
 
 export { safeNext }
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-  throw new Error(
-    'VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be set. ' +
-    'Copy frontend/.env.example to frontend/.env for local development, and set ' +
-    'both variables in your hosting provider for deployed builds.',
+/**
+ * Whether this build has credentials at all.
+ *
+ * A missing key used to throw here, at module scope — which white-screened the
+ * entire app, lessons and sandbox included, over a misconfigured deploy that
+ * only breaks accounts. Now the failure stays inside auth: every action
+ * rejects with AuthError.CONFIG, and the rest of the platform still runs.
+ */
+export const isAuthConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
+
+if (!isAuthConfigured) {
+  console.error(
+    '[auth] VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not set, so ' +
+    'sign-in is disabled. Copy frontend/.env.example to frontend/.env for local ' +
+    'development, and set both variables in your hosting provider for deployed builds.',
   )
 }
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    // PKCE keeps the authorization code exchange off the URL fragment, so a
-    // token is never exposed in browser history, Referer headers, or logs.
-    flowType: 'pkce',
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
+// createClient rejects empty arguments, so an unconfigured build gets a client
+// pointed at nothing. It is never reached: requireConfig() short-circuits
+// every path that would use it.
+export const supabase = createClient(
+  SUPABASE_URL || 'http://unconfigured.invalid',
+  SUPABASE_ANON_KEY || 'unconfigured',
+  {
+    auth: {
+      // PKCE keeps the authorization code exchange off the URL fragment, so a
+      // token is never exposed in browser history, Referer headers, or logs.
+      flowType: 'pkce',
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
   },
-})
+)
 
 const STORAGE_KEY = 'qlearn-user'
 
@@ -105,6 +123,15 @@ export const AuthError = {
   RATE_LIMITED: 'rate_limited',
   SAME_PASSWORD: 'same_password',
   NETWORK: 'network',
+  // Redirect-flow outcomes, produced by authCallback.js rather than by a
+  // supabase-js call, but surfaced through the same enum so the UI has one
+  // switch over every way authentication can fail.
+  OAUTH_CANCELLED,
+  OAUTH_FAILED,
+  // Supabase reachable-but-silent: no response inside the budget below.
+  TIMEOUT: 'timeout',
+  // This build shipped without Supabase credentials.
+  CONFIG: 'config',
   UNKNOWN: 'unknown',
 }
 
@@ -138,6 +165,11 @@ function toAuthFailure(error) {
   return new AuthFailure(AuthError.UNKNOWN, error)
 }
 
+/** Fail fast, and in the UI's own vocabulary, when there are no credentials. */
+function requireConfig() {
+  if (!isAuthConfigured) throw new AuthFailure(AuthError.CONFIG)
+}
+
 // ── auth actions ────────────────────────────────────────────────────────────
 
 /**
@@ -150,6 +182,7 @@ function toAuthFailure(error) {
  * mails the existing owner instead of creating a duplicate.
  */
 export async function signUpWithPassword({ email, password, fullName }) {
+  requireConfig()
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password,
@@ -169,6 +202,7 @@ export async function signUpWithPassword({ email, password, fullName }) {
 
 /** Sign in with email + password. */
 export async function signInWithPassword({ email, password }) {
+  requireConfig()
   const { data, error } = await supabase.auth.signInWithPassword({
     email: email.trim().toLowerCase(),
     password,
@@ -184,6 +218,7 @@ export async function signInWithPassword({ email, password }) {
  * gated page lands there rather than on the dashboard.
  */
 export async function signInWithGoogle(next) {
+  requireConfig()
   const target = safeNext(next)
   const redirectTo = `${window.location.origin}/login?next=${encodeURIComponent(target)}`
   const { error } = await supabase.auth.signInWithOAuth({
@@ -195,6 +230,7 @@ export async function signInWithGoogle(next) {
 
 /** Email a password-reset link that returns the user to /reset-password. */
 export async function sendPasswordReset(email) {
+  requireConfig()
   const { error } = await supabase.auth.resetPasswordForEmail(
     email.trim().toLowerCase(),
     { redirectTo: `${window.location.origin}/reset-password` },
@@ -204,6 +240,7 @@ export async function sendPasswordReset(email) {
 
 /** Re-send the signup confirmation email. */
 export async function resendConfirmation(email) {
+  requireConfig()
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email: email.trim().toLowerCase(),
@@ -214,6 +251,7 @@ export async function resendConfirmation(email) {
 
 /** Set a new password for the currently authenticated user. */
 export async function updatePassword(newPassword) {
+  requireConfig()
   const { error } = await supabase.auth.updateUser({ password: newPassword })
   if (error) throw toAuthFailure(error)
 }
@@ -232,9 +270,36 @@ export async function signOut(scope = 'local') {
   try { await supabase.auth.signOut({ scope }) } catch { /* silent */ }
 }
 
-/** Resolve the current session on load / after an OAuth redirect. */
-export async function checkSession() {
-  const { data: { session } } = await supabase.auth.getSession()
+/**
+ * How long to wait for `getSession()` before giving up on it.
+ *
+ * supabase-js puts no deadline on its fetch, so an unreachable host (captive
+ * portal, DNS blackhole, a paused project) leaves the promise pending forever
+ * — and any screen gating its first paint on the result spins forever with it.
+ * Failing at 8s turns that into a form the user can still act on.
+ */
+const SESSION_TIMEOUT_MS = 8000
+
+/**
+ * Resolve the current session on load / after an OAuth redirect.
+ *
+ * Rejects with AuthError.TIMEOUT rather than hanging; callers that just need
+ * to know "signed in or not" should treat a rejection as signed out.
+ */
+export async function checkSession({ timeoutMs = SESSION_TIMEOUT_MS } = {}) {
+  // Signed out, definitively — no point spending the timeout on a host that
+  // does not exist.
+  if (!isAuthConfigured) { clearUser(); return null }
+  let timer
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new AuthFailure(AuthError.TIMEOUT)), timeoutMs)
+  })
+  let session
+  try {
+    ({ data: { session } } = await Promise.race([supabase.auth.getSession(), deadline]))
+  } finally {
+    clearTimeout(timer)
+  }
   if (session) return userFromSession(session)
   clearUser()
   return null
@@ -257,6 +322,7 @@ export function onAuthChange(callback) {
  * Returns `{}` when signed out, letting callers hit public endpoints unchanged.
  */
 export async function authHeaders() {
+  if (!isAuthConfigured) return {}
   const { data: { session } } = await supabase.auth.getSession()
   return session?.access_token
     ? { Authorization: `Bearer ${session.access_token}` }
@@ -267,6 +333,7 @@ export async function authHeaders() {
 
 /** Fetch the signed-in user's profile row. */
 export async function getProfile() {
+  if (!isAuthConfigured) return null
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
   const { data, error } = await supabase

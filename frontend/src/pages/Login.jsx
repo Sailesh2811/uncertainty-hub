@@ -14,7 +14,9 @@ import {
   onAuthChange,
   safeNext,
   AuthError,
+  isAuthConfigured,
 } from '../lib/auth.js'
+import { callbackError, hasPendingGrant, withoutCallbackParams } from '../lib/authCallback.js'
 import {
   RULES, validatePassword, strengthScore, STRENGTH_LABELS, MAX_LENGTH,
 } from '../lib/passwordPolicy.js'
@@ -65,6 +67,16 @@ const PERKS = [
 // just catches typos like a missing TLD before we spend a round-trip on them.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
+// How long to hold the session spinner while the Supabase client exchanges a
+// credential from the URL. Generous, because it is a network round-trip the
+// user cannot influence — but finite, because a verifier that no longer
+// matches (the link was opened in a different browser) never resolves at all.
+const GRANT_WAIT_MS = 8000
+
+// Matches Supabase's default one-email-per-minute throttle, so the button
+// comes back at roughly the moment another send would actually be accepted.
+const RESEND_COOLDOWN_S = 60
+
 const TITLES = {
   signin: 'Welcome back',
   signup: 'Create your account',
@@ -84,6 +96,14 @@ function messageFor(reason, mode) {
       return 'Too many attempts. Wait a minute and try again.'
     case AuthError.NETWORK:
       return 'Cannot reach the server. Check your connection and try again.'
+    case AuthError.TIMEOUT:
+      return 'The server took too long to respond. Check your connection and try again.'
+    case AuthError.OAUTH_CANCELLED:
+      return 'Google sign-in was cancelled. Try again, or use your email and password.'
+    case AuthError.OAUTH_FAILED:
+      return 'Google sign-in could not be completed. Try again, or use your email and password.'
+    case AuthError.CONFIG:
+      return 'Accounts are unavailable in this build. Lessons and the sandbox still work.'
     default:
       return mode === 'signup' ? 'Could not create account' : 'Could not sign in'
   }
@@ -101,13 +121,31 @@ export default function Login() {
     return safeNext(fromQuery || location.state?.from)
   }, [location.search, location.state])
 
+  // A refused consent screen or a misconfigured provider comes back here as
+  // `?error=…`. Reading it is the difference between an explanation and a
+  // Google button that appears to do nothing at all.
+  const callbackFailure = useMemo(
+    () => callbackError(location.search, location.hash),
+    [location.search, location.hash],
+  )
+  // A credential still being exchanged means a session is moments away.
+  const pendingGrant = useMemo(
+    () => hasPendingGrant(location.search, location.hash),
+    [location.search, location.hash],
+  )
+
   const [mode, setMode] = useState('signin') // 'signin' | 'signup' | 'forgot'
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() => {
+    if (callbackFailure) return messageFor(callbackFailure.reason)
+    // Say it up front rather than after a submit that cannot succeed.
+    if (!isAuthConfigured) return messageFor(AuthError.CONFIG)
+    return ''
+  })
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [googleBusy, setGoogleBusy] = useState(false)
@@ -115,45 +153,117 @@ export default function Login() {
   const [errorField, setErrorField] = useState(null)
   // Offer "resend confirmation" only after the server says it's the problem.
   const [canResend, setCanResend] = useState(false)
+  // Seconds left before the confirmation email can be re-sent. Supabase rate
+  // limits this server-side; without a visible cooldown the user meets that
+  // limit as an error instead of a disabled button.
+  const [resendIn, setResendIn] = useState(0)
+  // Set when a mode change orphans the focus ring; cleared once acted on.
+  const [focusEmail, setFocusEmail] = useState(false)
   // Gate the first paint: rendering the form and *then* redirecting an
-  // already-signed-in user is a visible flash and a wasted interaction.
-  const [checking, setChecking] = useState(true)
+  // already-signed-in user is a visible flash and a wasted interaction. A
+  // callback that already failed has nothing to wait for, so it skips the gate.
+  const [checking, setChecking] = useState(!callbackFailure)
 
   const alive = useRef(true)
-  useEffect(() => () => { alive.current = false }, [])
+  useEffect(() => {
+    // Re-arm on every mount. StrictMode runs an extra mount/unmount cycle
+    // in development, so a ref that is only ever cleared stays false for
+    // the real mount — silently swallowing every guarded state update.
+    alive.current = true
+    return () => { alive.current = false }
+  }, [])
 
   const errorId = useId()
   const noticeId = useId()
   const rulesId = useId()
+  const mismatchId = useId()
+  const emailRef = useRef(null)
+
+  // Move focus after the new fields have mounted.
+  useEffect(() => {
+    if (!focusEmail) return
+    emailRef.current?.focus()
+    setFocusEmail(false)
+  }, [focusEmail])
+
+  // Tick the resend cooldown down to zero.
+  useEffect(() => {
+    if (resendIn <= 0) return
+    const t = setTimeout(() => setResendIn(s => s - 1), 1000)
+    return () => clearTimeout(t)
+  }, [resendIn])
 
   // Resolve the existing session once, then keep listening: the OAuth callback
   // lands on this route and establishes its session asynchronously, so a
   // one-shot check can miss it.
   useEffect(() => {
     let done = false
+    let waitTimer
     const go = user => {
       if (!user || done || !alive.current) return
       done = true
       navigate(redirectTo, { replace: true })
     }
+    // Stop the spinner and show the form. Never called once `go` has fired:
+    // the redirect is in flight and flashing the form for a frame is exactly
+    // what this gate exists to prevent.
+    const showForm = message => {
+      if (!alive.current || done) return
+      setChecking(false)
+      if (message) setError(message)
+    }
 
     checkSession()
-      .then(go)
-      .catch(() => { /* offline or Supabase down — fall through to the form */ })
-      // Stay on the spinner when a session was found: the redirect is already
-      // in flight and flashing the form for a frame is exactly what this
-      // gate exists to prevent.
-      .finally(() => { if (alive.current && !done) setChecking(false) })
+      .then(user => {
+        if (user) return go(user)
+        // No session yet. When the URL still carries a credential, the client
+        // is mid-exchange and onAuthChange is about to fire — painting the
+        // form here is the flash on the one path where it matters most. Wait,
+        // but not forever: a PKCE verifier lives in the localStorage of the
+        // browser that started the flow, so a link opened on another device
+        // can never complete, and silence is the only symptom.
+        if (!pendingGrant) return showForm()
+        waitTimer = setTimeout(
+          () => showForm(
+            'We could not finish signing you in. If you opened the link on a ' +
+            'different device or browser, start again here.',
+          ),
+          GRANT_WAIT_MS,
+        )
+      })
+      // Offline, Supabase down, or past the deadline in checkSession. Say so
+      // rather than presenting a form whose submit will fail the same way.
+      .catch(err => showForm(
+        err?.reason === AuthError.TIMEOUT || err?.reason === AuthError.NETWORK
+          ? messageFor(err.reason)
+          : '',
+      ))
 
     const subscription = onAuthChange(go)
-    return () => subscription?.unsubscribe()
-  }, [navigate, redirectTo])
+    return () => {
+      clearTimeout(waitTimer)
+      subscription?.unsubscribe()
+    }
+  }, [navigate, redirectTo, pendingGrant])
+
+  // Strip the callback params once read: the message is in component state
+  // now, and leaving `?error=` in the URL means a reload re-reports a failure
+  // the user has already dealt with. Keeps `next` so the destination survives.
+  useEffect(() => {
+    if (!callbackFailure) return
+    console.warn('[auth] OAuth callback failed:', callbackFailure.code, callbackFailure.description)
+    const { search, hash } = withoutCallbackParams(location.search, location.hash)
+    navigate({ pathname: location.pathname, search, hash }, { replace: true })
+  }, [callbackFailure, navigate, location.pathname, location.search, location.hash])
 
   const pwCheck = useMemo(
     () => validatePassword(password, { email }),
     [password, email],
   )
-  const score = useMemo(() => strengthScore(password), [password])
+  const score = useMemo(() => strengthScore(password, { email }), [password, email])
+  // Live, so the mismatch is caught while the second field is in focus rather
+  // than after a submit. Silent until there is something to compare.
+  const mismatch = mode === 'signup' && confirm.length > 0 && confirm !== password
 
   function fail(message, field = null) {
     setError(message)
@@ -162,14 +272,24 @@ export default function Login() {
   }
 
   function switchMode(next) {
+    if (next === mode) return
     setMode(next)
     setError('')
     setErrorField(null)
     setNotice('')
     setCanResend(false)
-    setPassword('')
+    // Keep the password when moving between sign in and create account: the
+    // tablist is reachable with arrow keys, so discarding it turns a stray
+    // keypress into retyping. The reset flow never shows the field, so
+    // leaving a password in state across it serves nothing.
+    if (next === 'forgot' || mode === 'forgot') setPassword('')
     setConfirm('')
     setShowPassword(false)
+    // Entering or leaving the reset flow destroys the control that had focus
+    // (the "Forgot password?" button, then the back link), dropping the focus
+    // ring onto <body>. Tab switches are left alone — the tablist's own
+    // arrow-key handler owns focus there.
+    if (next === 'forgot' || mode === 'forgot') setFocusEmail(true)
   }
 
   async function handleSubmit(e) {
@@ -219,11 +339,16 @@ export default function Login() {
           navigate(redirectTo, { replace: true })
           return
         }
-        // Same message whether the address was new or already registered.
+        // Same message whether the address was new or already registered —
+        // and phrased so it stays true either way, including when email
+        // confirmation is switched off and the existing owner gets no mail.
         setPassword('')
         setConfirm('')
         setMode('signin')
-        setNotice(`Check ${mail} for a confirmation link, then sign in.`)
+        setNotice(
+          `If ${mail} is new, a confirmation link is on its way — open it, then sign in. ` +
+          'If you already have an account, sign in below.',
+        )
         setCanResend(true)
       } else {
         await signInWithPassword({ email: mail, password })
@@ -241,15 +366,24 @@ export default function Login() {
   }
 
   async function handleResend() {
+    if (resendIn > 0) return
     const mail = email.trim()
     if (!EMAIL_RE.test(mail)) return fail('Enter your email address first', 'email')
     setBusy(true)
     setError('')
     try {
       await resendConfirmation(mail)
-      if (alive.current) setNotice(`Confirmation email re-sent to ${mail}.`)
+      if (alive.current) {
+        setNotice(`Confirmation email re-sent to ${mail}.`)
+        setResendIn(RESEND_COOLDOWN_S)
+      }
     } catch (err) {
-      if (alive.current) fail(messageFor(err.reason, mode))
+      if (alive.current) {
+        fail(messageFor(err.reason, mode))
+        // Already throttled upstream: hold the button for the same interval
+        // rather than inviting another attempt that will fail identically.
+        if (err.reason === AuthError.RATE_LIMITED) setResendIn(RESEND_COOLDOWN_S)
+      }
     } finally {
       if (alive.current) setBusy(false)
     }
@@ -260,9 +394,19 @@ export default function Login() {
     setGoogleBusy(true)
     setError('')
     setErrorField(null)
+    // signInWithOAuth resolves and *then* the browser leaves the page. If the
+    // navigation never happens — an extension blocked it, the tab was frozen —
+    // nothing else would ever re-enable the form.
+    const unstick = setTimeout(() => {
+      if (alive.current) {
+        setGoogleBusy(false)
+        fail(messageFor(AuthError.OAUTH_FAILED, mode))
+      }
+    }, GRANT_WAIT_MS)
     try {
       await signInWithGoogle(redirectTo) // redirects away on success
     } catch (err) {
+      clearTimeout(unstick)
       if (alive.current) {
         fail(messageFor(err.reason, mode))
         setGoogleBusy(false)
@@ -277,8 +421,10 @@ export default function Login() {
   }
 
   // Any in-flight request freezes the whole form, not just the button that
-  // started it — otherwise a user can fire a Google redirect mid-signup.
-  const locked = busy || googleBusy
+  // started it — otherwise a user can fire a Google redirect mid-signup. A
+  // build with no credentials stays frozen throughout: there is nothing any
+  // of these controls could do.
+  const locked = busy || googleBusy || !isAuthConfigured
   const describedBy = [error && errorId, notice && noticeId].filter(Boolean).join(' ') || undefined
 
   if (checking) {
@@ -412,6 +558,7 @@ export default function Login() {
                   <div className="auth-input-wrap">
                     <Mail size={16} className="auth-input-icon" aria-hidden="true" />
                     <input
+                      ref={emailRef}
                       id="email" type="email" className="auth-input" placeholder="you@example.com"
                       value={email} onChange={e => setEmail(e.target.value)}
                       autoComplete="email" inputMode="email" maxLength={254}
@@ -500,10 +647,18 @@ export default function Login() {
                         onChange={e => setConfirm(e.target.value)}
                         autoComplete="new-password"
                         maxLength={MAX_LENGTH}
-                        aria-invalid={errorField === 'confirm' || undefined}
-                        aria-describedby={errorField === 'confirm' ? errorId : undefined}
+                        aria-invalid={mismatch || errorField === 'confirm' || undefined}
+                        aria-describedby={
+                          mismatch ? mismatchId
+                            : errorField === 'confirm' ? errorId : undefined
+                        }
                       />
                     </div>
+                    {mismatch && (
+                      <p className="auth-field-hint" id={mismatchId} aria-live="polite">
+                        Passwords do not match yet.
+                      </p>
+                    )}
                   </div>
                 )}
               </fieldset>
@@ -519,8 +674,15 @@ export default function Login() {
                 </p>
               )}
               {canResend && (
-                <button type="button" className="auth-link-sm auth-resend" onClick={handleResend} disabled={locked}>
-                  Didn't get it? Resend confirmation email
+                <button
+                  type="button"
+                  className="auth-link-sm auth-resend"
+                  onClick={handleResend}
+                  disabled={locked || resendIn > 0}
+                >
+                  {resendIn > 0
+                    ? `Resend confirmation email in ${resendIn}s`
+                    : "Didn't get it? Resend confirmation email"}
                 </button>
               )}
 

@@ -1,3 +1,6 @@
+-- SUPERSEDED IN PART: the lesson_progress and quiz_scores policies below were
+-- replaced by 004/005, which re-key those tables from user_email to auth uid.
+-- Kept as the record of what was applied; do not re-run it after 005.
 -- Row Level Security for profiles, lesson_progress, and quiz_scores.
 -- Run once in the Supabase SQL editor (Dashboard → SQL Editor → New query).
 --

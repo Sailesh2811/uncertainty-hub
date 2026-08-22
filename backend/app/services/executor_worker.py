@@ -6,6 +6,13 @@ import base64
 import json
 import builtins as _builtins_module
 
+# This script is spawned as a standalone process (see worker_pool.py), so it is
+# not imported as part of the `app` package and cannot rely on that package
+# being importable. Add the backend root to sys.path before importing from it.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+from app.services.limits import apply_worker_limits
+
 # Force Agg backend for matplotlib before importing pyplot
 try:
     import matplotlib
@@ -173,30 +180,55 @@ def execute_code(code, plot_dir):
     }
 
     success = True
+    # Set when the process is no longer trustworthy for a further run and the
+    # pool should replace it rather than return it to the queue.
+    recycle = False
     try:
         # We override plt.show inside the execution to be a no-op
         if plt is not None:
             plt.show = lambda *args, **kwargs: None
 
         exec(code, safe_globals)
+    except MemoryError:
+        # The RLIMIT_AS cap was hit. Two things are different from an ordinary
+        # exception. First, formatting a traceback allocates, and we are at the
+        # ceiling — so write the fixed explanation before attempting one, and
+        # treat the traceback itself as best-effort. Second, the failed
+        # allocation may have left a C extension (numpy, qiskit) half-way
+        # through its own bookkeeping, so this worker is retired rather than
+        # reused.
+        success = False
+        recycle = True
+        sys.stderr.write(
+            "MemoryError: this run exceeded the sandbox memory limit and was "
+            "stopped.\n\nThe usual cause is a statevector too large to hold: "
+            "simulating n qubits needs 2^n complex amplitudes, which is about "
+            "16 MB at 20 qubits and 16 GB at 30. Try fewer qubits, or a "
+            "sampling-based backend instead of a full statevector.\n"
+        )
+        try:
+            sys.stderr.write(traceback.format_exc())
+        except MemoryError:
+            pass
     except Exception:
         sys.stderr.write(traceback.format_exc())
         success = False
     finally:
         sys.stdout = orig_stdout
         sys.stderr = orig_stderr
-        
+
     captured_stdout = stdout_capture.getvalue()
     captured_stderr = stderr_capture.getvalue()
-    
+
     # Capture any plots generated
     images = save_plots(plot_dir)
-    
+
     return {
         "stdout": captured_stdout,
         "stderr": captured_stderr,
         "success": success,
-        "images": images
+        "images": images,
+        "recycle": recycle,
     }
 
 def main():
@@ -207,6 +239,22 @@ def main():
     import base64
     port = int(sys.argv[1])
     authkey = base64.urlsafe_b64decode(sys.argv[2])
+
+    # Applied here rather than at module scope so the warm-up imports above are
+    # already resolved: RLIMIT_AS is an absolute ceiling on address space, and
+    # a cap set before `import qiskit` would be spent on the import itself.
+    # Everything after this point — including the lazy pennylane/cirq loads —
+    # runs inside the budget.
+    report = apply_worker_limits()
+    print(f"[worker] resource limits: {report}", file=sys.stderr, flush=True)
+
+    if not report.get("applied") and os.environ.get("EXECUTOR_LIMITS_REQUIRED") == "1":
+        print(
+            "[worker] EXECUTOR_LIMITS_REQUIRED=1 but resource limits could not "
+            f"be applied ({report.get('reason')}). Refusing to run unbounded.",
+            file=sys.stderr, flush=True,
+        )
+        sys.exit(1)
 
     try:
         conn = Client(('127.0.0.1', port), authkey=authkey)

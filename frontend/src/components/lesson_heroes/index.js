@@ -25,6 +25,11 @@ const HEROES = {
   vqe: lazy(() => import('./VQEHero.jsx')),
   noise_model: lazy(() => import('./NoiseModelHero.jsx')),
   quantum_error_correction: lazy(() => import('./QuantumErrorCorrectionHero.jsx')),
+  shors_algorithm: lazy(() => import('./ShorsHero.jsx')),
+  hamiltonian_simulation: lazy(() => import('./HamiltonianSimulationHero.jsx')),
+  qaoa: lazy(() => import('./QAOAHero.jsx')),
+  quantum_walks: lazy(() => import('./QuantumWalksHero.jsx')),
+  surface_code: lazy(() => import('./SurfaceCodeHero.jsx')),
 }
 
 export function hasLessonHero(id) {

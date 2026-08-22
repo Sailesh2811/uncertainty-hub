@@ -10,7 +10,7 @@ import {
   deleteNote, restoreNote, getRecentNotes, exportAllNotes, importNotes, getStorageInfo,
   syncWithRemote, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
-import { getUser } from '../lib/auth.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
 import { TEMPLATES, templateBlockTypes } from '../lib/notebook/templates.js'
 import { tagColor } from '../lib/notebook/noteUtils.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
@@ -119,7 +119,7 @@ export default function Notebook() {
   const [searchParams] = useSearchParams()
   const [confirm, confirmEl] = useConfirm()
   const [notes, setNotes] = useState(() => listNotes())
-  const [signedIn, setSignedIn] = useState(() => Boolean(getUser()))
+  const signedIn = Boolean(useSessionUser())
   const [query, setQuery] = useState(() => searchParams.get('search') || '')
   const [activeTag, setActiveTag] = useState(null)
   const [activeFolder, setActiveFolder] = useState('all')
@@ -156,7 +156,6 @@ export default function Notebook() {
     let cancelled = false
     syncWithRemote().then(({ synced }) => {
       if (cancelled) return
-      setSignedIn(Boolean(getUser()))
       if (synced) setNotes(listNotes())
     })
     return () => { cancelled = true }

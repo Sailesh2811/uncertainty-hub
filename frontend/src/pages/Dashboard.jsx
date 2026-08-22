@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Trophy, BookOpen, Target, Sparkles, Settings as SettingsIcon, Loader2 } from 'lucide-react'
-import { checkSession, getProfile } from '../lib/auth.js'
+import { getProfile } from '../lib/auth.js'
+import { useAuthUser } from '../lib/authContext.js'
 import { getProgressDB, getQuizScoresDB } from '../lib/progress.js'
 import { TRACKS, LESSON_TITLES } from '../lib/lessons.js'
 
@@ -19,8 +20,9 @@ function StatCard({ icon: Icon, label, value, sub, color }) {
 }
 
 export default function Dashboard() {
-  const navigate = useNavigate()
-  const [user, setUser] = useState(null)
+  // RequireAuth resolved the session before this route mounted, so the page
+  // only has its own data to load.
+  const user = useAuthUser()
   const [profile, setProfile] = useState(null)
   const [completed, setCompleted] = useState(new Set())
   const [scores, setScores] = useState([])
@@ -28,23 +30,20 @@ export default function Dashboard() {
 
   useEffect(() => {
     let alive = true
-    checkSession().then(async u => {
-      if (!alive) return
-      if (!u) { navigate('/login', { state: { from: '/dashboard' }, replace: true }); return }
-      setUser(u)
+    ;(async () => {
       const [prof, prog, qs] = await Promise.all([
         getProfile().catch(() => null),
-        getProgressDB(u.email),
-        getQuizScoresDB(u.email),
+        getProgressDB().catch(() => new Set()),
+        getQuizScoresDB().catch(() => []),
       ])
       if (!alive) return
       setProfile(prof)
       setCompleted(prog)
       setScores(qs || [])
       setLoading(false)
-    })
+    })()
     return () => { alive = false }
-  }, [navigate])
+  }, [user])
 
   if (loading) {
     return (

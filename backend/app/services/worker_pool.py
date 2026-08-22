@@ -6,6 +6,17 @@ import sys
 import os
 from multiprocessing.connection import Listener
 
+from app.services.limits import thread_limit_env
+
+
+def _executor_threads():
+    try:
+        threads = int(os.environ.get("EXECUTOR_THREADS", "1"))
+    except ValueError:
+        return 1
+    return max(1, threads)
+
+
 class WorkerProcess:
     def __init__(self, authkey=None):
         self.proc = None
@@ -21,28 +32,48 @@ class WorkerProcess:
 
     async def start(self):
         async with self.lock:
-            # Create a socket listener on a random free port
-            self.listener = Listener(('127.0.0.1', 0), authkey=self.authkey)
-            self.port = self.listener.address[1]
+            await self._spawn_unsafe()
 
-            # Start worker script in a subprocess using the exact same python interpreter
-            script_path = os.path.join(os.path.dirname(__file__), "executor_worker.py")
-            authkey_arg = base64.urlsafe_b64encode(self.authkey).decode("ascii")
-            self.proc = subprocess.Popen(
-                [sys.executable, script_path, str(self.port), authkey_arg],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE
-            )
-            
-            # Accept the connection from the worker asynchronously
-            loop = asyncio.get_running_loop()
-            try:
-                self.conn = await loop.run_in_executor(None, self.listener.accept)
-            except Exception as e:
-                await self.kill()
-                raise e
-            self.job_count = 0
-            
+    async def _spawn_unsafe(self):
+        """
+        Bring up a listener and a worker process attached to it.
+
+        Shared by start() and _restart_unsafe() because they were byte-for-byte
+        identical, and a spawn detail added to one but not the other (the
+        thread-capping environment below) would apply only to fresh workers and
+        silently not to recycled ones.
+        """
+        # Create a socket listener on a random free port
+        self.listener = Listener(('127.0.0.1', 0), authkey=self.authkey)
+        self.port = self.listener.address[1]
+
+        # Start worker script in a subprocess using the exact same python interpreter
+        script_path = os.path.join(os.path.dirname(__file__), "executor_worker.py")
+        authkey_arg = base64.urlsafe_b64encode(self.authkey).decode("ascii")
+
+        # stdout/stderr are inherited rather than piped. User code output never
+        # reaches these fds — the worker swaps sys.stdout/sys.stderr for
+        # StringIO around exec() and returns the captured text over the
+        # connection — so all that flows here is the worker's own diagnostics
+        # (the resource-limit report, native library warnings), which belong in
+        # the container log. Piping them instead would park them in a buffer
+        # nobody drains, and a worker that produced more than the pipe capacity
+        # would block forever on the write.
+        self.proc = subprocess.Popen(
+            [sys.executable, script_path, str(self.port), authkey_arg],
+            env=thread_limit_env(threads=_executor_threads()),
+        )
+
+        # Accept the connection from the worker asynchronously
+        loop = asyncio.get_running_loop()
+        try:
+            self.conn = await loop.run_in_executor(None, self.listener.accept)
+        except Exception as e:
+            await self.kill()
+            raise e
+        self.job_count = 0
+
+
     async def execute(self, code, plot_dir, timeout=30):
         async with self.lock:
             # Ensure the process is alive
@@ -99,25 +130,7 @@ class WorkerProcess:
     async def _restart_unsafe(self):
         # Unlocked restart helper to avoid lock re-entrancy
         await self.kill()
-        
-        self.listener = Listener(('127.0.0.1', 0), authkey=self.authkey)
-        self.port = self.listener.address[1]
-
-        script_path = os.path.join(os.path.dirname(__file__), "executor_worker.py")
-        authkey_arg = base64.urlsafe_b64encode(self.authkey).decode("ascii")
-        self.proc = subprocess.Popen(
-            [sys.executable, script_path, str(self.port), authkey_arg],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE
-        )
-        
-        loop = asyncio.get_running_loop()
-        try:
-            self.conn = await loop.run_in_executor(None, self.listener.accept)
-        except Exception as e:
-            await self.kill()
-            raise e
-        self.job_count = 0
+        await self._spawn_unsafe()
 
 
 DEFAULT_POOL_SIZE = 2
@@ -167,7 +180,16 @@ class WorkerPool:
         worker = await self.queue.get()
         try:
             result = await worker.execute(code, plot_dir, timeout)
-            
+
+            # A run that hit the memory ceiling leaves the interpreter at its
+            # RLIMIT_AS cap, possibly with a C extension interrupted mid-
+            # allocation. The result is still valid to return, but the process
+            # is not trustworthy for the next submission, so replace it now
+            # instead of waiting for the job-count threshold.
+            if isinstance(result, dict) and result.get("recycle"):
+                asyncio.create_task(self._recycle_and_return_worker(worker))
+                return result
+
             # Check if recycling is needed
             if worker.job_count >= self.max_jobs:
                 # Recycle asynchronously in the background so we don't delay the user

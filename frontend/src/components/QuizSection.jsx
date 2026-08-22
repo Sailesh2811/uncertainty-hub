@@ -68,10 +68,12 @@ export default function QuizSection({ quiz, lessonId }) {
     setScore(correct)
     setSubmitted(true)
 
-    // Save to database if signed in
+    // Save to database if signed in. Gated on the user object, not on
+    // user.email: email is null for phone/OAuth-only identities, and progress
+    // is keyed by auth uid regardless.
     const user = getUser()
-    if (user?.email && lessonId) {
-      submitQuizDB(user.email, lessonId, correct, total)
+    if (user && lessonId) {
+      submitQuizDB(lessonId, correct, total)
     }
   }
 

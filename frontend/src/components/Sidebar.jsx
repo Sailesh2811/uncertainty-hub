@@ -13,7 +13,7 @@ import {
 import { TRACKS } from '../lib/lessons.js'
 import { getVisitedLessons, getProgressDB } from '../lib/progress.js'
 import { isLessonFree, canAccessCompiler } from '../lib/access.js'
-import { getUser } from '../lib/auth.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
 
 function TrackSection({
   track,
@@ -206,19 +206,23 @@ export default function Sidebar({
     getInitialOpenTracks(location.pathname)
   )
   const [visited, setVisited] = useState(() => getVisitedLessons())
-  const user = getUser()
+  const user = useSessionUser()
+  // The uid rather than the object: it is what identifies the account, and it
+  // keeps the effect from re-running on every new object identity from the
+  // session hook.
+  const userId = user?.id
 
   // Re-sync progress from the external store on every navigation: the DB when
   // signed in (async), otherwise localStorage. The localStorage read is a
   // synchronous external-store sync, which is the intended use here.
   useEffect(() => {
-    if (user?.email) {
-      getProgressDB(user.email).then(setVisited)
+    if (userId) {
+      getProgressDB().then(setVisited)
     } else {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setVisited(getVisitedLessons())
     }
-  }, [location.pathname, user?.email])
+  }, [location.pathname, userId])
 
   const toggle = (key) =>
     setOpenTracks((prev) => ({ ...prev, [key]: !prev[key] }))
