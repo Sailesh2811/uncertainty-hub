@@ -3,7 +3,7 @@
  */
 import MathText from './MathText.jsx'
 
-const STATE_COLORS = ['#06B6D4', '#06B6D4', '#EC4899', '#0891B2', '#0891B2', '#DB2777']
+const STATE_COLORS = ['#8FA6B8', '#8FA6B8', '#CE8C79', '#6E8698', '#6E8698', '#A85C46']
 
 export default function ProbabilityChart({ probabilities = {}, counts = {}, shots = 100 }) {
   const entries = Object.entries(probabilities).sort((a, b) => b[1] - a[1])

@@ -155,66 +155,66 @@ export default function TeleportationHero() {
         aria-label="Alice performing a Bell measurement that destroys her copy of an unknown state, sending two classical bits to Bob, who applies a correction to reconstruct the exact state.">
         <defs>
           <linearGradient id="tp-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
           <marker id="tp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0,0 L10,5 L0,10Z" fill="#94A3B8" />
+            <path d="M0,0 L10,5 L0,10Z" fill="#A8A49C" />
           </marker>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#tp-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Teleportation: The State Moves, the Qubit Doesn&#x2019;t</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Any of the four Bell outcomes works. Bob just needs the matching correction.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Teleportation: The State Moves, the Qubit Doesn&#x2019;t</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Any of the four Bell outcomes works. Bob just needs the matching correction.</text>
 
         {/* EPR pair shared in advance */}
-        <text x="450" y="112" textAnchor="middle" fill="#67E8F9" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">EPR PAIR SHARED IN ADVANCE</text>
-        <path d="M280 132 C 360 112, 540 112, 620 132" stroke="#67E8F9" strokeWidth="2" strokeDasharray="5 5" fill="none" />
-        <circle cx="280" cy="132" r="5" fill="#67E8F9" />
-        <circle cx="620" cy="132" r="5" fill="#67E8F9" />
+        <text x="450" y="112" textAnchor="middle" fill="#CFDAE3" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">EPR PAIR SHARED IN ADVANCE</text>
+        <path d="M280 132 C 360 112, 540 112, 620 132" stroke="#CFDAE3" strokeWidth="2" strokeDasharray="5 5" fill="none" />
+        <circle cx="280" cy="132" r="5" fill="#CFDAE3" />
+        <circle cx="620" cy="132" r="5" fill="#CFDAE3" />
 
         {/* Alice panel */}
-        <rect x="55" y="146" width="255" height="230" rx="18" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="182" y="174" textAnchor="middle" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">ALICE HAS</text>
+        <rect x="55" y="146" width="255" height="230" rx="18" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="182" y="174" textAnchor="middle" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">ALICE HAS</text>
         <SvgFormula x="97" y="182" width="170" height="34" tex="|\psi\rangle = \alpha|0\rangle + \beta|1\rangle" fontSize={15} weight={700}
-          color={measured ? '#3F4A5E' : '#E2E8F0'} />
+          color={measured ? '#3F4A5E' : '#D6D4CE'} />
         {measured && (
-          <path d="M107 190 L257 210 M107 210 L257 190" stroke="#EC4899" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+          <path d="M107 190 L257 210 M107 210 L257 190" stroke="#CE8C79" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
         )}
-        <text x="182" y="230" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">
+        <text x="182" y="230" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">
           {measured ? 'her copy is destroyed, no-cloning holds' : 'unknown state, about to be measured'}
         </text>
 
-        <rect x="102" y="248" width="160" height="40" rx="10" fill="#0B0F19" stroke="#94A3B8" strokeWidth="1.5" />
-        <text x="182" y="273" textAnchor="middle" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700">BELL MEASUREMENT</text>
+        <rect x="102" y="248" width="160" height="40" rx="10" fill="#131316" stroke="#A8A49C" strokeWidth="1.5" />
+        <text x="182" y="273" textAnchor="middle" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700">BELL MEASUREMENT</text>
 
-        <text x="182" y="335" textAnchor="middle" fill={measured ? '#F472B6' : '#334155'} fontFamily="JetBrains Mono, monospace" fontSize="30" fontWeight="800" style={{ transition: 'fill 0.2s' }}>
+        <text x="182" y="335" textAnchor="middle" fill={measured ? '#E4B5A4' : '#3A3A40'} fontFamily="JetBrains Mono, monospace" fontSize="30" fontWeight="800" style={{ transition: 'fill 0.2s' }}>
           {measured ? active.bits : '??'}
         </text>
         <text x="182" y="358" textAnchor="middle" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">her measurement outcome</text>
 
         {/* classical channel */}
-        <text x="450" y="212" textAnchor="middle" fill="#EC4899" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">2 classical bits</text>
-        <line x1={PATH_X0} y1={PATH_Y} x2={PATH_X1} y2={PATH_Y} stroke="#273449" strokeWidth="3" strokeLinecap="round" />
-        <line ref={progressRef} x1={PATH_X0} y1={PATH_Y} x2={PATH_X0} y2={PATH_Y} stroke="#EC4899" strokeWidth="3" strokeLinecap="round" />
-        <path d={`M${PATH_X1 - 14} ${PATH_Y} L${PATH_X1} ${PATH_Y}`} stroke="#94A3B8" strokeWidth="2" markerEnd="url(#tp-arrow)" />
-        <circle ref={dotARef} cx={PATH_X0 - 10} cy={PATH_Y} r="8" fill="#EC4899" stroke="#111827" strokeWidth="2" opacity={measured ? 1 : 0} style={{ transition: 'opacity 0.2s' }} />
-        <circle ref={dotBRef} cx={PATH_X0 + 10} cy={PATH_Y} r="8" fill="#EC4899" stroke="#111827" strokeWidth="2" opacity={measured ? 1 : 0} style={{ transition: 'opacity 0.2s' }} />
-        <text x="450" y="272" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">ordinary channel, capped at the speed of light</text>
+        <text x="450" y="212" textAnchor="middle" fill="#CE8C79" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">2 classical bits</text>
+        <line x1={PATH_X0} y1={PATH_Y} x2={PATH_X1} y2={PATH_Y} stroke="#2A2A31" strokeWidth="3" strokeLinecap="round" />
+        <line ref={progressRef} x1={PATH_X0} y1={PATH_Y} x2={PATH_X0} y2={PATH_Y} stroke="#CE8C79" strokeWidth="3" strokeLinecap="round" />
+        <path d={`M${PATH_X1 - 14} ${PATH_Y} L${PATH_X1} ${PATH_Y}`} stroke="#A8A49C" strokeWidth="2" markerEnd="url(#tp-arrow)" />
+        <circle ref={dotARef} cx={PATH_X0 - 10} cy={PATH_Y} r="8" fill="#CE8C79" stroke="#17171A" strokeWidth="2" opacity={measured ? 1 : 0} style={{ transition: 'opacity 0.2s' }} />
+        <circle ref={dotBRef} cx={PATH_X0 + 10} cy={PATH_Y} r="8" fill="#CE8C79" stroke="#17171A" strokeWidth="2" opacity={measured ? 1 : 0} style={{ transition: 'opacity 0.2s' }} />
+        <text x="450" y="272" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">ordinary channel, capped at the speed of light</text>
 
         {/* Bob panel */}
-        <rect x="590" y="146" width="255" height="230" rx="18" fill="#111827" stroke={corrected ? '#EC4899' : '#06B6D4'} strokeWidth="2" style={{ transition: 'stroke 0.3s' }} />
-        <text x="717" y="174" textAnchor="middle" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">BOB CORRECTS</text>
+        <rect x="590" y="146" width="255" height="230" rx="18" fill="#17171A" stroke={corrected ? '#CE8C79' : '#8FA6B8'} strokeWidth="2" style={{ transition: 'stroke 0.3s' }} />
+        <text x="717" y="174" textAnchor="middle" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">BOB CORRECTS</text>
 
-        <rect x="637" y="188" width="160" height="52" rx="10" fill={arrived ? '#0E3A44' : '#0B0F19'} stroke={arrived ? '#06B6D4' : '#94A3B8'} strokeWidth="1.5" style={{ transition: 'fill 0.2s, stroke 0.2s' }} />
-        <text x="717" y="203" textAnchor="middle" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="10" fontWeight="700">APPLY</text>
-        <SvgFormula key={`g-${active.gate}`} x="637" y="207" width="160" height="28" tex={active.gateTex} fontSize={17} weight={700} color={arrived ? '#67E8F9' : '#475569'} />
+        <rect x="637" y="188" width="160" height="52" rx="10" fill={arrived ? '#0E3A44' : '#131316'} stroke={arrived ? '#8FA6B8' : '#A8A49C'} strokeWidth="1.5" style={{ transition: 'fill 0.2s, stroke 0.2s' }} />
+        <text x="717" y="203" textAnchor="middle" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="10" fontWeight="700">APPLY</text>
+        <SvgFormula key={`g-${active.gate}`} x="637" y="207" width="160" height="28" tex={active.gateTex} fontSize={17} weight={700} color={arrived ? '#CFDAE3' : '#475569'} />
 
         <SvgFormula key={`p-${active.gate}`} x="617" y="284" width="200" height="34" tex="|\psi\rangle = \alpha|0\rangle + \beta|1\rangle" fontSize={15} weight={700}
-          color={corrected ? '#E2E8F0' : '#334155'} />
-        <text x="717" y="332" textAnchor="middle" fill={corrected ? '#94A3B8' : '#334155'} fontFamily="Outfit, sans-serif" fontSize="11" style={{ transition: 'fill 0.2s' }}>
+          color={corrected ? '#D6D4CE' : '#3A3A40'} />
+        <text x="717" y="332" textAnchor="middle" fill={corrected ? '#A8A49C' : '#3A3A40'} fontFamily="Outfit, sans-serif" fontSize="11" style={{ transition: 'fill 0.2s' }}>
           {corrected ? 'the same state, exactly ✓' : 'waiting for the bits…'}
         </text>
       </svg>

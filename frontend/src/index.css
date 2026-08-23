@@ -135,34 +135,39 @@
      is still what a card is made of. Here elevation climbs toward white,
      so a raised card is the brightest thing on screen and the floor is the
      dimmest. Never pure white on the floor — see the header note. */
-  --bg-primary: #F4F7FB;
-  --bg-secondary: #EDF2F8;
-  --bg-card: #FFFFFF;
-  --surface-soft: #F8FAFD;
-  --surface-muted: #EAF0F7;
+  /* Sheet stock, not screen white. The paper the product's artwork was
+     photographed on is warm, and a blue-white ground under it read as two
+     different papers; the whole app is now printed on the one sheet. The
+     luminance ladder between these five is unchanged — only the hue moved,
+     so every contrast relationship the components rely on still holds. */
+  --bg-primary: #F0ECE2;
+  --bg-secondary: #E7E2D5;
+  --bg-card: #FAF7F0;
+  --surface-soft: #F5F1E7;
+  --surface-muted: #E3DDCE;
   /* Border sits *below* both --bg-card and --surface-soft in luminance by a
      wide enough margin that an edge stays visible whether it separates a
      white card from the paper floor or a panel from a card. */
-  --border: #DCE4EE;
-  --border-strong: #C2CEDD;
+  --border: #DAD3C2;
+  --border-strong: #C3B9A2;
   --border-hover: #A5B4C8;
-  --rule: #E9EEF5;
+  --rule: #E4DDCC;
 
   /* ── Circuit-studio surfaces (canvas / code editor) ── */
   --surface-canvas: #FBFCFE;      /* circuit canvas + gate punch-out shell */
   --surface-code: #FFFFFF;        /* code editor */
-  --surface-code-text: #0F172A;
+  --surface-code-text: #24221E;
   --surface-overlay: #FFFFFF;     /* dropdowns, tooltips, popovers */
 
   /* ── Text — slate ink on paper, never #000 on #FFF ──
      Pure black on pure white overshoots: it is the highest-contrast pair
      available and reads as harsh well before it reads as legible. Slate-900
      still clears 16:1 on the card surface. */
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
+  --text-primary: #24221E;
+  --text-secondary: #55504A;
   /* 5.6:1 on white, 5.2:1 on --surface-muted — clears WCAG AA on every
      surface in the ladder, which #94A3B8 (the dark theme's value) would not. */
-  --text-muted: #5B6B80;
+  --text-muted: #6B655C;
   --text-inverse: #FFFFFF;
   /* Text that sits *on* an accent fill. Differs by theme: a blue fill in
      light needs white type, a cyan fill in dark needs dark type. */
@@ -171,16 +176,16 @@
   /* ── Primary Accent: Royal Blue — interactive, "this is live" ──
      "strong" means *more emphatic*, which in light means darker and in dark
      means brighter. The token name describes the role, not the direction. */
-  --accent: #2563EB;
-  --accent-strong: #1D4ED8;
-  --accent-dim: rgba(37, 99, 235, 0.10);
+  --accent: #3A4A5E;
+  --accent-strong: #2B3949;
+  --accent-dim: rgba(58, 74, 94, 0.10);
   --accent-rgb: 37, 99, 235;
 
   /* ── CTA Accent: also blue ──
      A two-accent system spends its second accent on meaning, not on buttons.
      Pink is reserved for state changes, so the primary action stays blue and
      earns emphasis through fill weight rather than a competing hue. */
-  --cta: #2563EB;
+  --cta: #3A4A5E;
   --cta-strong: #1D4ED8;
   --cta-dim: rgba(37, 99, 235, 0.10);
   --cta-rgb: 37, 99, 235;
@@ -191,16 +196,16 @@
      whole new green. Pink escalates: light pink warns, full pink is an
      error or a collapse. All darkened from the dark theme's values, which
      were tuned to glow on #0B0F19 and would wash out on paper. */
-  --success: #0F766E;
+  --success: #4F6B3F;
   --success-soft: rgba(15, 118, 110, 0.10);
   --success-border: rgba(15, 118, 110, 0.30);
   --success-rgb: 15, 118, 110;
 
-  --warning: #DB2777;
+  --warning: #9A6B2F;
   --warning-soft: rgba(219, 39, 119, 0.10);
   --warning-border: rgba(219, 39, 119, 0.28);
 
-  --danger: #BE185D;
+  --danger: #8A4234;
   --danger-soft: rgba(190, 24, 93, 0.10);
   --danger-border: rgba(190, 24, 93, 0.30);
   --danger-rgb: 190, 24, 93;
@@ -211,24 +216,24 @@
      through the *darker* half of the hue to stay legible on paper; the
      lightest step (--track-beginner) clears 3:1 and so is sound for borders,
      icons and badge fills, but should not carry small body text on its own. */
-  --track-beginner: #3B82F6;
-  --track-beginner-rgb: 59, 130, 246;
-  --track-intermediate: #2563EB;
-  --track-intermediate-rgb: 37, 99, 235;
-  --track-advanced: #1D4ED8;
-  --track-advanced-rgb: 29, 78, 216;
-  --track-research: #1E40AF;
-  --track-research-rgb: 30, 64, 175;
+  --track-beginner: #6E8AA6;
+  --track-beginner-rgb: 110, 138, 166;
+  --track-intermediate: #4E6478;
+  --track-intermediate-rgb: 78, 100, 120;
+  --track-advanced: #3A4A5E;
+  --track-advanced-rgb: 58, 74, 94;
+  --track-research: #2B3949;
+  --track-research-rgb: 43, 57, 73;
 
   /* ── Section Accent Colors — same ramp, same reasoning ── */
-  --section-theory: #3B82F6;
-  --section-theory-rgb: 59, 130, 246;
-  --section-simulation: #2563EB;
-  --section-simulation-rgb: 37, 99, 235;
-  --section-quiz: #1D4ED8;
-  --section-quiz-rgb: 29, 78, 216;
-  --section-research: #1E40AF;
-  --section-research-rgb: 30, 64, 175;
+  --section-theory: #6E8AA6;
+  --section-theory-rgb: 110, 138, 166;
+  --section-simulation: #4E6478;
+  --section-simulation-rgb: 78, 100, 120;
+  --section-quiz: #3A4A5E;
+  --section-quiz-rgb: 58, 74, 94;
+  --section-research: #2B3949;
+  --section-research-rgb: 43, 57, 73;
 
   /* ── Data-visualisation ramp ──
      The one documented place the two-accent rule bends: a chart with six
@@ -237,26 +242,26 @@
      contrast pair the brief calls for on diagrams — and the rest are held
      at similar luminance so no series reads as more important than another
      purely because it is louder. */
-  --viz-1: #2563EB;
-  --viz-2: #DB2777;
-  --viz-3: #64748B;
-  --viz-4: #0F766E;
-  --viz-5: #7C3AED;
-  --viz-6: #B45309;
+  --viz-1: #3E5266;
+  --viz-2: #8A4B3A;
+  --viz-3: #6B655C;
+  --viz-4: #55603C;
+  --viz-5: #5D4457;
+  --viz-6: #7A5C3C;
 
   /* ── Gradients ── */
-  --hero-gradient: linear-gradient(135deg, #3B82F6 0%, #2563EB 45%, #DB2777 100%);
+  --hero-gradient: linear-gradient(135deg, #6E8AA6 0%, #3A4A5E 45%, #8A4B3A 100%);
 
   /* ── Shell ── */
   --sidebar-width: 280px;
-  --topbar-bg: #FFFFFF;
-  --sidebar-bg: #FFFFFF;
-  --sidebar-footer-bg: #F4F7FB;
-  --content-bg: #F4F7FB;
+  --topbar-bg: #FAF7F0;
+  --sidebar-bg: #FAF7F0;
+  --sidebar-footer-bg: #F0ECE2;
+  --content-bg: #F0ECE2;
 
-  --soft-hover: #EFF4FA;
-  --scrollbar-thumb: #C2CEDD;
-  --selection: rgba(37, 99, 235, 0.18);
+  --soft-hover: #E9E4D6;
+  --scrollbar-thumb: #C3B9A2;
+  --selection: rgba(58, 74, 94, 0.16);
 
   /* ── Theme-direction primitives ──
      These four exist so that rules further down never need a raw rgba(0,0,0)
@@ -268,7 +273,7 @@
        --highlight       the catch-light on a raised edge
        --scrim           what sits behind a modal
        --grid-dot        the body background texture */
-  --shadow-ink-rgb: 15, 23, 42;
+  --shadow-ink-rgb: 61, 51, 33;
   --highlight: rgba(255, 255, 255, 0.9);
   --scrim: rgba(15, 23, 42, 0.45);
   --grid-dot: rgba(15, 23, 42, 0.05);
@@ -289,12 +294,12 @@
      parent (hover plates, inset panels, editor gutters). It is a *tint*, not a
      colour: on deep space it adds white, on paper it adds ink. Always used as
      rgba(var(--tint-rgb), <alpha>) so the alpha stays at the call site. */
-  --tint-rgb: 15, 23, 42;
+  --tint-rgb: 36, 34, 30;
   --particle-core: #1D4ED8;
   /* Highlighter pen. Stays yellow in both themes — it imitates a physical
      marker, which is the one thing on the page that is not part of the UI. */
   --mark-bg: rgba(250, 204, 21, 0.35);
-  --mark-text: #0F172A;
+  --mark-text: #24221E;
   --ambient-wash-a: 0.10;
   --ambient-wash-b: 0.07;
   --orb-opacity: 0.32;
@@ -343,7 +348,7 @@
 
   --card-shadow: var(--shadow-md);
   --lesson-code-bg: #F6F8FC;
-  --lesson-code-text: #0F172A;
+  --lesson-code-text: #24221E;
 
   /* ── Spacing Scale — theme-independent ── */
   --space-xs: 4px;
@@ -379,7 +384,7 @@
   --bloch-axis-x: rgba(37, 99, 235, 0.55);
   --bloch-axis-y: rgba(37, 99, 235, 0.55);
   --bloch-axis-z: rgba(219, 39, 119, 0.60);
-  --bloch-axis-label: #0F172A;
+  --bloch-axis-label: #24221E;
   --bloch-point-stroke: #FFFFFF;
   --bloch-highlight: rgba(15, 23, 42, 0.08);
 
@@ -387,41 +392,41 @@
      Unitary gates share the blue ramp and are told apart by their glyph, not
      by hue — H is H. Measurement is the one gate that destroys the state, so
      it is the one gate that gets pink. */
-  --gate-h-fill: rgba(59, 130, 246, 0.12);
-  --gate-h-shell: #FFFFFF;
-  --gate-h-stroke: #3B82F6;
-  --gate-h-label: #1D4ED8;
-  --gate-x-fill: rgba(37, 99, 235, 0.12);
-  --gate-x-shell: #FFFFFF;
-  --gate-x-stroke: #2563EB;
-  --gate-x-label: #1D4ED8;
-  --gate-y-fill: rgba(99, 102, 241, 0.12);
-  --gate-y-shell: #FFFFFF;
-  --gate-y-stroke: #6366F1;
-  --gate-y-label: #4338CA;
-  --gate-z-fill: rgba(29, 78, 216, 0.12);
-  --gate-z-shell: #FFFFFF;
-  --gate-z-stroke: #1D4ED8;
-  --gate-z-label: #1E40AF;
-  --gate-cnot-fill: rgba(100, 116, 139, 0.10);
-  --gate-cnot-shell: #FFFFFF;
-  --gate-cnot-stroke: #64748B;
-  --gate-cnot-label: #334155;
-  --gate-measure-fill: rgba(219, 39, 119, 0.10);
-  --gate-measure-shell: #FFFFFF;
-  --gate-measure-stroke: #DB2777;
-  --gate-measure-label: #BE185D;
+  --gate-h-fill: rgba(62, 82, 102, 0.12);
+  --gate-h-shell: #FAF7F0;
+  --gate-h-stroke: #3E5266;
+  --gate-h-label: #2C3D4D;
+  --gate-x-fill: rgba(122, 92, 60, 0.12);
+  --gate-x-shell: #FAF7F0;
+  --gate-x-stroke: #7A5C3C;
+  --gate-x-label: #5E462C;
+  --gate-y-fill: rgba(85, 96, 60, 0.12);
+  --gate-y-shell: #FAF7F0;
+  --gate-y-stroke: #55603C;
+  --gate-y-label: #40492C;
+  --gate-z-fill: rgba(93, 68, 87, 0.12);
+  --gate-z-shell: #FAF7F0;
+  --gate-z-stroke: #5D4457;
+  --gate-z-label: #473343;
+  --gate-cnot-fill: rgba(74, 70, 64, 0.10);
+  --gate-cnot-shell: #FAF7F0;
+  --gate-cnot-stroke: #4A4640;
+  --gate-cnot-label: #35322D;
+  --gate-measure-fill: rgba(138, 75, 58, 0.12);
+  --gate-measure-shell: #FAF7F0;
+  --gate-measure-stroke: #8A4B3A;
+  --gate-measure-label: #6E3A2C;
 
   /* ── Circuit Diagram ── */
-  --diagram-canvas-bg: #FBFCFE;
-  --diagram-wire: rgba(37, 99, 235, 0.35);
-  --diagram-label: #0F172A;
-  --diagram-subtle: #64748B;
-  --diagram-endcap: rgba(37, 99, 235, 0.50);
-  --diagram-default-fill: rgba(37, 99, 235, 0.10);
-  --diagram-default-shell: #FFFFFF;
-  --diagram-default-stroke: #2563EB;
-  --diagram-default-label: #1D4ED8;
+  --diagram-canvas-bg: #F7F3EA;
+  --diagram-wire: rgba(58, 74, 94, 0.38);
+  --diagram-label: #24221E;
+  --diagram-subtle: #6B655C;
+  --diagram-endcap: rgba(58, 74, 94, 0.5);
+  --diagram-default-fill: rgba(58, 74, 94, 0.10);
+  --diagram-default-shell: #FAF7F0;
+  --diagram-default-stroke: #3A4A5E;
+  --diagram-default-label: #2B3949;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -439,105 +444,105 @@
      #0B0F19 page; slate-blue shades climb with elevation so cards, panels
      and inputs separate by luminance alone. Never pure black: the blue-grey
      floor keeps light text from haloing during long sessions. */
-  --bg-primary: #0B0F19;
-  --bg-secondary: #0E1320;
-  --bg-card: #151C2C;
-  --surface-soft: #1E293B;
-  --surface-muted: #273449;
+  --bg-primary: #131316;
+  --bg-secondary: #17171A;
+  --bg-card: #1C1C20;
+  --surface-soft: #242428;
+  --surface-muted: #2C2C31;
   /* Border sits *between* --bg-card and --surface-soft in luminance, so an
      edge stays visible whether it separates a card from the page or a panel
      from a card. */
-  --border: #243044;
-  --border-strong: #2F3D55;
-  --border-hover: #334155;
-  --rule: #182136;
+  --border: #2A2A31;
+  --border-strong: #38383F;
+  --border-hover: #3A3A40;
+  --rule: #24242A;
 
   /* ── Circuit-studio surfaces ── */
   --surface-canvas: #0E1420;
   --surface-code: #0B0F19;
-  --surface-code-text: #E2E8F0;
+  --surface-code-text: #D6D4CE;
   --surface-overlay: #151C2C;
 
   /* ── Text — slate on deep blue, never #FFF on #000 ── */
-  --text-primary: #E2E8F0;
-  --text-secondary: #94A3B8;
+  --text-primary: #D6D4CE;
+  --text-secondary: #9C9A93;
   /* Clears WCAG AA (4.5:1) on every surface in the ladder. The previous
      #7C8CA5 held on the page (5.61:1) and on cards (4.98:1) but fell to
      4.29:1 on --surface-soft and 3.68:1 on --surface-muted — the two deepest
      panels, which is exactly where muted labels cluster. #909EB4 is the
      lowest value that clears 4.5:1 on all four while still reading as a step
      below --text-secondary. */
-  --text-muted: #909EB4;
-  --text-inverse: #0B0F19;
+  --text-muted: #8B8982;
+  --text-inverse: #131316;
   /* Cyan is a light fill — type on top of it must go dark. */
   --on-accent: #0B0F19;
 
   /* ── Primary Accent: Quantum Cyan — energy, light, "this is live" ── */
-  --accent: #06B6D4;
-  --accent-strong: #22D3EE;
-  --accent-dim: rgba(6, 182, 212, 0.12);
+  --accent: #8FA6B8;
+  --accent-strong: #B4C6D4;
+  --accent-dim: rgba(143, 166, 184, 0.12);
   --accent-rgb: 6, 182, 212;
 
-  --cta: #06B6D4;
-  --cta-strong: #22D3EE;
+  --cta: #8FA6B8;
+  --cta-strong: #B4C6D4;
   --cta-dim: rgba(6, 182, 212, 0.12);
   --cta-rgb: 6, 182, 212;
 
   /* ── Semantic Colors ── */
-  --success: #2DD4BF;
+  --success: #9CB57F;
   --success-soft: rgba(45, 212, 191, 0.12);
   --success-border: rgba(45, 212, 191, 0.28);
   --success-rgb: 45, 212, 191;
 
-  --warning: #F472B6;
+  --warning: #D2A45E;
   --warning-soft: rgba(244, 114, 182, 0.12);
   --warning-border: rgba(244, 114, 182, 0.28);
 
-  --danger: #EC4899;
+  --danger: #CE8C79;
   --danger-soft: rgba(236, 72, 153, 0.12);
   --danger-border: rgba(236, 72, 153, 0.30);
   --danger-rgb: 236, 72, 153;
 
   /* ── Track Colors — one hue, four luminances ── */
-  --track-beginner: #22D3EE;
-  --track-beginner-rgb: 34, 211, 238;
-  --track-intermediate: #06B6D4;
-  --track-intermediate-rgb: 6, 182, 212;
-  --track-advanced: #0891B2;
-  --track-advanced-rgb: 8, 145, 178;
-  --track-research: #67E8F9;
-  --track-research-rgb: 103, 232, 249;
+  --track-beginner: #B4C6D4;
+  --track-beginner-rgb: 180, 198, 212;
+  --track-intermediate: #8FA6B8;
+  --track-intermediate-rgb: 143, 166, 184;
+  --track-advanced: #6E8698;
+  --track-advanced-rgb: 110, 134, 152;
+  --track-research: #CFDAE3;
+  --track-research-rgb: 207, 218, 227;
 
   /* ── Section Accent Colors ── */
-  --section-theory: #22D3EE;
-  --section-theory-rgb: 34, 211, 238;
-  --section-simulation: #06B6D4;
-  --section-simulation-rgb: 6, 182, 212;
-  --section-quiz: #0891B2;
-  --section-quiz-rgb: 8, 145, 178;
-  --section-research: #67E8F9;
-  --section-research-rgb: 103, 232, 249;
+  --section-theory: #B4C6D4;
+  --section-theory-rgb: 180, 198, 212;
+  --section-simulation: #8FA6B8;
+  --section-simulation-rgb: 143, 166, 184;
+  --section-quiz: #6E8698;
+  --section-quiz-rgb: 110, 134, 152;
+  --section-research: #CFDAE3;
+  --section-research-rgb: 207, 218, 227;
 
   /* ── Data-visualisation ramp ── */
-  --viz-1: #22D3EE;
-  --viz-2: #EC4899;
-  --viz-3: #94A3B8;
-  --viz-4: #0891B2;
-  --viz-5: #67E8F9;
-  --viz-6: #F472B6;
+  --viz-1: #93A9BE;
+  --viz-2: #CE8C79;
+  --viz-3: #A8A49C;
+  --viz-4: #A8B183;
+  --viz-5: #B296AB;
+  --viz-6: #C2A278;
 
   /* ── Gradients ── */
-  --hero-gradient: linear-gradient(135deg, #22D3EE 0%, #06B6D4 45%, #EC4899 100%);
+  --hero-gradient: linear-gradient(135deg, #B4C6D4 0%, #8FA6B8 45%, #CE8C79 100%);
 
   /* ── Shell ── */
-  --topbar-bg: #0D1220;
-  --sidebar-bg: #0D1220;
-  --sidebar-footer-bg: #151C2C;
-  --content-bg: #0B0F19;
+  --topbar-bg: #17171A;
+  --sidebar-bg: #17171A;
+  --sidebar-footer-bg: #1C1C20;
+  --content-bg: #131316;
 
-  --soft-hover: #1A2334;
-  --scrollbar-thumb: #334155;
-  --selection: rgba(6, 182, 212, 0.24);
+  --soft-hover: #26262B;
+  --scrollbar-thumb: #3A3A40;
+  --selection: rgba(143, 166, 184, 0.22);
 
   /* ── Theme-direction primitives — the four that flip ── */
   --shadow-ink-rgb: 3, 6, 14;
@@ -610,41 +615,41 @@
   --bloch-highlight: rgba(226, 232, 240, 0.10);
 
   /* ── Gate Visualization ── */
-  --gate-h-fill: rgba(34, 211, 238, 0.16);
-  --gate-h-shell: #131B2A;
-  --gate-h-stroke: #22D3EE;
-  --gate-h-label: #67E8F9;
-  --gate-x-fill: rgba(6, 182, 212, 0.16);
-  --gate-x-shell: #131B2A;
-  --gate-x-stroke: #06B6D4;
-  --gate-x-label: #22D3EE;
-  --gate-y-fill: rgba(103, 232, 249, 0.14);
-  --gate-y-shell: #131B2A;
-  --gate-y-stroke: #67E8F9;
-  --gate-y-label: #A5F3FC;
-  --gate-z-fill: rgba(8, 145, 178, 0.20);
-  --gate-z-shell: #131B2A;
-  --gate-z-stroke: #0891B2;
-  --gate-z-label: #22D3EE;
-  --gate-cnot-fill: rgba(148, 163, 184, 0.12);
-  --gate-cnot-shell: #131B2A;
-  --gate-cnot-stroke: #94A3B8;
-  --gate-cnot-label: #E2E8F0;
-  --gate-measure-fill: rgba(236, 72, 153, 0.16);
-  --gate-measure-shell: #131B2A;
-  --gate-measure-stroke: #EC4899;
-  --gate-measure-label: #F9A8D4;
+  --gate-h-fill: rgba(147, 169, 190, 0.16);
+  --gate-h-shell: #1C1C20;
+  --gate-h-stroke: #93A9BE;
+  --gate-h-label: #C2D2DF;
+  --gate-x-fill: rgba(194, 162, 120, 0.16);
+  --gate-x-shell: #1C1C20;
+  --gate-x-stroke: #C2A278;
+  --gate-x-label: #DCC4A2;
+  --gate-y-fill: rgba(168, 177, 131, 0.14);
+  --gate-y-shell: #1C1C20;
+  --gate-y-stroke: #A8B183;
+  --gate-y-label: #CBD2AE;
+  --gate-z-fill: rgba(178, 150, 171, 0.18);
+  --gate-z-shell: #1C1C20;
+  --gate-z-stroke: #B296AB;
+  --gate-z-label: #D2BECC;
+  --gate-cnot-fill: rgba(168, 164, 156, 0.12);
+  --gate-cnot-shell: #1C1C20;
+  --gate-cnot-stroke: #A8A49C;
+  --gate-cnot-label: #D6D4CE;
+  --gate-measure-fill: rgba(206, 140, 121, 0.16);
+  --gate-measure-shell: #1C1C20;
+  --gate-measure-stroke: #CE8C79;
+  --gate-measure-label: #E4B5A4;
 
   /* ── Circuit Diagram ── */
-  --diagram-canvas-bg: #090D15;
-  --diagram-wire: rgba(6, 182, 212, 0.35);
-  --diagram-label: #E2E8F0;
-  --diagram-subtle: #94A3B8;
-  --diagram-endcap: rgba(6, 182, 212, 0.5);
-  --diagram-default-fill: rgba(6, 182, 212, 0.15);
-  --diagram-default-shell: #131B2A;
-  --diagram-default-stroke: #06B6D4;
-  --diagram-default-label: #22D3EE;
+  --diagram-canvas-bg: #101013;
+  --diagram-wire: rgba(143, 166, 184, 0.38);
+  --diagram-label: #D6D4CE;
+  --diagram-subtle: #8B8982;
+  --diagram-endcap: rgba(143, 166, 184, 0.5);
+  --diagram-default-fill: rgba(143, 166, 184, 0.15);
+  --diagram-default-shell: #1C1C20;
+  --diagram-default-stroke: #8FA6B8;
+  --diagram-default-label: #B4C6D4;
 }
 
 /* The compiler owns its full viewport: no page padding, and it inherits the
@@ -654,13 +659,23 @@
   padding: 0;
 }
 
-/* ══════════════════ RESET ══════════════════ */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* ══════════════════ RESET ══════════════════
+   Inside @layer base on purpose. Unlayered CSS beats *any* layered rule
+   regardless of specificity, so while this reset sat outside the cascade
+   layers it silently defeated every Tailwind spacing utility in the app —
+   `p-4`, `p-5`, `gap-3` and the rest were generated, matched, and then
+   overridden by `* { padding: 0 }`. That is why panels using them rendered
+   flush to their edges. In `base` the reset still wins over Tailwind's own
+   preflight (same layer, imported later) but loses to utilities, which is
+   the order everything here was written to expect. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {
@@ -723,6 +738,57 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Landing page: the top bar leaves the grid and floats over the content, so
+   the first screen belongs entirely to the hero. Row 1 collapses to zero —
+   the bar is fixed, so revealing it costs no reflow and shifts nothing.
+
+   The sidebar and content must be pinned to row 2 explicitly: a fixed top bar
+   is out of grid flow, so without this they auto-place into row 1 and inherit
+   its zero height (a blank page). */
+.app-shell-grid.has-floating-topbar {
+  grid-template-rows: 0 1fr;
+}
+
+.app-shell-grid.has-floating-topbar > .app-shell-sidebar,
+.app-shell-grid.has-floating-topbar > .app-shell-content {
+  grid-row: 2;
+}
+
+/* ══════════════════ PAPER ══════════════════
+   Fibre grain lifted from the product artwork's own sheet, tiled over the
+   whole app. It carries no creases on purpose: a crease is a long shape,
+   and any tile holding one turns into visible wallpaper the moment it
+   repeats. soft-light adds the fibre without shifting the colour beneath,
+   so one asset serves both themes — the light stock just takes more of it
+   than the dark. */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: url('./assets/paper-grain.webp');
+  background-repeat: repeat;
+  background-size: 300px 300px;
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+}
+
+/* Dark stock takes far less: fibre that reads as texture on cream reads as
+   noise on near-black. */
+:root[data-theme='dark'] .paper-grain {
+  opacity: 0.3;
+}
+
+/* Code is the one surface that is not printed: a texture over an editor
+   reads as a rendering fault, and Monaco paints its own theme regardless of
+   the page. Lifting these above the grain layer keeps them clean. */
+.compiler-editor-pane,
+.nb-code-editor-monaco,
+.monaco-editor {
+  position: relative;
+  z-index: 6;
+}
+
 /* ══════════════════ TOP BAR ══════════════════ */
 .app-topbar {
   grid-row: 1;
@@ -741,6 +807,37 @@ body {
 @media (min-width: 768px) {
   .app-topbar {
     padding: 0 var(--space-lg);
+  }
+}
+
+/* Floating variant — see .app-shell-grid.has-floating-topbar above. */
+.app-topbar--floating {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  transform: translateY(0);
+  opacity: 1;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+  will-change: transform;
+}
+
+.app-topbar--floating.is-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .app-topbar--floating {
+    transition: opacity 0.2s ease;
+  }
+  .app-topbar--floating.is-hidden {
+    transform: none;
+    visibility: hidden;
   }
 }
 
@@ -797,8 +894,23 @@ body {
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 0;
   text-align: left;
+}
+
+.app-topbar-brand-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .app-topbar-brand-name {
+    font-size: 17px;
+  }
 }
 
 .app-topbar-brand-copy {
@@ -818,46 +930,6 @@ body {
   letter-spacing: var(--tracking-eyebrow);
   color: var(--text-muted);
   white-space: nowrap;
-}
-
-.app-topbar-brand-icon {
-  height: 36px;
-  width: auto;
-  display: block;
-  flex-shrink: 0;
-}
-
-.app-topbar-brand-text {
-  height: 16px;
-  width: auto;
-  display: block;
-  flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-  .app-topbar-brand-icon {
-    height: 42px;
-  }
-
-  .app-topbar-brand-text {
-    height: 20px;
-  }
-}
-
-/* The wordmark and icon are shipped as PNGs drawn in light silver for a dark
-   masthead, so on paper they would sit near-invisible on white. There is no
-   light-on-light artwork to swap to, so invert them in place: invert(1) takes
-   silver to charcoal, and hue-rotate(180deg) undoes the hue flip that invert
-   also applies, keeping the blue orbital blue instead of orange.
-   Dark is the case the artwork was drawn for, so it passes through untouched. */
-:root[data-theme='dark'] .app-topbar-brand-icon,
-:root[data-theme='dark'] .app-topbar-brand-text {
-  filter: none;
-}
-
-:root[data-theme='light'] .app-topbar-brand-icon,
-:root[data-theme='light'] .app-topbar-brand-text {
-  filter: invert(1) hue-rotate(180deg);
 }
 
 .app-topbar-nav {
@@ -1352,6 +1424,10 @@ body {
 .app-shell-content-scroll {
   height: 100%;
   overflow-y: auto;
+  /* Full-bleed children (the cover scene) are laid out against 100vw, which
+     includes the vertical scrollbar's width — without this the extra couple
+     of pixels raise a horizontal scrollbar across every page. */
+  overflow-x: hidden;
   padding: var(--space-sm) var(--space-md);
 }
 
@@ -1461,6 +1537,29 @@ body {
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: var(--card-radius);
+}
+
+/* A labelled value: the small panel the labs use for a single readout — a
+   state vector, an amplitude, a "Try this" list. Used in 45 places and never
+   defined, so every one of them rendered as bare text flush against its
+   column while its siblings sat in panels. Same surface and hairline as
+   .soft-panel; it differs only in carrying its own label. */
+.value-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  padding: var(--space-md);
+}
+
+.value-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 /* ══════════════════ BADGES ══════════════════ */
@@ -1969,6 +2068,28 @@ body {
   min-width: 0;
 }
 
+/* The reading column is a container so the prose can answer to the column's
+   own width rather than the viewport's. Dragging the resizer changes this
+   width, and the text has to follow it — a measure frozen at one value made
+   the drag do nothing past a certain point, which reads as a broken handle
+   rather than as a typographic choice. */
+
+/* As the column widens, the type grows with it, and the measure follows at
+   roughly half the rate. That is the typographic answer rather than simply
+   letting the line run: characters-per-line stays in the high sixties to
+   high seventies across the whole range of the resizer, so dragging gives
+   the reader bigger type and a wider column instead of one very long line.
+
+   Written fluid rather than in steps: with breakpoints the handle went dead
+   between them, which is the complaint that started this. cqw is 1% of the
+   reading column, so every pixel of drag moves the text. */
+.lesson-split-left {
+  container-type: inline-size;
+  container-name: readcol;
+  --measure-step: min(100%, clamp(30rem, 18rem + 42cqw, 58rem));
+  --read-step: clamp(1.0625rem, 0.9rem + 0.55cqw, 1.375rem);
+}
+
 @media (min-width: 1024px) {
   /* On desktop the lesson fills the viewport: each column scrolls on its own
      and the Next footer stays pinned at the bottom. */
@@ -2067,10 +2188,13 @@ body {
 }
 
 /* When the header sits inside the theory column (next to the lab rail),
-   align it left so it reads as the heading for the reading column. */
+   align it left so it reads as the heading for the reading column, and give
+   it the same inset as every other card in the column — at --space-md it was
+   the one shell whose text sat closer to its own edge than its neighbours'. */
 .lesson-sections > .lesson-page-header {
   align-items: flex-start;
   text-align: left;
+  padding: var(--card-padding);
 }
 
 .lesson-sections > .lesson-page-header .lesson-page-title {
@@ -2535,14 +2659,27 @@ body {
    before the line gets tiring. Everything else on the page is chrome. */
 .lesson-prose {
   font-family: var(--font-serif);
-  font-size: var(--text-read);
+  font-size: var(--read-step, var(--text-read));
   line-height: var(--leading-read);
   color: var(--text-primary);
 }
 
 .lesson-prose p {
   margin-bottom: 20px;
-  max-width: var(--measure);
+  max-width: min(100%, var(--measure-step, var(--measure)));
+}
+
+/* The opening letter is set as a two-line initial, the way a chapter opens
+   in print. Only ever the first paragraph of a section, and only when that
+   paragraph actually starts the prose — a lesson that opens on a heading,
+   a formula, or a callout keeps its ordinary first line. */
+.lesson-prose > p:first-child::first-letter {
+  float: left;
+  font-size: 3.1em;
+  line-height: 0.82;
+  padding: 0.06em 0.09em 0 0;
+  font-weight: 600;
+  color: var(--accent-strong);
 }
 
 .lesson-prose h2,
@@ -2562,7 +2699,7 @@ body {
 .lesson-prose ol {
   margin-bottom: var(--space-lg);
   padding-left: var(--space-lg);
-  max-width: var(--measure);
+  max-width: min(100%, var(--measure-step, var(--measure)));
 }
 
 .lesson-prose li {
@@ -2773,6 +2910,38 @@ body {
   background: var(--cta-strong);
   box-shadow: 0 4px 16px rgba(var(--cta-rgb), 0.35);
   transform: translateY(-1px);
+}
+
+/* The quiet sibling of .btn-cta: same metrics, no fill. Used in five places
+   and never defined, so those buttons rendered as bare text with no padding
+   and no edge — the "Run 10 / 100 / 1000 shots" row in the measurement lab
+   read as a sentence rather than as three controls. */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  padding: 10px var(--space-md);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.btn-secondary:hover {
+  background: var(--soft-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
 }
 
 /* ══════════════════ UTILITIES ══════════════════ */
@@ -12775,13 +12944,6 @@ h6,
 }
 .dash-settings-btn:hover { background: var(--soft-hover); color: var(--text-primary); }
 
-.dash-bio {
-  margin: 0;
-  padding: var(--space-md) var(--space-lg);
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
 
 .dash-stats {
   display: grid;
@@ -12875,7 +13037,6 @@ h6,
 .dash-quiz-name { font-size: 0.88rem; color: var(--text-secondary); }
 .dash-quiz-score { font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dash-quiz-score.is-good { color: var(--success); }
-.dash-quiz-score.is-mid { color: var(--warning); }
 .dash-quiz-score.is-low { color: var(--danger); }
 
 /* ══════════════════ SETTINGS ══════════════════ */
@@ -15622,3 +15783,483 @@ circle.pulse-grape-line { fill: var(--success); stroke: var(--bg-card); }
   border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
 }
 .nb-mathed-ok:hover { filter: brightness(1.08); }
+
+/* ══════════════════ SECTION RAIL (left gutter) ══════════════════
+   A reading-progress rail: one hairline rule per section, lit as the
+   reader passes it and unlit again on the way back up. Cyan is used
+   here in its usual sense — live, tracking the reader's position —
+   and the rail hides entirely once the gutter is too narrow to hold
+   it without crowding the column. */
+.section-rail {
+  position: fixed;
+  left: clamp(0.75rem, 1.6vw, 1.75rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+
+@media (min-width: 1280px) {
+  .section-rail {
+    display: flex;
+  }
+}
+
+.section-rail-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  /* Every bar reserves the widest state's width so lighting one up never
+     nudges its neighbours sideways. */
+  width: 3.25rem;
+}
+
+.section-rail-rule {
+  display: block;
+  height: 2px;
+  width: 1.25rem;
+  border-radius: 1px;
+  background: var(--border-strong);
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.section-rail-bar:hover .section-rail-rule {
+  background: var(--text-muted);
+}
+
+.section-rail-bar.is-passed .section-rail-rule {
+  width: 1.9rem;
+  background: color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.section-rail-bar.is-active .section-rail-rule {
+  width: 2.75rem;
+  background: var(--accent-strong);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.section-rail-label {
+  position: absolute;
+  left: 3.5rem;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.section-rail:hover .section-rail-label,
+.section-rail-bar:focus-visible .section-rail-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.section-rail-bar.is-active .section-rail-label {
+  color: var(--text-primary);
+}
+
+.section-rail-bar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-rail-rule,
+  .section-rail-label {
+    transition: none;
+  }
+}
+
+/* ── Dashboard: knowledge-check rows ─────────────────────────────────────── */
+.dash-quiz-meta { display: inline-flex; align-items: center; gap: var(--space-sm); }
+.dash-quiz-retry {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.dash-quiz-retry:hover { border-bottom-color: currentColor; }
+
+.dash-track-rule {
+  margin: 0 0 var(--space-md);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+/* ── Dashboard: two-column body ─────────────────────────────────────────────
+   The calendar wants width; the About panel reads as a sidebar note. Below
+   the breakpoint they stack with the calendar first, since that is the part
+   the reader came for. */
+.dash-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .dash-columns { grid-template-columns: 1fr; }
+}
+
+/* ── Activity calendar ───────────────────────────────────────────────────── */
+.dash-cal { padding: var(--space-lg); }
+.dash-cal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.dash-cal-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.dash-cal-sub { margin: 3px 0 0; font-size: 0.74rem; color: var(--text-muted); }
+
+.dash-cal-controls { display: flex; align-items: center; gap: 6px; }
+.dash-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  margin-right: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dash-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.dash-cal-nav:hover:not(:disabled) {
+  background: var(--soft-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.dash-cal-nav:disabled { opacity: 0.35; cursor: default; }
+
+.dash-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.dash-cal-weekday {
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: 4px;
+}
+.dash-cal-pad { aspect-ratio: 1; }
+
+.dash-cal-day {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s, color 0.15s;
+}
+/* Two channels, not one intensity scale: a quiet fill says the reader was
+   here, the dot row says something was finished. Merged into a single shade,
+   a day of reading and a day of passing three quizzes would look like the
+   same event at different strengths. */
+.dash-cal-day.is-active {
+  background: var(--accent-dim);
+  color: var(--text-secondary);
+}
+.dash-cal-day.has-completion {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.dash-cal-day.is-today {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.dash-cal-day.is-future { background: transparent; opacity: 0.4; }
+
+.dash-cal-num { line-height: 1; }
+.dash-cal-dots { display: flex; gap: 2px; height: 4px; }
+.dash-cal-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.dash-cal-legend {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border);
+}
+.dash-cal-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.dash-cal-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+.dash-cal-swatch.is-active { background: var(--accent-dim); }
+.dash-cal-swatch.has-completion {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+}
+
+/* ── Profile: bio + interests ────────────────────────────────────────────── */
+.dash-about { padding: var(--space-lg); }
+.dash-about-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.dash-about-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.dash-about-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.dash-about-edit:hover { background: var(--soft-hover); color: var(--text-primary); }
+
+.dash-about-bio {
+  margin: 0 0 var(--space-md);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+.dash-about-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.dash-about-error {
+  margin: var(--space-sm) 0 0;
+  font-size: 0.76rem;
+  color: var(--danger);
+}
+
+.dash-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dash-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.dash-tag.is-editable button {
+  display: inline-flex;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.dash-tag.is-editable button:hover { color: var(--danger); }
+
+.dash-field { display: block; margin-bottom: var(--space-md); }
+.dash-field-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.dash-field-hint {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+.dash-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+.dash-textarea:focus { outline: none; border-color: var(--accent); }
+
+.dash-tag-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.dash-tag-input:focus-within { border-color: var(--accent); }
+.dash-tag-field {
+  flex: 1 1 110px;
+  min-width: 90px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8rem;
+}
+.dash-tag-field:focus { outline: none; }
+
+.dash-suggestions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.dash-suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.dash-suggestion:hover { color: var(--text-primary); border-color: var(--accent); }
+
+.dash-about-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.dash-btn, .dash-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.dash-btn {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.dash-btn:disabled { opacity: 0.6; cursor: default; }
+.dash-btn-ghost {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+}
+.dash-btn-ghost:hover { background: var(--soft-hover); color: var(--text-primary); }
+
+/* ── End-of-lesson completion marker (research track) ────────────────────── */
+.lesson-explored {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  transition: background 0.3s, border-color 0.3s;
+}
+.lesson-explored.is-done {
+  border-style: solid;
+  border-color: var(--success-border);
+  background: var(--success-soft);
+}
+.lesson-explored-icon { flex-shrink: 0; margin-top: 2px; color: var(--text-muted); }
+.lesson-explored.is-done .lesson-explored-icon { color: var(--success); }
+.lesson-explored-title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.lesson-explored-note {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-cal-day,
+  .lesson-explored { transition: none; }
+}

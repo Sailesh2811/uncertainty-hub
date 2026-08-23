@@ -164,62 +164,62 @@ export default function QubitHero() {
         aria-label="Animated Bloch sphere: a qubit moving from |0> into superposition and collapsing on measurement.">
         <defs>
           <linearGradient id="qh-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
           <radialGradient id="qh-sphere" cx="38%" cy="32%" r="72%">
-            <stop offset="0%" stopColor="#67E8F9" />
-            <stop offset="60%" stopColor="#06B6D4" />
+            <stop offset="0%" stopColor="#CFDAE3" />
+            <stop offset="60%" stopColor="#8FA6B8" />
             <stop offset="100%" stopColor="#164E63" />
           </radialGradient>
           <marker id="qh-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0,0 L10,5 L0,10Z" fill="#EC4899" />
+            <path d="M0,0 L10,5 L0,10Z" fill="#CE8C79" />
           </marker>
         </defs>
 
         <rect width="900" height="420" rx="24" fill="url(#qh-bg)" />
-        <rect width="900" height="420" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="420" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">The Qubit: Unit of Quantum Information</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">A single qubit lives on the Bloch sphere — a superposition of |0&#x27E9; and |1&#x27E9;</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">The Qubit: Unit of Quantum Information</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">A single qubit lives on the Bloch sphere — a superposition of |0&#x27E9; and |1&#x27E9;</text>
 
         {/* Bloch sphere */}
         <g transform={`translate(${CX}, ${CY})`}>
-          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#qh-sphere)" fillOpacity="0.5" stroke="#0891B2" strokeWidth="1.5" />
+          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#qh-sphere)" fillOpacity="0.5" stroke="#6E8698" strokeWidth="1.5" />
           <ellipse cx="0" cy="0" rx={R} ry={R * EQ} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.45" />
           <ellipse cx="0" cy="0" rx={R * EQ} ry={R} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.3" />
           <line x1="0" y1={-R} x2="0" y2={R} stroke="#164E63" strokeWidth="1.3" opacity="0.5" />
-          <circle cx="0" cy="0" r="4.5" fill="#E2E8F0" opacity="0.8" />
-          <text x="0" y={-(R + 20)} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|0&#x27E9;</text>
-          <text x="0" y={R + 34} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|1&#x27E9;</text>
+          <circle cx="0" cy="0" r="4.5" fill="#D6D4CE" opacity="0.8" />
+          <text x="0" y={-(R + 20)} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|0&#x27E9;</text>
+          <text x="0" y={R + 34} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|1&#x27E9;</text>
         </g>
 
         {/* measurement burst ring (driven by q.ring) */}
-        <circle ref={ringRef} cx={CX} cy={CY - R} r="8" fill="none" stroke="#EC4899" strokeWidth="2.5" opacity="0" />
+        <circle ref={ringRef} cx={CX} cy={CY - R} r="8" fill="none" stroke="#CE8C79" strokeWidth="2.5" opacity="0" />
 
         {/* state vector (endpoint driven every frame) */}
-        <line ref={lineRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#DB2777" strokeWidth="3.5" strokeLinecap="round" />
-        <circle ref={tipRef} cx={CX} cy={CY - R} r="8" fill="#EC4899" stroke="#111827" strokeWidth="2" />
+        <line ref={lineRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#A85C46" strokeWidth="3.5" strokeLinecap="round" />
+        <circle ref={tipRef} cx={CX} cy={CY - R} r="8" fill="#CE8C79" stroke="#17171A" strokeWidth="2" />
 
         {/* connector: the sphere state maps to the vector on the right */}
-        <path d="M366 250 L430 250" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#qh-arrow)" opacity="0.75" />
+        <path d="M366 250 L430 250" stroke="#CE8C79" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#qh-arrow)" opacity="0.75" />
 
         {/* State + amplitudes panel */}
-        <rect x="450" y="135" width="390" height="230" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="645" y="171" textAnchor="middle" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="13" fontWeight="700" letterSpacing="0.08em">STATE VECTOR</text>
+        <rect x="450" y="135" width="390" height="230" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="645" y="171" textAnchor="middle" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="13" fontWeight="700" letterSpacing="0.08em">STATE VECTOR</text>
         <SvgFormula x="450" y="184" width="390" height="42" tex="|\psi\rangle = \alpha\,|0\rangle + \beta\,|1\rangle" fontSize={22} weight={700} />
 
-        <SvgFormula x={BAR_X} y="239" width="120" height="18" tex="P(0) = |\alpha|^2" fontSize={12} color="#94A3B8" weight={600} align="start" />
-        <rect x={BAR_X} y="258" width={BAR_W} height="16" rx="8" fill="#273449" />
-        <rect ref={fill0Ref} x={BAR_X} y="258" width={BAR_W} height="16" rx="8" fill="#06B6D4" />
-        <text ref={pct0Ref} x="810" y="270" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">100%</text>
+        <SvgFormula x={BAR_X} y="239" width="120" height="18" tex="P(0) = |\alpha|^2" fontSize={12} color="#A8A49C" weight={600} align="start" />
+        <rect x={BAR_X} y="258" width={BAR_W} height="16" rx="8" fill="#2A2A31" />
+        <rect ref={fill0Ref} x={BAR_X} y="258" width={BAR_W} height="16" rx="8" fill="#8FA6B8" />
+        <text ref={pct0Ref} x="810" y="270" textAnchor="end" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">100%</text>
 
-        <SvgFormula x={BAR_X} y="296" width="120" height="18" tex="P(1) = |\beta|^2" fontSize={12} color="#94A3B8" weight={600} align="start" />
-        <rect x={BAR_X} y="315" width={BAR_W} height="16" rx="8" fill="#273449" />
-        <rect ref={fill1Ref} x={BAR_X} y="315" width="0" height="16" rx="8" fill="#EC4899" />
-        <text ref={pct1Ref} x="810" y="327" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">0%</text>
+        <SvgFormula x={BAR_X} y="296" width="120" height="18" tex="P(1) = |\beta|^2" fontSize={12} color="#A8A49C" weight={600} align="start" />
+        <rect x={BAR_X} y="315" width={BAR_W} height="16" rx="8" fill="#2A2A31" />
+        <rect ref={fill1Ref} x={BAR_X} y="315" width="0" height="16" rx="8" fill="#CE8C79" />
+        <text ref={pct1Ref} x="810" y="327" textAnchor="end" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">0%</text>
 
-        <SvgFormula x="450" y="345" width="390" height="20" tex="\text{Normalization:}\ \ |\alpha|^2 + |\beta|^2 = 1" fontSize={12} color="#64748B" />
+        <SvgFormula x="450" y="345" width="390" height="20" tex="\text{Normalization:}\ \ |\alpha|^2 + |\beta|^2 = 1" fontSize={12} color="#6B655C" />
       </svg>
 
       {/* narration slideshow — one beat at a time, in sync with the animation */}

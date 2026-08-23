@@ -275,6 +275,10 @@ export default function MeasurementExplorer({ lesson }) {
               onClick={() => chooseBasis(option.id)}
               aria-pressed={basisId === option.id}
               style={{
+                // Share the row rather than sitting at content width: at their
+                // natural size two of these are just wider than half the rail,
+                // so they wrapped and left a column of dead space beside them.
+                flex: '1 1 200px', minWidth: 0,
                 padding: '10px 14px', borderRadius: 10, cursor: 'pointer', textAlign: 'left',
                 border: `1px solid ${basisId === option.id ? 'var(--accent)' : 'var(--border)'}`,
                 background: basisId === option.id ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',

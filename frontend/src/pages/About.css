@@ -268,6 +268,432 @@
 
 /* ── Hero ───────────────────────────────────────────────── */
 
+/* The overview supplies its own ground, the way .compiler-page does in
+   index.css. It has to be opaque: a soft-light layer blends with whatever
+   is painted below it inside its stacking context, and over a transparent
+   backdrop the blend degenerates into a flat grey wash over the page.
+   It also retires the ambient motifs here — paper and orbits at once was
+   two backdrops arguing. */
+/* ── Cover ──────────────────────────────────────────────
+   The title page: a drawn quantum sky running the full width of the
+   viewport, with the copy set over it in a single column. One full
+   screen — the height subtracts the scroll container's own padding so
+   the cue lands just above the fold rather than pushing a sliver of
+   the hero into view. */
+.about-lab .lab-cover {
+  position: relative;
+  min-height: calc(100dvh - 2 * var(--space-sm));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  isolation: isolate;
+
+  /* The cover leaves the reading column and spans the viewport, so the copy
+     can be set against the right edge of the screen rather than the right
+     edge of a centred measure — with the atom holding the far left, the two
+     read as opposite ends of one field instead of two columns in a page. */
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+@media (min-width: 768px) {
+  .about-lab .lab-cover {
+    min-height: calc(100dvh - 40px);
+  }
+}
+
+/* The artwork is the ground the copy sits on, so it fills the cover edge to
+   edge — a scene that stopped at the text margin would read as an
+   illustration beside the words instead. The cover is already viewport-wide,
+   so this just fills it. */
+.cover-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  /* One ink, four weights. Cyan/blue is already the app's "live" colour and
+     the scene is the liveliest thing on the page, so it borrows it rather
+     than introducing a fifth hue. */
+  --scene-ink: var(--accent);
+  --scene-glow: var(--accent);
+  --scene-core: var(--accent-strong);
+  --scene-strength: 1;
+  /* Split out so each theme can weight the fog and the nucleus separately:
+     on a dark ground both carry light and want to be strong, on paper both
+     are ink and go muddy at the same values. */
+  --lobe-alpha: 0.11;
+  --core-alpha: 0.9;
+  /* The atom is read as a subject, the constellation and mesh as texture, so
+     the atom gets its own multiplier on top of the scene's. On paper it needs
+     the boost: ink at the strength that suits a glow on black disappears
+     into cream. */
+  --atom-boost: 1;
+}
+
+/* On paper the scene is drawn, not lit: the glow that carries it on a dark
+   ground turns into a blue cloud on cream, so light mode swaps the halo and
+   the nucleus for ink and drops the whole thing back to a watermark. */
+:root[data-theme='light'] .cover-scene {
+  --scene-strength: 0.46;
+  --scene-glow: var(--accent);
+  /* Deep blue rather than grey: the cloud around it is accent-coloured, and
+     a neutral core in the middle of it read as a separate object. */
+  --scene-core: color-mix(in srgb, var(--accent-strong) 65%, var(--text-primary));
+  --lobe-alpha: 0.12;
+  --core-alpha: 0.8;
+  --atom-boost: 1.75;
+}
+
+.cs-halo {
+  opacity: var(--scene-strength);
+}
+
+:root[data-theme='light'] .cs-halo {
+  opacity: 0.3;
+}
+
+.cover-scene-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Copy sits above the scene and stops short of the right edge so the
+   constellation and sphere stay visible beside it rather than behind it. */
+.about-lab .lab-cover-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  max-width: 38rem;
+  /* Pushed to the far side: the copy holds the right edge of the screen at
+     every width, and the gap to the cloud is whatever is left over rather
+     than a number that has to be re-tuned per breakpoint. */
+  margin-left: auto;
+}
+
+.about-lab .lab-cover-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.about-lab .lab-cover-title {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.about-lab .lab-cover-title em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.about-lab .lab-cover-lede {
+  margin: 0;
+  max-width: 38rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 1.25vw, 1.12rem);
+  line-height: 1.75;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.about-lab .lab-cover-lede--sub {
+  font-size: clamp(0.92rem, 1.1vw, 1rem);
+  color: var(--text-muted);
+}
+
+/* The cue is set as a line of type rather than a pill: it is an instruction,
+   not a third call to action competing with the two above it. */
+.about-lab .lab-cover-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--accent);
+  transition: opacity 0.2s ease;
+}
+
+.about-lab .lab-cover-cue:hover {
+  opacity: 0.72;
+}
+
+.about-lab .lab-cover-cue svg {
+  animation: lab-cover-nudge 2.2s ease-in-out infinite;
+}
+
+@keyframes lab-cover-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+/* ── The scene's own parts ── */
+.cs-atom { transform-box: fill-box; transform-origin: center; }
+
+/* The lobe is the fog itself: a wide, soft ring of ink that the turbulence
+   filter tears into wisps. Its own edge is never seen — only what the
+   displacement leaves behind. */
+/* Filled lobes now, not a stroked ring: the fog is the shape of the density
+   it stands for. */
+.cs-lobe {
+  fill: var(--scene-ink);
+  fill-opacity: calc(var(--lobe-alpha) * 0.95 * var(--scene-strength) * var(--atom-boost));
+  stroke: none;
+}
+
+/* The classical path, kept to a hairline. It is the picture people arrive
+   with; the cloud around it is the correction. */
+.cs-orbit-path {
+  fill: none;
+  stroke: var(--scene-ink);
+  stroke-width: 1.1;
+  stroke-opacity: calc(0.34 * var(--scene-strength));
+  stroke-dasharray: 3 9;
+}
+
+/* Sample points. Each carries its own --dot-dim as its peak brightness and
+   its own duration and (negative) delay from the generator, so the field
+   scintillates instead of blinking in step: you cannot tell where the
+   electron is, only where it keeps turning up. */
+/* Two animations per dot: brightness and position. Sampling a distribution
+   means the point you find is somewhere new each time, so the dots drift
+   rather than sitting at fixed coordinates blinking — a still field with a
+   twinkle reads as decoration, not as measurement. */
+.cs-samples circle {
+  fill: var(--scene-ink);
+  fill-opacity: 0;
+  animation-name: cs-scintillate, cs-wander;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes cs-wander {
+  0%, 100% { translate: 0 0; }
+  33% { translate: calc(var(--dx) * 1px) calc(var(--dy) * 1px); }
+  66% { translate: calc(var(--dy) * -1px) calc(var(--dx) * 0.6px); }
+}
+
+@keyframes cs-scintillate {
+  0%, 100% { fill-opacity: calc(var(--dot-dim) * 0.06 * var(--scene-strength) * var(--dot-boost, 1)); }
+  45% { fill-opacity: calc(var(--dot-dim) * 0.95 * var(--scene-strength) * var(--dot-boost, 1)); }
+  70% { fill-opacity: calc(var(--dot-dim) * 0.3 * var(--scene-strength) * var(--dot-boost, 1)); }
+}
+
+.cs-samples { --dot-boost: var(--atom-boost); }
+
+/* The likeliest position: a soft body with a bright centre, breathing on a
+   slow cycle so it never reads as a solid bead on a wire. */
+.cs-peak {
+  fill: var(--scene-ink);
+  fill-opacity: calc(0.16 * var(--scene-strength) * var(--atom-boost));
+  filter: blur(11px);
+  animation: cs-breathe 7.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cs-peak--far {
+  fill-opacity: calc(0.1 * var(--scene-strength) * var(--atom-boost));
+  animation-duration: 9.5s;
+  animation-delay: -3s;
+}
+
+@keyframes cs-breathe {
+  0%, 100% { scale: 0.82; opacity: 0.55; }
+  50% { scale: 1.25; opacity: 1; }
+}
+
+.cs-core {
+  fill: var(--scene-core);
+  fill-opacity: calc(var(--core-alpha) * var(--scene-strength) * var(--atom-boost));
+}
+
+/* On a dark ground the nucleus is the light source and carries full weight.
+   On paper the same shape is ink, and at full weight the boiling edge reads
+   as a thumbprint rather than a nucleus. */
+:root[data-theme='light'] .cs-nucleus {
+  opacity: 0.62;
+}
+
+/* Each orbit turns at its own rate, so the three never line up twice — the
+   slowest takes two minutes, which is movement you notice only if you stop
+   to look for it. */
+/* Rotation and foreshortening are separate individual transform properties,
+   so they compose without fighting over `transform`: the orbit turns, and
+   the squash runs at half its period because an orbit seen edge-on flattens
+   twice per revolution. Scale is applied after rotate, so it squashes along
+   the orbit's own minor axis — the plane tips instead of the drawing
+   stretching. */
+.cs-orbit { transform-box: fill-box; transform-origin: center; }
+.cs-orbit--0 { animation: cs-spin 96s linear infinite, cs-tip 48s ease-in-out infinite; }
+.cs-orbit--1 { animation: cs-spin 132s linear infinite reverse, cs-tip 66s ease-in-out infinite -14s; }
+.cs-orbit--2 { animation: cs-spin 158s linear infinite, cs-tip 79s ease-in-out infinite -31s; }
+
+@keyframes cs-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+
+@keyframes cs-tip {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 1 0.34; }
+}
+
+/* The fog swells on its own long clock, so the cloud is not the same shape
+   from one look to the next even though its noise is fixed. */
+.cs-lobe-swell { transform-box: fill-box; transform-origin: center; }
+.cs-lobe-swell--0 { animation: cs-swell-fog 37s ease-in-out infinite; }
+.cs-lobe-swell--1 { animation: cs-swell-fog 44s ease-in-out infinite -12s; }
+.cs-lobe-swell--2 { animation: cs-swell-fog 53s ease-in-out infinite -25s; }
+
+@keyframes cs-swell-fog {
+  0%, 100% { scale: 1 1; rotate: 0deg; }
+  50% { scale: 1.07 1.13; rotate: 2.5deg; }
+}
+
+.cs-sphere-edge,
+.cs-sphere-line {
+  fill: none;
+  stroke: var(--scene-ink);
+  stroke-width: 1;
+  stroke-opacity: calc(0.3 * var(--scene-strength));
+}
+
+.cs-sphere-edge {
+  stroke-opacity: calc(0.45 * var(--scene-strength));
+}
+
+.cs-sphere {
+  animation: cs-drift 26s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes cs-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -14px; }
+}
+
+/* The copy holds the right edge, and the network is densest exactly there.
+   Rather than moving it — the balance of the composition needs weight on
+   that side — it is faded out under the text: full strength through the
+   middle of the field, a quarter of it behind the paragraph, gone by the
+   margin. The mask is on the network only; the atom and the mesh are clear
+   of the copy already. */
+.cs-links,
+.cs-stars,
+.cs-sphere {
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 38%,
+    rgba(0, 0, 0, 0.24) 60%,
+    rgba(0, 0, 0, 0.08) 80%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+}
+
+.cs-links line {
+  stroke: var(--scene-ink);
+  stroke-width: 1;
+  opacity: var(--scene-strength);
+}
+
+.cs-mesh circle {
+  fill: var(--scene-ink);
+  opacity: var(--scene-strength);
+}
+
+.cs-stars circle {
+  fill: var(--scene-ink);
+  fill-opacity: 0;
+  animation-name: cs-scintillate;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* The mesh rolls: three phases across seven rows, so the wave travels
+   through the field rather than the whole thing rising together. */
+.cs-mesh-row {
+  animation: cs-swell 11s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cs-mesh-row--1 { animation-delay: -3.6s; }
+.cs-mesh-row--2 { animation-delay: -7.2s; }
+
+@keyframes cs-swell {
+  0%, 100% { translate: 0 0; opacity: 0.75; }
+  50% { translate: 0 -9px; opacity: 1; }
+}
+
+/* Reduced motion: the scene keeps its texture and loses its movement. The
+   sample points hold at their peak brightness rather than vanishing, since
+   fill-opacity starts at 0 and the animation is what reveals them. */
+@media (prefers-reduced-motion: reduce) {
+  .cs-orbit,
+  .cs-sphere,
+  .cs-mesh-row,
+  .cs-lobe-swell,
+  .cs-peak,
+  .about-lab .lab-cover-cue svg {
+    animation: none;
+  }
+
+  .cs-samples circle,
+  .cs-stars circle {
+    animation: none;
+    fill-opacity: calc(var(--dot-dim) * 0.7 * var(--scene-strength));
+  }
+}
+
+/* Narrow screens: the copy takes the whole column and the scene falls back
+   behind it, dimmed further so the text keeps its contrast. The threshold is
+   1024px, not 900 — between those two the cloud and the text are both at
+   full strength and there is no longer room for both. */
+@media (max-width: 1024px) {
+  .about-lab .lab-cover-copy {
+    margin-left: 0;
+    max-width: none;
+  }
+
+  .cover-scene {
+    --scene-strength: 0.55;
+  }
+
+  :root[data-theme='light'] .cover-scene {
+    --scene-strength: 0.3;
+  }
+}
+
 .about-lab .lab-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);

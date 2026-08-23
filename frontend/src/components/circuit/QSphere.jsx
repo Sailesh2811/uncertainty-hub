@@ -136,7 +136,7 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
           >
             <circle
               cx={pt.p.x} cy={pt.p.y} r={5 + Math.sqrt(pt.prob) * 16}
-              fill={pt.color} stroke={hover?.label === pt.label ? 'var(--text-primary)' : '#0B0F19'}
+              fill={pt.color} stroke={hover?.label === pt.label ? 'var(--text-primary)' : '#131316'}
               strokeWidth={hover?.label === pt.label ? 2 : 1.2}
             />
           </g>

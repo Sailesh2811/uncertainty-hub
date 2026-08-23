@@ -105,7 +105,7 @@ export default function HamiltonianLab() {
             </div>
             <div className="value-card" style={{ textAlign: 'center' }}>
               <span className="value-label">Trotter error</span>
-              <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 20, fontWeight: 800, color: error < 0.01 ? 'var(--accent-strong)' : '#DB2777' }}>{error.toFixed(4)}</p>
+              <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 20, fontWeight: 800, color: error < 0.01 ? 'var(--accent-strong)' : '#A85C46' }}>{error.toFixed(4)}</p>
               <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>shrinks as m grows</p>
             </div>
           </div>

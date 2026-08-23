@@ -268,8 +268,8 @@ pg = generator_probs(theta, layers)
 print(f"Final TV distance = {tv(pg):.4f}")
 
 x = np.arange(DIM)
-plt.bar(x - 0.2, pr, width=0.4, label="target", color="#94a3b8")
-plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#2DD4BF")
+plt.bar(x - 0.2, pr, width=0.4, label="target", color="#A8A49C")
+plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#9CB57F")
 plt.legend(); plt.title("qGAN: generated vs target distribution")
 `,
         solution: `# Step 3: adversarial training drives the generator onto the target
@@ -316,8 +316,8 @@ pg = generator_probs(theta, layers)
 print(f"Final TV distance = {tv(pg):.4f}")
 
 x = np.arange(DIM)
-plt.bar(x - 0.2, pr, width=0.4, label="target", color="#94a3b8")
-plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#2DD4BF")
+plt.bar(x - 0.2, pr, width=0.4, label="target", color="#A8A49C")
+plt.bar(x + 0.2, pg, width=0.4, label="generator", color="#9CB57F")
 plt.legend(); plt.title("qGAN: generated vs target distribution")
 `,
         validate: ({ code, stdout, stderr, imageCount }) => {
@@ -383,8 +383,8 @@ e_option = 0.0
 print(f"Expected price  target={(pr*prices).sum():.2f}  generated={e_price:.2f}")
 print(f"Call payoff (K={STRIKE})  target={(pr*np.maximum(prices-STRIKE,0)).sum():.2f}  generated={e_option:.2f}")
 
-plt.bar(prices, pg, width=14, color="#2DD4BF")
-plt.axvline(STRIKE, color="#EC4899", linestyle="--", label=f"strike {STRIKE}")
+plt.bar(prices, pg, width=14, color="#9CB57F")
+plt.axvline(STRIKE, color="#CE8C79", linestyle="--", label=f"strike {STRIKE}")
 plt.legend(); plt.title("Quantum-loaded price distribution")
 `,
         solution: `# Step 4: use the trained generator as a state-preparation circuit for pricing
@@ -433,8 +433,8 @@ e_option = (pg * payoff).sum()
 print(f"Expected price  target={(pr*prices).sum():.2f}  generated={e_price:.2f}")
 print(f"Call payoff (K={STRIKE})  target={(pr*np.maximum(prices-STRIKE,0)).sum():.2f}  generated={e_option:.2f}")
 
-plt.bar(prices, pg, width=14, color="#2DD4BF")
-plt.axvline(STRIKE, color="#EC4899", linestyle="--", label=f"strike {STRIKE}")
+plt.bar(prices, pg, width=14, color="#9CB57F")
+plt.axvline(STRIKE, color="#CE8C79", linestyle="--", label=f"strike {STRIKE}")
 plt.legend(); plt.title("Quantum-loaded price distribution")
 `,
         validate: ({ code, stdout, stderr, imageCount }) => {

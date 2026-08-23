@@ -11,7 +11,7 @@ import {
   Notebook as NotebookIcon
 } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
-import { getVisitedLessons, getProgressDB } from '../lib/progress.js'
+import { getCompletedLessons, getProgressDB } from '../lib/progress.js'
 import { isLessonFree, canAccessCompiler } from '../lib/access.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 
@@ -20,7 +20,7 @@ function TrackSection({
   isOpen,
   onToggle,
   onNavigate,
-  visited,
+  completed,
   user,
   onRequireAuth,
   isCollapsed
@@ -32,7 +32,7 @@ function TrackSection({
   // lessons the visitor cannot reach. Both halves are clamped, so the ratio
   // always describes the same set of lessons the list below is showing.
   const reachable = track.lessons.filter((l) => user || isLessonFree(l.id))
-  const completedCount = reachable.filter((l) => visited.has(l.id)).length
+  const completedCount = reachable.filter((l) => completed.has(l.id)).length
   const total = reachable.length
 
   if (isCollapsed) {
@@ -54,7 +54,7 @@ function TrackSection({
         {isOpen && (
           <div className="flex flex-col items-center gap-3.5 py-3 mt-2 border-t border-border/30 w-full">
             {track.lessons.map(({ id, label }, index) => {
-              const done = visited.has(id)
+              const done = completed.has(id)
               const free = isLessonFree(id)
               const locked = !user && !free
 
@@ -127,7 +127,7 @@ function TrackSection({
       {isOpen && (
         <div className="app-sidebar-link-stack">
           {track.lessons.map(({ id, label }, index) => {
-            const done = visited.has(id)
+            const done = completed.has(id)
             const free = isLessonFree(id)
             const locked = !user && !free
 
@@ -205,7 +205,7 @@ export default function Sidebar({
   const [openTracks, setOpenTracks] = useState(() =>
     getInitialOpenTracks(location.pathname)
   )
-  const [visited, setVisited] = useState(() => getVisitedLessons())
+  const [completed, setCompleted] = useState(() => getCompletedLessons())
   const user = useSessionUser()
   // The uid rather than the object: it is what identifies the account, and it
   // keeps the effect from re-running on every new object identity from the
@@ -217,10 +217,10 @@ export default function Sidebar({
   // synchronous external-store sync, which is the intended use here.
   useEffect(() => {
     if (userId) {
-      getProgressDB().then(setVisited)
+      getProgressDB().then(setCompleted)
     } else {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setVisited(getVisitedLessons())
+      setCompleted(getCompletedLessons())
     }
   }, [location.pathname, userId])
 
@@ -303,7 +303,7 @@ export default function Sidebar({
             isOpen={openTracks[track.key]}
             onToggle={() => toggle(track.key)}
             onNavigate={onNavigate}
-            visited={visited}
+            completed={completed}
             user={user}
             onRequireAuth={onRequireAuth}
             isCollapsed={isCollapsed}

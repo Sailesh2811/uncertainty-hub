@@ -178,7 +178,7 @@ export default function QPU({ active }) {
         />
       </mesh>
 
-      <pointLight position={[0, 0.2, 0]} color="#22D3EE" intensity={active ? 2.4 : 0.8} distance={3} />
+      <pointLight position={[0, 0.2, 0]} color="#B4C6D4" intensity={active ? 2.4 : 0.8} distance={3} />
     </group>
   )
 }

@@ -532,18 +532,18 @@ function DecisionPlane({ train, test, field, kind, probe, onPlane, trainable }) 
             width={8}
             height={8}
             fill="none"
-            stroke={d.label === 1 ? '#6366f1' : '#f4727a'}
+            stroke={d.label === 1 ? '#8A7A93' : '#f4727a'}
             strokeWidth="2"
           />
         ))}
         {train.map((d, i) => (
-          <circle key={i} cx={px(d.x)} cy={py(d.y)} r={5} fill={d.label === 1 ? '#6366f1' : '#f4727a'} stroke="#fff" strokeWidth="1.4" />
+          <circle key={i} cx={px(d.x)} cy={py(d.y)} r={5} fill={d.label === 1 ? '#8A7A93' : '#f4727a'} stroke="#fff" strokeWidth="1.4" />
         ))}
 
         {probe && (
           <g>
-            <line x1={px(probe.x) - 8} y1={py(probe.y)} x2={px(probe.x) + 8} y2={py(probe.y)} stroke="#F472B6" strokeWidth="2" />
-            <line x1={px(probe.x)} y1={py(probe.y) - 8} x2={px(probe.x)} y2={py(probe.y) + 8} stroke="#F472B6" strokeWidth="2" />
+            <line x1={px(probe.x) - 8} y1={py(probe.y)} x2={px(probe.x) + 8} y2={py(probe.y)} stroke="#E4B5A4" strokeWidth="2" />
+            <line x1={px(probe.x)} y1={py(probe.y) - 8} x2={px(probe.x)} y2={py(probe.y) + 8} stroke="#E4B5A4" strokeWidth="2" />
           </g>
         )}
 

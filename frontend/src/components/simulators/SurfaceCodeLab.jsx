@@ -54,11 +54,11 @@ export default function SurfaceCodeLab() {
                 <rect
                   x={OX + p.c * GAP - 30} y={OY + p.r * GAP - 30} width="60" height="60" rx="8"
                   fill={p.lit ? 'rgba(236, 72, 153,0.22)' : 'rgba(148,163,184,0.08)'}
-                  stroke={p.lit ? '#DB2777' : 'var(--border)'} strokeWidth={p.lit ? '2.5' : '1.2'}
+                  stroke={p.lit ? '#A85C46' : 'var(--border)'} strokeWidth={p.lit ? '2.5' : '1.2'}
                 />
                 {p.lit && (
                   <text x={OX + p.c * GAP} y={OY + p.r * GAP + 5} textAnchor="middle"
-                    fill="#DB2777" fontFamily="var(--font-mono)" fontSize="14" fontWeight="700">!</text>
+                    fill="#A85C46" fontFamily="var(--font-mono)" fontSize="14" fontWeight="700">!</text>
                 )}
               </g>
             ))}
@@ -70,7 +70,7 @@ export default function SurfaceCodeLab() {
                   <circle
                     cx={OX + d.c * GAP} cy={OY + d.r * GAP} r="16"
                     fill={isErr ? 'rgba(239,68,68,0.18)' : 'var(--surface-soft)'}
-                    stroke={isErr ? '#EC4899' : 'var(--accent)'} strokeWidth="2.5"
+                    stroke={isErr ? '#CE8C79' : 'var(--accent)'} strokeWidth="2.5"
                   />
                   <text x={OX + d.c * GAP} y={OY + d.r * GAP + 5} textAnchor="middle"
                     fill={isErr ? '#9D174D' : 'var(--text-secondary)'} fontFamily="var(--font-mono)" fontSize="13" fontWeight="700">
@@ -102,7 +102,7 @@ export default function SurfaceCodeLab() {
         </div>
         <div className="value-card" style={{ textAlign: 'center' }}>
           <span className="value-label">Triggered stabilizers</span>
-          <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: litCount ? '#DB2777' : 'var(--accent-strong)' }}>{litCount}</p>
+          <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: litCount ? '#A85C46' : 'var(--accent-strong)' }}>{litCount}</p>
         </div>
       </div>
     </div>

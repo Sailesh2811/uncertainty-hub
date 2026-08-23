@@ -18,7 +18,7 @@ import pytest
 from fastapi import HTTPException
 from postgrest.exceptions import APIError
 
-from app.routes.progress import ProgressRequest, get_progress, mark_lesson
+from app.routes.progress import ExploredRequest, get_progress, mark_explored
 from app.routes.saved_code import SaveCodeRequest, save_code
 from app.services.db_errors import require_rows, run_query
 
@@ -130,16 +130,16 @@ def test_a_write_that_affected_no_rows_is_not_reported_as_success():
 
 def test_a_failing_write_does_not_surface_as_success_to_the_client():
     """
-    The user-visible bug behind all of this: mark_lesson ignored the response
-    entirely and always returned {"status": "ok"}, so a lesson that failed to
-    save looked saved until the page was reloaded.
+    The user-visible bug behind all of this: the completion write ignored the
+    response entirely and always returned {"status": "ok"}, so a lesson that
+    failed to save looked saved until the page was reloaded.
     """
     failing = patch("app.routes.progress.supabase.table",
                     return_value=FailingQuery(APIError(LEAKY_ERROR)))
     with _authenticated(), failing:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(mark_lesson(DummyRequest(AUTHED),
-                                    ProgressRequest(lesson_id="qubits")))
+            asyncio.run(mark_explored(DummyRequest(AUTHED),
+                                      ExploredRequest(lesson_id="quantum_machine_learning")))
 
     assert exc.value.status_code == 502
 

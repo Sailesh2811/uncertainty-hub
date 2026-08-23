@@ -324,7 +324,7 @@ function ThresholdChart({ data, studyDs }) {
   const yOf = (pl) => padT + (1 - pl) * (H - padT - padB) // linear 0..1
   // Distance is ordered, so a sequential ramp encodes it: bigger d -> brighter,
   // matching "more distance = better protected". Four distinct, on-theme cyans.
-  const colors = { 3: '#0E7490', 5: '#06B6D4', 7: '#22D3EE', 9: '#A5F3FC' }
+  const colors = { 3: '#0E7490', 5: '#8FA6B8', 7: '#B4C6D4', 9: '#DDE5EB' }
 
   return (
     <div className="vqe-chart" style={{ width: '100%' }}>
@@ -340,8 +340,8 @@ function ThresholdChart({ data, studyDs }) {
         ))}
         {/* threshold guide: below ~10% larger d helps, above it larger d hurts */}
         <line x1={xOf(0.10)} y1={padT} x2={xOf(0.10)} y2={H - padB}
-          stroke="#F472B6" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.55" />
-        <text x={xOf(0.10)} y={padT + 10} textAnchor="middle" className="vqe-axis" fill="#F472B6">≈ threshold</text>
+          stroke="#E4B5A4" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.55" />
+        <text x={xOf(0.10)} y={padT + 10} textAnchor="middle" className="vqe-axis" fill="#E4B5A4">≈ threshold</text>
 
         <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
         <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />

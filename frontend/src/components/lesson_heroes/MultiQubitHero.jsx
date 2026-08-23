@@ -47,7 +47,7 @@ function binaryLabels(n) {
   return out
 }
 
-const QUBIT_COLORS = ['#06B6D4', '#EC4899', '#F59E0B']
+const QUBIT_COLORS = ['#8FA6B8', '#CE8C79', '#F59E0B']
 
 const STEPS = [
   {
@@ -204,59 +204,59 @@ export default function MultiQubitHero() {
         aria-label="A qubit register growing from one to three qubits, then zooming out to a bar chart showing how the state space doubles with every qubit added.">
         <defs>
           <linearGradient id="mq-bg" x1="0" y1="0" x2="900" y2="520" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="520" rx="24" fill="url(#mq-bg)" />
-        <rect width="900" height="520" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="520" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Multi-Qubit Systems: The Space Doubles, Not Adds</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Qubits combine via the tensor product. Watch the basis explode as the register grows.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Multi-Qubit Systems: The Space Doubles, Not Adds</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Qubits combine via the tensor product. Watch the basis explode as the register grows.</text>
 
         {/* Register (left) */}
-        <text x={REG_X} y="118" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">QUBIT REGISTER</text>
+        <text x={REG_X} y="118" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">QUBIT REGISTER</text>
 
         <g ref={registerRef}>
           {scaling ? (
             <>
-              <rect x={REG_X - BOX_W / 2} y="235" width={BOX_W} height="60" rx="14" fill="#111827" stroke="#94A3B8" strokeWidth="1.8" />
-              <text x={REG_X} y="272" textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="18" fontWeight="700">n qubits</text>
+              <rect x={REG_X - BOX_W / 2} y="235" width={BOX_W} height="60" rx="14" fill="#17171A" stroke="#A8A49C" strokeWidth="1.8" />
+              <text x={REG_X} y="272" textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="18" fontWeight="700">n qubits</text>
               <text x={REG_X} y="330" textAnchor="middle" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="12">|q&#x2080;&#x27E9; &#x2297; |q&#x2081;&#x27E9; &#x2297; &#x2026; &#x2297; |q&#x2099;&#x208B;&#x2081;&#x27E9;</text>
             </>
           ) : (
             boxYs.map((y, i) => (
               <g key={i}>
                 {i > 0 && (
-                  <text x={REG_X} y={(boxYs[i - 1] + y) / 2 + 6} textAnchor="middle" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="22" fontWeight="700">&#x2297;</text>
+                  <text x={REG_X} y={(boxYs[i - 1] + y) / 2 + 6} textAnchor="middle" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="22" fontWeight="700">&#x2297;</text>
                 )}
-                <rect x={REG_X - BOX_W / 2} y={y - BOX_H / 2} width={BOX_W} height={BOX_H} rx="14" fill="#111827" stroke={QUBIT_COLORS[i]} strokeWidth="1.8" />
-                <text x={REG_X} y={y + 8} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="22" fontWeight="700">|q{i}&#x27E9;</text>
+                <rect x={REG_X - BOX_W / 2} y={y - BOX_H / 2} width={BOX_W} height={BOX_H} rx="14" fill="#17171A" stroke={QUBIT_COLORS[i]} strokeWidth="1.8" />
+                <text x={REG_X} y={y + 8} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="22" fontWeight="700">|q{i}&#x27E9;</text>
               </g>
             ))
           )}
         </g>
 
         {/* Dimension panel (right) */}
-        <rect x="390" y="108" width="455" height="352" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="410" y="140" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">HILBERT SPACE DIMENSION</text>
+        <rect x="390" y="108" width="455" height="352" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="410" y="140" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">HILBERT SPACE DIMENSION</text>
         <SvgFormula x="390" y="146" width="435" height="34" tex="\dim(\mathcal{H}) = 2^{n}" fontSize={19} weight={700} />
 
-        <text ref={counterRef} x={PANEL_CX} y="248" textAnchor="middle" fill="#EC4899" fontFamily="JetBrains Mono, monospace" fontSize="66" fontWeight="800">2</text>
-        <text x={PANEL_CX} y="272" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="600">n = {active.n} qubit{active.n === 1 ? '' : 's'}</text>
+        <text ref={counterRef} x={PANEL_CX} y="248" textAnchor="middle" fill="#CE8C79" fontFamily="JetBrains Mono, monospace" fontSize="66" fontWeight="800">2</text>
+        <text x={PANEL_CX} y="272" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="600">n = {active.n} qubit{active.n === 1 ? '' : 's'}</text>
 
         {scaling ? (
           <g>
-            <line x1={BAR_X0 - 10} y1={BASE_Y} x2="820" y2={BASE_Y} stroke="#273449" strokeWidth="1.5" />
+            <line x1={BAR_X0 - 10} y1={BASE_Y} x2="820" y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.5" />
             {BAR_N.map((n, i) => (
               <g key={n}>
                 <rect ref={(el) => { barRefs.current[i] = el }} x={BAR_X0 + i * (BAR_W + BAR_GAP)} y={BASE_Y} width={BAR_W} height="0.5" rx="3"
-                  fill={n === 10 ? '#EC4899' : '#06B6D4'} opacity={n === 10 ? 1 : 0.85} />
+                  fill={n === 10 ? '#CE8C79' : '#8FA6B8'} opacity={n === 10 ? 1 : 0.85} />
                 <text x={BAR_X0 + i * (BAR_W + BAR_GAP) + BAR_W / 2} y={BASE_Y + 16} textAnchor="middle" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">{n}</text>
               </g>
             ))}
-            <text x={PANEL_CX} y={BASE_Y + 34} textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">number of qubits (n) &#x2192; dimension 2&#x207F;</text>
+            <text x={PANEL_CX} y={BASE_Y + 34} textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">number of qubits (n) &#x2192; dimension 2&#x207F;</text>
           </g>
         ) : (
           <g>
@@ -267,8 +267,8 @@ export default function MultiQubitHero() {
               const y = gridY0 - gridH / 2 + row * (pillH + pillGap)
               return (
                 <g key={label}>
-                  <rect x={x} y={y} width={pillW} height={pillH} rx="9" fill="#0E3A44" stroke="#06B6D4" strokeWidth="1.2" />
-                  <text x={x + pillW / 2} y={y + pillH / 2 + 5} textAnchor="middle" fill="#A5F3FC" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">|{label}&#x27E9;</text>
+                  <rect x={x} y={y} width={pillW} height={pillH} rx="9" fill="#0E3A44" stroke="#8FA6B8" strokeWidth="1.2" />
+                  <text x={x + pillW / 2} y={y + pillH / 2 + 5} textAnchor="middle" fill="#DDE5EB" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">|{label}&#x27E9;</text>
                 </g>
               )
             })}

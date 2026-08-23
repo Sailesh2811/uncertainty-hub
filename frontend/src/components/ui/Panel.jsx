@@ -1,7 +1,7 @@
 // Glassmorphism surface card used across the app. Optional accent-tinted header
 // with a title/subtitle and an accent bar on the left.
 //
-//   <Panel accent="#22d3ee" title="Circuit Composer" subtitle="Drag to place">
+//   <Panel accent="#B4C6D4" title="Circuit Composer" subtitle="Drag to place">
 //     ...
 //   </Panel>
 

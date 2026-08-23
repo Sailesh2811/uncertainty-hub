@@ -102,8 +102,8 @@ const PHI_STEP = 0.55          // how far φ advances between cycles, in radians
 const OPTIC_YAW = Math.PI / 4
 
 // ── The phase arc ─────────────────────────────────────────────
-const ARC = ['#22D3EE', '#818CF8', '#EC4899']       // dark bench
-const ARC_LIGHT = ['#0891B2', '#4F46E5', '#BE185D'] // light bench, same hues, more ink
+const ARC = ['#B4C6D4', '#B296AB', '#CE8C79']       // dark bench
+const ARC_LIGHT = ['#6E8698', '#4F46E5', '#8A4234'] // light bench, same hues, more ink
 
 // Parsed once. This is sampled every frame, and re-parsing six hex strings per
 // frame is pure garbage for the collector.
@@ -668,7 +668,7 @@ function Detector({ at, axis, dark, grain, faceRef, haloRef }) {
         <mesh castShadow receiveShadow>
           <cylinderGeometry args={[0.28, 0.32, 0.62, 24]} />
           <meshStandardMaterial
-            color={dark ? '#3C4C63' : '#64748B'}
+            color={dark ? '#3C4C63' : '#6B655C'}
             roughness={0.42}
             metalness={0.85}
             roughnessMap={grain}
@@ -688,7 +688,7 @@ function Detector({ at, axis, dark, grain, faceRef, haloRef }) {
         <mesh position={[0, -0.335, 0]} rotation={[Math.PI / 2, 0, 0]} ref={faceRef}>
           <circleGeometry args={[0.27, 28]} />
           <meshBasicMaterial
-            color={dark ? '#22D3EE' : '#0891B2'}
+            color={dark ? '#B4C6D4' : '#6E8698'}
             transparent
             opacity={0.2}
             side={THREE.DoubleSide}
@@ -698,7 +698,7 @@ function Detector({ at, axis, dark, grain, faceRef, haloRef }) {
         <mesh position={[0, -0.37, 0]} ref={haloRef}>
           <sphereGeometry args={[0.42, 18, 18]} />
           <meshBasicMaterial
-            color={dark ? '#22D3EE' : '#0891B2'}
+            color={dark ? '#B4C6D4' : '#6E8698'}
             transparent
             opacity={dark ? 0.22 : 0.12}
             blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
@@ -736,7 +736,7 @@ function Laser({ dark, grain }) {
         {[-0.3, -0.12, 0.06].map(y => (
           <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <torusGeometry args={[0.25, 0.03, 10, 28]} />
-            <meshStandardMaterial color={dark ? '#3B4759' : '#64748B'} roughness={0.5} metalness={0.85} />
+            <meshStandardMaterial color={dark ? '#3B4759' : '#6B655C'} roughness={0.5} metalness={0.85} />
           </mesh>
         ))}
         {/* Output nose and aperture. */}
@@ -746,7 +746,7 @@ function Laser({ dark, grain }) {
         </mesh>
         <mesh position={[0, 0.596, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.1, 20]} />
-          <meshBasicMaterial color={dark ? '#67E8F9' : '#0E7490'} toneMapped={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial color={dark ? '#CFDAE3' : '#0E7490'} toneMapped={false} side={THREE.DoubleSide} />
         </mesh>
         {/* Back panel with a power indicator. */}
         <mesh position={[0, -0.49, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -755,7 +755,7 @@ function Laser({ dark, grain }) {
         </mesh>
         <mesh position={[0, -0.5, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.026, 12]} />
-          <meshBasicMaterial color="#EC4899" toneMapped={false} />
+          <meshBasicMaterial color="#CE8C79" toneMapped={false} />
         </mesh>
       </group>
       <Mount dark={dark} bottom={-0.24} grain={grain} />
@@ -1166,7 +1166,7 @@ export default function HeroPhotonic3D() {
             shadow-camera-bottom={-5}
           />
           {/* Cool fill from behind, to keep the far edges off black. */}
-          <directionalLight position={[-5, 2.5, -4]} intensity={isDark ? 0.8 : 0.9} color="#818CF8" />
+          <directionalLight position={[-5, 2.5, -4]} intensity={isDark ? 0.8 : 0.9} color="#B296AB" />
           <Experiment dark={isDark} reduced={reduced} />
         </Suspense>
       </Canvas>

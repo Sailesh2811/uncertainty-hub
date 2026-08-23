@@ -155,44 +155,44 @@ export default function DeutschJozsaHero() {
         aria-label="A four-outcome histogram over two input qubits showing constructive interference at 00 for a constant oracle and destructive interference at 00 for a balanced oracle, using a single query each time.">
         <defs>
           <linearGradient id="dj-bg" x1="0" y1="0" x2="900" y2="520" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="520" rx="24" fill="url(#dj-bg)" />
-        <rect width="900" height="520" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="520" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Deutsch&#x2013;Jozsa: One Query, Total Certainty</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Interference decides it. |00&#x27E9; means constant, anything else means balanced.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Deutsch&#x2013;Jozsa: One Query, Total Certainty</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Interference decides it. |00&#x27E9; means constant, anything else means balanced.</text>
 
         {/* Oracle cards (left) */}
-        <rect x="55" y="140" width="250" height="100" rx="14" fill="#111827" stroke={constantOn ? '#06B6D4' : '#273449'} strokeWidth={constantOn ? 2.5 : 1.5} style={{ transition: 'stroke 0.3s' }} />
-        <text x="180" y="168" textAnchor="middle" fill={constantOn ? '#0891B2' : '#475569'} fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">CONSTANT</text>
-        <text x="180" y="196" textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">f(x) = 0 for all x</text>
-        <text x="180" y="216" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">every input agrees</text>
+        <rect x="55" y="140" width="250" height="100" rx="14" fill="#17171A" stroke={constantOn ? '#8FA6B8' : '#2A2A31'} strokeWidth={constantOn ? 2.5 : 1.5} style={{ transition: 'stroke 0.3s' }} />
+        <text x="180" y="168" textAnchor="middle" fill={constantOn ? '#6E8698' : '#475569'} fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">CONSTANT</text>
+        <text x="180" y="196" textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">f(x) = 0 for all x</text>
+        <text x="180" y="216" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">every input agrees</text>
 
-        <rect x="55" y="256" width="250" height="100" rx="14" fill="#111827" stroke={balancedOn ? '#EC4899' : '#273449'} strokeWidth={balancedOn ? 2.5 : 1.5} style={{ transition: 'stroke 0.3s' }} />
-        <text x="180" y="284" textAnchor="middle" fill={balancedOn ? '#DB2777' : '#475569'} fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">BALANCED</text>
-        <text x="180" y="312" textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">half 0, half 1</text>
-        <text x="180" y="332" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">exactly 2&#x207F;&#x207B;&#xB9; of each</text>
+        <rect x="55" y="256" width="250" height="100" rx="14" fill="#17171A" stroke={balancedOn ? '#CE8C79' : '#2A2A31'} strokeWidth={balancedOn ? 2.5 : 1.5} style={{ transition: 'stroke 0.3s' }} />
+        <text x="180" y="284" textAnchor="middle" fill={balancedOn ? '#A85C46' : '#475569'} fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">BALANCED</text>
+        <text x="180" y="312" textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">half 0, half 1</text>
+        <text x="180" y="332" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">exactly 2&#x207F;&#x207B;&#xB9; of each</text>
 
         <text x="180" y="386" textAnchor="middle" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">H&#x207F; &#x2192; U&#x1D69; &#x2192; H&#x207F; &#x2192; measure</text>
-        <text x="180" y="410" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">exactly one query, either way</text>
+        <text x="180" y="410" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">exactly one query, either way</text>
 
         {/* Histogram (right) */}
-        <rect x="378" y="108" width="466" height="376" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="400" y="138" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">INPUT REGISTER READOUT</text>
+        <rect x="378" y="108" width="466" height="376" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="400" y="138" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">INPUT REGISTER READOUT</text>
 
-        <line x1="470" y1={BASE_Y} x2="838" y2={BASE_Y} stroke="#273449" strokeWidth="1.5" />
+        <line x1="470" y1={BASE_Y} x2="838" y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.5" />
 
         {BASIS.map((b, i) => (
           <g key={b}>
             <rect ref={(el) => { barRefs.current[i] = el }} x={COLS[i] - BAR_HW} y={BASE_Y} width={BAR_HW * 2} height="0" rx="7"
-              fill={b === '00' ? '#06B6D4' : '#EC4899'} />
+              fill={b === '00' ? '#8FA6B8' : '#CE8C79'} />
             <text ref={(el) => { pctRefs.current[i] = el }} x={COLS[i]} y={BASE_Y - MAXH - 12} textAnchor="middle"
-              fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">25%</text>
-            <text x={COLS[i]} y={BASE_Y + 24} textAnchor="middle" fill="#94A3B8" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">|{b}&#x27E9;</text>
+              fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">25%</text>
+            <text x={COLS[i]} y={BASE_Y + 24} textAnchor="middle" fill="#A8A49C" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">|{b}&#x27E9;</text>
           </g>
         ))}
 

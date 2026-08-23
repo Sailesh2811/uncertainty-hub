@@ -59,8 +59,8 @@ const EPS = 1e-4
  * token is missing, and being wrong in one theme beats rendering nothing.
  */
 const TOKENS = {
-  zero: ['--accent-strong', '#22D3EE'], // matches .bloch-pole.is-zero
-  one: ['--warning', '#F472B6'], //        matches .bloch-pole.is-one
+  zero: ['--accent-strong', '#B4C6D4'], // matches .bloch-pole.is-zero
+  one: ['--warning', '#E4B5A4'], //        matches .bloch-pole.is-one
   // A mid-tone in both themes by construction — lighter than a dark page,
   // darker than paper — so one token draws the wireframe either way.
   wire: ['--text-muted', '#909EB4'],
@@ -68,7 +68,7 @@ const TOKENS = {
   // sit a step *away* from the card it is drawn on, and that step runs in
   // opposite directions. Deep blue recedes on dark; on paper it has to be a
   // faint cool grey, or the sphere has no silhouette at all.
-  fillDark: ['--bg-primary', '#0B0F19'],
+  fillDark: ['--bg-primary', '#131316'],
   fillLight: ['--surface-muted', '#EAF0F7'],
 }
 
