@@ -10,6 +10,9 @@ no version of that bug that is easy to notice.
 Days are UTC dates. A user in UTC+13 rolls over early; that is a known and
 accepted simplification for a streak display, and it is written down in
 006_completion_rules_and_activity.sql next to the column.
+
+These handlers are `def`, not `async def`, on purpose: supabase-py blocks.
+See the note in progress.py.
 """
 
 from datetime import datetime, timezone
@@ -31,14 +34,14 @@ def _today():
 
 
 @router.post("/activity/ping")
-async def ping_activity(request: Request):
+def ping_activity(request: Request):
     """Record that the user was here today.
 
     Idempotent by primary key, so the client can call this on every app load
     without checking whether it already did — which is the point, since it has
     no reliable way to know when the UTC day rolled over.
     """
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
     today = _today().isoformat()
 
     run_query(
@@ -52,12 +55,12 @@ async def ping_activity(request: Request):
 
 
 @router.get("/activity")
-async def get_activity(
+def get_activity(
     request: Request,
     days: int = Query(default=365, ge=1, le=MAX_WINDOW_DAYS),
 ):
     """The user's login days within the last `days` days, newest first."""
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
 
     today = _today()
     since = today.toordinal() - (days - 1)

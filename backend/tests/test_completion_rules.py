@@ -12,7 +12,7 @@ over the roster and never answer a question — so "the route refuses a
 quiz-track lesson" is the security property, not a nicety.
 """
 
-import asyncio
+from conftest import resolve
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -83,14 +83,13 @@ class _RecordingQuery:
 
 
 def _authenticated():
-    return patch("app.auth.supabase.auth.get_user",
-                 return_value=SimpleNamespace(user=OWNER))
+    return patch("app.auth.verify_access_token", return_value=OWNER)
 
 
 def _run(coro_fn):
     tables = RecordingTables()
     with _authenticated(), patch("app.routes.progress.supabase.table", side_effect=tables):
-        result = asyncio.run(coro_fn())
+        result = resolve(coro_fn())
     return result, tables
 
 
@@ -233,7 +232,7 @@ def test_no_completion_is_written_when_the_route_refuses():
     tables = RecordingTables()
     with _authenticated(), patch("app.routes.progress.supabase.table", side_effect=tables):
         with pytest.raises(HTTPException):
-            asyncio.run(mark_explored(
+            resolve(mark_explored(
                 DummyRequest(AUTHED), ExploredRequest(lesson_id=BEGINNER)))
 
     assert tables.writes == []

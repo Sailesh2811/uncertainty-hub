@@ -9,7 +9,7 @@ auth uid is immutable for the life of the account, so these tests pin two
 things: the routes write and filter on it, and they never write the email.
 """
 
-import asyncio
+from conftest import resolve
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -100,8 +100,7 @@ class FakeTables:
 
 
 def _authenticated(user=OWNER):
-    return patch("app.auth.supabase.auth.get_user",
-                 return_value=SimpleNamespace(user=user))
+    return patch("app.auth.verify_access_token", return_value=user)
 
 
 def _table(module, tables):
@@ -130,7 +129,7 @@ def _table(module, tables):
 def test_writes_are_keyed_by_uid_and_never_by_email(module, call, written_table):
     tables = FakeTables()
     with _authenticated(), _table(module, tables):
-        asyncio.run(call())
+        resolve(call())
 
     payload = tables[written_table].payload
     assert payload["user_id"] == UID
@@ -152,7 +151,7 @@ def test_the_upsert_conflict_target_matches_the_unique_constraint(call, table, c
     """
     tables = FakeTables()
     with _authenticated(), _table("progress", tables):
-        asyncio.run(call())
+        resolve(call())
 
     assert tables[table].on_conflict == conflict
 
@@ -161,7 +160,7 @@ def test_the_activity_upsert_is_idempotent_per_day():
     """The client pings on every app load; without this it would raise daily."""
     tables = FakeTables()
     with _authenticated(), _table("activity", tables):
-        asyncio.run(ping_activity(DummyRequest(AUTHED)))
+        resolve(ping_activity(DummyRequest(AUTHED)))
 
     assert tables["login_days"].on_conflict == "user_id,day"
 
@@ -175,7 +174,7 @@ def test_the_activity_upsert_is_idempotent_per_day():
 def test_reads_are_scoped_by_uid(module, call):
     tables = FakeTables([])
     with _authenticated(), _table(module, tables):
-        asyncio.run(call())
+        resolve(call())
 
     filters = next(iter(tables.tables.values())).filters
     assert filters == {"user_id": UID}
@@ -184,7 +183,7 @@ def test_reads_are_scoped_by_uid(module, call):
 def test_the_activity_read_is_scoped_by_uid_and_bounded_by_date():
     tables = FakeTables([])
     with _authenticated(), _table("activity", tables):
-        asyncio.run(get_activity(DummyRequest(AUTHED), days=30))
+        resolve(get_activity(DummyRequest(AUTHED), days=30))
 
     filters = tables["login_days"].filters
     assert filters["user_id"] == UID
@@ -199,11 +198,11 @@ def test_changing_the_email_does_not_change_which_rows_are_returned():
     """
     before = FakeTables([])
     with _authenticated(OWNER), _table("progress", before):
-        asyncio.run(get_progress(DummyRequest(AUTHED)))
+        resolve(get_progress(DummyRequest(AUTHED)))
 
     after = FakeTables([])
     with _authenticated(OWNER_RENAMED), _table("progress", after):
-        asyncio.run(get_progress(DummyRequest(AUTHED)))
+        resolve(get_progress(DummyRequest(AUTHED)))
 
     assert before["lesson_progress"].filters == after["lesson_progress"].filters
     assert before["lesson_progress"].filters == {"user_id": UID}

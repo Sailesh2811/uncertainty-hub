@@ -118,8 +118,44 @@
 
 /* ── The apparatus figure ─────────────────────────────────── */
 
+/* Stage tokens for this figure only.
+
+   The apparatus itself does not flip — it is one dark anodised instrument under
+   one lighting rig, on both themes (see the note at the top of
+   HeroPhotonic3D.jsx). So this stage is the *entire* theme response of the
+   figure, and it carries a job the shared --viewport-* set cannot: that recipe
+   is tuned for the cryostat, whose subject is a bright chandelier hanging in a
+   dark well, and it swallowed this subject whole — on Quantum Deep the slab and
+   the floor behind it sat within a few percent of each other, so the bench had
+   no silhouette at all.
+
+   Both themes are therefore built to push *against* a dark subject rather than
+   to match one: a floor set well clear of the slab's own value, and a lit pool
+   exactly where the bench sits. On Deep that means going deeper than the bench;
+   on Clear it means staying light, but not so light that the slab reads as a
+   hole punched in the page. Both are written out here, so nothing freezes
+   across the flip. */
 .learn-figure {
   margin: 0;
+
+  --stage-sky: #F5F9FD;
+  --stage-floor: #CCD8E8;
+  --stage-pool: rgba(37, 99, 235, 0.09);
+  --stage-haze: rgba(15, 23, 42, 0.17);
+  /* Room grain. Sits under the pool and the vignette, so it fades out towards
+     the frame exactly as a real backdrop's texture does under a falloff. */
+  --stage-grain: rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme='dark'] .learn-figure {
+  /* Darker at the floor than the bench's own pigment, which is what gives the
+     slab an edge to read against, and a markedly stronger pool than the shared
+     token carries: the apparatus is lit from within its own frame. */
+  --stage-sky: #172239;
+  --stage-floor: #05080F;
+  --stage-pool: rgba(129, 140, 248, 0.20);
+  --stage-haze: rgba(2, 5, 12, 0.80);
+  --stage-grain: rgba(148, 163, 184, 0.055);
 }
 
 .learn-figure .hero-photonic-wrapper,
@@ -128,12 +164,11 @@
   height: clamp(19rem, 42vh, 27rem);
   border: 1px solid var(--sy-hair);
   border-radius: var(--sy-radius);
-  /* Same room treatment as the cryostat viewport: a vignette so the figure
-     is the brightest thing in its own frame, over a cold pool of light. */
   background:
-    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, var(--viewport-vignette) 100%),
-    radial-gradient(ellipse 55% 55% at 50% 46%, var(--viewport-pool), transparent 72%),
-    linear-gradient(180deg, var(--viewport-top) 0%, var(--surface-canvas) 55%, var(--viewport-bottom) 100%);
+    radial-gradient(ellipse 125% 92% at 50% 46%, transparent 36%, var(--stage-haze) 100%),
+    radial-gradient(ellipse 60% 54% at 50% 54%, var(--stage-pool), transparent 70%),
+    radial-gradient(circle at 1px 1px, var(--stage-grain) 1px, transparent 0) 0 0 / 17px 17px,
+    linear-gradient(180deg, var(--stage-sky) 0%, var(--stage-floor) 100%);
 }
 
 /* The wrapper is the positioning context for the projected part labels, and it

@@ -48,7 +48,7 @@ def test_rejects_unauthenticated_request():
 
 
 def test_rejects_invalid_token():
-    with patch("app.auth.supabase.auth.get_user", side_effect=Exception("bad jwt")):
+    with patch("app.auth.verify_access_token", side_effect=HTTPException(status_code=401, detail="Invalid authentication token")):
         with pytest.raises(HTTPException) as exc:
             asyncio.run(execute_code(DummyRequest(AUTHED), CodeRequest(code="print(1)")))
 
@@ -57,8 +57,7 @@ def test_rejects_invalid_token():
 
 def test_rate_limit_returns_429_with_retry_after():
     rate_patch, conc_patch = _fresh_limiters(rate=2)
-    with patch("app.auth.supabase.auth.get_user",
-               return_value=SimpleNamespace(user=FAKE_USER)), \
+    with patch("app.auth.verify_access_token", return_value=FAKE_USER), \
          patch.object(execute_route, "get_pool") as get_pool, \
          rate_patch, conc_patch:
 
@@ -81,8 +80,7 @@ def test_rate_limit_returns_429_with_retry_after():
 def test_concurrency_slot_is_released_after_a_failed_run():
     """A worker crash must not permanently consume one of the user's slots."""
     rate_patch, conc_patch = _fresh_limiters(concurrent=1)
-    with patch("app.auth.supabase.auth.get_user",
-               return_value=SimpleNamespace(user=FAKE_USER)), \
+    with patch("app.auth.verify_access_token", return_value=FAKE_USER), \
          patch.object(execute_route, "get_pool") as get_pool, \
          rate_patch, conc_patch:
 
@@ -102,8 +100,7 @@ def test_concurrency_slot_is_released_after_a_failed_run():
 
 def test_blocked_pattern_never_reaches_the_pool():
     rate_patch, conc_patch = _fresh_limiters()
-    with patch("app.auth.supabase.auth.get_user",
-               return_value=SimpleNamespace(user=FAKE_USER)), \
+    with patch("app.auth.verify_access_token", return_value=FAKE_USER), \
          patch.object(execute_route, "get_pool") as get_pool, \
          rate_patch, conc_patch:
 

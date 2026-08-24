@@ -100,7 +100,10 @@ async def execute_code(request: Request, req: CodeRequest):
     # Authentication is the boundary, not the "Sign in to use the Compiler"
     # screen in the SPA — that only decides what the UI draws. Without this,
     # arbitrary Python execution is reachable by anyone who can send a POST.
-    user = await get_authenticated_user(request)
+    # Not awaited: token verification is a local signature check now, with no
+    # I/O to block the loop on. This handler stays async because the pool and
+    # the limiters below genuinely are.
+    user = get_authenticated_user(request)
     limit_key = str(getattr(user, "id", None) or getattr(user, "email", "anonymous"))
 
     allowed, retry_after = await _rate_limiter.take(limit_key)

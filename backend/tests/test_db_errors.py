@@ -8,7 +8,7 @@ schema to anyone who can provoke one. These tests pin both halves: the caller
 gets a safe 502, and the detail stays in the log.
 """
 
-import asyncio
+from conftest import resolve
 import logging
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -56,8 +56,7 @@ class FailingQuery:
 
 
 def _authenticated():
-    return patch("app.auth.supabase.auth.get_user",
-                 return_value=SimpleNamespace(user=OWNER))
+    return patch("app.auth.verify_access_token", return_value=OWNER)
 
 
 # ── run_query ───────────────────────────────────────────────────────────────
@@ -138,7 +137,7 @@ def test_a_failing_write_does_not_surface_as_success_to_the_client():
                     return_value=FailingQuery(APIError(LEAKY_ERROR)))
     with _authenticated(), failing:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(mark_explored(DummyRequest(AUTHED),
+            resolve(mark_explored(DummyRequest(AUTHED),
                                       ExploredRequest(lesson_id="quantum_machine_learning")))
 
     assert exc.value.status_code == 502
@@ -150,7 +149,7 @@ def test_a_failing_read_does_not_surface_as_an_empty_list():
                     return_value=FailingQuery(httpx.ConnectError("down")))
     with _authenticated(), failing:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(get_progress(DummyRequest(AUTHED)))
+            resolve(get_progress(DummyRequest(AUTHED)))
 
     assert exc.value.status_code == 502
 
@@ -163,7 +162,7 @@ def test_save_without_a_returned_row_is_an_error_not_a_null_id():
                           execute=lambda: SimpleNamespace(data=[]))))
     with _authenticated(), empty:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(save_code(DummyRequest(AUTHED),
+            resolve(save_code(DummyRequest(AUTHED),
                                   SaveCodeRequest(title="t", code="print(1)")))
 
     assert exc.value.status_code == 502

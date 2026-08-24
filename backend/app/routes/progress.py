@@ -15,6 +15,14 @@ Completion is decided here, not by the client. A lesson is complete when:
 
 Both halves matter. If /progress/explored accepted any lesson id, a client
 could complete the entire course without answering a question.
+
+These handlers are deliberately `def`, not `async def`. supabase-py is
+synchronous: `.execute()` is a blocking httpx call. Declared `async`, it runs
+*on* the event loop and stalls every other request in the process for its whole
+duration — measured at an 11.7x slowdown across 10 concurrent requests, i.e.
+fully serialized. As plain `def`, FastAPI runs them in its threadpool and they
+overlap properly. Do not add `async` back here without also making every
+database call non-blocking.
 """
 
 from fastapi import APIRouter, HTTPException, Request
@@ -59,9 +67,9 @@ def _record_completion(user_id, lesson_id, source):
 
 
 @router.post("/progress/explored")
-async def mark_explored(request: Request, req: ExploredRequest):
+def mark_explored(request: Request, req: ExploredRequest):
     """Complete a research lesson the user has read to the end of."""
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
 
     if lesson_level(req.lesson_id) is None:
         raise HTTPException(status_code=404, detail="Lesson not found")
@@ -79,9 +87,9 @@ async def mark_explored(request: Request, req: ExploredRequest):
 
 
 @router.get("/progress")
-async def get_progress(request: Request):
+def get_progress(request: Request):
     """Get all completed lessons for the authenticated user."""
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
     result = run_query(
         supabase.table("lesson_progress")
         .select("lesson_id, completed_at, source")
@@ -92,9 +100,9 @@ async def get_progress(request: Request):
 
 
 @router.post("/quiz/submit")
-async def submit_quiz(request: Request, req: QuizScoreRequest):
+def submit_quiz(request: Request, req: QuizScoreRequest):
     """Record a knowledge-check attempt, completing the lesson if it passes."""
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
 
     if lesson_level(req.lesson_id) is None:
         raise HTTPException(status_code=404, detail="Lesson not found")
@@ -129,9 +137,9 @@ async def submit_quiz(request: Request, req: QuizScoreRequest):
 
 
 @router.get("/quiz")
-async def get_quiz_scores(request: Request):
+def get_quiz_scores(request: Request):
     """Get all quiz scores for the authenticated user."""
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
     result = run_query(
         supabase.table("quiz_scores")
         .select("lesson_id, score, total, submitted_at")
