@@ -1,9 +1,9 @@
-import { CheckCircle, Circle, RotateCcw, Trophy, XCircle } from 'lucide-react'
+import { CheckCircle, Circle, Loader2, RotateCcw, Trophy, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import {
   normalizeQuantumText,
 } from '../lib/quantumText.js'
-import { submitQuizDB } from '../lib/progress.js'
+import { PASS_MARK, markCompletedLocal, submitQuizDB } from '../lib/progress.js'
 import { getUser } from '../lib/auth.js'
 import { MathContent } from './RichMathText'
 
@@ -46,6 +46,10 @@ export default function QuizSection({ quiz, lessonId }) {
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [score, setScore] = useState(null)
+  // What the server said about this attempt. The pass mark lives there, so the
+  // banner must not decide for itself whether the lesson is complete — null
+  // means the answer has not come back yet.
+  const [outcome, setOutcome] = useState(null)
 
   if (!quiz?.length) return (
     <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', padding: '8px 0' }}>
@@ -57,6 +61,12 @@ export default function QuizSection({ quiz, lessonId }) {
   const answeredCount = Object.keys(answers).length
   const allAnswered = answeredCount === total
   const perfect = score === total
+  const passPercent = Math.round(PASS_MARK * 100)
+  // Amber, not red, until the server answers: the attempt may well have passed
+  // and flashing a failure first would be worse than a moment of neutrality.
+  const resultTone = outcome?.passed
+    ? 'quiz-result-banner--success'
+    : 'quiz-result-banner--warning'
 
   function pickAnswer(qi, option) {
     if (submitted) return
@@ -67,20 +77,33 @@ export default function QuizSection({ quiz, lessonId }) {
     const correct = quiz.filter((q, i) => answers[i] === q.answer).length
     setScore(correct)
     setSubmitted(true)
+    setOutcome(null)
+
+    if (!lessonId) return
 
     // Save to database if signed in. Gated on the user object, not on
     // user.email: email is null for phone/OAuth-only identities, and progress
     // is keyed by auth uid regardless.
     const user = getUser()
-    if (user && lessonId) {
-      submitQuizDB(lessonId, correct, total)
+    if (!user) {
+      // Signed out: the same rule, recorded on this device only.
+      const passed = total > 0 && correct / total >= PASS_MARK
+      if (passed) markCompletedLocal(lessonId, 'quiz')
+      setOutcome({ passed, completed: passed, offline: true })
+      return
     }
+
+    // The server owns the pass mark and writes the completion in the same
+    // request, so the banner reports what actually happened rather than
+    // guessing and being contradicted on the next page load.
+    submitQuizDB(lessonId, correct, total).then(setOutcome)
   }
 
   function reset() {
     setAnswers({})
     setSubmitted(false)
     setScore(null)
+    setOutcome(null)
   }
 
   return (
@@ -110,19 +133,25 @@ export default function QuizSection({ quiz, lessonId }) {
 
       {/* Result banner */}
       {submitted && (
-        <div className={`quiz-result-banner ${perfect ? 'quiz-result-banner--success' : 'quiz-result-banner--warning'}`}>
-          {perfect
-            ? <Trophy size={18} color="var(--success)" />
-            : <XCircle size={18} color="var(--warning)" />
+        <div className={`quiz-result-banner ${resultTone}`}>
+          {outcome === null
+            ? <Loader2 size={18} className="spin" />
+            : outcome.passed
+              ? <Trophy size={18} color="var(--success)" />
+              : <XCircle size={18} color="var(--warning)" />
           }
           <div>
             <p className="quiz-result-title">
               {score}/{total} correct{perfect ? ' — perfect score' : ''}
             </p>
             <p className="quiz-result-subtitle">
-              {perfect
-                ? 'You have a strong grasp of this lesson.'
-                : 'Review the explanations below, then retry when ready.'}
+              {outcome === null
+                ? 'Saving your result…'
+                : outcome.passed
+                  ? outcome.offline
+                    ? 'Passed — recorded on this device. Sign in to keep it across devices.'
+                    : 'Passed. This lesson is now marked complete.'
+                  : `You need ${passPercent}% to complete this lesson. Review the explanations below, then retry.`}
             </p>
           </div>
         </div>

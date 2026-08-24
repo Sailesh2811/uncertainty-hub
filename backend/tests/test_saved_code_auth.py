@@ -9,7 +9,7 @@ to its owner. These tests assert both halves: authentication is required, and
 the owner filter is actually applied to the query.
 """
 
-import asyncio
+from conftest import resolve
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -59,8 +59,7 @@ class FakeQuery:
 
 
 def _authenticated():
-    return patch("app.auth.supabase.auth.get_user",
-                 return_value=SimpleNamespace(user=OWNER))
+    return patch("app.auth.verify_access_token", return_value=OWNER)
 
 
 def _table(query):
@@ -73,7 +72,7 @@ def test_update_rejects_unauthenticated_request():
     """No bearer token: 401 before the database is touched at all."""
     with _table(FakeQuery([{"id": "s1"}])) as table:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(update_code(
+            resolve(update_code(
                 DummyRequest(), "s1", UpdateCodeRequest(code="print(1)"),
             ))
 
@@ -84,16 +83,16 @@ def test_update_rejects_unauthenticated_request():
 def test_delete_rejects_unauthenticated_request():
     with _table(FakeQuery([{"id": "s1"}])) as table:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(delete_code(DummyRequest(), "s1"))
+            resolve(delete_code(DummyRequest(), "s1"))
 
     assert exc.value.status_code == 401
     table.assert_not_called()
 
 
 def test_update_rejects_invalid_token():
-    with patch("app.auth.supabase.auth.get_user", side_effect=Exception("bad jwt")):
+    with patch("app.auth.verify_access_token", side_effect=HTTPException(status_code=401, detail="Invalid authentication token")):
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(update_code(
+            resolve(update_code(
                 DummyRequest(AUTHED), "s1", UpdateCodeRequest(code="print(1)"),
             ))
 
@@ -105,7 +104,7 @@ def test_update_rejects_invalid_token():
 def test_update_scopes_the_query_to_the_owner():
     query = FakeQuery([{"id": "s1"}])
     with _authenticated(), _table(query):
-        result = asyncio.run(update_code(
+        result = resolve(update_code(
             DummyRequest(AUTHED), "s1", UpdateCodeRequest(title="Renamed"),
         ))
 
@@ -116,7 +115,7 @@ def test_update_scopes_the_query_to_the_owner():
 def test_delete_scopes_the_query_to_the_owner():
     query = FakeQuery([{"id": "s1"}])
     with _authenticated(), _table(query):
-        result = asyncio.run(delete_code(DummyRequest(AUTHED), "s1"))
+        result = resolve(delete_code(DummyRequest(AUTHED), "s1"))
 
     assert result == {"status": "ok"}
     assert query.filters == {"id": "s1", "user_id": OWNER.id}
@@ -131,7 +130,7 @@ def test_update_of_another_users_snippet_is_a_404():
     """
     with _authenticated(), _table(FakeQuery([])):
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(update_code(
+            resolve(update_code(
                 DummyRequest(AUTHED), "someone-elses-id",
                 UpdateCodeRequest(code="pwned"),
             ))
@@ -142,7 +141,7 @@ def test_update_of_another_users_snippet_is_a_404():
 def test_delete_of_another_users_snippet_is_a_404():
     with _authenticated(), _table(FakeQuery([])):
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(delete_code(DummyRequest(AUTHED), "someone-elses-id"))
+            resolve(delete_code(DummyRequest(AUTHED), "someone-elses-id"))
 
     assert exc.value.status_code == 404
 
@@ -150,7 +149,7 @@ def test_delete_of_another_users_snippet_is_a_404():
 def test_empty_update_is_rejected_before_the_database():
     with _authenticated(), _table(FakeQuery([{"id": "s1"}])) as table:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(update_code(
+            resolve(update_code(
                 DummyRequest(AUTHED), "s1", UpdateCodeRequest(),
             ))
 

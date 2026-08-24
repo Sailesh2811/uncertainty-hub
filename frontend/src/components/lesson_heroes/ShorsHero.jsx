@@ -199,19 +199,19 @@ export default function ShorsHero() {
         aria-label="The sequence a to the power x modulo N plotted across sixteen values, its repeat bracketed as the period, the Fourier readout that measures it, and the greatest common divisor that turns the period into factors.">
         <defs>
           <linearGradient id="shor-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#shor-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Shor’s Algorithm — Factoring by Finding a Repeat</text>
-        <text x="450" y="66" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">The quantum part never factors anything — it just finds how often the sequence repeats.</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Shor’s Algorithm — Factoring by Finding a Repeat</text>
+        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">The quantum part never factors anything — it just finds how often the sequence repeats.</text>
 
         {/* ── the modular exponentiation sequence ── */}
-        <rect x="40" y="86" width="820" height="228" rx="16" fill="#111827" stroke="#273449" strokeWidth="1.5" />
+        <rect x="40" y="86" width="820" height="228" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
         <SvgFormula x="56" y="92" width="240" height="26" tex={`f(x) = ${active.a}^{\\,x} \\bmod ${active.N}`} fontSize={16} weight={700} align="start" />
 
         {/* period brackets — the first two repeats, once the sweep has landed */}
@@ -224,16 +224,16 @@ export default function ShorsHero() {
             <g key={rep} opacity={showPeriod ? 1 : 0} style={{ transition: 'opacity 0.45s ease' }}>
               <rect x={x0} y={126} width={w} height={168} rx="10"
                 fill={rep === 0 ? 'rgba(236,72,153,0.10)' : 'rgba(236,72,153,0.05)'}
-                stroke="#EC4899" strokeWidth={rep === 0 ? 1.8 : 1} strokeDasharray={rep === 0 ? '' : '4 4'} />
+                stroke="#CE8C79" strokeWidth={rep === 0 ? 1.8 : 1} strokeDasharray={rep === 0 ? '' : '4 4'} />
             </g>
           )
         })}
 
-        <line x1="60" y1={BASE_Y} x2="850" y2={BASE_Y} stroke="#273449" strokeWidth="1.4" />
+        <line x1="60" y1={BASE_Y} x2="850" y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.4" />
 
         {/* sweep cursor */}
         <g ref={cursorRef} opacity="0">
-          <rect x={COL_X(0) - 6} y="122" width="2" height="168" fill="#67E8F9" />
+          <rect x={COL_X(0) - 6} y="122" width="2" height="168" fill="#CFDAE3" />
         </g>
 
         {seq.map((v, k) => {
@@ -242,8 +242,8 @@ export default function ShorsHero() {
           return (
             <g key={k} ref={(el) => { colRefs.current[k] = el }} opacity="0">
               <rect x={COL_X(k) - 12} y={BASE_Y - h} width="24" height={h} rx="4"
-                fill={inFirst ? '#EC4899' : '#0E7490'} style={{ transition: 'fill 0.35s ease' }} />
-              <text x={COL_X(k)} y={BASE_Y - h - 7} textAnchor="middle" fill={inFirst ? '#F472B6' : '#67E8F9'}
+                fill={inFirst ? '#CE8C79' : '#0E7490'} style={{ transition: 'fill 0.35s ease' }} />
+              <text x={COL_X(k)} y={BASE_Y - h - 7} textAnchor="middle" fill={inFirst ? '#E4B5A4' : '#CFDAE3'}
                 fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700" style={{ transition: 'fill 0.35s ease' }}>{v}</text>
               <text x={COL_X(k)} y={BASE_Y + 17} textAnchor="middle" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">{k}</text>
             </g>
@@ -251,38 +251,38 @@ export default function ShorsHero() {
         })}
 
         {/* ── QFT readout ── */}
-        <rect x="40" y="330" width="400" height="104" rx="14" fill="#111827" stroke={showReadout ? '#06B6D4' : '#273449'} strokeWidth={showReadout ? 2 : 1.5} style={{ transition: 'stroke 0.35s ease' }} />
-        <text x="58" y="350" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">WHAT THE QUANTUM STEP READS OUT</text>
-        <line x1="58" y1="410" x2="422" y2="410" stroke="#273449" strokeWidth="1.2" />
+        <rect x="40" y="330" width="400" height="104" rx="14" fill="#17171A" stroke={showReadout ? '#8FA6B8' : '#2A2A31'} strokeWidth={showReadout ? 2 : 1.5} style={{ transition: 'stroke 0.35s ease' }} />
+        <text x="58" y="350" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">WHAT THE QUANTUM STEP READS OUT</text>
+        <line x1="58" y1="410" x2="422" y2="410" stroke="#2A2A31" strokeWidth="1.2" />
         {peaks.map((p, j) => {
           const x = 58 + (p / Q) * 364
           return (
             <g key={j} opacity={showReadout ? 1 : 0} style={{ transition: `opacity 0.4s ease ${j * 60}ms` }}>
               <rect x={x - (exact ? 3 : 6)} y="362" width={exact ? 6 : 12} height="48" rx="3"
-                fill={exact ? '#22D3EE' : 'rgba(34,211,238,0.55)'} />
+                fill={exact ? '#B4C6D4' : 'rgba(34,211,238,0.55)'} />
             </g>
           )
         })}
-        <text x="240" y="428" textAnchor="middle" fill={showReadout ? '#94A3B8' : '#334155'} fontFamily="JetBrains Mono, monospace" fontSize="11" style={{ transition: 'fill 0.35s ease' }}>
+        <text x="240" y="428" textAnchor="middle" fill={showReadout ? '#A8A49C' : '#3A3A40'} fontFamily="JetBrains Mono, monospace" fontSize="11" style={{ transition: 'fill 0.35s ease' }}>
           {showReadout ? (exact ? `repeats every ${r} — peaks land ${Q / r} apart, sharp` : `repeats every ${r} — 16 doesn’t split into ${r}, so they blur`) : ' '}
         </text>
 
         {/* ── classical post-processing ── */}
-        <rect x="460" y="330" width="400" height="104" rx="14" fill="#111827" stroke={showFactors ? '#EC4899' : '#273449'} strokeWidth={showFactors ? 2 : 1.5} style={{ transition: 'stroke 0.35s ease' }} />
-        <text x="478" y="350" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">ORDINARY MATHS FINISHES THE JOB</text>
+        <rect x="460" y="330" width="400" height="104" rx="14" fill="#17171A" stroke={showFactors ? '#CE8C79' : '#2A2A31'} strokeWidth={showFactors ? 2 : 1.5} style={{ transition: 'stroke 0.35s ease' }} />
+        <text x="478" y="350" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">ORDINARY MATHS FINISHES THE JOB</text>
         {showFactors ? (
           <>
             <SvgFormula key={`half-${step}`} x="470" y="356" width="380" height="24"
-              tex={`${active.a}^{${r}/2} \\bmod ${active.N} = ${half}`} color="#94A3B8" fontSize={14} />
+              tex={`${active.a}^{${r}/2} \\bmod ${active.N} = ${half}`} color="#A8A49C" fontSize={14} />
             <SvgFormula key={`fac-${step}`} x="470" y="382" width="380" height="28"
               tex={`\\gcd(${half - 1}, ${active.N}) = ${f1} \\quad \\gcd(${half + 1}, ${active.N}) = ${f2}`}
-              color="#F472B6" fontSize={15} weight={700} />
-            <text x="660" y="426" textAnchor="middle" fill="#67E8F9" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">
+              color="#E4B5A4" fontSize={15} weight={700} />
+            <text x="660" y="426" textAnchor="middle" fill="#CFDAE3" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">
               {active.N} = {f1} × {f2} ✓
             </text>
           </>
         ) : (
-          <text x="660" y="392" textAnchor="middle" fill="#334155" fontFamily="JetBrains Mono, monospace" fontSize="13">waiting for the repeat…</text>
+          <text x="660" y="392" textAnchor="middle" fill="#3A3A40" fontFamily="JetBrains Mono, monospace" fontSize="13">waiting for the repeat…</text>
         )}
       </svg>
 

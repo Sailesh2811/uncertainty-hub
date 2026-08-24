@@ -1,12 +1,18 @@
-import { useEffect, useState, useCallback, startTransition } from 'react'
+import { useEffect, useState, useCallback, useRef, startTransition } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Header from './Header'
 import { TABS } from '../lib/nav.js'
+import { pingActivity } from '../lib/activity.js'
 import { getUser, signOut, checkSession, onAuthChange } from '../lib/auth.js'
 import { AmbientMotifs } from './QuantumMotifs'
 
 const MOBILE_BREAKPOINT = 768
+
+// How far down the landing page the reader has to scroll before the top bar
+// slides in. Roughly one thumb-flick: far enough that the first screen stays
+// uncluttered, short enough that the bar is never hard to get back.
+const TOPBAR_REVEAL_AT = 120
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(
@@ -30,6 +36,15 @@ export default function Layout() {
   const location = useLocation()
   const navigate = useNavigate()
 
+  // Record the day for the dashboard calendar. Here rather than on the
+  // dashboard itself, because a streak should count days the user came to
+  // learn, not days they came to look at their streak. pingActivity() is
+  // idempotent and self-throttles to one request per UTC day.
+  const userId = user?.id
+  useEffect(() => {
+    if (userId) pingActivity()
+  }, [userId])
+
   // The lesson sidebar belongs to the learning surfaces only. Note that '/' is
   // the overview, not the lesson index — the index is at '/learn'. The single
   // note editor keeps the sidebar too, so it stays consistent with the rest of
@@ -42,6 +57,36 @@ export default function Layout() {
     location.pathname.startsWith('/notebook')
 
   const showSidebar = isLearningPage
+
+  // The landing page opens on a bare first screen: the top bar is floated out
+  // of the grid and hidden until the reader scrolls. Every other route keeps
+  // the bar docked in row 1 as before.
+  const isHome = location.pathname === '/'
+  const scrollRef = useRef(null)
+  const [scrolledPast, setScrolledPast] = useState(false)
+  // Off the landing page the bar is always docked and always visible; the
+  // scroll position only decides anything on '/'.
+  const topbarVisible = !isHome || scrolledPast
+
+  useEffect(() => {
+    if (!isHome) return undefined
+    const el = scrollRef.current
+    if (!el) return undefined
+
+    let frame = 0
+    const read = () => setScrolledPast(el.scrollTop > TOPBAR_REVEAL_AT)
+    const onScroll = () => {
+      if (frame) return
+      frame = requestAnimationFrame(() => { frame = 0; read() })
+    }
+
+    read()
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      el.removeEventListener('scroll', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [isHome])
 
   // Ambient quantum-motif backdrop on every page.
   const showAmbient = true
@@ -83,7 +128,7 @@ export default function Layout() {
   return (
     <div className="app-shell-frame">
       <div 
-        className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!showSidebar ? ' no-sidebar' : ''}`}
+        className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!showSidebar ? ' no-sidebar' : ''}${isHome ? ' has-floating-topbar' : ''}`}
         style={{ '--sidebar-width': '280px' }}
       >
         <Header
@@ -92,6 +137,8 @@ export default function Layout() {
           user={user}
           onSignInClick={() => navigate('/login')}
           onSignOut={handleSignOut}
+          isFloating={isHome}
+          isVisible={topbarVisible}
         />
 
         {/* Desktop sidebar — learning pages, but not the full-screen note editor */}
@@ -134,9 +181,16 @@ export default function Layout() {
           </>
         )}
 
+        {/* The sheet the whole application is printed on: a seamless crop of
+            the paper the product's artwork was made on, fixed to the viewport
+            so the texture stays put while the page scrolls over it, and
+            blended in soft-light so it grains both themes without tinting
+            either. Sits under the top bar, over everything else. */}
+        <div className="paper-grain" aria-hidden="true" />
+
         <section className="app-shell-content">
           {showAmbient && <AmbientMotifs />}
-          <main className="app-shell-content-scroll">
+          <main className="app-shell-content-scroll" ref={scrollRef}>
             <Outlet />
           </main>
         </section>

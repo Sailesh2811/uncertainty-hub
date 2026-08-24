@@ -146,20 +146,20 @@ export default function GroversHero() {
         aria-label="A four-outcome histogram showing Grover's algorithm: the marked state's phase flips invisibly, then diffusion amplifies it to 100% probability while the rest collapse to zero.">
         <defs>
           <linearGradient id="gr-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#gr-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Grover's Algorithm: One Iteration, Certain Answer</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">N = 4, one marked item: a phase flip you can't see, then amplification you can.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Grover's Algorithm: One Iteration, Certain Answer</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">N = 4, one marked item: a phase flip you can't see, then amplification you can.</text>
 
         {/* Search space (left) — the 4 candidates, marked item fixed throughout */}
-        <rect x="55" y="146" width="255" height="230" rx="18" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="182" y="174" textAnchor="middle" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">SEARCH SPACE</text>
+        <rect x="55" y="146" width="255" height="230" rx="18" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="182" y="174" textAnchor="middle" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">SEARCH SPACE</text>
 
         {BASIS.map((b, i) => {
           const marked = i === MARK
@@ -169,22 +169,22 @@ export default function GroversHero() {
           const y = 200 + row * 62
           return (
             <g key={`cand-${b}`}>
-              <rect x={x} y={y} width="100" height="46" rx="10" fill={marked ? '#2A1A28' : '#0B0F19'} stroke={marked ? '#EC4899' : '#273449'} strokeWidth={marked ? 2 : 1.2} />
-              <text x={x + 50} y={y + 29} textAnchor="middle" fill={marked ? '#F472B6' : '#94A3B8'} fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|{b}&#x27E9;{marked ? ' ' : ''}</text>
+              <rect x={x} y={y} width="100" height="46" rx="10" fill={marked ? '#2A1A28' : '#131316'} stroke={marked ? '#CE8C79' : '#2A2A31'} strokeWidth={marked ? 2 : 1.2} />
+              <text x={x + 50} y={y + 29} textAnchor="middle" fill={marked ? '#E4B5A4' : '#A8A49C'} fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|{b}&#x27E9;{marked ? ' ' : ''}</text>
             </g>
           )
         })}
-        <text x="182" y="340" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">1 of 4 marked by the oracle</text>
+        <text x="182" y="340" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">1 of 4 marked by the oracle</text>
 
         {/* Measurement outcome histogram (right) */}
-        <rect x="378" y="108" width="466" height="332" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="400" y="138" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">MEASUREMENT OUTCOME</text>
+        <rect x="378" y="108" width="466" height="332" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="400" y="138" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">MEASUREMENT OUTCOME</text>
 
         {/* mean line, drawn under the bars so it reads as a reference */}
         <line x1="407" y1={BASE_Y - 0.25 * MAXH} x2="815" y2={BASE_Y - 0.25 * MAXH} stroke="#475569" strokeWidth="1.2" strokeDasharray="4 5" opacity={step === 1 ? 0.9 : 0.35} style={{ transition: 'opacity 0.3s' }} />
-        <text x="815" y={BASE_Y - 0.25 * MAXH - 8} textAnchor="end" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="10">mean</text>
+        <text x="815" y={BASE_Y - 0.25 * MAXH - 8} textAnchor="end" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="10">mean</text>
 
-        <line x1="407" y1={BASE_Y} x2="815" y2={BASE_Y} stroke="#273449" strokeWidth="1.5" />
+        <line x1="407" y1={BASE_Y} x2="815" y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.5" />
 
         {BASIS.map((b, i) => {
           const marked = i === MARK
@@ -194,21 +194,21 @@ export default function GroversHero() {
               {/* phase-flip badge: a thin bar dipping below the baseline, since a
                   sign flip has no height of its own to show */}
               {showFlip && (
-                <rect x={COLS[i] - BAR_HW} y={BASE_Y} width={BAR_HW * 2} height="10" rx="3" fill="#F472B6" opacity="0.9" />
+                <rect x={COLS[i] - BAR_HW} y={BASE_Y} width={BAR_HW * 2} height="10" rx="3" fill="#E4B5A4" opacity="0.9" />
               )}
               <rect ref={(el) => { barRefs.current[i] = el }} x={COLS[i] - BAR_HW} y={BASE_Y} width={BAR_HW * 2} height="0" rx="7"
-                fill={marked ? '#EC4899' : '#06B6D4'} />
+                fill={marked ? '#CE8C79' : '#8FA6B8'} />
               <text ref={(el) => { pctRefs.current[i] = el }} x={COLS[i]} y={BASE_Y - MAXH - 12} textAnchor="middle"
-                fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">25%</text>
+                fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">25%</text>
               {showFlip && (
-                <text x={COLS[i]} y={BASE_Y - MAXH + 6} textAnchor="middle" fill="#F472B6" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">phase &#x2212;</text>
+                <text x={COLS[i]} y={BASE_Y - MAXH + 6} textAnchor="middle" fill="#E4B5A4" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">phase &#x2212;</text>
               )}
-              <text x={COLS[i]} y={BASE_Y + 24} textAnchor="middle" fill="#94A3B8" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">|{b}&#x27E9;{marked ? ' ★' : ''}</text>
+              <text x={COLS[i]} y={BASE_Y + 24} textAnchor="middle" fill="#A8A49C" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="700">|{b}&#x27E9;{marked ? ' ★' : ''}</text>
             </g>
           )
         })}
 
-        <text x="611" y={BASE_Y + 48} textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">target |11&#x27E9;, marked by the oracle</text>
+        <text x="611" y={BASE_Y + 48} textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">target |11&#x27E9;, marked by the oracle</text>
       </svg>
 
       <div className="qhero-slideshow">

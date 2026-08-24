@@ -318,7 +318,7 @@ function ModExpChart({ seq, N, a, r, coprime }) {
         )}
         {seq.map((v, x) => (
           <g key={x}>
-            <rect x={pad + x * bw + 1} y={yOf(v)} width={Math.max(1, bw - 2)} height={H - pad - yOf(v)} fill={x % Math.max(1, r) === 0 && r ? '#6366f1' : 'rgba(148,163,184,0.6)'} />
+            <rect x={pad + x * bw + 1} y={yOf(v)} width={Math.max(1, bw - 2)} height={H - pad - yOf(v)} fill={x % Math.max(1, r) === 0 && r ? '#8A7A93' : 'rgba(148,163,184,0.6)'} />
           </g>
         ))}
         <line x1={pad} y1={H - pad} x2={W - 6} y2={H - pad} className="vqe-marker-line" />
@@ -362,8 +362,8 @@ function PhaseChart({ P, t, r, usable, shotY }) {
             />
             {shotY != null && (
               <g>
-                <line x1={xOf(shotY)} y1={pad - 6} x2={xOf(shotY)} y2={H - pad} stroke="#F472B6" strokeWidth="2" />
-                <circle cx={xOf(shotY)} cy={pad - 6} r={3.5} fill="#F472B6" />
+                <line x1={xOf(shotY)} y1={pad - 6} x2={xOf(shotY)} y2={H - pad} stroke="#E4B5A4" strokeWidth="2" />
+                <circle cx={xOf(shotY)} cy={pad - 6} r={3.5} fill="#E4B5A4" />
               </g>
             )}
           </>

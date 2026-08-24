@@ -165,49 +165,49 @@ export default function VQEHero() {
         aria-label="A ball rolling down an energy landscape as a variational quantum eigensolver repeatedly measures and optimizes its parameters toward the ground-state energy.">
         <defs>
           <linearGradient id="vqe-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#vqe-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">VQE: A Hybrid Loop Walking Downhill</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Measure ⟨H⟩, let a classical optimizer move θ, repeat — the energy only ever trends down.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">VQE: A Hybrid Loop Walking Downhill</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Measure ⟨H⟩, let a classical optimizer move θ, repeat — the energy only ever trends down.</text>
 
         {/* Energy landscape (left) */}
-        <text x="210" y="112" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">ENERGY LANDSCAPE E(&#x3B8;)</text>
-        <rect x="60" y="126" width="300" height="230" rx="16" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <polyline points={CURVE_POINTS} fill="none" stroke="#06B6D4" strokeWidth="2.5" strokeLinecap="round" />
+        <text x="210" y="112" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">ENERGY LANDSCAPE E(&#x3B8;)</text>
+        <rect x="60" y="126" width="300" height="230" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <polyline points={CURVE_POINTS} fill="none" stroke="#8FA6B8" strokeWidth="2.5" strokeLinecap="round" />
         <line x1={PLOT_X0} y1={screenY(E_MIN)} x2={PLOT_X1} y2={screenY(E_MIN)} stroke="#475569" strokeWidth="1" strokeDasharray="4 5" />
-        <text x={PLOT_X1 + 4} y={screenY(E_MIN) + 4} fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="10">E&#x2098;&#x1D62;&#x2099;</text>
+        <text x={PLOT_X1 + 4} y={screenY(E_MIN) + 4} fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="10">E&#x2098;&#x1D62;&#x2099;</text>
 
-        <line ref={trailRef} x1={screenX(0.86)} y1={screenY(energyOf(0.86))} x2={screenX(0.86)} y2={screenY(energyOf(0.86))} stroke="#EC4899" strokeWidth="2" opacity="0.5" />
-        <circle ref={ballRef} cx={screenX(0.86)} cy={screenY(energyOf(0.86))} r="9" fill="#EC4899" stroke="#111827" strokeWidth="2" />
+        <line ref={trailRef} x1={screenX(0.86)} y1={screenY(energyOf(0.86))} x2={screenX(0.86)} y2={screenY(energyOf(0.86))} stroke="#CE8C79" strokeWidth="2" opacity="0.5" />
+        <circle ref={ballRef} cx={screenX(0.86)} cy={screenY(energyOf(0.86))} r="9" fill="#CE8C79" stroke="#17171A" strokeWidth="2" />
 
-        <text ref={energyRef} x="210" y="392" textAnchor="middle" fill="#F472B6" fontFamily="JetBrains Mono, monospace" fontSize="16" fontWeight="700">E(θ) = 1.96</text>
+        <text ref={energyRef} x="210" y="392" textAnchor="middle" fill="#E4B5A4" fontFamily="JetBrains Mono, monospace" fontSize="16" fontWeight="700">E(θ) = 1.96</text>
         <text x="210" y="414" textAnchor="middle" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">
           {step === 1 ? `iteration ${iteration} of ${HOPS.length}` : active.key === 'converged' ? 'converged' : ' '}
         </text>
 
         {/* Hybrid loop (right) */}
-        <rect x="400" y="126" width="440" height="230" rx="16" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="620" y="156" textAnchor="middle" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">THE HYBRID LOOP</text>
+        <rect x="400" y="126" width="440" height="230" rx="16" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="620" y="156" textAnchor="middle" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">THE HYBRID LOOP</text>
         <SvgFormula x="420" y="168" width="400" height="30" tex="E(\theta) = \langle\psi(\theta)|H|\psi(\theta)\rangle" fontSize={16} weight={700} />
 
         <g fontFamily="Outfit, sans-serif" fontSize="13" fontWeight="700">
-          <rect x="420" y="220" width="180" height="34" rx="8" fill={step === 0 ? '#0E3A44' : '#0B0F19'} stroke={step === 0 ? '#06B6D4' : '#273449'} strokeWidth="1.5" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
-          <text x="510" y="242" textAnchor="middle" fill={step === 0 ? '#67E8F9' : '#64748B'}>1. ansatz |ψ(θ)⟩</text>
+          <rect x="420" y="220" width="180" height="34" rx="8" fill={step === 0 ? '#0E3A44' : '#131316'} stroke={step === 0 ? '#8FA6B8' : '#2A2A31'} strokeWidth="1.5" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
+          <text x="510" y="242" textAnchor="middle" fill={step === 0 ? '#CFDAE3' : '#6B655C'}>1. ansatz |ψ(θ)⟩</text>
 
-          <rect x="420" y="264" width="180" height="34" rx="8" fill={step === 1 ? '#0E3A44' : '#0B0F19'} stroke={step === 1 ? '#06B6D4' : '#273449'} strokeWidth="1.5" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
-          <text x="510" y="286" textAnchor="middle" fill={step === 1 ? '#67E8F9' : '#64748B'}>2. measure ⟨H⟩</text>
+          <rect x="420" y="264" width="180" height="34" rx="8" fill={step === 1 ? '#0E3A44' : '#131316'} stroke={step === 1 ? '#8FA6B8' : '#2A2A31'} strokeWidth="1.5" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
+          <text x="510" y="286" textAnchor="middle" fill={step === 1 ? '#CFDAE3' : '#6B655C'}>2. measure ⟨H⟩</text>
 
-          <rect x="640" y="220" width="180" height="34" rx="8" fill={step === 1 ? '#2A1A28' : '#0B0F19'} stroke={step === 1 ? '#EC4899' : '#273449'} strokeWidth="1.5" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
-          <text x="730" y="242" textAnchor="middle" fill={step === 1 ? '#F472B6' : '#64748B'}>3. classical optimizer</text>
+          <rect x="640" y="220" width="180" height="34" rx="8" fill={step === 1 ? '#2A1A28' : '#131316'} stroke={step === 1 ? '#CE8C79' : '#2A2A31'} strokeWidth="1.5" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
+          <text x="730" y="242" textAnchor="middle" fill={step === 1 ? '#E4B5A4' : '#6B655C'}>3. classical optimizer</text>
 
-          <rect x="640" y="264" width="180" height="34" rx="8" fill={step === 1 || step === 2 ? '#2A1A28' : '#0B0F19'} stroke={step === 1 || step === 2 ? '#EC4899' : '#273449'} strokeWidth="1.5" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
-          <text x="730" y="286" textAnchor="middle" fill={step === 1 || step === 2 ? '#F472B6' : '#64748B'}>4. update θ &#x2192; back to 1</text>
+          <rect x="640" y="264" width="180" height="34" rx="8" fill={step === 1 || step === 2 ? '#2A1A28' : '#131316'} stroke={step === 1 || step === 2 ? '#CE8C79' : '#2A2A31'} strokeWidth="1.5" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
+          <text x="730" y="286" textAnchor="middle" fill={step === 1 || step === 2 ? '#E4B5A4' : '#6B655C'}>4. update θ &#x2192; back to 1</text>
         </g>
 
         <text x="620" y="336" textAnchor="middle" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">the loop only stops once E(θ) stops improving</text>

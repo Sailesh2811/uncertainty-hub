@@ -223,81 +223,81 @@ export default function MeasurementHero() {
         aria-label="Animated Bloch sphere: a qubit in superposition collapsing on measurement, with empirical outcome frequencies converging on the Born-rule probabilities.">
         <defs>
           <linearGradient id="ms-bg" x1="0" y1="0" x2="900" y2="500" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
           <radialGradient id="ms-sphere" cx="38%" cy="32%" r="72%">
-            <stop offset="0%" stopColor="#67E8F9" />
-            <stop offset="60%" stopColor="#06B6D4" />
+            <stop offset="0%" stopColor="#CFDAE3" />
+            <stop offset="60%" stopColor="#8FA6B8" />
             <stop offset="100%" stopColor="#164E63" />
           </radialGradient>
           <marker id="ms-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0,0 L10,5 L0,10Z" fill="#EC4899" />
+            <path d="M0,0 L10,5 L0,10Z" fill="#CE8C79" />
           </marker>
         </defs>
 
         <rect width="900" height="500" rx="24" fill="url(#ms-bg)" />
-        <rect width="900" height="500" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="500" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Measurement: Reading a Qubit Collapses It</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Amplitudes set the odds — measuring forces one outcome and destroys the rest.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Measurement: Reading a Qubit Collapses It</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Amplitudes set the odds — measuring forces one outcome and destroys the rest.</text>
 
         {/* Bloch sphere */}
         <g transform={`translate(${CX}, ${CY})`}>
-          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#ms-sphere)" fillOpacity="0.5" stroke="#0891B2" strokeWidth="1.5" />
+          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#ms-sphere)" fillOpacity="0.5" stroke="#6E8698" strokeWidth="1.5" />
           <ellipse cx="0" cy="0" rx={R} ry={R * EQ} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.45" />
           <ellipse cx="0" cy="0" rx={R * EQ} ry={R} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.3" />
           <line x1="0" y1={-R} x2="0" y2={R} stroke="#164E63" strokeWidth="1.3" opacity="0.5" />
-          <circle cx="0" cy="0" r="4.5" fill="#E2E8F0" opacity="0.8" />
-          <text x="0" y={-(R + 18)} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|0&#x27E9;</text>
-          <text x="0" y={R + 32} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|1&#x27E9;</text>
+          <circle cx="0" cy="0" r="4.5" fill="#D6D4CE" opacity="0.8" />
+          <text x="0" y={-(R + 18)} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|0&#x27E9;</text>
+          <text x="0" y={R + 32} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|1&#x27E9;</text>
         </g>
 
         {/* measurement burst ring (driven by q.ring) */}
-        <circle ref={ringRef} cx={CX} cy={CY - R} r="8" fill="none" stroke="#EC4899" strokeWidth="2.5" opacity="0" />
+        <circle ref={ringRef} cx={CX} cy={CY - R} r="8" fill="none" stroke="#CE8C79" strokeWidth="2.5" opacity="0" />
 
         {/* state vector (endpoint driven every frame) */}
-        <line ref={lineRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#DB2777" strokeWidth="3.5" strokeLinecap="round" />
-        <circle ref={tipRef} cx={CX} cy={CY - R} r="8" fill="#EC4899" stroke="#111827" strokeWidth="2" />
+        <line ref={lineRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#A85C46" strokeWidth="3.5" strokeLinecap="round" />
+        <circle ref={tipRef} cx={CX} cy={CY - R} r="8" fill="#CE8C79" stroke="#17171A" strokeWidth="2" />
 
         {/* connector: the sphere state feeds the panel on the right */}
-        <path d="M362 268 L432 268" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#ms-arrow)" opacity="0.75" />
+        <path d="M362 268 L432 268" stroke="#CE8C79" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#ms-arrow)" opacity="0.75" />
 
         {/* Panel */}
-        <rect x="450" y="112" width="390" height="352" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="470" y="142" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">MEASURING</text>
+        <rect x="450" y="112" width="390" height="352" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="470" y="142" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">MEASURING</text>
         <SvgFormula x="450" y="152" width="390" height="40" tex="|\psi\rangle = \alpha\,|0\rangle + \beta\,|1\rangle" fontSize={20} weight={700} />
 
         {/* — predicted (Born) probabilities — */}
-        <text x="470" y="210" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">PREDICTED</text>
-        <SvgFormula x="548" y="199" width="282" height="20" tex="P(x) = |\text{amplitude}|^2" fontSize={13} color="#94A3B8" weight={600} align="end" />
+        <text x="470" y="210" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">PREDICTED</text>
+        <SvgFormula x="548" y="199" width="282" height="20" tex="P(x) = |\text{amplitude}|^2" fontSize={13} color="#A8A49C" weight={600} align="end" />
 
-        <text x={BAR_X} y="234" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="600">P(0)</text>
-        <rect x={BAR_X} y="240" width={BAR_W} height="13" rx="6.5" fill="#273449" />
-        <rect ref={fill0Ref} x={BAR_X} y="240" width={BAR_W} height="13" rx="6.5" fill="#06B6D4" />
-        <text ref={pct0Ref} x="828" y="251" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">70%</text>
+        <text x={BAR_X} y="234" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="600">P(0)</text>
+        <rect x={BAR_X} y="240" width={BAR_W} height="13" rx="6.5" fill="#2A2A31" />
+        <rect ref={fill0Ref} x={BAR_X} y="240" width={BAR_W} height="13" rx="6.5" fill="#8FA6B8" />
+        <text ref={pct0Ref} x="828" y="251" textAnchor="end" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">70%</text>
 
-        <text x={BAR_X} y="272" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="600">P(1)</text>
-        <rect x={BAR_X} y="278" width={BAR_W} height="13" rx="6.5" fill="#273449" />
-        <rect ref={fill1Ref} x={BAR_X} y="278" width="0" height="13" rx="6.5" fill="#EC4899" />
-        <text ref={pct1Ref} x="828" y="289" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">30%</text>
+        <text x={BAR_X} y="272" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="600">P(1)</text>
+        <rect x={BAR_X} y="278" width={BAR_W} height="13" rx="6.5" fill="#2A2A31" />
+        <rect ref={fill1Ref} x={BAR_X} y="278" width="0" height="13" rx="6.5" fill="#CE8C79" />
+        <text ref={pct1Ref} x="828" y="289" textAnchor="end" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">30%</text>
 
-        <line x1="470" y1="308" x2="828" y2="308" stroke="#273449" strokeWidth="1" />
+        <line x1="470" y1="308" x2="828" y2="308" stroke="#2A2A31" strokeWidth="1" />
 
         {/* — observed (empirical) frequencies — */}
-        <text x="470" y="330" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">OBSERVED · {total} shot{total === 1 ? '' : 's'}</text>
+        <text x="470" y="330" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">OBSERVED · {total} shot{total === 1 ? '' : 's'}</text>
 
-        <text x={EBAR_X} y="354" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="600">measured 0</text>
-        <rect x={EBAR_X} y="360" width={EBAR_W} height="16" rx="8" fill="#273449" />
-        <rect x={EBAR_X} y="360" width={Math.max(0, f0 * EBAR_W)} height="16" rx="8" fill="#22D3EE" style={{ transition: 'width 0.14s linear' }} />
-        <text x="828" y="373" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">{counts.n0} · {Math.round(f0 * 100)}%</text>
+        <text x={EBAR_X} y="354" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="600">measured 0</text>
+        <rect x={EBAR_X} y="360" width={EBAR_W} height="16" rx="8" fill="#2A2A31" />
+        <rect x={EBAR_X} y="360" width={Math.max(0, f0 * EBAR_W)} height="16" rx="8" fill="#B4C6D4" style={{ transition: 'width 0.14s linear' }} />
+        <text x="828" y="373" textAnchor="end" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">{counts.n0} · {Math.round(f0 * 100)}%</text>
 
-        <text x={EBAR_X} y="398" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="600">measured 1</text>
-        <rect x={EBAR_X} y="404" width={EBAR_W} height="16" rx="8" fill="#273449" />
-        <rect x={EBAR_X} y="404" width={Math.max(0, f1 * EBAR_W)} height="16" rx="8" fill="#F472B6" style={{ transition: 'width 0.14s linear' }} />
-        <text x="828" y="417" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">{counts.n1} · {Math.round(f1 * 100)}%</text>
+        <text x={EBAR_X} y="398" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="600">measured 1</text>
+        <rect x={EBAR_X} y="404" width={EBAR_W} height="16" rx="8" fill="#2A2A31" />
+        <rect x={EBAR_X} y="404" width={Math.max(0, f1 * EBAR_W)} height="16" rx="8" fill="#E4B5A4" style={{ transition: 'width 0.14s linear' }} />
+        <text x="828" y="417" textAnchor="end" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">{counts.n1} · {Math.round(f1 * 100)}%</text>
 
-        <text x="645" y="448" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">More shots → observed frequencies approach the predicted odds.</text>
+        <text x="645" y="448" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">More shots → observed frequencies approach the predicted odds.</text>
       </svg>
 
       {/* narration slideshow — one beat at a time, in sync with the animation */}

@@ -177,23 +177,23 @@ export default function SurfaceCodeHero() {
         aria-label="A five by five lattice of data qubits with checkerboarded stabilizer plaquettes, showing how a single bit flip fires two detectors, a chain of flips fires only at its endpoints, and a chain spanning the lattice fires nothing at all.">
         <defs>
           <linearGradient id="sc-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#sc-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Surface Codes — The Checks Only See the Ends</text>
-        <text x="450" y="66" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">That is the code’s greatest strength — and, at the last step, exactly how it fails.</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Surface Codes — The Checks Only See the Ends</text>
+        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">That is the code’s greatest strength — and, at the last step, exactly how it fails.</text>
 
         {/* ── the lattice ── */}
-        <rect x="316" y="80" width="284" height="284" rx="16" fill="#111827" stroke="#273449" strokeWidth="1.5" />
+        <rect x="316" y="80" width="284" height="284" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
 
         {/* boundaries the logical operator has to connect */}
-        <line x1={dx(0) - 22} y1={dy(0) - 20} x2={dx(0) - 22} y2={dy(D - 1) + 20} stroke={showVerdict && litCount === 0 && active.errors.length ? '#EC4899' : '#334155'} strokeWidth="3" strokeDasharray="3 5" style={{ transition: 'stroke 0.4s ease' }} />
-        <line x1={dx(D - 1) + 22} y1={dy(0) - 20} x2={dx(D - 1) + 22} y2={dy(D - 1) + 20} stroke={showVerdict && litCount === 0 && active.errors.length ? '#EC4899' : '#334155'} strokeWidth="3" strokeDasharray="3 5" style={{ transition: 'stroke 0.4s ease' }} />
+        <line x1={dx(0) - 22} y1={dy(0) - 20} x2={dx(0) - 22} y2={dy(D - 1) + 20} stroke={showVerdict && litCount === 0 && active.errors.length ? '#CE8C79' : '#3A3A40'} strokeWidth="3" strokeDasharray="3 5" style={{ transition: 'stroke 0.4s ease' }} />
+        <line x1={dx(D - 1) + 22} y1={dy(0) - 20} x2={dx(D - 1) + 22} y2={dy(D - 1) + 20} stroke={showVerdict && litCount === 0 && active.errors.length ? '#CE8C79' : '#3A3A40'} strokeWidth="3" strokeDasharray="3 5" style={{ transition: 'stroke 0.4s ease' }} />
 
         {/* plaquettes */}
         {PLAQUETTES.map((p, i) => {
@@ -203,12 +203,12 @@ export default function SurfaceCodeHero() {
             <g key={`${p.r}-${p.c}`}>
               <rect x={dx(p.c)} y={dy(p.r)} width={CELL} height={CELL}
                 fill={on ? 'rgba(236,72,153,0.22)' : isZ ? 'rgba(6,182,212,0.07)' : 'rgba(148,163,184,0.04)'}
-                stroke={on ? '#EC4899' : '#273449'} strokeWidth={on ? 2 : 1}
+                stroke={on ? '#CE8C79' : '#2A2A31'} strokeWidth={on ? 2 : 1}
                 style={{ transition: 'fill 0.35s ease, stroke 0.35s ease' }} />
               {on && (
                 <g ref={(el) => { detectorRefs.current[i] = el }}>
-                  <circle cx={dx(p.c) + CELL / 2} cy={dy(p.r) + CELL / 2} r="13" fill="#EC4899" opacity="0.85" />
-                  <text x={dx(p.c) + CELL / 2} y={dy(p.r) + CELL / 2 + 5} textAnchor="middle" fill="#0B0F19" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="800">−1</text>
+                  <circle cx={dx(p.c) + CELL / 2} cy={dy(p.r) + CELL / 2} r="13" fill="#CE8C79" opacity="0.85" />
+                  <text x={dx(p.c) + CELL / 2} y={dy(p.r) + CELL / 2 + 5} textAnchor="middle" fill="#131316" fontFamily="JetBrains Mono, monospace" fontSize="13" fontWeight="800">−1</text>
                 </g>
               )}
               {!on && (
@@ -223,7 +223,7 @@ export default function SurfaceCodeHero() {
         {showError && active.errors.length > 1 && (
           <polyline
             points={active.errors.map(([r, c]) => `${dx(c)},${dy(r)}`).join(' ')}
-            fill="none" stroke="#EC4899" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
+            fill="none" stroke="#CE8C79" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
         )}
 
         {/* data qubits */}
@@ -233,10 +233,10 @@ export default function SurfaceCodeHero() {
             return (
               <g key={`${r}-${c}`}>
                 <circle cx={dx(c)} cy={dy(r)} r={bad ? 12 : 8}
-                  fill={bad ? '#EC4899' : '#0E3A44'} stroke={bad ? '#F472B6' : '#06B6D4'} strokeWidth="2"
+                  fill={bad ? '#CE8C79' : '#0E3A44'} stroke={bad ? '#E4B5A4' : '#8FA6B8'} strokeWidth="2"
                   style={{ transition: 'fill 0.3s ease, stroke 0.3s ease, r 0.3s ease' }} />
                 {bad && (
-                  <text x={dx(c)} y={dy(r) + 5} textAnchor="middle" fill="#0B0F19" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="800">X</text>
+                  <text x={dx(c)} y={dy(r) + 5} textAnchor="middle" fill="#131316" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="800">X</text>
                 )}
               </g>
             )
@@ -244,37 +244,37 @@ export default function SurfaceCodeHero() {
         )}
 
         {/* ── left legend ── */}
-        <rect x="40" y="92" width="248" height="200" rx="16" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <text x="58" y="116" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE GRID</text>
-        <circle cx="70" cy="146" r="8" fill="#0E3A44" stroke="#06B6D4" strokeWidth="2" />
-        <text x="90" y="151" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12">a qubit — 25 of them</text>
-        <rect x="60" y="170" width="20" height="20" fill="rgba(6,182,212,0.07)" stroke="#273449" strokeWidth="1" />
-        <text x="90" y="185" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12">Z square — catches flips</text>
-        <rect x="60" y="204" width="20" height="20" fill="rgba(148,163,184,0.04)" stroke="#273449" strokeWidth="1" />
-        <text x="90" y="219" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12">X square — catches phase errors</text>
-        <circle cx="70" cy="248" r="9" fill="#EC4899" opacity="0.85" />
-        <text x="90" y="253" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12">an alarm — the square reads −1</text>
+        <rect x="40" y="92" width="248" height="200" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <text x="58" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE GRID</text>
+        <circle cx="70" cy="146" r="8" fill="#0E3A44" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="90" y="151" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">a qubit — 25 of them</text>
+        <rect x="60" y="170" width="20" height="20" fill="rgba(6,182,212,0.07)" stroke="#2A2A31" strokeWidth="1" />
+        <text x="90" y="185" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">Z square — catches flips</text>
+        <rect x="60" y="204" width="20" height="20" fill="rgba(148,163,184,0.04)" stroke="#2A2A31" strokeWidth="1" />
+        <text x="90" y="219" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">X square — catches phase errors</text>
+        <circle cx="70" cy="248" r="9" fill="#CE8C79" opacity="0.85" />
+        <text x="90" y="253" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">an alarm — the square reads −1</text>
         <text x="58" y="280" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">only flip errors are shown here</text>
 
         {/* ── right readout ── */}
-        <rect x="628" y="92" width="232" height="200" rx="16" fill="#111827" stroke={showSyndrome ? '#06B6D4' : '#273449'} strokeWidth={showSyndrome ? 2 : 1.5} style={{ transition: 'stroke 0.35s ease' }} />
-        <text x="646" y="116" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">WHAT THE CHECKS SEE</text>
+        <rect x="628" y="92" width="232" height="200" rx="16" fill="#17171A" stroke={showSyndrome ? '#8FA6B8' : '#2A2A31'} strokeWidth={showSyndrome ? 2 : 1.5} style={{ transition: 'stroke 0.35s ease' }} />
+        <text x="646" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">WHAT THE CHECKS SEE</text>
 
-        <text x="646" y="158" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="12">errors on the grid</text>
-        <text x="646" y="190" fill={showError && active.errors.length ? '#F472B6' : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800" style={{ transition: 'fill 0.3s ease' }}>
+        <text x="646" y="158" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12">errors on the grid</text>
+        <text x="646" y="190" fill={showError && active.errors.length ? '#E4B5A4' : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800" style={{ transition: 'fill 0.3s ease' }}>
           {showError ? active.errors.length : 0}
         </text>
 
-        <line x1="646" y1="210" x2="842" y2="210" stroke="#273449" strokeWidth="1" />
+        <line x1="646" y1="210" x2="842" y2="210" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="646" y="238" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="12">alarms raised</text>
-        <text x="646" y="270" fill={showSyndrome && litCount ? '#67E8F9' : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800" style={{ transition: 'fill 0.3s ease' }}>
+        <text x="646" y="238" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12">alarms raised</text>
+        <text x="646" y="270" fill={showSyndrome && litCount ? '#CFDAE3' : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800" style={{ transition: 'fill 0.3s ease' }}>
           {showSyndrome ? litCount : 0}
         </text>
 
         {/* ── verdict ── */}
         <text x="450" y="404" textAnchor="middle"
-          fill={showVerdict ? (litCount === 0 && active.errors.length ? '#F472B6' : '#67E8F9') : '#334155'}
+          fill={showVerdict ? (litCount === 0 && active.errors.length ? '#E4B5A4' : '#CFDAE3') : '#3A3A40'}
           fontFamily="JetBrains Mono, monospace" fontSize="16" fontWeight="700" style={{ transition: 'fill 0.35s ease' }}>
           {verdict}
         </text>

@@ -393,30 +393,41 @@ class StimSimulator:
     # UTILITY
     # -------------------------
     def _get_num_qubits(self, operations):
+        # Delegates so the route's input validation and the simulator can never
+        # disagree about how wide a circuit is. See circuit_width() below.
+        return circuit_width(operations)
 
-        max_q = 0
 
-        for op in operations:
+# Qubit-index keys an operation may carry. Kept next to the function that reads
+# them so a new multi-qubit gate shape gets added in one place.
+_QUBIT_KEYS = ("target", "control", "control1", "control2", "target1", "target2")
 
-            if "target" in op:
-                max_q = max(max_q, op["target"])
 
-            if "control" in op:
-                max_q = max(max_q, op["control"])
+def circuit_width(operations):
+    """How many qubits a circuit needs: one past the highest index it touches.
 
-            if "control1" in op:
-                max_q = max(max_q, op["control1"])
+    Non-integer indices are ignored rather than raising. The endpoint accepts
+    free-form operation dicts, so a string where an index belongs is a client
+    mistake; it should surface as a simulator error about an unknown gate, not
+    as a TypeError from inside the width calculation.
 
-            if "control2" in op:
-                max_q = max(max_q, op["control2"])
+    Starts at 0, so a circuit that names no qubit at all is one qubit wide.
+    That is what the simulator has always assumed; a width of 0 would make
+    QuantumCircuit(0) further down.
+    """
+    max_q = 0
 
-            if "target1" in op:
-                max_q = max(max_q, op["target1"])
+    for op in operations:
+        if not isinstance(op, dict):
+            continue
 
-            if "target2" in op:
-                max_q = max(max_q, op["target2"])
+        for key in _QUBIT_KEYS:
+            value = op.get(key)
+            if isinstance(value, int) and not isinstance(value, bool):
+                max_q = max(max_q, value)
 
-            if "targets" in op and op["targets"]:
-                max_q = max(max_q, *op["targets"])
+        for value in op.get("targets") or ():
+            if isinstance(value, int) and not isinstance(value, bool):
+                max_q = max(max_q, value)
 
-        return max_q + 1
+    return max_q + 1

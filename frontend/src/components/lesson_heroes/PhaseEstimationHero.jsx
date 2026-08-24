@@ -159,48 +159,48 @@ export default function PhaseEstimationHero() {
         aria-label="A fixed hidden phase dial next to an 8-outcome histogram over a 3-qubit counting register, which sharpens from flat to a single peak matching the hidden phase.">
         <defs>
           <linearGradient id="qpe-bg" x1="0" y1="0" x2="900" y2="520" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="520" rx="24" fill="url(#qpe-bg)" />
-        <rect width="900" height="520" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="520" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Phase Estimation: Reading a Hidden Angle</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">The state never changes; interference just reveals what was always encoded in it.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Phase Estimation: Reading a Hidden Angle</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">The state never changes; interference just reveals what was always encoded in it.</text>
 
         {/* Hidden phase dial (left) — fixed throughout */}
-        <text x="190" y="118" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">HIDDEN EIGENPHASE</text>
+        <text x="190" y="118" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">HIDDEN EIGENPHASE</text>
         <SvgFormula x="55" y="128" width="270" height="48" tex="U|u\rangle = e^{2\pi i\theta}|u\rangle" fontSize={15} weight={700} />
 
-        <circle cx={dialX} cy={dialY} r={dialR} fill="#0E3A44" fillOpacity="0.5" stroke="#0891B2" strokeWidth="1.5" />
-        <circle cx={dialX} cy={dialY} r="3.5" fill="#E2E8F0" opacity="0.8" />
-        <line x1={dialX} y1={dialY} x2={ax} y2={ay} stroke="#EC4899" strokeWidth="3" strokeLinecap="round" />
-        <circle cx={ax} cy={ay} r="7" fill="#F472B6" stroke="#111827" strokeWidth="2" />
+        <circle cx={dialX} cy={dialY} r={dialR} fill="#0E3A44" fillOpacity="0.5" stroke="#6E8698" strokeWidth="1.5" />
+        <circle cx={dialX} cy={dialY} r="3.5" fill="#D6D4CE" opacity="0.8" />
+        <line x1={dialX} y1={dialY} x2={ax} y2={ay} stroke="#CE8C79" strokeWidth="3" strokeLinecap="round" />
+        <circle cx={ax} cy={ay} r="7" fill="#E4B5A4" stroke="#17171A" strokeWidth="2" />
 
-        <text x="190" y="366" textAnchor="middle" fill={revealed ? '#F472B6' : '#334155'} fontFamily="JetBrains Mono, monospace" fontSize="24" fontWeight="800" style={{ transition: 'fill 0.3s' }}>
+        <text x="190" y="366" textAnchor="middle" fill={revealed ? '#E4B5A4' : '#3A3A40'} fontFamily="JetBrains Mono, monospace" fontSize="24" fontWeight="800" style={{ transition: 'fill 0.3s' }}>
           {revealed ? 'θ ≈ 0.101₂' : 'θ = ?'}
         </text>
         <text x="190" y="392" textAnchor="middle" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">{revealed ? '= 5/8, exactly on 3 bits' : 'unknown until measured'}</text>
 
         {/* Counting-register histogram (right) */}
-        <rect x="378" y="108" width="466" height="380" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="400" y="138" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">COUNTING REGISTER READOUT</text>
+        <rect x="378" y="108" width="466" height="380" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="400" y="138" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">COUNTING REGISTER READOUT</text>
 
-        <line x1="390" y1={BASE_Y} x2="832" y2={BASE_Y} stroke="#273449" strokeWidth="1.5" />
+        <line x1="390" y1={BASE_Y} x2="832" y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.5" />
 
         {Array.from({ length: N }, (_, k) => k).map((k) => (
           <g key={k}>
             <rect ref={(el) => { barRefs.current[k] = el }} x={COLS[k]} y={BASE_Y} width={BAR_W} height="0" rx="6"
-              fill={k === TRUE_K ? '#EC4899' : '#06B6D4'} opacity={k === TRUE_K ? 1 : 0.75} />
+              fill={k === TRUE_K ? '#CE8C79' : '#8FA6B8'} opacity={k === TRUE_K ? 1 : 0.75} />
             <text ref={(el) => { pctRefs.current[k] = el }} x={COLS[k] + BAR_W / 2} y={BASE_Y - MAXH - 12} textAnchor="middle"
-              fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">13%</text>
-            <text x={COLS[k] + BAR_W / 2} y={BASE_Y + 22} textAnchor="middle" fill="#94A3B8" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">{k.toString(2).padStart(3, '0')}</text>
+              fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">13%</text>
+            <text x={COLS[k] + BAR_W / 2} y={BASE_Y + 22} textAnchor="middle" fill="#A8A49C" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">{k.toString(2).padStart(3, '0')}</text>
           </g>
         ))}
 
-        <text x="611" y={BASE_Y + 48} textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">3-bit counting register, 8 possible readouts</text>
+        <text x="611" y={BASE_Y + 48} textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">3-bit counting register, 8 possible readouts</text>
       </svg>
 
       <div className="qhero-slideshow">

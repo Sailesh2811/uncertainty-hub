@@ -200,72 +200,72 @@ export default function SuperpositionHero() {
         aria-label="Animated Bloch sphere with amplitude and phase read-outs: a qubit driven into an equal superposition, given a phase, then interfered by a second Hadamard.">
         <defs>
           <linearGradient id="sp-bg" x1="0" y1="0" x2="900" y2="500" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
           <radialGradient id="sp-sphere" cx="38%" cy="32%" r="72%">
-            <stop offset="0%" stopColor="#67E8F9" />
-            <stop offset="60%" stopColor="#06B6D4" />
+            <stop offset="0%" stopColor="#CFDAE3" />
+            <stop offset="60%" stopColor="#8FA6B8" />
             <stop offset="100%" stopColor="#164E63" />
           </radialGradient>
           <marker id="sp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0,0 L10,5 L0,10Z" fill="#EC4899" />
+            <path d="M0,0 L10,5 L0,10Z" fill="#CE8C79" />
           </marker>
         </defs>
 
         <rect width="900" height="500" rx="24" fill="url(#sp-bg)" />
-        <rect width="900" height="500" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="500" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Superposition: Amplitudes and Hidden Phase</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">A qubit holds both answers at once — and the phase between them is what interferes.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Superposition: Amplitudes and Hidden Phase</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">A qubit holds both answers at once — and the phase between them is what interferes.</text>
 
         {/* Bloch sphere */}
         <g transform={`translate(${CX}, ${CY})`}>
-          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#sp-sphere)" fillOpacity="0.5" stroke="#0891B2" strokeWidth="1.5" />
+          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#sp-sphere)" fillOpacity="0.5" stroke="#6E8698" strokeWidth="1.5" />
           <ellipse cx="0" cy="0" rx={R} ry={R * EQ} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.45" />
           <ellipse cx="0" cy="0" rx={R * EQ} ry={R} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.3" />
           <line x1={-R} y1="0" x2={R} y2="0" stroke="#164E63" strokeWidth="1.1" opacity="0.4" />
           <line x1="0" y1={-R} x2="0" y2={R} stroke="#164E63" strokeWidth="1.3" opacity="0.5" />
-          <circle cx="0" cy="0" r="4.5" fill="#E2E8F0" opacity="0.8" />
-          <text x="0" y={-(R + 18)} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|0&#x27E9;</text>
-          <text x="0" y={R + 32} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|1&#x27E9;</text>
+          <circle cx="0" cy="0" r="4.5" fill="#D6D4CE" opacity="0.8" />
+          <text x="0" y={-(R + 18)} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|0&#x27E9;</text>
+          <text x="0" y={R + 32} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|1&#x27E9;</text>
           <text x={R + 14} y="5" textAnchor="middle" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">|+&#x27E9;</text>
           <text x={-(R + 14)} y="5" textAnchor="middle" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">|−&#x27E9;</text>
         </g>
 
         {/* state vector (endpoint driven every frame) */}
-        <line ref={lineRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#DB2777" strokeWidth="3.5" strokeLinecap="round" />
-        <circle ref={tipRef} cx={CX} cy={CY - R} r="8" fill="#EC4899" stroke="#111827" strokeWidth="2" />
+        <line ref={lineRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#A85C46" strokeWidth="3.5" strokeLinecap="round" />
+        <circle ref={tipRef} cx={CX} cy={CY - R} r="8" fill="#CE8C79" stroke="#17171A" strokeWidth="2" />
 
         {/* connector: the sphere state feeds the panel on the right */}
-        <path d="M352 282 L422 282" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#sp-arrow)" opacity="0.75" />
+        <path d="M352 282 L422 282" stroke="#CE8C79" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#sp-arrow)" opacity="0.75" />
 
         {/* Panel */}
-        <rect x="440" y="112" width="410" height="352" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="462" y="142" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">AMPLITUDE &amp; PHASE</text>
+        <rect x="440" y="112" width="410" height="352" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="462" y="142" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">AMPLITUDE &amp; PHASE</text>
         <SvgFormula x="440" y="160" width="410" height="38" tex="|\psi\rangle = \alpha\,|0\rangle + \beta\,|1\rangle" fontSize={19} weight={700} />
 
         {/* baseline for the amplitude columns */}
-        <line x1="480" y1={BASE_Y} x2="820" y2={BASE_Y} stroke="#273449" strokeWidth="1.5" />
+        <line x1="480" y1={BASE_Y} x2="820" y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.5" />
 
         {/* |0⟩ amplitude column */}
-        <rect ref={bar0Ref} x={COL0_X - BAR_HW} y={BASE_Y - MAXH} width={BAR_HW * 2} height={MAXH} rx="6" fill="#06B6D4" />
-        <text x={COL0_X} y={BASE_Y + 20} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">|0&#x27E9;</text>
+        <rect ref={bar0Ref} x={COL0_X - BAR_HW} y={BASE_Y - MAXH} width={BAR_HW * 2} height={MAXH} rx="6" fill="#8FA6B8" />
+        <text x={COL0_X} y={BASE_Y + 20} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">|0&#x27E9;</text>
         {/* |0⟩ phase dial (fixed at +) */}
-        <circle cx={COL0_X} cy={DIAL_Y} r={DIAL_R} fill="#0B1220" stroke="#334155" strokeWidth="1.5" />
-        <line x1={COL0_X} y1={DIAL_Y} x2={COL0_X + DIAL_R} y2={DIAL_Y} stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" />
-        <text x={COL0_X} y={DIAL_Y + 40} textAnchor="middle" fill="#94A3B8" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">P(0) <tspan ref={pct0Ref} fill="#E2E8F0">50%</tspan></text>
+        <circle cx={COL0_X} cy={DIAL_Y} r={DIAL_R} fill="#0B1220" stroke="#3A3A40" strokeWidth="1.5" />
+        <line x1={COL0_X} y1={DIAL_Y} x2={COL0_X + DIAL_R} y2={DIAL_Y} stroke="#B4C6D4" strokeWidth="2" strokeLinecap="round" />
+        <text x={COL0_X} y={DIAL_Y + 40} textAnchor="middle" fill="#A8A49C" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">P(0) <tspan ref={pct0Ref} fill="#D6D4CE">50%</tspan></text>
 
         {/* |1⟩ amplitude column */}
-        <rect ref={bar1Ref} x={COL1_X - BAR_HW} y={BASE_Y - MAXH} width={BAR_HW * 2} height={MAXH} rx="6" fill="#EC4899" />
-        <text x={COL1_X} y={BASE_Y + 20} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">|1&#x27E9;</text>
+        <rect ref={bar1Ref} x={COL1_X - BAR_HW} y={BASE_Y - MAXH} width={BAR_HW * 2} height={MAXH} rx="6" fill="#CE8C79" />
+        <text x={COL1_X} y={BASE_Y + 20} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">|1&#x27E9;</text>
         {/* |1⟩ phase dial (driven by q.phi) with a live sign chip */}
-        <circle cx={COL1_X} cy={DIAL_Y} r={DIAL_R} fill="#0B1220" stroke="#334155" strokeWidth="1.5" />
-        <line ref={needle1Ref} x1={COL1_X} y1={DIAL_Y} x2={COL1_X + DIAL_R} y2={DIAL_Y} stroke="#F472B6" strokeWidth="2" strokeLinecap="round" />
-        <text ref={sign1Ref} x={COL1_X - DIAL_R - 12} y={DIAL_Y + 5} textAnchor="middle" fill="#F472B6" fontFamily="JetBrains Mono, monospace" fontSize="16" fontWeight="800">+</text>
-        <text x={COL1_X} y={DIAL_Y + 40} textAnchor="middle" fill="#94A3B8" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">P(1) <tspan ref={pct1Ref} fill="#E2E8F0">50%</tspan></text>
+        <circle cx={COL1_X} cy={DIAL_Y} r={DIAL_R} fill="#0B1220" stroke="#3A3A40" strokeWidth="1.5" />
+        <line ref={needle1Ref} x1={COL1_X} y1={DIAL_Y} x2={COL1_X + DIAL_R} y2={DIAL_Y} stroke="#E4B5A4" strokeWidth="2" strokeLinecap="round" />
+        <text ref={sign1Ref} x={COL1_X - DIAL_R - 12} y={DIAL_Y + 5} textAnchor="middle" fill="#E4B5A4" fontFamily="JetBrains Mono, monospace" fontSize="16" fontWeight="800">+</text>
+        <text x={COL1_X} y={DIAL_Y + 40} textAnchor="middle" fill="#A8A49C" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">P(1) <tspan ref={pct1Ref} fill="#D6D4CE">50%</tspan></text>
 
-        <text x="645" y="150" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">bar height = |amplitude| · dial = phase</text>
+        <text x="645" y="150" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">bar height = |amplitude| · dial = phase</text>
       </svg>
 
       {/* narration slideshow — one beat at a time, in sync with the animation */}

@@ -127,52 +127,52 @@ export default function QuantumErrorCorrectionHero() {
         aria-label="Three physical qubits encoding one logical qubit, cycling through which one an X error hits and showing how two parity checks localize it.">
         <defs>
           <linearGradient id="qec-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#qec-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Error Correction: Localize Without Looking</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Two parity checks, three possible errors — each leaves a different fingerprint.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Error Correction: Localize Without Looking</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Two parity checks, three possible errors — each leaves a different fingerprint.</text>
 
-        <text x="450" y="112" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">LOGICAL QUBIT &#x2014; 3 PHYSICAL QUBITS</text>
+        <text x="450" y="112" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">LOGICAL QUBIT &#x2014; 3 PHYSICAL QUBITS</text>
 
         {/* three physical qubits */}
         {[0, 1, 2].map((i) => {
           const flipped = showError && target === i
           return (
             <g key={i}>
-              <circle cx={QX[i]} cy={QY} r={QR} fill={flipped ? '#2A1A28' : '#0E3A44'} stroke={flipped ? '#EC4899' : '#06B6D4'} strokeWidth="2.2" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
-              <text x={QX[i]} y={QY + 8} textAnchor="middle" fill={flipped ? '#F472B6' : '#E2E8F0'} fontFamily="JetBrains Mono, monospace" fontSize="22" fontWeight="800" style={{ transition: 'fill 0.3s' }}>
+              <circle cx={QX[i]} cy={QY} r={QR} fill={flipped ? '#2A1A28' : '#0E3A44'} stroke={flipped ? '#CE8C79' : '#8FA6B8'} strokeWidth="2.2" style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
+              <text x={QX[i]} y={QY + 8} textAnchor="middle" fill={flipped ? '#E4B5A4' : '#D6D4CE'} fontFamily="JetBrains Mono, monospace" fontSize="22" fontWeight="800" style={{ transition: 'fill 0.3s' }}>
                 {flipped ? '1' : '0'}
               </text>
-              <text x={QX[i]} y={QY + QR + 24} textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700">q{i}</text>
+              <text x={QX[i]} y={QY + QR + 24} textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700">q{i}</text>
             </g>
           )
         })}
 
         {/* the two stabilizer links */}
-        <line x1={QX[0] + QR} y1={QY} x2={QX[1] - QR} y2={QY} stroke={showSyndrome && s01 < 0 ? '#EC4899' : '#273449'} strokeWidth="2.5" style={{ transition: 'stroke 0.3s' }} />
-        <line x1={QX[1] + QR} y1={QY} x2={QX[2] - QR} y2={QY} stroke={showSyndrome && s12 < 0 ? '#EC4899' : '#273449'} strokeWidth="2.5" style={{ transition: 'stroke 0.3s' }} />
+        <line x1={QX[0] + QR} y1={QY} x2={QX[1] - QR} y2={QY} stroke={showSyndrome && s01 < 0 ? '#CE8C79' : '#2A2A31'} strokeWidth="2.5" style={{ transition: 'stroke 0.3s' }} />
+        <line x1={QX[1] + QR} y1={QY} x2={QX[2] - QR} y2={QY} stroke={showSyndrome && s12 < 0 ? '#CE8C79' : '#2A2A31'} strokeWidth="2.5" style={{ transition: 'stroke 0.3s' }} />
 
         {/* syndrome readout */}
-        <rect x="230" y="280" width="180" height="50" rx="10" fill="#111827" stroke={showSyndrome && s01 < 0 ? '#EC4899' : '#273449'} strokeWidth={showSyndrome && s01 < 0 ? 2 : 1.5} style={{ transition: 'stroke 0.3s' }} />
-        <text x="320" y="310" textAnchor="middle" fill={showSyndrome ? (s01 < 0 ? '#F472B6' : '#67E8F9') : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700" style={{ transition: 'fill 0.3s' }}>
+        <rect x="230" y="280" width="180" height="50" rx="10" fill="#17171A" stroke={showSyndrome && s01 < 0 ? '#CE8C79' : '#2A2A31'} strokeWidth={showSyndrome && s01 < 0 ? 2 : 1.5} style={{ transition: 'stroke 0.3s' }} />
+        <text x="320" y="310" textAnchor="middle" fill={showSyndrome ? (s01 < 0 ? '#E4B5A4' : '#CFDAE3') : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700" style={{ transition: 'fill 0.3s' }}>
           Z&#x2080;Z&#x2081; = {showSyndrome ? (s01 > 0 ? '+1' : '−1') : '?'}
         </text>
 
-        <rect x="490" y="280" width="180" height="50" rx="10" fill="#111827" stroke={showSyndrome && s12 < 0 ? '#EC4899' : '#273449'} strokeWidth={showSyndrome && s12 < 0 ? 2 : 1.5} style={{ transition: 'stroke 0.3s' }} />
-        <text x="580" y="310" textAnchor="middle" fill={showSyndrome ? (s12 < 0 ? '#F472B6' : '#67E8F9') : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700" style={{ transition: 'fill 0.3s' }}>
+        <rect x="490" y="280" width="180" height="50" rx="10" fill="#17171A" stroke={showSyndrome && s12 < 0 ? '#CE8C79' : '#2A2A31'} strokeWidth={showSyndrome && s12 < 0 ? 2 : 1.5} style={{ transition: 'stroke 0.3s' }} />
+        <text x="580" y="310" textAnchor="middle" fill={showSyndrome ? (s12 < 0 ? '#E4B5A4' : '#CFDAE3') : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700" style={{ transition: 'fill 0.3s' }}>
           Z&#x2081;Z&#x2082; = {showSyndrome ? (s12 > 0 ? '+1' : '−1') : '?'}
         </text>
 
-        <text x="450" y="356" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">syndrome measured on ancillas &#x2014; &#x3C8; itself is never touched</text>
+        <text x="450" y="356" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">syndrome measured on ancillas &#x2014; &#x3C8; itself is never touched</text>
 
         {/* verdict */}
-        <text x="450" y="400" textAnchor="middle" fill={corrected ? '#67E8F9' : '#334155'} fontFamily="JetBrains Mono, monospace" fontSize="17" fontWeight="700" style={{ transition: 'fill 0.3s' }}>
+        <text x="450" y="400" textAnchor="middle" fill={corrected ? '#CFDAE3' : '#3A3A40'} fontFamily="JetBrains Mono, monospace" fontSize="17" fontWeight="700" style={{ transition: 'fill 0.3s' }}>
           {corrected ? (target === null ? 'no correction needed' : `apply X to q${target} — corrected ✓`) : ' '}
         </text>
       </svg>

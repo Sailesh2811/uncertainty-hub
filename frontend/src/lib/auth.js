@@ -338,21 +338,47 @@ export async function getProfile() {
   if (!user) return null
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, email, full_name, bio, avatar_url, created_at')
+    .select('id, email, full_name, bio, interests, avatar_url, created_at')
     .eq('id', user.id)
     .maybeSingle()
   if (error) throw error
   return data
 }
 
+// profiles.interests is bounded by a CHECK constraint in migration 006. These
+// limits mirror it so the user gets a message from the form instead of a
+// Postgres constraint violation from three layers down.
+export const MAX_INTERESTS = 8
+export const MAX_INTEREST_LENGTH = 40
+
+/**
+ * Tidy a list of interests into what the column will accept: trimmed, no
+ * blanks, no case-insensitive duplicates, capped in length and in count.
+ */
+export function normalizeInterests(list) {
+  const seen = new Set()
+  const out = []
+  for (const raw of Array.isArray(list) ? list : []) {
+    const value = String(raw ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_INTEREST_LENGTH)
+    if (!value) continue
+    const key = value.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(value)
+    if (out.length >= MAX_INTERESTS) break
+  }
+  return out
+}
+
 /** Update the signed-in user's profile; keeps the auth metadata + cache in sync. */
-export async function updateProfile({ full_name, bio, avatar_url }) {
+export async function updateProfile({ full_name, bio, interests, avatar_url }) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not signed in')
 
   const patch = {}
   if (full_name !== undefined) patch.full_name = full_name
   if (bio !== undefined) patch.bio = bio
+  if (interests !== undefined) patch.interests = normalizeInterests(interests)
   if (avatar_url !== undefined) patch.avatar_url = avatar_url
 
   const { data, error } = await supabase

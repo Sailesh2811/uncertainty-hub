@@ -243,61 +243,61 @@ export default function QuantumWalksHero() {
         aria-label="The probability distribution of a Hadamard-coined quantum walk on a line, spreading into two ballistic lobes, drawn against the narrow bell curve of a classical random walk over the same number of steps.">
         <defs>
           <linearGradient id="qw-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#qw-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Walks — Spreading Out Much Faster</text>
-        <text x="450" y="66" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Same number of steps, same line — one walker spreads like t, the other only like √t.</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Walks — Spreading Out Much Faster</text>
+        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Same number of steps, same line — one walker spreads like t, the other only like √t.</text>
 
         {/* ── the step operator ── */}
-        <rect x="40" y="84" width="222" height="252" rx="16" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <text x="58" y="108" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">ONE STEP</text>
-        <SvgFormula x="50" y="116" width="202" height="34" tex="U = S\,(C \otimes I)" color="#E2E8F0" fontSize={17} weight={700} />
-        <text x="58" y="172" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12">1 · flip the coin with H</text>
+        <rect x="40" y="84" width="222" height="252" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <text x="58" y="108" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">ONE STEP</text>
+        <SvgFormula x="50" y="116" width="202" height="34" tex="U = S\,(C \otimes I)" color="#D6D4CE" fontSize={17} weight={700} />
+        <text x="58" y="172" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">1 · flip the coin with H</text>
         <SvgFormula x="50" y="180" width="202" height="42"
-          tex="H = \tfrac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}" color="#67E8F9" fontSize={14} />
-        <text x="58" y="244" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12">2 · move the way it says</text>
-        <SvgFormula x="50" y="250" width="202" height="30" tex="S|c,x\rangle = |c, x \pm 1\rangle" color="#67E8F9" fontSize={14} />
+          tex="H = \tfrac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}" color="#CFDAE3" fontSize={14} />
+        <text x="58" y="244" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">2 · move the way it says</text>
+        <SvgFormula x="50" y="250" width="202" height="30" tex="S|c,x\rangle = |c, x \pm 1\rangle" color="#CFDAE3" fontSize={14} />
         <text x="58" y="298" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">the coin is never looked at —</text>
         <text x="58" y="314" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">that is the whole difference</text>
 
         {/* ── the two distributions ── */}
-        <rect x={PLOT.x - 16} y={PLOT.y - 24} width={PLOT.w + 32} height={PLOT.h + 52} rx="16" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x={PLOT.x} y={PLOT.y - 4} fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">CHANCE OF BEING AT EACH POSITION</text>
+        <rect x={PLOT.x - 16} y={PLOT.y - 24} width={PLOT.w + 32} height={PLOT.h + 52} rx="16" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x={PLOT.x} y={PLOT.y - 4} fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">CHANCE OF BEING AT EACH POSITION</text>
 
-        <line x1={PLOT.x} y1={BASE_Y} x2={PLOT.x + PLOT.w} y2={BASE_Y} stroke="#273449" strokeWidth="1.4" />
+        <line x1={PLOT.x} y1={BASE_Y} x2={PLOT.x + PLOT.w} y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.4" />
         <line x1={p2x(0)} y1={PLOT.y} x2={p2x(0)} y2={BASE_Y} stroke="#1B2432" strokeWidth="1" strokeDasharray="4 5" />
         <text x={PLOT.x} y={BASE_Y + 18} fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">−{SPAN}</text>
         <text x={p2x(0)} y={BASE_Y + 18} textAnchor="middle" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">0</text>
         <text x={PLOT.x + PLOT.w} y={BASE_Y + 18} textAnchor="end" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">+{SPAN}</text>
 
-        <polyline ref={cRef} points="" fill="none" stroke="#64748B" strokeWidth="2" strokeLinejoin="round" />
-        <polyline ref={qRef} points="" fill="none" stroke="#22D3EE" strokeWidth="2.4" strokeLinejoin="round" />
+        <polyline ref={cRef} points="" fill="none" stroke="#6B655C" strokeWidth="2" strokeLinejoin="round" />
+        <polyline ref={qRef} points="" fill="none" stroke="#B4C6D4" strokeWidth="2.4" strokeLinejoin="round" />
 
         {/* legend */}
-        <line x1={PLOT.x + 250} y1={PLOT.y - 8} x2={PLOT.x + 274} y2={PLOT.y - 8} stroke="#22D3EE" strokeWidth="2.4" />
-        <text x={PLOT.x + 280} y={PLOT.y - 4} fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11">quantum walk</text>
-        <line x1={PLOT.x + 380} y1={PLOT.y - 8} x2={PLOT.x + 404} y2={PLOT.y - 8} stroke="#64748B" strokeWidth="2" />
-        <text x={PLOT.x + 410} y={PLOT.y - 4} fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11">classical random walk</text>
+        <line x1={PLOT.x + 250} y1={PLOT.y - 8} x2={PLOT.x + 274} y2={PLOT.y - 8} stroke="#B4C6D4" strokeWidth="2.4" />
+        <text x={PLOT.x + 280} y={PLOT.y - 4} fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11">quantum walk</text>
+        <line x1={PLOT.x + 380} y1={PLOT.y - 8} x2={PLOT.x + 404} y2={PLOT.y - 8} stroke="#6B655C" strokeWidth="2" />
+        <text x={PLOT.x + 410} y={PLOT.y - 4} fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11">classical random walk</text>
 
         {/* ── the scoreboard ── */}
-        <rect x="40" y="356" width="180" height="78" rx="14" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <text x="58" y="380" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">STEPS TAKEN</text>
-        <text ref={clockRef} x="58" y="420" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="28" fontWeight="800">0</text>
+        <rect x="40" y="356" width="180" height="78" rx="14" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <text x="58" y="380" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">STEPS TAKEN</text>
+        <text ref={clockRef} x="58" y="420" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="28" fontWeight="800">0</text>
 
-        <rect x="240" y="356" width="300" height="78" rx="14" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="258" y="380" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">QUANTUM SPREAD — GROWS LIKE t</text>
-        <text ref={sigQRef} x="258" y="420" fill="#67E8F9" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800">0.0</text>
+        <rect x="240" y="356" width="300" height="78" rx="14" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="258" y="380" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">QUANTUM SPREAD — GROWS LIKE t</text>
+        <text ref={sigQRef} x="258" y="420" fill="#CFDAE3" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800">0.0</text>
         <text x="330" y="420" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="13">sites from the start</text>
 
-        <rect x="560" y="356" width="300" height="78" rx="14" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <text x="578" y="380" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">CLASSICAL SPREAD — GROWS LIKE √t</text>
-        <text ref={sigCRef} x="578" y="420" fill="#94A3B8" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800">0.0</text>
+        <rect x="560" y="356" width="300" height="78" rx="14" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <text x="578" y="380" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">CLASSICAL SPREAD — GROWS LIKE √t</text>
+        <text ref={sigCRef} x="578" y="420" fill="#A8A49C" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800">0.0</text>
         <text x="650" y="420" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="13">sites from the start</text>
       </svg>
 

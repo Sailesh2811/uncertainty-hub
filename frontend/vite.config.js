@@ -40,6 +40,15 @@ const VENDOR_GROUPS = [
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  test: {
+    // Node by default: almost everything under test is pure logic, and jsdom
+    // costs ~an order of magnitude more per file to spin up. The handful of
+    // suites that touch localStorage or the DOM opt in with a
+    // `@vitest-environment jsdom` docblock at the top of the file.
+    environment: 'node',
+    include: ['src/**/*.test.{js,jsx}'],
+    restoreMocks: true,
+  },
   build: {
     rollupOptions: {
       output: {

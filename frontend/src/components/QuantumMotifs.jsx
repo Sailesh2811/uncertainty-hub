@@ -211,9 +211,9 @@ export function MotifIcon({ name }) {
 
 // teal / orange / violet, matching the drifting orbs
 const C = {
-  teal: '#06B6D4',
-  orange: '#EC4899',
-  violet: '#0891B2',
+  teal: '#8FA6B8',
+  orange: '#CE8C79',
+  violet: '#6E8698',
 }
 
 // Scattered layout down the full height of the page. Positions favour the

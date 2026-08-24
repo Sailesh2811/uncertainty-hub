@@ -153,58 +153,58 @@ export default function NoiseModelHero() {
         aria-label="A Bloch vector shrinking under four different noise channels, each pulling it in a distinct direction: bit-flip, phase-flip, depolarizing, and amplitude damping.">
         <defs>
           <linearGradient id="nm-bg" x1="0" y1="0" x2="900" y2="500" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
           <radialGradient id="nm-sphere" cx="38%" cy="32%" r="72%">
-            <stop offset="0%" stopColor="#67E8F9" />
-            <stop offset="60%" stopColor="#06B6D4" />
+            <stop offset="0%" stopColor="#CFDAE3" />
+            <stop offset="60%" stopColor="#8FA6B8" />
             <stop offset="100%" stopColor="#164E63" />
           </radialGradient>
         </defs>
 
         <rect width="900" height="500" rx="24" fill="url(#nm-bg)" />
-        <rect width="900" height="500" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="500" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Noise Models: Four Ways to Lose Purity</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Same starting state, four channels — watch which coordinates each one shrinks.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Noise Models: Four Ways to Lose Purity</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Same starting state, four channels — watch which coordinates each one shrinks.</text>
 
         {/* Bloch sphere */}
         <g transform={`translate(${CX}, ${CY})`}>
-          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#nm-sphere)" fillOpacity="0.42" stroke="#0891B2" strokeWidth="1.5" />
+          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#nm-sphere)" fillOpacity="0.42" stroke="#6E8698" strokeWidth="1.5" />
           <ellipse cx="0" cy="0" rx={R} ry={R * EQ} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.4" />
           <ellipse cx="0" cy="0" rx={R * EQ} ry={R} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.28" />
-          <circle cx="0" cy="0" r="4" fill="#E2E8F0" opacity="0.8" />
-          <text x="0" y={-(R + 16)} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">|0&#x27E9;</text>
-          <text x="0" y={R + 30} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">|1&#x27E9;</text>
+          <circle cx="0" cy="0" r="4" fill="#D6D4CE" opacity="0.8" />
+          <text x="0" y={-(R + 16)} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">|0&#x27E9;</text>
+          <text x="0" y={R + 30} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">|1&#x27E9;</text>
         </g>
 
         {/* ideal ghost vector, fixed for comparison */}
-        <line x1={CX} y1={CY} x2={ideal2D.x} y2={ideal2D.y} stroke="#64748B" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 5" opacity="0.6" />
-        <circle cx={ideal2D.x} cy={ideal2D.y} r="5" fill="none" stroke="#94A3B8" strokeWidth="2" opacity="0.7" />
+        <line x1={CX} y1={CY} x2={ideal2D.x} y2={ideal2D.y} stroke="#6B655C" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 5" opacity="0.6" />
+        <circle cx={ideal2D.x} cy={ideal2D.y} r="5" fill="none" stroke="#A8A49C" strokeWidth="2" opacity="0.7" />
 
         {/* live noisy vector */}
-        <line ref={lineRef} x1={CX} y1={CY} x2={ideal2D.x} y2={ideal2D.y} stroke="#EC4899" strokeWidth="3.5" strokeLinecap="round" />
-        <circle ref={tipRef} cx={ideal2D.x} cy={ideal2D.y} r="8" fill="#F472B6" stroke="#111827" strokeWidth="2" />
+        <line ref={lineRef} x1={CX} y1={CY} x2={ideal2D.x} y2={ideal2D.y} stroke="#CE8C79" strokeWidth="3.5" strokeLinecap="round" />
+        <circle ref={tipRef} cx={ideal2D.x} cy={ideal2D.y} r="8" fill="#E4B5A4" stroke="#17171A" strokeWidth="2" />
 
-        <text x={CX} y="428" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">dashed &#x2014; ideal (pure) &#x2003; solid &#x2014; after the channel</text>
+        <text x={CX} y="428" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">dashed &#x2014; ideal (pure) &#x2003; solid &#x2014; after the channel</text>
 
         {/* purity readout */}
-        <rect x="90" y="442" width="260" height="52" rx="12" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <text x="220" y="464" textAnchor="middle" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">PURITY Tr(&#x3C1;&#xB2;)</text>
-        <text ref={purityRef} x="220" y="485" textAnchor="middle" fill="#F472B6" fontFamily="JetBrains Mono, monospace" fontSize="16" fontWeight="700">1.00</text>
+        <rect x="90" y="442" width="260" height="52" rx="12" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <text x="220" y="464" textAnchor="middle" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">PURITY Tr(&#x3C1;&#xB2;)</text>
+        <text ref={purityRef} x="220" y="485" textAnchor="middle" fill="#E4B5A4" fontFamily="JetBrains Mono, monospace" fontSize="16" fontWeight="700">1.00</text>
 
         {/* Channel list (right) */}
-        <rect x="420" y="118" width="424" height="352" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="442" y="150" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">NOISE CHANNELS</text>
+        <rect x="420" y="118" width="424" height="352" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="442" y="150" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">NOISE CHANNELS</text>
 
         {CHANNELS.map((c, i) => {
           const on = i === step
           const y = 178 + i * 62
           return (
             <g key={c.key}>
-              <rect x="442" y={y} width="380" height="48" rx="10" fill={on ? '#2A1A28' : '#0B0F19'} stroke={on ? '#EC4899' : '#273449'} strokeWidth={on ? 2 : 1.2} style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
-              <text x="462" y={y + 30} fill={on ? '#F472B6' : '#94A3B8'} fontFamily="Outfit, sans-serif" fontSize="14" fontWeight="700" style={{ transition: 'fill 0.3s' }}>{c.label}</text>
+              <rect x="442" y={y} width="380" height="48" rx="10" fill={on ? '#2A1A28' : '#131316'} stroke={on ? '#CE8C79' : '#2A2A31'} strokeWidth={on ? 2 : 1.2} style={{ transition: 'fill 0.3s, stroke 0.3s' }} />
+              <text x="462" y={y + 30} fill={on ? '#E4B5A4' : '#A8A49C'} fontFamily="Outfit, sans-serif" fontSize="14" fontWeight="700" style={{ transition: 'fill 0.3s' }}>{c.label}</text>
             </g>
           )
         })}

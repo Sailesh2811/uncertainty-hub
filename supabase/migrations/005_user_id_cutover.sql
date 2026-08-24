@@ -34,6 +34,15 @@ begin
   end if;
 end $$;
 
+-- ── Drop the transitional policies first ────────────────────────────────────
+-- 004's policies read user_email, so Postgres refuses to drop that column
+-- while they exist ("cannot drop column ... because other objects depend on
+-- it"). They have to go before the columns, not after — the uid-only
+-- replacements are created at the foot of this file.
+drop policy if exists "Users manage their own lesson progress" on public.lesson_progress;
+drop policy if exists "Users manage their own quiz scores" on public.quiz_scores;
+drop policy if exists "Users manage their own saved code" on public.saved_code;
+
 -- ── lesson_progress ─────────────────────────────────────────────────────────
 alter table public.lesson_progress alter column user_id set not null;
 
