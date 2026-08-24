@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom'
 import { motion as Motion } from 'framer-motion'
 import { ArrowRight, ArrowDown } from 'lucide-react'
 import MathText from '../components/MathText.jsx'
+import SectionRail from '../components/SectionRail.jsx'
+import CoverScene from '../components/CoverScene.jsx'
 import { STAGES } from '../lib/cryostatStages'
 import './About.css'
 
@@ -14,7 +16,7 @@ import './About.css'
 // apparatus streams in behind. Same treatment as the hero figure on /learn.
 const Cryostat3D = lazy(() => import('../components/Cryostat3D'))
 const QubitPlayground = lazy(() => import('../components/QubitPlayground'))
-import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
+import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 import { TRACKS } from '../lib/lessons.js'
 
 /**
@@ -41,6 +43,19 @@ const RECORD = [
   { k: 'Method', v: 'Theory, math, live simulation, quizzes' },
   { k: 'Toolchain', v: 'Qiskit · Stim · PennyLane · Cirq' },
   { k: 'Assumes', v: 'Complex numbers and basic matrix algebra' },
+]
+
+// The left-gutter rail: one rule per figure, in reading order. Ids live on the
+// <section> elements below; the labels are the figure labels, shortened.
+const RAIL = [
+  { id: 'lab-cover', label: 'Cover' },
+  { id: 'lab-abstract', label: 'Abstract' },
+  { id: 'lab-cryostat', label: 'Apparatus' },
+  { id: 'lab-tools', label: 'Tools' },
+  { id: 'lab-demo', label: 'Demonstration' },
+  { id: 'lab-execution', label: 'Execution' },
+  { id: 'lab-curriculum', label: 'Curriculum' },
+  { id: 'lab-start', label: 'Start' },
 ]
 
 const TOTAL_LESSONS = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
@@ -230,8 +245,62 @@ export default function About() {
 
   return (
     <div className="about-lab">
+      <SectionRail items={RAIL} />
+
+      {/* ══ Cover: the title page. A drawn quantum sky, and over it the
+             name of the thing and enough prose to tell a first-time reader
+             what they will be doing here. ══ */}
+      <section className="lab-cover" id="lab-cover">
+        <CoverScene />
+
+        <Motion.div
+          className="lab-cover-copy"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <p className="lab-cover-eyebrow">
+            <span className="lab-eyebrow-dot" aria-hidden="true" />
+            {TAGLINE}
+          </p>
+          <h1 className="lab-cover-title">
+            A quantum computing course you can <em>run</em>.
+          </h1>
+          <p className="lab-cover-lede">
+            Every topic arrives as three things at once: the physics in plain language, the
+            mathematics written out rather than waved at, and a simulator you can pull apart in
+            the browser. Nothing here is a diagram of a result — the state vectors are computed
+            live while you watch.
+          </p>
+          <p className="lab-cover-lede lab-cover-lede--sub">
+            You start at what a qubit physically is and finish at error correction, fault
+            tolerance, and quantum machine learning — {TOTAL_LESSONS} lessons, 24 projects, and a
+            Python compiler that runs real Qiskit. Free to read, no account needed to begin.
+          </p>
+          <div className="lab-actions">
+            <Link to="/lesson/qubits_states" className="lab-btn">
+              Start the first lesson <ArrowRight size={16} />
+            </Link>
+            <Link to="/learn" className="lab-link">
+              See the syllabus <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <button
+            type="button"
+            className="lab-cover-cue"
+            onClick={() => {
+              document.getElementById('lab-abstract')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }}
+          >
+            <span>Scroll to begin</span>
+            <ArrowDown size={14} />
+          </button>
+        </Motion.div>
+      </section>
+
       {/* ══ Hero: title, abstract, and the record card ══ */}
-      <section className="lab-hero">
+      <section className="lab-hero" id="lab-abstract">
         <Motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -305,7 +374,7 @@ export default function About() {
       </section>
 
       {/* ══ Fig. 1 — the cryostat, walked stage by stage ══ */}
-      <section className="cryo-section">
+      <section className="cryo-section" id="lab-cryostat">
         <div className="cryo-layout">
           <div className="cryo-sticky">
             <Motion.div
@@ -361,7 +430,7 @@ export default function About() {
       </section>
 
       {/* ══ Fig. 2 — apparatus ══ */}
-      <Motion.section className="lab-section" {...reveal}>
+      <Motion.section className="lab-section" id="lab-tools" {...reveal}>
         <FigureHead
           n="2"
           label="Apparatus"
@@ -389,7 +458,7 @@ export default function About() {
       </Motion.section>
 
       {/* ══ Fig. 3 — the Bloch sphere ══ */}
-      <Motion.section className="lab-section" {...reveal}>
+      <Motion.section className="lab-section" id="lab-demo" {...reveal}>
         <div className="demo-split">
           <div className="demo-copy">
             <FigureHead
@@ -441,7 +510,7 @@ export default function About() {
       </Motion.section>
 
       {/* ══ Fig. 4 — the compiler ══ */}
-      <Motion.section className="lab-section" {...reveal}>
+      <Motion.section className="lab-section" id="lab-execution" {...reveal}>
         <div className="demo-split demo-split--flip">
           <div className="demo-copy">
             <FigureHead
@@ -514,7 +583,7 @@ export default function About() {
       </Motion.section>
 
       {/* ══ Fig. 5 — curriculum ══ */}
-      <Motion.section className="lab-section" {...reveal}>
+      <Motion.section className="lab-section" id="lab-curriculum" {...reveal}>
         <FigureHead
           n="5"
           label="Curriculum"
@@ -552,7 +621,7 @@ export default function About() {
       </Motion.section>
 
       {/* ══ Closing ══ */}
-      <Motion.section className="box lab-close" {...reveal}>
+      <Motion.section className="box lab-close" id="lab-start" {...reveal}>
         <h2 className="lab-close-title">Start at ten millikelvin</h2>
         <p className="lab-close-body">
           Open the first lesson, or go straight to the sandbox and drop a Hadamard gate on a qubit to

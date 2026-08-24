@@ -45,10 +45,10 @@ const PRESET_BRAIDS = [
 ]
 
 const ANYON_COLORS = [
-  '#22D3EE',
-  '#2dd4bf',
-  '#94A3B8',
-  '#EC4899',
+  '#B4C6D4',
+  '#9CB57F',
+  '#A8A49C',
+  '#CE8C79',
 ]
 
 function clamp(value, min, max) {

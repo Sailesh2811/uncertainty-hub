@@ -14,7 +14,7 @@ import { TEXTURES } from '../../lib/cryostatTextures'
  * qubit lattice itself.
  */
 
-export const COLD_CYAN = new THREE.Color('#22D3EE')
+export const COLD_CYAN = new THREE.Color('#B4C6D4')
 
 export const M = {
   // Gold-plated OFHC copper — the cooling plates and the vessels.

@@ -199,50 +199,50 @@ export default function EntanglementHero() {
         aria-label="Two qubits being entangled into a Bell pair, with a four-outcome histogram showing measurements land only on 00 or 11.">
         <defs>
           <linearGradient id="en-bg" x1="0" y1="0" x2="900" y2="520" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
           <radialGradient id="en-node" cx="38%" cy="32%" r="72%">
-            <stop offset="0%" stopColor="#67E8F9" />
-            <stop offset="60%" stopColor="#06B6D4" />
+            <stop offset="0%" stopColor="#CFDAE3" />
+            <stop offset="60%" stopColor="#8FA6B8" />
             <stop offset="100%" stopColor="#164E63" />
           </radialGradient>
           <radialGradient id="en-node-idle" cx="38%" cy="32%" r="72%">
-            <stop offset="0%" stopColor="#334155" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#3A3A40" />
+            <stop offset="100%" stopColor="#242428" />
           </radialGradient>
         </defs>
 
         <rect width="900" height="520" rx="24" fill="url(#en-bg)" />
-        <rect width="900" height="520" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="520" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Entanglement: One State for Two Qubits</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">The information lives in the link — measuring one qubit instantly fixes the other.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Entanglement: One State for Two Qubits</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">The information lives in the link — measuring one qubit instantly fixes the other.</text>
 
         {/* entanglement bond between the two nodes (driven by viz.link) */}
-        <line ref={bondGlowRef} x1={NODE_X} y1={A_Y + NODE_R} x2={NODE_X} y2={B_Y - NODE_R} stroke="#EC4899" strokeWidth="8" strokeLinecap="round" opacity="0" />
-        <line ref={bondRef} x1={NODE_X} y1={A_Y + NODE_R} x2={NODE_X} y2={B_Y - NODE_R} stroke="#F472B6" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 9" opacity="0.18" />
+        <line ref={bondGlowRef} x1={NODE_X} y1={A_Y + NODE_R} x2={NODE_X} y2={B_Y - NODE_R} stroke="#CE8C79" strokeWidth="8" strokeLinecap="round" opacity="0" />
+        <line ref={bondRef} x1={NODE_X} y1={A_Y + NODE_R} x2={NODE_X} y2={B_Y - NODE_R} stroke="#E4B5A4" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 9" opacity="0.18" />
 
         {/* Qubit A */}
-        <circle cx={NODE_X} cy={A_Y} r={NODE_R} fill={linked ? 'url(#en-node)' : 'url(#en-node-idle)'} fillOpacity="0.55" stroke={linked ? '#22D3EE' : '#334155'} strokeWidth="2" />
+        <circle cx={NODE_X} cy={A_Y} r={NODE_R} fill={linked ? 'url(#en-node)' : 'url(#en-node-idle)'} fillOpacity="0.55" stroke={linked ? '#B4C6D4' : '#3A3A40'} strokeWidth="2" />
         <text x={NODE_X} y={A_Y + 9} textAnchor="middle" fill="#F1F5F9" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800">{aVal}</text>
-        <text x={NODE_X - NODE_R - 16} y={A_Y + 5} textAnchor="middle" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="13" fontWeight="700">A</text>
+        <text x={NODE_X - NODE_R - 16} y={A_Y + 5} textAnchor="middle" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="13" fontWeight="700">A</text>
 
         {/* Qubit B */}
-        <circle cx={NODE_X} cy={B_Y} r={NODE_R} fill={linked ? 'url(#en-node)' : 'url(#en-node-idle)'} fillOpacity="0.55" stroke={linked ? '#22D3EE' : '#334155'} strokeWidth="2" />
+        <circle cx={NODE_X} cy={B_Y} r={NODE_R} fill={linked ? 'url(#en-node)' : 'url(#en-node-idle)'} fillOpacity="0.55" stroke={linked ? '#B4C6D4' : '#3A3A40'} strokeWidth="2" />
         <text x={NODE_X} y={B_Y + 9} textAnchor="middle" fill="#F1F5F9" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800">{bVal}</text>
-        <text x={NODE_X - NODE_R - 16} y={B_Y + 5} textAnchor="middle" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="13" fontWeight="700">B</text>
+        <text x={NODE_X - NODE_R - 16} y={B_Y + 5} textAnchor="middle" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="13" fontWeight="700">B</text>
 
         {/* current two-qubit state */}
         <SvgFormula x={NODE_X - 190} y={B_Y + NODE_R + 8} width="380" height="52" tex={stateTex} fontSize={17} weight={700} />
 
         {/* Panel */}
-        <rect x="428" y="108" width="436" height="388" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="450" y="138" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">OUTCOME AMPLITUDES</text>
-        <SvgFormula x="640" y="127" width="190" height="20" tex="P = |\text{amplitude}|^2" fontSize={13} color="#0891B2" weight={600} align="end" />
+        <rect x="428" y="108" width="436" height="388" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="450" y="138" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">OUTCOME AMPLITUDES</text>
+        <SvgFormula x="640" y="127" width="190" height="20" tex="P = |\text{amplitude}|^2" fontSize={13} color="#6E8698" weight={600} align="end" />
 
         {/* baseline */}
-        <line x1="462" y1={BASE_Y} x2="828" y2={BASE_Y} stroke="#273449" strokeWidth="1.5" />
+        <line x1="462" y1={BASE_Y} x2="828" y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.5" />
 
         {/* four basis-state bars — 00 & 11 are the allowed pair, 01 & 10 stay grey */}
         {BASIS.map((b, i) => {
@@ -250,9 +250,9 @@ export default function EntanglementHero() {
           return (
             <g key={b}>
               <rect ref={(el) => { barRefs.current[i] = el }} x={COLS[i] - BAR_HW} y={BASE_Y} width={BAR_HW * 2} height="0" rx="6"
-                fill={allowed ? (b === '00' ? '#06B6D4' : '#EC4899') : '#334155'} />
+                fill={allowed ? (b === '00' ? '#8FA6B8' : '#CE8C79') : '#3A3A40'} />
               <text ref={(el) => { pctRefs.current[i] = el }} x={COLS[i]} y={BASE_Y - MAXH - 8} textAnchor="middle"
-                fill={allowed ? '#E2E8F0' : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">0%</text>
+                fill={allowed ? '#D6D4CE' : '#475569'} fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">0%</text>
               <SvgFormula x={COLS[i] - 34} y={BASE_Y + 8} width="68" height="24"
                 tex={`|${b}\\rangle`} fontSize={14} weight={700} color={allowed ? '#CBD5E1' : '#475569'} />
             </g>
@@ -260,10 +260,10 @@ export default function EntanglementHero() {
         })}
 
         {/* empirical correlation tally */}
-        <text x="450" y={BASE_Y + 62} fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">MEASURED · {total} shot{total === 1 ? '' : 's'}</text>
-        <text x="462" y={BASE_Y + 88} fill="#22D3EE" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">00 &#x25B8; {counts['00']}</text>
-        <text x="596" y={BASE_Y + 88} fill="#F472B6" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">11 &#x25B8; {counts['11']}</text>
-        <text x="720" y={BASE_Y + 88} fill="#64748B" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">01·10 &#x25B8; 0</text>
+        <text x="450" y={BASE_Y + 62} fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.06em">MEASURED · {total} shot{total === 1 ? '' : 's'}</text>
+        <text x="462" y={BASE_Y + 88} fill="#B4C6D4" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">00 &#x25B8; {counts['00']}</text>
+        <text x="596" y={BASE_Y + 88} fill="#E4B5A4" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">11 &#x25B8; {counts['11']}</text>
+        <text x="720" y={BASE_Y + 88} fill="#6B655C" fontFamily="JetBrains Mono, monospace" fontSize="14" fontWeight="700">01·10 &#x25B8; 0</text>
       </svg>
 
       {/* narration slideshow — one beat at a time, in sync with the animation */}

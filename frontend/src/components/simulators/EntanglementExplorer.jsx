@@ -88,7 +88,7 @@ function QubitDisk({ label, blochLength, outcome, linked }) {
         color: linked ? 'var(--accent-strong)' : 'var(--text-primary)',
         fontWeight: 800, fontSize: 18,
       }}>
-        {outcome !== null ? <MathText value={`|${outcome}\\rangle`} /> : isMixed ? '?' : <MathText value="|\\psi\\rangle" />}
+        {outcome !== null ? <MathText value={`|${outcome}\\rangle`} /> : isMixed ? '?' : <MathText value="|\psi\rangle" />}
       </div>
       <span className="font-mono" style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
         |r| = {blochLength.toFixed(2)}

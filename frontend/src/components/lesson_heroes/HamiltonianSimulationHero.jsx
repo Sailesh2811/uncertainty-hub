@@ -208,68 +208,68 @@ export default function HamiltonianSimulationHero() {
         aria-label="The exact evolution of a single qubit under H = X + Z plotted against the jagged path a Trotterized circuit traces, for one, two, four and twelve Trotter slices.">
         <defs>
           <linearGradient id="ham-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#ham-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Hamiltonian Simulation — Slice Time Into Small Steps</text>
-        <text x="450" y="66" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Doing X then Z is not the same as doing both at once — but thin enough slices get very close.</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Hamiltonian Simulation — Slice Time Into Small Steps</text>
+        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Doing X then Z is not the same as doing both at once — but thin enough slices get very close.</text>
 
         {/* ── the Hamiltonian, the goal, and the approximation ── */}
-        <rect x="40" y="92" width="236" height="256" rx="16" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <text x="58" y="116" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">WHAT WE WANT</text>
-        <SvgFormula x="52" y="126" width="212" height="30" tex="H = X + Z" color="#E2E8F0" fontSize={19} weight={700} />
-        <SvgFormula x="52" y="160" width="212" height="30" tex="U(t) = e^{-iHt}" color="#67E8F9" fontSize={16} />
+        <rect x="40" y="92" width="236" height="256" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <text x="58" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">WHAT WE WANT</text>
+        <SvgFormula x="52" y="126" width="212" height="30" tex="H = X + Z" color="#D6D4CE" fontSize={19} weight={700} />
+        <SvgFormula x="52" y="160" width="212" height="30" tex="U(t) = e^{-iHt}" color="#CFDAE3" fontSize={16} />
 
-        <line x1="58" y1="200" x2="258" y2="200" stroke="#273449" strokeWidth="1" />
-        <text x="58" y="224" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">WHAT WE CAN BUILD</text>
+        <line x1="58" y1="200" x2="258" y2="200" stroke="#2A2A31" strokeWidth="1" />
+        <text x="58" y="224" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">WHAT WE CAN BUILD</text>
         <SvgFormula key={`trot-${active.n}`} x="46" y="234" width="224" height="40"
           tex={`\\left(e^{-iZ\\frac{t}{${active.n}}} e^{-iX\\frac{t}{${active.n}}}\\right)^{${active.n}}`}
-          color="#F472B6" fontSize={16} weight={700} />
+          color="#E4B5A4" fontSize={16} weight={700} />
 
-        <text x="58" y="296" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11">biggest gap during the run</text>
-        <text x="58" y="326" fill={trot.err < 0.05 ? '#67E8F9' : '#F472B6'} fontFamily="JetBrains Mono, monospace" fontSize="21" fontWeight="800" style={{ transition: 'fill 0.4s ease' }}>
+        <text x="58" y="296" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11">biggest gap during the run</text>
+        <text x="58" y="326" fill={trot.err < 0.05 ? '#CFDAE3' : '#E4B5A4'} fontFamily="JetBrains Mono, monospace" fontSize="21" fontWeight="800" style={{ transition: 'fill 0.4s ease' }}>
           {trot.err.toFixed(3)}
         </text>
         <text x="132" y="326" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="12">max |Δ⟨Z⟩|</text>
 
         {/* ── the plot ── */}
-        <rect x={PLOT.x - 24} y={PLOT.y - 24} width={PLOT.w + 40} height={PLOT.h + 56} rx="16" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <text x={PLOT.x} y={PLOT.y - 4} fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">⟨Z⟩ — WHERE THE QUBIT POINTS</text>
+        <rect x={PLOT.x - 24} y={PLOT.y - 24} width={PLOT.w + 40} height={PLOT.h + 56} rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <text x={PLOT.x} y={PLOT.y - 4} fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">⟨Z⟩ — WHERE THE QUBIT POINTS</text>
 
         {/* axes */}
-        <line x1={PLOT.x} y1={z2y(0)} x2={PLOT.x + PLOT.w} y2={z2y(0)} stroke="#273449" strokeWidth="1.2" />
+        <line x1={PLOT.x} y1={z2y(0)} x2={PLOT.x + PLOT.w} y2={z2y(0)} stroke="#2A2A31" strokeWidth="1.2" />
         <line x1={PLOT.x} y1={z2y(1)} x2={PLOT.x + PLOT.w} y2={z2y(1)} stroke="#1B2432" strokeWidth="1" strokeDasharray="4 5" />
         <line x1={PLOT.x} y1={z2y(-1)} x2={PLOT.x + PLOT.w} y2={z2y(-1)} stroke="#1B2432" strokeWidth="1" strokeDasharray="4 5" />
         <text x={PLOT.x - 8} y={z2y(1) + 4} textAnchor="end" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">+1</text>
         <text x={PLOT.x - 8} y={z2y(-1) + 4} textAnchor="end" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">−1</text>
 
         {/* exact evolution */}
-        <polyline points={exactPath} fill="none" stroke="#22D3EE" strokeWidth="2.4" strokeLinejoin="round" opacity="0.95" />
+        <polyline points={exactPath} fill="none" stroke="#B4C6D4" strokeWidth="2.4" strokeLinejoin="round" opacity="0.95" />
 
         {/* Trotterized path */}
-        <polyline key={`poly-${active.n}`} points={trotPoly} fill="none" stroke="#EC4899" strokeWidth="2.2" strokeLinejoin="round" strokeDasharray="6 4" />
+        <polyline key={`poly-${active.n}`} points={trotPoly} fill="none" stroke="#CE8C79" strokeWidth="2.2" strokeLinejoin="round" strokeDasharray="6 4" />
         {trot.pts.map((p, i) => (
-          <circle key={i} cx={t2x(p.t)} cy={z2y(p.z)} r="3.4" fill="#0B0F19" stroke="#EC4899" strokeWidth="1.8" />
+          <circle key={i} cx={t2x(p.t)} cy={z2y(p.z)} r="3.4" fill="#131316" stroke="#CE8C79" strokeWidth="1.8" />
         ))}
-        <circle ref={walkerRef} r="6" fill="#F472B6" opacity="0.9" cx={t2x(0)} cy={z2y(1)} />
+        <circle ref={walkerRef} r="6" fill="#E4B5A4" opacity="0.9" cx={t2x(0)} cy={z2y(1)} />
 
         <text x={PLOT.x + PLOT.w} y={PLOT.y + PLOT.h + 26} textAnchor="end" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">t = π/√2 (one full turn)</text>
         <text x={PLOT.x} y={PLOT.y + PLOT.h + 26} fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">t = 0</text>
 
         {/* legend */}
-        <line x1={PLOT.x + 240} y1={PLOT.y - 8} x2={PLOT.x + 264} y2={PLOT.y - 8} stroke="#22D3EE" strokeWidth="2.4" />
-        <text x={PLOT.x + 270} y={PLOT.y - 4} fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11">true evolution</text>
-        <line x1={PLOT.x + 370} y1={PLOT.y - 8} x2={PLOT.x + 394} y2={PLOT.y - 8} stroke="#EC4899" strokeWidth="2.2" strokeDasharray="6 4" />
-        <text x={PLOT.x + 400} y={PLOT.y - 4} fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="11">sliced version, {active.n} {active.n === 1 ? 'slice' : 'slices'}</text>
+        <line x1={PLOT.x + 240} y1={PLOT.y - 8} x2={PLOT.x + 264} y2={PLOT.y - 8} stroke="#B4C6D4" strokeWidth="2.4" />
+        <text x={PLOT.x + 270} y={PLOT.y - 4} fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11">true evolution</text>
+        <line x1={PLOT.x + 370} y1={PLOT.y - 8} x2={PLOT.x + 394} y2={PLOT.y - 8} stroke="#CE8C79" strokeWidth="2.2" strokeDasharray="6 4" />
+        <text x={PLOT.x + 400} y={PLOT.y - 4} fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="11">sliced version, {active.n} {active.n === 1 ? 'slice' : 'slices'}</text>
 
         {/* ── the circuit the slices actually compile to ── */}
-        <text x="40" y="382" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE GATES THIS TURNS INTO</text>
-        <line x1="40" y1="412" x2="860" y2="412" stroke="#273449" strokeWidth="1.6" />
+        <text x="40" y="382" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE GATES THIS TURNS INTO</text>
+        <line x1="40" y1="412" x2="860" y2="412" stroke="#2A2A31" strokeWidth="1.6" />
         {Array.from({ length: shownSlices }, (_, k) => {
           // Centred rather than spread across the full wire, so a single slice
           // doesn't sit alone at the far left of an empty line.
@@ -278,10 +278,10 @@ export default function HamiltonianSimulationHero() {
           const x = 450 - total / 2 + k * (pair + GATE_GAP)
           return (
             <g key={k}>
-              <rect x={x} y="394" width={GATE_W} height="36" rx="7" fill="#0E3A44" stroke="#06B6D4" strokeWidth="1.6" />
-              <text x={x + GATE_W / 2} y="418" textAnchor="middle" fill="#67E8F9" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">Rx</text>
-              <rect x={x + GATE_W + 6} y="394" width={GATE_W} height="36" rx="7" fill="#2A1A28" stroke="#EC4899" strokeWidth="1.6" />
-              <text x={x + GATE_W * 1.5 + 6} y="418" textAnchor="middle" fill="#F472B6" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">Rz</text>
+              <rect x={x} y="394" width={GATE_W} height="36" rx="7" fill="#0E3A44" stroke="#8FA6B8" strokeWidth="1.6" />
+              <text x={x + GATE_W / 2} y="418" textAnchor="middle" fill="#CFDAE3" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">Rx</text>
+              <rect x={x + GATE_W + 6} y="394" width={GATE_W} height="36" rx="7" fill="#2A1A28" stroke="#CE8C79" strokeWidth="1.6" />
+              <text x={x + GATE_W * 1.5 + 6} y="418" textAnchor="middle" fill="#E4B5A4" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">Rz</text>
             </g>
           )
         })}

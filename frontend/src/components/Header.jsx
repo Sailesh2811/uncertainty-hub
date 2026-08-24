@@ -4,7 +4,6 @@ import { Bell, Menu, X, LogOut, LayoutDashboard, Settings, Sun, Moon } from 'luc
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 import { TABS } from '../lib/nav.js'
 import { useTheme } from '../lib/useTheme.js'
-import brandText from '../assets/Qaulium-text.png'
 
 function ThemeToggle() {
   const { isDark, toggleTheme } = useTheme()
@@ -99,12 +98,23 @@ export default function Header({
   user,
   onSignInClick,
   onSignOut,
+  // On the landing page the bar is lifted out of the grid and floated over the
+  // hero, so the first screen is the page itself. `isVisible` then slides it
+  // down once the reader has scrolled past that first screen.
+  isFloating = false,
+  isVisible = true,
 }) {
   const location = useLocation()
   const navigate = useNavigate()
 
+  const hidden = isFloating && !isVisible
+
   return (
-    <header className="app-topbar">
+    <header
+      className={`app-topbar${isFloating ? ' app-topbar--floating' : ''}${hidden ? ' is-hidden' : ''}`}
+      aria-hidden={hidden || undefined}
+      inert={hidden}
+    >
       <div className="app-topbar-brand">
         <button
           className="app-topbar-hamburger"
@@ -116,8 +126,8 @@ export default function Header({
 
         <button className="app-topbar-brand-logo" onClick={() => navigate('/')}>
           <div className="app-topbar-brand-copy">
-            <img src={brandText} alt={BRAND_NAME} className="app-topbar-brand-text" />
-            <span className="app-topbar-brand-tagline">{PRODUCT_NAME} · {TAGLINE}</span>
+            <span className="app-topbar-brand-name">{PRODUCT_NAME}</span>
+            <span className="app-topbar-brand-tagline">{BRAND_NAME} · {TAGLINE}</span>
           </div>
         </button>
       </div>

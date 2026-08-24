@@ -1,5 +1,8 @@
 """
 Saved code snippets endpoints for the compiler.
+
+These handlers are `def`, not `async def`, on purpose: supabase-py blocks.
+See the note in progress.py.
 """
 
 from fastapi import APIRouter, HTTPException, Request
@@ -23,9 +26,9 @@ class UpdateCodeRequest(BaseModel):
 
 
 @router.post("/code/save")
-async def save_code(request: Request, req: SaveCodeRequest):
+def save_code(request: Request, req: SaveCodeRequest):
     """Save a new code snippet for the authenticated user."""
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
     result = run_query(
         supabase.table("saved_code").insert({
             "user_id": user.id,
@@ -42,9 +45,9 @@ async def save_code(request: Request, req: SaveCodeRequest):
 
 
 @router.get("/code")
-async def get_saved_code(request: Request):
+def get_saved_code(request: Request):
     """Get all saved snippets for the authenticated user."""
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
     result = run_query(
         supabase.table("saved_code")
         .select("id, title, code, created_at, updated_at")
@@ -56,9 +59,9 @@ async def get_saved_code(request: Request):
 
 
 @router.put("/code/{snippet_id}")
-async def update_code(request: Request, snippet_id: str, req: UpdateCodeRequest):
+def update_code(request: Request, snippet_id: str, req: UpdateCodeRequest):
     """Update a saved snippet owned by the authenticated user."""
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
 
     updates = {}
     if req.title is not None:
@@ -94,9 +97,9 @@ async def update_code(request: Request, snippet_id: str, req: UpdateCodeRequest)
 
 
 @router.delete("/code/{snippet_id}")
-async def delete_code(request: Request, snippet_id: str):
+def delete_code(request: Request, snippet_id: str):
     """Delete a saved snippet owned by the authenticated user."""
-    user = await get_authenticated_user(request)
+    user = get_authenticated_user(request)
 
     result = run_query(
         supabase.table("saved_code")

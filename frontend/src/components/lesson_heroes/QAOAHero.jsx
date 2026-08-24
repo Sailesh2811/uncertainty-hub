@@ -199,26 +199,26 @@ export default function QAOAHero() {
         aria-label="A four-node ring Max-Cut graph beside the sixteen-bitstring measurement distribution of a p equals one QAOA circuit, reshaping as the classical optimizer tunes gamma and beta toward the optimum.">
         <defs>
           <linearGradient id="qaoa-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#qaoa-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">QAOA — Nudging the Odds Toward Good Answers</text>
-        <text x="450" y="66" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">The cost layer marks good answers, the mixer turns those marks into probability.</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">QAOA — Nudging the Odds Toward Good Answers</text>
+        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">The cost layer marks good answers, the mixer turns those marks into probability.</text>
 
         {/* ── the problem: Max-Cut on a 4-node ring ── */}
-        <rect x="40" y="92" width="230" height="256" rx="16" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <text x="58" y="116" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE PUZZLE — SPLIT THE RING</text>
+        <rect x="40" y="92" width="230" height="256" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <text x="58" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE PUZZLE — SPLIT THE RING</text>
 
         {EDGES.map(([a, b], i) => {
           const cut = showCut && ((shown >> a) & 1) !== ((shown >> b) & 1)
           return (
             <line key={i} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]}
-              stroke={cut ? '#EC4899' : '#334155'} strokeWidth={cut ? 3 : 2}
+              stroke={cut ? '#CE8C79' : '#3A3A40'} strokeWidth={cut ? 3 : 2}
               strokeDasharray={cut ? '' : '5 4'} style={{ transition: 'stroke 0.4s ease, stroke-width 0.4s ease' }} />
           )
         })}
@@ -228,36 +228,36 @@ export default function QAOAHero() {
             <g key={i}>
               <circle cx={cx} cy={cy} r="21"
                 fill={showCut ? (one ? '#2A1A28' : '#0E3A44') : '#1B2432'}
-                stroke={showCut ? (one ? '#EC4899' : '#06B6D4') : '#334155'} strokeWidth="2.2"
+                stroke={showCut ? (one ? '#CE8C79' : '#8FA6B8') : '#3A3A40'} strokeWidth="2.2"
                 style={{ transition: 'fill 0.4s ease, stroke 0.4s ease' }} />
               <text x={cx} y={cy + 6} textAnchor="middle"
-                fill={showCut ? (one ? '#F472B6' : '#67E8F9') : '#475569'}
+                fill={showCut ? (one ? '#E4B5A4' : '#CFDAE3') : '#475569'}
                 fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="800"
                 style={{ transition: 'fill 0.4s ease' }}>{i}</text>
             </g>
           )
         })}
 
-        <text x="155" y="292" textAnchor="middle" fill="#94A3B8" fontFamily="JetBrains Mono, monospace" fontSize="12">
+        <text x="155" y="292" textAnchor="middle" fill="#A8A49C" fontFamily="JetBrains Mono, monospace" fontSize="12">
           {showCut ? 'best answer — cuts all 4' : 'all on one side — cuts 0'}
         </text>
         <text x="155" y="316" textAnchor="middle" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">colour = which side each node is on</text>
 
         {/* ── the distribution ── */}
-        <rect x="286" y="92" width="574" height="256" rx="16" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="304" y="116" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">HOW LIKELY EACH ANSWER IS — ALL 16</text>
+        <rect x="286" y="92" width="574" height="256" rx="16" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="304" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">HOW LIKELY EACH ANSWER IS — ALL 16</text>
 
-        <line x1="298" y1={BASE_Y} x2="848" y2={BASE_Y} stroke="#273449" strokeWidth="1.4" />
+        <line x1="298" y1={BASE_Y} x2="848" y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.4" />
 
         {Array.from({ length: DIM }, (_, z) => {
           const best = COST[z] === MAX_CUT
           return (
             <g key={z}>
               <rect ref={(el) => { barRefs.current[z] = el }} x={BAR_X(z) - 11} y={BASE_Y - 2} width="22" height="2" rx="3"
-                fill={best ? '#EC4899' : '#0E7490'} />
+                fill={best ? '#CE8C79' : '#0E7490'} />
               {/* Only the two perfect cuts get a label — sixteen would be noise. */}
               {best && (
-                <text x={BAR_X(z)} y={BASE_Y + 14} textAnchor="middle" fill="#F472B6"
+                <text x={BAR_X(z)} y={BASE_Y + 14} textAnchor="middle" fill="#E4B5A4"
                   fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">
                   {z.toString(2).padStart(4, '0')}
                 </text>
@@ -267,20 +267,20 @@ export default function QAOAHero() {
         })}
         <text x="298" y={BASE_Y + 14} fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">0000</text>
         <text x="848" y={BASE_Y + 14} textAnchor="end" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="10">1111</text>
-        <text x="848" y="132" textAnchor="end" fill="#F472B6" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700">pink = cuts all 4 edges</text>
+        <text x="848" y="132" textAnchor="end" fill="#E4B5A4" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700">pink = cuts all 4 edges</text>
 
         {/* ── the loop and the score ── */}
-        <rect x="40" y="364" width="500" height="70" rx="14" fill="#111827" stroke="#273449" strokeWidth="1.5" />
-        <text x="58" y="386" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE CIRCUIT — ONE LAYER</text>
+        <rect x="40" y="364" width="500" height="70" rx="14" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
+        <text x="58" y="386" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE CIRCUIT — ONE LAYER</text>
         <SvgFormula key={`ansatz-${step}`} x="52" y="392" width="476" height="34"
           tex="|\gamma,\beta\rangle = e^{-i\beta B}\, e^{-i\gamma C}\, H^{\otimes 4}|0000\rangle"
-          color="#94A3B8" fontSize={15} />
+          color="#A8A49C" fontSize={15} />
 
-        <rect x="560" y="364" width="300" height="70" rx="14" fill="#111827" stroke="#EC4899" strokeWidth="2" />
-        <text x="578" y="386" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">AVERAGE EDGES CUT</text>
-        <text ref={expRef} x="578" y="422" fill="#F472B6" fontFamily="JetBrains Mono, monospace" fontSize="24" fontWeight="800">2.00</text>
+        <rect x="560" y="364" width="300" height="70" rx="14" fill="#17171A" stroke="#CE8C79" strokeWidth="2" />
+        <text x="578" y="386" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">AVERAGE EDGES CUT</text>
+        <text ref={expRef} x="578" y="422" fill="#E4B5A4" fontFamily="JetBrains Mono, monospace" fontSize="24" fontWeight="800">2.00</text>
         <text x="646" y="422" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="14">out of 4</text>
-        <text x="846" y="422" textAnchor="end" fill="#67E8F9" fontFamily="JetBrains Mono, monospace" fontSize="12">
+        <text x="846" y="422" textAnchor="end" fill="#CFDAE3" fontFamily="JetBrains Mono, monospace" fontSize="12">
           γ = {(active.s * GAMMA_OPT).toFixed(2)}  β = {(active.s * BETA_OPT).toFixed(2)}
         </text>
       </svg>

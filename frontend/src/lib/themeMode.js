@@ -23,7 +23,7 @@ const THEMES = ['light', 'dark']
  *  read a CSS variable. */
 const THEME_COLOR = {
   light: '#F4F7FB',
-  dark: '#0B0F19',
+  dark: '#131316',
 }
 
 function storedTheme() {

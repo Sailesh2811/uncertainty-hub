@@ -8,8 +8,7 @@ import QuizSection from '../components/QuizSection'
 import { resolveHeaderState } from '../lib/headerState.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
-import { markVisited, markLessonDB } from '../lib/progress.js'
-import { getUser } from '../lib/auth.js'
+import ExploredSentinel from '../components/ExploredSentinel'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
@@ -184,14 +183,10 @@ export default function Lesson() {
       })
   }, [id, hasAccess])
 
-  // Mark lesson as visited once data loads
-  useEffect(() => {
-    if (data && id) {
-      markVisited(id)
-      const u = getUser()
-      if (u) markLessonDB(id)
-    }
-  }, [data, id])
+  // Opening a lesson no longer completes it. Tracks 1-3 complete on a passing
+  // knowledge check (QuizSection posts the score and the server decides);
+  // research lessons complete via ExploredSentinel at the foot of the page.
+  // Marking on load meant the dashboard counted lessons opened once.
 
   // Locked lesson gate
   if (!hasAccess) {
@@ -413,6 +408,10 @@ export default function Lesson() {
             </div>
           ) : (
             theoryColumn
+          )}
+
+          {data.level === 'research' && (
+            <ExploredSentinel key={id} lessonId={id} />
           )}
 
           <nav className="lesson-pager" aria-label="Lesson navigation">

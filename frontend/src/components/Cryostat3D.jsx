@@ -148,7 +148,7 @@ function Pulses({ reduced }) {
       {paths.map((_, i) => (
         <mesh key={i}>
           <sphereGeometry args={[0.026, 12, 12]} />
-          <meshBasicMaterial color="#67E8F9" transparent opacity={0.5} toneMapped={false} />
+          <meshBasicMaterial color="#CFDAE3" transparent opacity={0.5} toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -270,7 +270,7 @@ export default function Cryostat3D({ active = 0, interactive = true }) {
           <directionalLight
             position={[6, 9, 5]}
             intensity={1.8}
-            color="#E2E8F0"
+            color="#D6D4CE"
             castShadow
             // 2048 over a 12-unit frustum is ~170 texels/unit. At 1024 a
             // 0.021 bolt was sub-texel, so every fastener cast mush — which
@@ -284,9 +284,9 @@ export default function Cryostat3D({ active = 0, interactive = true }) {
             shadow-camera-bottom={-6}
             shadow-bias={-0.0012}
           />
-          <directionalLight position={[-7, 3, -6]} intensity={0.55} color="#94A3B8" />
-          <pointLight position={[-4, 2, -3]} intensity={1.1} color="#0891B2" distance={16} />
-          <pointLight position={[3, -3, 2]} intensity={0.6} color="#22D3EE" distance={12} />
+          <directionalLight position={[-7, 3, -6]} intensity={0.55} color="#A8A49C" />
+          <pointLight position={[-4, 2, -3]} intensity={1.1} color="#6E8698" distance={16} />
+          <pointLight position={[3, -3, 2]} intensity={0.6} color="#B4C6D4" distance={12} />
 
           <Assembly active={active} reduced={reduced} spin={spin} />
 

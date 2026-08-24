@@ -1,15 +1,18 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { Trophy, BookOpen, Target, Sparkles, Settings as SettingsIcon, Loader2 } from 'lucide-react'
+import { Trophy, BookOpen, Target, Flame, Settings as SettingsIcon, Loader2 } from 'lucide-react'
 import { getProfile } from '../lib/auth.js'
 import { useAuthUser } from '../lib/authContext.js'
-import { getProgressDB, getQuizScoresDB } from '../lib/progress.js'
+import { getCompletionsDB, getQuizScoresDB, PASS_MARK } from '../lib/progress.js'
+import { getActivityDays, streaks } from '../lib/activity.js'
 import { TRACKS, LESSON_TITLES } from '../lib/lessons.js'
+import ActivityCalendar from '../components/ActivityCalendar'
+import ProfileAbout from '../components/ProfileAbout'
 
-function StatCard({ icon: Icon, label, value, sub, color }) {
+function StatCard({ icon: Icon, label, value, sub }) {
   return (
-    <div className="dash-stat soft-panel" style={{ '--_c': color }}>
-      <div className="dash-stat-icon"><Icon size={18} /></div>
+    <div className="dash-stat soft-panel">
+      <div className="dash-stat-icon"><Icon size={17} /></div>
       <div>
         <div className="dash-stat-value">{value}</div>
         <div className="dash-stat-label">{label}</div>
@@ -24,26 +27,36 @@ export default function Dashboard() {
   // only has its own data to load.
   const user = useAuthUser()
   const [profile, setProfile] = useState(null)
-  const [completed, setCompleted] = useState(new Set())
+  const [completions, setCompletions] = useState([])
   const [scores, setScores] = useState([])
+  const [activeDays, setActiveDays] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let alive = true
     ;(async () => {
-      const [prof, prog, qs] = await Promise.all([
+      // Four independent reads. Each already has its own fallback, so one slow
+      // or failing panel does not hold up the other three.
+      const [prof, comp, qs, days] = await Promise.all([
         getProfile().catch(() => null),
-        getProgressDB().catch(() => new Set()),
-        getQuizScoresDB().catch(() => []),
+        getCompletionsDB(),
+        getQuizScoresDB(),
+        getActivityDays(365),
       ])
       if (!alive) return
       setProfile(prof)
-      setCompleted(prog)
+      setCompletions(comp || [])
       setScores(qs || [])
+      setActiveDays(days || [])
       setLoading(false)
     })()
     return () => { alive = false }
   }, [user])
+
+  // Stable identity so ProfileAbout does not re-render on every dashboard tick.
+  const handleProfileSaved = useCallback(saved => {
+    if (saved) setProfile(saved)
+  }, [])
 
   if (loading) {
     return (
@@ -53,6 +66,7 @@ export default function Dashboard() {
     )
   }
 
+  const completed = new Set(completions.map(c => c.lesson_id))
   const totalLessons = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
   const doneCount = TRACKS.reduce(
     (n, t) => n + t.lessons.filter(l => completed.has(l.id)).length, 0
@@ -68,11 +82,9 @@ export default function Dashboard() {
     }
   }
   const quizzesTaken = Object.keys(bestByLesson).length
-  const avgQuiz = quizzesTaken
-    ? Math.round(
-        (Object.values(bestByLesson).reduce((a, b) => a + b.pct, 0) / quizzesTaken) * 100
-      )
-    : 0
+  const passPercent = Math.round(PASS_MARK * 100)
+
+  const { current: streak, longest } = streaks(activeDays)
 
   const memberSince = profile?.created_at
     ? new Date(profile.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
@@ -93,19 +105,34 @@ export default function Dashboard() {
           </div>
         </div>
         <Link to="/settings" className="dash-settings-btn">
-          <SettingsIcon size={15} /> Edit profile
+          <SettingsIcon size={15} /> Account
         </Link>
       </div>
-
-      {profile?.bio && <p className="dash-bio soft-panel">{profile.bio}</p>}
 
       {/* Stats */}
       <div className="dash-stats">
         <StatCard icon={Target} label="Overall progress" value={`${overallPct}%`}
-          sub={`${doneCount} / ${totalLessons} lessons`} color="#2DD4BF" />
-        <StatCard icon={BookOpen} label="Lessons completed" value={doneCount} color="#06B6D4" />
-        <StatCard icon={Trophy} label="Quizzes taken" value={quizzesTaken} color="#0891B2" />
-        <StatCard icon={Sparkles} label="Avg. quiz score" value={quizzesTaken ? `${avgQuiz}%` : '—'} color="#EC4899" />
+          sub={`${doneCount} / ${totalLessons} lessons`} />
+        <StatCard icon={BookOpen} label="Lessons completed" value={doneCount} />
+        <StatCard icon={Trophy} label="Quizzes taken" value={quizzesTaken}
+          sub={quizzesTaken ? `${passPercent}% to pass` : null} />
+        <StatCard icon={Flame} label="Current streak"
+          value={streak ? `${streak}d` : '—'}
+          sub={longest > 1 ? `Best ${longest} days` : null} />
+      </div>
+
+      <div className="dash-columns">
+        <div className="dash-col-main">
+          <ActivityCalendar
+            days={activeDays}
+            completions={completions}
+            lessonTitles={LESSON_TITLES}
+            streak={streak}
+          />
+        </div>
+        <div className="dash-col-side">
+          <ProfileAbout profile={profile} onSaved={handleProfileSaved} />
+        </div>
       </div>
 
       {/* Per-track progress */}
@@ -114,6 +141,12 @@ export default function Dashboard() {
         {TRACKS.map(track => {
           const done = track.lessons.filter(l => completed.has(l.id)).length
           const pct = track.lessons.length ? Math.round((done / track.lessons.length) * 100) : 0
+          // The research track has no knowledge check — those lessons complete
+          // by reading to the end, and saying so here stops the empty progress
+          // bar reading as a bug.
+          const rule = track.key === 'research'
+            ? 'Completed by reading to the end'
+            : `Completed at ${passPercent}% on the knowledge check`
           return (
             <div key={track.key} className="dash-track soft-panel" style={{ '--_c': track.color }}>
               <div className="dash-track-head">
@@ -124,6 +157,7 @@ export default function Dashboard() {
                 <span className="dash-track-count">{done}/{track.lessons.length}</span>
               </div>
               <div className="dash-bar"><div className="dash-bar-fill" style={{ width: `${pct}%` }} /></div>
+              <p className="dash-track-rule">{rule}</p>
               <div className="dash-track-lessons">
                 {track.lessons.map(l => (
                   <Link key={l.id} to={`/lesson/${l.id}${track.suffix || ''}`}
@@ -140,15 +174,22 @@ export default function Dashboard() {
       {/* Recent quiz results */}
       {quizzesTaken > 0 && (
         <>
-          <h2 className="dash-section-title">Quiz results</h2>
+          <h2 className="dash-section-title">Knowledge checks</h2>
           <div className="dash-quizzes soft-panel">
             {Object.values(bestByLesson)
               .sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at))
               .map(q => (
                 <div key={q.lesson_id} className="dash-quiz-row">
                   <span className="dash-quiz-name">{LESSON_TITLES[q.lesson_id] || q.lesson_id}</span>
-                  <span className={`dash-quiz-score${q.pct >= 0.7 ? ' is-good' : q.pct >= 0.4 ? ' is-mid' : ' is-low'}`}>
-                    {q.score}/{q.total} · {Math.round(q.pct * 100)}%
+                  <span className="dash-quiz-meta">
+                    {/* Graded against the pass mark, not an arbitrary scale —
+                        the row must agree with whether the lesson is green. */}
+                    <span className={`dash-quiz-score${q.pct >= PASS_MARK ? ' is-good' : ' is-low'}`}>
+                      {q.score}/{q.total} · {Math.round(q.pct * 100)}%
+                    </span>
+                    {q.pct < PASS_MARK && (
+                      <Link to={`/lesson/${q.lesson_id}`} className="dash-quiz-retry">Retry</Link>
+                    )}
                   </span>
                 </div>
               ))}

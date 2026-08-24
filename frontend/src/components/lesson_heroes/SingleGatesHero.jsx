@@ -210,71 +210,71 @@ export default function SingleGatesHero() {
         aria-label="Animated Bloch sphere cycling through the X, H, Z and Y single-qubit gates.">
         <defs>
           <linearGradient id="sg-bg" x1="0" y1="0" x2="900" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B0F19" />
-            <stop offset="100%" stopColor="#1E293B" />
+            <stop offset="0%" stopColor="#131316" />
+            <stop offset="100%" stopColor="#242428" />
           </linearGradient>
           <radialGradient id="sg-sphere" cx="38%" cy="32%" r="72%">
-            <stop offset="0%" stopColor="#67E8F9" />
-            <stop offset="60%" stopColor="#06B6D4" />
+            <stop offset="0%" stopColor="#CFDAE3" />
+            <stop offset="60%" stopColor="#8FA6B8" />
             <stop offset="100%" stopColor="#164E63" />
           </radialGradient>
           <marker id="sg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0,0 L10,5 L0,10Z" fill="#EC4899" />
+            <path d="M0,0 L10,5 L0,10Z" fill="#CE8C79" />
           </marker>
         </defs>
 
         <rect width="900" height="460" rx="24" fill="url(#sg-bg)" />
-        <rect width="900" height="460" rx="24" fill="none" stroke="#273449" strokeWidth="1" />
+        <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="52" textAnchor="middle" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Single-Qubit Gates: Rotations on the Bloch Sphere</text>
-        <text x="450" y="76" textAnchor="middle" fill="#64748B" fontFamily="Outfit, sans-serif" fontSize="13">Every gate is a reversible rotation — watch each one turn the state.</text>
+        <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Single-Qubit Gates: Rotations on the Bloch Sphere</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Every gate is a reversible rotation — watch each one turn the state.</text>
 
         {/* dashed rotation axis for the active gate (endpoints driven per beat) */}
         <line ref={axisRef} x1={CX} y1={CY - R} x2={CX} y2={CY + R} stroke="#F59E0B" strokeWidth="1.6" strokeDasharray="5 5" opacity="0.7" />
 
         {/* Bloch sphere */}
         <g transform={`translate(${CX}, ${CY})`}>
-          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#sg-sphere)" fillOpacity="0.5" stroke="#0891B2" strokeWidth="1.5" />
+          <ellipse cx="0" cy="0" rx={R} ry={R} fill="url(#sg-sphere)" fillOpacity="0.5" stroke="#6E8698" strokeWidth="1.5" />
           <ellipse cx="0" cy="0" rx={R} ry={R * EQ} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.45" />
           <ellipse cx="0" cy="0" rx={R * EQ} ry={R} fill="none" stroke="#164E63" strokeWidth="1.2" opacity="0.3" />
-          <circle cx="0" cy="0" r="4.5" fill="#E2E8F0" opacity="0.8" />
-          <text x="0" y={-(R + 18)} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|0⟩</text>
-          <text x="0" y={R + 32} textAnchor="middle" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|1⟩</text>
+          <circle cx="0" cy="0" r="4.5" fill="#D6D4CE" opacity="0.8" />
+          <text x="0" y={-(R + 18)} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|0⟩</text>
+          <text x="0" y={R + 32} textAnchor="middle" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="15" fontWeight="700">|1⟩</text>
         </g>
 
         {/* ghost of the input state (x2/y2 driven per beat) */}
-        <line ref={ghostRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="4 5" opacity="0.55" />
+        <line ref={ghostRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#6B655C" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="4 5" opacity="0.55" />
 
         {/* the live state vector (endpoint driven every frame) */}
-        <line ref={lineRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#DB2777" strokeWidth="3.5" strokeLinecap="round" />
-        <circle ref={tipRef} cx={CX} cy={CY - R} r="8" fill="#EC4899" stroke="#111827" strokeWidth="2" />
+        <line ref={lineRef} x1={CX} y1={CY} x2={CX} y2={CY - R} stroke="#A85C46" strokeWidth="3.5" strokeLinecap="round" />
+        <circle ref={tipRef} cx={CX} cy={CY - R} r="8" fill="#CE8C79" stroke="#17171A" strokeWidth="2" />
 
         {/* connector: the sphere state feeds the gate panel on the right */}
-        <path d="M372 265 L432 265" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#sg-arrow)" opacity="0.75" />
+        <path d="M372 265 L432 265" stroke="#CE8C79" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#sg-arrow)" opacity="0.75" />
 
         {/* Gate panel */}
-        <rect x="450" y="118" width="390" height="316" rx="20" fill="#111827" stroke="#06B6D4" strokeWidth="2" />
-        <text x="470" y="150" fill="#0891B2" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">SINGLE-QUBIT GATE</text>
+        <rect x="450" y="118" width="390" height="316" rx="20" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
+        <text x="470" y="150" fill="#6E8698" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.1em">SINGLE-QUBIT GATE</text>
 
         {/* gate symbol badge + name */}
-        <rect x="470" y="166" width="52" height="52" rx="12" fill="#0B1220" stroke="#EC4899" strokeWidth="2" />
-        <text x="496" y="201" textAnchor="middle" fill="#F472B6" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="700">{active.key}</text>
-        <text x="540" y="188" fill="#E2E8F0" fontFamily="Outfit, sans-serif" fontSize="16" fontWeight="700">{active.name}</text>
-        <SvgFormula key={`t-${active.key}`} x="540" y="197" width="300" height="22" tex={active.transformTex} fontSize={14} color="#94A3B8" align="start" />
+        <rect x="470" y="166" width="52" height="52" rx="12" fill="#0B1220" stroke="#CE8C79" strokeWidth="2" />
+        <text x="496" y="201" textAnchor="middle" fill="#E4B5A4" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="700">{active.key}</text>
+        <text x="540" y="188" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="16" fontWeight="700">{active.name}</text>
+        <SvgFormula key={`t-${active.key}`} x="540" y="197" width="300" height="22" tex={active.transformTex} fontSize={14} color="#A8A49C" align="start" />
 
         {/* 2×2 matrix (real KaTeX pmatrix) */}
         <SvgFormula key={`m-${active.key}`} x="472" y="234" width="250" height="76" tex={active.matrixTex} fontSize={18} weight={700} align="start" />
 
         {/* probability bars */}
-        <text x={BAR_X} y="333" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="600">P(0)</text>
-        <rect x={BAR_X} y="342" width={BAR_W} height="15" rx="7.5" fill="#273449" />
-        <rect ref={fill0Ref} x={BAR_X} y="342" width={BAR_W} height="15" rx="7.5" fill="#06B6D4" />
-        <text ref={pct0Ref} x="820" y="354" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">100%</text>
+        <text x={BAR_X} y="333" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="600">P(0)</text>
+        <rect x={BAR_X} y="342" width={BAR_W} height="15" rx="7.5" fill="#2A2A31" />
+        <rect ref={fill0Ref} x={BAR_X} y="342" width={BAR_W} height="15" rx="7.5" fill="#8FA6B8" />
+        <text ref={pct0Ref} x="820" y="354" textAnchor="end" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">100%</text>
 
-        <text x={BAR_X} y="384" fill="#94A3B8" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="600">P(1)</text>
-        <rect x={BAR_X} y="393" width={BAR_W} height="15" rx="7.5" fill="#273449" />
-        <rect ref={fill1Ref} x={BAR_X} y="393" width="0" height="15" rx="7.5" fill="#EC4899" />
-        <text ref={pct1Ref} x="820" y="405" textAnchor="end" fill="#E2E8F0" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">0%</text>
+        <text x={BAR_X} y="384" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="600">P(1)</text>
+        <rect x={BAR_X} y="393" width={BAR_W} height="15" rx="7.5" fill="#2A2A31" />
+        <rect ref={fill1Ref} x={BAR_X} y="393" width="0" height="15" rx="7.5" fill="#CE8C79" />
+        <text ref={pct1Ref} x="820" y="405" textAnchor="end" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">0%</text>
       </svg>
 
       {/* narration slideshow — one gate at a time, in sync with the animation */}

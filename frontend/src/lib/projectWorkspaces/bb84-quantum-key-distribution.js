@@ -297,7 +297,7 @@ spied = run_bb84(eve=True)
 print(f"QBER clean: {clean:.1f}%   QBER with Eve: {spied:.1f}%")
 
 # TODO: bar-chart the two QBERs and draw the ~11% security threshold
-# plt.bar(["No Eve", "With Eve"], [clean, spied], color=["#2dd4bf", "#EC4899"])
+# plt.bar(["No Eve", "With Eve"], [clean, spied], color=["#9CB57F", "#CE8C79"])
 # plt.axhline(11, ls="--", color="gray", label="abort threshold ~11%")
 # plt.ylabel("QBER (%)"); plt.legend(); plt.title("BB84 eavesdropper detection")
 `,
@@ -335,7 +335,7 @@ clean = run_bb84(eve=False)
 spied = run_bb84(eve=True)
 print(f"QBER clean: {clean:.1f}%   QBER with Eve: {spied:.1f}%")
 
-plt.bar(["No Eve", "With Eve"], [clean, spied], color=["#2dd4bf", "#EC4899"])
+plt.bar(["No Eve", "With Eve"], [clean, spied], color=["#9CB57F", "#CE8C79"])
 plt.axhline(11, ls="--", color="gray", label="abort threshold ~11%")
 plt.ylabel("QBER (%)"); plt.legend(); plt.title("BB84 eavesdropper detection")
 `,

@@ -36,7 +36,7 @@ export default function SvgFormula({
   width,
   height,
   tex,
-  color = '#E2E8F0',
+  color = '#D6D4CE',
   fontSize = 18,
   weight = 400,
   align = 'center', // 'start' | 'center' | 'end'

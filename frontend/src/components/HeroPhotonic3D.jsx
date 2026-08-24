@@ -1,7 +1,6 @@
 import { useRef, useMemo, useState, useEffect, Suspense } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { useTheme } from '../lib/useTheme.js'
 
 /**
  * HeroPhotonic3D — the figure that opens the learning index.
@@ -34,11 +33,25 @@ import { useTheme } from '../lib/useTheme.js'
  * brand colour — it is the midpoint of the two accents already in use.
  *
  * ── On theme ──
- * The scene is drawn twice over: additive glow on the dark bench, ordinary
- * blending and darker pigments on the light one, because additive blending on a
- * near-white background renders everything invisible. The Canvas is keyed on
- * the theme so a switch rebuilds the materials outright rather than trying to
- * mutate blend modes in place.
+ * The apparatus does not flip. It is one instrument, lit one way, on both
+ * Quantum Clear and Quantum Deep — only the stage behind it changes, and that
+ * is done in CSS on `.learn-figure` rather than here.
+ *
+ * This is a deliberate reversal. The figure used to be drawn twice over, with a
+ * second set of pigments and ordinary blending for the light page, and the two
+ * versions were never the same object: the light one lost the additive glow the
+ * beams are made of, so the one thing the figure exists to show — that the
+ * brightness of a port *is* a probability — read as a flat grey line. Every
+ * material carried a ternary, and every ternary was a second thing to keep in
+ * agreement with the first.
+ *
+ * What replaces it is what a photograph of the real bench would do: a dark
+ * anodised instrument under lab lighting reads on a white page and on a black
+ * one alike, because its own key, fill and rim travel with it. The Canvas is
+ * transparent, so the page's ground still shows through and the figure still
+ * belongs to whichever theme is on — it simply is not repainted for it. The
+ * Canvas therefore needs no `key`, and a theme switch no longer tears down the
+ * scene and rebuilds every texture.
  */
 
 // ── Bench layout ──────────────────────────────────────────────
@@ -101,22 +114,25 @@ const PHI_STEP = 0.55          // how far φ advances between cycles, in radians
 // on the diagonal, which is the plane that maps +x → −z and −z → +x alike.
 const OPTIC_YAW = Math.PI / 4
 
-// ── The phase arc ─────────────────────────────────────────────
-const ARC = ['#22D3EE', '#818CF8', '#EC4899']       // dark bench
-const ARC_LIGHT = ['#0891B2', '#4F46E5', '#BE185D'] // light bench, same hues, more ink
+// Fasteners and adjusters. Optical hardware really is copper-alloy here, and a
+// bench of nothing but greys has no material contrast to read depth from — but
+// this is deliberately the warm end of the phase arc rather than a brass yellow,
+// so no hue enters the figure that the arc does not already contain.
+const COPPER = '#A9705E'
 
-// Parsed once. This is sampled every frame, and re-parsing six hex strings per
-// frame is pure garbage for the collector.
+// ── The phase arc ─────────────────────────────────────────────
+const ARC = ['#B4C6D4', '#B296AB', '#CE8C79']
+
+// Parsed once. This is sampled every frame, and re-parsing three hex strings
+// per frame is pure garbage for the collector.
 const ARC_C = ARC.map(h => new THREE.Color(h))
-const ARC_LIGHT_C = ARC_LIGHT.map(h => new THREE.Color(h))
 const scratch = new THREE.Color()
 
 /** Sample the cyan → indigo → magenta arc at u ∈ [0,1]. */
-function arcColor(u, dark) {
-  const stops = dark ? ARC_C : ARC_LIGHT_C
+function arcColor(u) {
   const x = Math.min(Math.max(u, 0), 1) * 2
   const i = Math.min(Math.floor(x), 1)
-  return scratch.copy(stops[i]).lerp(stops[i + 1], x - i)
+  return scratch.copy(ARC_C[i]).lerp(ARC_C[i + 1], x - i)
 }
 
 const lerp3 = (a, b, u) => [
@@ -146,9 +162,10 @@ function lcg(seed) {
 // ── Procedural texture ────────────────────────────────────────
 // Drawn at runtime rather than shipped as image files. Three reasons, in order
 // of weight: the figure is lazy-loaded and adding a megabyte of PNG to it would
-// undo that; the maps have to be redrawn per theme anyway; and a breadboard is
-// a regular grid of identical holes, which is exactly the kind of thing a
-// canvas describes in twenty lines and a photograph describes in a megabyte.
+// undo that; a drilled table needs a bump map that agrees with its colour map
+// hole for hole, which is free when one loop draws both; and a breadboard is a
+// regular grid of identical holes, which is exactly the kind of thing a canvas
+// describes in twenty lines and a photograph describes in a megabyte.
 
 /** Cheap value noise, used for the anodising speckle. Seeded, so it is stable. */
 function speckle(ctx, w, h, count, alpha, light) {
@@ -167,7 +184,7 @@ function speckle(ctx, w, h, count, alpha, light) {
  * is what gives each hole a lip that catches the key light, and without it the
  * holes read as printed dots rather than as drilled holes.
  */
-function makeBreadboard(dark) {
+function makeBreadboard() {
   const PPU = 148                                  // pixels per bench unit
   const w = Math.round(BENCH_W * PPU)
   const h = Math.round(BENCH_D * PPU)
@@ -182,10 +199,17 @@ function makeBreadboard(dark) {
   bump.height = h
   const b = bump.getContext('2d')
 
-  const base = dark ? '#131B29' : '#9FADC0'
-  const hole = dark ? '#070B12' : '#5D6B7E'
-  const lip = dark ? '#33445E' : '#D3DCE7'
-  const brush = dark ? '#1D2838' : '#AEBBCB'
+  // The dark plate is deliberately well above the floor it sits on. It used to
+  // be within a few percent of the backdrop, which is what made the whole
+  // apparatus vanish on Quantum Deep: the anodised kit is nearly black, so it
+  // can only be read as a silhouette, and a silhouette needs something behind
+  // it. The table is that something — it is the lit surface of the figure, not
+  // another piece of the dark.
+  const base = '#243348'
+  const hole = '#080D16'
+  const lip = '#6E88AD'
+  const brush = '#33445E'
+  const wear = '#7C93B4'
 
   g.fillStyle = base
   g.fillRect(0, 0, w, h)
@@ -194,7 +218,7 @@ function makeBreadboard(dark) {
 
   // Brushed grain, along the long axis of the table.
   const rand = lcg(4242)
-  g.globalAlpha = dark ? 0.16 : 0.3
+  g.globalAlpha = 0.16
   g.strokeStyle = brush
   g.lineWidth = 1
   for (let i = 0; i < 900; i++) {
@@ -205,7 +229,37 @@ function makeBreadboard(dark) {
     g.stroke()
   }
   g.globalAlpha = 1
-  speckle(g, w, h, 26000, dark ? 0.05 : 0.07, '#FFFFFF')
+
+  // Wear: long shallow scratches and a few swirl marks, the way a table that
+  // has had kit slid across it for years actually looks. These are what stop
+  // the plate reading as a printed grid — the holes are perfectly regular, so
+  // the *irregular* pass is the one that says the surface is real, and it is
+  // also what catches the key light between the holes.
+  g.lineCap = 'round'
+  for (let i = 0; i < 130; i++) {
+    const x = rand() * w
+    const y = rand() * h
+    const len = 20 + rand() * 190
+    const ang = (rand() - 0.5) * 0.5
+    g.globalAlpha = (0.1) * (0.3 + rand() * 0.7)
+    g.strokeStyle = wear
+    g.lineWidth = rand() * 1.3 + 0.4
+    g.beginPath()
+    g.moveTo(x, y)
+    g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len)
+    g.stroke()
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = rand() * w
+    const y = rand() * h
+    g.globalAlpha = (0.07) * (0.4 + rand() * 0.6)
+    g.lineWidth = 0.9
+    g.beginPath()
+    g.arc(x, y, 8 + rand() * 30, rand() * 6, rand() * 3 + 2)
+    g.stroke()
+  }
+  g.globalAlpha = 1
+  speckle(g, w, h, 26000, 0.07, '#FFFFFF')
 
   // The holes. Pitch is in bench units so the grid stays square whatever the
   // slab's aspect ratio; the texture is drawn once at the slab's real
@@ -223,10 +277,17 @@ function makeBreadboard(dark) {
       const y = oy + j * step
 
       // Chamfer: a bright crescent on the light side, dark bore in the middle.
+      // The chamfer is drawn as a gradient rather than a flat disc: a real
+      // countersink is brightest on the side the key light comes from and falls
+      // away opposite, and it is that asymmetry the eye reads as *depth*. A
+      // uniform ring only ever reads as a printed halo.
+      const cham = g.createLinearGradient(x - r * 1.5, y - r * 1.5, x + r * 1.5, y + r * 1.5)
+      cham.addColorStop(0, lip)
+      cham.addColorStop(1, hole)
       g.beginPath()
       g.arc(x, y, r * 1.5, 0, Math.PI * 2)
-      g.fillStyle = lip
-      g.globalAlpha = dark ? 0.35 : 0.55
+      g.fillStyle = cham
+      g.globalAlpha = 0.7
       g.fill()
       g.globalAlpha = 1
 
@@ -285,6 +346,173 @@ function makeBrushedMetal() {
 }
 
 /**
+ * Anodised aluminium — the finish on every housing, frame and can.
+ *
+ * Bare `metalness: 0.85` with a flat colour is what made the kit read as
+ * plastic: a real anodised part is *cast and etched*, so its highlight is
+ * broken up by mottling at a scale the eye can see, and it never returns a
+ * clean specular. This is a greyscale map with a mean near white, so the
+ * `color` on the material still decides the pigment — the map only modulates
+ * it, so one texture serves every anodised part on the bench.
+ *
+ * Returned as colour + bump from the same drawing: the blotches that darken
+ * the pigment are the same ones that should catch the key light, and drawing
+ * them twice would let the two drift apart.
+ */
+function makeAnodized() {
+  const S = 256
+  const c = document.createElement('canvas')
+  c.width = S
+  c.height = S
+  const g = c.getContext('2d')
+  const bc = document.createElement('canvas')
+  bc.width = S
+  bc.height = S
+  const b = bc.getContext('2d')
+
+  g.fillStyle = '#E4E4E4'
+  g.fillRect(0, 0, S, S)
+  b.fillStyle = '#8C8C8C'
+  b.fillRect(0, 0, S, S)
+
+  // Cast mottle: soft overlapping blotches, larger than the speckle so the two
+  // read as different scales of the same surface rather than as one noise.
+  const rand = lcg(20240)
+  for (let i = 0; i < 190; i++) {
+    const x = rand() * S
+    const y = rand() * S
+    const r = 5 + rand() * 26
+    const up = rand() > 0.5
+    const v = up ? 255 : 150
+    for (const [ctx, a] of [[g, 0.2], [b, 0.35]]) {
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, r)
+      grad.addColorStop(0, `rgba(${v},${v},${v},${a})`)
+      grad.addColorStop(1, `rgba(${v},${v},${v},0)`)
+      ctx.fillStyle = grad
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  speckle(g, S, S, 7000, 0.07, '#FFFFFF')
+  speckle(b, S, S, 7000, 0.16, '#FFFFFF')
+
+  const map = new THREE.CanvasTexture(c)
+  const bumpMap = new THREE.CanvasTexture(bc)
+  for (const t of [map, bumpMap]) {
+    t.wrapS = THREE.RepeatWrapping
+    t.wrapT = THREE.RepeatWrapping
+    t.anisotropy = 4
+    t.colorSpace = THREE.NoColorSpace
+  }
+  map.colorSpace = THREE.SRGBColorSpace
+  return { map, bumpMap }
+}
+
+/**
+ * Diamond knurling, as a bump map for the collars and clamp rings.
+ *
+ * Every grippable part on an optical bench is knurled, and it is the cheapest
+ * possible tell that a cylinder is a *part* and not a primitive — the crosshatch
+ * catches the key light in a way no smooth surface does.
+ */
+function makeKnurl() {
+  const S = 128
+  const c = document.createElement('canvas')
+  c.width = S
+  c.height = S
+  const g = c.getContext('2d')
+  g.fillStyle = '#4A4A4A'
+  g.fillRect(0, 0, S, S)
+  g.lineWidth = 3
+  for (const dir of [1, -1]) {
+    g.strokeStyle = dir > 0 ? '#E8E8E8' : '#C4C4C4'
+    for (let i = -S; i < S * 2; i += 10) {
+      g.beginPath()
+      g.moveTo(i, 0)
+      g.lineTo(i + dir * S, S)
+      g.stroke()
+    }
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.wrapS = THREE.RepeatWrapping
+  t.wrapT = THREE.RepeatWrapping
+  t.colorSpace = THREE.NoColorSpace
+  return t
+}
+
+/**
+ * The half-silvered coating on the beamsplitters.
+ *
+ * A real dielectric stack is *dichroic*: it reflects a different band than it
+ * transmits, so the film shows a colour sweep across the plate that no flat
+ * tint reproduces. The sweep runs cyan → indigo → magenta, which is the same
+ * arc phase is drawn on elsewhere — here it is not encoding anything, it is
+ * the coating's own interference, and the arc is what keeps that from
+ * introducing a hue the figure does not otherwise use.
+ */
+function makeCoating() {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 128
+  const g = c.getContext('2d')
+  const grad = g.createLinearGradient(0, 0, 128, 128)
+  grad.addColorStop(0, '#CFEAF6')
+  grad.addColorStop(0.42, '#9FD8E8')
+  grad.addColorStop(0.72, '#8E8FD6')
+  grad.addColorStop(1, '#C48FB4')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  // Faint fringes, as on any evaporated stack that is not perfectly uniform.
+  g.globalAlpha = 0.12
+  g.strokeStyle = '#FFFFFF'
+  g.lineWidth = 2
+  for (let i = -128; i < 256; i += 17) {
+    g.beginPath()
+    g.moveTo(i, 0)
+    g.lineTo(i + 128, 128)
+    g.stroke()
+  }
+  g.globalAlpha = 1
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+/**
+ * Every non-bench map, built once and disposed together.
+ *
+ * Nothing here is rebuilt after the first frame: the apparatus is lit and
+ * pigmented one way whatever the page is doing, so a theme switch costs
+ * nothing at all.
+ */
+function makeMaterialTextures() {
+  const anod = makeAnodized()
+  return {
+    grain: makeBrushedMetal(),
+    anod: anod.map,
+    anodBump: anod.bumpMap,
+    knurl: makeKnurl(),
+    coat: makeCoating(),
+  }
+}
+
+/** Anodised-housing material, in one place so all the kit matches. */
+function housing(tex, color, extra = {}) {
+  return {
+    color,
+    map: tex.anod,
+    bumpMap: tex.anodBump,
+    bumpScale: 0.012,
+    roughnessMap: tex.anod,
+    roughness: 0.52,
+    metalness: 0.82,
+    envMapIntensity: 1.35,
+    ...extra,
+  }
+}
+
+/**
  * A tiny equirectangular room, prefiltered into an environment map.
  *
  * This is what makes the metal look like metal. A polished surface is only
@@ -293,27 +521,20 @@ function makeBrushedMetal() {
  * faked with an emissive face. With a room to reflect they can be built
  * honestly: metalness 1, roughness near zero.
  */
-function makeEnvironment(gl, dark) {
+function makeEnvironment(gl) {
   const c = document.createElement('canvas')
   c.width = 512
   c.height = 256
   const g = c.getContext('2d')
 
+  // Brighter than the bench it sits over. At metalness 1 the optics render
+  // nothing but this room, so a room as dark as the table makes every mirror
+  // disappear into it.
   const sky = g.createLinearGradient(0, 0, 0, 256)
-  if (dark) {
-    // Brighter than the bench it sits over. At metalness 1 the optics render
-    // nothing but this room, so a room as dark as the table makes every mirror
-    // disappear into it.
-    sky.addColorStop(0, '#42597C')
-    sky.addColorStop(0.45, '#1C2739')
-    sky.addColorStop(0.52, '#0B1220')
-    sky.addColorStop(1, '#05080F')
-  } else {
-    sky.addColorStop(0, '#FFFFFF')
-    sky.addColorStop(0.45, '#DCE6F2')
-    sky.addColorStop(0.52, '#94A3B4')
-    sky.addColorStop(1, '#5E6B7C')
-  }
+  sky.addColorStop(0, '#55719B')
+  sky.addColorStop(0.45, '#243146')
+  sky.addColorStop(0.52, '#0B1220')
+  sky.addColorStop(1, '#05080F')
   g.fillStyle = sky
   g.fillRect(0, 0, 512, 256)
 
@@ -322,7 +543,7 @@ function makeEnvironment(gl, dark) {
   // surface as polished.
   for (const [cx, cw] of [[150, 90], [370, 70]]) {
     const lamp = g.createRadialGradient(cx, 46, 4, cx, 46, cw)
-    lamp.addColorStop(0, dark ? 'rgba(226,232,240,0.95)' : 'rgba(255,255,255,1)')
+    lamp.addColorStop(0, 'rgba(226,232,240,0.95)')
     lamp.addColorStop(1, 'rgba(255,255,255,0)')
     g.fillStyle = lamp
     g.fillRect(cx - cw, 0, cw * 2, 120)
@@ -347,19 +568,19 @@ function makeEnvironment(gl, dark) {
  * as read-only, and `scene.environment` is a write. The anchor is a direct
  * child of the Canvas, so its parent *is* the scene.
  */
-function SceneEnvironment({ dark }) {
+function SceneEnvironment() {
   const anchor = useRef()
   const { gl } = useThree()
   useEffect(() => {
     const scene = anchor.current?.parent
     if (!scene) return undefined
-    const target = makeEnvironment(gl, dark)
+    const target = makeEnvironment(gl)
     scene.environment = target.texture
     return () => {
       scene.environment = null
       target.dispose()
     }
-  }, [gl, dark])
+  }, [gl])
   return <object3D ref={anchor} />
 }
 
@@ -383,7 +604,7 @@ function segment(a, b) {
 // ── A beam segment ────────────────────────────────────────────
 // Two coaxial cylinders: a tight bright core and a wider soft sheath, so the
 // beam reads as light rather than as a drawn line.
-function Beam({ from, to, color, dark, dim = 1, coreRef, glowRef }) {
+function Beam({ from, to, color, dim = 1, coreRef, glowRef }) {
   const s = useMemo(() => segment(from, to), [from, to])
   return (
     <group position={s.position} quaternion={s.quaternion}>
@@ -392,8 +613,8 @@ function Beam({ from, to, color, dark, dim = 1, coreRef, glowRef }) {
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={(dark ? 0.9 : 0.85) * dim}
-          blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
+          opacity={0.9 * dim}
+          blending={THREE.AdditiveBlending}
           depthWrite={false}
           toneMapped={false}
         />
@@ -403,8 +624,8 @@ function Beam({ from, to, color, dark, dim = 1, coreRef, glowRef }) {
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={(dark ? 0.16 : 0.08) * dim}
-          blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
+          opacity={0.16 * dim}
+          blending={THREE.AdditiveBlending}
           depthWrite={false}
           side={THREE.DoubleSide}
           toneMapped={false}
@@ -424,35 +645,82 @@ function Beam({ from, to, color, dark, dim = 1, coreRef, glowRef }) {
  * a detector can all sit at beam height while having very different undersides,
  * and a fixed-length post would leave two of the three floating.
  */
-function Mount({ dark, bottom, grain }) {
+function Mount({ bottom, tex }) {
   const base = MOUNT_FLOOR
   const plateH = 0.04
   const postTop = bottom + 0.02
   const postBottom = base + plateH
   const postH = Math.max(postTop - postBottom, 0.02)
-  const metal = dark ? '#7C8899' : '#9AA6B6'
+  // Two pigments, not one: the post is turned stainless and stays bright, the
+  // base is anodised and sits darker. A stack rendered in a single grey is the
+  // main reason a mount reads as one extruded shape instead of assembled parts.
+  const post = '#8794A6'
+  const anod = '#586679'
 
   return (
     <group>
       {/* Base plate, resting on the breadboard rather than in it. */}
       <mesh position={[0, base + plateH / 2, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.17, 0.18, plateH, 24]} />
-        <meshStandardMaterial color={metal} roughness={0.4} metalness={0.9} roughnessMap={grain} />
+        <meshStandardMaterial {...housing(tex, anod, { roughness: 0.58 })} />
       </mesh>
       {/* The bolt that holds it down — the detail that says the kit is fixed
-          to the table and not resting on it. */}
+          to the table and not resting on it. Copper-alloy, like the adjusters:
+          the fasteners are the one warm note on an otherwise cold bench, and
+          they are what stops the kit reading as a single milled block. */}
       <mesh position={[0, base + plateH + 0.012, 0]} castShadow>
         <cylinderGeometry args={[0.045, 0.045, 0.025, 6]} />
-        <meshStandardMaterial color={dark ? '#5A6675' : '#77828F'} roughness={0.5} metalness={0.9} />
+        <meshStandardMaterial color={COPPER} roughness={0.34} metalness={1} envMapIntensity={1.5} />
       </mesh>
+      {/* Turned post: brushed along its length, so the grain runs vertically. */}
       <mesh position={[0, postBottom + postH / 2, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.048, 0.052, postH, 16]} />
-        <meshStandardMaterial color={metal} roughness={0.34} metalness={0.95} roughnessMap={grain} />
+        <meshStandardMaterial
+          color={post}
+          roughness={0.28}
+          metalness={0.98}
+          roughnessMap={tex.grain}
+          envMapIntensity={1.6}
+        />
       </mesh>
-      {/* Clamp collar at the top of the post. */}
+      {/* Clamp collar at the top of the post — knurled, because it is the part
+          a hand would actually turn. */}
       <mesh position={[0, postTop - 0.03, 0]} castShadow>
-        <cylinderGeometry args={[0.075, 0.075, 0.055, 16]} />
-        <meshStandardMaterial color={dark ? '#68748A' : '#8A96A6'} roughness={0.45} metalness={0.9} />
+        <cylinderGeometry args={[0.075, 0.075, 0.055, 24]} />
+        <meshStandardMaterial
+          color={anod}
+          bumpMap={tex.knurl}
+          bumpScale={0.02}
+          roughness={0.5}
+          metalness={0.88}
+        />
+      </mesh>
+      {/* Locking screw through the collar. */}
+      <mesh position={[0.08, postTop - 0.03, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.02, 0.02, 0.05, 8]} />
+        <meshStandardMaterial color={COPPER} roughness={0.32} metalness={1} envMapIntensity={1.5} />
+      </mesh>
+    </group>
+  )
+}
+
+/**
+ * A tip/tilt adjuster: knurled thumbscrew on a threaded barrel.
+ *
+ * Every mirror and splitter on a real bench is held on three of these, and
+ * their absence is most of why the frames looked like floating rectangles.
+ * Placed on the back corners of a frame, in the frame's own local space.
+ */
+function Adjuster({ at }) {
+  return (
+    <group position={at} rotation={[0, 0, 0]}>
+      <mesh position={[0, 0, -0.07]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <cylinderGeometry args={[0.022, 0.022, 0.14, 10]} />
+        <meshStandardMaterial color={COPPER} roughness={0.35} metalness={1} envMapIntensity={1.4} />
+      </mesh>
+      <mesh position={[0, 0, -0.15]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <cylinderGeometry args={[0.055, 0.055, 0.05, 16]} />
+        <meshStandardMaterial color={COPPER} roughness={0.3} metalness={1} envMapIntensity={1.6} />
       </mesh>
     </group>
   )
@@ -467,19 +735,27 @@ function Mount({ dark, bottom, grain }) {
  * in its specular, so the two beams leaving it look like they came through
  * something rather than past it.
  */
-function BeamSplitter({ at, dark, grain }) {
-  const frame = dark ? '#414D5E' : '#6E7B8C'
+function BeamSplitter({ at, tex }) {
+  const frame = '#4B5970'
   return (
     <group position={at} rotation={[0, OPTIC_YAW, 0]}>
       <mesh castShadow>
         <boxGeometry args={[0.78, 0.56, 0.05]} />
         <meshPhysicalMaterial
-          color={dark ? '#CFE9F5' : '#DDEEF8'}
+          color="#CFE9F5"
           roughness={0.03}
           metalness={0}
           transmission={0.94}
           thickness={0.28}
           ior={1.52}
+          // Dispersion: a real plate splits the specular into colour at its
+          // edges, and it is the one optical property that says "glass" from
+          // across a room.
+          iridescence={0.4}
+          iridescenceIOR={1.9}
+          iridescenceThicknessRange={[120, 420]}
+          clearcoat={1}
+          clearcoatRoughness={0.02}
           transparent
           opacity={0.92}
           envMapIntensity={1.4}
@@ -487,17 +763,21 @@ function BeamSplitter({ at, dark, grain }) {
       </mesh>
       {/* The half-silvered coating: a partly reflective film on one face. It is
           what distinguishes this plate from the mirrors, so it gets its own
-          surface rather than being implied by the glass tint. */}
+          surface rather than being implied by the glass tint — and it carries
+          the dichroic map, so the film shows the colour sweep of a real
+          evaporated stack rather than a flat blue wash. */}
       <mesh position={[0, 0, 0.026]}>
         <planeGeometry args={[0.78, 0.56]} />
         <meshStandardMaterial
-          color={dark ? '#9FD8E8' : '#BEDCEA'}
-          roughness={0.06}
+          map={tex.coat}
+          color="#FFFFFF"
+          roughness={0.05}
           metalness={1}
           transparent
-          opacity={0.42}
+          opacity={0.45}
           side={THREE.DoubleSide}
-          envMapIntensity={1.6}
+          envMapIntensity={1.7}
+          toneMapped={false}
         />
       </mesh>
       {/* Anodised retaining frame — four bars around the glass, not a plate
@@ -510,15 +790,14 @@ function BeamSplitter({ at, dark, grain }) {
       ].map(bar => (
         <mesh key={bar.p.join()} position={bar.p} castShadow receiveShadow>
           <boxGeometry args={bar.s} />
-          <meshStandardMaterial
-            color={frame}
-            roughness={0.42}
-            metalness={0.85}
-            roughnessMap={grain}
-          />
+          <meshStandardMaterial {...housing(tex, frame)} />
         </mesh>
       ))}
-      <Mount dark={dark} bottom={-0.33} grain={grain} />
+      {/* Two adjusters on the back face — a splitter is aligned the same way a
+          mirror is. */}
+      <Adjuster at={[-0.3, 0.2, -0.04]} />
+      <Adjuster at={[0.3, -0.2, -0.04]} />
+      <Mount bottom={-0.33} tex={tex} />
     </group>
   )
 }
@@ -528,18 +807,13 @@ function BeamSplitter({ at, dark, grain }) {
  * reflect: aluminium at metalness 1 and near-zero roughness, in the same
  * anodised frame as the splitters.
  */
-function Mirror({ at, dark, grain }) {
-  const frame = dark ? '#414D5E' : '#6E7B8C'
+function Mirror({ at, tex }) {
+  const frame = '#4B5970'
   return (
     <group position={at} rotation={[0, OPTIC_YAW, 0]}>
       <mesh castShadow receiveShadow>
         <boxGeometry args={[0.88, 0.66, 0.05]} />
-        <meshStandardMaterial
-          color={frame}
-          roughness={0.42}
-          metalness={0.85}
-          roughnessMap={grain}
-        />
+        <meshStandardMaterial {...housing(tex, frame)} />
       </mesh>
       {/* The silvered surface, on both faces so the mirror keeps its finish
           through the whole of the assembly's sway. Near-zero roughness and a
@@ -550,14 +824,19 @@ function Mirror({ at, dark, grain }) {
         <mesh key={z} position={[0, 0, z]} rotation={[0, z > 0 ? 0 : Math.PI, 0]}>
           <planeGeometry args={[0.78, 0.56]} />
           <meshStandardMaterial
-            color={dark ? '#F1F6FB' : '#FBFDFE'}
+            color="#F1F6FB"
             roughness={0.02}
             metalness={1}
             envMapIntensity={3.2}
           />
         </mesh>
       ))}
-      <Mount dark={dark} bottom={-0.35} grain={grain} />
+      {/* Three-point kinematic adjustment: two thumbscrews and a fixed pivot,
+          which is how a mirror this size is actually held. */}
+      <Adjuster at={[-0.34, 0.24, -0.04]} />
+      <Adjuster at={[0.34, 0.24, -0.04]} />
+      <Adjuster at={[0, -0.26, -0.04]} />
+      <Mount bottom={-0.35} tex={tex} />
     </group>
   )
 }
@@ -567,7 +846,7 @@ function Mirror({ at, dark, grain }) {
  * Its glow tracks φ, and it is the only element on the bench whose colour moves
  * along the phase arc, because it is the thing that sets the phase.
  */
-function PhaseShifter({ at, dark, grain, slabRef, ringRefs }) {
+function PhaseShifter({ at, tex, slabRef, ringRefs }) {
   return (
     <group position={at}>
       {/* Beam runs along z here, so the slab faces z: no yaw. Real glass, so
@@ -576,12 +855,19 @@ function PhaseShifter({ at, dark, grain, slabRef, ringRefs }) {
       <mesh castShadow>
         <boxGeometry args={[0.44, 0.44, 0.24]} />
         <meshPhysicalMaterial
-          color={dark ? '#DCE7F5' : '#E6EEF8'}
+          color="#DCE7F5"
           roughness={0.04}
           metalness={0}
           transmission={0.92}
           thickness={0.5}
           ior={1.62}
+          // Electro-optic crystal, not window glass: the anti-reflection stack
+          // on its faces is what gives it the faint sheen at grazing angles.
+          iridescence={0.55}
+          iridescenceIOR={2.1}
+          iridescenceThicknessRange={[160, 520]}
+          clearcoat={1}
+          clearcoatRoughness={0.03}
           transparent
           opacity={0.9}
           envMapIntensity={1.3}
@@ -593,16 +879,15 @@ function PhaseShifter({ at, dark, grain, slabRef, ringRefs }) {
         <meshBasicMaterial
           color={ARC[1]}
           transparent
-          opacity={dark ? 0.4 : 0.32}
-          blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
+          opacity={0.4}
+          blending={THREE.AdditiveBlending}
           depthWrite={false}
           toneMapped={false}
         />
       </mesh>
-      {/* Anodised holder around the glass. Clear glass on a light bench is
-          nearly invisible on its own — it needs an opaque edge for the eye to
-          find, or the arm appears to pass through empty air between the two
-          coils. */}
+      {/* Anodised holder around the glass. Clear glass is nearly invisible on
+          its own — it needs an opaque edge for the eye to find, or the arm
+          appears to pass through empty air between the two coils. */}
       {[
         { p: [0, 0.245, 0], s: [0.52, 0.06, 0.3] },
         { p: [0, -0.245, 0], s: [0.52, 0.06, 0.3] },
@@ -611,26 +896,25 @@ function PhaseShifter({ at, dark, grain, slabRef, ringRefs }) {
       ].map(bar => (
         <mesh key={bar.p.join()} position={bar.p} castShadow receiveShadow>
           <boxGeometry args={bar.s} />
-          <meshStandardMaterial
-            color={dark ? '#414D5E' : '#6E7B8C'}
-            roughness={0.42}
-            metalness={0.85}
-            roughnessMap={grain}
-          />
+          <meshStandardMaterial {...housing(tex, '#4B5970')} />
         </mesh>
       ))}
 
       {/* Two drive coils around the slab: the shorthand for an element under
-          active control rather than a passive plate. */}
+          active control rather than a passive plate. Wound copper, because that
+          is what a drive coil is, and the warm turn against the cold housing is
+          what stops the assembly reading as one moulded piece. */}
       {[-0.11, 0.11].map((z, i) => (
         <group key={z} position={[0, 0, z]} rotation={[Math.PI / 2, 0, 0]}>
           <mesh castShadow>
             <torusGeometry args={[0.3, 0.035, 10, 28]} />
             <meshStandardMaterial
-              color={dark ? '#6B7688' : '#8E9AAA'}
-              roughness={0.4}
-              metalness={0.9}
-              roughnessMap={grain}
+              color={COPPER}
+              roughness={0.36}
+              metalness={1}
+              bumpMap={tex.knurl}
+              bumpScale={0.012}
+              envMapIntensity={1.4}
             />
           </mesh>
           <mesh ref={el => { ringRefs.current[i] = el }}>
@@ -639,13 +923,13 @@ function PhaseShifter({ at, dark, grain, slabRef, ringRefs }) {
               color={ARC[1]}
               transparent
               opacity={0.9}
-              blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
+              blending={THREE.AdditiveBlending}
               toneMapped={false}
             />
           </mesh>
         </group>
       ))}
-      <Mount dark={dark} bottom={-0.34} grain={grain} />
+      <Mount bottom={-0.34} tex={tex} />
     </group>
   )
 }
@@ -655,7 +939,7 @@ function PhaseShifter({ at, dark, grain, slabRef, ringRefs }) {
  * so the sensitive face is turned to meet it. The face and halo brighten with
  * the detection probability, which is the number the whole figure is about.
  */
-function Detector({ at, axis, dark, grain, faceRef, haloRef }) {
+function Detector({ at, axis, tex, faceRef, haloRef }) {
   // A cylinder's own axis is +y and the sensitive face is modelled at its −y
   // end, so the rotation has to carry local −y onto the direction the beam
   // *came from*. For a beam running +x that is −z about z; for a beam running
@@ -667,28 +951,37 @@ function Detector({ at, axis, dark, grain, faceRef, haloRef }) {
       <group rotation={alongX ? [0, 0, -Math.PI / 2] : [-Math.PI / 2, 0, 0]}>
         <mesh castShadow receiveShadow>
           <cylinderGeometry args={[0.28, 0.32, 0.62, 24]} />
-          <meshStandardMaterial
-            color={dark ? '#3C4C63' : '#64748B'}
-            roughness={0.42}
-            metalness={0.85}
-            roughnessMap={grain}
-          />
+          <meshStandardMaterial {...housing(tex, '#41516D', { roughness: 0.58 })} />
         </mesh>
         {/* Knurled collar at the mouth, and a shoulder at the back — a can with
             two turned features on it reads as an instrument, a bare cylinder
-            reads as a primitive. */}
+            reads as a primitive. The knurl is a real bump map now, so the
+            crosshatch moves under the key light as the assembly sways. */}
         <mesh position={[0, -0.3, 0]} castShadow>
-          <cylinderGeometry args={[0.34, 0.34, 0.08, 24]} />
-          <meshStandardMaterial color={dark ? '#59677E' : '#7B8798'} roughness={0.55} metalness={0.9} />
+          <cylinderGeometry args={[0.34, 0.34, 0.08, 32]} />
+          <meshStandardMaterial
+            color="#55637A"
+            bumpMap={tex.knurl}
+            bumpScale={0.022}
+            roughness={0.46}
+            metalness={0.92}
+            envMapIntensity={1.3}
+          />
         </mesh>
         <mesh position={[0, 0.33, 0]} castShadow>
           <cylinderGeometry args={[0.2, 0.24, 0.1, 20]} />
-          <meshStandardMaterial color={dark ? '#2C3A4E' : '#55616F'} roughness={0.6} metalness={0.7} />
+          <meshStandardMaterial {...housing(tex, '#25324A', { roughness: 0.66, metalness: 0.6 })} />
+        </mesh>
+        {/* Signal lead off the back of the can. A detector with nothing plugged
+            into it is a prop; the cable is what says it is wired to something. */}
+        <mesh position={[0, 0.42, 0]} castShadow>
+          <cylinderGeometry args={[0.05, 0.05, 0.1, 12]} />
+          <meshStandardMaterial color={COPPER} roughness={0.34} metalness={1} envMapIntensity={1.5} />
         </mesh>
         <mesh position={[0, -0.335, 0]} rotation={[Math.PI / 2, 0, 0]} ref={faceRef}>
           <circleGeometry args={[0.27, 28]} />
           <meshBasicMaterial
-            color={dark ? '#22D3EE' : '#0891B2'}
+            color="#B4C6D4"
             transparent
             opacity={0.2}
             side={THREE.DoubleSide}
@@ -698,23 +991,23 @@ function Detector({ at, axis, dark, grain, faceRef, haloRef }) {
         <mesh position={[0, -0.37, 0]} ref={haloRef}>
           <sphereGeometry args={[0.42, 18, 18]} />
           <meshBasicMaterial
-            color={dark ? '#22D3EE' : '#0891B2'}
+            color="#B4C6D4"
             transparent
-            opacity={dark ? 0.22 : 0.12}
-            blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
+            opacity={0.22}
+            blending={THREE.AdditiveBlending}
             depthWrite={false}
             toneMapped={false}
           />
         </mesh>
       </group>
       {/* Outside the rotation, so the post still stands on the bench. */}
-      <Mount dark={dark} bottom={-0.32} grain={grain} />
+      <Mount bottom={-0.32} tex={tex} />
     </group>
   )
 }
 
 /** The laser head. A barrel on the bench with a lit aperture facing BS₁. */
-function Laser({ dark, grain }) {
+function Laser({ tex }) {
   // Offset by half the barrel plus the nose, so the aperture lands exactly on
   // SRC — the point the beam is drawn from. A near miss here shows up as a
   // sliver of daylight between the head and its own beam.
@@ -723,48 +1016,74 @@ function Laser({ dark, grain }) {
       {/* −π/2 about z carries local +y onto world +x, so the barrel lies along
           the bench with its aperture pointing at BS₁. */}
       <group rotation={[0, 0, -Math.PI / 2]}>
+        {/* The barrel is the largest single surface in the frame, so it is the
+            one that most needs a coat: `clearcoat` puts a second, sharper
+            highlight over the brushed body, which is exactly what a lacquered
+            head looks like and what a bare standard material cannot do. */}
         <mesh castShadow receiveShadow>
-          <cylinderGeometry args={[0.22, 0.22, 0.96, 24]} />
-          <meshStandardMaterial
-            color={dark ? '#42536D' : '#7A8699'}
-            roughness={0.38}
-            metalness={0.9}
-            roughnessMap={grain}
+          <cylinderGeometry args={[0.22, 0.22, 0.96, 32]} />
+          <meshPhysicalMaterial
+            color="#3B4C66"
+            map={tex.anod}
+            roughnessMap={tex.grain}
+            roughness={0.34}
+            metalness={0.92}
+            clearcoat={0.6}
+            clearcoatRoughness={0.18}
+            envMapIntensity={1.3}
           />
         </mesh>
-        {/* Cooling fins. */}
-        {[-0.3, -0.12, 0.06].map(y => (
+        {/* Cooling fins — more of them, and thinner, because a heat sink with
+            three fat rings reads as decoration and one with six thin ones reads
+            as a heat sink. */}
+        {[-0.36, -0.24, -0.12, 0, 0.12].map(y => (
           <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <torusGeometry args={[0.25, 0.03, 10, 28]} />
-            <meshStandardMaterial color={dark ? '#3B4759' : '#64748B'} roughness={0.5} metalness={0.85} />
+            <torusGeometry args={[0.252, 0.022, 10, 32]} />
+            <meshStandardMaterial {...housing(tex, '#334053', { roughness: 0.6 })} />
           </mesh>
         ))}
-        {/* Output nose and aperture. */}
+        {/* Output nose and aperture. The focus ring is knurled: it is the one
+            part of the head that gets turned by hand. */}
+        <mesh position={[0, 0.46, 0]} castShadow>
+          <cylinderGeometry args={[0.2, 0.2, 0.07, 32]} />
+          <meshStandardMaterial
+            color="#55637A"
+            bumpMap={tex.knurl}
+            bumpScale={0.02}
+            roughness={0.44}
+            metalness={0.92}
+          />
+        </mesh>
         <mesh position={[0, 0.53, 0]} castShadow>
-          <cylinderGeometry args={[0.13, 0.19, 0.13, 20]} />
-          <meshStandardMaterial color={dark ? '#59677E' : '#6E7A8B'} roughness={0.45} metalness={0.9} />
+          <cylinderGeometry args={[0.13, 0.19, 0.13, 24]} />
+          <meshStandardMaterial {...housing(tex, '#4C5A72', { roughness: 0.44 })} />
         </mesh>
         <mesh position={[0, 0.596, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.1, 20]} />
-          <meshBasicMaterial color={dark ? '#67E8F9' : '#0E7490'} toneMapped={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial color="#CFDAE3" toneMapped={false} side={THREE.DoubleSide} />
         </mesh>
         {/* Back panel with a power indicator. */}
         <mesh position={[0, -0.49, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.22, 20]} />
-          <meshStandardMaterial color={dark ? '#2C3A4E' : '#55616F'} roughness={0.7} metalness={0.4} />
+          <meshStandardMaterial {...housing(tex, '#25324A', { roughness: 0.72, metalness: 0.4 })} />
+        </mesh>
+        {/* Supply lead out of the back panel. */}
+        <mesh position={[0, -0.56, -0.09]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.032, 0.032, 0.14, 10]} />
+          <meshStandardMaterial color={COPPER} roughness={0.36} metalness={1} envMapIntensity={1.4} />
         </mesh>
         <mesh position={[0, -0.5, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.026, 12]} />
-          <meshBasicMaterial color="#EC4899" toneMapped={false} />
+          <meshBasicMaterial color="#CE8C79" toneMapped={false} />
         </mesh>
       </group>
-      <Mount dark={dark} bottom={-0.24} grain={grain} />
+      <Mount bottom={-0.24} tex={tex} />
     </group>
   )
 }
 
 // ── The optical bench itself ──────────────────────────────────
-function Bench({ dark, board }) {
+function Bench({ board, tex }) {
   // Sized to the apparatus rather than to the frame. An oversized slab reads as
   // a floor, and a floor pulls the eye away from the loop drawn on it.
   //
@@ -777,26 +1096,35 @@ function Bench({ dark, board }) {
     <group position={BENCH_AT}>
       <mesh position={[0, BENCH_CY, 0]} receiveShadow castShadow>
         <boxGeometry args={[BENCH_W, BENCH_T, BENCH_D]} />
-        {/* Six materials, one per box face: only the top is drilled. */}
-        {[0, 1, 2, 3, 4, 5].map(i => (
-          <meshStandardMaterial
-            key={i}
-            attach={`material-${i}`}
-            color={i === 2 ? '#FFFFFF' : (dark ? '#0C1420' : '#8593A6')}
-            map={i === 2 ? board.map : null}
-            bumpMap={i === 2 ? board.bumpMap : null}
-            bumpScale={i === 2 ? 0.4 : 0}
-            roughness={i === 2 ? 0.62 : 0.75}
-            metalness={i === 2 ? 0.55 : 0.35}
-          />
-        ))}
+        {/* Six materials, one per face: the top is drilled, the four sides
+            carry the anodised map so the slab's edge is a machined extrusion
+            rather than a flat block of colour, and the underside is left plain
+            because nothing ever sees it. */}
+        {[0, 1, 2, 3, 4, 5].map(i => {
+          const top = i === 2
+          const side = i !== 2 && i !== 3
+          return (
+            <meshStandardMaterial
+              key={i}
+              attach={`material-${i}`}
+              color={top ? "#FFFFFF" : "#18243A"}
+              map={top ? board.map : (side ? tex.anod : null)}
+              bumpMap={top ? board.bumpMap : (side ? tex.anodBump : null)}
+              bumpScale={top ? 0.4 : (side ? 0.008 : 0)}
+              roughnessMap={side ? tex.anod : null}
+              roughness={top ? 0.62 : 0.7}
+              metalness={top ? 0.55 : 0.45}
+              envMapIntensity={top ? 0.9 : 1.1}
+            />
+          )
+        })}
       </mesh>
     </group>
   )
 }
 
 /** One photon wavepacket: a bright core inside a soft halo. */
-function Photon({ groupRef, coreRef, haloRef, color, dark }) {
+function Photon({ groupRef, coreRef, haloRef, color }) {
   return (
     <group ref={groupRef} visible={false}>
       <mesh ref={coreRef}>
@@ -808,8 +1136,8 @@ function Photon({ groupRef, coreRef, haloRef, color, dark }) {
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={dark ? 0.3 : 0.16}
-          blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
+          opacity={0.3}
+          blending={THREE.AdditiveBlending}
           depthWrite={false}
           toneMapped={false}
         />
@@ -893,21 +1221,22 @@ function findLabels(canvas) {
 }
 
 // ── The experiment ────────────────────────────────────────────
-function Experiment({ dark, reduced }) {
+function Experiment({ reduced }) {
   const { camera, gl, size } = useThree()
   const labels = useRef(null)
   const proj = useMemo(() => new THREE.Vector3(), [])
 
-  // Textures are drawn once per theme and disposed with it. They are the one
-  // genuinely expensive thing in this component, so they must not be rebuilt
-  // on every render.
-  const board = useMemo(() => makeBreadboard(dark), [dark])
-  const grain = useMemo(() => makeBrushedMetal(), [])
+  // Drawn once and disposed on unmount. They are the one genuinely expensive
+  // thing in this component, so they must not be rebuilt on every render.
+  const board = useMemo(() => makeBreadboard(), [])
+  // The hardware maps are greyscale modulation plus one coating tint, so they
+  // are theme-independent: only the breadboard has to be redrawn on a flip.
+  const tex = useMemo(() => makeMaterialTextures(), [])
   useEffect(() => () => {
     board.map.dispose()
     board.bumpMap.dispose()
   }, [board])
-  useEffect(() => () => grain.dispose(), [grain])
+  useEffect(() => () => { for (const t of Object.values(tex)) t.dispose() }, [tex])
 
   // Beams downstream of the phase shifter are re-tinted every frame, so they
   // need material handles.
@@ -922,7 +1251,7 @@ function Experiment({ dark, reduced }) {
   const pc = useRef([])
   const ph = useRef([])
 
-  const cyan = dark ? ARC[0] : ARC_LIGHT[0]
+  const cyan = ARC[0]
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime()
@@ -938,13 +1267,13 @@ function Experiment({ dark, reduced }) {
     // Phase as a position on the cyan → magenta arc. φ and 2π−φ are the same
     // physical setting, so the arc folds back rather than jumping at the wrap.
     const u = 1 - Math.abs(1 - phi / Math.PI)
-    const tint = arcColor(u, dark)
+    const tint = arcColor(u)
     armATint.current.forEach(m => m?.material.color.copy(tint))
 
     if (psSlab.current) {
       psSlab.current.material.color.copy(tint)
       const pulse = reduced ? 1 : 0.85 + Math.sin(t * 2.4) * 0.15
-      psSlab.current.material.opacity = (dark ? 0.42 : 0.34) * pulse
+      psSlab.current.material.opacity = 0.42 * pulse
     }
     psRings.current.forEach((m, i) => {
       if (!m) return
@@ -961,7 +1290,7 @@ function Experiment({ dark, reduced }) {
     halos.current.forEach((m, i) => {
       if (!m) return
       const p = i === 0 ? p0 : p1
-      m.material.opacity = (dark ? 0.06 + 0.3 * p : 0.03 + 0.16 * p)
+      m.material.opacity = 0.06 + 0.3 * p
       m.scale.setScalar(0.7 + 0.6 * p)
     })
 
@@ -1045,53 +1374,53 @@ function Experiment({ dark, reduced }) {
     // coordinates, so any offset here would silently slide every label off its
     // component. Framing is the camera's job instead.
     <group>
-      <Bench dark={dark} board={board} />
-      <Laser dark={dark} grain={grain} />
+      <Bench board={board} tex={tex} />
+      <Laser tex={tex} />
 
       {/* Input arm — always cyan, the reference phase. */}
-      <Beam from={SRC} to={BS1} color={cyan} dark={dark} />
+      <Beam from={SRC} to={BS1} color={cyan} />
 
       {/* Arm A: cyan up to the phase shifter, then tinted by φ. */}
-      <Beam from={BS1} to={PS} color={cyan} dark={dark} />
+      <Beam from={BS1} to={PS} color={cyan} />
       <Beam
-        from={PS} to={M1} color={cyan} dark={dark}
+        from={PS} to={M1} color={cyan}
         coreRef={el => { armATint.current[0] = el }}
         glowRef={el => { armATint.current[1] = el }}
       />
       <Beam
-        from={M1} to={BS2} color={cyan} dark={dark}
+        from={M1} to={BS2} color={cyan}
         coreRef={el => { armATint.current[2] = el }}
         glowRef={el => { armATint.current[3] = el }}
       />
 
       {/* Arm B: the reference arm, untouched. */}
-      <Beam from={BS1} to={M2} color={cyan} dark={dark} />
-      <Beam from={M2} to={BS2} color={cyan} dark={dark} />
+      <Beam from={BS1} to={M2} color={cyan} />
+      <Beam from={M2} to={BS2} color={cyan} />
 
       {/* Output ports, drawn faint: which one lights up is the experiment's
           answer, so neither is asserted by the static beam. */}
-      <Beam from={BS2} to={D0} color={cyan} dark={dark} dim={0.45} />
-      <Beam from={BS2} to={D1} color={cyan} dark={dark} dim={0.45} />
+      <Beam from={BS2} to={D0} color={cyan} dim={0.45} />
+      <Beam from={BS2} to={D1} color={cyan} dim={0.45} />
 
-      <BeamSplitter at={BS1} dark={dark} grain={grain} />
-      <BeamSplitter at={BS2} dark={dark} grain={grain} />
-      <Mirror at={M1} dark={dark} grain={grain} />
-      <Mirror at={M2} dark={dark} grain={grain} />
-      <PhaseShifter at={PS} dark={dark} grain={grain} slabRef={psSlab} ringRefs={psRings} />
+      <BeamSplitter at={BS1} tex={tex} />
+      <BeamSplitter at={BS2} tex={tex} />
+      <Mirror at={M1} tex={tex} />
+      <Mirror at={M2} tex={tex} />
+      <PhaseShifter at={PS} tex={tex} slabRef={psSlab} ringRefs={psRings} />
 
       <Detector
-        at={D0} axis="x" dark={dark} grain={grain}
+        at={D0} axis="x" tex={tex}
         faceRef={el => { faces.current[0] = el }}
         haloRef={el => { halos.current[0] = el }}
       />
       <Detector
-        at={D1} axis="z" dark={dark} grain={grain}
+        at={D1} axis="z" tex={tex}
         faceRef={el => { faces.current[1] = el }}
         haloRef={el => { halos.current[1] = el }}
       />
 
       {[0, 1, 2, 3, 4].map(i => (
-        <Photon key={i} {...photonSlot(i)} color={dark ? '#F8FAFC' : '#0E7490'} dark={dark} />
+        <Photon key={i} {...photonSlot(i)} color="#F8FAFC" />
       ))}
 
     </group>
@@ -1112,7 +1441,6 @@ const LABELS = [
 ].map(l => ({ ...l, val: LIVE_LABELS.includes(l.id) }))
 
 export default function HeroPhotonic3D() {
-  const { isDark } = useTheme()
   const [reduced, setReduced] = useState(false)
 
   useEffect(() => {
@@ -1127,9 +1455,6 @@ export default function HeroPhotonic3D() {
   return (
     <div className="hero-photonic-wrapper">
       <Canvas
-        // Keyed on the theme: the two looks differ in blend mode, which is not
-        // a property three.js re-resolves cleanly on a live material.
-        key={isDark ? 'dark' : 'light'}
         dpr={[1, 2]}
         shadows="soft"
         // Framed on the apparatus's own centre, not the origin: it runs from
@@ -1145,14 +1470,14 @@ export default function HeroPhotonic3D() {
         <Suspense fallback={null}>
           {/* The environment map does most of the lifting on the metal, so the
               lamps are here for shape and for the shadows, not for exposure. */}
-          <SceneEnvironment dark={isDark} />
-          <ambientLight intensity={isDark ? 0.35 : 0.75} />
+          <SceneEnvironment />
+          <ambientLight intensity={0.5} />
           {/* Key light. Directional rather than a point light because the
               shadow of a post has to stay the width of the post right across a
               nine-unit bench, and a nearby point light splays it. */}
           <directionalLight
             position={[5.5, 7.5, 4.5]}
-            intensity={isDark ? 2.0 : 2.4}
+            intensity={2.0}
             color="#F1F5F9"
             castShadow
             shadow-mapSize={[1024, 1024]}
@@ -1166,8 +1491,15 @@ export default function HeroPhotonic3D() {
             shadow-camera-bottom={-5}
           />
           {/* Cool fill from behind, to keep the far edges off black. */}
-          <directionalLight position={[-5, 2.5, -4]} intensity={isDark ? 0.8 : 0.9} color="#818CF8" />
-          <Experiment dark={isDark} reduced={reduced} />
+          <directionalLight position={[-5, 2.5, -4]} intensity={0.8} color="#B296AB" />
+          {/* Rim light: low and behind the apparatus, aimed back towards the
+              camera, so it catches the top and far edge of every optic. The kit
+              is nearly black anodised aluminium on a dark table, and a
+              silhouette with no edge is a hole — this is the light that draws
+              the outline, and it is what lets one lighting rig serve a page
+              that flips underneath it. */}
+          <directionalLight position={[-2.5, 3.2, -7]} intensity={2.4} color={ARC[0]} />
+          <Experiment reduced={reduced} />
         </Suspense>
       </Canvas>
 

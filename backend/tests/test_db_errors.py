@@ -8,7 +8,7 @@ schema to anyone who can provoke one. These tests pin both halves: the caller
 gets a safe 502, and the detail stays in the log.
 """
 
-import asyncio
+from conftest import resolve
 import logging
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -18,7 +18,7 @@ import pytest
 from fastapi import HTTPException
 from postgrest.exceptions import APIError
 
-from app.routes.progress import ProgressRequest, get_progress, mark_lesson
+from app.routes.progress import ExploredRequest, get_progress, mark_explored
 from app.routes.saved_code import SaveCodeRequest, save_code
 from app.services.db_errors import require_rows, run_query
 
@@ -56,8 +56,7 @@ class FailingQuery:
 
 
 def _authenticated():
-    return patch("app.auth.supabase.auth.get_user",
-                 return_value=SimpleNamespace(user=OWNER))
+    return patch("app.auth.verify_access_token", return_value=OWNER)
 
 
 # ── run_query ───────────────────────────────────────────────────────────────
@@ -130,16 +129,16 @@ def test_a_write_that_affected_no_rows_is_not_reported_as_success():
 
 def test_a_failing_write_does_not_surface_as_success_to_the_client():
     """
-    The user-visible bug behind all of this: mark_lesson ignored the response
-    entirely and always returned {"status": "ok"}, so a lesson that failed to
-    save looked saved until the page was reloaded.
+    The user-visible bug behind all of this: the completion write ignored the
+    response entirely and always returned {"status": "ok"}, so a lesson that
+    failed to save looked saved until the page was reloaded.
     """
     failing = patch("app.routes.progress.supabase.table",
                     return_value=FailingQuery(APIError(LEAKY_ERROR)))
     with _authenticated(), failing:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(mark_lesson(DummyRequest(AUTHED),
-                                    ProgressRequest(lesson_id="qubits")))
+            resolve(mark_explored(DummyRequest(AUTHED),
+                                      ExploredRequest(lesson_id="quantum_machine_learning")))
 
     assert exc.value.status_code == 502
 
@@ -150,7 +149,7 @@ def test_a_failing_read_does_not_surface_as_an_empty_list():
                     return_value=FailingQuery(httpx.ConnectError("down")))
     with _authenticated(), failing:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(get_progress(DummyRequest(AUTHED)))
+            resolve(get_progress(DummyRequest(AUTHED)))
 
     assert exc.value.status_code == 502
 
@@ -163,7 +162,7 @@ def test_save_without_a_returned_row_is_an_error_not_a_null_id():
                           execute=lambda: SimpleNamespace(data=[]))))
     with _authenticated(), empty:
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(save_code(DummyRequest(AUTHED),
+            resolve(save_code(DummyRequest(AUTHED),
                                   SaveCodeRequest(title="t", code="print(1)")))
 
     assert exc.value.status_code == 502

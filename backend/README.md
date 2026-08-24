@@ -37,6 +37,19 @@ Running 005 early is the one genuinely unsafe ordering: it drops a column the
 live backend still writes. It refuses to run while any orphan rows remain, and
 runs in a transaction, so a failed guard leaves the schema as `004` left it.
 
+`006_completion_rules_and_activity.sql` follows, and requires 004 (it aborts
+with a named error otherwise). It adds `profiles.interests`, adds
+`lesson_progress.source`, creates `login_days` for the dashboard calendar, and
+**deletes completions the new rule cannot justify**.
+
+That delete is the destructive part. Until now a completion row was written the
+moment a lesson finished loading, so `completed` meant `opened once`. It now
+means one of two things — a knowledge check scored at 70% or better, or a
+research lesson read to the end — and rows with no passing score behind them
+are removed. Research-track rows all go; those lessons are re-earned by
+reading. Run the `before you run this` query at the foot of the file first if
+you want to see how much each user loses.
+
 The reason for the change is that an email is mutable in Supabase (and null for
 phone/OAuth-only identities). A user who changed theirs silently lost all their
 progress and snippets, with no error raised anywhere. `auth.uid()` is immutable

@@ -111,7 +111,7 @@ export default function ShorLab() {
       </div>
 
       <div className="soft-panel p-4 md:p-5" style={{
-        borderLeft: `3px solid ${factors && factors.length ? 'var(--accent)' : '#DB2777'}`,
+        borderLeft: `3px solid ${factors && factors.length ? 'var(--accent)' : '#A85C46'}`,
       }}>
         <p className="section-eyebrow" style={{ marginBottom: 8 }}>Classical post-processing</p>
         {factors && factors.length ? (
