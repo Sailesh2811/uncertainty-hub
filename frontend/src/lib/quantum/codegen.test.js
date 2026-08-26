@@ -199,3 +199,171 @@ describe('generateQASM', () => {
     expect(generateQASM(circuit)).toMatch(/cu1\(.*\) q\[0\],q\[1\];/)
   })
 })
+
+// ── Classical control ────────────────────────────────────────────────────────
+//
+// Feed-forward is the one construct where the four SDKs disagree completely,
+// so unlike the gate tests these check each backend's own spelling. Emitting a
+// conditional gate as an unconditional one would produce code that runs and
+// silently computes the wrong protocol.
+
+/** Measure q0, then X on q1 conditioned on c0 == `value`. */
+function conditionalCircuit(value = 1) {
+  return {
+    ...emptyCircuit(2),
+    gates: [
+      { id: 'm', type: 'MEASURE', targets: [0], controls: [], column: 0 },
+      { id: 'x', type: 'X', targets: [1], controls: [], column: 1, condition: { bit: 0, value } },
+    ],
+  }
+}
+
+describe('classical control', () => {
+  it('Qiskit wraps the gate in if_test', () => {
+    const src = generateQiskit(conditionalCircuit(1))
+
+    expect(src).toContain('with qc.if_test((qc.clbits[0], 1)):')
+    // The gate must land indented *inside* the with-block, not after it.
+    expect(src).toContain('with qc.if_test((qc.clbits[0], 1)):\n    qc.x(1)')
+  })
+
+  it('Qiskit swaps to a sampler when the circuit measures', () => {
+    // Statevector.from_instruction raises on a measured circuit, so the old
+    // footer produced code that could not run at all.
+    const src = generateQiskit(conditionalCircuit())
+    expect(src).toContain('StatevectorSampler')
+    expect(src).not.toContain('Statevector.from_instruction')
+
+    // An unconditional, unmeasured circuit keeps the statevector footer.
+    expect(generateQiskit(bellCircuit())).toContain('Statevector.from_instruction')
+  })
+
+  it('OpenQASM gives the condition its own register', () => {
+    const src = generateQASM(conditionalCircuit(1))
+
+    // QASM 2 compares a whole register against an integer and cannot address
+    // one bit, so the bits a condition reads are copied into a register of
+    // their own. The plain c[n] register survives alongside it.
+    expect(src).toContain('creg c[2];')
+    expect(src).toContain('creg k0[1];')
+    expect(src).toContain('measure q[0] -> c[0];')
+    expect(src).toContain('measure q[0] -> k0[0];')
+    expect(src).toContain('if (k0==1) x q[1];')
+  })
+
+  it('OpenQASM declares no condition register when nothing is conditional', () => {
+    const src = generateQASM(bellCircuit())
+
+    expect(src).toContain('creg c[2];')
+    expect(src).not.toContain('creg k0')
+  })
+
+  it('PennyLane binds the measurement and conditions on it', () => {
+    const src = generatePennyLane(conditionalCircuit(1))
+
+    expect(src).toContain('m0 = qml.measure(0)')
+    expect(src).toContain('qml.cond(m0 == 1, qml.PauliX)(wires=1)')
+  })
+
+  it('Cirq uses a classical control keyed to the measurement', () => {
+    const src = generateCirq(conditionalCircuit(1))
+
+    expect(src).toContain("key='m0'")
+    expect(src).toContain(".with_classical_controls('m0')")
+    expect(src).not.toContain('import sympy')
+  })
+
+  it('Cirq reaches for sympy only to test against zero', () => {
+    const src = generateCirq(conditionalCircuit(0))
+
+    expect(src).toContain('import sympy')
+    expect(src).toContain("sympy.Eq(sympy.Symbol('m0'), 0)")
+  })
+
+  // Whatever the wrapper looks like, the operation must survive it — a gate
+  // that gets swallowed by its own condition is the failure that matters here.
+  const X_ON_Q1 = {
+    qiskit: 'qc.x(1)',
+    cirq: 'cirq.X(q[1])',
+    pennylane: 'qml.PauliX',
+    qasm: 'x q[1];',
+  }
+
+  it.each(BACKENDS)('%s still emits the gate itself', (name, generate) => {
+    expect(generate(conditionalCircuit(1))).toContain(X_ON_Q1[name])
+  })
+})
+
+// ── Multi-bit conditions ─────────────────────────────────────────────────────
+
+/** Measure q0 and q1, then X on q2 gated on c0=1 AND c1=0. */
+function twoBitCircuit() {
+  return {
+    ...emptyCircuit(3),
+    gates: [
+      { id: 'm0', type: 'MEASURE', targets: [0], controls: [], column: 0 },
+      { id: 'm1', type: 'MEASURE', targets: [1], controls: [], column: 0 },
+      {
+        id: 'x', type: 'X', targets: [2], controls: [], column: 1,
+        condition: { bits: [{ bit: 0, value: 1 }, { bit: 1, value: 0 }] },
+      },
+    ],
+  }
+}
+
+describe('multi-bit conditions', () => {
+  it('Qiskit conjoins the clbits with the expression builder', () => {
+    const src = generateQiskit(twoBitCircuit())
+
+    expect(src).toContain('from qiskit.circuit.classical import expr')
+    expect(src).toContain('expr.logic_and(qc.clbits[0], expr.logic_not(qc.clbits[1]))')
+  })
+
+  it('Qiskit skips the expr import when a plain bit test is enough', () => {
+    expect(generateQiskit(conditionalCircuit(1))).not.toContain('import expr')
+  })
+
+  it('OpenQASM packs the clauses into one register and compares an integer', () => {
+    const src = generateQASM(twoBitCircuit())
+
+    // Slot j holds clause j, so c0=1 with c1=0 reads as the integer 1.
+    expect(src).toContain('creg k0[2];')
+    expect(src).toContain('measure q[0] -> k0[0];')
+    expect(src).toContain('measure q[1] -> k0[1];')
+    expect(src).toContain('if (k0==1) x q[2];')
+  })
+
+  it('OpenQASM reuses one register for repeated clause sets', () => {
+    const c = twoBitCircuit()
+    c.gates.push({
+      id: 'z', type: 'Z', targets: [2], controls: [], column: 2,
+      condition: { bits: [{ bit: 0, value: 1 }, { bit: 1, value: 1 }] },
+    })
+    const src = generateQASM(c)
+
+    expect(src).toContain('creg k0[2];')
+    expect(src).not.toContain('creg k1')
+    expect(src).toContain('if (k0==3) z q[2];')
+  })
+
+  it('PennyLane conjoins the measurement values', () => {
+    expect(generatePennyLane(twoBitCircuit()))
+      .toContain('qml.cond((m0 == 1) & (m1 == 0), qml.PauliX)(wires=2)')
+  })
+
+  it('Cirq lists bare keys when every clause tests for one', () => {
+    const c = twoBitCircuit()
+    c.gates[2].condition = { bits: [{ bit: 0, value: 1 }, { bit: 1, value: 1 }] }
+    const src = generateCirq(c)
+
+    expect(src).toContain(".with_classical_controls('m0', 'm1')")
+    expect(src).not.toContain('import sympy')
+  })
+
+  it('Cirq falls back to sympy when a clause tests for zero', () => {
+    const src = generateCirq(twoBitCircuit())
+
+    expect(src).toContain('import sympy')
+    expect(src).toContain("sympy.Eq(sympy.Symbol('m1'), 0)")
+  })
+})

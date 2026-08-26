@@ -42,10 +42,25 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
   const drag = useRef(null)
 
   // Group populated states by Hamming weight, assign even longitudes.
-  const entries = Object.entries(amplitudes).filter(([, a]) => {
+  const populated = Object.entries(amplitudes).filter(([, a]) => {
     const p = a.real * a.real + a.imag * a.imag
     return p > 1e-4
   })
+
+  // A wide register in equal superposition populates every basis state, and
+  // thousands of SVG points is both unreadable and slow. Keep the heaviest —
+  // they are the ones carrying the state — and say what was left out.
+  const MAX_POINTS = 512
+  const truncated = populated.length > MAX_POINTS
+  const entries = truncated
+    ? [...populated]
+      .sort((a, b) => {
+        const pa = a[1].real * a[1].real + a[1].imag * a[1].imag
+        const pb = b[1].real * b[1].real + b[1].imag * b[1].imag
+        return pb - pa
+      })
+      .slice(0, MAX_POINTS)
+    : populated
 
   const byWeight = {}
   for (const [label, amp] of entries) {
@@ -166,6 +181,12 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
         Dot <span className="text-text-secondary font-semibold">size</span> = probability,
         {' '}<span className="text-text-secondary font-semibold">color</span> = phase. Top pole |0…0⟩, bottom |1…1⟩. Drag to rotate.
       </RichMathText>
+      {truncated && (
+        <p className="cs-caption text-center max-w-[320px]">
+          Showing the {MAX_POINTS} heaviest of {populated.length.toLocaleString()} populated
+          states — the rest carry too little probability to place.
+        </p>
+      )}
     </div>
   )
 }

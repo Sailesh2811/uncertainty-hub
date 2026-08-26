@@ -3,7 +3,8 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
   ArrowLeft, Trash2, Plus, X, Check,
   Folder, Copy, Star, Download, Printer, ClipboardCheck, MoreHorizontal,
-  ListTree, Command, Keyboard, FileText,
+  ListTree, Command, Keyboard, FileText, History, Save, Link2, Link2Off,
+  FlaskConical, Share2, PenLine,
 } from 'lucide-react'
 import {
   getNote, createNote, updateNote, deleteNote, duplicateNote, restoreNote,
@@ -18,6 +19,14 @@ import CommandPalette from '../components/notebook/CommandPalette.jsx'
 import OutlinePanel from '../components/notebook/OutlinePanel.jsx'
 import ShortcutsHelp from '../components/notebook/ShortcutsHelp.jsx'
 import BacklinksPanel from '../components/notebook/BacklinksPanel.jsx'
+import SyncStatus from '../components/notebook/SyncStatus.jsx'
+import HistoryPanel from '../components/notebook/HistoryPanel.jsx'
+import { saveVersion, maybeSaveDailyVersion } from '../lib/notebook/versions.js'
+import { resolveAttachment } from '../lib/notebook/attachments.js'
+import ReportView from '../components/notebook/ReportView.jsx'
+import { buildReport, reportToMarkdown } from '../lib/notebook/report.js'
+import { getShare, publishShare, revokeShare, shareUrl } from '../lib/notebook/sharing.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
 import ToastHost from '../components/notebook/ui/ToastHost.jsx'
 import { toast, toastSuccess, toastError } from '../components/notebook/ui/toast.js'
 import { useConfirm } from '../components/notebook/ui/useConfirm.jsx'
@@ -180,6 +189,13 @@ export default function NotebookNote() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  // Report mode is a *view*, never an editing surface — the note itself is
+  // untouched by it, which is why this is plain local state and not persisted.
+  const [reportMode, setReportMode] = useState(false)
+  const [share, setShare] = useState(null) // { slug } once published
+  const [sharing, setSharing] = useState(false)
+  const signedIn = Boolean(useSessionUser())
   // Open by default only where the rail sits beside the text. Narrower than that
   // it overlays the note, so it should be opt-in via the toggle.
   const [showOutline, setShowOutline] = useState(
@@ -271,8 +287,23 @@ export default function NotebookNote() {
   // keystroke then wrote back over the newer remote version.
   useEffect(() => {
     let cancelled = false
-    syncWithRemote().then(({ synced }) => {
+    syncWithRemote().then(({ synced, conflicts }) => {
       if (cancelled || !synced) return
+
+      // A divergence on the note currently open is the one case the user has to
+      // hear about immediately — their editor still holds the local side, and
+      // the other device's version now exists as a separate note they'd
+      // otherwise never think to look for.
+      const mine = (conflicts || []).find((c) => c.id === id)
+      if (mine) {
+        toast('This note was also edited on another device. Your version is open; the other was saved beside it.', {
+          tone: 'error',
+          duration: 12000,
+          action: { label: 'Open the other version', run: () => navigate(`/notebook/${mine.conflictId}`) },
+        })
+        return // don't also adopt below — local deliberately won
+      }
+
       const fresh = getNote(id)
       const cur = noteRef.current
       if (!fresh || !cur || cur.id !== fresh.id) return
@@ -287,7 +318,34 @@ export default function NotebookNote() {
       toastSuccess('Loaded newer changes to this note from another device')
     })
     return () => { cancelled = true }
-  }, [id])
+  }, [id, navigate])
+
+  // The day's first snapshot, taken when the note is opened rather than when it
+  // is saved: what someone reaching for history wants back is the note as it was
+  // before today's editing, not after it.
+  //
+  // Depends on `note`, not just `id`, because a note followed by link on a fresh
+  // device isn't in local storage yet — it arrives from Supabase a moment later,
+  // and an `[id]`-only effect would have already run against null and never
+  // fire again. The ref makes every later run (one per keystroke) a no-op, so
+  // what gets captured is still the opened state.
+  const dailySnapshotRef = useRef(null)
+  useEffect(() => {
+    if (!note || note.id !== id) return
+    if (dailySnapshotRef.current === id) return
+    dailySnapshotRef.current = id
+    maybeSaveDailyVersion(note)
+  }, [id, note])
+
+  // Does this note already have a live share link? Answered on open so the menu
+  // can offer "Copy link" / "Update" instead of "Share" without a round trip at
+  // the moment the user reaches for it.
+  useEffect(() => {
+    if (!signedIn || !id) return
+    let cancelled = false
+    getShare(id).then((found) => { if (!cancelled) setShare(found) })
+    return () => { cancelled = true }
+  }, [signedIn, id])
 
   // Outline items are derived from the same content in document order, so match
   // them positionally against the headings rendered in the single editor.
@@ -446,6 +504,9 @@ export default function NotebookNote() {
     // id — anything linking to it keeps resolving.
     const snapshot = note
     dirtyRef.current = false // don't let the unmount flush resurrect it
+    // deleteNote snapshots to history on its way out — see the store. That copy
+    // deliberately outlives the note: the undo toast lasts eight seconds, and
+    // this is the safety net for the regret that arrives later.
     deleteNote(note.id)
     navigate('/notebook')
     toast(`Deleted "${snapshot.title || 'Untitled note'}"`, {
@@ -465,15 +526,122 @@ export default function NotebookNote() {
     patchNote({ pinned: !note.pinned })
   }
 
+  // Restoring is itself a destructive edit, so snapshot what's on screen first —
+  // an undo that can't be undone is how people lose the thing they were trying
+  // to protect. The editor is then remounted via `editorReload`: updating `note`
+  // alone leaves TipTap holding the old document, and the next keystroke writes
+  // that straight back over the version just restored.
+  async function handleRestoreVersion(version) {
+    const ok = await confirm({
+      title: 'Restore this version?',
+      message: 'The note’s current content is saved to history first, so you can undo this.',
+      confirmLabel: 'Restore',
+    })
+    if (!ok) return
+
+    saveNow()
+    await saveVersion(noteRef.current, 'pre-restore')
+
+    const restored = updateNote(id, { title: version.title, content: version.content })
+    if (!restored) {
+      toastError('Could not restore — the note was not saved.')
+      return
+    }
+    dirtyRef.current = false
+    setNote(restored)
+    titleEditedRef.current = true
+    setEditorReload((r) => ({ epoch: r.epoch + 1, adoptedId: restored.id }))
+    setHistoryOpen(false)
+    toastSuccess('Version restored. The previous content is in history.')
+  }
+
+  // Side-by-side comparison without touching the original — the safer option
+  // when someone isn't sure which version they want.
+  function handleCopyVersion(version) {
+    const copy = createNote({
+      title: `${version.title || 'Untitled note'} (from history)`,
+      content: version.content,
+      folder: noteRef.current?.folder || DEFAULT_FOLDER,
+      tags: [...(noteRef.current?.tags || [])],
+    })
+    setHistoryOpen(false)
+    navigate(`/notebook/${copy.id}`)
+  }
+
+  async function handleShare() {
+    if (sharing) return
+    setSharing(true)
+    try {
+      saveNow()
+      const { slug, url } = await publishShare(noteRef.current, share?.slug)
+      setShare({ slug })
+      // Clipboard first, because a link nobody can copy is not a share.
+      try {
+        await navigator.clipboard.writeText(url)
+        toastSuccess('Share link copied to your clipboard.')
+      } catch {
+        toastSuccess(`Report published at ${url}`)
+      }
+    } catch (err) {
+      // publishShare throws on purpose — see the note in sharing.js. Someone who
+      // believes they shared a report will send the link to other people.
+      toastError(err?.message || 'Could not publish the share link.')
+    } finally {
+      setSharing(false)
+    }
+  }
+
+  async function handleCopyShareLink() {
+    if (!share?.slug) return
+    try {
+      await navigator.clipboard.writeText(shareUrl(share.slug))
+      toastSuccess('Share link copied.')
+    } catch {
+      toastError("Couldn't copy — clipboard blocked.")
+    }
+  }
+
+  async function handleRevokeShare() {
+    if (!share?.slug) return
+    const ok = await confirm({
+      title: 'Revoke this share link?',
+      message: 'Anyone who already has the link will stop being able to open it.',
+      confirmLabel: 'Revoke link',
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      await revokeShare(share.slug)
+      setShare(null)
+      toastSuccess('Share link revoked.')
+    } catch (err) {
+      toastError(err?.message || 'Could not revoke the link.')
+    }
+  }
+
+  async function handleSaveVersion() {
+    saveNow()
+    const ok = await saveVersion(noteRef.current, 'manual')
+    if (ok) toastSuccess('Version saved to history.')
+    else toastError('Could not save a version.')
+  }
+
   function handleDuplicate() {
     saveNow()
     const copy = duplicateNote(note.id)
     if (copy) navigate(`/notebook/${copy.id}`)
   }
 
+  // Both exporters follow whichever view is open. Exporting the raw note while
+  // report mode is on screen would hand back something that doesn't match what
+  // the user is looking at.
+  function currentMarkdown() {
+    return reportMode ? reportToMarkdown(buildReport(note)) : noteToMarkdown(note)
+  }
+
   async function copyMarkdown() {
     if (!note) return
-    const markdown = noteToMarkdown(note)
+    const markdown = currentMarkdown()
     try {
       await navigator.clipboard.writeText(markdown)
       setCopiedMarkdown(true)
@@ -487,7 +655,7 @@ export default function NotebookNote() {
 
   function exportMarkdown() {
     if (!note) return
-    const blob = new Blob([noteToMarkdown(note)], { type: 'text/markdown;charset=utf-8' })
+    const blob = new Blob([currentMarkdown()], { type: 'text/markdown;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -534,10 +702,17 @@ export default function NotebookNote() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [note, showOutline])
 
+  const attachment = resolveAttachment(note?.attachedTo)
+  // Deferred note, same as the print mirror: projecting on every keystroke
+  // while report mode is open would put the whole projection on the typing path.
+  const report = useMemo(() => (deferredNote ? buildReport(deferredNote) : null), [deferredNote])
+
   const saveLabel = {
     idle: 'Editing…',
     saving: 'Saving…',
-    saved: 'Saved',
+    // "Saved" beside a "Synced" pill invites reading them as the same claim.
+    // Naming the scope keeps the pair meaningful.
+    saved: 'Saved locally',
     error: 'Save failed',
   }[saveState]
 
@@ -551,7 +726,19 @@ export default function NotebookNote() {
         </Link>
         <div className="nb-note-topbar-right">
           <span className={`nb-saved-hint nb-saved-${saveState}`}>{saveLabel}</span>
+          {/* Two separate facts, kept visually separate: the left label is this
+              browser's write, the pill is the server's acknowledgement. */}
+          <SyncStatus />
           <span className="nb-topbar-count">{wordTotal} words</span>
+          <button
+            className={`nb-icon-btn${reportMode ? ' is-open' : ''}`}
+            onClick={() => setReportMode((r) => !r)}
+            title={reportMode ? 'Back to editing' : 'View as a lab report'}
+            aria-pressed={reportMode}
+            aria-label={reportMode ? 'Back to editing' : 'View as a lab report'}
+          >
+            {reportMode ? <PenLine size={17} /> : <FlaskConical size={17} />}
+          </button>
           {outline.length > 0 && (
             <button className={`nb-icon-btn nb-outline-toggle${showOutline ? ' is-open' : ''}`} onClick={() => setShowOutline((o) => !o)} title="Toggle outline" aria-label="Toggle outline">
               <ListTree size={17} />
@@ -590,6 +777,46 @@ export default function NotebookNote() {
                 <button onClick={() => { exportPdf(); setMenuOpen(false) }}>
                   <Printer size={15} /> Export PDF
                 </button>
+                {/* Sharing publishes a snapshot to a public URL, so it needs an
+                    account to own and revoke it. Hidden when signed out for the
+                    same reason as version history. */}
+                {signedIn && (
+                  <>
+                    <div className="nb-more-sep" />
+                    {share ? (
+                      <>
+                        <button onClick={() => { handleCopyShareLink(); setMenuOpen(false) }}>
+                          <Share2 size={15} /> Copy share link
+                        </button>
+                        <button onClick={() => { handleShare(); setMenuOpen(false) }} disabled={sharing}>
+                          <Share2 size={15} /> Update shared copy
+                        </button>
+                        <button className="nb-more-danger" onClick={() => { setMenuOpen(false); handleRevokeShare() }}>
+                          <Link2Off size={15} /> Revoke share link
+                        </button>
+                      </>
+                    ) : (
+                      <button onClick={() => { handleShare(); setMenuOpen(false) }} disabled={sharing}>
+                        <Share2 size={15} /> Share as a report…
+                      </button>
+                    )}
+                  </>
+                )}
+                {/* History is server-side, so it exists only for signed-in
+                    users — see the note at the top of lib/notebook/versions.js.
+                    Hidden rather than disabled: a greyed row with no
+                    explanation is worse than no row. */}
+                {signedIn && (
+                  <>
+                    <div className="nb-more-sep" />
+                    <button onClick={() => { handleSaveVersion(); setMenuOpen(false) }}>
+                      <Save size={15} /> Save a version
+                    </button>
+                    <button onClick={() => { setHistoryOpen(true); setMenuOpen(false) }}>
+                      <History size={15} /> Version history
+                    </button>
+                  </>
+                )}
                 <div className="nb-more-sep" />
                 <button className="nb-more-danger" onClick={() => { setMenuOpen(false); handleDeleteNote() }}>
                   <Trash2 size={15} /> Delete note
@@ -610,70 +837,121 @@ export default function NotebookNote() {
         placeholder="Untitled note"
       />
 
-      <div className="nb-note-organizer nb-note-organizer-slim">
-        <div className="nb-folder-editor">
-          <Folder size={13} />
-          <input
-            list="nb-folder-options"
-            value={folderDraft}
-            onChange={(e) => setFolderDraft(e.target.value)}
-            onBlur={applyFolder}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                applyFolder()
-              }
-            }}
-            placeholder="Folder"
-          />
-          <datalist id="nb-folder-options">
-            {folderOptions.map((folder) => <option key={folder} value={folder} />)}
-          </datalist>
-        </div>
+      {/* Report mode replaces the editing surface rather than sitting beside
+          it: the title input, the folder/tag row and the editor all describe a
+          note being written, and showing them around a finished report would
+          duplicate its title and blur which one you are looking at. The note
+          itself is untouched — this is a view. */}
+      {reportMode ? (
+        <ReportView report={report} showHints />
+      ) : (
+        <>
+        {/* What this note is about, when it was started from a lesson or a lab.
+            A lesson that has since left the roster still shows its label — the
+            context is worth keeping — but loses the link rather than offering a
+            dead one. */}
+        {attachment && (
+          <div className="nb-attach-chip-row">
+            {attachment.href ? (
+              <Link to={attachment.href} className="nb-attach-chip" title={`Open this ${attachment.kind}`}>
+                <Link2 size={12} aria-hidden="true" />
+                <span className="nb-attach-chip-kind">{attachment.kind}</span>
+                {attachment.label}
+              </Link>
+            ) : (
+              <span className="nb-attach-chip is-unresolved" title={`This ${attachment.kind} is no longer available`}>
+                <Link2Off size={12} aria-hidden="true" />
+                <span className="nb-attach-chip-kind">{attachment.kind}</span>
+                {attachment.label}
+              </span>
+            )}
+            <button
+              className="nb-attach-detach"
+              onClick={() => patchNote({ attachedTo: null })}
+              title="Detach this note"
+              aria-label="Detach this note"
+            >
+              <X size={12} />
+            </button>
+          </div>
+        )}
 
-        <div className="nb-tagbar">
-          {note.tags.map((t) => (
-            <span key={t} className="nb-tag" style={tagColor(t)}>
-              {t}
-              <button onClick={() => removeTag(t)} aria-label={`Remove tag ${t}`}>
-                <X size={11} />
-              </button>
-            </span>
-          ))}
-          <span className="nb-tag-input-wrap">
+        <div className="nb-note-organizer nb-note-organizer-slim">
+          <div className="nb-folder-editor">
+            <Folder size={13} />
             <input
-              className="nb-tag-input"
-              list="nb-tag-options"
-              value={tagDraft}
-              onChange={(e) => setTagDraft(e.target.value)}
+              list="nb-folder-options"
+              value={folderDraft}
+              onChange={(e) => setFolderDraft(e.target.value)}
+              onBlur={applyFolder}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault()
-                  addTag()
+                  applyFolder()
                 }
               }}
-              placeholder="add tag"
+              placeholder="Folder"
             />
-            <datalist id="nb-tag-options">
-              {tagOptions.map((t) => <option key={t} value={t} />)}
+            <datalist id="nb-folder-options">
+              {folderOptions.map((folder) => <option key={folder} value={folder} />)}
             </datalist>
-            {tagDraft && (
-              <button className="nb-tag-add" onClick={addTag} aria-label="Add tag">
-                <Check size={12} />
-              </button>
-            )}
-          </span>
-        </div>
-      </div>
+          </div>
 
-      <Suspense fallback={<div className="nb-editor-skeleton" aria-hidden="true" />}>
-        <NoteDocument
-          key={`${note.id}:${editorReload.epoch}`}
-          initialContent={note.content}
-          onChange={handleContentChange}
-          autoFocus={editorReload.adoptedId !== note.id}
+          <div className="nb-tagbar">
+            {note.tags.map((t) => (
+              <span key={t} className="nb-tag" style={tagColor(t)}>
+                {t}
+                <button onClick={() => removeTag(t)} aria-label={`Remove tag ${t}`}>
+                  <X size={11} />
+                </button>
+              </span>
+            ))}
+            <span className="nb-tag-input-wrap">
+              <input
+                className="nb-tag-input"
+                list="nb-tag-options"
+                value={tagDraft}
+                onChange={(e) => setTagDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    addTag()
+                  }
+                }}
+                placeholder="add tag"
+              />
+              <datalist id="nb-tag-options">
+                {tagOptions.map((t) => <option key={t} value={t} />)}
+              </datalist>
+              {tagDraft && (
+                <button className="nb-tag-add" onClick={addTag} aria-label="Add tag">
+                  <Check size={12} />
+                </button>
+              )}
+            </span>
+          </div>
+        </div>
+
+        <Suspense fallback={<div className="nb-editor-skeleton" aria-hidden="true" />}>
+          <NoteDocument
+            key={`${note.id}:${editorReload.epoch}`}
+            noteId={note.id}
+            initialContent={note.content}
+            onChange={handleContentChange}
+            autoFocus={editorReload.adoptedId !== note.id}
+          />
+        </Suspense>
+        </>
+      )}
+
+      {historyOpen && (
+        <HistoryPanel
+          noteId={id}
+          onClose={() => setHistoryOpen(false)}
+          onRestore={handleRestoreVersion}
+          onCopy={handleCopyVersion}
         />
-      </Suspense>
+      )}
 
       <BacklinksPanel links={backlinks} onOpen={(nid) => navigate(`/notebook/${nid}`)} />
 

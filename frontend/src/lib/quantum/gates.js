@@ -62,8 +62,12 @@ export const GATE_DEFS = {
     purpose: 'Phase flip — negates the |1⟩ amplitude.', example: '|1⟩ → −|1⟩' },
   S: { type: 'S', label: 'Phase S', glyph: 'S', category: 'single', controls: 0, targets: 1, color: 'phase',
     purpose: 'Quarter turn (90°) phase gate, √Z.', example: '|1⟩ → i|1⟩' },
+  Sdg: { type: 'Sdg', label: 'Phase S-dagger', glyph: 'S†', category: 'single', controls: 0, targets: 1, color: 'phase',
+    purpose: 'Inverse quarter turn (−90°) phase gate — undoes S.', example: '|1⟩ → −i|1⟩' },
   T: { type: 'T', label: 'Phase T', glyph: 'T', category: 'single', controls: 0, targets: 1, color: 'phase',
     purpose: 'Eighth turn (45°) phase gate, √S.', example: '|1⟩ → e^{iπ/4}|1⟩' },
+  Tdg: { type: 'Tdg', label: 'Phase T-dagger', glyph: 'T†', category: 'single', controls: 0, targets: 1, color: 'phase',
+    purpose: 'Inverse eighth turn (−45°) phase gate — undoes T.', example: '|1⟩ → e^{−iπ/4}|1⟩' },
   RX: { type: 'RX', label: 'X-Rotation', glyph: 'RX', category: 'rotation', controls: 0, targets: 1, color: 'rotation', param: true,
     purpose: 'Rotates the state by θ around the X axis.', example: 'RX(π) = X (up to phase)' },
   RY: { type: 'RY', label: 'Y-Rotation', glyph: 'RY', category: 'rotation', controls: 0, targets: 1, color: 'rotation', param: true,
@@ -85,20 +89,20 @@ export const GATE_DEFS = {
   MEASURE: { type: 'MEASURE', label: 'Measure', glyph: 'M', category: 'meas', controls: 0, targets: 1, color: 'measure',
     purpose: 'Samples a random outcome, collapsing the qubit to |0⟩ or |1⟩. Re-roll to sample again.', example: '(|0⟩+|1⟩)/√2 → 0 or 1, ~50/50' },
   BARRIER: { type: 'BARRIER', label: 'Barrier', glyph: '❙', category: 'meas', controls: 0, targets: 1, color: 'measure',
-    purpose: 'A visual divider marking a stage boundary — has no effect on the simulation.', example: '|ψ⟩ → |ψ⟩ (unchanged)' },
+    purpose: 'Marks a stage boundary across the whole register — no effect on the simulation.', example: '|ψ⟩ → |ψ⟩ (unchanged)' },
 }
 
 export const PALETTE_GROUPS = [
   { label: 'Single Qubit', gates: ['H', 'X', 'Y', 'Z'] },
-  { label: 'Phase Gates', gates: ['S', 'T'] },
+  { label: 'Phase Gates', gates: ['S', 'Sdg', 'T', 'Tdg'] },
   { label: 'Rotations', gates: ['RX', 'RY', 'RZ'] },
   { label: 'Controlled Gates', gates: ['CX', 'CY', 'CZ', 'CP', 'SWAP'] },
-  // BARRIER is deliberately absent. It is a transpiler hint: the statevector
-  // simulator no-ops it, so a learner who places one sees the state, the
-  // probabilities, the Bloch vectors and the Q-sphere all stay identical and
-  // concludes the tool is broken. The gate stays defined in GATE_DEFS and in
-  // codegen so circuits saved or imported with one still load and export.
-  { label: 'Advanced Gates', gates: ['CCX', 'MEASURE'] },
+  // BARRIER used to be withheld here. It no-ops in the simulator, and when it
+  // drew as a one-wire box a learner who placed one saw every panel stay
+  // identical and concluded the tool was broken. It now draws as a dashed
+  // divider across the whole register, which reads as a stage marker rather
+  // than an operation, so the confusion it was hidden to avoid is gone.
+  { label: 'Advanced Gates', gates: ['CCX', 'MEASURE', 'BARRIER'] },
 ]
 
 // Accent colour per gate role.

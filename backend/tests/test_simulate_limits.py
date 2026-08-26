@@ -36,6 +36,29 @@ def client():
             yield c
 
 
+@pytest.fixture
+def burst_client():
+    """
+    A client whose limiter cannot refill mid-test.
+
+    The bucket refills at capacity/window per second — 2/s at the defaults — so
+    a burst of ~125 requests taking half a second legitimately admits one or two
+    *more* than the capacity. That is correct token-bucket behaviour, but it
+    makes an exact assertion about the number admitted a race against how fast
+    the machine runs the loop. Stretching the window makes the refill during a
+    burst provably less than one token, so the count is deterministic without
+    weakening the claim.
+    """
+    from app.services.rate_limit import ConcurrencyLimiter, RateLimiter
+
+    with patch.object(simulate_route, "_rate_limiter",
+                      RateLimiter(capacity=simulate_route.SIMULATE_RATE_LIMIT,
+                                  window_seconds=3600.0)),          patch.object(simulate_route, "_concurrency_limiter",
+                      ConcurrencyLimiter(max_concurrent=simulate_route.SIMULATE_MAX_CONCURRENT)):
+        with TestClient(app) as c:
+            yield c
+
+
 def _bell():
     return [
         {"gate": "H", "target": 0},
@@ -119,15 +142,17 @@ def test_the_qubit_ceiling_counts_every_index_key(client):
 
 # ── rate limiting ───────────────────────────────────────────────────────────
 
-def test_a_burst_is_eventually_refused(client):
+def test_a_burst_is_eventually_refused(burst_client):
     ops = _bell()
     statuses = [
-        client.post("/api/simulate/custom", json={"operations": ops, "shots": 1}).status_code
+        burst_client.post("/api/simulate/custom", json={"operations": ops, "shots": 1}).status_code
         for _ in range(simulate_route.SIMULATE_RATE_LIMIT + 5)
     ]
 
     assert 429 in statuses
-    assert statuses.count(200) <= simulate_route.SIMULATE_RATE_LIMIT
+    # Exact, because burst_client's window is too long to refill a whole token
+    # while this loop runs. See the fixture.
+    assert statuses.count(200) == simulate_route.SIMULATE_RATE_LIMIT
 
 
 def test_a_refusal_says_when_to_come_back(client):

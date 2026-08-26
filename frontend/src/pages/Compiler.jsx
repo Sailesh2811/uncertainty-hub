@@ -2,8 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
 import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock, Save, Trash2 } from 'lucide-react'
-import axios from 'axios'
-import { authHeaders } from '../lib/auth.js'
+import { executeCode } from '../lib/executeCode.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { canAccessCompiler } from '../lib/access.js'
 import { writeCompilerDraft } from '../lib/notebook/notebookStore.js'
@@ -632,38 +631,17 @@ export default function Compiler() {
     setImages([])
     setDurationMs(null)
 
-    try {
-      // /api/execute is authenticated server-side; authHeaders() refreshes an
-      // expired access token before the request rather than after a 401.
-      const res = await axios.post('/api/execute', { code }, { headers: await authHeaders() })
-      // Only update state if this is still the latest run
-      if (runIdRef.current !== thisRunId) return
-      if (res.data.success) {
-        setOutput(res.data.stdout || '(no output)')
-        setError(res.data.stderr || '')
-      } else {
-        setOutput(res.data.stdout || '')
-        setError(res.data.stderr || 'Execution failed')
-      }
-      setImages(res.data.images || [])
-      setDurationMs(typeof res.data.duration_ms === 'number' ? res.data.duration_ms : null)
-    } catch (err) {
-      if (runIdRef.current !== thisRunId) return
-      if (err.code === 'ERR_NETWORK') {
-        setError('Cannot connect to the server. Is the backend running?')
-      } else if (err.response?.status === 401) {
-        setError('Your session has expired. Sign in again to run code.')
-      } else if (err.response?.status === 429) {
-        setError(err.response.data?.detail || 'Rate limit reached. Wait a moment and try again.')
-      } else if (err.response?.status === 400) {
-        setError(err.response.data.detail)
-      } else {
-        setError(err.response?.data?.detail || `Server error (${err.response?.status || 'unknown'})`)
-      }
-      setDurationMs(null)
-    } finally {
-      if (runIdRef.current === thisRunId) setRunning(false)
-    }
+    // executeCode carries the auth header and maps the failure modes; this
+    // page keeps only the race guard, which is genuinely its own concern.
+    const result = await executeCode(code) // never throws
+    // Only update state if this is still the latest run
+    if (runIdRef.current !== thisRunId) return
+
+    setOutput(result.ok ? (result.stdout || '(no output)') : result.stdout)
+    setError(result.stderr)
+    setImages(result.images)
+    setDurationMs(result.durationMs)
+    setRunning(false)
   }, [code, running])
 
   // Keep the ref pointed at the freshest runCode so the Ctrl+Enter keybinding

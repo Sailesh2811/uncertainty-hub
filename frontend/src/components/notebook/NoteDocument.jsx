@@ -20,7 +20,12 @@ import TaskItem from '@tiptap/extension-task-item'
 import Image from '@tiptap/extension-image'
 import 'katex/dist/katex.min.css'
 import { KATEX_MACROS } from '../../lib/mathNormalize.js'
-import { listNotes, createNote } from '../../lib/notebook/notebookStore.js'
+import { listNotes, createNote, getStorageInfo } from '../../lib/notebook/notebookStore.js'
+import {
+  uploadImage, isAllowedImageType, allowedTypeLabel,
+  MAX_UPLOAD_BYTES, MAX_EMBED_BYTES,
+} from '../../lib/notebook/assets.js'
+import { getUser } from '../../lib/auth.js'
 import { blocksToDoc, docToBlocks } from '../../lib/notebook/docBlocks.js'
 import BubbleToolbar from './BubbleToolbar.jsx'
 import WikiLink from './extensions/WikiLink.js'
@@ -33,7 +38,7 @@ import { toastError } from './ui/toast.js'
 import { useConfirm } from './ui/useConfirm.jsx'
 import MathPopover from './MathPopover.jsx'
 
-const IMAGE_MAX_BYTES = 1.5 * 1024 * 1024 // keep localStorage sane (~5 MB cap)
+const formatMb = (bytes) => `${(bytes / 1024 / 1024).toFixed(bytes % (1024 * 1024) === 0 ? 0 : 1)} MB`
 
 // Task nodes: parsing is native to @tiptap/markdown, rendering is not — add it.
 const MdTaskList = TaskList.extend({
@@ -66,10 +71,24 @@ function resolveWikiTarget(noteId, label) {
   )
 }
 
-function insertImageFile(editor, file) {
-  if (!file || !file.type.startsWith('image/')) return
-  if (file.size > IMAGE_MAX_BYTES) {
-    toastError('Image is too large to embed (max ~1.5 MB). Notes are stored locally in your browser.')
+// Base64 straight into the note body. Signed out this is the only option, and
+// it spends the shared ~5 MB localStorage budget that holds *every* note — hence
+// the much smaller cap and the pre-flight check on remaining space.
+function embedImageAsDataUrl(editor, file) {
+  if (file.size > MAX_EMBED_BYTES) {
+    toastError(
+      `Image is too large to embed (max ${formatMb(MAX_EMBED_BYTES)}). Sign in to upload images up to ${formatMb(MAX_UPLOAD_BYTES)}.`,
+    )
+    return
+  }
+  // Refuse the embed while storage is nearly full rather than letting the save
+  // fail afterwards. By then the user has already picked the file, watched it
+  // appear, and kept writing — and the note that fails to save is the one now
+  // carrying an extra megabyte. Better to say no at the point of insertion.
+  if (getStorageInfo().level === 'critical') {
+    toastError(
+      'Not enough local storage left to embed an image. Export a backup or delete a few notes with images, then try again.',
+    )
     return
   }
   const reader = new FileReader()
@@ -78,9 +97,55 @@ function insertImageFile(editor, file) {
   reader.readAsDataURL(file)
 }
 
-export default function NoteDocument({ initialContent, onChange, autoFocus }) {
+/**
+ * Insert a picked / pasted / dropped image.
+ *
+ * Signed in, the bytes go to Supabase Storage and only a URL lands in the note.
+ * Signed out — or if the upload fails — it falls back to embedding base64, so
+ * the user's image is never simply lost to a network problem. The fallback is
+ * announced, because silently storing 8 MB of base64 in localStorage would be a
+ * worse surprise than the upload failing.
+ */
+async function insertImageFile(editor, file, noteId) {
+  if (!file || !file.type.startsWith('image/')) return
+
+  if (!isAllowedImageType(file.type)) {
+    toastError(`That image type isn't supported. Use ${allowedTypeLabel()}.`)
+    return
+  }
+
+  if (!getUser()?.id) {
+    embedImageAsDataUrl(editor, file)
+    return
+  }
+
+  if (file.size > MAX_UPLOAD_BYTES) {
+    toastError(`Image is too large (max ${formatMb(MAX_UPLOAD_BYTES)}).`)
+    return
+  }
+
+  try {
+    const { url } = await uploadImage(file, noteId)
+    editor.chain().focus().setImage({ src: url, alt: altFromFileName(file.name) }).run()
+  } catch (err) {
+    console.warn('[notebook] image upload failed, embedding instead:', err?.message)
+    if (file.size > MAX_EMBED_BYTES) {
+      toastError("Couldn't upload that image, and it's too large to store in this browser. Try again in a moment.")
+      return
+    }
+    toastError("Couldn't upload that image — it's stored in this browser instead.")
+    embedImageAsDataUrl(editor, file)
+  }
+}
+
+export default function NoteDocument({ noteId, initialContent, onChange, autoFocus }) {
   const initial = useRef(initialContent) // captured once — never re-set (would reset the caret)
   const onChangeRef = useRef(onChange)
+  // ProseMirror's paste/drop handlers are built once when the editor is created,
+  // so reading `noteId` directly inside them would pin the value from that first
+  // render. Uploads are keyed by note id, and a stale one files the image under
+  // the wrong note — invisible until something tries to clean up by prefix.
+  const noteIdRef = useRef(noteId)
   const navigate = useNavigate()
   const fileRef = useRef(null)
   const editorRef = useRef(null)
@@ -109,6 +174,10 @@ export default function NoteDocument({ initialContent, onChange, autoFocus }) {
   useEffect(() => {
     onChangeRef.current = onChange
   }, [onChange])
+
+  useEffect(() => {
+    noteIdRef.current = noteId
+  }, [noteId])
 
   const closeMath = useCallback(() => setMathEdit(null), [])
   const handlePickImage = useCallback(() => fileRef.current?.click(), [])
@@ -212,7 +281,7 @@ export default function NoteDocument({ initialContent, onChange, autoFocus }) {
         const img = Array.from(event.clipboardData?.files || []).find((f) => f.type.startsWith('image/'))
         if (img && editorRef.current) {
           event.preventDefault()
-          insertImageFile(editorRef.current, img)
+          insertImageFile(editorRef.current, img, noteIdRef.current)
           return true
         }
         return false
@@ -221,7 +290,7 @@ export default function NoteDocument({ initialContent, onChange, autoFocus }) {
         const img = Array.from(event.dataTransfer?.files || []).find((f) => f.type.startsWith('image/'))
         if (img && editorRef.current) {
           event.preventDefault()
-          insertImageFile(editorRef.current, img)
+          insertImageFile(editorRef.current, img, noteIdRef.current)
           return true
         }
         return false
@@ -249,7 +318,7 @@ export default function NoteDocument({ initialContent, onChange, autoFocus }) {
   const onFilePick = useCallback(
     (e) => {
       const file = e.target.files?.[0]
-      if (file && editor) insertImageFile(editor, file)
+      if (file && editor) insertImageFile(editor, file, noteIdRef.current)
       e.target.value = ''
     },
     [editor],

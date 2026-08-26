@@ -2,7 +2,9 @@
 // A circuit is plain data ({ numQubits, gates, inits }); we store a compact,
 // id-free "portable" form and regenerate ids on load.
 
-import { newId, MIN_QUBITS, MAX_QUBITS } from './circuitModel.js'
+import {
+  newId, MIN_QUBITS, MAX_QUBITS, conditionClauses, normalizeCondition,
+} from './circuitModel.js'
 import { GATE_DEFS, INIT_ORDER } from './gates.js'
 
 const STORE_KEY = 'qcb.sandbox.projects'
@@ -11,8 +13,29 @@ function toPortable(circuit) {
   return {
     n: circuit.numQubits,
     i: circuit.inits,
-    g: circuit.gates.map(g => ({ t: g.type, tg: g.targets, c: g.controls || [], p: g.params, col: g.column })),
+    g: circuit.gates.map(g => ({
+      t: g.type,
+      tg: g.targets,
+      c: g.controls || [],
+      p: g.params,
+      col: g.column,
+      // [[bit, value], ...] — omitted entirely when the gate is unconditional,
+      // so circuits saved before classical control round-trip byte-identical.
+      ...(g.condition ? { cond: conditionClauses(g).map(c => [c.bit, c.value]) } : {}),
+    })),
   }
+}
+
+// `cond` is [[bit, value], ...]. The pre-multi-bit files wrote a bare
+// [bit, value] pair, which is still accepted so old links keep working.
+function readCond(cond) {
+  if (cond.length === 2 && typeof cond[0] === 'number') {
+    return { bits: [{ bit: cond[0] | 0, value: cond[1] ? 1 : 0 }] }
+  }
+  const bits = cond
+    .filter(Array.isArray)
+    .map(([bit, value]) => ({ bit: bit | 0, value: value ? 1 : 0 }))
+  return bits.length ? { bits } : null
 }
 
 function fromPortable(p) {
@@ -27,7 +50,14 @@ function fromPortable(p) {
       controls: g.c || [],
       ...(g.p ? { params: g.p } : {}),
       column: g.col | 0,
+      ...(Array.isArray(g.cond) ? { condition: readCond(g.cond) } : {}),
     }))
+    // A clause pointing off the end of the register is dropped, not honoured:
+    // the file may have been saved on a wider circuit, and a gate that can never
+    // fire is worse than an unconditional one.
+    .map(g => (g.condition
+      ? { ...g, condition: normalizeCondition(conditionClauses(g), numQubits) }
+      : g))
   return { numQubits, inits, gates }
 }
 
@@ -115,4 +145,42 @@ export function deleteProject(name) {
   const store = readStore()
   delete store[name]
   writeStore(store)
+}
+
+// ── Working draft ────────────────────────────────────────────────────────────
+//
+// The composer used to hold the only copy of an unsaved circuit in React state,
+// so a refresh — or a crash, or a mis-click on a link — threw the work away
+// along with the entire undo stack. This keeps the live circuit and a bounded
+// slice of its history in localStorage, restored on the next visit.
+
+const DRAFT_KEY = 'qcb.sandbox.draft'
+
+// Deep enough to cover a slip, shallow enough that the write stays cheap.
+const DRAFT_HISTORY = 20
+
+export function saveDraft(circuit, past = [], future = []) {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      c: toPortable(circuit),
+      p: past.slice(-DRAFT_HISTORY).map(toPortable),
+      f: future.slice(0, DRAFT_HISTORY).map(toPortable),
+    }))
+  } catch { /* quota / disabled */ }
+}
+
+export function readDraft() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DRAFT_KEY))
+    if (!raw || typeof raw.c?.n !== 'number') return null
+    return {
+      circuit: fromPortable(raw.c),
+      past: (raw.p || []).map(fromPortable),
+      future: (raw.f || []).map(fromPortable),
+    }
+  } catch { return null }
+}
+
+export function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY) } catch { /* ignore */ }
 }

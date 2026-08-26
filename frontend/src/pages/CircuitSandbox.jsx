@@ -6,10 +6,11 @@ import {
 } from 'lucide-react'
 import {
   emptyCircuit, placeNewGate, moveGate as moveGateModel, removeGate, updateGate,
-  setInit, setNumQubits, autoArrange, optimizeCircuit, maxColumn, gateSpan, findFreeColumn,
+  setInit, setNumQubits, setCondition, rewireControl, duplicateGate, pasteGate,
+  autoArrange, optimizeCircuit, maxColumn, gateSpan, findFreeColumn,
   MIN_QUBITS, MAX_QUBITS,
 } from '../lib/quantum/circuitModel.js'
-import { readSharedCircuit } from '../lib/quantum/persistence.js'
+import { readSharedCircuit, readDraft, saveDraft } from '../lib/quantum/persistence.js'
 import { INIT_ORDER } from '../lib/quantum/gates.js'
 import { TEMPLATES } from '../lib/quantum/templates.js'
 import { simulate } from '../lib/quantum/simulator.js'
@@ -22,6 +23,7 @@ import StatsPanel from '../components/circuit/StatsPanel.jsx'
 import ValidationPanel from '../components/circuit/ValidationPanel.jsx'
 import TemplatesMenu from '../components/circuit/TemplatesMenu.jsx'
 import ProjectMenu from '../components/circuit/ProjectMenu.jsx'
+import ChallengePanel from '../components/circuit/ChallengePanel.jsx'
 
 function initialCircuit() {
   let c = emptyCircuit(3)
@@ -33,18 +35,28 @@ function initialCircuit() {
 export default function CircuitSandbox() {
   const navigate = useNavigate()
   // Seed from a shared circuit in the URL (?c=...) if present, else the default.
-  const [circuit, setCircuitRaw] = useState(() => {
+  // A share link is an explicit request for *that* circuit, so it outranks
+  // whatever was left in the composer last time.
+  const [restored] = useState(() => {
     const shared = readSharedCircuit()
-    return shared && shared.gates?.length ? shared : initialCircuit()
+    if (shared && shared.gates?.length) return { circuit: shared, past: [], future: [] }
+    return readDraft() || { circuit: initialCircuit(), past: [], future: [] }
   })
-  const [past, setPast] = useState([])
-  const [future, setFuture] = useState([])
+  const [circuit, setCircuitRaw] = useState(restored.circuit)
+  const [past, setPast] = useState(restored.past)
+  const [future, setFuture] = useState(restored.future)
   const [selectedId, setSelectedId] = useState(null)
   const [paletteOpen, setPaletteOpen] = useState(true)
   const [shotTick, setShotTick] = useState(0)
   // One-shot message for actions that change the circuit out from under the
   // user (Optimize, Arrange, template load). Cleared by the next edit.
   const [notice, setNotice] = useState(null)
+
+  // Debounced so dragging an angle slider does not write on every tick.
+  useEffect(() => {
+    const t = setTimeout(() => saveDraft(circuit, past, future), 300)
+    return () => clearTimeout(t)
+  }, [circuit, past, future])
 
   const commit = useCallback((next) => {
     setPast(p => [...p.slice(-49), circuit])
@@ -91,6 +103,42 @@ export default function CircuitSandbox() {
     commit(moveGateModel(circuit, id, row, col, grabRow))
   }, [circuit, commit])
 
+  // Dropping a control on an illegal wire returns the circuit unchanged; don't
+  // push an undo step for a gesture that did nothing.
+  const handleRewireControl = useCallback((id, index, row, col) => {
+    const next = rewireControl(circuit, id, index, row, col)
+    if (next === circuit) return
+    commit(next)
+    setSelectedId(id)
+  }, [circuit, commit])
+
+  // A detached copy, so editing or deleting the original leaves it intact.
+  const [clipboard, setClipboard] = useState(null)
+
+  const handleDuplicate = useCallback((id) => {
+    const { circuit: next, id: copyId } = duplicateGate(circuit, id)
+    if (!copyId) return
+    commit(next)
+    setSelectedId(copyId)
+  }, [circuit, commit])
+
+  const handleCopy = useCallback((id) => {
+    const gate = circuit.gates.find(g => g.id === id)
+    if (gate) setClipboard(gate)
+  }, [circuit])
+
+  const handlePaste = useCallback(() => {
+    if (!clipboard) return
+    // Land next to the selection when there is one, otherwise at the end.
+    const anchor = circuit.gates.find(g => g.id === selectedId)
+    const row = anchor ? anchor.targets[anchor.targets.length - 1] : 0
+    const col = anchor ? anchor.column + 1 : maxColumn(circuit) + 1
+    const { circuit: next, id } = pasteGate(circuit, clipboard, row, col)
+    if (!id) return
+    commit(next)
+    setSelectedId(id)
+  }, [circuit, clipboard, selectedId, commit])
+
   const handleDelete = useCallback((id) => {
     commit(removeGate(circuit, id))
     setSelectedId(s => (s === id ? null : s))
@@ -123,6 +171,10 @@ export default function CircuitSandbox() {
     targets[idx] = value
     applyWireChange(id, { targets })
   }, [circuit, applyWireChange])
+
+  const handleSetCondition = useCallback((id, condition) => {
+    commit(setCondition(circuit, id, condition))
+  }, [circuit, commit])
 
   // Dragging the angle slider fires onChange continuously; pushing every tick
   // onto the undo stack would make Ctrl+Z step one degree at a time. Instead
@@ -193,6 +245,14 @@ export default function CircuitSandbox() {
     setSelectedId(null)
   }, [circuit, commit])
 
+  // Clear the canvas to the width a challenge asks for. Destructive, so it goes
+  // through commit and Ctrl+Z brings the old circuit back.
+  const prepareForChallenge = useCallback((numQubits) => {
+    commit({ ...setNumQubits(circuit, numQubits), gates: [] })
+    setSelectedId(null)
+    setNotice(`Canvas cleared to ${numQubits} qubit${numQubits === 1 ? '' : 's'}. Ctrl+Z returns your circuit.`)
+  }, [circuit, commit])
+
   const changeQubits = useCallback((delta) => {
     commit(setNumQubits(circuit, circuit.numQubits + delta))
     setSelectedId(null)
@@ -212,12 +272,23 @@ export default function CircuitSandbox() {
       } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
         e.preventDefault()
         redo()
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selectedId) {
+        e.preventDefault()
+        handleDuplicate(selectedId)
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && selectedId) {
+        // Only claim the shortcut when a gate is selected; otherwise leave the
+        // browser's own copy alone so page text stays copyable.
+        e.preventDefault()
+        handleCopy(selectedId)
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && clipboard) {
+        e.preventDefault()
+        handlePaste()
       }
     }
 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selectedId, handleDelete, undo, redo])
+  }, [selectedId, handleDelete, undo, redo, clipboard, handleDuplicate, handleCopy, handlePaste])
 
   const handleExport = (code, sdk) => navigate('/compiler', { state: { code, sdk } })
 
@@ -382,6 +453,7 @@ export default function CircuitSandbox() {
               onSelect={setSelectedId}
               onDropNewGate={dropNewGate}
               onMoveGate={handleMove}
+              onRewireControl={handleRewireControl}
               onCycleInit={cycleInit}
               onDeleteGate={handleDelete}
               onQuickStart={handleQuickStart}
@@ -394,6 +466,8 @@ export default function CircuitSandbox() {
                 onSetControl={setControl}
                 onSetTarget={setTarget}
                 onSetParam={setParam}
+                onSetCondition={handleSetCondition}
+                onDuplicate={handleDuplicate}
                 onParamDragStart={paramDragStart}
                 onParamDragEnd={paramDragEnd}
                 onDelete={handleDelete}
@@ -421,6 +495,7 @@ export default function CircuitSandbox() {
         </section>
 
         <VizDock circuit={circuit} sim={sim} />
+        <ChallengePanel circuit={circuit} onPrepare={prepareForChallenge} />
         <ExportPanel circuit={circuit} onExport={handleExport} />
       </div>
     </div>

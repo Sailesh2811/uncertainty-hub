@@ -9,6 +9,7 @@ import { resolveHeaderState } from '../lib/headerState.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import ExploredSentinel from '../components/ExploredSentinel'
+import AttachedNotes from '../components/notebook/AttachedNotes.jsx'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
@@ -121,18 +122,38 @@ export default function Lesson() {
   // Stored as the left column's fraction of the row width.
   const splitRef = useRef(null)
   const [leftFrac, setLeftFrac] = useState(0.56)
+  // Mirrors leftFrac so a drag can start from the current value without
+  // making startResize depend on the state it is about to stop reading.
+  const leftFracRef = useRef(leftFrac)
 
   const startResize = (e) => {
     e.preventDefault()
     const container = splitRef.current
     if (!container) return
+    // The fraction only ever reaches the DOM as a CSS custom property, so the
+    // drag writes it straight to the node instead of going through state. A
+    // setState per mousemove would re-render the whole lesson — MDX body and
+    // lab column included — at pointer rate, which is what made the handle
+    // feel heavy. State is committed once on release so the value survives
+    // the next render. Reads are batched into a frame; the browser fires
+    // mousemove faster than it paints.
+    const rect = container.getBoundingClientRect()
+    let latest = leftFracRef.current
+    let frame = 0
     const move = (ev) => {
       const point = ev.touches?.[0]?.clientX ?? ev.clientX
-      const rect = container.getBoundingClientRect()
       const frac = (point - rect.left) / rect.width
-      setLeftFrac(Math.min(0.72, Math.max(0.32, frac)))
+      latest = Math.min(0.72, Math.max(0.32, frac))
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        container.style.setProperty('--lesson-left-frac', latest)
+      })
     }
     const stop = () => {
+      if (frame) cancelAnimationFrame(frame)
+      leftFracRef.current = latest
+      setLeftFrac(latest)
       window.removeEventListener('mousemove', move)
       window.removeEventListener('mouseup', stop)
       window.removeEventListener('touchmove', move)
@@ -409,6 +430,10 @@ export default function Lesson() {
           ) : (
             theoryColumn
           )}
+
+          {/* Above the pager on purpose: the moment someone is about to move on
+              is exactly when they decide whether they understood this one. */}
+          <AttachedNotes kind="lesson" id={id} />
 
           {data.level === 'research' && (
             <ExploredSentinel key={id} lessonId={id} />
