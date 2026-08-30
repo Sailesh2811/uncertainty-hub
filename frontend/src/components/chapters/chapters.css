@@ -70,7 +70,11 @@
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
-  max-width: var(--measure);
+  /* Not var(--measure): .chapter-cover is a grid column, and the column is
+     already the measure. Capping again leaves the lede short of the column's
+     right edge — the same bug .chapter-split > .chapter-prose is guarded
+     against further down this file. */
+  max-width: none;
   margin: 0;
 }
 

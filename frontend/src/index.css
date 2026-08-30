@@ -9799,7 +9799,11 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 
 .pw-step-body {
   margin: 0;
-  max-width: var(--measure);
+  /* Not var(--measure): .pw-brief is a resizable grid column (--pw-brief-w),
+     and the column is already the measure. Capping again leaves the step
+     text short of the panel's right edge — the same fix already applied to
+     .pw-brief-header .pw-summary and .pw-expected .pw-step-body below. */
+  max-width: none;
   font-family: var(--font-serif);
   font-size: var(--text-read);
   line-height: var(--leading-read);
@@ -9813,7 +9817,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   display: flex;
   flex-direction: column;
   gap: 11px;
-  max-width: var(--measure);
+  max-width: none;
   font-family: var(--font-serif);
   font-size: var(--text-read);
   line-height: var(--leading-read);
