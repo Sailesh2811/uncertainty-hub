@@ -4950,3 +4950,529 @@
 /* ── Fig. the closing table ── */
 
 .fig-tab5-table td { white-space: normal; }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 6 FIGURES — multi-qubit systems
+
+   Same arrangement as chapters 3 to 5: .fig6-* is furniture
+   shared by more than one figure here, .fig-<name>-* belongs
+   to one. Per-chapter prefixes rather than one global set, so
+   a tweak here cannot silently restyle an earlier chapter.
+═══════════════════════════════════════════════════════════ */
+
+.fig6-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ── Shared: chips, buttons, sliders ── */
+
+.fig6-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.fig6-chip,
+.fig6-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig6-chip:hover,
+.fig6-btn:not(:disabled):hover,
+.fig6-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig6-btn.is-primary { border-color: var(--ch-accent); color: var(--ch-accent); }
+
+.fig6-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fig6-counter {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin-right: auto;
+}
+
+.fig6-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.4rem;
+}
+
+.fig6-slider > span,
+.fig6-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.35rem;
+}
+
+.fig6-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
+.fig6-slider b,
+.fig6-label b { color: var(--ch-accent); }
+
+/* ── Shared: readouts, tables, notes ── */
+
+.fig6-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.fig6-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig6-readout dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig6-readout dd.is-key { color: var(--ch-accent); }
+
+.fig6-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig6-table th,
+.fig6-table td {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig6-table thead th {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+}
+
+.fig6-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.fig6-table td.is-key { color: var(--ch-accent); }
+.fig6-table td.is-neg { color: var(--danger); }
+
+.fig6-note,
+.fig6-verdict {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig6-verdict.is-on { color: var(--ch-accent); }
+.fig6-note b { color: var(--ch-accent); }
+
+.fig6-flag {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.fig6-flag.is-on { color: var(--ch-accent); }
+.fig6-flag.is-off { color: var(--danger); }
+
+/* ── Shared: circuit tracks ── */
+
+.fig6-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig6-node {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig6-node.is-start { color: var(--text-muted); }
+.fig6-node.is-done,
+.fig6-node.is-gate { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig6-node.is-two.is-done { border-width: 2px; }
+.fig6-node.is-none { opacity: 0.5; }
+
+/* ── Fig. the register as an address ── */
+
+.fig-reg6-wires {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fig-reg6-bit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 3rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+
+.fig-reg6-bit em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-reg6-bit b {
+  font-family: var(--font-mono);
+  font-size: var(--text-read);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.fig-reg6-bit.is-one { border-color: var(--ch-accent); }
+.fig-reg6-bit.is-one b { color: var(--ch-accent); }
+
+.fig-reg6-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 0.5rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-reg6-cell {
+  width: 10px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--surface-muted);
+}
+
+.fig-reg6-cell.is-here { background: var(--ch-accent); }
+
+/* ── Fig. circuit anatomy ── */
+
+.fig-anat svg {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-anat-wire { stroke: var(--border-strong); stroke-width: 1.5; }
+.fig-anat-wire.is-lit { stroke: var(--ch-accent); stroke-width: 2.5; }
+.fig-anat-col { fill: color-mix(in srgb, var(--ch-accent) 12%, transparent); }
+
+.fig-anat-qlabel,
+.fig-anat-glyph,
+.fig-anat-span-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.fig-anat-glyph { fill: var(--text-primary); font-size: 11px; }
+
+.fig-anat-box {
+  fill: var(--surface-soft);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.fig-anat-box.is-meas { stroke: var(--danger); }
+.fig-anat-box.is-lit { stroke: var(--ch-accent); }
+
+.fig-anat-link { stroke: var(--border-strong); stroke-width: 1.5; }
+.fig-anat-link.is-lit { stroke: var(--ch-accent); stroke-width: 2.5; }
+.fig-anat-ctrl { fill: var(--text-primary); }
+.fig-anat-ctrl.is-lit { fill: var(--ch-accent); }
+
+.fig-anat-xor circle { fill: var(--surface-soft); stroke: var(--border-strong); stroke-width: 1.5; }
+.fig-anat-xor line { stroke: var(--border-strong); stroke-width: 1.5; }
+.fig-anat-xor.is-lit circle { stroke: var(--ch-accent); }
+.fig-anat-xor.is-lit line { stroke: var(--ch-accent); }
+
+.fig-anat-span { stroke: var(--ch-accent); stroke-width: 1; stroke-dasharray: 4 3; }
+.fig-anat-span-label { fill: var(--ch-accent); }
+
+/* ── Fig. which amplitudes a gate can mix ── */
+
+.fig-wire-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-wire-table tbody th { color: var(--text-muted); }
+.fig-wire-hot { color: var(--ch-accent); font-weight: 600; }
+
+
+/* ── Fig. control symmetry ── */
+
+.fig-sym-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-sym-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-sym-lane.is-same { border-color: var(--ch-accent); }
+
+/* ── Fig. routing ── */
+
+.fig-route-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+@media (min-width: 700px) {
+  .fig-route-body { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+}
+
+.fig-route-body svg { width: 100%; max-width: 260px; margin: 0 auto; display: block; }
+
+.fig-route-edge { stroke: var(--ch-hair); stroke-width: 2; }
+.fig-route-edge.is-lit { stroke: var(--ch-accent); stroke-width: 3; }
+
+.fig-route-node {
+  fill: var(--surface-soft);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.fig-route-node.is-a { stroke: var(--ch-accent); stroke-width: 2.5; }
+.fig-route-node.is-b { stroke: var(--danger); stroke-width: 2.5; }
+
+.fig-route-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig-route-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* ── Fig. the simulation wall ── */
+
+.fig-wall-scale {
+  position: relative;
+  padding-top: 2.6rem;
+}
+
+.fig-wall-track {
+  position: relative;
+  display: block;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-wall-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-wall-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--text-muted);
+}
+
+.fig-wall-mark em {
+  position: absolute;
+  bottom: 1.6rem;
+  left: 0.25rem;
+  font-style: normal;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+/* The rightmost landmark's caption would run off the frame, so it hangs left
+   of its line instead. */
+.fig-wall-mark:last-of-type em { left: auto; right: 0.25rem; }
+
+/* ── Fig. the entanglement profile ── */
+
+.fig-prof-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fig-prof-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 2.75rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fig-prof-name,
+.fig-prof-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-prof-val { text-align: right; color: var(--ch-accent); }
+
+.fig-prof-track {
+  position: relative;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-prof-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-prof-state {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ── Fig. GHZ against W ── */
+
+.fig-ghz-formula {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fig-ghz-term {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-ghz-term em { font-style: normal; color: var(--text-muted); }
+
+.fig-ghz-branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-ghz-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-ghz-branch.is-active { border-color: var(--ch-accent); }
+.fig-ghz-branch.is-alive.is-active { border-color: var(--ch-accent); border-width: 2px; }
+
+.fig-ghz-branch-head {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig-ghz-branch-left { color: var(--text-secondary); }
+.fig-ghz-branch-conc b { color: var(--ch-accent); }
+.fig-ghz-branch.is-alive .fig-ghz-branch-conc b { color: var(--ch-accent); }
+
+/* ── Fig. the Toffoli decomposition ── */
+
+.fig-toff-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.fig-toff-gate {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-toff-gate em {
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.fig-toff-gate.is-done { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-toff-gate.is-two { border-style: dashed; }
+.fig-toff-gate.is-two.is-done { border-style: solid; border-width: 2px; }
+
+.fig-toff-table tr.is-flip th[scope='row'] { color: var(--ch-accent); }
+
+/* ── Fig. the gate table ── */
+
+.fig-zoo6-table tr.is-moved td:nth-child(3) { color: var(--ch-accent); }

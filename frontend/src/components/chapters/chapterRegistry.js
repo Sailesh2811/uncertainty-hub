@@ -32,6 +32,7 @@ const CHAPTERS = {
   superposition: lazy(() => import('./Superposition.jsx')),
   measurement: lazy(() => import('./Measurement.jsx')),
   entanglement: lazy(() => import('./Entanglement.jsx')),
+  multi_qubit_system: lazy(() => import('./MultiQubitSystem.jsx')),
 }
 
 /** The ids that have a chapter. Exported for the content test. */

@@ -25,6 +25,7 @@ const CHAPTERS = [
   { id: 'superposition', source: './Superposition.jsx' },
   { id: 'measurement', source: './Measurement.jsx' },
   { id: 'entanglement', source: './Entanglement.jsx' },
+  { id: 'multi_qubit_system', source: './MultiQubitSystem.jsx' },
 ]
 
 describe('chapter pagination', () => {
@@ -32,7 +33,7 @@ describe('chapter pagination', () => {
 
   it('is defined for the chapter-backed lessons only', () => {
     for (const chapter of CHAPTERS) expect(chapterPagesFor(chapter.id)).toBeTruthy()
-    expect(chapterPagesFor('multi_qubit_system')).toBeNull()
+    expect(chapterPagesFor('quantum_teleportation')).toBeNull()
   })
 
   it.each(CHAPTERS)('covers every part of $id exactly once, in source order', (chapter) => {
@@ -52,7 +53,7 @@ describe('chapter pagination', () => {
     expect(chapterPageIndex('qubits_states', pages[2].slug)).toBe(2)
     // A lesson with no chapter has no pages, and must not throw on a stray
     // segment either.
-    expect(chapterPageIndex('multi_qubit_system', 'whatever')).toBe(0)
+    expect(chapterPageIndex('quantum_teleportation', 'whatever')).toBe(0)
   })
 
   it('builds a path that the lesson route can match', () => {

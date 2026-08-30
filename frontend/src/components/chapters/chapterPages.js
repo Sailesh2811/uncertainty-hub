@@ -298,12 +298,67 @@ const ENTANGLEMENT_PAGES = [
   },
 ]
 
+/** Pages of the intermediate chapter "Multi-Qubit Systems". */
+const MULTI_QUBIT_PAGES = [
+  {
+    slug: 'the-register',
+    label: 'The register',
+    title: 'A register, and the diagram that describes it',
+    lede: 'Reading a state as an address, and a circuit as a grid with a width and a depth.',
+    parts: [
+      { id: 'part-register', label: 'Addresses' },
+      { id: 'part-circuit', label: 'Diagrams' },
+    ],
+  },
+  {
+    slug: 'gates-on-many',
+    label: 'Gates',
+    title: 'What a gate costs, and what a control means',
+    lede: 'Why gates stay cheap however large the register, and why CZ has no control at all.',
+    parts: [
+      { id: 'part-wire', label: 'Cost' },
+      { id: 'part-control', label: 'Controls' },
+    ],
+  },
+  {
+    slug: 'real-machines',
+    label: 'Real machines',
+    title: 'Connectivity, and the classical wall',
+    lede: 'What SWAP is really for, and where simulating the machine stops being possible.',
+    parts: [
+      { id: 'part-routing', label: 'Routing' },
+      { id: 'part-wall', label: 'The wall' },
+    ],
+  },
+  {
+    slug: 'three-and-up',
+    label: 'Three and up',
+    title: 'Entanglement across a register',
+    lede: 'One reading per qubit, what it cannot say, and the two three qubit states that prove it matters.',
+    parts: [
+      { id: 'part-profile', label: 'Profile' },
+      { id: 'part-ghzw', label: 'GHZ and W' },
+    ],
+  },
+  {
+    slug: 'the-toolkit',
+    label: 'The toolkit',
+    title: 'Building any gate from a few',
+    lede: 'One Toffoli into fifteen gates, then the full table, the lab and the knowledge check.',
+    parts: [
+      { id: 'part-toffoli', label: 'Universality' },
+      { id: 'part-traps', label: 'Traps' },
+    ],
+  },
+]
+
 const CHAPTER_PAGES = {
   qubits_states: QUBITS_STATES_PAGES,
   single_gates: SINGLE_GATES_PAGES,
   superposition: SUPERPOSITION_PAGES,
   measurement: MEASUREMENT_PAGES,
   entanglement: ENTANGLEMENT_PAGES,
+  multi_qubit_system: MULTI_QUBIT_PAGES,
 }
 
 /** The pages of a lesson's chapter, or null if it is not paginated. */
