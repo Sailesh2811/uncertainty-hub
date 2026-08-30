@@ -77,7 +77,10 @@
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
-  max-width: var(--measure);
+  /* Not var(--measure): .practicals-masthead-top is a grid column above
+     900px, and the column is already the measure. Capping again leaves the
+     standfirst short of the column's right edge. */
+  max-width: none;
   margin: 0;
 }
 
@@ -194,7 +197,10 @@
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
-  max-width: var(--measure);
+  /* Not var(--measure): .practicals-part-intro is a grid column above
+     860px, and the column is already the measure. Capping again leaves the
+     paragraph short of the column's right edge. */
+  max-width: none;
   margin: 0 0 0.9rem;
 }
 
@@ -391,7 +397,10 @@
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
-  max-width: var(--measure);
+  /* Not var(--measure): .practicals-colophon is a grid column above 860px,
+     and the column is already the measure. Capping again leaves the
+     paragraph short of the column's right edge. */
+  max-width: none;
   margin: 0;
 }
 
