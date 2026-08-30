@@ -1,5 +1,9 @@
 import { CheckCircle, Circle, Loader2, RotateCcw, Trophy, XCircle } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+// Aliased to a capitalized name: the project's no-unused-vars only tracks
+// capitalized identifiers as JSX components.
+import { AnimatePresence, motion as Motion } from 'framer-motion'
+import QuizProgress from './QuizProgress.jsx'
 import {
   normalizeQuantumText,
 } from '../lib/quantumText.js'
@@ -46,10 +50,37 @@ export default function QuizSection({ quiz, lessonId }) {
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [score, setScore] = useState(null)
+  // How many questions have finished revealing their result. Marking them all
+  // at once turns six simultaneous colour changes into a flash you cannot
+  // read; walking down the page at 90ms a row lets the eye follow which ones
+  // went wrong, which is the only part of the result worth studying.
+  const [revealStep, setRevealStep] = useState(0)
+  const stackRef = useRef(null)
+  // Read once at mount. When motion is reduced the stagger is skipped and
+  // every row is revealed at submit — derived below rather than written from
+  // the effect, which would be a cascading render for a value we already know.
+  const [staggers] = useState(
+    () => typeof window !== 'undefined'
+      && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches !== true,
+  )
   // What the server said about this attempt. The pass mark lives there, so the
   // banner must not decide for itself whether the lesson is complete — null
   // means the answer has not come back yet.
   const [outcome, setOutcome] = useState(null)
+
+  // Declared before the early return so the hook order never changes with the
+  // shape of the lesson data.
+  useEffect(() => {
+    if (!submitted || !staggers) return undefined
+    const count = quiz?.length ?? 0
+    let i = 0
+    const id = setInterval(() => {
+      i += 1
+      setRevealStep(i)
+      if (i >= count) clearInterval(id)
+    }, 90)
+    return () => clearInterval(id)
+  }, [submitted, staggers, quiz])
 
   if (!quiz?.length) return (
     <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', padding: '8px 0' }}>
@@ -58,6 +89,8 @@ export default function QuizSection({ quiz, lessonId }) {
   )
 
   const total = quiz.length
+  // How many result rows are currently showing their verdict.
+  const revealed = submitted ? (staggers ? revealStep : total) : 0
   const answeredCount = Object.keys(answers).length
   const allAnswered = answeredCount === total
   const perfect = score === total
@@ -77,7 +110,11 @@ export default function QuizSection({ quiz, lessonId }) {
     const correct = quiz.filter((q, i) => answers[i] === q.answer).length
     setScore(correct)
     setSubmitted(true)
+    setRevealStep(0)
     setOutcome(null)
+    // The banner appears above the questions; without this the reader is left
+    // looking at question four while their result renders off-screen.
+    stackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
     if (!lessonId) return
 
@@ -103,25 +140,37 @@ export default function QuizSection({ quiz, lessonId }) {
     setAnswers({})
     setSubmitted(false)
     setScore(null)
+    setRevealStep(0)
     setOutcome(null)
   }
 
+  /** Jump to a question from the progress strip. */
+  function goToQuestion(qi) {
+    document.getElementById(`quiz-q${qi}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
   return (
-    <div>
+    <div ref={stackRef}>
       {/* Header with score/progress */}
       <div className="quiz-header">
         <div>
           <p className="section-intro-label quiz-label-muted">Review</p>
           <h3 className="section-intro-title">Answer the quiz</h3>
           <p className="section-intro-subtitle">
-            Confirm your understanding with these interactive questions.
+            {submitted
+              ? 'Every answer is explained below — the wrong ones are the useful ones.'
+              : 'Pick an answer for each. Nothing is scored until you submit.'}
           </p>
         </div>
 
         <div className="quiz-header-actions">
-          <span className="soft-badge">
-            {submitted ? `${score}/${total} correct` : `${answeredCount}/${total} answered`}
-          </span>
+          <QuizProgress
+            total={total}
+            answered={answeredCount}
+            submitted={submitted}
+            score={score ?? 0}
+            passed={Boolean(outcome?.passed)}
+          />
           {submitted && (
             <button type="button" onClick={reset} className="quiz-retry">
               <RotateCcw size={13} />
@@ -132,8 +181,15 @@ export default function QuizSection({ quiz, lessonId }) {
       </div>
 
       {/* Result banner */}
+      <AnimatePresence>
       {submitted && (
-        <div className={`quiz-result-banner ${resultTone}`}>
+        <Motion.div
+          className={`quiz-result-banner ${resultTone}`}
+          initial={{ opacity: 0, y: -8, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        >
           {outcome === null
             ? <Loader2 size={18} className="spin" />
             : outcome.passed
@@ -154,8 +210,9 @@ export default function QuizSection({ quiz, lessonId }) {
                   : `You need ${passPercent}% to complete this lesson. Review the explanations below, then retry.`}
             </p>
           </div>
-        </div>
+        </Motion.div>
       )}
+      </AnimatePresence>
 
       {/* Progress badges */}
       <div className="quiz-progress-bar">
@@ -166,9 +223,15 @@ export default function QuizSection({ quiz, lessonId }) {
           const incorrect = submitted && answered && sel !== q.answer
 
           return (
-            <span key={q.question} className={progressBadgeClass(submitted, correct, incorrect, answered)}>
+            <button
+              key={q.question}
+              type="button"
+              onClick={() => goToQuestion(qi)}
+              className={`${progressBadgeClass(submitted, correct, incorrect, answered)} quiz-jump`}
+              aria-label={`Go to question ${qi + 1}`}
+            >
               Q{qi + 1}
-            </span>
+            </button>
           )
         })}
       </div>
@@ -181,16 +244,26 @@ export default function QuizSection({ quiz, lessonId }) {
           const isCorrect = submitted && selected === question.answer
           const isWrong = submitted && answered && selected !== question.answer
 
+          const isRevealed = submitted && qi < revealed
+
           return (
-            <section
+            <Motion.section
               key={question.question}
-              className={`soft-panel quiz-question${answered && !submitted ? ' is-active' : ''}`}
+              id={`quiz-q${qi}`}
+              className={[
+                'soft-panel quiz-question',
+                answered && !submitted ? 'is-active' : '',
+                isRevealed && isCorrect ? 'is-right' : '',
+                isRevealed && isWrong ? 'is-off' : '',
+              ].filter(Boolean).join(' ')}
+              animate={isRevealed && isWrong ? { x: [0, -5, 5, -3, 0] } : { x: 0 }}
+              transition={{ duration: 0.32 }}
             >
               <div className="quiz-question-header">
                 <div className="quiz-question-badges">
                   <span className="badge">Question {qi + 1}</span>
-                  <span className={statusBadgeClass(submitted, isCorrect, isWrong, answered)}>
-                    {statusLabel(submitted, isCorrect, isWrong, answered)}
+                  <span className={statusBadgeClass(isRevealed, isCorrect, isWrong, answered)}>
+                    {statusLabel(isRevealed, isCorrect, isWrong, answered)}
                   </span>
                 </div>
                 <p className="quiz-question-text">
@@ -201,8 +274,8 @@ export default function QuizSection({ quiz, lessonId }) {
               <div className="quiz-options-grid">
                 {question.options.map((option, oi) => {
                   const isSelected = selected === option
-                  const isCorrectOption = submitted && option === question.answer
-                  const isWrongOption = submitted && isSelected && !isCorrectOption
+                  const isCorrectOption = isRevealed && option === question.answer
+                  const isWrongOption = isRevealed && isSelected && !isCorrectOption
 
                   return (
                     <button
@@ -212,7 +285,7 @@ export default function QuizSection({ quiz, lessonId }) {
                       disabled={submitted}
                       className={optionClassName({
                         isSelected,
-                        isSubmitted: submitted,
+                        isSubmitted: isRevealed,
                         isCorrectOption,
                         isWrongSelection: isWrongOption,
                       })}
@@ -226,8 +299,8 @@ export default function QuizSection({ quiz, lessonId }) {
                             {renderQuizText(option)}
                           </span>
                           <span className="quiz-option-icon">
-                            {submitted && isCorrectOption && <CheckCircle size={14} color="var(--success)" />}
-                            {submitted && isWrongOption && <XCircle size={14} color="var(--danger)" />}
+                            {isRevealed && isCorrectOption && <CheckCircle size={14} color="var(--success)" />}
+                            {isRevealed && isWrongOption && <XCircle size={14} color="var(--danger)" />}
                             {!submitted && (
                               isSelected
                                 ? <CheckCircle size={14} color="var(--accent)" />
@@ -241,8 +314,13 @@ export default function QuizSection({ quiz, lessonId }) {
                 })}
               </div>
 
-              {submitted && (
-                <div className={`quiz-explanation${isCorrect ? ' is-correct' : ''}`}>
+              {isRevealed && (
+                <Motion.div
+                  className={`quiz-explanation${isCorrect ? ' is-correct' : ''}`}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                >
                   {!answered && (
                     <p>
                       You skipped this one. The correct answer was <strong>{renderQuizText(question.answer)}</strong>.
@@ -254,9 +332,9 @@ export default function QuizSection({ quiz, lessonId }) {
                   {question.explanation && (
                     <p>{renderQuizText(question.explanation)}</p>
                   )}
-                </div>
+                </Motion.div>
               )}
-            </section>
+            </Motion.section>
           )
         })}
       </div>
@@ -264,13 +342,20 @@ export default function QuizSection({ quiz, lessonId }) {
       {/* Submit */}
       {!submitted && (
         <div className="quiz-submit-wrapper">
+          {/* A live count rather than a static instruction: "two to go" is
+              something a reader can act on, "answer all six" is not. */}
+          <span className="quiz-submit-meter" aria-hidden="true">
+            <span style={{ width: `${total ? (answeredCount / total) * 100 : 0}%` }} />
+          </span>
           <button
             type="button"
             onClick={submit}
             disabled={!allAnswered}
             className={`quiz-submit${allAnswered ? ' is-ready' : ''}`}
           >
-            {allAnswered ? 'Submit answers' : `Answer all ${total} questions to submit`}
+            {allAnswered
+              ? `Submit ${total} answers`
+              : `${total - answeredCount} left to answer`}
           </button>
         </div>
       )}

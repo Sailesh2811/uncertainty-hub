@@ -27,6 +27,7 @@ import rehypeKatex from 'rehype-katex'
 import { describe, expect, it } from 'vitest'
 
 import { buildLessonTheorySource } from './lessonContent.js'
+import { CHAPTER_LESSON_IDS } from '../components/chapters/chapterRegistry.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 // The lesson JSON is served by the backend and is the source of truth for
@@ -48,6 +49,15 @@ function loadLessons() {
 
 const LESSONS = loadLessons()
 
+/**
+ * Lessons rendered by a hand-built chapter instead of by this pipeline. Their
+ * JSON deliberately has no `theory` block, so "renders non-empty MDX" is not
+ * true of them and should not be — but everything else here still is, because
+ * their quiz and simulation strings go through the same escaping.
+ */
+const CHAPTERED = new Set(CHAPTER_LESSON_IDS)
+const GENERATED = LESSONS.filter((l) => !CHAPTERED.has(l.id))
+
 /** The same plugin set LessonContentRenderer evaluates with. */
 function compileMdx(source) {
   return compile(source, {
@@ -62,11 +72,39 @@ describe('the real lesson corpus', () => {
     expect(LESSONS.length).toBeGreaterThan(10)
   })
 
-  it.each(LESSONS)('renders non-empty MDX for $level/$id', ({ lesson }) => {
+  it('accounts for every lesson, as generated or as a chapter', () => {
+    // The two sets must cover the corpus. A chapter id that no longer matches
+    // a lesson would otherwise silently exempt nothing, and a lesson whose
+    // theory was deleted without a chapter would silently lose its content.
+    expect(GENERATED.length + CHAPTERED.size).toBe(LESSONS.length)
+    for (const id of CHAPTERED) {
+      expect(LESSONS.some((l) => l.id === id), `chapter "${id}" has no lesson`).toBe(true)
+    }
+  })
+
+  it.each(GENERATED)('renders non-empty MDX for $level/$id', ({ lesson }) => {
     const source = buildLessonTheorySource(lesson)
     expect(typeof source).toBe('string')
     expect(source.trim().length).toBeGreaterThan(0)
   })
+
+  it.each(LESSONS.filter((l) => CHAPTERED.has(l.id)))(
+    'has no leftover generated theory for the chaptered lesson $level/$id',
+    ({ lesson }) => {
+      // The prose blocks the chapter rewrote must be gone from the JSON. If
+      // they came back, whoever restored them would be editing content no
+      // reader ever sees — and the day someone removed the chapter, two
+      // divergent versions of the lesson would both be live.
+      //
+      // The generated source is deliberately *not* asserted empty: the
+      // guided experiments still live in the JSON, are still the source of
+      // truth for the lab, and still go through this builder. They are just
+      // not rendered as theory.
+      expect(lesson.theory).toBeUndefined()
+      expect(lesson.examples).toBeUndefined()
+      expect(lesson.common_mistakes).toBeUndefined()
+    },
+  )
 
   it.each(LESSONS)('compiles the MDX for $level/$id', async ({ lesson }) => {
     // The check that actually matters: an unescaped `<` or a stray `{` in the

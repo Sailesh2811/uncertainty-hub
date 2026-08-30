@@ -1,8 +1,14 @@
-// "Notes for this lesson" / "Notes for this project".
+// "Notes for this project".
 //
-// One component for both, because the affordance is the same one: show what
-// you've already written about this thing, and make starting a new note here
-// cheaper than going to the notebook and rebuilding the context by hand.
+// The affordance: show what you've already written about this thing, and make
+// starting a new note here cheaper than going to the notebook and rebuilding
+// the context by hand.
+//
+// This used to serve lessons too. It no longer does — a lesson page is a read,
+// and a panel inviting the reader to leave for a second surface sat between
+// the knowledge check and the next lesson, which is the worst possible place
+// to offer an exit. `kind` stays a prop because the read side is generic and
+// notes attached to a lesson still exist; only the project seed is reachable.
 //
 // Renders for signed-out visitors too. Notes work without an account (they just
 // stay in this browser), so gating this would remove a working feature from the
@@ -12,7 +18,7 @@ import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { NotebookPen, Plus, FileText } from 'lucide-react'
 import { createNote } from '../../lib/notebook/notebookStore.js'
-import { notesAttachedTo, lessonNoteSeed, projectNoteSeed } from '../../lib/notebook/attachments.js'
+import { notesAttachedTo, projectNoteSeed } from '../../lib/notebook/attachments.js'
 
 function relativeTime(ts) {
   const diff = Date.now() - ts
@@ -27,8 +33,8 @@ function relativeTime(ts) {
 }
 
 /**
- * @param kind    'lesson' | 'project'
- * @param id      lesson id, or project slug
+ * @param kind    'project' (lessons no longer mount this)
+ * @param id      project slug
  * @param project project brief, for the project seed (title, summary, slug)
  * @param code    starter code to seed a runnable block with, if the lab has one
  */
@@ -42,7 +48,7 @@ export default function AttachedNotes({ kind, id, project, code, framework }) {
   const notes = useMemo(() => notesAttachedTo(kind, id), [kind, id])
 
   function handleCreate() {
-    const seed = kind === 'lesson' ? lessonNoteSeed(id) : projectNoteSeed(project, { code, framework })
+    const seed = projectNoteSeed(project, { code, framework })
     const note = createNote(seed)
     navigate(`/notebook/${note.id}`)
   }

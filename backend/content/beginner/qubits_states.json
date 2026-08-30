@@ -2,235 +2,10 @@
   "id": "qubits_states",
   "title": "Qubits and Quantum States",
   "level": "beginner",
-  "image": "/qubits-hero.svg",
-
-  "theory": {
-    "introduction": "A qubit is the fundamental unit of quantum information, the quantum counterpart of the classical bit. A bit is a switch that is either off or on. A qubit is something richer: a direction in a two-dimensional space of possibilities, described by a pair of numbers called amplitudes. Everything else in quantum computing is built on understanding what those two numbers mean and what happens to them when you look.",
-
-    "start_from_zero": "Forget quantum mechanics for a moment. A classical bit has two labelled states, 0 and 1, and at any instant it is sitting in exactly one of them. A qubit keeps those same two labels (we write them |0⟩ and |1⟩, and the angled bracket notation just means 'this is a quantum state'), but it drops the rule that you must be sitting in one of them. Instead, a qubit carries a weight for each label at the same time. Those weights are what we call amplitudes. When both weights are non-zero, the qubit is in a superposition, and it genuinely has no single classical value until you measure it.",
-
-    "why_it_matters": "A qubit's amplitudes can be negative, or complex, in a way that probabilities never can. That is the whole game. Because amplitudes carry a sign and a phase, contributions pointing in opposite directions can cancel out; this is interference. Quantum algorithms are engineered so that the amplitudes leading to wrong answers cancel and the amplitudes leading to the right answer reinforce. A qubit is not valuable because it 'stores more' than a bit; it is valuable because its description supports interference.",
-
-    "core_idea": "A single qubit's state is a vector of two complex amplitudes, α and β, whose squared magnitudes give the probability of measuring 0 or 1. Those probabilities must sum to 1, which forces the vector to have length 1.",
-
-    "classical_vs_quantum": {
-      "classical": [
-        "Always definitely 0 or 1",
-        "Can be copied freely",
-        "Reading it does not disturb it",
-        "Described by one number you already know",
-        "Two bits of state combine by listing both values"
-      ],
-      "quantum": [
-        "Can be in a superposition of |0⟩ and |1⟩",
-        "Cannot be perfectly copied (no-cloning)",
-        "Measuring it collapses it irreversibly",
-        "Described by two complex amplitudes",
-        "Two qubits can be entangled and share one joint description"
-      ]
-    },
-
-    "key_points": [
-      "A qubit's state is written |ψ⟩ = α|0⟩ + β|1⟩, where α and β are complex amplitudes",
-      "Amplitudes are not probabilities: you square their magnitude to get a probability",
-      "Normalization: |α|² + |β|² = 1, because the probabilities must account for every outcome",
-      "The Born rule connects the maths to the lab: P(0) = |α|², P(1) = |β|²",
-      "Amplitudes carry a sign and a phase, which is what allows quantum interference",
-      "Every pure single-qubit state is one point on the surface of the Bloch sphere",
-      "Measurement returns one classical bit and destroys the superposition that produced it"
-    ],
-
-    "step_by_step_understanding": [
-      "Step 1: Write down the two basis states, |0⟩ and |1⟩, as the column vectors [1, 0] and [0, 1]",
-      "Step 2: Build a general state by mixing them: |ψ⟩ = α|0⟩ + β|1⟩, which is the column vector [α, β]",
-      "Step 3: Check normalization by computing |α|² + |β|² and confirming it equals 1",
-      "Step 4: Read off the measurement probabilities directly: P(0) = |α|² and P(1) = |β|²",
-      "Step 5: Locate the state on the Bloch sphere using the angles θ and φ",
-      "Step 6: Measure. You get a single bit, and the qubit is left in whichever basis state you observed"
-    ],
-
-    "math": {
-      "general_state": "|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle",
-      "normalization": "|\\alpha|^2 + |\\beta|^2 = 1",
-      "born_rule": "P(0) = |\\alpha|^2, \\quad P(1) = |\\beta|^2",
-      "bloch_parameterization": "|\\psi\\rangle = \\cos(\\theta/2)\\,|0\\rangle + e^{i\\phi}\\sin(\\theta/2)\\,|1\\rangle",
-      "explanation": "α and β are complex numbers, so each carries both a magnitude and a phase. The magnitude decides how likely an outcome is; the phase decides how that contribution combines with others when gates are applied. Normalization is not an extra rule imposed from outside. It is just the statement that the qubit must produce some outcome when measured, so the probabilities have to add to 1. The Bloch parameterization rewrites the same two complex numbers using two real angles, which is possible because normalization removes one degree of freedom and global phase removes another."
-    },
-
-    "intuition": {
-      "compass_needle": "Think of a qubit as a needle that can point anywhere on a globe, not a switch with two positions. |0⟩ is the north pole, |1⟩ is the south pole, and every other direction is a valid state.",
-      "weighted_recipe": "The amplitudes are like the proportions in a recipe: they say how much |0⟩ and how much |1⟩ contribute to the state. Unlike a recipe, a quantum amplitude can be negative or complex.",
-      "not_a_hidden_value": "A qubit in superposition is not a classical object with a secret value waiting to be uncovered. Quantum mechanics gives probabilities for possible outcomes, and measurement produces one of them."
-    },
-
-    "bloch_sphere": {
-      "description": "The Bloch sphere is a unit sphere on which every pure single-qubit state is exactly one point. It works because a normalized two-amplitude state, once you discard the physically meaningless global phase, has just two real degrees of freedom: the polar angle θ and the azimuthal angle φ. Those are precisely the two angles you need to name a point on a sphere.",
-      "details": [
-        "θ is the angle down from the north pole and controls the balance of probabilities: P(0) = cos²(θ/2)",
-        "φ is the rotation around the vertical axis and sets the relative phase between |0⟩ and |1⟩",
-        "|0⟩ sits at the north pole and |1⟩ at the south pole. These are opposite points, not perpendicular vectors, even though the states are orthogonal",
-        "|+⟩ = (|0⟩ + |1⟩)/√2 sits on the positive X-axis, and |−⟩ = (|0⟩ − |1⟩)/√2 on the negative X-axis",
-        "Everything on the equator is an equal superposition; the states differ only in phase",
-        "The closer a point sits to a pole, the more predictable its measurement outcome becomes"
-      ],
-      "advanced_note": "Only pure states live on the surface. A qubit that is noisy or entangled with something else is a mixed state and sits strictly inside the sphere, with the exact centre representing complete randomness. This is why an entangled qubit cannot be drawn as its own point on the surface."
-    },
-
-    "sections": [
-      {
-        "title": "Reading a State Vector",
-        "content": [
-          "A single-qubit state is a column of two numbers, [α, β]",
-          "The top entry is the amplitude of |0⟩ and the bottom entry is the amplitude of |1⟩",
-          "|0⟩ is [1, 0]: all weight on the first label, none on the second",
-          "|1⟩ is [0, 1]: all weight on the second label",
-          "Any other pair of numbers with length 1 is a legitimate qubit state"
-        ],
-        "examples": [
-          "[0.6, 0.8] → P(0) = 0.36, P(1) = 0.64",
-          "[1/√2, 1/√2] → P(0) = P(1) = 0.5"
-        ]
-      },
-      {
-        "title": "Amplitudes Are Not Probabilities",
-        "content": [
-          "This is the single most common stumbling block in the whole subject",
-          "An amplitude can be negative, or complex; a probability never can",
-          "To convert, take the squared magnitude: P = |α|²",
-          "The states (|0⟩ + |1⟩)/√2 and (|0⟩ − |1⟩)/√2 give identical measurement statistics",
-          "But they are genuinely different states, and a later gate can tell them apart"
-        ],
-        "intuition": "If amplitudes were just probabilities in disguise, quantum computing would offer nothing new. The minus sign is where the advantage lives."
-      },
-      {
-        "title": "Why Normalization Is Forced",
-        "content": [
-          "The probabilities of all possible outcomes must add up to 1",
-          "Since P(0) = |α|² and P(1) = |β|², that means |α|² + |β|² = 1",
-          "Geometrically, this says the state vector has length exactly 1",
-          "That is why every state lies on the surface of the sphere rather than anywhere in space",
-          "Quantum gates are unitary precisely so they preserve this length"
-        ],
-        "important_note": "If you write down amplitudes that do not satisfy |α|² + |β|² = 1, you have not described an unlikely quantum state. You have described no physical state at all."
-      },
-      {
-        "title": "Global Phase vs Relative Phase",
-        "content": [
-          "Multiplying an entire state by a phase factor changes nothing observable",
-          "|ψ⟩ and e^{iγ}|ψ⟩ are the same physical state; this is global phase",
-          "The phase difference between α and β is a different matter entirely",
-          "The relative phase determines the azimuthal angle φ on the Bloch sphere. For equal-magnitude superpositions, these states lie on the equator.",
-          "It has no effect on an immediate measurement, but it steers interference in later steps"
-        ],
-        "intuition": "Global phase is like agreeing to measure every altitude from a different sea level: nothing changes. Relative phase is a real height difference between two points."
-      },
-      {
-        "title": "What Measurement Actually Gives You",
-        "content": [
-          "One measurement of one qubit yields exactly one classical bit: 0 or 1",
-          "It does not reveal α or β, and it never will",
-          "After measuring, the qubit is left in the state you observed, superposition gone",
-          "To learn the probabilities, you must prepare and measure the state many times",
-          "Even then, repeated measurement recovers the magnitudes but not the phases"
-        ],
-        "important_note": "You cannot get around this by copying the qubit first and measuring the copies. The no-cloning theorem forbids making a copy of an unknown quantum state."
-      },
-      {
-        "title": "Where Qubits Come From",
-        "content": [
-          "A qubit is any quantum system with two reliably distinguishable states",
-          "Superconducting circuits use the two lowest energy levels of an oscillator",
-          "Trapped ions use two long-lived electronic states of a single atom",
-          "Photonic qubits use polarization or which-path information",
-          "The mathematics in this lesson is identical across all of them"
-        ]
-      }
-    ]
-  },
-
-  "examples": [
-    {
-      "title": "The Basis State |0⟩",
-      "description": "The default state every qubit is initialized in.",
-      "state": "|ψ⟩ = 1·|0⟩ + 0·|1⟩",
-      "steps": [
-        "Amplitudes: α = 1, β = 0",
-        "Check normalization: |1|² + |0|² = 1 ✓",
-        "P(0) = |1|² = 1, P(1) = |0|² = 0"
-      ],
-      "result": "Measurement returns 0 every single time",
-      "insight": "On the Bloch sphere this is the north pole, as far from ambiguity as a qubit can get."
-    },
-    {
-      "title": "Equal Superposition |+⟩",
-      "description": "The state produced by applying a Hadamard gate to |0⟩.",
-      "state": "|ψ⟩ = (1/√2)|0⟩ + (1/√2)|1⟩",
-      "steps": [
-        "Amplitudes: α = β = 1/√2 ≈ 0.7071",
-        "Check normalization: (1/√2)² + (1/√2)² = 0.5 + 0.5 = 1 ✓",
-        "P(0) = 0.5 and P(1) = 0.5"
-      ],
-      "result": "Measurement returns 0 or 1 with equal probability",
-      "insight": "This sits on the equator of the Bloch sphere, on the positive X-axis."
-    },
-    {
-      "title": "A Biased Superposition",
-      "description": "Superposition does not have to be an even split.",
-      "state": "|ψ⟩ = 0.6|0⟩ + 0.8|1⟩",
-      "steps": [
-        "Check normalization: 0.6² + 0.8² = 0.36 + 0.64 = 1 ✓",
-        "P(0) = 0.36, so roughly 36 results in 100 shots",
-        "P(1) = 0.64, so roughly 64 results in 100 shots"
-      ],
-      "result": "A 36/64 split, not 50/50",
-      "insight": "The amplitudes 0.6 and 0.8 look close together, but squaring pushes them apart."
-    },
-    {
-      "title": "The Minus State |−⟩",
-      "description": "Same probabilities as |+⟩, different state.",
-      "state": "|ψ⟩ = (1/√2)|0⟩ − (1/√2)|1⟩",
-      "steps": [
-        "P(0) = |1/√2|² = 0.5 and P(1) = |−1/√2|² = 0.5",
-        "Measurement statistics are identical to |+⟩",
-        "But the relative phase differs by a minus sign"
-      ],
-      "result": "Indistinguishable from |+⟩ by measurement alone",
-      "insight": "Apply a Hadamard to each and the difference becomes obvious: |+⟩ returns to |0⟩ while |−⟩ becomes |1⟩. Phase is invisible until interference exposes it."
-    }
-  ],
-
-  "common_mistakes": [
-    {
-      "mistake": "A qubit physically holds both 0 and 1 at the same time.",
-      "correction": "A qubit holds two amplitudes, not two stored values. Superposition is a single state described by a pair of numbers. It is not two classical bits hidden in one place."
-    },
-    {
-      "mistake": "Amplitudes are just probabilities.",
-      "correction": "Probabilities are the squared magnitudes of amplitudes. Amplitudes can be negative or complex, which is exactly what makes interference possible."
-    },
-    {
-      "mistake": "Measurement reveals a value the qubit secretly had all along.",
-      "correction": "There is no local pre-existing value that measurement simply reveals. Quantum mechanics predicts the probability of each outcome, and Bell tests rule out local hidden-variable explanations."
-    },
-    {
-      "mistake": "Any pair of numbers α and β describes a valid qubit.",
-      "correction": "Only normalized pairs do. If |α|² + |β|² ≠ 1 the state is not physical, because its measurement probabilities would not add up to 1."
-    },
-    {
-      "mistake": "Because a qubit holds a continuum of states, one qubit stores infinite information.",
-      "correction": "You can only ever extract one classical bit per qubit measured. The continuum shapes the probabilities, but it is not readable data."
-    },
-    {
-      "mistake": "|0⟩ and |1⟩ sit at opposite poles, so they must be opposite vectors.",
-      "correction": "They are orthogonal states drawn at antipodal points. The Bloch sphere maps a 90° angle between state vectors onto a 180° angle in the picture."
-    }
-  ],
-
   "simulation": {
     "type": "quantum_learning_lab",
     "section_title": "Qubit Exploration Lab",
-    "section_subtitle": "Build intuition by preparing, visualizing, and measuring quantum states.",
-
+    "section_subtitle": "Build intuition by preparing, visualizing and measuring quantum states.",
     "visualizations": [
       "bloch_sphere",
       "state_vector",
@@ -238,7 +13,6 @@
       "measurement_histogram",
       "phase_indicator"
     ],
-
     "controls": {
       "theta_slider": {
         "enabled": true,
@@ -246,37 +20,38 @@
         "max": 3.14159,
         "step": 0.01
       },
-
       "phi_slider": {
         "enabled": true,
         "min": 0,
         "max": 6.28318,
         "step": 0.01
       },
-
-      "measurement_shots": [1, 10, 100, 1000],
-
+      "measurement_shots": [
+        1,
+        10,
+        100,
+        1000
+      ],
       "run_measurement_button": true,
       "reset_state_button": true,
       "auto_normalization": true
     },
-
     "default_state": {
       "label": "|0⟩",
       "alpha": 1,
       "beta": 0
     }
   },
-
   "guided_experiments": [
     {
       "id": "exp_1",
       "title": "A Definite State",
-      "goal": "See what certainty looks like on the Bloch sphere.",
+      "goal": "See what a fully predictable qubit looks like on the Bloch sphere.",
       "steps": [
         "Leave the qubit in its default |0⟩ state (θ = 0).",
-        "Note that the Bloch vector points straight up at the north pole.",
-        "Measure 100 times and confirm you get 0 on every shot."
+        "The Bloch vector points straight up at the north pole.",
+        "Check that the state vector reads [1, 0]. All amplitude is on |0⟩.",
+        "Measure 100 times and confirm you get 0 on every shot. At a pole, measurement is deterministic."
       ]
     },
     {
@@ -286,43 +61,55 @@
       "steps": [
         "Drag θ to π so the Bloch vector points straight down.",
         "Check that the state vector now reads [0, 1].",
+        "Notice the θ/2 in the formula: θ = π makes cos(θ/2) = 0 and sin(θ/2) = 1.",
         "Measure 100 times and confirm every shot returns 1."
       ]
     },
     {
       "id": "exp_3",
       "title": "Equal Superposition",
-      "goal": "Watch probabilistic outcomes converge on theory.",
+      "goal": "See the difference between random individual outcomes and a stable probability distribution.",
       "steps": [
         "Set θ to π/2 so the Bloch vector lies on the equator.",
-        "Confirm both amplitudes read about 0.7071.",
+        "Confirm both amplitudes read about 0.7071. Squaring either one gives 0.5.",
         "Measure 10 times, then 1000 times.",
-        "Notice how the histogram approaches 50/50 only as the shot count grows."
+        "Notice how the histogram gets closer to 50/50 only as the shot count grows. One shot is not a small measurement of the state. It is one sample."
       ]
     },
     {
       "id": "exp_4",
       "title": "Phase Is Invisible to Measurement",
-      "goal": "Prove that relative phase does not change probabilities.",
+      "goal": "Check that relative phase can change the state without changing the 0/1 probabilities.",
       "steps": [
         "Keep θ at π/2 so you stay on the equator.",
         "Sweep φ from 0 all the way around to 2π.",
-        "Watch the Bloch vector rotate while the probability bars stay locked at 50/50.",
-        "Conclude that φ changes the state without changing what a measurement shows."
+        "Watch the Bloch vector turn while the probability bars stay locked at 50/50.",
+        "Stop at φ = 0 and again at φ = π. These are |+⟩ and |−⟩. They are different states, but measurement in the 0/1 basis gives 50/50 for both."
       ]
     },
     {
       "id": "exp_5",
       "title": "Build a Biased State",
-      "goal": "Hit a target probability by choosing θ yourself.",
+      "goal": "Pick a target probability first, then find the state that gives it.",
       "steps": [
         "Aim for P(0) = 0.75, which needs cos²(θ/2) = 0.75.",
         "Adjust θ until the probability chart reads 75 / 25.",
+        "Read the amplitudes: about 0.866 and 0.5. Their squares are 0.75 and 0.25.",
         "Measure 1000 times and compare the histogram against your target."
+      ]
+    },
+    {
+      "id": "exp_6",
+      "title": "Land on the Worked Example",
+      "goal": "Put the worked example on the sphere and confirm the numbers.",
+      "steps": [
+        "Set θ to 120° (about 2.09 radians) and φ to 90° (about 1.57 radians).",
+        "Confirm the amplitudes read 0.5 and 0.866, and that the probability chart reads 25 / 75.",
+        "Now change φ only. The probabilities stay fixed, because φ changes relative phase, not amplitude size.",
+        "Return φ to 90°, measure 1000 times, and compare the histogram with the predicted 25 / 75 split."
       ]
     }
   ],
-
   "quiz": [
     {
       "question": "What are α and β in the state |ψ⟩ = α|0⟩ + β|1⟩?",
@@ -333,13 +120,40 @@
         "The Bloch sphere angles"
       ],
       "answer": "Complex probability amplitudes",
-      "explanation": "They are amplitudes, not probabilities. You square their magnitudes to get probabilities, and unlike probabilities they may be negative or complex."
+      "explanation": "They are amplitudes, not probabilities. Square their sizes to get probabilities, and unlike probabilities they may be negative or complex."
     },
     {
       "question": "A qubit is in the state 0.6|0⟩ + 0.8|1⟩. What is the probability of measuring 1?",
-      "options": ["0.8", "0.64", "0.36", "0.5"],
+      "options": [
+        "0.8",
+        "0.64",
+        "0.36",
+        "0.5"
+      ],
       "answer": "0.64",
       "explanation": "By the Born rule, P(1) = |β|² = 0.8² = 0.64. A common slip is to read the amplitude 0.8 as the probability."
+    },
+    {
+      "question": "Two paths lead to the same outcome, carrying amplitudes +0.5 and -0.5. What is the probability of that outcome?",
+      "options": [
+        "0",
+        "0.25",
+        "0.5",
+        "1"
+      ],
+      "answer": "0",
+      "explanation": "Amplitudes add before anything is squared: +0.5 − 0.5 = 0, and 0 squared is 0. Squaring first and then adding would give 0.25 + 0.25 = 0.5, which is the classical calculation. In quantum mechanics, the two paths cancel first."
+    },
+    {
+      "question": "Why can two amplitudes cancel when two classical probabilities never can?",
+      "options": [
+        "Amplitudes carry a direction, so they can point oppositely; probabilities are never negative",
+        "Amplitudes are smaller numbers than probabilities",
+        "Probabilities are measured and amplitudes are not",
+        "Classical probabilities cancel too, but the effect is too small to see"
+      ],
+      "answer": "Amplitudes carry a direction, so they can point oppositely; probabilities are never negative",
+      "explanation": "A probability is never negative, so a sum of probabilities can only grow. An amplitude has a length and an angle, so two amplitudes can point in opposite directions and add to zero."
     },
     {
       "question": "Which condition must every valid single-qubit state satisfy?",
@@ -350,7 +164,7 @@
         "αβ = 1"
       ],
       "answer": "|α|² + |β|² = 1",
-      "explanation": "The measurement probabilities must sum to 1, which forces the state vector to have length 1. Anything else is not a physical state."
+      "explanation": "The measurement probabilities have to sum to 1, which forces the state vector to have length 1. Anything else is not a physical state."
     },
     {
       "question": "How do the states (|0⟩ + |1⟩)/√2 and (|0⟩ − |1⟩)/√2 compare?",
@@ -361,7 +175,7 @@
         "The second one is not normalized"
       ],
       "answer": "Same probabilities, but they are different states",
-      "explanation": "Both give 50/50 outcomes because squaring removes the minus sign. The relative phase still makes them physically distinct: a Hadamard sends the first to |0⟩ and the second to |1⟩."
+      "explanation": "Both give 50/50 outcomes because squaring removes the minus sign. The relative phase still makes them different states: a Hadamard sends the first to |0⟩ and the second to |1⟩."
     },
     {
       "question": "What does a single measurement of one qubit give you?",
@@ -372,7 +186,7 @@
         "The probability distribution"
       ],
       "answer": "Exactly one classical bit",
-      "explanation": "You get a single 0 or 1 and the superposition is destroyed. Recovering the probabilities takes many repetitions of preparing and measuring the state."
+      "explanation": "You get a single 0 or 1 and the superposition is destroyed. Recovering the probabilities takes many repeats of preparing and measuring the state."
     },
     {
       "question": "On the Bloch sphere, where does an equal superposition sit?",
@@ -385,5 +199,6 @@
       "answer": "On the equator",
       "explanation": "Equal superposition means θ = π/2, which is the equator. The centre of the sphere is reserved for the maximally mixed state, which is not a pure state at all."
     }
-  ]
+  ],
+  "chapter": "Rendered by src/components/chapters/QubitsStates.jsx rather than from this file. The theory, worked examples, common mistakes and hero image that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
 }

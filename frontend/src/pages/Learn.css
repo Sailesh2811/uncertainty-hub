@@ -1,50 +1,45 @@
 /* ═══════════════════════════════════════════════════════════
-   LEARN — "Syllabus"
+   LEARN — "The atlas"
 
-   The companion register to About.css. Where that page is a figure-led
-   paper, this one is the syllabus at the front of it: a numbered table
-   of contents, parts announced by ruled header bars, entries set on
-   leader rules the way a printed contents page sets them.
+   Four concept maps, one per level. The sheet keeps the same
+   furniture as Projects.css and Tools.css — ruled part bars,
+   mono numbering, serif prose — because the three destinations
+   are one publication. What changed is the object: this page
+   used to be a table of contents, and a table of contents can
+   only say what follows what.
 
-   Same discipline as the rest of the site — serif for reading, mono for
-   anything numbered, measured or labelled, display for headings, and
-   luminance rather than hue to separate one part from the next. The one
-   place hue appears is the atom figure, where it encodes phase.
+   Two blocks below: .atlas-* is the page, .cmap-* is the figure
+   (components/ConceptMap.jsx). The figure lives here rather than
+   in index.css because nothing else in the app draws one, and it
+   would otherwise be six hundred lines of orphan selectors in a
+   file everything shares.
 
-   Scoped under .learn-page so none of it reaches shared components.
+   Every colour is a token. A raw hex below the token layer
+   survives the light/dark flip and freezes one theme's value
+   into the other.
 ═══════════════════════════════════════════════════════════ */
 
-.learn-page {
-  --sy-pad: clamp(1.25rem, 3.5vw, 3rem);
-  --sy-max: 92rem;
-  --sy-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
-  --sy-hair-strong: var(--border-strong);
-  --sy-radius: 4px;
+.atlas-page {
+  --at-pad: clamp(1.25rem, 3.5vw, 3rem);
+  --at-max: 92rem;
+  --at-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
+  --at-hair-strong: var(--border-strong);
+  --at-radius: 4px;
 
-  max-width: var(--sy-max);
+  max-width: var(--at-max);
   margin: 0 auto;
-  padding: 0 var(--sy-pad) 5rem;
+  padding: 0 var(--at-pad) 5rem;
   color: var(--text-primary);
 }
 
 /* ── Masthead ─────────────────────────────────────────────── */
 
-.learn-masthead {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  align-items: center;
-  padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(2rem, 4vw, 3.5rem);
-  border-bottom: 1px solid var(--sy-hair-strong);
+.atlas-masthead {
+  padding: clamp(1.75rem, 4vw, 3.25rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+  border-bottom: 1px solid var(--at-hair-strong);
 }
 
-@media (min-width: 900px) {
-  .learn-masthead {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  }
-}
-
-.learn-eyebrow {
+.atlas-eyebrow {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
@@ -53,271 +48,129 @@
   margin: 0 0 1.1rem;
 }
 
-.learn-title {
+.atlas-masthead-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 3vw, 3.5rem);
+  align-items: end;
+}
+
+@media (min-width: 900px) {
+  .atlas-masthead-top {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  .atlas-title { margin-bottom: 0; }
+}
+
+.atlas-title {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4.8vw, var(--text-4xl));
+  font-size: clamp(2.1rem, 4.6vw, var(--text-3xl));
   line-height: var(--leading-tight);
   font-weight: 500;
   letter-spacing: -0.02em;
   margin: 0 0 1.35rem;
+  max-width: 18ch;
 }
 
-.learn-standfirst {
+.atlas-standfirst {
   font-family: var(--font-serif);
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
   max-width: var(--measure);
-  margin: 0 0 1.9rem;
+  margin: 0;
 }
 
-.learn-masthead-actions {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  flex-wrap: wrap;
+/* The key. Five terms on one rule — a legend that took a box of its own
+   would compete with the figures it explains. */
+.atlas-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.9rem 1.75rem;
+  margin: 2rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--at-hair);
 }
 
-.learn-start {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.7rem 1.35rem;
-  border-radius: 3px;
-  background: var(--accent);
-  color: var(--text-inverse);
+.atlas-key dt {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  text-decoration: none;
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-}
-
-.learn-start:hover {
-  background: var(--accent-strong);
-  box-shadow: var(--shadow-glow);
-}
-
-.learn-secondary {
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-  font-style: italic;
-  color: var(--text-secondary);
-  text-decoration: none;
-  border-bottom: 1px solid var(--sy-hair-strong);
-  padding-bottom: 1px;
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.learn-secondary:hover {
   color: var(--accent-strong);
-  border-bottom-color: var(--accent);
+  margin-bottom: 0.3rem;
 }
 
-/* ── The apparatus figure ─────────────────────────────────── */
-
-/* Stage tokens for this figure only.
-
-   The apparatus itself does not flip — it is one dark anodised instrument under
-   one lighting rig, on both themes (see the note at the top of
-   HeroPhotonic3D.jsx). So this stage is the *entire* theme response of the
-   figure, and it carries a job the shared --viewport-* set cannot: that recipe
-   is tuned for the cryostat, whose subject is a bright chandelier hanging in a
-   dark well, and it swallowed this subject whole — on Quantum Deep the slab and
-   the floor behind it sat within a few percent of each other, so the bench had
-   no silhouette at all.
-
-   Both themes are therefore built to push *against* a dark subject rather than
-   to match one: a floor set well clear of the slab's own value, and a lit pool
-   exactly where the bench sits. On Deep that means going deeper than the bench;
-   on Clear it means staying light, but not so light that the slab reads as a
-   hole punched in the page. Both are written out here, so nothing freezes
-   across the flip. */
-.learn-figure {
+.atlas-key dd {
   margin: 0;
-
-  --stage-sky: #F5F9FD;
-  --stage-floor: #CCD8E8;
-  --stage-pool: rgba(37, 99, 235, 0.09);
-  --stage-haze: rgba(15, 23, 42, 0.17);
-  /* Room grain. Sits under the pool and the vignette, so it fades out towards
-     the frame exactly as a real backdrop's texture does under a falloff. */
-  --stage-grain: rgba(15, 23, 42, 0.05);
-}
-
-:root[data-theme='dark'] .learn-figure {
-  /* Darker at the floor than the bench's own pigment, which is what gives the
-     slab an edge to read against, and a markedly stronger pool than the shared
-     token carries: the apparatus is lit from within its own frame. */
-  --stage-sky: #172239;
-  --stage-floor: #05080F;
-  --stage-pool: rgba(129, 140, 248, 0.20);
-  --stage-haze: rgba(2, 5, 12, 0.80);
-  --stage-grain: rgba(148, 163, 184, 0.055);
-}
-
-.learn-figure .hero-photonic-wrapper,
-.learn-figure-placeholder {
-  width: 100%;
-  height: clamp(19rem, 42vh, 27rem);
-  border: 1px solid var(--sy-hair);
-  border-radius: var(--sy-radius);
-  background:
-    radial-gradient(ellipse 125% 92% at 50% 46%, transparent 36%, var(--stage-haze) 100%),
-    radial-gradient(ellipse 60% 54% at 50% 54%, var(--stage-pool), transparent 70%),
-    radial-gradient(circle at 1px 1px, var(--stage-grain) 1px, transparent 0) 0 0 / 17px 17px,
-    linear-gradient(180deg, var(--stage-sky) 0%, var(--stage-floor) 100%);
-}
-
-/* The wrapper is the positioning context for the projected part labels, and it
-   clips them: a label whose component sits near the frame edge would otherwise
-   spill over the masthead text. */
-.learn-figure .hero-photonic-wrapper {
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-photonic-labels {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* Each label is placed by a transform written from the render loop; `top`/`left`
-   stay at 0 so the transform alone carries the position. */
-.hero-photonic-label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.05rem;
-  /* A drilled breadboard is a busy backdrop, so each name sits on its own
-     scrap of glass rather than trusting a text-shadow to carry it. Same glass
-     tokens as the rest of the site's floating furniture, so it flips with the
-     theme without a second definition. */
-  padding: 0.1rem 0.36rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 5px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(3px);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  line-height: 1.25;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  color: var(--text-secondary);
-}
-
-.hero-photonic-label-name {
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.hero-photonic-label-note {
-  font-size: 0.62rem;
-  font-style: italic;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: var(--text-muted);
-}
-
-/* The three live readings — φ and the two detection probabilities — are the
-   only numbers on the figure, so they take the accent and a chip to separate a
-   measured quantity from a part name. */
-.hero-photonic-label.is-live .hero-photonic-label-val {
-  padding: 0.05rem 0.3rem;
-  border: 1px solid rgba(var(--accent-rgb), 0.35);
-  border-radius: 999px;
-  background: var(--accent-dim);
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.learn-figure figcaption {
-  margin-top: 0.75rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  line-height: 1.6;
-  letter-spacing: 0.02em;
+  font-size: var(--text-sm);
+  line-height: 1.5;
   color: var(--text-muted);
 }
 
 /* ── Parts ────────────────────────────────────────────────── */
 
-.learn-parts {
+.atlas-parts {
   display: flex;
   flex-direction: column;
-  gap: clamp(2rem, 4vw, 3rem);
-  padding-top: clamp(2.5rem, 5vw, 4rem);
+  gap: clamp(2.5rem, 5vw, 4rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
 }
 
-.syllabus-part {
-  border: 1px solid var(--sy-hair-strong);
-  border-radius: var(--sy-radius);
-  background: var(--bg-card);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-
-/* Header bar in the same utility voice as About's boxes, so a reader moving
-   between the two pages recognises the furniture. */
-.syllabus-part-head {
+.atlas-part-head {
   display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.7rem 1.25rem;
-  border-bottom: 1px solid var(--sy-hair-strong);
-  background: var(--bg-secondary);
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--_part-color);
 }
 
-.syllabus-part-number,
-.syllabus-part-count {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-}
-
-.syllabus-part-number { color: var(--accent); }
-.syllabus-part-count { margin-left: auto; }
-
-/* Level mark, matching the chip on /projects. */
-.syllabus-part-icon {
+.atlas-part-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.85rem;
-  height: 1.85rem;
-  flex-shrink: 0;
-  align-self: center;
-  border-radius: 3px;
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.1);
-  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--at-radius);
+  background: rgba(var(--_part-rgb), 0.12);
+  color: var(--_part-color);
+  flex: none;
 }
 
-.syllabus-part-title {
+.atlas-part-number {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  flex: none;
+}
+
+.atlas-part-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: var(--text-xl);
   font-weight: 500;
   letter-spacing: -0.01em;
   margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  flex-wrap: wrap;
+  min-width: 0;
 }
 
-/* The level name answers "how hard is this"; the topic answers "what is it
-   about". Both matter when choosing a track, so the subject rides along at a
-   quieter weight instead of being replaced. */
-.syllabus-part-topic {
+.atlas-part-topic {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.atlas-part-count {
+  margin-left: auto;
+  flex: none;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
@@ -325,245 +178,458 @@
   color: var(--text-muted);
 }
 
-.syllabus-part-topic::before {
-  content: '· ';
-}
-
-.syllabus-part-body {
+.atlas-part-intro {
   display: grid;
   grid-template-columns: 1fr;
-  gap: clamp(1.5rem, 3vw, 2.75rem);
-  padding: clamp(1.35rem, 3vw, 2rem);
+  gap: 1.25rem clamp(1.5rem, 3vw, 3rem);
+  padding: 1.25rem 0 1.5rem;
 }
 
 @media (min-width: 860px) {
-  .syllabus-part-body {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  .atlas-part-intro {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
   }
 }
 
-.syllabus-scope {
+.atlas-scope {
   font-family: var(--font-serif);
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
-  margin: 0 0 1.4rem;
   max-width: var(--measure);
+  margin: 0;
 }
 
-/* Prerequisite / outcome pairs, set as a definition list because that is
-   literally what they are. */
-.syllabus-meta {
-  margin: 0 0 1.6rem;
-  padding: 0.9rem 0 0;
-  border-top: 1px solid var(--sy-hair);
-  display: grid;
-  gap: 0.85rem;
+.atlas-part-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
 }
 
-.syllabus-meta dt {
+.atlas-prereq {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.atlas-prereq span {
+  display: block;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  margin-bottom: 0.25rem;
+  color: var(--accent-strong);
+  margin-bottom: 0.3rem;
 }
 
-.syllabus-meta dd {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-
-.syllabus-outcomes {
-  margin: 0.5rem 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.3rem;
-}
-
-.syllabus-outcomes li {
-  position: relative;
-  padding-left: 1.05rem;
-}
-
-/* A hairline tick rather than a bullet — the same rule weight the syllabus
-   uses everywhere else for its dividers. */
-.syllabus-outcomes li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.62em;
-  width: 0.55rem;
-  height: 1px;
-  background: var(--accent);
-}
-
-.syllabus-begin {
+.atlas-begin {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  padding: 0.6rem 1.05rem;
+  border: 1px solid var(--_part-color);
+  border-radius: var(--at-radius);
+  background: transparent;
+  color: var(--_part-color);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--accent);
   text-decoration: none;
-  padding: 0.55rem 1rem;
-  border: 1px solid rgba(var(--accent-rgb), 0.35);
-  border-radius: 3px;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.syllabus-begin:hover {
-  background: rgba(var(--accent-rgb), 0.1);
-  border-color: var(--accent);
-  color: var(--accent-strong);
+.atlas-begin:hover {
+  background: var(--_part-color);
+  color: var(--on-accent);
 }
 
-/* ── Contents list ────────────────────────────────────────── */
+.atlas-begin svg { transition: transform 0.18s ease; }
+.atlas-begin:hover svg { transform: translateX(3px); }
 
-.syllabus-contents {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--sy-hair);
-}
-
-@media (min-width: 860px) {
-  .syllabus-contents {
-    border-top: none;
-    border-left: 1px solid var(--sy-hair);
-    padding-left: clamp(1.25rem, 2.5vw, 2rem);
-  }
-}
-
-.syllabus-entry {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  padding: 0.62rem 0;
-  border-bottom: 1px solid var(--sy-hair);
-  text-decoration: none;
-  transition: color 0.16s ease;
-}
-
-.syllabus-contents li:last-child .syllabus-entry { border-bottom: none; }
-
-.syllabus-entry-num {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  flex-shrink: 0;
-  /* Fixed width so the numbers form a column and the labels align, which is
-     the whole point of numbering a contents page. */
-  min-width: 3.1em;
-  transition: color 0.16s ease;
-}
-
-/* The lesson's own mark. Muted at rest so the column reads as texture beside
-   the numbers rather than as a row of badges; it takes the accent with the
-   number on hover. Fixed width so the labels stay aligned. */
-.syllabus-entry-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  flex-shrink: 0;
-  color: var(--text-muted);
-  opacity: 0.75;
-  transition: color 0.16s ease, opacity 0.16s ease;
-  /* nudged to sit optically on the text baseline row */
-  transform: translateY(0.15em);
-}
-
-.syllabus-entry:hover .syllabus-entry-mark {
-  color: var(--accent);
-  opacity: 1;
-}
-
-.syllabus-entry-label {
-  font-family: var(--font-serif);
-  font-size: 0.98rem;
-  color: var(--text-secondary);
-  transition: color 0.16s ease;
-}
-
-/* Leader rule filling the gap out to the right edge, as on a printed
-   contents page. Purely a reading aid — it ties label to row. */
-.syllabus-entry-rule {
-  flex: 1;
-  height: 1px;
-  min-width: 1rem;
-  background: linear-gradient(90deg, var(--sy-hair), transparent);
-}
-
-.syllabus-entry:hover .syllabus-entry-label { color: var(--text-primary); }
-.syllabus-entry:hover .syllabus-entry-num { color: var(--accent); }
-
-.syllabus-entry:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
+/* The figure's frame. Below the width where the map is legible it scrolls
+   inside this box rather than pushing the page sideways. */
+.atlas-map-frame {
+  border: 1px solid var(--at-hair);
+  border-radius: var(--at-radius);
+  background: var(--surface-soft);
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 /* ── Colophon ─────────────────────────────────────────────── */
 
-.learn-colophon {
-  margin-top: clamp(3rem, 6vw, 5rem);
-  padding-top: clamp(2rem, 4vw, 3rem);
-  border-top: 1px solid var(--sy-hair-strong);
+.atlas-colophon {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--at-hair-strong);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 3vw, 3rem);
+  align-items: start;
 }
 
-.learn-colophon h2 {
+@media (min-width: 900px) {
+  .atlas-colophon { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
+}
+
+.atlas-colophon h2 {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--text-xl);
   font-weight: 500;
   margin: 0 0 0.9rem;
 }
 
-.learn-colophon p {
+.atlas-colophon p {
   font-family: var(--font-serif);
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
   max-width: var(--measure);
-  margin: 0 0 1.5rem;
+  margin: 0;
 }
 
-.learn-colophon-label {
+.atlas-colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.atlas-colophon-links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--at-radius);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  margin: 0 0 0.75rem;
+  text-decoration: none;
+  transition: border-color 0.18s ease, color 0.18s ease;
 }
 
-.learn-colophon-links {
+.atlas-colophon-links a:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   THE FIGURE — components/ConceptMap.jsx
+
+   Two stacked layers over one coordinate space: an SVG wire
+   layer and HTML node chips on top. .cmap-surface is pinned to
+   the viewBox's aspect ratio (1400 × 1000), which is what lets
+   a node at 40% / 60% in CSS land on the same point as a line
+   endpoint at 560 / 600 in SVG units.
+═══════════════════════════════════════════════════════════ */
+
+.cmap {
+  /* --cmap-w / --cmap-h are set inline by ConceptMap.jsx from the same
+     constants the node coordinates are built from. Do not restate them here:
+     the aspect ratio below has to match the SVG viewBox exactly. */
+  --cmap-radius: 4px;
+  /* Below this the labels collide no matter what, so the frame scrolls. */
+  --cmap-min: 46rem;
+
+  /* Capped rather than fluid: past about this width the ring stops gaining
+     legibility and just spreads the nodes further from the core they are
+     supposed to be read against. */
+  max-width: 70rem;
+  min-width: var(--cmap-min);
+  margin: 0 auto;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.cmap-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cmap-surface {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--cmap-w) / var(--cmap-h);
+}
+
+.cmap-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ── Wires ── */
+
+.cmap-orbit {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 4 12;
+  opacity: 0.5;
+}
+
+.cmap-spoke {
+  stroke: var(--_track-color);
+  stroke-width: 2.25;
+  opacity: 0.45;
+  transition: opacity 0.2s ease, stroke-width 0.2s ease;
+}
+
+.cmap-edge {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, stroke-width 0.2s ease, stroke 0.2s ease;
+}
+
+.cmap-spoke.is-live {
+  opacity: 1;
+  stroke-width: 3.5;
+}
+
+.cmap-edge.is-live {
+  stroke: var(--_track-color);
+  stroke-width: 3.5;
+  opacity: 1;
+}
+
+.cmap-spoke.is-dim,
+.cmap-edge.is-dim { opacity: 0.12; }
+
+/* ── Core ── */
+
+.cmap-core {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 15rem;
+  max-width: 30%;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1.75rem;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: center;
+  text-align: center;
+  padding: 0.9rem 1rem;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  justify-content: center;
+  background: radial-gradient(
+    circle at center,
+    rgba(var(--_track-rgb), 0.16) 0%,
+    rgba(var(--_track-rgb), 0.06) 55%,
+    transparent 72%
+  );
+  pointer-events: none;
 }
 
-.learn-colophon-links a {
+.cmap-core-label {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.cmap-core-caption {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+  max-width: 22ch;
+}
+
+/* ── Nodes ── */
+
+.cmap-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 12.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--cmap-radius);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.2s ease,
+    transform 0.18s ease;
+}
+
+/* Inner-orbit chips are narrower: they sit closest to the core caption and
+   are the ones most likely to collide with it. */
+.cmap-node.is-inner { width: 11rem; }
+
+.cmap-node:hover,
+.cmap-node.is-active {
+  border-color: var(--_track-color);
+  box-shadow: 0 4px 14px rgba(var(--_track-rgb), 0.22);
+  transform: translate(-50%, -50%) scale(1.03);
+  z-index: 3;
+}
+
+.cmap-node:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cmap-node.is-dim { opacity: 0.28; }
+
+.cmap-node-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background: rgba(var(--_track-rgb), 0.12);
+  color: var(--_track-color);
+}
+
+.cmap-node.is-done .cmap-node-mark {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.cmap-node.is-locked .cmap-node-mark {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.cmap-node.is-locked .cmap-node-label { color: var(--text-secondary); }
+
+.cmap-node-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.cmap-node-num {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.cmap-node-label {
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+/* ── Readout ── */
+
+/* A fixed slot rather than a tooltip that follows the pointer and covers the
+   very edges it is describing. Sized for a topic's name, its caption and one
+   row of relations — the busiest node runs to two rows and grows the slot a
+   little, which only ever pushes the *next* level down the page, never the
+   figure the reader is looking at. */
+.cmap-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 5.25rem;
+  margin-top: 0.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.cmap-readout-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-secondary);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  padding-bottom: 2px;
-  transition: color 0.18s ease, border-color 0.18s ease;
+  color: var(--_track-color);
 }
 
-.learn-colophon-links a:hover {
-  color: var(--accent-strong);
-  border-bottom-color: var(--accent);
+.cmap-readout-caption {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.cmap-readout-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+}
+
+.cmap-readout-links li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.cmap-readout-links li::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--_track-color);
+  transform: translateY(-4px);
+}
+
+/* The spoke to the core is a different kind of statement from a chord — it is
+   the layout rule, not a relationship — so it is marked as the dashes are. */
+.cmap-readout-links li.is-core::before {
+  border-top-style: dashed;
+  border-color: var(--border-strong);
+}
+
+.cmap-readout-other {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.cmap-readout-idle {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* Motion is the affordance here, not the content: the figure works fully
+   without any of the transitions above. */
+@media (prefers-reduced-motion: reduce) {
+  .cmap-node,
+  .cmap-edge,
+  .cmap-spoke,
+  .atlas-begin svg {
+    transition: none;
+  }
+
+  .cmap-node:hover,
+  .cmap-node.is-active {
+    transform: translate(-50%, -50%);
+  }
 }

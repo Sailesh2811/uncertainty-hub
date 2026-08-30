@@ -2,242 +2,13 @@
   "id": "superposition",
   "title": "Quantum Superposition",
   "level": "beginner",
-  "image": "/superposition-hero.svg",
-
-  "theory": {
-    "introduction": "Superposition is one of the most important ideas in quantum computing. It means a qubit can be in one quantum state that combines the basis states |0⟩ and |1⟩, rather than being fixed as only 0 or only 1.",
-
-    "start_from_zero": "In classical computing, a bit is always either 0 or 1. There is no in-between. A qubit is different: before measurement, it can be described by amplitudes on both |0⟩ and |1⟩.",
-
-    "why_it_matters": "Superposition lets a quantum computer hold amplitudes for many possibilities at once — but that alone buys you nothing, because a measurement still returns just one answer chosen at random. What makes superposition powerful is that those amplitudes carry signs and phases, so they can cancel and reinforce. A quantum algorithm puts the register into superposition, then engineers interference so the amplitudes on wrong answers destructively cancel and the amplitude on the right answer grows. Superposition is the raw material; interference is the mechanism.",
-
-    "core_idea": "A qubit in superposition is described as a weighted quantum combination of |0⟩ and |1⟩, where the weights are called amplitudes.",
-
-    "key_points": [
-      "A qubit can be described by amplitudes on both |0⟩ and |1⟩",
-      "This combination is called superposition",
-      "Amplitudes determine probabilities",
-      "Probabilities are obtained by squaring amplitudes",
-      "Measurement collapses the superposition",
-      "Superposition is not the same as classical randomness"
-    ],
-
-    "classical_vs_quantum": {
-      "classical": [
-        "A random bit already has a value; you just do not know it",
-        "Probabilities are non-negative, so they only ever add up",
-        "Mixing two random sources always makes the result more random",
-        "Learning the value tells you what it already was",
-        "No sequence of operations can un-randomize a coin flip"
-      ],
-      "quantum": [
-        "A superposed qubit has no value to be ignorant of",
-        "Amplitudes carry a sign and a phase, so they can subtract",
-        "Combining two amplitudes can cancel them to exactly zero",
-        "Measuring creates the value rather than revealing it",
-        "H applied twice returns |0⟩ exactly — the randomness undoes"
-      ]
-    },
-
-    "step_by_step_understanding": [
-      "Step 1: Start with a qubit in |0⟩, the column vector [1, 0]",
-      "Step 2: Apply a Hadamard. Row by row, H sends [1, 0] to [1/√2, 1/√2]",
-      "Step 3: Read the amplitudes: α = β = 0.7071, both real and both positive",
-      "Step 4: Square them for probabilities: P(0) = P(1) = 0.5. The state is now an even superposition",
-      "Step 5: Apply a phase gate. The magnitudes do not move, so P(0) and P(1) are still 0.5 — the change is invisible to any measurement made now",
-      "Step 6: Apply a second Hadamard. The two paths recombine, and the phase you added decides whether they reinforce or cancel",
-      "Step 7: Only now measure. What you get depends on a phase that was undetectable one step ago"
-    ],
-
-    "math": {
-      "general_state": "|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle",
-      "equal_superposition": "|\\psi\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt{2}",
-      "normalization": "|\\alpha|^2 + |\\beta|^2 = 1",
-      "hadamard_action": "H|0\\rangle = \\tfrac{1}{\\sqrt{2}}(|0\\rangle + |1\\rangle), \\quad H|1\\rangle = \\tfrac{1}{\\sqrt{2}}(|0\\rangle - |1\\rangle)",
-      "interference": "H\\,P(\\varphi)\\,H\\,|0\\rangle = \\cos(\\varphi/2)\\,|0\\rangle - i\\sin(\\varphi/2)\\,|1\\rangle",
-      "interference_probability": "P(0) = \\cos^2(\\varphi/2), \\quad P(1) = \\sin^2(\\varphi/2)",
-      "explanation": "α and β are complex probability amplitudes. Their squared magnitudes give the probabilities of measuring 0 or 1, and these must always sum to 1. The interference line is the one worth memorizing. Put a qubit into an even superposition with H, rotate the |1⟩ amplitude by a phase φ, then apply H again. The two amplitudes arriving at |0⟩ are (1 + e^{iφ})/2 and the two arriving at |1⟩ are (1 − e^{iφ})/2, which gives P(0) = cos²(φ/2). At φ = 0 the |1⟩ contributions cancel exactly and you get |0⟩ back with certainty; at φ = π the |0⟩ contributions cancel and you get |1⟩ with certainty. In between you get every value continuously. A classical mixture put through the same three steps stays at 50/50 for every φ, because probabilities have no sign to cancel with."
-    },
-
-    "intuition": {
-      "dial": "Like a dial between measurement outcomes, except the dial also carries phase information that can later interfere.",
-      "wave": "A qubit behaves like a wave spread across possibilities.",
-      "not_classical_random": "Unlike a random bit, a qubit truly exists in a combined state until measured."
-    },
-
-    "sections": [
-      {
-        "title": "Equal Superposition",
-        "content": [
-          "The most common superposition is created using the Hadamard gate",
-          "|0⟩ → H → (|0⟩ + |1⟩)/√2",
-          "Both outcomes have equal probability (50%)"
-        ]
-      },
-      {
-        "title": "Unequal Superposition",
-        "content": [
-          "Superposition does not have to be equal",
-          "|ψ⟩ = √0.8|0⟩ + √0.2|1⟩",
-          "The qubit is more likely to be measured as |0⟩"
-        ]
-      },
-      {
-        "title": "Superposition vs Classical Randomness",
-        "content": [
-          "A classical random bit is either 0 or 1 (unknown to us)",
-          "A qubit in superposition is one quantum state with amplitudes on multiple basis states",
-          "Quantum systems can show interference effects, unlike classical randomness"
-        ]
-      },
-      {
-        "title": "Bloch Sphere Interpretation",
-        "content": [
-          "Superposition corresponds to points on the surface of the Bloch sphere",
-          "|0⟩ is at the north pole",
-          "|1⟩ is at the south pole",
-          "Equal superposition lies on the equator",
-          "Different superpositions correspond to different positions on the sphere"
-        ]
-      },
-      {
-        "title": "Superposition and Parallelism",
-        "content": [
-          "A register of n qubits in superposition carries 2ⁿ amplitudes at once",
-          "It is tempting to call this 'trying every answer in parallel'",
-          "But measurement returns exactly one of those outcomes, chosen at random",
-          "Reading out a random answer is no better than guessing",
-          "The real work is interference: arranging for wrong answers to cancel before you measure"
-        ],
-        "important_note": "'Quantum computers try all possibilities at once' is the most widespread misconception in the field. Superposition without engineered interference gives you an expensive random number generator, which is why only some problems admit a quantum speedup."
-      },
-      {
-        "title": "Interference: The Mechanism That Makes It Pay",
-        "content": [
-          "Two amplitudes that arrive at the same basis state add together, signs and all",
-          "If they arrive with opposite signs they cancel — destructive interference",
-          "If they arrive in step they reinforce — constructive interference",
-          "The canonical demonstration is the sandwich H · P(φ) · H applied to |0⟩",
-          "The middle gate changes only phase, so a measurement taken there is 50/50 for any φ",
-          "The second H recombines the paths and turns that phase into P(0) = cos²(φ/2)"
-        ],
-        "examples": [
-          "φ = 0 → P(0) = 1: the paths to |1⟩ cancel completely, and H·H = I",
-          "φ = π → P(0) = 0: the paths to |0⟩ cancel instead, and H·Z·H = X",
-          "φ = π/2 → P(0) = 0.5: the paths land at right angles and nothing cancels"
-        ],
-        "intuition": "Superposition spreads the qubit over several paths. Interference is what you do with those paths afterwards. Every quantum algorithm is a scheme for arranging the phases so that the wrong answers cancel on the way out.",
-        "important_note": "This is why the phase is not bookkeeping. A quantity you cannot measure at step 2 decides with certainty what you measure at step 4."
-      },
-      {
-        "title": "Why a Coin Cannot Do This",
-        "content": [
-          "Take a fair coin that is secretly already heads or tails and run the same three steps",
-          "A classical 'phase' has nowhere to live, because probabilities are just non-negative weights",
-          "Whatever you do in the middle, the final distribution stays 50/50",
-          "Mixing classical randomness can only ever increase uncertainty, never remove it",
-          "The qubit ends at 100/0 for φ = 0, which no classical process can reproduce"
-        ],
-        "important_note": "The gap between these two experiments is the entire practical content of superposition. It is not that the qubit holds more states; it is that its description can subtract."
-      }
-    ]
-  },
-
-  "examples": [
-    {
-      "title": "Create Equal Superposition",
-      "description": "Apply a Hadamard gate to |0⟩.",
-      "circuit": [
-        { "gate": "H", "target": 0 }
-      ],
-      "result": "(|0⟩ + |1⟩)/√2"
-    },
-    {
-      "title": "Measure Superposition",
-      "description": "Measure a qubit in superposition.",
-      "circuit": [
-        { "gate": "H", "target": 0 },
-        { "gate": "MEASURE", "target": 0 }
-      ],
-      "result": "0 or 1 with equal probability"
-    },
-    {
-      "title": "Biasing the State",
-      "description": "Create unequal superposition.",
-      "state": "|ψ⟩ = √0.8|0⟩ + √0.2|1⟩",
-      "steps": [
-        "Amplitudes: α = √0.8 ≈ 0.894, β = √0.2 ≈ 0.447",
-        "Check normalization: 0.8 + 0.2 = 1 ✓",
-        "P(0) = 0.8 and P(1) = 0.2"
-      ],
-      "result": "More likely to measure 0 — roughly 80 results in 100 shots",
-      "insight": "Superposition is a continuum, not a switch between 'definite' and 'even'."
-    },
-    {
-      "title": "Interference Undoes the Randomness",
-      "description": "Two Hadamards in a row on |0⟩, with nothing in between.",
-      "circuit": [
-        { "gate": "H", "target": 0 },
-        { "gate": "H", "target": 0 }
-      ],
-      "steps": [
-        "After the first H the state is (|0⟩ + |1⟩)/√2 — a genuine 50/50 split",
-        "The second H sends |0⟩ to (|0⟩ + |1⟩)/√2 and |1⟩ to (|0⟩ − |1⟩)/√2",
-        "Adding those: the |1⟩ terms are +1/2 and −1/2, which cancel to exactly zero",
-        "The |0⟩ terms are +1/2 and +1/2, which reinforce to 1"
-      ],
-      "result": "|0⟩ with certainty",
-      "insight": "If the first H had genuinely randomized the qubit, no second gate could possibly undo it. The randomness was never there — only amplitudes were."
-    },
-    {
-      "title": "The Same Circuit with a Phase in the Middle",
-      "description": "Insert a Z gate between the two Hadamards.",
-      "circuit": [
-        { "gate": "H", "target": 0 },
-        { "gate": "Z", "target": 0 },
-        { "gate": "H", "target": 0 }
-      ],
-      "steps": [
-        "After H: (|0⟩ + |1⟩)/√2. Measuring here would give 50/50",
-        "Z flips the sign of the |1⟩ amplitude: (|0⟩ − |1⟩)/√2. Measuring here would still give 50/50",
-        "The second H now finds the |0⟩ terms cancelling and the |1⟩ terms reinforcing"
-      ],
-      "result": "|1⟩ with certainty — so HZH = X",
-      "insight": "Z did nothing measurable when it was applied, and yet it inverted the final answer. That is interference doing all the work."
-    }
-  ],
-
-  "common_mistakes": [
-    {
-      "mistake": "A qubit in superposition is literally both 0 and 1 at the same time.",
-      "correction": "It is in one definite quantum state described by two amplitudes. 'Both at once' suggests two stored classical values, which is not what the mathematics says."
-    },
-    {
-      "mistake": "Superposition is just classical randomness we cannot see yet.",
-      "correction": "A random bit already has a value you happen not to know. A superposition has no value to know, and it produces interference — apply H twice and you recover |0⟩ exactly, which no coin flip could ever do."
-    },
-    {
-      "mistake": "Only the probabilities matter, so amplitudes are a technical detail.",
-      "correction": "Amplitudes carry signs and phases that probabilities throw away. |+⟩ and |−⟩ have identical probabilities but behave completely differently under a Hadamard."
-    },
-    {
-      "mistake": "Superposition means you get all the outputs when you measure.",
-      "correction": "You get exactly one outcome per measurement. The superposition determines how likely each is, and then it is gone."
-    },
-    {
-      "mistake": "A quantum computer tries every possibility in parallel and reads off the answer.",
-      "correction": "Measurement returns one random outcome, so raw parallelism is worthless. Algorithms must first use interference to cancel the amplitudes of wrong answers."
-    },
-    {
-      "mistake": "Measurement leaves the superposition intact.",
-      "correction": "Measurement collapses it irreversibly. To measure the same superposition again you must prepare it again from scratch."
-    }
-  ],
-
   "simulation": {
     "initial_state": "|0⟩",
     "operations": [
-      { "gate": "H", "target": 0 }
+      {
+        "gate": "H",
+        "target": 0
+      }
     ],
     "expected_result": "(|0⟩ + |1⟩)/√2",
     "try_this": [
@@ -246,7 +17,6 @@
       "Apply Z after H and observe phase change"
     ]
   },
-
   "guided_experiments": [
     {
       "id": "sup_exp_1",
@@ -276,7 +46,7 @@
       "goal": "Turn an invisible phase into a certain, inverted answer.",
       "steps": [
         "Press the Z preset to set φ = 180°.",
-        "Note that stage 2 still reads 50/50 — nothing measurable happened.",
+        "Note that stage 2 still reads 50/50, nothing measurable happened.",
         "Read stage 3: P(1) = 100%. The circuit acted as a NOT gate.",
         "Compare against experiment 2 and identify the only thing that changed."
       ]
@@ -304,7 +74,6 @@
       ]
     }
   ],
-
   "quiz": [
     {
       "question": "What is superposition?",
@@ -319,7 +88,12 @@
     },
     {
       "question": "Which gate commonly creates superposition?",
-      "options": ["X", "Z", "H", "CNOT"],
+      "options": [
+        "X",
+        "Z",
+        "H",
+        "CNOT"
+      ],
       "answer": "H",
       "explanation": "The Hadamard gate maps |0⟩ to the equal superposition (|0⟩ + |1⟩)/√2."
     },
@@ -347,9 +121,14 @@
     },
     {
       "question": "The state |ψ⟩ = √0.8|0⟩ + √0.2|1⟩ is measured 1000 times. Roughly how many results are 1?",
-      "options": ["200", "450", "800", "20"],
+      "options": [
+        "200",
+        "450",
+        "800",
+        "20"
+      ],
       "answer": "200",
-      "explanation": "P(1) = |√0.2|² = 0.2, so about 200 of 1000 shots. Squaring the amplitude is the step people skip — √0.2 ≈ 0.447 is the amplitude, not the probability."
+      "explanation": "P(1) = |√0.2|² = 0.2, so about 200 of 1000 shots. Squaring the amplitude is the step people skip. √0.2 ≈ 0.447 is the amplitude, not the probability."
     },
     {
       "question": "How do (|0⟩ + |1⟩)/√2 and (|0⟩ − |1⟩)/√2 differ?",
@@ -362,5 +141,6 @@
       "answer": "Same probabilities, but a different relative phase",
       "explanation": "Both give 50/50 outcomes because squaring discards the sign. They sit at opposite points on the Bloch sphere's equator, and a Hadamard sends the first to |0⟩ and the second to |1⟩."
     }
-  ]
+  ],
+  "chapter": "Rendered by src/components/chapters/Superposition.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
 }

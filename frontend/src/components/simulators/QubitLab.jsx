@@ -150,7 +150,7 @@ export default function QubitLab({ simulation, lesson }) {
   }\\,|1\\rangle`
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div className="qlab">
       {/* ── Intro ──
           Lesson.jsx already renders the section's eyebrow and title above this
           component, so repeating "Interactive Lab / Qubit Exploration Lab" here
@@ -209,8 +209,17 @@ export default function QubitLab({ simulation, lesson }) {
         </div>
       )}
 
+      {/* ── Controls on the left, readouts on the right ──
+          This used to be one column of full-width panels, which meant the
+          Bloch sphere and the slider that moves it were never on screen
+          together: you dragged θ, then scrolled to see what it did. An
+          instrument has to show the control and its effect at once, and on a
+          wide page there was room for both all along. */}
+      <div className="qlab-grid">
+      <div className="qlab-col">
+
       {/* ── Preset states ── */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+      <div className="qlab-presets">
         {PRESETS.map(preset => {
           const isActive = activePreset?.id === preset.id
           return (
@@ -318,63 +327,6 @@ export default function QubitLab({ simulation, lesson }) {
         </div>
       </div>
 
-      {/* ── Bloch sphere + live state values ── */}
-      <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Bloch Sphere</p>
-        <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
-          Geometric state view
-        </h3>
-        {/* auto-fit, not lg:grid-cols-2. That Tailwind breakpoint keys off the
-            *viewport* (1024px), but this lab sits in the lesson's right rail,
-            which is under 500px on a 1512px screen — so a wide window forced the
-            sphere and the readouts into two columns inside a narrow container
-            and everything inside overflowed. auto-fit measures the space that
-            actually exists and drops to one column when it is tight. */}
-        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
-          <BlochSphere
-            state={blochState}
-            sourceLabel={activePreset ? activePreset.label : 'Custom state'}
-            stateLabel={activePreset ? activePreset.label : '|ψ⟩'}
-            showDetails={false}
-          />
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {/* Amplitudes */}
-            {/* A hard two columns squeezed each card to 203px when it needed
-                218, so both overflowed their own box. */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
-              <AmpCard symbol="α" basis="|0⟩" value={formatComplex(alphaReal, 0)} prob={p0} accent="var(--accent-strong)" />
-              <AmpCard symbol="β" basis="|1⟩" value={formatComplex(betaReal, betaImag)} prob={p1} accent="#A85C46" />
-            </div>
-
-            {/* Bloch coordinates */}
-            <div>
-              <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Bloch vector</span>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-                <StatTile label="X" value={fmt(blochX)} accent="#CE8C79" />
-                <StatTile label="Y" value={fmt(blochY)} accent="#16A34A" />
-                <StatTile label="Z" value={fmt(blochZ)} accent="#3A4A5E" />
-              </div>
-            </div>
-
-            {/* Angles */}
-            <div>
-              <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Angles</span>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
-                <StatTile label="θ" value={`${(theta * 180 / Math.PI).toFixed(0)}°`} accent="#6E8698" />
-                <StatTile label="φ" value={`${(phi * 180 / Math.PI).toFixed(0)}°`} accent="#6E8698" />
-              </div>
-            </div>
-
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
-              {isSuperposed
-                ? 'In superposition: the vector points away from the poles.'
-                : 'A definite basis state: the vector rests on a pole.'}
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* ── Measurement ── */}
       <div className="soft-panel p-4 md:p-5">
           <p className="section-eyebrow" style={{ marginBottom: 6 }}>Measurement</p>
@@ -426,6 +378,71 @@ export default function QubitLab({ simulation, lesson }) {
             </p>
           )}
         </div>
+
       </div>
+
+      <div className="qlab-col">
+
+      {/* ── Bloch sphere + live state values ── */}
+      <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 6 }}>Bloch Sphere</p>
+        <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
+          Geometric state view
+        </h3>
+        {/* auto-fit, not lg:grid-cols-2. That Tailwind breakpoint keys off the
+            *viewport* (1024px), but this lab sits in the lesson's right rail,
+            which is under 500px on a 1512px screen — so a wide window forced the
+            sphere and the readouts into two columns inside a narrow container
+            and everything inside overflowed. auto-fit measures the space that
+            actually exists and drops to one column when it is tight. */}
+        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+          <BlochSphere
+            state={blochState}
+            sourceLabel={activePreset ? activePreset.label : 'Custom state'}
+            stateLabel={activePreset ? activePreset.label : '|ψ⟩'}
+            showDetails={false}
+          />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {/* Amplitudes */}
+            {/* A hard two columns squeezed each card to 203px when it needed
+                218, so both overflowed their own box. */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+              <AmpCard symbol="α" basis="|0⟩" value={formatComplex(alphaReal, 0)} prob={p0} accent="var(--accent-strong)" />
+              <AmpCard symbol="β" basis="|1⟩" value={formatComplex(betaReal, betaImag)} prob={p1} accent="var(--viz-2)" />
+            </div>
+
+            {/* Bloch coordinates */}
+            <div>
+              <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Bloch vector</span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                <StatTile label="X" value={fmt(blochX)} accent="var(--viz-2)" />
+                <StatTile label="Y" value={fmt(blochY)} accent="var(--success)" />
+                <StatTile label="Z" value={fmt(blochZ)} accent="var(--viz-1)" />
+              </div>
+            </div>
+
+            {/* Angles */}
+            <div>
+              <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Angles</span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+                <StatTile label="θ" value={`${(theta * 180 / Math.PI).toFixed(0)}°`} accent="var(--accent)" />
+                <StatTile label="φ" value={`${(phi * 180 / Math.PI).toFixed(0)}°`} accent="var(--accent)" />
+              </div>
+            </div>
+
+            <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
+              {isSuperposed
+                ? 'In superposition: the vector points away from the poles.'
+                : 'A definite basis state: the vector rests on a pole.'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      </div>
+      </div>
+    </div>
   )
 }

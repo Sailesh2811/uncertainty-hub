@@ -20,8 +20,12 @@ export function resolveHeaderState(pathname) {
       return {
         eyebrow: 'Now Reading',
         title: ctx.lesson.label,
-        nextLabel: nextLesson ? nextLesson.label : 'Choose Track',
-        nextPath: nextLesson ? `/lesson/${nextLesson.id}${suffix}` : '/',
+        // The end of a track lands back on the map rather than on the
+        // overview: the map is the curriculum navigation now, and '/' is the
+        // marketing page, which is not where someone who just finished a
+        // level wants to be put.
+        nextLabel: nextLesson ? nextLesson.label : 'Back to the map',
+        nextPath: nextLesson ? `/lesson/${nextLesson.id}${suffix}` : '/learn',
         prevLabel: prevLesson ? prevLesson.label : null,
         prevPath: prevLesson ? `/lesson/${prevLesson.id}${suffix}` : null,
       }
@@ -29,8 +33,8 @@ export function resolveHeaderState(pathname) {
     return {
       eyebrow: 'Now Reading',
       title: LESSON_TITLES[parts[1]] ?? 'Lesson',
-      nextLabel: 'Choose Track',
-      nextPath: '/',
+      nextLabel: 'Back to the map',
+      nextPath: '/learn',
       prevLabel: null,
       prevPath: null,
     }

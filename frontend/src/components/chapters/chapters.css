@@ -1,0 +1,4952 @@
+/* ═══════════════════════════════════════════════════════════
+   CHAPTERS — long-form lessons
+
+   The furniture for a lesson written as a chapter rather than
+   generated from JSON: a cover, numbered parts, ruled figure
+   frames with header bars, and the reading voice used on the
+   overview page and /learn. Two blocks below — .chapter-* is
+   the page furniture, .fig-* is the eight figures.
+
+   Every colour is a token. A raw hex here survives the
+   light/dark flip and freezes one theme's value into the other.
+   Figures inherit --_track-color from .lesson-container, so a
+   chapter is automatically in its own track's colour.
+═══════════════════════════════════════════════════════════ */
+
+.chapter {
+  --ch-hair: color-mix(in srgb, var(--border-strong) 65%, transparent);
+  --ch-radius: 4px;
+  --ch-accent: var(--_track-color, var(--accent));
+  --ch-accent-rgb: var(--_track-rgb, var(--accent-rgb));
+
+  /* Wider than the old 74rem and, more importantly, actually filled: the
+     parts below lay out in two columns rather than one centred measure. */
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 2.5vw, 2rem) 1.5rem;
+  color: var(--text-primary);
+}
+
+.chapter-loading {
+  min-height: 60vh;
+}
+
+/* ── Cover ────────────────────────────────────────────────── */
+
+.chapter-cover {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+  padding: clamp(1.25rem, 2.5vw, 2rem) 0 clamp(1.25rem, 2.5vw, 1.75rem);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+@media (min-width: 940px) {
+  .chapter-cover { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+}
+
+.chapter-cover-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+  margin: 0 0 1rem;
+}
+
+.chapter-cover-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4.4vw, var(--text-3xl));
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.015em;
+  margin: 0 0 1.25rem;
+  max-width: 16ch;
+}
+
+.chapter-cover-lede {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: var(--measure);
+  margin: 0;
+}
+
+.chapter-cover-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.chapter-record {
+  margin: 0;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.chapter-record > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.chapter-record > div:last-child { border-bottom: 0; }
+
+.chapter-record dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.chapter-record dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.chapter-outcomes {
+  border: 1px solid var(--ch-hair);
+  border-left: 3px solid var(--ch-accent);
+  border-radius: var(--ch-radius);
+  padding: 0.9rem 1.1rem;
+  background: var(--bg-card);
+}
+
+.chapter-outcomes-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+  margin: 0 0 0.6rem;
+}
+
+.chapter-outcomes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.chapter-outcomes li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.chapter-outcomes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ch-accent);
+}
+
+/* ── Parts ────────────────────────────────────────────────── */
+
+.chapter-part {
+  padding: clamp(1.75rem, 3vw, 2.5rem) 0 clamp(1.25rem, 2vw, 1.75rem);
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.chapter-part-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.chapter-part-num {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ch-accent) 55%, transparent);
+  line-height: 1;
+}
+
+.chapter-part-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.4rem;
+}
+
+.chapter-part-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.012em;
+  margin: 0;
+  max-width: 26ch;
+}
+
+.chapter-lede {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 58rem;
+  margin: 0 0 1.35rem;
+  padding-left: 1rem;
+  border-left: 2px solid color-mix(in srgb, var(--ch-accent) 40%, transparent);
+}
+
+.chapter-prose {
+  /* Standalone prose still gets a measure. Inside a Split the column already
+     provides one, and capping again would reintroduce the gap this layout
+     exists to remove. */
+  max-width: 42rem;
+}
+
+.chapter-split > .chapter-prose,
+.chapter-row > .chapter-prose { max-width: none; }
+
+.chapter-prose p {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  margin: 0 0 1.15rem;
+}
+
+.chapter-prose p:last-child { margin-bottom: 0; }
+.chapter-prose b { color: var(--text-primary); font-weight: 600; }
+.chapter-prose em { color: var(--text-primary); }
+
+.chapter-formula {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  text-align: center;
+  overflow-x: auto;
+}
+
+/* ── Two-column rows ──────────────────────────────────────── */
+
+.chapter-split,
+.chapter-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin-bottom: 1.25rem;
+}
+
+.chapter-split:last-child,
+.chapter-row:last-child { margin-bottom: 0; }
+
+@media (min-width: 900px) {
+  /* Prose and its figure at roughly even weight. The prose column lands near
+     38rem here, which is a longer line than a centred measure but still inside
+     the comfortable range — and it buys the figure a column instead of a
+     scroll. */
+  .chapter-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .chapter-split.is-lean { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
+  .chapter-row { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: start; }
+  .chapter-row.is-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chapter-row.is-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Inside a column, everything fills the column. The standalone caps below are
+   for the rare block that runs full width. */
+.chapter-split > *,
+.chapter-row > * {
+  max-width: none;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* ── Figures ──────────────────────────────────────────────── */
+
+.chapter-figure {
+  margin: 1.5rem 0;
+  max-width: 100%;
+}
+
+.chapter-figure-bar {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--ch-hair);
+  border-bottom: 0;
+  border-radius: var(--ch-radius) var(--ch-radius) 0 0;
+  background: var(--surface-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+.chapter-figure-bar span { color: var(--ch-accent); }
+.chapter-figure-bar b { color: var(--text-secondary); font-weight: 400; }
+
+.chapter-figure-body {
+  border: 1px solid var(--ch-hair);
+  border-radius: 0 0 var(--ch-radius) var(--ch-radius);
+  background: var(--bg-card);
+  padding: clamp(0.75rem, 1.4vw, 1.15rem);
+  overflow-x: auto;
+}
+
+/* `overflow` on an ancestor silently disables position:sticky inside it, so a
+   figure holding a ScrollStage cannot also be a scroll container. Nothing is
+   lost: a stage lays itself out in a responsive grid and has no wide diagram
+   to scroll. */
+.chapter-figure.is-bleed .chapter-figure-body { overflow: visible; }
+
+.chapter-figure-caption {
+  margin-top: 0.75rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 58rem;
+}
+
+.chapter-figure-caption strong {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+}
+
+/* ── Asides ───────────────────────────────────────────────── */
+
+.chapter-real {
+  margin: 1.25rem 0;
+  max-width: none;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--ch-hair);
+  border-left: 3px solid var(--success);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.chapter-real-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--success);
+  margin: 0 0 0.4rem;
+}
+
+.chapter-real-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin: 0 0 0.6rem;
+  color: var(--text-primary);
+}
+
+.chapter-real-body p {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* A trap is a two-row correction: the plausible claim struck through in
+   tone, and the truth beneath it. Both rows carry a fixed-width label so
+   the pattern is recognisable at a glance from anywhere on the page. */
+.chapter-trap {
+  margin: 1.25rem 0;
+  max-width: none;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+  overflow: hidden;
+}
+
+.chapter-trap p {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+
+.chapter-trap p span {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+.chapter-trap-claim {
+  background: var(--danger-soft);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.chapter-trap-claim span { color: var(--danger); }
+
+.chapter-trap-truth {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.chapter-trap-truth span { color: var(--success); }
+
+.chapter-takeaway {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: baseline;
+  margin: 1.25rem 0 0;
+  max-width: none;
+  padding: 0.85rem 1rem;
+  border-top: 2px solid var(--ch-accent);
+  background: color-mix(in srgb, var(--ch-accent) 7%, transparent);
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.chapter-takeaway-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+}
+
+/* ── Scroll stage ─────────────────────────────────────────── */
+
+.chapter-stage-wrap { margin: 0 -0.25rem; }
+
+.chapter-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 860px) {
+  .chapter-stage {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+  }
+
+  .chapter-stage-sticky {
+    position: sticky;
+    /* Clear of the app top bar, and high enough that the commentary beside
+       it has room to scroll past. */
+    top: 5rem;
+  }
+}
+
+.chapter-stage-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chapter-stage-step {
+  padding: 1.25rem 0 1.25rem 1.1rem;
+  border-left: 2px solid var(--border);
+  opacity: 0.45;
+  transition: opacity 0.35s ease, border-color 0.35s ease;
+}
+
+.chapter-stage-step.is-active {
+  opacity: 1;
+  border-left-color: var(--ch-accent);
+}
+
+@media (min-width: 860px) {
+  /* Enough room above and below that the first and last steps can both
+     become active — without it the sticky figure never reaches its last
+     pose, because the list ends before the reading line gets there. */
+  .chapter-stage-steps { padding: 12vh 0 30vh; }
+}
+
+.chapter-stage-step-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+}
+
+.chapter-stage-step h3 {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin: 0.35rem 0 0.5rem;
+  color: var(--text-primary);
+}
+
+.chapter-stage-step p {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ── Handoff to the lab, and the lab itself ───────────────── */
+
+.chapter-handoff {
+  margin: clamp(1.5rem, 3vw, 2.25rem) auto 0;
+  max-width: 52rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  text-align: center;
+}
+
+.chapter-handoff-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+  margin: 0 0 0.6rem;
+}
+
+.chapter-handoff p:last-child {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* The lab and quiz, stacked under the chapter. They come from the shared
+   lesson components, so this only has to undo the narrow-rail sizing they
+   inherit from the two-column layout. */
+.chapter-tail {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 2.5vw, 2rem);
+}
+
+.chapter-tail .lesson-rail {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   THE FIGURES
+═══════════════════════════════════════════════════════════ */
+
+.chapter-figure svg { display: block; width: 100%; height: auto; }
+
+/* Shared control styling — every figure that takes input uses these, so a
+   slider looks the same whether it is tilting a state or turning a phase. */
+.fig-sv-slider input,
+.fig-int-slider input,
+.fig-born-slider input,
+.fig-phase-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.5rem;
+}
+
+.fig-sv-slider > span,
+.fig-int-slider > span,
+.fig-born-slider > span,
+.fig-phase-slider > span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-sv-slider b,
+.fig-int-slider b,
+.fig-born-slider b,
+.fig-phase-slider b { color: var(--ch-accent); }
+
+/* ── Fig. classical bit ── */
+
+/* Every multi-panel figure below sizes itself with auto-fit rather than a
+   viewport media query. Figures now sit in half-width columns, so a query on
+   the *window* is answering the wrong question — it would keep three panels
+   side by side inside a 34rem column on a wide screen and overflow every one
+   of them. auto-fit measures the space that actually exists. (The same lesson
+   is already recorded in QubitLab.jsx, which hit it first.) */
+
+.fig-bit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  align-items: center;
+}
+
+.fig-bit-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.fig-bit-switch:hover { border-color: var(--ch-accent); }
+
+.fig-bit-switch-track {
+  flex: none;
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-strong);
+  position: relative;
+  transition: background 0.22s ease;
+}
+
+.fig-bit-switch.is-on .fig-bit-switch-track {
+  background: color-mix(in srgb, var(--ch-accent) 35%, transparent);
+}
+
+.fig-bit-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-bit-switch.is-on .fig-bit-switch-knob { transform: translateX(24px); }
+
+.fig-bit-switch-copy { display: flex; flex-direction: column; gap: 0.15rem; }
+
+.fig-bit-switch-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-bit-switch-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  color: var(--ch-accent);
+}
+
+/* Capped for the same reason as `.fig-born-svg`: `.chapter-figure svg`
+   stretches to its column, and a 360-unit construction blown up to 570px
+   turns every tick label into a headline. */
+.fig-bit-meter { max-width: 23rem; margin: 0 auto; }
+
+.fig-bit-band { fill: color-mix(in srgb, var(--ch-accent) 10%, transparent); }
+.fig-bit-threshold {
+  stroke: var(--danger);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+.fig-bit-tick {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-anchor: end;
+}
+.fig-bit-band-label {
+  fill: var(--text-muted);
+  /* The trace is routed clear of these, but the halo keeps them readable at
+     any width the figure is scaled to. */
+  stroke: var(--bg-card);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fig-bit-trace {
+  fill: none;
+  stroke: var(--ch-accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  transition: d 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fig-bit-head { fill: var(--ch-accent); transition: cy 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+.fig-bit-gap line { stroke: var(--danger); stroke-width: 1; stroke-dasharray: 2 4; }
+.fig-bit-gap text {
+  fill: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── Fig. hardware ── */
+
+.fig-hw {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-hw-panel svg { max-width: 15rem; margin: 0 auto; }
+
+.fig-hw-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.75rem;
+}
+
+.fig-hw-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-secondary);
+  margin: 0 0 0.5rem;
+}
+
+.fig-hw-label span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ch-accent) 15%, transparent);
+  color: var(--ch-accent);
+}
+
+.fig-hw-well { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.fig-hw-rungs line { stroke: var(--border-strong); stroke-width: 1.5; opacity: 0.5; }
+.fig-hw-rungs line.is-used { stroke: var(--ch-accent); opacity: 1; stroke-width: 2; }
+.fig-hw-pop { fill: var(--ch-accent); }
+.fig-hw-ket {
+  fill: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.fig-hw-ket.is-centred { text-anchor: middle; }
+.fig-hw-ket.is-small { font-size: 10px; }
+.fig-hw-aside {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-anchor: middle;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.fig-hw-axis { stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.fig-hw-cone { fill: none; stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }
+.fig-hw-spin { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
+.fig-hw-pivot { fill: var(--text-muted); }
+.fig-hw-filter {
+  fill: color-mix(in srgb, var(--ch-accent) 8%, transparent);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.fig-hw-pol { stroke: var(--ch-accent); stroke-width: 3; stroke-linecap: round; }
+.fig-hw-ray { stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 3 3; }
+
+/* ── Fig. state vector ── */
+
+.fig-sv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.fig-sv-slider { flex: 1 1 16rem; }
+
+.fig-sv-presets { display: flex; gap: 0.4rem; }
+
+.fig-sv-preset {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig-sv-preset.is-active,
+.fig-sv-preset:hover {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig-sv-grid {
+  display: grid;
+  /* 11rem, not 13: at 13 the third cell wrapped onto a row of its own inside
+     a Split column, and "one state, three views" only reads as three views
+     when they are side by side. */
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.fig-sv-cell svg { max-width: 12rem; margin: 0 auto; }
+
+.fig-sv-cell {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fig-sv-cell-label,
+.fig-int-col-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-sv-ket {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fig-sv-ket b { color: var(--ch-accent); }
+
+.fig-sv-vector {
+  display: flex;
+  align-items: stretch;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+}
+
+.fig-sv-bracket {
+  width: 8px;
+  border: 1.5px solid var(--border-strong);
+  border-right: 0;
+  border-radius: 2px 0 0 2px;
+}
+
+.fig-sv-bracket.is-right {
+  border: 1.5px solid var(--border-strong);
+  border-left: 0;
+  border-radius: 0 2px 2px 0;
+}
+
+.fig-sv-nums {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.35rem 0.5rem;
+  color: var(--ch-accent);
+  font-size: var(--text-sm);
+}
+
+.fig-sv-vector-note {
+  align-self: center;
+  font-size: var(--text-2xs);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.fig-sv-note,
+.fig-int-col-note {
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+  margin-top: auto;
+}
+
+.fig-sv-unit { fill: none; stroke: var(--border-strong); stroke-width: 1.25; }
+.fig-sv-ax { stroke: var(--border); stroke-width: 1; }
+.fig-sv-axlabel {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.fig-sv-drop { stroke: var(--ch-accent); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.6; }
+.fig-sv-arrow { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
+.fig-sv-tip { fill: var(--ch-accent); }
+
+.fig-sv-bars { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.fig-sv-bar-row,
+.fig-meas-row {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 3.5rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fig-sv-bar-key,
+.fig-meas-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.fig-sv-bar-track,
+.fig-meas-track {
+  position: relative;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-meas-track { overflow: visible; }
+
+.fig-sv-bar-fill,
+.fig-meas-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ch-accent);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-sv-bar-val,
+.fig-meas-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.fig-sv-maths {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: 1.7;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-sv-maths b { color: var(--text-primary); }
+
+/* ── Fig. interference ── */
+
+.fig-int-slider { display: block; margin-bottom: 1rem; }
+
+.fig-int-waves { max-width: 46rem; margin: 0 auto 1rem; }
+
+.fig-int-zero { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 6; }
+.fig-int-wave { fill: none; stroke-width: 2.25; stroke-linecap: round; }
+.fig-int-wave.is-a { stroke: var(--viz-1); }
+.fig-int-wave.is-b { stroke: var(--viz-2); }
+.fig-int-wave.is-sum { stroke: var(--ch-accent); stroke-width: 3; }
+.fig-int-lane-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fig-int-null {
+  fill: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-anchor: middle;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* The sum lane is separated by a rule, because it is a conclusion rather
+   than a third input. */
+.fig-int-lane.is-sum { border-top: 1px solid var(--border); }
+
+.fig-int-ledger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-int-col {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fig-int-col.is-classical { opacity: 0.85; }
+
+.fig-int-sum {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.fig-int-sum b { color: var(--ch-accent); }
+.fig-int-col.is-classical .fig-int-sum b { color: var(--text-muted); }
+
+.fig-int-meter {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-int-meter span {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+  transition: width 0.2s ease;
+}
+
+.fig-int-col.is-classical .fig-int-meter span { background: var(--text-muted); }
+
+/* ── Fig. Born rule ── */
+
+.fig-born-slider { display: block; margin-bottom: 1rem; }
+
+/* Capped and centred. `.chapter-figure svg` stretches to the frame, which on a
+   wide figure scales a 420-unit construction to twice its intended size and
+   turns every label into a headline. */
+.fig-born-svg {
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
+.fig-born-square { stroke-width: 1.25; }
+.fig-born-square.is-zero {
+  fill: color-mix(in srgb, var(--viz-1) 22%, transparent);
+  stroke: var(--viz-1);
+}
+.fig-born-square.is-one {
+  fill: color-mix(in srgb, var(--viz-2) 22%, transparent);
+  stroke: var(--viz-2);
+}
+.fig-born-area {
+  fill: var(--text-primary);
+  stroke: var(--bg-card);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+/* When a square is too narrow to hold its own caption, the caption steps
+   outside it — to the left of the α square, to the right of the β one. */
+.fig-born-area.is-outside { text-anchor: end; }
+.fig-born-area.is-outside.is-right { text-anchor: start; }
+
+.fig-born-leg { stroke: var(--text-secondary); stroke-width: 2; }
+.fig-born-hyp { stroke: var(--ch-accent); stroke-width: 3; }
+.fig-born-side {
+  fill: var(--text-primary);
+  /* Drawn over the legs and inside the triangle, so it needs to punch a hole
+     in whatever is behind it. paint-order puts the stroke down first. */
+  stroke: var(--bg-card);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-anchor: start;
+}
+.fig-born-side.is-h { text-anchor: middle; }
+.fig-born-hyp-label {
+  fill: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.fig-born-right-angle { fill: none; stroke: var(--border-strong); stroke-width: 1; }
+
+.fig-born-caption {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.fig-born-caption b { color: var(--ch-accent); }
+
+/* ── Fig. phase ── */
+
+.fig-phase-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.fig-phase-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.85rem;
+  text-align: center;
+}
+
+.fig-phase-panel svg { max-width: 190px; margin: 0 auto; }
+
+.fig-phase-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.4rem;
+}
+
+.fig-phase-ring { fill: none; stroke: var(--border-strong); stroke-width: 1.25; }
+/* The inner circle is the track of the shorter hand — drawn faintly so the
+   two radii read as a drawing convention rather than as two different
+   magnitudes, which they are not. */
+.fig-phase-ring.is-inner { stroke: var(--border); stroke-dasharray: 3 4; }
+.fig-phase-ax { stroke: var(--border); stroke-width: 1; }
+.fig-phase-hand { stroke-width: 2.5; stroke-linecap: round; }
+.fig-phase-hand.is-a, .fig-phase-dot.is-a { stroke: var(--viz-1); fill: var(--viz-1); }
+.fig-phase-hand.is-b, .fig-phase-dot.is-b { stroke: var(--viz-2); fill: var(--viz-2); }
+
+.fig-phase-legend {
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 0.4rem 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig-phase-legend .is-a { color: var(--viz-1); }
+.fig-phase-legend .is-b { color: var(--viz-2); }
+
+.fig-phase-tag {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ch-accent) 12%, transparent);
+  color: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  margin: 0 0 0.5rem;
+}
+
+.fig-phase-note {
+  font-size: var(--text-2xs);
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-phase-slider { display: block; margin-bottom: 0.9rem; }
+.fig-phase-slider em { color: var(--ch-accent); font-style: normal; }
+
+.fig-phase-foot {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.fig-phase-foot b { color: var(--ch-accent); font-family: var(--font-mono); }
+
+/* ── Fig. complex addition ── */
+
+.fig-cx-slider,
+.fig-pol-slider { display: block; }
+
+.fig-cx-slider input,
+.fig-pol-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.5rem;
+}
+
+.fig-cx-slider > span,
+.fig-pol-slider > span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-cx-slider b,
+.fig-pol-slider b { color: var(--ch-accent); }
+
+.fig-cx-plane { max-width: 22rem; margin: 0.75rem auto 0; }
+
+.fig-cx-ax { stroke: var(--border); stroke-width: 1; }
+.fig-cx-axlabel {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.fig-cx-axlabel.is-v { text-anchor: start; }
+.fig-cx-axlabel.is-end { text-anchor: end; }
+
+.fig-cx-ring {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.6;
+}
+.fig-cx-ring.is-outer { opacity: 0.3; }
+
+/* The second arrow drawn again from the tip of the first: the picture of what
+   "add" means for anything carrying a direction. */
+.fig-cx-ghost {
+  stroke: var(--viz-2);
+  stroke-width: 1.75;
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+
+.fig-cx-arrow { stroke-width: 2.75; stroke-linecap: round; }
+.fig-cx-arrow.is-a { stroke: var(--viz-1); }
+.fig-cx-arrow.is-b { stroke: var(--viz-2); }
+.fig-cx-arrow.is-sum { stroke: var(--ch-accent); stroke-width: 3.5; }
+
+.fig-cx-dot.is-a { fill: var(--viz-1); }
+.fig-cx-dot.is-b { fill: var(--viz-2); }
+.fig-cx-dot.is-sum { fill: var(--ch-accent); }
+
+.fig-cx-null {
+  fill: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-anchor: middle;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fig-cx-legend,
+.fig-pol-ledger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig-cx-legend .is-a { color: var(--viz-1); }
+.fig-cx-legend .is-b { color: var(--viz-2); }
+.fig-cx-legend .is-sum { color: var(--ch-accent); }
+
+.fig-cx-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.85rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.fig-cx-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-cx-readout dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  color: var(--text-primary);
+}
+
+.fig-cx-readout dd.is-lead { color: var(--ch-accent); font-weight: 700; }
+
+.fig-cx-readout dd em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.fig-cx-foot,
+.fig-pol-foot {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.fig-cx-foot b,
+.fig-pol-foot b { color: var(--ch-accent); font-family: var(--font-mono); }
+
+/* ── Fig. polarizers ── */
+
+.fig-pol-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem 1.25rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+
+.fig-pol-toggle {
+  justify-self: start;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.fig-pol-toggle:hover { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-pol-toggle.is-on { border-color: var(--ch-accent); color: var(--ch-accent); }
+
+.fig-pol-slider.is-disabled { opacity: 0.4; }
+
+.fig-pol-bench { max-width: 34rem; margin: 0 auto; }
+
+/* The beam's width is its intensity, so the diagram doubles as the chart. */
+.fig-pol-beam {
+  fill: var(--warning);
+  opacity: 0.7;
+  transition: height 0.25s ease, y 0.25s ease;
+}
+.fig-pol-beam.is-dark { fill: var(--border-strong); opacity: 0.35; }
+
+.fig-pol-plate {
+  fill: color-mix(in srgb, var(--ch-accent) 10%, transparent);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.fig-pol-slot { stroke: var(--ch-accent); stroke-width: 3; stroke-linecap: round; }
+
+.fig-pol-plate-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.fig-pol-in {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fig-pol-out {
+  fill: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.fig-pol-out.is-none { fill: var(--danger); }
+
+.fig-pol-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.fig-pol-ledger li {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) 4rem;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.fig-pol-ledger-key { color: var(--text-muted); }
+
+.fig-pol-ledger-bar {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-pol-ledger-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+  transition: width 0.25s ease;
+}
+
+.fig-pol-ledger-val { text-align: right; color: var(--text-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fig-pol-beam,
+  .fig-pol-ledger-bar > span {
+    transition: none;
+  }
+}
+
+/* ── Fig. Bloch tour ── */
+
+.fig-bloch,
+.fig-bloch-placeholder {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.9rem;
+}
+
+.fig-bloch-placeholder { min-height: 22rem; }
+
+.fig-bloch svg { max-width: 300px; margin: 0 auto; }
+
+.fig-bloch-globe {
+  fill: radial-gradient(circle, transparent, transparent);
+  fill: color-mix(in srgb, var(--ch-accent) 6%, transparent);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+.fig-bloch-equator {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.fig-bloch-equator.is-back { stroke-dasharray: 4 5; opacity: 0.45; }
+.fig-bloch-axis { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 3 4; }
+.fig-bloch-pole {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-anchor: middle;
+}
+.fig-bloch-vec { stroke: var(--ch-accent); stroke-width: 3; stroke-linecap: round; }
+.fig-bloch-vec.is-behind { opacity: 0.5; }
+.fig-bloch-tip { fill: var(--ch-accent); }
+
+.fig-bloch-readout {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.9rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.fig-bloch-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-bloch-readout dd {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  color: var(--text-primary);
+}
+
+.fig-bloch-readout dd.is-ket { color: var(--ch-accent); }
+
+/* ── Fig. measurement ── */
+
+.fig-meas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-meas-stage { display: flex; flex-direction: column; gap: 0.85rem; }
+
+.fig-meas-qubit {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--ch-accent);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.9rem;
+  transition: border-color 0.25s ease;
+}
+
+.fig-meas-qubit.is-collapsed { border-left-color: var(--danger); }
+
+.fig-meas-qubit-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.4rem;
+}
+
+.fig-meas-ket {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  color: var(--ch-accent);
+  margin: 0 0 0.5rem;
+}
+
+.fig-meas-qubit.is-collapsed .fig-meas-ket { color: var(--danger); }
+
+.fig-meas-qubit-note {
+  font-size: var(--text-2xs);
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-meas-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.fig-meas-btn {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.fig-meas-btn:hover:not(:disabled) { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-meas-btn:disabled { opacity: 0.45; cursor: default; }
+
+.fig-meas-btn.is-primary {
+  background: var(--ch-accent);
+  border-color: var(--ch-accent);
+  color: var(--on-accent);
+}
+
+.fig-meas-btn.is-primary:hover { opacity: 0.9; color: var(--on-accent); }
+
+.fig-meas-tally {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fig-meas-tally-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-meas-tally-head b { color: var(--ch-accent); }
+
+/* The prediction mark the bar grows toward. */
+.fig-meas-target {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 0;
+}
+
+.fig-meas-target i {
+  position: absolute;
+  inset: 0;
+  border-left: 2px dashed var(--danger);
+}
+
+.fig-meas-foot {
+  font-size: var(--text-2xs);
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Reduced motion ───────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .fig-bit-trace,
+  .fig-bit-head,
+  .fig-bit-switch-knob,
+  .fig-sv-bar-fill,
+  .fig-meas-fill,
+  .fig-int-meter span,
+  .chapter-stage-step {
+    transition: none;
+  }
+}
+
+/* ── Worked examples ──────────────────────────────────────── */
+
+/* Numbered, ruled, and visually distinct from a RealWorld aside: this is the
+   one block on the page a reader is meant to follow with a pencil rather than
+   read through. The step number is a mono chip in the accent so the eye can
+   count the steps without reading them. */
+.chapter-worked {
+  margin: 1.25rem 0;
+  padding: 1rem 1.15rem 1.1rem;
+  border: 1px solid var(--ch-hair);
+  border-left: 3px solid var(--ch-accent);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.chapter-worked-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+  margin: 0 0 0.4rem;
+}
+
+.chapter-worked-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.55rem;
+}
+
+.chapter-worked-question {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0 0 0.9rem;
+}
+
+.chapter-worked-question p { margin: 0 0 0.5rem; }
+.chapter-worked-question p:last-child { margin: 0; }
+
+.chapter-worked-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  border-top: 1px solid var(--ch-hair);
+  padding-top: 0.85rem;
+}
+
+.chapter-worked-steps li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.chapter-worked-step-num {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--ch-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--ch-accent) 12%, transparent);
+  color: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+
+.chapter-worked-do {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+/* Inline maths inside a step sits on the text baseline; the display formulas
+   the chapter uses elsewhere are too tall for a list row. */
+.chapter-worked-do .math-inline,
+.chapter-worked-do code {
+  font-size: 1em;
+}
+
+.chapter-worked-why {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.chapter-worked-answer {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: baseline;
+  margin: 0.95rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ch-hair);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.chapter-worked-answer span {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--success);
+}
+
+.chapter-worked-answer-body { min-width: 0; }
+
+/* ── Self-checks ──────────────────────────────────────────── */
+
+.chapter-check {
+  margin: 1.25rem 0 0;
+  padding: 0.95rem 1.1rem;
+  border: 1px dashed color-mix(in srgb, var(--ch-accent) 40%, transparent);
+  border-radius: var(--ch-radius);
+  background: color-mix(in srgb, var(--ch-accent) 4%, transparent);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.chapter-check.is-open {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+}
+
+.chapter-check-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+  margin: 0 0 0.4rem;
+}
+
+.chapter-check-question {
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--text-primary);
+  margin: 0 0 0.7rem;
+}
+
+.chapter-check-toggle {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.chapter-check-toggle:hover {
+  color: var(--ch-accent);
+  border-color: var(--ch-accent);
+  background: var(--soft-hover);
+}
+
+.chapter-check-toggle:focus-visible {
+  outline: 2px solid var(--ch-accent);
+  outline-offset: 2px;
+}
+
+/* The animated wrapper owns the height, so its own padding would fight the
+   collapse; the inner body carries the spacing instead. */
+.chapter-check-answer { overflow: hidden; }
+
+.chapter-check-answer-body {
+  padding-top: 0.8rem;
+  margin-top: 0.8rem;
+  border-top: 1px solid var(--ch-hair);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.chapter-check-answer-body p { margin: 0 0 0.55rem; }
+.chapter-check-answer-body p:last-child { margin: 0; }
+.chapter-check-answer-body b { color: var(--text-primary); }
+
+/* ── Exit ─────────────────────────────────────────────────── */
+
+.chapter-exit {
+  margin: clamp(1.75rem, 3.5vw, 2.75rem) 0 0;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem) 0 0;
+  border-top: 1px solid var(--border-strong);
+}
+
+.chapter-exit-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+  margin: 0 0 0.5rem;
+}
+
+.chapter-exit-lede {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin: 0 0 1.25rem;
+  max-width: 46rem;
+}
+
+.chapter-exit-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.chapter-exit-col h3 {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.chapter-exit-settled {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.chapter-exit-settled li {
+  position: relative;
+  padding-left: 1.35rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.chapter-exit-settled li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 0.55rem;
+  height: 0.28rem;
+  border-left: 2px solid var(--success);
+  border-bottom: 2px solid var(--success);
+  transform: rotate(-45deg);
+}
+
+.chapter-exit-deferred {
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.chapter-exit-deferred dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+  margin-bottom: 0.2rem;
+}
+
+.chapter-exit-deferred dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ── Fig. — ignorance versus superposition ────────────────── */
+
+.fig-cvq {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.fig-cvq-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fig-cvq-step {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.fig-cvq-step:hover {
+  color: var(--text-primary);
+  border-color: var(--ch-accent);
+}
+
+.fig-cvq-step:focus-visible {
+  outline: 2px solid var(--ch-accent);
+  outline-offset: 2px;
+}
+
+.fig-cvq-step.is-on {
+  color: var(--on-accent);
+  background: var(--ch-accent);
+  border-color: var(--ch-accent);
+}
+
+.fig-cvq-step-num {
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.fig-cvq-caption {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.fig-cvq-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.9rem;
+}
+
+.fig-cvq-lane {
+  display: grid;
+  gap: 0.65rem;
+  align-content: start;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  border-top: 3px solid var(--text-muted);
+  transition: border-top-color 0.3s ease;
+}
+
+/* The lanes are deliberately the same colour until the stage that separates
+   them; colouring them apart from the start would give the answer away. */
+.fig-cvq-lane.is-split.is-coin { border-top-color: var(--viz-3); }
+.fig-cvq-lane.is-split.is-qubit { border-top-color: var(--ch-accent); }
+
+.fig-cvq-lane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.fig-cvq-lane-head b {
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  color: var(--text-primary);
+}
+
+.fig-cvq-lane-head span {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-cvq-state {
+  margin: 0;
+  min-height: 2.6em;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.fig-cvq-bars {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.fig-cvq-bar {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fig-cvq-bar-key,
+.fig-cvq-bar-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-cvq-bar-val { text-align: right; }
+
+.fig-cvq-bar-track {
+  height: 0.65rem;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-cvq-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-cvq-bar-fill.is-zero { background: var(--viz-1); }
+.fig-cvq-bar-fill.is-one { background: var(--viz-2); }
+
+.fig-cvq-note {
+  margin: 0;
+  min-height: 3.4em;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.fig-cvq-verdict {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--ch-radius);
+  border: 1px solid var(--ch-hair);
+  background: var(--bg-card);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+
+.fig-cvq-verdict.is-split {
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  background: var(--success-soft);
+}
+
+.fig-cvq-foot {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.fig-cvq-foot b { color: var(--text-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fig-cvq-bar-fill,
+  .fig-cvq-lane,
+  .fig-cvq-verdict {
+    transition: none;
+  }
+}
+
+/* ── Pagination ───────────────────────────────────────────────
+   A chapter is read a page at a time (see chapterPages.js). Two pieces of
+   furniture come with that: the chip strip above the chapter, which is both a
+   jump list and the answer to "how much is left", and the opening block that
+   stands in for the cover on pages two and up. Both sit inside the chapter's
+   own measure and borrow the cover's voice — mono eyebrow, serif title — so a
+   later page reads as a continuation rather than as a new document. */
+
+.chapter-pagenav {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 1.25rem;
+}
+
+.chapter-pagenav-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.chapter-pagenav-label b {
+  color: var(--_track-color, var(--accent));
+  font-weight: 600;
+}
+
+.chapter-pagenav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chapter-pagenav-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-decoration: none;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.chapter-pagenav-chip:hover {
+  border-color: color-mix(in srgb, var(--_track-color, var(--accent)) 55%, var(--border));
+  color: var(--text-primary);
+}
+
+.chapter-pagenav-chip.is-current {
+  border-color: var(--_track-color, var(--accent));
+  background: color-mix(in srgb, var(--_track-color, var(--accent)) 12%, var(--surface-soft));
+  color: var(--text-primary);
+}
+
+.chapter-pagenav-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.chapter-pagenav-chip.is-current .chapter-pagenav-num {
+  color: var(--_track-color, var(--accent));
+}
+
+/* The opening block on pages two and up. */
+.chapter-page-open {
+  padding: clamp(1.25rem, 2.5vw, 2rem) 0 clamp(1.25rem, 2.5vw, 1.75rem);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.chapter-page-open-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+  margin: 0 0 0.9rem;
+}
+
+.chapter-page-open-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3.4vw, var(--text-2xl));
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.015em;
+  margin: 0 0 0.9rem;
+  max-width: 20ch;
+}
+
+.chapter-page-open-lede {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: var(--measure);
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 2 FIGURES — single qubit gates
+
+   Nine of the ten figures below end in the same two probability
+   bars, because the chapter's recurring question is "and what
+   does that do to the measurement". They therefore share one
+   bar rule rather than ten copies of it: a divergence between
+   two of these bars would read as a claim about the physics.
+═══════════════════════════════════════════════════════════ */
+
+/* ── Shared: the probability bars ── */
+
+.fig-verbs-bars,
+.fig-flip-bars,
+.fig-pf-bars,
+.fig-hb-bars,
+.fig-om-bars,
+.fig-pd-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fig-verbs-bar-row,
+.fig-flip-bar-row,
+.fig-pf-bar-row,
+.fig-hb-bar-row,
+.fig-om-bar-row,
+.fig-pd-bar-row {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr) 2.75rem;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.fig-verbs-bar-key,
+.fig-flip-bar-key,
+.fig-pf-bar-key,
+.fig-hb-bar-key,
+.fig-om-bar-key,
+.fig-pd-bar-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.fig-verbs-bar-track,
+.fig-flip-bar-track,
+.fig-pf-bar-track,
+.fig-hb-bar-track,
+.fig-om-bar-track,
+.fig-pd-bar-track {
+  position: relative;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-verbs-bar-fill,
+.fig-flip-bar-fill,
+.fig-pf-bar-fill,
+.fig-hb-bar-fill,
+.fig-om-bar-fill,
+.fig-pd-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ch-accent);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-verbs-bar-val,
+.fig-flip-bar-val,
+.fig-pf-bar-val,
+.fig-hb-bar-val,
+.fig-om-bar-val,
+.fig-pd-bar-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ── Shared: a state written as a ket, and the alias beside it ── */
+
+.fig-verbs-ket,
+.fig-flip-ket,
+.fig-pf-ket,
+.fig-hb-ket,
+.fig-om-ket,
+.fig-pd-ket,
+.fig-mx-out {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fig-verbs-alias,
+.fig-hb-alias,
+.fig-om-alias,
+.fig-pd-alias,
+.fig-mx-alias,
+.fig-pf-ket em {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 999px;
+  font-size: var(--text-2xs);
+  font-style: normal;
+  color: var(--ch-accent);
+}
+
+/* ── Shared: the sentence a figure ends on ── */
+
+.fig-verbs-verdict,
+.fig-flip-verdict,
+.fig-pf-verdict,
+.fig-hb-verdict,
+.fig-om-verdict,
+.fig-pd-verdict,
+.fig-un-verdict,
+.fig-un-lossy,
+.fig-mx-check,
+.fig-ra-note {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0.85rem 0 0;
+}
+
+.fig-verbs-verdict.is-locked,
+.fig-un-verdict:not(.is-legal),
+.fig-un-lossy.is-lossy {
+  color: var(--danger);
+}
+
+.fig-flip-verdict.is-null,
+.fig-pf-verdict.is-revealed,
+.fig-hb-verdict.is-home,
+.fig-om-verdict.is-done,
+.fig-pd-verdict.is-home,
+.fig-un-verdict.is-legal {
+  color: var(--ch-accent);
+}
+
+/* ── Shared: the small square button every gate figure uses ── */
+
+.fig-verbs-key,
+.fig-mx-pick,
+.fig-flip-tab,
+.fig-hb-start,
+.fig-hb-apply,
+.fig-hb-reset,
+.fig-om-step,
+.fig-ra-axis-pick,
+.fig-ra-start,
+.fig-pd-apply,
+.fig-pd-reset,
+.fig-zoo-chip,
+.fig-verbs-undo,
+.fig-pf-reveal {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig-verbs-key:hover,
+.fig-mx-pick:hover,
+.fig-flip-tab:hover,
+.fig-hb-start:hover,
+.fig-hb-apply:hover,
+.fig-om-step:not(:disabled):hover,
+.fig-ra-axis-pick:hover,
+.fig-ra-start:hover,
+.fig-pd-apply:hover,
+.fig-zoo-chip:hover,
+.fig-verbs-undo:not(:disabled):hover,
+.fig-pf-reveal:hover,
+.fig-mx-pick.is-active,
+.fig-flip-tab.is-active,
+.fig-hb-start.is-active,
+.fig-ra-axis-pick.is-active,
+.fig-ra-start.is-active,
+.fig-zoo-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig-verbs-undo:disabled,
+.fig-hb-reset:disabled,
+.fig-om-step:disabled,
+.fig-pd-reset:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Shared: sliders, matching the chapter 1 rule above ── */
+
+.fig-mx-slider input,
+.fig-ra-slider input,
+.fig-un-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.5rem;
+}
+
+.fig-mx-slider > span,
+.fig-ra-slider > span,
+.fig-un-slider > span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-mx-slider b,
+.fig-ra-slider b,
+.fig-un-slider b { color: var(--ch-accent); }
+
+.fig-ra-slider em { font-style: normal; color: var(--ch-accent); }
+
+/* ── Shared: a 2 by 2 matrix drawn as a grid ── */
+
+.fig-mx-grid,
+.fig-un-grid,
+.fig-zoo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(2.6rem, auto));
+  gap: 0.15rem 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-left: 2px solid var(--border-strong);
+  border-right: 2px solid var(--border-strong);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ch-accent);
+  text-align: center;
+}
+
+/* ── Fig. two verbs ── */
+
+.fig-verbs-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.fig-verbs-group {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.7rem;
+}
+
+.fig-verbs-group.is-measure { border-color: var(--danger-border, var(--border)); }
+
+.fig-verbs-group-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0 0 0.55rem;
+}
+
+.fig-verbs-keys { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.fig-verbs-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 3.2rem;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig-verbs-key em {
+  font-style: normal;
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-verbs-key.is-measure { border-color: var(--danger-border, var(--border)); }
+.fig-verbs-key.is-measure:hover { border-color: var(--danger); color: var(--danger); }
+
+.fig-verbs-state {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-verbs-history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.fig-verbs-history-label,
+.fig-ra-starts-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-verbs-chain,
+.fig-hb-chain,
+.fig-om-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-verbs-chip,
+.fig-hb-node,
+.fig-om-node {
+  min-width: 1.8rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.fig-verbs-chip.is-start,
+.fig-hb-node.is-start,
+.fig-om-node.is-start {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.fig-verbs-chip.is-measure {
+  border-color: var(--danger-border, var(--border));
+  color: var(--danger);
+}
+
+.fig-verbs-actions { display: flex; gap: 0.4rem; margin-left: auto; }
+
+/* ── Fig. the multiplication ── */
+
+.fig-mx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.fig-mx-picker { display: flex; gap: 0.4rem; }
+.fig-mx-slider { flex: 1 1 16rem; }
+
+.fig-mx-equation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-mx-name {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  color: var(--text-primary);
+}
+
+.fig-mx-col {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.4rem 0.6rem;
+  border-left: 2px solid var(--border-strong);
+  border-right: 2px solid var(--border-strong);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  text-align: center;
+  min-width: 3.4rem;
+}
+
+.fig-mx-col.is-out { color: var(--ch-accent); border-color: var(--ch-accent); }
+
+.fig-mx-eq { font-family: var(--font-mono); color: var(--text-muted); }
+
+.fig-mx-rows {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fig-mx-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: baseline;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig-mx-row-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-mx-row-work {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-mx-row-work b { color: var(--ch-accent); }
+.fig-mx-out { margin-top: 0.85rem; }
+
+/* ── Fig. X on three inputs ── */
+
+.fig-flip-tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+
+.fig-flip-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.fig-flip-col {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.fig-flip-col-title,
+.fig-pf-label,
+.fig-om-lane-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-flip-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--ch-accent);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ch-accent);
+}
+
+/* ── Fig. the gate that hides ── */
+
+.fig-pf-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-pf-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.fig-pf-caption {
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-pf-reveal { display: block; width: 100%; margin-top: 0.85rem; }
+
+/* ── Fig. H over and over ── */
+
+.fig-hb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.fig-hb-starts,
+.fig-hb-actions { display: flex; gap: 0.4rem; }
+
+.fig-hb-node.is-more { border-style: dashed; }
+
+.fig-hb-state {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-hb-count,
+.fig-pd-count,
+.fig-om-counter {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-hb-count b,
+.fig-pd-count b,
+.fig-om-counter b { color: var(--ch-accent); }
+
+/* ── Fig. order matters ── */
+
+.fig-om-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-om-lane {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fig-om-node.is-done { border-color: var(--ch-accent); color: var(--ch-accent); }
+
+.fig-om-node.is-current {
+  background: color-mix(in srgb, var(--ch-accent) 14%, transparent);
+}
+
+.fig-om-lane-note {
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-om-lane-note.is-certain { color: var(--ch-accent); }
+
+.fig-om-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+.fig-om-counter { margin-right: auto; }
+
+.fig-om-step.is-primary:not(:disabled) {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+/* ── Fig. axis and angle ── */
+
+.fig-ra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.fig-ra svg { max-width: 260px; margin: 0 auto; }
+
+.fig-ra-globe { fill: none; stroke: var(--border-strong); stroke-width: 1.25; }
+.fig-ra-equator { fill: none; stroke: var(--border); stroke-width: 1; }
+.fig-ra-equator.is-back { stroke-dasharray: 4 4; opacity: 0.55; }
+.fig-ra-axis { stroke: var(--ch-accent); stroke-width: 1.25; stroke-dasharray: 5 4; opacity: 0.8; }
+
+.fig-ra-axis-label {
+  fill: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.fig-ra-ghost { stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.fig-ra-ghost-tip { fill: var(--border-strong); }
+.fig-ra-vec { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
+.fig-ra-vec.is-behind { opacity: 0.45; }
+.fig-ra-tip { fill: var(--ch-accent); }
+
+.fig-ra-panel { display: flex; flex-direction: column; gap: 0.85rem; }
+.fig-ra-axes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.fig-ra-starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fig-ra-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.fig-ra-readout div {
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+  padding: 0.4rem 0.55rem;
+}
+
+.fig-ra-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-ra-readout dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig-ra-readout dd.is-ket { color: var(--ch-accent); }
+.fig-ra-note { margin-top: 0; }
+
+/* ── Fig. the T ladder ── */
+
+.fig-pd {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.fig-pd svg { max-width: 180px; margin: 0 auto; }
+
+.fig-pd-ring { fill: none; stroke: var(--border-strong); stroke-width: 1.25; }
+.fig-pd-tick { stroke: var(--border-strong); stroke-width: 1; opacity: 0.7; }
+.fig-pd-ax { stroke: var(--border); stroke-width: 1; }
+.fig-pd-hand { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
+.fig-pd-dot { fill: var(--ch-accent); }
+
+.fig-pd-angle {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0.4rem 0 0;
+}
+
+.fig-pd-angle b { color: var(--ch-accent); }
+
+.fig-pd-panel { display: flex; flex-direction: column; gap: 0.6rem; }
+.fig-pd-actions { display: flex; gap: 0.4rem; }
+
+.fig-pd-ladder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.fig-pd-ladder span {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-pd-verdict { margin-top: 0.2rem; }
+
+/* ── Fig. the illegal gate ── */
+
+.fig-un-lead {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0 0 0.85rem;
+}
+
+.fig-un-lead b { color: var(--ch-accent); }
+
+.fig-un-matrix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.fig-un-grid { color: var(--danger); border-color: var(--danger-border, var(--border-strong)); }
+
+.fig-un-times {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-un-meter { margin-top: 0.85rem; }
+
+.fig-un-meter-track {
+  position: relative;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-un-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--danger);
+  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-un-meter-fill.is-legal { background: var(--ch-accent); }
+
+/* Where the total is supposed to land. Without it the meter is a bar with no
+   claim attached, and the reader has nothing to see it fail against. */
+.fig-un-meter-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text-primary);
+  opacity: 0.7;
+}
+
+.fig-un-meter-read {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0.4rem 0 0;
+}
+
+.fig-un-meter-read b { color: var(--text-primary); }
+
+/* ── Fig. the gate table ── */
+
+.fig-zoo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.fig-zoo-chip { min-width: 2.4rem; text-align: center; font-size: var(--text-sm); }
+
+.fig-zoo-card {
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  padding: 0.85rem;
+}
+
+.fig-zoo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.fig-zoo-title {
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fig-zoo-motion {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0.2rem 0 0;
+}
+
+/* The table can outgrow a half width column on a narrow screen, so it scrolls
+   inside the card rather than widening the figure frame around it. */
+.fig-zoo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig-zoo-table th,
+.fig-zoo-table td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+  color: var(--text-secondary);
+}
+
+.fig-zoo-table thead th {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-zoo-table tbody th { color: var(--text-primary); }
+.fig-zoo-table tbody td:first-of-type { color: var(--ch-accent); }
+.fig-zoo-table tr.is-same td { color: var(--text-muted); }
+
+.fig-zoo-line {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0.85rem 0 0;
+}
+
+/* The placeholder held while the sphere figure loads, sized so the page does
+   not jump when it arrives. */
+.chapter-figure-loading {
+  display: grid;
+  place-items: center;
+  min-height: 16rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 3 FIGURES — superposition
+
+   Chapter 2 shared its probability bars across nine figures by
+   listing nine selectors on one rule, which worked and grew a
+   sixty line selector list. Chapter 3 does the same job with a
+   shared prefix instead: anything named .fig3-* is furniture
+   used by more than one figure here, and .fig-<name>-* is the
+   part that belongs to a single figure.
+
+   The reason for sharing is unchanged and is not tidiness. Ten
+   figures in one chapter that draw a probability bar slightly
+   differently are making ten slightly different claims about
+   the same quantity.
+═══════════════════════════════════════════════════════════ */
+
+/* ── Shared: the frame every chapter 3 figure sits in ── */
+
+.fig3-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ── Shared: probability bars ── */
+
+.fig3-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fig3-bar-row {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr) 2.75rem;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.fig3-bar-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.fig3-bar-track {
+  position: relative;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig3-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ch-accent);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig3-bar-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ── Shared: buttons and chips ── */
+
+.fig3-chips,
+.fig3-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fig3-chip,
+.fig3-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig3-chip:hover,
+.fig3-btn:not(:disabled):hover,
+.fig3-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig3-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Shared: sliders ── */
+
+.fig3-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.5rem;
+}
+
+.fig3-slider > span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig3-slider b { color: var(--ch-accent); }
+
+/* ── Shared: a labelled readout, and a small table ── */
+
+.fig3-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.fig3-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig3-readout dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig3-readout dd.is-key { color: var(--ch-accent); }
+
+.fig3-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig3-table th,
+.fig3-table td {
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+/* No text-transform on either of the label rules above and below: chapter 3
+   labels its columns α and β, and uppercasing a Greek letter gives Α and Β,
+   which a reader sees as a Latin A and B and cannot match to the prose. */
+.fig3-table thead th {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+}
+
+.fig3-table tbody th { color: var(--text-primary); font-weight: 500; }
+.fig3-table td.is-key { color: var(--ch-accent); }
+
+/* ── Shared: axes inside an SVG, and the closing sentence ── */
+
+.fig3-axis {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.fig3-axis.is-faint { stroke: var(--ch-hair); }
+
+.fig3-axis-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig3-note,
+.fig3-verdict {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig3-verdict.is-on { color: var(--ch-accent); }
+
+.fig3-flag {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig3-flag.is-on { color: var(--ch-accent); }
+
+/* ── Fig. one arrow, whatever you pick ── */
+
+.fig-ost-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+@media (min-width: 620px) {
+  .fig-ost-body { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+}
+
+.fig-ost svg { max-width: 220px; margin: 0 auto; display: block; }
+
+.fig-ost-circle {
+  fill: none;
+  stroke: var(--ch-hair);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.fig-ost-drop {
+  stroke: var(--ch-hair);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.fig-ost-arrow {
+  stroke: var(--ch-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.fig-ost-tip { fill: var(--ch-accent); }
+
+.fig-ost-ket {
+  fill: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.fig-ost-read {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fig-ost-count {
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-ost-count b { color: var(--ch-accent); }
+
+/* ── Fig. the dial between the outcomes ── */
+
+.fig-bias-table td:nth-child(3) { color: var(--text-muted); }
+
+.fig-bias-shots {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+@media (min-width: 560px) {
+  .fig-bias-shots { grid-template-columns: minmax(0, 1fr) 9rem; }
+}
+
+.fig-bias-grid {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+}
+
+.fig-bias-dot {
+  aspect-ratio: 1;
+  border-radius: 1px;
+  background: var(--surface-muted);
+}
+
+.fig-bias-dot.is-one { background: var(--ch-accent); }
+
+.fig-bias-shot-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-start;
+}
+
+.fig-bias-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fig-bias-count b { color: var(--ch-accent); }
+
+/* ── Fig. the coin and the qubit ── */
+
+.fig-race-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-race-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-race-lane.is-quantum { border-color: var(--ch-accent); }
+
+.fig-race-lane-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fig-race-lane-sub {
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: -0.4rem 0 0;
+}
+
+.fig-race-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-race-node {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+/* ── Fig. two sealed boxes ── */
+
+.fig-mix-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-mix-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-mix-box.is-flagged { border-color: var(--ch-accent); }
+
+.fig-mix-box-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fig-mix-box-seal {
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+  min-height: 2.4em;
+}
+
+.fig-mix-open { align-self: flex-start; }
+
+/* ── Fig. four routes, two sums ── */
+
+.fig-path-table th[scope='row'] {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.fig-path-adders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-path-adder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.6rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-path-adder svg { max-width: 150px; }
+
+.fig-path-adder-label,
+.fig-path-adder-read {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+  text-align: center;
+}
+
+.fig-path-adder-read b { color: var(--ch-accent); }
+
+.fig-path-ring {
+  fill: none;
+  stroke: var(--ch-hair);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.fig-path-leg {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.fig-path-sum {
+  stroke: var(--ch-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.fig-path-tip { fill: var(--ch-accent); }
+
+/* ── Fig. P(0) against the phase ── */
+
+.fig-curve svg {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-curve-tick { stroke: var(--border-strong); stroke-width: 1; }
+
+.fig-curve-gate {
+  fill: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig-curve-flat {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.fig-curve-p0 {
+  fill: none;
+  stroke: var(--ch-accent);
+  stroke-width: 2.5;
+}
+
+.fig-curve-p1 {
+  fill: none;
+  stroke: var(--ch-accent);
+  stroke-width: 1.5;
+  opacity: 0.4;
+}
+
+.fig-curve-cursor {
+  stroke: var(--ch-hair);
+  stroke-width: 1;
+}
+
+.fig-curve-dot { fill: var(--ch-accent); }
+.fig-curve-dot.is-alt { fill: var(--surface-soft); stroke: var(--ch-accent); stroke-width: 1.5; }
+
+.fig-curve-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-curve-key { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+.fig-curve-key::before {
+  content: '';
+  width: 14px;
+  height: 0;
+  border-top: 2.5px solid var(--ch-accent);
+}
+
+.fig-curve-key.is-p1::before { opacity: 0.4; border-top-width: 1.5px; }
+.fig-curve-key.is-flat::before { border-top: 2px dashed var(--text-muted); }
+
+/* ── Fig. amplitudes held against answers returned ── */
+
+.fig-reg-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  padding: 0.5rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-reg-cell {
+  height: 30px;
+  border-radius: 1px;
+  background: var(--ch-accent);
+}
+
+.fig-reg-grid.is-collapsed .fig-reg-cell { background: var(--surface-muted); }
+.fig-reg-grid .fig-reg-cell.is-hit { background: var(--ch-accent); }
+
+.fig-reg-more {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── Fig. guessing, and then not guessing ── */
+
+.fig-cancel-cols {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.4rem;
+  align-items: end;
+}
+
+.fig-cancel-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.fig-cancel-bar-box {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100px;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig-cancel-bar {
+  display: block;
+  width: 70%;
+  background: var(--ch-accent);
+  border-radius: 1px 1px 0 0;
+  transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-cancel-bar.is-neg { background: var(--danger); }
+
+.fig-cancel-amp,
+.fig-cancel-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-cancel-col.is-marked .fig-cancel-amp,
+.fig-cancel-col.is-marked .fig-cancel-label { color: var(--ch-accent); }
+
+/* ── Fig. two different questions ── */
+
+.fig-basis-table tr.is-spread td.is-key { color: var(--ch-accent); }
+.fig-basis-table tr:not(.is-spread) td.is-key { color: var(--text-muted); }
+
+/* ── Fig. the chapter in one table ── */
+
+.fig-cat-table tbody th em {
+  font-style: normal;
+  color: var(--ch-accent);
+}
+
+.fig-cat-table tr.is-even td.is-key { color: var(--text-muted); }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 4 FIGURES — measurement
+
+   Same arrangement as chapter 3: .fig4-* is furniture shared
+   by more than one figure here, .fig-<name>-* belongs to one.
+   The shared set is a little larger this time because nine of
+   the ten figures report a probability and six of them report
+   it as the same pair of bars, and ten figures drawing that
+   pair slightly differently would be making ten slightly
+   different claims about one quantity.
+
+   Chapter 3's .fig3-* rules are not reused. The two chapters
+   are separate files with separate lifetimes, and sharing a
+   prefix across them would mean a tweak for one silently
+   restyling the other.
+═══════════════════════════════════════════════════════════ */
+
+.fig4-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ── Shared: probability bars ── */
+
+.fig4-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fig4-bar-row {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) 2.75rem;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.fig4-bar-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.fig4-bar-track {
+  position: relative;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig4-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ch-accent);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig4-bar-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ── Shared: chips, buttons, sliders ── */
+
+.fig4-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.fig4-chip,
+.fig4-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig4-chip:hover,
+.fig4-btn:not(:disabled):hover,
+.fig4-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig4-btn.is-primary { border-color: var(--ch-accent); color: var(--ch-accent); }
+
+.fig4-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fig4-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.4rem;
+}
+
+.fig4-slider > span,
+.fig4-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.35rem;
+}
+
+.fig4-slider b,
+.fig4-label b { color: var(--ch-accent); }
+
+/* ── Shared: readouts and tables ──
+   No text-transform on either, for the reason chapter 3 gives:
+   uppercasing α gives Α, which reads as a Latin A. */
+
+.fig4-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.fig4-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig4-readout dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig4-readout dd.is-key { color: var(--ch-accent); }
+
+.fig4-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig4-table th,
+.fig4-table td {
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+  vertical-align: top;
+}
+
+.fig4-table thead th {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+}
+
+.fig4-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.fig4-table td.is-key { color: var(--ch-accent); }
+.fig4-table tr.is-certain th[scope='row'] { color: var(--ch-accent); }
+
+/* ── Shared: SVG axes, notes, verdicts, legends ── */
+
+.fig4-axis { stroke: var(--border-strong); stroke-width: 1; }
+.fig4-axis.is-faint { stroke: var(--ch-hair); }
+
+.fig4-axis-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig4-note,
+.fig4-verdict {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig4-note em {
+  font-style: normal;
+  display: block;
+  opacity: 0.75;
+}
+
+.fig4-verdict.is-on { color: var(--ch-accent); }
+.fig4-note.is-good { color: var(--ch-accent); }
+.fig4-note.is-bad { color: var(--danger); }
+
+.fig4-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig4-key { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+.fig4-key::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--ch-accent);
+}
+
+.fig4-key.is-truth::before {
+  width: 2px;
+  height: 14px;
+  border-radius: 0;
+  background: var(--text-primary);
+}
+
+.fig4-key.is-band::before {
+  background: color-mix(in srgb, var(--ch-accent) 22%, transparent);
+}
+
+/* ── Fig. one rule, three questions ── */
+
+.fig-q-pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+/* ── Fig. before, outcome, after ── */
+
+.fig-col-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.6rem;
+}
+
+.fig-col-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-col-cell.is-mid { border-color: var(--ch-accent); }
+
+.fig-col-ket {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fig-col-out {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  color: var(--ch-accent);
+  margin: 0;
+}
+
+.fig-col-history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.fig-col-history .fig4-label { margin: 0 0.4rem 0 0; }
+
+.fig-col-tick {
+  min-width: 1.4rem;
+  padding: 0.1rem 0.3rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ch-accent);
+  text-align: center;
+}
+
+/* ── Fig. what you write, and what runs ── */
+
+.fig-rot-pickers,
+.fig-rot-lanes,
+.fig-rew-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-rot-lane,
+.fig-rew-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-rot-lane.is-real { border-color: var(--ch-accent); }
+.fig-rew-lane.is-broken { border-color: var(--danger); }
+
+.fig-rot-track,
+.fig-rew-track,
+.fig-rep-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-rot-node,
+.fig-rew-node,
+.fig-rep-node {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-rot-node.is-gate,
+.fig-rew-node.is-gate { border-color: var(--ch-accent); color: var(--ch-accent); }
+
+.fig-rot-node.is-meas,
+.fig-rew-node.is-meas { border-color: var(--danger); color: var(--danger); }
+
+.fig-rew-node.is-read { border-style: dashed; }
+
+/* ── Fig. turn the state, or turn the question ── */
+
+.fig-axis-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+@media (min-width: 680px) {
+  .fig-axis-body { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+}
+
+.fig-axis svg,
+.fig-tom-sphere svg {
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-axis-ring {
+  fill: none;
+  stroke: var(--ch-hair);
+  stroke-width: 1;
+}
+
+.fig-axis-line {
+  stroke: var(--text-primary);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.fig-axis-end { fill: var(--text-primary); }
+.fig-axis-end.is-minus { fill: none; stroke: var(--text-primary); stroke-width: 1.5; }
+
+.fig-axis-state {
+  stroke: var(--ch-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.fig-axis-tip { fill: var(--ch-accent); }
+
+.fig-axis-read {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* ── Fig. chains of measurements ── */
+
+.fig-rep-node {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 2.6rem;
+}
+
+.fig-rep-node b { color: var(--text-primary); font-weight: 500; }
+.fig-rep-node em { font-style: normal; color: var(--ch-accent); min-height: 1em; }
+.fig-rep-node.is-start { color: var(--text-muted); }
+
+/* ── Fig. the estimate closing in ── */
+
+.fig-shot-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fig-shot-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 3rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fig-shot-n,
+.fig-shot-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-shot-val { text-align: right; color: var(--ch-accent); }
+
+.fig-shot-track {
+  position: relative;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+}
+
+.fig-shot-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--ch-accent) 22%, transparent);
+}
+
+.fig-shot-truth {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-primary);
+}
+
+.fig-shot-dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--ch-accent);
+  transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Fig. rebuilding a state from three averages ── */
+
+.fig-tom-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-tom-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+@media (min-width: 680px) {
+  .fig-tom-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+}
+
+.fig-tom-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fig-tom-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 2.75rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fig-tom-name {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-tom-name em {
+  display: block;
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.fig-tom-track {
+  position: relative;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-tom-zero {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.fig-tom-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--ch-accent);
+  transition: left 0.25s ease, width 0.25s ease;
+}
+
+.fig-tom-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ch-accent);
+  text-align: right;
+}
+
+.fig-tom-sphere {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fig-tom-est { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
+.fig-tom-est-tip { fill: var(--ch-accent); }
+.fig-tom-true { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.fig-tom-true-tip { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+
+/* ── Fig. a copier, defined into a contradiction ── */
+
+.fig-clone-input {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-clone-input b { color: var(--text-primary); }
+
+.fig-clone-row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-clone-row.is-wanted { border-color: var(--danger); }
+
+.fig-clone-row-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-clone-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.3rem 0.2rem;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+}
+
+.fig-clone-cell em {
+  font-style: normal;
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-clone-cell b {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.fig-clone-cell.is-off {
+  background: color-mix(in srgb, var(--ch-accent) 12%, transparent);
+}
+
+.fig-clone-cell.is-off b { color: var(--ch-accent); }
+.fig-clone-row.is-wanted .fig-clone-cell.is-off { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.fig-clone-row.is-wanted .fig-clone-cell.is-off b { color: var(--danger); }
+
+/* ── Fig. six states, three questions ── */
+
+.fig-tab-table td { white-space: normal; }
+.fig-tab-table td.is-key { font-weight: 500; }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 5 FIGURES — entanglement
+
+   Same arrangement as chapters 3 and 4: .fig5-* is furniture
+   shared by more than one figure here, .fig-<name>-* belongs
+   to one. Per-chapter prefixes rather than one global set, so
+   a tweak for chapter 5 cannot silently restyle chapter 4.
+
+   Two shared pieces are new and carry most of the chapter.
+   The four-amplitude strip (.fig5-amps) appears in five
+   figures and is the visual the reader learns to read; the
+   entanglement meter (.fig5-meter) appears in six and is the
+   one number the chapter keeps coming back to. Both are
+   defined once so they cannot disagree about the same state.
+═══════════════════════════════════════════════════════════ */
+
+.fig5-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ── Shared: the four amplitude strip ── */
+
+.fig5-amps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.fig5-amp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.fig5-amp-ket,
+.fig5-amp-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig5-amp-val { color: var(--ch-accent); }
+
+.fig5-amp-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 72px;
+  border-bottom: 1px solid var(--ch-hair);
+  background: linear-gradient(var(--surface-muted), var(--surface-muted)) no-repeat center / 60% 100%;
+}
+
+.fig5-amp-fill {
+  display: block;
+  width: 60%;
+  background: var(--ch-accent);
+  border-radius: 1px 1px 0 0;
+  transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A negative amplitude is a different thing from a small one, and the chapter
+   spends a part on why. It gets its own colour rather than a minus sign only. */
+.fig5-amp-fill.is-neg { background: var(--danger); }
+
+/* ── Shared: the entanglement meter ── */
+
+.fig5-meter {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 2.75rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fig5-meter-label,
+.fig5-meter-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig5-meter-val { text-align: right; color: var(--ch-accent); }
+
+.fig5-meter-track {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig5-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ch-accent);
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Shared: probability bars ── */
+
+.fig5-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fig5-bar-row {
+  display: grid;
+  grid-template-columns: 1.3rem minmax(0, 1fr) 2.75rem;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.fig5-bar-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.fig5-bar-track {
+  position: relative;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig5-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ch-accent);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig5-bar-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ── Shared: chips, buttons, sliders ── */
+
+.fig5-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.fig5-chips.is-stack { flex-direction: column; align-items: stretch; }
+
+.fig5-chip,
+.fig5-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig5-chip:hover,
+.fig5-btn:not(:disabled):hover,
+.fig5-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig5-btn.is-primary { border-color: var(--ch-accent); color: var(--ch-accent); }
+
+.fig5-btn:disabled,
+.fig5-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fig5-counter {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin-right: auto;
+}
+
+.fig5-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.4rem;
+}
+
+.fig5-slider > span,
+.fig5-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.35rem;
+}
+
+.fig5-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
+.fig5-slider b,
+.fig5-label b { color: var(--ch-accent); }
+
+/* ── Shared: circuit tracks ── */
+
+.fig5-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig5-node {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig5-node.is-start { color: var(--text-muted); }
+.fig5-node.is-done { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig5-node.is-extra { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig5-node.is-none { opacity: 0.5; }
+
+/* ── Shared: readouts, tables, notes, SVG axes ── */
+
+.fig5-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.fig5-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig5-readout dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig5-readout dd.is-key { color: var(--ch-accent); }
+
+.fig5-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig5-table th,
+.fig5-table td {
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig5-table thead th {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+}
+
+.fig5-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.fig5-table td.is-key { color: var(--ch-accent); }
+.fig5-table td.is-off { color: var(--danger); }
+.fig5-table tr.is-dead td,
+.fig5-table tr.is-dead th { color: var(--text-muted); opacity: 0.6; }
+.fig5-table tr.is-entangled th[scope='row'] { color: var(--ch-accent); }
+
+.fig5-ring { fill: none; stroke: var(--ch-hair); stroke-width: 1; }
+.fig5-axis { stroke: var(--border-strong); stroke-width: 1; }
+.fig5-axis.is-faint { stroke: var(--ch-hair); }
+
+.fig5-axis-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig5-note,
+.fig5-verdict {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig5-verdict.is-on { color: var(--ch-accent); }
+.fig5-verdict.is-warn { color: var(--danger); }
+.fig5-note b { color: var(--ch-accent); }
+
+/* ── Fig. four amplitudes, and whether they split ── */
+
+.fig-four-split {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-four-parts {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fig-four-parts b { color: var(--ch-accent); }
+.fig-four-parts.is-no { color: var(--danger); font-size: var(--text-2xs); }
+
+/* ── Fig. the product test ── */
+
+.fig-prod-dials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-prod-test {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--ch-accent);
+  border-radius: var(--ch-radius);
+}
+
+.fig-prod-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.fig-prod-sum b { color: var(--text-primary); font-weight: 500; }
+.fig-prod-sum b.is-result { color: var(--ch-accent); font-size: var(--text-read); }
+
+/* ── Fig. the same gate, twice ── */
+
+.fig-cn-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-cn-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-cn-lane.is-entangled { border-color: var(--ch-accent); }
+
+.fig-cn-state {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ch-accent);
+  margin: 0;
+}
+
+.fig-cn-truth { max-width: 26rem; }
+
+/* ── Fig. turn the dial and watch the arrows disappear ── */
+
+.fig-half-spheres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-half-sphere {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-half-sphere svg { width: 100%; max-width: 160px; }
+
+.fig-half-arrow { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
+.fig-half-tip { fill: var(--ch-accent); }
+.fig-half-tip.is-flat { fill: var(--danger); }
+
+.fig-half-len {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+  text-align: center;
+}
+
+.fig-half-len b { color: var(--ch-accent); }
+.fig-half-len.is-flat b { color: var(--danger); }
+
+.fig-half-len em {
+  display: block;
+  font-style: normal;
+  color: var(--danger);
+}
+
+.fig-half-state {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* ── Fig. measuring one half ── */
+
+.fig-pm-sides,
+.fig-sig-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-pm-side,
+.fig-sig-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-pm-side.is-measured { border-color: var(--danger); }
+.fig-pm-side.is-decided { border-color: var(--ch-accent); }
+.fig-sig-col.is-bob { border-color: var(--ch-accent); }
+
+/* ── Fig. the Bell game ── */
+
+.fig-game-rules {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-game-list {
+  list-style: decimal;
+  margin: 0;
+  padding-left: 1.4rem;
+  font-size: var(--text-2xs);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.fig-game-scale {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4rem;
+  gap: 0.6rem;
+  align-items: center;
+  padding-top: 1.4rem;
+}
+
+.fig-game-track {
+  position: relative;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-game-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-game-bound {
+  position: absolute;
+  top: 0;
+  bottom: 0.35rem;
+  width: 0;
+  border-left: 2px dashed var(--text-primary);
+}
+
+.fig-game-bound.is-quantum { border-left-color: var(--ch-accent); }
+
+/* The 75% caption is long and the two lines sit 10% apart, so it hangs to the
+   left of its own line and the short 85.4% hangs to the right. Both on the
+   same side overlapped, which read as one garbled string. */
+.fig-game-bound em {
+  position: absolute;
+  top: 0;
+  right: 0.35rem;
+  font-style: normal;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-game-bound.is-quantum em { right: auto; left: 0.35rem; }
+
+.fig-game-bound.is-quantum em { color: var(--ch-accent); }
+
+.fig-game-score {
+  font-family: var(--font-mono);
+  font-size: var(--text-read);
+  color: var(--ch-accent);
+  text-align: right;
+}
+
+/* ── Fig. superdense coding ── */
+
+.fig-sd-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-sd-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.fig-sd-step.is-done { color: var(--text-secondary); }
+.fig-sd-step.is-current { color: var(--ch-accent); }
+
+.fig-sd-num {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig-sd-step.is-current .fig-sd-num { border-color: var(--ch-accent); }
+
+.fig-sd-wires {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-sd-holder {
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-sd-holder.is-empty { opacity: 0.55; }
+.fig-sd-holder.is-full { border-color: var(--ch-accent); }
+
+.fig-sd-qubit {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  margin: 0 0 0.25rem;
+}
+
+.fig-sd-state {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-sd-state b { color: var(--ch-accent); font-size: var(--text-sm); }
+
+/* ── Fig. the closing table ── */
+
+.fig-tab5-table td { white-space: normal; }

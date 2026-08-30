@@ -1,29 +1,39 @@
-import { lazy, Suspense } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 // Aliased to a capitalized name: the project's no-unused-vars only tracks
 // capitalized identifiers as JSX components.
 import { motion as Motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
-import { TRACKS } from '../lib/lessons.js'
-import { lessonIcon } from '../lib/lessonIcons.js'
+import { CONCEPT_MAPS } from '../lib/conceptMap.js'
+import { getCompletedLessons, getProgressDB } from '../lib/progress.js'
+import { isLessonFree } from '../lib/access.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
+import ConceptMap from '../components/ConceptMap.jsx'
 import './Learn.css'
 
 /**
- * Learn — the lesson index, set as a syllabus.
+ * Learn — the curriculum, drawn as four concept maps.
  *
- * This page used to be four stock photographs in rounded cards above a
- * marketing footer, which is the layout of a course marketplace. The material
- * underneath is a curriculum, so it is now presented as one: a numbered table
- * of contents, each level carrying its scope, its prerequisite and its full
- * lesson list, so a reader can see the whole shape of the subject on one
- * screen and start anywhere in it. The register matches the overview page —
- * serif for reading, mono for anything measured or labelled.
+ * The page has been a marketplace of stock-photo cards and then a numbered
+ * syllabus. Both had the same flaw: a list encodes exactly one relationship
+ * between lessons, "this one comes after that one", which is the least
+ * interesting thing about the material. The reason to read Measurement after
+ * Superposition is not that it is item four; it is that superposition is the
+ * thing measurement destroys. Grover and Deutsch–Jozsa are worth reading near
+ * each other because they are the same oracle trick twice. None of that fits
+ * in an ordered list, and all of it fits in a map.
+ *
+ * So each level is now a radial figure — the level's core object at the
+ * centre, its lessons in orbit, the relationships drawn between them and
+ * spelled out on hover. The clockwise order from twelve o'clock is still the
+ * curriculum order, so nothing is lost by dropping the numbering to a small
+ * mark on each node.
+ *
+ * The map is also the *only* navigation now: the track rail that used to sit
+ * down the left of every learning page is gone. Two navigations for one
+ * hierarchy meant the map could never be more than a decorative restatement of
+ * the sidebar, and the sidebar always won because it was on every page.
  */
-
-// Three.js is a heavy dependency and the figure is illustrative rather than
-// load-bearing. Split it out so the syllabus paints first and the apparatus
-// arrives when it arrives.
-const HeroPhotonic3D = lazy(() => import('../components/HeroPhotonic3D'))
 
 const reveal = {
   initial: { opacity: 0, y: 18 },
@@ -32,218 +42,161 @@ const reveal = {
   transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
 }
 
-// Editorial matter per track. The lesson lists themselves come from
-// lib/lessons.js — the one source of truth — so this only carries what a
-// syllabus adds on top: what the level covers, and what it assumes.
+// Editorial matter that is about the *level* rather than about any lesson in
+// it. The scope and prerequisite lines live next to the map data in
+// lib/conceptMap.js, since they describe the same thing the map does; only the
+// level's number, name and call to action are here.
 const PARTS = {
-  beginner: {
-    part: '1',
-    name: 'Beginner',
-    cta: 'Begin Level 1',
-    scope: 'Build a strong foundation in quantum computing by learning qubits, quantum states, superposition, measurement, quantum gates, and entanglement. This level introduces the core concepts that form the basis of every quantum algorithm.',
-    prereq: 'Basic knowledge of complex numbers and matrix multiplication.',
-    outcomes: [
-      'Represent quantum states using Dirac notation.',
-      'Understand single-qubit gates and measurements.',
-      'Build and analyze simple quantum circuits.',
-      'Explain the principles of superposition and entanglement.',
-    ],
-  },
-  intermediate: {
-    part: '2',
-    name: 'Intermediate',
-    cta: 'Begin Level 2',
-    scope: 'Expand from individual qubits to multi-qubit systems and quantum algorithms. Explore quantum interference, the Quantum Fourier Transform, Phase Estimation, and understand why quantum error correction is essential for practical quantum computing.',
-    prereq: 'Completion of Level 1 or an equivalent understanding of Dirac notation and tensor products.',
-    outcomes: [
-      'Work with multi-qubit quantum systems.',
-      'Explain the operation of major quantum algorithms.',
-      'Analyze quantum interference.',
-      'Understand the fundamentals of quantum error correction.',
-    ],
-  },
-  advance: {
-    part: '3',
-    name: 'Advanced',
-    cta: 'Begin Level 3',
-    // Named to match the actual lesson list: Shor, Hamiltonian simulation,
-    // QAOA, quantum walks, surface codes. The variational lessons live in
-    // Level 2 (VQE) and Level 4 (VQA), so they are not claimed here.
-    scope: 'Study advanced quantum algorithms — Shor’s factoring, Hamiltonian simulation, QAOA for optimization, and quantum walks — then fault-tolerant computing through the surface code. Learn how quantum algorithms are designed, analyzed, and evaluated for real-world quantum hardware.',
-    prereq: 'Completion of Level 2 and familiarity with unitary operators and computational complexity.',
-    outcomes: [
-      'Analyze advanced quantum algorithms.',
-      'Estimate qubit requirements and circuit depth.',
-      'Evaluate computational complexity.',
-      'Understand modern approaches to fault-tolerant quantum computing.',
-    ],
-  },
-  research: {
-    part: '4',
-    name: 'Research',
-    cta: 'Begin Research',
-    scope: 'Explore the latest developments in quantum computing through research-oriented lessons, each paired with a simulator built for that topic. Investigate current challenges while experimenting with ideas inspired by real scientific research.',
-    prereq: 'Completion of Level 3 and a strong understanding of the mathematical foundations of quantum computing.',
-    outcomes: [
-      'Read and understand quantum computing research papers.',
-      'Explore active research areas.',
-      'Reproduce and analyze published techniques.',
-      'Develop and evaluate your own research ideas.',
-    ],
-  },
+  beginner:     { part: '1', name: 'Beginner',     cta: 'Begin Level 1' },
+  intermediate: { part: '2', name: 'Intermediate', cta: 'Begin Level 2' },
+  advance:      { part: '3', name: 'Advanced',     cta: 'Begin Level 3' },
+  research:     { part: '4', name: 'Research',     cta: 'Begin Research' },
 }
 
-function Part({ track, index }) {
+function Part({ map, index, completed, user }) {
+  const { track } = map
   const meta = PARTS[track.key]
-  const first = track.lessons[0]
   const TrackIcon = track.icon
+  const first = track.lessons[0]
+
+  // Count only what this visitor can actually open, and clamp both halves of
+  // the ratio to the same set — the old sidebar counted the whole track, which
+  // showed "5/5" beside two padlocked lessons.
+  const reachable = track.lessons.filter((l) => user || isLessonFree(l.id))
+  const done = reachable.filter((l) => completed.has(l.id)).length
 
   return (
-    <Motion.section className="syllabus-part" {...reveal} transition={{ ...reveal.transition, delay: index * 0.06 }}>
-      {/* Header bar: the level number and the count, both measured quantities */}
-      <header className="syllabus-part-head">
-        <span className="syllabus-part-icon" aria-hidden="true">
+    <Motion.section
+      className="atlas-part"
+      style={{ '--_part-color': track.color, '--_part-rgb': track.rgb }}
+      aria-label={`Level ${meta.part}, ${meta.name}`}
+      {...reveal}
+      transition={{ ...reveal.transition, delay: index * 0.05 }}
+    >
+      <header className="atlas-part-head">
+        <span className="atlas-part-icon" aria-hidden="true">
           <TrackIcon size={17} />
         </span>
-        <span className="syllabus-part-number">Level {meta.part}</span>
-        <h2 className="syllabus-part-title">
+        <span className="atlas-part-number">Level {meta.part}</span>
+        <h2 className="atlas-part-title">
           {meta.name}
-          <span className="syllabus-part-topic">{track.topic}</span>
+          <span className="atlas-part-topic">{track.topic}</span>
         </h2>
-        {/* "lessons" for every track: the research entries are lessons too
-            (theory + a simulator, no quiz). "Studio" means the Research
-            Workspace, which is a different feature and not linked from here. */}
-        <span className="syllabus-part-count">
-          {track.lessons.length} lessons
+        <span className="atlas-part-count">
+          {done > 0 ? `${done}/${reachable.length} read` : `${track.lessons.length} lessons`}
         </span>
       </header>
 
-      <div className="syllabus-part-body">
-        <div className="syllabus-part-prose">
-          <p className="syllabus-scope">{meta.scope}</p>
-
-          <dl className="syllabus-meta">
-            <div>
-              <dt>Prerequisites</dt>
-              <dd>{meta.prereq}</dd>
-            </div>
-            <div>
-              <dt>Learning outcomes</dt>
-              <dd>
-                By the end of this level, you will be able to:
-                <ul className="syllabus-outcomes">
-                  {meta.outcomes.map(o => <li key={o}>{o}</li>)}
-                </ul>
-              </dd>
-            </div>
-          </dl>
-
-          <Link to={`${track.linkPrefix}${first.id}${track.suffix || ''}`} className="syllabus-begin">
-            {meta.cta} <ArrowRight size={14} />
+      <div className="atlas-part-intro">
+        <p className="atlas-scope">{map.scope}</p>
+        <div className="atlas-part-aside">
+          <p className="atlas-prereq">
+            <span>Assumes</span>
+            {map.prereq}
+          </p>
+          <Link
+            to={`${track.linkPrefix}${first.id}${track.suffix || ''}`}
+            className="atlas-begin"
+          >
+            {meta.cta} <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
+      </div>
 
-        {/* The contents list. Numbered within the level, because position in a
-            sequence is the single most useful thing to know about a lesson —
-            then the lesson's own mark, so the column can be read by subject
-            as well as by order. */}
-        <ol className="syllabus-contents">
-          {track.lessons.map((lesson, i) => {
-            const LessonIcon = lessonIcon(lesson.id)
-            return (
-            <li key={lesson.id}>
-              <Link to={`${track.linkPrefix}${lesson.id}${track.suffix || ''}`} className="syllabus-entry">
-                <span className="syllabus-entry-num">
-                  {meta.part}.{String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="syllabus-entry-mark" aria-hidden="true">
-                  <LessonIcon size={14} />
-                </span>
-                <span className="syllabus-entry-label">{lesson.label}</span>
-                <span className="syllabus-entry-rule" aria-hidden="true" />
-              </Link>
-            </li>
-            )
-          })}
-        </ol>
+      {/* Wide figures scroll inside their own frame rather than forcing the
+          page sideways — a 1400-unit map does not fit a phone, and shrinking
+          it until it does makes every label unreadable. */}
+      <div className="atlas-map-frame">
+        <ConceptMap map={map} completed={completed} user={user} />
       </div>
     </Motion.section>
   )
 }
 
 export default function Learn() {
-  const total = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
+  const user = useSessionUser()
+  const userId = user?.id
+  const [completed, setCompleted] = useState(() => getCompletedLessons())
+  const total = CONCEPT_MAPS.reduce((n, m) => n + m.nodes.length, 0)
+
+  // Progress comes from the DB when signed in, otherwise from localStorage,
+  // which is the same external store the rest of the app reads.
+  useEffect(() => {
+    if (userId) {
+      getProgressDB().then(setCompleted)
+    } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCompleted(getCompletedLessons())
+    }
+  }, [userId])
 
   return (
-    <div className="learn-page">
+    <div className="atlas-page">
       {/* ── Masthead ── */}
-      <header className="learn-masthead">
-        <div className="learn-masthead-copy">
-          <p className="learn-eyebrow">Curriculum</p>
-          <h1 className="learn-title">
-            Learn Quantum Computing from the
-            <br />
-            Fundamentals to Research
-          </h1>
-          {/* "coding exercises" is deliberately not claimed here: no lesson has
-              a code section — code lives in the Compiler and the project
-              workspaces, both linked below. Assessments run to Level 3; the
-              research lessons carry open questions instead of a quiz. */}
-          <p className="learn-standfirst">
-            A structured curriculum with <strong>four levels and {total} lessons</strong>,
-            carefully designed to build your knowledge step by step. Every lesson
-            combines intuitive explanations, mathematical foundations, and
-            interactive simulations to help you truly understand quantum
-            computing—not just memorize it. Levels 1–3 close with an assessment;
-            Level 4 closes with the open research questions.
-          </p>
-
-          <div className="learn-masthead-actions">
-            <Link to="/lesson/qubits_states" className="learn-start">
-              Start Learning <ArrowRight size={15} />
-            </Link>
-            <Link to="/sandbox" className="learn-secondary">
-              Explore Sandbox
-            </Link>
+      <header className="atlas-masthead">
+        <div className="atlas-masthead-top">
+          <div>
+            <p className="atlas-eyebrow">Curriculum</p>
+            <h1 className="atlas-title">
+              Four maps, not four lists
+            </h1>
           </div>
+          <p className="atlas-standfirst">
+            {total} lessons across four levels, drawn as what they actually are:
+            a small number of ideas with a lot of edges between them. Each level
+            is one figure — its central object in the middle, its lessons in
+            orbit, and the relationships that make the order worth following.
+            Start anywhere you like; the map will show you what it leans on.
+          </p>
         </div>
 
-        <figure className="learn-figure">
-          <Suspense fallback={<div className="learn-figure-placeholder" />}>
-            <HeroPhotonic3D />
-          </Suspense>
-          {/* Caption verified against HeroPhotonic3D: the arms are balanced, the
-              phase shifter sits in arm A only, and the detector percentages on
-              screen are the cos²/sin² pair quoted here. */}
-          <figcaption>
-            <strong>Fig. 1</strong> — A photonic Mach–Zehnder interferometer. One
-            photon takes both arms at once; the phase shifter advances arm A by φ,
-            and the second beamsplitter turns that phase into detection
-            probabilities cos²(φ/2) and sin²(φ/2). Colour tracks the phase.
-          </figcaption>
-        </figure>
+        {/* The key. A figure that encodes two different things in position has
+            to say so once, in words, or the encoding is a private joke. */}
+        <dl className="atlas-key" aria-label="How to read these maps">
+          <div>
+            <dt>Centre</dt>
+            <dd>The one object the level is about.</dd>
+          </div>
+          <div>
+            <dt>Inner ring</dt>
+            <dd>Lessons directly about it, drawn spoked to the centre.</dd>
+          </div>
+          <div>
+            <dt>Outer ring</dt>
+            <dd>Lessons about what that object makes possible.</dd>
+          </div>
+          <div>
+            <dt>Lines</dt>
+            <dd>A relationship. Point at a topic to read what each one says.</dd>
+          </div>
+          <div>
+            <dt>Clockwise</dt>
+            <dd>From the top, the order the lessons were written in.</dd>
+          </div>
+        </dl>
       </header>
 
-      {/* ── The syllabus ── */}
-      <div className="learn-parts">
-        {TRACKS.map((track, i) => (
-          <Part key={track.key} track={track} index={i} />
+      {/* ── The maps ── */}
+      <div className="atlas-parts">
+        {CONCEPT_MAPS.map((map, i) => (
+          <Part key={map.track.key} map={map} index={i} completed={completed} user={user} />
         ))}
       </div>
 
-      {/* ── Colophon: where to go once the reading runs out ── */}
-      <Motion.section className="learn-colophon" {...reveal}>
-        <h2>Beyond the Curriculum</h2>
-        <p>
-          Learning extends beyond the lessons. Use our interactive tools to
-          design quantum circuits, execute code, and build real-world
-          projects.
-        </p>
-        <p className="learn-colophon-label">Explore more</p>
-        <nav className="learn-colophon-links">
-          <Link to="/sandbox">Quantum Sandbox</Link>
-          <Link to="/compiler">Quantum Compiler</Link>
-          <Link to="/projects">Project Hub</Link>
+      {/* ── Colophon ── */}
+      <Motion.section className="atlas-colophon" {...reveal}>
+        <div>
+          <h2>Once the reading runs out</h2>
+          <p>
+            The maps cover what there is to read. The practicals reproduce a
+            published result apiece, and the workbench — sandbox, notebook,
+            compiler — is where you check any of this against a circuit that
+            actually runs.
+          </p>
+        </div>
+        <nav className="atlas-colophon-links" aria-label="Elsewhere">
+          <Link to="/projects">Practicals</Link>
+          <Link to="/tools">Tools</Link>
         </nav>
       </Motion.section>
     </div>
