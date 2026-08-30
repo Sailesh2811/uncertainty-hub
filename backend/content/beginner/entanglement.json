@@ -2,188 +2,6 @@
   "id": "entanglement",
   "title": "Quantum Entanglement",
   "level": "beginner",
-  "image": "/entanglement-hero.svg",
-  "theory": {
-    "introduction": "Quantum entanglement happens when multiple qubits share one joint state that cannot be split into separate states for each qubit. Even if the qubits are far apart, the correct description belongs to the pair as a whole.",
-
-    "start_from_zero": "Classically, if you know everything about two objects individually, you know everything about the pair. Entanglement breaks this rule: you can have complete knowledge of the joint two-qubit system while each individual qubit has no definite state of its own.",
-
-    "why_it_matters": "Entanglement is the central resource that gives quantum computers their power. It enables quantum teleportation, superdense coding, quantum key distribution, and the correlations exploited by algorithms like Shor's and Grover's. Without entanglement, a quantum computer could be efficiently simulated by a classical one.",
-
-    "core_idea": "Two qubits are entangled when their combined state cannot be factored into a product of two separate single-qubit states. Measuring one gives an outcome that is correlated with what you will find when you measure the other.",
-
-    "key_points": [
-      "Entangled qubits form a single combined (non-separable) state",
-      "The state of one qubit cannot be described without the other",
-      "Measurement outcomes are correlated in ways that cannot be explained by ordinary shared randomness",
-      "Entanglement is stronger than any classical correlation",
-      "It is the key resource in teleportation, cryptography, and computing"
-    ],
-
-    "step_by_step_understanding": [
-      "Step 1: Start with two qubits in the state |00⟩",
-      "Step 2: Apply a Hadamard gate to the first qubit, creating superposition",
-      "Step 3: Apply a CNOT with qubit 0 as control and qubit 1 as target",
-      "Step 4: The qubits are now entangled in the Bell state (|00⟩ + |11⟩)/√2",
-      "Step 5: Measuring either qubit gives a random result, but the two results always match for this Bell state"
-    ],
-
-    "math": {
-      "bell_state": "|Φ+⟩ = (|00⟩ + |11⟩) / √2",
-      "general_two_qubit": "|ψ⟩ = α|00⟩ + β|01⟩ + γ|10⟩ + δ|11⟩",
-      "separable_state": "|ψ⟩ = (a|0⟩ + b|1⟩) ⊗ (c|0⟩ + d|1⟩)",
-      "explanation": "A two-qubit state is entangled precisely when it cannot be written as a tensor product of two single-qubit states. The four Bell states are the maximally entangled cases — the strongest correlations quantum mechanics allows."
-    },
-
-    "intuition": {
-      "shared_state": "The useful picture is not two separate objects sending messages. It is one shared quantum state that produces linked results when both parts are measured.",
-      "gloves": "Unlike a pair of gloves (where finding a left glove merely reveals pre-existing facts), entangled qubits genuinely have no individual outcome until one is measured.",
-      "whole_over_parts": "The information lives in the relationship between the qubits, not in either qubit alone."
-    },
-    "sections": [
-      {
-        "title": "What Makes Entanglement Special",
-        "content": [
-          "In classical systems, objects can be correlated but still described separately",
-          "In quantum systems, entangled qubits cannot be separated into individual states",
-          "The full system must be described together",
-          "This is called a non-separable state"
-        ]
-      },
-      {
-        "title": "Mathematical Structure",
-        "content": [
-          "A general 2-qubit state is |ψ⟩ = α|00⟩ + β|01⟩ + γ|10⟩ + δ|11⟩",
-          "If it cannot be written as a product of two single-qubit states, it is entangled"
-        ],
-        "examples": [
-          "(|00⟩ + |11⟩)/√2 → entangled",
-          "(|0⟩ + |1⟩) ⊗ (|0⟩ + |1⟩) → not entangled"
-        ]
-      },
-      {
-        "title": "Bell States",
-        "content": [
-          "Bell states are the simplest examples of maximally entangled states",
-          "They represent the strongest possible quantum correlations between two qubits"
-        ],
-        "examples": [
-          "|Φ+⟩ = (|00⟩ + |11⟩)/√2",
-          "|Φ−⟩ = (|00⟩ − |11⟩)/√2",
-          "|Ψ+⟩ = (|01⟩ + |10⟩)/√2",
-          "|Ψ−⟩ = (|01⟩ − |10⟩)/√2"
-        ]
-      },
-      {
-        "title": "How Entanglement Is Created",
-        "content": [
-          "Start with two qubits in |00⟩",
-          "Apply H to the first qubit to create superposition",
-          "Apply CNOT to link both qubits",
-          "The result is an entangled Bell state"
-        ]
-      },
-      {
-        "title": "Measurement Behavior",
-        "content": [
-          "Measuring one qubit gives a random result, but the other qubit will match it in the |Φ+⟩ Bell state",
-          "If the first qubit is 0, the second is also 0 in |Φ+⟩",
-          "If the first qubit is 1, the second is also 1 in |Φ+⟩",
-          "Before measurement, neither qubit has a definite classical value"
-        ]
-      },
-      {
-        "title": "Not Faster-Than-Light Communication",
-        "content": [
-          "Entanglement does not let us send information faster than light",
-          "Measurement outcomes are still random",
-          "The correlation becomes useful only after comparing results",
-          "This preserves causality"
-        ]
-      },
-      {
-        "title": "Bloch Sphere Limitation",
-        "content": [
-          "Single qubits can be visualized on the Bloch sphere",
-          "Entangled states cannot be represented by separate individual Bloch spheres",
-          "They live in a higher-dimensional joint state space"
-        ]
-      }
-    ]
-  },
-  "examples": [
-    {
-      "title": "Create Bell State (Φ+)",
-      "description": "Apply H and CNOT to create entanglement.",
-      "circuit": [
-        {
-          "gate": "H",
-          "target": 0
-        },
-        {
-          "gate": "CNOT",
-          "control": 0,
-          "target": 1
-        }
-      ],
-      "result": "(|00⟩ + |11⟩)/√2"
-    },
-    {
-      "title": "Measure Entangled Qubits",
-      "description": "Measure both qubits after entanglement.",
-      "circuit": [
-        {
-          "gate": "H",
-          "target": 0
-        },
-        {
-          "gate": "CNOT",
-          "control": 0,
-          "target": 1
-        },
-        {
-          "gate": "MEASURE",
-          "target": 0
-        },
-        {
-          "gate": "MEASURE",
-          "target": 1
-        }
-      ],
-      "result": "00 or 11, never 01 or 10"
-    },
-    {
-      "title": "Correlation Check",
-      "description": "Verify that both qubits always match.",
-      "note": "Even though each outcome is random, the pair is perfectly correlated."
-    }
-  ],
-  "common_mistakes": [
-    {
-      "mistake": "Entanglement allows faster-than-light communication.",
-      "correction": "Each local outcome is uniformly random, so the receiving party sees nothing but noise. The correlation only appears once the two results are compared over an ordinary classical channel, which travels no faster than light."
-    },
-    {
-      "mistake": "Each entangled qubit secretly had a definite value all along.",
-      "correction": "This is the hidden-variable picture, and Bell's theorem rules it out. Entangled qubits violate limits that any pre-assigned-values model must obey, and experiments have confirmed the violation repeatedly."
-    },
-    {
-      "mistake": "Entanglement is just ordinary correlation, like two matching socks.",
-      "correction": "Classical correlation can be reproduced by agreeing on values in advance. Entangled correlations are stronger than anything such an agreement can produce, and they persist across every choice of measurement basis."
-    },
-    {
-      "mistake": "Entangled qubits can be drawn as two separate Bloch spheres.",
-      "correction": "Neither qubit has a pure state of its own. Each one on its own is maximally mixed and sits at the centre of its sphere — all the information lives in the joint state, not in either part."
-    },
-    {
-      "mistake": "Measuring one qubit leaves the other untouched.",
-      "correction": "The measurement collapses the entire joint state. In |Φ+⟩, observing the first qubit as 0 leaves the second in |0⟩ with certainty, even though it was not measured."
-    },
-    {
-      "mistake": "Any circuit with two qubits produces entanglement.",
-      "correction": "Single-qubit gates can never entangle. You need a genuine two-qubit gate such as CNOT, and it must act on a control qubit that is already in superposition — CNOT on |00⟩ alone leaves the state separable."
-    }
-  ],
   "simulation": {
     "initial_state": "|00⟩",
     "operations": [
@@ -199,7 +17,6 @@
     ],
     "expected_result": "(|00⟩ + |11⟩)/√2"
   },
-
   "guided_experiments": [
     {
       "id": "ent_exp_1",
@@ -257,7 +74,6 @@
       ]
     }
   ],
-
   "quiz": [
     {
       "question": "What is entanglement?",
@@ -290,7 +106,7 @@
         "Random unrelated values"
       ],
       "answer": "00 or 11",
-      "explanation": "In |Φ+⟩ the qubits are perfectly correlated, so you only ever see 00 or 11 — never 01 or 10."
+      "explanation": "In |Φ+⟩ the qubits are perfectly correlated, so you only ever see 00 or 11, never 01 or 10."
     },
     {
       "question": "Why can entanglement not be used to send information faster than light?",
@@ -301,7 +117,7 @@
         "The qubits must stay physically connected"
       ],
       "answer": "Each local outcome is random, so the receiver sees only noise until results are compared classically",
-      "explanation": "Measuring your half of a Bell pair gives a uniformly random bit no matter what the other party does. The correlation is real, but extracting it requires comparing both records over an ordinary channel — which respects the speed of light."
+      "explanation": "Measuring your half of a Bell pair gives a uniformly random bit no matter what the other party does. The correlation is real, but extracting it requires comparing both records over an ordinary channel, which respects the speed of light."
     },
     {
       "question": "Which circuit on |00⟩ leaves the two qubits NOT entangled?",
@@ -312,7 +128,8 @@
         "H on qubit 0, then CNOT(0 → 1), then X on qubit 1"
       ],
       "answer": "CNOT(0 → 1) on its own",
-      "explanation": "CNOT on |00⟩ leaves |00⟩, which factors as |0⟩ ⊗ |0⟩ — separable. The control must already be in superposition for CNOT to entangle. The other three all produce Bell states (|Φ+⟩, |Φ−⟩ and |Ψ+⟩ respectively)."
+      "explanation": "CNOT on |00⟩ leaves |00⟩, which factors as |0⟩ ⊗ |0⟩ and is therefore separable. The control must already be in superposition for CNOT to entangle. The other three all produce Bell states (|Φ+⟩, |Φ−⟩ and |Ψ+⟩ respectively)."
     }
-  ]
+  ],
+  "chapter": "Rendered by src/components/chapters/Entanglement.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
 }

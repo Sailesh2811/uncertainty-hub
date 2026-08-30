@@ -1,15 +1,21 @@
 // Notes that belong to a lesson or a project.
 //
 // The notebook worked well and sat entirely beside the rest of the product:
-// nothing in a lesson linked to it, nothing in a note pointed back. Taking
-// notes on a lesson meant opening a second surface and rebuilding the context
+// nothing in a project linked to it, nothing in a note pointed back. Taking
+// notes on a project meant opening a second surface and rebuilding the context
 // by hand every time. An attachment is the join that closes that.
+//
+// Lessons no longer offer to start a note — the panel that did it was removed
+// from the lesson page, and with it `lessonNoteSeed`. The *read* path for
+// lessons stays, and must: notes attached to a lesson before that change still
+// exist in people's notebooks, and resolveAttachment is what keeps their chip
+// titled and linked instead of showing a bare id.
 //
 // The stored shape is `{ kind, id, label }` (migration 010). `label` is
 // denormalized deliberately — see resolveAttachment below for what that buys
 // and what it costs.
 
-import { LESSON_TITLES, findLessonContext } from '../lessons.js'
+import { LESSON_TITLES } from '../lessons.js'
 import { listNotes, textBlock, codeBlock } from './notebookStore.js'
 
 export const ATTACHMENT_KINDS = ['lesson', 'project']
@@ -67,44 +73,6 @@ export function attachmentTargets(notes) {
     else byKey.set(key, { key, ...resolveAttachment(a), count: 1 })
   }
   return [...byKey.values()].sort((x, y) => x.label.localeCompare(y.label))
-}
-
-/**
- * Seed content for a note started from a lesson.
- *
- * The point of starting a note *here* rather than in the notebook is that the
- * context comes with it: what the lesson was, which track it sits in, and a
- * link back. Without those the note is just a blank page that happens to carry
- * a chip, and the user still has to write the header themselves.
- *
- * The prompts are the study template's, shortened. They exist because a page
- * that opens completely blank is the one people close again.
- */
-export function lessonNoteSeed(lessonId) {
-  const title = LESSON_TITLES[lessonId] || lessonId
-  const context = findLessonContext(lessonId)
-  const trackLine = context ? `${context.track.label} · lesson ${context.index + 1}` : ''
-
-  return {
-    title: `Notes — ${title}`,
-    attachedTo: { kind: 'lesson', id: lessonId, label: title },
-    content: [
-      textBlock(
-        [
-          `# Notes — ${title}`,
-          '',
-          trackLine ? `_${trackLine}_ · [Open the lesson](/lesson/${lessonId})` : `[Open the lesson](/lesson/${lessonId})`,
-          '',
-          '## What I understood',
-          '',
-          '## What I want to check',
-          '',
-          '## Worked example',
-          '',
-        ].join('\n'),
-      ),
-    ],
-  }
 }
 
 /**

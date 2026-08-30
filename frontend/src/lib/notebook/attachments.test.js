@@ -28,7 +28,6 @@ const {
   resolveAttachment,
   notesAttachedTo,
   attachmentTargets,
-  lessonNoteSeed,
   projectNoteSeed,
 } = await import('./attachments.js')
 
@@ -157,28 +156,6 @@ describe('attachmentTargets', () => {
 })
 
 describe('seeds', () => {
-  it('gives a lesson note its title, a link back, and prompts', () => {
-    // The reason to start a note here rather than in the notebook is that the
-    // context comes with it. Without these it's a blank page with a chip.
-    const seed = lessonNoteSeed(REAL_LESSON)
-
-    expect(seed.attachedTo).toEqual({
-      kind: 'lesson',
-      id: REAL_LESSON,
-      label: LESSON_TITLES[REAL_LESSON],
-    })
-    const markdown = seed.content[0].markdown
-    expect(markdown).toContain(LESSON_TITLES[REAL_LESSON])
-    expect(markdown).toContain(`/lesson/${REAL_LESSON}`)
-    expect(markdown).toContain('## What I understood')
-  })
-
-  it('still produces something usable for an unknown lesson id', () => {
-    const seed = lessonNoteSeed('not_a_lesson')
-    expect(seed.content[0].markdown).toContain('not_a_lesson')
-    expect(seed.attachedTo.id).toBe('not_a_lesson')
-  })
-
   it('puts a project’s starter code in a runnable block, not a fenced snippet', () => {
     // A snippet would have to be copied into the Compiler to do anything. This
     // is the moment the notebook and the workspace stop being separate features.

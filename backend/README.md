@@ -12,11 +12,53 @@ pytest -q                          # tests (some skip off POSIX — see below)
 `SUPABASE_URL` and `SUPABASE_KEY` must be set in `backend/.env` or the app
 raises at import.
 
+## Routes
+
+All are mounted under `/api`. **No route takes a user identity from the
+client**: every authenticated route resolves the caller through
+`get_authenticated_user(request)` and reads the uid off the token, which is why
+the frontend helpers take no user argument.
+
+| Method | Path | Auth | Module |
+| --- | --- | :---: | --- |
+| `GET` | `/lessons/` | — | `routes/lessons.py` |
+| `GET` | `/lessons/{id}` | — | `routes/lessons.py` |
+| `GET` | `/simulate/{topic}` | — | `routes/simulate.py` |
+| `POST` | `/simulate/custom` | — | `routes/simulate.py` |
+| `POST` | `/execute` | ✓ | `routes/execute.py` |
+| `GET` | `/progress` | ✓ | `routes/progress.py` |
+| `POST` | `/progress/explored` | ✓ | `routes/progress.py` |
+| `POST` | `/quiz/submit` | ✓ | `routes/progress.py` |
+| `GET` | `/quiz` | ✓ | `routes/progress.py` |
+| `POST` `GET` `PUT` `DELETE` | `/code…` | ✓ | `routes/saved_code.py` |
+| `POST` `GET` `DELETE` | `/circuits…` | ✓ | `routes/saved_circuits.py` |
+| `POST` | `/activity/ping` | ✓ | `routes/activity.py` |
+| `GET` | `/activity` | ✓ | `routes/activity.py` |
+
+Two of these carry rules that are not obvious from their names:
+
+- `/progress/explored` **refuses any lesson that is not research-level.** It is
+  the completion path for the one track with no quiz. Without the check a
+  client could POST every id in the roster and finish the course without
+  answering a question.
+- `/quiz/submit` records the score *and* writes the completion in the same
+  request when it passes (70%). There is deliberately no client-facing "mark
+  this lesson complete" endpoint.
+
+The notebook does not appear here. It is local-first in the browser and syncs
+straight to Supabase under RLS, so none of its traffic passes through this API.
+
 ## Database migrations
 
 `supabase/migrations/*.sql` are applied by hand in the Supabase SQL editor
 (Dashboard → SQL Editor → New query), in numeric order. There is no migration
 runner; the files are the record of what was applied.
+
+Everything from `007` on is purely additive and order-independent between
+files. Note that **two files share the number `011`** — `011_notebook_shares.sql`
+and `011_saved_circuits.sql`. They touch different tables and neither depends
+on the other, so either order works; the numbering just is not a total order at
+that point. `004` through `006` are the ones where order is load-bearing.
 
 `004` and `005` re-key `lesson_progress`, `quiz_scores` and `saved_code` from
 `user_email` to `auth.users.id`, and **the order matters**:

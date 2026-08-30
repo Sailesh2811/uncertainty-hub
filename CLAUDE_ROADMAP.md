@@ -1,5 +1,17 @@
 # CLAUDE_ROADMAP.md
 
+> **Status: not the shipped design.** This is the v1 spec for a "Roadmaps"
+> feature: DAG-modelled concept paths with per-user progress, backed by its own
+> tables and a `/api/roadmaps` router. It was prototyped and then dropped; the
+> only trace left in the tree is a stale `routes/__pycache__/roadmaps.*.pyc`
+> with no `.py` beside it.
+>
+> What shipped instead is the **concept maps** on `/learn`
+> (`frontend/src/lib/conceptMap.js`): one radial map per track, relationships
+> drawn as labelled edges, no new tables and no second progress model. Kept as
+> a record of the design that was considered. Do not build from it without
+> re-deciding the question.
+
 > Build spec for the **Roadmaps** feature in Quantum Codebook.
 > Stack: FastAPI (Python) backend + React frontend + Postgres. Real user accounts.
 > Status: **v1 spec, first iteration.** Meant to be refined.

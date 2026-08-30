@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef, startTransition } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import Sidebar from './Sidebar'
+import ToolsSidebar from './ToolsSidebar'
 import Header from './Header'
 import { TABS } from '../lib/nav.js'
 import { pingActivity } from '../lib/activity.js'
@@ -45,18 +45,22 @@ export default function Layout() {
     if (userId) pingActivity()
   }, [userId])
 
-  // The lesson sidebar belongs to the learning surfaces only. Note that '/' is
-  // the overview, not the lesson index — the index is at '/learn'. The single
-  // note editor keeps the sidebar too, so it stays consistent with the rest of
-  // the app instead of dropping the user onto a bare full-screen page.
-  const isLearningPage =
-    location.pathname === '/learn' ||
-    location.pathname.startsWith('/lesson/') ||
+  // The learning surfaces have no rail at all any more. The track sidebar that
+  // used to run down every lesson page was a second, permanent copy of the
+  // curriculum hierarchy — which meant the concept maps on /learn could only
+  // ever be a decorative restatement of it, and the rail won every time
+  // because it was on every page. The maps are the navigation now; a lesson
+  // keeps its prev/next pager and a link back to the map it came from.
+  //
+  // The workbench keeps a rail, because it is not a hierarchy: three tools
+  // with no order between them are exactly what a short list is for.
+  const isToolsPage =
+    location.pathname === '/tools' ||
     location.pathname.startsWith('/compiler') ||
     location.pathname.startsWith('/sandbox') ||
     location.pathname.startsWith('/notebook')
 
-  const showSidebar = isLearningPage
+  const showSidebar = isToolsPage
 
   // The landing page opens on a bare first screen: the top bar is floated out
   // of the grid and hidden until the reader scrolls. Every other route keeps
@@ -141,10 +145,10 @@ export default function Layout() {
           isVisible={topbarVisible}
         />
 
-        {/* Desktop sidebar — learning pages, but not the full-screen note editor */}
+        {/* Desktop rail — the workbench only */}
         {!isMobile && showSidebar && (
           <aside className="app-shell-sidebar">
-            <Sidebar
+            <ToolsSidebar
               isCollapsed={false}
               onNavigate={() => {}}
               onRequireAuth={() => navigate('/login')}
@@ -152,8 +156,10 @@ export default function Layout() {
           </aside>
         )}
 
-        {/* Mobile sidebar — overlay, only on learning pages */}
-        {isMobile && sidebarOpen && isLearningPage && (
+        {/* Mobile menu — the top-level tabs always, plus the workbench rail on
+            the surfaces that have one. Gated on showSidebar this would be a
+            hamburger that does nothing on every page but the tools. */}
+        {isMobile && sidebarOpen && (
           <>
             <div className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
             <aside className="mobile-sidebar">
@@ -169,10 +175,9 @@ export default function Layout() {
                 ))}
               </nav>
 
-              {isLearningPage && (
-                <Sidebar
+              {showSidebar && (
+                <ToolsSidebar
                   isCollapsed={false}
-                  onToggleCollapse={() => {}}
                   onNavigate={() => setSidebarOpen(false)}
                   onRequireAuth={() => { setSidebarOpen(false); navigate('/login') }}
                 />

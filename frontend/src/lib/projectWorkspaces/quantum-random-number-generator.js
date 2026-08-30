@@ -17,6 +17,9 @@ export default {
       'Measure it many times and check the results are about 50/50. That gives one fair random bit each shot.',
       'Use n qubits to make a random whole number from 0 to 2^{n}-1.',
       'Check the randomness: the counts should be roughly even across all 2^{n} results.',
+      'Fix a biased device with a randomness extractor instead of pretending the hardware is perfect.',
+      'Turn certified bits into a number in a range without reintroducing bias.',
+      'Understand why passing every statistical test still does not prove a generator is random.',
     ],
     steps: [
       {
@@ -35,9 +38,24 @@ export default {
           'Real randomness means every result is equally likely over many shots. Plot the results. With enough shots, every value should land near \\text{shots}/2^{n}. Big gaps or spikes would mean the generator is biased. Here it stays flat because the simulator is perfect.',
       },
       {
+        title: 'No real device is this clean',
+        body:
+          'A real QRNG is never a perfect coin. Two faults dominate. The rotation may be miscalibrated, so the gate is really RY(\\theta) for some \\theta \\neq \\pi/2 and P(1) = \\sin^{2}(\\theta/2) instead of \\tfrac{1}{2} — that one you fix by recalibrating. The detector may also be asymmetric: a true 1 sometimes reads as 0, because the photon was missed or the qubit relaxed during readout. That one happens after the quantum state is gone, so no amount of recalibration touches it. Dial both in the lab and watch the certification fail.',
+      },
+      {
+        title: 'Extract, do not wish',
+        body:
+          'Because you cannot fix the detector, you post-process. Von Neumann\'s trick is the cleanest idea in the field: read the raw bits in pairs, emit 0 for 01 and 1 for 10, and throw away 00 and 11. For a source with any fixed bias p, the pairs 01 and 10 are equally likely, so the output is provably unbiased no matter how bad p is. You pay for it in throughput — at most 25% of the input survives, and far less as the bias grows. Toeplitz hashing is what real hardware ships: it emits only as many bits as the measured min-entropy can justify, minus a security margin. Every deployed QRNG has a stage like this.',
+      },
+      {
+        title: 'Why tests cannot certify randomness',
+        body:
+          'Run the lab with the source set to Seeded PRNG or Vendor tape. Both earn GOLD: perfectly balanced, flat histogram, every p-value clean. Then reveal the attacker\'s prediction and watch it match all eight numbers before you press run. This is the fact that motivates the whole field — a statistical test measures what a stream looks like, never whether somebody else already has a copy. The only way out is device-independent certification, where a Bell inequality violation guarantees the numbers cannot have been written down in advance. That is the Bell / CHSH project.',
+      },
+      {
         title: 'Make it your own',
         body:
-          'Turn it into a quantum_randint(low, high) helper, or build a random hex string for a key. The reference paper (Herrero-Collantes and Garcia-Escartin, arXiv:1604.03304) shows how real hardware does the same thing.',
+          'Turn it into a quantum_randint(low, high) helper — carefully, because \\text{value} \\bmod 6 on three bits is biased and rejection sampling is not — or build a random hex string for a key. The reference paper (Herrero-Collantes and Garcia-Escartin, arXiv:1604.03304) shows how real hardware does all of this.',
       },
     ],
     // Guided code track: each checkpoint must pass before the next unlocks.
@@ -220,11 +238,174 @@ plot_histogram(counts, title="Quantum Random Number Distribution")
           return { pass: true, message: 'Project done. You built a working quantum random number generator.' }
         },
       },
+      {
+        title: 'Debias a broken device',
+        goal: 'The detector is biased and you cannot fix it. Implement Von Neumann debiasing so the output is fair anyway.',
+        hint: 'Walk the raw bits two at a time. Skip a pair when both bits match; otherwise append the first bit of the pair.',
+        code: `# Step 5: rescue a biased source with an extractor
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+import math
+
+# A miscalibrated device: RY(theta) instead of a perfect H, so P(1) = 0.35.
+THETA = 2 * math.asin(math.sqrt(0.35))
+SHOTS = 20000
+
+qc = QuantumCircuit(1, 1)
+qc.ry(THETA, 0)
+qc.measure(0, 0)
+
+memory = AerSimulator().run(qc, shots=SHOTS, memory=True).result().get_memory()
+raw = [int(b) for b in memory]
+print(f"Raw      P(1) = {sum(raw)/len(raw):.4f}  <- biased")
+
+def von_neumann(bits):
+    """01 -> 0, 10 -> 1; discard 00 and 11."""
+    out = []
+    for i in range(0, len(bits) - 1, 2):
+        pass  # TODO: keep this pair only if the two bits differ, and emit the first one
+    return out
+
+clean = von_neumann(raw)
+if clean:
+    print(f"Extracted P(1) = {sum(clean)/len(clean):.4f}  <- fair")
+    print(f"Throughput: {len(clean)}/{len(raw)} = {len(clean)/len(raw)*100:.1f}%")
+else:
+    print("Extractor returned nothing yet.")
+`,
+        solution: `# Step 5: rescue a biased source with an extractor
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+import math
+
+# A miscalibrated device: RY(theta) instead of a perfect H, so P(1) = 0.35.
+THETA = 2 * math.asin(math.sqrt(0.35))
+SHOTS = 20000
+
+qc = QuantumCircuit(1, 1)
+qc.ry(THETA, 0)
+qc.measure(0, 0)
+
+memory = AerSimulator().run(qc, shots=SHOTS, memory=True).result().get_memory()
+raw = [int(b) for b in memory]
+print(f"Raw      P(1) = {sum(raw)/len(raw):.4f}  <- biased")
+
+def von_neumann(bits):
+    """01 -> 0, 10 -> 1; discard 00 and 11."""
+    out = []
+    for i in range(0, len(bits) - 1, 2):
+        if bits[i] != bits[i + 1]:
+            out.append(bits[i])
+    return out
+
+clean = von_neumann(raw)
+if clean:
+    print(f"Extracted P(1) = {sum(clean)/len(clean):.4f}  <- fair")
+    print(f"Throughput: {len(clean)}/{len(raw)} = {len(clean)/len(raw)*100:.1f}%")
+else:
+    print("Extractor returned nothing yet.")
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (/pass\s*#\s*TODO/.test(code)) return { pass: false, message: 'The extractor is still a stub — fill in the loop body.' }
+          const m = stdout.match(/Extracted\s+P\(1\)\s*=\s*([\d.]+)/)
+          if (!m) return { pass: false, message: 'No extracted bits yet. Make von_neumann return the kept bits.' }
+          const p1 = parseFloat(m[1])
+          if (p1 < 0.47 || p1 > 0.53) {
+            return { pass: false, message: `Extracted P(1) = ${p1.toFixed(3)}, still not fair. Emit one bit per *unequal* pair only.` }
+          }
+          const t = stdout.match(/Throughput:.*?=\s*([\d.]+)%/)
+          if (t && parseFloat(t[1]) > 30) {
+            return { pass: false, message: 'Throughput above 30% means you kept pairs you should have discarded.' }
+          }
+          return { pass: true, message: `A 35/65 device now emits perfectly fair bits — at ${t ? t[1] : '~23'}% of the rate. That trade is what every real QRNG makes.` }
+        },
+      },
+      {
+        title: 'A fair number in a range',
+        goal: 'Write quantum_randint(1, 6). The obvious modulo version is biased — use rejection sampling so it is not.',
+        hint: 'Three bits give 0..7. Discard any draw of 6 or 7 and take another, then add 1.',
+        code: `# Step 6: a fair die from quantum bits
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from collections import Counter
+
+SIDES = 6
+WIDTH = 3            # 3 bits cover 0..7
+ROLLS = 12000
+
+qc = QuantumCircuit(WIDTH, WIDTH)
+qc.h(range(WIDTH))
+qc.measure(range(WIDTH), range(WIDTH))
+
+memory = AerSimulator().run(qc, shots=ROLLS, memory=True).result().get_memory()
+draws = [int(b, 2) for b in memory]
+
+naive = [(v % SIDES) + 1 for v in draws]
+print("Naive  v % 6:", dict(sorted(Counter(naive).items())))
+
+# TODO: build 'fair' by discarding any draw that is 6 or 7, then (v % SIDES) + 1
+fair = []
+
+if fair:
+    counts = Counter(fair)
+    print("Fair rejection:", dict(sorted(counts.items())))
+    spread = max(counts.values()) / min(counts.values())
+    print(f"Worst face ratio: {spread:.3f}  (1.000 is perfect)")
+    print(f"Discarded {len(draws) - len(fair)} of {len(draws)} draws")
+`,
+        solution: `# Step 6: a fair die from quantum bits
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from collections import Counter
+
+SIDES = 6
+WIDTH = 3            # 3 bits cover 0..7
+ROLLS = 12000
+
+qc = QuantumCircuit(WIDTH, WIDTH)
+qc.h(range(WIDTH))
+qc.measure(range(WIDTH), range(WIDTH))
+
+memory = AerSimulator().run(qc, shots=ROLLS, memory=True).result().get_memory()
+draws = [int(b, 2) for b in memory]
+
+naive = [(v % SIDES) + 1 for v in draws]
+print("Naive  v % 6:", dict(sorted(Counter(naive).items())))
+
+# Anything at or above the last whole multiple of SIDES is thrown away.
+limit = (2 ** WIDTH) // SIDES * SIDES     # = 6
+fair = [(v % SIDES) + 1 for v in draws if v < limit]
+
+if fair:
+    counts = Counter(fair)
+    print("Fair rejection:", dict(sorted(counts.items())))
+    spread = max(counts.values()) / min(counts.values())
+    print(f"Worst face ratio: {spread:.3f}  (1.000 is perfect)")
+    print(f"Discarded {len(draws) - len(fair)} of {len(draws)} draws")
+`,
+        validate: ({ code, stdout, stderr }) => {
+          if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
+          if (!/Fair rejection/.test(stdout)) return { pass: false, message: 'fair is still empty — build it by rejecting the out-of-range draws.' }
+          if (!/<\s*limit|<\s*6|!=\s*6|not in \(6, 7\)/.test(code)) {
+            return { pass: false, message: 'No rejection step yet. Skip the draws that land on 6 or 7 instead of folding them back with %.' }
+          }
+          const m = stdout.match(/Worst face ratio:\s*([\d.]+)/)
+          if (!m) return { pass: false, message: 'Print the worst face ratio so the fairness can be checked.' }
+          const ratio = parseFloat(m[1])
+          if (ratio > 1.12) {
+            return { pass: false, message: `Worst face ratio ${ratio.toFixed(3)} — still lumpy. Make sure 6 and 7 are discarded, not remapped.` }
+          }
+          return { pass: true, message: 'Fair in a range, and you can see the naive version was not. Project complete — you built, broke, debiased and certified a QRNG.' }
+        },
+      },
     ],
     challenges: [
-      'Write quantum_randint(low, high) that returns one random whole number from low to high.',
       'Make a random 128-bit key and print it as a hex string.',
-      'Raise SHOTS and see how much more even the counts get.',
+      'Raise SHOTS and see how much more even the counts get — and how much of that evenness was only ever sample size.',
+      'Implement the parity extractor (XOR the bits in pairs) and find a source it fails on. Hint: it assumes the bits are independent.',
+      'Estimate min-entropy the way NIST SP 800-90B does — the upper confidence bound on the most common value — and see why a 40-bit sample can never claim 1.000 bits per bit.',
+      'Seed a Python PRNG, run the full test battery on it, and confirm it passes everything. Then print the seed.',
     ],
     expectedOutput:
       'An almost even spread across all 2^{n} results and a flat chart. With NUM_QUBITS set to 1 you should see about 50% for |0\\rangle and 50% for |1\\rangle.',

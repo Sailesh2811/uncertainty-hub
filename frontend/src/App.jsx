@@ -16,6 +16,7 @@ const Notebook = lazy(() => import('./pages/Notebook'))
 const NotebookNote = lazy(() => import('./pages/NotebookNote'))
 const SharedNote = lazy(() => import('./pages/SharedNote'))
 const Projects = lazy(() => import('./pages/Projects'))
+const Tools = lazy(() => import('./pages/Tools'))
 const ProjectWorkspace = lazy(() => import('./pages/ProjectWorkspace'))
 const Login = lazy(() => import('./pages/Login'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
@@ -60,6 +61,16 @@ export default function App() {
             </Route>
             <Route path="track/:level" element={<Navigate to="/learn" replace />} />
             <Route path="lesson/:id" element={<Lesson />} />
+            {/* A long-form chapter is read a page at a time, and each page has
+                its own address so it can be linked, bookmarked and paged back
+                to. The segment is optional: /lesson/:id still opens page one.
+                See components/chapters/chapterPages.js. */}
+            <Route path="lesson/:id/:part" element={<Lesson />} />
+            {/* The workbench. The three tools are their own destination rather
+                than a shelf on the lesson sidebar — see lib/tools.js. Their
+                individual paths are unchanged, so every link the lessons,
+                notebook and project workspaces already carry still resolves. */}
+            <Route path="tools" element={<Tools />} />
             <Route path="compiler" element={<Compiler />} />
             <Route path="sandbox" element={<CircuitSandbox />} />
             <Route path="notebook" element={<Notebook />} />
