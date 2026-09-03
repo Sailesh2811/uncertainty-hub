@@ -5,6 +5,7 @@ import Header from './Header'
 import { TABS } from '../lib/nav.js'
 import { pingActivity } from '../lib/activity.js'
 import { getUser, signOut, checkSession, onAuthChange } from '../lib/auth.js'
+import { initAccess } from '../lib/access.js'
 import { AmbientMotifs } from './QuantumMotifs'
 
 const MOBILE_BREAKPOINT = 768
@@ -100,6 +101,10 @@ export default function Layout() {
   // signed-out state rather than leaving an unhandled promise behind.
   useEffect(() => {
     checkSession().then(u => setUser(u)).catch(() => setUser(null))
+  }, [])
+
+  useEffect(() => {
+    initAccess()
   }, [])
 
   // Listen for Supabase auth state changes

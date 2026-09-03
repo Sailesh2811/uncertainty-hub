@@ -101,8 +101,8 @@ export default function MatrixApply() {
       </p>
       <p className="fig-mx-check">
         P(0) = {p0.toFixed(2)}, P(1) = {p1.toFixed(2)}, and they still add to{' '}
-        <b>{(p0 + p1).toFixed(2)}</b>. Drag the slider as far as you like. That
-        number never moves, for any gate on this row.
+        <b>{(p0 + p1).toFixed(2)}</b>. Drag the slider as far as you like and
+        pick any of the four gates above. That total never moves.
       </p>
     </div>
   )

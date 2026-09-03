@@ -3,188 +3,72 @@
   "title": "Quantum Phase Estimation",
   "level": "intermediate",
   "image": "/phase-estimation-hero.svg",
-
-  "theory": {
-    "introduction": "Quantum Phase Estimation (QPE) is one of the most important quantum algorithms. It estimates the phase (eigenvalue) associated with an eigenvector of a unitary operator. QPE forms the foundation of many advanced algorithms including Shor's algorithm and Variational Quantum Eigensolver (VQE).",
-
-    "key_points": [
-      "QPE estimates eigenvalues of unitary operators",
-      "Uses Quantum Fourier Transform (QFT) as a core subroutine",
-      "Precision depends on number of counting qubits",
-      "Requires controlled unitary operations",
-      "Transforms phase information into measurable probabilities"
-    ],
-
-    "mathematical_representation": {
-
-      "unitary_eigen_equation": "U|ψ⟩ = e^{2πiφ}|ψ⟩",
-
-      "phase_range": "φ is a real value between 0 and 1",
-
-      "binary_expansion": "φ = 0.φ1φ2φ3... (binary representation)",
-
-      "precision_relation": "More counting qubits → higher phase precision"
-    },
-
-    "intuition": {
-      "description": "Phase Estimation extracts hidden phase information encoded in a quantum state. The algorithm converts phase differences into measurable probabilities using interference patterns created by QFT.",
-
-      "core_idea": "Convert phase information into computational basis states that can be measured."
-    }
-  },
-
-  "algorithm_structure": {
-
-    "registers": {
-      "counting_register": "n qubits initialized in superposition using Hadamard gates",
-      "eigenstate_register": "qubit prepared in eigenstate |ψ⟩ of unitary operator U"
-    },
-
-    "steps": [
-
-      {
-        "step": 1,
-        "description": "Initialize counting qubits to |0⟩ state"
-      },
-
-      {
-        "step": 2,
-        "description": "Apply Hadamard gates to counting register creating superposition"
-      },
-
-      {
-        "step": 3,
-        "description": "Apply controlled-U operations with exponentially increasing powers"
-      },
-
-      {
-        "step": 4,
-        "description": "Apply inverse QFT on counting register"
-      },
-
-      {
-        "step": 5,
-        "description": "Measure counting register to obtain binary phase estimate"
-      }
-    ]
-  },
-
-  "circuit_examples": [
-
-    {
-      "name": "Basic Phase Estimation Circuit",
-
-      "description": "Uses 3 counting qubits to estimate phase",
-
-      "circuit_pattern": [
-
-        "Apply H on counting qubits",
-
-        "Apply controlled-U^1 from qubit 0",
-
-        "Apply controlled-U^2 from qubit 1",
-
-        "Apply controlled-U^4 from qubit 2",
-
-        "Apply inverse QFT",
-
-        "Measure counting register"
-      ]
-    },
-
-    {
-      "name": "Example with Phase Gate",
-
-      "description": "Estimate phase of a simple phase rotation gate",
-
-      "unitary": "U = Rφ",
-
-      "expected_output": "Binary approximation of phase value"
-    }
-  ],
-
-  "visualization": {
-
-    "phase_kickback": {
-      "description": "Controlled unitary operations transfer phase information to counting qubits.",
-      "importance": "Key mechanism enabling phase measurement"
-    },
-
-    "interference": {
-      "description": "Inverse QFT converts phase differences into measurable probability peaks."
-    }
-  },
-
-  "precision": {
-
-    "relationship": "Precision increases exponentially with number of counting qubits",
-
-    "example": {
-      "1_qubit_precision": "1 bit precision",
-      "3_qubits_precision": "3 bit precision",
-      "n_qubits_precision": "n bit precision"
-    }
-  },
-
-  "applications": [
-
-    "Shor's factoring algorithm",
-
-    "Quantum chemistry simulations",
-
-    "Eigenvalue estimation",
-
-    "Quantum simulation",
-
-    "Amplitude estimation",
-
-    "Variational quantum algorithms"
-  ],
-
-  "connection_to_qft": {
-
-    "role": "Inverse QFT extracts binary representation of phase",
-
-    "dependency": "QPE relies on efficient implementation of QFT"
-  },
-
-  "summary": "Quantum Phase Estimation efficiently extracts eigenvalue information encoded as phase in quantum states. It is a fundamental building block for many powerful quantum algorithms.",
-
-  "difficulty": "medium",
-
-  "estimated_time": "30-40 minutes",
-
-  "prerequisites": [
-    "Multi-Qubit Systems",
-    "Quantum Fourier Transform",
-    "Controlled Gates",
-    "Phase Gates"
-  ],
-
+  "chapter": "Rendered by src/components/chapters/PhaseEstimationChapter.jsx rather than from this file. The theory, circuit walkthrough, precision analysis and cost notes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js.",
   "simulation": {
     "initial_state": "|000⟩",
     "operations": [
-      { "gate": "X", "target": 2 },
-      { "gate": "H", "target": 0 },
-      { "gate": "H", "target": 1 },
-      { "gate": "CP", "control": 0, "target": 2, "angle": "π/2" },
-      { "gate": "CP", "control": 1, "target": 2, "angle": "π" },
-      { "gate": "SWAP", "targets": [0, 1] },
-      { "gate": "H", "target": 0 },
-      { "gate": "CP", "control": 0, "target": 1, "angle": "-π/2" },
-      { "gate": "H", "target": 1 },
-      { "gate": "MEASURE", "target": 0 },
-      { "gate": "MEASURE", "target": 1 }
+      {
+        "gate": "X",
+        "target": 2
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "CP",
+        "control": 0,
+        "target": 2,
+        "angle": "π/2"
+      },
+      {
+        "gate": "CP",
+        "control": 1,
+        "target": 2,
+        "angle": "π"
+      },
+      {
+        "gate": "SWAP",
+        "targets": [
+          0,
+          1
+        ]
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "CP",
+        "control": 0,
+        "target": 1,
+        "angle": "-π/2"
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "MEASURE",
+        "target": 0
+      },
+      {
+        "gate": "MEASURE",
+        "target": 1
+      }
     ],
-    "expected_result": "q0 = 1, q1 = 0 — the counting register reads 01, so φ = 1/4",
+    "expected_result": "q0 = 1, q1 = 0. The counting register reads 01, so phi = 1/4.",
     "try_this": [
       "q0 and q1 are the counting register; q2 holds the eigenvector |1⟩ of U = P(2πφ).",
       "Counting qubit j controls U raised to 2^j, so each one writes a further bit of φ.",
-      "Nothing ever touches the eigenstate's amplitudes — only its phase is borrowed.",
+      "Nothing ever touches the eigenstate's amplitudes. Only its phase is borrowed.",
       "The inverse QFT at the end turns those borrowed phases into a number you can read."
     ]
   },
-
   "guided_experiments": [
     {
       "id": "qpe_exp_1",
@@ -214,7 +98,7 @@
       "goal": "Watch precision buy itself with register width.",
       "steps": [
         "Keep φ = 0.300 and step the counting register from 2 to 5 qubits.",
-        "The resolution reads 1/4, 1/8, 1/16, 1/32 — halving each time.",
+        "The resolution reads 1/4, 1/8, 1/16, 1/32, halving each time.",
         "The error against the true φ shrinks with it.",
         "Work out how many qubits you would need to pin φ to three decimal places."
       ]
@@ -231,7 +115,6 @@
       ]
     }
   ],
-
   "quiz": [
     {
       "question": "What does Quantum Phase Estimation estimate?",
@@ -257,7 +140,12 @@
     },
     {
       "question": "Which algorithm is QPE a core component of?",
-      "options": ["Grover's algorithm", "VQE", "Shor's algorithm", "Quantum teleportation"],
+      "options": [
+        "Grover's algorithm",
+        "VQE",
+        "Shor's algorithm",
+        "Quantum teleportation"
+      ],
       "answer": "Shor's algorithm",
       "explanation": "Shor's factoring algorithm relies on QPE to extract the period needed for factorization."
     },

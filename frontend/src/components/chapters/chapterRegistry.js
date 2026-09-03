@@ -33,6 +33,15 @@ const CHAPTERS = {
   measurement: lazy(() => import('./Measurement.jsx')),
   entanglement: lazy(() => import('./Entanglement.jsx')),
   multi_qubit_system: lazy(() => import('./MultiQubitSystem.jsx')),
+  superdense_coding: lazy(() => import('./SuperdenseCodingChapter.jsx')),
+  quantum_teleportation: lazy(() => import('./TeleportationChapter.jsx')),
+  deutsch_jozsa: lazy(() => import('./DeutschJozsaChapter.jsx')),
+  qft: lazy(() => import('./QftChapter.jsx')),
+  phase_estimation: lazy(() => import('./PhaseEstimationChapter.jsx')),
+  grovers_algorithm: lazy(() => import('./GroversChapter.jsx')),
+  vqe: lazy(() => import('./VqeChapter.jsx')),
+  quantum_error_correction: lazy(() => import('./QecChapter.jsx')),
+  shors_algorithm: lazy(() => import('./ShorsChapter.jsx')),
 }
 
 /** The ids that have a chapter. Exported for the content test. */

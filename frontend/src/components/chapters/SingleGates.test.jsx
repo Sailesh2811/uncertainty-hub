@@ -18,7 +18,7 @@ import { render, screen } from '@testing-library/react'
 import SingleGates from './SingleGates.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import {
-  GATES, KET0, KET1, KETP, apply, applyAll, probs, name, bloch,
+  GATES, KET0, KET1, KETP, apply, applyAll, probs, name, bloch, ket, fmt,
 } from './figures/gateMath.js'
 
 window.matchMedia = window.matchMedia || ((q) => ({
@@ -110,6 +110,17 @@ describe('gateMath', () => {
       const [p0, p1] = probs(apply(U, KETP))
       expect(p0 + p1).toBeCloseTo(1, 6)
     }
+  })
+
+  it('writes a negative amplitude as a subtraction, not as a plus and a minus', () => {
+    // Part 04 is about this one sign, so |−⟩ has to print the way the prose
+    // beside it writes it. The old form was "0.71 |0⟩ + -0.71 |1⟩".
+    const minus = applyAll([GATES.H], KET1)
+    expect(ket(minus)).toBe('0.71 |0⟩ − 0.71 |1⟩')
+    expect(ket(minus)).not.toContain('+')
+    expect(ket(KETP)).toBe('0.71 |0⟩ + 0.71 |1⟩')
+    // And no ASCII hyphen anywhere a real minus sign belongs.
+    expect(fmt(apply(GATES.Z, KET1)[1])).toBe('−1.00')
   })
 
   it('places the basis states at the poles of the sphere', () => {

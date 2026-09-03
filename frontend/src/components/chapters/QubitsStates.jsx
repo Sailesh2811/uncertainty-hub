@@ -70,7 +70,7 @@ const RECORD = [
   { k: 'Assumes', v: 'Arithmetic and one right triangle. No physics, no linear algebra.' },
   { k: 'Reading', v: 'Five short pages, about 25 minutes in total, plus the lab' },
   { k: 'Figures', v: '11, all of them live' },
-  { k: 'Practice', v: 'Four numbers worked through by hand, one self check per part' },
+  { k: 'Practice', v: 'Four worked examples done by hand, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and an eight question check' },
 ]
 
@@ -209,9 +209,9 @@ export default function QubitsStates({ page = 0 }) {
                 bit as far as any circuit downstream is concerned.
               </p>
               <p>
-                The voltage really is smooth. The <em>bit</em> is not. That gap
-                between the reading and the physics is what you are about to
-                lose.
+                The voltage really is smooth. The <em>bit</em> is not. That
+                clean split between the smooth physics and the two-valued
+                reading is what you are about to lose.
               </p>
             </>
           }
@@ -258,9 +258,9 @@ export default function QubitsStates({ page = 0 }) {
             once instead of one. Polarized sunglasses are a measurement device
             for panel (c): they pass light polarized one way and block light
             polarized across it. Hold two pairs at right angles and almost
-            nothing gets through. Keep that pair of sunglasses in mind. In the
-            measurement part they will show why measurement can prepare a new
-            state, not only reveal an old one.
+            nothing gets through. Keep those sunglasses in mind. In the
+            measurement part, filters like these show why a measurement can
+            prepare a new state, not only reveal an old one.
           </p>
         </RealWorld>
         </Split>
@@ -511,7 +511,7 @@ export default function QubitsStates({ page = 0 }) {
             One thing this rule does <em>not</em> say is what happens to the
             qubit afterwards. It gives the odds and stops there. The state you
             measured is destroyed in the process and replaced by whichever
-            answer came out. That is a separate rule, so it waits until part 09.
+            answer came out. That is a separate rule, so it waits until Part 09.
             Until then, read the Born
             rule as a prediction about the <em>readout</em>, not a description
             of the qubit.
@@ -610,8 +610,10 @@ export default function QubitsStates({ page = 0 }) {
           <p>
             On a number line there are exactly two directions, forwards and
             backwards. That was enough to show cancellation, since <b>+0.7</b>
-            and <b>−0.7</b> add to nothing. But a line only gives two
-            directions. Quantum amplitudes need every direction in a plane.
+            and <b>−0.7</b> add to nothing. But two directions only allow two
+            extremes, full reinforcement or full cancellation. Quantum
+            amplitudes need every direction in a plane, so that interference
+            can vary smoothly between those two extremes.
           </p>
           <p>
             So amplitudes are not points on a line. They are{' '}
@@ -649,11 +651,10 @@ export default function QubitsStates({ page = 0 }) {
             Alternating current is described in exactly this way. A voltage is
             drawn as a turning arrow, called a <em>phasor</em>, and two
             supplies that are out of step add to less than the sum of their
-            sizes. That is why a badly wired three phase motor draws current
-            and produces no useful power. Nobody calls this mysterious. The
-            mathematics a quantum amplitude needs was invented for electrical
-            engineering, and it had been in daily industrial use for forty
-            years before anyone wrote down a wavefunction.
+            sizes. Nobody calls this mysterious. The mathematics a quantum
+            amplitude needs was already in daily industrial use in electrical
+            engineering for forty years before anyone wrote down a
+            wavefunction.
           </p>
         </RealWorld>
 
@@ -818,7 +819,7 @@ export default function QubitsStates({ page = 0 }) {
         index={8}
         eyebrow="Putting it on a map"
         title="The Bloch sphere"
-        lede="A normalized single-qubit state has two meaningful free numbers. Those two numbers can be drawn as a point on a sphere."
+        lede="A normalised single-qubit state has two meaningful free numbers. Those two numbers can be drawn as a point on a sphere."
       >
         <Split lean>
         <div>
@@ -967,18 +968,23 @@ export default function QubitsStates({ page = 0 }) {
           </p>
           <p>
             Here is the imbalance that makes quantum computing hard. You can
-            prepare many different states by choosing different values of α and
-            β. When you measure, you get one bit. And the qubit
+            prepare infinitely many different states by choosing different
+            values of α and β. When you measure, you get one bit. And the qubit
             does not go back to how it was. It is left at whichever pole your
             outcome named, with the other amplitude gone.
           </p>
           <p>
             So a single measurement tells you almost nothing about the state
             that produced it. To learn α you need many identical copies,
-            measured one each, and even then you only recover the sizes. The
-            phase needs a different kind of measurement entirely. Try it below.
-            One shot is noise, and the tally only starts meaning something
-            after a few dozen.
+            measured one each, and even then you only recover the sizes |α| and
+            |β|. The phase needs a different kind of measurement entirely.
+          </p>
+          <p>
+            Test that in the figure below. Press Measure once and note the
+            outcome, then re-prepare the qubit and measure again. Now press Run
+            100 shots a few times and compare the observed P(0) with the
+            predicted one. One shot is noise, and the tally only starts meaning
+            something after a few dozen.
           </p>
         </Prose>
 
@@ -1143,8 +1149,8 @@ export default function QubitsStates({ page = 0 }) {
           <p>
             The second one deserves more than a paragraph, because everything
             you have been shown so far fits it. Every histogram in this chapter
-            reads fifty fifty, and a coin under a cup gives a fifty fifty
-            histogram too. If measurement were all you had, the two stories
+            could also have come from a biased coin under a cup, with the bias
+            set to match. If measurement were all you had, the two stories
             would look the same, and you would be entitled to prefer the
             ordinary one.
           </p>
@@ -1206,12 +1212,12 @@ export default function QubitsStates({ page = 0 }) {
         ]}
         deferred={[
           {
-            k: 'More than one qubit',
-            v: 'Everything here was one qubit, and the Bloch sphere does not survive the jump. Two qubits need four amplitudes, and no picture of two spheres can hold them. That gap is where entanglement lives, and it is the next lesson.',
+            k: 'Doing things to a state',
+            v: 'This chapter prepared states and measured them. What moves a state from one point on the sphere to another, meaning gates and why they have to be reversible, is the next lesson.',
           },
           {
-            k: 'Doing things to a state',
-            v: 'This chapter prepared states and measured them. What moves a state from one point on the sphere to another, meaning gates and why they have to be reversible, is the lesson after that.',
+            k: 'More than one qubit',
+            v: 'Everything here was one qubit, and the Bloch sphere does not survive the jump. Two qubits need four amplitudes, and no picture of two spheres can hold them. That gap is where entanglement lives, and it comes once gates and measurement are in place.',
           },
           {
             k: 'Other questions to ask',

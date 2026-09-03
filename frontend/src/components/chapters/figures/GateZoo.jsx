@@ -49,7 +49,7 @@ const ZOO = [
   {
     id: 'S',
     U: GATES.S,
-    title: 'Phase, S',
+    title: 'Phase gate, S',
     motion: 'A quarter turn about z',
     line: 'Half of a Z. Two of them make a Z, which is the cleanest way to remember what it does.',
   },

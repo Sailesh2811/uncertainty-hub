@@ -38,7 +38,7 @@ const ORACLES = [
   },
   {
     id: 'balanced_first',
-    label: 'Balanced — first bit',
+    label: 'Balanced, first bit',
     kind: 'balanced',
     formula: 'f(x) = x_0',
     detail: 'Half the inputs give 0, half give 1.',
@@ -46,7 +46,7 @@ const ORACLES = [
   },
   {
     id: 'balanced_parity',
-    label: 'Balanced — parity',
+    label: 'Balanced, parity',
     kind: 'balanced',
     formula: 'f(x) = x_0 \\oplus x_1 \\oplus \\dots',
     detail: 'Every input bit feeds the target.',
@@ -109,7 +109,7 @@ export default function DeutschJozsaLab({ lesson }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div className="soft-panel p-4">
         <div className="section-heading" style={{ marginBottom: 14 }}>
-          <p className="section-eyebrow">Deutsch&ndash;Jozsa</p>
+          <p className="section-eyebrow">Deutsch-Jozsa</p>
           <h3 className="section-title">One query decides it</h3>
           <p className="section-subtitle" style={{ marginTop: 4 }}>
             Choose an oracle without telling the algorithm which kind it is.

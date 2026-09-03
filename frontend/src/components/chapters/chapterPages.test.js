@@ -26,6 +26,13 @@ const CHAPTERS = [
   { id: 'measurement', source: './Measurement.jsx' },
   { id: 'entanglement', source: './Entanglement.jsx' },
   { id: 'multi_qubit_system', source: './MultiQubitSystem.jsx' },
+  { id: 'superdense_coding', source: './SuperdenseCodingChapter.jsx' },
+  { id: 'quantum_teleportation', source: './TeleportationChapter.jsx' },
+  { id: 'deutsch_jozsa', source: './DeutschJozsaChapter.jsx' },
+  { id: 'qft', source: './QftChapter.jsx' },
+  { id: 'phase_estimation', source: './PhaseEstimationChapter.jsx' },
+  { id: 'grovers_algorithm', source: './GroversChapter.jsx' },
+  { id: 'vqe', source: './VqeChapter.jsx' },
 ]
 
 describe('chapter pagination', () => {
@@ -33,7 +40,8 @@ describe('chapter pagination', () => {
 
   it('is defined for the chapter-backed lessons only', () => {
     for (const chapter of CHAPTERS) expect(chapterPagesFor(chapter.id)).toBeTruthy()
-    expect(chapterPagesFor('quantum_teleportation')).toBeNull()
+    // A lesson with no chapter, which must stay on the generated renderer.
+    expect(chapterPagesFor('noise_model')).toBeNull()
   })
 
   it.each(CHAPTERS)('covers every part of $id exactly once, in source order', (chapter) => {
@@ -53,7 +61,7 @@ describe('chapter pagination', () => {
     expect(chapterPageIndex('qubits_states', pages[2].slug)).toBe(2)
     // A lesson with no chapter has no pages, and must not throw on a stray
     // segment either.
-    expect(chapterPageIndex('quantum_teleportation', 'whatever')).toBe(0)
+    expect(chapterPageIndex('deutsch_jozsa', 'whatever')).toBe(0)
   })
 
   it('builds a path that the lesson route can match', () => {

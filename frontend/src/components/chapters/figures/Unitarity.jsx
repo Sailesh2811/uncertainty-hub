@@ -84,8 +84,8 @@ export default function Unitarity() {
         {legal
           ? 'At k = 1 this is the identity, and it is the only setting of the dial that describes anything real. Every legal gate must satisfy the same condition at every input, and that is what U†U = I says.'
           : total < 1
-            ? `The two outcomes account for only ${pct(total)}% of the time. The other ${pct(lost)}% is a measurement that returns neither 0 nor 1, which is not a thing that happens.`
-            : `The two outcomes account for ${pct(total)}% of the time, which is worse. Certainty cannot be manufactured by sending a qubit down a wire.`}
+            ? `The two outcomes account for only ${pct(total)}% of the runs. On the other ${pct(lost)}% the measurement would return neither 0 nor 1, and there is no such outcome to return.`
+            : `The two outcomes account for ${pct(total)}% of the runs, which is worse. A qubit cannot come out of a gate more certain than it went in, and probabilities can never add to more than 1.`}
       </p>
 
       <p className={`fig-un-lossy${k < 0.02 ? ' is-lossy' : ''}`}>

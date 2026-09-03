@@ -313,8 +313,8 @@ export const MAP_H = 880
  * read the same numbers.
  */
 export const ORBIT_RADII = {
-  [ORBIT.INNER]: { rx: 0.235, ry: 0.225 },
-  [ORBIT.OUTER]: { rx: 0.385, ry: 0.360 },
+  [ORBIT.INNER]: { rx: 0.205, ry: 0.196 },
+  [ORBIT.OUTER]: { rx: 0.330, ry: 0.312 },
 }
 
 const RADII = ORBIT_RADII
@@ -427,3 +427,398 @@ export function buildMap(trackKey) {
 
 /** Every track that has a map, in curriculum order. */
 export const CONCEPT_MAPS = TRACKS.map((t) => buildMap(t.key)).filter(Boolean)
+
+/* ═══════════════════════════════════════════════════════════════════════
+   THE ARCHIPELAGO — the four maps as one figure
+
+   The four maps above are correct and were unreachable as a set: each one
+   was a separate figure down a scrolling page, so the reader could see a
+   level but never the course. Nothing said how Level 2 follows Level 1,
+   because no line could cross a figure boundary.
+
+   The archipelago is the containing view. One surface, four islands, and a
+   labelled strait between consecutive levels — the same rule as inside a
+   map: an unlabelled line asserts a relationship without saying which.
+   Selecting an island expands it in place, and the map already authored
+   above is what it expands into. So there is one figure, at two zooms, and
+   the zoom is the navigation.
+
+   Both states share MAP_W × MAP_H. That is not a coincidence to be tidied
+   away later: the surface must not change aspect ratio between the two
+   states, or the expansion is a jump-cut rather than a zoom.
+═══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * Island silhouettes. Each is a closed spline through a ring of points whose
+ * radii are jittered by a seeded generator, so a track's coastline is
+ * distinctive, stable across reloads, and not hand-drawn four times.
+ *
+ * Drawn in a local 0..200 box and stretched to whatever box the island
+ * occupies, which is what lets one path serve both the small island and the
+ * expanded one without re-deriving anything.
+ */
+export const ISLE_BOX = 200
+
+function hashSeed(str) {
+  let h = 2166136261
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+function seededRandom(seed) {
+  let s = seed >>> 0
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0
+    return s / 4294967296
+  }
+}
+
+const round2 = (n) => Math.round(n * 100) / 100
+
+/**
+ * Closed Catmull-Rom through `pts`, emitted as cubic beziers. A polygon
+ * reads as a gem and a circle reads as a bubble; only a smooth closed curve
+ * with unequal radii reads as land.
+ */
+function closedSpline(pts) {
+  const n = pts.length
+  let d = `M ${round2(pts[0].x)} ${round2(pts[0].y)}`
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n]
+    const p1 = pts[i]
+    const p2 = pts[(i + 1) % n]
+    const p3 = pts[(i + 2) % n]
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 }
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 }
+    d += ` C ${round2(c1.x)} ${round2(c1.y)}, ${round2(c2.x)} ${round2(c2.y)}, ${round2(p2.x)} ${round2(p2.y)}`
+  }
+  return `${d} Z`
+}
+
+/**
+ * Where an island's high ground is: the point its contour rings nest around.
+ * Not the centre of the box — rings that nest concentrically read as a target
+ * or as tree rings, and terrain never does that. Seeded from the same string
+ * as the coastline, so a track's hill is where its hill has always been.
+ */
+export function islandPeak(seed) {
+  const rand = seededRandom(hashSeed(`${seed}-peak`))
+  const c = ISLE_BOX / 2
+  return {
+    x: round2(c + (rand() * 2 - 1) * c * 0.22),
+    y: round2(c + (rand() * 2 - 1) * c * 0.22),
+  }
+}
+
+export const ISLE_POINTS = 19
+
+/**
+ * The harmonics the coastline is built from, and how far each one pushes.
+ *
+ * A radius drawn per point from an independent random number gives a rim that
+ * jitters in and out point to point, which reads as a wobbly circle rather
+ * than as a coast: every feature is one point wide, so there are no bays and
+ * no headlands, only noise. A short Fourier series gives the opposite. The
+ * second harmonic decides the island's overall lean, the third and fifth cut
+ * the bays, and the seventh roughens what is left, so features arrive at four
+ * different sizes the way a real shoreline's do.
+ *
+ * It is also exactly periodic, so the last point meets the first with no seam
+ * to hide, which an independent-per-point radius cannot promise.
+ */
+const COAST_HARMONICS = [
+  { h: 2, amp: 1.0 },
+  { h: 3, amp: 0.62 },
+  { h: 5, amp: 0.38 },
+  { h: 7, amp: 0.2 },
+]
+
+export const ISLE_POINTS_DEFAULT_WOBBLE = 0.31
+
+/**
+ * The points a coastline is splined through, already fitted to the box.
+ *
+ * Exported because the island has to *contain* the topics seated on it: a seat
+ * outside the coast is a territory clipped away to nothing and a label
+ * floating in the sea. The ring bounds the curve from below — a closed spline
+ * never dips further inside than the chord between two of its points — so the
+ * test can check the containment rigorously without evaluating any beziers.
+ *
+ * That bound is what caps `wobble`. The deepest inlet the profile cuts has to
+ * stay outside the outermost seat, and conceptMap.test.js fails the build if
+ * it does not, so this number cannot be raised on looks alone.
+ */
+export function islandRing(seed, { points = ISLE_POINTS, wobble = ISLE_POINTS_DEFAULT_WOBBLE } = {}) {
+  const rand = seededRandom(hashSeed(seed))
+  const c = ISLE_BOX / 2
+
+  // One phase per harmonic, drawn once so the shape is stable per track.
+  const phases = COAST_HARMONICS.map(() => rand() * Math.PI * 2)
+  const norm = COAST_HARMONICS.reduce((s, t) => s + t.amp, 0)
+
+  const ring = []
+  for (let i = 0; i < points; i++) {
+    const theta = (i / points) * Math.PI * 2
+    let d = 0
+    COAST_HARMONICS.forEach((term, j) => {
+      d += term.amp * Math.sin(term.h * theta + phases[j])
+    })
+    // d is in [-norm, norm]; map to [0, 1] so the radius only ever comes in
+    // from the box edge, never out past it.
+    const k = 1 - wobble * (0.5 + d / (2 * norm))
+    ring.push({ x: c + c * k * Math.cos(theta), y: c + c * k * Math.sin(theta) })
+  }
+
+  // Fit the curve to the box, rather than the ring it was built from. A spline
+  // bulges past its own points between them, so a ring drawn at the box edge
+  // produces a coastline that spills out of it — and since the box is what
+  // keeps two islands apart, a spill is two islands touching. Scaling by the
+  // control hull is a safe over-estimate: a bezier never leaves it.
+  const hull = closedSpline(ring)
+    .match(/-?\d+(?:\.\d+)?/g)
+    .map(Number)
+  const spread = Math.max(...hull.map((n) => Math.abs(n - c)))
+  const fit = (c - 2) / spread // 2 units of margin for the stroke
+
+  return ring.map((p) => ({
+    x: round2(c + (p.x - c) * fit),
+    y: round2(c + (p.y - c) * fit),
+  }))
+}
+
+export function islandPath(seed, options) {
+  return closedSpline(islandRing(seed, options))
+}
+
+/**
+ * Where each island sits, and how big it is, as fractions of the surface.
+ * Deliberately not a 2×2 grid: a grid is a table with rounded corners, and
+ * the point of the figure is that the four levels are places rather than
+ * rows. The boxes do not overlap — checked in conceptMap.test.js, because
+ * two islands that touch read as one landmass.
+ */
+export const ISLAND_SPECS = {
+  beginner:     { part: '1', name: 'Beginner',     x: 0.225, y: 0.300, w: 0.300, h: 0.400 },
+  intermediate: { part: '2', name: 'Intermediate', x: 0.680, y: 0.245, w: 0.310, h: 0.400 },
+  advance:      { part: '3', name: 'Advanced',     x: 0.300, y: 0.740, w: 0.300, h: 0.390 },
+  research:     { part: '4', name: 'Research',     x: 0.765, y: 0.705, w: 0.300, h: 0.400 },
+}
+
+/**
+ * The expanded island: the box the coastline grows into once a level is
+ * selected. Wide enough to sit behind the outer orbit (0.385 / 0.360 of the
+ * surface, so the ring's extremes are at ±0.385 and ±0.360 from centre) with
+ * a margin of coast beyond the outermost node chip.
+ */
+export const ISLAND_EXPANDED = { x: 0.5, y: 0.5, w: 0.94, h: 0.94 }
+
+/**
+ * The straits. One per consecutive pair of levels, and each says what the
+ * crossing costs you — which is the one thing four separate figures could
+ * never state, since no line could leave a figure.
+ *
+ * Only consecutive pairs: Level 1 does not connect to Level 3 with an edge
+ * saying "eventually", and a mesh of six lines between four islands would
+ * assert that every level leans on every other.
+ */
+export const STRAIT_SPECS = [
+  ['beginner', 'intermediate', 'one qubit becomes a register, and the register can be entangled'],
+  ['intermediate', 'advance', 'the algorithms only pay off on hardware that survives its own noise'],
+  ['advance', 'research', 'once errors are correctable, the open questions are what is left'],
+]
+
+/* ── Territories ─────────────────────────────────────────────────────────
+ *
+ * An open island is partitioned: the core object holds the interior and every
+ * topic holds the ground around its own coordinate, with a drawn frontier
+ * between neighbours. The topics used to be cards floating over the map, and
+ * a card is a list item that happens to have coordinates — it says a topic is
+ * *at* a place, where a region says the topic *is* a place, with an extent and
+ * with neighbours. The frontier between two regions is then the same fact the
+ * chord between two nodes carries, drawn once more in the ground.
+ *
+ * The partition is an additively weighted Voronoi diagram over the topic
+ * coordinates the map already declares, so no second layout exists to drift
+ * from the first: move a node and its territory moves with it.
+ *
+ * All of it is computed in the island's own 0..ISLE_BOX box, the same box the
+ * coastline is drawn in, so the browser can clip the regions to the coast and
+ * one non-uniform stretch carries coast and frontiers together.
+ */
+
+/** Surface fraction to island-local, through the expanded island's box. */
+function toIsleLocal(fx, fy) {
+  const { x, y, w, h } = ISLAND_EXPANDED
+  return {
+    x: ((fx - (x - w / 2)) / w) * ISLE_BOX,
+    y: ((fy - (y - h / 2)) / h) * ISLE_BOX,
+  }
+}
+
+/**
+ * The core's weight, in island units. Unweighted, the capital's cell is
+ * bounded by the bisectors to the inner orbit and comes out smaller than the
+ * label printed on it — the region would be a detail inside its own caption.
+ * The weight pushes each of those bisectors outward by half of it.
+ */
+export const CORE_WEIGHT = 30
+
+/** Keep the half-plane clipping starting well outside the coast. */
+const ISLE_MARGIN = 40
+
+/**
+ * Clip a convex polygon to the half-plane of points closer to `a` than to
+ * `b`, with the dividing plane shifted by the two weights. Sutherland-Hodgman
+ * against one line, which is all a Voronoi cell ever needs: a cell is the
+ * intersection of one half-plane per other site.
+ */
+function clipToHalfPlane(poly, a, b) {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const len = Math.hypot(dx, dy)
+  if (len === 0) return poly
+  const nx = dx / len
+  const ny = dy / len
+  // Midpoint, then pushed toward b by half the weight difference, which is
+  // what gives the core a capital-sized region without moving any site.
+  const shift = ((a.w ?? 0) - (b.w ?? 0)) / 2
+  const mx = (a.x + b.x) / 2 + nx * shift
+  const my = (a.y + b.y) / 2 + ny * shift
+
+  const side = (p) => (p.x - mx) * nx + (p.y - my) * ny
+  const out = []
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i]
+    const q = poly[(i + 1) % poly.length]
+    const dp = side(p)
+    const dq = side(q)
+    if (dp <= 0) out.push(p)
+    if ((dp <= 0) !== (dq <= 0)) {
+      const t = dp / (dp - dq)
+      out.push({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t })
+    }
+  }
+  return out
+}
+
+/**
+ * One convex cell per site. O(n²) in the number of sites, which for eleven of
+ * them is nothing, and it needs no half-edge structure to be read back.
+ */
+export function voronoiCells(sites) {
+  const lo = -ISLE_MARGIN
+  const hi = ISLE_BOX + ISLE_MARGIN
+  return sites.map((site, i) => {
+    let cell = [
+      { x: lo, y: lo },
+      { x: hi, y: lo },
+      { x: hi, y: hi },
+      { x: lo, y: hi },
+    ]
+    for (let j = 0; j < sites.length; j++) {
+      if (j !== i) cell = clipToHalfPlane(cell, site, sites[j])
+    }
+    return cell
+  })
+}
+
+const polygonPath = (poly) =>
+  `${poly.map((p, i) => `${i ? 'L' : 'M'} ${round2(p.x)} ${round2(p.y)}`).join(' ')} Z`
+
+/** The regions of one level: the core's, then one per topic in reading order. */
+export function islandRegions(map) {
+  const sites = [
+    { id: 'core', kind: 'core', ...toIsleLocal(0.5, 0.5), w: CORE_WEIGHT },
+    ...map.nodes.map((node) => ({
+      id: node.id,
+      kind: 'topic',
+      ...toIsleLocal(node.x / MAP_W, node.y / MAP_H),
+      w: 0,
+    })),
+  ]
+
+  return voronoiCells(sites).map((cell, i) => ({
+    id: sites[i].id,
+    kind: sites[i].kind,
+    seat: { x: round2(sites[i].x), y: round2(sites[i].y) },
+    polygon: cell.map((p) => ({ x: round2(p.x), y: round2(p.y) })),
+    d: polygonPath(cell),
+  }))
+}
+
+/**
+ * Build the archipelago: every island positioned and given a coastline, its
+ * territories, and every strait resolved to coordinates.
+ *
+ * Islands carry their own map, so a caller holds one object per level rather
+ * than joining two lists by track key at render time.
+ */
+export function buildArchipelago() {
+  const islands = CONCEPT_MAPS.map((map) => {
+    const spec = ISLAND_SPECS[map.track.key]
+    if (!spec) return null
+    return {
+      key: map.track.key,
+      part: spec.part,
+      name: spec.name,
+      map,
+      path: islandPath(map.track.key),
+      peak: islandPeak(map.track.key),
+      regions: islandRegions(map),
+      // Fractions of the surface, because the islands are HTML boxes laid
+      // over the same coordinate space the wires are drawn in.
+      box: { x: spec.x, y: spec.y, w: spec.w, h: spec.h },
+      // Absolute, for the straits, which are SVG.
+      cx: spec.x * MAP_W,
+      cy: spec.y * MAP_H,
+    }
+  }).filter(Boolean)
+
+  const byKey = new Map(islands.map((i) => [i.key, i]))
+
+  const straits = STRAIT_SPECS.filter(([a, b]) => byKey.has(a) && byKey.has(b)).map(
+    ([a, b, label]) => {
+      const from = byKey.get(a)
+      const to = byKey.get(b)
+      // Bowed away from the centre of the surface, the opposite of a chord
+      // inside a map: a strait bowed inward would run under whichever island
+      // sits opposite, and the two curvatures also keep the two kinds of line
+      // from being read as the same kind of statement.
+      const mx = (from.cx + to.cx) / 2
+      const my = (from.cy + to.cy) / 2
+
+      // Pulled back to the coast at both ends. Run to the centres and the
+      // line shows through the translucent land as a spoke into the middle of
+      // the island, which says the crossing arrives somewhere in particular
+      // when what it means is that it arrives at the island.
+      const dx = to.cx - from.cx
+      const dy = to.cy - from.cy
+      const len = Math.hypot(dx, dy) || 1
+      const off = (isle) =>
+        (Math.abs((dx / len) * isle.box.w * MAP_W) + Math.abs((dy / len) * isle.box.h * MAP_H)) / 2
+
+      const fromGap = off(from)
+      const toGap = off(to)
+
+      return {
+        id: `${a}~${b}`,
+        from: a,
+        to: b,
+        label,
+        x1: from.cx + (dx / len) * fromGap,
+        y1: from.cy + (dy / len) * fromGap,
+        x2: to.cx - (dx / len) * toGap,
+        y2: to.cy - (dy / len) * toGap,
+        cx: mx + (mx - MAP_W / 2) * 0.30,
+        cy: my + (my - MAP_H / 2) * 0.30,
+      }
+    }
+  )
+
+  return { islands, straits }
+}
+
+export const ARCHIPELAGO = buildArchipelago()

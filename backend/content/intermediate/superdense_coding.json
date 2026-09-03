@@ -2,111 +2,46 @@
   "id": "superdense_coding",
   "title": "Superdense Coding",
   "level": "intermediate",
-  "image": "/superdense-hero.svg",
-  "theory": {
-    "introduction": "Superdense coding is a protocol that allows a sender (Alice) to transmit two classical bits of information to a receiver (Bob) by sending only a single qubit. This is made possible by the presence of a pre-shared entangled state (an EPR pair) between Alice and Bob.",
-    "start_from_zero": "Normally, a single qubit can only carry one classical bit of information. But if Alice and Bob share a quantum channel and start with an entangled EPR pair, Alice can encode 2 classical bits by performing local operations on her half of the EPR pair and sending it to Bob.",
-    "why_it_matters": "Superdense coding is a striking demonstration of how quantum entanglement enables communication capabilities that are strictly impossible in classical information theory. It forms the foundation of quantum communication protocols and network routing in the quantum internet.",
-    "core_idea": "Alice encodes one of four states (00, 01, 10, or 11) using local gates (I, X, Z, or XZ) on her qubit. When Bob receives her qubit, he performs a joint Bell measurement on both qubits to recover the 2-bit classical message.",
-    "key_points": [
-      "Transmits two classical bits via one physical qubit",
-      "Requires a pre-shared entangled pair (EPR state)",
-      "Alice performs local transformations: I, X, Z, or XZ (which is equivalent to iY)",
-      "Bob performs a Bell basis measurement to decode the 2 classical bits",
-      "Illustrates that entanglement can double the information capacity of a qubit"
-    ],
-    "step_by_step_understanding": [
-      "Step 1: Alice and Bob share an EPR pair (|00⟩ + |11⟩)/√2",
-      "Step 2: Alice decides which 2-bit message (00, 01, 10, or 11) to send",
-      "Step 3: Alice applies a local gate (I, X, Z, or XZ) to her qubit (qubit 0)",
-      "Step 4: Alice sends her qubit to Bob",
-      "Step 5: Bob performs a Bell measurement: CNOT (control 0, target 1), then H (on 0), then measures both qubits"
-    ],
-    "math": {
-      "initial_state": "|Φ+⟩ = (|00⟩ + |11⟩)/√2",
-      "encoding_00": "I ⊗ I |Φ+⟩ = (|00⟩ + |11⟩)/√2",
-      "encoding_01": "X ⊗ I |Φ+⟩ = (|10⟩ + |01⟩)/√2 = |Ψ+⟩",
-      "encoding_10": "Z ⊗ I |Φ+⟩ = (|00⟩ - |11⟩)/√2 = |Φ-⟩",
-      "encoding_11": "XZ ⊗ I |Φ+⟩ = (-|10⟩ + |01⟩)/√2 = |Ψ-⟩",
-      "explanation": "Alice's local operations map the shared EPR state onto one of the four orthogonal Bell states. Because these states are completely orthogonal, Bob can distinguish them with 100% accuracy using a joint Bell measurement."
-    },
-    "intuition": {
-      "locked_box": "Think of the EPR pair as one object split across two locations. Alice's local gate changes how her half relates to Bob's half, without her ever touching Bob's qubit. That change is invisible if Bob looks at his qubit alone; he can only read it by measuring both qubits together.",
-      "information_density": "The 2 bits of information are not stored inside Alice's qubit by itself; a single qubit can never hold two classical bits. They are stored in the relationship between Alice's qubit and Bob's, which is why the pre-shared entanglement has to be set up before Alice knows what she wants to send.",
-      "physical_qubit": "Alice sends only one physical qubit, but Bob already holds the other half of the same entangled pair. It's the correlation between the two, not either qubit alone, that lets him recover both bits."
-    },
-    "sections": [
-      {
-        "title": "The Four Encoding Operations",
-        "content": [
-          "To send '00': Alice applies the Identity gate (does nothing). Bob measures '00'.",
-          "To send '01': Alice applies the X gate. Bob measures '01'.",
-          "To send '10': Alice applies the Z gate. Bob measures '10'.",
-          "To send '11': Alice applies the X and Z gates. Bob measures '11'."
-        ]
-      },
-      {
-        "title": "The Decoupling and Bell Measurement",
-        "content": [
-          "Bob performs a Bell measurement by running the entanglement circuit in reverse.",
-          "He applies a CNOT gate (control 0, target 1), then a Hadamard gate on qubit 0.",
-          "Finally, he measures both qubits in the computational basis. The result perfectly corresponds to Alice's 2-bit message."
-        ]
-      }
-    ]
-  },
-  "examples": [
-    {
-      "title": "Encode and Decode '11'",
-      "description": "Alice sends '11' by applying X then Z to her qubit (0) of the EPR pair.",
-      "circuit": [
-        { "gate": "H", "target": 0 },
-        { "gate": "CNOT", "control": 0, "target": 1 },
-        { "gate": "X", "target": 0 },
-        { "gate": "Z", "target": 0 },
-        { "gate": "CNOT", "control": 0, "target": 1 },
-        { "gate": "H", "target": 0 },
-        { "gate": "MEASURE", "target": 0 },
-        { "gate": "MEASURE", "target": 1 }
-      ],
-      "result": "11 with 100% probability"
-    },
-    {
-      "title": "Encode and Decode '01'",
-      "description": "Alice sends '01' by applying X to her qubit (0).",
-      "circuit": [
-        { "gate": "H", "target": 0 },
-        { "gate": "CNOT", "control": 0, "target": 1 },
-        { "gate": "X", "target": 0 },
-        { "gate": "CNOT", "control": 0, "target": 1 },
-        { "gate": "H", "target": 0 },
-        { "gate": "MEASURE", "target": 0 },
-        { "gate": "MEASURE", "target": 1 }
-      ],
-      "result": "01 with 100% probability"
-    }
-  ],
-  "common_mistakes": [
-    "Thinking Alice sends both qubits to Bob (she only sends her single qubit)",
-    "Forgetting that a pre-shared entangled pair is required for the protocol to work",
-    "Believing superdense coding allows faster-than-light communication (Bob still must wait for Alice's qubit to arrive physically)",
-    "Confusing superdense coding with quantum teleportation (teleportation sends a quantum state using classical bits; superdense coding sends classical bits using a quantum state)"
-  ],
   "simulation": {
     "initial_state": "|00⟩",
     "operations": [
-      { "gate": "H", "target": 0 },
-      { "gate": "CNOT", "control": 0, "target": 1 },
-      { "gate": "X", "target": 0 },
-      { "gate": "Z", "target": 0 },
-      { "gate": "CNOT", "control": 0, "target": 1 },
-      { "gate": "H", "target": 0 },
-      { "gate": "MEASURE", "target": 0 },
-      { "gate": "MEASURE", "target": 1 }
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "CNOT",
+        "control": 0,
+        "target": 1
+      },
+      {
+        "gate": "X",
+        "target": 0
+      },
+      {
+        "gate": "Z",
+        "target": 0
+      },
+      {
+        "gate": "CNOT",
+        "control": 0,
+        "target": 1
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "MEASURE",
+        "target": 0
+      },
+      {
+        "gate": "MEASURE",
+        "target": 1
+      }
     ],
     "expected_result": "|11⟩"
   },
-
   "guided_experiments": [
     {
       "id": "sd_exp_1",
@@ -176,5 +111,6 @@
       "answer": "A joint Bell measurement (CNOT followed by H on control, then measurement)",
       "explanation": "Bob runs the entanglement circuit in reverse (CNOT then H) to map the four Bell states back to the four basis states |00⟩, |01⟩, |10⟩, and |11⟩ before measuring."
     }
-  ]
+  ],
+  "chapter": "Rendered by src/components/chapters/SuperdenseCodingChapter.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
 }

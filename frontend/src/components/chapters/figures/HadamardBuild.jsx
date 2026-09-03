@@ -93,7 +93,7 @@ export default function HadamardBuild() {
           ? 'A basis state. One certain answer, no superposition anywhere.'
           : backHome
             ? `Exactly where you started, after ${n} gates. Nothing was stored and nothing was looked up. H undid itself, because H is its own inverse.`
-            : 'An even split. Note that this is not the qubit being undecided: it is a specific state, and the next press of H proves it by returning somewhere exact.'}
+            : 'An even split. This is not the qubit being undecided. It is one specific state, and the next press of H proves it by returning to an exact starting point.'}
       </p>
     </div>
   )

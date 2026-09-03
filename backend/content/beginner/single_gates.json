@@ -41,7 +41,7 @@
         "Clear the timeline, then place a single H. The state reads (|0⟩ + |1⟩)/√2.",
         "Place a second H. The state snaps back to |0⟩ with no residue.",
         "Repeat with X twice, then Z twice, and confirm each is its own inverse.",
-        "Note that no gate anywhere in this palette can lose information."
+        "Note that every gate in the palette can be undone this way. MEASURE is the one button that cannot."
       ]
     },
     {
@@ -62,7 +62,7 @@
       "steps": [
         "Place H first so there is a phase for the gates to act on.",
         "Add two S gates and note the resulting amplitudes.",
-        "Clear back to H, then add a single Z and compare, they agree.",
+        "Clear back to H, then add a single Z. Compare the two results and confirm they agree.",
         "Now try four T gates against one Z, and confirm 45° four times is 180°."
       ]
     },
@@ -82,7 +82,7 @@
       "title": "X Is Not Always a NOT",
       "goal": "Break the habit of reading X as a classical bit flip.",
       "steps": [
-        "Apply X to |0⟩ and confirm you land on |1⟩, this is the classical intuition.",
+        "Apply X to |0⟩ and confirm you land on |1⟩. This is the classical intuition.",
         "Now build H then X.",
         "Read the amplitudes: they are identical to H alone. X left |+⟩ completely unchanged.",
         "Conclude that X swaps amplitudes, and swapping two equal amplitudes does nothing."
@@ -110,7 +110,7 @@
         "Because it is not unitary"
       ],
       "answer": "Because probabilities come from squared magnitudes, which discard the minus sign",
-      "explanation": "Z sends β to −β, and |−β|² = |β|². The state genuinely changed, but the Born rule cannot see it. A later gate can."
+      "explanation": "Z sends β to −β, and |−β|² = |β|². The state genuinely changed, but a measurement taken straight afterwards cannot see the difference. Put another gate in first, such as H, and the two states give different answers."
     },
     {
       "question": "What is the result of applying H twice to |0⟩?",
@@ -121,7 +121,7 @@
         "A random outcome"
       ],
       "answer": "|0⟩",
-      "explanation": "H is its own inverse (H² = I). The second H makes the |1⟩ contributions cancel and the |0⟩ contributions reinforce, interference restoring certainty, which randomness could never do."
+      "explanation": "H is its own inverse, so H² = I. The second H makes the two paths to |1⟩ cancel and the two paths to |0⟩ reinforce. That cancelling and reinforcing is interference, and it is what restores certainty. A qubit that had gone genuinely random could not be brought back."
     },
     {
       "question": "Which two gates together can approximate any single-qubit operation?",
@@ -143,7 +143,7 @@
         "S is the inverse of Z"
       ],
       "answer": "S² = Z",
-      "explanation": "S is a 90° rotation about the Z-axis and Z is a 180° rotation, so applying S twice gives Z. S is often called the square root of Z, and likewise T² = S."
+      "explanation": "S is a 90° rotation about the z axis and Z is a 180° rotation about the same axis, so applying S twice gives Z. For that reason S is called the square root of Z. T stands in the same relation to S: T² = S."
     },
     {
       "question": "Why must every quantum gate be unitary?",
@@ -154,7 +154,7 @@
         "To force the state to collapse"
       ],
       "answer": "To keep probabilities summing to 1 and keep the operation reversible",
-      "explanation": "Unitarity preserves the length of the state vector, so probabilities still sum to 1, and it guarantees an inverse U† exists. That is precisely why there is no quantum AND gate acting alone, AND cannot be run backwards."
+      "explanation": "Unitarity preserves the length of the state vector, so probabilities still sum to 1, and it guarantees an inverse U† exists. That is why there is no quantum AND gate acting alone. AND turns two bits into one, so it cannot be run backwards."
     }
   ],
   "chapter": "Rendered by src/components/chapters/SingleGates.jsx rather than from this file. The theory, gate table, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

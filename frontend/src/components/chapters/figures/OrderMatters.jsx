@@ -118,7 +118,7 @@ export default function OrderMatters() {
       <p className={`fig-om-verdict${step === 3 ? ' is-done' : ''}`}>
         {step === 3
           ? 'One H, one Z, one H on the left. One Z, two H on the right. The same three gates, and the left lane never reads 0 while the right lane always does. H Z H is the X gate. Z H H is just Z.'
-          : 'Two lanes, the same three gates, dealt in a different order. Step them forward and watch where they part company.'}
+          : 'Two lanes, the same three gates, applied in a different order. Step them forward one gate at a time and notice where the two lanes stop agreeing.'}
       </p>
     </div>
   )

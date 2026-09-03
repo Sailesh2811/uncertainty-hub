@@ -148,14 +148,28 @@ export function fmt(z, places = 2) {
     const s = v.toFixed(places)
     return s === `-${(0).toFixed(places)}` ? (0).toFixed(places) : s
   }
-  if (Math.abs(im) < 0.005) return r(re)
-  if (Math.abs(re) < 0.005) return `${r(im)}i`
-  return `${r(re)} ${im < 0 ? '−' : '+'} ${r(Math.abs(im))}i`
+  // toFixed emits an ASCII hyphen. The prose beside every figure writes a
+  // real minus sign, and the two must not appear in the same sentence.
+  const minus = (s) => s.replace('-', '−')
+  if (Math.abs(im) < 0.005) return minus(r(re))
+  if (Math.abs(re) < 0.005) return `${minus(r(im))}i`
+  return `${minus(r(re))} ${im < 0 ? '−' : '+'} ${r(Math.abs(im))}i`
 }
 
-/** |psi> = a|0> + b|1>, as one string. */
+/**
+ * |psi> = a|0> + b|1>, as one string.
+ *
+ * A real negative beta is written as a subtraction rather than as a plus in
+ * front of a minus. Chapter 2 part 04 is entirely about that one sign, so the
+ * readout has to spell it the way the prose beside it does: |-> is
+ * 0.71 |0> - 0.71 |1>, never 0.71 |0> + -0.71 |1>.
+ */
 export function ket(psi, places = 2) {
-  return `${fmt(psi[0], places)} |0⟩ + ${fmt(psi[1], places)} |1⟩`
+  const b = psi[1]
+  if (Math.abs(b.im) < 0.005 && b.re < -0.005) {
+    return `${fmt(psi[0], places)} |0⟩ − ${fmt(c(-b.re), places)} |1⟩`
+  }
+  return `${fmt(psi[0], places)} |0⟩ + ${fmt(b, places)} |1⟩`
 }
 
 export const probs = (psi) => [abs2(psi[0]), abs2(psi[1])]

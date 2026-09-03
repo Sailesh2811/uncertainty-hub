@@ -104,7 +104,7 @@ export default function PhaseDial() {
 
         <p className={`fig-pd-verdict${home ? ' is-home' : ''}`}>
           {home
-            ? `Eight eighths of a turn. After ${n} gates the state is exactly |+⟩ again.`
+            ? `${n / 8 === 1 ? 'Eight eighths of a turn, which is one full turn' : `${n} eighths of a turn, which is ${n / 8} full turns`}. After ${n} gates the state is exactly |+⟩ again.`
             : 'The bars have not moved and they will not. Every gate on this dial leaves the measurement alone and changes only what the next gate will do.'}
         </p>
       </div>

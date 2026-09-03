@@ -49,7 +49,7 @@
       "goal": "See what a fully predictable qubit looks like on the Bloch sphere.",
       "steps": [
         "Leave the qubit in its default |0⟩ state (θ = 0).",
-        "The Bloch vector points straight up at the north pole.",
+        "Notice that the Bloch vector points straight up at the north pole.",
         "Check that the state vector reads [1, 0]. All amplitude is on |0⟩.",
         "Measure 100 times and confirm you get 0 on every shot. At a pole, measurement is deterministic."
       ]
@@ -134,7 +134,7 @@
       "explanation": "By the Born rule, P(1) = |β|² = 0.8² = 0.64. A common slip is to read the amplitude 0.8 as the probability."
     },
     {
-      "question": "Two paths lead to the same outcome, carrying amplitudes +0.5 and -0.5. What is the probability of that outcome?",
+      "question": "Two paths lead to the same outcome, carrying amplitudes +0.5 and −0.5. What is the probability of that outcome?",
       "options": [
         "0",
         "0.25",

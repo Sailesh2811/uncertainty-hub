@@ -2,9 +2,18 @@
  * Content access control.
  * Free users get limited lessons per track.
  * Signed-in users get everything.
+ *
+ * The server is the authority (`app/services/access.py` refuses a gated lesson
+ * at the route). This table is the mirror the UI draws padlocks from, and it is
+ * built synchronously from the roster so the first paint is already correct:
+ * a set that starts empty and fills in after a fetch renders every lesson as
+ * locked for the moment before it lands, and forever if the fetch fails.
  */
 
-// Number of free lessons per track (counted from the top)
+import { TRACKS } from './lessons.js'
+
+// Number of free lessons per track (counted from the top of the track, in
+// curriculum order). Mirrored from backend/app/services/access.py.
 const FREE_LESSONS = {
   beginner: 3,      // qubits_states, single_gates, superposition
   intermediate: 2,  // multi_qubit_system, superdense_coding
@@ -12,18 +21,42 @@ const FREE_LESSONS = {
   research: 2,      // variational_quantum_algorithms, quantum_machine_learning
 }
 
-import { TRACKS } from './lessons.js'
+function localFreeLessonIds() {
+  const ids = new Set()
+  for (const track of TRACKS) {
+    const count = FREE_LESSONS[track.key] || 0
+    track.lessons.slice(0, count).forEach(lesson => ids.add(lesson.id))
+  }
+  return ids
+}
 
-// Build a Set of free lesson IDs
-const FREE_LESSON_IDS = new Set()
-for (const track of TRACKS) {
-  const count = FREE_LESSONS[track.key] || 0
-  track.lessons.slice(0, count).forEach(l => FREE_LESSON_IDS.add(l.id))
+let freeLessonIds = localFreeLessonIds()
+
+/**
+ * Refresh the free list from the backend, which is the side that enforces it.
+ *
+ * Called once on app startup. A failure keeps the local table rather than
+ * clearing it: the server still gates the content, so the worst case of a
+ * stale mirror is a padlock drawn on the wrong card, while an empty mirror
+ * locks the whole free tier out of the signup funnel.
+ */
+export async function initAccess() {
+  try {
+    const response = await fetch('/api/lessons/access')
+    if (!response.ok) throw new Error(`Access config failed: ${response.status}`)
+
+    const { free_lessons } = await response.json()
+    if (Array.isArray(free_lessons) && free_lessons.length > 0) {
+      freeLessonIds = new Set(free_lessons)
+    }
+  } catch (err) {
+    console.warn('[access] Falling back to the built-in free list:', err)
+  }
 }
 
 /** Check if a lesson is free (accessible without sign-in) */
 export function isLessonFree(lessonId) {
-  return FREE_LESSON_IDS.has(lessonId)
+  return freeLessonIds.has(lessonId)
 }
 
 /** Check if a lesson is accessible for the current user */

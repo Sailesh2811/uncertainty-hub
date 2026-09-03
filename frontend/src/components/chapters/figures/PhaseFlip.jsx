@@ -77,7 +77,7 @@ export default function PhaseFlip() {
       <p className={`fig-pf-verdict${revealed ? ' is-revealed' : ''}`}>
         {revealed
           ? 'Two states that were identical to a measurement are now a certain 0 and a certain 1. The sign was always there. The first measurement was just not asking about it.'
-          : 'Identical, to any number of shots. This is why a reader is entitled to suspect that Z does nothing. Press the button and watch that suspicion break.'}
+          : 'Identical, to any number of shots. At this point you are entitled to conclude that Z did nothing. Press the button and watch that conclusion fail.'}
       </p>
     </div>
   )

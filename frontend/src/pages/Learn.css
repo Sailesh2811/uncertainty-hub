@@ -1,22 +1,21 @@
 /* ═══════════════════════════════════════════════════════════
    LEARN — "The atlas"
 
-   Four concept maps, one per level. The sheet keeps the same
-   furniture as Projects.css and Tools.css — ruled part bars,
-   mono numbering, serif prose — because the three destinations
-   are one publication. What changed is the object: this page
-   used to be a table of contents, and a table of contents can
-   only say what follows what.
+   One figure at two zooms: an archipelago of four islands, and
+   the level map an island expands into. What changed is the
+   object: this page used to be a table of contents, and a table
+   of contents can only say what follows what.
 
-   Two blocks below: .atlas-* is the page, .cmap-* is the figure
-   (components/ConceptMap.jsx). The figure lives here rather than
-   in index.css because nothing else in the app draws one, and it
-   would otherwise be six hundred lines of orphan selectors in a
-   file everything shares.
+   Three blocks below: .atlas-* is the page, .cmap-* is the
+   figure, .isle-* is an island — all of it components/Atlas.jsx.
+   The figure lives here rather than in index.css because nothing
+   else in the app draws one.
 
    Every colour is a token. A raw hex below the token layer
    survives the light/dark flip and freezes one theme's value
-   into the other.
+   into the other. The single documented exception is the island
+   terrain ramp, which is artwork rather than surface — see the
+   note above .isle.
 ═══════════════════════════════════════════════════════════ */
 
 .atlas-page {
@@ -32,11 +31,9 @@
   color: var(--text-primary);
 }
 
-/* ── Masthead ─────────────────────────────────────────────── */
-
 .atlas-masthead {
-  padding: clamp(1.75rem, 4vw, 3.25rem) 0 clamp(1.5rem, 3vw, 2.25rem);
   border-bottom: 1px solid var(--at-hair-strong);
+  padding: clamp(1.75rem,4vw,3.25rem) 0 clamp(1.5rem,3vw,2.25rem);
 }
 
 .atlas-eyebrow {
@@ -49,28 +46,29 @@
 }
 
 .atlas-masthead-top {
-  display: grid;
   grid-template-columns: 1fr;
-  gap: clamp(1.25rem, 3vw, 3.5rem);
   align-items: end;
+  gap: clamp(1.25rem,3vw,3.5rem);
+  display: grid;
 }
 
-@media (min-width: 900px) {
+@media (width>=900px) {
   .atlas-masthead-top {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr);
   }
-
-  .atlas-title { margin-bottom: 0; }
+  .atlas-title {
+    margin-bottom: 0;
+  }
 }
 
 .atlas-title {
   font-family: var(--font-display);
   font-size: clamp(2.1rem, 4.6vw, var(--text-3xl));
   line-height: var(--leading-tight);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  margin: 0 0 1.35rem;
+  letter-spacing: -.02em;
   max-width: 18ch;
+  margin: 0 0 1.35rem;
+  font-weight: 500;
 }
 
 .atlas-standfirst {
@@ -78,22 +76,17 @@
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
-  /* Not var(--measure): .atlas-masthead-top is a grid column above 900px,
-     and the column is already the measure. Capping again leaves the
-     standfirst short of the column's right edge. */
   max-width: none;
   margin: 0;
 }
 
-/* The key. Five terms on one rule — a legend that took a box of its own
-   would compete with the figures it explains. */
 .atlas-key {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.9rem 1.75rem;
+  border-top: 1px solid var(--at-hair);
+  grid-template-columns: repeat(auto-fit,minmax(11rem,1fr));
+  gap: .9rem 1.75rem;
   margin: 2rem 0 0;
   padding-top: 1rem;
-  border-top: 1px solid var(--at-hair);
+  display: grid;
 }
 
 .atlas-key dt {
@@ -102,43 +95,34 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
   color: var(--accent-strong);
-  margin-bottom: 0.3rem;
+  margin-bottom: .3rem;
 }
 
 .atlas-key dd {
-  margin: 0;
   font-size: var(--text-sm);
-  line-height: 1.5;
   color: var(--text-muted);
-}
-
-/* ── Parts ────────────────────────────────────────────────── */
-
-.atlas-parts {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(2.5rem, 5vw, 4rem);
-  margin-top: clamp(2rem, 4vw, 3rem);
+  margin: 0;
+  line-height: 1.5;
 }
 
 .atlas-part-head {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding-bottom: 0.75rem;
   border-bottom: 2px solid var(--_part-color);
+  align-items: center;
+  gap: .85rem;
+  padding-bottom: .75rem;
+  display: flex;
 }
 
 .atlas-part-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: var(--at-radius);
+  background: rgba(var(--_part-rgb), .12);
   width: 30px;
   height: 30px;
-  border-radius: var(--at-radius);
-  background: rgba(var(--_part-rgb), 0.12);
   color: var(--_part-color);
   flex: none;
+  justify-content: center;
+  align-items: center;
+  display: inline-flex;
 }
 
 .atlas-part-number {
@@ -151,46 +135,46 @@
 }
 
 .atlas-part-title {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.85rem;
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  margin: 0;
+  letter-spacing: -.01em;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem .85rem;
   min-width: 0;
+  margin: 0;
+  font-weight: 500;
+  display: flex;
 }
 
 .atlas-part-topic {
   font-family: var(--font-serif);
   font-size: var(--text-sm);
-  font-weight: 400;
-  font-style: italic;
   color: var(--text-muted);
+  font-style: italic;
+  font-weight: 400;
 }
 
 .atlas-part-count {
-  margin-left: auto;
-  flex: none;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
   color: var(--text-muted);
+  flex: none;
+  margin-left: auto;
 }
 
 .atlas-part-intro {
-  display: grid;
   grid-template-columns: 1fr;
-  gap: 1.25rem clamp(1.5rem, 3vw, 3rem);
+  gap: 1.25rem clamp(1.5rem,3vw,3rem);
   padding: 1.25rem 0 1.5rem;
+  display: grid;
 }
 
-@media (min-width: 860px) {
+@media (width>=860px) {
   .atlas-part-intro {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr);
     align-items: start;
   }
 }
@@ -200,52 +184,49 @@
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
-  /* Not var(--measure): .atlas-part-intro is a grid column above 860px, and
-     the column is already the measure. Capping again leaves the paragraph
-     short of the column's right edge. */
   max-width: none;
   margin: 0;
 }
 
 .atlas-part-aside {
-  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 1rem;
+  display: flex;
 }
 
 .atlas-prereq {
-  margin: 0;
   font-size: var(--text-sm);
-  line-height: 1.6;
   color: var(--text-muted);
+  margin: 0;
+  line-height: 1.6;
 }
 
 .atlas-prereq span {
-  display: block;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
   color: var(--accent-strong);
-  margin-bottom: 0.3rem;
+  margin-bottom: .3rem;
+  display: block;
 }
 
 .atlas-begin {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.05rem;
   border: 1px solid var(--_part-color);
   border-radius: var(--at-radius);
-  background: transparent;
   color: var(--_part-color);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
+  background: 0 0;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem 1.05rem;
   text-decoration: none;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: background .18s,color .18s;
+  display: inline-flex;
 }
 
 .atlas-begin:hover {
@@ -253,40 +234,38 @@
   color: var(--on-accent);
 }
 
-.atlas-begin svg { transition: transform 0.18s ease; }
-.atlas-begin:hover svg { transform: translateX(3px); }
+.atlas-begin svg {
+  transition: transform .18s;
+}
 
-/* The figure's frame. Below the width where the map is legible it scrolls
-   inside this box rather than pushing the page sideways. */
 .atlas-map-frame {
   border: 1px solid var(--at-hair);
   border-radius: var(--at-radius);
   background: var(--surface-soft);
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: auto hidden;
 }
-
-/* ── Colophon ─────────────────────────────────────────────── */
 
 .atlas-colophon {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-  padding-top: clamp(1.5rem, 3vw, 2.25rem);
   border-top: 1px solid var(--at-hair-strong);
-  display: grid;
   grid-template-columns: 1fr;
-  gap: clamp(1.25rem, 3vw, 3rem);
   align-items: start;
+  gap: clamp(1.25rem,3vw,3rem);
+  margin-top: clamp(2.5rem,5vw,4rem);
+  padding-top: clamp(1.5rem,3vw,2.25rem);
+  display: grid;
 }
 
-@media (min-width: 900px) {
-  .atlas-colophon { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
+@media (width>=900px) {
+  .atlas-colophon {
+    grid-template-columns: minmax(0,1.25fr) minmax(0,.75fr);
+  }
 }
 
 .atlas-colophon h2 {
   font-family: var(--font-display);
   font-size: var(--text-xl);
+  margin: 0 0 .9rem;
   font-weight: 500;
-  margin: 0 0 0.9rem;
 }
 
 .atlas-colophon p {
@@ -294,23 +273,17 @@
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
-  /* Not var(--measure): .atlas-colophon is a grid column above 900px, and
-     the column is already the measure. Capping again leaves the paragraph
-     short of the column's right edge. */
   max-width: none;
   margin: 0;
 }
 
 .atlas-colophon-links {
-  display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: .75rem;
+  display: flex;
 }
 
 .atlas-colophon-links a {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.55rem 1rem;
   border: 1px solid var(--border);
   border-radius: var(--at-radius);
   background: var(--surface-soft);
@@ -319,8 +292,11 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
+  align-items: center;
+  padding: .55rem 1rem;
   text-decoration: none;
-  transition: border-color 0.18s ease, color 0.18s ease;
+  transition: border-color .18s,color .18s;
+  display: inline-flex;
 }
 
 .atlas-colophon-links a:hover {
@@ -328,212 +304,224 @@
   color: var(--accent-strong);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   THE FIGURE — components/ConceptMap.jsx
-
-   Two stacked layers over one coordinate space: an SVG wire
-   layer and HTML node chips on top. .cmap-surface is pinned to
-   the viewBox's aspect ratio (1400 × 1000), which is what lets
-   a node at 40% / 60% in CSS land on the same point as a line
-   endpoint at 560 / 600 in SVG units.
-═══════════════════════════════════════════════════════════ */
-
 .cmap {
-  /* --cmap-w / --cmap-h are set inline by ConceptMap.jsx from the same
-     constants the node coordinates are built from. Do not restate them here:
-     the aspect ratio below has to match the SVG viewBox exactly. */
   --cmap-radius: 4px;
-  /* Below this the labels collide no matter what, so the frame scrolls. */
+  --_track-color:var(--accent-strong);
+  --_track-rgb:var(--accent-rgb);
   --cmap-min: 46rem;
-
-  /* Capped rather than fluid: past about this width the ring stops gaining
-     legibility and just spreads the nodes further from the core they are
-     supposed to be read against. */
   max-width: 70rem;
   min-width: var(--cmap-min);
   margin: 0 auto;
-  padding: clamp(0.75rem, 1.5vw, 1.25rem);
+  padding: clamp(.75rem,1.5vw,1.25rem);
 }
 
 .cmap-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  position: absolute;
+  overflow: hidden;
 }
 
 .cmap-surface {
-  position: relative;
   width: 100%;
   aspect-ratio: var(--cmap-w) / var(--cmap-h);
+  position: relative;
 }
 
 .cmap-wires {
-  position: absolute;
-  inset: 0;
+  z-index: 1;
+  pointer-events: none;
   width: 100%;
   height: 100%;
+  position: absolute;
+  inset: 0;
   overflow: visible;
 }
-
-/* ── Wires ── */
 
 .cmap-orbit {
   fill: none;
   stroke: var(--border-strong);
-  stroke-width: 2;
+  stroke-width: 2px;
   stroke-dasharray: 4 12;
-  opacity: 0.5;
+  opacity: .7;
 }
 
 .cmap-spoke {
   stroke: var(--_track-color);
-  stroke-width: 2.25;
-  opacity: 0.45;
-  transition: opacity 0.2s ease, stroke-width 0.2s ease;
+  stroke-width: 2px;
+  opacity: .3;
+  transition: opacity .2s,stroke-width .2s;
 }
 
 .cmap-edge {
   fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 2;
-  opacity: 0.7;
-  transition: opacity 0.2s ease, stroke-width 0.2s ease, stroke 0.2s ease;
+  stroke: var(--_track-color);
+  stroke-width: 2px;
+  opacity: .28;
+  transition: opacity .2s,stroke-width .2s,stroke .2s;
 }
 
 .cmap-spoke.is-live {
   opacity: 1;
-  stroke-width: 3.5;
+  stroke-width: 3.5px;
 }
 
 .cmap-edge.is-live {
   stroke: var(--_track-color);
-  stroke-width: 3.5;
+  stroke-width: 3.5px;
   opacity: 1;
 }
 
 .cmap-spoke.is-dim,
-.cmap-edge.is-dim { opacity: 0.12; }
-
-/* ── Core ── */
+.cmap-edge.is-dim {
+  opacity: .08;
+}
 
 .cmap-core {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 15rem;
-  max-width: 30%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  align-items: center;
   text-align: center;
-  padding: 0.9rem 1rem;
-  border-radius: 50%;
   aspect-ratio: 1;
-  justify-content: center;
-  background: radial-gradient(
-    circle at center,
-    rgba(var(--_track-rgb), 0.16) 0%,
-    rgba(var(--_track-rgb), 0.06) 55%,
-    transparent 72%
-  );
+  /* Two layers: the track-coloured glow that has always marked the capital,
+     over a translucent disc of --bg-card that gives the label a background
+     of one known tone to sit on. The glow alone let the caption fall on
+     whichever elevation band the centre happened to land on — the peak band
+     inverts light/dark between themes, so a halo tuned to one theme washed
+     out in the other. */
+  background:
+    radial-gradient(circle at center, rgba(var(--_track-rgb), .18) 0%, rgba(var(--_track-rgb), .07) 55%, transparent 74%),
+    color-mix(in srgb, var(--bg-card) 62%, transparent);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   pointer-events: none;
+  border-radius: 50%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+  width: 13rem;
+  max-width: 26%;
+  padding: .9rem 1rem;
+  display: flex;
+  position: absolute;
+  transform: translate(-50%,-50%);
 }
 
 .cmap-core-label {
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -.01em;
   color: var(--text-primary);
+  font-weight: 500;
   line-height: 1.15;
+}
+
+.cmap-core-label,
+.cmap-core-caption {
+  text-shadow: 0 0 5px var(--bg-card), 0 0 12px var(--bg-card);
 }
 
 .cmap-core-caption {
   font-family: var(--font-serif);
   font-size: var(--text-2xs);
-  line-height: 1.45;
   color: var(--text-muted);
   max-width: 22ch;
+  line-height: 1.45;
 }
 
-/* ── Nodes ── */
+.cmap-seat {
+  z-index: 2;
+  position: absolute;
+  transform: translate(-50%,-50%);
+}
+
+.cmap-seat:hover,
+.cmap-seat:focus-within {
+  z-index: 3;
+}
 
 .cmap-node {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  width: 12.5rem;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--cmap-radius);
-  background: var(--bg-card);
+  width: 10rem;
   color: var(--text-primary);
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem;
   text-decoration: none;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    opacity 0.2s ease,
-    transform 0.18s ease;
+  transition: opacity .2s,transform .18s;
+  display: flex;
+  position: relative;
 }
 
-/* Inner-orbit chips are narrower: they sit closest to the core caption and
-   are the ones most likely to collide with it. */
-.cmap-node.is-inner { width: 11rem; }
+.cmap-node.is-inner {
+  width: 8.5rem;
+}
 
 .cmap-node:hover,
 .cmap-node.is-active {
-  border-color: var(--_track-color);
-  box-shadow: 0 4px 14px rgba(var(--_track-rgb), 0.22);
-  transform: translate(-50%, -50%) scale(1.03);
-  z-index: 3;
+  transform: scale(1.04);
 }
 
 .cmap-node:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 4px;
+  border-radius: var(--cmap-radius);
 }
 
-.cmap-node.is-dim { opacity: 0.28; }
+.cmap-node.is-dim {
+  opacity: .35;
+}
+
+.cmap-node.is-above {
+  flex-direction: column-reverse;
+}
 
 .cmap-node-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 3px;
-  background: rgba(var(--_track-rgb), 0.12);
+  border: 1.5px solid var(--_track-color);
+  background: var(--bg-card);
+  width: 30px;
+  height: 30px;
   color: var(--_track-color);
+  box-shadow: 0 2px 8px rgba(var(--_track-rgb), .25);
+  border-radius: 50%;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  transition: transform .18s,box-shadow .18s;
+  display: inline-flex;
+}
+
+.cmap-node:hover .cmap-node-mark,
+.cmap-node.is-active .cmap-node-mark {
+  box-shadow: 0 4px 16px rgba(var(--_track-rgb), .4);
+  transform: scale(1.12);
 }
 
 .cmap-node.is-done .cmap-node-mark {
-  background: var(--success-soft);
+  border-color: var(--success);
   color: var(--success);
 }
 
 .cmap-node.is-locked .cmap-node-mark {
-  background: var(--surface-muted);
+  border-color: var(--border-strong);
   color: var(--text-muted);
 }
 
-.cmap-node.is-locked .cmap-node-label { color: var(--text-secondary); }
+.cmap-node.is-locked .cmap-node-label {
+  color: var(--text-secondary);
+}
 
 .cmap-node-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
   min-width: 0;
+  text-shadow: 0 0 4px var(--bg-card), 0 0 10px var(--bg-card);
+  flex-direction: column;
+  align-items: center;
+  gap: .1rem;
+  display: flex;
 }
 
 .cmap-node-num {
@@ -545,25 +533,22 @@
 
 .cmap-node-label {
   font-size: var(--text-sm);
-  line-height: 1.3;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
-/* ── Readout ── */
+.cmap-node.is-active .cmap-node-label {
+  color: var(--_track-color);
+}
 
-/* A fixed slot rather than a tooltip that follows the pointer and covers the
-   very edges it is describing. Sized for a topic's name, its caption and one
-   row of relations — the busiest node runs to two rows and grows the slot a
-   little, which only ever pushes the *next* level down the page, never the
-   figure the reader is looking at. */
 .cmap-readout {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-height: 5.25rem;
-  margin-top: 0.5rem;
-  padding-top: 0.85rem;
   border-top: 1px solid var(--border);
+  flex-direction: column;
+  gap: .3rem;
+  min-height: 5.25rem;
+  margin-top: .5rem;
+  padding-top: .85rem;
+  display: flex;
 }
 
 .cmap-readout-label {
@@ -577,40 +562,38 @@
 .cmap-readout-caption {
   font-family: var(--font-serif);
   font-size: var(--text-sm);
-  line-height: 1.5;
   color: var(--text-secondary);
+  line-height: 1.5;
 }
 
 .cmap-readout-links {
+  flex-wrap: wrap;
+  gap: .35rem 1.5rem;
+  margin: .35rem 0 0;
+  padding: 0;
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.5rem;
-  margin: 0.35rem 0 0;
-  padding: 0;
 }
 
 .cmap-readout-links li {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
   font-size: var(--text-sm);
-  line-height: 1.45;
   color: var(--text-muted);
+  align-items: baseline;
+  gap: .5rem;
+  line-height: 1.45;
+  display: flex;
 }
 
-.cmap-readout-links li::before {
+.cmap-readout-links li:before {
   content: "";
+  border-top: 2px solid var(--_track-color);
   flex: none;
   width: 14px;
   height: 0;
-  border-top: 2px solid var(--_track-color);
   transform: translateY(-4px);
 }
 
-/* The spoke to the core is a different kind of statement from a chord — it is
-   the layout rule, not a relationship — so it is marked as the dashes are. */
-.cmap-readout-links li.is-core::before {
+.cmap-readout-links li.is-core:before {
   border-top-style: dashed;
   border-color: var(--border-strong);
 }
@@ -623,22 +606,453 @@
 .cmap-readout-idle {
   font-family: var(--font-serif);
   font-size: var(--text-sm);
-  font-style: italic;
   color: var(--text-muted);
+  font-style: italic;
 }
 
-/* Motion is the affordance here, not the content: the figure works fully
-   without any of the transitions above. */
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion:reduce) {
   .cmap-node,
   .cmap-edge,
   .cmap-spoke,
   .atlas-begin svg {
     transition: none;
   }
-
   .cmap-node:hover,
   .cmap-node.is-active {
-    transform: translate(-50%, -50%);
+    transform: none;
+  }
+}
+
+.atlas-stage {
+  margin-top: clamp(2rem,4vw,3rem);
+}
+
+.atlas-stage-hint,
+.atlas-brief {
+  min-height: 8.5rem;
+}
+
+.atlas-stage-hint {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-muted);
+  max-width: var(--measure);
+  margin: 0 0 1.25rem;
+}
+
+.atlas-brief {
+  margin-bottom: 1.25rem;
+}
+
+.atlas-back {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--at-radius);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  cursor: pointer;
+  flex: none;
+  align-items: center;
+  gap: .4rem;
+  padding: .4rem .7rem;
+  transition: border-color .18s,color .18s;
+  display: inline-flex;
+}
+
+.atlas-back:hover {
+  border-color: var(--_part-color);
+  color: var(--_part-color);
+}
+
+.atlas-back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.atlas-back svg {
+  transition: transform .18s;
+}
+
+/* ── Straits ──
+   A crossing is a run of square markers, not a stroke. Two reasons, and the
+   second is the one that matters. A hairline bezier over a stepped coastline
+   is a different drawing laid on the map, so the line had to be made of the
+   same units as the land. And a continuous stroke claims a road: what a strait
+   actually says is the weaker thing, that you can get from this level to that
+   one, which is what a dotted route has always meant on a map.
+
+   The markers carry no stroke of their own. At this size an outline is a third
+   of the mark, and the run stops reading as one line. */
+.cmap-strait-dot {
+  fill: var(--text-muted);
+  stroke: none;
+  transition: fill 0.2s ease;
+}
+
+/* The two ends are the only markers whose position means anything:
+   buildArchipelago puts them on the coastlines rather than at the island
+   centres, so a crossing arrives somewhere rather than merely arriving. */
+.cmap-strait-dot.is-port {
+  fill: var(--text-secondary);
+}
+
+.cmap-strait {
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.cmap-strait.is-live {
+  opacity: 1;
+}
+
+.cmap-strait.is-live .cmap-strait-dot {
+  fill: var(--accent-strong);
+}
+
+.cmap-strait.is-dim {
+  opacity: 0.2;
+}
+
+.isle {
+  z-index: 2;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  background: 0 0;
+  border: 0;
+  padding: 0;
+  display: block;
+  position: absolute;
+}
+
+.isle:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+.isle-body,
+.isle-float {
+  position: absolute;
+  inset: 0;
+}
+
+.isle-coast {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+/* ── The island as terrain ──
+   Five steps of grey, and no hue anywhere on the land.
+
+   The four islands used to carry four terrain hues, one per track, which made
+   colour say "which level" — a category. This app spends hue on meaning
+   instead, and there is a better use for it here: with the land neutral, the
+   track colour is free to mean "this is the thing you are pointing at", and a
+   lit territory now reads against grey rather than competing with green.
+
+   The ramp is elevation, so it has to keep its order under both themes, and it
+   does it by always running *away* from the page. On Quantum Clear the land
+   darkens as it rises; on Quantum Deep it lightens. Either way the summit is
+   the highest contrast against the background and the shore is the lowest, so
+   the reading is the same and neither theme gets the washed-out version.
+
+   These are literal values rather than tokens because there is no five-step
+   neutral ramp in the design system to borrow, and inventing one in index.css
+   for a figure that appears on one page would be the larger mistake. They are
+   namespaced --isle-* and nothing outside the coastline reads them. */
+.isle {
+  --isle-shore: #e4e2dd;
+  --isle-low: #c8c5bf;
+  --isle-mid: #a29e97;
+  --isle-high: #74706a;
+  --isle-peak: #4a4742;
+
+  /* The outline every island is drawn with, and the shade dropped over a
+     territory the active topic does not touch. */
+  --isle-ink: #2b2925;
+  --isle-ink-rgb: 43, 41, 37;
+}
+
+:root[data-theme='dark'] .isle {
+  --isle-shore: #2f333a;
+  --isle-low: #414650;
+  --isle-mid: #5a606b;
+  --isle-high: #7d838f;
+  --isle-peak: #a8aeb9;
+
+  /* Near-black in both themes: the coastline is the edge of the sprite, and an
+     outline that lightened with the page would stop separating the island from
+     the water behind it. */
+  --isle-ink: #0b0e14;
+  --isle-ink-rgb: 11, 14, 20;
+}
+
+.isle-band {
+  stroke: none;
+  pointer-events: none;
+}
+
+.isle-band.is-shore {
+  fill: var(--isle-shore);
+}
+
+.isle-band.is-low {
+  fill: var(--isle-low);
+}
+
+.isle-band.is-mid {
+  fill: var(--isle-mid);
+}
+
+.isle-band.is-high {
+  fill: var(--isle-high);
+}
+
+.isle-band.is-peak {
+  fill: var(--isle-peak);
+}
+
+/* Rocks offshore. Drawn at the island's own mid-slope value so they read as
+   the same kind of thing at a distance, and given the same outline so they
+   belong to the same drawing rather than looking like specks on the screen. */
+.isle-islet {
+  fill: var(--isle-mid);
+  stroke: none;
+  pointer-events: none;
+}
+
+.isle-islet-edge {
+  fill: none;
+  stroke: var(--isle-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.isle-foam {
+  fill: rgba(var(--accent-rgb), 0.32);
+  stroke: none;
+  pointer-events: none;
+  opacity: .85;
+}
+
+.isle-shore {
+  fill: none;
+  stroke: var(--isle-ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: stroke .2s;
+}
+
+.isle:hover .isle-shore,
+.isle.is-active .isle-shore {
+  stroke: var(--_track-color);
+}
+
+.isle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: var(--at-radius);
+}
+
+.isle-region {
+  cursor: pointer;
+}
+
+.isle-region-fill {
+  fill: rgba(255, 255, 255, 0.02);
+  stroke: none;
+  transition: fill .18s;
+}
+
+.isle-region-edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--isle-ink) 62%, transparent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: stroke .18s;
+}
+
+.isle-region.is-alt .isle-region-fill {
+  fill: rgba(0, 0, 0, 0.07);
+}
+
+.isle-region.is-core {
+  cursor: default;
+  pointer-events: none;
+}
+
+.isle-region.is-core .isle-region-fill {
+  fill: none;
+}
+
+.isle-region.is-core .isle-region-edge {
+  stroke: color-mix(in srgb, var(--_track-color) 60%, transparent);
+  stroke-dasharray: 2 2;
+}
+
+.isle-region.is-active .isle-region-fill {
+  fill: rgba(var(--_track-rgb), 0.3);
+}
+
+.isle-region.is-active .isle-region-edge {
+  stroke: var(--_track-color);
+}
+
+.isle-region.is-near .isle-region-fill {
+  fill: rgba(var(--_track-rgb), 0.15);
+}
+
+.isle-region.is-near .isle-region-edge {
+  stroke: color-mix(in srgb, var(--_track-color) 58%, transparent);
+}
+
+.isle-region.is-far .isle-region-fill {
+  fill: rgba(var(--isle-ink-rgb), 0.42);
+}
+
+.isle.is-open {
+  cursor: default;
+  z-index: 0;
+}
+
+.isle-plate {
+  pointer-events: none;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  display: flex;
+  position: absolute;
+  inset: 0;
+}
+
+/* The label's own ground. A text-shadow halo (as .cmap-core-label and
+   .cmap-node-copy use) reads a topic's name against the page, which is one
+   tone. An island runs from its lightest band to its darkest under the same
+   label, so a halo tuned to either end washes out on the other — this is
+   what made "Level 2" and the topic line unreadable over the peak shade. A
+   card behind the text is the fix that holds at every elevation. */
+.isle-plate-card {
+  background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--isle-ink) 14%, transparent);
+  box-shadow: 0 3px 14px rgba(var(--isle-ink-rgb), .2);
+  border-radius: 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: .2rem;
+  max-width: 90%;
+  padding: .7rem .95rem .8rem;
+  display: flex;
+  transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+
+.isle:hover .isle-plate-card,
+.isle:focus-visible .isle-plate-card {
+  border-color: color-mix(in srgb, var(--_track-color) 45%, transparent);
+  box-shadow: 0 6px 20px rgba(var(--isle-ink-rgb), .28);
+  transform: translateY(-2px);
+}
+
+.isle-icon {
+  border-radius: var(--at-radius);
+  background: rgba(var(--_track-rgb), .16);
+  width: 30px;
+  height: 30px;
+  color: var(--_track-color);
+  justify-content: center;
+  align-items: center;
+  margin-bottom: .35rem;
+  display: inline-flex;
+}
+
+.isle-part {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.isle-name {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: -.01em;
+  color: var(--text-primary);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.isle-topic {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  max-width: 20ch;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.isle-count {
+  background: rgba(var(--_track-rgb), .14);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--_track-color);
+  border-radius: 999px;
+  margin-top: .4rem;
+  padding: .2rem .5rem;
+}
+
+/* The one thing every first-time visitor needs to know about an island and
+   the figure otherwise only says through cursor and hover state: that it is
+   a control, not a picture. Quiet at rest so it does not compete with the
+   name; it steps up to the track colour with the rest of the card on
+   hover or focus, which is when a reader is already deciding whether to
+   click. */
+.isle-cue {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin-top: .5rem;
+  opacity: .75;
+  transition: color .18s, opacity .18s;
+}
+
+.isle:hover .isle-cue,
+.isle:focus-visible .isle-cue {
+  color: var(--_track-color);
+  opacity: 1;
+}
+
+.cmap-topics {
+  z-index: 3;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.cmap-seat {
+  pointer-events: auto;
+}
+
+.cmap-core {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .isle-shore,
+  .isle-region,
+  .cmap-strait,
+  .atlas-back svg {
+    transition: none;
   }
 }

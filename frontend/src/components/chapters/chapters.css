@@ -5480,3 +5480,3115 @@
 /* ── Fig. the gate table ── */
 
 .fig-zoo6-table tr.is-moved td:nth-child(3) { color: var(--ch-accent); }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 7 FIGURES — superdense coding
+
+   Chapters 3 to 6 each carried a full copy of the same shared
+   primitives: chips, buttons, sliders, tables, readouts,
+   notes, verdicts. That was the right call while each chapter
+   had its own visual vocabulary. It is the wrong call for a
+   fifth copy.
+
+   So chapter 7 reuses the .fig6-* primitives rather than
+   cloning them. Both are intermediate-track chapters, both
+   run on the same simulator, and both use the same figure
+   furniture. The coupling is real and deliberate: a change to
+   a .fig6-* rule now affects chapters 6 and 7 together, which
+   is why this comment exists rather than the rename that
+   would have touched chapter 6.
+
+   One primitive comes from further back still: the four
+   amplitude strip is .fig5-*, defined for chapter 5, and
+   chapters 6 and 7 both reuse it rather than redrawing the
+   same bars under a new name.
+
+   Only the blocks below are specific to this chapter.
+═══════════════════════════════════════════════════════════ */
+
+/* ── Shared: SVG axes ──
+   .fig6-axis and .fig6-axis-label are named for chapter 6 by the prefix
+   convention above, but chapter 6 never drew a plotted axis and so never
+   defined them. Chapter 7's pair-quality chart is the first user. They live
+   with the other .fig6-* primitives so a later intermediate chapter that
+   needs an axis finds one. */
+
+.fig6-axis { stroke: var(--border-strong); stroke-width: 1; }
+.fig6-axis.is-faint { stroke: var(--ch-hair); }
+
+.fig6-axis-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+/* ── Fig. who holds what, and when ── */
+
+.fig-tl-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-tl-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fig-tl-step em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-tl-step b {
+  font-weight: 500;
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-tl-step.is-done { border-left-color: var(--ch-accent); }
+
+.fig-tl-step.is-current {
+  border-color: var(--ch-accent);
+  border-left-width: 3px;
+}
+
+.fig-tl-step.is-current b { color: var(--ch-accent); }
+
+.fig-tl-holds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.fig-tl-hold {
+  padding: 0.6rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+  text-align: center;
+}
+
+.fig-tl-hold.is-full { border-color: var(--ch-accent); }
+
+.fig-tl-count {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.4rem;
+  margin: 0;
+}
+
+.fig-tl-count em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-tl-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ch-accent);
+}
+
+.fig-tl-state {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ── Fig. one gate, four destinations ── */
+
+.fig-enc-table tr.is-current th[scope='row'],
+.fig-enc-table tr.is-current td { color: var(--ch-accent); }
+
+.fig-enc-local {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fig-enc-local-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 10rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fig-enc-local-bar {
+  position: relative;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-enc-local-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+}
+
+.fig-enc-local-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ── Fig. unbuilding the pair ── */
+
+.fig-dec-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-dec-stage {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig-dec-stage.is-done { color: var(--ch-accent); }
+.fig-dec-stage.is-current { border-color: var(--ch-accent); color: var(--ch-accent); }
+
+.fig-dec-amps { max-width: 26rem; }
+
+.fig-dec-wires {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.fig-dec-wire {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-dec-wire.is-settled { border-color: var(--ch-accent); }
+
+.fig-dec-wire b {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.fig-dec-wire.is-settled b { color: var(--ch-accent); }
+
+.fig-dec-wire em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+/* ── Fig. the whole protocol ── */
+
+.fig-full-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.6rem;
+}
+
+.fig-full-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-full-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fig-full-count {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 3rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fig-full-count-key,
+.fig-full-count-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-full-count-val { text-align: right; }
+.fig-full-count.is-target .fig-full-count-key,
+.fig-full-count.is-target .fig-full-count-val { color: var(--ch-accent); }
+
+.fig-full-count-track {
+  position: relative;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-full-count-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Fig. the control experiment ── */
+
+.fig-need-table td { text-align: center; font-variant-numeric: tabular-nums; }
+.fig-need-table td.is-key { color: var(--ch-accent); font-weight: 600; }
+
+/* ── Fig. the travelling qubit ── */
+
+.fig-trav-table td { font-variant-numeric: tabular-nums; }
+
+.fig-trav-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fig-trav-bar {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fig-trav-track {
+  position: relative;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-trav-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+}
+
+/* ── Fig. what one qubit can carry ── */
+
+.fig-cap-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fig-cap-row {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 4rem;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.fig-cap-name,
+.fig-cap-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-cap-val { text-align: right; color: var(--ch-accent); }
+.fig-cap-val.is-impossible { color: var(--danger); }
+.fig-cap-row.is-current .fig-cap-name { color: var(--text-primary); }
+
+.fig-cap-track {
+  position: relative;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-cap-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+}
+
+/* Drawn with stripes rather than a flat colour: the bar is showing something
+   that does not exist, and a solid bar would read as a measurement. */
+.fig-cap-fill.is-impossible {
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--danger) 35%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.fig-cap-ceiling {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px dashed var(--text-primary);
+}
+
+/* ── Fig. pair quality ── */
+
+.fig-qual svg {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-qual-line { fill: none; stroke: var(--ch-accent); stroke-width: 2.5; }
+.fig-qual-cursor { stroke: var(--ch-hair); stroke-width: 1; }
+.fig-qual-dot { fill: var(--ch-accent); }
+
+/* ── Fig. the resource duality ── */
+
+.fig-dual-heads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-left: auto;
+  width: 66%;
+}
+
+.fig-dual-head {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-dual-head.is-dim { opacity: 0.45; }
+
+.fig-dual-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ch-accent);
+  margin: 0 0 0.15rem;
+}
+
+.fig-dual-table th[scope='row'] {
+  width: 34%;
+  color: var(--text-muted);
+  font-weight: 400;
+  white-space: normal;
+}
+
+.fig-dual-table td { width: 33%; }
+.fig-dual-table td.is-dim { opacity: 0.4; }
+.fig-dual-table tr.is-same td { color: var(--ch-accent); }
+
+/* ── Fig. the closing table ── */
+
+.fig-sdt-table tr.is-off td.is-key { color: var(--danger); }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 8 FIGURES — quantum teleportation
+
+   Chapter 7 reused chapter 6's primitives rather than cloning
+   them a fifth time. Chapter 8 has a different problem: it is
+   the first chapter whose figures are mostly about comparing
+   two states, so it needs one substantial new primitive (the
+   Bloch bars) and otherwise the same furniture again.
+
+   Rather than reach back to .fig6-* for a third chapter, the
+   shared set is aliased here: every .fig8-* furniture rule is
+   defined alongside its .fig6-* twin so that chapter 8 owns
+   its own names. That costs a selector list and buys the
+   ability to restyle this chapter without touching two others.
+═══════════════════════════════════════════════════════════ */
+
+.fig8-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ── Shared furniture, aliased onto the chapter 6 rules ── */
+
+.fig8-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.fig8-chip,
+.fig8-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig8-chip em {
+  font-style: normal;
+  opacity: 0.7;
+  margin-left: 0.25rem;
+}
+
+.fig8-chip:hover,
+.fig8-btn:not(:disabled):hover,
+.fig8-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig8-chip.is-done { color: var(--ch-accent); }
+
+.fig8-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.4rem;
+}
+
+.fig8-slider > span,
+.fig8-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.35rem;
+}
+
+.fig8-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
+.fig8-slider b,
+.fig8-label b { color: var(--ch-accent); }
+
+.fig8-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.fig8-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig8-readout dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig8-readout dd.is-key { color: var(--ch-accent); }
+.fig8-readout dd.is-bad { color: var(--danger); }
+
+.fig8-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig8-table th,
+.fig8-table td {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig8-table thead th {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+}
+
+.fig8-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.fig8-table td.is-key { color: var(--ch-accent); }
+.fig8-table tbody tr { cursor: pointer; }
+.fig8-table tr.is-current th[scope='row'],
+.fig8-table tr.is-current td { color: var(--ch-accent); }
+.fig8-table tr.is-off td.is-key { color: var(--danger); }
+
+.fig8-axis { stroke: var(--border-strong); stroke-width: 1; }
+.fig8-axis.is-faint { stroke: var(--ch-hair); }
+.fig8-axis.is-bound { stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 5 4; }
+
+.fig8-axis-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig8-axis-label.is-bound { fill: var(--danger); }
+
+.fig8-note,
+.fig8-verdict {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig8-verdict.is-on { color: var(--ch-accent); }
+.fig8-verdict.is-warn { color: var(--danger); }
+.fig8-note b { color: var(--ch-accent); }
+
+/* ── Shared: Bloch bars ──
+   The chapter's workhorse. Four figures compare two states, and three signed
+   bars with a ghost behind them answer "are these the same" far better than
+   two arrows on a projected sphere, which cannot show y at all. */
+
+.fig-bl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: var(--ch-radius);
+}
+
+.fig-bl-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fig-bl-row {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr) 2.75rem;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.fig-bl-axis,
+.fig-bl-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-bl-val { text-align: right; }
+
+.fig-bl-track {
+  position: relative;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.fig-bl-zero {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.fig-bl-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--ch-accent);
+  transition: left 0.2s ease, width 0.2s ease;
+}
+
+.fig-bl-fill.is-neg { background: var(--ch-accent); opacity: 0.75; }
+
+/* The target, drawn as an outline behind the live bar so the two can be
+   compared by overlap rather than by reading two numbers. */
+.fig-bl-ghost {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border: 1px dashed var(--text-muted);
+  border-radius: 2px;
+}
+
+/* ── Fig. the two closed doors ── */
+
+.fig-doors-pair,
+.fig-corr-pair,
+.fig-btb-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-doors-shut {
+  padding: 1rem;
+  border: 1px dashed var(--danger);
+  border-radius: var(--ch-radius);
+}
+
+.fig-doors-shut-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--danger);
+  margin: 0 0 0.4rem;
+}
+
+/* ── Fig. the circuit ── */
+
+.fig-tc svg {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-tc-wire { stroke: var(--border-strong); stroke-width: 1.5; }
+
+.fig-tc-divide {
+  stroke: var(--ch-accent);
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+  opacity: 0.7;
+}
+
+.fig-tc-side,
+.fig-tc-label,
+.fig-tc-glyph,
+.fig-tc-bits-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig-tc-side { fill: var(--ch-accent); }
+.fig-tc-glyph { fill: var(--text-primary); font-size: 11px; }
+
+.fig-tc-box {
+  fill: var(--surface-soft);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.fig-tc-box.is-meas { stroke: var(--danger); }
+.fig-tc-box.is-classical { stroke: var(--ch-accent); stroke-dasharray: 3 2; }
+
+.fig-tc-link { stroke: var(--border-strong); stroke-width: 1.5; }
+.fig-tc-ctrl { fill: var(--text-primary); }
+
+.fig-tc-xor circle { fill: var(--surface-soft); stroke: var(--border-strong); stroke-width: 1.5; }
+.fig-tc-xor line { stroke: var(--border-strong); stroke-width: 1.5; }
+
+.fig-tc-bits {
+  fill: none;
+  stroke: var(--ch-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.fig-tc-bits-label { fill: var(--ch-accent); }
+
+/* ── Fig. entanglement swapping ── */
+
+.fig-swap-map {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding-top: 2rem;
+}
+
+.fig-swap-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-swap-node.is-linked { border-color: var(--ch-accent); }
+
+.fig-swap-name {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig-swap-who {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+/* The three links, drawn as arcs above the row so a pair reads as a pair. */
+.fig-swap-arc {
+  position: absolute;
+  top: 0.5rem;
+  height: 1.3rem;
+  border: 1.5px solid var(--ch-hair);
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  opacity: 0.35;
+}
+
+.fig-swap-arc.is-on { border-color: var(--ch-accent); opacity: 1; }
+.fig-swap-arc.is-left { left: 12%; width: 26%; }
+.fig-swap-arc.is-right { left: 62%; width: 26%; }
+.fig-swap-arc.is-outer { left: 12%; width: 76%; top: 0; height: 1.9rem; }
+
+/* ── Fig. the fidelity benchmark ── */
+
+.fig-bench svg {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-bench-line { fill: none; stroke: var(--ch-accent); stroke-width: 2.5; }
+.fig-bench-dot { fill: var(--ch-accent); }
+
+/* ── Fig. the original is gone ── */
+
+.fig-gone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fig-gone-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-gone-side.is-bob { border-color: var(--ch-accent); }
+
+/* ── Fig. the dials ── */
+
+.fig-btb-dials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+/* ── Fig. the uses table ── */
+
+.fig-uses-table td { white-space: normal; }
+.fig-uses-table th[scope='row'] { white-space: normal; }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 9 FIGURES — the Deutsch-Jozsa algorithm
+
+   Same arrangement as chapter 8: the shared furniture is
+   aliased onto its own prefix so this chapter can be
+   restyled without touching the three before it, and the
+   .fig-dj-* rules below belong to one figure each.
+
+   Two of them are shared on purpose. .fig-dj-prob is used
+   by the verdict figure, the circuit stepper and the broken
+   promise figure, because those three are asking the reader
+   to compare heights across figures and a second bar style
+   would make that comparison harder rather than clearer.
+   ═══════════════════════════════════════════════════════════ */
+
+.fig9-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ── Shared furniture, aliased onto the chapter 6 rules ── */
+
+.fig9-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.fig9-chip,
+.fig9-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig9-chip em {
+  font-style: normal;
+  opacity: 0.7;
+  margin-left: 0.25rem;
+}
+
+.fig9-chip:hover,
+.fig9-btn:not(:disabled):hover,
+.fig9-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig9-chip.is-done { color: var(--ch-accent); }
+
+.fig9-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.4rem;
+}
+
+.fig9-slider > span,
+.fig9-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.35rem;
+}
+
+.fig9-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
+.fig9-slider b,
+.fig9-label b { color: var(--ch-accent); }
+
+.fig9-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.fig9-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig9-readout dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig9-readout dd.is-key { color: var(--ch-accent); }
+.fig9-readout dd.is-bad { color: var(--danger); }
+
+.fig9-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig9-table th,
+.fig9-table td {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig9-table thead th {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+}
+
+.fig9-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.fig9-table td.is-key { color: var(--ch-accent); }
+.fig9-table tbody tr { cursor: pointer; }
+.fig9-table tr.is-current th[scope='row'],
+.fig9-table tr.is-current td { color: var(--ch-accent); }
+.fig9-table tr.is-off td.is-key { color: var(--danger); }
+
+.fig9-axis { stroke: var(--border-strong); stroke-width: 1; }
+.fig9-axis.is-faint { stroke: var(--ch-hair); }
+.fig9-axis.is-bound { stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 5 4; }
+
+.fig9-axis-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig9-axis-label.is-bound { fill: var(--danger); }
+
+.fig9-note,
+.fig9-verdict {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig9-verdict.is-on { color: var(--ch-accent); }
+.fig9-verdict.is-warn { color: var(--danger); }
+.fig9-note b { color: var(--ch-accent); }
+
+/* ── Fig. the black box and its truth table ── */
+
+.fig9-chip.is-illegal { border-style: dashed; }
+.fig9-chip.is-illegal.is-active { border-color: var(--danger); color: var(--danger); }
+
+.fig-dj-box-face {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-dj-box-io {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.fig-dj-box-port {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-dj-box-body {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 2.4rem;
+  border: 1.5px solid var(--ch-accent);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ch-accent);
+}
+
+.fig-dj-truth { max-width: 22rem; }
+.fig-dj-truth tr.is-one td { color: var(--text-primary); }
+
+/* ── Fig. the classical query count ── */
+
+.fig-dj-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 1.6rem;
+}
+
+.fig-dj-answer {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-dj-answer.is-one { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-dj-answer.is-empty { border-style: dashed; color: var(--text-muted); }
+
+/* ── Fig. the oracle as a gate ── */
+
+.fig-dj-gate-table { max-width: 28rem; }
+
+/* ── Fig. phase kickback ── */
+
+.fig-dj-kick-table { max-width: 26rem; }
+
+/* ── Fig. the signed register ── */
+
+.fig-dj-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+  height: 6.5rem;
+}
+
+.fig-dj-bar-col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.fig-dj-bar-track {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+}
+
+.fig-dj-bar-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--ch-hair);
+}
+
+.fig-dj-bar {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 15%;
+  bottom: 50%;
+  background: var(--ch-accent);
+  border-radius: 2px 2px 0 0;
+}
+
+.fig-dj-bar.is-neg {
+  top: 50%;
+  bottom: 15%;
+  border-radius: 0 0 2px 2px;
+  opacity: 0.55;
+}
+
+.fig-dj-bar-tick {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--text-muted);
+  writing-mode: vertical-rl;
+  max-height: 3.2rem;
+  overflow: hidden;
+}
+
+/* ── Fig. the running sum ── */
+
+.fig-dj-sum-plot {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-dj-sum-line { fill: none; stroke: var(--ch-accent); stroke-width: 2; }
+.fig-dj-sum-dot { fill: var(--ch-accent); }
+
+.fig-dj-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-dj-term {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.2rem 0.35rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  opacity: 0.4;
+}
+
+.fig-dj-term.is-added { opacity: 1; border-color: var(--border); color: var(--text-secondary); }
+.fig-dj-term.is-added.is-neg { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-dj-term-x { letter-spacing: 0.05em; }
+.fig-dj-term-s { font-size: 0.55rem; }
+
+/* ── Fig. the register readout, shared with the broken promise figure ── */
+
+.fig-dj-prob {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+  height: 6rem;
+}
+
+.fig-dj-prob-col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.fig-dj-prob-track {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig-dj-prob-fill {
+  width: 76%;
+  min-height: 1px;
+  background: var(--ch-accent);
+  opacity: 0.55;
+  border-radius: 2px 2px 0 0;
+}
+
+.fig-dj-prob-col.is-zero .fig-dj-prob-fill { opacity: 1; }
+
+.fig-dj-prob-tick {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--text-muted);
+  writing-mode: vertical-rl;
+  max-height: 3.2rem;
+  overflow: hidden;
+}
+
+.fig-dj-prob-col.is-zero .fig-dj-prob-tick { color: var(--ch-accent); }
+
+/* ── Fig. the circuit stepper ── */
+
+.fig-dj-stages { gap: 0.3rem; }
+.fig-dj-stages button { cursor: pointer; background: none; }
+
+.fig-dj-wires {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  overflow-x: auto;
+}
+
+.fig-dj-wire {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.fig-dj-wire.is-target { border-top: 1px dashed var(--ch-hair); padding-top: 0.35rem; }
+
+.fig-dj-wire-name {
+  width: 1.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-dj-cell {
+  flex: 1 1 0;
+  min-width: 2.6rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-dj-cell.is-on { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-dj-cell.is-oracle { border-style: dashed; }
+.fig-dj-cell.is-empty { border-color: transparent; }
+
+/* ── Fig. the honest gap ── */
+
+.fig-dj-gap-plot {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-dj-gap-line { fill: none; stroke-width: 2; }
+.fig-dj-gap-line.is-worst { stroke: var(--danger); }
+.fig-dj-gap-line.is-rand { stroke: var(--text-muted); stroke-dasharray: 5 4; }
+.fig-dj-gap-line.is-quantum { stroke: var(--ch-accent); }
+
+.fig-dj-gap-tag {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  fill: var(--text-muted);
+}
+
+.fig-dj-gap-tag.is-worst { fill: var(--danger); }
+.fig-dj-gap-tag.is-quantum { fill: var(--ch-accent); }
+
+/* ── Fig. the summary table ── */
+
+.fig-dj-steps tbody tr { cursor: pointer; }
+.fig-dj-steps th[scope='row'] { white-space: normal; }
+.fig-dj-steps td { white-space: normal; }
+.fig-dj-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 10 FIGURES — the quantum Fourier transform
+
+   Shared furniture aliased onto its own prefix, as in
+   chapters 8 and 9, then .fig-qft-* per figure.
+
+   The phase dial is deliberately shared by three figures.
+   This chapter asks the reader to compare an angle on one
+   figure against an angle on another (the wire dials in the
+   stepper against the binary fractions two parts earlier),
+   and that comparison only works if the dial is drawn the
+   same way in both places.
+
+   The Fourier matrix figure sets a hue per cell from the
+   inline style rather than from a token, which is the one
+   case the design rule allows: the quantity being shown is
+   an angle, and a hue wheel is the only encoding that does
+   not distort one. Lightness is fixed so it reads on both
+   themes.
+   ═══════════════════════════════════════════════════════════ */
+
+.fig10-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ── Shared furniture, aliased onto the chapter 6 rules ── */
+
+.fig10-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.fig10-chip,
+.fig10-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig10-chip em {
+  font-style: normal;
+  opacity: 0.7;
+  margin-left: 0.25rem;
+}
+
+.fig10-chip:hover,
+.fig10-btn:not(:disabled):hover,
+.fig10-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig10-chip.is-done { color: var(--ch-accent); }
+
+.fig10-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.4rem;
+}
+
+.fig10-slider > span,
+.fig10-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.35rem;
+}
+
+.fig10-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
+.fig10-slider b,
+.fig10-label b { color: var(--ch-accent); }
+
+.fig10-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.fig10-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig10-readout dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig10-readout dd.is-key { color: var(--ch-accent); }
+.fig10-readout dd.is-bad { color: var(--danger); }
+
+.fig10-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig10-table th,
+.fig10-table td {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig10-table thead th {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+}
+
+.fig10-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.fig10-table td.is-key { color: var(--ch-accent); }
+.fig10-table tbody tr { cursor: pointer; }
+.fig10-table tr.is-current th[scope='row'],
+.fig10-table tr.is-current td { color: var(--ch-accent); }
+.fig10-table tr.is-off td.is-key { color: var(--danger); }
+
+.fig10-axis { stroke: var(--border-strong); stroke-width: 1; }
+.fig10-axis.is-faint { stroke: var(--ch-hair); }
+.fig10-axis.is-bound { stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 5 4; }
+
+.fig10-axis-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig10-axis-label.is-bound { fill: var(--danger); }
+
+.fig10-note,
+.fig10-verdict {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig10-verdict.is-on { color: var(--ch-accent); }
+.fig10-verdict.is-warn { color: var(--danger); }
+.fig10-note b { color: var(--ch-accent); }
+
+/* ── Shared: the phase dial, used by three figures ── */
+
+.fig-qft-dials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+}
+
+.fig-qft-dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  min-width: 3.6rem;
+}
+
+.fig-qft-dial.is-active { border-color: var(--ch-accent); }
+
+.fig-qft-dial svg { width: 32px; height: 32px; display: block; }
+
+.fig-qft-dial-name,
+.fig-qft-dial-deg {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.fig-qft-dial.is-active .fig-qft-dial-deg { color: var(--ch-accent); }
+.fig-qft-dial-ring { fill: none; stroke: var(--ch-hair); stroke-width: 1; }
+.fig-qft-dial-hand { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
+.fig-qft-dial-pin { fill: var(--text-primary); }
+
+/* ── Fig. the Fourier matrix ── */
+
+.fig-qft-grid {
+  display: grid;
+  gap: 1px;
+  align-items: stretch;
+  overflow-x: auto;
+}
+
+.fig-qft-grid-corner,
+.fig-qft-grid-head {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-muted);
+}
+
+.fig-qft-grid-head.is-on { color: var(--ch-accent); }
+
+.fig-qft-cell {
+  aspect-ratio: 1;
+  min-width: 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0.45;
+}
+
+.fig-qft-cell.is-lit { opacity: 0.9; }
+.fig-qft-cell.is-picked { border-color: var(--text-primary); opacity: 1; }
+
+/* ── Fig. the product form ── */
+
+.fig-qft-wires { max-width: 30rem; }
+
+.fig-qft-check {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* ── Fig. the binary fractions ── */
+
+.fig-qft-frac-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-qft-frac-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig-qft-frac-wire { color: var(--text-muted); width: 1.8rem; }
+
+.fig-qft-frac-digits {
+  letter-spacing: 0.12em;
+  color: var(--ch-accent);
+  min-width: 4.5rem;
+}
+
+.fig-qft-frac-digits .is-point { color: var(--text-muted); }
+
+.fig-qft-frac-turns { color: var(--text-secondary); min-width: 5.5rem; }
+.fig-qft-frac-dial { width: 26px; height: 26px; flex-shrink: 0; }
+.fig-qft-frac-note { color: var(--text-muted); margin-left: auto; }
+
+/* ── Fig. the circuit stepper ── */
+
+.fig-qft-program { gap: 0.25rem; }
+.fig-qft-program button { cursor: pointer; background: none; }
+.fig-qft-program em { font-style: normal; opacity: 0.65; }
+
+/* ── Fig. the gate count ── */
+
+.fig-qft-cost-table td { text-align: right; }
+.fig-qft-cost-table th[scope='row'] { text-align: left; }
+
+/* ── Fig. the two shut doors ── */
+
+.fig-qft-doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: door;
+}
+
+.fig-qft-door {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-qft-door.is-shut { border-color: var(--danger); }
+.fig-qft-door.is-open { border-color: var(--ch-accent); }
+
+.fig-qft-door-step {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.fig-qft-door-title {
+  font-size: var(--text-2xs);
+  color: var(--text-primary);
+}
+
+.fig-qft-door-cost {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+.fig-qft-door-cost.is-key { color: var(--ch-accent); }
+
+.fig-qft-door-why {
+  font-size: var(--text-2xs);
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* ── Fig. the period peaks ── */
+
+.fig-qft-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 0.15rem;
+  height: 6.5rem;
+}
+
+.fig-qft-bar-col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.fig-qft-bar-track {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig-qft-bar {
+  width: 74%;
+  min-height: 1px;
+  background: var(--ch-accent);
+  opacity: 0.4;
+  border-radius: 2px 2px 0 0;
+}
+
+.fig-qft-bar.is-peak { opacity: 1; }
+
+.fig-qft-bar-tick {
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  color: var(--text-muted);
+}
+
+/* ── Fig. the approximate transform ── */
+
+.fig-qft-drops {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fig-qft-drops em { font-style: normal; opacity: 0.7; }
+
+/* ── Fig. the claims table ── */
+
+.fig-qft-claims tbody tr { cursor: pointer; }
+.fig-qft-claims th[scope='row'] { white-space: normal; }
+.fig-qft-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 11 FIGURES — quantum phase estimation
+
+   Same arrangement as chapters 8 to 10: the shared furniture
+   is aliased onto its own prefix so this chapter can be
+   restyled without touching the ones before it, and the
+   .fig-qpe-* rules below belong to one figure each.
+
+   Two groups are shared on purpose. The dial is drawn the
+   same way here as in chapter 10, because the chapter's
+   central claim is that the angles the kickbacks write are
+   the angles the Fourier transform produces, and a reader
+   asked to compare two dials cannot do it if the two figures
+   draw them differently. The bars are shared by four figures
+   for the same reason: they are read against each other.
+
+   Every SVG carries its own max-width. .chapter-figure svg
+   is width 100%, which would otherwise scale a 300 unit
+   construction to the width of the column and turn its 9px
+   labels into headlines.
+   ═══════════════════════════════════════════════════════════ */
+
+.fig11-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ── Shared furniture, aliased onto the chapter 6 rules ── */
+
+.fig11-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.fig11-chip,
+.fig11-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig11-btn:disabled { opacity: 0.4; cursor: default; }
+
+.fig11-chip:hover,
+.fig11-btn:not(:disabled):hover,
+.fig11-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig11-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.4rem;
+}
+
+.fig11-slider > span,
+.fig11-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.35rem;
+}
+
+.fig11-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
+.fig11-slider b,
+.fig11-label b { color: var(--ch-accent); }
+
+.fig11-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.fig11-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig11-readout dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig11-readout dd.is-key { color: var(--ch-accent); }
+.fig11-readout dd.is-bad { color: var(--danger); }
+
+.fig11-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig11-table th,
+.fig11-table td {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig11-table thead th {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+}
+
+.fig11-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.fig11-table td.is-key { color: var(--ch-accent); }
+.fig11-table td.is-neg { color: var(--danger); }
+.fig11-table tr.is-current th[scope="row"],
+.fig11-table tr.is-current td { color: var(--ch-accent); }
+
+.fig11-axis { stroke: var(--border-strong); stroke-width: 1; }
+.fig11-axis.is-faint { stroke: var(--ch-hair); }
+.fig11-axis.is-bound { stroke: var(--danger); stroke-width: 1; stroke-dasharray: 5 4; }
+
+.fig11-axis-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+.fig11-axis-label.is-bound { fill: var(--danger); }
+
+.fig11-note,
+.fig11-verdict {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig11-verdict.is-on { color: var(--ch-accent); }
+.fig11-verdict.is-warn { color: var(--danger); }
+.fig11-note b { color: var(--ch-accent); }
+
+/* ── Shared: the phase dial, drawn as in chapter 10 ── */
+
+.fig-qpe-dial {
+  width: 100%;
+  max-width: 9rem;
+  display: block;
+  margin: 0 auto;
+}
+
+.fig-qpe-mini-dial { width: 26px; height: 26px; flex-shrink: 0; }
+.fig-qpe-dial-pair { display: inline-flex; gap: 0.35rem; align-items: center; }
+.fig-qpe-dial-ring { fill: none; stroke: var(--ch-hair); stroke-width: 1; }
+.fig-qpe-dial-axis { stroke: var(--ch-hair); stroke-width: 0.5; }
+.fig-qpe-dial-hand { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
+.fig-qpe-dial-pin { fill: var(--text-primary); }
+
+.fig-qpe-dial-tick {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+/* ── Shared: the outcome bars, read across four figures ── */
+
+.fig-qpe-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 0.15rem;
+  height: 6.5rem;
+}
+
+.fig-qpe-bars.is-pair { max-width: 9rem; margin: 0 auto; gap: 0.6rem; }
+
+.fig-qpe-bar-col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.fig-qpe-bar-track {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig-qpe-bar {
+  width: 74%;
+  min-height: 1px;
+  background: var(--ch-accent);
+  opacity: 0.4;
+  border-radius: 2px 2px 0 0;
+  transition: height 0.2s ease;
+}
+
+.fig-qpe-bar.is-peak { opacity: 1; }
+
+.fig-qpe-bar-tick {
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  color: var(--text-muted);
+}
+
+/* ── Fig. the invisible phase, and the eigenvalue dial ── */
+
+.fig-qpe-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+
+.fig-qpe-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fig-qpe-eigen {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.fig-qpe-meter {
+  height: 0.6rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fig-qpe-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+  transition: width 0.2s ease;
+}
+
+.fig-qpe-meter-fill.is-flat { background: var(--text-muted); }
+
+/* ── Fig. the circuit stepper ── */
+
+.fig-qpe-scroll { overflow-x: auto; }
+
+.fig-qpe-circuit {
+  width: 100%;
+  min-width: 30rem;
+  max-width: 34rem;
+  display: block;
+  margin: 0 auto;
+}
+
+.fig-qpe-wire { stroke: var(--ch-hair); stroke-width: 1; }
+
+.fig-qpe-wire-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+.fig-qpe-gate { opacity: 0.35; }
+.fig-qpe-gate.is-done { opacity: 0.75; }
+.fig-qpe-gate.is-now { opacity: 1; }
+
+.fig-qpe-box {
+  fill: var(--surface-soft);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.fig-qpe-gate.is-now .fig-qpe-box { stroke: var(--ch-accent); }
+.fig-qpe-link { stroke: var(--border-strong); stroke-width: 1; }
+.fig-qpe-dot { fill: var(--text-primary); }
+.fig-qpe-gate.is-now .fig-qpe-dot { fill: var(--ch-accent); }
+
+.fig-qpe-glyph {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-anchor: middle;
+}
+
+.fig-qpe-gate.is-now .fig-qpe-glyph { fill: var(--ch-accent); }
+
+/* ── Fig. the grid of representable phases ── */
+
+.fig-qpe-ruler {
+  width: 100%;
+  max-width: 30rem;
+  display: block;
+  margin: 0 auto;
+}
+
+.fig-qpe-marker { fill: var(--ch-accent); }
+
+/* ── Fig. the success probability sweep ── */
+
+.fig-qpe-plot {
+  width: 100%;
+  max-width: 30rem;
+  display: block;
+  margin: 0 auto;
+}
+
+.fig-qpe-line { fill: none; stroke-width: 2; }
+.fig-qpe-line.is-nearest { stroke: var(--text-muted); stroke-dasharray: 5 4; }
+.fig-qpe-line.is-bracket { stroke: var(--ch-accent); }
+
+/* ── Fig. the claims table ── */
+
+.fig-qpe-claims tbody tr { cursor: pointer; }
+.fig-qpe-claims th[scope="row"] { white-space: normal; }
+.fig-qpe-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAPTER 12 FIGURES — Grover's search algorithm
+
+   Shared furniture aliased onto its own prefix, as in every
+   chapter from 8 onwards, then .fig-grv-* per figure.
+
+   The signed amplitude chart is deliberately shared by five
+   figures. This chapter asks the reader to check that the
+   arithmetic, the timeline and the real circuit agree, and
+   that comparison only works if all three draw the same
+   quantity with the same bars, the same colours and the same
+   zero line. It sets `preserveAspectRatio: none` and a fixed
+   height, so a chart of 4 bars and a chart of 32 bars are the
+   same height on the page and can be compared by eye.
+
+   The marked bar is the only place in the chapter where hue
+   carries meaning, and the meaning is "this is the one being
+   searched for", not a category.
+   ═══════════════════════════════════════════════════════════ */
+
+.fig12-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ── Shared furniture ── */
+
+.fig12-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.fig12-chip,
+.fig12-btn {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig12-chip em {
+  font-style: normal;
+  opacity: 0.7;
+  margin-left: 0.25rem;
+}
+
+.fig12-chip:hover,
+.fig12-btn:not(:disabled):hover,
+.fig12-chip.is-active {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig12-btn:disabled { opacity: 0.45; cursor: default; }
+.fig12-chip.is-done { color: var(--ch-accent); }
+
+.fig12-slider input {
+  width: 100%;
+  accent-color: var(--ch-accent);
+  margin-top: 0.4rem;
+}
+
+.fig12-slider > span,
+.fig12-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.35rem;
+}
+
+.fig12-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
+.fig12-slider b,
+.fig12-label b { color: var(--ch-accent); }
+
+.fig12-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.fig12-readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig12-readout dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig12-readout dd.is-key { color: var(--ch-accent); }
+.fig12-readout dd.is-bad { color: var(--danger); }
+
+.fig12-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig12-table th,
+.fig12-table td {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig12-table thead th {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+  font-weight: 500;
+}
+
+.fig12-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.fig12-table td.is-key { color: var(--ch-accent); }
+.fig12-table td.is-neg { color: var(--danger); }
+.fig12-table tbody tr { cursor: pointer; }
+.fig12-table tr.is-current th[scope='row'],
+.fig12-table tr.is-current td { color: var(--ch-accent); }
+
+.fig12-axis { stroke: var(--border-strong); stroke-width: 1; }
+.fig12-axis.is-faint { stroke: var(--ch-hair); }
+
+.fig12-axis-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.fig12-note,
+.fig12-verdict {
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig12-verdict.is-on { color: var(--ch-accent); }
+.fig12-verdict.is-warn { color: var(--danger); }
+.fig12-note b { color: var(--ch-accent); }
+
+/* ── Shared: the signed amplitude chart ──
+   `svg.` rather than `.` on its own: .chapter-figure svg sets
+   height auto at the same specificity, and a bar chart that
+   changes height when the candidate count changes cannot be
+   compared across figures. */
+
+svg.fig-grv-amps {
+  width: 100%;
+  height: 7.5rem;
+  display: block;
+}
+
+.fig-grv-amp {
+  fill: var(--text-muted);
+  opacity: 0.45;
+}
+
+.fig-grv-amp.is-marked {
+  fill: var(--ch-accent);
+  opacity: 1;
+}
+
+.fig-grv-amp.is-down { opacity: 0.75; }
+.fig-grv-amp.is-marked.is-down { fill: var(--danger); }
+
+.fig-grv-mean {
+  stroke: var(--ch-accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  opacity: 0.8;
+}
+
+.fig-grv-ticks {
+  display: flex;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  color: var(--text-muted);
+}
+
+/* One equal cell per bar, centred, rather than space-between: the bars are
+   centred in their own columns, and space-between pins the first and last
+   labels to the edges instead, so every label but those two sits off its
+   bar. */
+.fig-grv-ticks span {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.fig-grv-ticks .is-key { color: var(--ch-accent); }
+
+/* ── Fig. unstructured search, played by hand ── */
+
+.fig-grv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.6rem, 1fr));
+  gap: 0.3rem;
+}
+
+.fig-grv-cell {
+  padding: 0.45rem 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+
+.fig-grv-cell:not(:disabled):hover { border-color: var(--ch-accent); }
+.fig-grv-cell.is-miss { color: var(--text-muted); opacity: 0.5; }
+.fig-grv-cell.is-hit { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-grv-cell:disabled { cursor: default; }
+
+/* ── Fig. the reflection about the mean ── */
+
+.fig-grv-sums {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-grv-sum {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-grv-sum.is-marked { border-color: var(--ch-accent); }
+
+.fig-grv-sum-who {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.fig-grv-sum-math {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.fig-grv-sum.is-marked .fig-grv-sum-math { color: var(--ch-accent); }
+
+.fig-grv-sum-note {
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ── Fig. the two mirrors ── */
+
+.fig-grv-plane-svg { max-width: 26rem; margin: 0 auto; }
+
+.fig-grv-mirror-line {
+  stroke: var(--ch-hair);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.fig-grv-mirror-line.is-oracle { stroke-dasharray: 2 3; }
+
+.fig-grv-ghost {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  opacity: 0.35;
+}
+
+.fig-grv-state { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
+.fig-grv-state-dot { fill: var(--ch-accent); }
+.fig-grv-arc { fill: none; stroke: var(--ch-accent); stroke-width: 1; opacity: 0.55; }
+
+/* ── Fig. the success curve ── */
+
+.fig-grv-curve-svg { max-width: 30rem; margin: 0 auto; }
+.fig-grv-curve-path { fill: none; stroke: var(--ch-accent); stroke-width: 2; }
+
+.fig-grv-best-line {
+  stroke: var(--ch-accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  opacity: 0.6;
+}
+
+/* ── Fig. the claims table and the scaling table ── */
+
+.fig-grv-claims tbody tr { cursor: pointer; }
+.fig-grv-claims th[scope='row'] { white-space: normal; }
+.fig-grv-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+.fig-grv-scale-table td { text-align: right; }
+.fig-grv-scale-table th[scope='row'] { text-align: left; white-space: normal; }
+
+/* ══════════════════════════════════════════════════════════
+   Chapter 13 — The Variational Quantum Eigensolver
+
+   Every SVG below carries its own max-width, for the reason
+   given further up: .chapter-figure svg stretches an SVG to
+   its frame, which scales a construction drawn at 340 units
+   to whatever the page is wide and turns an 11px label into
+   a headline.
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Shared: the curve, the ground line, the marker ── */
+
+.fig-vqe-curve {
+  fill: none;
+  stroke: var(--ch-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.fig-vqe-curve.is-ghost {
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+  opacity: 0.35;
+}
+
+.fig-vqe-ground {
+  stroke: var(--ch-accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+  opacity: 0.75;
+}
+
+.fig-vqe-cursor {
+  stroke: var(--ch-hair);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.fig-vqe-energy-dot {
+  fill: var(--ch-accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.fig-vqe-energy-line {
+  stroke: var(--ch-accent);
+  stroke-width: 1.4;
+}
+
+.fig-vqe-energy-text {
+  fill: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+/* ── Fig. the matrix, and how fast it grows ── */
+
+.fig-vqe-mol th[scope='row'] { white-space: normal; }
+.fig-vqe-mol td:nth-child(2) { text-align: right; }
+
+/* ── Fig. the energy as a weighted average ── */
+
+.fig-vqe-spectrum-svg { max-width: 22rem; margin: 0 auto; }
+
+.fig-vqe-level {
+  stroke: var(--text-muted);
+  stroke-width: 1.4;
+  opacity: 0.6;
+}
+
+.fig-vqe-level.is-ground {
+  stroke: var(--ch-accent);
+  opacity: 1;
+}
+
+.fig-vqe-weight {
+  fill: var(--text-muted);
+  opacity: 0.35;
+}
+
+.fig-vqe-weight.is-ground {
+  fill: var(--ch-accent);
+  opacity: 0.85;
+}
+
+/* ── Fig. two ansatze, one of which cannot reach ── */
+
+.fig-vqe-reach-svg { max-width: 24rem; margin: 0 auto; }
+
+/* ── Fig. the landscape, and the walk down it ── */
+
+.fig-vqe-landscape-svg { max-width: 26rem; margin: 0 auto; }
+
+.fig-vqe-trail {
+  fill: var(--ch-accent);
+  opacity: 0.5;
+}
+
+.fig-vqe-tangent {
+  stroke: var(--text-primary);
+  stroke-width: 1.4;
+  opacity: 0.7;
+}
+
+/* ── Fig. two terms, two circuits, one sum ── */
+
+.fig-vqe-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.6rem;
+}
+
+.fig-vqe-card {
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: var(--surface-soft);
+}
+
+.fig-vqe-card-head {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ch-accent);
+}
+
+/* One wire, drawn in HTML rather than SVG: it is a row of
+   labelled boxes and nothing about it needs geometry. */
+.fig-vqe-wire {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--ch-hair);
+  border-bottom: 1px solid var(--ch-hair);
+  padding: 0.35rem 0;
+}
+
+.fig-vqe-ket { color: var(--text-muted); }
+
+.fig-vqe-gate {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.15rem 0.3rem;
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+.fig-vqe-gate.is-basis {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+.fig-vqe-meter {
+  margin-left: auto;
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+.fig-vqe-terms-table th[scope='row'] { white-space: normal; }
+.fig-vqe-terms-table td { text-align: right; }
+
+/* ── Fig. twenty estimates of the same number ── */
+
+.fig-vqe-shots-svg { max-width: 24rem; margin: 0 auto; }
+
+.fig-vqe-band {
+  fill: var(--ch-accent);
+  opacity: 0.14;
+}
+
+.fig-vqe-shot { fill: var(--text-muted); opacity: 0.75; }
+.fig-vqe-shot.is-out { fill: var(--danger); opacity: 0.9; }
+
+/* ── Fig. the loop, stage by stage ── */
+
+.fig-vqe-loop-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-vqe-loop-node button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  align-items: flex-start;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: 3px;
+  background: var(--surface-soft);
+  cursor: pointer;
+  text-align: left;
+}
+
+.fig-vqe-loop-node.is-quantum button { border-left-color: var(--ch-accent); }
+.fig-vqe-loop-node.is-classical button { border-left-color: var(--border-strong); }
+.fig-vqe-loop-node.is-current button { border-color: var(--ch-accent); }
+.fig-vqe-loop-node.is-current.is-quantum button { border-left-color: var(--ch-accent); }
+
+.fig-vqe-loop-num {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-muted);
+}
+
+.fig-vqe-loop-title {
+  font-size: var(--text-2xs);
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.fig-vqe-loop-side {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-vqe-loop-node.is-quantum .fig-vqe-loop-side { color: var(--ch-accent); }
+
+.fig-vqe-loop-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-left: 2px solid var(--ch-hair);
+  padding-left: 0.7rem;
+}
+
+/* ── Fig. two estimators, one shot budget ── */
+
+.fig-vqe-shift-table th[scope='row'] { white-space: normal; }
+.fig-vqe-shift-table td { text-align: right; }
+
+/* ── Fig. gradient variance against register size ── */
+
+.fig-vqe-plateau-svg { max-width: 24rem; margin: 0 auto; }
+
+.fig-vqe-plateau-line { fill: none; stroke-width: 1.8; }
+.fig-vqe-plateau-line.is-global { stroke: var(--danger); }
+.fig-vqe-plateau-line.is-local { stroke: var(--ch-accent); }
+
+.fig-vqe-plateau-dot.is-global { fill: var(--danger); }
+.fig-vqe-plateau-dot.is-local { fill: var(--ch-accent); }
+
+/* ── Fig. the claims table ── */
+
+.fig-vqe-claims tbody tr { cursor: pointer; }
+.fig-vqe-claims th[scope='row'] { white-space: normal; }
+.fig-vqe-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ══ Chapter 15, quantum error correction ══════════════════
+   The chapter leans hard on the shared fig12- toolkit, so what
+   is here is only the four shapes it needed that did not exist:
+   a labelled weight bar, an amplitude comparison cell, the
+   nested block diagram of the nine qubit code, and the log-log
+   threshold plot. */
+
+/* ── Fig. weight bars, used by three figures ── */
+
+.fig-qec-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fig-qec-bars li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr 3.2rem auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+
+.fig-qec-bars li.is-live { opacity: 1; }
+
+.fig-qec-bar-key { color: var(--text-primary); }
+
+.fig-qec-bar-track {
+  position: relative;
+  height: 0.5rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 2px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.fig-qec-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ch-accent);
+  transition: width 120ms linear;
+}
+
+/* Weight sitting on the identity is not damage, so it is drawn
+   as the quiet case rather than as the accented one. */
+.fig-qec-bar-fill.is-idle { background: var(--border-strong); }
+.fig-qec-bar-fill.is-empty { background: var(--danger); }
+
+/* The full-width mark a copy would have reached, drawn behind
+   the real bar so the shortfall is the thing you see. */
+.fig-qec-bar-ghost {
+  position: absolute;
+  inset: 0;
+  border-right: 1px dashed var(--border-strong);
+}
+
+.fig-qec-bar-val { color: var(--ch-accent); text-align: right; }
+.fig-qec-bar-name { color: var(--text-muted); font-size: 0.55rem; }
+
+/* ── Fig. what linearity forces, next to a copy ── */
+
+.fig-qec-clone-table td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fig-qec-amp-track {
+  display: inline-block;
+  width: 3rem;
+  height: 0.4rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  border: 1px solid var(--ch-hair);
+  border-radius: 2px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.fig-qec-amp-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+}
+
+/* ── Fig. the diagnosis ── */
+
+.fig-qec-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.fig-qec-wire.is-ancilla { color: var(--text-muted); }
+
+.fig-vqe-gate.is-ghost {
+  border-style: dashed;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.fig-qec-hit {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.fig-qec-bit { color: var(--ch-accent); }
+
+.fig-qec-table th[scope='row'] { white-space: nowrap; }
+.fig-qec-branch-table td { text-align: right; }
+.fig-qec-ladder td { text-align: right; }
+
+/* ── Fig. the nine qubit code ── */
+
+.fig-qec-blocks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.fig-qec-block {
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  padding: 0.5rem;
+  background: var(--surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fig-qec-block.is-hit { border-color: var(--ch-accent); }
+
+.fig-qec-block-head {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-qec-block-qubits {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.fig-qec-qubit {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0.2rem 0;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.fig-qec-qubit.is-active {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.fig-qec-block-check {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-muted);
+}
+
+.fig-qec-block-check.is-on { color: var(--ch-accent); }
+
+.fig-qec-outer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-muted);
+}
+
+.fig-qec-outer-check.is-on { color: var(--ch-accent); }
+
+/* ── Fig. five codes ── */
+
+.fig-qec-stabs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fig-qec-stabs li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 2px;
+  padding: 0.2rem 0.4rem;
+  background: var(--surface-soft);
+}
+
+.fig-qec-stab-key {
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-qec-stabs code {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ch-accent);
+}
+
+/* The error grid is n rows by three columns and gets tall, not
+   wide, so it scrolls in its own box rather than pushing the
+   page sideways. */
+.fig-qec-grid-scroll {
+  max-height: 14rem;
+  overflow: auto;
+}
+
+.fig-qec-grid td {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.fig-qec-grid tbody tr { cursor: default; }
+
+/* ── Fig. logical against physical error ── */
+
+.fig-qec-threshold-svg { max-width: 24rem; margin: 0 auto; }
+
+.fig-qec-curve {
+  fill: none;
+  stroke: var(--ch-accent);
+  stroke-width: 1.8;
+}
+
+.fig-qec-curve.is-bad { stroke: var(--danger); }
+
+.fig-qec-curve.is-ghost {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+/* Doing nothing, drawn as the line every curve is judged against. */
+.fig-qec-bare {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.fig-qec-dot { fill: var(--ch-accent); }
+.fig-qec-dot.is-bad { fill: var(--danger); }
+.fig-qec-dot.is-bare { fill: var(--text-muted); }
+
+/* ── Fig. the claims table ── */
+
+.fig-qec-claims tbody tr { cursor: pointer; }
+.fig-qec-claims th[scope='row'] { white-space: normal; }
+.fig-qec-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+
+/* ══ Chapter 16, Shor's algorithm ══════════════════════════
+   Like chapter 15 this leans on the shared fig12- toolkit for
+   chips, sliders, readouts and tables. What is here is only
+   the shapes it needed that did not exist: the reduction
+   chain, the modular orbit grid, the comb strip, a dense
+   probability chart of up to 256 outcomes, the two bus
+   circuit, and the failure tally. */
+
+/* ── Fig. the same key, two ways ── */
+
+.fig-shor-wall-table td { text-align: right; }
+.fig-shor-wall-table th[scope='row'] { white-space: normal; }
+
+/* ── Fig. the reduction, run line by line ──
+   A numbered chain rather than a table: each row is a step in
+   an argument and can stop the argument, which a table row
+   cannot express. The left border carries that state, because
+   colour alone would be the only signal otherwise. */
+
+.fig-shor-chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  counter-reset: shor-step;
+}
+
+.fig-shor-chain li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--ch-hair);
+  border-left-width: 3px;
+  border-radius: 3px;
+  background: var(--surface-soft);
+}
+
+.fig-shor-chain li.is-ok { border-left-color: var(--ch-accent); }
+.fig-shor-chain li.is-stop { border-left-color: var(--danger); }
+
+.fig-shor-chain-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-shor-chain-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.fig-shor-chain li.is-ok .fig-shor-chain-value { color: var(--ch-accent); }
+.fig-shor-chain li.is-stop .fig-shor-chain-value { color: var(--danger); }
+
+.fig-shor-chain-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--text-2xs);
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* ── Fig. the sequence, wrapped ──
+   The column count is set inline by the figure, because it is
+   the control the reader is dragging. */
+
+.fig-shor-grid {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.fig-shor-cell {
+  padding: 0.3rem 0;
+  border: 1px solid var(--ch-hair);
+  border-radius: 2px;
+  background: var(--surface-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.fig-shor-cell.is-aligned { border-color: var(--border-strong); }
+
+/* The return to 1 is where the period is read off, so it is
+   the one value that carries hue. */
+.fig-shor-cell.is-one {
+  border-color: var(--ch-accent);
+  color: var(--ch-accent);
+}
+
+/* ── Fig. the comb left by one measurement ── */
+
+.fig-shor-strip {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 3rem;
+  padding: 0.3rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  background: var(--surface-soft);
+}
+
+.fig-shor-tooth {
+  flex: 1;
+  height: 20%;
+  border-radius: 1px;
+  background: var(--border);
+  transition: height 140ms ease, background 140ms ease;
+}
+
+.fig-shor-tooth.is-alive { height: 100%; background: var(--border-strong); }
+.fig-shor-tooth.is-tooth { background: var(--ch-accent); }
+
+/* ── Fig. the counting register distribution ──
+   Up to 256 bars, so they are drawn as flex children of a
+   fixed height box rather than as a grid of labelled columns.
+   The height is fixed so that a chart of 32 outcomes and a
+   chart of 256 can be compared by eye. */
+
+.fig-shor-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 9rem;
+  padding: 0.3rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 3px;
+  background: var(--surface-soft);
+}
+
+.fig-shor-bar {
+  flex: 1;
+  min-width: 1px;
+  min-height: 1px;
+  background: var(--border-strong);
+}
+
+.fig-shor-bar.is-peak { background: var(--ch-accent); }
+
+/* ── Fig. the circuit ── */
+
+.fig-shor-circuit-svg {
+  max-width: 30rem;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-shor-bus {
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+
+.fig-shor-stage { opacity: 0.28; transition: opacity 160ms ease; }
+.fig-shor-stage.is-on { opacity: 1; }
+
+.fig-shor-box {
+  fill: var(--surface);
+  stroke: var(--ch-accent);
+  stroke-width: 1;
+}
+
+.fig-shor-glyph {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+.fig-shor-box.is-wide + .fig-shor-glyph { font-size: 7.5px; }
+
+.fig-shor-link { stroke: var(--ch-accent); stroke-width: 1; }
+.fig-shor-dot { fill: var(--ch-accent); }
+
+/* ── Fig. continued fractions ── */
+
+.fig-shor-frac-table td { text-align: right; }
+
+/* ── Fig. the failure tally ── */
+
+.fig-shor-tally {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fig-shor-tally li {
+  display: grid;
+  grid-template-columns: 13rem 1fr 2.4rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-shor-tally-name { color: var(--text-secondary); }
+
+.fig-shor-tally-track {
+  height: 0.5rem;
+  border: 1px solid var(--ch-hair);
+  border-radius: 2px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.fig-shor-tally-bar {
+  display: block;
+  height: 100%;
+  background: var(--danger);
+  transition: width 140ms linear;
+}
+
+.fig-shor-tally-bar.is-good { background: var(--ch-accent); }
+.fig-shor-tally-value { text-align: right; color: var(--text-primary); }
+
+/* ── Fig. the resource table ── */
+
+.fig-shor-cost-table td { text-align: right; }
+
+/* ── Fig. the claims table ── */
+
+.fig-shor-claims tbody tr { cursor: pointer; }
+.fig-shor-claims th[scope='row'] { white-space: normal; }
+.fig-shor-facts dd { font-size: var(--text-2xs); line-height: 1.5; }

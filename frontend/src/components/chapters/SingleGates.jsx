@@ -717,18 +717,19 @@ export default function SingleGates({ page = 0 }) {
         <Prose>
           <p>
             Z is half a turn about the z axis. S is a quarter turn about the
-            same axis, and T is an eighth. That single sentence is the whole
-            relationship, and it is easier to hold than three matrices.
+            same axis, and T is an eighth of a turn about it. That single
+            sentence is the whole relationship, and it is easier to hold than
+            three matrices.
           </p>
           <MathText
             value="S = \begin{pmatrix} 1 & 0 \\ 0 & i \end{pmatrix}, \quad T = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\pi/4} \end{pmatrix}"
             display
           />
           <p>
-            Two T gates make an S. Two S gates make a Z. Four Z gates, or eight
-            T gates, bring you back to where you began. Every one of them
-            leaves both probabilities untouched, for every input, because they
-            are all turns about z.
+            Two T gates make an S. Two S gates make a Z. Two Z gates, or four
+            S gates, or eight T gates, bring you back to where you began. Every
+            one of them leaves both probabilities untouched, for every input,
+            because they are all turns about z.
           </p>
           <p>
             T earns its place for a reason that only pays off much later. H and
@@ -764,7 +765,7 @@ export default function SingleGates({ page = 0 }) {
 
         <SelfCheck
           question="What single gate is the same as applying T six times?"
-          answer="Six eighths of a turn about z. Four eighths is a Z, so this is Z followed by two more T gates, which is Z then S. You can also read it backwards: six eighths forward is two eighths short of a full turn, so it is an S applied in reverse."
+          answer="S run backwards, written S†. Six T gates are six eighths of a turn about z. Six eighths forward is two eighths short of a full turn, and two eighths is an S, so turning six eighths one way lands you where turning a quarter the other way would. Building it forwards agrees: four T gates make a Z and the last two make an S, and Z then S is S†."
         />
       </Part>
       )}
@@ -796,10 +797,10 @@ export default function SingleGates({ page = 0 }) {
           <MathText value="U^{-1} = U^{\dagger}" display />
           <p>
             The reason is not aesthetic. Unitary is exactly the condition that
-            keeps the total probability at 1. Break it and the two outcomes
-            stop accounting for all of the time, which is not an approximation
-            to be tidied up later. It is a description of an experiment that
-            returns nothing at all on some runs.
+            keeps the total probability at 1. Break it and the two outcomes no
+            longer account for every run, which is not an approximation to be
+            tidied up later. It is a description of an experiment that returns
+            nothing at all some of the time.
           </p>
           <p>
             The figure hands you the gentlest possible illegal gate, which
@@ -896,7 +897,7 @@ export default function SingleGates({ page = 0 }) {
 
         <SelfCheck
           question="Which gates in the table leave |+⟩ completely unchanged?"
-          answer="X and the identity. Everything else moves it: Z and Y send it to |−⟩ or to a phase of it, H sends it to |0⟩, and S and T rotate it round the equator. The |+⟩ column is the fastest way to tell these gates apart."
+          answer="X and the identity. Everything else moves it. Z sends |+⟩ to |−⟩, and Y sends it to |−⟩ as well, apart from an overall factor that no measurement can detect. H sends it to |0⟩. S and T rotate it round the equator. The |+⟩ column is the fastest way to tell these gates apart."
         />
       </Part>
       )}

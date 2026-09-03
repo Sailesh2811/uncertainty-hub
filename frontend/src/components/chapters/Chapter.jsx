@@ -246,15 +246,23 @@ export function Worked({ title, question, steps = [], answer }) {
       <h3 className="chapter-worked-title">{title}</h3>
       {question && <div className="chapter-worked-question">{question}</div>}
       <ol className="chapter-worked-steps">
-        {steps.map((step, i) => (
-          <li key={step.why ?? i}>
-            <span className="chapter-worked-step-num">{i + 1}</span>
-            <div>
-              <div className="chapter-worked-do">{step.do}</div>
-              {step.why && <p className="chapter-worked-why">{step.why}</p>}
-            </div>
-          </li>
-        ))}
+        {steps.map((step, i) => {
+          // A step is either {do, why} or the bare instruction. Both spellings
+          // are in use across the chapters, and reading `step.do` off a string
+          // renders a numbered step with nothing in it, which is a failure a
+          // reader sees and a test does not.
+          const body = typeof step === 'string' ? step : step.do
+          const why = typeof step === 'string' ? null : step.why
+          return (
+            <li key={why ?? i}>
+              <span className="chapter-worked-step-num">{i + 1}</span>
+              <div>
+                <div className="chapter-worked-do">{body}</div>
+                {why && <p className="chapter-worked-why">{why}</p>}
+              </div>
+            </li>
+          )
+        })}
       </ol>
       {answer && (
         // The answer body is wrapped rather than spread into the grid: an

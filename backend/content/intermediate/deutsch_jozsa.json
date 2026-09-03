@@ -2,102 +2,37 @@
   "id": "deutsch_jozsa",
   "title": "Deutsch-Jozsa Algorithm",
   "level": "intermediate",
-  "image": "/deutsch-jozsa-hero.svg",
-  "theory": {
-    "introduction": "The Deutsch-Jozsa algorithm is one of the earliest quantum algorithms showing a definitive exponential speedup over classical computing. It solves a black-box query problem: determining whether a given function f: {0,1}^n -> {0,1} is constant (same output for all inputs) or balanced (outputting 0 for exactly half of the inputs and 1 for the other half).",
-    "start_from_zero": "Classically, if you have a black-box function, you have to query it twice for a 1-bit input, or up to 2^(n-1) + 1 times in the worst case for an n-bit input to determine if it is constant or balanced. The Deutsch-Jozsa algorithm does this in exactly ONE query using quantum superposition and phase kick-back.",
-    "why_it_matters": "Although the Deutsch-Jozsa problem has little practical utility on its own, it was historically critical. It proved for the first time that a quantum computer could solve a problem with 100% certainty exponentially faster than any deterministic classical computer, sparking the search for more advanced algorithms like Shor's and Grover's.",
-    "core_idea": "By preparing input qubits in superposition and the output qubit in the state (|0⟩ - |1⟩)/√2, the function's outputs are kicked back as phases onto the input qubits. When we apply Hadamard gates to the input and measure, a constant function results in all-zero measurements, while a balanced function results in at least one non-zero measurement.",
-    "key_points": [
-      "Determines if a black-box function is constant or balanced",
-      "Requires only a single quantum query (evaluation of U_f)",
-      "Uses phase kick-back by putting the target qubit in the (|0⟩ - |1⟩)/√2 state",
-      "Achieves exponential speedup over classical deterministic algorithms",
-      "Demonstrates the power of quantum interference to cancel out unwanted paths"
-    ],
-    "step_by_step_understanding": [
-      "Step 1: Start with input qubits in state |0⟩ and a target qubit in state |1⟩ (via an X gate)",
-      "Step 2: Apply Hadamard gates to all qubits to create superposition",
-      "Step 3: Apply the oracle U_f: |x⟩|y⟩ -> |x⟩|y ⊕ f(x)⟩",
-      "Step 4: The state |y⟩ = (|0⟩ - |1⟩)/√2 acts as a target that absorbs the phase (-1)^f(x)",
-      "Step 5: Apply Hadamard gates to the input qubits to reverse the superposition",
-      "Step 6: Measure the input qubits. If all inputs are 0, f is constant; otherwise, f is balanced"
-    ],
-    "math": {
-      "initial_state": "|Ψ0⟩ = |0⟩^⊗n |1⟩",
-      "after_hadamards": "|Ψ1⟩ = 1/√(2^n) ∑_x |x⟩ ⊗ (|0⟩ - |1⟩)/√2",
-      "after_oracle": "|Ψ2⟩ = 1/√(2^n) ∑_x (-1)^f(x) |x⟩ ⊗ (|0⟩ - |1⟩)/√2",
-      "after_final_hadamards": "|Ψ3⟩ = ∑_y [ 1/2^n ∑_x (-1)^(f(x) + x·y) ] |y⟩ ⊗ (|0⟩ - |1⟩)/√2",
-      "explanation": "If f is constant, the phases (-1)^f(x) are all the same, so they pull out as a global phase, and the inputs return exactly to |00...0⟩. If f is balanced, the positive and negative phases cancel out perfectly for the |00...0⟩ state, resulting in a probability of 0 for measuring all zeros."
-    },
-    "intuition": {
-      "kick_back": "Phase kick-back translates function values from the target qubit's state into sign changes (phases) on the input qubits.",
-      "constructive_destructive": "Hadamard gates act as an interference filter. Constant functions interfere constructively toward the |0⟩ state, whereas balanced functions interfere destructively at |0⟩ and constructively elsewhere."
-    },
-    "sections": [
-      {
-        "title": "A 1-bit Balanced Example",
-        "content": [
-          "For a 1-bit input, let f(x) = x. This function is balanced because f(0) = 0 and f(1) = 1.",
-          "Our oracle is a CNOT gate (control 0, target 1).",
-          "Applying H to the input qubit after the CNOT maps it to |1⟩, so measuring Qubit 0 yields 1 (balanced) with 100% probability."
-        ]
-      },
-      {
-        "title": "A 1-bit Constant Example",
-        "content": [
-          "For a 1-bit input, let f(x) = 0. This is constant.",
-          "Our oracle is the Identity operation (no gates applied).",
-          "Applying H to the input qubit maps it back to |0⟩, so measuring Qubit 0 yields 0 (constant) with 100% probability."
-        ]
-      }
-    ]
-  },
-  "examples": [
-    {
-      "title": "Balanced Function (f(x) = x)",
-      "description": "Evaluate f(x)=x using CNOT as the oracle. Measures 1.",
-      "circuit": [
-        { "gate": "X", "target": 1 },
-        { "gate": "H", "target": 0 },
-        { "gate": "H", "target": 1 },
-        { "gate": "CNOT", "control": 0, "target": 1 },
-        { "gate": "H", "target": 0 },
-        { "gate": "MEASURE", "target": 0 }
-      ],
-      "result": "1 (Balanced) with 100% probability"
-    },
-    {
-      "title": "Constant Function (f(x) = 0)",
-      "description": "Evaluate f(x)=0 using no oracle gates. Measures 0.",
-      "circuit": [
-        { "gate": "X", "target": 1 },
-        { "gate": "H", "target": 0 },
-        { "gate": "H", "target": 1 },
-        { "gate": "H", "target": 0 },
-        { "gate": "MEASURE", "target": 0 }
-      ],
-      "result": "0 (Constant) with 100% probability"
-    }
-  ],
-  "common_mistakes": [
-    "Forgetting to initialize the target qubit to |1⟩ using an X gate",
-    "Believing Deutsch-Jozsa finds the full truth table of f (it only determines the global property: constant vs balanced)",
-    "Forgetting the final Hadamard gates on the input qubits before measuring"
-  ],
   "simulation": {
     "initial_state": "|00⟩",
     "operations": [
-      { "gate": "X", "target": 1 },
-      { "gate": "H", "target": 0 },
-      { "gate": "H", "target": 1 },
-      { "gate": "CNOT", "control": 0, "target": 1 },
-      { "gate": "H", "target": 0 },
-      { "gate": "MEASURE", "target": 0 }
+      {
+        "gate": "X",
+        "target": 1
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "CNOT",
+        "control": 0,
+        "target": 1
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "MEASURE",
+        "target": 0
+      }
     ],
-    "expected_result": "1 — balanced"
+    "expected_result": "balanced"
   },
-
   "guided_experiments": [
     {
       "id": "dj_exp_1",
@@ -105,7 +40,7 @@
       "goal": "Compare the two kinds of oracle with the same circuit.",
       "steps": [
         "Pick Constant 0 and read the register: all zeros.",
-        "Pick Balanced — first bit: the register is no longer all zeros.",
+        "Pick Balanced, first bit: the register is no longer all zeros.",
         "Neither run used more than a single oracle call.",
         "Classically you would need to check more than half the inputs to be sure."
       ]
@@ -126,8 +61,8 @@
       "title": "The Register Names the Function",
       "goal": "Read more than a yes/no answer out of the outcome.",
       "steps": [
-        "Set 3 input qubits and select Balanced — first bit; the register reads 100.",
-        "Switch to Balanced — parity; it reads 111.",
+        "Set 3 input qubits and select Balanced, first bit; the register reads 100.",
+        "Switch to Balanced, parity; it reads 111.",
         "The measured string is exactly the set of bits the oracle depends on.",
         "Predict the register for a balanced oracle that used only the second bit."
       ]
@@ -178,5 +113,6 @@
       "answer": "Constant",
       "explanation": "If f is constant, the inputs constructively interfere back to the starting state |00...0⟩. If f is balanced, destructive interference prevents the |00...0⟩ outcome entirely."
     }
-  ]
+  ],
+  "chapter": "Rendered by src/components/chapters/DeutschJozsaChapter.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
 }

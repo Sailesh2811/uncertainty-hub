@@ -9,6 +9,7 @@ import { resolveHeaderState } from '../lib/headerState.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import ExploredSentinel from '../components/ExploredSentinel'
+import { authHeaders } from '../lib/auth.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
@@ -206,9 +207,17 @@ export default function Lesson() {
     setError(null)
     setData(null)
     /* eslint-enable react-hooks/set-state-in-effect */
-    axios
-      .get(`/api/lessons/${id}`)
+    // The token is not optional here. /api/lessons/:id gates non-free lessons
+    // server-side, and there is no global axios interceptor in this app — every
+    // authenticated call passes authHeaders() explicitly. A bare get() is read
+    // as a signed-out caller, so a signed-in reader opening a gated lesson gets
+    // a 403 and, because canAccessLesson() already said yes, the generic "is
+    // the backend running" banner rather than the sign-in card.
+    let cancelled = false
+    authHeaders()
+      .then(headers => axios.get(`/api/lessons/${id}`, { headers }))
       .then(res => {
+        if (cancelled) return
         if (!res.data || typeof res.data !== 'object' || !res.data.title) {
           setError('Lesson data is missing or malformed.')
           return
@@ -216,9 +225,15 @@ export default function Lesson() {
         setData(res.data)
       })
       .catch((err) => {
+        if (cancelled) return
         console.warn('[Lesson] fetch failed:', err)
-        setError('Could not load lesson. Make sure the backend is running.')
+        setError(
+          err?.response?.status === 403
+            ? 'This lesson requires an account. Please sign in to continue.'
+            : 'Could not load lesson. Make sure the backend is running.'
+        )
       })
+    return () => { cancelled = true }
   }, [id, hasAccess])
 
   // Opening a lesson no longer completes it. Tracks 1-3 complete on a passing

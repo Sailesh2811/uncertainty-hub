@@ -33,7 +33,7 @@ function project(x, y, z) {
 }
 
 const AXES = [
-  { id: 'x', label: 'x axis', build: rx, dir: [1, 0, 0], named: { 180: 'X', 90: '√X' } },
+  { id: 'x', label: 'x axis', build: rx, dir: [1, 0, 0], named: { 180: 'X' } },
   { id: 'y', label: 'y axis', build: ry, dir: [0, 1, 0], named: { 180: 'Y' } },
   { id: 'z', label: 'z axis', build: rz, dir: [0, 0, 1], named: { 180: 'Z', 90: 'S', 45: 'T' } },
 ]
@@ -165,8 +165,9 @@ export default function RotationAxes() {
 
         <p className="fig-ra-note">
           Turning about z never moves the probabilities, whatever the angle,
-          because it slides the state along a line of constant height. Turning
-          about x or y is the only way to change what a measurement returns.
+          because it slides the state along a line of constant height. To
+          change what a measurement returns, the axis needs some x or some y in
+          it. That is why H, whose axis sits between x and z, moves them.
         </p>
       </div>
     </div>

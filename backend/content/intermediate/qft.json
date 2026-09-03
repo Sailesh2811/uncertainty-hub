@@ -2,156 +2,42 @@
   "id": "qft",
   "title": "Quantum Fourier Transform (QFT)",
   "level": "intermediate",
-  "image": "/qft-hero.svg",
-
-  "theory": {
-    "introduction": "The Quantum Fourier Transform (QFT) is the incredibly profound quantum analogue of the classical discrete Fourier transform. It maps a quantum state into a continuous phase-based representation, essentially allowing a quantum computer to efficiently isolate periodicity, uncover hidden eigenvalue structures in massively entangled datasets, and perform frequency estimation far beyond classical limits.",
-
-    "key_points": [
-      "QFT transforms amplitudes into phase information",
-      "QFT operates on quantum superposition states",
-      "It is exponentially faster than classical Fourier Transform for certain problems",
-      "QFT is a core component of Phase Estimation and Shor's Algorithm",
-      "QFT can be efficiently implemented using Hadamard and controlled phase gates"
-    ],
-
-    "mathematical_representation": {
-      "definition": "For an n-qubit system, QFT transforms basis state |x⟩ as:",
-
-      "formula": "QFT|x⟩ = (1/√N) Σ exp(2πi xk / N) |k⟩",
-
-      "dimension": "For n qubits, N = 2^n",
-
-      "phase_encoding": "Amplitude information is encoded into relative phase differences between basis states"
-    },
-
-    "intuition": {
-      "description": "QFT essentially isolates global harmonic structures embedded deeply inside immense state-vectors. Instead of analyzing classical signal graphs pointwise, QFT rapidly encodes precise frequency and periodicity data holistically into quantum phases.",
-      
-      "comparison_classical": {
-        "classical_fft": "Requires O(N log N) operations",
-        "quantum_qft": "Requires O((log N)^2) gate operations"
-      }
-    }
-  },
-
-  "circuit_structure": {
-    "description": "QFT is implemented using a sequence of Hadamard gates and controlled phase rotations.",
-
-    "building_blocks": [
-      "Hadamard gate creates superposition",
-      "Controlled phase gates introduce relative phase shifts",
-      "Swap gates reverse qubit order"
-    ],
-
-    "rotation_gates": {
-      "R2": "Phase rotation of π/2",
-      "R3": "Phase rotation of π/4",
-      "Rk": "Phase rotation of π/2^{k-1}"
-    }
-  },
-
-  "step_by_step": [
-    {
-      "step": 1,
-      "description": "Apply a Hadamard to the most significant qubit — the one carrying the highest-order bit."
-    },
-    {
-      "step": 2,
-      "description": "From every less significant qubit, apply a controlled rotation onto it: R2 (π/2) from the next one down, R3 (π/4) from the one after, and so on."
-    },
-    {
-      "step": 3,
-      "description": "Repeat for each remaining qubit in descending order. Each needs one fewer rotation than the last, giving n(n−1)/2 rotations in total."
-    },
-    {
-      "step": 4,
-      "description": "Swap the qubits end for end. The construction leaves the register bit-reversed, and the swaps undo it."
-    }
-  ],
-
-  "circuit_examples": [
-    {
-      "name": "2-Qubit QFT",
-      "description": "Basic QFT circuit for 2 qubits",
-
-      "circuit": [
-        { "gate": "H", "target": 1 },
-
-        { "gate": "CPHASE", "control": 0, "target": 1, "angle": "π/2" },
-
-        { "gate": "H", "target": 0 },
-
-        { "gate": "SWAP", "targets": [0, 1] }
-      ]
-    },
-
-    {
-      "name": "3-Qubit QFT Structure",
-      "description": "Illustrates layered phase rotations. Qubit 2 is the most significant bit, so it is processed first and each later qubit needs one fewer rotation.",
-
-      "circuit_pattern": [
-        "H on qubit 2",
-        "Controlled R2 (π/2) from qubit 1 onto qubit 2",
-        "Controlled R3 (π/4) from qubit 0 onto qubit 2",
-        "H on qubit 1",
-        "Controlled R2 (π/2) from qubit 0 onto qubit 1",
-        "H on qubit 0",
-        "Swap qubits 0 and 2 to restore bit order"
-      ]
-    }
-  ],
-
-  "visualization": {
-    "phase_representation": "QFT converts amplitude differences into phase differences between basis states.",
-    
-    "bloch_note": "Bloch sphere visualization becomes insufficient for more than one qubit, but phase relationships can still be observed through simulator probability distributions."
-  },
-
-  "complexity": {
-    "classical": "O(N log N)",
-    "quantum": "O((log N)^2)"
-  },
-
-  "applications": [
-    "Phase Estimation Algorithm",
-    "Shor's Factoring Algorithm",
-    "Quantum simulation",
-    "Period finding problems",
-    "Signal processing",
-    "Quantum chemistry"
-  ],
-
-  "summary": "Quantum Fourier Transform efficiently converts quantum states into phase space representation. It enables exponential speedups in algorithms involving periodicity and eigenvalue estimation.",
-
-  "difficulty": "medium",
-
-  "estimated_time": "25-35 minutes",
-
-  "prerequisites": [
-    "Superposition",
-    "Phase Gates",
-    "Multi-Qubit Systems",
-    "Controlled Gates"
-  ],
-
   "simulation": {
     "initial_state": "|00⟩",
     "operations": [
-      { "gate": "X", "target": 0 },
-      { "gate": "H", "target": 1 },
-      { "gate": "CP", "control": 0, "target": 1, "angle": "π/2" },
-      { "gate": "H", "target": 0 },
-      { "gate": "SWAP", "targets": [0, 1] }
+      {
+        "gate": "X",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "CP",
+        "control": 0,
+        "target": 1,
+        "angle": "π/2"
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "SWAP",
+        "targets": [
+          0,
+          1
+        ]
+      }
     ],
     "expected_result": "(|00⟩ + i|01⟩ − |10⟩ − i|11⟩)/2",
     "try_this": [
       "x = 0 is the trivial case: every phase is 0, so QFT|00⟩ is what plain Hadamards already give.",
       "Raise x by one and every phase arrow gains one extra turn across the register.",
-      "The controlled-phase gates do all the work — remove them and only the magnitudes survive."
+      "The controlled-phase gates do all the work. Remove them and only the magnitudes survive."
     ]
   },
-
   "guided_experiments": [
     {
       "id": "qft_exp_1",
@@ -180,44 +66,69 @@
       "title": "The Rotations Do the Work",
       "goal": "Connect the circuit to the phases it produces.",
       "steps": [
-        "At x = 0 every arrow points the same way — plain Hadamards would give this.",
+        "At x = 0 every arrow points the same way, which is what plain Hadamards alone would give.",
         "Raise x and the arrows fan out; only the controlled R gates can do that.",
         "Step the qubit count from 2 to 4 and watch the rotation count grow as n(n−1)/2.",
-        "Compare the total gate count against the classical FFT figure beside it."
+        "Note how few gates that is for a register of 2^n amplitudes, and recall from part 07 why it is still not a faster FFT."
       ]
     }
   ],
-
   "quiz": [
     {
       "question": "What is the classical complexity of the Fast Fourier Transform on N points?",
-      "options": ["O(N)", "O(N log N)", "O(N²)", "O(log N)"],
+      "options": [
+        "O(N)",
+        "O(N log N)",
+        "O(N²)",
+        "O(log N)"
+      ],
       "answer": "O(N log N)",
       "explanation": "The classical FFT requires O(N log N) operations."
     },
     {
       "question": "What is the quantum complexity of the Quantum Fourier Transform?",
-      "options": ["O(N)", "O(N log N)", "O((log N)²)", "O(√N)"],
+      "options": [
+        "O(N)",
+        "O(N log N)",
+        "O((log N)²)",
+        "O(√N)"
+      ],
       "answer": "O((log N)²)",
-      "explanation": "QFT requires only O((log N)^2) gate operations, an exponential improvement over classical FFT."
+      "explanation": "The QFT applies the Fourier matrix using about (log N)^2 gates, where N = 2^n is the number of amplitudes. That is a real fact about the circuit, but it is not a faster FFT: loading an arbitrary vector into the amplitudes costs about N gates, and reading the transformed amplitudes back out costs a number of shots that grows with N. The gate count prices only the middle step."
     },
     {
       "question": "Which gate is the primary building block of QFT?",
-      "options": ["X gate", "Hadamard gate", "CNOT gate", "Z gate"],
+      "options": [
+        "X gate",
+        "Hadamard gate",
+        "CNOT gate",
+        "Z gate"
+      ],
       "answer": "Hadamard gate",
-      "explanation": "The Hadamard gate combined with controlled phase rotations forms the core of the QFT circuit."
+      "explanation": "A Hadamard on each wire writes the first binary digit of that wire's phase, and a controlled phase rotation from each less significant wire adds one more digit. One Hadamard per wire and one rotation per pair of wires is the entire circuit."
     },
     {
       "question": "What does QFT encode amplitude information into?",
-      "options": ["Measurement probabilities", "Relative phases between states", "Qubit counts", "Gate counts"],
+      "options": [
+        "Measurement probabilities",
+        "Relative phases between states",
+        "Qubit counts",
+        "Gate counts"
+      ],
       "answer": "Relative phases between states",
-      "explanation": "QFT transforms amplitude information into phase differences between basis states."
+      "explanation": "On a basis state every output amplitude has the same magnitude, so the transform changes no probability at all and a plain measurement is uniformly random. The whole result is in the phases, which is why the QFT is always followed by something that turns those phases back into probabilities."
     },
     {
       "question": "Which major algorithm uses QFT as a subroutine?",
-      "options": ["Grover's algorithm", "Shor's factoring algorithm", "VQE", "Quantum teleportation"],
+      "options": [
+        "Grover's algorithm",
+        "Shor's factoring algorithm",
+        "VQE",
+        "Quantum teleportation"
+      ],
       "answer": "Shor's factoring algorithm",
-      "explanation": "Shor's algorithm uses QFT for period finding, which enables integer factorization."
+      "explanation": "Shor's algorithm reduces factoring to finding the period of a function. The QFT is what turns that period into a position: a periodic state transforms into peaks spaced N over r apart, so a single measurement is informative about r."
     }
-  ]
+  ],
+  "chapter": "Rendered by src/components/chapters/QftChapter.jsx rather than from this file. The theory, circuit walkthrough and complexity notes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
 }
