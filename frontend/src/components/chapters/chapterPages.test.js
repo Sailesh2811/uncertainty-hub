@@ -33,6 +33,8 @@ const CHAPTERS = [
   { id: 'phase_estimation', source: './PhaseEstimationChapter.jsx' },
   { id: 'grovers_algorithm', source: './GroversChapter.jsx' },
   { id: 'vqe', source: './VqeChapter.jsx' },
+  { id: 'hamiltonian_simulation', source: './HamiltonianSimulationChapter.jsx' },
+  { id: 'surface_code', source: './SurfaceCodeChapter.jsx' },
 ]
 
 describe('chapter pagination', () => {

@@ -36,9 +36,9 @@
 .chapter-cover {
   display: grid;
   grid-template-columns: 1fr;
-  gap: clamp(1.5rem, 3vw, 3rem);
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
   align-items: start;
-  padding: clamp(1.25rem, 2.5vw, 2rem) 0 clamp(1.25rem, 2.5vw, 1.75rem);
+  padding: clamp(1rem, 2vw, 1.5rem) 0 clamp(1rem, 2vw, 1.25rem);
   border-bottom: 1px solid var(--border-strong);
 }
 
@@ -165,7 +165,7 @@
 /* ── Parts ────────────────────────────────────────────────── */
 
 .chapter-part {
-  padding: clamp(1.75rem, 3vw, 2.5rem) 0 clamp(1.25rem, 2vw, 1.75rem);
+  padding: clamp(1.5rem, 2.5vw, 2rem) 0 clamp(1rem, 1.5vw, 1.35rem);
   border-bottom: 1px solid var(--ch-hair);
 }
 
@@ -208,10 +208,10 @@
   font-family: var(--font-serif);
   font-size: var(--text-lg);
   font-style: italic;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--text-secondary);
   max-width: 58rem;
-  margin: 0 0 1.35rem;
+  margin: 0 0 1.1rem;
   padding-left: 1rem;
   border-left: 2px solid color-mix(in srgb, var(--ch-accent) 40%, transparent);
 }
@@ -229,9 +229,14 @@
 .chapter-prose p {
   font-family: var(--font-serif);
   font-size: var(--text-read);
-  line-height: var(--leading-read);
+  /* Tighter than the site's default --leading-read (1.75): that leading is
+     tuned for a single scrolling column, and reads as sparse in a chapter's
+     two-column Split, where the line is already shorter. A book's leading is
+     closer to 1.4-1.5 of its type size; this splits the difference so the
+     serif body still breathes without every paragraph feeling like three. */
+  line-height: 1.6;
   color: var(--text-secondary);
-  margin: 0 0 1.15rem;
+  margin: 0 0 0.95rem;
 }
 
 .chapter-prose p:last-child { margin-bottom: 0; }
@@ -254,8 +259,8 @@
 .chapter-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: clamp(1rem, 2vw, 1.75rem);
-  margin-bottom: 1.25rem;
+  gap: clamp(0.85rem, 1.6vw, 1.4rem);
+  margin-bottom: 1rem;
 }
 
 .chapter-split:last-child,
@@ -268,7 +273,12 @@
      scroll. */
   .chapter-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .chapter-split.is-lean { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
-  .chapter-row { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: start; }
+  /* Stretch, not start: a Row pairs two boxed asides (Trap, Takeaway,
+     RealWorld, Worked) that are rarely the same length. Start-aligning left
+     the shorter box floating above a slab of bare page while the taller one
+     ran on below it — stretch lets the shorter box's own border and tint
+     fill the row instead, so the pair reads as two matched cards. */
+  .chapter-row { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: stretch; }
   .chapter-row.is-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chapter-row.is-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -285,7 +295,7 @@
 /* ── Figures ──────────────────────────────────────────────── */
 
 .chapter-figure {
-  margin: 1.5rem 0;
+  margin: 1.15rem 0;
   max-width: 100%;
 }
 
@@ -322,7 +332,7 @@
 .chapter-figure.is-bleed .chapter-figure-body { overflow: visible; }
 
 .chapter-figure-caption {
-  margin-top: 0.75rem;
+  margin-top: 0.6rem;
   font-family: var(--font-serif);
   font-size: var(--text-sm);
   line-height: 1.6;
@@ -341,7 +351,7 @@
 /* ── Asides ───────────────────────────────────────────────── */
 
 .chapter-real {
-  margin: 1.25rem 0;
+  margin: 1rem 0;
   max-width: none;
   padding: 1rem 1.15rem;
   border: 1px solid var(--ch-hair);
@@ -379,8 +389,10 @@
    tone, and the truth beneath it. Both rows carry a fixed-width label so
    the pattern is recognisable at a glance from anywhere on the page. */
 .chapter-trap {
-  margin: 1.25rem 0;
+  margin: 1rem 0;
   max-width: none;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--ch-hair);
   border-radius: var(--ch-radius);
   overflow: hidden;
@@ -389,6 +401,7 @@
 .chapter-trap p {
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-content: center;
   gap: 0.9rem;
   margin: 0;
   padding: 0.85rem 1rem;
@@ -396,6 +409,11 @@
   font-size: var(--text-sm);
   line-height: 1.65;
 }
+
+/* The truth is the row worth landing on, so when a stretched Row hands this
+   box more height than its two lines need, the truth's tint grows to fill
+   it rather than leaving blank card below both rows. */
+.chapter-trap-truth { flex: 1; }
 
 .chapter-trap p span {
   font-family: var(--font-mono);
@@ -424,7 +442,10 @@
   grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: 0.9rem;
   align-items: baseline;
-  margin: 1.25rem 0 0;
+  /* When a Row stretches this against a taller neighbour (a Worked example, a
+     Trap), the extra height should not just pad out below one short line. */
+  align-content: center;
+  margin: 1rem 0 0;
   max-width: none;
   padding: 0.85rem 1rem;
   border-top: 2px solid var(--ch-accent);
@@ -1464,7 +1485,7 @@
 
 .fig-bloch-placeholder { min-height: 22rem; }
 
-.fig-bloch svg { max-width: 300px; margin: 0 auto; }
+.fig-bloch svg { max-width: 23rem; width: 100%; margin: 0 auto; display: block; }
 
 .fig-bloch-globe {
   fill: radial-gradient(circle, transparent, transparent);
@@ -1655,7 +1676,7 @@
    read through. The step number is a mono chip in the accent so the eye can
    count the steps without reading them. */
 .chapter-worked {
-  margin: 1.25rem 0;
+  margin: 1rem 0;
   padding: 1rem 1.15rem 1.1rem;
   border: 1px solid var(--ch-hair);
   border-left: 3px solid var(--ch-accent);
@@ -1771,7 +1792,7 @@
 /* ── Self-checks ──────────────────────────────────────────── */
 
 .chapter-check {
-  margin: 1.25rem 0 0;
+  margin: 1rem 0 0;
   padding: 0.95rem 1.1rem;
   border: 1px dashed color-mix(in srgb, var(--ch-accent) 40%, transparent);
   border-radius: var(--ch-radius);
@@ -1848,8 +1869,8 @@
 /* ── Exit ─────────────────────────────────────────────────── */
 
 .chapter-exit {
-  margin: clamp(1.75rem, 3.5vw, 2.75rem) 0 0;
-  padding: clamp(1.25rem, 2.5vw, 1.75rem) 0 0;
+  margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+  padding: clamp(1rem, 2vw, 1.5rem) 0 0;
   border-top: 1px solid var(--border-strong);
 }
 
@@ -2668,7 +2689,7 @@
 
 .fig-mx-rows li {
   display: grid;
-  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
   gap: 0.5rem;
   align-items: baseline;
   padding-bottom: 0.5rem;
@@ -8591,4 +8612,718 @@ svg.fig-grv-amps {
 
 .fig-shor-claims tbody tr { cursor: pointer; }
 .fig-shor-claims th[scope='row'] { white-space: normal; }
+
+/* ══ QAOA figures ══════════════════════════════════════════════════ */
+
+/* ── Fig. a bitstring, drawn as a coloring of the graph ── */
+
+.fig-qaoa-cost-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.fig-qaoa-cost-layout svg { width: 11rem; flex: none; }
+
+.fig-qaoa-cost-table { flex: 1 1 12rem; }
+.fig-qaoa-cost-table td { text-align: right; }
+
+.fig-qaoa-edge {
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+
+.fig-qaoa-edge.is-cut {
+  stroke: var(--ch-accent);
+  stroke-width: 3;
+}
+
+.fig-qaoa-node {
+  fill: var(--surface-soft);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+
+.fig-qaoa-node.is-one {
+  fill: var(--ch-accent);
+  fill-opacity: 0.25;
+  stroke: var(--ch-accent);
+}
+
+.fig-qaoa-node-label {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  pointer-events: none;
+}
+
+/* ── Fig. the cost layer, and the nothing it does to probability ── */
+
+.fig-qaoa-arrow line {
+  stroke: var(--text-muted);
+  stroke-width: 1.6;
+}
+
+.fig-qaoa-arrow circle { fill: var(--text-muted); }
+
+.fig-qaoa-arrow.is-cut line { stroke: var(--ch-accent); }
+.fig-qaoa-arrow.is-cut circle { fill: var(--ch-accent); }
+
+.fig-qaoa-arrow-label {
+  fill: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+/* ── Fig. the mixer, turning phase into probability ── */
+
+.fig-qaoa-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9rem;
+  height: 7rem;
+  padding: 0 0.5rem;
+}
+
+.fig-qaoa-bar-col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  height: 100%;
+}
+
+.fig-qaoa-bar-track {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  background: var(--surface-soft);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.fig-qaoa-bar-fill {
+  width: 100%;
+  background: var(--border-strong);
+  transition: height 140ms ease;
+}
+
+.fig-qaoa-bar-col.is-cut .fig-qaoa-bar-fill { background: var(--ch-accent); }
+
+.fig-qaoa-bar-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-qaoa-bar-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+/* ── Fig. the surface the classical optimiser searches ── */
+
+.fig-qaoa-landscape svg { max-width: 20rem; margin: 0 auto; display: block; }
+
+.fig-qaoa-cell { cursor: pointer; }
+
+.fig-qaoa-peak {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 2;
+}
+
+.fig-qaoa-picked {
+  fill: var(--danger);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+/* ── Fig. depth against the ratio it reaches / sampling ── */
+
+.fig-qaoa-depth svg,
+.fig-qaoa-sampling svg { max-width: 22rem; margin: 0 auto; display: block; }
+
+.fig-qaoa-depth-line {
+  fill: none;
+  stroke: var(--ch-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.fig-qaoa-depth-dot {
+  fill: var(--ch-accent);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.fig-qaoa-depth-dot.is-hit { fill: var(--success); }
+
+.fig-qaoa-depth-value {
+  fill: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+/* ── Fig. twelve honest attempts, at each depth ── */
+
+.fig-qaoa-spread svg { max-width: 22rem; margin: 0 auto; display: block; }
+
+.fig-qaoa-spread-bar {
+  stroke: var(--ch-hair);
+  stroke-width: 3;
+}
+
+.fig-qaoa-spread-dot {
+  fill: var(--text-muted);
+  opacity: 0.8;
+}
+
+/* ── Fig. the claims table ── */
+
+.fig-qaoa-claims tbody tr { cursor: pointer; }
+.fig-qaoa-claims th[scope='row'] { white-space: normal; }
+.fig-qaoa-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
 .fig-shor-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ══════════════════════════════════════════════════════════════
+   Advanced: Quantum Walks
+
+   One bar style and one pair of line styles carry every figure in this
+   chapter: `.is-classical` for the baseline being compared against,
+   `.is-quantum` for the walk itself. Reusing the same two classes rather
+   than inventing a new colour per figure is what lets a reader recognise
+   "the classical one" on sight from part 1 through part 8.
+   ══════════════════════════════════════════════════════════════ */
+
+.fig-qw-panel svg { max-width: 22rem; margin: 0 auto; display: block; }
+
+.fig-qw-bar {
+  opacity: 0.85;
+}
+
+.fig-qw-bar.is-classical {
+  fill: var(--text-muted);
+  opacity: 0.5;
+}
+
+.fig-qw-bar.is-quantum {
+  fill: var(--ch-accent);
+}
+
+.fig-qw-bar.is-start {
+  fill: var(--danger);
+}
+
+.fig-qw-classical-line {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+  opacity: 0.8;
+}
+
+.fig-qw-quantum-line {
+  fill: none;
+  stroke: var(--ch-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.fig-qw-peak-dot {
+  fill: var(--ch-accent);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+/* ── Fig. one step, staged ── */
+
+.fig-qw-slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+}
+
+.fig-qw-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  min-height: 3.6rem;
+  justify-content: center;
+}
+
+.fig-qw-slot.is-occupied { border-color: var(--ch-accent); }
+
+.fig-qw-slot-pos {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.fig-qw-slot-amp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ch-accent);
+}
+
+.fig-qw-slot-empty {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+/* ── Fig. the claims table ── */
+
+.fig-qw-claims tbody tr { cursor: pointer; }
+
+/* ══════════════════════════════════════════════════════════════
+   Advanced: Surface Codes
+
+   One lattice drawing carries most of this chapter's figures: nine data
+   qubits (white circles) and eight ancillas (small colour-coded circles,
+   blue for X-type, the accent colour for Z-type). Every SVG below carries
+   its own max-width, for the reason given further up: `.chapter-figure svg`
+   stretches an SVG to its frame, which would blow a 240-unit lattice up to
+   twice the size of its labels.
+   ══════════════════════════════════════════════════════════════ */
+
+.fig-surf-lattice-svg,
+.fig-surf-threshold-svg {
+  max-width: 20rem;
+  margin: 0 auto;
+  display: block;
+}
+
+.fig-surf-data {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.fig-surf-data.is-selected,
+.fig-surf-data.is-error {
+  stroke: var(--danger);
+  fill: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+
+.fig-surf-data.is-x,
+.fig-surf-data.is-logical-x {
+  stroke: var(--text-muted);
+  fill: color-mix(in srgb, var(--text-muted) 16%, var(--surface));
+}
+
+.fig-surf-data.is-z,
+.fig-surf-data.is-logical-z {
+  stroke: var(--ch-accent);
+  fill: color-mix(in srgb, var(--ch-accent) 18%, var(--surface));
+}
+
+.fig-surf-data.is-both {
+  stroke: var(--danger);
+  fill: color-mix(in srgb, var(--danger) 16%, var(--surface));
+}
+
+.fig-surf-data-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-anchor: middle;
+  fill: var(--text-secondary);
+  pointer-events: none;
+}
+
+.fig-surf-ancilla {
+  fill: var(--surface-soft);
+  stroke: var(--ch-hair);
+  stroke-width: 1.25;
+  opacity: 0.7;
+}
+
+.fig-surf-ancilla-x {
+  stroke: var(--ch-accent);
+}
+
+.fig-surf-ancilla-z {
+  stroke: var(--text-muted);
+}
+
+.fig-surf-ancilla.is-active,
+.fig-surf-ancilla.is-fired {
+  opacity: 1;
+  fill: color-mix(in srgb, var(--danger) 30%, var(--surface-soft));
+  stroke: var(--danger);
+}
+
+.fig-surf-ancilla-label {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  text-anchor: middle;
+  fill: var(--text-muted);
+  pointer-events: none;
+}
+
+.fig-surf-link {
+  stroke: var(--ch-hair);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.fig-surf-link-x { stroke: var(--ch-accent); }
+.fig-surf-link-z { stroke: var(--text-muted); }
+
+.fig-surf-logical-line {
+  stroke-width: 3;
+  opacity: 0.8;
+}
+
+.fig-surf-logical-x { stroke: var(--ch-accent); }
+.fig-surf-logical-z { stroke: var(--danger); }
+
+/* ── Fig. the plaquette circuit ── */
+
+.fig-surf-circuit {
+  margin: 0.5rem 0;
+  padding-left: 1.2rem;
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.fig-surf-circuit li { margin-bottom: 0.2rem; }
+
+.fig-surf-circuit-note {
+  color: var(--text-muted);
+}
+
+/* ── Fig. the checkerboard and syndrome pickers ── */
+
+.fig-surf-pickrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.fig-surf-pickrow select {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  color: var(--text-primary);
+  padding: 0.2rem 0.4rem;
+}
+
+/* ── Fig. distance scaling ── */
+
+.fig-surf-grid-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+
+.fig-surf-grid-row {
+  display: flex;
+  gap: 3px;
+}
+
+.fig-surf-grid-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ch-accent);
+  opacity: 0.75;
+}
+
+/* ── Fig. threshold curve ── */
+
+.fig-surf-threshold-line {
+  stroke-width: 2;
+  fill: none;
+}
+
+.fig-surf-threshold-d3 { stroke: var(--text-muted); }
+.fig-surf-threshold-d5 { stroke: var(--ch-accent); }
+.fig-surf-threshold-d7 { stroke: var(--danger); }
+
+.fig-surf-threshold-marker {
+  fill: var(--text-primary);
+  stroke: none;
+}
+
+/* ── Fig. the claims table ── */
+
+.fig-surf-claims tbody tr { cursor: pointer; }
+.fig-surf-claims th[scope='row'] { white-space: normal; }
+.fig-surf-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+.fig-qw-claims th[scope='row'] { white-space: normal; }
+
+/* ══ Variational Quantum Algorithms figures ═════════════════════════ */
+
+/* ── Fig. one loop, three columns ── */
+
+.fig-vqa-loop-roles dt { white-space: normal; }
+.fig-vqa-loop-roles dd { font-size: var(--text-2xs); line-height: 1.5; white-space: normal; }
+
+/* ── Fig. ansatz expressibility ── */
+
+.fig-vqa-express-svg { max-width: 24rem; margin: 0 auto; }
+
+.fig-vqa-express-line { fill: none; stroke-width: 1.8; }
+.fig-vqa-express-line.is-product { stroke: var(--danger); }
+.fig-vqa-express-line.is-entangled { stroke: var(--ch-accent); }
+
+.fig-vqa-express-dot.is-product { fill: var(--danger); }
+.fig-vqa-express-dot.is-entangled { fill: var(--ch-accent); }
+
+/* ── Fig. plateau against depth ── */
+
+.fig-vqa-depth-svg { max-width: 24rem; margin: 0 auto; }
+.fig-vqa-depth-line { fill: none; stroke: var(--ch-accent); stroke-width: 1.8; }
+.fig-vqa-depth-dot { fill: var(--ch-accent); }
+
+/* ── Fig. the optimizer race ── */
+
+.fig-vqa-race-svg { max-width: 24rem; margin: 0 auto; }
+
+.fig-vqa-race-line { fill: none; stroke-width: 1.8; }
+.fig-vqa-race-line.is-gradient { stroke: var(--ch-accent); }
+.fig-vqa-race-line.is-pattern { stroke: var(--danger); }
+
+.fig-vqa-race-threshold {
+  stroke: var(--ch-hair);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* ── Fig. the claims table ── */
+
+.fig-vqa-claims tbody tr { cursor: pointer; }
+.fig-vqa-claims th[scope='row'] { white-space: normal; }
+
+/* ══ Quantum Machine Learning figures ═══════════════════════════════ */
+
+/* ── Fig. the re-uploading spectrum ── */
+
+.fig-qml-spectrum-svg { max-width: 24rem; margin: 0 auto; }
+
+.fig-qml-spectrum-bar.is-reachable { fill: var(--ch-accent); }
+.fig-qml-spectrum-bar.is-forbidden { fill: var(--ch-hair); }
+
+/* ── Fig. the kernel Gram matrix ── */
+
+.fig-qml-gram-svg { max-width: 14rem; margin: 0 auto; display: block; }
+
+.fig-qml-gram-cell.is-q { fill: var(--ch-accent); }
+.fig-qml-gram-cell.is-c { fill: var(--danger); }
+
+.fig-qml-gram-split {
+  stroke: var(--surface-canvas);
+  stroke-width: 1.5;
+}
+
+.fig-qml-gram-frame {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+/* ── Fig. kernel-target alignment ── */
+
+.fig-qml-align-svg { max-width: 20rem; margin: 0 auto; display: block; }
+.fig-qml-align-bar.is-q { fill: var(--ch-accent); }
+.fig-qml-align-bar.is-c { fill: var(--danger); }
+
+/* ── Fig. trainability against re-uploading depth ── */
+
+.fig-qml-depth-svg { max-width: 24rem; margin: 0 auto; }
+.fig-qml-depth-line { fill: none; stroke: var(--ch-accent); stroke-width: 1.8; }
+.fig-qml-depth-dot { fill: var(--ch-accent); }
+
+/* ── Fig. the claims table ── */
+
+.fig-qml-claims tbody tr { cursor: pointer; }
+.fig-qml-claims th[scope='row'] { white-space: normal; }
+.fig-qml-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+.fig-vqa-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ══ Topological Quantum Computing figures ═══════════════════ */
+
+/* ── Fig. the Kitaev chain splitting ── */
+
+.fig-tqc-chain-svg { max-width: 26rem; margin: 0 auto; display: block; }
+.fig-tqc-chain-line { fill: none; stroke: var(--ch-accent); stroke-width: 1.8; }
+.fig-tqc-chain-dot { fill: var(--ch-accent); }
+
+/* ── Fig. the fusion space ── */
+
+.fig-tqc-fusion-svg { max-width: 24rem; margin: 0 auto; display: block; }
+.fig-tqc-fusion-line { fill: none; stroke-width: 1.6; }
+.fig-tqc-fusion-line.is-fib { stroke: var(--ch-accent); }
+.fig-tqc-fusion-line.is-ising { stroke: var(--text-muted); stroke-dasharray: 4 3; }
+.fig-tqc-fusion-dot.is-fib { fill: var(--ch-accent); }
+.fig-tqc-fusion-dot.is-ising { fill: var(--text-muted); }
+.fig-tqc-fusion-dot.is-current { stroke: var(--surface-canvas); stroke-width: 1.5; }
+
+/* ── Fig. the braid builder ── */
+
+.fig-tqc-braid-svg { max-width: 26rem; margin: 0 auto; display: block; }
+
+.fig-tqc-braid-rail {
+  stroke: var(--ch-hair);
+  stroke-width: 1;
+}
+
+.fig-tqc-braid-strand {
+  fill: none;
+  stroke: var(--ch-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* The halo painted under the strand that passes in front. It has to be the
+   panel's own ground colour, not a translucent white, or the strand it breaks
+   shows through and the crossing reads as a touch. */
+.fig-tqc-braid-halo {
+  fill: none;
+  stroke: var(--surface-soft);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.fig-tqc-braid-anyon {
+  fill: var(--ch-accent);
+  stroke: var(--surface-canvas);
+  stroke-width: 1.2;
+}
+
+.fig-tqc-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.75rem;
+  max-width: 20rem;
+  margin: 0.6rem auto 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-2xs);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+/* ── Fig. what braiding reaches ── */
+
+.fig-tqc-reach-svg { max-width: 26rem; margin: 0 auto; display: block; }
+.fig-tqc-reach-line { fill: none; stroke-width: 1.8; }
+.fig-tqc-reach-line.is-fib { stroke: var(--ch-accent); }
+.fig-tqc-reach-line.is-ising { stroke: var(--danger); }
+.fig-tqc-reach-dot.is-fib { fill: var(--ch-accent); }
+.fig-tqc-reach-dot.is-ising { fill: var(--danger); }
+
+/* ── Fig. the thermal floor ── */
+
+.fig-tqc-protect-svg { max-width: 26rem; margin: 0 auto; display: block; }
+.fig-tqc-protect-line { fill: none; stroke-width: 1.8; }
+.fig-tqc-protect-line.is-split { stroke: var(--ch-accent); }
+.fig-tqc-protect-line.is-thermal { stroke: var(--danger); stroke-dasharray: 5 3; }
+.fig-tqc-protect-dot { fill: var(--ch-accent); }
+.fig-tqc-protect-mark { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+
+/* ── Fig. the claims table ── */
+
+.fig-tqc-claims tbody tr { cursor: pointer; }
+.fig-tqc-claims th[scope='row'] { white-space: normal; }
+.fig-tqc-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ══ Quantum Chemistry figures ══════════════════════════════ */
+
+/* ── Fig. the dissociation curve ── */
+
+.fig-chem-dissoc-svg { max-width: 26rem; margin: 0 auto; display: block; }
+.fig-chem-dissoc-line { fill: none; stroke-width: 1.8; }
+.fig-chem-dissoc-line.is-hf { stroke: var(--danger); stroke-dasharray: 5 3; }
+.fig-chem-dissoc-line.is-exact { stroke: var(--ch-accent); }
+.fig-chem-dissoc-band { fill: var(--ch-accent); opacity: 0.12; stroke: none; }
+.fig-chem-dissoc-mark { stroke: var(--text-muted); stroke-width: 1.2; }
+.fig-chem-dissoc-dot { fill: var(--ch-accent); }
+
+/* ── Fig. what a mapping costs ── */
+
+.fig-chem-map-svg { max-width: 26rem; margin: 0 auto; display: block; }
+.fig-chem-map-bar.is-jw { fill: var(--ch-hair); }
+.fig-chem-map-bar.is-bk { fill: var(--ch-accent); }
+
+/* ── Fig. what a molecule costs ── */
+
+.fig-chem-table tbody tr { cursor: pointer; }
+.fig-chem-table td { font-variant-numeric: tabular-nums; }
+
+/* ── Fig. the measurement budget ── */
+
+.fig-chem-terms {
+  display: grid;
+  gap: 0.18rem;
+  max-width: 24rem;
+  margin: 0 auto;
+  font-size: var(--text-2xs);
+}
+
+.fig-chem-term {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 4rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fig-chem-term-label {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The bar is the only thing in this figure drawn to scale, so it carries the
+   comparison and the numbers beside it carry the precision. */
+.fig-chem-term-bar {
+  display: block;
+  height: 0.4rem;
+  background: var(--ch-hair);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.fig-chem-term-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+}
+
+.fig-chem-term-value {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  color: var(--text-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Fig. the claims table ── */
+
+.fig-chem-claims tbody tr { cursor: pointer; }
+.fig-chem-claims th[scope='row'] { white-space: normal; }
+.fig-chem-facts dd { font-size: var(--text-2xs); line-height: 1.5; }

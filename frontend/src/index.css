@@ -659,6 +659,14 @@
   padding: 0;
 }
 
+/* The atlas does the same, for the same reason: the curriculum map runs the
+   full width of the window, and the shell's own gutter would reinstate the
+   frame the page just took off. The page re-applies a gutter to its prose
+   itself, via .atlas-measure. */
+.app-shell-content-scroll:has(.atlas-page) {
+  padding: 0;
+}
+
 /* ══════════════════ RESET ══════════════════
    Inside @layer base on purpose. Unlayered CSS beats *any* layered rule
    regardless of specificity, so while this reset sat outside the cascade

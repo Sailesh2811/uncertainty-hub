@@ -9,7 +9,7 @@ its owner on this path. These assert both halves: authentication is required,
 and the owner filter is actually applied.
 """
 
-from conftest import resolve
+from conftest import patch_db, resolve
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -78,8 +78,12 @@ def _authenticated():
     return patch("app.auth.verify_access_token", return_value=OWNER)
 
 
+# The routes build a PostgREST client per request from the caller's token, so
+# there is no module-level client to patch. patch_db stands in for that factory;
+# asserting it was never called is a stronger claim than the old one — it says
+# no database client was even constructed, let alone queried.
 def _table(query):
-    return patch("app.routes.saved_circuits.supabase.table", return_value=query)
+    return patch_db("saved_circuits", table=query)
 
 
 # ── authentication ──────────────────────────────────────────────────────────

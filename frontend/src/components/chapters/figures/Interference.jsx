@@ -18,7 +18,8 @@ import { useReducedMotion, useVisibleClock } from '../useChapterMotion.js'
  */
 
 const WIDTH = 620
-const HEIGHT = 92
+const HEIGHT = 68
+const LANE_GAP = 16
 const SAMPLES = 124
 
 function wavePath(amplitude, phase, t, yMid) {
@@ -70,7 +71,7 @@ export default function Interference() {
 
       <svg
         className="fig-int-waves"
-        viewBox={`0 0 ${WIDTH} ${HEIGHT * 3 + 24}`}
+        viewBox={`0 0 ${WIDTH} ${HEIGHT * 3 + LANE_GAP}`}
         role="img"
         aria-label={`Two waves ${phaseDeg} degrees apart, summing to ${pct(quantum)} of maximum intensity`}
       >
@@ -86,7 +87,7 @@ export default function Interference() {
           <text className="fig-int-lane-label" x="6" y="16">path B</text>
         </g>
 
-        <g className="fig-int-lane is-sum" transform={`translate(0 ${HEIGHT * 2 + 24})`}>
+        <g className="fig-int-lane is-sum" transform={`translate(0 ${HEIGHT * 2 + LANE_GAP})`}>
           <line className="fig-int-zero" x1="0" y1={HEIGHT / 2} x2={WIDTH} y2={HEIGHT / 2} />
           <path
             className="fig-int-wave is-sum"

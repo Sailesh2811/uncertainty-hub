@@ -156,7 +156,7 @@ export default function Superposition({ page = 0 }) {
           <p>
             The figure draws every state as a single arrow, and that is the
             picture to keep. |0⟩ is one arrow. |+⟩ is one arrow. Choosing a
-            different state swings the same arrow to a different direction. At
+            different state swings the same arrow in a different direction. At
             no point are there two of anything.
           </p>
           <p>

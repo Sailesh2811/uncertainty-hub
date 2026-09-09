@@ -342,9 +342,9 @@ export default function QubitsStates({ page = 0 }) {
             justify that in a moment. Second, and this is the most important
             warning, <b>an amplitude is not a
             probability</b>. The probability of measuring 0 is{' '}
-            <MathText value="|\alpha|^2" />, not α. Drag the slider below to
-            64° and watch α sit at 0.85 while P(0) reads 0.72. They are
-            different numbers.
+            <MathText value="|\alpha|^2" />, not α. The slider below opens at
+            θ = 64°, where α sits at 0.85 while P(0) reads 0.72. Nudge it and
+            watch the two numbers move at different rates.
           </p>
         </Prose>
         </div>

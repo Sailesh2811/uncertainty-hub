@@ -72,7 +72,7 @@ export default function QuantumWalkLab() {
       <div className="soft-panel p-4 md:p-5">
         <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           A Hadamard-coin walker explores positions in superposition. Interference pushes probability toward
-          two ballistic peaks at the edges — spreading ∝ N — instead of the slow √N bell-curve of a classical
+          two ballistic peaks at the edges: spreading proportional to N, instead of the slow √N bell-curve of a classical
           random walk. Slide the number of steps to compare.
         </RichMathText>
       </div>

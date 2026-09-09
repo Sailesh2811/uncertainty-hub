@@ -42,6 +42,14 @@ const CHAPTERS = {
   vqe: lazy(() => import('./VqeChapter.jsx')),
   quantum_error_correction: lazy(() => import('./QecChapter.jsx')),
   shors_algorithm: lazy(() => import('./ShorsChapter.jsx')),
+  hamiltonian_simulation: lazy(() => import('./HamiltonianSimulationChapter.jsx')),
+  qaoa: lazy(() => import('./QaoaChapter.jsx')),
+  quantum_walks: lazy(() => import('./QuantumWalksChapter.jsx')),
+  surface_code: lazy(() => import('./SurfaceCodeChapter.jsx')),
+  variational_quantum_algorithms: lazy(() => import('./VariationalQuantumAlgorithmsChapter.jsx')),
+  quantum_machine_learning: lazy(() => import('./QuantumMachineLearningChapter.jsx')),
+  topological_quantum_computing: lazy(() => import('./TopologicalQuantumComputingChapter.jsx')),
+  quantum_chemistry: lazy(() => import('./QuantumChemistryChapter.jsx')),
 }
 
 /** The ids that have a chapter. Exported for the content test. */

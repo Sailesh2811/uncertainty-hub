@@ -1,4 +1,4 @@
-export default function VisualizationPanel({ history, isOptimizing }) {
+export default function VisualizationPanel({ history, isOptimizing, theoreticalMin }) {
   if (history.length === 0) {
     return (
       <div className="vqa-lab-empty">
@@ -11,7 +11,10 @@ export default function VisualizationPanel({ history, isOptimizing }) {
   const width = 420
   const height = 220
 
-  const minCost = Math.min(...history) - 0.1
+  // The axis has to fit both the run's own history and the exact minimum
+  // this observable can reach, or a run that never gets close would draw
+  // the reference line off the chart entirely.
+  const minCost = Math.min(...history, theoreticalMin) - 0.1
   const maxCost = Math.max(...history) + 0.1
   const rangeY = maxCost - minCost || 1
   const rangeX = Math.max(history.length - 1, 1)
@@ -24,7 +27,7 @@ export default function VisualizationPanel({ history, isOptimizing }) {
     .join(' ')
 
   const currentCost = history[history.length - 1]
-  const referenceLine = getY(minCost + 0.1)
+  const referenceLine = getY(theoreticalMin)
 
   return (
     <div className="vqa-chart-shell">
@@ -62,7 +65,7 @@ export default function VisualizationPanel({ history, isOptimizing }) {
             fontSize="9"
             fontFamily="var(--font-mono)"
           >
-            theoretical min
+            exact minimum ({theoreticalMin.toFixed(2)})
           </text>
 
           <path

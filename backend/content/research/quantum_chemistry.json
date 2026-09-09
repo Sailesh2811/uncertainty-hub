@@ -1,21 +1,13 @@
 {
   "id": "quantum_chemistry",
-  "slug": "quantum-chemistry",
   "title": "Quantum Chemistry",
   "short_title": "Quantum Chemistry",
   "category": "quantum_computing",
   "subcategory": "quantum_applications",
-  "track": "research",
   "level": "research",
   "difficulty": "advanced",
-  "estimated_read_time_minutes": 75,
-  "estimated_completion_time_minutes": 120,
+  "estimated_read_time_minutes": 40,
   "version": "2.0.0",
-  "language": "en",
-  "status": "published",
-  "last_updated": "2026-05-22",
-  "image": "/quantum-chemistry-hero.svg",
-
   "tags": [
     "quantum chemistry",
     "electronic structure",
@@ -31,7 +23,7 @@
     "drug discovery",
     "materials science"
   ],
-
+  "estimated_prerequisite_level": "advanced_intermediate",
   "prerequisites": [
     {
       "id": "linear_algebra",
@@ -84,1244 +76,135 @@
       "required": false
     }
   ],
-
-  "learning_objectives": {
-    "section_type": "learning_objectives",
-    "difficulty": "advanced",
-    "items": [
-      {
-        "id": "understand_quantum_description",
-        "objective": "Understand how quantum mechanics describes molecular and atomic systems."
-      },
-      {
-        "id": "study_electronic_structure",
-        "objective": "Study the electronic structure problem and its computational complexity."
-      },
-      {
-        "id": "analyze_hamiltonians",
-        "objective": "Analyze molecular Hamiltonians and wavefunction representations."
-      },
-      {
-        "id": "understand_classical_limitations",
-        "objective": "Explain why classical molecular simulation becomes exponentially difficult."
-      },
-      {
-        "id": "study_quantum_algorithms",
-        "objective": "Explore quantum algorithms used in computational chemistry."
-      },
-      {
-        "id": "understand_molecular_encoding",
-        "objective": "Study fermion-to-qubit mappings and molecular encodings."
-      },
-      {
-        "id": "evaluate_industrial_applications",
-        "objective": "Examine applications in pharmaceuticals, energy systems, and materials science."
-      },
-      {
-        "id": "understand_current_limitations",
-        "objective": "Understand current hardware and algorithmic limitations."
-      }
-    ]
-  },
-
-  "theory": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "introduction": {
-      "title": "Introduction",
-      "content": "Quantum chemistry is the study of molecular and atomic systems using the principles of quantum mechanics. Because molecules themselves are fundamentally quantum mechanical objects composed of interacting electrons and nuclei, accurately simulating their behavior requires solving quantum mechanical equations governing wavefunctions, energy levels, and particle interactions.\n\nQuantum chemistry attempts to predict molecular properties such as ground state energies, reaction pathways, excitation spectra, bond formation, molecular stability, and electronic configurations. These predictions play central roles in chemistry, pharmacology, materials science, nanotechnology, catalysis, energy storage, and molecular engineering.\n\nClassical computers struggle with exact molecular simulation because the Hilbert space describing interacting electrons grows exponentially with system size. Even modest molecules rapidly exceed the practical capabilities of classical brute-force computation.\n\nQuantum computers are promising because they naturally manipulate quantum states. Rather than approximating molecular quantum systems indirectly, quantum processors may directly encode and evolve molecular wavefunctions using qubits."
+  "learning_objectives": [
+    {
+      "id": "objective_1",
+      "description": "Write down a molecular Hamiltonian, and say what the Born-Oppenheimer approximation removed from it."
     },
-
-    "intuition": {
-      "title": "Physical Intuition",
-      "content": "At its core, quantum chemistry seeks to answer a deceptively simple question: given a collection of atoms, how do electrons arrange themselves and how does that arrangement determine observable chemical behavior?\n\nChemical reactions, molecular stability, conductivity, protein interactions, and even biological function ultimately emerge from quantum interactions among electrons and nuclei. Quantum chemistry attempts to mathematically predict these behaviors."
+    {
+      "id": "objective_2",
+      "description": "Name correlation energy as the target, and show with a real calculation that the mean-field answer misses it by more than chemistry can tolerate."
     },
-
-    "importance": {
-      "title": "Why Quantum Chemistry Matters",
-      "content": "Quantum chemistry is considered one of the most promising real-world applications of quantum computing because chemistry fundamentally depends on quantum mechanics. Accurate molecular simulation could transform drug discovery, catalyst engineering, clean energy systems, superconducting materials, battery chemistry, and carbon capture technologies."
+    {
+      "id": "objective_3",
+      "description": "Put fermions onto qubits two ways, and say exactly what each encoding costs per operator."
     },
-
-    "real_world_impact": {
-      "title": "Potential Scientific and Industrial Impact",
-      "items": [
-        {
-          "title": "Drug Discovery",
-          "description": "Improved molecular simulation could accelerate pharmaceutical development and protein-drug interaction analysis."
-        },
-        {
-          "title": "Material Design",
-          "description": "Researchers could engineer superconductors, catalysts, semiconductors, and advanced functional materials."
-        },
-        {
-          "title": "Battery Chemistry",
-          "description": "Quantum simulation may improve electrochemical modeling and energy storage systems."
-        },
-        {
-          "title": "Climate Technologies",
-          "description": "Better catalysts and molecular engineering may contribute to carbon capture and clean energy solutions."
-        }
-      ]
+    {
+      "id": "objective_4",
+      "description": "Read a molecule's three cost columns, and say which one actually blocks progress."
+    },
+    {
+      "id": "objective_5",
+      "description": "Compute the measurement budget for a real four-qubit Hamiltonian at chemical accuracy, and explain why it grows the way it does."
     }
-  },
-
-  "historical_context": {
-    "section_type": "historical_context",
-    "difficulty": "intermediate",
-
-    "overview": {
-      "title": "Historical Context",
-      "content": "Quantum chemistry emerged during the early twentieth century following the development of quantum mechanics. Scientists realized classical mechanics failed to explain atomic spectra, electron orbitals, chemical bonding, and molecular stability.\n\nThe Schrödinger equation provided the first rigorous mathematical framework for molecular wavefunctions. However, solving it exactly for many-electron systems rapidly became computationally intractable.\n\nApproximation methods such as Hartree–Fock, Density Functional Theory (DFT), Configuration Interaction (CI), and Coupled Cluster methods revolutionized computational chemistry, but strongly correlated systems remain difficult.\n\nIn the 1980s, Richard Feynman proposed that quantum systems should be simulated using controllable quantum systems. Later, Seth Lloyd formalized efficient quantum simulation theory, helping establish quantum chemistry as one of quantum computing's major application domains."
-    },
-
-    "timeline": [
-      {
-        "year": "1926",
-        "event": "Schrödinger Equation",
-        "importance": "Provided a mathematical description of molecular quantum behavior."
-      },
-      {
-        "year": "1930s–1960s",
-        "event": "Computational Chemistry Methods",
-        "importance": "Development of Hartree-Fock and early molecular approximation techniques."
-      },
-      {
-        "year": "1981",
-        "event": "Feynman Quantum Simulation Proposal",
-        "importance": "Suggested using quantum systems to simulate other quantum systems."
-      },
-      {
-        "year": "1996",
-        "event": "Lloyd Quantum Simulation Theory",
-        "importance": "Formalized efficient quantum simulation on quantum computers."
-      }
-    ]
-  },
-
-  "motivation": {
-    "section_type": "motivation",
-
-    "why_it_matters": {
-      "title": "Why Quantum Chemistry Matters",
-      "content": "Chemistry governs countless natural and industrial processes including biological function, combustion, catalysis, pharmaceuticals, material formation, and energy storage. Molecular simulation could dramatically reduce laboratory experimentation costs and accelerate scientific discovery."
-    },
-
-    "computational_challenge": {
-      "title": "The Computational Challenge",
-      "content": "The central challenge is that interacting electrons become exponentially correlated. Representing many-body quantum systems classically becomes prohibitively expensive because the number of amplitudes needed to represent molecular wavefunctions grows exponentially."
-    },
-
-    "quantum_advantage_hypothesis": {
-      "title": "The Quantum Advantage Hypothesis",
-      "content": "Quantum computers may represent molecular wavefunctions more naturally by encoding quantum information directly in qubits. If scalable fault-tolerant devices become available, chemistry may become one of the earliest transformative domains of practical quantum advantage."
-    }
-  },
-
-  "core_principles": {
-    "section_type": "concept_cards",
-
-    "wavefunctions": {
-      "title": "Wavefunctions",
-      "difficulty": "intermediate",
-      "overview": "Wavefunctions encode probabilistic information about molecular quantum states, electron configurations, and energy distributions.",
-      "tags": [
-        "wavefunction",
-        "probability",
-        "quantum states"
-      ]
-    },
-
-    "electronic_structure": {
-      "title": "Electronic Structure",
-      "difficulty": "intermediate",
-      "overview": "Electronic structure determines molecular behavior including chemical bonding, stability, conductivity, and reactivity."
-    },
-
-    "hamiltonians": {
-      "title": "Molecular Hamiltonians",
-      "difficulty": "advanced",
-      "overview": "Molecules are modeled using Hamiltonians describing kinetic energy and electrostatic interactions among particles."
-    },
-
-    "ground_state_search": {
-      "title": "Ground State Search",
-      "difficulty": "advanced",
-      "overview": "Many quantum chemistry problems involve finding the minimum-energy molecular configuration called the ground state."
-    },
-
-    "electron_correlation": {
-      "title": "Electron Correlation",
-      "difficulty": "advanced",
-      "overview": "Electrons interact strongly and cannot always be treated independently. Capturing these correlations accurately is one of the hardest problems in computational chemistry."
-    }
-  },
-
-  "electronic_structure_problem": {
-    "section_type": "content_section",
-
-    "overview": {
-      "title": "Electronic Structure Problem",
-      "content": "The electronic structure problem seeks to determine how electrons distribute themselves within atoms and molecules and how this arrangement determines physical and chemical properties."
-    },
-
-    "importance": {
-      "title": "Why It Matters",
-      "items": [
-        "Predict molecular stability",
-        "Understand chemical reactions",
-        "Estimate molecular energies",
-        "Design pharmaceuticals",
-        "Engineer advanced materials"
-      ]
-    },
-
-    "computational_complexity": {
-      "title": "Computational Complexity",
-      "content": "The difficulty arises because interacting electrons become highly correlated. Exact simulation scales exponentially, making many realistic systems inaccessible to brute-force classical computation."
-    }
-  },
-
-  "molecular_representation": {
-    "section_type": "content_section",
-
-    "overview": {
-      "title": "Representing Molecules Mathematically",
-      "content": "Molecules are represented using Hamiltonians that describe particle energies and interactions."
-    },
-
-    "components": [
-      {
-        "title": "Electron Kinetic Energy",
-        "description": "Represents motion of electrons through molecular orbitals."
-      },
-      {
-        "title": "Electron–Nucleus Attraction",
-        "description": "Describes Coulomb attraction between negatively charged electrons and nuclei."
-      },
-      {
-        "title": "Electron–Electron Repulsion",
-        "description": "Models Coulomb repulsion among electrons."
-      },
-      {
-        "title": "Nucleus–Nucleus Repulsion",
-        "description": "Represents electrostatic repulsion among atomic nuclei."
-      }
-    ]
-  },
-
-  "mathematical_foundation": {
-    "section_type": "equation_group",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Mathematical Foundation",
-      "content": "Quantum chemistry relies heavily on linear algebra, operator theory, wave mechanics, variational methods, and many-body quantum physics."
-    },
-
-    "equations": [
-      {
-        "id": "schrodinger_equation",
-        "title": "Schrödinger Equation",
-        "equation_latex": "H\\ket{\\psi}=E\\ket{\\psi}",
-        "description": "The Hamiltonian operator acts on a molecular wavefunction to produce energy eigenstates and eigenvalues."
-      },
-      {
-        "id": "molecular_hamiltonian",
-        "title": "Molecular Hamiltonian",
-        "equation_latex": "H=T_e+V_{en}+V_{ee}+V_{nn}",
-        "description": "Combines electron kinetic energy, electron–nucleus attraction, electron–electron repulsion, and nucleus–nucleus repulsion."
-      },
-      {
-        "id": "ground_state_energy",
-        "title": "Ground State Optimization",
-        "equation_latex": "E_0=\\min_{\\psi}\\langle\\psi|H|\\psi\\rangle",
-        "description": "Many algorithms search for the minimum-energy molecular state."
-      }
-    ],
-
-    "wavefunction_interpretation": {
-      "title": "Wavefunction Interpretation",
-      "content": "Molecular wavefunctions encode probabilistic information about electron positions, correlations, spin states, and energy configurations."
-    },
-
-    "hilbert_space_scaling": {
-      "title": "Hilbert Space Scaling",
-      "content": "The dimensionality of molecular Hilbert spaces grows exponentially with particle number, making exact classical simulation infeasible."
-    }
-  },
-  "classical_quantum_chemistry_methods": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Classical Quantum Chemistry Methods",
-      "content": "Before quantum computing, computational chemistry relied almost entirely on classical approximation methods to estimate molecular properties. Since exact many-electron solutions scale exponentially, practical chemistry depends on mathematically efficient approximations."
-    },
-
-    "methods": [
-      {
-        "id": "hartree_fock",
-        "title": "Hartree–Fock Method",
-        "difficulty": "intermediate",
-        "overview": "Hartree–Fock approximates many-electron systems by assuming electrons move independently inside averaged effective fields generated by other electrons.",
-        "core_idea": "Replace an interacting many-body system with a mean-field approximation.",
-        "advantages": [
-          "Computationally efficient",
-          "Foundation for advanced chemistry methods",
-          "Widely used initialization method"
-        ],
-        "limitations": [
-          "Ignores strong electron correlation",
-          "Limited accuracy for highly correlated molecules"
-        ],
-        "importance": "Often serves as the starting point for molecular Hamiltonian construction in quantum chemistry."
-      },
-
-      {
-        "id": "density_functional_theory",
-        "title": "Density Functional Theory (DFT)",
-        "difficulty": "intermediate",
-        "overview": "Density Functional Theory models molecular systems using electron density rather than full many-body wavefunctions.",
-        "core_idea": "Electron density contains sufficient information to approximate molecular behavior.",
-        "advantages": [
-          "Computational efficiency",
-          "Widely used in materials science",
-          "Useful for large systems"
-        ],
-        "limitations": [
-          "Dependent on chosen functional approximations",
-          "Accuracy may vary across molecules",
-          "Weak performance for strongly correlated systems"
-        ],
-        "applications": [
-          "Materials science",
-          "Catalysis",
-          "Battery chemistry",
-          "Drug discovery"
-        ]
-      },
-
-      {
-        "id": "configuration_interaction",
-        "title": "Configuration Interaction (CI)",
-        "difficulty": "advanced",
-        "overview": "Configuration Interaction improves accuracy by combining multiple electronic configurations into a single wavefunction representation.",
-        "advantages": [
-          "Captures correlation effects better",
-          "Improves energy estimation"
-        ],
-        "limitations": [
-          "Rapid computational scaling",
-          "Expensive for large molecules"
-        ]
-      },
-
-      {
-        "id": "coupled_cluster",
-        "title": "Coupled Cluster Methods",
-        "difficulty": "advanced",
-        "overview": "Coupled Cluster methods are among the most accurate classical chemistry approaches and model electronic excitations systematically.",
-        "advantages": [
-          "High predictive accuracy",
-          "Strong benchmark performance"
-        ],
-        "limitations": [
-          "Very expensive scaling",
-          "Impractical for large molecular systems"
-        ]
-      }
-    ]
-  },
-
-  "born_oppenheimer_approximation": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Born–Oppenheimer Approximation",
-      "content": "The Born–Oppenheimer approximation simplifies molecular simulation by separating nuclear motion from electronic motion. Since nuclei are far heavier than electrons, nuclei move much more slowly and may often be approximated as fixed while solving electronic structure problems."
-    },
-
-    "physical_intuition": {
-      "title": "Physical Intuition",
-      "content": "Electrons move extremely quickly relative to nuclei. During many calculations, nuclei can be treated as nearly stationary while electrons reorganize around them."
-    },
-
-    "importance": {
-      "title": "Why It Matters",
-      "items": [
-        "Reduces computational complexity",
-        "Enables tractable molecular Hamiltonians",
-        "Widely used in both classical and quantum chemistry"
-      ]
-    },
-
-    "limitations": {
-      "title": "Limitations",
-      "content": "The approximation becomes less accurate for systems involving strong vibronic coupling, excited molecular states, or fast nuclear dynamics."
-    }
-  },
-
-  "basis_sets": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Basis Sets",
-      "content": "Quantum chemistry represents molecular wavefunctions using basis functions. Instead of modeling continuous electron behavior directly, electronic states are expanded into finite mathematical basis representations."
-    },
-
-    "why_basis_sets_exist": {
-      "title": "Why Basis Sets Are Needed",
-      "content": "Without basis functions, solving molecular wavefunctions exactly would require infinite-dimensional representations. Basis sets provide computational approximations that trade accuracy for efficiency."
-    },
-
-    "common_basis_sets": [
-      {
-        "name": "STO-3G",
-        "difficulty": "beginner",
-        "description": "Minimal basis set frequently used in toy simulations and educational demonstrations.",
-        "advantages": [
-          "Computationally inexpensive",
-          "Simple educational benchmark"
-        ],
-        "limitations": [
-          "Low chemical accuracy"
-        ]
-      },
-      {
-        "name": "6-31G",
-        "difficulty": "intermediate",
-        "description": "Split-valence basis set providing improved flexibility and accuracy."
-      },
-      {
-        "name": "cc-pVDZ",
-        "difficulty": "advanced",
-        "description": "Correlation-consistent basis set designed for accurate molecular correlation modeling."
-      }
-    ]
-  },
-
-  "second_quantization": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Second Quantization",
-      "content": "Second quantization reformulates quantum systems using occupation numbers rather than explicitly tracking particle coordinates. This formalism is widely used in quantum chemistry because it naturally represents many-body systems."
-    },
-
-    "physical_intuition": {
-      "title": "Physical Intuition",
-      "content": "Instead of asking where every electron is, second quantization asks which quantum orbitals are occupied."
-    },
-
-    "importance": [
-      "Natural representation of many-electron systems",
-      "Efficient molecular Hamiltonian construction",
-      "Required for fermion-to-qubit mappings"
-    ],
-
-    "key_concepts": [
-      {
-        "title": "Occupation Number Representation",
-        "description": "Orbitals are represented as occupied (1) or unoccupied (0)."
-      },
-      {
-        "title": "Creation Operators",
-        "description": "Operators that add particles to orbitals."
-      },
-      {
-        "title": "Annihilation Operators",
-        "description": "Operators that remove particles from orbitals."
-      }
-    ]
-  },
-
-  "fermionic_operators": {
-    "section_type": "equation_group",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Fermionic Operators",
-      "content": "Electrons obey fermionic statistics and follow the Pauli exclusion principle. Fermionic operators describe electron creation and annihilation processes."
-    },
-
-    "equations": [
-      {
-        "id": "creation_operator",
-        "title": "Creation Operator",
-        "equation_latex": "a_i^{\\dagger}",
-        "description": "Adds an electron into orbital i."
-      },
-      {
-        "id": "annihilation_operator",
-        "title": "Annihilation Operator",
-        "equation_latex": "a_i",
-        "description": "Removes an electron from orbital i."
-      },
-      {
-        "id": "anticommutation_relation",
-        "title": "Anticommutation Relation",
-        "equation_latex": "\\{a_i,a_j^{\\dagger}\\}=\\delta_{ij}",
-        "description": "Defines fermionic operator algebra and enforces Pauli exclusion."
-      }
-    ]
-  },
-
-  "molecular_encoding": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Fermion-to-Qubit Mapping",
-      "content": "Quantum hardware operates on qubits while molecular systems contain fermions. Molecular operators must therefore be transformed into qubit-compatible Pauli operator representations."
-    },
-
-    "why_mapping_is_needed": {
-      "title": "Why Mapping Is Necessary",
-      "content": "Qubits obey spin algebra rather than fermionic statistics, requiring mathematical transformations that preserve molecular behavior."
-    },
-
-    "methods": [
-      {
-        "id": "jordan_wigner",
-        "title": "Jordan–Wigner Transformation",
-        "description": "Maps fermionic creation and annihilation operators into Pauli strings.",
-        "advantages": [
-          "Simple implementation",
-          "Easy conceptual understanding"
-        ],
-        "limitations": [
-          "Long operator strings",
-          "Poor scalability for large systems"
-        ]
-      },
-      {
-        "id": "bravyi_kitaev",
-        "title": "Bravyi–Kitaev Transformation",
-        "description": "Balances locality and parity information more efficiently than Jordan–Wigner.",
-        "advantages": [
-          "Improved locality",
-          "Better scalability"
-        ],
-        "limitations": [
-          "More mathematically complex"
-        ]
-      }
-    ]
-  },
-
-  "benchmark_molecules": {
-    "section_type": "cards",
-    "difficulty": "intermediate",
-
-    "overview": {
-      "title": "Benchmark Molecules",
-      "content": "Quantum chemistry research often evaluates algorithms using small benchmark molecules before attempting industrial-scale chemistry."
-    },
-
-    "molecules": [
-      {
-        "name": "H₂",
-        "title": "Hydrogen Molecule",
-        "importance": "Simplest chemistry benchmark and common VQE demonstration."
-      },
-      {
-        "name": "LiH",
-        "title": "Lithium Hydride",
-        "importance": "Frequently used for benchmarking molecular Hamiltonians."
-      },
-      {
-        "name": "BeH₂",
-        "title": "Beryllium Hydride",
-        "importance": "Used to evaluate larger molecular simulations."
-      }
-    ]
-  },
-  "quantum_algorithms": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Quantum Algorithms for Chemistry",
-      "content": "Quantum chemistry algorithms attempt to solve molecular problems more naturally by encoding molecular Hamiltonians into quantum circuits. Most approaches aim to estimate molecular energies, simulate electronic structure, or approximate molecular ground states."
-    },
-
-    "algorithms": [
-      {
-        "id": "vqe",
-        "title": "Variational Quantum Eigensolver (VQE)",
-        "difficulty": "intermediate",
-
-        "overview": "VQE is a hybrid quantum-classical algorithm designed to estimate molecular ground-state energies using parameterized quantum circuits and classical optimization.",
-
-        "physical_intuition": "Instead of solving the molecular Hamiltonian exactly, VQE repeatedly guesses candidate wavefunctions and iteratively improves them until a low-energy state is found.",
-
-        "workflow": [
-          "Prepare parameterized ansatz circuit",
-          "Measure expectation value of Hamiltonian",
-          "Use classical optimizer to update parameters",
-          "Repeat until energy converges"
-        ],
-
-        "advantages": [
-          "Compatible with NISQ devices",
-          "Relatively shallow circuits",
-          "Hybrid quantum-classical optimization"
-        ],
-
-        "limitations": [
-          "Sensitive to optimization landscapes",
-          "Measurement overhead",
-          "Noise accumulation",
-          "Ansatz-dependent performance"
-        ],
-
-        "best_use_case": "Near-term molecular simulation on noisy quantum hardware."
-      },
-
-      {
-        "id": "quantum_phase_estimation",
-        "title": "Quantum Phase Estimation (QPE)",
-        "difficulty": "advanced",
-
-        "overview": "Quantum Phase Estimation estimates Hamiltonian eigenvalues with extremely high precision and is considered one of the most theoretically powerful chemistry algorithms.",
-
-        "physical_intuition": "QPE extracts phase information accumulated during Hamiltonian evolution and converts it into molecular energy estimates.",
-
-        "advantages": [
-          "Very high accuracy",
-          "Fault-tolerant precision",
-          "Strong theoretical guarantees"
-        ],
-
-        "limitations": [
-          "Deep circuits",
-          "Requires error correction",
-          "Not practical for current NISQ hardware"
-        ],
-
-        "best_use_case": "Future fault-tolerant quantum chemistry."
-      },
-
-      {
-        "id": "ucc",
-        "title": "Unitary Coupled Cluster (UCC)",
-        "difficulty": "advanced",
-
-        "overview": "UCC is a physically motivated ansatz commonly used in VQE chemistry applications. It models molecular electronic excitations using parameterized operators.",
-
-        "importance": "One of the most widely used chemistry ansätze for molecular ground-state estimation.",
-
-        "advantages": [
-          "Physically interpretable",
-          "Chemically meaningful",
-          "Improved expressibility"
-        ],
-
-        "limitations": [
-          "Circuit depth growth",
-          "Large parameter spaces",
-          "Optimization difficulty"
-        ]
-      },
-
-      {
-        "id": "adiabatic_quantum_simulation",
-        "title": "Adiabatic Quantum Simulation",
-        "difficulty": "advanced",
-
-        "overview": "Adiabatic approaches slowly evolve quantum systems toward molecular ground states by gradually transforming an initial Hamiltonian into a target Hamiltonian.",
-
-        "physical_intuition": "If evolution occurs slowly enough, the system ideally remains in its ground state during evolution.",
-
-        "advantages": [
-          "Ground-state preparation",
-          "Physically intuitive"
-        ],
-
-        "limitations": [
-          "Long runtime",
-          "Noise sensitivity",
-          "Difficult hardware implementation"
-        ]
-      }
-    ]
-  },
-
-  "ansatz_design": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Ansatz Design",
-      "content": "An ansatz is a parameterized trial wavefunction used to approximate molecular states. Ansatz quality strongly influences VQE performance and simulation accuracy."
-    },
-
-    "why_it_matters": {
-      "title": "Why Ansatz Design Matters",
-      "content": "Poor ansätze may fail to represent physically relevant molecular states, while highly expressive ansätze may become too difficult to optimize."
-    },
-
-    "tradeoffs": [
-      {
-        "title": "Expressibility",
-        "description": "Ability to represent complex molecular states."
-      },
-      {
-        "title": "Trainability",
-        "description": "Ease of optimization during classical feedback."
-      },
-      {
-        "title": "Circuit Depth",
-        "description": "Quantum hardware limitations constrain circuit complexity."
-      }
-    ],
-
-    "types": [
-      {
-        "name": "Hardware Efficient Ansatz",
-        "description": "Shallow circuits optimized for noisy hardware."
-      },
-      {
-        "name": "Chemically Inspired Ansatz",
-        "description": "Physics-based circuits such as UCC that encode molecular structure."
-      }
-    ]
-  },
-
-  "simulation_workflow": {
-    "section_type": "workflow",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Quantum Chemistry Workflow",
-      "content": "Practical molecular simulation follows a multi-stage computational pipeline."
-    },
-
-    "steps": [
-      {
-        "step": 1,
-        "title": "Define Molecular Geometry",
-        "description": "Specify atoms, coordinates, bond structure, and molecular configuration."
-      },
-      {
-        "step": 2,
-        "title": "Apply Born–Oppenheimer Approximation",
-        "description": "Treat nuclei as approximately fixed while solving electronic behavior."
-      },
-      {
-        "step": 3,
-        "title": "Choose Basis Set",
-        "description": "Select orbital basis representation."
-      },
-      {
-        "step": 4,
-        "title": "Construct Molecular Hamiltonian",
-        "description": "Generate electronic Hamiltonian representation."
-      },
-      {
-        "step": 5,
-        "title": "Map Fermions to Qubits",
-        "description": "Apply Jordan–Wigner or Bravyi–Kitaev transformation."
-      },
-      {
-        "step": 6,
-        "title": "Select Quantum Algorithm",
-        "description": "Choose VQE, QPE, or another molecular simulation strategy."
-      },
-      {
-        "step": 7,
-        "title": "Prepare Ansatz Circuit",
-        "description": "Construct parameterized molecular wavefunction circuit."
-      },
-      {
-        "step": 8,
-        "title": "Execute Quantum Computation",
-        "description": "Run simulation on hardware or simulator."
-      },
-      {
-        "step": 9,
-        "title": "Measure Observables",
-        "description": "Estimate energy expectations and molecular properties."
-      },
-      {
-        "step": 10,
-        "title": "Interpret Results",
-        "description": "Analyze energies, orbitals, stability, and chemical properties."
-      }
-    ]
-  },
-
-  "hardware_constraints": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Hardware Constraints",
-      "content": "Current quantum hardware remains one of the largest obstacles to practical molecular simulation."
-    },
-
-    "limitations": [
-      {
-        "title": "Limited Qubit Counts",
-        "description": "Industrial chemistry may require thousands or millions of logical qubits."
-      },
-      {
-        "title": "Noise Sensitivity",
-        "description": "Gate errors reduce molecular accuracy."
-      },
-      {
-        "title": "Circuit Depth Constraints",
-        "description": "Deep chemistry circuits exceed practical coherence times."
-      },
-      {
-        "title": "Measurement Overhead",
-        "description": "Estimating expectation values often requires enormous repeated sampling."
-      },
-      {
-        "title": "Error Correction Cost",
-        "description": "Fault-tolerant chemistry requires large quantum error-corrected systems."
-      }
-    ]
-  },
-
-  "nisq_vs_fault_tolerant_chemistry": {
-    "section_type": "comparison",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "NISQ vs Fault-Tolerant Chemistry",
-      "content": "Quantum chemistry differs substantially between near-term noisy systems and future fault-tolerant devices."
-    },
-
-    "comparison": [
-      {
-        "category": "Primary Algorithm",
-        "nisq": "VQE",
-        "fault_tolerant": "Quantum Phase Estimation"
-      },
-      {
-        "category": "Circuit Depth",
-        "nisq": "Shallow",
-        "fault_tolerant": "Very deep"
-      },
-      {
-        "category": "Accuracy",
-        "nisq": "Approximate",
-        "fault_tolerant": "High precision"
-      },
-      {
-        "category": "Noise Tolerance",
-        "nisq": "Low",
-        "fault_tolerant": "High"
-      },
-      {
-        "category": "Scalability",
-        "nisq": "Limited",
-        "fault_tolerant": "Large-scale chemistry"
-      }
-    ]
-  },
-
-  "measurement_challenges": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Measurement Challenges",
-      "content": "Estimating molecular observables is expensive because expectation values must be reconstructed statistically using repeated measurements."
-    },
-
-    "major_problems": [
-      {
-        "title": "Shot Complexity",
-        "description": "Large numbers of circuit repetitions are required."
-      },
-      {
-        "title": "Hamiltonian Term Explosion",
-        "description": "Large molecules generate many Pauli operator terms."
-      },
-      {
-        "title": "Statistical Noise",
-        "description": "Measurement uncertainty reduces precision."
-      }
-    ]
-  },
-
-  "error_mitigation": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Error Mitigation",
-      "content": "Since fault-tolerant hardware is unavailable, near-term chemistry experiments often reduce noise through mitigation strategies."
-    },
-
-    "methods": [
-      {
-        "title": "Zero Noise Extrapolation",
-        "description": "Artificially amplify noise and extrapolate back toward ideal results."
-      },
-      {
-        "title": "Measurement Error Mitigation",
-        "description": "Correct readout imperfections statistically."
-      },
-      {
-        "title": "Symmetry Verification",
-        "description": "Discard physically invalid quantum states."
-      }
-    ]
-  },
-  "applications": {
-    "section_type": "application_cards",
-    "difficulty": "intermediate",
-
-    "overview": {
-      "title": "Applications of Quantum Chemistry",
-      "content": "Quantum chemistry has the potential to transform industries by enabling accurate molecular simulation beyond classical computational limits."
-    },
-
-    "domains": [
-      {
-        "id": "drug_discovery",
-        "title": "Drug Discovery",
-        "industry": "Healthcare",
-        "description": "Quantum chemistry may accelerate pharmaceutical development by modeling protein–drug interactions, reaction pathways, molecular binding energies, and toxicity mechanisms.",
-        "potential_impact": [
-          "Faster molecule screening",
-          "Reduced laboratory cost",
-          "Personalized medicine",
-          "Improved treatment design"
-        ]
-      },
-
-      {
-        "id": "materials_science",
-        "title": "Materials Science",
-        "industry": "Manufacturing",
-        "description": "Researchers may design advanced materials such as superconductors, catalysts, semiconductors, quantum materials, and high-performance polymers.",
-        "potential_impact": [
-          "Better superconductors",
-          "Stronger materials",
-          "Higher efficiency semiconductors"
-        ]
-      },
-
-      {
-        "id": "battery_chemistry",
-        "title": "Battery Chemistry",
-        "industry": "Energy",
-        "description": "Quantum simulation could improve understanding of electrochemical reactions, charge transport, and energy storage materials.",
-        "potential_impact": [
-          "Longer battery life",
-          "Faster charging",
-          "Improved energy density"
-        ]
-      },
-
-      {
-        "id": "catalyst_design",
-        "title": "Catalyst Engineering",
-        "industry": "Industrial Chemistry",
-        "description": "Better catalysts may reduce energy requirements for industrial chemical reactions and fertilizer production.",
-        "potential_impact": [
-          "Lower energy cost",
-          "Greener manufacturing",
-          "Improved industrial efficiency"
-        ]
-      },
-
-      {
-        "id": "climate_science",
-        "title": "Climate and Sustainability",
-        "industry": "Environmental Science",
-        "description": "Quantum chemistry could support carbon capture materials, cleaner industrial chemistry, and renewable energy systems."
-      }
-    ]
-  },
-
-  "industry_ecosystem": {
-    "section_type": "ecosystem",
-    "difficulty": "intermediate",
-
-    "overview": {
-      "title": "Industry Ecosystem",
-      "content": "Quantum chemistry is one of the largest industrial motivations for quantum computing investment."
-    },
-
-    "companies": [
-      {
-        "name": "IBM",
-        "focus": "Quantum chemistry algorithms and superconducting hardware"
-      },
-      {
-        "name": "Google",
-        "focus": "Quantum simulation research and fault-tolerant systems"
-      },
-      {
-        "name": "Quantinuum",
-        "focus": "Commercial quantum chemistry software and trapped-ion systems"
-      },
-      {
-        "name": "Rigetti",
-        "focus": "Hybrid quantum-classical chemistry workflows"
-      },
-      {
-        "name": "Xanadu",
-        "focus": "Photonic quantum chemistry and molecular simulation"
-      },
-      {
-        "name": "Pfizer",
-        "focus": "Pharmaceutical discovery partnerships"
-      },
-      {
-        "name": "BASF",
-        "focus": "Industrial chemistry and catalyst research"
-      }
-    ]
-  },
-
-  "advantages": {
-    "section_type": "advantage_cards",
-
-    "items": [
-      {
-        "title": "Natural Quantum Simulation",
-        "description": "Quantum hardware naturally models quantum systems."
-      },
-      {
-        "title": "Potential Computational Speedups",
-        "description": "Certain molecular problems may scale more efficiently than classical methods."
-      },
-      {
-        "title": "Improved Electron Correlation Modeling",
-        "description": "Quantum methods may better represent strongly correlated electrons."
-      },
-      {
-        "title": "Large Industrial Impact",
-        "description": "Applications span healthcare, manufacturing, climate science, and energy."
-      }
-    ]
-  },
-
-  "limitations": {
-    "section_type": "limitation_cards",
-
-    "items": [
-      {
-        "title": "Immature Hardware",
-        "description": "Current devices remain noisy and small."
-      },
-      {
-        "title": "Large Resource Requirements",
-        "description": "Industrial chemistry may require millions of logical qubits."
-      },
-      {
-        "title": "Measurement Bottlenecks",
-        "description": "Energy estimation may require massive repeated measurements."
-      },
-      {
-        "title": "Optimization Instability",
-        "description": "Variational methods may struggle with barren plateaus and optimization issues."
-      }
-    ]
-  },
-
-  "research_frontiers": {
-    "section_type": "research_topics",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "Research Frontiers",
-      "content": "Quantum chemistry remains one of the most active quantum computing research domains."
-    },
-
-    "topics": [
-      {
-        "title": "Fault-Tolerant Quantum Chemistry",
-        "description": "Developing scalable chemistry on error-corrected systems."
-      },
-      {
-        "title": "Improved Ansatz Design",
-        "description": "Creating more trainable and expressive molecular wavefunctions."
-      },
-      {
-        "title": "Error Mitigation",
-        "description": "Reducing hardware noise in near-term systems."
-      },
-      {
-        "title": "Quantum Advantage Demonstration",
-        "description": "Finding chemistry problems beyond classical reach."
-      },
-      {
-        "title": "Large Biomolecular Simulation",
-        "description": "Modeling proteins, enzymes, and biological systems."
-      }
-    ]
-  },
-
-  "quantum_advantage_debate": {
-    "section_type": "content_section",
-    "difficulty": "advanced",
-
-    "overview": {
-      "title": "The Quantum Advantage Debate",
-      "content": "Researchers continue debating when quantum chemistry will outperform classical supercomputers. While quantum methods may eventually dominate difficult correlated systems, classical chemistry remains extraordinarily strong."
-    },
-
-    "arguments_for": [
-      "Natural representation of quantum systems",
-      "Better scaling for some problems",
-      "Potential for exponential improvements"
-    ],
-
-    "arguments_against": [
-      "Strong classical chemistry methods already exist",
-      "Hardware immaturity",
-      "Large error correction requirements"
-    ]
-  },
-
-  "common_misconceptions": {
-    "section_type": "misconceptions",
-
-    "items": [
-      {
-        "myth": "Quantum computers can already simulate all molecules accurately.",
-        "reality": "Current hardware remains too limited for industrial chemistry."
-      },
-      {
-        "myth": "Quantum chemistry will replace classical chemistry.",
-        "reality": "Classical chemistry remains extremely effective."
-      },
-      {
-        "myth": "Quantum advantage is guaranteed.",
-        "reality": "Large-scale advantage remains an open question."
-      }
-    ]
-  },
-
-  "open_questions": {
-    "section_type": "open_questions",
-
-    "questions": [
-      {
-        "question": "Can quantum computers accurately simulate proteins and biomolecules?",
-        "importance": "Could transform medicine and molecular biology."
-      },
-      {
-        "question": "How many logical qubits are required for practical chemistry?",
-        "importance": "Critical for hardware planning."
-      },
-      {
-        "question": "Which ansätze are most trainable?",
-        "importance": "Strongly influences molecular accuracy."
-      },
-      {
-        "question": "When will chemistry achieve practical quantum advantage?",
-        "importance": "Major milestone for the field."
-      }
-    ]
-  },
-
-  "thought_experiments": {
-    "section_type": "thought_experiments",
-
-    "items": [
-      {
-        "title": "Perfect Molecular Simulator",
-        "prompt": "Imagine a perfect quantum computer capable of simulating every atom inside a drug molecule. How would pharmaceutical research change?"
-      },
-      {
-        "title": "Infinite Battery Optimization",
-        "prompt": "Suppose molecular simulation enabled ideal battery chemistry. What industries would transform first?"
-      }
-    ]
-  },
-
-  "assessment": {
-    "section_type": "assessment",
-
-    "quiz": [
-      {
-        "question": "Why is quantum chemistry computationally difficult classically?",
-        "answer": "Because molecular Hilbert spaces scale exponentially."
-      },
-      {
-        "question": "Which algorithm is most associated with NISQ chemistry?",
-        "answer": "Variational Quantum Eigensolver (VQE)."
-      }
-    ],
-
-    "discussion_questions": [
-      "Will quantum chemistry replace laboratory experimentation?",
-      "Should industry invest heavily in quantum molecular simulation today?"
-    ],
-
-    "mini_projects": [
-      {
-        "title": "Hydrogen Molecule Simulation",
-        "difficulty": "intermediate",
-        "goal": "Implement a VQE simulation for H₂."
-      },
-      {
-        "title": "Jordan–Wigner Mapping Demo",
-        "difficulty": "advanced",
-        "goal": "Convert fermionic operators into qubit operators."
-      }
-    ]
-  },
-
-  "simulator_hooks": {
-    "section_type": "simulation",
-
-    "interactive_modules": [
-      "molecular_hamiltonian_builder",
-      "vqe_energy_landscape",
-      "fermion_to_qubit_mapper",
-      "quantum_chemistry_visualizer"
-    ]
-  },
-
+  ],
+  "header_intro": "This is the application people name first, and it is the one where the numbers are most worth checking. The chapter runs a complete electronic structure calculation on a hydrogen molecule in the page, turns that molecule into an actual four-qubit Hamiltonian, and then prices what it would cost to solve on hardware. The hard part is not writing the Hamiltonian down, and it is not the qubit count either.",
   "simulation": {
     "type": "research_simulator",
     "section_title": "Quantum Chemistry Research Lab",
-    "section_subtitle": "Build a molecular simulation setup, tune bond geometry, compare qubit mappings, and see how noise and sampling shift the estimated ground-state energy."
+    "section_subtitle": "Build a molecular setup, tune the bond geometry, compare qubit mappings, and see how noise and sampling shift the estimated ground-state energy."
   },
-
-  "references": {
-    "section_type": "references",
-
-    "books": [
-      {
-        "title": "Quantum Computation and Quantum Information",
-        "authors": ["Michael Nielsen", "Isaac Chuang"]
-      },
-      {
-        "title": "Modern Quantum Chemistry",
-        "authors": ["Attila Szabo", "Neil Ostlund"]
-      }
-    ],
-
-    "research_topics": [
-      "Variational Quantum Chemistry",
-      "Quantum Phase Estimation",
-      "Molecular Hamiltonian Simulation",
-      "Electronic Structure Methods"
-    ]
-  },
-
+  "image": "/quantum-chemistry-hero.svg",
+  "references": [
+    {
+      "id": "szabo_ostlund",
+      "title": "Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory",
+      "authors": [
+        "Attila Szabo",
+        "Neil S. Ostlund"
+      ],
+      "year": 1989,
+      "type": "book",
+      "importance": "The source of the STO-3G basis this chapter computes with, and of the H2 reference energies its test checks against."
+    },
+    {
+      "id": "helgaker_book",
+      "title": "Molecular Electronic-Structure Theory",
+      "authors": [
+        "Trygve Helgaker",
+        "Poul Jorgensen",
+        "Jeppe Olsen"
+      ],
+      "year": 2000,
+      "type": "book",
+      "importance": "The standard reference for the classical methods a quantum algorithm has to beat, rather than for exact diagonalization."
+    },
+    {
+      "id": "seeley_2012",
+      "title": "The Bravyi-Kitaev Transformation for Quantum Computation of Electronic Structure",
+      "authors": [
+        "Jacob T. Seeley",
+        "Martin J. Richard",
+        "Peter J. Love"
+      ],
+      "year": 2012,
+      "type": "research_paper",
+      "importance": "The index sets this chapter builds to measure operator weight exactly, rather than quoting the scaling."
+    },
+    {
+      "id": "omalley_2016",
+      "title": "Scalable Quantum Simulation of Molecular Energies",
+      "authors": [
+        "Peter O'Malley",
+        "Ryan Babbush",
+        "Ian Kivlichan"
+      ],
+      "year": 2016,
+      "type": "research_paper",
+      "importance": "The first hardware VQE run on H2, using the same four-qubit Hamiltonian this chapter builds."
+    },
+    {
+      "id": "reiher_2017",
+      "title": "Elucidating Reaction Mechanisms on Quantum Computers",
+      "authors": [
+        "Markus Reiher",
+        "Nathan Wiebe",
+        "Krysta M. Svore",
+        "Dave Wecker",
+        "Matthias Troyer"
+      ],
+      "year": 2017,
+      "type": "research_paper",
+      "importance": "The FeMoco active space in the scaling figure, and the resource estimate that made it the field's standard target."
+    },
+    {
+      "id": "gonthier_2022",
+      "title": "Measurements as a Roadblock to Near-Term Practical Quantum Advantage in Chemistry",
+      "authors": [
+        "Jerome F. Gonthier",
+        "Maxwell D. Radin",
+        "Corneliu Buda"
+      ],
+      "year": 2022,
+      "type": "research_paper",
+      "importance": "The measurement cost this chapter computes for H2, worked through for molecules large enough to matter."
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "How do you prepare a starting state with decent overlap on the true ground state of a strongly correlated molecule?",
+      "importance": "Every quantum algorithm in this chapter assumes one exists. Producing it is hard for exactly the molecules the field is aimed at, since those are the ones where no single electron configuration dominates, and a poor starting state costs a quantum algorithm the advantage it was supposed to have."
+    },
+    {
+      "question": "Can the measurement cost of the variational route be brought down by several orders of magnitude?",
+      "importance": "This chapter computes millions of circuit runs for one energy evaluation on two electrons in two orbitals, and an optimizer needs thousands of evaluations. Faster hardware helps linearly while the cost grows polynomially in size and quadratically in accuracy, so the answer has to be algorithmic rather than engineering."
+    },
+    {
+      "question": "Which molecules actually have structure that classical methods cannot exploit?",
+      "importance": "Coupled cluster and its relatives are polynomial and often accurate to chemical accuracy, so the comparison a quantum advantage claim needs is against those. The list of molecules where they genuinely fail is shorter and less settled than the usual framing suggests, and pinning it down decides what the hardware is for."
+    },
+    {
+      "question": "How large a basis set does a useful answer need, and what does that do to the qubit and term counts?",
+      "importance": "This chapter works in a minimal basis where the exact answer is still 37 millihartree from reality, more than twenty times chemical accuracy. Basis set error is not removed by any algorithm, only by more orbitals, and every orbital added costs qubits and costs terms as the fourth power."
+    },
+    {
+      "question": "Where will fault-tolerant resource estimates for a useful instance finally settle?",
+      "importance": "Estimates for FeMoco have fallen by several orders of magnitude over the past decade through better algorithms rather than better hardware. Whether they keep falling decides whether practical quantum chemistry is a decade away or considerably further."
+    }
+  ],
   "summary": {
-    "section_type": "summary",
-
-    "content": "Quantum chemistry is among the most promising applications of quantum computing because molecules themselves obey quantum mechanics. By encoding molecular Hamiltonians into quantum systems, quantum algorithms may eventually transform drug discovery, materials science, catalysis, and energy research. Despite major promise, hardware limitations, noise, measurement cost, and scaling challenges remain significant obstacles."
-  },
-
-  "navigation": {
-    "previous": "variational_quantum_algorithms",
-    "next": "variational_quantum_eigensolver"
+    "id": "summary",
+    "title": "Lesson Summary",
+    "content": "A molecular Hamiltonian is easy to write down. Fix the nuclei, which the Born-Oppenheimer approximation justifies because a proton is two thousand times heavier than an electron, and what remains is a sum of one- and two-electron integrals that any laptop can evaluate. This chapter evaluates them, from the STO-3G basis functions up, and reproduces the textbook energies for H2 without looking any of them up.\n\nThe difficulty is the last one percent of the energy. Mean-field theory recovers about 99 percent, and the remainder, the correlation energy, is where the chemistry is. Chemical accuracy is 1.6 millihartree, and even at its best the mean-field answer for H2 is out by more than ten times that. Stretch the bond and it becomes hopeless, because the true state stops being one arrangement of electrons and becomes a mixture of two.\n\nGetting a molecule onto qubits means recovering the antisymmetry that a qubit register does not have. Jordan-Wigner does it with a Z string, at a cost of N qubits per operator in the worst case; Bravyi-Kitaev does it with a tree of partial sums, at exactly log2(N) + 1. Both are computed here rather than quoted.\n\nThe costs, read together, say something the usual account does not. The qubit count for an interesting molecule is about a hundred, which is not the obstacle. The exact classical cost is around 10^30 determinants, which is why the field exists. And the measurement budget for the smallest interesting molecule, at the accuracy chemistry needs, runs to millions of circuit runs for a single energy evaluation, with thousands of evaluations per optimization. Time, not width, is what stands in the way today."
   }
 }

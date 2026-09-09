@@ -3,7 +3,7 @@ import { Activity, BrainCircuit, Gauge, Play, RotateCcw, Settings2, Shuffle, Sli
 import MathText from '../MathText'
 import CircuitRenderer from '../CircuitRenderer'
 import { generateAnsatz, getExpectedParamCount } from './vqa/ansatzGenerator'
-import { computeCost } from './vqa/costFunction'
+import { computeCost, theoreticalMinimum } from './vqa/costFunction'
 import { optimizerStep } from './vqa/optimizer'
 import VisualizationPanel from './vqa/VisualizationPanel'
 
@@ -393,7 +393,11 @@ export default function VQASimulator() {
           </LabCard>
 
           <LabCard icon={Activity} eyebrow="Step 5 - Convergence" title="Cost Landscape Trace">
-            <VisualizationPanel history={costHistory} isOptimizing={isOptimizing} />
+            <VisualizationPanel
+              history={costHistory}
+              isOptimizing={isOptimizing}
+              theoreticalMin={theoreticalMinimum(hamiltonian, numQubits)}
+            />
           </LabCard>
 
           <LabCard icon={BrainCircuit} eyebrow="Step 6 - Quantum Preview" title="Live Ansatz Circuit">

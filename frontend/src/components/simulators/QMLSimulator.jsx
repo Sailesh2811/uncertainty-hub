@@ -1,75 +1,19 @@
-import { useEffect, useState } from 'react'
-import { Activity, BrainCircuit, Database, Play, RotateCcw, Settings2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Activity, BrainCircuit, Database, Play, RotateCcw, Settings2, Shuffle } from 'lucide-react'
 import MathText from '../MathText'
+import { fourierMagnitudes, paramCount, randomWeights, reuploadExpZ } from './qml/fourier'
+import { classicalKernel, classSeparation, gramMatrix, kernelAlignment, quantumKernel, toyDataset } from './qml/kernel'
+import { trainingStep, classifierAccuracy } from './qml/classifier'
+import SpectrumChart from './qml/SpectrumChart'
+import PredictionCurve from './qml/PredictionCurve'
+import KernelHeatmap from './qml/KernelHeatmap'
 
-const DEFAULT_ENCODINGS = [
-  {
-    id: 'angle_encoding',
-    title: 'Angle Encoding',
-    description: 'Embed classical values into rotation angles so the circuit stays shallow and trainable on NISQ hardware.',
-    equation: {
-      title: 'Angle Encoding Rotation',
-      latex: 'R_Y(x)',
-    },
-    advantages: [{ title: 'Hardware Efficient', description: 'Uses shallow rotations.' }],
-    limitations: [{ title: 'Limited Capacity', description: 'Deeper circuits are needed for richer structures.' }],
-  },
-  {
-    id: 'amplitude_encoding',
-    title: 'Amplitude Encoding',
-    description: 'Compress high-dimensional vectors into state amplitudes, trading shallow execution for harder state preparation.',
-    equation: {
-      title: 'Amplitude Encoding',
-      latex: '\\lvert\\psi(x)\\rangle = \\sum_i x_i \\lvert i \\rangle',
-    },
-    advantages: [{ title: 'High-Dimensional Compression', description: 'Represents large vectors compactly.' }],
-    limitations: [{ title: 'State Preparation Complexity', description: 'Arbitrary preparation is difficult on current hardware.' }],
-  },
-  {
-    id: 'basis_encoding',
-    title: 'Basis Encoding',
-    description: 'Map binary information directly into computational basis states with a very interpretable representation.',
-    advantages: [{ title: 'Simple Implementation', description: 'Easy to map and inspect.' }],
-    limitations: [{ title: 'Restricted Flexibility', description: 'Less expressive for continuous features.' }],
-  },
-]
-
-const DEFAULT_MODELS = [
-  {
-    id: 'variational_quantum_classifier',
-    title: 'Variational Quantum Classifier',
-    short_name: 'VQC',
-    description: 'A hybrid model that encodes data, applies trainable quantum layers, then measures predictions.',
-    architecture: [{ title: 'Encoding Layer' }, { title: 'Parameterized Layers' }, { title: 'Measurement Layer' }],
-    advantages: [{ title: 'Hybrid Trainability', description: 'Pairs quantum features with classical optimization.' }],
-  },
-  {
-    id: 'quantum_kernel_methods',
-    title: 'Quantum Kernel Methods',
-    short_name: 'Kernel',
-    description: 'Compute similarities through inner products between quantum feature states instead of explicit vectors.',
-    applications: [{ title: 'Classification' }, { title: 'Anomaly Detection' }],
-    strengths: [{ title: 'Rich Feature Spaces', description: 'Can probe expressive embeddings.' }],
-  },
-  {
-    id: 'quantum_neural_networks',
-    title: 'Quantum Neural Networks',
-    short_name: 'QNN',
-    description: 'Trainable circuit architectures inspired by classical neural networks and differentiable learning.',
-    components: [{ title: 'Parameterized Layers' }, { title: 'Entanglement Layers' }, { title: 'Measurements' }],
-    research_focus: [{ title: 'Trainability', description: 'Studies stability and optimization at scale.' }],
-  },
-]
-
-const DEFAULT_OPTIMIZERS = [
-  { id: 'adam_optimizer', name: 'Adam Optimizer', description: 'Adaptive optimizer commonly used in hybrid QML training.' },
-  { id: 'quantum_natural_gradient', name: 'Quantum Natural Gradient', description: 'Geometry-aware updates in quantum parameter space.' },
-  { id: 'spsa', name: 'SPSA', description: 'Shot-efficient stochastic optimization for noisy objectives.' },
-]
-
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max)
-}
+// Every number in this lab is computed against this project's own
+// client-side statevector engine (qml/fourier.js, qml/kernel.js,
+// qml/classifier.js), the same one every other lesson lab and the chapter's
+// own figures use. Nothing here is a scripted animation: the spectrum, the
+// kernel matrices, and the training curve all come from running real
+// one- and two-qubit circuits.
 
 function MetricCard({ label, value, tone = 'default' }) {
   return (
@@ -82,7 +26,6 @@ function MetricCard({ label, value, tone = 'default' }) {
 
 function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
   const IconComponent = icon
-
   return (
     <section className="vqa-lab-card" data-tone={tone}>
       <div className="vqa-lab-card-header">
@@ -102,392 +45,236 @@ function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
   )
 }
 
-function QMLTraceChart({ lossHistory, accuracyHistory, running }) {
-  const width = 420
-  const height = 220
-  const padding = 24
-  const rangeX = Math.max(lossHistory.length - 1, 1)
-  const getX = index => padding + (index / rangeX) * (width - 2 * padding)
-  const getY = value => height - padding - clamp(value, 0, 1.05) / 1.05 * (height - 2 * padding)
+const CURVE_SAMPLES = 48
+const { xs: DATASET_XS, labels: DATASET_LABELS } = toyDataset()
+const CLASS_SIZE = DATASET_XS.length / 2
 
-  const lossPath = lossHistory.map((value, index) => `${index === 0 ? 'M' : 'L'} ${getX(index)} ${getY(value)}`).join(' ')
-  const accuracyPath = accuracyHistory.map((value, index) => `${index === 0 ? 'M' : 'L'} ${getX(index)} ${getY(value)}`).join(' ')
-
-  return (
-    <div className="qml-trace-shell">
-      <div className="qml-trace-header">
-        <span className="qml-trace-label">Training Curves</span>
-        <div className="qml-trace-legend">
-          <span className="qml-trace-legend-item">
-            <span className="qml-trace-dot" data-tone="loss" />
-            Loss
-          </span>
-          <span className="qml-trace-legend-item">
-            <span className="qml-trace-dot" data-tone="accuracy" />
-            Accuracy
-          </span>
-        </div>
-      </div>
-
-      <div className="qml-trace-frame">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" role="img" aria-label="QML training chart">
-          <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="var(--rule)" strokeWidth="1" />
-          <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="var(--rule)" strokeWidth="1" />
-          <line x1={padding} y1={getY(0.5)} x2={width - padding} y2={getY(0.5)} stroke="rgba(56, 189, 248, 0.08)" strokeDasharray="4 5" />
-
-          <path d={lossPath} fill="none" stroke="rgba(248, 113, 113, 0.95)" strokeWidth="2.7" strokeLinecap="round" />
-          <path d={accuracyPath} fill="none" stroke="rgba(56, 189, 248, 0.95)" strokeWidth="2.7" strokeLinecap="round" />
-
-          {lossHistory.map((value, index) => (
-            <circle key={`loss-${index}`} cx={getX(index)} cy={getY(value)} r="2" fill="rgba(248, 113, 113, 0.95)" />
-          ))}
-          {accuracyHistory.map((value, index) => (
-            <circle key={`acc-${index}`} cx={getX(index)} cy={getY(value)} r="2" fill="rgba(56, 189, 248, 0.95)" />
-          ))}
-
-          <circle
-            cx={getX(lossHistory.length - 1)}
-            cy={getY(accuracyHistory[accuracyHistory.length - 1])}
-            r="4.5"
-            fill="rgba(56, 189, 248, 0.16)"
-            className={running ? 'animate-ping' : ''}
-          />
-        </svg>
-      </div>
-    </div>
-  )
+function curveOf(weights, layers) {
+  return Array.from({ length: CURVE_SAMPLES }, (_, k) => {
+    const x = (2 * Math.PI * k) / (CURVE_SAMPLES - 1)
+    return { x, z: reuploadExpZ(x, weights, layers) }
+  })
 }
 
-export default function QMLSimulator({ lesson }) {
-  const lessonEncodingMethods = lesson?.components?.find(component => component.id === 'data_encoding')?.methods
-  const encodingMethods = lessonEncodingMethods?.length ? lessonEncodingMethods : DEFAULT_ENCODINGS
-  const lessonModelFamilies = lesson?.components?.filter(component =>
-    ['variational_quantum_classifier', 'quantum_kernel_methods', 'quantum_neural_networks', 'quantum_boltzmann_machine'].includes(component.id),
+export default function QMLSimulator() {
+  // ── Part 1: data re-uploading, the raw encoding with no training ──
+  const [layers, setLayers] = useState(2)
+  const [previewWeights, setPreviewWeights] = useState(() => randomWeights(2))
+
+  useEffect(() => {
+    setPreviewWeights(randomWeights(layers))
+  }, [layers])
+
+  const spectrum = useMemo(
+    () => fourierMagnitudes(previewWeights, layers, Math.min(layers + 3, 8)),
+    [previewWeights, layers],
   )
-  const modelFamilies = lessonModelFamilies?.length ? lessonModelFamilies : DEFAULT_MODELS
-  const optimizerPool = [
-    ...(lesson?.optimization_methods?.gradient_based || []),
-    ...(lesson?.optimization_methods?.gradient_free || []),
-  ]
-  const optimizers = optimizerPool.length > 0 ? optimizerPool : DEFAULT_OPTIMIZERS
+  const previewCurve = useMemo(() => curveOf(previewWeights, layers), [previewWeights, layers])
 
-  const [encodingId, setEncodingId] = useState(encodingMethods[0]?.id || 'angle_encoding')
-  const [modelId, setModelId] = useState(modelFamilies[0]?.id || 'variational_quantum_classifier')
-  const [optimizerId, setOptimizerId] = useState(optimizers[0]?.id || 'adam_optimizer')
-  const [numQubits, setNumQubits] = useState(4)
-  const [learningRate, setLearningRate] = useState(0.16)
-  const [maxEpochs, setMaxEpochs] = useState(24)
-  const [running, setRunning] = useState(false)
-  const [epoch, setEpoch] = useState(0)
-  const [loss, setLoss] = useState(0.98)
-  const [accuracy, setAccuracy] = useState(0.42)
-  const [lossHistory, setLossHistory] = useState([0.98])
-  const [accuracyHistory, setAccuracyHistory] = useState([0.42])
+  // ── Part 2: an actual quantum kernel against a classical one ──
+  const [gamma, setGamma] = useState(1)
 
-  const selectedEncoding = encodingMethods.find(method => method.id === encodingId) || encodingMethods[0]
-  const selectedModel = modelFamilies.find(model => model.id === modelId) || modelFamilies[0]
-  const selectedOptimizer = optimizers.find(optimizer => optimizer.id === optimizerId) || optimizers[0]
-
-  const encodingFactorMap = {
-    basis_encoding: 0.72,
-    angle_encoding: 0.9,
-    amplitude_encoding: 0.84,
-  }
-  const modelFactorMap = {
-    variational_quantum_classifier: 0.9,
-    quantum_kernel_methods: 0.86,
-    quantum_neural_networks: 0.93,
-    quantum_boltzmann_machine: 0.8,
-  }
-  const optimizerFactorMap = {
-    gradient_descent: 0.72,
-    adam_optimizer: 0.95,
-    quantum_natural_gradient: 0.9,
-    cobyla: 0.76,
-    nelder_mead: 0.7,
-    spsa: 0.84,
-  }
-
-  function getTrainingProfile(overrides = {}) {
-    const nextEncodingId = overrides.encodingId ?? encodingId
-    const nextModelId = overrides.modelId ?? modelId
-    const nextOptimizerId = overrides.optimizerId ?? optimizerId
-    const nextQubits = overrides.numQubits ?? numQubits
-
-    const encodingFactor = encodingFactorMap[nextEncodingId] ?? 0.82
-    const modelFactor = modelFactorMap[nextModelId] ?? 0.86
-    const optimizerFactor = optimizerFactorMap[nextOptimizerId] ?? 0.8
-    const qubitFactor = clamp((nextQubits - 2) / 4, 0, 1)
-
-    const baseAccuracy = clamp(0.36 + encodingFactor * 0.05 + modelFactor * 0.04, 0.38, 0.52)
-    const baseLoss = clamp(1.04 - optimizerFactor * 0.11 - encodingFactor * 0.04, 0.82, 1.02)
-    const targetAccuracy = clamp(0.66 + encodingFactor * 0.1 + modelFactor * 0.12 + optimizerFactor * 0.06 - qubitFactor * 0.03, 0.74, 0.97)
-    const targetLoss = clamp(0.08 + (1 - optimizerFactor) * 0.18 + (1 - modelFactor) * 0.1 + qubitFactor * 0.06, 0.06, 0.28)
-    const trainability = Math.round((encodingFactor * 0.32 + modelFactor * 0.4 + optimizerFactor * 0.28) * 100)
-    const featureScore = Math.round((encodingFactor * 0.5 + modelFactor * 0.26 + (1 - qubitFactor * 0.25) * 0.24) * 100)
-
+  const gram = useMemo(() => {
+    const quantum = gramMatrix((a, b) => quantumKernel(a, b), DATASET_XS)
+    const classical = gramMatrix((a, b) => classicalKernel(a, b, gamma), DATASET_XS)
     return {
-      encodingFactor,
-      modelFactor,
-      optimizerFactor,
-      baseAccuracy,
-      baseLoss,
-      targetAccuracy,
-      targetLoss,
-      trainability,
-      featureScore,
+      quantum,
+      classical,
+      quantumSeparation: classSeparation(quantum, DATASET_LABELS),
+      classicalSeparation: classSeparation(classical, DATASET_LABELS),
+      quantumAlignment: kernelAlignment(quantum, DATASET_LABELS),
+      classicalAlignment: kernelAlignment(classical, DATASET_LABELS),
     }
-  }
+  }, [gamma])
 
-  const trainingProfile = getTrainingProfile()
-  const isComplete = epoch >= maxEpochs
-  const epochRatio = maxEpochs > 0 ? epoch / maxEpochs : 0
-  const kernelAlignment = Math.round((0.42 + trainingProfile.encodingFactor * 0.18 + accuracy * 0.24) * 100)
-  const hilbertDimension = 2 ** numQubits
+  // ── Part 3: train a real variational classifier on the toy dataset ──
+  const [learningRate, setLearningRate] = useState(0.4)
+  const [maxEpochs, setMaxEpochs] = useState(60)
+  const [trainWeights, setTrainWeights] = useState(() => randomWeights(2))
+  const [epoch, setEpoch] = useState(0)
+  const [lossHistory, setLossHistory] = useState([])
+  const [accuracyHistory, setAccuracyHistory] = useState([])
+  const [running, setRunning] = useState(false)
+  const runningRef = useRef(false)
 
-  function resetTraining(overrides = {}) {
-    const nextProfile = getTrainingProfile(overrides)
-    const nextLoss = Number(nextProfile.baseLoss.toFixed(3))
-    const nextAccuracy = Number(nextProfile.baseAccuracy.toFixed(3))
-
+  const resetTraining = (nextLayers = layers) => {
+    runningRef.current = false
     setRunning(false)
     setEpoch(0)
-    setLoss(nextLoss)
-    setAccuracy(nextAccuracy)
-    setLossHistory([nextLoss])
-    setAccuracyHistory([nextAccuracy])
-  }
-
-  function handlePrimaryAction() {
-    if (running) {
-      setRunning(false)
-      return
-    }
-
-    if (isComplete) {
-      resetTraining()
-    }
-
-    setRunning(true)
+    setLossHistory([])
+    setAccuracyHistory([])
+    setTrainWeights(randomWeights(nextLayers))
   }
 
   useEffect(() => {
-    if (!running || epoch >= maxEpochs) return undefined
+    resetTraining(layers)
+    // Re-uploading depth changes the classifier's own parameter count, so a
+    // change here has to restart training rather than resize weights mid-run.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layers])
+
+  useEffect(() => {
+    if (!running) return undefined
 
     const timer = setTimeout(() => {
-      const nextEpoch = Math.min(epoch + 1, maxEpochs)
-      const progress = clamp(nextEpoch / maxEpochs, 0, 1)
-      const learningRateFactor = clamp(learningRate / 0.18, 0.45, 1.5)
-      const nextLoss = clamp(
-        loss - (loss - trainingProfile.targetLoss) * (0.14 + trainingProfile.optimizerFactor * 0.06 + learningRateFactor * 0.05),
-        trainingProfile.targetLoss,
-        1.2,
-      )
-      const nextAccuracy = clamp(
-        accuracy + (trainingProfile.targetAccuracy - accuracy) * (0.1 + trainingProfile.modelFactor * 0.06 + learningRateFactor * 0.04),
-        0,
-        trainingProfile.targetAccuracy,
-      )
-
+      const { newWeights, loss, accuracy } = trainingStep(trainWeights, layers, DATASET_XS, DATASET_LABELS, learningRate)
+      const nextEpoch = epoch + 1
+      setTrainWeights(newWeights)
       setEpoch(nextEpoch)
-      setLoss(Number(nextLoss.toFixed(3)))
-      setAccuracy(Number(nextAccuracy.toFixed(3)))
-      setLossHistory(previous => [...previous, Number(nextLoss.toFixed(3))])
-      setAccuracyHistory(previous => [...previous, Number(nextAccuracy.toFixed(3))])
-
-      if (progress >= 1) {
+      setLossHistory((prev) => [...prev, loss])
+      setAccuracyHistory((prev) => [...prev, accuracy])
+      if (nextEpoch >= maxEpochs) {
+        runningRef.current = false
         setRunning(false)
       }
-    }, 320)
+    }, 60)
 
     return () => clearTimeout(timer)
-  }, [accuracy, epoch, learningRate, loss, maxEpochs, running, trainingProfile])
+  }, [running, trainWeights, layers, learningRate, epoch, maxEpochs])
 
-  const modelStructure = selectedModel?.architecture || selectedModel?.components || selectedModel?.applications || []
-  const modelInsights = selectedModel?.research_focus || selectedModel?.strengths || selectedModel?.advantages || []
-  const encodingAdvantages = selectedEncoding?.advantages || []
-  const encodingLimitations = selectedEncoding?.limitations || []
-  const decisionBoundaryAngle = -18 + epochRatio * 32 + (trainingProfile.encodingFactor - 0.8) * 28
-  const decisionBoundaryShift = 50 + (accuracy - 0.5) * 30
-
-  const kernelSeedMap = {
-    basis_encoding: [
-      [1, 0.28, 0.82, 0.32],
-      [0.28, 1, 0.34, 0.8],
-      [0.82, 0.34, 1, 0.38],
-      [0.32, 0.8, 0.38, 1],
-    ],
-    amplitude_encoding: [
-      [1, 0.46, 0.74, 0.42],
-      [0.46, 1, 0.5, 0.72],
-      [0.74, 0.5, 1, 0.54],
-      [0.42, 0.72, 0.54, 1],
-    ],
-    angle_encoding: [
-      [1, 0.38, 0.88, 0.26],
-      [0.38, 1, 0.3, 0.86],
-      [0.88, 0.3, 1, 0.36],
-      [0.26, 0.86, 0.36, 1],
-    ],
+  const toggleTraining = () => {
+    if (running) {
+      runningRef.current = false
+      setRunning(false)
+      return
+    }
+    if (epoch >= maxEpochs) resetTraining(layers)
+    runningRef.current = true
+    setRunning(true)
   }
-  const kernelLabels = ['x0', 'x1', 'x2', 'x3']
-  const kernelMatrix = (kernelSeedMap[encodingId] || kernelSeedMap.angle_encoding).map((row, rowIndex) =>
-    row.map((value, colIndex) => {
-      if (rowIndex === colIndex) return 1
-      const convergenceBoost = epochRatio * 0.14
-      const classBoost = rowIndex % 2 === colIndex % 2 ? convergenceBoost : -convergenceBoost * 0.45
-      const curvedSeparation = Math.sin((rowIndex + 1) * (colIndex + 2) + epochRatio * Math.PI) * 0.035
-      const encodingTexture = (trainingProfile.encodingFactor - 0.82) * (rowIndex - colIndex) * 0.025
-      return clamp(value + classBoost + curvedSeparation + encodingTexture, 0.08, 0.98)
-    }),
-  )
+
+  const trainedCurve = useMemo(() => curveOf(trainWeights, layers), [trainWeights, layers])
+  const currentAccuracy = epoch > 0 ? accuracyHistory[accuracyHistory.length - 1] : classifierAccuracy(trainWeights, layers, DATASET_XS, DATASET_LABELS)
+  const currentLoss = lossHistory[lossHistory.length - 1]
 
   return (
     <div className="vqa-lab-shell">
       <div className="section-heading">
-        <p className="section-eyebrow">Quantum Learning Workspace</p>
-        <h3 className="section-title">Explore encodings, model families, and hybrid training behavior</h3>
+        <p className="section-eyebrow">Interactive QML Research Lab</p>
+        <h3 className="section-title">Encode, kernel, train: the same loop, computed live</h3>
         <p className="section-subtitle text-sm md:text-base">
-          This lab mirrors the cleaner VQA layout, but focuses on the QML pipeline: classical data encoding, quantum model
-          selection, optimizer behavior, and the way training reshapes the learned feature space.
+          Every chart below is computed on this project&apos;s own statevector engine, not
+          scripted. Change how many times the input is re-uploaded and watch both the
+          spectrum and the trained classifier respond to the same number.
         </p>
       </div>
 
       <div className="vqa-lab-metrics">
-        <MetricCard label="Encoding" value={selectedEncoding?.title || 'Angle Encoding'} tone="quantum" />
-        <MetricCard label="Model Family" value={selectedModel?.short_name || selectedModel?.title || 'VQC'} tone="params" />
-        <MetricCard label="Optimizer" value={selectedOptimizer?.name || 'Adam'} tone="optimizer" />
-        <MetricCard label="Hilbert Space" value={`${hilbertDimension} states`} tone="quantum" />
+        <MetricCard label="Re-upload layers" value={layers} tone="quantum" />
+        <MetricCard label="Trainable angles" value={paramCount(layers)} tone="params" />
+        <MetricCard label="Dataset size" value={`${DATASET_XS.length} points`} tone="optimizer" />
+        <MetricCard label="Reachable frequency" value={`≤ ${layers}`} tone="quantum" />
       </div>
 
       <div className="vqa-lab-grid">
         <div className="vqa-lab-stack">
-          <LabCard icon={Database} eyebrow="Data Encoding" title="Choose How Classical Data Enters the Circuit" tone="quantum">
-            <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Encoding Strategy</label>
-              <select
-                value={encodingId}
-                className="vqa-lab-select"
-                onChange={event => {
-                  const nextId = event.target.value
-                  setEncodingId(nextId)
-                  resetTraining({ encodingId: nextId })
-                }}
-              >
-                {encodingMethods.map(method => (
-                  <option key={method.id} value={method.id}>{method.title}</option>
-                ))}
-              </select>
-            </div>
-
-            <p className="vqa-lab-card-copy">{selectedEncoding?.description}</p>
-
-            {selectedEncoding?.equation?.latex && (
-              <div className="lesson-formula-card">
-                <span className="lesson-formula-label">{selectedEncoding.equation.title || 'Encoding Equation'}</span>
-                <MathText value={selectedEncoding.equation.latex} block />
-              </div>
+          <LabCard
+            icon={Database}
+            eyebrow="Step 1 - Encoding"
+            title="How Many Times the Input Is Re-uploaded"
+            tone="quantum"
+            action={(
+              <button onClick={() => setPreviewWeights(randomWeights(layers))} className="vqa-lab-button" type="button">
+                <Shuffle size={14} />
+                Randomize
+              </button>
             )}
-
-            <div className="qml-split-grid">
-              <div className="qml-split-card">
-                <span className="qml-split-label">Strengths</span>
-                <div className="qml-chip-list">
-                  {encodingAdvantages.slice(0, 3).map(item => (
-                    <div key={item.id || item.title} className="qml-chip">
-                      <strong>{item.title}</strong>
-                      <span>{item.description}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="qml-split-card">
-                <span className="qml-split-label">Tradeoffs</span>
-                <div className="qml-chip-list">
-                  {encodingLimitations.slice(0, 3).map(item => (
-                    <div key={item.id || item.title} className="qml-chip" data-tone="warning">
-                      <strong>{item.title}</strong>
-                      <span>{item.description}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          >
+            <div className="vqa-lab-field">
+              <label className="vqa-lab-field-label">Re-upload layers (L): {layers}</label>
+              <input
+                type="range"
+                min="1"
+                max="6"
+                value={layers}
+                onChange={(event) => setLayers(Number(event.target.value))}
+                className="vqa-lab-range"
+              />
             </div>
+            <p className="vqa-lab-card-copy">
+              This circuit encodes x as RY(x), L times, with two trainable rotations between
+              each encoding. No training has run yet here: these trainable angles are just
+              randomized, so what you are seeing is the ceiling L sets, not a fit.
+            </p>
+            <SpectrumChart magnitudes={spectrum} layers={layers} />
+            <PredictionCurve
+              title="Raw output, untrained"
+              curve={previewCurve}
+              valueLabel={`${layers} layer${layers === 1 ? '' : 's'}`}
+            />
           </LabCard>
 
-          <LabCard icon={BrainCircuit} eyebrow="Model Family" title="Compare QML Architectures" tone="params">
+          <LabCard icon={BrainCircuit} eyebrow="Step 2 - Kernels" title="An Actual Quantum Kernel, Against a Classical One" tone="params">
             <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Learning Model</label>
-              <select
-                value={modelId}
-                className="vqa-lab-select"
-                onChange={event => {
-                  const nextId = event.target.value
-                  setModelId(nextId)
-                  resetTraining({ modelId: nextId })
-                }}
-              >
-                {modelFamilies.map(model => (
-                  <option key={model.id} value={model.id}>{model.title}</option>
-                ))}
-              </select>
+              <label className="vqa-lab-field-label">Classical RBF width (γ): {gamma.toFixed(2)}</label>
+              <input
+                type="range"
+                min="0.1"
+                max="3"
+                step="0.1"
+                value={gamma}
+                onChange={(event) => setGamma(Number(event.target.value))}
+                className="vqa-lab-range"
+              />
             </div>
-
-            <p className="vqa-lab-card-copy">{selectedModel?.description}</p>
-
-            <div className="qml-chip-list">
-              {modelStructure.slice(0, 5).map(item => (
-                <div key={item.id || item.title} className="qml-chip" data-tone="accent">
-                  <strong>{item.title}</strong>
-                </div>
-              ))}
+            <p className="vqa-lab-card-copy">
+              Both matrices below are built the same way: encode every pair of the sixteen
+              toy points, measure the overlap. Nothing here is estimated or interpolated.
+            </p>
+            <div className="qml-surface-grid">
+              <KernelHeatmap
+                title="Quantum feature map"
+                matrix={gram.quantum}
+                classSize={CLASS_SIZE}
+                stat={gram.quantumSeparation}
+              />
+              <KernelHeatmap
+                title="Classical RBF kernel"
+                matrix={gram.classical}
+                classSize={CLASS_SIZE}
+                stat={gram.classicalSeparation}
+              />
             </div>
-
-            <div className="qml-micro-metrics">
-              <div className="qml-micro-metric">
-                <span className="qml-split-label">Trainability</span>
-                <strong>{trainingProfile.trainability}%</strong>
+            <dl className="vqa-lab-status-grid">
+              <div className="vqa-lab-status-tile">
+                <span className="vqa-lab-status-label">Quantum alignment</span>
+                <strong className="vqa-lab-status-value">{gram.quantumAlignment.toFixed(3)}</strong>
               </div>
-              <div className="qml-micro-metric">
-                <span className="qml-split-label">Feature Richness</span>
-                <strong>{trainingProfile.featureScore}%</strong>
+              <div className="vqa-lab-status-tile">
+                <span className="vqa-lab-status-label">Classical alignment</span>
+                <strong className="vqa-lab-status-value">{gram.classicalAlignment.toFixed(3)}</strong>
               </div>
-            </div>
-
-            {modelInsights.length > 0 && (
-              <div className="qml-chip-list">
-                {modelInsights.slice(0, 3).map(item => (
-                  <div key={item.id || item.title} className="qml-chip">
-                    <strong>{item.title}</strong>
-                    {item.description && <span>{item.description}</span>}
-                  </div>
-                ))}
-              </div>
-            )}
+            </dl>
+            <p className="vqa-lab-card-copy">
+              {gram.classicalAlignment > gram.quantumAlignment
+                ? 'On this ordinary dataset, the classical kernel currently aligns with the labels at least as well as the quantum one. That is the honest result this chapter\'s own figure reports too.'
+                : 'The quantum kernel currently aligns with the labels better than the classical one at this γ. Try a few different γ values: a classical kernel tuned well enough usually closes most of the gap on a dataset with no adversarial structure.'}
+            </p>
           </LabCard>
         </div>
 
         <div className="vqa-lab-stack">
           <LabCard
             icon={Play}
-            eyebrow="Training Control"
-            title="Monitor the Hybrid Learning Run"
-            tone={running ? 'warning' : isComplete ? 'success' : 'default'}
+            eyebrow="Step 3 - Training"
+            title="Train a Real Variational Classifier"
+            tone={running ? 'warning' : epoch >= maxEpochs && epoch > 0 ? 'success' : 'default'}
             action={(
               <div className="vqa-lab-actions">
-                <button className="vqa-lab-button" type="button" onClick={() => resetTraining()}>
-                  <RotateCcw size={14} />
-                  Reset
-                </button>
+                {epoch > 0 && !running && (
+                  <button onClick={() => resetTraining(layers)} className="vqa-lab-button" type="button">
+                    <RotateCcw size={14} />
+                    Reset
+                  </button>
+                )}
                 <button
+                  onClick={toggleTraining}
                   className="vqa-lab-button vqa-lab-button-primary"
                   data-running={running ? 'true' : 'false'}
                   type="button"
-                  onClick={handlePrimaryAction}
                 >
                   {running ? <RotateCcw size={14} /> : <Play size={14} />}
-                  {running ? 'Pause Training' : isComplete ? 'Retrain Model' : 'Start Training'}
+                  {running ? 'Stop' : epoch >= maxEpochs && epoch > 0 ? 'Retrain' : 'Train'}
                 </button>
               </div>
             )}
@@ -499,165 +286,108 @@ export default function QMLSimulator({ lesson }) {
               </div>
               <div className="vqa-lab-status-tile">
                 <span className="vqa-lab-status-label">Loss</span>
-                <strong className="vqa-lab-status-value font-mono">{loss.toFixed(3)}</strong>
+                <strong className="vqa-lab-status-value font-mono">{currentLoss !== undefined ? currentLoss.toFixed(4) : '—'}</strong>
               </div>
               <div className="vqa-lab-status-tile">
                 <span className="vqa-lab-status-label">Accuracy</span>
-                <strong className="vqa-lab-status-value font-mono">{(accuracy * 100).toFixed(1)}%</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Kernel Alignment</span>
-                <strong className="vqa-lab-status-value">{kernelAlignment}%</strong>
+                <strong className="vqa-lab-status-value font-mono">{(currentAccuracy * 100).toFixed(1)}%</strong>
               </div>
             </div>
-
             <p className="vqa-lab-card-copy">
-              The classical optimizer updates <MathText value="\theta" /> after each measurement round, while the encoded
-              quantum state determines how separable the learned feature space becomes.
+              This classifier is the same re-uploading circuit from Step 1, now trained by
+              gradient descent to read out <MathText value="\text{sign}(\langle Z\rangle(x))" /> matching each
+              toy point&apos;s label. It shares the layer count above: raise it and the classifier
+              gets a wider spectrum to fit with, at the trainability cost the chapter&apos;s own
+              plateau figure measures.
             </p>
           </LabCard>
 
-          <LabCard icon={Settings2} eyebrow="Optimizer Setup" title="Tune the Hybrid Training Loop" tone="optimizer">
-            <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Optimizer</label>
-              <select
-                value={optimizerId}
-                className="vqa-lab-select"
-                onChange={event => {
-                  const nextId = event.target.value
-                  setOptimizerId(nextId)
-                  resetTraining({ optimizerId: nextId })
-                }}
-              >
-                {optimizers.map(optimizer => (
-                  <option key={optimizer.id} value={optimizer.id}>{optimizer.name}</option>
-                ))}
-              </select>
-            </div>
-
+          <LabCard icon={Settings2} eyebrow="Step 4 - Optimizer" title="Training Configuration" tone="optimizer">
             <div className="vqa-lab-field">
               <label className="vqa-lab-field-label">
-                Learning Rate <MathText value="\eta" />: {learningRate.toFixed(2)}
+                Learning rate <MathText value="\eta" />: {learningRate.toFixed(2)}
               </label>
               <input
                 type="range"
-                min="0.02"
-                max="0.4"
-                step="0.01"
+                min="0.05"
+                max="1"
+                step="0.05"
                 value={learningRate}
+                onChange={(event) => setLearningRate(Number(event.target.value))}
                 className="vqa-lab-range"
-                onChange={event => {
-                  setLearningRate(Number(event.target.value))
-                  resetTraining()
-                }}
+                disabled={running}
               />
             </div>
-
             <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Qubits: {numQubits}</label>
+              <label className="vqa-lab-field-label">Training epochs: {maxEpochs}</label>
               <input
                 type="range"
-                min="2"
-                max="6"
-                step="1"
-                value={numQubits}
-                className="vqa-lab-range"
-                onChange={event => {
-                  const nextQubits = Number(event.target.value)
-                  setNumQubits(nextQubits)
-                  resetTraining({ numQubits: nextQubits })
-                }}
-              />
-            </div>
-
-            <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Training Epochs: {maxEpochs}</label>
-              <input
-                type="range"
-                min="12"
-                max="40"
-                step="4"
+                min="20"
+                max="150"
+                step="10"
                 value={maxEpochs}
+                onChange={(event) => setMaxEpochs(Number(event.target.value))}
                 className="vqa-lab-range"
-                onChange={event => {
-                  const nextEpochs = Number(event.target.value)
-                  setMaxEpochs(nextEpochs)
-                  resetTraining()
-                }}
+                disabled={running}
               />
             </div>
-
             <p className="vqa-lab-card-copy">
-              {selectedOptimizer?.description || 'Choose an optimizer that balances noisy gradients, convergence speed, and shot efficiency.'}
+              Each epoch spends {paramCount(layers) + 1} circuit evaluations: one for the
+              current loss, one per trainable angle to estimate its gradient by finite
+              difference, the same shape VQASimulator&apos;s optimizer uses.
             </p>
           </LabCard>
 
-          <LabCard icon={Activity} eyebrow="Feature Space View" title="Watch the Representation Evolve">
-            <div className="qml-surface-grid">
-              <div className="qml-boundary-card">
-                <span className="qml-split-label">Decision Boundary</span>
-                <div
-                  className="qml-boundary-stage"
-                  style={{
-                    background: `radial-gradient(circle at 28% 28%, rgba(56, 189, 248, ${0.18 + accuracy * 0.18}) 0%, rgba(56, 189, 248, 0.02) 42%), radial-gradient(circle at 72% 72%, rgba(248, 113, 113, ${0.16 + epochRatio * 0.18}) 0%, rgba(248, 113, 113, 0.03) 44%), linear-gradient(160deg, rgba(8, 16, 28, 0.98), rgba(12, 22, 40, 0.94))`,
-                  }}
-                >
-                  <div
-                    className="qml-boundary-divider"
-                    style={{
-                      left: `${decisionBoundaryShift}%`,
-                      transform: `translateX(-50%) rotate(${decisionBoundaryAngle}deg)`,
-                    }}
-                  />
-
-                  {[
-                    { left: '20%', top: '28%', tone: 'blue' },
-                    { left: '28%', top: '40%', tone: 'blue' },
-                    { left: '38%', top: '22%', tone: 'blue' },
-                    { left: '68%', top: '66%', tone: 'red' },
-                    { left: '78%', top: '56%', tone: 'red' },
-                    { left: '62%', top: '80%', tone: 'red' },
-                  ].map((point, index) => (
-                    <span
-                      key={`${point.tone}-${index}`}
-                      className="qml-boundary-point"
-                      data-tone={point.tone}
-                      style={{ left: point.left, top: point.top }}
-                    />
-                  ))}
+          <LabCard icon={Activity} eyebrow="Step 5 - Convergence" title="Loss and Accuracy Over Training">
+            {lossHistory.length === 0 ? (
+              <div className="vqa-lab-empty">Train the classifier to plot its loss and accuracy per epoch.</div>
+            ) : (
+              <div className="vqa-chart-shell">
+                <div className="vqa-chart-header">
+                  <span className="vqa-chart-label">Loss (red) and accuracy (blue)</span>
+                  <span className="vqa-chart-value" data-running={running ? 'true' : 'false'}>
+                    {(accuracyHistory[accuracyHistory.length - 1] * 100).toFixed(1)}% accurate
+                  </span>
+                </div>
+                <div className="vqa-chart-frame">
+                  <svg viewBox="0 0 420 180" className="w-full h-auto" role="img" aria-label="Loss and accuracy against training epoch">
+                    {(() => {
+                      const width = 420
+                      const height = 180
+                      const padding = 24
+                      const rangeX = Math.max(lossHistory.length - 1, 1)
+                      const getX = (i) => padding + (i / rangeX) * (width - 2 * padding)
+                      const getYLoss = (v) => height - padding - Math.min(v, 1.2) / 1.2 * (height - 2 * padding)
+                      const getYAcc = (v) => height - padding - v * (height - 2 * padding)
+                      const lossPath = lossHistory.map((v, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getYLoss(v).toFixed(1)}`).join(' ')
+                      const accPath = accuracyHistory.map((v, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getYAcc(v).toFixed(1)}`).join(' ')
+                      return (
+                        <>
+                          <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="var(--rule)" strokeWidth="1" />
+                          <path d={lossPath} fill="none" stroke="var(--danger)" strokeWidth="2.4" strokeLinecap="round" />
+                          <path d={accPath} fill="none" stroke="var(--accent-strong)" strokeWidth="2.4" strokeLinecap="round" />
+                        </>
+                      )
+                    })()}
+                  </svg>
                 </div>
               </div>
-
-              <div className="qml-boundary-card">
-                <span className="qml-split-label">Quantum Kernel Matrix</span>
-                <div className="qml-kernel-matrix" role="table" aria-label="Quantum kernel similarity matrix">
-                  <div className="qml-kernel-corner" />
-                  {kernelLabels.map(label => (
-                    <div key={`col-${label}`} className="qml-kernel-axis" role="columnheader">{label}</div>
-                  ))}
-                  {kernelMatrix.flatMap((row, rowIndex) => [
-                    <div key={`row-${kernelLabels[rowIndex]}`} className="qml-kernel-axis" role="rowheader">
-                      {kernelLabels[rowIndex]}
-                    </div>,
-                    ...row.map((value, colIndex) => (
-                      <div
-                        key={`${rowIndex}-${colIndex}`}
-                        className="qml-kernel-cell"
-                        data-diagonal={rowIndex === colIndex ? 'true' : 'false'}
-                        role="cell"
-                        style={{ '--cell-strength': value }}
-                      >
-                        {value.toFixed(2)}
-                      </div>
-                    )),
-                  ])}
-                </div>
-              </div>
-            </div>
+            )}
           </LabCard>
 
-          <LabCard icon={Activity} eyebrow="Optimization Trace" title="Loss and Accuracy Over Time">
-            <QMLTraceChart lossHistory={lossHistory} accuracyHistory={accuracyHistory} running={running} />
+          <LabCard icon={Activity} eyebrow="Step 6 - Fit" title="What the Trained Classifier Actually Predicts">
+            <p className="vqa-lab-card-copy">
+              The curve is the trained circuit&apos;s <MathText value="\langle Z\rangle(x)" /> across one full
+              period. A point above the dashed line is predicted class A; below it, class B.
+              Dots are the sixteen training points at their true label.
+            </p>
+            <PredictionCurve
+              title="Trained output vs. true labels"
+              curve={trainedCurve}
+              points={DATASET_XS}
+              labels={DATASET_LABELS}
+              valueLabel={`${(currentAccuracy * 100).toFixed(0)}% correct`}
+            />
           </LabCard>
         </div>
       </div>

@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "check:auth": "node scripts/check-auth-policy.mjs",
     "check:roster": "node scripts/check-roster.mjs",
-    "check:cryostat": "node scripts/check-cryostat.mjs"
+    "check:cryostat": "node scripts/check-cryostat.mjs",
+    "check:schema": "node scripts/check-schema.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-serif": "^5.2.7",

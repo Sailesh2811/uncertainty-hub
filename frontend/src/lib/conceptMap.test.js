@@ -471,3 +471,74 @@ describe('island territories', () => {
     expect(polygonArea(only)).toBeGreaterThan(ISLE_BOX * ISLE_BOX)
   })
 })
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LABEL COLLISIONS
+
+   A node's label is a fixed CSS size, so in map units its box is `px /
+   scale`: the smaller the scale, the larger every label relative to the
+   coordinates holding it apart. That makes "does this map's text overlap"
+   a question about the geometry *and* the scale floor together, which is
+   why it can be answered here rather than only in a browser.
+
+   The numbers below mirror Learn.css (.cmap-node widths, the core's text
+   block) and Atlas.jsx (SCALE_MIN). They are deliberately generous: the
+   point is to fail while there is still air between two labels, not once
+   they have already collided.
+═══════════════════════════════════════════════════════════════════════ */
+describe('label collisions', () => {
+  // Atlas.jsx SCALE_MIN. The map never draws smaller than this.
+  const SCALE_MIN = 0.7
+
+  // .cmap-node width: 10rem outer, 8.5rem inner. Height covers the 30px mark,
+  // the index line and a two-line label.
+  const NODE = { outer: 160, inner: 136, h: 78 }
+  // The core's label and caption, not the 13rem disc: the disc is a radial
+  // gradient that has faded out by 74%, so the text is what can collide.
+  const CORE = { w: 190, h: 96 }
+
+  /** Boxes in map units at the tightest scale the figure is ever drawn at. */
+  function boxesFor(map) {
+    const px = (v) => v / SCALE_MIN
+    const boxes = map.nodes.map((n) => ({
+      label: n.label,
+      x: n.x,
+      y: n.y,
+      w: px(n.orbit === 'inner' ? NODE.inner : NODE.outer),
+      h: px(NODE.h),
+    }))
+    boxes.push({ label: `${map.core.label} (core text)`, x: CENTRE.x, y: CENTRE.y, w: px(CORE.w), h: px(CORE.h) })
+    return boxes
+  }
+
+  const overlap = (a, b) =>
+    Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2
+
+  for (const map of CONCEPT_MAPS) {
+    it(`${map.track.key}: no label overlaps another, or the core`, () => {
+      const boxes = boxesFor(map)
+      const hits = []
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          if (overlap(boxes[i], boxes[j])) hits.push(`${boxes[i].label} ↔ ${boxes[j].label}`)
+        }
+      }
+      expect(hits, `overlapping labels in the ${map.track.key} map`).toEqual([])
+    })
+  }
+
+  it('the scale floor is what makes that true', () => {
+    // Guards the coupling itself: at the old fixed 0.65 the research map drew
+    // an inner node through its own core caption, which is the regression
+    // this whole block exists to keep out.
+    const tooSmall = 0.6
+    const px = (v) => v / tooSmall
+    const research = CONCEPT_MAPS.find((m) => m.track.key === 'research')
+    const core = { x: CENTRE.x, y: CENTRE.y, w: px(CORE.w), h: px(CORE.h) }
+    const collides = research.nodes.some((n) =>
+      overlap({ x: n.x, y: n.y, w: px(n.orbit === 'inner' ? NODE.inner : NODE.outer), h: px(NODE.h) }, core)
+    )
+    expect(collides).toBe(true)
+    expect(SCALE_MIN).toBeGreaterThan(tooSmall)
+  })
+})

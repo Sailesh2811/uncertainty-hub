@@ -1,14 +1,14 @@
 """
 Saved code snippets endpoints for the compiler.
 
-These handlers are `def`, not `async def`, on purpose: supabase-py blocks.
-See the note in progress.py.
+These handlers are `def`, not `async def`, on purpose: the PostgREST client
+blocks. See the note in progress.py.
 """
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 from typing import Optional
-from app.db import supabase
+from app.db import user_db
 from app.auth import get_authenticated_user
 from app.services.db_errors import require_rows, run_query
 
@@ -30,7 +30,7 @@ def save_code(request: Request, req: SaveCodeRequest):
     """Save a new code snippet for the authenticated user."""
     user = get_authenticated_user(request)
     result = run_query(
-        supabase.table("saved_code").insert({
+        user_db(user).table("saved_code").insert({
             "user_id": user.id,
             "title": req.title,
             "code": req.code,
@@ -49,8 +49,9 @@ def get_saved_code(request: Request):
     """Get all saved snippets for the authenticated user."""
     user = get_authenticated_user(request)
     result = run_query(
-        supabase.table("saved_code")
-        .select("id, title, code, created_at, updated_at")
+        user_db(user)
+        .table("saved_code")
+        .select("id, title, code, language, created_at, updated_at")
         .eq("user_id", user.id)
         .order("updated_at", desc=True),
         "load your snippets",
@@ -72,13 +73,17 @@ def update_code(request: Request, snippet_id: str, req: UpdateCodeRequest):
     if not updates:
         raise HTTPException(status_code=400, detail="Nothing to update")
 
-    # updated_at is maintained by the DB trigger trg_saved_code_updated_at
+    # updated_at is maintained by the DB trigger trg_saved_code_updated_at,
+    # defined in supabase/migrations/0004_workbench.sql.
     #
-    # The user_id filter is not redundant with the auth check above: db.py
-    # builds its client from the service_role key, which bypasses RLS, so
-    # without it any authenticated user could rewrite any snippet by id.
+    # The user_id filter is not authorization any more: app/db.py talks to
+    # PostgREST as the caller, so RLS has already limited this to their rows.
+    # It stays because it is how the query finds its index, and because a query
+    # that says what it means is easier to review than one that relies on a
+    # policy two files away.
     result = run_query(
-        supabase.table("saved_code")
+        user_db(user)
+        .table("saved_code")
         .update(updates)
         .eq("id", snippet_id)
         .eq("user_id", user.id),
@@ -86,8 +91,9 @@ def update_code(request: Request, snippet_id: str, req: UpdateCodeRequest):
     )
 
     # Postgres reports zero affected rows for both "no such snippet" and
-    # "someone else's snippet". Collapsing them into one 404 is deliberate —
-    # a distinct 403 would confirm the id exists to a caller probing for it.
+    # "someone else's snippet" — under RLS the latter is simply not visible.
+    # Collapsing them into one 404 is deliberate: a distinct 403 would confirm
+    # the id exists to a caller probing for it.
     # (Note this is why the update path cannot use require_rows: here an empty
     # result is a client error, not a database failure.)
     if not result.data:
@@ -102,7 +108,8 @@ def delete_code(request: Request, snippet_id: str):
     user = get_authenticated_user(request)
 
     result = run_query(
-        supabase.table("saved_code")
+        user_db(user)
+        .table("saved_code")
         .delete()
         .eq("id", snippet_id)
         .eq("user_id", user.id),

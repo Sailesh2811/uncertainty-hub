@@ -838,6 +838,343 @@ const SHOR_PAGES = [
   },
 ]
 
+/** Pages of the advanced chapter "Hamiltonian Simulation". */
+const HAMILTONIAN_SIMULATION_PAGES = [
+  {
+    slug: 'the-problem',
+    label: 'The problem',
+    title: 'A state that changes, not a number that sits still',
+    lede: 'Why tracking a system through time is a harder wall than a single ground state search, then the exact operator physics hands over before any approximation appears.',
+    parts: [
+      { id: 'part-problem', label: 'The problem' },
+      { id: 'part-evolution', label: 'The target' },
+    ],
+  },
+  {
+    slug: 'building-blocks',
+    label: 'Building blocks',
+    title: 'Splitting H into pieces a circuit can exponentiate',
+    lede: 'The same Pauli decomposition the VQE chapter uses, put to a different job, then the exact circuit for exponentiating one term.',
+    parts: [
+      { id: 'part-decompose', label: 'The split' },
+      { id: 'part-single-term', label: 'One term' },
+    ],
+  },
+  {
+    slug: 'the-approximation',
+    label: 'The approximation',
+    title: 'Why the pieces cannot just be multiplied',
+    lede: 'Two non-commuting terms giving the wrong answer when chained naively, then the formula that closes the gap by taking more, smaller steps.',
+    parts: [
+      { id: 'part-noncommute', label: 'Non-commuting' },
+      { id: 'part-trotter', label: 'Trotterization' },
+    ],
+  },
+  {
+    slug: 'precision-and-cost',
+    label: 'Precision',
+    title: 'What accuracy costs, measured rather than assumed',
+    lede: 'The error scaling computed directly against the exact answer, then a second, better formula priced honestly against the gates it actually costs.',
+    parts: [
+      { id: 'part-error', label: 'The scaling' },
+      { id: 'part-higherorder', label: 'Higher order' },
+    ],
+  },
+  {
+    slug: 'in-practice',
+    label: 'In practice',
+    title: 'Where this runs today, and where it does not yet',
+    lede: 'How this differs from VQE despite sharing a Hamiltonian, and the circuit depth that limits both. Then the summary, the lab and the knowledge check.',
+    parts: [
+      { id: 'part-applications', label: 'In practice' },
+      { id: 'part-traps', label: 'Traps' },
+    ],
+  },
+]
+
+/** Pages of the advanced chapter "QAOA". */
+const QAOA_PAGES = [
+  {
+    slug: 'the-problem',
+    label: 'The problem',
+    title: 'A graph, and the two-coloring that scores best',
+    lede: 'What Max-Cut actually asks, why checking every answer is the only sure way, and the operator that turns a coloring into a phase.',
+    parts: [
+      { id: 'part-problem', label: 'The problem' },
+      { id: 'part-cost', label: 'The cost layer' },
+    ],
+  },
+  {
+    slug: 'the-two-layers',
+    label: 'Two layers',
+    title: 'A phase that does nothing, and the layer that cashes it in',
+    lede: 'The cost layer alone changes nothing a measurement can see. Watching that, then adding the mixer, is the whole mechanism in two steps.',
+    parts: [
+      { id: 'part-phase', label: 'Phase alone' },
+      { id: 'part-mixer', label: 'The mixer' },
+    ],
+  },
+  {
+    slug: 'the-search',
+    label: 'The search',
+    title: 'The surface a classical optimiser climbs, and what depth buys',
+    lede: 'Two angles make a landscape that can be drawn directly, then the reason a bigger graph needs more layers to see all of itself.',
+    parts: [
+      { id: 'part-landscape', label: 'The landscape' },
+      { id: 'part-depth', label: 'Depth' },
+    ],
+  },
+  {
+    slug: 'in-the-wild',
+    label: 'In the wild',
+    title: 'What a run actually returns, and why tuning it is not free',
+    lede: 'Samples, not a number, and a best-of-many strategy that beats a middling average. Then the classical search that has to find good angles in the first place.',
+    parts: [
+      { id: 'part-sampling', label: 'Sampling' },
+      { id: 'part-tuning', label: 'Tuning' },
+    ],
+  },
+  {
+    slug: 'the-catalogue',
+    label: 'The catalogue',
+    title: 'What is true, and what everybody says instead',
+    lede: 'QAOA earns a specific kind of overclaiming. Here are the sentences, next to what actually holds, then the lab and the knowledge check.',
+    parts: [
+      { id: 'part-traps', label: 'Traps' },
+    ],
+  },
+]
+
+/** Pages of the advanced chapter "Quantum Walks". */
+const QUANTUM_WALKS_PAGES = [
+  {
+    slug: 'the-walk',
+    label: 'The walk',
+    title: 'A fair coin, then a coin that cannot be thrown away',
+    lede: 'The classical random walk as a yardstick, then the reason a quantum version needs a coin register alongside position rather than skipping straight to a superposition of positions.',
+    parts: [
+      { id: 'part-problem', label: 'The baseline' },
+      { id: 'part-coin', label: 'The construction' },
+    ],
+  },
+  {
+    slug: 'by-hand',
+    label: 'By hand',
+    title: 'Three steps, tracked exactly, then the shape they grow into',
+    lede: 'Where interference first changes the answer, worked by hand, and the asymmetric distribution the same mechanism builds when run for many more steps.',
+    parts: [
+      { id: 'part-onestep', label: 'By hand' },
+      { id: 'part-interference', label: 'The shape' },
+    ],
+  },
+  {
+    slug: 'the-gap',
+    label: 'The gap',
+    title: 'Linear against square root, then a walk with no coin at all',
+    lede: 'The quadratic spread advantage, read directly off computed standard deviations, then a second construction that drops the coin entirely and runs in continuous time.',
+    parts: [
+      { id: 'part-spread', label: 'The gap' },
+      { id: 'part-continuous', label: 'Continuous time' },
+    ],
+  },
+  {
+    slug: 'search',
+    label: 'Search',
+    title: 'Pointing a walk at one marked node, and measuring how fast',
+    lede: 'A continuous-time construction built to find a single vertex, then the same construction measured across graph sizes against the classical case.',
+    parts: [
+      { id: 'part-search', label: 'The construction' },
+      { id: 'part-applications', label: 'Measured' },
+    ],
+  },
+  {
+    slug: 'the-catalogue',
+    label: 'The catalogue',
+    title: 'What is true, and what everybody says instead',
+    lede: 'Quantum walks invite a specific pattern of overclaiming. Here are the sentences, next to what actually holds, then the lab and the knowledge check.',
+    parts: [
+      { id: 'part-traps', label: 'Traps' },
+    ],
+  },
+]
+
+/** Pages of the advanced chapter "Surface Codes". */
+const SURFACE_CODE_PAGES = [
+  {
+    slug: 'the-lattice',
+    label: 'The lattice',
+    title: 'A code with no check that reaches across the whole register',
+    lede: 'Why Shor\'s complete code cannot be wired at scale, and the plaquette that replaces its one long-range check with many short ones.',
+    parts: [
+      { id: 'part-precedent', label: 'The obstacle' },
+      { id: 'part-plaquette', label: 'The plaquette' },
+    ],
+  },
+  {
+    slug: 'both-types',
+    label: 'Both types',
+    title: 'Two families of checks, and the error that lands between them',
+    lede: 'Why X-type and Z-type checks on this lattice never interfere, then what a planted error actually does to the eight of them.',
+    parts: [
+      { id: 'part-bothtypes', label: 'Two families' },
+      { id: 'part-syndrome', label: 'The syndrome' },
+    ],
+  },
+  {
+    slug: 'distance',
+    label: 'Distance',
+    title: 'The shortest string across the lattice, and what a longer one buys',
+    lede: 'Logical operators as chains rather than single-qubit gates, and the exact arithmetic behind growing the patch.',
+    parts: [
+      { id: 'part-logical', label: 'Logical operators' },
+      { id: 'part-distance', label: 'Distance' },
+    ],
+  },
+  {
+    slug: 'the-threshold',
+    label: 'The threshold',
+    title: 'When a bigger patch helps, and when it actively hurts',
+    lede: 'The one number that decides whether growing the code is a good idea, then the sentences said about this code that do not survive contact with it.',
+    parts: [
+      { id: 'part-threshold', label: 'Threshold' },
+      { id: 'part-traps', label: 'Traps' },
+    ],
+  },
+]
+
+/** Pages of the research chapter "Variational Quantum Algorithms". */
+const VARIATIONAL_QUANTUM_ALGORITHMS_PAGES = [
+  {
+    slug: 'one-loop',
+    label: 'One loop',
+    title: 'One loop, wearing three different costs',
+    lede: 'VQE, QAOA, and a variational classifier placed into the same table, then what an ansatz can and cannot reach, measured rather than assumed.',
+    parts: [
+      { id: 'part-loop', label: 'The shape' },
+      { id: 'part-ansatz', label: 'The ansatz' },
+    ],
+  },
+  {
+    slug: 'what-goes-wrong',
+    label: 'What goes wrong',
+    title: 'A local advantage with a shelf life, and a classical half that is not free',
+    lede: 'The barren-plateau advantage of a local observable, measured against depth instead of width, then two families of classical optimizer spending the same circuit budget differently.',
+    parts: [
+      { id: 'part-plateau', label: 'Plateaus' },
+      { id: 'part-optimizer', label: 'The optimizer' },
+    ],
+  },
+  {
+    slug: 'the-verdict',
+    label: 'The verdict',
+    title: 'What holds across the family, and what only sounds like it should',
+    lede: 'The chapter on one page, then the lab and this course\'s open research questions.',
+    parts: [
+      { id: 'part-verdict', label: 'Claims' },
+    ],
+  },
+]
+
+/** Pages of the research chapter "Quantum Machine Learning". */
+const QUANTUM_MACHINE_LEARNING_PAGES = [
+  {
+    slug: 'encoding-and-kernels',
+    label: 'Encoding',
+    title: 'What encoding buys, and what a kernel actually is',
+    lede: 'How many times an input is re-uploaded sets the richest function of it a circuit can represent, then an actual Gram matrix, quantum and classical, on ordinary data.',
+    parts: [
+      { id: 'part-encode', label: 'Re-uploading' },
+      { id: 'part-kernel', label: 'Kernels' },
+    ],
+  },
+  {
+    slug: 'trainability-and-generalization',
+    label: 'What goes wrong',
+    title: 'What the same expressivity costs, and what a kernel is worth before it is trained',
+    lede: 'The gradient-variance cost of a richer encoding, measured at fixed width, then a cheap check of whether a kernel is even pointed at the right structure.',
+    parts: [
+      { id: 'part-plateau', label: 'Trainability' },
+      { id: 'part-align', label: 'Alignment' },
+    ],
+  },
+  {
+    slug: 'the-verdict',
+    label: 'The verdict',
+    title: 'What holds about QML, and what only sounds like it should',
+    lede: 'The chapter on one page, then the lab and this course\'s open research questions.',
+    parts: [
+      { id: 'part-verdict', label: 'Claims' },
+    ],
+  },
+]
+
+/** Pages of the research chapter "Topological Quantum Computing". */
+const TOPOLOGICAL_QUANTUM_COMPUTING_PAGES = [
+  {
+    slug: 'protection-and-storage',
+    label: 'The proposal',
+    title: 'Protection bought from the material, and a qubit with no place to point at',
+    lede: 'An exactly diagonalized wire, where the protection is a measured slope rather than a slogan, then the fusion space the qubit actually lives in.',
+    parts: [
+      { id: 'part-chain', label: 'The wire' },
+      { id: 'part-fusion', label: 'Fusion space' },
+    ],
+  },
+  {
+    slug: 'braiding',
+    label: 'Braiding',
+    title: 'A gate with nothing to calibrate, and exactly 24 of them',
+    lede: 'Why a braid has no parameter to get wrong, then the counting result that settles the universality question for the anyons real hardware is chasing.',
+    parts: [
+      { id: 'part-braid', label: 'Braids as gates' },
+      { id: 'part-reach', label: 'What braiding reaches' },
+    ],
+  },
+  {
+    slug: 'the-verdict',
+    label: 'The verdict',
+    title: 'What the protection is worth, and what only sounds like it should hold',
+    lede: 'The error channel length does not touch, then the chapter on one page, the lab, and this course\'s open research questions.',
+    parts: [
+      { id: 'part-protect', label: 'The floor' },
+      { id: 'part-verdict', label: 'Claims' },
+    ],
+  },
+]
+
+/** Pages of the research chapter "Quantum Chemistry". */
+const QUANTUM_CHEMISTRY_PAGES = [
+  {
+    slug: 'the-calculation',
+    label: 'The problem',
+    title: 'A real calculation, and the one percent of it that matters',
+    lede: 'A complete electronic structure calculation on H2, run in the page, then what it costs to make a qubit register behave like a set of electrons.',
+    parts: [
+      { id: 'part-problem', label: 'The problem' },
+      { id: 'part-mapping', label: 'Fermions on qubits' },
+    ],
+  },
+  {
+    slug: 'what-it-costs',
+    label: 'What it costs',
+    title: 'Three cost columns, and the one that actually blocks progress',
+    lede: 'Qubits, terms and determinants for five molecules, then the measurement budget for the smallest of them at the accuracy chemistry needs.',
+    parts: [
+      { id: 'part-scaling', label: 'Scaling' },
+      { id: 'part-measure', label: 'The shot budget' },
+    ],
+  },
+  {
+    slug: 'the-verdict',
+    label: 'The verdict',
+    title: 'What holds about quantum chemistry, and what only sounds like it should',
+    lede: 'The chapter on one page, then the lab and this course\'s open research questions.',
+    parts: [
+      { id: 'part-verdict', label: 'Claims' },
+    ],
+  },
+]
+
 const CHAPTER_PAGES = {
   qubits_states: QUBITS_STATES_PAGES,
   single_gates: SINGLE_GATES_PAGES,
@@ -854,6 +1191,14 @@ const CHAPTER_PAGES = {
   vqe: VQE_PAGES,
   quantum_error_correction: QEC_PAGES,
   shors_algorithm: SHOR_PAGES,
+  hamiltonian_simulation: HAMILTONIAN_SIMULATION_PAGES,
+  qaoa: QAOA_PAGES,
+  quantum_walks: QUANTUM_WALKS_PAGES,
+  surface_code: SURFACE_CODE_PAGES,
+  variational_quantum_algorithms: VARIATIONAL_QUANTUM_ALGORITHMS_PAGES,
+  quantum_machine_learning: QUANTUM_MACHINE_LEARNING_PAGES,
+  topological_quantum_computing: TOPOLOGICAL_QUANTUM_COMPUTING_PAGES,
+  quantum_chemistry: QUANTUM_CHEMISTRY_PAGES,
 }
 
 /** The pages of a lesson's chapter, or null if it is not paginated. */

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Activity, GitCommit, RotateCcw, Settings2, ShieldCheck, SlidersHorizontal, Zap } from 'lucide-react'
 import MathText from '../MathText'
+import { braidGate, nameOf } from '../chapters/figures/topological.js'
 
 const MAX_SEQUENCE_LENGTH = 8
 
@@ -30,6 +31,58 @@ const DEFAULT_PLATFORMS = [
     temperature: 'dilution fridge',
   },
 ]
+
+/**
+ * The material candidates, the phases and the open directions used to be read
+ * off the lesson JSON. That JSON was trimmed when this lesson became a
+ * hand-built chapter, so they live here instead: an empty list renders as an
+ * empty panel, which looks like a bug and reads like nothing.
+ */
+const DEFAULT_PHASES = [
+  {
+    id: 'p_wave',
+    title: 'One-dimensional p-wave superconductor',
+    description: 'The Kitaev chain the chapter diagonalizes. Leaves one unpaired Majorana mode at each end.',
+  },
+  {
+    id: 'fqhe',
+    title: 'Fractional quantum Hall, nu = 5/2',
+    description: 'The long-standing candidate for Ising anyons in a bulk material. Not established.',
+  },
+  {
+    id: 'fqhe_12_5',
+    title: 'Fractional quantum Hall, nu = 12/5',
+    description: 'The usual candidate for Fibonacci anyons, whose braiding alone would be universal.',
+  },
+]
+
+const DEFAULT_RESEARCH_DIRECTIONS = [
+  {
+    title: 'Telling a real zero mode from a lookalike',
+    description: 'Several reported signatures turned out to have ordinary explanations, and one 2018 claim was retracted in 2021.',
+  },
+  {
+    title: 'Raising the gap',
+    description: 'The thermal floor is set by the gap and the temperature, and no amount of extra wire length gets below it.',
+  },
+  {
+    title: 'Supplying the missing gate',
+    description: 'Braiding Ising anyons reaches 24 gates and stops, so magic state distillation is still needed.',
+  },
+]
+
+const ANYON_NOTES = {
+  non_abelian: [
+    'Exchanging two of them applies a matrix to the fusion space, so the order of the braid changes the result.',
+    'Four of them share exactly two states, which is one qubit that no single anyon holds any part of.',
+    'Ising braiding reaches exactly 24 gates on that qubit. Fibonacci braiding reaches all of them.',
+  ],
+  abelian: [
+    'Exchanging two of them only multiplies the state by a phase, and phases commute.',
+    'A set of commuting operations cannot depend on the order of the braid, so it cannot compute.',
+    'The fractional quantum Hall states seen most clearly in experiment are of this kind.',
+  ],
+}
 
 const EXCHANGE_OPERATIONS = [
   { id: 'sigma1', label: 'sigma1', pair: [0, 1], detail: 'Exchange slots 1 and 2' },
@@ -103,51 +156,65 @@ function buildSnapshots(sequence) {
   return snapshots
 }
 
+/**
+ * Which exchange of four anyons acts as which generator on the encoded qubit.
+ *
+ * Four Majorana modes are paired as (1,2) and (3,4), and the qubit is the
+ * parity shared between the pairs. Exchanging within a pair is the diagonal
+ * generator, and sigma1 and sigma3 are both within a pair, so they act
+ * identically on the qubit even though they move different particles. Only
+ * sigma2 exchanges across the pairing, which is why it is the one that can
+ * rotate the logical state rather than only phase it.
+ */
+const EXCHANGE_TO_GENERATOR = {
+  sigma1: 's1',
+  sigma2: 's2',
+  sigma3: 's1',
+}
+
+/** One complex amplitude, printed short enough to sit in a status line. */
+function amp(c) {
+  const re = Math.abs(c.re) < 5e-3 ? 0 : c.re
+  const im = Math.abs(c.im) < 5e-3 ? 0 : c.im
+  if (im === 0) return re.toFixed(2)
+  if (re === 0) return `${im.toFixed(2)}i`
+  return `${re.toFixed(2)}${im < 0 ? '-' : '+'}${Math.abs(im).toFixed(2)}i`
+}
+
+/**
+ * What the braid on screen actually does to the encoded qubit.
+ *
+ * This is the same computation the chapter's braid figure runs, from the same
+ * module, so the lab cannot tell the reader something the chapter contradicts.
+ * The abelian branch is deliberately different: an abelian anyon contributes a
+ * phase and nothing else, and the point of offering it is that a phase cannot
+ * depend on the order of the braid.
+ */
 function getLogicalSnapshot(sequence, anyonFamily) {
   if (anyonFamily === 'abelian') {
-    const phaseTurns = (sequence.length * 0.25).toFixed(2)
+    const turns = (sequence.length * 0.25).toFixed(2)
     return {
-      gate: sequence.length === 0 ? 'Idle phase sector' : 'Commuting phase braid',
-      state: sequence.length === 0 ? '|psi_L>' : `exp(i ${phaseTurns} pi)|psi_L>`,
-      fusion: sequence.length % 2 === 0 ? 'Even phase parity' : 'Odd phase parity',
-      note: 'Abelian exchanges mostly accumulate phases, so braid order is much less expressive computationally.',
+      gate: sequence.length === 0 ? 'Identity' : 'Overall phase, nothing more',
+      state: sequence.length === 0 ? '|0>_L' : `exp(i ${turns} pi)|0>_L`,
+      fusion: sequence.length % 2 === 0 ? 'Even parity' : 'Odd parity',
+      note: 'An abelian exchange multiplies the state by a phase. Phases commute, so reordering this braid cannot change anything, and a set of operations that ignores its own order cannot compute.',
     }
   }
 
-  const score = sequence.reduce((total, stepId, index) => {
-    const weight = stepId === 'sigma1' ? 1 : stepId === 'sigma2' ? 2 : 3
-    return total + weight * (index + 1)
-  }, 0)
-  const classIndex = sequence.length === 0 ? 0 : ((score % 4) + 4) % 4
+  const word = sequence.map(id => EXCHANGE_TO_GENERATOR[id]).filter(Boolean)
+  const gate = braidGate('ising', word)
+  const name = nameOf(gate)
+  const column = [gate[0][0], gate[1][0]]
+  const weight = column[1].re * column[1].re + column[1].im * column[1].im
 
-  const sectors = [
-    {
-      gate: 'Protected memory sector',
-      state: '|0>_L',
-      fusion: 'Even parity',
-      note: 'A topologically trivial braid leaves the logical subspace effectively unchanged.',
-    },
-    {
-      gate: 'Hadamard-like braid',
-      state: '(|0>_L + |1>_L)/sqrt(2)',
-      fusion: 'Balanced superposition',
-      note: 'A nontrivial braid redistributes logical amplitude without depending on microscopic path details.',
-    },
-    {
-      gate: 'Logical X-like braid',
-      state: '|1>_L',
-      fusion: 'Odd parity',
-      note: 'This braid sector flips the encoded logical basis in the toy model.',
-    },
-    {
-      gate: 'Phase-sensitive braid',
-      state: '(|0>_L - |1>_L)/sqrt(2)',
-      fusion: 'Interference-sensitive',
-      note: 'Order matters here: rearranging the same generators can land in a different logical sector.',
-    },
-  ]
-
-  return sectors[classIndex]
+  return {
+    gate: name ? `${name} on the encoded qubit` : 'A Clifford gate with no common name',
+    state: `${amp(column[0])}|0>_L + ${amp(column[1])}|1>_L`,
+    fusion: weight < 0.01 ? 'Even parity, unchanged' : weight > 0.99 ? 'Odd parity, flipped' : 'Superposition of both',
+    note: word.length === 0
+      ? 'No crossings yet. Add exchanges and watch the matrix change, then note what does not change: the result depends on which strands crossed and on nothing about how fast or how far they moved.'
+      : 'This is the exact Ising braid matrix, computed the same way the chapter computes it. Whatever you do here, the result is one of exactly 24 gates, which is why braiding alone is not a universal gate set.',
+  }
 }
 
 function formatPercent(value) {
@@ -166,8 +233,12 @@ export default function TopologicalSimulator({ lesson, simulation }) {
     }
   })
 
-  const phaseCandidates = lesson?.topological_phases_of_matter?.phases || []
-  const researchDirections = lesson?.research_directions || []
+  const phaseCandidates = lesson?.topological_phases_of_matter?.phases?.length
+    ? lesson.topological_phases_of_matter.phases
+    : DEFAULT_PHASES
+  const researchDirections = lesson?.research_directions?.length
+    ? lesson.research_directions
+    : DEFAULT_RESEARCH_DIRECTIONS
   const abelianSection = lesson?.anyons?.abelian_anyons
   const nonAbelianSection = lesson?.anyons?.non_abelian_anyons
   const exchangeEquation = lesson?.anyons?.particle_statistics?.find(item => item.id === 'anyons_exchange')?.equation?.latex
@@ -185,7 +256,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
     ? {
         title: nonAbelianSection?.title || 'Non-Abelian Anyons',
         description: nonAbelianSection?.description || 'Exchanges act through noncommuting unitaries on an encoded logical subspace.',
-        bullets: nonAbelianSection?.importance || [],
+        bullets: nonAbelianSection?.importance?.length ? nonAbelianSection.importance : ANYON_NOTES.non_abelian,
         protectionBoost: 0.12,
         noiseSlope: 0.09,
         precisionSlope: 0.045,
@@ -193,7 +264,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
     : {
         title: abelianSection?.title || 'Abelian Anyons',
         description: abelianSection?.description || 'Exchanges mostly imprint phases and commute with one another.',
-        bullets: abelianSection?.limitations || [],
+        bullets: abelianSection?.limitations?.length ? abelianSection.limitations : ANYON_NOTES.abelian,
         protectionBoost: 0.03,
         noiseSlope: 0.18,
         precisionSlope: 0.14,
@@ -589,7 +660,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
                 <span className="qml-split-label">Topological Phases</span>
                 <div className="qml-chip-list">
                   {phaseCandidates.slice(0, 3).map(phase => (
-                    <div key={phase.id} className="qml-chip">
+                    <div key={phase.id || phase.title} className="qml-chip">
                       <strong>{phase.title}</strong>
                       <span>{phase.description}</span>
                     </div>

@@ -1,23 +1,23 @@
 /* ═══════════════════════════════════════════════════════════
    LEARN — "The atlas"
 
-   One figure at two zooms: an archipelago of four islands, and
-   the level map an island expands into. What changed is the
-   object: this page used to be a table of contents, and a table
-   of contents can only say what follows what.
+   One continuous map: all four levels' radial maps side by
+   side on a canvas wider than any viewport, with a labelled
+   crossing between consecutive levels. Nothing is hidden behind
+   a click — the frame scrolls, both ways, instead.
 
-   Three blocks below: .atlas-* is the page, .cmap-* is the
-   figure, .isle-* is an island — all of it components/Atlas.jsx.
-   The figure lives here rather than in index.css because nothing
-   else in the app draws one.
+   Two blocks below: .atlas-* is the page, .cmap-* is the figure
+   itself (components/Atlas.jsx). The figure lives here rather
+   than in index.css because nothing else in the app draws one.
 
    Every colour is a token. A raw hex below the token layer
    survives the light/dark flip and freezes one theme's value
-   into the other. The single documented exception is the island
-   terrain ramp, which is artwork rather than surface — see the
-   note above .isle.
+   into the other.
 ═══════════════════════════════════════════════════════════ */
 
+/* The page runs edge to edge — the app shell drops its own padding for it
+   (see the `:has(.atlas-page)` rule in index.css), the same arrangement the
+   compiler uses. Only the prose is held to a measure, by .atlas-measure. */
 .atlas-page {
   --at-pad: clamp(1.25rem, 3.5vw, 3rem);
   --at-max: 92rem;
@@ -25,15 +25,23 @@
   --at-hair-strong: var(--border-strong);
   --at-radius: 4px;
 
-  max-width: var(--at-max);
-  margin: 0 auto;
-  padding: 0 var(--at-pad) 5rem;
+  padding-bottom: 4rem;
   color: var(--text-primary);
 }
 
+.atlas-measure {
+  max-width: var(--at-max);
+  margin: 0 auto;
+  padding-left: var(--at-pad);
+  padding-right: var(--at-pad);
+}
+
+/* Deliberately short. Every pixel the masthead takes is one the map does not
+   get, and the map is the page — the figure needs ~570px to show ten lessons
+   without stacking, so the prose above it has to earn its height. */
 .atlas-masthead {
-  border-bottom: 1px solid var(--at-hair-strong);
-  padding: clamp(1.75rem,4vw,3.25rem) 0 clamp(1.5rem,3vw,2.25rem);
+  padding-top: clamp(.9rem,2vw,1.4rem);
+  padding-bottom: clamp(.7rem,1.5vw,1rem);
 }
 
 .atlas-eyebrow {
@@ -42,7 +50,7 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
   color: var(--text-muted);
-  margin: 0 0 1.1rem;
+  margin: 0 0 .5rem;
 }
 
 .atlas-masthead-top {
@@ -63,29 +71,68 @@
 
 .atlas-title {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4.6vw, var(--text-3xl));
+  font-size: clamp(1.6rem, 3vw, var(--text-2xl));
   line-height: var(--leading-tight);
   letter-spacing: -.02em;
   max-width: 18ch;
-  margin: 0 0 1.35rem;
+  margin: 0 0 .75rem;
   font-weight: 500;
 }
 
 .atlas-standfirst {
   font-family: var(--font-serif);
-  font-size: var(--text-read);
-  line-height: var(--leading-read);
+  font-size: var(--text-sm);
+  line-height: 1.55;
   color: var(--text-secondary);
   max-width: none;
   margin: 0;
 }
 
-.atlas-key {
+/* ── The key, folded ──
+   Open, this is five definitions and ~180px of the first screen, spent
+   explaining a figure that is then below the fold. Closed, it is one line,
+   and the map itself starts on screen one. */
+.atlas-key-fold {
   border-top: 1px solid var(--at-hair);
+  margin-top: .9rem;
+  padding-top: .6rem;
+}
+
+.atlas-key-fold summary {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  cursor: pointer;
+  width: fit-content;
+  list-style: none;
+  transition: color .18s;
+}
+
+.atlas-key-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.atlas-key-fold summary:before {
+  content: "+";
+  margin-right: .5rem;
+  color: var(--accent-strong);
+}
+
+.atlas-key-fold[open] summary:before {
+  content: "\2212"; /* minus */
+}
+
+.atlas-key-fold summary:hover,
+.atlas-key-fold summary:focus-visible {
+  color: var(--text-secondary);
+}
+
+.atlas-key {
   grid-template-columns: repeat(auto-fit,minmax(11rem,1fr));
   gap: .9rem 1.75rem;
-  margin: 2rem 0 0;
-  padding-top: 1rem;
+  margin: 1rem 0 0;
   display: grid;
 }
 
@@ -105,153 +152,20 @@
   line-height: 1.5;
 }
 
-.atlas-part-head {
-  border-bottom: 2px solid var(--_part-color);
-  align-items: center;
-  gap: .85rem;
-  padding-bottom: .75rem;
-  display: flex;
-}
-
-.atlas-part-icon {
-  border-radius: var(--at-radius);
-  background: rgba(var(--_part-rgb), .12);
-  width: 30px;
-  height: 30px;
-  color: var(--_part-color);
-  flex: none;
-  justify-content: center;
-  align-items: center;
-  display: inline-flex;
-}
-
-.atlas-part-number {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  flex: none;
-}
-
-.atlas-part-title {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  letter-spacing: -.01em;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .35rem .85rem;
-  min-width: 0;
-  margin: 0;
-  font-weight: 500;
-  display: flex;
-}
-
-.atlas-part-topic {
-  font-family: var(--font-serif);
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  font-style: italic;
-  font-weight: 400;
-}
-
-.atlas-part-count {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  flex: none;
-  margin-left: auto;
-}
-
-.atlas-part-intro {
-  grid-template-columns: 1fr;
-  gap: 1.25rem clamp(1.5rem,3vw,3rem);
-  padding: 1.25rem 0 1.5rem;
-  display: grid;
-}
-
-@media (width>=860px) {
-  .atlas-part-intro {
-    grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr);
-    align-items: start;
-  }
-}
-
-.atlas-scope {
-  font-family: var(--font-serif);
-  font-size: var(--text-read);
-  line-height: var(--leading-read);
-  color: var(--text-secondary);
-  max-width: none;
-  margin: 0;
-}
-
-.atlas-part-aside {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  display: flex;
-}
-
-.atlas-prereq {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  margin: 0;
-  line-height: 1.6;
-}
-
-.atlas-prereq span {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--accent-strong);
-  margin-bottom: .3rem;
-  display: block;
-}
-
-.atlas-begin {
-  border: 1px solid var(--_part-color);
-  border-radius: var(--at-radius);
-  color: var(--_part-color);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  background: 0 0;
-  align-items: center;
-  gap: .5rem;
-  padding: .6rem 1.05rem;
-  text-decoration: none;
-  transition: background .18s,color .18s;
-  display: inline-flex;
-}
-
-.atlas-begin:hover {
-  background: var(--_part-color);
-  color: var(--on-accent);
-}
-
-.atlas-begin svg {
-  transition: transform .18s;
-}
-
-.atlas-map-frame {
-  border: 1px solid var(--at-hair);
-  border-radius: var(--at-radius);
+/* Full bleed, and one hairline top and bottom instead of a box. A rule is a
+   boundary; a border plus a fill plus a radius is a card, and a card says the
+   map is one item among several on this page. It is the page. */
+.atlas-stage {
+  border-top: 1px solid var(--at-hair);
+  border-bottom: 1px solid var(--at-hair);
   background: var(--surface-soft);
-  overflow: auto hidden;
 }
 
 .atlas-colophon {
-  border-top: 1px solid var(--at-hair-strong);
   grid-template-columns: 1fr;
   align-items: start;
   gap: clamp(1.25rem,3vw,3rem);
-  margin-top: clamp(2.5rem,5vw,4rem);
-  padding-top: clamp(1.5rem,3vw,2.25rem);
+  margin-top: clamp(1.75rem,3vw,2.5rem);
   display: grid;
 }
 
@@ -279,40 +193,49 @@
 
 .atlas-colophon-links {
   flex-wrap: wrap;
-  gap: .75rem;
+  /* Wide, because these are underlined words rather than bordered chips: at
+     a chip's spacing two underlines read as one continuous rule. */
+  gap: 1.75rem;
   display: flex;
 }
 
+/* Underlined text, not bordered pills. Two links do not need two boxes. */
 .atlas-colophon-links a {
-  border: 1px solid var(--border);
-  border-radius: var(--at-radius);
-  background: var(--surface-soft);
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
   align-items: center;
-  padding: .55rem 1rem;
-  text-decoration: none;
-  transition: border-color .18s,color .18s;
+  padding: .2rem 0;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 5px;
+  transition: color .18s, text-decoration-color .18s;
   display: inline-flex;
 }
 
-.atlas-colophon-links a:hover {
-  border-color: var(--accent);
+.atlas-colophon-links a:hover,
+.atlas-colophon-links a:focus-visible {
   color: var(--accent-strong);
+  text-decoration-color: var(--accent);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   THE FIGURE — four level columns
+
+   Geometry lives in lib/atlasLayout.js, not here: the arcs are
+   computed, and a control point cannot read a stylesheet. What
+   is here is everything that is only appearance. The few
+   numbers that must agree with the layout module are marked.
+═══════════════════════════════════════════════════════════ */
 
 .cmap {
   --cmap-radius: 4px;
-  --_track-color:var(--accent-strong);
-  --_track-rgb:var(--accent-rgb);
-  --cmap-min: 46rem;
-  max-width: 70rem;
-  min-width: var(--cmap-min);
-  margin: 0 auto;
-  padding: clamp(.75rem,1.5vw,1.25rem);
+  --_track-color: var(--accent-strong);
+  --_track-rgb: var(--accent-rgb);
+  margin: 0;
+  padding: 0;
 }
 
 .cmap-sr {
@@ -327,115 +250,393 @@
   overflow: hidden;
 }
 
-.cmap-surface {
+/* ── Skip-to rail ──
+   Every level is on screen at once, so this is no longer "how you get there";
+   it is the keyboard's way past ten links, and the way back to a level once a
+   narrow width has stacked the columns. Text, not pills. */
+.cmap-rail {
+  border-bottom: 1px solid var(--at-hair);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: clamp(.7rem, 1.8vw, 1.5rem);
+  padding: .5rem var(--at-pad);
+  display: flex;
+}
+
+/* ── Resume ──
+   The page's one primary action, and the only element on the figure allowed
+   to look like a control. Everything else here is type on a map. */
+.cmap-resume {
+  align-items: baseline;
+  gap: .6rem;
+  margin-right: auto;
+  display: flex;
+}
+
+.cmap-resume-link {
+  border: 1px solid color-mix(in srgb, var(--accent-strong) 35%, transparent);
+  background: color-mix(in srgb, var(--accent-strong) 8%, transparent);
+  color: var(--text-primary);
+  border-radius: var(--cmap-radius);
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .7rem;
+  text-decoration: none;
+  transition: background .18s, border-color .18s;
+  display: inline-flex;
+}
+
+.cmap-resume-link:hover,
+.cmap-resume-link:focus-visible {
+  background: color-mix(in srgb, var(--accent-strong) 16%, transparent);
+  border-color: var(--accent-strong);
+}
+
+.cmap-resume-verb {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--accent-strong);
+}
+
+.cmap-resume-what {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.cmap-resume-count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+/* Below the widest phone the rail is two rows anyway; let the resume take one
+   of its own rather than squeeze the jump stops onto a third. */
+@media (width < 640px) {
+  .cmap-resume {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+}
+
+.cmap-rail-lead {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  margin-right: .25rem;
+}
+
+.cmap-rail-stop {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  align-items: baseline;
+  gap: .4rem;
+  padding: .35rem 0;
+  cursor: pointer;
+  transition: color .18s, border-color .18s;
+  display: inline-flex;
+}
+
+.cmap-rail-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--_track-color);
+}
+
+.cmap-rail-name {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.cmap-rail-stop:hover,
+.cmap-rail-stop:focus-visible {
+  color: var(--text-primary);
+  border-bottom-color: color-mix(in srgb, var(--_track-color) 50%, transparent);
+}
+
+.cmap-rail-stop.is-current {
+  color: var(--text-primary);
+  border-bottom-color: var(--_track-color);
+}
+
+/* ── The board ──
+   No overflow of any kind. The layout is computed to fit the box it is given,
+   and where it cannot it returns a taller box and the *page* scrolls. A
+   scrollbar here would be the thing this design exists to remove. */
+.cmap-board {
   width: 100%;
-  aspect-ratio: var(--cmap-w) / var(--cmap-h);
   position: relative;
 }
 
 .cmap-wires {
-  z-index: 1;
+  z-index: 0;
   pointer-events: none;
-  width: 100%;
-  height: 100%;
   position: absolute;
   inset: 0;
   overflow: visible;
 }
 
-.cmap-orbit {
-  fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 2px;
-  stroke-dasharray: 4 12;
-  opacity: .7;
+/* ── Wires ── */
+.cmap-spine {
+  stroke: var(--_track-color);
+  stroke-width: 1.5px;
+  opacity: .3;
+  transition: opacity .2s;
 }
 
-.cmap-spoke {
-  stroke: var(--_track-color);
-  stroke-width: 2px;
-  opacity: .3;
-  transition: opacity .2s,stroke-width .2s;
+.cmap-spine.is-dim {
+  opacity: .12;
 }
 
 .cmap-edge {
   fill: none;
   stroke: var(--_track-color);
-  stroke-width: 2px;
-  opacity: .28;
-  transition: opacity .2s,stroke-width .2s,stroke .2s;
-}
-
-.cmap-spoke.is-live {
-  opacity: 1;
-  stroke-width: 3.5px;
+  stroke-width: 1.5px;
+  opacity: .3;
+  transition: opacity .2s, stroke-width .2s;
 }
 
 .cmap-edge.is-live {
-  stroke: var(--_track-color);
-  stroke-width: 3.5px;
+  stroke-width: 2.5px;
   opacity: 1;
 }
 
-.cmap-spoke.is-dim,
 .cmap-edge.is-dim {
-  opacity: .08;
+  opacity: .07;
 }
 
-.cmap-core {
+/* ── The floor ──
+   One hairline per band at the row its longest column ends on. Its whole job
+   is to give four columns of different lengths a common baseline, so it has
+   to be the quietest line in the figure: a rule the eye reads as the edge of
+   the band, never as a relation between two things. */
+.cmap-floor {
+  stroke: var(--at-hair);
+  stroke-width: 1px;
+}
+
+/* The stretch of spine from a short column's last lesson down to the floor.
+   Dashed and very faint: it terminates the column without suggesting there is
+   a lesson in it. */
+.cmap-spine-tail {
+  stroke: var(--_track-color);
+  stroke-width: 1.5px;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  opacity: .16;
+  transition: opacity .2s;
+}
+
+.cmap-spine-tail.is-dim {
+  opacity: .07;
+}
+
+/* Dashed, because what a crossing says is the weaker thing: that you can get
+   from this level to that one, not that there is a road. */
+.cmap-strait {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+  opacity: .5;
+}
+
+.cmap-strait-label {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xs);
+  font-style: italic;
+  color: var(--text-muted);
   text-align: center;
-  aspect-ratio: 1;
-  /* Two layers: the track-coloured glow that has always marked the capital,
-     over a translucent disc of --bg-card that gives the label a background
-     of one known tone to sit on. The glow alone let the caption fall on
-     whichever elevation band the centre happened to land on — the peak band
-     inverts light/dark between themes, so a halo tuned to one theme washed
-     out in the other. */
-  background:
-    radial-gradient(circle at center, rgba(var(--_track-rgb), .18) 0%, rgba(var(--_track-rgb), .07) 55%, transparent 74%),
-    color-mix(in srgb, var(--bg-card) 62%, transparent);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  text-shadow: 0 0 5px var(--bg-card), 0 0 12px var(--bg-card);
+  z-index: 1;
+  line-height: 1.3;
   pointer-events: none;
-  border-radius: 50%;
+  display: block;
+  position: absolute;
+  /* Sits on top of its own line, in the band reserved for it. */
+  transform: translate(-50%,-108%);
+}
+
+/* ── A column ── */
+.cmap-column {
+  transition: opacity .2s;
+}
+
+/* Dimming the whole column is what makes a hovered relation legible: with 26
+   lessons on screen, lighting two curves is not enough on its own. */
+.cmap-column.is-dim {
+  opacity: .45;
+}
+
+.cmap-head {
+  z-index: 1;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: .4rem;
-  width: 13rem;
-  max-width: 26%;
-  padding: .9rem 1rem;
+  gap: .2rem;
+  pointer-events: none;
   display: flex;
   position: absolute;
-  transform: translate(-50%,-50%);
+}
+
+.cmap-head-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--_track-color);
+}
+
+.cmap-head-topic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ── The core ──
+   Seated on the spine like a lesson but weightier: it is the thing every
+   lesson in the column is about. */
+.cmap-core {
+  z-index: 1;
+  align-items: flex-start;
+  gap: 11px; /* LABEL_OFFSET (24) less half the 26px marker */
+  display: flex;
+  position: absolute;
+  transform: translate(-13px,-50%);
+}
+
+.cmap-core-mark {
+  border: 1.5px solid var(--_track-color);
+  background: color-mix(in srgb, var(--_track-color) 16%, var(--bg-card));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--_track-color) 10%, transparent);
+  border-radius: 50%;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+}
+
+.cmap-core-text {
+  flex-direction: column;
+  gap: .25rem;
+  min-width: 0;
+  display: flex;
 }
 
 .cmap-core-label {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   letter-spacing: -.01em;
   color: var(--text-primary);
-  font-weight: 500;
-  line-height: 1.15;
-}
-
-.cmap-core-label,
-.cmap-core-caption {
-  text-shadow: 0 0 5px var(--bg-card), 0 0 12px var(--bg-card);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .cmap-core-caption {
   font-family: var(--font-serif);
   font-size: var(--text-2xs);
   color: var(--text-muted);
-  max-width: 22ch;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
+.cmap-core-count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  margin-top: .35rem;
+}
+
+/* ── The level footer ──
+   Under the band's floor, one per column, on a shared baseline. FOOTER_H and
+   FOOTER_GAP in lib/atlasLayout.js reserve the room this needs; grow this
+   block and they have to grow with it or it runs into the band below. */
+.cmap-foot {
+  z-index: 1;
+  flex-direction: column;
+  gap: .35rem;
+  display: flex;
+  position: absolute;
+  /* Left edge on the spine, the way the markers are. */
+  transform: translateX(-13px);
+  padding-left: 13px;
+}
+
+.cmap-foot-meter {
+  background: color-mix(in srgb, var(--_track-color) 14%, transparent);
+  border-radius: 2px;
+  width: 100%;
+  max-width: 190px;
+  height: 4px;
+  display: block;
+  overflow: hidden;
+}
+
+.cmap-foot-fill {
+  background: var(--_track-color);
+  border-radius: 2px;
+  height: 100%;
+  display: block;
+  transition: width .3s;
+}
+
+.cmap-foot-count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+.cmap-foot-link {
+  color: var(--text-secondary);
+  align-items: center;
+  align-self: flex-start;
+  gap: .4rem;
+  min-width: 0;
+  text-decoration: none;
+  transition: color .18s;
+  display: inline-flex;
+}
+
+.cmap-foot-verb {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--_track-color);
+  flex: none;
+}
+
+.cmap-foot-next {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.cmap-foot-link:hover,
+.cmap-foot-link:focus-visible {
+  color: var(--text-primary);
+}
+
+.cmap-foot-link:hover .cmap-foot-next {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── A lesson ── */
 .cmap-seat {
   z-index: 2;
   position: absolute;
-  transform: translate(-50%,-50%);
 }
 
 .cmap-seat:hover,
@@ -443,111 +644,103 @@
   z-index: 3;
 }
 
-.cmap-node {
-  width: 10rem;
-  color: var(--text-primary);
-  text-align: center;
-  flex-direction: column;
+.cmap-chip {
   align-items: center;
-  gap: .4rem;
-  padding: .35rem;
+  gap: 11px; /* LABEL_OFFSET (24) less half the 26px marker */
+  color: var(--text-primary);
   text-decoration: none;
-  transition: opacity .2s,transform .18s;
+  transition: opacity .2s;
   display: flex;
-  position: relative;
+  /* Seats the marker's centre on the spine, and on the row's own y. */
+  transform: translate(-13px,-50%);
 }
 
-.cmap-node.is-inner {
-  width: 8.5rem;
+.cmap-chip.is-dim {
+  opacity: .3;
 }
 
-.cmap-node:hover,
-.cmap-node.is-active {
-  transform: scale(1.04);
-}
-
-.cmap-node:focus-visible {
+.cmap-chip:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline-offset: 3px;
   border-radius: var(--cmap-radius);
 }
 
-.cmap-node.is-dim {
-  opacity: .35;
-}
-
-.cmap-node.is-above {
-  flex-direction: column-reverse;
-}
-
-.cmap-node-mark {
-  border: 1.5px solid var(--_track-color);
+.cmap-chip-mark {
+  border: 1.5px solid color-mix(in srgb, var(--_track-color) 60%, transparent);
   background: var(--bg-card);
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   color: var(--_track-color);
-  box-shadow: 0 2px 8px rgba(var(--_track-rgb), .25);
   border-radius: 50%;
   flex: none;
   justify-content: center;
   align-items: center;
-  transition: transform .18s,box-shadow .18s;
+  transition: border-color .18s, box-shadow .18s;
   display: inline-flex;
 }
 
-.cmap-node:hover .cmap-node-mark,
-.cmap-node.is-active .cmap-node-mark {
-  box-shadow: 0 4px 16px rgba(var(--_track-rgb), .4);
-  transform: scale(1.12);
+.cmap-chip:hover .cmap-chip-mark,
+.cmap-chip.is-active .cmap-chip-mark {
+  border-color: var(--_track-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--_track-color) 14%, transparent);
 }
 
-.cmap-node.is-done .cmap-node-mark {
+.cmap-chip.is-done .cmap-chip-mark {
   border-color: var(--success);
   color: var(--success);
 }
 
-.cmap-node.is-locked .cmap-node-mark {
+.cmap-chip.is-locked .cmap-chip-mark {
   border-color: var(--border-strong);
   color: var(--text-muted);
 }
 
-.cmap-node.is-locked .cmap-node-label {
-  color: var(--text-secondary);
-}
-
-.cmap-node-copy {
+.cmap-chip-text {
+  align-items: baseline;
+  gap: .45rem;
   min-width: 0;
-  text-shadow: 0 0 4px var(--bg-card), 0 0 10px var(--bg-card);
-  flex-direction: column;
-  align-items: center;
-  gap: .1rem;
+  /* Inline with the label, not stacked above it: a second stacked line is
+     what pushes a chip past the row height the layout reserves for it. */
   display: flex;
 }
 
-.cmap-node-num {
+.cmap-chip-num {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-eyebrow);
   color: var(--text-muted);
+  flex: none;
 }
 
-.cmap-node-label {
+.cmap-chip-label {
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
+  /* estimateLabelHeight() in lib/atlasLayout.js caps at two of these lines.
+     Past two a chip outgrows its row and the collision test stops describing
+     reality. */
   line-height: 1.25;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  overflow: hidden;
 }
 
-.cmap-node.is-active .cmap-node-label {
+.cmap-chip:hover .cmap-chip-label,
+.cmap-chip.is-active .cmap-chip-label {
   color: var(--_track-color);
 }
 
+.cmap-chip.is-locked .cmap-chip-label {
+  color: var(--text-secondary);
+}
+
+/* ── Readout ── */
 .cmap-readout {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--at-hair);
   flex-direction: column;
   gap: .3rem;
-  min-height: 5.25rem;
-  margin-top: .5rem;
-  padding-top: .85rem;
+  min-height: 5rem;
+  padding: .8rem var(--at-pad) 1rem;
   display: flex;
 }
 
@@ -611,448 +804,12 @@
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .cmap-node,
+  .cmap-chip,
   .cmap-edge,
-  .cmap-spoke,
-  .atlas-begin svg {
-    transition: none;
-  }
-  .cmap-node:hover,
-  .cmap-node.is-active {
-    transform: none;
-  }
-}
-
-.atlas-stage {
-  margin-top: clamp(2rem,4vw,3rem);
-}
-
-.atlas-stage-hint,
-.atlas-brief {
-  min-height: 8.5rem;
-}
-
-.atlas-stage-hint {
-  font-family: var(--font-serif);
-  font-size: var(--text-read);
-  line-height: var(--leading-read);
-  color: var(--text-muted);
-  max-width: var(--measure);
-  margin: 0 0 1.25rem;
-}
-
-.atlas-brief {
-  margin-bottom: 1.25rem;
-}
-
-.atlas-back {
-  border: 1px solid var(--border-strong);
-  border-radius: var(--at-radius);
-  background: var(--surface-soft);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  cursor: pointer;
-  flex: none;
-  align-items: center;
-  gap: .4rem;
-  padding: .4rem .7rem;
-  transition: border-color .18s,color .18s;
-  display: inline-flex;
-}
-
-.atlas-back:hover {
-  border-color: var(--_part-color);
-  color: var(--_part-color);
-}
-
-.atlas-back:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.atlas-back svg {
-  transition: transform .18s;
-}
-
-/* ── Straits ──
-   A crossing is a run of square markers, not a stroke. Two reasons, and the
-   second is the one that matters. A hairline bezier over a stepped coastline
-   is a different drawing laid on the map, so the line had to be made of the
-   same units as the land. And a continuous stroke claims a road: what a strait
-   actually says is the weaker thing, that you can get from this level to that
-   one, which is what a dotted route has always meant on a map.
-
-   The markers carry no stroke of their own. At this size an outline is a third
-   of the mark, and the run stops reading as one line. */
-.cmap-strait-dot {
-  fill: var(--text-muted);
-  stroke: none;
-  transition: fill 0.2s ease;
-}
-
-/* The two ends are the only markers whose position means anything:
-   buildArchipelago puts them on the coastlines rather than at the island
-   centres, so a crossing arrives somewhere rather than merely arriving. */
-.cmap-strait-dot.is-port {
-  fill: var(--text-secondary);
-}
-
-.cmap-strait {
-  opacity: 0.85;
-  transition: opacity 0.2s ease;
-}
-
-.cmap-strait.is-live {
-  opacity: 1;
-}
-
-.cmap-strait.is-live .cmap-strait-dot {
-  fill: var(--accent-strong);
-}
-
-.cmap-strait.is-dim {
-  opacity: 0.2;
-}
-
-.isle {
-  z-index: 2;
-  color: inherit;
-  text-align: center;
-  cursor: pointer;
-  background: 0 0;
-  border: 0;
-  padding: 0;
-  display: block;
-  position: absolute;
-}
-
-.isle:disabled {
-  cursor: default;
-  pointer-events: none;
-}
-
-.isle-body,
-.isle-float {
-  position: absolute;
-  inset: 0;
-}
-
-.isle-coast {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-
-/* ── The island as terrain ──
-   Five steps of grey, and no hue anywhere on the land.
-
-   The four islands used to carry four terrain hues, one per track, which made
-   colour say "which level" — a category. This app spends hue on meaning
-   instead, and there is a better use for it here: with the land neutral, the
-   track colour is free to mean "this is the thing you are pointing at", and a
-   lit territory now reads against grey rather than competing with green.
-
-   The ramp is elevation, so it has to keep its order under both themes, and it
-   does it by always running *away* from the page. On Quantum Clear the land
-   darkens as it rises; on Quantum Deep it lightens. Either way the summit is
-   the highest contrast against the background and the shore is the lowest, so
-   the reading is the same and neither theme gets the washed-out version.
-
-   These are literal values rather than tokens because there is no five-step
-   neutral ramp in the design system to borrow, and inventing one in index.css
-   for a figure that appears on one page would be the larger mistake. They are
-   namespaced --isle-* and nothing outside the coastline reads them. */
-.isle {
-  --isle-shore: #e4e2dd;
-  --isle-low: #c8c5bf;
-  --isle-mid: #a29e97;
-  --isle-high: #74706a;
-  --isle-peak: #4a4742;
-
-  /* The outline every island is drawn with, and the shade dropped over a
-     territory the active topic does not touch. */
-  --isle-ink: #2b2925;
-  --isle-ink-rgb: 43, 41, 37;
-}
-
-:root[data-theme='dark'] .isle {
-  --isle-shore: #2f333a;
-  --isle-low: #414650;
-  --isle-mid: #5a606b;
-  --isle-high: #7d838f;
-  --isle-peak: #a8aeb9;
-
-  /* Near-black in both themes: the coastline is the edge of the sprite, and an
-     outline that lightened with the page would stop separating the island from
-     the water behind it. */
-  --isle-ink: #0b0e14;
-  --isle-ink-rgb: 11, 14, 20;
-}
-
-.isle-band {
-  stroke: none;
-  pointer-events: none;
-}
-
-.isle-band.is-shore {
-  fill: var(--isle-shore);
-}
-
-.isle-band.is-low {
-  fill: var(--isle-low);
-}
-
-.isle-band.is-mid {
-  fill: var(--isle-mid);
-}
-
-.isle-band.is-high {
-  fill: var(--isle-high);
-}
-
-.isle-band.is-peak {
-  fill: var(--isle-peak);
-}
-
-/* Rocks offshore. Drawn at the island's own mid-slope value so they read as
-   the same kind of thing at a distance, and given the same outline so they
-   belong to the same drawing rather than looking like specks on the screen. */
-.isle-islet {
-  fill: var(--isle-mid);
-  stroke: none;
-  pointer-events: none;
-}
-
-.isle-islet-edge {
-  fill: none;
-  stroke: var(--isle-ink);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-  pointer-events: none;
-}
-
-.isle-foam {
-  fill: rgba(var(--accent-rgb), 0.32);
-  stroke: none;
-  pointer-events: none;
-  opacity: .85;
-}
-
-.isle-shore {
-  fill: none;
-  stroke: var(--isle-ink);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-  pointer-events: none;
-  transition: stroke .2s;
-}
-
-.isle:hover .isle-shore,
-.isle.is-active .isle-shore {
-  stroke: var(--_track-color);
-}
-
-.isle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
-  border-radius: var(--at-radius);
-}
-
-.isle-region {
-  cursor: pointer;
-}
-
-.isle-region-fill {
-  fill: rgba(255, 255, 255, 0.02);
-  stroke: none;
-  transition: fill .18s;
-}
-
-.isle-region-edge {
-  fill: none;
-  stroke: color-mix(in srgb, var(--isle-ink) 62%, transparent);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-  pointer-events: none;
-  transition: stroke .18s;
-}
-
-.isle-region.is-alt .isle-region-fill {
-  fill: rgba(0, 0, 0, 0.07);
-}
-
-.isle-region.is-core {
-  cursor: default;
-  pointer-events: none;
-}
-
-.isle-region.is-core .isle-region-fill {
-  fill: none;
-}
-
-.isle-region.is-core .isle-region-edge {
-  stroke: color-mix(in srgb, var(--_track-color) 60%, transparent);
-  stroke-dasharray: 2 2;
-}
-
-.isle-region.is-active .isle-region-fill {
-  fill: rgba(var(--_track-rgb), 0.3);
-}
-
-.isle-region.is-active .isle-region-edge {
-  stroke: var(--_track-color);
-}
-
-.isle-region.is-near .isle-region-fill {
-  fill: rgba(var(--_track-rgb), 0.15);
-}
-
-.isle-region.is-near .isle-region-edge {
-  stroke: color-mix(in srgb, var(--_track-color) 58%, transparent);
-}
-
-.isle-region.is-far .isle-region-fill {
-  fill: rgba(var(--isle-ink-rgb), 0.42);
-}
-
-.isle.is-open {
-  cursor: default;
-  z-index: 0;
-}
-
-.isle-plate {
-  pointer-events: none;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem;
-  display: flex;
-  position: absolute;
-  inset: 0;
-}
-
-/* The label's own ground. A text-shadow halo (as .cmap-core-label and
-   .cmap-node-copy use) reads a topic's name against the page, which is one
-   tone. An island runs from its lightest band to its darkest under the same
-   label, so a halo tuned to either end washes out on the other — this is
-   what made "Level 2" and the topic line unreadable over the peak shade. A
-   card behind the text is the fix that holds at every elevation. */
-.isle-plate-card {
-  background: color-mix(in srgb, var(--bg-card) 88%, transparent);
-  border: 1px solid color-mix(in srgb, var(--isle-ink) 14%, transparent);
-  box-shadow: 0 3px 14px rgba(var(--isle-ink-rgb), .2);
-  border-radius: 10px;
-  flex-direction: column;
-  align-items: center;
-  gap: .2rem;
-  max-width: 90%;
-  padding: .7rem .95rem .8rem;
-  display: flex;
-  transition: border-color .18s, box-shadow .18s, transform .18s;
-}
-
-.isle:hover .isle-plate-card,
-.isle:focus-visible .isle-plate-card {
-  border-color: color-mix(in srgb, var(--_track-color) 45%, transparent);
-  box-shadow: 0 6px 20px rgba(var(--isle-ink-rgb), .28);
-  transform: translateY(-2px);
-}
-
-.isle-icon {
-  border-radius: var(--at-radius);
-  background: rgba(var(--_track-rgb), .16);
-  width: 30px;
-  height: 30px;
-  color: var(--_track-color);
-  justify-content: center;
-  align-items: center;
-  margin-bottom: .35rem;
-  display: inline-flex;
-}
-
-.isle-part {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-}
-
-.isle-name {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  letter-spacing: -.01em;
-  color: var(--text-primary);
-  font-weight: 500;
-  line-height: 1.15;
-}
-
-.isle-topic {
-  font-family: var(--font-serif);
-  font-size: var(--text-2xs);
-  color: var(--text-muted);
-  max-width: 20ch;
-  font-style: italic;
-  line-height: 1.4;
-}
-
-.isle-count {
-  background: rgba(var(--_track-rgb), .14);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--_track-color);
-  border-radius: 999px;
-  margin-top: .4rem;
-  padding: .2rem .5rem;
-}
-
-/* The one thing every first-time visitor needs to know about an island and
-   the figure otherwise only says through cursor and hover state: that it is
-   a control, not a picture. Quiet at rest so it does not compete with the
-   name; it steps up to the track colour with the rest of the card on
-   hover or focus, which is when a reader is already deciding whether to
-   click. */
-.isle-cue {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  margin-top: .5rem;
-  opacity: .75;
-  transition: color .18s, opacity .18s;
-}
-
-.isle:hover .isle-cue,
-.isle:focus-visible .isle-cue {
-  color: var(--_track-color);
-  opacity: 1;
-}
-
-.cmap-topics {
-  z-index: 3;
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-}
-
-.cmap-seat {
-  pointer-events: auto;
-}
-
-.cmap-core {
-  z-index: 1;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .isle-shore,
-  .isle-region,
-  .cmap-strait,
-  .atlas-back svg {
+  .cmap-spine,
+  .cmap-spine-tail,
+  .cmap-foot-fill,
+  .cmap-column {
     transition: none;
   }
 }

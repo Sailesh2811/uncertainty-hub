@@ -1,14 +1,14 @@
 """
 Saved sandbox circuits, synced to the account.
 
-These handlers are `def`, not `async def`, on purpose: supabase-py blocks.
-See the note in progress.py.
+These handlers are `def`, not `async def`, on purpose: the PostgREST client
+blocks. See the note in progress.py.
 """
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from typing import Any, Dict
-from app.db import supabase
+from app.db import user_db
 from app.auth import get_authenticated_user
 from app.services.db_errors import require_rows, run_query
 
@@ -44,7 +44,7 @@ def save_circuit(request: Request, req: SaveCircuitRequest):
     # already implies — so this upserts on the (user_id, name) constraint
     # rather than making the client check-then-write and race itself.
     result = run_query(
-        supabase.table("saved_circuits").upsert(
+        user_db(user).table("saved_circuits").upsert(
             {
                 "user_id": user.id,
                 "name": req.name.strip(),
@@ -63,7 +63,8 @@ def list_circuits(request: Request):
     """Every circuit the authenticated user has saved, newest first."""
     user = get_authenticated_user(request)
     result = run_query(
-        supabase.table("saved_circuits")
+        user_db(user)
+        .table("saved_circuits")
         .select("id, name, circuit, created_at, updated_at")
         .eq("user_id", user.id)
         .order("updated_at", desc=True),
@@ -77,11 +78,14 @@ def delete_circuit(request: Request, circuit_id: str):
     """Delete a circuit owned by the authenticated user."""
     user = get_authenticated_user(request)
 
-    # The user_id filter is not redundant with the auth check above: db.py
-    # builds its client from the service_role key, which bypasses RLS, so
-    # without it any authenticated caller could delete any circuit by id.
+    # The user_id filter is not authorization any more: app/db.py talks to
+    # PostgREST as the caller, so RLS has already limited this to their rows.
+    # It stays because it is how the query finds its index, and because a query
+    # that says what it means is easier to review than one that relies on a
+    # policy two files away.
     result = run_query(
-        supabase.table("saved_circuits")
+        user_db(user)
+        .table("saved_circuits")
         .delete()
         .eq("id", circuit_id)
         .eq("user_id", user.id),
@@ -89,8 +93,9 @@ def delete_circuit(request: Request, circuit_id: str):
     )
 
     # Postgres reports zero affected rows for both "no such circuit" and
-    # "someone else's circuit". Collapsing them into one 404 is deliberate — a
-    # distinct 403 would confirm the id exists to a caller probing for it.
+    # "someone else's circuit" — under RLS the latter is simply not visible.
+    # Collapsing them into one 404 is deliberate: a distinct 403 would confirm
+    # the id exists to a caller probing for it.
     if not result.data:
         raise HTTPException(status_code=404, detail="Circuit not found")
 
