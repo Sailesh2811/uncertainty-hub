@@ -1,263 +1,183 @@
-# Research Notebook — Limitations & Improvement Plan
+# Notebook Improvement Plan
 
-Status: phases 0–5 shipped 2026-08-26; phase 6 outstanding
-Scope: `frontend/src/lib/notebook/`, `frontend/src/components/notebook/`,
-`frontend/src/pages/Notebook.jsx`, `frontend/src/pages/NotebookNote.jsx`,
-`supabase/migrations/001_notebook_notes.sql`.
+Status: current plan for the live app, updated for the current notebook state.
 
-The notebook shipped as a local-first MVP and the MVP choices are visible. This
-document records what those choices cost, what is already built (more than the
-backlog assumed), and the order to fix things in.
+This document captures the current strengths, the user-facing weaknesses, and the next improvement sequence for the notebook product in Quantum Codebook.
 
 ---
 
-## 0. Corrections to the original limitation list
+## 1. What is already working well
 
-Two items were assessed before reading the code and are wrong in a way that
-changes priority.
+The notebook is already a serious product and not a placeholder. The current implementation has strong foundations:
 
-**"Code execution lacks auth feedback" is understated — it is a live bug.**
-`/api/execute` authenticates unconditionally:
+- fast local-first note creation and editing
+- search, tags, folders, pins, and recent-note tracking
+- note-to-note linking via wiki links and backlinks
+- code blocks that run against the same backend as the Compiler
+- import/export of notebook data and report-style markdown export
+- sync status handling with local persistence and remote reconciliation
+- image upload and fallback embedding for signed-out and low-storage scenarios
+- report mode, sharing flow, and a printable notebook layout
 
-```py
-# backend/app/routes/execute.py:105
-user = get_authenticated_user(request)
-```
-
-The Compiler passes a token; the notebook does not:
-
-```js
-// frontend/src/pages/Compiler.jsx:638  — correct
-const res = await axios.post('/api/execute', { code }, { headers: await authHeaders() })
-
-// frontend/src/components/notebook/CodeBlock.jsx:48  — no headers
-const res = await axios.post('/api/execute', { code: block.code })
-```
-
-So a Run inside a note returns 401 for **every** user, signed in or not, and
-`CodeBlock`'s error mapping renders it as `Server error (401)`. The same omission
-exists at `frontend/src/components/projects/GuidedCodeTrack.jsx:78`, so project
-labs are broken the same way. This is P0 and it is a two-line fix plus a
-signed-out branch.
-
-**"Lab Report Mode" is mostly built.** Already present:
-
-| Piece | Where |
-| --- | --- |
-| `lab-report` seed template | `lib/notebook/templates.js:163` |
-| Note → Markdown serializer | `pages/NotebookNote.jsx:43` (`noteToMarkdown`) |
-| Copy-as-Markdown / download `.md` | `NotebookNote.jsx:474,488` |
-| Print-ready DOM + `window.print()` → PDF | `NotebookNote.jsx:105-160,394` |
-
-What is actually missing is the **share link** and a report *view* that enforces
-the objective/method/result/interpretation structure rather than merely seeding
-it. Scope item 1 down accordingly.
+The core product is there. The main work now is improving clarity, trust, and integration with the rest of the learning app.
 
 ---
 
-## 1. Limitations, grounded in the code
+## 2. Current UX gaps
 
-### 1.1 Sync is last-writer-wins, and deletes do not propagate
+### 2.1 Notebook list feels busy and cognitively heavy
+The landing page does too much at once: search, filters, attachments, folder tags, import/export, sync notices, pinned notes, and template actions. For a new user it feels like a tool panel rather than a writing surface.
 
-`notebookStore.js` is explicit about this in its header comment, and
-`syncWithRemote()` implements exactly it:
+### 2.2 The note editor is powerful but visually crowded
+The editor has a lot of good features, but too many controls are visible at once. It is stronger for experienced users than for first-time learners.
 
-```js
-// notebookStore.js — pull side
-if (!local || (remoteNote.updatedAt || 0) > (local.updatedAt || 0)) {
-  merged[id] = remoteNote
-}
-```
+### 2.3 Sync status is technically good but not user-friendly
+The app understands sync, conflict, and tombstones, but many users only need a simple answer: “Is my note saved?” and “Did it reach the cloud?”
 
-Consequences:
+### 2.4 The notebook is still separate from learning flow
+Even with attachments, it still feels like a side tool rather than a learning companion. The notebook should feel tied to the lesson, project, or research workspace the user is working in.
 
-- **Silent overwrite.** Edit a note offline on device A, edit it on device B,
-  reconnect — the older edit vanishes with no record that it existed.
-- **Deletes resurrect.** `deleteNote()` removes the row remotely, but device B
-  still holds a local copy with a live `updatedAt`. Its next `syncWithRemote()`
-  finds no remote row and classifies the note as "local note the remote does not
-  have yet" → it re-uploads it. The delete is not just un-propagated, it is
-  *undone*.
-- **Full-note upsert.** Every push writes the whole `content` jsonb. Fine at
-  MVP sizes, wasteful once notes carry images.
-
-The table has no tombstone column:
-
-```sql
--- supabase/migrations/001_notebook_notes.sql
-create table if not exists public.notebook_notes (
-  id text primary key,
-  user_id uuid not null references auth.users(id) on delete cascade,
-  ... -- no deleted_at
-);
-```
-
-### 1.2 localStorage is the source of truth, with a hard ceiling
-
-`STORE_KEY = 'qcb.notebook.notes'` holds *every* note as one JSON string.
-`getStorageInfo()` measures it against a hardcoded 5 MB budget. Images are
-base64 data URIs inside that same string, capped per-image at 1.5 MB
-(`NoteDocument.jsx:36`).
-
-So three or four screenshots can consume the entire notebook's budget for all
-notes combined. `writeStore()` returns `false` on quota failure and
-`updateNote()` correctly propagates that as a save error — the failure is
-handled honestly, but the ceiling itself is low and shared.
-
-Base64 also inflates: a 1.1 MB PNG becomes ~1.5 MB of UTF-16 in localStorage and
-~1.5 MB of jsonb per sync push.
-
-### 1.3 Circuit blocks are read-only snapshots
-
-`CircuitBlock.jsx` renders `format: 'qcircuit.json@1'` data through
-`NotebookCircuitView`. Any change means leaving for the Composer and
-re-importing. The snapshot semantics are defensible — a lab record *should*
-freeze what was run — but there is no lightweight "tweak and re-run" path, and
-no indication of whether a snapshot has drifted from the circuit it came from.
-
-### 1.4 No version history
-
-`updateNote()` shallow-merges and overwrites. `restoreNote()` exists but only
-serves the delete-toast undo. A bad paste, a botched find-replace, or a sync
-overwrite is unrecoverable. `exportAllNotes()` is the only safety net and it is
-manual.
-
-### 1.5 No learning intelligence
-
-There is no AI surface anywhere in the notebook — and, importantly, **no AI
-backend in the project at all**. `backend/app/routes/` contains `activity`,
-`execute`, `lessons`, `progress`, `saved_code`, `simulate`. No provider SDK is
-in `requirements.txt`. Every "Explain this" idea therefore requires new backend
-surface, a key, rate limiting and cost control — it is the largest item on the
-list by a wide margin, not a UI addition.
-
-### 1.6 Organization plateaus
-
-Folders, tags, pins, wiki-links/backlinks (`noteUtils.js`) and full-text search
-(`searchNotes`, with a `WeakMap` haystack cache) are all in place and work well.
-What is missing is *connection to the rest of the app*: a note cannot be
-attached to a lesson or a project, and nothing in `Lesson.jsx` links to the
-notebook (`grep notebook frontend/src/pages/Lesson.jsx` → no hits). The notebook
-is a good product sitting beside Quantum Codebook rather than inside it.
+### 2.5 There are no clear guided workflows
+Users do not yet have obvious default patterns like:
+- take notes while learning
+- capture a lab result
+- save a code experiment
+- turn it into a report
+- share a result with a project or class
 
 ---
 
-## 2. Plan
+## 3. Improvement priorities
 
-Ordered by (user-visible value) ÷ (effort), with correctness first.
+### Priority 0: UX clarity
 
-### Phase 0 — Fix what is broken ✅ DONE (2026-08-26)
+1. Add a stronger empty state on the notebook list
+   - “Create your first research note”
+   - three starter templates for note, lab log, and code scratchpad
+   - quick examples or micro-guides
 
-Confirmed the diagnosis, then fixed the class rather than the two instances.
+2. Simplify the notebook list view
+   - search + create note remain visible
+   - advanced filters collapse into a secondary panel
+   - reduce visual noise on first load
 
-**`lib/executeCode.js` is now the only way to reach `/api/execute`.** The header
-is not a parameter — anything that runs code goes through `executeCode()` and
-the token comes with it, so there is no second call site left to forget. The
-Compiler was migrated onto it too (its own error mapping is what the helper's
-was modelled on), which is what removes the drift that caused this.
+3. Make sync language readable
+   - “Saved locally”
+   - “Saved to cloud”
+   - “Waiting to sync”
+   - “Sync failed. Your changes are still on this device.”
 
-Signed-out handling, per surface:
+4. Make note actions contextual
+   - prose editing shows writing tools
+   - code blocks show run / export / import actions
+   - report/share actions only appear when relevant
 
-- **CodeBlock** replaces Run with "Sign in to run" rather than disabling it, and
-  `run()` *also* guards internally — Monaco's Ctrl+Enter binding is a second,
-  invisible entry point that swapping the toolbar button does not disable.
-  Nothing is written to `lastResult`, because that is persisted with the note: a
-  "you're signed out" message stored there renders in the red output panel as a
-  fake execution failure, and survives signing in and reloading.
-- **GuidedCodeTrack** reports it as a step message and skips `step.validate`
-  entirely — validating against empty stdout would fail the learner's step for a
-  reason unrelated to their code.
+### Priority 1: Learning integration
 
-17 new tests (`executeCode.test.js` ×12, `CodeBlock.test.jsx` ×5). Suite green
-at 490.
+1. Make notebook attachments more visible in the lesson and project flow
+   - attach a note to a lesson or project directly
+   - show linked notebook entries inside the workspace
+   - offer “New note for this lesson” from context
 
-Two things surfaced along the way, both fixed:
+2. Add note templates tied to learning activity
+   - concept summary
+   - question log
+   - lab observations
+   - algorithm notes
+   - final report
 
-- **`vite.config.js` needed `esbuild: { jsx: 'automatic' }`.** Vitest runs its
-  own nested Vite that `plugin-react` never reaches, so JSX in any component
-  under test fell through to esbuild's *classic* runtime and threw "React is not
-  defined". No `.jsx` component had ever been tested here, so nothing had
-  exposed it. A no-op for the production build.
-- **A latent `react-hooks/set-state-in-effect` error in `GuidedCodeTrack`.**
-  Removing the `try/catch` made the component analyzable to the React Compiler
-  lint, which then flagged a pre-existing effect that reset run state on step
-  change — it forced a second render pass, so each new step painted once
-  carrying the *previous* step's output before clearing. Converted to React's
-  documented render-time reset. `npx eslint src` is now clean tree-wide.
+3. Improve the “report” workflow
+   - the notebook should feel like a natural way to turn observations into a polished summary
+   - make the export and share path more obvious
 
-Not fixed, and not ours: `backend/tests/test_simulate_limits.py::test_a_burst_is_eventually_refused`
-fails identically at clean HEAD (verified by stashing). Backend otherwise
-98 passed, 4 skipped.
+### Priority 2: Reliability and trust
 
-<details>
-<summary>Original plan for this phase</summary>
+1. Add a better conflict-resolution view
+   - show a clear “remote version changed” state
+   - offer keep mine / use remote / compare side by side
 
-**0.1 Send the token from the notebook.**
+2. Add better version browsing
+   - not only restore on delete, but a UI for historical versions
+   - make note recovery feel safe and intentional
 
-```js
-// CodeBlock.jsx
-import { authHeaders } from '../../lib/auth.js'
-const res = await axios.post('/api/execute', { code: block.code }, { headers: await authHeaders() })
-```
+3. Improve note recovery and safety signals
+   - backup/export banners on long notes
+   - storage warnings earlier, before a save fails
+   - better guidance when images or large embeds are approaching limits
 
-Apply the identical fix to `GuidedCodeTrack.jsx:78`.
+### Priority 3: Product depth
 
-**0.2 Give signed-out users a real state, not an error.** Read the user from
-`lib/auth.js`; when absent, render the Run button disabled with a "Sign in to
-run code" affordance and a link to sign-in, matching how the Compiler gates
-itself. Never let that path reach `lastResult.error`.
+1. Add AI-assisted note support, but only where it helps
+   - summarize a note
+   - turn rough observations into a structured lab report
+   - suggest questions to answer next
+   - generate a concept summary from an existing note
 
-**0.3 Map 401 explicitly** in the catch, so an expired token in a long-lived tab
-reads "Your session expired — sign in again" rather than `Server error (401)`.
+2. Improve research workflows
+   - placeholders for structured experiment records
+   - reusable experiment templates
+   - faster path from a result to a shareable narrative
 
-**0.4 Test.** `CodeBlock` needs a jsdom suite asserting: header present when
-signed in, no request fired when signed out, 401 → session-expired copy.
-
-*Exit criterion: running a Qiskit cell in a note produces counts.*
-
-</details>
+3. Add richer organization tools
+   - better folder and tag management
+   - pinned context groups
+   - saved views for project-specific notes
 
 ---
 
-### Phase 1 — Trustworthy sync ✅ DONE (2026-08-26)
+## 4. Recommended execution order
 
-Shipped in `notebookStore.js`, `007_notebook_tombstones.sql`, `SyncStatus.jsx`,
-`useSyncStatus.js`, and the two notebook pages. 20 new tests in
-`notebookStore.test.js`; suite green at 413.
+### Sprint 1: UX foundation ✅ DONE (2026-09-10)
+- notebook empty state ✅
+- clearer sync labels ✅
+- simplified list layout ✅
+- contextual note actions ✅
 
-**Run `007` in the Supabase SQL editor before deploying the frontend.** The new
-client writes `deleted_at` on every upsert, so against a table without the
-column *all* note syncing fails, not just deletes (notes stay safe locally).
+### Sprint 2: learning integration
+- lesson/project note attachments
+- note templates for study and lab work
+- easier report generation and share flow
 
-Two things changed from the plan as written, both because the tests found them:
+### Sprint 3: reliability and recovery
+- version browser
+- clearer conflict UI
+- storage warning flow
+- export recovery workflow improvements
 
-- **`syncWithRemote` now drains the debounce queue** on entry instead of racing
-  it. A queued push could land *after* the pull had already decided what to do
-  with that note, re-pushing a body the merge had just superseded. It also left
-  the indicator reading "Pending" right after a sync that had sent everything.
-  The queue is restored if the fetch throws.
-- **`error` outranks `pending`** in the status priority. After a failed call the
-  queue is non-empty *because* of the failure, so "Pending" described the
-  symptom and hid the cause — and read identically to a sync that was just slow.
+### Later: AI and advanced workflows
+- summarization
+- structured report generation
+- smart note suggestions
+- richer research workflow tooling
 
-Also handled, and not in the original plan:
+---
 
-- `restoreNote` bumps `updatedAt` past the tombstone it is undoing. Restoring
-  with the original timestamp left the note older than its own deletion, so the
-  next sync re-deleted it on the device that had just undone the delete.
-- `importNotes({ mode: 'replace' })` tombstones the notes it drops. Without
-  that, the next sync adopted them straight back and "replace" quietly behaved
-  like "merge".
-- `exportAllNotes` strips `syncedAt`, and `importNotes` clears it. A watermark
-  carried into another browser claims a confirmation that browser never got, so
-  the note would look clean and never upload.
-- `fetchNoteRemote` filters `deleted_at is null`, so following a stale link
-  can't pull a deleted note back into the store.
+## 5. Definition of done
 
-<details>
-<summary>Original plan for this phase</summary>
+The notebook is “good” when a user can:
 
-**1.1 Tombstones.** New `supabase/migrations/007_notebook_tombstones.sql`
+- create a note in under three clicks
+- understand whether it is saved and synced without reading a debug state
+- find a useful template without guidance
+- attach the note to the learning context they are in
+- turn rough work into a clean report or shareable summary
+
+---
+
+## 6. Current recommendation
+
+The notebook is already strong technically. The next gains will come from user clarity and workflow integration, not from more raw features.
+
+The best next investment is:
+
+1. simplify the list and editor experience
+2. explain sync and save status in plain language
+3. connect notes to lessons and projects
+4. make report generation more obvious
+5. then consider AI assistance as a second layer
+
+That order maximizes value without overbuilding the product before the core user flow feels natural.
+
 (additive; follows the two-phase convention in `CLAUDE.md`):
 
 ```sql
@@ -648,6 +568,70 @@ Given §0, this is finishing work, not new construction.
 
 ---
 
+### Sprint 1 — UX foundation ✅ DONE (2026-09-10)
+
+Shipped in `lib/notebook/filters.js`, `components/notebook/NotebookEmpty.jsx`,
+`components/notebook/FilterPanel.jsx`, `SyncStatus.jsx`, `templates.js`, both
+notebook pages and the notebook block in `index.css`. 20 new tests
+(`filters.test.js`, `templates.test.js`); suite green at 1655.
+
+No schema change and no new data: this sprint moves what was already there.
+
+**The empty state now teaches, and it is the only screen that has to.**
+`NotebookEmpty` offers three starters directly — blank, experiment log, code
+scratchpad — instead of one button opening a modal of five. The three are named
+by id in `STARTER_TEMPLATE_IDS` beside the templates themselves, so the first
+screen of the product cannot end up rendering a card for a template that was
+renamed; `templates.test.js` pins that link. **`scratchpad` is new**: the roster
+had nothing code-first, which is what the plan asked the empty state to offer.
+Three one-line hints sit under the cards showing what to *type* (`$…$`,
+`[[link]]`, Ctrl+Enter), because those three are the whole difference between
+this and a text file, and none of them is discoverable by looking.
+
+**Filters are collapsed, not hidden, and the difference is enforced.** Folder,
+attachment, tag and pinned were four pieces of state behind three permanently
+visible chip rows; they are now one `filters` object behind one disclosure.
+Collapsing controls is only safe if a filter that is *on* stays visible, so
+`activeFilterCount` puts a number on the button and `describeFilters` renders one
+removable chip per active filter outside the panel. Those two read the same
+object and `filters.test.js` asserts they agree — a chip count that disagreed
+with the badge would leave someone looking at a shortened list with no visible
+reason for it, which reads as lost notes. Each chip carries the patch that
+clears it rather than a key the page maps back to a field. The Filters button is
+withheld below two notes, and the search box and stat line are withheld at zero:
+a filter panel over an empty notebook is a control that cannot do anything.
+
+**Four gradient stat cards became one line of text.** A notebook's own size is
+not what anyone opened the page to read, and those cards were the loudest thing
+above the notes. The power-tools strip now shows only up to three notes, which
+is roughly how long it is still telling the reader something.
+
+**Sync labels answer the user's question, not the queue's.** Every label says
+where the work *is* and every tooltip says what happens next: "Saved to cloud",
+"Waiting to sync · 3", "Saved on this device", "Two versions kept", "Sync
+failed" (tooltip: your changes are still on this device, and syncing will be
+retried). The states themselves are unchanged — this is `PRESENTATION` only. The
+note page's local hint drops back to plain "Saved", since the pill beside it now
+names the scope and two labels claiming it was redundant.
+
+**Note actions are grouped and gated.** The eleven-row menu is now This note /
+Take it with you / Share / History / Delete, and the export and share groups do
+not render for a note with no words, no code and no circuit — offering to
+publish a blank page is the clearest case of an action that is not yet relevant.
+Revoke survives an emptied note, because the published copy is still out there.
+In report mode Export PDF and Share move onto the topbar, where the decision is
+being made, and the outline toggle leaves it: the outline jumps to a heading in
+the editor, which report mode unmounts.
+
+**Not done here, and deliberately:** the plan's Priority 1 wanted lessons to
+offer "New note for this lesson". That panel existed and was removed on purpose
+(see the header of `lib/notebook/attachments.js`); the read path stays. Priority
+2's compare-side-by-side conflict view is also untouched — conflict copies plus
+the dashboard banner are the shipped answer, and a diff view is a bigger piece
+of work than this sprint.
+
+---
+
 ### Phase 6 — "Explain this" (P3, largest, gated)
 
 Deliberately last: there is no AI backend today, so this is a new dependency,
@@ -687,6 +671,7 @@ Phase 2  ████                    assets → Storage    P1  ~2d     lifts
 Phase 3  ████                    version history     P2  ~2d     makes it safe           ✅ DONE
 Phase 4  █████                   lesson/project link P2  ~2.5d   makes it native         ✅ DONE
 Phase 5  ███                     report mode         P2  ~1.5d   mostly finishing        ✅ DONE
+Sprint 1 ███                     list/editor clarity P2  ~1.5d   makes it legible        ✅ DONE
 Phase 6  ██████████              AI assist           P3  ~5d+    new dependency          ← NEXT
 ```
 
@@ -727,6 +712,10 @@ Per `CLAUDE.md`, both suites are expected green before any commit.
   Covered by `attachments.test.js` (17 tests) at render time instead, plus 3
   round-trip tests in `notebookStore.test.js` (a field that serialized one way
   but not the other would silently detach every note on first sync).
+- ~~`filters.test.js`~~ ✅ 13 tests + ~~`templates.test.js`~~ ✅ 7 tests: the
+  badge count and the removable chips agreeing about what is on, every chip's
+  patch returning the list to rest, the missing-target fallback, and the empty
+  state's three starter ids resolving to real templates.
 - ~~`report.test.js`~~ ✅ 19 tests + ~~`sharing.test.js`~~ ✅ 14 tests: heading
   synonyms, the nothing-is-dropped guarantee, hint ordering, and the
   publish/revoke throw-vs-swallow split.

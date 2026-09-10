@@ -41,6 +41,26 @@ export const TEMPLATES = [
     }),
   },
   {
+    id: 'scratchpad',
+    label: 'Code scratchpad',
+    description: 'A runnable Qiskit block with room for what you tried and what happened.',
+    build: () => ({
+      title: 'Code scratchpad',
+      folder: 'Lab Work',
+      tags: ['code'],
+      content: [
+        textBlock(`# Scratchpad
+
+What are you trying out?`),
+        codeBlock({ framework: 'qiskit', code: BELL_QISKIT }),
+        textBlock(`## What happened
+
+- Output:
+- Next thing to try:`),
+      ],
+    }),
+  },
+  {
     id: 'study',
     label: 'Study notes',
     description: 'Concept summary, formulas, examples, mistakes, and review questions.',
@@ -193,6 +213,11 @@ Did the results match the prediction? Why or why not?`),
     }),
   },
 ]
+
+// The three starters the empty notebook offers, in the order it offers them:
+// something blank, something for a lab run, something for a code experiment.
+// Named here rather than in the page so the page cannot drift from the roster.
+export const STARTER_TEMPLATE_IDS = ['blank', 'experiment', 'scratchpad']
 
 export function getTemplate(id) {
   return TEMPLATES.find((t) => t.id === id) || TEMPLATES[0]

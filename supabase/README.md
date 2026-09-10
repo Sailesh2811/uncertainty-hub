@@ -10,6 +10,7 @@ Everything now lives here, and `tests/run.sh` proves it applies to an empty
 database and behaves as documented.
 
 ```
+migrate.mjs                applies all of the below, and records what it applied.
 reset/empty-storage.mjs    empties the notebook-assets bucket. Run this first.
 reset/000_hard_reset.sql   drops all app data. Keeps accounts. Then this.
 reset/001_delete_all_...   deletes every account. Opt-in; usually skipped.
@@ -20,55 +21,110 @@ legacy/                    the old migration series, kept as history. Do not run
 
 ## Applying it
 
-**Step 0 — empty the storage bucket.** This one is not SQL:
-
 ```bash
-node supabase/reset/empty-storage.mjs          # --dry-run to look first
+npm run db:status                 # what is applied, what is pending
+npm run db:migrate                # apply everything pending, in order
+npm run db:migrate -- --dry-run   # say what it would apply, touch nothing
 ```
 
-Supabase guards its storage tables with a `storage.protect_delete()` trigger, so
-`delete from storage.objects` is refused outright (`ERROR: 42501: Direct
-deletion from storage tables is not allowed`). The guard is right — a row there
-is the database's record of a file that also exists in object storage, and
-deleting only the row orphans the file with nothing left pointing at it. The
-script uses the Storage API, which removes both halves. By hand instead:
-Dashboard → Storage → `notebook-assets` → delete the bucket.
+`supabase/migrate.mjs` does the applying and keeps a ledger of it in
+`qcb_meta.schema_migrations` -- one row per file, with its sha256 and when it
+ran. So `db:migrate` applies what is missing and nothing else, running it twice
+is a no-op rather than an error, and adding an `0007` later is one command
+rather than a question about which files are already in.
 
-**Then** open the SQL editor (Dashboard → SQL Editor → New query) and run each
-file top to bottom, in this order:
+Three things follow from the ledger, and each of them is the point:
 
-1. `reset/000_hard_reset.sql` — **destructive.** Drops the `public` schema and
-   the bucket's storage policies, so every row of application data goes. It
-   deliberately does **not** touch `auth.users`: accounts survive, everyone can
-   still log in, and they simply start from zero progress. Read its header
-   before running it, and skip it on a project that never had the old schema.
-2. `migrations/0001_foundation.sql`
-3. `migrations/0002_identity.sql`
-4. `migrations/0003_learning.sql`
-5. `migrations/0004_workbench.sql`
-6. `migrations/0005_notebook.sql`
-7. `migrations/0006_engagement.sql`
+* **It is safe in a deploy step.** The files are deliberately not idempotent
+  (plain `create table`), so before the ledger the only way to re-run the series
+  was to know, by hand, where it had got to.
+* **An edited migration is a hard error.** If a file's checksum no longer
+  matches what was applied, the file in git has stopped describing the database
+  it built, and a fresh environment would not come out like production. The fix
+  is a new numbered file; `db:status` names the offender and prints the one
+  statement that re-checksums it if the edit really was cosmetic.
+* **The ledger lives outside `public`.** `000_hard_reset.sql` drops that whole
+  schema, so a ledger inside it would be destroyed by the very operation whose
+  result it has to record. `qcb_meta` survives, and `reset` clears it
+  deliberately.
 
-Step 0 is genuinely optional if you do not mind keeping the old images: 0005
-upserts the bucket's settings either way. The files simply survive under their
-existing public URLs, attached to notes that no longer exist.
+### Credentials
 
-**Deleting accounts is separate and opt-in.** `reset/001_delete_all_accounts.sql`
-does that, and only that. It is split out because it is the one part of a reset
-that takes something a user cannot earn back: progress can be redone, an account
-cannot be un-deleted, and an OAuth signup may not even remember which provider it
-used. If you skip it, `0002_identity.sql` backfills a profile for every surviving
-account, so nobody is left holding an account with no profile row.
+Two ways in. The default needs no psql, no Docker and no database password:
 
-They must run in that order: 0001 defines the helper functions every later file
-constrains its columns with, and 0006's view reads tables from 0002 through
-0005. Each file is one transaction, so a failure leaves that file unapplied
-rather than half applied.
+`SUPABASE_URL` names the project and is already in `backend/.env`, which the
+runner reads. The token is yours and belongs in your shell, not in that file:
 
-Nothing here is idempotent by design — these use plain `create table`, not
+```bash
+export SUPABASE_ACCESS_TOKEN=sbp_...            # PowerShell: $env:SUPABASE_ACCESS_TOKEN="sbp_..."
+npm run db:status
+```
+
+It is a **personal access token** from
+[supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens),
+and it is none of the three project keys. Those authenticate a *caller* against
+one project's data; this one authenticates *you* against the control plane, so it
+can run DDL and reach every project you own. That is exactly why it should not
+live in `backend/.env` -- that file is the API's runtime config and gets copied
+to wherever the API runs, which has no business holding a key that can drop a
+schema.
+
+The other way is psql, which is what the test harness uses and what CI would use
+against a throwaway database:
+
+```bash
+node supabase/migrate.mjs up --db-url "postgresql://postgres:...@host:5432/postgres"
+```
+
+### Starting over
+
+`reset` is the destructive path: it drops `public`, clears the ledger, and
+replays `0001`-`0006` onto the empty schema.
+
+```bash
+npm run db:empty-storage          # step 0, and not optional -- see below
+npm run db:reset                  # refuses, and explains what it would destroy
+npm run db:reset -- --yes         # means it
+```
+
+It leaves **accounts alone**: `auth.users` is untouched, everyone can still log
+in, and they simply start from zero progress. `0002_identity.sql` backfills a
+profile for every surviving account, so nobody is left holding an account with
+no profile row -- the signup trigger fires only on INSERT, and without the
+backfill those users' dashboards would be silently empty. Deleting accounts is
+separate and opt-in (`reset/001_delete_all_accounts.sql`, run by hand), because
+progress can be redone and an account cannot be un-deleted.
+
+**Storage is step 0 and it is not SQL.** Supabase guards its storage tables with
+a `storage.protect_delete()` trigger, so `delete from storage.objects` is refused
+outright (`ERROR: 42501: Direct deletion from storage tables is not allowed`).
+The guard is right -- a row there is the database's record of a file that also
+exists in object storage, and deleting only the row orphans the file with nothing
+left pointing at it. `empty-storage.mjs` goes through the Storage API, which
+removes both halves. Skipping it is survivable if you do not mind the orphans:
+0005 upserts the bucket either way, and the old images simply survive under their
+existing public URLs attached to notes that no longer exist.
+
+### Doing it by hand
+
+Still possible, and still the fallback if you have no access token: open the SQL
+editor (Dashboard -> SQL Editor -> New query) and run `reset/000_hard_reset.sql`
+followed by `migrations/0001` through `0006`, in that order. They must run in
+order -- 0001 defines the helper functions every later file constrains its
+columns with, and 0006's view reads tables from 0002 through 0005. Each file is
+one transaction, so a failure leaves that file unapplied rather than half
+applied. Nothing here is idempotent by design: plain `create table`, not
 `create table if not exists`, so running one twice fails loudly instead of
-silently agreeing with a table it did not create. That is the property the old
-series lacked.
+silently agreeing with a table it did not create.
+
+If you do apply files by hand, tell the ledger, or the next `db:migrate` will
+try them again:
+
+```sql
+insert into qcb_meta.schema_migrations (filename, checksum) values (...);
+```
+
+`db:status` prints the checksum it expects for each file.
 
 ### After applying
 
@@ -122,10 +178,15 @@ reach for `service_db()` for anything else, write a policy instead.
 supabase/tests/run.sh
 ```
 
-Needs a local PostgreSQL 15+ on `PATH` and nothing else. It builds a throwaway
-cluster in a temp directory, stubs the parts of `auth` and `storage` that
-Supabase provides, applies the reset and every migration, and runs
-`01_schema_assertions.sql` against the result. It never touches a cluster you
+Needs a local PostgreSQL 15+ on `PATH`, and node. It builds a throwaway cluster
+in a temp directory, stubs the parts of `auth` and `storage` that Supabase
+provides, applies the reset and every migration, and runs
+`01_schema_assertions.sql` against the result.
+
+It applies them **through `migrate.mjs`**, over psql, rather than with a loop of
+its own -- so the runner this harness proves is the runner that touches
+production, ledger and all. It then runs `up` a second time and asserts it is a
+no-op, which is the one property a hand-applied series could never have. It never touches a cluster you
 already run and never touches the Supabase project.
 
 Run it before applying anything to the live project. The reset is not undoable,

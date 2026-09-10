@@ -220,6 +220,18 @@ export default function NotebookNote() {
   const deferredNote = useDeferredValue(note)
   const wordTotal = useMemo(() => countWords(deferredNote), [deferredNote])
   const outline = useMemo(() => extractOutline(deferredNote), [deferredNote])
+  // Whether there is anything here worth exporting or publishing. A note is
+  // created empty and the reader's first act is to type into it, so offering
+  // "Export PDF" and "Share as a report" on that blank page is offering to
+  // hand someone a blank page. Any word, any code, any circuit is enough.
+  const hasSubstance = useMemo(
+    () =>
+      wordTotal > 0 ||
+      (deferredNote?.content || []).some(
+        (b) => (b.type === 'code' && b.code?.trim()) || (b.type === 'circuit' && b.data),
+      ),
+    [deferredNote, wordTotal],
+  )
 
   // Backlinks depend on the *other* notes and on this note's identity — never on
   // its body. Scanning every note's markdown on each keystroke (the old `[note]`
@@ -710,9 +722,10 @@ export default function NotebookNote() {
   const saveLabel = {
     idle: 'Editing…',
     saving: 'Saving…',
-    // "Saved" beside a "Synced" pill invites reading them as the same claim.
-    // Naming the scope keeps the pair meaningful.
-    saved: 'Saved locally',
+    // This half is the write to this browser; the pill beside it names where
+    // the work has reached ("Saved to cloud", "Waiting to sync", "Saved on this
+    // device"). Repeating the scope here would say the same thing twice.
+    saved: 'Saved',
     error: 'Save failed',
   }[saveState]
 
@@ -739,7 +752,30 @@ export default function NotebookNote() {
           >
             {reportMode ? <PenLine size={17} /> : <FlaskConical size={17} />}
           </button>
-          {outline.length > 0 && (
+          {/* Report mode is where someone is deciding whether this is
+              finished, so the two things they do next belong on screen rather
+              than three clicks into a menu. They stay in the menu too, for the
+              editing view. */}
+          {reportMode && hasSubstance && (
+            <>
+              <button className="nb-topbar-action" onClick={exportPdf}>
+                <Printer size={15} /> Export PDF
+              </button>
+              {signedIn && (
+                <button
+                  className="nb-topbar-action"
+                  onClick={share ? handleCopyShareLink : handleShare}
+                  disabled={sharing}
+                >
+                  <Share2 size={15} /> {share ? 'Copy link' : 'Share'}
+                </button>
+              )}
+            </>
+          )}
+          {/* The outline jumps to a heading in the editor, and report mode
+              unmounts it. A control that can only fail is worse than one that
+              is not there. */}
+          {outline.length > 0 && !reportMode && (
             <button className={`nb-icon-btn nb-outline-toggle${showOutline ? ' is-open' : ''}`} onClick={() => setShowOutline((o) => !o)} title="Toggle outline" aria-label="Toggle outline">
               <ListTree size={17} />
             </button>
@@ -760,29 +796,44 @@ export default function NotebookNote() {
               <MoreHorizontal size={18} />
             </button>
             {menuOpen && (
+              /* Grouped and gated rather than one flat list of eleven rows.
+                 The groups say what kind of action each row is; the gating is
+                 what stops the menu offering to export, print or publish a note
+                 that has nothing in it yet. */
               <div className="nb-more-pop">
+                <span className="nb-more-label">This note</span>
                 <button onClick={() => { togglePin(); setMenuOpen(false) }}>
                   <Star size={15} /> {note.pinned ? 'Unpin note' : 'Pin note'}
                 </button>
                 <button onClick={() => { handleDuplicate() }}>
                   <Copy size={15} /> Duplicate
                 </button>
-                <button onClick={() => { copyMarkdown() }}>
-                  {copiedMarkdown ? <ClipboardCheck size={15} /> : <Copy size={15} />}
-                  {copiedMarkdown ? 'Copied' : 'Copy as Markdown'}
-                </button>
-                <button onClick={() => { exportMarkdown(); setMenuOpen(false) }}>
-                  <Download size={15} /> Export .md
-                </button>
-                <button onClick={() => { exportPdf(); setMenuOpen(false) }}>
-                  <Printer size={15} /> Export PDF
-                </button>
-                {/* Sharing publishes a snapshot to a public URL, so it needs an
-                    account to own and revoke it. Hidden when signed out for the
-                    same reason as version history. */}
-                {signedIn && (
+
+                {hasSubstance && (
                   <>
                     <div className="nb-more-sep" />
+                    <span className="nb-more-label">Take it with you</span>
+                    <button onClick={() => { copyMarkdown() }}>
+                      {copiedMarkdown ? <ClipboardCheck size={15} /> : <Copy size={15} />}
+                      {copiedMarkdown ? 'Copied' : 'Copy as Markdown'}
+                    </button>
+                    <button onClick={() => { exportMarkdown(); setMenuOpen(false) }}>
+                      <Download size={15} /> Export .md
+                    </button>
+                    <button onClick={() => { exportPdf(); setMenuOpen(false) }}>
+                      <Printer size={15} /> Export PDF
+                    </button>
+                  </>
+                )}
+
+                {/* Sharing publishes a snapshot to a public URL, so it needs an
+                    account to own and revoke it. Hidden when signed out for the
+                    same reason as version history. Revoking stays available on
+                    an emptied note: the published copy is still out there. */}
+                {signedIn && (hasSubstance || share) && (
+                  <>
+                    <div className="nb-more-sep" />
+                    <span className="nb-more-label">Share</span>
                     {share ? (
                       <>
                         <button onClick={() => { handleCopyShareLink(); setMenuOpen(false) }}>
@@ -809,6 +860,7 @@ export default function NotebookNote() {
                 {signedIn && (
                   <>
                     <div className="nb-more-sep" />
+                    <span className="nb-more-label">History</span>
                     <button onClick={() => { handleSaveVersion(); setMenuOpen(false) }}>
                       <Save size={15} /> Save a version
                     </button>
@@ -960,7 +1012,7 @@ export default function NotebookNote() {
           browser's own Ctrl+P would print a blank page. */}
       <PrintDocument note={deferredNote} wordTotal={wordTotal} />
 
-      {showOutline && <OutlinePanel items={outline} onJump={jumpToOutline} onClose={() => setShowOutline(false)} />}
+      {showOutline && !reportMode && <OutlinePanel items={outline} onJump={jumpToOutline} onClose={() => setShowOutline(false)} />}
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
       {confirmEl}

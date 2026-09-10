@@ -10,10 +10,15 @@
 #
 #   Usage:  supabase/tests/run.sh
 #
-#   Needs:  a local PostgreSQL 15+ (initdb, pg_ctl, psql on PATH), and nothing
-#           else. It creates its own cluster in a temp directory on port 55432,
+#   Needs:  a local PostgreSQL 15+ (initdb, pg_ctl, psql on PATH) and node.
+#           It creates its own cluster in a temp directory on port 55432,
 #           uses it, and throws it away. It never touches any cluster you
 #           already run, and never touches the Supabase project.
+#
+# The reset and the migrations are applied by ../migrate.mjs, the same runner
+# that applies them to the live project -- deliberately, so the thing this
+# harness proves is the thing production runs, ledger and all. Applying the
+# files with a bare psql loop here would have tested a code path nobody uses.
 #
 # The `auth` and `storage` schemas Supabase provides are stubbed by
 # 00_supabase_stub.sql -- see the note at the top of that file.
@@ -46,14 +51,19 @@ run() { "${PSQL[@]}" -d qcb_check -f "$1"; }
 echo "── stubbing auth + storage ──"
 run "$ROOT/supabase/tests/00_supabase_stub.sql"
 
-echo "── reset ──"
-run "$ROOT/supabase/reset/000_hard_reset.sql"
+DB_URL="postgresql://postgres@127.0.0.1:$PORT/qcb_check"
 
-echo "── migrations ──"
-for f in "$ROOT"/supabase/migrations/*.sql; do
-  echo "   $(basename "$f")"
-  run "$f"
-done
+echo "── reset + migrations (via supabase/migrate.mjs) ──"
+node "$ROOT/supabase/migrate.mjs" reset --yes --db-url "$DB_URL"
+
+# Applying twice must be a no-op. This is the property the ledger exists for,
+# and the one a hand-run series could never have: the migrations themselves are
+# plain `create table`, so a second pass without a ledger fails outright.
+echo "── re-running up (must be a no-op) ──"
+node "$ROOT/supabase/migrate.mjs" up --db-url "$DB_URL"
+
+echo "── status (must report nothing pending) ──"
+node "$ROOT/supabase/migrate.mjs" status --db-url "$DB_URL"
 
 echo "── assertions ──"
 run "$ROOT/supabase/tests/01_schema_assertions.sql"

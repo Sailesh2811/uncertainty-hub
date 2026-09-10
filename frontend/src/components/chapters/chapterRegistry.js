@@ -50,6 +50,8 @@ const CHAPTERS = {
   quantum_machine_learning: lazy(() => import('./QuantumMachineLearningChapter.jsx')),
   topological_quantum_computing: lazy(() => import('./TopologicalQuantumComputingChapter.jsx')),
   quantum_chemistry: lazy(() => import('./QuantumChemistryChapter.jsx')),
+  fault_tolerant_quantum_computing: lazy(() => import('./FaultTolerantQuantumComputingChapter.jsx')),
+  quantum_networking: lazy(() => import('./QuantumNetworkingChapter.jsx')),
 }
 
 /** The ids that have a chapter. Exported for the content test. */

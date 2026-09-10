@@ -23,6 +23,20 @@
     "drug discovery",
     "materials science"
   ],
+  "related_topics": [
+    "variational_quantum_algorithms",
+    "vqe",
+    "quantum_phase_estimation",
+    "hamiltonians",
+    "hamiltonian_simulation",
+    "second_quantization",
+    "jordan_wigner_transformation",
+    "electronic_structure_theory",
+    "quantum_simulation",
+    "quantum_measurement",
+    "nisq_quantum_computing",
+    "materials_science"
+  ],
   "estimated_prerequisite_level": "advanced_intermediate",
   "prerequisites": [
     {

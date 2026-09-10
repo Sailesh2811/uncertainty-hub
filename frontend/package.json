@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-bundle.mjs",
+    "build:only": "vite build",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -13,7 +14,8 @@
     "check:auth": "node scripts/check-auth-policy.mjs",
     "check:roster": "node scripts/check-roster.mjs",
     "check:cryostat": "node scripts/check-cryostat.mjs",
-    "check:schema": "node scripts/check-schema.mjs"
+    "check:schema": "node scripts/check-schema.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-serif": "^5.2.7",

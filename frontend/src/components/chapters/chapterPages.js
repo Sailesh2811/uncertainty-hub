@@ -1175,6 +1175,74 @@ const QUANTUM_CHEMISTRY_PAGES = [
   },
 ]
 
+/** Pages of the research chapter "Fault Tolerant Quantum Computing". */
+const FAULT_TOLERANT_PAGES = [
+  {
+    slug: 'what-fault-tolerance-is',
+    label: 'The distinction',
+    title: 'What fault tolerance actually means',
+    lede: 'A code that corrects any single error, broken by a single fault in its own correction circuit, and the theorem that says the repair is worth making.',
+    parts: [
+      { id: 'part-spread', label: 'One fault, many errors' },
+      { id: 'part-threshold', label: 'The threshold theorem' },
+    ],
+  },
+  {
+    slug: 'the-missing-gate',
+    label: 'The missing gate',
+    title: 'Getting a universal gate set out of a code that has no room for one',
+    lede: 'Transversal gates are free and no code has enough of them. What that costs, and where the missing gate is bought.',
+    parts: [
+      { id: 'part-gates', label: 'Eastin-Knill' },
+      { id: 'part-magic', label: 'Magic states' },
+    ],
+  },
+  {
+    slug: 'the-bill',
+    label: 'The bill',
+    title: 'What a fault tolerant computation costs, in both of its budgets',
+    lede: 'Five real computations priced from published logical counts, then the lab and the open research questions this chapter ran into.',
+    parts: [
+      { id: 'part-bill', label: 'Resource estimates' },
+      { id: 'part-verdict', label: 'Claims' },
+    ],
+  },
+]
+
+/** Pages of the research chapter "Quantum Networking". */
+const QUANTUM_NETWORKING_PAGES = [
+  {
+    slug: 'the-loss-problem',
+    label: 'The loss',
+    title: 'Why distance is the whole problem',
+    lede: 'One photon every three hundred years over a thousand kilometres, the theorem that forbids the obvious repair, and the structural change that gets around it.',
+    parts: [
+      { id: 'part-loss', label: 'No amplifier' },
+      { id: 'part-repeater', label: 'Repeaters' },
+    ],
+  },
+  {
+    slug: 'quality-and-keys',
+    label: 'Quality',
+    title: 'What the pairs are worth, and the one application that already works',
+    lede: 'Swapping costs fidelity and purification charges pairs to restore it. Then key distribution, and the ceiling sitting above it.',
+    parts: [
+      { id: 'part-fidelity', label: 'Fidelity' },
+      { id: 'part-qkd', label: 'Key distribution' },
+    ],
+  },
+  {
+    slug: 'what-exists',
+    label: 'What exists',
+    title: 'A quantum internet is six things, and two of them are built',
+    lede: 'The stage table that makes the announcements interpretable, then the lab and the open research questions this chapter ran into.',
+    parts: [
+      { id: 'part-stages', label: 'The stages' },
+      { id: 'part-verdict', label: 'Claims' },
+    ],
+  },
+]
+
 const CHAPTER_PAGES = {
   qubits_states: QUBITS_STATES_PAGES,
   single_gates: SINGLE_GATES_PAGES,
@@ -1199,6 +1267,8 @@ const CHAPTER_PAGES = {
   quantum_machine_learning: QUANTUM_MACHINE_LEARNING_PAGES,
   topological_quantum_computing: TOPOLOGICAL_QUANTUM_COMPUTING_PAGES,
   quantum_chemistry: QUANTUM_CHEMISTRY_PAGES,
+  fault_tolerant_quantum_computing: FAULT_TOLERANT_PAGES,
+  quantum_networking: QUANTUM_NETWORKING_PAGES,
 }
 
 /** The pages of a lesson's chapter, or null if it is not paginated. */

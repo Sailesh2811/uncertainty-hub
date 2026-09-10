@@ -9,7 +9,13 @@
     "test": "npm --prefix frontend run test",
     "check:auth": "npm --prefix frontend run check:auth",
     "check:roster": "npm --prefix frontend run check:roster",
-    "check:cryostat": "npm --prefix frontend run check:cryostat"
+    "check:cryostat": "npm --prefix frontend run check:cryostat",
+    "check:schema": "npm --prefix frontend run check:schema",
+    "check:bundle": "npm --prefix frontend run check:bundle",
+    "db:status": "node supabase/migrate.mjs status",
+    "db:migrate": "node supabase/migrate.mjs up",
+    "db:reset": "node supabase/migrate.mjs reset",
+    "db:empty-storage": "node supabase/reset/empty-storage.mjs"
   },
   "dependencies": {
     "claude": "^0.1.1"

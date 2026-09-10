@@ -1,12 +1,12 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import {
-  Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, Tag as TagIcon, X,
+  Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, X,
   Star, Folder, Copy, Clock3, FileText, Filter, Command, Download, Upload, AlertTriangle,
-  MoreHorizontal, Lightbulb, Trash2, CloudOff, Link2,
+  MoreHorizontal, Lightbulb, Trash2, CloudOff, SlidersHorizontal,
 } from 'lucide-react'
 import {
-  listNotes, createNote, searchNotes, allTags, allFolders, updateNote, duplicateNote,
+  listNotes, createNote, allTags, allFolders, updateNote, duplicateNote,
   deleteNote, restoreNote, getRecentNotes, exportAllNotes, importNotes, getStorageInfo,
   syncWithRemote, acknowledgeConflicts, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
@@ -19,6 +19,9 @@ import { useSessionUser } from '../lib/useSessionUser.js'
 import { TEMPLATES, templateBlockTypes } from '../lib/notebook/templates.js'
 import { tagColor } from '../lib/notebook/noteUtils.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
+import FilterPanel from '../components/notebook/FilterPanel.jsx'
+import NotebookEmpty from '../components/notebook/NotebookEmpty.jsx'
+import { NO_FILTERS, activeFilterCount, describeFilters, filterNotes } from '../lib/notebook/filters.js'
 import ToastHost from '../components/notebook/ui/ToastHost.jsx'
 import { useConfirm } from '../components/notebook/ui/useConfirm.jsx'
 import { toast, toastSuccess, toastError } from '../components/notebook/ui/toast.js'
@@ -131,11 +134,11 @@ export default function Notebook() {
   const [notes, setNotes] = useState(() => listNotes())
   const signedIn = Boolean(useSessionUser())
   const [query, setQuery] = useState(() => searchParams.get('search') || '')
-  const [activeTag, setActiveTag] = useState(null)
-  const [activeFolder, setActiveFolder] = useState('all')
-  // Key is `${kind}:${id}`, matching attachmentTargets().
-  const [activeAttachment, setActiveAttachment] = useState(null)
-  const [showPinnedOnly, setShowPinnedOnly] = useState(false)
+  // One object rather than four pieces of state: the count on the Filters
+  // button, the removable chips and the clear-all action all have to agree
+  // about what is on, and they can only do that reading one value.
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [picking, setPicking] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -145,9 +148,6 @@ export default function Notebook() {
 
   const tags = useMemo(() => allTags(notes), [notes])
   const folders = useMemo(() => allFolders(notes), [notes])
-  // `allFolders` always seeds the default, so "more than the default" is the
-  // test for whether filtering by folder can actually narrow anything.
-  const hasRealFolders = useMemo(() => folders.some((f) => f !== DEFAULT_FOLDER), [folders])
   const targets = useMemo(() => attachmentTargets(notes), [notes])
   // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when the note set changes
   const recent = useMemo(() => getRecentNotes(5), [notes])
@@ -217,15 +217,17 @@ export default function Notebook() {
   // A filter can outlive its folder (last note in it deleted or moved), and with
   // the row hidden there'd be no chip left to clear it — just an empty list.
   useEffect(() => {
-    if (activeFolder !== 'all' && !folders.includes(activeFolder)) setActiveFolder('all')
-  }, [folders, activeFolder])
+    if (filters.folder !== 'all' && !folders.includes(filters.folder)) patchFilters({ folder: 'all' })
+  }, [folders, filters.folder])
 
   // Same hazard as folders: detach or delete the last note for a target and the
   // chip that would clear the filter disappears with it, leaving an empty list
   // and no way back.
   useEffect(() => {
-    if (activeAttachment && !targets.some((t) => t.key === activeAttachment)) setActiveAttachment(null)
-  }, [targets, activeAttachment])
+    if (filters.attachment && !targets.some((t) => t.key === filters.attachment)) {
+      patchFilters({ attachment: null })
+    }
+  }, [targets, filters.attachment])
 
   function dismissGuide() {
     localStorage.setItem(GUIDE_DISMISSED_KEY, '1')
@@ -246,16 +248,9 @@ export default function Notebook() {
     [notes],
   )
 
-  const visible = useMemo(() => {
-    let result = searchNotes(notes, query)
-    if (activeFolder !== 'all') result = result.filter((n) => (n.folder || DEFAULT_FOLDER) === activeFolder)
-    if (activeTag) result = result.filter((n) => (n.tags || []).includes(activeTag))
-    if (activeAttachment) {
-      result = result.filter((n) => n.attachedTo && `${n.attachedTo.kind}:${n.attachedTo.id}` === activeAttachment)
-    }
-    if (showPinnedOnly) result = result.filter((n) => n.pinned)
-    return result
-  }, [notes, query, activeFolder, activeTag, activeAttachment, showPinnedOnly])
+  const visible = useMemo(() => filterNotes(notes, query, filters), [notes, query, filters])
+  const activeCount = activeFilterCount(filters)
+  const filterChips = useMemo(() => describeFilters(filters, targets), [filters, targets])
 
   const importRef = useRef(null)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute footprint when the note set changes
@@ -264,6 +259,10 @@ export default function Notebook() {
 
   function refreshNotes() {
     setNotes(listNotes())
+  }
+
+  function patchFilters(patch) {
+    setFilters((current) => ({ ...current, ...patch }))
   }
 
   // Local-only notes need an escape hatch: export the whole notebook to a JSON
@@ -311,14 +310,14 @@ export default function Notebook() {
     // blank notes already did this, templates ignored it and used their own.
     const note = createNote({
       ...seed,
-      folder: activeFolder === 'all' ? seed.folder : activeFolder,
+      folder: filters.folder === 'all' ? seed.folder : filters.folder,
       templateType: templateId,
     })
     navigate(`/notebook/${note.id}`)
   }
 
   function handleBlankNote() {
-    const note = createNote({ folder: activeFolder === 'all' ? DEFAULT_FOLDER : activeFolder })
+    const note = createNote({ folder: filters.folder === 'all' ? DEFAULT_FOLDER : filters.folder })
     navigate(`/notebook/${note.id}`)
   }
 
@@ -481,24 +480,18 @@ export default function Notebook() {
         </div>
       )}
 
-      <div className="nb-overview-grid" aria-label="Notebook overview">
-        <div className="nb-overview-card">
-          <span>Total notes</span>
-          <strong>{notes.length}</strong>
-        </div>
-        <div className="nb-overview-card">
-          <span>Pinned</span>
-          <strong>{pinnedCount}</strong>
-        </div>
-        <div className="nb-overview-card">
-          <span>Blocks saved</span>
-          <strong>{totalBlocks}</strong>
-        </div>
-        <div className="nb-overview-card nb-overview-wide">
-          <span>Last updated</span>
-          <strong>{recentNote ? relativeTime(recentNote.updatedAt) : 'No notes yet'}</strong>
-        </div>
-      </div>
+      {/* Four gradient stat cards were the loudest thing above the notes and
+          the least useful: a notebook's own size is not what someone came to
+          the page to read. Same four numbers, one quiet line, and only once
+          there is a notebook to describe. */}
+      {notes.length > 0 && (
+        <p className="nb-stat-line" aria-label="Notebook overview">
+          <span><strong>{notes.length}</strong> {notes.length === 1 ? 'note' : 'notes'}</span>
+          {pinnedCount > 0 && <span><strong>{pinnedCount}</strong> pinned</span>}
+          <span><strong>{totalBlocks}</strong> {totalBlocks === 1 ? 'block' : 'blocks'}</span>
+          {recentNote && <span>edited {relativeTime(recentNote.updatedAt)}</span>}
+        </p>
+      )}
 
       {!query && recent.length > 0 && (
         <div className="nb-recent" aria-label="Recently opened">
@@ -513,55 +506,9 @@ export default function Notebook() {
         </div>
       )}
 
-      {/* Folder filters only mean something once notes are actually spread
-          across folders. Until then the row is just "All folders / General" —
-          two chips that filter nothing. "All folders" stays when it has a job:
-          clearing an active filter. */}
-      {hasRealFolders && (
-        <div className="nb-folder-row" aria-label="Folder filters">
-          <button
-            className={`nb-folder-chip${activeFolder === 'all' ? ' is-active' : ''}`}
-            onClick={() => setActiveFolder('all')}
-          >
-            <Folder size={13} /> All folders
-          </button>
-          {folders.map((folder) => (
-            <button
-              key={folder}
-              className={`nb-folder-chip${activeFolder === folder ? ' is-active' : ''}`}
-              onClick={() => setActiveFolder(folder)}
-            >
-              <Folder size={13} /> {folder}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Notes started from a lesson or a lab, grouped by what they're about.
-          Only rendered once something is attached — an empty row would just be
-          a control that never does anything. */}
-      {targets.length > 0 && (
-        <div className="nb-folder-row" aria-label="Attachment filters">
-          <button
-            className={`nb-folder-chip${activeAttachment === null ? ' is-active' : ''}`}
-            onClick={() => setActiveAttachment(null)}
-          >
-            <Link2 size={13} /> All notes
-          </button>
-          {targets.map((t) => (
-            <button
-              key={t.key}
-              className={`nb-folder-chip${activeAttachment === t.key ? ' is-active' : ''}`}
-              onClick={() => setActiveAttachment(t.key)}
-              title={t.resolved ? `Notes on this ${t.kind}` : `This ${t.kind} is no longer available`}
-            >
-              <Link2 size={13} /> {t.label}
-              <span className="nb-folder-chip-count">{t.count}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
+      {/* Nothing to search on an empty notebook, and a search box above the
+          first-run panel is one more thing to read past before writing. */}
+      {notes.length > 0 && (
       <div className="nb-controls">
         <div className="nb-search">
           <Search size={15} />
@@ -576,30 +523,55 @@ export default function Notebook() {
             </button>
           )}
         </div>
-        <button
-          className={`nb-filter-pill${showPinnedOnly ? ' is-active' : ''}`}
-          onClick={() => setShowPinnedOnly((value) => !value)}
-        >
-          <Star size={13} /> Pinned
-        </button>
-        {tags.length > 0 && (
-          <div className="nb-tagfilter">
-            <TagIcon size={13} className="nb-tagfilter-icon" />
-            {tags.map((t) => (
-              <button
-                key={t}
-                className={`nb-tagfilter-chip${activeTag === t ? ' is-active' : ''}`}
-                style={activeTag === t ? tagColor(t) : undefined}
-                onClick={() => setActiveTag((cur) => (cur === t ? null : t))}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
+        {/* One button where three rows of chips used to be. It is only offered
+            when something can be filtered: on a fresh notebook every section
+            inside would be empty. */}
+        {(notes.length > 1 || activeCount > 0) && (
+          <button
+            className={`nb-filter-pill${filtersOpen || activeCount > 0 ? ' is-active' : ''}`}
+            onClick={() => setFiltersOpen((open) => !open)}
+            aria-expanded={filtersOpen}
+            aria-controls="nb-filter-panel"
+          >
+            <SlidersHorizontal size={13} /> Filters
+            {activeCount > 0 && <span className="nb-filter-count">{activeCount}</span>}
+          </button>
         )}
+        {/* A collapsed panel must not be able to hide a filter that is on, so
+            every active one is also a chip out here, and every chip clears the
+            filter it names. */}
+        {filterChips.map((chip) => (
+          <button
+            key={chip.key}
+            className="nb-active-filter"
+            onClick={() => patchFilters(chip.clear)}
+            title={`Remove this filter`}
+          >
+            {chip.label}
+            <X size={12} aria-hidden="true" />
+          </button>
+        ))}
       </div>
+      )}
 
-      {!guideDismissed && (
+      {filtersOpen && (
+        <div id="nb-filter-panel">
+          <FilterPanel
+            filters={filters}
+            folders={folders}
+            targets={targets}
+            tags={tags}
+            activeCount={activeCount}
+            onChange={patchFilters}
+            onClear={() => setFilters(NO_FILTERS)}
+          />
+        </div>
+      )}
+
+      {/* The power-tools strip is for someone finding their feet. Past a few
+          notes they have found them, and it is just a banner above their work.
+          Dismissing it is still permanent. */}
+      {!guideDismissed && notes.length > 0 && notes.length <= 3 && (
         <div className="nb-guide-panel nb-guide-panel-pro">
           <Lightbulb size={16} className="nb-guide-icon" />
           <div>
@@ -619,22 +591,25 @@ export default function Notebook() {
       )}
 
       {visible.length === 0 ? (
-        <div className="nb-empty">
-          {notes.length === 0 ? (
-            <>
-              <NotebookIcon size={34} />
-              <p>No notes yet.</p>
-              <button className="nb-new-btn" onClick={() => setPicking(true)}>
-                <Plus size={16} /> Create your first note
+        notes.length === 0 ? (
+          <NotebookEmpty onStart={handlePick} onBrowseTemplates={() => setPicking(true)} />
+        ) : (
+          <div className="nb-empty">
+            <Filter size={28} />
+            <p>No notes match the current search or filters.</p>
+            {/* The filters are behind a disclosure now, so an empty result has
+                to offer the way out of it rather than assume the reader can
+                see what is on. */}
+            {(activeCount > 0 || query) && (
+              <button
+                className="nb-new-btn nb-new-btn-secondary"
+                onClick={() => { setFilters(NO_FILTERS); setQuery('') }}
+              >
+                <X size={15} /> Clear search and filters
               </button>
-            </>
-          ) : (
-            <>
-              <Filter size={28} />
-              <p>No notes match the current search or filters.</p>
-            </>
-          )}
-        </div>
+            )}
+          </div>
+        )
       ) : (
         <div className="nb-grid nb-grid-pro">
           {visible.map((note) => {

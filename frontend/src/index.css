@@ -14524,16 +14524,12 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   .auth-pw-rule svg { transition: none; }
 }
 
-/* ══════════════════ DASHBOARD ══════════════════ */
-.dash {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: var(--space-xl);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-}
-
+/* ══════════════════ DASHBOARD ══════════════════
+   The page furniture moved to pages/Dashboard.css when the dashboard was reset
+   as "the record" — the fourth sheet of the publication, matching the atlas,
+   the schedule and the bench. What stays here is shared: the loading state,
+   which RequireAuth and Settings also use, and further down the calendar and
+   About panels, which are components rather than page layout. */
 .dash-loading {
   display: flex;
   align-items: center;
@@ -14542,147 +14538,6 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   min-height: 50vh;
   color: var(--text-muted);
 }
-
-.dash-hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding: var(--space-lg) var(--space-xl);
-  flex-wrap: wrap;
-}
-.dash-hero-id { display: flex; align-items: center; gap: var(--space-md); }
-
-.dash-avatar, .dash-avatar-img {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.dash-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 800;
-  font-size: 1.25rem;
-}
-.dash-avatar-img { object-fit: cover; }
-
-.dash-name { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin: 0; }
-.dash-email { font-size: 0.85rem; color: var(--text-muted); margin: 2px 0 0; }
-.dash-since { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0; }
-
-.dash-settings-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 0.82rem;
-  font-weight: 600;
-  transition: background 0.2s, color 0.2s;
-}
-.dash-settings-btn:hover { background: var(--soft-hover); color: var(--text-primary); }
-
-
-.dash-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-md);
-}
-.dash-stat {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-}
-.dash-stat-icon {
-  width: 40px; height: 40px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 10px;
-  color: var(--_c, var(--accent));
-  background: color-mix(in srgb, var(--_c, var(--accent)) 14%, transparent);
-  flex-shrink: 0;
-}
-.dash-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
-.dash-stat-label { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
-.dash-stat-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
-
-.dash-section-title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: var(--space-sm) 0 0;
-}
-
-.dash-tracks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--space-md);
-}
-.dash-track { padding: var(--space-lg); }
-.dash-track-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-sm);
-}
-.dash-track-title {
-  display: flex; align-items: center; gap: 8px;
-  font-weight: 700; color: var(--text-primary); font-size: 0.95rem;
-}
-.dash-track-title svg { color: var(--_c, var(--accent)); }
-.dash-track-count { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-
-.dash-bar {
-  height: 7px;
-  border-radius: 999px;
-  background: var(--soft-hover);
-  overflow: hidden;
-  margin-bottom: var(--space-md);
-}
-.dash-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--_c, var(--accent));
-  transition: width 0.5s ease;
-}
-
-.dash-track-lessons { display: flex; flex-wrap: wrap; gap: 6px; }
-.dash-chip {
-  font-size: 0.72rem;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: all 0.15s;
-}
-.dash-chip:hover { color: var(--text-primary); border-color: var(--_c, var(--accent)); }
-.dash-chip.is-done {
-  color: var(--_c, var(--accent));
-  border-color: color-mix(in srgb, var(--_c, var(--accent)) 45%, transparent);
-  background: color-mix(in srgb, var(--_c, var(--accent)) 12%, transparent);
-}
-
-.dash-quizzes { padding: var(--space-sm) var(--space-lg); }
-.dash-quiz-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-sm) 0;
-  border-bottom: 1px solid var(--border);
-}
-.dash-quiz-row:last-child { border-bottom: none; }
-.dash-quiz-name { font-size: 0.88rem; color: var(--text-secondary); }
-.dash-quiz-score { font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.dash-quiz-score.is-good { color: var(--success); }
-.dash-quiz-score.is-low { color: var(--danger); }
 
 /* ══════════════════ SETTINGS ══════════════════ */
 .settings {
@@ -17532,38 +17387,6 @@ circle.pulse-grape-line { fill: var(--success); stroke: var(--bg-card); }
   }
 }
 
-/* ── Dashboard: knowledge-check rows ─────────────────────────────────────── */
-.dash-quiz-meta { display: inline-flex; align-items: center; gap: var(--space-sm); }
-.dash-quiz-retry {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-}
-.dash-quiz-retry:hover { border-bottom-color: currentColor; }
-
-.dash-track-rule {
-  margin: 0 0 var(--space-md);
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  letter-spacing: 0.01em;
-}
-
-/* ── Dashboard: two-column body ─────────────────────────────────────────────
-   The calendar wants width; the About panel reads as a sidebar note. Below
-   the breakpoint they stack with the calendar first, since that is the part
-   the reader came for. */
-.dash-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
-  gap: var(--space-md);
-  align-items: start;
-}
-@media (max-width: 860px) {
-  .dash-columns { grid-template-columns: 1fr; }
-}
-
 /* ── Activity calendar ───────────────────────────────────────────────────── */
 .dash-cal { padding: var(--space-lg); }
 .dash-cal-head {
@@ -17908,3 +17731,290 @@ circle.pulse-grape-line { fill: var(--success); stroke: var(--bg-card); }
   .dash-cal-day,
   .lesson-explored { transition: none; }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Notebook: quiet dashboard chrome
+   The list page had four gradient stat cards, three rows of filter chips and a
+   tips banner stacked above the notes. Everything below trades that for one
+   stat line, one Filters disclosure, and a first-run empty state that offers
+   the three starters directly.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.nb-stat-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: -2px 0 18px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.nb-stat-line strong {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+/* Filters disclosure ------------------------------------------------------- */
+
+.nb-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--text-inverse);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* The active pill already paints itself with --accent, so the badge on it has
+   to invert rather than repeat the same fill. */
+.nb-filter-pill.is-active .nb-filter-count {
+  background: var(--text-inverse);
+  color: var(--accent-strong);
+}
+
+.nb-active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.nb-active-filter:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.nb-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: -10px 0 22px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-soft);
+}
+
+.nb-filter-section {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.nb-filter-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 92px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nb-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1;
+}
+
+.nb-filter-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nb-filter-clear:hover { color: var(--text-primary); }
+
+/* First-run empty state ---------------------------------------------------- */
+
+.nb-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 46px 24px 40px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.07), rgba(var(--tint-rgb), 0.01));
+}
+
+.nb-empty-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nb-empty-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 29px);
+  font-weight: 800;
+}
+
+.nb-empty-lead {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.nb-empty-starters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  margin-top: 10px;
+}
+
+.nb-empty-starter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-card);
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.nb-empty-starter:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.nb-empty-starter-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-strong);
+}
+
+.nb-empty-starter-label {
+  color: var(--text-primary);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.nb-empty-starter-desc {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.nb-empty-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 620px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.nb-empty-hints li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.nb-empty-hints li > svg { color: var(--text-muted); flex: none; }
+
+.nb-empty-hints code {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--accent-strong);
+  font-size: 12px;
+}
+
+.nb-empty-more {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nb-empty-more:hover { color: var(--text-primary); }
+
+@media (max-width: 760px) {
+  .nb-empty-hints li { align-items: flex-start; flex-wrap: wrap; }
+  .nb-filter-section { flex-direction: column; align-items: stretch; }
+}
+
+/* Note page: grouped menu + report-mode actions ---------------------------- */
+
+.nb-more-label {
+  display: block;
+  padding: 7px 10px 4px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nb-topbar-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.nb-topbar-action:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.nb-topbar-action:disabled { opacity: 0.55; cursor: default; }

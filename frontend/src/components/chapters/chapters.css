@@ -9327,3 +9327,99 @@ svg.fig-grv-amps {
 .fig-chem-claims tbody tr { cursor: pointer; }
 .fig-chem-claims th[scope='row'] { white-space: normal; }
 .fig-chem-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ══ Fault Tolerant Quantum Computing figures ═══════════════ */
+
+/* ── Fig. one fault, and how far it spreads ──
+   The circuit is drawn at a fixed size and must not be stretched to its
+   frame: the wire labels are 8px and a wide figure would blow them up. */
+
+.fig-ft-spread-svg { max-width: 24rem; margin: 0 auto; display: block; }
+
+.fig-ft-wire { stroke: var(--ch-hair); stroke-width: 1; }
+.fig-ft-wire.is-hit { stroke: var(--danger); stroke-width: 1.6; }
+
+.fig-ft-wire-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+.fig-ft-out {
+  fill: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.fig-ft-cnot line { stroke: var(--text-muted); stroke-width: 1.2; }
+.fig-ft-ctrl { fill: var(--text-muted); }
+.fig-ft-targ { fill: none; stroke: var(--text-muted); stroke-width: 1.2; }
+.fig-ft-plus { stroke: var(--text-muted); stroke-width: 1.2; }
+
+.fig-ft-fault line { stroke: var(--ch-accent); stroke-width: 2; }
+
+.fig-ft-fault text {
+  fill: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* ── Fig. concatenation, and Fig. distillation ── */
+
+.fig-ft-concat-table td,
+.fig-ft-distill-table td { font-variant-numeric: tabular-nums; }
+
+/* ── Fig. the transversal gate table ──
+   Six one-word gate columns plus a verdict, so the columns are centred and
+   the code name is the only thing left ranged left. */
+
+.fig-ft-gate-table td { text-align: center; }
+.fig-ft-gate-table thead th:not(:first-child) { text-align: center; }
+.fig-ft-gate-table tbody th { white-space: normal; }
+
+/* ── Fig. five computations, priced ── */
+
+.fig-ft-resource-table td { font-variant-numeric: tabular-nums; }
+.fig-ft-resource-table tbody th { white-space: normal; }
+
+/* ── Fig. the claims table ── */
+
+.fig-ft-claims tbody tr { cursor: pointer; }
+.fig-ft-claims th[scope='row'] { white-space: normal; }
+.fig-ft-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ══ Quantum Networking figures ═════════════════════════════ */
+
+/* ── Fig. loss against distance, and Fig. the key rate ──
+   Both are log-scale line plots drawn at a fixed construction size, so both
+   carry their own max-width rather than being stretched to the frame. */
+
+.fig-net-loss-svg,
+.fig-net-key-svg { max-width: 25rem; margin: 0 auto; display: block; }
+
+.fig-net-loss-line { stroke: var(--ch-accent); stroke-width: 1.8; }
+.fig-net-loss-mark { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.fig-net-loss-dot { fill: var(--ch-accent); }
+
+.fig-net-key-line { stroke-width: 1.8; }
+.fig-net-key-line.is-key { stroke: var(--ch-accent); }
+.fig-net-key-line.is-bound { stroke: var(--danger); stroke-dasharray: 5 3; }
+.fig-net-key-dot { fill: var(--ch-accent); }
+
+/* ── Fig. segments against rate, and Fig. purification rounds ── */
+
+.fig-net-repeater-table td,
+.fig-net-purify-table td { font-variant-numeric: tabular-nums; }
+
+/* ── Fig. the stages of a quantum internet ──
+   The middle column is a sentence rather than a value, so it is the one
+   column allowed to wrap and the stage name stays on one line. */
+
+.fig-net-stage-table td { white-space: normal; }
+.fig-net-stage-table tbody th { white-space: normal; }
+
+/* ── Fig. the claims table ── */
+
+.fig-net-claims tbody tr { cursor: pointer; }
+.fig-net-claims th[scope='row'] { white-space: normal; }
+.fig-net-facts dd { font-size: var(--text-2xs); line-height: 1.5; }

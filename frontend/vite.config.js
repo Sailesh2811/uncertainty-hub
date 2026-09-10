@@ -10,32 +10,53 @@ import tailwindcss from '@tailwindcss/vite'
 // its update cadence differs from the app's, so a cache entry survives a
 // deploy. Anything smaller than ~40 kB is better left in the shared chunk than
 // paid for as an extra request.
+//
+// PRIORITY IS LOAD-BEARING, NOT DECORATION. A group with a higher priority
+// claims a module first and removes it from every other group. Without it,
+// ties are broken by array order, and array order is not the same thing as
+// "which group has the better claim": a package the whole app needs can be
+// swallowed by a group that only one lazy route reaches, and then the entry
+// has to static-import that group's whole chunk to get it.
+//
+// That is exactly what happened. React's own CJS entry — plus scheduler,
+// jsx-runtime and use-sync-external-store — landed in `vendor-three` (pulled
+// there as @react-three/fiber's dependency subtree), so index.html preloaded
+// 918 kB of WebGL to paint the login page. `vendor-react` therefore outranks
+// everything, and no library group may ever be allowed to claim a runtime the
+// eager graph depends on.
 const VENDOR_GROUPS = [
+  // React and the router: the one group that is genuinely required to paint
+  // anything, and the one that changes least often. Highest priority so it can
+  // never be absorbed by a library that happens to depend on it.
+  {
+    name: 'vendor-react',
+    priority: 100,
+    test: /node_modules[\\/](react|react-dom|react-is|react-router|react-router-dom|scheduler|use-sync-external-store)[\\/]/,
+  },
+  // Ahead of tiptap on purpose: TipTap's mathematics extension depends on
+  // KaTeX, and the higher priority is what keeps KaTeX out of the notebook
+  // chunk. Ranked below it, every other page would re-download KaTeX.
+  { name: 'vendor-katex', priority: 90, test: /node_modules[\\/]katex[\\/]/ },
   // Only ever pulled in by the two figures on the overview and the hero on
   // /learn — all three lazily. By far the heaviest dependency in the tree.
-  { name: 'vendor-three', test: /node_modules[\\/](three|@react-three)[\\/]/ },
-  // Ahead of tiptap on purpose: TipTap's mathematics extension depends on
-  // KaTeX, and whichever group matches first wins — listed after, KaTeX gets
-  // swallowed into the notebook chunk and every other page re-downloads it.
-  { name: 'vendor-katex', test: /node_modules[\\/]katex[\\/]/ },
+  { name: 'vendor-three', priority: 50, test: /node_modules[\\/](three|@react-three)[\\/]/ },
   // ProseMirror + the TipTap wrappers, reached only from the notebook editor.
-  { name: 'vendor-tiptap', test: /node_modules[\\/](@tiptap|prosemirror-[^\\/]+|y-prosemirror)[\\/]/ },
+  {
+    name: 'vendor-tiptap',
+    priority: 50,
+    test: /node_modules[\\/](@tiptap|prosemirror-[^\\/]+|y-prosemirror)[\\/]/,
+  },
   // The runtime MDX compiler behind LessonContentRenderer: micromark, mdast,
   // unified and their plugin galaxy. Lesson routes only.
   {
     name: 'vendor-mdx',
+    priority: 50,
     test: /node_modules[\\/](@mdx-js|micromark[^\\/]*|mdast[^\\/]*|remark-[^\\/]+|rehype-[^\\/]+|unified|unist-[^\\/]+|hast-[^\\/]+|vfile[^\\/]*|estree-[^\\/]+|character-entities[^\\/]*|decode-named-character-reference|property-information|space-separated-tokens|comma-separated-tokens|zwitch|longest-streak|ccount|markdown-table|trim-lines|bail|is-plain-obj|trough|devlop|parse-entities|stringify-entities)[\\/]/,
   },
   // Auth + persistence. Eager (the layout reads the session), but it changes
   // on its own schedule, so it should not invalidate the React chunk.
-  { name: 'vendor-supabase', test: /node_modules[\\/]@supabase[\\/]/ },
-  { name: 'vendor-motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/ },
-  // React and the router: the one group that is genuinely required to paint
-  // anything, and the one that changes least often.
-  {
-    name: 'vendor-react',
-    test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
-  },
+  { name: 'vendor-supabase', priority: 50, test: /node_modules[\\/]@supabase[\\/]/ },
+  { name: 'vendor-motion', priority: 50, test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/ },
 ]
 
 export default defineConfig({
@@ -56,9 +77,20 @@ export default defineConfig({
     restoreMocks: true,
   },
   build: {
+    // The per-chunk size warning measures the wrong thing here. Every chunk
+    // over this line (three, tiptap, mdx) is behind a lazy route by
+    // construction, so its size is a download the reader only pays for on the
+    // page that needs it. What actually matters is the *eager* payload — what
+    // index.html preloads before anything can paint — and that has a real
+    // budget enforced by `npm run check:bundle`, which reads index.html
+    // rather than guessing. Raised, not silenced, so a new multi-megabyte
+    // dependency still says so.
+    chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
-        advancedChunks: { groups: VENDOR_GROUPS },
+        // `advancedChunks` is the deprecated spelling of this; rolldown warns
+        // on it and ignores it once `codeSplitting` is present.
+        codeSplitting: { groups: VENDOR_GROUPS },
       },
     },
   },

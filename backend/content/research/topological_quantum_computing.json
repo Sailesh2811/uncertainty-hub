@@ -7,7 +7,7 @@
   "level": "research",
   "difficulty": "advanced",
   "estimated_read_time_minutes": 40,
-  "version": "3.0",
+  "version": "3.0.0",
   "tags": [
     "quantum computing",
     "fault tolerance",
@@ -182,7 +182,7 @@
         "Yuval Oreg"
       ],
       "year": 2018,
-      "type": "research_review",
+      "type": "review_paper",
       "importance": "Review of the nanowire platform, and of how hard it is to tell a genuine zero mode from a state that mimics its signature."
     },
     {

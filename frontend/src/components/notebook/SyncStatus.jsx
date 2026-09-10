@@ -14,47 +14,54 @@ import { Cloud, CloudOff, CloudUpload, RefreshCw, TriangleAlert, HardDrive } fro
 import { useSyncStatus } from '../../lib/notebook/useSyncStatus.js'
 
 // One row per state so the label, icon and tone can't drift apart.
+// One row per state so the label, icon and tone can't drift apart.
+//
+// The labels are the user's question answered, not the system's state named:
+// what someone wants from this pill is "where is my work right now", and
+// "Pending" / "Synced" / "Local only" answer a question about the queue
+// instead. Every label here therefore says where the note is, and every
+// tooltip says what happens next.
 const PRESENTATION = {
   signedOut: {
     Icon: HardDrive,
-    label: 'Local only',
-    title: 'Notes are saved in this browser. Sign in to sync them across devices.',
+    label: 'Saved on this device',
+    title: 'Your notes are saved in this browser only. Sign in to save them to the cloud and read them on other devices.',
     tone: 'muted',
   },
   offline: {
     Icon: CloudOff,
-    label: 'Offline',
-    title: "You're offline. Edits are saved here and will sync when the connection returns.",
+    label: 'Waiting to sync',
+    title: "You're offline. Your changes are saved on this device and will go to the cloud when the connection returns.",
     tone: 'muted',
   },
   pending: {
     Icon: CloudUpload,
-    label: 'Pending',
-    title: 'Saved on this device, waiting to reach the server.',
+    label: 'Waiting to sync',
+    title: 'Saved on this device. Sending to the cloud shortly.',
     tone: 'muted',
   },
   syncing: {
     Icon: RefreshCw,
-    label: 'Syncing…',
-    title: 'Sending changes to the server.',
+    label: 'Saving to cloud…',
+    title: 'Sending your changes to the cloud.',
     tone: 'busy',
   },
   synced: {
     Icon: Cloud,
-    label: 'Synced',
-    title: 'Everything on this device has reached the server.',
+    label: 'Saved to cloud',
+    title: 'Everything on this device has reached the cloud.',
     tone: 'ok',
   },
   conflict: {
     Icon: TriangleAlert,
-    label: 'Conflict',
-    title: 'This note was edited on another device too. Both versions were kept.',
+    label: 'Two versions kept',
+    title: 'This note was edited on another device at the same time. Both versions were kept, so nothing was lost.',
     tone: 'warn',
   },
   error: {
     Icon: CloudOff,
     label: 'Sync failed',
-    title: 'Your work is saved in this browser, but the server rejected the last update.',
+    title: 'Sync failed. Your changes are still saved on this device, and syncing will be retried.',
     tone: 'danger',
   },
 }
@@ -64,8 +71,9 @@ export default function SyncStatus({ compact = false }) {
   const view = PRESENTATION[status.state] || PRESENTATION.synced
   const { Icon } = view
 
-  // Surface the queue depth only when there's something to report — "Pending"
-  // alone reads as a stuck state, "Pending · 3" reads as work in progress.
+  // Surface the queue depth only when there's something to report — the label
+  // alone reads as a stuck state, "Waiting to sync · 3" reads as work in
+  // progress.
   const outstanding = (status.pending || 0) + (status.pendingDeletes || 0)
   const label = status.state === 'pending' && outstanding > 1 ? `${view.label} · ${outstanding}` : view.label
 

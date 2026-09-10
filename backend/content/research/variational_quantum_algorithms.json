@@ -7,7 +7,7 @@
   "level": "research",
   "difficulty": "advanced",
   "estimated_read_time_minutes": 35,
-  "version": "3.0",
+  "version": "3.0.0",
   "tags": [
     "quantum computing",
     "nisq",
@@ -85,7 +85,7 @@
   "header_intro": "VQE and QAOA are not two unrelated tricks. They are the same hybrid loop wearing a different cost function, and this chapter is about the loop itself: what any variational quantum algorithm has to supply, what makes an ansatz good, and where the classical half of the loop actually spends its budget.",
   "simulation": {
     "type": "research_simulator",
-    "section_title": "VQA Research Lab",
+    "section_title": "Variational Quantum Algorithms Research Lab",
     "section_subtitle": "Explore the hybrid quantum-classical optimization loop with a live parameterized circuit and cost convergence visualizer."
   },
   "image": "/vqa-hero.svg",
@@ -99,7 +99,8 @@
         "Peter Shadbolt"
       ],
       "year": 2014,
-      "type": "research_paper"
+      "type": "research_paper",
+      "importance": "The first instance of the loop, and the energy cost the loop table lists in its VQE row."
     },
     {
       "id": "qaoa_paper",
@@ -110,7 +111,8 @@
         "Sam Gutmann"
       ],
       "year": 2014,
-      "type": "research_paper"
+      "type": "research_paper",
+      "importance": "The second instance, and the cut count the loop table lists beside it as the same loop wearing a different cost."
     },
     {
       "id": "expressibility_paper",
@@ -121,7 +123,8 @@
         "Alan Aspuru-Guzik"
       ],
       "year": 2019,
-      "type": "research_paper"
+      "type": "research_paper",
+      "importance": "The fidelity distribution measure of reach the expressibility figure computes for a product ansatz and an entangling one."
     },
     {
       "id": "barren_plateau_paper",
@@ -134,13 +137,14 @@
         "Hartmut Neven"
       ],
       "year": 2018,
-      "type": "research_paper"
+      "type": "research_paper",
+      "importance": "The vanishing gradient result the plateau figure reproduces, including its dependence on the observable being global rather than local."
     }
   ],
   "open_questions": [
     {
       "question": "Can VQAs ever achieve provable quantum advantage over the best classical algorithms?",
-      "importance": "The question of whether VQAs provide genuine speedup or simply replicate classical capabilities remains unresolved and central to the field."
+      "importance": "The verdict table's first row is exactly this claim, and it does not hold: VQE and QAOA are heuristics whose case is that they run on hardware that exists, not a proof of speedup. Nothing in this chapter, or in the field, closes that gap."
     },
     {
       "question": "Is the barren plateau problem fundamentally solvable, or does it impose a hard limit on trainable circuit depth?",
@@ -148,7 +152,7 @@
     },
     {
       "question": "How much quantum noise can VQAs tolerate before hybrid optimization becomes unreliable?",
-      "importance": "Understanding the noise threshold for practical VQA convergence is essential for determining when NISQ hardware becomes sufficient for real applications."
+      "importance": "The optimizer figure charges each method in circuit evaluations and lets shot noise into the cost, and the ranking of the two optimizers changes once it is switched on. Where that noise level stops the loop converging at all is the threshold that decides when NISQ hardware is enough, and it is not known."
     },
     {
       "question": "What is the right ansatz for a given problem, and can it be automatically discovered?",
@@ -156,7 +160,7 @@
     },
     {
       "question": "Will VQAs remain relevant as fault-tolerant quantum computers become available?",
-      "importance": "It is debated whether VQAs are a transitional paradigm tied to NISQ hardware or whether they encode useful inductive biases that remain valuable even for fault-tolerant systems."
+      "importance": "The whole architecture is built around the constraints of noisy devices: short circuits, and a loop that only needs one circuit to survive at a time. Whether it encodes anything worth keeping once fault tolerance removes those constraints is open in both directions, which is why the verdict table lists the permanence claim as not holding rather than as false."
     }
   ],
   "summary": {
