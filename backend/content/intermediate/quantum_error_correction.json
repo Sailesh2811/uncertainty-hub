@@ -1,0 +1,165 @@
+{
+  "id": "quantum_error_correction",
+  "title": "Quantum Error Correction",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/QecChapter.jsx rather than from this file. The theory, the code descriptions, the syndrome discussion and the circuit examples that used to live here are written as a hand built chapter with its own figures, whose syndromes and fidelities run the same lib/quantum/bitFlipCode.js module as the lab below. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
+  "simulation": {
+    "type": "qec_lab",
+    "initial_state": "|00000>",
+    "operations": [
+      { "gate": "RY", "target": 0, "angle": 1.1 },
+      { "gate": "CNOT", "control": 0, "target": 1 },
+      { "gate": "CNOT", "control": 0, "target": 2 },
+      { "gate": "X", "target": 1 },
+      { "gate": "CNOT", "control": 0, "target": 3 },
+      { "gate": "CNOT", "control": 1, "target": 3 },
+      { "gate": "CNOT", "control": 1, "target": 4 },
+      { "gate": "CNOT", "control": 2, "target": 4 },
+      { "gate": "MEASURE", "target": 3 },
+      { "gate": "MEASURE", "target": 4 }
+    ],
+    "expected_result": "Syndrome 11, so the error is on q1",
+    "try_this": [
+      "Ry(θ) prepares a genuine superposition, not a bit. That is what the code has to protect.",
+      "The two CNOTs after it spread it across q0, q1 and q2 as α|000> + β|111>.",
+      "q3 and q4 are ancillas. Four CNOTs copy the parities Z₀Z₁ and Z₁Z₂ onto them.",
+      "Only the ancillas are measured, so the syndrome names the faulty qubit without touching α or β."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qec_exp_1",
+      "title": "A Superposition Survives",
+      "goal": "Protect something a classical code could not.",
+      "steps": [
+        "Set θ away from 0° and 180° so the encoded state is a real superposition.",
+        "Inject a bit flip on any qubit and read the syndrome.",
+        "Check the fidelity after correction. It is 1.0000, so α and β came through untouched.",
+        "Note that nothing ever measured a data qubit."
+      ]
+    },
+    {
+      "id": "qec_exp_2",
+      "title": "The Syndrome Names the Qubit",
+      "goal": "Read the diagnosis without reading the data.",
+      "steps": [
+        "Move the error between q0, q1 and q2 and watch the two ancillas.",
+        "Each position gives a different pair: 10, 11, 01.",
+        "Syndrome 00 means the checks saw nothing.",
+        "Now drag θ with the error left in place. The syndrome does not move, because it depends on where the error is and not on what is being protected."
+      ]
+    },
+    {
+      "id": "qec_exp_3",
+      "title": "The Code Has a Blind Spot",
+      "goal": "Find the error this code cannot see.",
+      "steps": [
+        "Keep a superposition and switch the error to a phase flip.",
+        "The syndrome reads 00, so the parity checks are satisfied.",
+        "The fidelity has still dropped. The state was damaged and nothing noticed.",
+        "Now set θ to 0° and try again. Explain why the damage disappears."
+      ]
+    },
+    {
+      "id": "qec_exp_4",
+      "title": "Why Parity Checks Miss Phase",
+      "goal": "Connect the blind spot to what the checks measure.",
+      "steps": [
+        "Compare the encoded state before and after a phase flip.",
+        "A sign changed. No amplitude moved between basis states.",
+        "Z₀Z₁ and Z₁Z₂ compare populations, and populations did not move.",
+        "Work out what kind of check you would need to add to catch it. Chapter part 06 puts a Hadamard on every data qubit, which turns Z into X."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why can a quantum code not simply keep three copies of the qubit and take a majority vote?",
+      "options": [
+        "Copying is too slow to be practical",
+        "The no-cloning theorem forbids copying an unknown state, and reading the copies to vote would collapse it",
+        "The copies would drift out of phase with each other",
+        "Majority voting only works for an odd number of copies"
+      ],
+      "answer": "The no-cloning theorem forbids copying an unknown state, and reading the copies to vote would collapse it",
+      "explanation": "Linearity fixes what a copier does on |0> and |1>, which forces α|00> + β|11> on a superposition. That is an entangled pair, not two copies. The second half matters just as much: even given copies, measuring them to vote would destroy the superposition. So the code spreads one state over three qubits and asks the qubits about each other instead."
+    },
+    {
+      "question": "The encoder turns α|0> + β|1> into α|000> + β|111>. What does one of those three physical qubits hold on its own?",
+      "options": [
+        "The same state α|0> + β|1>, which is what makes the vote work",
+        "Nothing. Measured alone it is a coin flip that reveals neither α nor β",
+        "Only the amplitude α",
+        "A classical copy of the logical bit value"
+      ],
+      "answer": "Nothing. Measured alone it is a coin flip that reveals neither α nor β",
+      "explanation": "This is the difference between encoding and copying. The reduced state of a single physical qubit has a Bloch vector of length |cos θ|, which is zero at the equator where the superposition is strongest. The logical state lives in how the three qubits agree with each other, not in any one of them."
+    },
+    {
+      "question": "What do the two ancilla measurements reveal?",
+      "options": [
+        "The values of the three data qubits",
+        "Whether pairs of data qubits agree, which locates an error without revealing α or β",
+        "The amount of entanglement in the register",
+        "How many gates have been applied so far"
+      ],
+      "answer": "Whether pairs of data qubits agree, which locates an error without revealing α or β",
+      "explanation": "The checks are the parities Z₀Z₁ and Z₁Z₂, and every code word answers them the same way. So the syndrome depends on where the error is and not at all on what is being protected. Run the lab and drag θ with an error in place: the syndrome does not move."
+    },
+    {
+      "question": "A real error is a small rotation rather than a full flip. How does a code with only four table entries correct it?",
+      "options": [
+        "It corrects the error approximately, leaving a residual that grows over time",
+        "The syndrome measurement projects the register onto either no error or a full flip, and both are exact cases the table holds",
+        "Small rotations are ignored because they are below the noise floor",
+        "The correction is repeated many times until the residual is small"
+      ],
+      "answer": "The syndrome measurement projects the register onto either no error or a full flip, and both are exact cases the table holds",
+      "explanation": "A rotation by ε is cos(ε/2) I minus i sin(ε/2) X, so the register is a superposition of the clean code word and a fully flipped one. Measuring the ancillas collapses it onto one of them, with probabilities cos²(ε/2) and sin²(ε/2), and both branches come back at fidelity exactly 1. The measurement is what makes the error discrete, which is why an analogue classical machine cannot be error corrected and this one can."
+    },
+    {
+      "question": "A phase flip lands on one qubit of the three qubit bit flip code. What happens?",
+      "options": [
+        "The syndrome reads 11 and the error is corrected",
+        "The syndrome reads 00, the code reports no error, and the logical state is destroyed",
+        "The syndrome is random, so the error is caught half the time",
+        "Nothing, because a phase flip does not change any measurement outcome"
+      ],
+      "answer": "The syndrome reads 00, the code reports no error, and the logical state is destroyed",
+      "explanation": "Z commutes with both parity checks, so it cannot move either ancilla. Meanwhile α|000> + β|111> has become α|000> minus β|111>, which is a different logical qubit. The three qubit code is the classical repetition code in quantum notation, and it protects values rather than phase. Conjugating the whole code by Hadamards swaps which error it catches."
+    },
+    {
+      "question": "The Shor code uses nine physical qubits. Why nine?",
+      "options": [
+        "Nine is the smallest number that can correct any single qubit error",
+        "Three qubits to survive a bit flip, times three again to survive a phase flip",
+        "Nine ancillas are needed for the syndrome measurement",
+        "It can correct up to nine simultaneous errors"
+      ],
+      "answer": "Three qubits to survive a bit flip, times three again to survive a phase flip",
+      "explanation": "It is the bit flip code nested inside the phase flip code: three blocks of three. Six inner checks catch X errors and two outer checks catch Z errors. Nine is not minimal, though. The five qubit code reaches the same distance of 3, and nothing smaller can exist."
+    },
+    {
+      "question": "Under depolarizing noise, where X, Y and Z errors are equally likely, how does the three qubit bit flip code compare with doing nothing?",
+      "options": [
+        "It is better below a threshold of about 50 percent error rate",
+        "It is worse at every error rate, because it cannot see phase errors and three qubits give them three places to land",
+        "It is exactly as good, since the extra qubits cancel out",
+        "It is better only above 10 percent error rate"
+      ],
+      "answer": "It is worse at every error rate, because it cannot see phase errors and three qubits give them three places to land",
+      "explanation": "The familiar curve 3p² minus 2p³ assumes bit flips are the only errors, and under that assumption the code helps below p = 0.5. Under depolarizing noise the phase part passes straight through on any of the three qubits, which is roughly 2p against p for a bare qubit. There is no break-even point at all. This is why distance 3 is the minimum for a code that is worth using."
+    },
+    {
+      "question": "What does the threshold theorem say?",
+      "options": [
+        "Any quantum computation can be made arbitrarily accurate once enough qubits are available",
+        "Below a certain physical error rate, nesting a code drives the logical error down doubly exponentially for an exponentially growing qubit count",
+        "There is a hard limit on how long any quantum computation can run",
+        "The error rate of a device sets the maximum number of qubits it can have"
+      ],
+      "answer": "Below a certain physical error rate, nesting a code drives the logical error down doubly exponentially for an exponentially growing qubit count",
+      "explanation": "Each level of concatenation squares the error rate while multiplying the qubit count by a constant. Squaring beats multiplying, so below the threshold any accuracy is reachable at some finite cost, and above it every level makes things worse. That is why a hardware team quotes a gate error rate rather than a qubit count."
+    }
+  ]
+}

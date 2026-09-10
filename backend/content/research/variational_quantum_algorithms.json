@@ -1,0 +1,167 @@
+{
+  "id": "variational_quantum_algorithms",
+  "title": "Variational Quantum Algorithms",
+  "short_title": "VQAs",
+  "category": "quantum_computing",
+  "subcategory": "hybrid_quantum_algorithms",
+  "level": "research",
+  "difficulty": "advanced",
+  "estimated_read_time_minutes": 35,
+  "version": "3.0",
+  "tags": [
+    "quantum computing",
+    "nisq",
+    "hybrid algorithms",
+    "vqe",
+    "qaoa",
+    "quantum optimization",
+    "quantum machine learning",
+    "variational circuits"
+  ],
+  "related_topics": [
+    "quantum_circuits",
+    "hamiltonians",
+    "quantum_optimization",
+    "quantum_machine_learning",
+    "vqe",
+    "qaoa",
+    "parameterized_quantum_circuits",
+    "nisq_quantum_computing",
+    "quantum_error_mitigation"
+  ],
+  "estimated_prerequisite_level": "intermediate",
+  "prerequisites": [
+    {
+      "id": "linear_algebra",
+      "title": "Linear Algebra"
+    },
+    {
+      "id": "complex_numbers",
+      "title": "Complex Numbers"
+    },
+    {
+      "id": "quantum_gates",
+      "title": "Quantum Gates"
+    },
+    {
+      "id": "quantum_circuits",
+      "title": "Quantum Circuits"
+    },
+    {
+      "id": "measurement_theory",
+      "title": "Measurement Theory"
+    },
+    {
+      "id": "hamiltonians",
+      "title": "Hamiltonians"
+    },
+    {
+      "id": "optimization_theory",
+      "title": "Optimization Theory"
+    }
+  ],
+  "learning_objectives": [
+    {
+      "id": "objective_1",
+      "description": "Place VQE, QAOA, and a variational classifier into one shared hybrid quantum-classical loop."
+    },
+    {
+      "id": "objective_2",
+      "description": "Measure, rather than assume, how far an ansatz reaches across Hilbert space."
+    },
+    {
+      "id": "objective_3",
+      "description": "Show that the barren-plateau advantage of a local observable has a shelf life set by circuit depth."
+    },
+    {
+      "id": "objective_4",
+      "description": "Compare gradient-based and gradient-free classical optimizers honestly, in circuit evaluations rather than iterations."
+    },
+    {
+      "id": "objective_5",
+      "description": "Separate the claims about variational quantum algorithms that hold from the ones that only sound like they should."
+    }
+  ],
+  "header_intro": "VQE and QAOA are not two unrelated tricks. They are the same hybrid loop wearing a different cost function, and this chapter is about the loop itself: what any variational quantum algorithm has to supply, what makes an ansatz good, and where the classical half of the loop actually spends its budget.",
+  "simulation": {
+    "type": "research_simulator",
+    "section_title": "VQA Research Lab",
+    "section_subtitle": "Explore the hybrid quantum-classical optimization loop with a live parameterized circuit and cost convergence visualizer."
+  },
+  "image": "/vqa-hero.svg",
+  "references": [
+    {
+      "id": "vqe_paper",
+      "title": "A Variational Eigenvalue Solver on a Quantum Processor",
+      "authors": [
+        "Alberto Peruzzo",
+        "Jarrod McClean",
+        "Peter Shadbolt"
+      ],
+      "year": 2014,
+      "type": "research_paper"
+    },
+    {
+      "id": "qaoa_paper",
+      "title": "A Quantum Approximate Optimization Algorithm",
+      "authors": [
+        "Edward Farhi",
+        "Jeffrey Goldstone",
+        "Sam Gutmann"
+      ],
+      "year": 2014,
+      "type": "research_paper"
+    },
+    {
+      "id": "expressibility_paper",
+      "title": "Expressibility and Entangling Capability of Parameterized Quantum Circuits for Hybrid Quantum-Classical Algorithms",
+      "authors": [
+        "Sukin Sim",
+        "Peter D. Johnson",
+        "Alan Aspuru-Guzik"
+      ],
+      "year": 2019,
+      "type": "research_paper"
+    },
+    {
+      "id": "barren_plateau_paper",
+      "title": "Barren Plateaus in Quantum Neural Network Training Landscapes",
+      "authors": [
+        "Jarrod R. McClean",
+        "Sergio Boixo",
+        "Vadim N. Smelyanskiy",
+        "Ryan Babbush",
+        "Hartmut Neven"
+      ],
+      "year": 2018,
+      "type": "research_paper"
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Can VQAs ever achieve provable quantum advantage over the best classical algorithms?",
+      "importance": "The question of whether VQAs provide genuine speedup or simply replicate classical capabilities remains unresolved and central to the field."
+    },
+    {
+      "question": "Is the barren plateau problem fundamentally solvable, or does it impose a hard limit on trainable circuit depth?",
+      "importance": "This chapter measured one part of the picture directly: a local observable's advantage over a global one erodes as depth grows at fixed width. Whether architectural fixes can restore that advantage at any depth, without sacrificing expressibility, is still open."
+    },
+    {
+      "question": "How much quantum noise can VQAs tolerate before hybrid optimization becomes unreliable?",
+      "importance": "Understanding the noise threshold for practical VQA convergence is essential for determining when NISQ hardware becomes sufficient for real applications."
+    },
+    {
+      "question": "What is the right ansatz for a given problem, and can it be automatically discovered?",
+      "importance": "This chapter's expressibility figure shows reach and trainability pulling against each other in a controlled setting. Choosing where a real problem should sit on that trade-off, and discovering the choice automatically, is an open research challenge."
+    },
+    {
+      "question": "Will VQAs remain relevant as fault-tolerant quantum computers become available?",
+      "importance": "It is debated whether VQAs are a transitional paradigm tied to NISQ hardware or whether they encode useful inductive biases that remain valuable even for fault-tolerant systems."
+    }
+  ],
+  "summary": {
+    "id": "summary",
+    "title": "Lesson Summary",
+    "content": "Variational Quantum Algorithms are a family built around one hybrid quantum-classical loop, not a single algorithm: a parameterized circuit prepares a state, a measurement turns it into a cost, and a classical optimizer updates the parameters until the cost stops improving. VQE and QAOA are two worked instances of that loop, each with its own chapter; a variational quantum classifier is a third.\n\nThe ansatz fixes which states the loop can ever reach, and reaching further across Hilbert space is not free: it trades against how well the circuit can be trained, a trade this chapter measured directly rather than assumed. The same measurement approach shows that a local observable's advantage against barren plateaus, real and worth using, has a shelf life set by circuit depth rather than being a permanent fix. And the classical optimizer sitting underneath the whole loop is not free just because it runs on ordinary hardware: gradient-based and gradient-free methods spend a circuit-evaluation budget in genuinely different ways, each with a real cost.\n\nNo member of the family carries a proof of advantage over the best classical alternative. VQAs remain one of the strongest candidates for practical near-term quantum computing precisely because they are built around what NISQ hardware can actually do, not despite it."
+  }
+}

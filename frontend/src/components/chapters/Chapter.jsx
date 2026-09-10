@@ -1,0 +1,408 @@
+import { createContext, useContext, useId, useState } from 'react'
+// Aliased to a capitalized name: the project's no-unused-vars only tracks
+// capitalized identifiers as JSX components.
+import { AnimatePresence, motion as Motion } from 'framer-motion'
+
+/**
+ * Chapter primitives — the furniture every long-form lesson is built from.
+ *
+ * A lesson used to be one generated document: JSON walked into MDX and poured
+ * into a single scrolling column, with the lab and the quiz pinned in a second
+ * column beside it. That shape works for a reference entry and badly for
+ * teaching, because it cannot say "read this paragraph while looking at that
+ * figure", and it puts the interactive lab next to the introduction, where the
+ * reader has not yet been told what any of the controls mean.
+ *
+ * A chapter is the other shape: numbered parts, each a short argument with one
+ * figure that carries it, in the order someone actually learns the material —
+ * and the lab and the knowledge check at the end, once the vocabulary exists.
+ * The furniture matches /learn and the overview page (ruled bars, mono
+ * numbering, serif reading voice) so a lesson reads as part of the same
+ * publication.
+ *
+ * These are deliberately dumb layout components. Everything that knows any
+ * physics lives in the chapter that uses them.
+ */
+
+const ChapterContext = createContext([])
+
+/**
+ * Figures number themselves from the chapter's own figure order, which the
+ * chapter declares once as a list of ids and `<Figure id>` looks itself up in.
+ *
+ * Hand-writing "Fig. 4" on each figure means an inserted figure renumbers
+ * every one below it in the markup but not in the prose that refers to them,
+ * and the sentence saying "as Fig. 4 shows" quietly starts pointing at the
+ * wrong picture. A render-order counter would also work and is what this was
+ * first written as, but it has to mutate on every render — fragile under
+ * concurrent rendering and flagged as such. A declared list costs one line per
+ * chapter and cannot get out of step with itself.
+ */
+function useFigureNumber(id) {
+  const order = useContext(ChapterContext)
+  const index = order.indexOf(id)
+  if (index === -1) {
+    // Loud in development, harmless in production: an unregistered figure
+    // still renders, it just has no number to show.
+    if (import.meta.env?.DEV) {
+      console.warn(`[Chapter] figure "${id}" is not in the chapter's figure order`)
+    }
+    return null
+  }
+  return index + 1
+}
+
+export function ChapterRoot({ figureOrder = [], children }) {
+  return (
+    <ChapterContext.Provider value={figureOrder}>
+      <article className="chapter">{children}</article>
+    </ChapterContext.Provider>
+  )
+}
+
+const reveal = {
+  initial: { opacity: 0, y: 22 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-80px' },
+  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+}
+
+/**
+ * The chapter cover: what this is, what it assumes, and what you will be able
+ * to do at the end. The last of those is the only one a reader can use to
+ * decide whether to spend twenty minutes here.
+ */
+export function ChapterCover({ eyebrow, title, lede, meta, children }) {
+  return (
+    <header className="chapter-cover" id="chapter-open">
+      <Motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <p className="chapter-cover-eyebrow">{eyebrow}</p>
+        <h1 className="chapter-cover-title">{title}</h1>
+        <p className="chapter-cover-lede">{lede}</p>
+      </Motion.div>
+
+      <Motion.div
+        className="chapter-cover-side"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {meta && (
+          <dl className="chapter-record">
+            {meta.map((row) => (
+              <div key={row.k}>
+                <dt>{row.k}</dt>
+                <dd>{row.v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {children}
+      </Motion.div>
+    </header>
+  )
+}
+
+/** One numbered part of the argument. */
+export function Part({ id, index, eyebrow, title, lede, children }) {
+  return (
+    <Motion.section className="chapter-part" id={id} {...reveal}>
+      <header className="chapter-part-head">
+        <span className="chapter-part-num">{String(index).padStart(2, '0')}</span>
+        <div>
+          {eyebrow && <p className="chapter-part-eyebrow">{eyebrow}</p>}
+          <h2 className="chapter-part-title">{title}</h2>
+        </div>
+      </header>
+      {lede && <p className="chapter-lede">{lede}</p>}
+      {children}
+    </Motion.section>
+  )
+}
+
+/** Body prose, held to a reading measure regardless of how wide the page is. */
+export function Prose({ children }) {
+  return <div className="chapter-prose">{children}</div>
+}
+
+/**
+ * Two columns: prose on one side, the thing it is talking about on the other.
+ *
+ * This is the layout the chapter format exists for, and leaving it out was the
+ * mistake in the first pass — a reading measure is about 34rem, so a single
+ * centred column inside a 78rem page spends more than half the screen on
+ * nothing while the figure it describes sits a scroll away. Side by side, the
+ * paragraph and its figure are visible at once, which is the only arrangement
+ * in which "watch α disagree with P(0)" is an instruction the reader can
+ * actually follow.
+ *
+ * `lean` shifts the balance toward the prose for the parts whose figure is a
+ * small diagram rather than an instrument.
+ */
+export function Split({ lean = false, children }) {
+  return <div className={`chapter-split${lean ? ' is-lean' : ''}`}>{children}</div>
+}
+
+/**
+ * Equal columns, for items of the same kind side by side.
+ *
+ * The default lets the grid fit as many columns as the width allows, which is
+ * right for two or three items. Four is the case that breaks it: only three
+ * fit across the page, so the fourth drops onto a row of its own at a third
+ * of the width and the block reads as broken rather than as a set. `cols`
+ * pins the count instead, so four items sit as a tidy two by two.
+ */
+export function Row({ cols, children }) {
+  return (
+    <div className={`chapter-row${cols ? ` is-cols-${cols}` : ''}`}>{children}</div>
+  )
+}
+
+/**
+ * A figure in a ruled frame with a numbered header bar and a caption, in the
+ * house style of the overview page. `wide` lets a figure break out past the
+ * reading measure, which most of them need.
+ *
+ * `bleed` drops the frame's horizontal scroll. The frame normally scrolls so a
+ * wide diagram cannot push the page sideways — but `overflow` on an ancestor
+ * silently disables `position: sticky` inside it, so a figure containing a
+ * ScrollStage has to opt out or its sticky visual scrolls away with the page.
+ */
+export function Figure({ id, label, caption, wide = false, bleed = false, children }) {
+  const n = useFigureNumber(id)
+  const captionId = useId()
+
+  return (
+    <figure
+      className={`chapter-figure${wide ? ' is-wide' : ''}${bleed ? ' is-bleed' : ''}`}
+      aria-describedby={captionId}
+    >
+      <div className="chapter-figure-bar">
+        <span>{n ? `Fig. ${n}` : 'Figure'}</span>
+        <b>{label}</b>
+      </div>
+      <div className="chapter-figure-body">{children}</div>
+      {caption && (
+        <figcaption id={captionId} className="chapter-figure-caption">
+          {n && <strong>Fig. {n}</strong>}{n ? '. ' : ''}{caption}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
+/**
+ * "Where you have already met this." Every part that can carry one does,
+ * because the fastest way to make an abstraction stick is to point at
+ * something the reader has already touched with their hands.
+ */
+export function RealWorld({ title, children }) {
+  return (
+    <aside className="chapter-real">
+      <p className="chapter-real-label">In the real world</p>
+      <h3 className="chapter-real-title">{title}</h3>
+      <div className="chapter-real-body">{children}</div>
+    </aside>
+  )
+}
+
+/** A misconception worth naming, and what is actually true. */
+export function Trap({ claim, truth }) {
+  return (
+    <div className="chapter-trap">
+      <p className="chapter-trap-claim">
+        <span>Not this</span>
+        {claim}
+      </p>
+      <p className="chapter-trap-truth">
+        <span>This</span>
+        {truth}
+      </p>
+    </div>
+  )
+}
+
+/**
+ * A number worked all the way through, by hand.
+ *
+ * The figures in this chapter are instruments: they let a reader watch a
+ * quantity move, which builds the right intuition and teaches no arithmetic at
+ * all. The knowledge check then asks computational questions — "two amplitudes
+ * of +0.5 and −0.5, what is the probability" — that the prose had only ever
+ * demonstrated by slider. This closes that gap: one concrete case per part that
+ * needs one, with each line saying both what was done and why it was allowed.
+ *
+ * `steps` is data rather than children so a step cannot be written without its
+ * justification, which is the half that does the teaching.
+ */
+export function Worked({ title, question, steps = [], answer }) {
+  return (
+    <aside className="chapter-worked">
+      <p className="chapter-worked-label">Worked example</p>
+      <h3 className="chapter-worked-title">{title}</h3>
+      {question && <div className="chapter-worked-question">{question}</div>}
+      <ol className="chapter-worked-steps">
+        {steps.map((step, i) => {
+          // A step is either {do, why} or the bare instruction. Both spellings
+          // are in use across the chapters, and reading `step.do` off a string
+          // renders a numbered step with nothing in it, which is a failure a
+          // reader sees and a test does not.
+          const body = typeof step === 'string' ? step : step.do
+          const why = typeof step === 'string' ? null : step.why
+          return (
+            <li key={why ?? i}>
+              <span className="chapter-worked-step-num">{i + 1}</span>
+              <div>
+                <div className="chapter-worked-do">{body}</div>
+                {why && <p className="chapter-worked-why">{why}</p>}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+      {answer && (
+        // The answer body is wrapped rather than spread into the grid: an
+        // answer made of several nodes (a formula, then a sentence about it)
+        // would otherwise become several grid items and wrap down the 5.5rem
+        // label column one word at a time.
+        <div className="chapter-worked-answer">
+          <span>Answer</span>
+          <div className="chapter-worked-answer-body">{answer}</div>
+        </div>
+      )}
+    </aside>
+  )
+}
+
+/**
+ * One question at the foot of a part, answered on request.
+ *
+ * Deliberately not scored and not recorded: the knowledge check at the end of
+ * the chapter is the assessment, and a second scored thing halfway up the page
+ * turns reading into test-taking. This is a retrieval prompt — the reader
+ * commits to an answer in their head, then checks it — which is worth far more
+ * than re-reading the part and is why the answer is hidden rather than printed
+ * beneath the question.
+ */
+export function SelfCheck({ question, answer }) {
+  const [shown, setShown] = useState(false)
+  const answerId = useId()
+
+  return (
+    <div className={`chapter-check${shown ? ' is-open' : ''}`}>
+      <p className="chapter-check-label">Check yourself</p>
+      <p className="chapter-check-question">{question}</p>
+      <button
+        type="button"
+        className="chapter-check-toggle"
+        aria-expanded={shown}
+        aria-controls={answerId}
+        onClick={() => setShown((v) => !v)}
+      >
+        {shown ? 'Hide the answer' : 'Answer, then reveal'}
+      </button>
+      <AnimatePresence initial={false}>
+        {shown && (
+          <Motion.div
+            id={answerId}
+            className="chapter-check-answer"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="chapter-check-answer-body">{answer}</div>
+          </Motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/** The single sentence to keep if you keep nothing else from a part. */
+export function Takeaway({ children }) {
+  return (
+    <p className="chapter-takeaway">
+      <span className="chapter-takeaway-label">Keep this</span>
+      {children}
+    </p>
+  )
+}
+
+/**
+ * The last thing on the page before the lab: what this chapter settled, and —
+ * just as important — what it deliberately did not.
+ *
+ * A reader who finishes a first chapter on qubits without being told that
+ * *nothing here was about more than one qubit* will assume the subject is
+ * mostly covered, and will read the entanglement lesson as an odd addendum
+ * rather than the point. Naming the deferrals is what makes the next chapter
+ * feel like a continuation instead of a fresh start.
+ */
+export function ChapterExit({ label, lede, settled = [], deferred = [], children }) {
+  return (
+    <Motion.section className="chapter-exit" {...reveal}>
+      <div className="chapter-exit-head">
+        <p className="chapter-exit-label">{label}</p>
+        {lede && <p className="chapter-exit-lede">{lede}</p>}
+      </div>
+      <div className="chapter-exit-cols">
+        <div className="chapter-exit-col">
+          <h3>What you can now do</h3>
+          <ul className="chapter-exit-settled">
+            {settled.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="chapter-exit-col">
+          <h3>Left for later, on purpose</h3>
+          <dl className="chapter-exit-deferred">
+            {deferred.map((row) => (
+              <div key={row.k}>
+                <dt>{row.k}</dt>
+                <dd>{row.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+      {children}
+    </Motion.section>
+  )
+}
+
+/**
+ * A figure that stays put while its commentary scrolls past — the pattern the
+ * overview page uses for the cryostat. The caller supplies the sticky visual
+ * and a list of steps; the active step is reported back so the visual can
+ * follow along.
+ *
+ * The active step is chosen by measuring which step's top has most recently
+ * crossed a reading line, rather than by IntersectionObserver, so the boundary
+ * is identical scrolling up and scrolling down.
+ */
+export function ScrollStage({ figure, steps, activeIndex, onStepRefs }) {
+  return (
+    <div className="chapter-stage">
+      <div className="chapter-stage-sticky">{figure}</div>
+      <ol className="chapter-stage-steps">
+        {steps.map((step, i) => (
+          <li
+            key={step.id}
+            ref={onStepRefs(i)}
+            className={`chapter-stage-step${i === activeIndex ? ' is-active' : ''}`}
+          >
+            <span className="chapter-stage-step-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}

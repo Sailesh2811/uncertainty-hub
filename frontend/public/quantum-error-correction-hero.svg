@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="qec-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <marker id="qec-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#0891B2" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#qec-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#273449" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Error Correction</text>
+  <text x="450" y="72" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="13">Spread one logical qubit across many physical qubits to detect and undo errors</text>
+
+  <!-- Step 1: encode -->
+  <rect x="50" y="120" width="170" height="220" rx="16" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="135" y="148" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700">1. ENCODE</text>
+  <circle cx="135" cy="185" r="16" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.6" />
+  <text x="135" y="190" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">&#x3C8;</text>
+  <text x="135" y="222" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="10">1 logical &#x2192; 3 physical</text>
+  <g>
+    <circle cx="100" cy="270" r="13" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.4" />
+    <circle cx="135" cy="270" r="13" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.4" />
+    <circle cx="170" cy="270" r="13" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.4" />
+  </g>
+  <text x="135" y="312" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">|000&#x27E9; or |111&#x27E9;</text>
+
+  <path d="M228 230 L262 230" stroke="#0891B2" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qec-arrow)" />
+
+  <!-- Step 2: error -->
+  <rect x="270" y="120" width="170" height="220" rx="16" fill="#111827" stroke="#EC4899" stroke-width="2" />
+  <text x="355" y="148" text-anchor="middle" fill="#9D174D" font-family="Outfit, sans-serif" font-size="12" font-weight="700">2. ERROR</text>
+  <g>
+    <circle cx="320" cy="240" r="13" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.4" />
+    <circle cx="355" cy="240" r="13" fill="#2A1A28" stroke="#EC4899" stroke-width="2" />
+    <text x="355" y="245" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">X</text>
+    <circle cx="390" cy="240" r="13" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.4" />
+  </g>
+  <text x="355" y="290" text-anchor="middle" fill="#9D174D" font-family="Outfit, sans-serif" font-size="11">one qubit flips: |010&#x27E9;</text>
+
+  <path d="M448 230 L482 230" stroke="#0891B2" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qec-arrow)" />
+
+  <!-- Step 3: syndrome -->
+  <rect x="490" y="120" width="170" height="220" rx="16" fill="#111827" stroke="#94A3B8" stroke-width="2" />
+  <text x="575" y="148" text-anchor="middle" fill="#475569" font-family="Outfit, sans-serif" font-size="12" font-weight="700">3. SYNDROME</text>
+  <rect x="515" y="180" width="120" height="34" rx="7" fill="#1E293B" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="575" y="202" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Z&#x2080;Z&#x2081; = -1</text>
+  <rect x="515" y="222" width="120" height="34" rx="7" fill="#1E293B" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="575" y="244" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Z&#x2081;Z&#x2082; = -1</text>
+  <text x="575" y="288" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="10">locates the error</text>
+  <text x="575" y="308" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="10">without measuring &#x3C8;</text>
+
+  <path d="M668 230 L702 230" stroke="#0891B2" stroke-width="2.5" stroke-linecap="round" marker-end="url(#qec-arrow)" />
+
+  <!-- Step 4: correct -->
+  <rect x="710" y="120" width="140" height="220" rx="16" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="780" y="148" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700">4. CORRECT</text>
+  <g>
+    <circle cx="745" cy="240" r="13" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.4" />
+    <circle cx="780" cy="240" r="13" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.4" />
+    <circle cx="815" cy="240" r="13" fill="#0E3A44" stroke="#06B6D4" stroke-width="1.4" />
+  </g>
+  <text x="780" y="290" text-anchor="middle" fill="#164E63" font-family="Outfit, sans-serif" font-size="11" font-weight="600">flip it back &#x2713;</text>
+</svg>

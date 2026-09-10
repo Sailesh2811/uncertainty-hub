@@ -1,0 +1,135 @@
+{
+  "id": "entanglement",
+  "title": "Quantum Entanglement",
+  "level": "beginner",
+  "simulation": {
+    "initial_state": "|00⟩",
+    "operations": [
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "CNOT",
+        "control": 0,
+        "target": 1
+      }
+    ],
+    "expected_result": "(|00⟩ + |11⟩)/√2"
+  },
+  "guided_experiments": [
+    {
+      "id": "ent_exp_1",
+      "title": "Random Is Not Entangled",
+      "goal": "Separate the two ideas that beginners most often merge.",
+      "steps": [
+        "Choose the separable preparation (H on both qubits) and step through it.",
+        "Note that both qubits are perfectly random, yet |r| stays at 1.00 for each.",
+        "Measure 200 pairs and confirm all four outcomes appear at about 25%.",
+        "Now build Φ⁺ and compare: same per-qubit randomness, completely different correlations."
+      ]
+    },
+    {
+      "id": "ent_exp_2",
+      "title": "Where the State Goes",
+      "goal": "Watch each qubit lose its individual description.",
+      "steps": [
+        "Start Φ⁺ and read |r| for both qubits after the H: still 1.00 for B.",
+        "Apply the CNOT and read |r| again: both drop to 0.00.",
+        "Recall that |r| = 0 is the centre of the Bloch sphere, not a point on its surface.",
+        "Explain why an entangled qubit cannot be drawn as its own Bloch vector."
+      ]
+    },
+    {
+      "id": "ent_exp_3",
+      "title": "Measure One, Decide Both",
+      "goal": "See B become certain without anything touching B.",
+      "steps": [
+        "Build the full Φ⁺ state and note that B reads 50/50.",
+        "Press 'Measure qubit A only'.",
+        "Read B's distribution now: it is 100/0, fixed by A's outcome alone.",
+        "Ask what B's owner would observe if they had not yet heard A's result."
+      ]
+    },
+    {
+      "id": "ent_exp_4",
+      "title": "Correlation Survives a Change of Question",
+      "goal": "Find the effect that no pre-agreed classical list can reproduce.",
+      "steps": [
+        "With Φ⁺ prepared, set both bases to Z and run 200 pairs. Agreement is 100%.",
+        "Set both bases to X and run again. Agreement is still 100%.",
+        "Now set A to Z and B to X and run once more.",
+        "Observe agreement collapse to about 50%, and note that the correlation depends on the pair of questions, not on hidden values."
+      ]
+    },
+    {
+      "id": "ent_exp_5",
+      "title": "Anti-Correlation Is Just as Strange",
+      "goal": "Confirm the effect is about strength, not about matching.",
+      "steps": [
+        "Build the Ψ⁺ preparation and step through all four gates.",
+        "Predict the joint outcomes before measuring.",
+        "Run 200 pairs and confirm the two qubits disagree every time.",
+        "Note that perfect disagreement carries exactly as much entanglement as perfect agreement."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is entanglement?",
+      "options": [
+        "Independent qubits",
+        "Linked quantum states",
+        "Random noise",
+        "Measurement process"
+      ],
+      "answer": "Linked quantum states",
+      "explanation": "Entangled qubits share a single joint state that cannot be factored into independent descriptions of each qubit."
+    },
+    {
+      "question": "Which gates create entanglement in this lesson?",
+      "options": [
+        "X gate",
+        "Z gate",
+        "H + CNOT",
+        "Measurement"
+      ],
+      "answer": "H + CNOT",
+      "explanation": "A Hadamard puts the control qubit into superposition, then a CNOT links the two qubits into a Bell state."
+    },
+    {
+      "question": "What results can you get from a Bell state measurement?",
+      "options": [
+        "00 or 11",
+        "01 or 10",
+        "Only 00",
+        "Random unrelated values"
+      ],
+      "answer": "00 or 11",
+      "explanation": "In |Φ+⟩ the qubits are perfectly correlated, so you only ever see 00 or 11, never 01 or 10."
+    },
+    {
+      "question": "Why can entanglement not be used to send information faster than light?",
+      "options": [
+        "The correlation is too weak to carry data",
+        "Each local outcome is random, so the receiver sees only noise until results are compared classically",
+        "Entanglement breaks down over long distances",
+        "The qubits must stay physically connected"
+      ],
+      "answer": "Each local outcome is random, so the receiver sees only noise until results are compared classically",
+      "explanation": "Measuring your half of a Bell pair gives a uniformly random bit no matter what the other party does. The correlation is real, but extracting it requires comparing both records over an ordinary channel, which respects the speed of light."
+    },
+    {
+      "question": "Which circuit on |00⟩ leaves the two qubits NOT entangled?",
+      "options": [
+        "H on qubit 0, then CNOT(0 → 1)",
+        "CNOT(0 → 1) on its own",
+        "H on qubit 0, then CNOT(0 → 1), then Z on qubit 1",
+        "H on qubit 0, then CNOT(0 → 1), then X on qubit 1"
+      ],
+      "answer": "CNOT(0 → 1) on its own",
+      "explanation": "CNOT on |00⟩ leaves |00⟩, which factors as |0⟩ ⊗ |0⟩ and is therefore separable. The control must already be in superposition for CNOT to entangle. The other three all produce Bell states (|Φ+⟩, |Φ−⟩ and |Ψ+⟩ respectively)."
+    }
+  ],
+  "chapter": "Rendered by src/components/chapters/Entanglement.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
+}

@@ -1,0 +1,164 @@
+{
+  "id": "phase_estimation",
+  "title": "Quantum Phase Estimation",
+  "level": "intermediate",
+  "image": "/phase-estimation-hero.svg",
+  "chapter": "Rendered by src/components/chapters/PhaseEstimationChapter.jsx rather than from this file. The theory, circuit walkthrough, precision analysis and cost notes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js.",
+  "simulation": {
+    "initial_state": "|000⟩",
+    "operations": [
+      {
+        "gate": "X",
+        "target": 2
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "CP",
+        "control": 0,
+        "target": 2,
+        "angle": "π/2"
+      },
+      {
+        "gate": "CP",
+        "control": 1,
+        "target": 2,
+        "angle": "π"
+      },
+      {
+        "gate": "SWAP",
+        "targets": [
+          0,
+          1
+        ]
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "CP",
+        "control": 0,
+        "target": 1,
+        "angle": "-π/2"
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "MEASURE",
+        "target": 0
+      },
+      {
+        "gate": "MEASURE",
+        "target": 1
+      }
+    ],
+    "expected_result": "q0 = 1, q1 = 0. The counting register reads 01, so phi = 1/4.",
+    "try_this": [
+      "q0 and q1 are the counting register; q2 holds the eigenvector |1⟩ of U = P(2πφ).",
+      "Counting qubit j controls U raised to 2^j, so each one writes a further bit of φ.",
+      "Nothing ever touches the eigenstate's amplitudes. Only its phase is borrowed.",
+      "The inverse QFT at the end turns those borrowed phases into a number you can read."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qpe_exp_1",
+      "title": "Exact Phases Give One Spike",
+      "goal": "Find the phases the register can represent perfectly.",
+      "steps": [
+        "Set 3 counting qubits and drag φ to 0.250.",
+        "The distribution collapses onto a single bar at 100%.",
+        "0.250 is 2/8, exactly representable in three bits.",
+        "Find two more φ values that also give a single spike."
+      ]
+    },
+    {
+      "id": "qpe_exp_2",
+      "title": "Everything Else Leaks",
+      "goal": "See what happens when φ falls between grid points.",
+      "steps": [
+        "Move φ to 0.300 with 3 counting qubits.",
+        "The peak drops to about 58% and its neighbours pick up the rest.",
+        "The readout is still the nearest 3-bit value, just no longer certain.",
+        "Explain why a wrong answer is still unlikely rather than impossible."
+      ]
+    },
+    {
+      "id": "qpe_exp_3",
+      "title": "Each Qubit Doubles the Resolution",
+      "goal": "Watch precision buy itself with register width.",
+      "steps": [
+        "Keep φ = 0.300 and step the counting register from 2 to 5 qubits.",
+        "The resolution reads 1/4, 1/8, 1/16, 1/32, halving each time.",
+        "The error against the true φ shrinks with it.",
+        "Work out how many qubits you would need to pin φ to three decimal places."
+      ]
+    },
+    {
+      "id": "qpe_exp_4",
+      "title": "The Eigenstate Is Never Disturbed",
+      "goal": "Check that only phase was borrowed.",
+      "steps": [
+        "Look at the circuit: the lone X prepares |1⟩, the eigenvector of U.",
+        "Every gate after it is controlled, acting on the counting register.",
+        "The eigenstate leaves in exactly the state it arrived in.",
+        "Say why that matters if the eigenstate was expensive to prepare."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does Quantum Phase Estimation estimate?",
+      "options": [
+        "The number of qubits needed",
+        "The phase (eigenvalue) of a unitary operator",
+        "The probability of measurement outcomes",
+        "The entanglement entropy"
+      ],
+      "answer": "The phase (eigenvalue) of a unitary operator",
+      "explanation": "QPE estimates the phase φ in the eigenvalue equation U|ψ⟩ = e^{2πiφ}|ψ⟩."
+    },
+    {
+      "question": "How does precision improve in QPE?",
+      "options": [
+        "By using faster gates",
+        "By adding more counting qubits",
+        "By measuring more times",
+        "By using classical optimization"
+      ],
+      "answer": "By adding more counting qubits",
+      "explanation": "Each additional counting qubit doubles the precision of the phase estimate."
+    },
+    {
+      "question": "Which algorithm is QPE a core component of?",
+      "options": [
+        "Grover's algorithm",
+        "VQE",
+        "Shor's algorithm",
+        "Quantum teleportation"
+      ],
+      "answer": "Shor's algorithm",
+      "explanation": "Shor's factoring algorithm relies on QPE to extract the period needed for factorization."
+    },
+    {
+      "question": "What is the purpose of the inverse QFT in QPE?",
+      "options": [
+        "To create superposition",
+        "To convert phase information into measurable computational basis states",
+        "To entangle qubits",
+        "To apply error correction"
+      ],
+      "answer": "To convert phase information into measurable computational basis states",
+      "explanation": "The inverse QFT maps the phase encoded in the counting register into a binary number that can be measured."
+    }
+  ]
+}

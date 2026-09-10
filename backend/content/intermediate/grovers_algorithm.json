@@ -1,0 +1,195 @@
+{
+  "id": "grovers_algorithm",
+  "title": "Grover's Search Algorithm",
+  "level": "intermediate",
+  "chapter": "Rendered by src/components/chapters/GroversChapter.jsx rather than from this file. The theory, the circuit walkthrough and the complexity notes that used to live here are written as a hand built chapter with its own figures, whose amplitude figures run the same lib/quantum/grover.js module as the lab below. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
+  "simulation": {
+    "type": "grover_explorer",
+    "section_title": "Amplitude amplification lab",
+    "section_subtitle": "Watch the oracle flip the target phase and the diffusion operator reflect amplitudes about their mean.",
+    "initial_state": "|00>",
+    "operations": [
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "CZ",
+        "control": 0,
+        "target": 1
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "X",
+        "target": 0
+      },
+      {
+        "gate": "X",
+        "target": 1
+      },
+      {
+        "gate": "CZ",
+        "control": 0,
+        "target": 1
+      },
+      {
+        "gate": "X",
+        "target": 0
+      },
+      {
+        "gate": "X",
+        "target": 1
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      }
+    ],
+    "expected_result": "Target state |11> amplified after one Grover iteration.",
+    "try_this": [
+      "Run the circuit and compare the final histogram with the equal-superposition stage.",
+      "Use the graph above to see why the target amplitude jumps after diffusion.",
+      "Notice that the oracle changes phase first and probability only later."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "gr_exp_1",
+      "title": "The Oracle Moves Nothing",
+      "goal": "Confirm that marking is invisible to a measurement.",
+      "steps": [
+        "Set N = 4 and scrub the timeline to the oracle step.",
+        "The marked bar flips below the axis but its height is unchanged.",
+        "Every state still reads 25%, so measuring here would tell you nothing.",
+        "Step once more and watch the diffusion convert that sign into height."
+      ]
+    },
+    {
+      "id": "gr_exp_2",
+      "title": "Too Many Iterations Undo the Work",
+      "goal": "Break the algorithm by running it too long.",
+      "steps": [
+        "Set N = 4, note the optimal count is 1, then scrub past it.",
+        "After the second iteration the marked item is back down to 25%.",
+        "Grover is a rotation, and past the optimum you rotate away again.",
+        "Predict the hit probability after three iterations before you look."
+      ]
+    },
+    {
+      "id": "gr_exp_3",
+      "title": "Iterations Grow Like √N",
+      "goal": "Trace the cost as the search space grows.",
+      "steps": [
+        "Step N through 4, 8 and 16 and read the optimal iteration count each time.",
+        "It goes 1, 2, 3 while the classical average goes 2, 4, 8.",
+        "The quantum count tracks √N; the classical one tracks N.",
+        "Estimate the optimal count for a million items."
+      ]
+    },
+    {
+      "id": "gr_exp_4",
+      "title": "Success Is Not Certain",
+      "goal": "Find a size where even the best run can fail.",
+      "steps": [
+        "Set N = 8 and go to the optimal iteration count.",
+        "The peak sits near 94.5%, not 100%.",
+        "N = 4 was the exception: there the rotation happens to land exactly.",
+        "Describe what you would do about the remaining 5.5% in practice."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the classical query complexity of unstructured search over N items?",
+      "options": [
+        "O(log N)",
+        "O(sqrt(N))",
+        "O(N)",
+        "O(N^2)"
+      ],
+      "answer": "O(N)",
+      "explanation": "A no from the checker rules out one candidate and says nothing about any other, so there is no order to search in that beats any other. The worst case is N queries and the average is about N/2. O(log N) is binary search, which needs a sorted list, and the checker gives nothing to sort by."
+    },
+    {
+      "question": "What does the oracle do in Grover's algorithm?",
+      "options": [
+        "Measures the register",
+        "Flips the phase of the marked state and changes no probability",
+        "Raises the probability of the marked state",
+        "Creates the equal superposition"
+      ],
+      "answer": "Flips the phase of the marked state and changes no probability",
+      "explanation": "Probability is amplitude squared, and squaring throws the sign away, so after the oracle every candidate still has probability 1/N. The common wrong move is to think the oracle raises the marked probability. It does not, which is exactly why a second step is needed."
+    },
+    {
+      "question": "What is the job of the diffusion operator?",
+      "options": [
+        "Destroy the superposition",
+        "Reflect every amplitude about their mean, which turns the sign into a height",
+        "Add more qubits to the register",
+        "Measure the register and restart if it fails"
+      ],
+      "answer": "Reflect every amplitude about their mean, which turns the sign into a height",
+      "explanation": "Each amplitude a becomes 2m minus a, where m is the mean. The one negative amplitude is far below the mean, so it is thrown far above it, while the others are barely above the mean and barely move. Nothing is created: the marked candidate climbs because the others each give up a little."
+    },
+    {
+      "question": "Why can too many Grover iterations be harmful?",
+      "options": [
+        "The oracle stops working after the first call",
+        "The state rotates past the answer, so the success probability falls again",
+        "Hadamard gates stop being reversible",
+        "The register decoheres after a fixed number of gates"
+      ],
+      "answer": "The state rotates past the answer, so the success probability falls again",
+      "explanation": "One iteration is a rotation by a fixed angle in a two dimensional plane, and it has no idea where the state currently points. Past the best count it keeps turning, away from the answer. At N = 4, two iterations put the success probability back at 25 percent, which is where it started."
+    },
+    {
+      "question": "Roughly how many iterations should a run use when N = 2^20 and one candidate is marked?",
+      "options": [
+        "About 20",
+        "About 800",
+        "About 500,000",
+        "As many as the hardware allows"
+      ],
+      "answer": "About 800",
+      "explanation": "The count is about (pi/4) times root N. Root of 2^20 is 1024, and 0.785 times 1024 is about 804. The classical average is about 524,000, so the saving is a factor of about 650. The count is computed from N before the run and is not something the algorithm discovers as it goes."
+    },
+    {
+      "question": "Why is it wrong to say Grover searches an unsorted database in root N time?",
+      "options": [
+        "Because it is slower than a classical scan in practice",
+        "Because it makes root N calls to a checker, and loading a real list into a register would cost about N first",
+        "Because it only works on sorted data",
+        "Because the speedup is exponential rather than quadratic"
+      ],
+      "answer": "Because it makes root N calls to a checker, and loading a real list into a register would cost about N first",
+      "explanation": "Grover counts oracle calls, and the oracle is a circuit that recognises an answer. If the candidates really are records in memory, getting them into a quantum register costs about N operations, which drowns the saving. The problems it helps with are the ones where no list exists, such as key search or checking a formula."
+    },
+    {
+      "question": "Grover halves the exponent of the search cost. What does that mean for a 128 bit key?",
+      "options": [
+        "It becomes a few hundred steps, so the key is broken",
+        "It becomes about 2^64 sequential oracle calls, which is still out of reach",
+        "It has no effect at all on symmetric cryptography",
+        "It becomes 2^127 calls, which is a negligible saving"
+      ],
+      "answer": "It becomes about 2^64 sequential oracle calls, which is still out of reach",
+      "explanation": "The square root of an exponential is still an exponential, so the problem stays infeasible and doubling the key length undoes the saving cheaply. Grover is also provably optimal for this problem: any quantum algorithm with only the checker needs at least about root N queries."
+    }
+  ]
+}

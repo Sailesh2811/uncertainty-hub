@@ -1,0 +1,191 @@
+{
+  "id": "quantum_machine_learning",
+  "title": "Quantum Machine Learning",
+  "short_title": "QML",
+  "category": "quantum_computing",
+  "subcategory": "quantum_artificial_intelligence",
+  "level": "research",
+  "difficulty": "advanced",
+  "estimated_read_time_minutes": 35,
+  "version": "3.0",
+  "tags": [
+    "quantum computing",
+    "machine learning",
+    "artificial intelligence",
+    "quantum neural networks",
+    "variational quantum circuits",
+    "quantum kernels",
+    "quantum feature maps",
+    "hybrid quantum computing",
+    "nisq",
+    "optimization",
+    "quantum ai",
+    "qml"
+  ],
+  "related_topics": [
+    "variational_quantum_algorithms",
+    "quantum_circuits",
+    "parameterized_quantum_circuits",
+    "optimization_theory",
+    "quantum_kernels",
+    "quantum_neural_networks",
+    "quantum_feature_maps",
+    "machine_learning",
+    "deep_learning",
+    "quantum_probability",
+    "quantum_measurement",
+    "hamiltonians",
+    "nisq_quantum_computing"
+  ],
+  "estimated_prerequisite_level": "intermediate",
+  "prerequisites": [
+    {
+      "id": "linear_algebra",
+      "title": "Linear Algebra"
+    },
+    {
+      "id": "probability_theory",
+      "title": "Probability Theory"
+    },
+    {
+      "id": "complex_vector_spaces",
+      "title": "Complex Vector Spaces"
+    },
+    {
+      "id": "quantum_gates",
+      "title": "Quantum Gates"
+    },
+    {
+      "id": "quantum_circuits",
+      "title": "Quantum Circuits"
+    },
+    {
+      "id": "measurement_theory",
+      "title": "Measurement Theory"
+    },
+    {
+      "id": "variational_quantum_algorithms",
+      "title": "Variational Quantum Algorithms"
+    },
+    {
+      "id": "classical_machine_learning",
+      "title": "Classical Machine Learning"
+    },
+    {
+      "id": "optimization_theory",
+      "title": "Optimization Theory"
+    }
+  ],
+  "learning_objectives": [
+    {
+      "id": "objective_1",
+      "description": "Place encoding, the trainable circuit, and the readout into the variational loop the VQA chapter already names."
+    },
+    {
+      "id": "objective_2",
+      "description": "State the exact bound data re-uploading depth sets on the frequencies a model can represent, and check it directly."
+    },
+    {
+      "id": "objective_3",
+      "description": "Build an actual quantum kernel and compare it honestly against a classical kernel on the same data."
+    },
+    {
+      "id": "objective_4",
+      "description": "Show that a QML encoding's expressive power and its trainable gradient pull against each other, measured on the same axis."
+    },
+    {
+      "id": "objective_5",
+      "description": "Use kernel-target alignment correctly, as a cheap pre-training filter rather than a generalization guarantee."
+    }
+  ],
+  "header_intro": "A quantum machine learning model runs the same hybrid loop VQE and QAOA run, with one extra step in front of it: turning a classical input into a quantum state. This chapter measures what that step buys, in the richness of the functions it can represent, and what it costs, in the same currency the earlier chapter spent, gradient variance.",
+  "simulation": {
+    "type": "research_simulator",
+    "section_title": "Quantum Machine Learning Research Lab",
+    "section_subtitle": "Experiment with quantum encodings, train variational quantum classifiers, explore kernels, and visualize hybrid optimization workflows."
+  },
+  "image": "/qml-hero.svg",
+  "references": [
+    {
+      "id": "schuld_qml_review",
+      "title": "Supervised Learning with Quantum Computers",
+      "authors": [
+        "Maria Schuld",
+        "Francesco Petruccione"
+      ],
+      "year": 2018,
+      "type": "book"
+    },
+    {
+      "id": "biamonte_qml",
+      "title": "Quantum Machine Learning",
+      "authors": [
+        "Jacob Biamonte",
+        "Peter Wittek",
+        "Nicolo Pancotti",
+        "Patrick Rebentrost"
+      ],
+      "year": 2017,
+      "type": "research_paper"
+    },
+    {
+      "id": "havlicek_quantum_kernel",
+      "title": "Supervised Learning with Quantum-Enhanced Feature Spaces",
+      "authors": [
+        "Vojtech Havlíček",
+        "Antonio D. Córcoles",
+        "Kristan Temme"
+      ],
+      "year": 2019,
+      "type": "research_paper"
+    },
+    {
+      "id": "farhi_qnn",
+      "title": "Classification with Quantum Neural Networks on Near-Term Processors",
+      "authors": [
+        "Edward Farhi",
+        "Hartmut Neven"
+      ],
+      "year": 2018,
+      "type": "research_paper"
+    },
+    {
+      "id": "schuld_fourier",
+      "title": "The Effect of Data Encoding on the Expressive Power of Variational Quantum Machine Learning Models",
+      "authors": [
+        "Maria Schuld",
+        "Ryan Sweke",
+        "Johannes Jakob Meyer"
+      ],
+      "year": 2020,
+      "type": "research_paper"
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Does quantum machine learning offer provable advantages over classical deep learning on any practical real-world task?",
+      "importance": "Despite theoretical proposals, no QML algorithm has demonstrated a clear practical speedup on tasks where classical neural networks are already strong. This chapter's own kernel figure shows an ordinary quantum feature map trailing a plain classical kernel on ordinary data, which is exactly the gap this question is about."
+    },
+    {
+      "question": "Can quantum systems efficiently load and process classical datasets without the encoding bottleneck negating any quantum speedup?",
+      "importance": "State preparation for classical data requires exponential circuit depth in the worst case. Solving or circumventing this bottleneck is fundamental to practical QML."
+    },
+    {
+      "question": "Are barren plateaus in quantum neural networks an inherent architectural problem or a solvable initialization challenge?",
+      "importance": "This chapter's own trainability figure extends the VQE and VQA chapters' measurement to a data re-uploading circuit and finds the same erosion. Whether problem-specific architectures can consistently avoid it without sacrificing the expressive power the re-uploading figure measures is still open."
+    },
+    {
+      "question": "What machine learning problems have the right structure to naturally benefit from quantum feature spaces?",
+      "importance": "Quantum kernels are exponentially large but also highly constrained, and identifying which problem domains align with those constraints, in the sense this chapter's alignment figure measures, is a key open research direction."
+    },
+    {
+      "question": "How will noise and decoherence continue to constrain QML on near-term hardware, and when does fault tolerance change the picture?",
+      "importance": "Most QML proposals assume near-ideal execution. Understanding how noise degrades learned representations, and at what error rates QML becomes reliable, is still an active area."
+    }
+  ],
+  "summary": {
+    "id": "summary",
+    "title": "Lesson Summary",
+    "content": "Quantum machine learning runs the same hybrid quantum-classical loop the VQA chapter names, with an encoding step added in front of it to turn a classical input into a quantum state. How many times that input is re-uploaded through the circuit sets an exact bound on the frequencies the model's output can represent, a bound this chapter checked directly rather than assumed, and the same depth that widens that bound measurably drives the trainable gradient toward zero.\n\nA quantum kernel is an inner product between two encoded states, computed the same way any other quantity in this course is computed. Built on an ordinary dataset with no special structure, this chapter's own quantum feature map did not beat a plain classical kernel, and kernel-target alignment, a cheap pre-training check rather than a generalization guarantee, told the same story a second way. A provable, robust quantum-kernel advantage exists elsewhere in this course, on a dataset purpose-built for it, which is the honest shape of the field's strongest current result.\n\nDespite real, measured limitations, encoding bottlenecks, barren plateaus that extend to the encoding step itself, and no demonstrated advantage over strong classical methods on a practical task, quantum machine learning remains one of the most actively studied directions in near-term quantum computing, precisely because settling whether any of these limits are fundamental is still open."
+  }
+}

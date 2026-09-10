@@ -1,0 +1,184 @@
+import { lazy, Suspense } from 'react'
+
+// Simulators are code-split so visiting a single lesson only downloads the lab
+// that lesson actually uses, instead of pulling every simulator (Shor, QML,
+// surface codes, etc.) into the Lesson chunk. Each entry below becomes its own
+// async chunk that loads on demand when its lesson is opened.
+// All lesson simulators live under ./simulators/ (single home). Research
+// "studios" (components/research/) and project "labs" (components/projects/)
+// are separate features with their own registries and are NOT dispatched here.
+const MultiQubitSimulator = lazy(() => import('./simulators/MultiQubitSimulator'))
+const StandardCircuitSimulation = lazy(() => import('./simulators/StandardCircuitSimulation'))
+const StateVisualizationLab = lazy(() => import('./simulators/StateVisualizationLab'))
+const GroverExplorer = lazy(() => import('./simulators/GroverExplorer'))
+const NoiseModelExplorer = lazy(() => import('./simulators/NoiseModelExplorer'))
+const QAOAExplorer = lazy(() => import('./simulators/QAOAExplorer'))
+const SuperpositionExplorer = lazy(() => import('./simulators/SuperpositionExplorer'))
+const SuperdenseCodingLab = lazy(() => import('./simulators/SuperdenseCodingLab'))
+const TeleportationLab = lazy(() => import('./simulators/TeleportationLab'))
+const DeutschJozsaLab = lazy(() => import('./simulators/DeutschJozsaLab'))
+const MeasurementExplorer = lazy(() => import('./simulators/MeasurementExplorer'))
+const EntanglementExplorer = lazy(() => import('./simulators/EntanglementExplorer'))
+const QubitLab = lazy(() => import('./simulators/QubitLab'))
+const QftLab = lazy(() => import('./simulators/QftLab'))
+const PhaseEstimationLab = lazy(() => import('./simulators/PhaseEstimationLab'))
+const QecLab = lazy(() => import('./simulators/QecLab'))
+const VqeLab = lazy(() => import('./simulators/VqeLab'))
+const HamiltonianLab = lazy(() => import('./simulators/HamiltonianLab'))
+const QuantumWalkLab = lazy(() => import('./simulators/QuantumWalkLab'))
+const ShorLab = lazy(() => import('./simulators/ShorLab'))
+const SurfaceCodeLab = lazy(() => import('./simulators/SurfaceCodeLab'))
+
+const QMLSimulator = lazy(() => import('./simulators/QMLSimulator'))
+const TopologicalSimulator = lazy(() => import('./simulators/TopologicalSimulator'))
+const QuantumChemistrySimulator = lazy(() => import('./simulators/QuantumChemistrySimulator'))
+const FaultTolerantSimulator = lazy(() => import('./simulators/FaultTolerantSimulator'))
+const QuantumNetworkSimulator = lazy(() => import('./simulators/QuantumNetworkSimulator'))
+const VQASimulator = lazy(() => import('./simulators/VQASimulator'))
+
+const RESEARCH_SIMULATORS = {
+  quantum_machine_learning: QMLSimulator,
+  topological_quantum_computing: TopologicalSimulator,
+  quantum_chemistry: QuantumChemistrySimulator,
+  fault_tolerant_quantum_computing: FaultTolerantSimulator,
+  quantum_networking: QuantumNetworkSimulator,
+  variational_quantum_algorithms: VQASimulator,
+}
+
+const TOPIC_LABS = {
+  grovers_algorithm: {
+    Component: GroverExplorer,
+    // The explorer now draws the iteration circuit itself, so the extra
+    // StandardCircuitSimulation underneath was a second, fixed copy of the same
+    // twelve gates that could not be varied.
+    includeStandard: false,
+  },
+  qaoa: {
+    Component: QAOAExplorer,
+    includeStandard: false,
+  },
+  noise_model: {
+    Component: NoiseModelExplorer,
+    includeStandard: false,
+  },
+  superposition: {
+    Component: SuperpositionExplorer,
+    includeStandard: false,
+  },
+  measurement: {
+    Component: MeasurementExplorer,
+    includeStandard: false,
+  },
+  entanglement: {
+    Component: EntanglementExplorer,
+    includeStandard: false,
+  },
+  // These three used to fall through to StandardCircuitSimulation, which shows
+  // one fixed circuit and a Run button. Each protocol has exactly one thing a
+  // reader needs to vary — Alice's message, the oracle, the state being sent —
+  // and none of them could be varied.
+  superdense_coding: {
+    Component: SuperdenseCodingLab,
+    includeStandard: false,
+  },
+  quantum_teleportation: {
+    Component: TeleportationLab,
+    includeStandard: false,
+  },
+  deutsch_jozsa: {
+    Component: DeutschJozsaLab,
+    includeStandard: false,
+  },
+  qft: {
+    Component: QftLab,
+    includeStandard: false,
+  },
+  phase_estimation: {
+    Component: PhaseEstimationLab,
+    includeStandard: false,
+  },
+  quantum_error_correction: {
+    Component: QecLab,
+    includeStandard: false,
+  },
+  vqe: {
+    Component: VqeLab,
+    includeStandard: false,
+  },
+  hamiltonian_simulation: {
+    Component: HamiltonianLab,
+    includeStandard: false,
+  },
+  quantum_walks: {
+    Component: QuantumWalkLab,
+    includeStandard: false,
+  },
+  shors_algorithm: {
+    Component: ShorLab,
+    includeStandard: false,
+  },
+  surface_code: {
+    Component: SurfaceCodeLab,
+    includeStandard: false,
+  },
+}
+
+function SimulationFallback() {
+  return (
+    <div className="soft-panel" aria-busy="true" aria-label="Loading simulator">
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text" />
+      <div className="skeleton-line skeleton-text-mid" />
+    </div>
+  )
+}
+
+export default function SimulationSection({ topic, simulation, theory, lesson }) {
+  if (!simulation) return null
+
+  return (
+    <Suspense fallback={<SimulationFallback />}>
+      {renderSimulator({ topic, simulation, theory, lesson })}
+    </Suspense>
+  )
+}
+
+function renderSimulator({ topic, simulation, theory, lesson }) {
+  if (simulation.type === 'multi_qubit_interactive') {
+    return <MultiQubitSimulator simulation={simulation} lesson={lesson} />
+  }
+
+  if (simulation.type === 'quantum_learning_lab') {
+    return <QubitLab key={topic} simulation={simulation} lesson={lesson} />
+  }
+
+  const ResearchComponent = RESEARCH_SIMULATORS[topic]
+  if (ResearchComponent) {
+    return <ResearchComponent simulation={simulation} lesson={lesson} />
+  }
+
+  if (simulation.type === 'state_visualization') {
+    return <StateVisualizationLab key={topic} simulation={simulation} />
+  }
+
+  const topicLab = TOPIC_LABS[topic]
+  if (!topicLab) {
+    return <StandardCircuitSimulation key={topic} simulation={simulation} theory={theory} lesson={lesson} />
+  }
+
+  const TopicComponent = topicLab.Component
+
+  // Topic labs used to be mounted with no props at all, so a lesson's
+  // `guided_experiments` could only ever reach QubitLab. Passing `lesson`
+  // through lets any lab render its own mission list.
+  if (topicLab.includeStandard === false) {
+    return <TopicComponent lesson={lesson} simulation={simulation} />
+  }
+
+  return (
+    <div className="space-y-6">
+      <TopicComponent lesson={lesson} simulation={simulation} />
+      <StandardCircuitSimulation key={`${topic}-standard`} simulation={simulation} theory={theory} lesson={lesson} />
+    </div>
+  )
+}

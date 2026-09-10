@@ -1,0 +1,150 @@
+{
+    "id": "surface_code",
+    "title": "Surface Codes",
+    "level": "advance",
+    "image": "/surface-code-hero.svg",
+    "algorithm_structure": {
+        "goal": "Protect logical qubit from noise",
+        "steps": [
+            {
+                "step": 1,
+                "description": "Encode logical qubit into lattice of physical qubits"
+            },
+            {
+                "step": 2,
+                "description": "Measure stabilizers to detect errors"
+            },
+            {
+                "step": 3,
+                "description": "Identify error type (bit-flip or phase-flip)"
+            },
+            {
+                "step": 4,
+                "description": "Apply correction operation"
+            },
+            {
+                "step": 5,
+                "description": "Repeat measurements continuously"
+            }
+        ]
+    },
+    "circuit_examples": [
+        {
+            "name": "Stabilizer Measurement Circuit",
+            "description": "Measure parity of neighboring qubits",
+            "circuit_pattern": [
+                "Apply CNOT gates between data qubits and ancilla qubit",
+                "Measure ancilla qubit",
+                "Determine error syndrome"
+            ]
+        },
+        {
+            "name": "Bit Flip Error Detection",
+            "description": "Detect X errors using stabilizer operators"
+        }
+    ],
+    "applications": [
+        "Fault-tolerant quantum computing",
+        "Large scale quantum processors",
+        "Quantum memory protection",
+        "Reliable quantum communication"
+    ],
+    "real_world_examples": [
+        "Superconducting qubit architectures",
+        "Google quantum error correction experiments",
+        "IBM fault tolerant quantum systems",
+        "Topological quantum computing research"
+    ],
+    "summary": "Surface codes enable reliable quantum computation by encoding logical qubits across multiple physical qubits and detecting errors using stabilizer measurements.",
+    "difficulty": "hard",
+    "estimated_time": "45-60 minutes",
+    "prerequisites": [
+        "Quantum Gates",
+        "Multi-Qubit Systems",
+        "Entanglement",
+        "Quantum Measurement",
+        "Quantum Noise Concepts"
+    ],
+    "simulation": {
+        "initial_state": "Logical |0⟩ encoded in lattice",
+        "operations": [
+            {
+                "gate": "CNOT",
+                "control": 0,
+                "target": 4
+            },
+            {
+                "gate": "CNOT",
+                "control": 1,
+                "target": 4
+            },
+            {
+                "gate": "CNOT",
+                "control": 2,
+                "target": 4
+            },
+            {
+                "gate": "CNOT",
+                "control": 3,
+                "target": 4
+            },
+            {
+                "gate": "MEASURE",
+                "target": 4
+            }
+        ],
+        "expected_result": "Measurement reveals error syndrome",
+        "try_this": [
+            "Introduce bit-flip error",
+            "Introduce phase-flip error",
+            "Observe stabilizer measurements",
+            "Increase lattice size"
+        ]
+    },
+    "quiz": [
+        {
+            "question": "Why are surface codes needed?",
+            "options": [
+                "To speed up circuits",
+                "To correct quantum errors",
+                "To reduce qubit count",
+                "To simulate molecules"
+            ],
+            "answer": "To correct quantum errors",
+            "explanation": "Physical qubits are far too noisy for long computations; surface codes protect quantum information so logical operations can run reliably."
+        },
+        {
+            "question": "Logical qubits are encoded using?",
+            "options": [
+                "Single physical qubit",
+                "Multiple physical qubits",
+                "Classical bits",
+                "Measurement gates"
+            ],
+            "answer": "Multiple physical qubits",
+            "explanation": "A single logical qubit is spread across a 2D lattice of many physical qubits, so a few errors can be detected and corrected without losing the information."
+        },
+        {
+            "question": "What do stabilizer measurements detect?",
+            "options": [
+                "Circuit depth",
+                "Noise and errors",
+                "Optimization parameters",
+                "Fourier coefficients"
+            ],
+            "answer": "Noise and errors",
+            "explanation": "Stabilizer (syndrome) measurements reveal where errors occurred without measuring the encoded data itself, so the superposition is preserved."
+        },
+        {
+            "question": "Increasing code distance results in?",
+            "options": [
+                "More errors",
+                "Better error protection",
+                "Faster measurement",
+                "Lower entanglement"
+            ],
+            "answer": "Better error protection",
+            "explanation": "A larger code distance d tolerates more simultaneous errors (up to ⌊(d−1)/2⌋), exponentially suppressing the logical error rate below threshold."
+        }
+    ]
+}

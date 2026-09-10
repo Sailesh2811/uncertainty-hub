@@ -1,0 +1,118 @@
+{
+  "id": "multi_qubit_system",
+  "title": "Multi-Qubit Systems",
+  "level": "intermediate",
+  "simulation": {
+    "type": "multi_qubit_interactive",
+    "max_qubits": 3,
+    "allowed_gates": [
+      "H",
+      "X",
+      "Z",
+      "CNOT",
+      "CZ",
+      "SWAP",
+      "MEASURE"
+    ],
+    "initial_state": "|000⟩",
+    "try_this": [
+      "H on q0 then CNOT q0→q1 builds the Bell state (|00⟩ + |11⟩)/√2.",
+      "Add a third CNOT q1→q2 and the pair becomes the GHZ state.",
+      "H on all three qubits spreads the register over all 8 basis states evenly.",
+      "Add M gates after a Bell state: the two outcomes always agree, never independently."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "mq_exp_1",
+      "title": "Build a Bell State",
+      "goal": "Entangle two qubits and see a state that cannot be split.",
+      "steps": [
+        "Set the register to 2 qubits, then place H on q0.",
+        "Add CNOT with q0 as control and q1 as target.",
+        "Run it: only |00⟩ and |11⟩ survive, each at 50%.",
+        "Try writing that as (state of q0) ⊗ (state of q1). No pair of single-qubit states gives it."
+      ]
+    },
+    {
+      "id": "mq_exp_2",
+      "title": "Superposition Is Not Entanglement",
+      "goal": "Build a state that looks similar and factors perfectly.",
+      "steps": [
+        "Clear the circuit, then place H on q0 and H on q1 with no CNOT.",
+        "Run it: all four outcomes appear at 25%.",
+        "This one does factor: it is |+⟩ ⊗ |+⟩.",
+        "Name the measurable difference between this and the Bell state above."
+      ]
+    },
+    {
+      "id": "mq_exp_3",
+      "title": "Correlated, Not Random",
+      "goal": "Measure a Bell pair and watch the two outcomes track each other.",
+      "steps": [
+        "Rebuild H on q0 then CNOT q0→q1.",
+        "Add an M gate on q0 and another on q1, then run.",
+        "Each qubit alone reads 0 or 1 about half the time.",
+        "The pair never disagrees: 01 and 10 never appear at all."
+      ]
+    },
+    {
+      "id": "mq_exp_4",
+      "title": "Scale to GHZ",
+      "goal": "Extend entanglement to a third qubit.",
+      "steps": [
+        "Switch to 3 qubits and rebuild H on q0, CNOT q0→q1.",
+        "Add a second CNOT from q1 to q2.",
+        "Run it: only |000⟩ and |111⟩ have any amplitude.",
+        "One measurement on any single qubit now fixes all three."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How many basis states exist for 3 qubits?",
+      "options": [
+        "3",
+        "6",
+        "8",
+        "16"
+      ],
+      "answer": "8",
+      "explanation": "2^3 = 8 basis states"
+    },
+    {
+      "question": "Which gate is mainly used to create entanglement?",
+      "options": [
+        "X",
+        "H",
+        "CNOT",
+        "Z"
+      ],
+      "answer": "CNOT",
+      "explanation": "CNOT creates correlation between qubits"
+    },
+    {
+      "question": "What does SWAP gate do?",
+      "options": [
+        "Flips qubit",
+        "Creates superposition",
+        "Exchanges qubit states",
+        "Measures qubit"
+      ],
+      "answer": "Exchanges qubit states",
+      "explanation": "SWAP interchanges states of two qubits"
+    },
+    {
+      "question": "What happens when CNOT control is |0⟩?",
+      "options": [
+        "Target flips",
+        "Nothing happens",
+        "Target becomes superposition",
+        "Target becomes 0"
+      ],
+      "answer": "Nothing happens",
+      "explanation": "CNOT acts only when control = 1"
+    }
+  ],
+  "chapter": "Rendered by src/components/chapters/MultiQubitSystem.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
+}

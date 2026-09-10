@@ -1,0 +1,595 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   QUESTION RUNNER — the shell both the Assessment test runner and the
+   Challenge runner use. Panel chrome (cs-panel, cs-btn, cs-note, cs-fidelity,
+   ...) is deliberately the Circuit Studio's shared vocabulary, reused as-is
+   wherever a circuit-question pane genuinely embeds Circuit Studio pieces
+   (CircuitCanvas, VizDock) — reusing their surrounding chrome there keeps the
+   two halves of one panel looking like one thing. Everything specific to the
+   runner itself (layout, sidebar, mcq options, code pane, hardware builder)
+   gets its own prefix so it does not read as a circuit-studio feature.
+   Prefix: .qr-  (question runner)
+═══════════════════════════════════════════════════════════════════════════ */
+
+.qr-shell {
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3.5vw, 2.5rem) clamp(1.25rem, 3.5vw, 2.5rem) 4rem;
+  container-type: inline-size;
+  container-name: qr;
+}
+
+.qr-header { margin-bottom: 1.25rem; }
+
+.qr-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, var(--text-2xl));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.qr-header-sub {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+/* ── Result banner ────────────────────────────────────────── */
+
+.qr-result-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.qr-result-banner.is-pass { border-color: color-mix(in srgb, var(--success) 45%, var(--border-strong)); }
+.qr-result-banner.is-fail { border-color: color-mix(in srgb, var(--warning) 45%, var(--border-strong)); }
+
+.qr-result-title { margin: 0; font-weight: 600; }
+.qr-result-sub { margin: 2px 0 0; font-size: var(--text-sm); color: var(--text-muted); }
+
+/* ── Layout ───────────────────────────────────────────────── */
+
+/* Column count tracks which children actually render: QuestionSidebar only
+   exists in mode="test" (see QuestionRunner.jsx's "has-sidebar" class). A
+   template sized for a sidebar that isn't there drops the question panel
+   into the sidebar's own narrow track via grid auto-placement — that was the
+   bug behind the crushed Monaco editor / vanished circuit composer. */
+.qr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* No sidebar (challenge mode): the question panel is the dominant column. */
+@container qr (min-width: 760px) {
+  .qr-layout:not(.has-sidebar) { grid-template-columns: minmax(0, 1fr) 380px; }
+}
+
+/* With sidebar (test mode). */
+@container qr (min-width: 760px) {
+  .qr-layout.has-sidebar { grid-template-columns: 220px minmax(0, 1fr); }
+}
+
+@container qr (min-width: 1180px) {
+  .qr-layout.has-sidebar { grid-template-columns: 220px minmax(0, 1fr) 380px; }
+}
+
+.qr-viz { min-width: 0; }
+.qr-main { min-width: 0; }
+
+/* Hardware questions render one full-width panel instead of main+viz — spans
+   every column except the sidebar's, whichever template is active. */
+.qr-main-full { min-width: 0; grid-column: 1 / -1; }
+.qr-layout.has-sidebar .qr-main-full { grid-column: 2 / -1; }
+
+/* ── Sidebar ──────────────────────────────────────────────── */
+
+.qr-sidebar-list { display: flex; flex-direction: column; gap: 4px; }
+
+.qr-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-secondary);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.qr-sidebar-item:hover { background: var(--surface-soft); }
+.qr-sidebar-item.is-active { border-color: var(--accent); background: var(--accent-dim); }
+
+.qr-sidebar-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  color: var(--text-muted);
+}
+
+.qr-sidebar-item.is-answered .qr-sidebar-item-icon { color: var(--accent); }
+.qr-sidebar-item.is-correct .qr-sidebar-item-icon { color: var(--success); }
+.qr-sidebar-item.is-wrong .qr-sidebar-item-icon { color: var(--danger); }
+.qr-sidebar-item-x { font-size: 11px; }
+
+.qr-sidebar-item-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.qr-sidebar-item-num { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-primary); }
+.qr-sidebar-item-type { font-size: var(--text-2xs); color: var(--text-muted); }
+
+/* ── MCQ ──────────────────────────────────────────────────── */
+
+.qr-mcq-options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+.qr-mcq-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-primary);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.qr-mcq-option:hover { border-color: var(--border-hover); }
+.qr-mcq-option.is-selected { border-color: var(--accent); background: var(--accent-dim); }
+
+.qr-mcq-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.qr-mcq-label { flex: 1; font-family: var(--font-serif); font-size: var(--text-sm); }
+
+/* ── Circuit question ─────────────────────────────────────── */
+
+.qr-circuit-question { display: flex; flex-direction: column; }
+.qr-circuit-palette { padding: 10px 16px; border-bottom: 1px solid var(--border-strong); }
+.qr-circuit-canvas { padding: 16px; }
+
+.qr-circuit-viz { display: flex; flex-direction: column; gap: 12px; }
+
+.qr-fidelity-strip {
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-soft);
+}
+
+.qr-fidelity-target {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.qr-fidelity-target span { color: var(--text-primary); }
+
+/* ── Code question ────────────────────────────────────────── */
+
+.qr-code-question { display: flex; flex-direction: column; }
+.qr-code-editor { border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; }
+.qr-code-toolbar { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.qr-code-hint { font-size: var(--text-xs); color: var(--text-muted); }
+
+.qr-code-trace { display: flex; flex-direction: column; gap: 10px; }
+
+.qr-code-output-label {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.qr-code-output pre {
+  margin: 0 0 10px;
+  padding: 10px;
+  border-radius: 4px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.qr-code-output pre.is-error { color: var(--danger); }
+
+/* transform is a no-op on inline boxes — animejs's per-line stagger needs
+   these to actually be boxes, or the translateX reveal silently does nothing. */
+.qr-code-output-line { display: inline-block; }
+
+/* ── Hardware builder ─────────────────────────────────────── */
+
+.qr-hardware {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@container qr (min-width: 640px) {
+  .qr-hardware { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+
+/* The figure and its 2D companion plot stack as one column. */
+.qr-hardware-viewport {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   QpuStackFigure — a hand-drawn SVG cutaway, animated entirely with CSS
+   (see QpuStackFigure.jsx's own header for why: the reused 3D replica
+   wasn't reading well at this panel's size). Every .qh-part is a real
+   click target; .qh-glow is keyed by state in the component so its CSS
+   `animation` restarts on every answer change instead of running once and
+   going stale. Gold/copper are fixed illustrative material colours, not
+   theme tokens — like --gate-h-fill etc. elsewhere, metal doesn't change
+   colour when the site flips theme.
+   ═══════════════════════════════════════════════════════════════════════ */
+.qr-hardware-scene {
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+@container qr (min-width: 480px) {
+  .qr-hardware-scene { border-bottom: none; border-right: 1px solid var(--border-strong); }
+}
+
+.qr-hardware-figure {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  display: block;
+  --qh-metal: #b6905a;
+  --qh-metal-bright: #e3bd82;
+  filter: brightness(calc(1 + var(--qh-power, 0) * 0.12));
+  transition: filter 0.4s ease;
+}
+
+.qh-shield { fill: none; stroke: var(--border-strong); stroke-width: 1.2; }
+
+.qh-part { cursor: pointer; outline: none; }
+.qh-hit { fill: transparent; }
+.qh-glow { transform-box: fill-box; transform-origin: center; }
+
+.qh-label-badge { fill: var(--bg-secondary); stroke: var(--border-strong); stroke-width: 1; }
+.qh-label-num {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  fill: var(--text-muted);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.qh-label-text {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  fill: var(--text-secondary);
+  dominant-baseline: middle;
+}
+
+.qh-shape {
+  fill: var(--surface-soft);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+.qh-rack-line { stroke: var(--border-strong); stroke-width: 1; opacity: 0.6; }
+
+.qh-chip {
+  fill: var(--surface-soft);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+.qh-part.is-hover .qh-shape,
+.qh-part.is-hover .qh-chip { stroke: var(--accent); stroke-width: 1.6; }
+
+.qh-part.is-hover .qh-label-badge { stroke: var(--accent); }
+
+.qh-part.is-armable .qh-shape {
+  stroke: var(--accent);
+  stroke-dasharray: 3 3;
+  animation: qh-invite 1.1s linear infinite;
+}
+
+.qh-part.is-correct .qh-shape { fill: var(--qh-metal); stroke: var(--qh-metal-bright); }
+.qh-part.is-correct .qh-chip { fill: var(--accent-strong); stroke: var(--accent-strong); }
+
+.qh-part.is-wrong .qh-shape,
+.qh-part.is-wrong .qh-chip {
+  fill: color-mix(in srgb, var(--danger) 32%, var(--surface-soft));
+  stroke: var(--danger);
+}
+
+/* Every state transition — first correct, corrected-from-wrong, cleared and
+   re-tried — remounts .qh-glow (React key), so this replays every time
+   instead of only once on first mount. */
+.qh-part.is-correct .qh-glow {
+  animation: qh-arrive 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both,
+             qh-pulse 2.4s ease-in-out 0.45s infinite;
+}
+.qh-part.is-wrong .qh-glow { animation: qh-shake 0.4s ease; }
+
+@keyframes qh-arrive {
+  from { opacity: 0; transform: scale(0.55); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes qh-pulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+@keyframes qh-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+@keyframes qh-invite {
+  to { stroke-dashoffset: -12; }
+}
+
+.qh-coax { fill: none; stroke: var(--border-strong); stroke-width: 1.2; opacity: 0.5; }
+.qh-coax-bundle.is-live .qh-coax {
+  stroke: var(--qh-metal-bright);
+  opacity: 0.9;
+  stroke-dasharray: 5 7;
+  animation: qh-flow 0.9s linear infinite;
+}
+@keyframes qh-flow { to { stroke-dashoffset: -24; } }
+
+/* TransmonFigure-specific modifiers — a ring instead of a filled shape (the
+   flux-bias loop is a wire, not a plate), and a background layer that stays
+   translucent even in its "correct" gold state (the ground plane is a
+   context layer everything else sits on, not a component-sized part). */
+.qh-shape.qh-shape--ring { fill: none; }
+.qh-ground { fill-opacity: 0.32; }
+
+/* ── TransmonCircuit — the static equivalent-circuit reference, shown only
+   next to the transmon layout. Line-art, not filled shapes: a schematic
+   symbol is drawn with strokes. ── */
+.qr-hardware-circuit-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-strong);
+  width: 100%;
+}
+
+.qr-hardware-circuit-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.qr-hardware-circuit {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  display: block;
+}
+
+.qc-wire { fill: none; stroke: var(--text-muted); stroke-width: 1.4; }
+.qc-elem { stroke: var(--text-secondary); stroke-width: 1.6; }
+.qc-elem-box { fill: none; stroke: var(--text-secondary); stroke-width: 1.4; }
+.qc-ground { stroke: var(--text-muted); stroke-width: 1.4; }
+.qc-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--text-secondary);
+  text-anchor: middle;
+}
+.qc-label--right { text-anchor: start; font-size: 7px; fill: var(--text-muted); }
+
+/* ── Validate design ── */
+.qr-hardware-actions { display: flex; align-items: center; gap: 8px; }
+.qr-hardware-actions .cs-btn:first-child { flex: 1; justify-content: center; }
+
+.qr-hardware-checklist {
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  animation: qr-checklist-pop 0.3s ease both;
+}
+
+@keyframes qr-checklist-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.qr-hardware-checklist-verdict {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--warning);
+}
+
+.qr-hardware-checklist-verdict.is-pass { color: var(--success); }
+
+.qr-hardware-checklist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+
+.qr-hardware-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  opacity: 0;
+  animation: qr-checklist-row 0.35s ease both;
+  animation-delay: calc(var(--qr-checklist-i, 0) * 70ms);
+}
+
+.qr-hardware-checklist li.is-pass { color: var(--success); }
+.qr-hardware-checklist li.is-fail { color: var(--danger); }
+
+@keyframes qr-checklist-row {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.qr-hardware-plot-wrap {
+  padding: 14px 16px;
+  overflow-x: auto;
+}
+
+.qr-hardware-plot { display: block; width: 100%; height: auto; min-width: 320px; }
+
+.qr-hardware-plot-axis {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  fill: var(--text-muted);
+}
+
+.qr-hardware-plot-tick {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--text-secondary);
+}
+
+.qr-hardware-plot-track { fill: var(--surface-soft); }
+
+.qr-hardware-plot-fill { transition: width 340ms ease-out, opacity 340ms ease-out, fill 340ms ease-out; }
+
+.qr-hardware-plot-value {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  fill: var(--text-muted);
+  transition: fill 340ms ease-out;
+}
+
+.qr-hardware-plot-value.is-correct { fill: var(--success); }
+.qr-hardware-plot-value.is-wrong { fill: var(--danger); }
+
+.qr-hardware-side { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+
+.qr-hardware-score { display: flex; flex-direction: column; gap: 8px; }
+
+.qr-hardware-slots { display: flex; flex-direction: column; gap: 6px; }
+
+.qr-hardware-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  cursor: pointer;
+  text-align: left;
+}
+
+.qr-hardware-slot.is-correct { border-color: color-mix(in srgb, var(--success) 45%, var(--border-strong)); }
+.qr-hardware-slot.is-wrong { border-color: color-mix(in srgb, var(--danger) 45%, var(--border-strong)); }
+
+.qr-hardware-slot-label { font-family: var(--font-mono); font-size: var(--text-2xs); text-transform: uppercase; letter-spacing: var(--tracking-eyebrow); color: var(--text-muted); }
+.qr-hardware-slot-value { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--text-primary); }
+
+.qr-hardware-pool { display: flex; flex-direction: column; gap: 8px; }
+.qr-hardware-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.qr-hardware-chip {
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.qr-hardware-chip.is-armed { border-color: var(--accent); background: var(--accent-dim); color: var(--accent-strong); }
+.qr-hardware-chip.is-used { opacity: 0.55; }
+
+/* ── Explanation ──────────────────────────────────────────── */
+
+.qr-explanation {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.qr-explanation.is-correct { border-color: color-mix(in srgb, var(--success) 40%, var(--border-strong)); }
+.qr-explanation p { margin: 0; }
+
+/* ── Bottom toolbar ───────────────────────────────────────── */
+
+.qr-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.qr-submit {
+  margin-left: auto;
+  padding: 10px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  cursor: not-allowed;
+}
+
+.qr-submit.is-ready {
+  background: var(--cta);
+  border-color: var(--cta);
+  color: white;
+  cursor: pointer;
+}

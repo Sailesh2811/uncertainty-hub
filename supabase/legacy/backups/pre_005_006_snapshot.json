@@ -1,0 +1,880 @@
+{
+  "taken_at": "2026-08-23T19:41:15.898026+00:00",
+  "lesson_progress": [
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "variational_quantum_algorithms",
+      "completed_at": "2026-07-06T05:25:24.579749+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "yuvagude@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-15T12:29:42.204714+00:00",
+      "user_id": "8eba4805-1e4a-4480-92f1-c9ea562daefe"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "qft",
+      "completed_at": "2026-08-04T14:15:45.450514+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "phase_estimation",
+      "completed_at": "2026-08-04T14:15:48.839436+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "quantum_machine_learning",
+      "completed_at": "2026-07-07T07:44:36.556105+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-02T10:16:52.835169+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "nehashivpuram127@gmail.com",
+      "lesson_id": "single_gates",
+      "completed_at": "2026-08-12T00:37:20.480569+00:00",
+      "user_id": "d80882c0-728b-4cd7-8615-1af2ada95ea6"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "quantum_error_correction",
+      "completed_at": "2026-08-02T10:17:25.064429+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "deutsch_jozsa",
+      "completed_at": "2026-08-04T14:15:12.757633+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "superposition",
+      "completed_at": "2026-08-04T14:15:35.420152+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "quantum_machine_learning",
+      "completed_at": "2026-08-06T18:00:16.769319+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "qaoa",
+      "completed_at": "2026-08-02T15:44:11.510234+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "udayakiranreddygaddam@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-14T06:25:56.207475+00:00",
+      "user_id": "e33f3edc-5155-441d-86d7-927422b8de11"
+    },
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "superposition",
+      "completed_at": "2026-07-18T11:56:53.84433+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "single_gates",
+      "completed_at": "2026-07-21T05:20:47.171283+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "quantum_networking",
+      "completed_at": "2026-07-26T08:19:00.430896+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "shors_algorithm",
+      "completed_at": "2026-07-18T12:01:41.197676+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "entanglement",
+      "completed_at": "2026-08-04T14:15:42.033315+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "measurement",
+      "completed_at": "2026-07-09T14:13:02.345844+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "qualium.ai@gmail.com",
+      "lesson_id": "measurement",
+      "completed_at": "2026-08-02T18:37:28.795842+00:00",
+      "user_id": "7bec02b6-5e06-4602-8ba8-d00c6248ebbc"
+    },
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "topological_quantum_computing",
+      "completed_at": "2026-07-18T12:35:17.505882+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "entanglement",
+      "completed_at": "2026-07-18T11:56:51.470294+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "phase_estimation",
+      "completed_at": "2026-07-19T04:03:25.105247+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "vqe",
+      "completed_at": "2026-08-06T08:06:35.118227+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "quantum_teleportation",
+      "completed_at": "2026-08-01T10:03:44.878234+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-07-09T14:13:04.385004+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "variational_quantum_algorithms",
+      "completed_at": "2026-07-26T08:19:02.969063+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "lesson_id": "single_gates",
+      "completed_at": "2026-07-13T10:35:04.490188+00:00",
+      "user_id": "cc821275-87ba-4007-9ccc-77b9740b22d0"
+    },
+    {
+      "user_email": "derindevis79@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-03T17:32:52.981921+00:00",
+      "user_id": "5d23c273-8ad6-46b7-a787-dc375eac4af9"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "measurement",
+      "completed_at": "2026-08-04T14:15:42.161746+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-05T05:36:39.720097+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "phase_estimation",
+      "completed_at": "2026-08-06T08:06:24.059783+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "qft",
+      "completed_at": "2026-08-06T13:50:56.043727+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "hamiltonian_simulation",
+      "completed_at": "2026-08-02T15:42:41.794699+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "multi_qubit_system",
+      "completed_at": "2026-08-06T07:05:57.070618+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "quantum_machine_learning",
+      "completed_at": "2026-07-27T08:35:43.224467+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "grovers_algorithm",
+      "completed_at": "2026-08-06T08:06:33.286384+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "hegdehemant@gmail.com",
+      "lesson_id": "single_gates",
+      "completed_at": "2026-08-14T05:43:31.327629+00:00",
+      "user_id": "9afc8603-9a60-4f94-9d1f-7662fc4e3cab"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "superposition",
+      "completed_at": "2026-07-22T18:01:05.498215+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "superdense_coding",
+      "completed_at": "2026-08-06T07:14:23.335913+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "topological_quantum_computing",
+      "completed_at": "2026-07-27T08:36:01.410712+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "quantum_error_correction",
+      "completed_at": "2026-08-06T08:06:36.29842+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "multi_qubit_system",
+      "completed_at": "2026-08-04T14:13:45.557311+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "superdense_coding",
+      "completed_at": "2026-08-04T14:13:49.145967+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "deutsch_jozsa",
+      "completed_at": "2026-08-01T10:03:37.426508+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "quantum_teleportation",
+      "completed_at": "2026-08-04T14:14:20.46887+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "nandhan.golla.work@gmail.com",
+      "lesson_id": "single_gates",
+      "completed_at": "2026-08-04T05:57:04.871727+00:00",
+      "user_id": "a5708391-8d51-4f7e-9c84-823fde74090b"
+    },
+    {
+      "user_email": "adlynadyadly1@gmail.com",
+      "lesson_id": "single_gates",
+      "completed_at": "2026-08-07T07:49:46.732063+00:00",
+      "user_id": "b2d91382-c18f-4d5e-a282-90c044f88adc"
+    },
+    {
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "single_gates",
+      "completed_at": "2026-08-05T05:37:16.150439+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "noise_model",
+      "completed_at": "2026-08-06T08:06:33.917592+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "nehashivpuram127@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-12T00:37:15.129174+00:00",
+      "user_id": "d80882c0-728b-4cd7-8615-1af2ada95ea6"
+    },
+    {
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "quantum_teleportation",
+      "completed_at": "2026-08-07T09:36:41.594987+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "superposition",
+      "completed_at": "2026-08-06T04:20:48.528385+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "measurement",
+      "completed_at": "2026-08-06T06:46:35.92515+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "entanglement",
+      "completed_at": "2026-08-06T06:53:50.794875+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "user_email": "adlynadyadly1@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-07T07:49:38.151471+00:00",
+      "user_id": "b2d91382-c18f-4d5e-a282-90c044f88adc"
+    },
+    {
+      "user_email": "qualiumai1@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-13T05:28:31.072934+00:00",
+      "user_id": "af50aae1-69ef-455c-84c5-4c7adf497c37"
+    },
+    {
+      "user_email": "fpoliseno.unp@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-09T20:28:47.843054+00:00",
+      "user_id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f"
+    },
+    {
+      "user_email": "fpoliseno.unp@gmail.com",
+      "lesson_id": "single_gates",
+      "completed_at": "2026-08-09T20:29:11.171724+00:00",
+      "user_id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "multi_qubit_system",
+      "completed_at": "2026-07-23T12:57:09.259695+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "fpoliseno.unp@gmail.com",
+      "lesson_id": "superposition",
+      "completed_at": "2026-08-09T20:49:00.51059+00:00",
+      "user_id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f"
+    },
+    {
+      "user_email": "fpoliseno.unp@gmail.com",
+      "lesson_id": "measurement",
+      "completed_at": "2026-08-09T20:52:25.528198+00:00",
+      "user_id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "superdense_coding",
+      "completed_at": "2026-07-26T11:24:54.022749+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "qualium.ai@gmail.com",
+      "lesson_id": "quantum_error_correction",
+      "completed_at": "2026-08-10T07:21:43.573404+00:00",
+      "user_id": "7bec02b6-5e06-4602-8ba8-d00c6248ebbc"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "shors_algorithm",
+      "completed_at": "2026-08-02T15:44:06.144411+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "qualium.ai@gmail.com",
+      "lesson_id": "deutsch_jozsa",
+      "completed_at": "2026-08-10T07:25:06.169315+00:00",
+      "user_id": "7bec02b6-5e06-4602-8ba8-d00c6248ebbc"
+    },
+    {
+      "user_email": "udayakiranreddygaddam@gmail.com",
+      "lesson_id": "quantum_teleportation",
+      "completed_at": "2026-08-14T06:40:34.476588+00:00",
+      "user_id": "e33f3edc-5155-441d-86d7-927422b8de11"
+    },
+    {
+      "user_email": "qualium.ai@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-10T13:17:10.167314+00:00",
+      "user_id": "7bec02b6-5e06-4602-8ba8-d00c6248ebbc"
+    },
+    {
+      "user_email": "qualium.ai@gmail.com",
+      "lesson_id": "single_gates",
+      "completed_at": "2026-08-10T13:17:12.218645+00:00",
+      "user_id": "7bec02b6-5e06-4602-8ba8-d00c6248ebbc"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-07-21T05:20:49.708512+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "udayakiranreddygaddam@gmail.com",
+      "lesson_id": "deutsch_jozsa",
+      "completed_at": "2026-08-14T06:40:27.081831+00:00",
+      "user_id": "e33f3edc-5155-441d-86d7-927422b8de11"
+    },
+    {
+      "user_email": "hegdehemant@gmail.com",
+      "lesson_id": "qubits_states",
+      "completed_at": "2026-08-14T05:42:36.412426+00:00",
+      "user_id": "9afc8603-9a60-4f94-9d1f-7662fc4e3cab"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "quantum_walks",
+      "completed_at": "2026-07-21T14:00:27.456933+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "measurement",
+      "completed_at": "2026-07-22T14:31:16.987159+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "surface_code",
+      "completed_at": "2026-08-02T15:42:46.679124+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "entanglement",
+      "completed_at": "2026-07-22T18:01:06.499147+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    }
+  ],
+  "quiz_scores": [
+    {
+      "id": "d665a809-cca4-4df0-8a2a-9a832df48577",
+      "user_email": "janakiram.venkat2008@gmail.com",
+      "lesson_id": "single_gates",
+      "score": 2,
+      "total": 4,
+      "submitted_at": "2026-07-22T17:21:38.097228+00:00",
+      "user_id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4"
+    },
+    {
+      "id": "fdd7a51a-6d6d-453d-a197-74f2bc2031d1",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "qubits_states",
+      "score": 0,
+      "total": 4,
+      "submitted_at": "2026-08-05T15:44:24.238426+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "fd0a9424-2892-4716-bf8d-1c59a29f8b0e",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "qubits_states",
+      "score": 0,
+      "total": 4,
+      "submitted_at": "2026-08-05T15:45:50.514965+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "78e13639-9b9e-4254-b659-0510622e84f4",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "qubits_states",
+      "score": 0,
+      "total": 4,
+      "submitted_at": "2026-08-05T15:46:14.839227+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "aeff50d5-ed2f-42e7-b7ce-bea54a43bc51",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "single_gates",
+      "score": 4,
+      "total": 4,
+      "submitted_at": "2026-08-06T04:20:24.432129+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "65825f9d-a2cf-47ea-b2cb-1df49488ec6f",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "superposition",
+      "score": 4,
+      "total": 4,
+      "submitted_at": "2026-08-06T06:46:29.822377+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "21c009cd-3670-4aa8-9609-3fdc8ffbc74d",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "measurement",
+      "score": 3,
+      "total": 4,
+      "submitted_at": "2026-08-06T06:53:27.173426+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "e47406b8-8334-431c-b386-09b4d69328c7",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "measurement",
+      "score": 4,
+      "total": 4,
+      "submitted_at": "2026-08-06T06:53:44.545549+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "c41167b9-e9bc-4a68-adcd-a271b1b267d8",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "entanglement",
+      "score": 4,
+      "total": 4,
+      "submitted_at": "2026-08-06T07:05:27.038821+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "508a30f4-0532-4c01-beef-99521cfa175c",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "multi_qubit_system",
+      "score": 2,
+      "total": 4,
+      "submitted_at": "2026-08-06T07:13:59.149447+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "df4aff8f-9e5c-42fd-b88b-b06b5a694da5",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "multi_qubit_system",
+      "score": 3,
+      "total": 4,
+      "submitted_at": "2026-08-06T07:14:18.404295+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "09acdbf9-a520-4d51-8030-a30aa5d212e5",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "multi_qubit_system",
+      "score": 3,
+      "total": 4,
+      "submitted_at": "2026-08-06T11:40:54.811681+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "3cf3e9d9-0c8c-4bdd-bfcd-53f33c6ce493",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "multi_qubit_system",
+      "score": 4,
+      "total": 4,
+      "submitted_at": "2026-08-07T07:13:08.460589+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "75503c85-ff02-4254-9771-7df5afa85d22",
+      "user_email": "lohitharevu1@gmail.com",
+      "lesson_id": "superdense_coding",
+      "score": 2,
+      "total": 3,
+      "submitted_at": "2026-08-07T09:36:40.058693+00:00",
+      "user_id": "4dd31242-07c3-409d-a80e-8ea5e6413da5"
+    },
+    {
+      "id": "5544c7b3-6d02-40f2-9c03-d7677aef59dc",
+      "user_email": "fpoliseno.unp@gmail.com",
+      "lesson_id": "qubits_states",
+      "score": 3,
+      "total": 6,
+      "submitted_at": "2026-08-09T20:35:05.214685+00:00",
+      "user_id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f"
+    },
+    {
+      "id": "28c81902-982f-4a14-81d9-2b08849228e0",
+      "user_email": "fpoliseno.unp@gmail.com",
+      "lesson_id": "qubits_states",
+      "score": 6,
+      "total": 6,
+      "submitted_at": "2026-08-09T20:35:58.971088+00:00",
+      "user_id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f"
+    },
+    {
+      "id": "1611734a-7ab3-4dc9-b571-e417b2e760d7",
+      "user_email": "fpoliseno.unp@gmail.com",
+      "lesson_id": "single_gates",
+      "score": 5,
+      "total": 6,
+      "submitted_at": "2026-08-09T20:48:28.671911+00:00",
+      "user_id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f"
+    },
+    {
+      "id": "06bfce6e-ce4d-466a-a5e6-0864a17c588b",
+      "user_email": "fpoliseno.unp@gmail.com",
+      "lesson_id": "single_gates",
+      "score": 6,
+      "total": 6,
+      "submitted_at": "2026-08-09T20:48:58.113588+00:00",
+      "user_id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f"
+    },
+    {
+      "id": "659fb509-91f5-4495-86c0-e0a15215c5e2",
+      "user_email": "fpoliseno.unp@gmail.com",
+      "lesson_id": "superposition",
+      "score": 5,
+      "total": 6,
+      "submitted_at": "2026-08-09T20:52:15.384719+00:00",
+      "user_id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f"
+    },
+    {
+      "id": "0fcc0e23-a12e-42d1-8632-02b679dc81aa",
+      "user_email": "hegdehemant@gmail.com",
+      "lesson_id": "qubits_states",
+      "score": 6,
+      "total": 6,
+      "submitted_at": "2026-08-14T08:08:13.841512+00:00",
+      "user_id": "9afc8603-9a60-4f94-9d1f-7662fc4e3cab"
+    }
+  ],
+  "saved_code": [],
+  "profiles": [
+    {
+      "id": "f11bc4aa-9e28-42b8-b82f-2f19bb852f68",
+      "email": "tester@pocketlab.dev",
+      "full_name": "JANAKI RAM M",
+      "bio": null,
+      "avatar_url": null,
+      "created_at": "2026-07-04T14:19:00.532655+00:00",
+      "updated_at": "2026-07-04T14:19:00.532655+00:00"
+    },
+    {
+      "id": "cc821275-87ba-4007-9ccc-77b9740b22d0",
+      "email": "janakiram.24bca7761@vitapstudent.ac.in",
+      "full_name": "JANAKI RAM M",
+      "bio": null,
+      "avatar_url": null,
+      "created_at": "2026-07-04T14:19:28.37815+00:00",
+      "updated_at": "2026-07-04T14:19:28.37815+00:00"
+    },
+    {
+      "id": "0eba7d21-5149-4173-b7d3-a1b62a6ed4c4",
+      "email": "janakiram.venkat2008@gmail.com",
+      "full_name": "janaki ram",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocKG2zkzKZJY6hbQiXCyA-zR-TlbQuAh33l7nT8zstVngeIQWN_d=s96-c",
+      "created_at": "2026-07-05T08:03:54.058104+00:00",
+      "updated_at": "2026-07-05T08:03:54.058104+00:00"
+    },
+    {
+      "id": "a5708391-8d51-4f7e-9c84-823fde74090b",
+      "email": "nandhan.golla.work@gmail.com",
+      "full_name": "Nandhan Golla",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocJqnN0hwDlKSkf7oidiwlG8tIqbiY5y740wiNikhK0zsavrYrs=s96-c",
+      "created_at": "2026-07-23T05:58:08.381917+00:00",
+      "updated_at": "2026-07-23T05:58:08.381917+00:00"
+    },
+    {
+      "id": "e074fe0d-be70-424e-9708-c83058478037",
+      "email": "saathwik.13@gmail.com",
+      "full_name": "SAATHWIK SAIRAM .V",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocLw2Lh4s38CmnctIVEKzvaRknFkSkpnvgDC7d2Co8EAhkSsRQhqPg=s96-c",
+      "created_at": "2026-08-01T04:03:34.921463+00:00",
+      "updated_at": "2026-08-01T04:03:34.921463+00:00"
+    },
+    {
+      "id": "4dd31242-07c3-409d-a80e-8ea5e6413da5",
+      "email": "lohitharevu1@gmail.com",
+      "full_name": "Lohitha Revu",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocKOFVOVVWqrx4moNlea9a3olNIVbMpHqa2vUu6hbXpKh6dBS2t9=s96-c",
+      "created_at": "2026-08-01T05:03:55.943977+00:00",
+      "updated_at": "2026-08-01T05:03:55.943977+00:00"
+    },
+    {
+      "id": "3a3e145a-05ba-4dc0-8000-07e99f3138f3",
+      "email": "admin@qauliumai.in",
+      "full_name": "ada",
+      "bio": null,
+      "avatar_url": null,
+      "created_at": "2026-08-01T07:07:22.904388+00:00",
+      "updated_at": "2026-08-01T07:07:22.904388+00:00"
+    },
+    {
+      "id": "7bec02b6-5e06-4602-8ba8-d00c6248ebbc",
+      "email": "qualium.ai@gmail.com",
+      "full_name": "Qaulium AI",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocImZ86ov-UIRQiMHG3gvYP9uofAjS73rpri-OmqsvrprWd7tGw=s96-c",
+      "created_at": "2026-08-02T11:13:53.167484+00:00",
+      "updated_at": "2026-08-02T11:13:53.167484+00:00"
+    },
+    {
+      "id": "5d23c273-8ad6-46b7-a787-dc375eac4af9",
+      "email": "derindevis79@gmail.com",
+      "full_name": "Derin Devis",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocL18hbZ6avgjLROqNLDBdihtz8jBv1v_SLyTB_juXHcsPmarXly=s96-c",
+      "created_at": "2026-08-03T17:32:13.074557+00:00",
+      "updated_at": "2026-08-03T17:32:13.074557+00:00"
+    },
+    {
+      "id": "d8132023-8614-455f-90d1-4c94fc163918",
+      "email": "soppasripada@gmail.com",
+      "full_name": "SOPPA SUDEENDRA SRIPADA",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocI8furfTKhNlnOwdaStmjw5GrwUpndWyqehkeMtK7qbwfGq7pdA=s96-c",
+      "created_at": "2026-08-05T04:41:58.55386+00:00",
+      "updated_at": "2026-08-05T04:41:58.55386+00:00"
+    },
+    {
+      "id": "b2d91382-c18f-4d5e-a282-90c044f88adc",
+      "email": "adlynadyadly1@gmail.com",
+      "full_name": "Adly Nady",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocI9yoVw98IlZ0r3ScMAdoOjamaoU7Xfqtt8AVbrT4ckPLxaHU7h=s96-c",
+      "created_at": "2026-08-05T08:38:40.84938+00:00",
+      "updated_at": "2026-08-05T08:38:40.84938+00:00"
+    },
+    {
+      "id": "6b7e362c-cb56-4d15-be89-f64bb2df486e",
+      "email": "janakiram.venkat2008@gail.com",
+      "full_name": "janaki ram",
+      "bio": null,
+      "avatar_url": null,
+      "created_at": "2026-08-08T17:27:27.439399+00:00",
+      "updated_at": "2026-08-08T17:27:27.439399+00:00"
+    },
+    {
+      "id": "e7957ea9-f72c-4862-a315-9b0b95bcc495",
+      "email": "janakiram.venka2008@gail.com",
+      "full_name": "janaki ram",
+      "bio": null,
+      "avatar_url": null,
+      "created_at": "2026-08-08T17:27:56.53346+00:00",
+      "updated_at": "2026-08-08T17:27:56.53346+00:00"
+    },
+    {
+      "id": "e43ecf60-cd09-4658-b41a-f0269fedcf7f",
+      "email": "fpoliseno.unp@gmail.com",
+      "full_name": "Federico Poliseno",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocL2G-o3EwXQVtYbLRL66FYg7Ou8a_eY5YT1btRj9qHuzlkDxss=s96-c",
+      "created_at": "2026-08-09T20:14:39.869723+00:00",
+      "updated_at": "2026-08-09T20:14:39.869723+00:00"
+    },
+    {
+      "id": "61180301-51ba-49aa-b0a7-57fcba64cf6c",
+      "email": "acmnishit@gmail.com",
+      "full_name": "Nishit Prajapati",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocJR1O0WrrIdi3v_CJl5abV5VFd5OZ4GoOMCmF4qVSvUaNgfsJyR=s96-c",
+      "created_at": "2026-08-10T07:49:01.991865+00:00",
+      "updated_at": "2026-08-10T07:49:01.991865+00:00"
+    },
+    {
+      "id": "d80882c0-728b-4cd7-8615-1af2ada95ea6",
+      "email": "nehashivpuram127@gmail.com",
+      "full_name": "neha kumari",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocIoH4BS73-WpjZjB3G1WdfMhcpiIBRcagNuFhIAlLTsKXnxXBzF=s96-c",
+      "created_at": "2026-08-12T00:37:06.483795+00:00",
+      "updated_at": "2026-08-12T00:37:06.483795+00:00"
+    },
+    {
+      "id": "68fdb741-8676-4d47-92fd-2e8b641404da",
+      "email": "nagateja95@gmail.com",
+      "full_name": "Naga Teja",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/https://lh3.googleusercontent.com/a/ACg8ocI9yoVw98IlZ0r3ScMAdoOjamaoU7Xfqtt8AVbrT4ckPLxaHU7h=s96-c",
+      "created_at": "2026-08-12T07:37:00.540031+00:00",
+      "updated_at": "2026-08-12T10:11:19.763908+00:00"
+    },
+    {
+      "id": "af50aae1-69ef-455c-84c5-4c7adf497c37",
+      "email": "qualiumai1@gmail.com",
+      "full_name": "Qualium Ai",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocIBEie4NWswgp0gT46HWO06iuUl2mae13voZSRLmqUiSzkXyw=s96-c",
+      "created_at": "2026-08-12T18:04:43.240389+00:00",
+      "updated_at": "2026-08-12T18:04:43.240389+00:00"
+    },
+    {
+      "id": "ac29ef46-f1b8-450b-bc97-adf4fcdfc776",
+      "email": "rahul16shastri@gmail.com",
+      "full_name": "Rahul Shastri",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocLvSlCqpPCZ53fKZ2nNG_R52UbBjfaj4gdY-ZFu1LWMVKKlLA=s96-c",
+      "created_at": "2026-08-13T18:47:28.293758+00:00",
+      "updated_at": "2026-08-13T18:47:28.293758+00:00"
+    },
+    {
+      "id": "9afc8603-9a60-4f94-9d1f-7662fc4e3cab",
+      "email": "hegdehemant@gmail.com",
+      "full_name": "Hemant Hegde",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocKMQiYKlVxqDkTTzfWXL-2GAG4ZuCHLv4bWEq9GXee4ifEXTbXT=s96-c",
+      "created_at": "2026-08-14T05:36:16.09826+00:00",
+      "updated_at": "2026-08-14T05:36:16.09826+00:00"
+    },
+    {
+      "id": "e33f3edc-5155-441d-86d7-927422b8de11",
+      "email": "udayakiranreddygaddam@gmail.com",
+      "full_name": "Udaya kiran reddy Gaddam",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocJc4SO7xonjSY_OXSisc1Z-ilAWs04tFRgNEgQN1xFyaJZZIQ=s96-c",
+      "created_at": "2026-08-14T06:25:23.224824+00:00",
+      "updated_at": "2026-08-14T06:25:23.224824+00:00"
+    },
+    {
+      "id": "8eba4805-1e4a-4480-92f1-c9ea562daefe",
+      "email": "yuvagude@gmail.com",
+      "full_name": "PS YUVA",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocJHrNSA7WUueAHe_hLwLqFYmC4b8LVnXo91watsc7wjASYjsynQyQ=s96-c",
+      "created_at": "2026-08-15T12:28:58.433129+00:00",
+      "updated_at": "2026-08-15T12:28:58.433129+00:00"
+    },
+    {
+      "id": "2da46be2-2a05-4959-b7c9-73c398c15834",
+      "email": "kotreshsk1116@gmail.com",
+      "full_name": "Kotresh S.K",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocJRpOliQyBBN6tgsPxXa6c1EPM8wXedaJIhiTqyHX5fdBAbHFXO=s96-c",
+      "created_at": "2026-08-17T07:55:49.212164+00:00",
+      "updated_at": "2026-08-17T07:55:49.212164+00:00"
+    },
+    {
+      "id": "55c8ad08-e38b-4967-841f-be27ab917c96",
+      "email": "test@qauliumai.in",
+      "full_name": "Demo",
+      "bio": null,
+      "avatar_url": null,
+      "created_at": "2026-08-18T20:32:59.83393+00:00",
+      "updated_at": "2026-08-18T20:32:59.83393+00:00"
+    },
+    {
+      "id": "ad757cba-b20b-4293-b5ce-f6b5694e2cee",
+      "email": "balesailesh@gmail.com",
+      "full_name": "Sailesh Bale",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocKzttirzQyy3pNbagnx0_U5h9CHmt5jwQ6SSE45KJB-wFhmLwY=s96-c",
+      "created_at": "2026-08-19T10:26:43.097547+00:00",
+      "updated_at": "2026-08-19T10:26:43.097547+00:00"
+    },
+    {
+      "id": "71c6e477-b163-4756-a220-d8854cf66936",
+      "email": "shreeyaattri56@gmail.com",
+      "full_name": "Shreeya Attri",
+      "bio": null,
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocKt_Hai4PN7-fmYgGSmwmYGE3NFHNZg9U5LTPcJAds057-ws8bb=s96-c",
+      "created_at": "2026-08-23T13:40:01.266965+00:00",
+      "updated_at": "2026-08-23T13:40:01.266965+00:00"
+    }
+  ]
+}

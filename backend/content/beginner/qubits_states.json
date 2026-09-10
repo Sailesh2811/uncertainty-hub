@@ -1,0 +1,204 @@
+{
+  "id": "qubits_states",
+  "title": "Qubits and Quantum States",
+  "level": "beginner",
+  "simulation": {
+    "type": "quantum_learning_lab",
+    "section_title": "Qubit Exploration Lab",
+    "section_subtitle": "Build intuition by preparing, visualizing and measuring quantum states.",
+    "visualizations": [
+      "bloch_sphere",
+      "state_vector",
+      "probability_chart",
+      "measurement_histogram",
+      "phase_indicator"
+    ],
+    "controls": {
+      "theta_slider": {
+        "enabled": true,
+        "min": 0,
+        "max": 3.14159,
+        "step": 0.01
+      },
+      "phi_slider": {
+        "enabled": true,
+        "min": 0,
+        "max": 6.28318,
+        "step": 0.01
+      },
+      "measurement_shots": [
+        1,
+        10,
+        100,
+        1000
+      ],
+      "run_measurement_button": true,
+      "reset_state_button": true,
+      "auto_normalization": true
+    },
+    "default_state": {
+      "label": "|0⟩",
+      "alpha": 1,
+      "beta": 0
+    }
+  },
+  "guided_experiments": [
+    {
+      "id": "exp_1",
+      "title": "A Definite State",
+      "goal": "See what a fully predictable qubit looks like on the Bloch sphere.",
+      "steps": [
+        "Leave the qubit in its default |0⟩ state (θ = 0).",
+        "Notice that the Bloch vector points straight up at the north pole.",
+        "Check that the state vector reads [1, 0]. All amplitude is on |0⟩.",
+        "Measure 100 times and confirm you get 0 on every shot. At a pole, measurement is deterministic."
+      ]
+    },
+    {
+      "id": "exp_2",
+      "title": "Flip to the Other Pole",
+      "goal": "Confirm that |1⟩ is just as definite as |0⟩.",
+      "steps": [
+        "Drag θ to π so the Bloch vector points straight down.",
+        "Check that the state vector now reads [0, 1].",
+        "Notice the θ/2 in the formula: θ = π makes cos(θ/2) = 0 and sin(θ/2) = 1.",
+        "Measure 100 times and confirm every shot returns 1."
+      ]
+    },
+    {
+      "id": "exp_3",
+      "title": "Equal Superposition",
+      "goal": "See the difference between random individual outcomes and a stable probability distribution.",
+      "steps": [
+        "Set θ to π/2 so the Bloch vector lies on the equator.",
+        "Confirm both amplitudes read about 0.7071. Squaring either one gives 0.5.",
+        "Measure 10 times, then 1000 times.",
+        "Notice how the histogram gets closer to 50/50 only as the shot count grows. One shot is not a small measurement of the state. It is one sample."
+      ]
+    },
+    {
+      "id": "exp_4",
+      "title": "Phase Is Invisible to Measurement",
+      "goal": "Check that relative phase can change the state without changing the 0/1 probabilities.",
+      "steps": [
+        "Keep θ at π/2 so you stay on the equator.",
+        "Sweep φ from 0 all the way around to 2π.",
+        "Watch the Bloch vector turn while the probability bars stay locked at 50/50.",
+        "Stop at φ = 0 and again at φ = π. These are |+⟩ and |−⟩. They are different states, but measurement in the 0/1 basis gives 50/50 for both."
+      ]
+    },
+    {
+      "id": "exp_5",
+      "title": "Build a Biased State",
+      "goal": "Pick a target probability first, then find the state that gives it.",
+      "steps": [
+        "Aim for P(0) = 0.75, which needs cos²(θ/2) = 0.75.",
+        "Adjust θ until the probability chart reads 75 / 25.",
+        "Read the amplitudes: about 0.866 and 0.5. Their squares are 0.75 and 0.25.",
+        "Measure 1000 times and compare the histogram against your target."
+      ]
+    },
+    {
+      "id": "exp_6",
+      "title": "Land on the Worked Example",
+      "goal": "Put the worked example on the sphere and confirm the numbers.",
+      "steps": [
+        "Set θ to 120° (about 2.09 radians) and φ to 90° (about 1.57 radians).",
+        "Confirm the amplitudes read 0.5 and 0.866, and that the probability chart reads 25 / 75.",
+        "Now change φ only. The probabilities stay fixed, because φ changes relative phase, not amplitude size.",
+        "Return φ to 90°, measure 1000 times, and compare the histogram with the predicted 25 / 75 split."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What are α and β in the state |ψ⟩ = α|0⟩ + β|1⟩?",
+      "options": [
+        "Probabilities of measuring 0 and 1",
+        "Complex probability amplitudes",
+        "The energy levels of the qubit",
+        "The Bloch sphere angles"
+      ],
+      "answer": "Complex probability amplitudes",
+      "explanation": "They are amplitudes, not probabilities. Square their sizes to get probabilities, and unlike probabilities they may be negative or complex."
+    },
+    {
+      "question": "A qubit is in the state 0.6|0⟩ + 0.8|1⟩. What is the probability of measuring 1?",
+      "options": [
+        "0.8",
+        "0.64",
+        "0.36",
+        "0.5"
+      ],
+      "answer": "0.64",
+      "explanation": "By the Born rule, P(1) = |β|² = 0.8² = 0.64. A common slip is to read the amplitude 0.8 as the probability."
+    },
+    {
+      "question": "Two paths lead to the same outcome, carrying amplitudes +0.5 and −0.5. What is the probability of that outcome?",
+      "options": [
+        "0",
+        "0.25",
+        "0.5",
+        "1"
+      ],
+      "answer": "0",
+      "explanation": "Amplitudes add before anything is squared: +0.5 − 0.5 = 0, and 0 squared is 0. Squaring first and then adding would give 0.25 + 0.25 = 0.5, which is the classical calculation. In quantum mechanics, the two paths cancel first."
+    },
+    {
+      "question": "Why can two amplitudes cancel when two classical probabilities never can?",
+      "options": [
+        "Amplitudes carry a direction, so they can point oppositely; probabilities are never negative",
+        "Amplitudes are smaller numbers than probabilities",
+        "Probabilities are measured and amplitudes are not",
+        "Classical probabilities cancel too, but the effect is too small to see"
+      ],
+      "answer": "Amplitudes carry a direction, so they can point oppositely; probabilities are never negative",
+      "explanation": "A probability is never negative, so a sum of probabilities can only grow. An amplitude has a length and an angle, so two amplitudes can point in opposite directions and add to zero."
+    },
+    {
+      "question": "Which condition must every valid single-qubit state satisfy?",
+      "options": [
+        "α + β = 1",
+        "α = β",
+        "|α|² + |β|² = 1",
+        "αβ = 1"
+      ],
+      "answer": "|α|² + |β|² = 1",
+      "explanation": "The measurement probabilities have to sum to 1, which forces the state vector to have length 1. Anything else is not a physical state."
+    },
+    {
+      "question": "How do the states (|0⟩ + |1⟩)/√2 and (|0⟩ − |1⟩)/√2 compare?",
+      "options": [
+        "They are the same state written two ways",
+        "They give different measurement probabilities",
+        "Same probabilities, but they are different states",
+        "The second one is not normalized"
+      ],
+      "answer": "Same probabilities, but they are different states",
+      "explanation": "Both give 50/50 outcomes because squaring removes the minus sign. The relative phase still makes them different states: a Hadamard sends the first to |0⟩ and the second to |1⟩."
+    },
+    {
+      "question": "What does a single measurement of one qubit give you?",
+      "options": [
+        "The values of α and β",
+        "Exactly one classical bit",
+        "The full Bloch sphere position",
+        "The probability distribution"
+      ],
+      "answer": "Exactly one classical bit",
+      "explanation": "You get a single 0 or 1 and the superposition is destroyed. Recovering the probabilities takes many repeats of preparing and measuring the state."
+    },
+    {
+      "question": "On the Bloch sphere, where does an equal superposition sit?",
+      "options": [
+        "At the north pole",
+        "At the south pole",
+        "On the equator",
+        "At the centre of the sphere"
+      ],
+      "answer": "On the equator",
+      "explanation": "Equal superposition means θ = π/2, which is the equator. The centre of the sphere is reserved for the maximally mixed state, which is not a pure state at all."
+    }
+  ],
+  "chapter": "Rendered by src/components/chapters/QubitsStates.jsx rather than from this file. The theory, worked examples, common mistakes and hero image that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
+}

@@ -1,0 +1,148 @@
+{
+  "id": "hamiltonian_simulation",
+  "title": "Hamiltonian Simulation",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/HamiltonianSimulationChapter.jsx rather than from this file. The theory, the algorithm structure and the circuit examples that used to live here are written as a hand built chapter with its own figures, whose evolution figures run the same lib/quantum/hamiltonianSim.js module as the lab below. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
+  "simulation": {
+    "initial_state": "|0⟩",
+    "operations": [
+      { "gate": "RX", "target": 0, "angle": "t/m" },
+      { "gate": "RZ", "target": 0, "angle": "2t/m" }
+    ],
+    "expected_result": "P(1) traces cos(sqrt(2) t) style oscillation under H = X + Z. The m-step Trotter approximation converges onto the exact curve as m grows.",
+    "try_this": [
+      "H = X + Z on one qubit is the smallest Hamiltonian whose two terms fail to commute.",
+      "At m = 1 the Trotter circuit is the naive product e^(-iXt) e^(-iZt), with no splitting at all.",
+      "Raise m and watch the Trotter error shrink while the gate count grows with it.",
+      "The quantum part is only ever the fixed circuit that is run. There is no optimizer here, unlike VQE."
+    ],
+    "type": "hamiltonian_lab",
+    "section_title": "Trotterized evolution lab",
+    "section_subtitle": "Move time and the Trotter step count by hand, and watch the digital approximation pull onto the exact evolution of H = X + Z."
+  },
+  "guided_experiments": [
+    {
+      "id": "ham_exp_1",
+      "title": "The Naive Product Is Wrong",
+      "goal": "See the gap a non-commuting split leaves behind.",
+      "steps": [
+        "Set the Trotter steps to 1. This is the naive product e^(-iXt) e^(-iZt), no splitting at all.",
+        "Move t away from 0 and watch the Trotter error grow.",
+        "Set t back near 0 and note the error nearly vanishes.",
+        "Explain why the two curves agree only near t = 0."
+      ]
+    },
+    {
+      "id": "ham_exp_2",
+      "title": "More Steps, Smaller Error",
+      "goal": "Turn the qualitative fix into a number.",
+      "steps": [
+        "Pick a fixed t away from 0 and read the error at m = 1.",
+        "Raise m to 4, then 8, then 16, reading the error each time.",
+        "Notice roughly how much the error falls each time m doubles.",
+        "Say what doubling m costs in gates for this two-term Hamiltonian."
+      ]
+    },
+    {
+      "id": "ham_exp_3",
+      "title": "No Optimizer Here",
+      "goal": "Locate the one way this lab is unlike the VQE lab.",
+      "steps": [
+        "Move t and m directly. Nothing is being searched for.",
+        "Compare this to the VQE lab, where an optimizer adjusts an angle to minimise an energy.",
+        "Say what question this circuit answers instead: a state at a chosen time, not a minimum.",
+        "Name the one thing both labs still share: a Hamiltonian written as Pauli terms."
+      ]
+    },
+    {
+      "id": "ham_exp_4",
+      "title": "Exact At The Extremes",
+      "goal": "Find where the approximation is not needed at all.",
+      "steps": [
+        "Set t = 0 at any step count and read the error.",
+        "Explain why every Trotter circuit is exact at t = 0, regardless of m.",
+        "Raise m as high as it goes at a large t and read how close the error gets to zero.",
+        "State the tradeoff this lab makes visible: accuracy against circuit depth."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What operator does a Hamiltonian simulation circuit actually build?",
+      "options": [
+        "H itself, applied as a gate",
+        "U(t) = e^{-iHt}, the time evolution operator",
+        "The eigenvectors of H",
+        "A measurement of the system's energy"
+      ],
+      "answer": "U(t) = e^{-iHt}, the time evolution operator",
+      "explanation": "H is Hermitian, not unitary in general, so it cannot be a gate. The Schrodinger equation's exact solution is U(t) = e^{-iHt}, and H being Hermitian is exactly what makes U(t) unitary and therefore buildable from gates."
+    },
+    {
+      "question": "H = X + Z is split into e^{-iXt} and e^{-iZt} and the two are simply multiplied together. When is this exact?",
+      "options": [
+        "Always, since each factor is exact on its own",
+        "Only when X and Z commute, which they do not",
+        "Only for even values of t",
+        "Only on more than one qubit"
+      ],
+      "answer": "Only when X and Z commute, which they do not",
+      "explanation": "e^{-i(A+B)t} equals e^{-iAt} e^{-iBt} only when AB = BA. For X and Z, [X, Z] = -2iY is not zero, so the naive product disagrees with the true evolution, and the gap grows with t."
+    },
+    {
+      "question": "What does raising the number of Trotter steps m do, and at what cost?",
+      "options": [
+        "It reduces the approximation error, at the cost of more gates in the circuit",
+        "It reduces the approximation error for free",
+        "It has no effect on accuracy, only on runtime",
+        "It changes which Hamiltonian is being simulated"
+      ],
+      "answer": "It reduces the approximation error, at the cost of more gates in the circuit",
+      "explanation": "Splitting a fixed evolution time into more, smaller repeated steps brings the product formula closer to the exact operator. Each step still costs gates, so the circuit depth grows directly with m."
+    },
+    {
+      "question": "How does the circuit for e^{-i theta Z0Z1} work?",
+      "options": [
+        "A single two-qubit gate with no other structure",
+        "A CNOT computes the parity of the two qubits onto one of them, a Z rotation applies a phase depending on that parity, and a second CNOT undoes the parity computation",
+        "Two independent Rz gates, one per qubit",
+        "A SWAP followed by a single-qubit rotation"
+      ],
+      "answer": "A CNOT computes the parity of the two qubits onto one of them, a Z rotation applies a phase depending on that parity, and a second CNOT undoes the parity computation",
+      "explanation": "A CNOT leaves its target reading 0 when the two qubits agree and 1 when they differ, which is exactly the eigenvalue pattern of Z0Z1. Sandwiching a Z rotation between a CNOT and its inverse turns that parity into a phase, exactly, for any angle."
+    },
+    {
+      "question": "A second-order Trotter formula converges faster per step than a first-order one. What is the honest way to compare the two?",
+      "options": [
+        "At the same step count, since that is the simplest comparison",
+        "At the same circuit depth, since gates are the resource actually being spent",
+        "They cannot be compared meaningfully",
+        "Second order should always be preferred regardless of cost"
+      ],
+      "answer": "At the same circuit depth, since gates are the resource actually being spent",
+      "explanation": "Second order needs about one and a half times the gates per step of first order. Comparing at the same step count hides that extra cost. Comparing at the same gate budget is the question a real circuit designer actually faces, and second order still wins there, by a smaller margin."
+    },
+    {
+      "question": "How does Hamiltonian simulation differ from VQE, given that both start from a Hamiltonian written as Pauli terms?",
+      "options": [
+        "They are the same algorithm under two names",
+        "VQE searches for a single ground state energy with a classical optimizer; Hamiltonian simulation tracks a full state through time with a fixed circuit and no optimization loop",
+        "Hamiltonian simulation only works on one qubit",
+        "VQE requires more qubits than Hamiltonian simulation"
+      ],
+      "answer": "VQE searches for a single ground state energy with a classical optimizer; Hamiltonian simulation tracks a full state through time with a fixed circuit and no optimization loop",
+      "explanation": "VQE repeatedly measures a parameterised circuit and adjusts it to minimise an energy. This chapter fixes a Trotter circuit once the Hamiltonian, time and step count are chosen, and runs it once to produce a state. They share the same starting decomposition and answer different questions."
+    },
+    {
+      "question": "What mainly limits how far Hamiltonian simulation can be pushed on current hardware?",
+      "options": [
+        "The number of qubits available, above all else",
+        "Circuit depth: a useful simulation needs many Trotter steps across many terms, all run coherently in one circuit",
+        "The impossibility of writing H as Pauli terms",
+        "The lack of any classical way to check the results"
+      ],
+      "answer": "Circuit depth: a useful simulation needs many Trotter steps across many terms, all run coherently in one circuit",
+      "explanation": "Every Trotter step across every Hamiltonian term adds gates on the critical path a device has to stay coherent through. That is why demonstrations to date run small Hamiltonians for short simulated times rather than systems already out of classical reach."
+    }
+  ]
+}

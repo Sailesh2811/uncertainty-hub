@@ -1,0 +1,139 @@
+{
+  "id": "measurement",
+  "title": "Quantum Measurement",
+  "level": "beginner",
+  "simulation": {
+    "initial_state": "|0⟩",
+    "operations": [
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "MEASURE",
+        "target": 0
+      }
+    ],
+    "expected_result": "0 or 1 with 50% probability each",
+    "try_this": [
+      "Run the circuit multiple times and observe distribution",
+      "Apply Z before measurement and compare results",
+      "Apply H twice and observe deterministic outcome"
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "meas_exp_1",
+      "title": "Randomness Needs a Basis",
+      "goal": "Show that the same state is random in one basis and certain in another.",
+      "steps": [
+        "Prepare |+⟩ and leave the basis on Z. Run 1000 shots and confirm roughly 50/50.",
+        "Switch the basis to X without touching the preparation.",
+        "Run 1000 shots again and confirm every single one returns |+⟩.",
+        "Note that nothing was done to the qubit, only the question changed."
+      ]
+    },
+    {
+      "id": "meas_exp_2",
+      "title": "Where the Phase Hides",
+      "goal": "Find the basis that can tell |+⟩ and |−⟩ apart.",
+      "steps": [
+        "Prepare |+⟩, measure in Z, and record the split.",
+        "Prepare |−⟩, measure in Z, and record the split. They are identical.",
+        "Now measure both in the X-basis instead.",
+        "Confirm |+⟩ always gives + and |−⟩ always gives −: the phase was never lost, only invisible."
+      ]
+    },
+    {
+      "id": "meas_exp_3",
+      "title": "Repeatable, But Only Just",
+      "goal": "Pin down exactly how far 'measurement is repeatable' goes.",
+      "steps": [
+        "Prepare |+⟩ and measure once in the Z-basis.",
+        "Read the 'measure again' panel: the same basis is now certain.",
+        "Read the other column: the X-basis is back to a coin flip.",
+        "Explain why measuring Z, then X, then Z again can return a different value than the first Z."
+      ]
+    },
+    {
+      "id": "meas_exp_4",
+      "title": "An Uneven Split",
+      "goal": "Check the Born rule against real counts on a biased state.",
+      "steps": [
+        "Prepare the 75/25 state and stay in the Z-basis.",
+        "Predict the theoretical split before running anything.",
+        "Run 10 shots, then 100, then 1000.",
+        "Watch the observed frequency close in on 75/25 as the shot count grows."
+      ]
+    },
+    {
+      "id": "meas_exp_5",
+      "title": "Ask the Wrong Question",
+      "goal": "Measure a definite state in the basis that cannot see it.",
+      "steps": [
+        "Prepare |0⟩, as definite as a qubit gets, and measure in Z. Every shot is 0.",
+        "Switch to the X-basis and run 1000 shots.",
+        "Confirm the perfectly definite |0⟩ now behaves as a fair coin.",
+        "Conclude that certainty belongs to a state and a basis together, never to a state alone."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does measurement do to a quantum state?",
+      "options": [
+        "Enhances it",
+        "Collapses it",
+        "Copies it",
+        "Deletes it"
+      ],
+      "answer": "Collapses it",
+      "explanation": "Measurement forces the superposition to collapse onto a single definite basis state."
+    },
+    {
+      "question": "What determines measurement probability?",
+      "options": [
+        "Gate type",
+        "Amplitude squared",
+        "Number of qubits",
+        "Circuit depth"
+      ],
+      "answer": "Amplitude squared",
+      "explanation": "By the Born rule, the probability of each outcome is the squared magnitude of its amplitude, e.g. P(0) = |α|²."
+    },
+    {
+      "question": "You measure a qubit in the Z-basis and get 0. You immediately measure it again in the Z-basis. What do you get?",
+      "options": [
+        "0 again, with certainty",
+        "0 or 1 with equal probability",
+        "A different result every time",
+        "The qubit resets to its original state"
+      ],
+      "answer": "0 again, with certainty",
+      "explanation": "The first measurement collapsed the state to |0⟩, so repeating the identical measurement adds nothing new. This only holds within one basis. Measuring in the X-basis in between would randomize the Z result again."
+    },
+    {
+      "question": "A qubit is in the state 0.6|0⟩ − 0.8|1⟩. What is the probability of measuring 1?",
+      "options": [
+        "0.64",
+        "−0.8",
+        "0.36",
+        "0.8"
+      ],
+      "answer": "0.64",
+      "explanation": "P(1) = |−0.8|² = 0.64. Squaring removes the minus sign, so this state has exactly the same measurement statistics as 0.6|0⟩ + 0.8|1⟩. The phase is real but invisible to a direct measurement."
+    },
+    {
+      "question": "The state |+⟩ = (|0⟩ + |1⟩)/√2 is measured in the X-basis. What is the outcome?",
+      "options": [
+        "Completely random, 50/50",
+        "Deterministic: |+⟩ every time",
+        "Always |0⟩",
+        "Measurement in the X-basis is not possible"
+      ],
+      "answer": "Deterministic: |+⟩ every time",
+      "explanation": "|+⟩ is a basis state of the X-basis, so measuring it there is certain. The same state measured in the Z-basis is a 50/50 coin flip. Randomness is a property of the state and the basis together, never of the state alone."
+    }
+  ],
+  "chapter": "Rendered by src/components/chapters/Measurement.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
+}

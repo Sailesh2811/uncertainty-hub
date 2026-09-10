@@ -1,0 +1,146 @@
+{
+  "id": "superposition",
+  "title": "Quantum Superposition",
+  "level": "beginner",
+  "simulation": {
+    "initial_state": "|0⟩",
+    "operations": [
+      {
+        "gate": "H",
+        "target": 0
+      }
+    ],
+    "expected_result": "(|0⟩ + |1⟩)/√2",
+    "try_this": [
+      "Measure multiple times and observe distribution",
+      "Apply H twice and observe return to |0⟩",
+      "Apply Z after H and observe phase change"
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "sup_exp_1",
+      "title": "Phase Is Invisible",
+      "goal": "Confirm that the middle stage never changes, however far you turn φ.",
+      "steps": [
+        "Sweep φ from 0° to 360° with the slider.",
+        "Watch stage 2: the phase dial spins all the way around.",
+        "Watch the bars underneath it: they do not move at all.",
+        "Conclude that a measurement taken at stage 2 is 50/50 for every φ."
+      ]
+    },
+    {
+      "id": "sup_exp_2",
+      "title": "H Undoes H",
+      "goal": "Show that superposition is not randomness by reversing it exactly.",
+      "steps": [
+        "Set φ = 0 with the I preset.",
+        "Read stage 3: P(0) = 100%, P(1) = 0%.",
+        "Look at the |1⟩ column and see that both contributions cancelled to zero.",
+        "Ask yourself what would happen if the first H had really produced a coin flip."
+      ]
+    },
+    {
+      "id": "sup_exp_3",
+      "title": "Prove HZH = X",
+      "goal": "Turn an invisible phase into a certain, inverted answer.",
+      "steps": [
+        "Press the Z preset to set φ = 180°.",
+        "Note that stage 2 still reads 50/50, nothing measurable happened.",
+        "Read stage 3: P(1) = 100%. The circuit acted as a NOT gate.",
+        "Compare against experiment 2 and identify the only thing that changed."
+      ]
+    },
+    {
+      "id": "sup_exp_4",
+      "title": "Find the Halfway Point",
+      "goal": "Hit a target probability by choosing the phase yourself.",
+      "steps": [
+        "Aim for P(0) = 0.5, which needs cos²(φ/2) = 0.5.",
+        "Predict the value of φ before you move the slider.",
+        "Check your answer against the S preset at 90°.",
+        "Then find the φ that gives P(0) = 0.85."
+      ]
+    },
+    {
+      "id": "sup_exp_5",
+      "title": "Race the Coin",
+      "goal": "See the exact point where the classical analogy breaks.",
+      "steps": [
+        "Open the 'Superposition vs classical randomness' panel.",
+        "Sweep φ across the full range and watch both rows at once.",
+        "Note that the coin row never leaves 50/50, whatever you do.",
+        "State in one sentence which property of amplitudes the coin is missing."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is superposition?",
+      "options": [
+        "A qubit being 0 or 1 randomly",
+        "A qubit being in a combination of states",
+        "A measurement process",
+        "A classical probability"
+      ],
+      "answer": "A qubit being in a combination of states",
+      "explanation": "A qubit in superposition has amplitudes on both |0⟩ and |1⟩. It is not secretly one classical value that we simply do not know yet."
+    },
+    {
+      "question": "Which gate commonly creates superposition?",
+      "options": [
+        "X",
+        "Z",
+        "H",
+        "CNOT"
+      ],
+      "answer": "H",
+      "explanation": "The Hadamard gate maps |0⟩ to the equal superposition (|0⟩ + |1⟩)/√2."
+    },
+    {
+      "question": "What happens after measurement?",
+      "options": [
+        "State remains the same",
+        "State collapses",
+        "State doubles",
+        "Nothing changes"
+      ],
+      "answer": "State collapses",
+      "explanation": "Measurement projects the superposition onto a single basis state, destroying the superposition."
+    },
+    {
+      "question": "Which observation best shows that superposition is not just classical randomness?",
+      "options": [
+        "Measurement outcomes look random",
+        "Applying H twice to |0⟩ returns |0⟩ with certainty",
+        "The probabilities always sum to 1",
+        "A qubit can be biased towards 0"
+      ],
+      "answer": "Applying H twice to |0⟩ returns |0⟩ with certainty",
+      "explanation": "If the first H genuinely randomized the qubit, no second operation could restore certainty. Recovering |0⟩ exactly proves the amplitudes were still there and able to interfere. The other options are all equally true of a classical random bit."
+    },
+    {
+      "question": "The state |ψ⟩ = √0.8|0⟩ + √0.2|1⟩ is measured 1000 times. Roughly how many results are 1?",
+      "options": [
+        "200",
+        "450",
+        "800",
+        "20"
+      ],
+      "answer": "200",
+      "explanation": "P(1) = |√0.2|² = 0.2, so about 200 of 1000 shots. Squaring the amplitude is the step people skip. √0.2 ≈ 0.447 is the amplitude, not the probability."
+    },
+    {
+      "question": "How do (|0⟩ + |1⟩)/√2 and (|0⟩ − |1⟩)/√2 differ?",
+      "options": [
+        "They have different measurement probabilities",
+        "They are the same state",
+        "Same probabilities, but a different relative phase",
+        "The second is not a valid quantum state"
+      ],
+      "answer": "Same probabilities, but a different relative phase",
+      "explanation": "Both give 50/50 outcomes because squaring discards the sign. They sit at opposite points on the Bloch sphere's equator, and a Hadamard sends the first to |0⟩ and the second to |1⟩."
+    }
+  ],
+  "chapter": "Rendered by src/components/chapters/Superposition.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
+}

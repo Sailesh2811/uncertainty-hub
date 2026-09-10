@@ -1,0 +1,65 @@
+import { lazy } from 'react'
+
+/**
+ * Lesson id → long-form chapter.
+ *
+ * Most lessons are rendered generically: the JSON in backend/content is walked
+ * into MDX by lib/lessonContent.js and poured into a single column. That is a
+ * good way to keep twenty-six lessons consistent and a poor way to teach a
+ * hard idea, because a generated document cannot say "read this paragraph
+ * while looking at that figure", and it cannot put the interactive lab after
+ * the vocabulary the lab's controls assume.
+ *
+ * A lesson listed here opts out of that pipeline and supplies a hand-built
+ * chapter instead — numbered parts, purpose-built figures, a section rail, and
+ * the lab and knowledge check moved to the end. The JSON for such a lesson
+ * keeps its `simulation`, `guided_experiments` and `quiz` (which the chapter
+ * does not replace) and drops its `theory` (which it does).
+ *
+ * Two consequences worth knowing before adding an entry:
+ *
+ *  - `lessonContent.test.js` asserts every lesson renders non-empty MDX. That
+ *    invariant does not apply to a chapter-backed lesson, so the corpus test
+ *    reads CHAPTER_LESSON_IDS to exempt it. Adding a chapter without removing
+ *    the JSON theory is fine; removing the theory without adding the chapter
+ *    will correctly fail the suite.
+ *  - Chapters are heavy (bespoke SVG figures, continuous animation) and are
+ *    therefore lazy — Lesson.jsx renders them inside a Suspense boundary.
+ */
+const CHAPTERS = {
+  qubits_states: lazy(() => import('./QubitsStates.jsx')),
+  single_gates: lazy(() => import('./SingleGates.jsx')),
+  superposition: lazy(() => import('./Superposition.jsx')),
+  measurement: lazy(() => import('./Measurement.jsx')),
+  entanglement: lazy(() => import('./Entanglement.jsx')),
+  multi_qubit_system: lazy(() => import('./MultiQubitSystem.jsx')),
+  superdense_coding: lazy(() => import('./SuperdenseCodingChapter.jsx')),
+  quantum_teleportation: lazy(() => import('./TeleportationChapter.jsx')),
+  deutsch_jozsa: lazy(() => import('./DeutschJozsaChapter.jsx')),
+  qft: lazy(() => import('./QftChapter.jsx')),
+  phase_estimation: lazy(() => import('./PhaseEstimationChapter.jsx')),
+  grovers_algorithm: lazy(() => import('./GroversChapter.jsx')),
+  vqe: lazy(() => import('./VqeChapter.jsx')),
+  quantum_error_correction: lazy(() => import('./QecChapter.jsx')),
+  shors_algorithm: lazy(() => import('./ShorsChapter.jsx')),
+  hamiltonian_simulation: lazy(() => import('./HamiltonianSimulationChapter.jsx')),
+  qaoa: lazy(() => import('./QaoaChapter.jsx')),
+  quantum_walks: lazy(() => import('./QuantumWalksChapter.jsx')),
+  surface_code: lazy(() => import('./SurfaceCodeChapter.jsx')),
+  variational_quantum_algorithms: lazy(() => import('./VariationalQuantumAlgorithmsChapter.jsx')),
+  quantum_machine_learning: lazy(() => import('./QuantumMachineLearningChapter.jsx')),
+  topological_quantum_computing: lazy(() => import('./TopologicalQuantumComputingChapter.jsx')),
+  quantum_chemistry: lazy(() => import('./QuantumChemistryChapter.jsx')),
+}
+
+/** The ids that have a chapter. Exported for the content test. */
+export const CHAPTER_LESSON_IDS = Object.freeze(Object.keys(CHAPTERS))
+
+export function hasChapter(lessonId) {
+  return Object.hasOwn(CHAPTERS, lessonId)
+}
+
+/** The lazy component for a lesson's chapter, or null. */
+export function chapterFor(lessonId) {
+  return CHAPTERS[lessonId] ?? null
+}

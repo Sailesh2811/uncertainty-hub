@@ -1,0 +1,143 @@
+{
+  "id": "qaoa",
+  "title": "Quantum Approximate Optimization Algorithm (QAOA)",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/QaoaChapter.jsx rather than from this file. The theory, the algorithm structure and the circuit examples that used to live here are written as a hand built chapter with its own figures, whose graph arithmetic runs the same src/components/chapters/figures/qaoa.js module the rest of the chapter uses. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
+  "simulation": {
+    "type": "qaoa_optimizer",
+    "section_title": "Max-Cut parameter lab",
+    "section_subtitle": "Tune beta and gamma on a tiny graph and watch probability flow toward the cut states.",
+    "default_beta": 0.35,
+    "default_gamma": 0.8,
+    "try_this": [
+      "Try small beta and gamma values first so you can see the distribution move gradually.",
+      "Compare the cut states 01 and 10 against the uncut states 00 and 11.",
+      "Look for parameter settings where the graph preview prefers opposite node colors."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qaoa_exp_1",
+      "title": "The Cost Layer Alone Does Nothing",
+      "goal": "See phase move with no effect on probability yet.",
+      "steps": [
+        "Set beta all the way to 0.",
+        "Move gamma across its whole range and watch the four bars.",
+        "Notice every bar stays at 25 percent no matter where gamma sits.",
+        "Explain what gamma is changing, if not probability."
+      ]
+    },
+    {
+      "id": "qaoa_exp_2",
+      "title": "The Mixer Alone Has Nothing to Sort",
+      "goal": "See what the mixer does without the cost layer's phase to work with.",
+      "steps": [
+        "Set gamma back to 0.",
+        "Move beta across its whole range and watch the four bars.",
+        "Notice the bars move together rather than favoring 01 and 10 specifically.",
+        "Say what is missing that would let the mixer prefer the cut states."
+      ]
+    },
+    {
+      "id": "qaoa_exp_3",
+      "title": "Finding The Best Angles By Hand",
+      "goal": "Locate the point where cut probability is highest.",
+      "steps": [
+        "Move gamma near three quarters of the way across its range.",
+        "Move beta near one eighth of the way across its range.",
+        "Watch the good cut states climb toward essentially all of the probability.",
+        "Record the cut weight percentage you reach."
+      ]
+    },
+    {
+      "id": "qaoa_exp_4",
+      "title": "One Layer, Fully Solved",
+      "goal": "Notice why this particular graph needs nothing more than one layer.",
+      "steps": [
+        "With the best angles from the last experiment in place, try nudging gamma or beta slightly off them.",
+        "Watch the cut weight fall away from its peak in both directions.",
+        "Say why a single edge has no room left for a second layer to improve on this result.",
+        "Compare this to a larger graph, where one layer alone is not enough."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "QAOA is mainly designed for which class of tasks?",
+      "options": [
+        "Sorting",
+        "Optimization",
+        "Error correction",
+        "Factoring"
+      ],
+      "answer": "Optimization",
+      "explanation": "QAOA targets combinatorial optimization problems such as Max-Cut, routing, and scheduling."
+    },
+    {
+      "question": "What does the cost Hamiltonian represent?",
+      "options": [
+        "A random mixer used only for exploration",
+        "The objective function that scores candidate answers",
+        "The measurement apparatus",
+        "The number of qubits in the circuit"
+      ],
+      "answer": "The objective function that scores candidate answers",
+      "explanation": "The cost Hamiltonian is the problem-dependent part of QAOA. It rewards good bitstrings through phase."
+    },
+    {
+      "question": "The cost layer is applied by itself, with no mixer, on top of the equal superposition. What happens to the probability of measuring each bitstring?",
+      "options": [
+        "Good bitstrings become more likely immediately",
+        "Nothing changes: every probability stays exactly what it was before the cost layer ran",
+        "Every probability drops to zero",
+        "The register collapses to a single bitstring"
+      ],
+      "answer": "Nothing changes: every probability stays exactly what it was before the cost layer ran",
+      "explanation": "The cost layer only multiplies each basis state's amplitude by a phase, and a phase has magnitude 1. The Born rule reads probability from squared magnitude, which a phase leaves untouched, so a measurement right there sees the same distribution as the plain superposition."
+    },
+    {
+      "question": "What is the role of the mixer layer?",
+      "options": [
+        "It measures the qubits",
+        "It keeps amplitude moving through the search space",
+        "It removes all entanglement",
+        "It resets the circuit after each layer"
+      ],
+      "answer": "It keeps amplitude moving through the search space",
+      "explanation": "Without the mixer, the circuit would have no mechanism to explore alternative candidate bitstrings. It is also what turns the cost layer's phases into an actual probability difference, through interference."
+    },
+    {
+      "question": "Why are 01 and 10 the best answers for a graph with one edge?",
+      "options": [
+        "They put both nodes on the same side of the cut",
+        "They cut the edge by placing the nodes in opposite partitions",
+        "They require fewer qubits",
+        "They eliminate the mixer layer"
+      ],
+      "answer": "They cut the edge by placing the nodes in opposite partitions",
+      "explanation": "In Max-Cut, an edge contributes when its endpoints land on different sides. For a single edge, that means 01 and 10."
+    },
+    {
+      "question": "A deeper QAOA circuit, with more layers, is searched with the same angles the shallower circuit already found, plus its new layer's angles set to zero. What is guaranteed about the result?",
+      "options": [
+        "It is always strictly better than the shallower circuit",
+        "It is at least as good as the shallower circuit, because an all-zero extra layer does nothing",
+        "It is always worse, since more layers add more noise",
+        "Nothing is guaranteed without running a fresh optimization from scratch"
+      ],
+      "answer": "It is at least as good as the shallower circuit, because an all-zero extra layer does nothing",
+      "explanation": "An extra cost and mixer layer with both angles set to zero is the identity, so the deeper circuit can always reproduce the shallower one exactly. This is why more layers never lower the best reachable expected cut, even though finding the angles that actually improve on it is a separate, harder search."
+    },
+    {
+      "question": "A QAOA run's expected cut value is well below the graph's true maximum. Does that mean the run failed?",
+      "options": [
+        "Yes, a low expected value always means the run is useless",
+        "Not necessarily: a practical run keeps the best single sampled bitstring, which can reach the true optimum after only a handful of samples even when the average is middling",
+        "Yes, because QAOA guarantees the expected value equals the optimum",
+        "No, because the expected value is never actually measured"
+      ],
+      "answer": "Not necessarily: a practical run keeps the best single sampled bitstring, which can reach the true optimum after only a handful of samples even when the average is middling",
+      "explanation": "The expected cut describes the average across many samples, but a deployment keeps the maximum seen, which is checkable for free once it is in hand. A distribution with a modest average can still put enough probability on the optimum that it turns up quickly."
+    }
+  ]
+}

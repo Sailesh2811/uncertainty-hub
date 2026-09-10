@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="gr-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <marker id="gr-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#EC4899" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#gr-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#273449" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Grover's Search Algorithm</text>
+  <text x="450" y="72" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="13">Amplitude amplification finds a marked item in ~&#x221A;N steps</text>
+
+  <!-- Before: equal superposition -->
+  <rect x="55" y="110" width="240" height="250" rx="18" fill="#111827" stroke="#273449" stroke-width="1.5" />
+  <text x="175" y="138" text-anchor="middle" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">1. EQUAL SUPERPOSITION</text>
+  <line x1="80" y1="320" x2="270" y2="320" stroke="#273449" stroke-width="1.5" />
+  <rect x="92" y="280" width="26" height="40" fill="#06B6D4" opacity="0.7" />
+  <rect x="128" y="280" width="26" height="40" fill="#06B6D4" opacity="0.7" />
+  <rect x="164" y="280" width="26" height="40" fill="#EC4899" opacity="0.8" />
+  <rect x="200" y="280" width="26" height="40" fill="#06B6D4" opacity="0.7" />
+  <rect x="236" y="280" width="26" height="40" fill="#06B6D4" opacity="0.7" />
+  <text x="177" y="340" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">target</text>
+
+  <!-- Oracle + diffusion (center) -->
+  <rect x="330" y="150" width="200" height="170" rx="18" fill="#1E293B" stroke="#94A3B8" stroke-width="2" />
+  <text x="430" y="180" text-anchor="middle" fill="#475569" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">GROVER ITERATION</text>
+  <rect x="355" y="200" width="150" height="34" rx="7" fill="#111827" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="430" y="222" text-anchor="middle" fill="#475569" font-family="Outfit, sans-serif" font-size="12" font-weight="600">Oracle: flip target</text>
+  <rect x="355" y="244" width="150" height="34" rx="7" fill="#111827" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="430" y="266" text-anchor="middle" fill="#475569" font-family="Outfit, sans-serif" font-size="12" font-weight="600">Diffusion: amplify</text>
+  <text x="430" y="302" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">repeat &#x2248; (&#x3C0;/4)&#x221A;N</text>
+
+  <!-- Arrows -->
+  <path d="M300 235 L325 235" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" marker-end="url(#gr-arrow)" />
+  <path d="M535 235 L570 235" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" marker-end="url(#gr-arrow)" />
+
+  <!-- After: amplified -->
+  <rect x="575" y="110" width="270" height="250" rx="18" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="710" y="138" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">2. TARGET AMPLIFIED</text>
+  <line x1="600" y1="320" x2="820" y2="320" stroke="#273449" stroke-width="1.5" />
+  <rect x="612" y="306" width="28" height="14" fill="#06B6D4" opacity="0.5" />
+  <rect x="652" y="300" width="28" height="20" fill="#06B6D4" opacity="0.5" />
+  <rect x="692" y="170" width="28" height="150" fill="#EC4899" opacity="0.9" />
+  <rect x="732" y="304" width="28" height="16" fill="#06B6D4" opacity="0.5" />
+  <rect x="772" y="308" width="28" height="12" fill="#06B6D4" opacity="0.5" />
+  <text x="706" y="160" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">high P</text>
+</svg>

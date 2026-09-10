@@ -1,0 +1,118 @@
+{
+  "id": "deutsch_jozsa",
+  "title": "Deutsch-Jozsa Algorithm",
+  "level": "intermediate",
+  "simulation": {
+    "initial_state": "|00⟩",
+    "operations": [
+      {
+        "gate": "X",
+        "target": 1
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "CNOT",
+        "control": 0,
+        "target": 1
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "MEASURE",
+        "target": 0
+      }
+    ],
+    "expected_result": "balanced"
+  },
+  "guided_experiments": [
+    {
+      "id": "dj_exp_1",
+      "title": "One Query Either Way",
+      "goal": "Compare the two kinds of oracle with the same circuit.",
+      "steps": [
+        "Pick Constant 0 and read the register: all zeros.",
+        "Pick Balanced, first bit: the register is no longer all zeros.",
+        "Neither run used more than a single oracle call.",
+        "Classically you would need to check more than half the inputs to be sure."
+      ]
+    },
+    {
+      "id": "dj_exp_2",
+      "title": "A Constant Oracle Can Still Do Something",
+      "goal": "Show that a global phase is invisible.",
+      "steps": [
+        "Compare Constant 0 against Constant 1.",
+        "Constant 1 flips the target for every input, yet the verdict is identical.",
+        "That flip is a global phase, and global phase never affects a measurement.",
+        "Conclude what the algorithm is actually detecting."
+      ]
+    },
+    {
+      "id": "dj_exp_3",
+      "title": "The Register Names the Function",
+      "goal": "Read more than a yes/no answer out of the outcome.",
+      "steps": [
+        "Set 3 input qubits and select Balanced, first bit; the register reads 100.",
+        "Switch to Balanced, parity; it reads 111.",
+        "The measured string is exactly the set of bits the oracle depends on.",
+        "Predict the register for a balanced oracle that used only the second bit."
+      ]
+    },
+    {
+      "id": "dj_exp_4",
+      "title": "Where the Gap Grows",
+      "goal": "Watch the classical cost climb while the quantum cost does not.",
+      "steps": [
+        "Step the input count from 1 to 2 to 3 and watch the classical figure.",
+        "It doubles each time; the quantum figure stays at 1.",
+        "At 3 input qubits classical needs 5 queries in the worst case.",
+        "Work out how many it would need at 10 input qubits."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does the Deutsch-Jozsa algorithm determine about a black-box function?",
+      "options": [
+        "The exact value of f(x) for all x",
+        "Whether f is constant or balanced",
+        "The derivative of the function",
+        "Whether the function is invertible"
+      ],
+      "answer": "Whether f is constant or balanced",
+      "explanation": "Deutsch-Jozsa determines a global property of the function (constant vs balanced) rather than finding individual function values."
+    },
+    {
+      "question": "Why is the target qubit prepared in the (|0⟩ - |1⟩)/√2 state?",
+      "options": [
+        "To perform error correction",
+        "To enable phase kick-back, writing function values into phases of the inputs",
+        "To measure the target qubit at the end",
+        "It is not necessary, it can remain in |0⟩"
+      ],
+      "answer": "To enable phase kick-back, writing function values into phases of the inputs",
+      "explanation": "When U_f is applied to the state (|0⟩ - |1⟩)/√2, it remains unchanged but kicks back a factor of (-1)^f(x) onto the control qubits."
+    },
+    {
+      "question": "If you measure the input qubits and get all zeros (00...0), what type of function is U_f?",
+      "options": [
+        "Balanced",
+        "Constant",
+        "Neither",
+        "Both"
+      ],
+      "answer": "Constant",
+      "explanation": "If f is constant, the inputs constructively interfere back to the starting state |00...0⟩. If f is balanced, destructive interference prevents the |00...0⟩ outcome entirely."
+    }
+  ],
+  "chapter": "Rendered by src/components/chapters/DeutschJozsaChapter.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
+}

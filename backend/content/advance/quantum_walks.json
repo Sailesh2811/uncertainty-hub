@@ -1,0 +1,120 @@
+{
+    "id": "quantum_walks",
+    "title": "Quantum Walks",
+    "level": "advance",
+    "chapter": "Rendered by src/components/chapters/QuantumWalksChapter.jsx rather than from this file. The theory that used to live here is written as a hand built chapter with its own figures, whose arithmetic runs the same src/lib/quantum/quantumWalk.js module the rest of the chapter uses. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
+    "simulation": {
+        "type": "quantum_walk_lab",
+        "section_title": "Coined walk lab",
+        "section_subtitle": "Slide the step count and watch the quantum walk's two asymmetric peaks pull ahead of the classical bell curve.",
+        "try_this": [
+            "Start at a small step count and watch the quantum and classical bars overlap almost exactly.",
+            "Increase the step count and watch the quantum walk split into two peaks near the edges.",
+            "Compare how far each curve has spread at the same step count.",
+            "Look for where the classical curve is tallest and the quantum one is close to empty."
+        ]
+    },
+    "guided_experiments": [
+        {
+            "id": "qw_exp_1",
+            "title": "Where They Still Agree",
+            "goal": "Find the step count where quantum and classical still overlap.",
+            "steps": [
+                "Set the step slider to its smallest values, 1 through a handful of steps.",
+                "Compare the quantum bars to the classical ones directly behind them.",
+                "Notice they match closely at these small step counts.",
+                "Say what has to happen before the two distributions can start to differ."
+            ]
+        },
+        {
+            "id": "qw_exp_2",
+            "title": "Watching the Peaks Split Off",
+            "goal": "See the asymmetric double peak emerge as the step count grows.",
+            "steps": [
+                "Move the slider up to a few dozen steps.",
+                "Watch the quantum bars pull away from the classical curve's centre.",
+                "Notice the two resulting peaks are not the same height.",
+                "Explain why a classical coin could never produce two peaks like this."
+            ]
+        },
+        {
+            "id": "qw_exp_3",
+            "title": "Reading Off the Spread",
+            "goal": "Compare how far each walk has spread at a large step count.",
+            "steps": [
+                "Move the slider close to its maximum.",
+                "Notice how far the quantum walk's peaks sit from the centre, compared to the classical curve's width.",
+                "Estimate the ratio between the two spreads at this step count.",
+                "Say which grows faster as the step count keeps increasing."
+            ]
+        }
+    ],
+    "quiz": [
+        {
+            "question": "Quantum walks are the quantum version of what concept?",
+            "options": [
+                "Sorting",
+                "Random walks",
+                "Matrix multiplication",
+                "Fourier transform"
+            ],
+            "answer": "Random walks",
+            "explanation": "A quantum walk is the quantum analogue of a classical random walk, but the walker explores positions in superposition instead of taking one random step at a time."
+        },
+        {
+            "question": "Why are quantum walks faster?",
+            "options": [
+                "More memory",
+                "Quantum interference",
+                "Better hardware",
+                "Parallel classical processing"
+            ],
+            "answer": "Quantum interference",
+            "explanation": "Amplitudes from different paths interfere, letting the walker spread quadratically faster (ballistically) than the diffusive spread of a classical walk."
+        },
+        {
+            "question": "What operator acts like a coin flip?",
+            "options": [
+                "CNOT",
+                "Hadamard",
+                "Z gate",
+                "Measurement"
+            ],
+            "answer": "Hadamard",
+            "explanation": "In a discrete-time quantum walk the Hadamard (or another coin operator) puts the coin qubit in superposition, deciding the direction of each shift."
+        },
+        {
+            "question": "Quantum walks are useful for?",
+            "options": [
+                "Sorting numbers",
+                "Graph search",
+                "Printing text",
+                "Error correction"
+            ],
+            "answer": "Graph search",
+            "explanation": "Quantum walks power algorithms like element distinctness and spatial or graph search, giving quadratic speedups over classical search, the same order as Grover's algorithm rather than an exponential one."
+        },
+        {
+            "question": "Why does a discrete-time quantum walk need a coin register at all, rather than shifting the position register directly?",
+            "options": [
+                "It does not, the coin is only for visualising the walk",
+                "A shift that depended on a discarded classical coin flip would not be reversible, and a circuit can only implement a reversible, unitary operation",
+                "The coin register stores the final answer",
+                "It reduces the number of qubits needed"
+            ],
+            "answer": "A shift that depended on a discarded classical coin flip would not be reversible, and a circuit can only implement a reversible, unitary operation",
+            "explanation": "Discarding the coin's outcome after using it would throw away information, which cannot be undone. Keeping the coin qubit in superposition alongside position is what keeps every step of the walk unitary."
+        },
+        {
+            "question": "A continuous-time quantum walk on a graph is generated directly by which object?",
+            "options": [
+                "The graph's adjacency matrix, used as a Hamiltonian",
+                "A separate coin qubit for every edge",
+                "A classical shortest-path algorithm run in parallel",
+                "The number of nodes alone, with no reference to which are connected"
+            ],
+            "answer": "The graph's adjacency matrix, used as a Hamiltonian",
+            "explanation": "A continuous-time walk has no coin and no discrete step. Its entire evolution is U(t) = e^(-iAt), with A the graph's own adjacency matrix, the same kind of operator the Hamiltonian simulation chapter builds a circuit for."
+        }
+    ]
+}

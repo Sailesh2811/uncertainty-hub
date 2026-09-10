@@ -1,0 +1,226 @@
+{
+  "id": "topological_quantum_computing",
+  "title": "Topological Quantum Computing",
+  "short_title": "TQC",
+  "category": "quantum_computing",
+  "subcategory": "fault_tolerant_quantum_computing",
+  "level": "research",
+  "difficulty": "advanced",
+  "estimated_read_time_minutes": 40,
+  "version": "3.0",
+  "tags": [
+    "quantum computing",
+    "fault tolerance",
+    "topological quantum computing",
+    "anyons",
+    "non-abelian anyons",
+    "majorana zero modes",
+    "quantum error correction",
+    "topological superconductors",
+    "fractional quantum hall effect",
+    "braid groups",
+    "quantum materials",
+    "fault tolerant architectures"
+  ],
+  "related_topics": [
+    "quantum_error_correction",
+    "majorana_fermions",
+    "fractional_quantum_hall_effect",
+    "condensed_matter_physics",
+    "topology_in_physics",
+    "fault_tolerant_quantum_computing",
+    "quantum_materials",
+    "quantum_decoherence",
+    "quantum_noise",
+    "braid_group_theory",
+    "quantum_information_theory",
+    "quantum_architectures"
+  ],
+  "estimated_prerequisite_level": "advanced_intermediate",
+  "prerequisites": [
+    {
+      "id": "linear_algebra",
+      "title": "Linear Algebra",
+      "importance": "required",
+      "reason": "Understanding vector spaces, operators, eigenvalues, and Hilbert spaces."
+    },
+    {
+      "id": "complex_numbers",
+      "title": "Complex Numbers",
+      "importance": "required",
+      "reason": "Quantum amplitudes and phase evolution rely on complex-valued mathematics."
+    },
+    {
+      "id": "quantum_states",
+      "title": "Quantum States",
+      "importance": "required",
+      "reason": "Quantum information encoding and state transformations are central to TQC."
+    },
+    {
+      "id": "quantum_gates",
+      "title": "Quantum Gates",
+      "importance": "required",
+      "reason": "Braiding operations can be interpreted as topologically protected quantum gates."
+    },
+    {
+      "id": "quantum_entanglement",
+      "title": "Quantum Entanglement",
+      "importance": "recommended",
+      "reason": "Understanding distributed quantum information improves intuition for nonlocal encoding."
+    },
+    {
+      "id": "quantum_measurement",
+      "title": "Quantum Measurement",
+      "importance": "required",
+      "reason": "Fusion and measurement of anyons are fundamental to topological readout."
+    },
+    {
+      "id": "quantum_error_correction",
+      "title": "Quantum Error Correction",
+      "importance": "recommended",
+      "reason": "TQC is often compared against active quantum error correction methods."
+    },
+    {
+      "id": "condensed_matter_physics",
+      "title": "Condensed Matter Physics",
+      "importance": "recommended",
+      "reason": "Many topological phases arise from collective condensed matter phenomena."
+    },
+    {
+      "id": "topology_basics",
+      "title": "Topology Basics",
+      "importance": "recommended",
+      "reason": "Topological invariants and global properties underpin TQC."
+    }
+  ],
+  "learning_objectives": [
+    {
+      "id": "objective_1",
+      "description": "Say where a Majorana zero mode comes from, and read the exponential protection off an exact spectrum rather than off a slogan."
+    },
+    {
+      "id": "objective_2",
+      "description": "Locate the qubit in the fusion space of several anyons, and say why measuring one anyon returns nothing about it."
+    },
+    {
+      "id": "objective_3",
+      "description": "Read a braid as a gate, and name precisely which classes of error that removes and which it does not."
+    },
+    {
+      "id": "objective_4",
+      "description": "Settle the universality question by counting: exactly 24 gates from Ising braiding, a dense set from Fibonacci braiding."
+    },
+    {
+      "id": "objective_5",
+      "description": "Name the thermal error channel topological protection does not touch, and say what sets its size."
+    }
+  ],
+  "header_intro": "Every other approach in this course fights noise after the fact, with a code. Topological quantum computing proposes hardware in which the noise has nothing local to grab hold of, so that most of the fight is over before any code runs. This chapter measures what that buys: an exactly diagonalized wire whose protection is a measured slope, a qubit stored where no single measurement can read it, and the counting result that decides whether braiding alone can compute anything at all.",
+  "simulation": {
+    "type": "research_simulator",
+    "section_title": "Topological Quantum Computing Research Lab",
+    "section_subtitle": "Braid anyons and watch the gate they perform, then compare how a topological qubit and an ordinary one respond to the same noise."
+  },
+  "image": "/topological-quantum-computing-hero.svg",
+  "references": [
+    {
+      "id": "kitaev_2001",
+      "title": "Unpaired Majorana Fermions in Quantum Wires",
+      "authors": [
+        "Alexei Kitaev"
+      ],
+      "year": 2001,
+      "type": "research_paper",
+      "importance": "The chain this chapter diagonalizes, and the origin of the unpaired end modes it measures."
+    },
+    {
+      "id": "kitaev_2003",
+      "title": "Fault-Tolerant Quantum Computation by Anyons",
+      "authors": [
+        "Alexei Kitaev"
+      ],
+      "year": 2003,
+      "type": "research_paper",
+      "importance": "The founding proposal that computation could be carried out by braiding anyons."
+    },
+    {
+      "id": "nayak_2008",
+      "title": "Non-Abelian Anyons and Topological Quantum Computation",
+      "authors": [
+        "Chetan Nayak",
+        "Steven H. Simon",
+        "Ady Stern",
+        "Michael Freedman",
+        "Sankar Das Sarma"
+      ],
+      "year": 2008,
+      "type": "review_paper",
+      "importance": "The standard review, and the source of the Ising braid generators this chapter's figures use."
+    },
+    {
+      "id": "bonesteel_2005",
+      "title": "Braid Topologies for Quantum Computation",
+      "authors": [
+        "Nicholas E. Bonesteel",
+        "Layla Hormozi",
+        "Georgios Zikos",
+        "Steven H. Simon"
+      ],
+      "year": 2005,
+      "type": "research_paper",
+      "importance": "The Fibonacci braid generators and F matrix used in the universality figure, and the compilation problem behind its slow curve."
+    },
+    {
+      "id": "lutchyn_2018",
+      "title": "Majorana Zero Modes in Superconductor-Semiconductor Heterostructures",
+      "authors": [
+        "Roman M. Lutchyn",
+        "Erik P. A. M. Bakkers",
+        "Leo P. Kouwenhoven",
+        "Peter Krogstrup",
+        "Charles M. Marcus",
+        "Yuval Oreg"
+      ],
+      "year": 2018,
+      "type": "research_review",
+      "importance": "Review of the nanowire platform, and of how hard it is to tell a genuine zero mode from a state that mimics its signature."
+    },
+    {
+      "id": "google_2023",
+      "title": "Non-Abelian Braiding of Graph Vertices in a Superconducting Processor",
+      "authors": [
+        "Google Quantum AI and Collaborators"
+      ],
+      "year": 2023,
+      "type": "research_paper",
+      "importance": "Non-abelian braiding statistics produced on an ordinary quantum processor, which is a simulation of the anyons rather than a topological qubit."
+    }
+  ],
+  "summary": {
+    "id": "summary",
+    "title": "Lesson Summary",
+    "content": "Topological quantum computing asks the hardware to be robust before any code runs on it. The Kitaev chain is where that idea can be checked exactly: for a range of settings the wire leaves one unpaired Majorana mode at each end, the two of them carry one qubit between them, and the energy difference between the two states of that qubit falls off exponentially with the length of the wire. That slope is not a fit. Each extra site multiplies the splitting by exactly mu / 2t, so doubling the wire squares the error.\n\nThe general version of the same idea is the fusion space. Four anyons share exactly two states in both models this chapter uses, which is one qubit, and that qubit is which of the allowed fusion outcomes the whole set is in. No single anyon holds any part of it, which is why a local measurement cannot read it and a local disturbance cannot corrupt it. This is the one claim in the chapter's closing table that survives intact.\n\nGates are braids, and a braid has no duration, amplitude or shape to get wrong, which removes a large class of error every other platform in this course has to calibrate away. It does not remove every class. Braiding Ising anyons, the kind Majorana hardware would supply, reaches exactly 24 gates on one qubit and stops there, so magic state distillation is still needed for the gate braiding cannot make. Braiding Fibonacci anyons is universal on its own, and no material has been shown to host them. The protection also has a floor: a thermal quasiparticle crossing the gap flips the fermion parity the qubit is stored in, at a rate set by the temperature and not at all by the length. The physics is sound and the engineering is unfinished, and both halves of that sentence carry weight."
+  },
+  "open_questions": [
+    {
+      "question": "Does any real material host a clean topological phase with well separated Majorana zero modes, and how would an experiment tell one from an ordinary state that mimics its signature?",
+      "importance": "Every number in this chapter assumes a wire inside the topological phase. Signatures consistent with zero modes have been reported for over a decade, several have turned out to have ordinary explanations, and one prominent 2018 claim was retracted in 2021. This is the field's central experimental question, and nothing else can be settled ahead of it."
+    },
+    {
+      "question": "Can any material be made to host Fibonacci anyons, whose braiding is universal on its own?",
+      "importance": "This chapter's universality figure shows the Ising anyons that Majorana hardware would supply reaching exactly 24 gates and stopping, while Fibonacci anyons keep improving without limit. The nu = 12/5 fractional quantum Hall state is the usual candidate and it is not established, so the model with the better computational properties is the one with the weaker experimental case."
+    },
+    {
+      "question": "How close can measurement-based schemes come to physical braiding, and do they keep the protection?",
+      "importance": "Moving anyons around each other in a real device is difficult, and several proposals replace it with sequences of parity measurements that have the same effect on the fusion space. Whether those sequences inherit the same insensitivity to timing and path error is a live question this chapter does not settle."
+    },
+    {
+      "question": "Why are measured quasiparticle poisoning rates so much worse than the Boltzmann estimate?",
+      "importance": "The thermal floor in this chapter's protection figure is the ordinary factor for creating one quasiparticle above the gap. Real devices report parity lifetimes far shorter than that estimate predicts, and since that floor is exactly what extra length cannot improve, the gap between estimate and measurement is a direct limit on the whole approach."
+    },
+    {
+      "question": "Is the overhead saving real once magic state distillation is counted?",
+      "importance": "Braiding Ising anyons gives a Clifford set, so a working machine still needs error corrected magic states for the gate braiding cannot make. Whether the total resource count beats a surface code machine built from good ordinary qubits depends on numbers, for the protected part and the unprotected part together, that nobody can yet measure."
+    }
+  ]
+}

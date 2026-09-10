@@ -1,0 +1,134 @@
+{
+  "id": "qft",
+  "title": "Quantum Fourier Transform (QFT)",
+  "level": "intermediate",
+  "simulation": {
+    "initial_state": "|00⟩",
+    "operations": [
+      {
+        "gate": "X",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "CP",
+        "control": 0,
+        "target": 1,
+        "angle": "π/2"
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "SWAP",
+        "targets": [
+          0,
+          1
+        ]
+      }
+    ],
+    "expected_result": "(|00⟩ + i|01⟩ − |10⟩ − i|11⟩)/2",
+    "try_this": [
+      "x = 0 is the trivial case: every phase is 0, so QFT|00⟩ is what plain Hadamards already give.",
+      "Raise x by one and every phase arrow gains one extra turn across the register.",
+      "The controlled-phase gates do all the work. Remove them and only the magnitudes survive."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "qft_exp_1",
+      "title": "x Counts the Turns",
+      "goal": "Read the input straight off the phase arrows.",
+      "steps": [
+        "Set 3 qubits and x = 1, then follow the arrows from |000⟩ to |111⟩.",
+        "They rotate through exactly one full turn across the register.",
+        "Set x = 2 and count again: two turns.",
+        "Predict the number of turns for x = 5 before you move the slider."
+      ]
+    },
+    {
+      "id": "qft_exp_2",
+      "title": "Magnitudes Carry Nothing",
+      "goal": "Confirm the transform hides its answer entirely in phase.",
+      "steps": [
+        "Change x across its whole range and watch the stated magnitude.",
+        "It stays at 1/√N for every basis state and every x.",
+        "A measurement in the computational basis would therefore be uniform.",
+        "Explain why the QFT is always followed by something other than a plain measurement."
+      ]
+    },
+    {
+      "id": "qft_exp_3",
+      "title": "The Rotations Do the Work",
+      "goal": "Connect the circuit to the phases it produces.",
+      "steps": [
+        "At x = 0 every arrow points the same way, which is what plain Hadamards alone would give.",
+        "Raise x and the arrows fan out; only the controlled R gates can do that.",
+        "Step the qubit count from 2 to 4 and watch the rotation count grow as n(n−1)/2.",
+        "Note how few gates that is for a register of 2^n amplitudes, and recall from part 07 why it is still not a faster FFT."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the classical complexity of the Fast Fourier Transform on N points?",
+      "options": [
+        "O(N)",
+        "O(N log N)",
+        "O(N²)",
+        "O(log N)"
+      ],
+      "answer": "O(N log N)",
+      "explanation": "The classical FFT requires O(N log N) operations."
+    },
+    {
+      "question": "What is the quantum complexity of the Quantum Fourier Transform?",
+      "options": [
+        "O(N)",
+        "O(N log N)",
+        "O((log N)²)",
+        "O(√N)"
+      ],
+      "answer": "O((log N)²)",
+      "explanation": "The QFT applies the Fourier matrix using about (log N)^2 gates, where N = 2^n is the number of amplitudes. That is a real fact about the circuit, but it is not a faster FFT: loading an arbitrary vector into the amplitudes costs about N gates, and reading the transformed amplitudes back out costs a number of shots that grows with N. The gate count prices only the middle step."
+    },
+    {
+      "question": "Which gate is the primary building block of QFT?",
+      "options": [
+        "X gate",
+        "Hadamard gate",
+        "CNOT gate",
+        "Z gate"
+      ],
+      "answer": "Hadamard gate",
+      "explanation": "A Hadamard on each wire writes the first binary digit of that wire's phase, and a controlled phase rotation from each less significant wire adds one more digit. One Hadamard per wire and one rotation per pair of wires is the entire circuit."
+    },
+    {
+      "question": "What does QFT encode amplitude information into?",
+      "options": [
+        "Measurement probabilities",
+        "Relative phases between states",
+        "Qubit counts",
+        "Gate counts"
+      ],
+      "answer": "Relative phases between states",
+      "explanation": "On a basis state every output amplitude has the same magnitude, so the transform changes no probability at all and a plain measurement is uniformly random. The whole result is in the phases, which is why the QFT is always followed by something that turns those phases back into probabilities."
+    },
+    {
+      "question": "Which major algorithm uses QFT as a subroutine?",
+      "options": [
+        "Grover's algorithm",
+        "Shor's factoring algorithm",
+        "VQE",
+        "Quantum teleportation"
+      ],
+      "answer": "Shor's factoring algorithm",
+      "explanation": "Shor's algorithm reduces factoring to finding the period of a function. The QFT is what turns that period into a position: a periodic state transforms into peaks spaced N over r apart, so a single measurement is informative about r."
+    }
+  ],
+  "chapter": "Rendered by src/components/chapters/QftChapter.jsx rather than from this file. The theory, circuit walkthrough and complexity notes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
+}

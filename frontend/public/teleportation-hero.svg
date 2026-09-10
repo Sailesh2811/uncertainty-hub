@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <defs>
+    <linearGradient id="tp-bg" x1="0" y1="0" x2="900" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <marker id="tp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10Z" fill="#94A3B8" />
+    </marker>
+  </defs>
+
+  <rect width="900" height="420" rx="24" fill="url(#tp-bg)" />
+  <rect width="900" height="420" rx="24" fill="none" stroke="#273449" stroke-width="1" />
+
+  <text x="450" y="50" text-anchor="middle" fill="#E2E8F0" font-family="Outfit, sans-serif" font-size="20" font-weight="700">Quantum Teleportation</text>
+  <text x="450" y="72" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="13">A shared Bell pair and two classical bits move a state &#x2014; the qubit itself never travels</text>
+
+  <!-- Alice -->
+  <rect x="50" y="120" width="230" height="200" rx="18" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="165" y="148" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">ALICE</text>
+  <text x="165" y="186" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">|&#x3C8;&#x27E9;</text>
+  <text x="165" y="208" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">unknown state to send</text>
+  <rect x="82" y="228" width="166" height="46" rx="10" fill="#0B0F19" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="165" y="257" text-anchor="middle" fill="#94A3B8" font-family="Outfit, sans-serif" font-size="12" font-weight="700">BELL MEASUREMENT</text>
+  <text x="165" y="298" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">her copy is destroyed here</text>
+
+  <!-- Entangled link -->
+  <text x="450" y="128" text-anchor="middle" fill="#67E8F9" font-family="Outfit, sans-serif" font-size="11" font-weight="700" letter-spacing="0.06em">SHARED IN ADVANCE</text>
+  <path d="M290 156 C 360 132, 540 132, 610 156" stroke="#67E8F9" stroke-width="2" stroke-dasharray="5 5" fill="none" />
+  <circle cx="290" cy="156" r="5" fill="#67E8F9" />
+  <circle cx="610" cy="156" r="5" fill="#67E8F9" />
+  <text x="450" y="176" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">|&#x3A6;&#x207A;&#x27E9; = (|00&#x27E9; + |11&#x27E9;)/&#x221A;2</text>
+
+  <!-- Classical channel -->
+  <path d="M292 246 L598 246" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#tp-arrow)" />
+  <rect x="376" y="222" width="148" height="34" rx="8" fill="#1E293B" stroke="#EC4899" stroke-width="1.5" />
+  <text x="450" y="244" text-anchor="middle" fill="#EC4899" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">2 classical bits</text>
+  <text x="450" y="278" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">ordinary channel &#x2014; capped at the speed of light</text>
+
+  <!-- Bob -->
+  <rect x="620" y="120" width="230" height="200" rx="18" fill="#111827" stroke="#06B6D4" stroke-width="2" />
+  <text x="735" y="148" text-anchor="middle" fill="#0891B2" font-family="Outfit, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">BOB</text>
+  <rect x="652" y="186" width="166" height="42" rx="10" fill="#0B0F19" stroke="#94A3B8" stroke-width="1.5" />
+  <text x="735" y="213" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">apply I, X, Z or ZX</text>
+  <text x="735" y="266" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">|&#x3C8;&#x27E9;</text>
+  <text x="735" y="292" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="11">the same state, exactly</text>
+
+  <text x="450" y="372" text-anchor="middle" fill="#64748B" font-family="Outfit, sans-serif" font-size="12">No cloning is violated: the original is destroyed, and without the two bits Bob has nothing</text>
+</svg>

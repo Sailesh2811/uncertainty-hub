@@ -1,0 +1,95 @@
+.not-found {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 84px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+}
+
+.not-found-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  opacity: 0.7;
+}
+
+.not-found-card {
+  position: relative;
+  z-index: 2;
+  max-width: 520px;
+  width: 90%;
+  padding: 3rem 2rem;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: not-found-fade-in 0.6s ease-out;
+}
+
+@keyframes not-found-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.not-found-icon {
+  display: inline-flex;
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(var(--danger-rgb), 0.12);
+  border: 1px solid rgba(var(--danger-rgb), 0.3);
+  color: var(--danger);
+  margin-bottom: 1.5rem;
+}
+
+.not-found-code {
+  font-size: 4rem;
+  font-weight: 900;
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.not-found-title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  margin: 0.75rem 0 1rem;
+  color: var(--text-primary);
+}
+
+.not-found-copy {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: var(--leading-body);
+  margin: 0 0 2rem;
+}
+
+.not-found-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  padding: 0.75rem 1.75rem;
+  border-radius: 14px;
+  text-decoration: none;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.3);
+}
+
+.not-found-link:hover {
+  transform: scale(1.02);
+  filter: brightness(1.05);
+}

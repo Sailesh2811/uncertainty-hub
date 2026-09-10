@@ -1,0 +1,161 @@
+{
+  "id": "single_gates",
+  "title": "Single Qubit Gates",
+  "level": "beginner",
+  "simulation": {
+    "initial_state": "|0⟩",
+    "customizable": true,
+    "available_gates": [
+      "X",
+      "Y",
+      "Z",
+      "H",
+      "S",
+      "T",
+      "MEASURE"
+    ],
+    "max_gates": 6,
+    "operations": [
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "X",
+        "target": 0
+      }
+    ],
+    "expected_result": "(|0⟩ + |1⟩)/√2",
+    "try_this": [
+      "H · Z · H lands on |1⟩, so HZH = X.",
+      "S twice equals one Z; T four times equals one Z.",
+      "H then X versus X then H: same probabilities, opposite sign on |1⟩."
+    ]
+  },
+  "guided_experiments": [
+    {
+      "id": "gate_exp_1",
+      "title": "Every Gate Is Reversible",
+      "goal": "Undo a gate with itself and watch the state come back exactly.",
+      "steps": [
+        "Clear the timeline, then place a single H. The state reads (|0⟩ + |1⟩)/√2.",
+        "Place a second H. The state snaps back to |0⟩ with no residue.",
+        "Repeat with X twice, then Z twice, and confirm each is its own inverse.",
+        "Note that every gate in the palette can be undone this way. MEASURE is the one button that cannot."
+      ]
+    },
+    {
+      "id": "gate_exp_2",
+      "title": "Order Matters",
+      "goal": "Prove that gates do not commute.",
+      "steps": [
+        "Build H then X and read the amplitudes.",
+        "Drag the X in front of the H so the circuit reads X then H.",
+        "Compare the two results. On |0⟩ the first gives |+⟩ and the second gives |−⟩.",
+        "The measurement probabilities match, so check the sign of the |1⟩ amplitude to tell them apart."
+      ]
+    },
+    {
+      "id": "gate_exp_3",
+      "title": "Quarter Turns Add Up",
+      "goal": "Verify S² = Z and T⁴ = Z by construction.",
+      "steps": [
+        "Place H first so there is a phase for the gates to act on.",
+        "Add two S gates and note the resulting amplitudes.",
+        "Clear back to H, then add a single Z. Compare the two results and confirm they agree.",
+        "Now try four T gates against one Z, and confirm 45° four times is 180°."
+      ]
+    },
+    {
+      "id": "gate_exp_4",
+      "title": "The Invisible Gate",
+      "goal": "Find a gate that changes the state without changing any probability.",
+      "steps": [
+        "Build H, then Z, then MEASURE, and run the shots.",
+        "Remove the Z and run again. The distributions are the same 50/50.",
+        "Now build H, Z, H and read the state: it is |1⟩, not |0⟩.",
+        "Explain how a gate that never moves a probability can still invert the final answer."
+      ]
+    },
+    {
+      "id": "gate_exp_5",
+      "title": "X Is Not Always a NOT",
+      "goal": "Break the habit of reading X as a classical bit flip.",
+      "steps": [
+        "Apply X to |0⟩ and confirm you land on |1⟩. This is the classical intuition.",
+        "Now build H then X.",
+        "Read the amplitudes: they are identical to H alone. X left |+⟩ completely unchanged.",
+        "Conclude that X swaps amplitudes, and swapping two equal amplitudes does nothing."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Applying the X gate to the state (|0⟩ + |1⟩)/√2 gives what?",
+      "options": [
+        "(|0⟩ − |1⟩)/√2",
+        "The same state, (|0⟩ + |1⟩)/√2",
+        "|1⟩",
+        "|0⟩"
+      ],
+      "answer": "The same state, (|0⟩ + |1⟩)/√2",
+      "explanation": "X swaps the two amplitudes, and here they are both 1/√2, so swapping them changes nothing. |+⟩ is an eigenstate of X. This is why 'X always flips the qubit' is too crude a description."
+    },
+    {
+      "question": "Why does the Z gate never change measurement probabilities?",
+      "options": [
+        "Because it is not a real gate",
+        "Because probabilities come from squared magnitudes, which discard the minus sign",
+        "Because it only acts on |0⟩",
+        "Because it is not unitary"
+      ],
+      "answer": "Because probabilities come from squared magnitudes, which discard the minus sign",
+      "explanation": "Z sends β to −β, and |−β|² = |β|². The state genuinely changed, but a measurement taken straight afterwards cannot see the difference. Put another gate in first, such as H, and the two states give different answers."
+    },
+    {
+      "question": "What is the result of applying H twice to |0⟩?",
+      "options": [
+        "|1⟩",
+        "|0⟩",
+        "(|0⟩ + |1⟩)/√2",
+        "A random outcome"
+      ],
+      "answer": "|0⟩",
+      "explanation": "H is its own inverse, so H² = I. The second H makes the two paths to |1⟩ cancel and the two paths to |0⟩ reinforce. That cancelling and reinforcing is interference, and it is what restores certainty. A qubit that had gone genuinely random could not be brought back."
+    },
+    {
+      "question": "Which two gates together can approximate any single-qubit operation?",
+      "options": [
+        "X and Z",
+        "H and T",
+        "X and Y",
+        "S and Z"
+      ],
+      "answer": "H and T",
+      "explanation": "H and T form a universal set for single-qubit gates. Adding CNOT makes the set universal for all quantum computation. This is why T gates are counted so carefully in error-corrected circuit design."
+    },
+    {
+      "question": "How does the S gate relate to the Z gate?",
+      "options": [
+        "S = Z²",
+        "S² = Z",
+        "They are identical",
+        "S is the inverse of Z"
+      ],
+      "answer": "S² = Z",
+      "explanation": "S is a 90° rotation about the z axis and Z is a 180° rotation about the same axis, so applying S twice gives Z. For that reason S is called the square root of Z. T stands in the same relation to S: T² = S."
+    },
+    {
+      "question": "Why must every quantum gate be unitary?",
+      "options": [
+        "To make circuits run faster",
+        "To keep probabilities summing to 1 and keep the operation reversible",
+        "To allow qubits to be copied",
+        "To force the state to collapse"
+      ],
+      "answer": "To keep probabilities summing to 1 and keep the operation reversible",
+      "explanation": "Unitarity preserves the length of the state vector, so probabilities still sum to 1, and it guarantees an inverse U† exists. That is why there is no quantum AND gate acting alone. AND turns two bits into one, so it cannot be run backwards."
+    }
+  ],
+  "chapter": "Rendered by src/components/chapters/SingleGates.jsx rather than from this file. The theory, gate table, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
+}

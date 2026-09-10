@@ -1,0 +1,210 @@
+{
+  "id": "quantum_chemistry",
+  "title": "Quantum Chemistry",
+  "short_title": "Quantum Chemistry",
+  "category": "quantum_computing",
+  "subcategory": "quantum_applications",
+  "level": "research",
+  "difficulty": "advanced",
+  "estimated_read_time_minutes": 40,
+  "version": "2.0.0",
+  "tags": [
+    "quantum chemistry",
+    "electronic structure",
+    "molecular simulation",
+    "quantum simulation",
+    "vqe",
+    "qpe",
+    "hamiltonian",
+    "wavefunction",
+    "fermions",
+    "molecular modeling",
+    "quantum algorithms",
+    "drug discovery",
+    "materials science"
+  ],
+  "estimated_prerequisite_level": "advanced_intermediate",
+  "prerequisites": [
+    {
+      "id": "linear_algebra",
+      "title": "Linear Algebra",
+      "required": true
+    },
+    {
+      "id": "complex_vector_spaces",
+      "title": "Complex Vector Spaces",
+      "required": true
+    },
+    {
+      "id": "quantum_states",
+      "title": "Quantum States",
+      "required": true
+    },
+    {
+      "id": "quantum_gates",
+      "title": "Quantum Gates",
+      "required": true
+    },
+    {
+      "id": "hamiltonians",
+      "title": "Hamiltonians",
+      "required": true
+    },
+    {
+      "id": "quantum_measurement",
+      "title": "Quantum Measurement",
+      "required": true
+    },
+    {
+      "id": "variational_quantum_algorithms",
+      "title": "Variational Quantum Algorithms",
+      "required": true
+    },
+    {
+      "id": "basic_chemistry",
+      "title": "Basic Chemistry",
+      "required": false
+    },
+    {
+      "id": "atomic_structure",
+      "title": "Atomic Structure",
+      "required": false
+    },
+    {
+      "id": "electronic_orbitals",
+      "title": "Electronic Orbitals",
+      "required": false
+    }
+  ],
+  "learning_objectives": [
+    {
+      "id": "objective_1",
+      "description": "Write down a molecular Hamiltonian, and say what the Born-Oppenheimer approximation removed from it."
+    },
+    {
+      "id": "objective_2",
+      "description": "Name correlation energy as the target, and show with a real calculation that the mean-field answer misses it by more than chemistry can tolerate."
+    },
+    {
+      "id": "objective_3",
+      "description": "Put fermions onto qubits two ways, and say exactly what each encoding costs per operator."
+    },
+    {
+      "id": "objective_4",
+      "description": "Read a molecule's three cost columns, and say which one actually blocks progress."
+    },
+    {
+      "id": "objective_5",
+      "description": "Compute the measurement budget for a real four-qubit Hamiltonian at chemical accuracy, and explain why it grows the way it does."
+    }
+  ],
+  "header_intro": "This is the application people name first, and it is the one where the numbers are most worth checking. The chapter runs a complete electronic structure calculation on a hydrogen molecule in the page, turns that molecule into an actual four-qubit Hamiltonian, and then prices what it would cost to solve on hardware. The hard part is not writing the Hamiltonian down, and it is not the qubit count either.",
+  "simulation": {
+    "type": "research_simulator",
+    "section_title": "Quantum Chemistry Research Lab",
+    "section_subtitle": "Build a molecular setup, tune the bond geometry, compare qubit mappings, and see how noise and sampling shift the estimated ground-state energy."
+  },
+  "image": "/quantum-chemistry-hero.svg",
+  "references": [
+    {
+      "id": "szabo_ostlund",
+      "title": "Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory",
+      "authors": [
+        "Attila Szabo",
+        "Neil S. Ostlund"
+      ],
+      "year": 1989,
+      "type": "book",
+      "importance": "The source of the STO-3G basis this chapter computes with, and of the H2 reference energies its test checks against."
+    },
+    {
+      "id": "helgaker_book",
+      "title": "Molecular Electronic-Structure Theory",
+      "authors": [
+        "Trygve Helgaker",
+        "Poul Jorgensen",
+        "Jeppe Olsen"
+      ],
+      "year": 2000,
+      "type": "book",
+      "importance": "The standard reference for the classical methods a quantum algorithm has to beat, rather than for exact diagonalization."
+    },
+    {
+      "id": "seeley_2012",
+      "title": "The Bravyi-Kitaev Transformation for Quantum Computation of Electronic Structure",
+      "authors": [
+        "Jacob T. Seeley",
+        "Martin J. Richard",
+        "Peter J. Love"
+      ],
+      "year": 2012,
+      "type": "research_paper",
+      "importance": "The index sets this chapter builds to measure operator weight exactly, rather than quoting the scaling."
+    },
+    {
+      "id": "omalley_2016",
+      "title": "Scalable Quantum Simulation of Molecular Energies",
+      "authors": [
+        "Peter O'Malley",
+        "Ryan Babbush",
+        "Ian Kivlichan"
+      ],
+      "year": 2016,
+      "type": "research_paper",
+      "importance": "The first hardware VQE run on H2, using the same four-qubit Hamiltonian this chapter builds."
+    },
+    {
+      "id": "reiher_2017",
+      "title": "Elucidating Reaction Mechanisms on Quantum Computers",
+      "authors": [
+        "Markus Reiher",
+        "Nathan Wiebe",
+        "Krysta M. Svore",
+        "Dave Wecker",
+        "Matthias Troyer"
+      ],
+      "year": 2017,
+      "type": "research_paper",
+      "importance": "The FeMoco active space in the scaling figure, and the resource estimate that made it the field's standard target."
+    },
+    {
+      "id": "gonthier_2022",
+      "title": "Measurements as a Roadblock to Near-Term Practical Quantum Advantage in Chemistry",
+      "authors": [
+        "Jerome F. Gonthier",
+        "Maxwell D. Radin",
+        "Corneliu Buda"
+      ],
+      "year": 2022,
+      "type": "research_paper",
+      "importance": "The measurement cost this chapter computes for H2, worked through for molecules large enough to matter."
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "How do you prepare a starting state with decent overlap on the true ground state of a strongly correlated molecule?",
+      "importance": "Every quantum algorithm in this chapter assumes one exists. Producing it is hard for exactly the molecules the field is aimed at, since those are the ones where no single electron configuration dominates, and a poor starting state costs a quantum algorithm the advantage it was supposed to have."
+    },
+    {
+      "question": "Can the measurement cost of the variational route be brought down by several orders of magnitude?",
+      "importance": "This chapter computes millions of circuit runs for one energy evaluation on two electrons in two orbitals, and an optimizer needs thousands of evaluations. Faster hardware helps linearly while the cost grows polynomially in size and quadratically in accuracy, so the answer has to be algorithmic rather than engineering."
+    },
+    {
+      "question": "Which molecules actually have structure that classical methods cannot exploit?",
+      "importance": "Coupled cluster and its relatives are polynomial and often accurate to chemical accuracy, so the comparison a quantum advantage claim needs is against those. The list of molecules where they genuinely fail is shorter and less settled than the usual framing suggests, and pinning it down decides what the hardware is for."
+    },
+    {
+      "question": "How large a basis set does a useful answer need, and what does that do to the qubit and term counts?",
+      "importance": "This chapter works in a minimal basis where the exact answer is still 37 millihartree from reality, more than twenty times chemical accuracy. Basis set error is not removed by any algorithm, only by more orbitals, and every orbital added costs qubits and costs terms as the fourth power."
+    },
+    {
+      "question": "Where will fault-tolerant resource estimates for a useful instance finally settle?",
+      "importance": "Estimates for FeMoco have fallen by several orders of magnitude over the past decade through better algorithms rather than better hardware. Whether they keep falling decides whether practical quantum chemistry is a decade away or considerably further."
+    }
+  ],
+  "summary": {
+    "id": "summary",
+    "title": "Lesson Summary",
+    "content": "A molecular Hamiltonian is easy to write down. Fix the nuclei, which the Born-Oppenheimer approximation justifies because a proton is two thousand times heavier than an electron, and what remains is a sum of one- and two-electron integrals that any laptop can evaluate. This chapter evaluates them, from the STO-3G basis functions up, and reproduces the textbook energies for H2 without looking any of them up.\n\nThe difficulty is the last one percent of the energy. Mean-field theory recovers about 99 percent, and the remainder, the correlation energy, is where the chemistry is. Chemical accuracy is 1.6 millihartree, and even at its best the mean-field answer for H2 is out by more than ten times that. Stretch the bond and it becomes hopeless, because the true state stops being one arrangement of electrons and becomes a mixture of two.\n\nGetting a molecule onto qubits means recovering the antisymmetry that a qubit register does not have. Jordan-Wigner does it with a Z string, at a cost of N qubits per operator in the worst case; Bravyi-Kitaev does it with a tree of partial sums, at exactly log2(N) + 1. Both are computed here rather than quoted.\n\nThe costs, read together, say something the usual account does not. The qubit count for an interesting molecule is about a hundred, which is not the obstacle. The exact classical cost is around 10^30 determinants, which is why the field exists. And the measurement budget for the smallest interesting molecule, at the accuracy chemistry needs, runs to millions of circuit runs for a single energy evaluation, with thousands of evaluations per optimization. Time, not width, is what stands in the way today."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "quantum-codebook",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix frontend run build",
+    "dev": "npm --prefix frontend run dev",
+    "preview": "npm --prefix frontend run preview",
+    "lint": "npm --prefix frontend run lint",
+    "test": "npm --prefix frontend run test",
+    "check:auth": "npm --prefix frontend run check:auth",
+    "check:roster": "npm --prefix frontend run check:roster",
+    "check:cryostat": "npm --prefix frontend run check:cryostat"
+  },
+  "dependencies": {
+    "claude": "^0.1.1"
+  }
+}

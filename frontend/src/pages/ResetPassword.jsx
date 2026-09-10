@@ -1,0 +1,211 @@
+import { useState, useEffect, useRef, useId, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Loader2, CheckCircle2, Check, Lock, AlertCircle } from 'lucide-react'
+import { supabase, updatePassword, signOut, AuthError } from '../lib/auth.js'
+import {
+  RULES, validatePassword, strengthScore, STRENGTH_LABELS, MAX_LENGTH,
+} from '../lib/passwordPolicy.js'
+import { BRAND_NAME } from '../lib/branding.js'
+
+export default function ResetPassword() {
+  const navigate = useNavigate()
+  // 'checking' → still parsing the link; 'ready' → recovery session confirmed;
+  // 'invalid' → no recovery grant, so the form must not be offered.
+  const [phase, setPhase] = useState('checking')
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
+
+  const alive = useRef(true)
+  useEffect(() => {
+    // Re-arm on every mount. StrictMode runs an extra mount/unmount cycle
+    // in development, so a ref that is only ever cleared stays false for
+    // the real mount — silently swallowing every guarded state update.
+    alive.current = true
+    return () => { alive.current = false }
+  }, [])
+
+  const errorId = useId()
+  const rulesId = useId()
+
+  /*
+   * Only a PASSWORD_RECOVERY grant may open this form. An ordinary signed-in
+   * session must not: accepting one lets anyone who walks up to an unlocked
+   * browser change the password without re-authenticating, and it silently
+   * turns a bookmarked /reset-password into a change-password page.
+   *
+   * Supabase parses the recovery code out of the URL and emits
+   * PASSWORD_RECOVERY. If the URL carries no grant, `getSession()` resolving
+   * to an existing session is not evidence of one, so we fall to 'invalid'.
+   */
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const hasGrant =
+      url.searchParams.has('code') ||           // PKCE recovery link
+      url.searchParams.has('token_hash') ||     // verify-OTP style link
+      /(?:access_token|type=recovery)/.test(url.hash) // legacy implicit link
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'PASSWORD_RECOVERY' && alive.current) setPhase('ready')
+    })
+
+    if (!hasGrant) {
+      setPhase('invalid')
+      return () => subscription?.unsubscribe()
+    }
+
+    // The event can fire before this effect subscribes, so confirm directly
+    // too — but only because we already know the URL carried a grant.
+    supabase.auth.getSession()
+      .then(({ data: { session } }) => {
+        if (!alive.current) return
+        setPhase(prev => (prev === 'ready' ? prev : session ? 'ready' : 'invalid'))
+      })
+      .catch(() => { if (alive.current) setPhase('invalid') })
+
+    return () => subscription?.unsubscribe()
+  }, [])
+
+  // Redirect after the success message has had time to be read.
+  useEffect(() => {
+    if (!done) return
+    const t = setTimeout(() => navigate('/login', { replace: true }), 2200)
+    return () => clearTimeout(t)
+  }, [done, navigate])
+
+  const pwCheck = useMemo(() => validatePassword(password), [password])
+  const score = useMemo(() => strengthScore(password), [password])
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (busy) return
+    setError('')
+    if (!pwCheck.ok) return setError(pwCheck.error)
+    if (password !== confirm) return setError('Passwords do not match')
+
+    setBusy(true)
+    try {
+      await updatePassword(password)
+      if (!alive.current) return
+      // Revoke every other session: if the reset was prompted by a suspected
+      // compromise, leaving the attacker's refresh token alive defeats it.
+      await signOut('global')
+      if (alive.current) setDone(true)
+    } catch (err) {
+      if (!alive.current) return
+      setError(
+        err.reason === AuthError.SAME_PASSWORD
+          ? 'Choose a password you have not used before'
+          : err.reason === AuthError.WEAK_PASSWORD
+            ? 'That password does not meet the security requirements'
+            : err.reason === AuthError.RATE_LIMITED
+              ? 'Too many attempts. Wait a minute and try again.'
+              : 'Could not update password. Request a fresh reset link and try again.',
+      )
+    } finally {
+      if (alive.current) setBusy(false)
+    }
+  }
+
+  return (
+    <div className="auth-page">
+      <div className="auth-shell auth-shell--solo">
+        <main className="auth-card">
+          <span className="auth-mobile-mark auth-mobile-mark--always">
+            <span className="auth-brand-glyph" aria-hidden="true">Q</span>
+            <span>{BRAND_NAME}</span>
+          </span>
+
+          <header className="auth-head">
+            <h1 className="auth-title">Set a new password</h1>
+            <p className="auth-subtitle">Choose a new password for your account.</p>
+          </header>
+
+          {done ? (
+            <div className="auth-success" role="status">
+              <CheckCircle2 size={40} />
+              <p>Password updated. You've been signed out everywhere — sign in with your new password.</p>
+            </div>
+          ) : phase === 'checking' ? (
+            <div className="auth-card--checking" aria-busy="true">
+              <Loader2 size={22} className="spin" aria-hidden="true" />
+              <p className="auth-subtitle">Verifying your reset link…</p>
+            </div>
+          ) : phase === 'invalid' ? (
+            <p className="auth-subtitle">
+              This reset link is invalid or has expired. Open the most recent link from your
+              email, or{' '}
+              <button type="button" className="auth-link" onClick={() => navigate('/login')}>
+                request a new one
+              </button>.
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit} className="auth-form" noValidate>
+              <fieldset className="auth-fieldset" disabled={busy}>
+                <div className="auth-field">
+                  <label htmlFor="new-pass" className="auth-label">New password</label>
+                  <div className="auth-input-wrap">
+                    <Lock size={16} className="auth-input-icon" aria-hidden="true" />
+                    <input
+                      id="new-pass" type="password" className="auth-input"
+                      placeholder="Choose a strong password"
+                      value={password} onChange={e => setPassword(e.target.value)}
+                      autoComplete="new-password" maxLength={MAX_LENGTH} autoFocus
+                      aria-invalid={Boolean(error) || undefined}
+                      aria-describedby={rulesId}
+                    />
+                  </div>
+
+                  <div className="auth-pw-help" id={rulesId}>
+                    <div className="auth-pw-meter" aria-hidden="true">
+                      {[1, 2, 3, 4].map(i => (
+                        <span key={i} className={`auth-pw-bar${score >= i ? ` is-on s${score}` : ''}`} />
+                      ))}
+                    </div>
+                    <p className="auth-pw-score" aria-live="polite">
+                      {password ? `Strength: ${STRENGTH_LABELS[score] || 'Weak'}` : 'Use at least 10 characters.'}
+                    </p>
+                    <ul className="auth-pw-rules">
+                      {RULES.map(rule => (
+                        <li key={rule.id} className={`auth-pw-rule${pwCheck.met.has(rule.id) ? ' is-met' : ''}`}>
+                          <Check size={12} aria-hidden="true" />
+                          <span>{rule.label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="auth-field">
+                  <label htmlFor="confirm-pass" className="auth-label">Confirm password</label>
+                  <div className="auth-input-wrap">
+                    <Lock size={16} className="auth-input-icon" aria-hidden="true" />
+                    <input
+                      id="confirm-pass" type="password" className="auth-input"
+                      placeholder="Re-enter your password"
+                      value={confirm} onChange={e => setConfirm(e.target.value)}
+                      autoComplete="new-password" maxLength={MAX_LENGTH}
+                      aria-describedby={error ? errorId : undefined}
+                    />
+                  </div>
+                </div>
+              </fieldset>
+
+              {error && (
+                <p className="auth-error" role="alert" id={errorId}>
+                  <AlertCircle size={15} /> <span>{error}</span>
+                </p>
+              )}
+
+              <button type="submit" className="btn-cta auth-submit" disabled={busy} aria-busy={busy}>
+                {busy && <Loader2 size={16} className="spin" />} Update password
+              </button>
+            </form>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,17 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+stim>=1.13,<2.0
+numpy>=2.0,<3.0
+supabase>=2.0.0,<3.0.0
+qiskit>=1.0.0
+qiskit-aer>=0.14.0
+cirq>=1.4.0
+pennylane>=0.44.0
+matplotlib>=3.9.0
+pylatexenc>=2.10
+
+# Access tokens are verified locally (app/auth.py) instead of by a round-trip
+# to the Supabase auth server. PyJWT does the decode; `crypto` pulls in
+# `cryptography`, which is what actually verifies the ES256/RS256 signature —
+# without it PyJWT can only handle HMAC and every real token is rejected.
+PyJWT[crypto]>=2.8,<3.0

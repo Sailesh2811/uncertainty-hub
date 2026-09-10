@@ -1,0 +1,208 @@
+/* ═══════════════════════════════════════════════════════════
+   ASSESSMENT — the fourth sheet, beside Learn.css, Projects.css
+   and Tools.css. Same furniture: ruled bars, mono numbering,
+   ruled card grid — so the four destinations read as one
+   publication.
+
+   Scoped under .asmt-page. Every colour is a token.
+═══════════════════════════════════════════════════════════ */
+
+.asmt-page {
+  --am-pad: clamp(1.25rem, 3.5vw, 3rem);
+  --am-max: 92rem;
+  --am-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
+  --am-hair-strong: var(--border-strong);
+  --am-radius: 4px;
+
+  max-width: var(--am-max);
+  margin: 0 auto;
+  padding: 0 var(--am-pad) 5rem;
+  color: var(--text-primary);
+}
+
+/* ── Masthead ─────────────────────────────────────────────── */
+
+.asmt-masthead {
+  padding: clamp(1.75rem, 4vw, 3.25rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+  border-bottom: 1px solid var(--am-hair-strong);
+}
+
+.asmt-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 1.1rem;
+}
+
+.asmt-masthead-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 3vw, 3.5rem);
+  align-items: end;
+}
+
+@media (min-width: 900px) {
+  .asmt-masthead-top {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
+.asmt-title-main {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.6vw, var(--text-3xl));
+  line-height: var(--leading-tight);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 1.35rem;
+  max-width: 22ch;
+}
+
+.asmt-standfirst {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: none;
+  margin: 0;
+}
+
+.asmt-toggle {
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+}
+
+.asmt-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.asmt-toggle-btn:hover { color: var(--text-primary); }
+
+.asmt-toggle-btn.is-active {
+  background: var(--accent-dim);
+  color: var(--accent-strong);
+}
+
+/* ── Grid ─────────────────────────────────────────────────── */
+
+.asmt-grid {
+  list-style: none;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--am-hair);
+  border: 1px solid var(--am-hair);
+  border-radius: var(--am-radius);
+  overflow: hidden;
+}
+
+@media (min-width: 720px) {
+  .asmt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1100px) {
+  .asmt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.asmt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+  height: 100%;
+  padding: clamp(1.25rem, 2.2vw, 1.6rem);
+  background: var(--bg-card);
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.asmt-card:hover { background: var(--surface-soft); }
+
+.asmt-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.asmt-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+.asmt-num { color: var(--text-muted); }
+
+.asmt-tag { color: var(--accent-strong); }
+
+.asmt-tag--kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.asmt-card-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  margin: 0.1rem 0 0;
+}
+
+.asmt-card-summary {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  margin: 0;
+  flex: 1;
+}
+
+.asmt-card-foot {
+  margin-top: 0.4rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--am-hair);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.asmt-card-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent-strong);
+}
+
+.asmt-card-open svg { transition: transform 0.18s ease; }
+.asmt-card:hover .asmt-card-open svg { transform: translateX(3px); }

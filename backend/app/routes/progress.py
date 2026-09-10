@@ -1,0 +1,165 @@
+"""
+Lesson progress and quiz scores endpoints.
+
+Completion is decided here, not by the client. A lesson is complete when:
+
+  * tracks 1-3 — the user scores at least PASS_MARK on the knowledge check.
+    /quiz/submit records the score and, if it passes, writes the completion in
+    the same request. There is no client-facing way to say "mark this
+    complete"; the score is the only input.
+
+  * research   — the user reads to the end of the lesson. /progress/explored
+    is the only route that writes a completion directly, and it refuses any
+    lesson that is not on the research track (which is the only track without
+    a quiz to pass).
+
+Both halves matter. If /progress/explored accepted any lesson id, a client
+could complete the entire course without answering a question.
+
+These handlers are deliberately `def`, not `async def`. The PostgREST client is
+synchronous: `.execute()` is a blocking httpx call. Declared `async`, it runs
+*on* the event loop and stalls every other request in the process for its whole
+duration — measured at an 11.7x slowdown across 10 concurrent requests, i.e.
+fully serialized. As plain `def`, FastAPI runs them in its threadpool and they
+overlap properly. Do not add `async` back here without also making every
+database call non-blocking.
+"""
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, Field
+from app.db import user_db
+from app.auth import get_authenticated_user
+from app.services.db_errors import run_query
+from app.services.lesson_index import completes_by_exploring, lesson_level
+
+router = APIRouter()
+
+# The knowledge-check pass mark, as a fraction. Repeated in
+# supabase/migrations/0003_learning.sql, as the expression behind the generated
+# `quiz_scores.passed` column. The duplication is deliberate and unavoidable:
+# this route has to answer "did I pass?" in the same response that records the
+# attempt, and it cannot read a generated column it has not inserted yet. If you
+# change one, change both.
+PASS_MARK = 0.7
+
+
+class ExploredRequest(BaseModel):
+    lesson_id: str
+
+
+class QuizScoreRequest(BaseModel):
+    lesson_id: str
+    score: int = Field(ge=0)
+    total: int = Field(gt=0)
+
+
+def _record_completion(db, user_id, lesson_id, source):
+    """Upsert the completion. Idempotent — re-passing a quiz is not an error.
+
+    The idempotency is the table's, not this function's: (user_id, lesson_id) is
+    the primary key of lesson_progress, which is what `on_conflict` names.
+    """
+    # Keyed by auth uid, not email: an email is mutable in Supabase, and a user
+    # who changed theirs would silently reappear as a new person with no
+    # progress. See the ownership rule in supabase/migrations/0001_foundation.sql.
+    run_query(
+        db.table("lesson_progress").upsert({
+            "user_id": user_id,
+            "lesson_id": lesson_id,
+            "source": source,
+        }, on_conflict="user_id,lesson_id"),
+        "save your progress",
+    )
+
+
+@router.post("/progress/explored")
+def mark_explored(request: Request, req: ExploredRequest):
+    """Complete a research lesson the user has read to the end of."""
+    user = get_authenticated_user(request)
+
+    if lesson_level(req.lesson_id) is None:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    if not completes_by_exploring(req.lesson_id):
+        # Not a 403: nothing about the user is wrong. This lesson simply has a
+        # knowledge check, and passing it is the only way to complete it.
+        raise HTTPException(
+            status_code=409,
+            detail="This lesson is completed by passing its knowledge check.",
+        )
+
+    _record_completion(user_db(user), user.id, req.lesson_id, "explored")
+    return {"status": "ok", "completed": True, "source": "explored"}
+
+
+@router.get("/progress")
+def get_progress(request: Request):
+    """Get all completed lessons for the authenticated user."""
+    user = get_authenticated_user(request)
+    result = run_query(
+        user_db(user)
+        .table("lesson_progress")
+        .select("lesson_id, completed_at, source")
+        .eq("user_id", user.id),
+        "load your progress",
+    )
+    return {"lessons": result.data}
+
+
+@router.post("/quiz/submit")
+def submit_quiz(request: Request, req: QuizScoreRequest):
+    """Record a knowledge-check attempt, completing the lesson if it passes."""
+    user = get_authenticated_user(request)
+
+    if lesson_level(req.lesson_id) is None:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    db = user_db(user)
+
+    # Every attempt is stored, passing or not — the dashboard shows the best of
+    # them, and a history of near-misses is the useful signal for the learner.
+    run_query(
+        db.table("quiz_scores").insert({
+            "user_id": user.id,
+            "lesson_id": req.lesson_id,
+            "score": req.score,
+            "total": req.total,
+        }),
+        "save your quiz score",
+    )
+
+    # `total > 0` is enforced by the request model, so this cannot divide by
+    # zero — but the score is clamped anyway, since a client sending
+    # score > total would otherwise pass every lesson with one request.
+    #
+    # The insert above would now also be refused outright by the
+    # quiz_scores_score_in_range constraint, which is the copy that holds when
+    # something reaches PostgREST without coming through here. This clamp stays
+    # because it is what makes the *response* honest about the attempt.
+    fraction = min(req.score, req.total) / req.total
+    passed = fraction >= PASS_MARK
+
+    if passed:
+        _record_completion(db, user.id, req.lesson_id, "quiz")
+
+    return {
+        "status": "ok",
+        "passed": passed,
+        "pass_mark": PASS_MARK,
+        "completed": passed,
+    }
+
+
+@router.get("/quiz")
+def get_quiz_scores(request: Request):
+    """Get all quiz scores for the authenticated user."""
+    user = get_authenticated_user(request)
+    result = run_query(
+        user_db(user)
+        .table("quiz_scores")
+        .select("lesson_id, score, total, passed, submitted_at")
+        .eq("user_id", user.id)
+        .order("submitted_at", desc=True),
+        "load your quiz scores",
+    )
+    return {"scores": result.data}
