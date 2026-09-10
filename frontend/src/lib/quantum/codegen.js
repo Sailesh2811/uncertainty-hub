@@ -1,7 +1,11 @@
 // Generate Qiskit / Cirq / PennyLane code from the canonical circuit.
 // Gates are emitted in (column, then min-row) order.
+//
+// A gate may carry `condition: { bit, value }` — run only if classical bit
+// c[bit] equals value. The four SDKs spell feed-forward four different ways, so
+// each generator supplies its own wrapper rather than sharing one shape.
 
-import { gateWires } from './circuitModel.js'
+import { gateWires, conditionClauses } from './circuitModel.js'
 
 function orderedGates(circuit) {
   return [...circuit.gates].sort((a, b) => {
@@ -49,42 +53,74 @@ export function generateQiskit(circuit) {
   const prep = initPrep(circuit, emit)
 
   const lines = []
+  // Qiskit 1.0 removed Instruction.c_if; if_test is the supported form. A
+  // single clbit can be passed as a (bit, value) pair, but a conjunction needs
+  // the classical expression builder, so multi-bit conditions go through expr.
+  const term = c => (c.value ? `qc.clbits[${c.bit}]` : `expr.logic_not(qc.clbits[${c.bit}])`)
+  const emitOp = (g, line) => {
+    const clauses = conditionClauses(g)
+    if (!clauses.length) return lines.push(line)
+    const test = clauses.length === 1 && clauses[0].value === 1
+      ? `(qc.clbits[${clauses[0].bit}], 1)`
+      : clauses.map(term).reduce((a, b) => `expr.logic_and(${a}, ${b})`)
+    return lines.push(`with qc.if_test(${test}):\n    ${line}`)
+  }
   for (const g of orderedGates(circuit)) {
     const t = g.targets
     const cs = g.controls || []
     const a = g.params?.[0] ?? 0
     switch (g.type) {
-      case 'H': lines.push(`qc.h(${t[0]})`); break
-      case 'X': lines.push(`qc.x(${t[0]})`); break
-      case 'Y': lines.push(`qc.y(${t[0]})`); break
-      case 'Z': lines.push(`qc.z(${t[0]})`); break
-      case 'S': lines.push(`qc.s(${t[0]})`); break
-      case 'T': lines.push(`qc.t(${t[0]})`); break
-      case 'RX': lines.push(`qc.rx(${fmtAngle(a)}, ${t[0]})`); break
-      case 'RY': lines.push(`qc.ry(${fmtAngle(a)}, ${t[0]})`); break
-      case 'RZ': lines.push(`qc.rz(${fmtAngle(a)}, ${t[0]})`); break
-      case 'CX': lines.push(`qc.cx(${cs[0]}, ${t[0]})`); break
-      case 'CY': lines.push(`qc.cy(${cs[0]}, ${t[0]})`); break
-      case 'CZ': lines.push(`qc.cz(${cs[0]}, ${t[0]})`); break
-      case 'CP': lines.push(`qc.cp(${fmtAngle(a)}, ${cs[0]}, ${t[0]})`); break
-      case 'CCX': lines.push(`qc.ccx(${cs[0]}, ${cs[1]}, ${t[0]})`); break
-      case 'SWAP': lines.push(`qc.swap(${t[0]}, ${t[1]})`); break
-      case 'MEASURE': lines.push(`qc.measure(${t[0]}, ${t[0]})`); break
-      case 'BARRIER': lines.push(`qc.barrier(${t[0]})`); break
+      case 'H': emitOp(g, `qc.h(${t[0]})`); break
+      case 'X': emitOp(g, `qc.x(${t[0]})`); break
+      case 'Y': emitOp(g, `qc.y(${t[0]})`); break
+      case 'Z': emitOp(g, `qc.z(${t[0]})`); break
+      case 'S': emitOp(g, `qc.s(${t[0]})`); break
+      case 'Sdg': emitOp(g, `qc.sdg(${t[0]})`); break
+      case 'T': emitOp(g, `qc.t(${t[0]})`); break
+      case 'Tdg': emitOp(g, `qc.tdg(${t[0]})`); break
+      case 'RX': emitOp(g, `qc.rx(${fmtAngle(a)}, ${t[0]})`); break
+      case 'RY': emitOp(g, `qc.ry(${fmtAngle(a)}, ${t[0]})`); break
+      case 'RZ': emitOp(g, `qc.rz(${fmtAngle(a)}, ${t[0]})`); break
+      case 'CX': emitOp(g, `qc.cx(${cs[0]}, ${t[0]})`); break
+      case 'CY': emitOp(g, `qc.cy(${cs[0]}, ${t[0]})`); break
+      case 'CZ': emitOp(g, `qc.cz(${cs[0]}, ${t[0]})`); break
+      case 'CP': emitOp(g, `qc.cp(${fmtAngle(a)}, ${cs[0]}, ${t[0]})`); break
+      case 'CCX': emitOp(g, `qc.ccx(${cs[0]}, ${cs[1]}, ${t[0]})`); break
+      case 'SWAP': emitOp(g, `qc.swap(${t[0]}, ${t[1]})`); break
+      case 'MEASURE': emitOp(g, `qc.measure(${t[0]}, ${t[0]})`); break
+      case 'BARRIER': emitOp(g, `qc.barrier()`); break
       default: break
     }
   }
 
   const body = [...prep, ...lines]
-  return `from qiskit import QuantumCircuit
-from qiskit.quantum_info import Statevector
+  const measures = circuit.gates.some(g => g.type === 'MEASURE')
+  // Statevector.from_instruction raises on a circuit that measures, and a
+  // conditional circuit has no single statevector to ask for, so a measuring
+  // circuit gets a sampler footer rather than one that fails on first run.
+  // expr is only imported when a condition actually needs it.
+  const needsExpr = circuit.gates.some(g => {
+    const c = conditionClauses(g)
+    return c.length > 1 || (c.length === 1 && c[0].value === 0)
+  })
+  const exprImport = needsExpr ? '\nfrom qiskit.circuit.classical import expr' : ''
+  const header = (measures
+    ? 'from qiskit import QuantumCircuit\nfrom qiskit.primitives import StatevectorSampler'
+    : 'from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector') + exprImport
+  const footer = measures
+    ? `# Run it and tally the classical register
+result = StatevectorSampler().run([qc], shots=1024).result()
+print(result[0].data.c.get_counts())`
+    : `# Inspect the statevector / probabilities
+state = Statevector.from_instruction(qc)
+print(state.probabilities_dict())`
+
+  return `${header}
 
 qc = QuantumCircuit(${n}, ${n})
 ${body.length ? '# --- gates in time order ---\n' + body.join('\n') : '# (empty circuit)'}
 
-# Inspect the statevector / probabilities
-state = Statevector.from_instruction(qc)
-print(state.probabilities_dict())`
+${footer}`
 }
 
 export function generateCirq(circuit) {
@@ -96,34 +132,49 @@ export function generateCirq(circuit) {
   const prep = initPrep(circuit, emit)
 
   const lines = []
+  // Cirq conditions on a measurement *key*, which is why MEASURE below names
+  // its key m{qubit}. Testing for 0 has no shorthand and needs a sympy predicate.
+  // Bare keys mean "this measurement was 1", so an all-ones conjunction is
+  // just a list of keys. Anything testing for 0 needs a sympy predicate.
+  const needsSympy = circuit.gates.some(g => conditionClauses(g).some(c => c.value === 0))
+  const emitOp = (g, line) => {
+    const clauses = conditionClauses(g)
+    if (!clauses.length) return lines.push(line)
+    const controls = clauses.every(c => c.value === 1)
+      ? clauses.map(c => `'m${c.bit}'`).join(', ')
+      : clauses.map(c => `sympy.Eq(sympy.Symbol('m${c.bit}'), ${c.value})`).join(', ')
+    return lines.push(`${line}.with_classical_controls(${controls})`)
+  }
   for (const g of orderedGates(circuit)) {
     const t = g.targets
     const cs = g.controls || []
     const a = g.params?.[0] ?? 0
     switch (g.type) {
-      case 'H': lines.push(`cirq.H(q[${t[0]}])`); break
-      case 'X': lines.push(`cirq.X(q[${t[0]}])`); break
-      case 'Y': lines.push(`cirq.Y(q[${t[0]}])`); break
-      case 'Z': lines.push(`cirq.Z(q[${t[0]}])`); break
-      case 'S': lines.push(`cirq.S(q[${t[0]}])`); break
-      case 'T': lines.push(`cirq.T(q[${t[0]}])`); break
-      case 'RX': lines.push(`cirq.rx(${fmtAngle(a)})(q[${t[0]}])`); break
-      case 'RY': lines.push(`cirq.ry(${fmtAngle(a)})(q[${t[0]}])`); break
-      case 'RZ': lines.push(`cirq.rz(${fmtAngle(a)})(q[${t[0]}])`); break
-      case 'CX': lines.push(`cirq.CNOT(q[${cs[0]}], q[${t[0]}])`); break
-      case 'CY': lines.push(`cirq.Y(q[${t[0]}]).controlled_by(q[${cs[0]}])`); break
-      case 'CZ': lines.push(`cirq.CZ(q[${cs[0]}], q[${t[0]}])`); break
-      case 'CP': lines.push(`cirq.CZPowGate(exponent=${fmtTurns(a)})(q[${cs[0]}], q[${t[0]}])`); break
-      case 'CCX': lines.push(`cirq.CCNOT(q[${cs[0]}], q[${cs[1]}], q[${t[0]}])`); break
-      case 'SWAP': lines.push(`cirq.SWAP(q[${t[0]}], q[${t[1]}])`); break
-      case 'MEASURE': lines.push(`cirq.measure(q[${t[0]}], key='m${t[0]}')`); break
+      case 'H': emitOp(g, `cirq.H(q[${t[0]}])`); break
+      case 'X': emitOp(g, `cirq.X(q[${t[0]}])`); break
+      case 'Y': emitOp(g, `cirq.Y(q[${t[0]}])`); break
+      case 'Z': emitOp(g, `cirq.Z(q[${t[0]}])`); break
+      case 'S': emitOp(g, `cirq.S(q[${t[0]}])`); break
+      case 'Sdg': emitOp(g, `cirq.S(q[${t[0]}]) ** -1`); break
+      case 'T': emitOp(g, `cirq.T(q[${t[0]}])`); break
+      case 'Tdg': emitOp(g, `cirq.T(q[${t[0]}]) ** -1`); break
+      case 'RX': emitOp(g, `cirq.rx(${fmtAngle(a)})(q[${t[0]}])`); break
+      case 'RY': emitOp(g, `cirq.ry(${fmtAngle(a)})(q[${t[0]}])`); break
+      case 'RZ': emitOp(g, `cirq.rz(${fmtAngle(a)})(q[${t[0]}])`); break
+      case 'CX': emitOp(g, `cirq.CNOT(q[${cs[0]}], q[${t[0]}])`); break
+      case 'CY': emitOp(g, `cirq.Y(q[${t[0]}]).controlled_by(q[${cs[0]}])`); break
+      case 'CZ': emitOp(g, `cirq.CZ(q[${cs[0]}], q[${t[0]}])`); break
+      case 'CP': emitOp(g, `cirq.CZPowGate(exponent=${fmtTurns(a)})(q[${cs[0]}], q[${t[0]}])`); break
+      case 'CCX': emitOp(g, `cirq.CCNOT(q[${cs[0]}], q[${cs[1]}], q[${t[0]}])`); break
+      case 'SWAP': emitOp(g, `cirq.SWAP(q[${t[0]}], q[${t[1]}])`); break
+      case 'MEASURE': emitOp(g, `cirq.measure(q[${t[0]}], key='m${t[0]}')`); break
       default: break
     }
   }
 
   const body = [...prep, ...lines]
   const indented = body.length ? body.map(l => '    ' + l).join(',\n') : '    # (empty circuit)'
-  return `import cirq
+  return `import cirq${needsSympy ? '\nimport sympy' : ''}
 
 q = cirq.LineQubit.range(${n})
 circuit = cirq.Circuit([
@@ -144,27 +195,43 @@ export function generatePennyLane(circuit) {
   const prep = initPrep(circuit, emit)
 
   const lines = []
+  // qml.cond takes the operator *class* and its arguments separately, so the
+  // already-generated call is split at its first paren and reassembled.
+  const emitOp = (g, line) => {
+    const clauses = conditionClauses(g)
+    if (!clauses.length) return lines.push(line)
+    const paren = line.indexOf('(')
+    if (paren === -1) return lines.push(line)
+    // Mid-circuit measurement values support &, so clauses conjoin directly.
+    // A lone clause needs no parentheses around it.
+    const test = clauses.length === 1
+      ? `m${clauses[0].bit} == ${clauses[0].value}`
+      : clauses.map(c => `(m${c.bit} == ${c.value})`).join(' & ')
+    return lines.push(`qml.cond(${test}, ${line.slice(0, paren)})${line.slice(paren)}`)
+  }
   for (const g of orderedGates(circuit)) {
     const t = g.targets
     const cs = g.controls || []
     const a = g.params?.[0] ?? 0
     switch (g.type) {
-      case 'H': lines.push(`qml.Hadamard(wires=${t[0]})`); break
-      case 'X': lines.push(`qml.PauliX(wires=${t[0]})`); break
-      case 'Y': lines.push(`qml.PauliY(wires=${t[0]})`); break
-      case 'Z': lines.push(`qml.PauliZ(wires=${t[0]})`); break
-      case 'S': lines.push(`qml.S(wires=${t[0]})`); break
-      case 'T': lines.push(`qml.T(wires=${t[0]})`); break
-      case 'RX': lines.push(`qml.RX(${fmtAngle(a)}, wires=${t[0]})`); break
-      case 'RY': lines.push(`qml.RY(${fmtAngle(a)}, wires=${t[0]})`); break
-      case 'RZ': lines.push(`qml.RZ(${fmtAngle(a)}, wires=${t[0]})`); break
-      case 'CX': lines.push(`qml.CNOT(wires=[${cs[0]}, ${t[0]}])`); break
-      case 'CY': lines.push(`qml.CY(wires=[${cs[0]}, ${t[0]}])`); break
-      case 'CZ': lines.push(`qml.CZ(wires=[${cs[0]}, ${t[0]}])`); break
-      case 'CP': lines.push(`qml.ControlledPhaseShift(${fmtAngle(a)}, wires=[${cs[0]}, ${t[0]}])`); break
-      case 'CCX': lines.push(`qml.Toffoli(wires=[${cs[0]}, ${cs[1]}, ${t[0]}])`); break
-      case 'SWAP': lines.push(`qml.SWAP(wires=[${t[0]}, ${t[1]}])`); break
-      case 'MEASURE': lines.push(`# measurement on wire ${t[0]}`); break
+      case 'H': emitOp(g, `qml.Hadamard(wires=${t[0]})`); break
+      case 'X': emitOp(g, `qml.PauliX(wires=${t[0]})`); break
+      case 'Y': emitOp(g, `qml.PauliY(wires=${t[0]})`); break
+      case 'Z': emitOp(g, `qml.PauliZ(wires=${t[0]})`); break
+      case 'S': emitOp(g, `qml.S(wires=${t[0]})`); break
+      case 'Sdg': emitOp(g, `qml.adjoint(qml.S)(wires=${t[0]})`); break
+      case 'T': emitOp(g, `qml.T(wires=${t[0]})`); break
+      case 'Tdg': emitOp(g, `qml.adjoint(qml.T)(wires=${t[0]})`); break
+      case 'RX': emitOp(g, `qml.RX(${fmtAngle(a)}, wires=${t[0]})`); break
+      case 'RY': emitOp(g, `qml.RY(${fmtAngle(a)}, wires=${t[0]})`); break
+      case 'RZ': emitOp(g, `qml.RZ(${fmtAngle(a)}, wires=${t[0]})`); break
+      case 'CX': emitOp(g, `qml.CNOT(wires=[${cs[0]}, ${t[0]}])`); break
+      case 'CY': emitOp(g, `qml.CY(wires=[${cs[0]}, ${t[0]}])`); break
+      case 'CZ': emitOp(g, `qml.CZ(wires=[${cs[0]}, ${t[0]}])`); break
+      case 'CP': emitOp(g, `qml.ControlledPhaseShift(${fmtAngle(a)}, wires=[${cs[0]}, ${t[0]}])`); break
+      case 'CCX': emitOp(g, `qml.Toffoli(wires=[${cs[0]}, ${cs[1]}, ${t[0]}])`); break
+      case 'SWAP': emitOp(g, `qml.SWAP(wires=[${t[0]}, ${t[1]}])`); break
+      case 'MEASURE': emitOp(g, `m${t[0]} = qml.measure(${t[0]})`); break
       default: break
     }
   }
@@ -188,29 +255,63 @@ export function generateQASM(circuit) {
   const emit = (g, q) => ({ X: `x q[${q}];`, H: `h q[${q}];`, S: `s q[${q}];`, Sdg: `sdg q[${q}];` }[g])
   const prep = initPrep(circuit, emit)
 
+  // OpenQASM 2's `if` compares a whole classical register against an integer:
+  // it cannot address one bit of a register, and it has no boolean operators.
+  // So every distinct set of bits a condition reads gets a register of its own,
+  // and each Measure copies its outcome into the sets that need it. Re-reading
+  // a qubit that has already collapsed is deterministic, so the copy is exact.
+  const condRegs = []
+  const regIndex = new Map()
+  const keyOf = clauses => clauses.map(c => c.bit).join(',')
+  for (const g of orderedGates(circuit)) {
+    const clauses = conditionClauses(g)
+    if (!clauses.length) continue
+    const key = keyOf(clauses)
+    if (regIndex.has(key)) continue
+    regIndex.set(key, condRegs.length)
+    condRegs.push(clauses.map(c => c.bit))
+  }
+  const copiesFor = bit => condRegs.flatMap((bits, i) => {
+    const slot = bits.indexOf(bit)
+    return slot === -1 ? [] : [`measure q[${bit}] -> k${i}[${slot}];`]
+  })
+
   const lines = []
+  const emitOp = (g, line) => {
+    const clauses = conditionClauses(g)
+    if (!clauses.length) return lines.push(line)
+    // Slot j of the register holds clause j, so the register reads as an
+    // integer with clause j contributing bit j.
+    const value = clauses.reduce((acc, c, j) => acc | (c.value << j), 0)
+    return lines.push(`if (k${regIndex.get(keyOf(clauses))}==${value}) ${line}`)
+  }
   for (const g of orderedGates(circuit)) {
     const t = g.targets
     const cs = g.controls || []
     const a = g.params?.[0] ?? 0
     switch (g.type) {
-      case 'H': lines.push(`h q[${t[0]}];`); break
-      case 'X': lines.push(`x q[${t[0]}];`); break
-      case 'Y': lines.push(`y q[${t[0]}];`); break
-      case 'Z': lines.push(`z q[${t[0]}];`); break
-      case 'S': lines.push(`s q[${t[0]}];`); break
-      case 'T': lines.push(`t q[${t[0]}];`); break
-      case 'RX': lines.push(`rx(${fmtAngle(a)}) q[${t[0]}];`); break
-      case 'RY': lines.push(`ry(${fmtAngle(a)}) q[${t[0]}];`); break
-      case 'RZ': lines.push(`rz(${fmtAngle(a)}) q[${t[0]}];`); break
-      case 'CX': lines.push(`cx q[${cs[0]}],q[${t[0]}];`); break
-      case 'CY': lines.push(`cy q[${cs[0]}],q[${t[0]}];`); break
-      case 'CZ': lines.push(`cz q[${cs[0]}],q[${t[0]}];`); break
-      case 'CP': lines.push(`cu1(${fmtAngle(a)}) q[${cs[0]}],q[${t[0]}];`); break
-      case 'CCX': lines.push(`ccx q[${cs[0]}],q[${cs[1]}],q[${t[0]}];`); break
-      case 'SWAP': lines.push(`swap q[${t[0]}],q[${t[1]}];`); break
-      case 'MEASURE': lines.push(`measure q[${t[0]}] -> c[${t[0]}];`); break
-      case 'BARRIER': lines.push(`barrier q[${t[0]}];`); break
+      case 'H': emitOp(g, `h q[${t[0]}];`); break
+      case 'X': emitOp(g, `x q[${t[0]}];`); break
+      case 'Y': emitOp(g, `y q[${t[0]}];`); break
+      case 'Z': emitOp(g, `z q[${t[0]}];`); break
+      case 'S': emitOp(g, `s q[${t[0]}];`); break
+      case 'Sdg': emitOp(g, `sdg q[${t[0]}];`); break
+      case 'T': emitOp(g, `t q[${t[0]}];`); break
+      case 'Tdg': emitOp(g, `tdg q[${t[0]}];`); break
+      case 'RX': emitOp(g, `rx(${fmtAngle(a)}) q[${t[0]}];`); break
+      case 'RY': emitOp(g, `ry(${fmtAngle(a)}) q[${t[0]}];`); break
+      case 'RZ': emitOp(g, `rz(${fmtAngle(a)}) q[${t[0]}];`); break
+      case 'CX': emitOp(g, `cx q[${cs[0]}],q[${t[0]}];`); break
+      case 'CY': emitOp(g, `cy q[${cs[0]}],q[${t[0]}];`); break
+      case 'CZ': emitOp(g, `cz q[${cs[0]}],q[${t[0]}];`); break
+      case 'CP': emitOp(g, `cu1(${fmtAngle(a)}) q[${cs[0]}],q[${t[0]}];`); break
+      case 'CCX': emitOp(g, `ccx q[${cs[0]}],q[${cs[1]}],q[${t[0]}];`); break
+      case 'SWAP': emitOp(g, `swap q[${t[0]}],q[${t[1]}];`); break
+      case 'MEASURE':
+        emitOp(g, `measure q[${t[0]}] -> c[${t[0]}];`)
+        for (const copy of copiesFor(t[0])) lines.push(copy)
+        break
+      case 'BARRIER': emitOp(g, `barrier q;`); break
       default: break
     }
   }
@@ -221,6 +322,7 @@ include "qelib1.inc";
 
 qreg q[${n}];
 creg c[${n}];
+${condRegs.map((bits, i) => `creg k${i}[${bits.length}];  // c${bits.join(', c')}`).join('\n')}
 ${body.length ? body.join('\n') : '// (empty circuit)'}`
 }
 

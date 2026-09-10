@@ -1,5 +1,17 @@
 # Quantum Research Notebook — Phase 1 Build Plan
 
+> **Status: shipped, and the plan is now history.** This is the Phase 1 build
+> plan for the Research Notebook, written while the product was still called
+> "Uncertainty Hub" and the sandbox was called the "Composer". The notebook
+> shipped and has since gone well past this scope: TipTap v3 storing Markdown,
+> embedded circuit and code blocks, versions, backlinks, attachments, asset
+> storage and share-by-link.
+>
+> For what exists now see `frontend/src/lib/notebook/` and
+> `frontend/src/components/notebook/`. For what is still outstanding see
+> [`NOTEBOOK_IMPROVEMENT_PLAN.md`](NOTEBOOK_IMPROVEMENT_PLAN.md), which
+> supersedes this file.
+
 A focused, buildable plan for the MVP. This is a standalone tool inside Uncertainty Hub that sits alongside the **Composer** and **Compiler**, with the ability to **import circuits and code exported from those tools**.
 
 The guiding principle for Phase 1: **build only what is unique to a quantum-native notebook, and adopt off-the-shelf libraries for everything that is a commodity.** Note-taking, math rendering, search, and tags are solved problems — do not rebuild them. Your moat is executable circuit blocks, code-block execution, and the experiment log.

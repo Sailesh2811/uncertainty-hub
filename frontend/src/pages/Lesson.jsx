@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useParams, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight, ArrowLeft, Lock } from 'lucide-react'
+import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight, ArrowLeft, ChevronLeft, Lock } from 'lucide-react'
 import TheorySection from '../components/TheorySection'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
@@ -9,9 +9,14 @@ import { resolveHeaderState } from '../lib/headerState.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import ExploredSentinel from '../components/ExploredSentinel'
+import { authHeaders } from '../lib/auth.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { canAccessLesson } from '../lib/access.js'
 import Section from '../components/Section'
+import { hasChapter } from '../components/chapters/chapterRegistry.js'
+import ChapterOutlet from '../components/chapters/ChapterOutlet.jsx'
+import ChapterPageNav from '../components/chapters/ChapterPageNav.jsx'
+import { chapterPagesFor, chapterPageIndex, chapterPagePath } from '../components/chapters/chapterPages.js'
 import RichMathText from '../components/RichMathText.jsx'
 import { LessonHero, hasLessonHero } from '../components/lesson_heroes/index.js'
 
@@ -108,7 +113,7 @@ function introRepeatsBody(lesson, intro) {
 }
 
 export default function Lesson() {
-  const { id } = useParams()
+  const { id, part } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
   const [data, setData] = useState(null)
@@ -121,18 +126,38 @@ export default function Lesson() {
   // Stored as the left column's fraction of the row width.
   const splitRef = useRef(null)
   const [leftFrac, setLeftFrac] = useState(0.56)
+  // Mirrors leftFrac so a drag can start from the current value without
+  // making startResize depend on the state it is about to stop reading.
+  const leftFracRef = useRef(leftFrac)
 
   const startResize = (e) => {
     e.preventDefault()
     const container = splitRef.current
     if (!container) return
+    // The fraction only ever reaches the DOM as a CSS custom property, so the
+    // drag writes it straight to the node instead of going through state. A
+    // setState per mousemove would re-render the whole lesson — MDX body and
+    // lab column included — at pointer rate, which is what made the handle
+    // feel heavy. State is committed once on release so the value survives
+    // the next render. Reads are batched into a frame; the browser fires
+    // mousemove faster than it paints.
+    const rect = container.getBoundingClientRect()
+    let latest = leftFracRef.current
+    let frame = 0
     const move = (ev) => {
       const point = ev.touches?.[0]?.clientX ?? ev.clientX
-      const rect = container.getBoundingClientRect()
       const frac = (point - rect.left) / rect.width
-      setLeftFrac(Math.min(0.72, Math.max(0.32, frac)))
+      latest = Math.min(0.72, Math.max(0.32, frac))
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        container.style.setProperty('--lesson-left-frac', latest)
+      })
     }
     const stop = () => {
+      if (frame) cancelAnimationFrame(frame)
+      leftFracRef.current = latest
+      setLeftFrac(latest)
       window.removeEventListener('mousemove', move)
       window.removeEventListener('mouseup', stop)
       window.removeEventListener('touchmove', move)
@@ -157,6 +182,20 @@ export default function Lesson() {
   const lessonCtx = findLessonContext(id)
   const lessonTrackStyle = trackStyle(lessonCtx?.track.key || 'beginner')
 
+  // A chapter-backed lesson is read a page at a time; `:part` names the page.
+  // An unknown or absent segment resolves to the first page rather than a 404,
+  // so every `/lesson/:id` link written before pagination still opens the
+  // chapter at the top.
+  const chapterPages = chapterPagesFor(id)
+  const pageIndex = chapterPageIndex(id, part)
+  const isLastChapterPage = !chapterPages || pageIndex === chapterPages.length - 1
+
+  // Paging is a page change, not a scroll: without this, moving to page 3
+  // lands the reader halfway down it, at whatever offset page 2 was left at.
+  useEffect(() => {
+    document.querySelector('.app-shell-content-scroll')?.scrollTo({ top: 0 })
+  }, [id, pageIndex])
+
   useEffect(() => {
     // When the lesson is locked the component returns the auth gate early
     // (below), so no loading state is needed here — just skip the fetch.
@@ -168,9 +207,17 @@ export default function Lesson() {
     setError(null)
     setData(null)
     /* eslint-enable react-hooks/set-state-in-effect */
-    axios
-      .get(`/api/lessons/${id}`)
+    // The token is not optional here. /api/lessons/:id gates non-free lessons
+    // server-side, and there is no global axios interceptor in this app — every
+    // authenticated call passes authHeaders() explicitly. A bare get() is read
+    // as a signed-out caller, so a signed-in reader opening a gated lesson gets
+    // a 403 and, because canAccessLesson() already said yes, the generic "is
+    // the backend running" banner rather than the sign-in card.
+    let cancelled = false
+    authHeaders()
+      .then(headers => axios.get(`/api/lessons/${id}`, { headers }))
       .then(res => {
+        if (cancelled) return
         if (!res.data || typeof res.data !== 'object' || !res.data.title) {
           setError('Lesson data is missing or malformed.')
           return
@@ -178,9 +225,15 @@ export default function Lesson() {
         setData(res.data)
       })
       .catch((err) => {
+        if (cancelled) return
         console.warn('[Lesson] fetch failed:', err)
-        setError('Could not load lesson. Make sure the backend is running.')
+        setError(
+          err?.response?.status === 403
+            ? 'This lesson requires an account. Please sign in to continue.'
+            : 'Could not load lesson. Make sure the backend is running.'
+        )
       })
+    return () => { cancelled = true }
   }, [id, hasAccess])
 
   // Opening a lesson no longer completes it. Tracks 1-3 complete on a passing
@@ -246,13 +299,49 @@ export default function Lesson() {
       : 'Run the interactive circuit to inspect amplitudes or measurement results.')
 
   // The right column holds the interactive lab plus any knowledge check.
-  const hasRightColumn = hasSimulation || hasQuiz || hasOpenQuestions
+  // A chapter-backed lesson is laid out as a long read: the argument runs
+  // full width in numbered parts, and the lab and the knowledge check stack
+  // underneath it. The two-column split exists so a reader can keep the
+  // simulator in view while reading the theory, which is the right trade for a
+  // reference-shaped lesson and the wrong one for a chapter — there the lab's
+  // controls do not mean anything until the reading has defined them, so
+  // showing it first is an invitation to poke at knobs and learn nothing.
+  const isChapter = hasChapter(id)
+
+  // The lab and the knowledge check live at the foot of a chapter's *last*
+  // page. Repeating them under every page would put the thing that completes
+  // the lesson three pages before the reading that earns it.
+  const showChapterTail = isChapter && isLastChapterPage
+
+  const hasRightColumn = !isChapter && (hasSimulation || hasQuiz || hasOpenQuestions)
+
+  const prevChapterPage = chapterPages && pageIndex > 0 ? chapterPages[pageIndex - 1] : null
+  const nextChapterPage = chapterPages && !isLastChapterPage ? chapterPages[pageIndex + 1] : null
+
+  const prevTarget = prevChapterPage
+    ? { path: chapterPagePath(id, prevChapterPage), label: prevChapterPage.title, eyebrow: 'Previous page' }
+    : headerState.prevPath
+      ? { path: headerState.prevPath, label: headerState.prevLabel, eyebrow: 'Previous' }
+      : null
+
+  const nextTarget = nextChapterPage
+    ? { path: chapterPagePath(id, nextChapterPage), label: nextChapterPage.title, eyebrow: 'Next page' }
+    : { path: headerState.nextPath, label: headerState.nextLabel, eyebrow: 'Next' }
 
   const pageHeader = (
     <Section.Shell className="lesson-page-header" data-section="header">
-      <div className="lesson-page-badge">
-        <Atom size={14} />
-        {isResearch ? 'Research Track' : 'Quantum Lesson'}
+      {/* The way out. With the track rail gone, the pager's prev/next is the
+          only other exit from a lesson — and neither of them answers "where am
+          I in this?", which is the question the map is for. */}
+      <div className="lesson-page-crumbs">
+        <Link to="/learn" className="lesson-page-back">
+          <ChevronLeft size={13} aria-hidden="true" />
+          {lessonCtx ? lessonCtx.track.topic : 'The maps'}
+        </Link>
+        <span className="lesson-page-badge">
+          <Atom size={14} />
+          {isResearch ? 'Research Track' : 'Quantum Lesson'}
+        </span>
       </div>
       <h1 className="lesson-page-title">{data?.title}</h1>
       {showSummary && <RichMathText as="p" value={summary} className="lesson-page-summary" />}
@@ -387,7 +476,19 @@ export default function Lesson() {
 
       {data && (
         <div className="lesson-layout" data-has-rail={hasRightColumn ? 'true' : 'false'}>
-          {hasRightColumn ? (
+          {isChapter ? (
+            /* The chapter replaces the page header and the theory column
+               outright — it carries its own cover and its own section rail —
+               but not the lab or the quiz, which follow it below. */
+            <>
+              <ChapterPageNav lessonId={id} pages={chapterPages} index={pageIndex} />
+              <ChapterOutlet
+                lessonId={id}
+                page={pageIndex}
+                fallback={<div className="chapter-loading" aria-busy="true" />}
+              />
+            </>
+          ) : hasRightColumn ? (
             <div
               ref={splitRef}
               className="lesson-split"
@@ -410,21 +511,32 @@ export default function Lesson() {
             theoryColumn
           )}
 
+          {/* Stacked under the chapter, in the order the chapter promises:
+              the lab, then the check. */}
+          {showChapterTail && (
+            <div className="chapter-tail">{labColumn}</div>
+          )}
+
           {data.level === 'research' && (
             <ExploredSentinel key={id} lessonId={id} />
           )}
 
+          {/* One pager, two scales. Inside a paginated chapter it steps to
+              the next page of the same chapter; at the ends of the chapter it
+              falls through to the lesson before or after, so paging forward
+              from the first page to the last and then once more is a single
+              uninterrupted gesture. */}
           <nav className="lesson-pager" aria-label="Lesson navigation">
-            {headerState.prevPath ? (
+            {prevTarget ? (
               <button
                 type="button"
-                onClick={() => navigate(headerState.prevPath)}
+                onClick={() => navigate(prevTarget.path)}
                 className="lesson-pager-link is-prev"
               >
                 <ArrowLeft size={16} className="lesson-pager-arrow" />
                 <span className="lesson-pager-label">
-                  <span className="lesson-pager-eyebrow">Previous</span>
-                  <span className="lesson-pager-title">{headerState.prevLabel}</span>
+                  <span className="lesson-pager-eyebrow">{prevTarget.eyebrow}</span>
+                  <span className="lesson-pager-title">{prevTarget.label}</span>
                 </span>
               </button>
             ) : (
@@ -433,12 +545,12 @@ export default function Lesson() {
 
             <button
               type="button"
-              onClick={() => navigate(headerState.nextPath)}
+              onClick={() => navigate(nextTarget.path)}
               className="lesson-pager-link is-next"
             >
               <span className="lesson-pager-label">
-                <span className="lesson-pager-eyebrow">Next</span>
-                <span className="lesson-pager-title">{headerState.nextLabel}</span>
+                <span className="lesson-pager-eyebrow">{nextTarget.eyebrow}</span>
+                <span className="lesson-pager-title">{nextTarget.label}</span>
               </span>
               <ArrowRight size={16} className="lesson-pager-arrow" />
             </button>

@@ -1,5 +1,11 @@
 # Quantum Codebook — Project Report
 
+> **Status: historical snapshot, superseded.** Written 2026-06-14, when the
+> platform had 22 lessons, no guided projects, no research studios, no saved
+> circuits and no chapter format. Kept as a record of that point in the build.
+> For the current system read [`README.md`](README.md) (what it is and how to
+> run it) and [`CLAUDE.md`](CLAUDE.md) (the contracts that are easy to break).
+
 *Generated 2026-06-14. A full technical overview of the codebase: tech stack, architecture, features, and how the pieces connect.*
 
 ---

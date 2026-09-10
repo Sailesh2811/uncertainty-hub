@@ -5,15 +5,16 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import axios from 'axios'
 import Editor from '@monaco-editor/react'
 import {
   Play, Loader2, Copy, Check, Download, ExternalLink, ChevronDown, ChevronRight,
-  CircleCheck, CircleX,
+  CircleCheck, CircleX, LogIn,
 } from 'lucide-react'
 import { readCompilerDraft } from '../../lib/notebook/notebookStore.js'
 import { toastSuccess, toastError } from './ui/toast.js'
 import { useMonacoTheme } from '../../lib/editorTheme.js'
+import { executeCode, SIGNED_OUT_RUN_MESSAGE } from '../../lib/executeCode.js'
+import { useSessionUser } from '../../lib/useSessionUser.js'
 
 // Rough editor height: grow with the code, clamped so a long script scrolls
 // internally instead of pushing the whole note down.
@@ -34,6 +35,7 @@ const toSdk = (fw) => (fw === 'python' ? 'qiskit' : fw)
 
 export default function CodeBlock({ block, onChange }) {
   const navigate = useNavigate()
+  const signedIn = Boolean(useSessionUser())
   const [running, setRunning] = useState(false)
   const [copied, setCopied] = useState(false)
   const [fwOpen, setFwOpen] = useState(false)
@@ -43,29 +45,27 @@ export default function CodeBlock({ block, onChange }) {
 
   const run = useCallback(async () => {
     if (running) return
-    setRunning(true)
-    try {
-      const res = await axios.post('/api/execute', { code: block.code })
-      const d = res.data || {}
-      onChange({
-        lastResult: {
-          status: d.success ? 'ok' : 'error',
-          output: d.stdout || '',
-          error: d.stderr || (d.success ? '' : 'Execution failed'),
-          images: d.images || [],
-          durationMs: typeof d.duration_ms === 'number' ? d.duration_ms : null,
-          runAt: Date.now(),
-        },
-      })
-    } catch (err) {
-      let msg
-      if (err.code === 'ERR_NETWORK') msg = 'Cannot connect to the server. Is the backend running?'
-      else msg = err.response?.data?.detail || `Server error (${err.response?.status || 'unknown'})`
-      onChange({ lastResult: { status: 'error', output: '', error: msg, images: [], durationMs: null, runAt: Date.now() } })
-    } finally {
-      setRunning(false)
+    // Being signed out isn't an execution failure, and writing it into
+    // `lastResult` would render it in the red output panel as though the code
+    // had crashed — and persist that with the note. Say the actual thing.
+    if (!signedIn) {
+      toastError(SIGNED_OUT_RUN_MESSAGE)
+      return
     }
-  }, [block.code, running, onChange])
+    setRunning(true)
+    const result = await executeCode(block.code) // never throws
+    onChange({
+      lastResult: {
+        status: result.ok ? 'ok' : 'error',
+        output: result.stdout,
+        error: result.stderr,
+        images: result.images,
+        durationMs: result.durationMs,
+        runAt: Date.now(),
+      },
+    })
+    setRunning(false)
+  }, [block.code, running, signedIn, onChange])
 
   // Keep a stable ref so the Monaco Ctrl+Enter command always runs the latest.
   useEffect(() => {
@@ -132,10 +132,22 @@ export default function CodeBlock({ block, onChange }) {
           )}
         </div>
 
-        <button className="nb-run-btn" onClick={run} disabled={running} aria-busy={running}>
-          {running ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
-          {running ? 'Running…' : 'Run'}
-        </button>
+        {/* Signed out, the button is replaced rather than disabled: a greyed
+            "Run" explains nothing, and the useful next step is the sign-in. */}
+        {signedIn ? (
+          <button className="nb-run-btn" onClick={run} disabled={running} aria-busy={running}>
+            {running ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
+            {running ? 'Running…' : 'Run'}
+          </button>
+        ) : (
+          <button
+            className="nb-run-btn nb-run-btn-signin"
+            onClick={() => navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`)}
+            title={SIGNED_OUT_RUN_MESSAGE}
+          >
+            <LogIn size={14} /> Sign in to run
+          </button>
+        )}
 
         <div className="nb-code-toolbar-spacer" />
 

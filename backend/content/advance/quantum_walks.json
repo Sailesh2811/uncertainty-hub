@@ -2,176 +2,53 @@
     "id": "quantum_walks",
     "title": "Quantum Walks",
     "level": "advance",
-    "image": "/quantum-walks-hero.svg",
-    "theory": {
-        "introduction": "Quantum Walks are the quantum analog of classical random walks. Instead of moving randomly step by step, quantum walkers evolve using superposition and interference, allowing faster spreading across a graph. Quantum walks form the basis for several quantum algorithms that provide speedups over classical methods.",
-        "key_points": [
-            "Quantum version of classical random walk",
-            "Uses superposition and interference",
-            "Probability spreads quadratically faster",
-            "Important for search and graph algorithms",
-            "Foundation for several quantum speedups"
-        ],
-        "intuition": {
-            "description": "In a classical random walk, a particle moves left or right randomly. In a quantum walk, the particle explores multiple paths simultaneously, and interference changes probability distribution.",
-            "core_idea": "Interference allows quantum walkers to find important paths faster."
-        },
-        "mathematical_representation": {
-            "state_representation": "|ψ⟩ = Σ α_i |i⟩",
-            "unitary_evolution": "|ψ(t)⟩ = U^t |ψ(0)⟩",
-            "hadamard_coin": "H = (1/√2) [[1,1],[1,-1]]",
-            "shift_operator": "S|x⟩ = |x±1⟩"
-        },
-        "sections": [
-            {
-                "title": "Classical Random Walk",
-                "content": [
-                    "Particle moves randomly step by step",
-                    "Probability distribution spreads slowly",
-                    "Used in search and optimization",
-                    "Movement determined by classical probability"
-                ]
-            },
-            {
-                "title": "Discrete Quantum Walk",
-                "content": [
-                    "Uses quantum coin operator",
-                    "Superposition allows movement in multiple directions",
-                    "Interference changes probability amplitudes",
-                    "Probability spreads faster than classical walk"
-                ]
-            },
-            {
-                "title": "Continuous Quantum Walk",
-                "content": [
-                    "Evolution controlled directly by Hamiltonian",
-                    "No separate coin operator",
-                    "Graph structure determines evolution",
-                    "Used in advanced quantum algorithms"
-                ]
-            },
-            {
-                "title": "Quantum Interference",
-                "content": [
-                    "Paths can interfere constructively or destructively",
-                    "Important paths amplified",
-                    "Unimportant paths canceled",
-                    "Improves search efficiency"
-                ]
-            },
-            {
-                "title": "Speed Advantage",
-                "content": [
-                    "Quantum walk spreads probability quadratically faster",
-                    "Improves search problems",
-                    "Useful for graph traversal",
-                    "Provides algorithmic speedups"
-                ]
-            }
+    "chapter": "Rendered by src/components/chapters/QuantumWalksChapter.jsx rather than from this file. The theory that used to live here is written as a hand built chapter with its own figures, whose arithmetic runs the same src/lib/quantum/quantumWalk.js module the rest of the chapter uses. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
+    "simulation": {
+        "type": "quantum_walk_lab",
+        "section_title": "Coined walk lab",
+        "section_subtitle": "Slide the step count and watch the quantum walk's two asymmetric peaks pull ahead of the classical bell curve.",
+        "try_this": [
+            "Start at a small step count and watch the quantum and classical bars overlap almost exactly.",
+            "Increase the step count and watch the quantum walk split into two peaks near the edges.",
+            "Compare how far each curve has spread at the same step count.",
+            "Look for where the classical curve is tallest and the quantum one is close to empty."
         ]
     },
-    "algorithm_structure": {
-        "goal": "Explore state space using quantum evolution",
-        "steps": [
-            {
-                "step": 1,
-                "description": "Initialize position state"
-            },
-            {
-                "step": 2,
-                "description": "Apply quantum coin operator"
-            },
-            {
-                "step": 3,
-                "description": "Apply shift operator"
-            },
-            {
-                "step": 4,
-                "description": "Repeat evolution multiple steps"
-            },
-            {
-                "step": 5,
-                "description": "Measure probability distribution"
-            }
-        ]
-    },
-    "circuit_examples": [
+    "guided_experiments": [
         {
-            "name": "1D Discrete Quantum Walk",
-            "description": "Simple walk along linear positions",
-            "circuit_pattern": [
-                "Apply Hadamard coin",
-                "Apply conditional shift",
-                "Repeat steps",
-                "Measure position state"
+            "id": "qw_exp_1",
+            "title": "Where They Still Agree",
+            "goal": "Find the step count where quantum and classical still overlap.",
+            "steps": [
+                "Set the step slider to its smallest values, 1 through a handful of steps.",
+                "Compare the quantum bars to the classical ones directly behind them.",
+                "Notice they match closely at these small step counts.",
+                "Say what has to happen before the two distributions can start to differ."
             ]
         },
         {
-            "name": "Graph Quantum Walk",
-            "description": "Walk across graph nodes",
-            "objective": "Search or explore graph structure"
+            "id": "qw_exp_2",
+            "title": "Watching the Peaks Split Off",
+            "goal": "See the asymmetric double peak emerge as the step count grows.",
+            "steps": [
+                "Move the slider up to a few dozen steps.",
+                "Watch the quantum bars pull away from the classical curve's centre.",
+                "Notice the two resulting peaks are not the same height.",
+                "Explain why a classical coin could never produce two peaks like this."
+            ]
+        },
+        {
+            "id": "qw_exp_3",
+            "title": "Reading Off the Spread",
+            "goal": "Compare how far each walk has spread at a large step count.",
+            "steps": [
+                "Move the slider close to its maximum.",
+                "Notice how far the quantum walk's peaks sit from the centre, compared to the classical curve's width.",
+                "Estimate the ratio between the two spreads at this step count.",
+                "Say which grows faster as the step count keeps increasing."
+            ]
         }
     ],
-    "applications": [
-        "Search algorithms",
-        "Graph traversal",
-        "Optimization problems",
-        "Network analysis",
-        "Element distinctness problem"
-    ],
-    "real_world_examples": [
-        "Network routing optimization",
-        "Database search",
-        "Social network analysis",
-        "Path finding problems"
-    ],
-    "comparison_classical": {
-        "classical_walk": "Probability spreads proportional to √t",
-        "quantum_walk": "Probability spreads proportional to t"
-    },
-    "summary": "Quantum walks use interference and superposition to explore state space faster than classical random walks, enabling speedups in search and graph-based problems.",
-    "difficulty": "hard",
-    "estimated_time": "35-45 minutes",
-    "prerequisites": [
-        "Superposition",
-        "Multi-Qubit Systems",
-        "Unitary Operators",
-        "Hamiltonian Simulation"
-    ],
-    "simulation": {
-        "initial_state": "|0⟩",
-        "operations": [
-            {
-                "gate": "H",
-                "target": 0
-            },
-            {
-                "gate": "SHIFT_RIGHT",
-                "control": 0,
-                "target": 1
-            },
-            {
-                "gate": "H",
-                "target": 0
-            },
-            {
-                "gate": "SHIFT_LEFT",
-                "control": 0,
-                "target": 1
-            },
-            {
-                "gate": "MEASURE",
-                "target": 0
-            }
-        ],
-        "expected_result": "Probability distribution spreads faster than classical random walk",
-        "try_this": [
-            "Increase number of steps",
-            "Change initial state",
-            "Compare classical vs quantum spreading",
-            "Observe interference patterns"
-        ]
-    },
     "quiz": [
         {
             "question": "Quantum walks are the quantum version of what concept?",
@@ -215,7 +92,29 @@
                 "Error correction"
             ],
             "answer": "Graph search",
-            "explanation": "Quantum walks power algorithms like element distinctness and spatial/graph search, often giving polynomial speedups over classical search."
+            "explanation": "Quantum walks power algorithms like element distinctness and spatial or graph search, giving quadratic speedups over classical search, the same order as Grover's algorithm rather than an exponential one."
+        },
+        {
+            "question": "Why does a discrete-time quantum walk need a coin register at all, rather than shifting the position register directly?",
+            "options": [
+                "It does not, the coin is only for visualising the walk",
+                "A shift that depended on a discarded classical coin flip would not be reversible, and a circuit can only implement a reversible, unitary operation",
+                "The coin register stores the final answer",
+                "It reduces the number of qubits needed"
+            ],
+            "answer": "A shift that depended on a discarded classical coin flip would not be reversible, and a circuit can only implement a reversible, unitary operation",
+            "explanation": "Discarding the coin's outcome after using it would throw away information, which cannot be undone. Keeping the coin qubit in superposition alongside position is what keeps every step of the walk unitary."
+        },
+        {
+            "question": "A continuous-time quantum walk on a graph is generated directly by which object?",
+            "options": [
+                "The graph's adjacency matrix, used as a Hamiltonian",
+                "A separate coin qubit for every edge",
+                "A classical shortest-path algorithm run in parallel",
+                "The number of nodes alone, with no reference to which are connected"
+            ],
+            "answer": "The graph's adjacency matrix, used as a Hamiltonian",
+            "explanation": "A continuous-time walk has no coin and no discrete step. Its entire evolution is U(t) = e^(-iAt), with A the graph's own adjacency matrix, the same kind of operator the Hamiltonian simulation chapter builds a circuit for."
         }
     ]
 }

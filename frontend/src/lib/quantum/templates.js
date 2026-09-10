@@ -4,7 +4,8 @@
 
 import { emptyCircuit, newId, autoArrange } from './circuitModel.js'
 
-// ops: [{ type, targets:[], controls?:[], params?:[] }] applied left-to-right.
+// ops: [{ type, targets:[], controls?:[], params?:[], condition?:{bit,value} }]
+// applied left-to-right.
 function build(numQubits, ops, inits) {
   let circuit = emptyCircuit(numQubits)
   if (inits) circuit = { ...circuit, inits }
@@ -14,6 +15,7 @@ function build(numQubits, ops, inits) {
     targets: op.targets,
     controls: op.controls || [],
     ...(op.params ? { params: op.params } : {}),
+    ...(op.condition ? { condition: op.condition } : {}),
     column: i, // pre-order; autoArrange compacts while keeping order
   }))
   return autoArrange({ ...circuit, gates })
@@ -52,8 +54,9 @@ export const TEMPLATES = [
     id: 'teleportation',
     label: 'Quantum Teleportation',
     level: 'Intermediate',
-    blurb: 'Prepares a Bell pair on q1/q2, entangles the message qubit q0, then measures both. ' +
-      'The sandbox samples real outcomes but has no classical-control step, so it shows the entangling + measurement half of the protocol, not the corrective X/Z on q2.',
+    blurb: 'The full protocol. q0 starts in |i⟩; a Bell pair on q1/q2 carries it across, ' +
+      'both are measured, and the corrections on q2 are conditioned on those two classical bits. ' +
+      'Check the Bloch tab — q2 ends up in |i⟩ whichever outcome the measurements happen to give.',
     make: () => build(3, [
       { type: 'H', targets: [1] },
       { type: 'CX', targets: [2], controls: [1] },
@@ -61,7 +64,40 @@ export const TEMPLATES = [
       { type: 'H', targets: [0] },
       { type: 'MEASURE', targets: [0] },
       { type: 'MEASURE', targets: [1] },
-    ]),
+      // The corrections that make it teleportation rather than half a protocol.
+      { type: 'X', targets: [2], condition: { bits: [{ bit: 1, value: 1 }] } },
+      { type: 'Z', targets: [2], condition: { bits: [{ bit: 0, value: 1 }] } },
+    ], ['|i>', '|0>', '|0>']),
+  },
+  {
+    id: 'bit-flip-code',
+    label: 'Bit-Flip Correction',
+    level: 'Intermediate',
+    blurb: 'One logical qubit spread over q0-q2, with an X error injected on q0. ' +
+      'The ancillas measure the parity of neighbouring pairs, and the three conditional X ' +
+      'gates read that two-bit syndrome to repair whichever qubit flipped — never by ' +
+      'looking at the data qubits. Move the error to q1 or q2 and the right correction fires.',
+    make: () => build(5, [
+      // Encode |+> across three data qubits.
+      { type: 'CX', targets: [1], controls: [0] },
+      { type: 'CX', targets: [2], controls: [0] },
+      { type: 'BARRIER', targets: [0, 1, 2, 3, 4] },
+      // The error we are going to detect.
+      { type: 'X', targets: [0] },
+      { type: 'BARRIER', targets: [0, 1, 2, 3, 4] },
+      // Syndrome extraction onto the ancillas q3, q4.
+      { type: 'CX', targets: [3], controls: [0] },
+      { type: 'CX', targets: [3], controls: [1] },
+      { type: 'CX', targets: [4], controls: [1] },
+      { type: 'CX', targets: [4], controls: [2] },
+      { type: 'MEASURE', targets: [3] },
+      { type: 'MEASURE', targets: [4] },
+      // The syndrome names the qubit: only one of these three can match.
+      //   c3 c4 = 1 0 → q0 flipped   1 1 → q1 flipped   0 1 → q2 flipped
+      { type: 'X', targets: [0], condition: { bits: [{ bit: 3, value: 1 }, { bit: 4, value: 0 }] } },
+      { type: 'X', targets: [1], condition: { bits: [{ bit: 3, value: 1 }, { bit: 4, value: 1 }] } },
+      { type: 'X', targets: [2], condition: { bits: [{ bit: 3, value: 0 }, { bit: 4, value: 1 }] } },
+    ], ['|+>', '|0>', '|0>', '|0>', '|0>']),
   },
   {
     id: 'deutsch-jozsa',

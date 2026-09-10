@@ -2,243 +2,17 @@
   "id": "measurement",
   "title": "Quantum Measurement",
   "level": "beginner",
-  "image": "/measurement-hero.svg",
-
-  "theory": {
-    "introduction": "Measurement is the process of extracting classical information from a quantum system. When we measure a qubit we get one definite classical result: 0 or 1. What that sentence hides is that a measurement is never just 'looking'. It is a specific question asked in a specific basis, and the same qubit will answer with certainty or with a coin flip depending on which question you chose.",
-
-    "start_from_zero": "Before measurement, a qubit can be in a superposition, so it may not have a definite 0-or-1 value. Measurement produces one outcome according to the probabilities set by the amplitudes. But those probabilities are not a property of the state alone. Write the state in the basis you are about to measure in, and the squared amplitudes in *that* basis are your probabilities. Change the basis and the same physical qubit gives a different distribution, without anything having been done to it.",
-
-    "why_it_matters": "Measurement is how we get useful results from quantum computers. All quantum computations eventually end with measurement, which converts quantum information into classical data we can read. It is also the only irreversible step in the whole machine: gates preserve information by construction, measurement destroys it. That asymmetry is why algorithms are designed to do all their interference first and measure exactly once, at the end.",
-
-    "core_idea": "A qubit stores amplitudes. Measurement picks a basis, converts the amplitudes in that basis into one classical outcome, and leaves the qubit in the basis state it reported.",
-
-    "key_points": [
-      "Measurement gives a definite classical outcome (0 or 1)",
-      "Probabilities are determined by amplitudes",
-      "The quantum state collapses after measurement",
-      "Measurement is irreversible",
-      "Measurement depends on the chosen basis",
-      "Measurement does not reveal amplitudes directly, only outcomes"
-    ],
-
-    "classical_vs_quantum": {
-      "classical": [
-        "Reading a bit leaves it exactly as it was",
-        "You can read the same bit as often as you like",
-        "The value existed before you looked",
-        "There is only one way to read it",
-        "Copy the bit first if you want a second opinion"
-      ],
-      "quantum": [
-        "Measuring collapses the state onto the outcome you saw",
-        "Repeats are only guaranteed to agree within one basis",
-        "For a superposition there is no value to exist beforehand",
-        "Every basis is a different question with different answers",
-        "No-cloning forbids copying an unknown state to check it"
-      ]
-    },
-
-    "step_by_step_understanding": [
-      "Step 1: Prepare a qubit — say H on |0⟩, giving |+⟩ = (|0⟩ + |1⟩)/√2",
-      "Step 2: Choose a basis. That choice *is* the question you are asking",
-      "Step 3: Rewrite the state in that basis. In Z it reads (|0⟩ + |1⟩)/√2; in X it is simply |+⟩",
-      "Step 4: Square the amplitudes in that basis. Z gives 50/50; X gives 100/0",
-      "Step 5: Hardware only reads out in Z, so a non-Z measurement means rotating the wanted basis onto Z first — for X that rotation is a Hadamard",
-      "Step 6: Sample one outcome according to those probabilities. You receive exactly one classical bit",
-      "Step 7: The qubit is left in the basis state you observed, and its amplitudes in every other basis are gone for good"
-    ],
-
-    "math": {
-      "state": "|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle",
-      "probability": "P(0) = |\\alpha|^2, \\quad P(1) = |\\beta|^2",
-      "born_rule": "P(k) = |\\langle k|\\psi\\rangle|^2",
-      "projector": "P_0 = |0\\rangle\\langle 0|, \\quad P_1 = |1\\rangle\\langle 1|",
-      "post_measurement_state": "|\\psi'\\rangle = \\frac{P_k|\\psi\\rangle}{\\sqrt{\\langle\\psi|P_k|\\psi\\rangle}}",
-      "x_basis_amplitudes": "\\langle +|\\psi\\rangle = \\frac{\\alpha + \\beta}{\\sqrt{2}}, \\quad \\langle -|\\psi\\rangle = \\frac{\\alpha - \\beta}{\\sqrt{2}}",
-      "explanation": "The Born rule says the probability of outcome k is the squared magnitude of the amplitude ⟨k|ψ⟩, where |k⟩ runs over the basis you chose. In the computational basis that reduces to the familiar |α|² and |β|². In the X-basis you first project onto |±⟩, which gives amplitudes (α ± β)/√2 — note that these depend on the *relative sign* of α and β, which is exactly the information a Z-measurement throws away. That is why |+⟩ and |−⟩ are indistinguishable in Z and perfectly distinguishable in X. The post-measurement formula is the collapse rule: apply the projector for the outcome you got, then renormalize. Because a projector is not invertible, this step — alone among everything a quantum computer does — cannot be undone."
-    },
-
-    "intuition": {
-      "question": "Measurement is like asking the qubit one specific question, such as 'are you 0 or 1 in the computational basis?' The answer is one classical bit.",
-      "lottery": "You can think of amplitudes as 'weights' in a lottery. Measurement picks one outcome based on those weights.",
-      "not_random_guess": "The result may look random, but it follows precise probability rules."
-    },
-
-    "sections": [
-      {
-        "title": "Measurement in Computational Basis",
-        "content": [
-          "Standard measurement is done in the |0⟩, |1⟩ basis",
-          "If |ψ⟩ = α|0⟩ + β|1⟩:",
-          "Probability of 0 = |α|²",
-          "Probability of 1 = |β|²"
-        ],
-        "examples": [
-          "|ψ⟩ = (1/√2)(|0⟩ + |1⟩)",
-          "P(0) = 1/2, P(1) = 1/2"
-        ]
-      },
-
-      {
-        "title": "State Collapse",
-        "content": [
-          "After measurement, the qubit collapses to the observed state",
-          "If result is 0 → state becomes |0⟩",
-          "If result is 1 → state becomes |1⟩",
-          "The original superposition is destroyed"
-        ],
-        "important_note": "Collapse is not a gate you can reverse. After measurement, the original superposition is no longer available."
-      },
-
-      {
-        "title": "Measurement is Probabilistic, Not Arbitrary",
-        "content": [
-          "Measurement outcomes appear random",
-          "But probabilities are strictly determined by amplitudes",
-          "Running the same circuit many times reveals the probability distribution"
-        ]
-      },
-
-      {
-        "title": "Measurement Operators (Intro)",
-        "content": [
-          "Measurement can be described using operators",
-          "Projector for |0⟩: P₀ = |0⟩⟨0|",
-          "Projector for |1⟩: P₁ = |1⟩⟨1|",
-          "Probability = ⟨ψ|P|ψ⟩"
-        ]
-      },
-
-      {
-        "title": "Measurement in Different Bases",
-        "content": [
-          "Measurement depends on the basis you choose",
-          "Default is computational basis (Z-basis)",
-          "We can change basis using gates",
-          "|+⟩ = (|0⟩ + |1⟩)/√2",
-          "|−⟩ = (|0⟩ − |1⟩)/√2"
-        ],
-        "examples": [
-          "Apply H before measurement → changes basis",
-          "H + Measure = measurement in X-basis"
-        ],
-        "intuition": "Changing basis is like rotating the coordinate system before measuring."
-      },
-
-      {
-        "title": "Bloch Sphere Interpretation",
-        "content": [
-          "Measurement corresponds to projecting the qubit onto an axis",
-          "Z-basis measurement → projection onto vertical axis",
-          "X-basis measurement → projection onto horizontal axis",
-          "The closer the state is to a pole, the higher the probability of that outcome"
-        ]
-      },
-
-      {
-        "title": "Irreversibility",
-        "content": [
-          "Measurement destroys quantum information",
-          "You cannot recover the original superposition",
-          "This is why quantum algorithms delay measurement until the end"
-        ]
-      },
-
-      {
-        "title": "Multiple Measurements",
-        "content": [
-          "Measuring the same qubit again in the same basis gives the same result",
-          "This is because the first measurement already collapsed the state onto a basis state",
-          "Repeating that identical measurement therefore adds no new information",
-          "Change the basis, though, and the repeat is random again",
-          "Measure |0⟩ in the Z-basis and you get 0; measure that same |0⟩ in the X-basis and it is a 50/50 coin flip"
-        ],
-        "important_note": "The phrase 'measurement is repeatable' only holds within a fixed basis. Measuring Z then X then Z again can easily return a different value than the first Z measurement — the intervening X measurement destroyed the Z information."
-      },
-
-      {
-        "title": "Important Subtle Point (Phase)",
-        "content": [
-          "Measurement depends only on |α|² and |β|²",
-          "Global phase does not affect measurement",
-          "Relative phase affects interference in circuits, not direct measurement"
-        ]
-      }
-    ]
-  },
-
-  "examples": [
-    {
-      "title": "Measure Superposition",
-      "description": "Apply Hadamard and measure the qubit.",
-      "circuit": [
-        { "gate": "H", "target": 0 },
-        { "gate": "MEASURE", "target": 0 }
-      ],
-      "result": "0 or 1 with equal probability"
-    },
-    {
-      "title": "Repeated Measurement",
-      "description": "Measure a qubit twice.",
-      "circuit": [
-        { "gate": "H", "target": 0 },
-        { "gate": "MEASURE", "target": 0 },
-        { "gate": "MEASURE", "target": 0 }
-      ],
-      "result": "Second measurement gives same result as first"
-    },
-    {
-      "title": "Measurement in the X-Basis",
-      "description": "Prepare |+⟩ with the first H, then use a second H to rotate the X-basis onto the Z-basis before measuring.",
-      "circuit": [
-        { "gate": "H", "target": 0 },
-        { "gate": "H", "target": 0 },
-        { "gate": "MEASURE", "target": 0 }
-      ],
-      "result": "Always 0, with no randomness at all",
-      "note": "Hardware can only measure in the Z-basis, so measuring in another basis means rotating that basis onto Z first. The state |+⟩ is random in the Z-basis but completely definite in the X-basis — the second H is what exposes that. Contrast this with the first example above, which uses the same H but measures a genuine superposition."
-    },
-    {
-      "title": "Biased Measurement",
-      "description": "Qubit with unequal amplitudes.",
-      "state": "|ψ⟩ = √0.8|0⟩ + √0.2|1⟩",
-      "result": "More likely to measure 0 than 1"
-    }
-  ],
-
-  "common_mistakes": [
-    {
-      "mistake": "Measurement reveals the qubit's full quantum state.",
-      "correction": "It returns a single classical bit. Recovering the amplitudes takes many repeated preparations and measurements, and even then you learn the magnitudes but not the phases."
-    },
-    {
-      "mistake": "Measurement outcomes are random, so there are no rules.",
-      "correction": "Individual outcomes are unpredictable, but the probabilities are fixed exactly by the Born rule. Run enough shots and the distribution is entirely predictable."
-    },
-    {
-      "mistake": "The basis does not matter — measurement is just measurement.",
-      "correction": "Every measurement is made with respect to a basis. The state |+⟩ is perfectly random in the Z-basis and perfectly definite in the X-basis; the qubit did not change, only the question you asked."
-    },
-    {
-      "mistake": "Phase changes the outcome of a measurement.",
-      "correction": "Probabilities depend only on |α|² and |β|², so phase is invisible to an immediate measurement. It steers interference in earlier gates, which then changes what you measure."
-    },
-    {
-      "mistake": "A measurement can be undone if you are careful.",
-      "correction": "Collapse is irreversible. Unlike gates, measurement is not unitary — this is exactly why quantum algorithms delay measurement until the very end."
-    },
-    {
-      "mistake": "Measuring the same qubit twice always gives the same answer.",
-      "correction": "Only if both measurements use the same basis. Measure in Z, then X, then Z again, and the final result can differ from the first."
-    }
-  ],
-
   "simulation": {
     "initial_state": "|0⟩",
     "operations": [
-      { "gate": "H", "target": 0 },
-      { "gate": "MEASURE", "target": 0 }
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "MEASURE",
+        "target": 0
+      }
     ],
     "expected_result": "0 or 1 with 50% probability each",
     "try_this": [
@@ -247,7 +21,6 @@
       "Apply H twice and observe deterministic outcome"
     ]
   },
-
   "guided_experiments": [
     {
       "id": "meas_exp_1",
@@ -257,7 +30,7 @@
         "Prepare |+⟩ and leave the basis on Z. Run 1000 shots and confirm roughly 50/50.",
         "Switch the basis to X without touching the preparation.",
         "Run 1000 shots again and confirm every single one returns |+⟩.",
-        "Note that nothing was done to the qubit — only the question changed."
+        "Note that nothing was done to the qubit, only the question changed."
       ]
     },
     {
@@ -273,7 +46,7 @@
     },
     {
       "id": "meas_exp_3",
-      "title": "Repeatable — But Only Just",
+      "title": "Repeatable, But Only Just",
       "goal": "Pin down exactly how far 'measurement is repeatable' goes.",
       "steps": [
         "Prepare |+⟩ and measure once in the Z-basis.",
@@ -298,14 +71,13 @@
       "title": "Ask the Wrong Question",
       "goal": "Measure a definite state in the basis that cannot see it.",
       "steps": [
-        "Prepare |0⟩ — as definite as a qubit gets — and measure in Z. Every shot is 0.",
+        "Prepare |0⟩, as definite as a qubit gets, and measure in Z. Every shot is 0.",
         "Switch to the X-basis and run 1000 shots.",
         "Confirm the perfectly definite |0⟩ now behaves as a fair coin.",
         "Conclude that certainty belongs to a state and a basis together, never to a state alone."
       ]
     }
   ],
-
   "quiz": [
     {
       "question": "What does measurement do to a quantum state?",
@@ -338,24 +110,30 @@
         "The qubit resets to its original state"
       ],
       "answer": "0 again, with certainty",
-      "explanation": "The first measurement collapsed the state to |0⟩, so repeating the identical measurement adds nothing new. This only holds within one basis — measuring in the X-basis in between would randomize the Z result again."
+      "explanation": "The first measurement collapsed the state to |0⟩, so repeating the identical measurement adds nothing new. This only holds within one basis. Measuring in the X-basis in between would randomize the Z result again."
     },
     {
       "question": "A qubit is in the state 0.6|0⟩ − 0.8|1⟩. What is the probability of measuring 1?",
-      "options": ["0.64", "−0.8", "0.36", "0.8"],
+      "options": [
+        "0.64",
+        "−0.8",
+        "0.36",
+        "0.8"
+      ],
       "answer": "0.64",
-      "explanation": "P(1) = |−0.8|² = 0.64. Squaring removes the minus sign, so this state has exactly the same measurement statistics as 0.6|0⟩ + 0.8|1⟩ — the phase is real but invisible to a direct measurement."
+      "explanation": "P(1) = |−0.8|² = 0.64. Squaring removes the minus sign, so this state has exactly the same measurement statistics as 0.6|0⟩ + 0.8|1⟩. The phase is real but invisible to a direct measurement."
     },
     {
       "question": "The state |+⟩ = (|0⟩ + |1⟩)/√2 is measured in the X-basis. What is the outcome?",
       "options": [
         "Completely random, 50/50",
-        "Deterministic — |+⟩ every time",
+        "Deterministic: |+⟩ every time",
         "Always |0⟩",
         "Measurement in the X-basis is not possible"
       ],
-      "answer": "Deterministic — |+⟩ every time",
+      "answer": "Deterministic: |+⟩ every time",
       "explanation": "|+⟩ is a basis state of the X-basis, so measuring it there is certain. The same state measured in the Z-basis is a 50/50 coin flip. Randomness is a property of the state and the basis together, never of the state alone."
     }
-  ]
+  ],
+  "chapter": "Rendered by src/components/chapters/Measurement.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."
 }

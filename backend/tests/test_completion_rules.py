@@ -12,7 +12,7 @@ over the roster and never answer a question — so "the route refuses a
 quiz-track lesson" is the security property, not a nicety.
 """
 
-from conftest import resolve
+from conftest import patch_db, resolve
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -88,7 +88,7 @@ def _authenticated():
 
 def _run(coro_fn):
     tables = RecordingTables()
-    with _authenticated(), patch("app.routes.progress.supabase.table", side_effect=tables):
+    with _authenticated(), patch_db("progress", tables=tables):
         result = resolve(coro_fn())
     return result, tables
 
@@ -230,7 +230,7 @@ def test_exploring_an_unknown_lesson_is_a_404_not_a_silent_write():
 
 def test_no_completion_is_written_when_the_route_refuses():
     tables = RecordingTables()
-    with _authenticated(), patch("app.routes.progress.supabase.table", side_effect=tables):
+    with _authenticated(), patch_db("progress", tables=tables):
         with pytest.raises(HTTPException):
             resolve(mark_explored(
                 DummyRequest(AUTHED), ExploredRequest(lesson_id=BEGINNER)))

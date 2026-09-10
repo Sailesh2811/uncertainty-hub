@@ -8,7 +8,7 @@ schema to anyone who can provoke one. These tests pin both halves: the caller
 gets a safe 502, and the detail stays in the log.
 """
 
-from conftest import resolve
+from conftest import patch_db, resolve
 import logging
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -133,8 +133,7 @@ def test_a_failing_write_does_not_surface_as_success_to_the_client():
     response entirely and always returned {"status": "ok"}, so a lesson that
     failed to save looked saved until the page was reloaded.
     """
-    failing = patch("app.routes.progress.supabase.table",
-                    return_value=FailingQuery(APIError(LEAKY_ERROR)))
+    failing = patch_db("progress", table=FailingQuery(APIError(LEAKY_ERROR)))
     with _authenticated(), failing:
         with pytest.raises(HTTPException) as exc:
             resolve(mark_explored(DummyRequest(AUTHED),
@@ -145,8 +144,7 @@ def test_a_failing_write_does_not_surface_as_success_to_the_client():
 
 def test_a_failing_read_does_not_surface_as_an_empty_list():
     """An empty list means "no lessons completed" — a very different claim."""
-    failing = patch("app.routes.progress.supabase.table",
-                    return_value=FailingQuery(httpx.ConnectError("down")))
+    failing = patch_db("progress", table=FailingQuery(httpx.ConnectError("down")))
     with _authenticated(), failing:
         with pytest.raises(HTTPException) as exc:
             resolve(get_progress(DummyRequest(AUTHED)))
@@ -156,10 +154,9 @@ def test_a_failing_read_does_not_surface_as_an_empty_list():
 
 def test_save_without_a_returned_row_is_an_error_not_a_null_id():
     """It used to answer {"status": "ok", "id": None}."""
-    empty = patch("app.routes.saved_code.supabase.table",
-                  return_value=SimpleNamespace(
-                      insert=lambda _p: SimpleNamespace(
-                          execute=lambda: SimpleNamespace(data=[]))))
+    empty = patch_db("saved_code", table=SimpleNamespace(
+        insert=lambda _p: SimpleNamespace(
+            execute=lambda: SimpleNamespace(data=[]))))
     with _authenticated(), empty:
         with pytest.raises(HTTPException) as exc:
             resolve(save_code(DummyRequest(AUTHED),

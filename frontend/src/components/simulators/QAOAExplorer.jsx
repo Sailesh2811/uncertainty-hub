@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { Loader2 } from 'lucide-react'
 import { useDeferredValue, useEffect, useState } from 'react'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 const BITSTRINGS = ['00', '01', '10', '11']
 
@@ -49,7 +50,7 @@ function SplitMeter({ leftLabel, rightLabel, leftValue, rightValue }) {
   )
 }
 
-export default function QAOAExplorer() {
+export default function QAOAExplorer({ lesson } = {}) {
   const [gamma, setGamma] = useState(0.8)
   const [beta, setBeta] = useState(0.35)
   const [probabilities, setProbabilities] = useState({})
@@ -96,6 +97,11 @@ export default function QAOAExplorer() {
 
   return (
     <div className="space-y-5">
+      <GuidedExperiments
+        experiments={lesson?.guided_experiments}
+        footnote="The angles here are the same gamma and beta the chapter's phase, mixer and landscape figures tune, on the same one-edge graph."
+      />
+
       <div className="soft-panel p-4 md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div style={{ maxWidth: 720 }}>

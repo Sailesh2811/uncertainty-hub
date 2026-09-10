@@ -1,0 +1,79 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, it, expect } from 'vitest'
+import { chapterPagesFor, chapterPageIndex, chapterPagePath, partIdsOnPage } from './chapterPages.js'
+
+/**
+ * The failure this file exists to catch: a part id in the page data that no
+ * longer matches the `<Part id>` in the chapter. Nothing throws when that
+ * happens — the part is simply on no page at all, and disappears from the
+ * lesson silently. The chapter source is read as text rather than rendered so
+ * the check stays a cheap node-environment test.
+ */
+function partIdsInChapterSource(file) {
+  const source = readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8')
+  return [...source.matchAll(/<Part\s+id="([a-z0-9-]+)"/g)].map((m) => m[1])
+}
+
+/* Every chapter-backed lesson, and the file its parts are written in. A new
+   chapter is added here at the same time as it is added to chapterPages.js,
+   which is the point: the checks below are the ones that catch the two ways a
+   chapter silently loses a part. */
+const CHAPTERS = [
+  { id: 'qubits_states', source: './QubitsStates.jsx' },
+  { id: 'single_gates', source: './SingleGates.jsx' },
+  { id: 'superposition', source: './Superposition.jsx' },
+  { id: 'measurement', source: './Measurement.jsx' },
+  { id: 'entanglement', source: './Entanglement.jsx' },
+  { id: 'multi_qubit_system', source: './MultiQubitSystem.jsx' },
+  { id: 'superdense_coding', source: './SuperdenseCodingChapter.jsx' },
+  { id: 'quantum_teleportation', source: './TeleportationChapter.jsx' },
+  { id: 'deutsch_jozsa', source: './DeutschJozsaChapter.jsx' },
+  { id: 'qft', source: './QftChapter.jsx' },
+  { id: 'phase_estimation', source: './PhaseEstimationChapter.jsx' },
+  { id: 'grovers_algorithm', source: './GroversChapter.jsx' },
+  { id: 'vqe', source: './VqeChapter.jsx' },
+  { id: 'hamiltonian_simulation', source: './HamiltonianSimulationChapter.jsx' },
+  { id: 'surface_code', source: './SurfaceCodeChapter.jsx' },
+]
+
+describe('chapter pagination', () => {
+  const pages = chapterPagesFor('qubits_states')
+
+  it('is defined for the chapter-backed lessons only', () => {
+    for (const chapter of CHAPTERS) expect(chapterPagesFor(chapter.id)).toBeTruthy()
+    // A lesson with no chapter, which must stay on the generated renderer.
+    expect(chapterPagesFor('noise_model')).toBeNull()
+  })
+
+  it.each(CHAPTERS)('covers every part of $id exactly once, in source order', (chapter) => {
+    const inSource = partIdsInChapterSource(chapter.source)
+    const inPages = chapterPagesFor(chapter.id).flatMap((page) => page.parts.map((part) => part.id))
+    expect(inPages).toEqual(inSource)
+  })
+
+  it.each(CHAPTERS)('gives every page of $id a unique slug', (chapter) => {
+    const slugs = chapterPagesFor(chapter.id).map((page) => page.slug)
+    expect(new Set(slugs).size).toBe(slugs.length)
+  })
+
+  it('resolves an unknown or missing slug to the first page', () => {
+    expect(chapterPageIndex('qubits_states', undefined)).toBe(0)
+    expect(chapterPageIndex('qubits_states', 'not-a-page')).toBe(0)
+    expect(chapterPageIndex('qubits_states', pages[2].slug)).toBe(2)
+    // A lesson with no chapter has no pages, and must not throw on a stray
+    // segment either.
+    expect(chapterPageIndex('deutsch_jozsa', 'whatever')).toBe(0)
+  })
+
+  it('builds a path that the lesson route can match', () => {
+    expect(chapterPagePath('qubits_states', pages[1])).toBe(`/lesson/qubits_states/${pages[1].slug}`)
+  })
+
+  it('reports the parts of a page as a set', () => {
+    const ids = partIdsOnPage(pages[0])
+    expect(ids.has(pages[0].parts[0].id)).toBe(true)
+    expect(ids.has(pages[1].parts[0].id)).toBe(false)
+    expect(partIdsOnPage(null).size).toBe(0)
+  })
+})

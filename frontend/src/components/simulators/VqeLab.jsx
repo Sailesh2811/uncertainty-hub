@@ -94,7 +94,7 @@ export default function VqeLab({ lesson }) {
 
       <GuidedExperiments
         experiments={lesson?.guided_experiments}
-        footnote="The energy is assembled from two separate measurements — watch both as θ moves."
+        footnote="The energy is assembled from two separate measurements. Watch both as θ moves."
       />
 
       <div className="soft-panel p-4 md:p-5">

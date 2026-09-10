@@ -1,222 +1,162 @@
 {
-    "id": "shors_algorithm",
-    "title": "Shor's Algorithm",
-    "level": "advance",
-    "image": "/shors-hero.svg",
-    "theory": {
-        "introduction": "Shor's Algorithm is a quantum algorithm used to efficiently factor large integers. It demonstrates exponential speedup compared to the best known classical factoring algorithms and has major implications for cryptography, especially RSA encryption.",
-        "key_points": [
-            "Efficient integer factorization using quantum computation",
-            "Uses Quantum Phase Estimation as a core subroutine",
-            "Transforms factoring problem into period finding problem",
-            "Exponential speedup over classical algorithms",
-            "Breaks RSA cryptography if large-scale quantum computers exist"
-        ],
-        "intuition": {
-            "description": "Factoring large numbers is difficult classically. Shor's algorithm converts factoring into a periodicity detection problem, which quantum computers can solve efficiently using interference.",
-            "core_idea": "Find the period of modular exponentiation function using quantum phase estimation."
-        },
-        "mathematical_representation": {
-            "modular_function": "f(x) = a^x mod N",
-            "period_condition": "f(x+r) = f(x)",
-            "factor_relation": "gcd(a^{r/2} ± 1, N)",
-            "requirement": "r must be even and a^(r/2) ≠ -1 mod N",
-            "controlled_unitary": "CU|c⟩|ψ⟩ = |c⟩ U^c |ψ⟩",
-            "inverse_qft": "QFT^†|j⟩ = (1/√N) Σ_{k=0}^{N-1} e^{-2πijk/N}|k⟩"
-        },
-        "sections": [
-            {
-                "title": "Problem Definition",
-                "content": [
-                    "Given a composite number N, find its prime factors",
-                    "Classical factoring becomes inefficient for very large numbers",
-                    "Shor's algorithm provides polynomial-time solution"
-                ]
-            },
-            {
-                "title": "Reduction to Period Finding",
-                "content": [
-                    "Choose a random integer a such that gcd(a,N)=1",
-                    "Define function f(x)=a^x mod N",
-                    "Find the period r such that f(x+r)=f(x)",
-                    "Period r reveals factors of N"
-                ]
-            },
-            {
-                "title": "Quantum Advantage",
-                "content": [
-                    "Quantum parallelism evaluates many inputs simultaneously",
-                    "Quantum interference amplifies correct period values",
-                    "QFT extracts periodic structure efficiently"
-                ]
-            },
-            {
-                "title": "Classical Post Processing",
-                "content": [
-                    "Once period r is found, compute gcd(a^(r/2) ± 1, N)",
-                    "High probability of obtaining non-trivial factors",
-                    "May require multiple attempts"
-                ]
-            }
-        ]
-    },
-    "algorithm_structure": {
-        "registers": {
-            "input_register": "Superposition of values from 0 to Q-1",
-            "output_register": "Stores modular exponentiation results"
-        },
-        "steps": [
-            {
-                "step": 1,
-                "description": "Choose integer N to factor"
-            },
-            {
-                "step": 2,
-                "description": "Pick random integer a such that gcd(a,N)=1"
-            },
-            {
-                "step": 3,
-                "description": "Create superposition of input values"
-            },
-            {
-                "step": 4,
-                "description": "Compute f(x)=a^x mod N using modular exponentiation circuit"
-            },
-            {
-                "step": 5,
-                "description": "Apply Quantum Fourier Transform"
-            },
-            {
-                "step": 6,
-                "description": "Measure to obtain period r"
-            },
-            {
-                "step": 7,
-                "description": "Compute gcd(a^(r/2) ± 1, N) to find factors"
-            }
-        ]
-    },
-    "circuit_examples": [
-        {
-            "name": "Period Finding Circuit",
-            "description": "Core quantum circuit for estimating period",
-            "circuit_pattern": [
-                "Apply H gates to input register",
-                "Apply modular exponentiation unitary",
-                "Apply inverse QFT",
-                "Measure input register"
-            ]
-        }
+  "id": "shors_algorithm",
+  "title": "Shor's Algorithm",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/ShorsChapter.jsx rather than from this file. The theory, the algorithm structure, the circuit examples and the complexity notes that used to live here are written as a hand built chapter with its own figures, and every distribution in those figures is the marginal of a real two register statevector run by lib/quantum/shor.js. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
+  "simulation": {
+    "type": "shor_lab",
+    "N": 21,
+    "a": 2,
+    "counting": 9,
+    "initial_state": "|0...0> on the counting register, |1> on the work register",
+    "operations": [
+      { "gate": "H", "target": "counting register, all qubits" },
+      { "gate": "CONTROLLED-MULTIPLY", "control": "counting qubit j", "target": "work register", "label": "multiply by a^(2^j) mod N" },
+      { "gate": "QFT-INVERSE", "target": "counting register" },
+      { "gate": "MEASURE", "target": "counting register" }
     ],
-    "applications": [
-        "Breaking RSA cryptography",
-        "Cryptanalysis",
-        "Number theory research",
-        "Demonstrating quantum computational advantage"
-    ],
-    "complexity": {
-        "classical": "Sub-exponential time",
-        "quantum": "Polynomial time O((log N)^3)"
-    },
-    "summary": "Shor's algorithm efficiently factors integers by converting factoring into a period finding problem solved using Quantum Fourier Transform.",
-    "difficulty": "hard",
-    "estimated_time": "45-60 minutes",
-    "prerequisites": [
-        "Quantum Fourier Transform",
-        "Phase Estimation",
-        "Modular Arithmetic",
-        "Multi-Qubit Systems"
-    ],
-    "simulation": {
-        "initial_state": "|000⟩",
-        "operations": [
-            {
-                "gate": "H",
-                "target": 0
-            },
-            {
-                "gate": "H",
-                "target": 1
-            },
-            {
-                "gate": "CONTROLLED-U",
-                "control": 0,
-                "target": 2
-            },
-            {
-                "gate": "CONTROLLED-U^2",
-                "control": 1,
-                "target": 2
-            },
-            {
-                "gate": "QFT†",
-                "target": 0,
-                "targets": [
-                    0,
-                    1
-                ]
-            },
-            {
-                "gate": "MEASURE",
-                "target": 0
-            },
-            {
-                "gate": "MEASURE",
-                "target": 1
-            }
-        ],
-        "expected_result": "Measurement reveals information about the period r",
-        "try_this": [
-            "Change value of N",
-            "Try different values of a",
-            "Observe how period affects measurement",
-            "Increase number of counting qubits for better precision"
-        ]
-    },
-    "quiz": [
-        {
-            "question": "What computational problem does Shor's algorithm solve?",
-            "options": [
-                "Sorting numbers",
-                "Integer factorization",
-                "Searching unsorted database",
-                "Matrix multiplication"
-            ],
-            "answer": "Integer factorization",
-            "explanation": "Shor's algorithm factors large integers in polynomial time — exponentially faster than the best known classical methods."
-        },
-        {
-            "question": "Which quantum subroutine is essential for Shor's algorithm?",
-            "options": [
-                "Grover search",
-                "Quantum teleportation",
-                "Quantum Fourier Transform",
-                "Amplitude amplification"
-            ],
-            "answer": "Quantum Fourier Transform",
-            "explanation": "The QFT extracts the period of the modular-exponentiation function, which is the quantum heart of the algorithm."
-        },
-        {
-            "question": "What mathematical concept allows factoring using period finding?",
-            "options": [
-                "Derivative",
-                "Periodicity of modular exponentiation",
-                "Matrix inversion",
-                "Probability amplitude"
-            ],
-            "answer": "Periodicity of modular exponentiation",
-            "explanation": "Factoring reduces to finding the period r of a^x mod N; once r is known, the factors of N follow from classical number theory."
-        },
-        {
-            "question": "Why is Shor's algorithm important?",
-            "options": [
-                "It speeds up sorting",
-                "It breaks widely used cryptographic systems",
-                "It improves classical computers",
-                "It reduces qubit noise"
-            ],
-            "answer": "It breaks widely used cryptographic systems",
-            "explanation": "RSA and similar schemes rely on factoring being hard; a large fault-tolerant quantum computer running Shor's would break them, driving today's push for post-quantum cryptography."
-        }
+    "expected_result": "An integer k near a multiple of 2^n / r, from which continued fractions recover the period r",
+    "try_this": [
+      "The chart is the real measurement distribution, so the peaks are where the simulation put them.",
+      "The period r is what the peaks are spaced by. The factors come from r by classical arithmetic.",
+      "Some bases have an odd order and can never factor N. More shots do not help those.",
+      "The outcome 0 is a legal result with real probability and no information in it."
     ]
+  },
+  "guided_experiments": [
+    {
+      "id": "shor_exp_1",
+      "title": "Find the Peaks",
+      "goal": "See the period written into the measurement distribution.",
+      "steps": [
+        "Set N to 15 and a to 7, then look at the chart before the transform. It is flat.",
+        "Switch to after the transform. The probability has collected onto four outcomes.",
+        "Read the spacing between peaks. It is 2^n divided by the period.",
+        "Change the base and watch the number of peaks change with the order."
+      ]
+    },
+    {
+      "id": "shor_exp_2",
+      "title": "One Shot Is Not Enough",
+      "goal": "Watch the algorithm fail in the way it normally fails.",
+      "steps": [
+        "Set N to 21 and a to 2, then take single shots until one returns no period.",
+        "Note the outcome that failed. Outcome 0 is the clearest case.",
+        "Read the success rate. It is about one shot in three, and that is normal.",
+        "Take twenty shots and confirm that at least one succeeds."
+      ]
+    },
+    {
+      "id": "shor_exp_3",
+      "title": "A Base That Cannot Work",
+      "goal": "Separate a quantum failure from a classical one.",
+      "steps": [
+        "Set N to 21 and a to 5. Run shots until the period comes back correctly.",
+        "The period is 6, and 5 cubed mod 21 is 20, which is minus one.",
+        "Both gcds are trivial, so no number of extra shots will factor 21 with this base.",
+        "Switch to a = 2 and try again. The fix is a new base, not a new shot."
+      ]
+    },
+    {
+      "id": "shor_exp_4",
+      "title": "Why the Register Is Long",
+      "goal": "See what the counting register length actually buys.",
+      "steps": [
+        "Set N to 21, a to 2, and reduce the counting register to 5 qubits.",
+        "The peaks are still there and they are wider relative to the register.",
+        "Watch the success rate fall as the continued fraction step starts returning the wrong denominator.",
+        "Raise the register back to 9 qubits and confirm the rate recovers."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which step of Shor's algorithm actually requires a quantum computer?",
+      "options": [
+        "Multiplying the two prime factors together",
+        "Finding the period of a^x mod N",
+        "Computing the greatest common divisor",
+        "Checking whether the candidate factors are correct"
+      ],
+      "answer": "Finding the period of a^x mod N",
+      "explanation": "Everything else is classical arithmetic that predates quantum computing. The reduction from factoring to order finding, the continued fraction step and the final gcd all run on an ordinary computer. The quantum computer contributes one subroutine: it measures the period."
+    },
+    {
+      "question": "After the modular exponentiation, the register holds every exponent x paired with a^x mod N. Why is measuring the counting register at that point useless?",
+      "options": [
+        "The measurement would destroy the work register",
+        "Every outcome is equally likely, so it returns one random exponent",
+        "The counting register holds no information until it is measured twice",
+        "The result would be an average of all the exponents"
+      ],
+      "answer": "Every outcome is equally likely, so it returns one random exponent",
+      "explanation": "The distribution at that point is exactly uniform. Holding every input at once is not a speedup, because reading it gives one random input, which a classical computer can produce for free. The speedup comes from the transform, which makes wrong answers cancel."
+    },
+    {
+      "question": "What does the inverse quantum Fourier transform do to the state of the counting register?",
+      "options": [
+        "It measures the period directly",
+        "It turns a comb of spacing r into peaks of spacing 2^n divided by r",
+        "It removes the entanglement with the work register",
+        "It amplifies the amplitude of the correct exponent"
+      ],
+      "answer": "It turns a comb of spacing r into peaks of spacing 2^n divided by r",
+      "explanation": "The period is in the state as a spacing between teeth, where no measurement can see it. The transform converts that spacing into positions in the probability distribution. It also destroys the dependence on where the comb started, because shifting the input only changes phases and a phase is not a probability."
+    },
+    {
+      "question": "The work register measurement returns a random remainder, so the comb starts at an unknown offset. Why does that not break the algorithm?",
+      "options": [
+        "The offset is always zero in practice",
+        "Shifting the comb changes only phases, and the peak positions depend on the spacing",
+        "The offset is recovered from the work register measurement",
+        "Repeating the run averages the offset away"
+      ],
+      "answer": "Shifting the comb changes only phases, and the peak positions depend on the spacing",
+      "explanation": "Probability is the squared magnitude of an amplitude, so a phase is invisible to it. Every run therefore produces peaks in the same places whatever remainder came back. Recovering the offset would mean solving a discrete logarithm, which is at least as hard as the problem being solved."
+    },
+    {
+      "question": "The counting register reports the integer k. What is known about it?",
+      "options": [
+        "k is the period r",
+        "k divided by 2^n is close to s divided by r, for some unknown s",
+        "k is a multiple of the period",
+        "k is the number of times the function repeats"
+      ],
+      "answer": "k divided by 2^n is close to s divided by r, for some unknown s",
+      "explanation": "One equation with two unknowns, and an approximation rather than an equality. It becomes solvable because r is smaller than N, so continued fractions can find the only fraction with a small enough denominator near the measured value. The candidate is then checked exactly by computing a to that power mod N."
+    },
+    {
+      "question": "Why is the counting register made about twice as long as the number being factored?",
+      "options": [
+        "So the peaks become taller and easier to measure",
+        "So that only one fraction with denominator below N can be close to the measured value",
+        "So the work register has room for the remainder",
+        "So the modular exponentiation can be computed in one pass"
+      ],
+      "answer": "So that only one fraction with denominator below N can be close to the measured value",
+      "explanation": "This is a fact about fractions, not about quantum mechanics. Once 2^n is above N squared, no two fractions with denominators below N lie within half a register step of each other, so the continued fraction expansion cannot return the wrong one. The peaks do not get taller with more qubits, they get narrower relative to the register."
+    },
+    {
+      "question": "A run recovers the period correctly and the algorithm still fails to factor N. What happened?",
+      "options": [
+        "The quantum computer made an error that error correction missed",
+        "The period was odd, or a^(r/2) was minus one, so the base itself cannot work",
+        "The continued fraction step returned a multiple of the period",
+        "The measurement collapsed the work register too early"
+      ],
+      "answer": "The period was odd, or a^(r/2) was minus one, so the base itself cannot work",
+      "explanation": "These are classical failures of the reduction and no number of extra quantum runs will fix them. The remedy is a different base. That is a different failure from an outcome that carries no usable fraction, which is the quantum part failing and costs one more shot."
+    },
+    {
+      "question": "Which part of the circuit dominates the cost of running Shor's algorithm on a real key?",
+      "options": [
+        "The inverse quantum Fourier transform",
+        "The Hadamards that build the superposition",
+        "The reversible modular exponentiation",
+        "The final measurement"
+      ],
+      "answer": "The reversible modular exponentiation",
+      "explanation": "The transform is about n squared gates and the arithmetic is about n cubed with a large constant, so in any serious resource estimate the multiplier is over ninety nine percent of the circuit. The famous step is the cheap one. That arithmetic is why estimates for 2048 bit RSA reach billions of Toffoli gates and millions of physical qubits."
+    }
+  ]
 }

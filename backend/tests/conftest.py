@@ -16,6 +16,8 @@ blocking route, which is the regression this file would otherwise hide.
 
 import asyncio
 import inspect
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 def resolve(result):
@@ -23,3 +25,26 @@ def resolve(result):
     if inspect.iscoroutine(result):
         return asyncio.run(result)
     return result
+
+
+def patch_db(module, *, table=None, tables=None):
+    """Patch a route module's `user_db` so its queries hit a fake client.
+
+    Routes call `user_db(user).table(name)` — the client is built per request
+    from the caller's access token (see app/db.py), so there is no module-level
+    client to patch any more. This stands in for the factory and hands back
+    something with a `.table`.
+
+    Pass `table` for one query object whatever the table name, or `tables` for a
+    callable/side-effect that picks a query per name.
+    """
+    if (table is None) == (tables is None):
+        raise TypeError("pass exactly one of table= or tables=")
+
+    if tables is not None:
+        fake_table = tables if callable(tables) else (lambda name: tables[name])
+    else:
+        fake_table = lambda _name: table  # noqa: E731
+
+    return patch(f"app.routes.{module}.user_db",
+                 return_value=SimpleNamespace(table=fake_table))

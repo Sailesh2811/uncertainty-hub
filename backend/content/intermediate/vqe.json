@@ -2,221 +2,41 @@
   "id": "vqe",
   "title": "Variational Quantum Eigensolver (VQE)",
   "level": "intermediate",
-  "image": "/vqe-hero.svg",
-
-  "theory": {
-    "introduction": "Variational Quantum Eigensolver (VQE) is a hybrid quantum-classical algorithm used to find the minimum eigenvalue of a Hamiltonian. It is widely used in quantum chemistry, optimization, and material science. VQE combines parameterized quantum circuits with classical optimization to solve problems efficiently on near-term quantum hardware.",
-
-    "key_points": [
-      "VQE is a hybrid quantum-classical algorithm",
-      "Uses parameterized quantum circuits",
-      "Classical optimizer updates circuit parameters",
-      "Minimizes expectation value of Hamiltonian",
-      "Works well on noisy intermediate-scale quantum (NISQ) devices"
-    ],
-
-    "core_problem": {
-      "description": "Find the ground state energy (minimum eigenvalue) of a Hamiltonian H.",
-      "importance": "Ground state energy is important in chemistry, physics, and optimization problems."
-    },
-
-    "mathematical_representation": {
-
-      "expectation_value": "E(θ) = ⟨ψ(θ)|H|ψ(θ)⟩",
-
-      "objective": "Find parameters θ that minimize expectation value",
-
-      "variational_principle": "E(θ) ≥ E_ground",
-
-      "hamiltonian": "H represents physical system energy"
-    }
-  },
-
-  "algorithm_structure": {
-
-    "components": {
-
-      "parameterized_circuit": {
-        "description": "Quantum circuit with adjustable parameters (rotation angles).",
-        "example_gates": ["Rx(θ)", "Ry(θ)", "Rz(θ)", "CNOT"]
-      },
-
-      "measurement": {
-        "description": "Expectation value of Hamiltonian is estimated using repeated measurements."
-      },
-
-      "classical_optimizer": {
-        "description": "Classical algorithm updates parameters to minimize energy.",
-        "examples": ["Gradient Descent", "COBYLA", "Adam"]
-      }
-    },
-
-    "workflow": [
-
-      {
-        "step": 1,
-        "description": "Initialize parameter values θ randomly"
-      },
-
-      {
-        "step": 2,
-        "description": "Prepare quantum state using parameterized circuit"
-      },
-
-      {
-        "step": 3,
-        "description": "Measure expectation value of Hamiltonian"
-      },
-
-      {
-        "step": 4,
-        "description": "Send measurement result to classical optimizer"
-      },
-
-      {
-        "step": 5,
-        "description": "Optimizer updates parameters"
-      },
-
-      {
-        "step": 6,
-        "description": "Repeat until convergence"
-      }
-    ]
-  },
-
-  "circuit_examples": [
-
-    {
-      "name": "Basic Parameterized Circuit",
-
-      "description": "Simple 2-qubit variational ansatz",
-
-      "circuit": [
-
-        { "gate": "Ry", "target": 0, "parameter": "θ1" },
-
-        { "gate": "Ry", "target": 1, "parameter": "θ2" },
-
-        { "gate": "CNOT", "control": 0, "target": 1 },
-
-        { "gate": "Rz", "target": 1, "parameter": "θ3" }
-      ]
-    },
-
-    {
-      "name": "Optimization Loop",
-
-      "description": "Hybrid loop between quantum circuit and classical optimizer",
-
-      "workflow_pattern": [
-
-        "Initialize parameters θ",
-
-        "Run quantum circuit",
-
-        "Measure expectation value",
-
-        "Update θ using classical optimizer",
-
-        "Repeat until minimum energy found"
-      ]
-    }
-  ],
-
-  "visualization": {
-
-    "energy_landscape": {
-      "description": "Optimization searches for minimum value in energy landscape defined by parameters."
-    },
-
-    "hybrid_loop": {
-      "description": "Quantum processor evaluates circuit while classical computer updates parameters."
-    }
-  },
-
-  "applications": [
-
-    "Quantum chemistry simulations",
-
-    "Molecular energy estimation",
-
-    "Material science",
-
-    "Optimization problems",
-
-    "Drug discovery",
-
-    "Combinatorial optimization"
-  ],
-
-  "advantages": [
-
-    "Works on current noisy quantum hardware",
-
-    "Requires fewer qubits than many other algorithms",
-
-    "Flexible circuit design",
-
-    "Combines strengths of classical and quantum computing"
-  ],
-
-  "limitations": [
-
-    "Optimization may get stuck in local minima",
-
-    "Requires many circuit evaluations",
-
-    "Performance depends on ansatz design",
-
-    "Measurement noise affects accuracy"
-  ],
-
-  "related_algorithms": [
-
-    "QAOA (Quantum Approximate Optimization Algorithm)",
-
-    "Variational Quantum Algorithms (VQA)"
-  ],
-
-  "summary": "VQE uses hybrid quantum-classical optimization to estimate ground state energies of physical systems. It is one of the most practical algorithms for near-term quantum computers.",
-
-  "difficulty": "medium",
-
-  "estimated_time": "35-45 minutes",
-
-  "prerequisites": [
-    "Multi-Qubit Systems",
-    "Quantum Gates",
-    "Measurement",
-    "Linear Algebra Basics"
-  ],
-
+  "chapter": "Rendered by src/components/chapters/VqeChapter.jsx rather than from this file. The theory, the algorithm structure and the circuit examples that used to live here are written as a hand built chapter with its own figures, whose energy figures run the same lib/quantum/vqe.js module as the lab below. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
   "simulation": {
     "initial_state": "|0⟩",
     "operations": [
-      { "gate": "RY", "target": 0, "angle": 0.6 },
-      { "gate": "MEASURE", "target": 0 }
+      {
+        "gate": "RY",
+        "target": 0,
+        "angle": 0.6
+      },
+      {
+        "gate": "MEASURE",
+        "target": 0
+      }
     ],
-    "expected_result": "⟨Z⟩ = cos θ, sampled one shot at a time",
+    "expected_result": "The energy settles at -1.166 when theta reaches 3.682 radians, which is the ground state of H = Z + 0.6 X.",
     "try_this": [
-      "The ansatz is a single Ry(θ). θ is the parameter the classical optimizer moves.",
-      "⟨Z⟩ comes straight off this circuit; ⟨X⟩ needs a Hadamard first to rotate X onto Z.",
-      "The energy E = ⟨Z⟩ + 0.6⟨X⟩ is added up classically — the device never measures H itself.",
+      "The ansatz is a single Ry(theta). theta is the parameter the classical optimizer moves.",
+      "<Z> comes straight off this circuit. <X> needs a Hadamard first to rotate X onto the readout axis.",
+      "The energy E = <Z> + 0.6 <X> is added up classically. The device never measures H itself.",
       "Only the measurement is quantum. The search for the minimum is ordinary gradient descent."
-    ]
+    ],
+    "type": "vqe_lab",
+    "section_title": "Variational loop lab",
+    "section_subtitle": "Move the one angle by hand, then let the classical optimiser walk it downhill while the two Pauli terms are measured separately."
   },
-
   "guided_experiments": [
     {
       "id": "vqe_exp_1",
       "title": "Two Circuits, One Energy",
       "goal": "See why the device cannot measure H in one go.",
       "steps": [
-        "Read the two term cards: ⟨Z⟩ comes straight off the ansatz.",
-        "⟨X⟩ needs an extra Hadamard to rotate X onto the measurement axis.",
-        "The energy is their weighted sum, added up classically.",
-        "Say how many circuits a Hamiltonian with ten Pauli terms would need."
+        "Read the two term cards. The Z value comes straight off the ansatz with no extra gate.",
+        "The X value needs a Hadamard first, to turn the X axis onto the readout axis.",
+        "Add the two contributions by hand and check they match the energy shown.",
+        "Say how many circuits a Hamiltonian with ten Pauli terms would need for one energy."
       ]
     },
     {
@@ -224,9 +44,9 @@
       "title": "The Quantum Part Never Optimises",
       "goal": "Locate the division of labour.",
       "steps": [
-        "Drag θ by hand and watch the energy follow the curve.",
+        "Drag theta by hand and watch the energy follow the curve.",
         "Press Optimize and watch the same point walk downhill on its own.",
-        "The circuit never changed shape — only its one angle did.",
+        "The circuit never changed shape. Only its one angle did.",
         "Name which half of the loop is quantum and which is ordinary calculus."
       ]
     },
@@ -235,58 +55,112 @@
       "title": "Find the Ground State",
       "goal": "Reach the minimum and recognise it.",
       "steps": [
-        "Sweep θ until the gap above ground reads 0.0000.",
-        "Note the angle: it is where the two terms balance, not where either is extreme.",
-        "Compare the energy to the dashed ground line — they meet.",
-        "Explain why no choice of θ can ever go below that line."
+        "Sweep theta until the gap above ground reads 0.0000.",
+        "Note the angle, 3.682 radians. It is where the two terms balance, not where either is extreme.",
+        "Compare the energy to the dashed ground line. They meet.",
+        "Explain why no choice of theta can ever go below that line."
+      ]
+    },
+    {
+      "id": "vqe_exp_4",
+      "title": "The Bound Is Only A Bound",
+      "goal": "See that a lower energy is a better one, without knowing the answer.",
+      "steps": [
+        "Set theta to 2.0 and write down the energy.",
+        "Set theta to 3.2 and write down the energy again.",
+        "The second is lower, so it is certainly closer to the ground energy.",
+        "Say what this comparison cannot tell you: how far either one still is from the truth."
       ]
     }
   ],
-
   "quiz": [
     {
       "question": "VQE is an example of what type of algorithm?",
       "options": [
-        "Purely quantum algorithm",
-        "Classical algorithm with quantum speedup",
-        "Hybrid quantum-classical algorithm",
-        "Quantum error correction algorithm"
+        "A purely quantum algorithm",
+        "A hybrid quantum-classical algorithm",
+        "A classical algorithm with a quantum speedup",
+        "A quantum error correction algorithm"
       ],
-      "answer": "Hybrid quantum-classical algorithm",
-      "explanation": "VQE uses a quantum processor to evaluate parameterized circuits and a classical optimizer to update parameters."
+      "answer": "A hybrid quantum-classical algorithm",
+      "explanation": "The device does two jobs: prepare a parameterised state, and measure it. Choosing the angles, adding the Pauli terms up and deciding where to step next are ordinary classical computing, using optimisers that predate quantum computers. The common wrong move is to imagine the quantum computer doing the optimisation."
     },
     {
-      "question": "What does VQE minimize?",
+      "question": "What does the variational principle guarantee about the number VQE reports?",
       "options": [
-        "The number of qubits used",
-        "The expectation value of the Hamiltonian",
-        "The number of circuit gates",
-        "The measurement time"
+        "It equals the true ground state energy",
+        "It is at or above the true ground state energy",
+        "It is at or below the true ground state energy",
+        "It is within chemical accuracy of the true energy"
       ],
-      "answer": "The expectation value of the Hamiltonian",
-      "explanation": "VQE minimizes E(θ) = ⟨ψ(θ)|H|ψ(θ)⟩ to find the ground state energy."
+      "answer": "It is at or above the true ground state energy",
+      "explanation": "The energy of any state is a weighted average of the eigenvalues of H, and an average is never smaller than the smallest number in the set. So every result is an upper bound, and of two runs the one reporting the lower energy is certainly closer, even though neither run knows the answer."
     },
     {
-      "question": "What type of quantum circuit does VQE use?",
+      "question": "Why can a quantum device not measure the energy in one go?",
       "options": [
-        "Fixed quantum circuit",
-        "Parameterized (variational) quantum circuit",
-        "Error-corrected circuit",
-        "Measurement-only circuit"
+        "Because the energy is a complex number",
+        "Because measurement destroys the state before the energy is read",
+        "Because the hardware reads qubits along one axis, so each Pauli term needs its own circuit and its own basis change",
+        "Because the Hamiltonian is too large to fit in memory"
       ],
-      "answer": "Parameterized (variational) quantum circuit",
-      "explanation": "VQE uses a parameterized ansatz circuit where gate rotation angles are adjusted by the classical optimizer."
+      "answer": "Because the hardware reads qubits along one axis, so each Pauli term needs its own circuit and its own basis change",
+      "explanation": "H is written as a weighted sum of Pauli terms. A Z term is read directly, an X term needs a Hadamard first, a Y term needs a different rotation. The energy is then a classical weighted sum of those separate measurements, one term at a time. A molecule with a thousand terms costs a thousand circuits for a single energy."
     },
     {
-      "question": "Why is VQE suitable for NISQ devices?",
+      "question": "An ansatz converges cleanly and reports an energy 0.166 above the true ground energy. What has gone wrong?",
       "options": [
-        "It requires no measurements",
-        "It uses shallow circuits and tolerates some noise",
-        "It only uses single-qubit gates",
-        "It doesn't require entanglement"
+        "The optimiser stopped too early",
+        "The shot count was too low",
+        "The ansatz cannot express the ground state, so the best state it can reach is not the ground state",
+        "The variational principle has been violated"
       ],
-      "answer": "It uses shallow circuits and tolerates some noise",
-      "explanation": "VQE is designed for Noisy Intermediate-Scale Quantum (NISQ) devices because it uses short circuits that are less affected by decoherence."
+      "answer": "The ansatz cannot express the ground state, so the best state it can reach is not the ground state",
+      "explanation": "The circuit fixes the set of states that can ever be prepared, and the optimiser can only choose from inside it. Rx(theta) on the zero state can never see the X term of this Hamiltonian, so it stops at -1.000 against a true -1.166. The run looks successful because the answer is still a valid upper bound. Running a different ansatz and comparing is the only available check."
+    },
+    {
+      "question": "A run reaches an error of 0.016 with ten thousand shots. What shot count reaches 0.0016?",
+      "options": [
+        "One hundred thousand",
+        "One million",
+        "Twenty thousand",
+        "Ten thousand, because the error does not depend on shots"
+      ],
+      "answer": "One million",
+      "explanation": "A Pauli measurement returns plus or minus one, so the error on its mean falls as one over the square root of the shot count. Ten times the accuracy therefore costs a hundred times the shots. Chemical accuracy, 1.6 millihartree, is what chemistry actually needs, and reaching it is the main practical obstacle for VQE."
+    },
+    {
+      "question": "How does the parameter-shift rule get the gradient of the energy?",
+      "options": [
+        "By taking the energy at two angles a very small step apart and dividing",
+        "By differentiating the circuit symbolically on the classical side",
+        "By evaluating the energy a quarter turn either side of the angle and halving the difference, which is exact",
+        "By measuring a second observable alongside the energy"
+      ],
+      "answer": "By evaluating the energy a quarter turn either side of the angle and halving the difference, which is exact",
+      "explanation": "It is not an approximation. For a rotation gate the derivative is exactly half of the energy a quarter turn ahead minus the energy a quarter turn behind. Because the shift is large the difference being measured is large compared to the shot noise on it, while a small finite difference divides that same noise by a small number and returns mostly noise. It costs two circuit evaluations per parameter per step."
+    },
+    {
+      "question": "What is a barren plateau, and why is it worse than a slow optimisation?",
+      "options": [
+        "A region where the energy is exactly zero, so the optimiser has nothing to minimise",
+        "A landscape whose gradients shrink exponentially with qubit count, so telling the slope from zero needs more shots than are available",
+        "A hardware fault that flattens the measured counts",
+        "A local minimum the optimiser cannot escape"
+      ],
+      "answer": "A landscape whose gradients shrink exponentially with qubit count, so telling the slope from zero needs more shots than are available",
+      "explanation": "Deep unstructured ansatze with random parameters have gradients whose variance falls exponentially with the number of qubits. The shots needed to resolve a slope grow as fast as the slope shrinks, so past some width the optimiser is choosing its next step from noise. More iterations do not help. Shallower circuits, problem-informed ansatze and local observables change the landscape instead."
+    },
+    {
+      "question": "A noisy device reports an energy below the true ground state energy. What does that mean?",
+      "options": [
+        "The variational principle has been broken",
+        "The ansatz found a state below the ground state",
+        "The device is not measuring the true Hamiltonian exactly, so the number is not a valid bound and the result cannot be trusted",
+        "It is normal, and the result should be reported as the answer"
+      ],
+      "answer": "The device is not measuring the true Hamiltonian exactly, so the number is not a valid bound and the result cannot be trusted",
+      "explanation": "The bound applies to the expectation value of the true Hamiltonian in a real state. Hardware noise moves the landscape rather than adding scatter around it, so the minimum found is the minimum of a different function and can sit below the true ground energy. Shot noise can also push a single estimate below it by luck. Either way it is a signal to check, not to celebrate."
     }
   ]
 }

@@ -9,6 +9,7 @@ import { loadProjectWorkspace } from '../lib/projectWorkspaces.js'
 import { getResearchWorkspace } from '../lib/researchWorkspaces.js'
 import { PROJECT_LABS } from '../components/projects/labRegistry.js'
 import GuidedCodeTrack from '../components/projects/GuidedCodeTrack.jsx'
+import AttachedNotes from '../components/notebook/AttachedNotes.jsx'
 import ResearchWorkspace from './ResearchWorkspace.jsx'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
 // The not-found fallback below is styled as part of the practicals page.
@@ -246,6 +247,9 @@ function BriefPane({
     { key: 'further', label: 'Take further', show: Boolean(project.challenges?.length) },
     { key: 'result', label: 'Result', show: Boolean(project.expectedOutput) },
     { key: 'paper', label: 'Paper', show: Boolean(project.paper) },
+    // Always shown: an empty notes tab is still the affordance that tells
+    // someone they can keep a lab record here at all.
+    { key: 'notes', label: 'Notes', show: true },
   ].filter((s) => s.show)), [project])
 
   const [active, setActive] = useState('objectives')
@@ -363,6 +367,19 @@ function BriefPane({
           <section className="pw-section pw-expected">
             <h2 className="pw-section-title"><Sparkles size={15} /> Expected result</h2>
             <RichMathText as="p" value={project.expectedOutput} className="pw-step-body" />
+          </section>
+        )}
+
+        {active === 'notes' && (
+          <section className="pw-section">
+            <AttachedNotes
+              kind="project"
+              id={project.slug}
+              project={project}
+              // The first guided step's starter code, so a note begun here
+              // arrives with something runnable rather than an empty block.
+              code={project.codeTrack?.[0]?.code}
+            />
           </section>
         )}
 

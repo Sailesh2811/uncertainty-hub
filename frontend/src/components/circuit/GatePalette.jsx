@@ -107,6 +107,8 @@ export default function GatePalette({ numQubits, onAppend }) {
         <div><dt>Drag tile</dt><dd>drop on a wire</dd></div>
         <div><dt>Tab / ↑↓←→</dt><dd>focus and nudge a gate</dd></div>
         <div><dt>Del</dt><dd>remove selected</dd></div>
+        <div><dt>Ctrl+D</dt><dd>duplicate selected</dd></div>
+        <div><dt>Ctrl+C / Ctrl+V</dt><dd>copy / paste a gate</dd></div>
         <div><dt>Ctrl+Z / Ctrl+Y</dt><dd>undo / redo</dd></div>
       </dl>
 

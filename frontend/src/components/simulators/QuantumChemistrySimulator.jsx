@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Activity, Atom, FlaskConical, GitBranch, Settings2, SlidersHorizontal } from 'lucide-react'
 import MathText from '../MathText'
+import { CHEMICAL_ACCURACY, h2Molecule, h2QubitHamiltonian } from '../chapters/figures/quantumChemistry.js'
 
 const DEFAULT_MOLECULES = [
   { name: 'H2', title: 'Hydrogen Molecule', importance: 'Smallest VQE chemistry benchmark.', qubits: 4, electrons: 2, equilibrium: 0.74, depth: 8 },
@@ -95,17 +96,69 @@ function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
   )
 }
 
-function EnergyCurve({ distance, energy, equilibrium }) {
+/** One bohr, in angstrom. The chapter's calculation works in bohr and the
+ *  slider in this lab is in angstrom, so every crossing needs this. */
+const BOHR = 0.529177
+
+/**
+ * The potential energy curve, in Hartree relative to the separated atoms.
+ *
+ * For H2 this is the real thing: the same minimal-basis calculation the
+ * chapter runs, exact in that basis, evaluated at the requested bond length.
+ * A lab that showed a made-up curve next to a chapter that computes the true
+ * one would be teaching the reader to distrust whichever they read second.
+ *
+ * For the larger molecules there is no calculation in this project to call,
+ * so the curve is a Morse potential fitted to the right well depth and
+ * position. That is a model of the shape rather than a computed energy, and
+ * the panel says so rather than letting the two look alike.
+ */
+function potentialEnergy(molecule, angstrom) {
+  if (molecule?.name === 'H2') {
+    const bohr = Math.max(angstrom, 0.2) / BOHR
+    // Two separated STO-3G hydrogen atoms, so the well bottoms out below zero
+    // and the curve is comparable with the model curves used for the others.
+    return h2Molecule(bohr).exact - h2Molecule(20).exact
+  }
+  const depth = 0.174
+  const equilibrium = molecule?.equilibrium || 0.74
+  return depth * Math.pow(1 - Math.exp(-1.94 * (angstrom - equilibrium)), 2) - depth
+}
+
+/** Whether the curve above came from a calculation or from a fitted shape. */
+const isComputed = molecule => molecule?.name === 'H2'
+
+const DEFAULT_EQUATIONS = [
+  {
+    id: 'second_quantized',
+    title: 'The electronic Hamiltonian',
+    latex: '\\hat{H} = \\sum_{pq} h_{pq} a_p^\\dagger a_q + \\tfrac{1}{2}\\sum_{pqrs} h_{pqrs} a_p^\\dagger a_r^\\dagger a_s a_q',
+  },
+  {
+    id: 'shot_budget',
+    title: 'The measurement budget',
+    latex: 'N_{\\text{shots}} \\approx \\left(\\frac{\\sum_i |c_i|}{\\varepsilon}\\right)^{2}',
+  },
+]
+
+const DEFAULT_WORKFLOW = [
+  { step: 1, title: 'Choose a basis', description: 'Pick the orbitals. Everything after this is exact only within that choice.' },
+  { step: 2, title: 'Compute the integrals', description: 'One- and two-electron integrals over those orbitals. Cheap, and classical.' },
+  { step: 3, title: 'Map to qubits', description: 'Jordan-Wigner or Bravyi-Kitaev, turning fermionic operators into Pauli strings.' },
+  { step: 4, title: 'Prepare a trial state', description: 'An ansatz circuit with parameters the optimizer will move.' },
+  { step: 5, title: 'Measure the energy', description: 'One Pauli term at a time, many shots each. This is where the budget goes.' },
+  { step: 6, title: 'Update and repeat', description: 'A classical optimizer proposes new parameters, and the loop runs again.' },
+]
+
+function EnergyCurve({ distance, energy, molecule }) {
   const width = 420
   const height = 220
   const padding = 28
   const minR = 0.3
   const maxR = 2.5
-  const depth = 0.174
   const curve = Array.from({ length: 72 }, (_, index) => {
     const r = minR + (index / 71) * (maxR - minR)
-    const e = depth * Math.pow(1 - Math.exp(-1.94 * (r - equilibrium)), 2) - depth
-    return { r, e }
+    return { r, e: potentialEnergy(molecule, r) }
   })
   const minE = -0.19
   const maxE = 0.16
@@ -134,8 +187,12 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
     : DEFAULT_MOLECULES).map(normalizeMolecule)
   const mappings = lesson?.molecular_encoding?.methods?.length ? lesson.molecular_encoding.methods : DEFAULT_MAPPINGS
   const algorithms = lesson?.quantum_algorithms?.algorithms?.length ? lesson.quantum_algorithms.algorithms : DEFAULT_ALGORITHMS
-  const equations = lesson?.mathematical_foundation?.equations || []
-  const workflowSteps = lesson?.simulation_workflow?.steps || []
+  const equations = lesson?.mathematical_foundation?.equations?.length
+    ? lesson.mathematical_foundation.equations
+    : DEFAULT_EQUATIONS
+  const workflowSteps = lesson?.simulation_workflow?.steps?.length
+    ? lesson.simulation_workflow.steps
+    : DEFAULT_WORKFLOW
 
   const [moleculeName, setMoleculeName] = useState(molecules[0]?.name || 'H2')
   const [mappingId, setMappingId] = useState(mappings[0]?.id || 'jordan_wigner')
@@ -149,14 +206,26 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
   const selectedAlgorithm = algorithms.find(algorithm => algorithm.id === algorithmId) || algorithms[0]
   const equilibrium = selectedMolecule?.equilibrium || 0.74
 
-  const depth = 0.174
-  const idealEnergy = depth * Math.pow(1 - Math.exp(-1.94 * (distance - equilibrium)), 2) - depth
+  const idealEnergy = potentialEnergy(selectedMolecule, distance)
   const algorithmFactor = selectedAlgorithm?.circuitFactor || (algorithmId === 'quantum_phase_estimation' ? 1.35 : algorithmId === 'ucc' ? 1.05 : 0.7)
   const noisePenalty = (noise / 100) * 0.045 * algorithmFactor
+  // The sampling error really does fall as one over the square root of the
+  // shot count, which is the whole reason the budget in the chapter is what
+  // it is, so the slider moves it that way rather than linearly.
   const shotPenalty = 0.018 / Math.sqrt(shots / 1000)
   const measuredEnergy = idealEnergy + noisePenalty + shotPenalty
-  const chemicalAccuracy = Math.max(0, (1 - Math.abs(measuredEnergy - idealEnergy) / 0.06) * 100)
-  const estimatedPauliTerms = Math.round((selectedMolecule?.qubits || 4) ** 2 * (mappingId === 'bravyi_kitaev' ? 0.72 : 1))
+  // How far off chemical accuracy the run is. Reported as a multiple rather
+  // than as a percentage of nothing in particular: 1.6 millihartree is the
+  // number that decides whether a predicted rate is usable.
+  const accuracyMultiple = Math.abs(measuredEnergy - idealEnergy) / CHEMICAL_ACCURACY
+  const withinChemicalAccuracy = accuracyMultiple <= 1
+  // For H2 this is the real Pauli term count, read off the same four-qubit
+  // Hamiltonian the chapter builds. For the others it is an O(N^4) estimate,
+  // and the mapping does not change it: Bravyi-Kitaev changes how many qubits
+  // each term touches, not how many terms there are.
+  const estimatedPauliTerms = selectedMolecule?.name === 'H2'
+    ? h2QubitHamiltonian(distance / BOHR).termCount
+    : Math.round(((selectedMolecule?.qubits || 4) / 2) ** 4 / 2)
   const workflowActiveIndex = workflowSteps.length
     ? clamp(Math.floor(((2.5 - Math.abs(distance - equilibrium)) / 2.5) * workflowSteps.length), 0, workflowSteps.length - 1)
     : -1
@@ -178,7 +247,11 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
         <MetricCard label="Molecule" value={selectedMolecule?.name || 'H2'} tone="quantum" />
         <MetricCard label="Qubits" value={selectedMolecule?.qubits || 4} tone="params" />
         <MetricCard label="Pauli Terms" value={estimatedPauliTerms} tone="optimizer" />
-        <MetricCard label="Accuracy Window" value={`${chemicalAccuracy.toFixed(0)}%`} tone={chemicalAccuracy > 72 ? 'success' : 'warning'} />
+        <MetricCard
+          label="Error vs chemical accuracy"
+          value={withinChemicalAccuracy ? 'within 1.6 mHa' : `${accuracyMultiple.toFixed(0)}x too large`}
+          tone={withinChemicalAccuracy ? 'success' : 'warning'}
+        />
       </div>
 
       <div className="vqa-lab-grid">
@@ -264,7 +337,7 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
         </div>
 
         <div className="vqa-lab-stack">
-          <LabCard icon={Activity} eyebrow="Energy Estimate" title="Potential Energy Surface" tone={chemicalAccuracy > 72 ? 'success' : 'warning'}>
+          <LabCard icon={Activity} eyebrow="Energy Estimate" title="Potential Energy Surface" tone={withinChemicalAccuracy ? 'success' : 'warning'}>
             <div className="vqa-lab-status-grid">
               <div className="vqa-lab-status-tile">
                 <span className="vqa-lab-status-label">Ideal Energy</span>
@@ -279,7 +352,12 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
                 <strong className="vqa-lab-status-value">{moleculeGap.toFixed(2)} a.u.</strong>
               </div>
             </div>
-            <EnergyCurve distance={distance} energy={measuredEnergy} equilibrium={equilibrium} />
+            <EnergyCurve distance={distance} energy={measuredEnergy} molecule={selectedMolecule} />
+            <p className="vqa-lab-card-copy">
+              {isComputed(selectedMolecule)
+                ? 'This curve is computed, not drawn: it is the exact minimal-basis energy of H2 at each bond length, the same calculation the chapter runs.'
+                : 'This curve is a Morse potential fitted to the right well depth and position, not a computed energy. Only H2 has a real calculation behind it here.'}
+            </p>
           </LabCard>
 
           <LabCard icon={SlidersHorizontal} eyebrow="Hardware Reality" title="Sampling And Noise Controls">

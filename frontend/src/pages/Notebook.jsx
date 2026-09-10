@@ -3,13 +3,18 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, Tag as TagIcon, X,
   Star, Folder, Copy, Clock3, FileText, Filter, Command, Download, Upload, AlertTriangle,
-  MoreHorizontal, Lightbulb, Trash2, CloudOff,
+  MoreHorizontal, Lightbulb, Trash2, CloudOff, Link2,
 } from 'lucide-react'
 import {
   listNotes, createNote, searchNotes, allTags, allFolders, updateNote, duplicateNote,
   deleteNote, restoreNote, getRecentNotes, exportAllNotes, importNotes, getStorageInfo,
-  syncWithRemote, DEFAULT_FOLDER,
+  syncWithRemote, acknowledgeConflicts, DEFAULT_FOLDER,
 } from '../lib/notebook/notebookStore.js'
+import SyncStatus from '../components/notebook/SyncStatus.jsx'
+import { migrateEmbeddedImages } from '../lib/notebook/assetMigration.js'
+import { purgeExpiredTombstones } from '../lib/notebook/retention.js'
+import { attachmentTargets } from '../lib/notebook/attachments.js'
+import { useSyncStatus } from '../lib/notebook/useSyncStatus.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { TEMPLATES, templateBlockTypes } from '../lib/notebook/templates.js'
 import { tagColor } from '../lib/notebook/noteUtils.js'
@@ -19,6 +24,11 @@ import { useConfirm } from '../components/notebook/ui/useConfirm.jsx'
 import { toast, toastSuccess, toastError } from '../components/notebook/ui/toast.js'
 
 const GUIDE_DISMISSED_KEY = 'qcb.notebook.guideDismissed'
+
+function formatBytes(bytes) {
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
 
 const BLOCK_CHIP = {
   text: { Icon: Type, label: 'Notes' },
@@ -123,6 +133,8 @@ export default function Notebook() {
   const [query, setQuery] = useState(() => searchParams.get('search') || '')
   const [activeTag, setActiveTag] = useState(null)
   const [activeFolder, setActiveFolder] = useState('all')
+  // Key is `${kind}:${id}`, matching attachmentTargets().
+  const [activeAttachment, setActiveAttachment] = useState(null)
   const [showPinnedOnly, setShowPinnedOnly] = useState(false)
   const [picking, setPicking] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
@@ -136,6 +148,7 @@ export default function Notebook() {
   // `allFolders` always seeds the default, so "more than the default" is the
   // test for whether filtering by folder can actually narrow anything.
   const hasRealFolders = useMemo(() => folders.some((f) => f !== DEFAULT_FOLDER), [folders])
+  const targets = useMemo(() => attachmentTargets(notes), [notes])
   // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute when the note set changes
   const recent = useMemo(() => getRecentNotes(5), [notes])
 
@@ -154,9 +167,40 @@ export default function Notebook() {
   // devices. No-op (and no UI change) when signed out.
   useEffect(() => {
     let cancelled = false
-    syncWithRemote().then(({ synced }) => {
+    syncWithRemote().then(async ({ synced, deleted }) => {
       if (cancelled) return
-      if (synced) setNotes(listNotes())
+      if (!synced) return
+      setNotes(listNotes())
+      // A note vanishing from the list with no explanation reads as data loss,
+      // even when it is the delete the user asked for on their other device.
+      if (deleted > 0) {
+        toast(
+          deleted === 1
+            ? 'A note deleted on another device was removed here too.'
+            : `${deleted} notes deleted on another device were removed here too.`,
+        )
+      }
+
+      // Housekeeping, after the sync rather than beside it: the pass rewrites
+      // note bodies, and doing that while a pull is still deciding what to adopt
+      // would have the two writing over each other.
+      const moved = await migrateEmbeddedImages()
+      if (cancelled) return
+      if (moved.ran) {
+        setNotes(listNotes())
+        if (moved.uploaded > 0) {
+          const freed = moved.freedBytes > 0 ? ` (${formatBytes(moved.freedBytes)} freed)` : ''
+          toastSuccess(
+            `Moved ${moved.uploaded} ${moved.uploaded === 1 ? 'image' : 'images'} to cloud storage${freed}.`,
+          )
+        }
+      }
+
+      // Retire tombstones past the retention window, with their images and
+      // version history. Silent by design: the user deleted these notes a month
+      // ago and has no reason to hear about the bookkeeping. Self-throttled to
+      // one pass per browser per day.
+      purgeExpiredTombstones()
     })
     return () => { cancelled = true }
   }, [])
@@ -175,6 +219,13 @@ export default function Notebook() {
   useEffect(() => {
     if (activeFolder !== 'all' && !folders.includes(activeFolder)) setActiveFolder('all')
   }, [folders, activeFolder])
+
+  // Same hazard as folders: detach or delete the last note for a target and the
+  // chip that would clear the filter disappears with it, leaving an empty list
+  // and no way back.
+  useEffect(() => {
+    if (activeAttachment && !targets.some((t) => t.key === activeAttachment)) setActiveAttachment(null)
+  }, [targets, activeAttachment])
 
   function dismissGuide() {
     localStorage.setItem(GUIDE_DISMISSED_KEY, '1')
@@ -199,13 +250,17 @@ export default function Notebook() {
     let result = searchNotes(notes, query)
     if (activeFolder !== 'all') result = result.filter((n) => (n.folder || DEFAULT_FOLDER) === activeFolder)
     if (activeTag) result = result.filter((n) => (n.tags || []).includes(activeTag))
+    if (activeAttachment) {
+      result = result.filter((n) => n.attachedTo && `${n.attachedTo.kind}:${n.attachedTo.id}` === activeAttachment)
+    }
     if (showPinnedOnly) result = result.filter((n) => n.pinned)
     return result
-  }, [notes, query, activeFolder, activeTag, showPinnedOnly])
+  }, [notes, query, activeFolder, activeTag, activeAttachment, showPinnedOnly])
 
   const importRef = useRef(null)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute footprint when the note set changes
   const storage = useMemo(() => getStorageInfo(), [notes])
+  const syncStatus = useSyncStatus()
 
   function refreshNotes() {
     setNotes(listNotes())
@@ -288,7 +343,7 @@ export default function Notebook() {
       danger: true,
     })
     if (!ok) return
-    deleteNote(note.id)
+    deleteNote(note.id) // snapshots to history on its way out — see the store
     refreshNotes()
     toast(`Deleted "${note.title || 'Untitled note'}"`, {
       duration: 8000,
@@ -367,6 +422,7 @@ export default function Notebook() {
               </div>
             )}
           </div>
+          <SyncStatus />
           <button className="nb-new-btn" onClick={() => setPicking(true)}>
             <Plus size={16} /> New note
           </button>
@@ -388,11 +444,37 @@ export default function Notebook() {
         </div>
       )}
 
-      {storage.ratio > 0.75 && (
+      {/* Conflicts are the one sync outcome that needs an explanation rather
+          than an icon: the user has an extra note they didn't create, and no
+          way to guess where it came from. */}
+      {syncStatus.conflicts.length > 0 && (
+        <div className="nb-storage-warn nb-conflict-warn" role="alert">
+          <AlertTriangle size={15} />
+          <span>
+            {syncStatus.conflicts.length === 1
+              ? 'A note was edited on two devices at once. Your version was kept and the other was saved as a copy — '
+              : `${syncStatus.conflicts.length} notes were edited on two devices at once. Your versions were kept and the others were saved as copies — `}
+            {syncStatus.conflicts.map((c, i) => (
+              <span key={c.conflictId}>
+                {i > 0 && ', '}
+                <button className="nb-storage-warn-action" onClick={() => navigate(`/notebook/${c.conflictId}`)}>
+                  {c.title}
+                </button>
+              </span>
+            ))}
+            . Compare them and delete whichever you don't need.
+          </span>
+          <button className="nb-storage-warn-action" onClick={acknowledgeConflicts}>Dismiss</button>
+        </div>
+      )}
+
+      {storage.level !== 'ok' && (
         <div className="nb-storage-warn" role="alert">
           <AlertTriangle size={15} />
           <span>
-            Local storage is {Math.round(storage.ratio * 100)}% full. Notes are saved only in this browser —
+            Local storage is {Math.round(storage.ratio * 100)}% full.
+            {storage.level === 'critical' && ' New images can’t be embedded until you free some space.'}
+            {' '}Notes are saved in this browser —
             <button className="nb-storage-warn-action" onClick={exportBackup}>export a backup</button>
             to avoid losing them.
           </span>
@@ -450,6 +532,31 @@ export default function Notebook() {
               onClick={() => setActiveFolder(folder)}
             >
               <Folder size={13} /> {folder}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Notes started from a lesson or a lab, grouped by what they're about.
+          Only rendered once something is attached — an empty row would just be
+          a control that never does anything. */}
+      {targets.length > 0 && (
+        <div className="nb-folder-row" aria-label="Attachment filters">
+          <button
+            className={`nb-folder-chip${activeAttachment === null ? ' is-active' : ''}`}
+            onClick={() => setActiveAttachment(null)}
+          >
+            <Link2 size={13} /> All notes
+          </button>
+          {targets.map((t) => (
+            <button
+              key={t.key}
+              className={`nb-folder-chip${activeAttachment === t.key ? ' is-active' : ''}`}
+              onClick={() => setActiveAttachment(t.key)}
+              title={t.resolved ? `Notes on this ${t.kind}` : `This ${t.kind} is no longer available`}
+            >
+              <Link2 size={13} /> {t.label}
+              <span className="nb-folder-chip-count">{t.count}</span>
             </button>
           ))}
         </div>

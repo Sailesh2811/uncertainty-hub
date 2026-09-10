@@ -1,5 +1,16 @@
 # Circuit Sandbox — Build Specification
 
+> **Status: shipped, and the sandbox has moved on.** This is the original build
+> specification for the Circuit Sandbox. It was built, and then grew several
+> things this document does not mention: an implicit classical register with
+> multi-bit conditional gates, noise channels sampled as Monte-Carlo
+> trajectories, shot sampling in a Web Worker, OpenQASM import, challenges,
+> saved circuits synced to the account, and a 12-qubit ceiling.
+>
+> Kept as a record of the original intent. The behaviour that actually holds
+> today is written up in [`CLAUDE.md`](CLAUDE.md) under "Behavioral Contracts",
+> and the code of record is `frontend/src/lib/quantum/circuitModel.js`.
+
 A drag-and-drop quantum circuit composer for an educational quantum computing platform. Students build circuits visually and get live state visualizations (Bloch sphere, Q-sphere, probability bar graph) plus exportable code in **Qiskit**, **Cirq**, and **PennyLane**.
 
 ---

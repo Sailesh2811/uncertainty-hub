@@ -6,8 +6,8 @@
   "subcategory": "hybrid_quantum_algorithms",
   "level": "research",
   "difficulty": "advanced",
-  "estimated_read_time_minutes": 45,
-  "version": "2.0",
+  "estimated_read_time_minutes": 35,
+  "version": "3.0",
   "tags": [
     "quantum computing",
     "nisq",
@@ -26,7 +26,7 @@
     "vqe",
     "qaoa",
     "parameterized_quantum_circuits",
-    "nisk_quantum_computing",
+    "nisq_quantum_computing",
     "quantum_error_mitigation"
   ],
   "estimated_prerequisite_level": "intermediate",
@@ -63,510 +63,26 @@
   "learning_objectives": [
     {
       "id": "objective_1",
-      "description": "Understand the hybrid quantum-classical paradigm used in variational quantum algorithms."
+      "description": "Place VQE, QAOA, and a variational classifier into one shared hybrid quantum-classical loop."
     },
     {
       "id": "objective_2",
-      "description": "Analyze the mathematical foundation underlying VQAs."
+      "description": "Measure, rather than assume, how far an ansatz reaches across Hilbert space."
     },
     {
       "id": "objective_3",
-      "description": "Study parameterized quantum circuit and ansatz design strategies."
+      "description": "Show that the barren-plateau advantage of a local observable has a shelf life set by circuit depth."
     },
     {
       "id": "objective_4",
-      "description": "Understand optimization challenges including barren plateaus and local minima."
+      "description": "Compare gradient-based and gradient-free classical optimizers honestly, in circuit evaluations rather than iterations."
     },
     {
       "id": "objective_5",
-      "description": "Explore major VQA algorithms including VQE and QAOA."
-    },
-    {
-      "id": "objective_6",
-      "description": "Understand the limitations of NISQ hardware."
-    },
-    {
-      "id": "objective_7",
-      "description": "Examine industrial applications and active research directions."
+      "description": "Separate the claims about variational quantum algorithms that hold from the ones that only sound like they should."
     }
   ],
-  "overview": {
-    "id": "overview",
-    "title": "Introduction",
-    "difficulty": "advanced",
-    "content": "Variational Quantum Algorithms (VQAs) are hybrid quantum-classical algorithms specifically designed for noisy intermediate-scale quantum (NISQ) computers. These algorithms combine shallow parameterized quantum circuits with classical optimization techniques in order to perform useful computations on near-term quantum hardware.\n\nUnlike fault-tolerant quantum algorithms that require millions of error-corrected qubits and extremely deep circuits, VQAs are intentionally engineered around the limitations of modern quantum processors. They leverage quantum state preparation and measurement capabilities while delegating optimization tasks to classical computers.\n\nThe core idea behind VQAs is the iterative optimization of parameterized quantum circuits. A quantum computer prepares quantum states and evaluates expectation values, while a classical optimizer updates circuit parameters to minimize a cost function. This hybrid feedback loop continues until convergence criteria are met.\n\nVQAs have become one of the dominant paradigms of the NISQ era and are actively researched across quantum chemistry, optimization, machine learning, finance, and material science."
-  },
-  "historical_context": {
-    "id": "historical_context",
-    "title": "Historical Context",
-    "difficulty": "intermediate",
-    "overview": "The emergence of Variational Quantum Algorithms is closely connected to the rise of NISQ computing during the 2010s. Researchers recognized that large-scale fault-tolerant quantum computing remained far beyond the capabilities of available hardware. Instead of waiting for ideal quantum devices, the research community began developing algorithms specifically tailored for noisy quantum processors.\n\nThe term NISQ (Noisy Intermediate-Scale Quantum) was popularized by John Preskill to describe quantum devices containing tens to hundreds of noisy qubits without full error correction.\n\nOne of the earliest successful VQA frameworks was the Variational Quantum Eigensolver (VQE), introduced for quantum chemistry applications. Shortly afterward, the Quantum Approximate Optimization Algorithm (QAOA) demonstrated the potential of variational methods for combinatorial optimization problems.\n\nTogether, VQE and QAOA established VQAs as one of the most practical approaches for near-term quantum computing.",
-    "timeline": [
-      {
-        "year": 2014,
-        "event": "Development of Variational Quantum Eigensolver (VQE)"
-      },
-      {
-        "year": 2014,
-        "event": "Introduction of Quantum Approximate Optimization Algorithm (QAOA)"
-      },
-      {
-        "year": 2018,
-        "event": "Rapid expansion of NISQ-focused research"
-      }
-    ]
-  },
-  "core_principles": [
-    {
-      "id": "hybrid_computation",
-      "title": "Hybrid Quantum-Classical Computation",
-      "difficulty": "intermediate",
-      "description": "VQAs divide computational tasks between quantum and classical systems. The quantum processor prepares and measures quantum states, while the classical computer performs optimization and parameter updates. This hybrid architecture reduces hardware requirements while leveraging mature classical optimization methods."
-    },
-    {
-      "id": "parameterized_quantum_circuits",
-      "title": "Parameterized Quantum Circuits",
-      "difficulty": "advanced",
-      "description": "Parameterized quantum circuits (PQCs) contain adjustable quantum gates whose parameters determine the transformation applied to qubits. These parameters are iteratively optimized in order to minimize an objective function."
-    },
-    {
-      "id": "variational_principle",
-      "title": "Variational Principle",
-      "difficulty": "advanced",
-      "description": "Many VQAs rely on the variational principle from quantum mechanics, which states that the expectation value of a Hamiltonian computed using any trial state is always greater than or equal to the true ground state energy. Minimizing this expectation value approximates the ground state."
-    }
-  ],
-  "workflow": {
-    "id": "workflow",
-    "title": "VQA Workflow",
-    "visualization_type": "cyclic_flow",
-    "difficulty": "intermediate",
-    "steps": [
-      {
-        "id": "step_1",
-        "step_number": 1,
-        "title": "Initialize Parameters",
-        "description": "Initialize circuit parameters randomly or using heuristic initialization strategies."
-      },
-      {
-        "id": "step_2",
-        "step_number": 2,
-        "title": "Prepare Quantum State",
-        "description": "Execute the parameterized quantum circuit to prepare a trial quantum state."
-      },
-      {
-        "id": "step_3",
-        "step_number": 3,
-        "title": "Measure Expectation Values",
-        "description": "Measure expectation values associated with the cost Hamiltonian."
-      },
-      {
-        "id": "step_4",
-        "step_number": 4,
-        "title": "Compute Cost Function",
-        "description": "Aggregate measurement results into a scalar objective function."
-      },
-      {
-        "id": "step_5",
-        "step_number": 5,
-        "title": "Classical Optimization",
-        "description": "Update circuit parameters using a classical optimization algorithm."
-      },
-      {
-        "id": "step_6",
-        "step_number": 6,
-        "title": "Repeat Iteratively",
-        "description": "Continue optimization until convergence criteria are satisfied."
-      }
-    ],
-    "connections": [
-      ["step_1", "step_2"],
-      ["step_2", "step_3"],
-      ["step_3", "step_4"],
-      ["step_4", "step_5"],
-      ["step_5", "step_6"],
-      ["step_6", "step_2"]
-    ]
-  },
-  "header_intro": "Explore how variational quantum algorithms combine parameterized quantum circuits with classical optimization to solve real-world problems on near-term quantum hardware.",
-  "components": [
-    {
-      "id": "ansatz_design",
-      "title": "Ansatz Design",
-      "difficulty": "advanced",
-      "description": "The ansatz is the parameterized quantum circuit responsible for exploring regions of Hilbert space. It is one of the most important design choices in any VQA because it determines which quantum states are accessible during optimization.\n\nAnsätze are generally categorized into hardware-efficient ansätze and problem-inspired ansätze. Hardware-efficient circuits prioritize shallow depth and native gate compatibility, while problem-inspired circuits incorporate domain-specific physical knowledge.",
-      "examples": [
-        {
-          "id": "hardware_efficient_ansatz",
-          "title": "Hardware-Efficient Ansatz"
-        },
-        {
-          "id": "ucc_ansatz",
-          "title": "Unitary Coupled Cluster (UCC)"
-        },
-        {
-          "id": "adaptive_ansatz",
-          "title": "Adaptive Ansatz"
-        },
-        {
-          "id": "layerwise_ansatz",
-          "title": "Layerwise Ansatz"
-        }
-      ]
-    },
-    {
-      "id": "cost_function",
-      "title": "Cost Function",
-      "difficulty": "intermediate",
-      "description": "The cost function defines the optimization objective of the algorithm. In VQE, the objective is typically the expectation value of a Hamiltonian. In QAOA, the objective corresponds to the quality of a combinatorial optimization solution."
-    },
-    {
-      "id": "classical_optimizer",
-      "title": "Classical Optimizer",
-      "difficulty": "advanced",
-      "description": "The classical optimizer updates circuit parameters using information obtained from quantum measurements. Different optimizers exhibit varying convergence behavior and robustness to noise.",
-      "optimizers": [
-        {
-          "id": "cobyla",
-          "name": "COBYLA",
-          "type": "gradient_free"
-        },
-        {
-          "id": "nelder_mead",
-          "name": "Nelder-Mead",
-          "type": "gradient_free"
-        },
-        {
-          "id": "adam",
-          "name": "Adam",
-          "type": "gradient_based"
-        },
-        {
-          "id": "spsa",
-          "name": "SPSA",
-          "type": "gradient_based"
-        },
-        {
-          "id": "quantum_natural_gradient",
-          "name": "Quantum Natural Gradient",
-          "type": "geometry_aware"
-        }
-      ]
-    }
-  ],
-  "mathematical_foundation": {
-    "id": "mathematical_foundation",
-    "title": "Mathematical Foundation",
-    "difficulty": "advanced",
-    "overview": "The mathematical framework of VQAs combines quantum mechanics, optimization theory, linear algebra, and statistical estimation.",
-    "equations": [
-      {
-        "id": "cost_evaluation",
-        "title": "Cost Evaluation",
-        "latex": "C(\\theta)=\\langle\\psi(\\theta)|H|\\psi(\\theta)\\rangle",
-        "description": "This equation represents the expectation value of the Hamiltonian H evaluated using the parameterized quantum state prepared by the variational ansatz.",
-        "variables": {
-          "\\theta": "Parameterized circuit variables",
-          "H": "Hamiltonian operator",
-          "|\\psi(\\theta)\\rangle": "Parameterized quantum state",
-          "C(\\theta)": "Cost function"
-        }
-      },
-      {
-        "id": "gradient_descent_update",
-        "title": "Gradient Descent Update",
-        "latex": "\\theta_{i+1}=\\theta_i-\\alpha\\nabla C(\\theta_i)",
-        "description": "Gradient descent updates circuit parameters in the direction that minimizes the cost function.",
-        "variables": {
-          "\\theta_i": "Current parameter vector",
-          "\\alpha": "Learning rate",
-          "\\nabla C(\\theta_i)": "Gradient of the cost function"
-        }
-      },
-      {
-        "id": "parameter_shift_rule",
-        "title": "Parameter Shift Rule",
-        "latex": "\\frac{\\partial f(\\theta)}{\\partial \\theta}=\\frac{f(\\theta+\\frac{\\pi}{2})-f(\\theta-\\frac{\\pi}{2})}{2}",
-        "description": "The parameter-shift rule estimates gradients using shifted quantum circuit evaluations."
-      }
-    ],
-    "concepts": [
-      {
-        "id": "hilbert_space",
-        "title": "Hilbert Space Exploration",
-        "description": "Parameterized quantum circuits explore a high-dimensional Hilbert space of candidate quantum states."
-      },
-      {
-        "id": "measurement_theory",
-        "title": "Measurement Theory",
-        "description": "Expectation values are estimated statistically through repeated quantum circuit execution and averaging."
-      },
-      {
-        "id": "sampling_noise",
-        "title": "Sampling Noise",
-        "description": "Finite measurement samples introduce statistical uncertainty into expectation value estimation."
-      }
-    ]
-  },
-  "popular_algorithms": [
-    {
-      "id": "vqe",
-      "title": "Variational Quantum Eigensolver",
-      "short_name": "VQE",
-      "difficulty": "advanced",
-      "description": "VQE is a hybrid quantum-classical algorithm designed to estimate the ground state energy of molecular and physical systems. It uses the variational principle to minimize the expectation value of a Hamiltonian.",
-      "applications": [
-        "quantum_chemistry",
-        "material_science",
-        "molecular_simulation"
-      ],
-      "strengths": [
-        "Near-term hardware compatibility",
-        "Quantum chemistry applications",
-        "Reduced circuit depth"
-      ]
-    },
-    {
-      "id": "qaoa",
-      "title": "Quantum Approximate Optimization Algorithm",
-      "short_name": "QAOA",
-      "difficulty": "advanced",
-      "description": "QAOA is a variational algorithm for solving combinatorial optimization problems. It alternates between problem Hamiltonians and mixer Hamiltonians to steer the system toward high-quality solutions.",
-      "applications": [
-        "optimization",
-        "logistics",
-        "portfolio_optimization",
-        "graph_problems"
-      ],
-      "strengths": [
-        "Optimization-focused",
-        "Hamiltonian-based problem encoding",
-        "NISQ compatibility"
-      ]
-    }
-  ],
-  "hardware_considerations": {
-    "id": "hardware_considerations",
-    "title": "Hardware Considerations",
-    "difficulty": "intermediate",
-    "overview": "VQAs are intentionally designed around the limitations of current quantum hardware.",
-    "limitations": [
-      {
-        "id": "decoherence",
-        "title": "Decoherence",
-        "description": "Quantum states lose coherence due to interactions with the environment."
-      },
-      {
-        "id": "gate_noise",
-        "title": "Gate Noise",
-        "description": "Imperfect quantum gate implementations introduce computational errors."
-      },
-      {
-        "id": "readout_errors",
-        "title": "Readout Errors",
-        "description": "Measurement devices may incorrectly identify qubit states."
-      },
-      {
-        "id": "connectivity_constraints",
-        "title": "Connectivity Constraints",
-        "description": "Limited qubit connectivity increases circuit complexity through additional SWAP operations."
-      },
-      {
-        "id": "shot_noise",
-        "title": "Shot Noise",
-        "description": "Finite sampling introduces uncertainty in expectation value estimation."
-      }
-    ]
-  },
-  "optimization_challenges": [
-    {
-      "id": "barren_plateaus",
-      "title": "Barren Plateaus",
-      "difficulty": "advanced",
-      "description": "Barren plateaus occur when gradients vanish exponentially with system size, making optimization extremely difficult."
-    },
-    {
-      "id": "local_minima",
-      "title": "Local Minima",
-      "difficulty": "advanced",
-      "description": "The optimization landscape may contain many local minima that trap optimizers."
-    },
-    {
-      "id": "measurement_overhead",
-      "title": "Measurement Overhead",
-      "difficulty": "intermediate",
-      "description": "Accurate expectation value estimation often requires a very large number of circuit executions."
-    }
-  ],
-  "advantages": [
-    {
-      "id": "nisq_compatibility",
-      "title": "NISQ Compatibility",
-      "description": "VQAs are specifically designed for noisy intermediate-scale quantum hardware."
-    },
-    {
-      "id": "hardware_flexibility",
-      "title": "Hardware Flexibility",
-      "description": "Ansätze can be adapted to hardware topologies and native gate sets."
-    },
-    {
-      "id": "hybrid_efficiency",
-      "title": "Hybrid Efficiency",
-      "description": "Classical optimization reduces the burden on quantum processors."
-    },
-    {
-      "id": "broad_applicability",
-      "title": "Broad Applicability",
-      "description": "VQAs can be applied across chemistry, optimization, machine learning, and finance."
-    }
-  ],
-  "challenges": [
-    {
-      "id": "scalability",
-      "title": "Scalability",
-      "description": "Scaling VQAs to large systems remains difficult due to noise and optimization instability."
-    },
-    {
-      "id": "gradient_vanishing",
-      "title": "Gradient Vanishing",
-      "description": "Large parameterized circuits often suffer from vanishing gradients."
-    },
-    {
-      "id": "noise_sensitivity",
-      "title": "Noise Sensitivity",
-      "description": "Hardware imperfections still significantly impact algorithm performance."
-    }
-  ],
-  "applications": [
-    {
-      "id": "quantum_chemistry",
-      "title": "Quantum Chemistry",
-      "description": "Estimating molecular ground state energies and simulating electronic structures."
-    },
-    {
-      "id": "optimization",
-      "title": "Optimization",
-      "description": "Solving combinatorial optimization problems such as MaxCut and vehicle routing."
-    },
-    {
-      "id": "quantum_machine_learning",
-      "title": "Quantum Machine Learning",
-      "description": "Training variational quantum classifiers and quantum neural networks."
-    },
-    {
-      "id": "finance",
-      "title": "Finance",
-      "description": "Portfolio optimization, risk analysis, and derivative pricing."
-    }
-  ],
-  "research_directions": [
-    {
-      "id": "error_mitigation",
-      "title": "Error Mitigation",
-      "description": "Developing techniques that reduce the impact of quantum noise without full error correction."
-    },
-    {
-      "id": "adaptive_ansatz_design",
-      "title": "Adaptive Ansatz Design",
-      "description": "Designing circuits that dynamically grow during optimization."
-    },
-    {
-      "id": "quantum_natural_gradient_research",
-      "title": "Quantum Natural Gradient",
-      "description": "Using geometry-aware optimization methods for improved convergence."
-    },
-    {
-      "id": "layerwise_training",
-      "title": "Layerwise Training",
-      "description": "Training circuits incrementally to reduce barren plateau effects."
-    },
-    {
-      "id": "qml_integration",
-      "title": "Quantum Machine Learning Integration",
-      "description": "Combining VQAs with classical deep learning architectures."
-    }
-  ],
-  "industry_relevance": {
-    "id": "industry_relevance",
-    "title": "Industry Relevance",
-    "overview": "Variational Quantum Algorithms are a top focus for commercial quantum research because they map to near-term hardware, deliver hybrid workflows, and are already the basis for real quantum cloud services.",
-    "companies": [
-      {
-        "name": "IBM",
-        "focus_areas": [
-          "VQE development",
-          "Qiskit Runtime workflows",
-          "error mitigation research"
-        ]
-      },
-      {
-        "name": "Google",
-        "focus_areas": [
-          "quantum optimization",
-          "Quantum AI integration",
-          "hardware-aware ansätze"
-        ]
-      },
-      {
-        "name": "Rigetti",
-        "focus_areas": [
-          "hybrid quantum-classical workflows",
-          "cloud-based variational experiments"
-        ]
-      },
-      {
-        "name": "IonQ",
-        "focus_areas": [
-          "trapped-ion VQA research",
-          "high-fidelity circuit optimization"
-        ]
-      },
-      {
-        "name": "Xanadu",
-        "focus_areas": [
-          "photonic VQAs",
-          "quantum machine learning"
-        ]
-      },
-      {
-        "name": "Pasqal",
-        "focus_areas": [
-          "neutral atom simulation",
-          "quantum chemistry modeling"
-        ]
-      }
-    ]
-  },
-  "common_misconceptions": [
-    {
-      "id": "quantum_advantage_guarantee",
-      "myth": "VQAs guarantee quantum advantage.",
-      "reality": "Many VQAs still compete against highly optimized classical algorithms and may not outperform them in practical scenarios."
-    },
-    {
-      "id": "more_parameters_better",
-      "myth": "More parameters always improve performance.",
-      "reality": "Increasing circuit complexity can introduce barren plateaus and optimization instability."
-    }
-  ],
-  "interactive_modules": [
-    {
-      "id": "vqa_workflow_visualizer",
-      "type": "workflow_visualizer"
-    },
-    {
-      "id": "parameterized_circuit_playground",
-      "type": "quantum_circuit_simulator"
-    },
-    {
-      "id": "optimization_landscape_visualizer",
-      "type": "optimization_visualizer"
-    },
-    {
-      "id": "hamiltonian_expectation_simulator",
-      "type": "quantum_simulator"
-    }
-  ],
+  "header_intro": "VQE and QAOA are not two unrelated tricks. They are the same hybrid loop wearing a different cost function, and this chapter is about the loop itself: what any variational quantum algorithm has to supply, what makes an ansatz good, and where the classical half of the loop actually spends its budget.",
   "simulation": {
     "type": "research_simulator",
     "section_title": "VQA Research Lab",
@@ -595,6 +111,30 @@
       ],
       "year": 2014,
       "type": "research_paper"
+    },
+    {
+      "id": "expressibility_paper",
+      "title": "Expressibility and Entangling Capability of Parameterized Quantum Circuits for Hybrid Quantum-Classical Algorithms",
+      "authors": [
+        "Sukin Sim",
+        "Peter D. Johnson",
+        "Alan Aspuru-Guzik"
+      ],
+      "year": 2019,
+      "type": "research_paper"
+    },
+    {
+      "id": "barren_plateau_paper",
+      "title": "Barren Plateaus in Quantum Neural Network Training Landscapes",
+      "authors": [
+        "Jarrod R. McClean",
+        "Sergio Boixo",
+        "Vadim N. Smelyanskiy",
+        "Ryan Babbush",
+        "Hartmut Neven"
+      ],
+      "year": 2018,
+      "type": "research_paper"
     }
   ],
   "open_questions": [
@@ -604,7 +144,7 @@
     },
     {
       "question": "Is the barren plateau problem fundamentally solvable, or does it impose a hard limit on trainable circuit depth?",
-      "importance": "Barren plateaus cause gradient vanishing in large circuits, and it is unclear whether architectural fixes can fully overcome this without sacrificing expressibility."
+      "importance": "This chapter measured one part of the picture directly: a local observable's advantage over a global one erodes as depth grows at fixed width. Whether architectural fixes can restore that advantage at any depth, without sacrificing expressibility, is still open."
     },
     {
       "question": "How much quantum noise can VQAs tolerate before hybrid optimization becomes unreliable?",
@@ -612,7 +152,7 @@
     },
     {
       "question": "What is the right ansatz for a given problem, and can it be automatically discovered?",
-      "importance": "Adaptive and problem-inspired ansatz design is an open research challenge — poor circuit structure wastes resources and slows convergence significantly."
+      "importance": "This chapter's expressibility figure shows reach and trainability pulling against each other in a controlled setting. Choosing where a real problem should sit on that trade-off, and discovering the choice automatically, is an open research challenge."
     },
     {
       "question": "Will VQAs remain relevant as fault-tolerant quantum computers become available?",
@@ -622,6 +162,6 @@
   "summary": {
     "id": "summary",
     "title": "Lesson Summary",
-    "content": "Variational Quantum Algorithms are among the most important paradigms in modern quantum computing because they provide a practical framework for operating on noisy near-term quantum hardware. By combining parameterized quantum circuits with classical optimization, VQAs reduce the hardware requirements associated with fault-tolerant quantum computing while still leveraging uniquely quantum computational capabilities.\n\nAlgorithms such as VQE and QAOA demonstrate the potential of the hybrid quantum-classical paradigm across chemistry, optimization, machine learning, and material science. Despite ongoing challenges such as barren plateaus, hardware noise, and measurement overhead, VQAs remain one of the strongest candidates for achieving practical near-term quantum advantage."
+    "content": "Variational Quantum Algorithms are a family built around one hybrid quantum-classical loop, not a single algorithm: a parameterized circuit prepares a state, a measurement turns it into a cost, and a classical optimizer updates the parameters until the cost stops improving. VQE and QAOA are two worked instances of that loop, each with its own chapter; a variational quantum classifier is a third.\n\nThe ansatz fixes which states the loop can ever reach, and reaching further across Hilbert space is not free: it trades against how well the circuit can be trained, a trade this chapter measured directly rather than assumed. The same measurement approach shows that a local observable's advantage against barren plateaus, real and worth using, has a shelf life set by circuit depth rather than being a permanent fix. And the classical optimizer sitting underneath the whole loop is not free just because it runs on ordinary hardware: gradient-based and gradient-free methods spend a circuit-evaluation budget in genuinely different ways, each with a real cost.\n\nNo member of the family carries a proof of advantage over the best classical alternative. VQAs remain one of the strongest candidates for practical near-term quantum computing precisely because they are built around what NISQ hardware can actually do, not despite it."
   }
 }

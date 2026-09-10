@@ -64,13 +64,21 @@ JWKS_CACHE_SECONDS = 600
 class AuthenticatedUser:
     """The caller, as far as the API is concerned.
 
-    Deliberately just the two fields the routes actually use. Rows are keyed by
-    `id` (the uid from the `sub` claim) and never by email — see CLAUDE.md and
-    supabase/migrations/004_user_id_backfill.sql for why.
+    Rows are keyed by `id` (the uid from the `sub` claim) and never by email —
+    see CLAUDE.md and supabase/migrations/0001_foundation.sql for why.
+
+    `token` is the verified access token this user presented, carried so that
+    `app.db.user_db()` can talk to PostgREST *as them* and let the RLS policies
+    do the authorizing. It is the same string that was just checked a few lines
+    below; keeping it here is what stops every route re-reading the header.
+
+    Never log it and never put it in a response: it is a bearer credential for
+    the whole of this user's data until it expires.
     """
 
     id: str
     email: Optional[str] = None
+    token: Optional[str] = None
 
 
 @lru_cache(maxsize=1)
@@ -145,7 +153,7 @@ def verify_access_token(token: str) -> AuthenticatedUser:
     if not subject:
         raise _unauthenticated("token carries no subject", None)
 
-    return AuthenticatedUser(id=subject, email=claims.get("email"))
+    return AuthenticatedUser(id=subject, email=claims.get("email"), token=token)
 
 
 def _unauthenticated(reason: str, exc: Optional[BaseException]) -> HTTPException:

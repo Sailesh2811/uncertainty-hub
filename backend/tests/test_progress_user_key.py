@@ -9,7 +9,7 @@ auth uid is immutable for the life of the account, so these tests pin two
 things: the routes write and filter on it, and they never write the email.
 """
 
-from conftest import resolve
+from conftest import patch_db, resolve
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -104,7 +104,7 @@ def _authenticated(user=OWNER):
 
 
 def _table(module, tables):
-    return patch(f"app.routes.{module}.supabase.table", side_effect=tables)
+    return patch_db(module, tables=tables)
 
 
 # ── writes carry the uid, not the email ─────────────────────────────────────

@@ -40,6 +40,12 @@ const VENDOR_GROUPS = [
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Vitest runs its own nested Vite, which the react() plugin above does not
+  // reach — so JSX in a component under test fell through to esbuild's default
+  // *classic* runtime and threw "React is not defined" on files that (correctly)
+  // import only the hooks they use. A no-op for the production build, where
+  // plugin-react has already transformed the JSX before esbuild sees it.
+  esbuild: { jsx: 'automatic' },
   test: {
     // Node by default: almost everything under test is pure logic, and jsdom
     // costs ~an order of magnitude more per file to spin up. The handful of

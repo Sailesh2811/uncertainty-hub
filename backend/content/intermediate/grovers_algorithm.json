@@ -2,136 +2,63 @@
   "id": "grovers_algorithm",
   "title": "Grover's Search Algorithm",
   "level": "intermediate",
-  "image": "/grovers-hero.svg",
-  "theory": {
-    "introduction": "Grover's algorithm gives a quadratic speedup for unstructured search. Instead of checking candidates one by one, it uses interference to amplify the amplitude of the marked answer.",
-    "why_it_matters": "It is one of the cleanest examples of a quantum speedup that comes directly from phase and interference. The algorithm is simple enough to study step by step, but powerful enough to show why amplitude amplification matters.",
-    "core_idea": "Start in an equal superposition, mark the target with an oracle phase flip, then apply the diffusion operator to reflect amplitudes about their average. Repeating that pair of steps rotates the state toward the answer.",
-    "key_points": [
-      "Classical search over N items takes O(N) queries in the worst case.",
-      "Grover search finds a marked item in O(sqrt(N)) oracle calls.",
-      "The oracle changes phase, not probability, on the target state.",
-      "The diffusion operator turns that hidden phase difference into a probability boost.",
-      "Too many Grover iterations overshoot the answer, so the count matters."
-    ]
-  },
-  "algorithm_structure": {
-    "components": {
-      "superposition": {
-        "description": "Apply Hadamard gates so every basis state starts with the same amplitude."
-      },
-      "oracle": {
-        "description": "Flip the phase of the marked state and leave the others unchanged.",
-        "notation": "U_w |x> = -|x> for the marked state."
-      },
-      "diffusion_operator": {
-        "description": "Reflect every amplitude about the mean so the marked state grows while the others shrink."
-      }
-    },
-    "steps": [
-      {
-        "step": 1,
-        "description": "Initialize the register in |00...0>."
-      },
-      {
-        "step": 2,
-        "description": "Apply Hadamards to create equal superposition."
-      },
-      {
-        "step": 3,
-        "description": "Use the oracle to mark the target state with a phase flip."
-      },
-      {
-        "step": 4,
-        "description": "Apply the diffusion operator to reflect amplitudes about their average."
-      },
-      {
-        "step": 5,
-        "description": "Repeat oracle plus diffusion about sqrt(N) times."
-      },
-      {
-        "step": 6,
-        "description": "Measure the register to read out the marked item."
-      }
-    ]
-  },
-  "mathematical_representation": {
-    "initial_state": "|\\psi\\rangle = \\frac{1}{\\sqrt{N}} \\sum_{x} |x\\rangle",
-    "diffusion_formula": "D = 2|\\psi\\rangle\\langle\\psi| - I",
-    "iteration_count": "k \\approx \\frac{\\pi}{4}\\sqrt{N}"
-  },
-  "circuit_examples": [
-    {
-      "name": "2-Qubit Search",
-      "description": "Search over four candidate states and mark |11>.",
-      "circuit": [
-        { "gate": "H", "target": 0 },
-        { "gate": "H", "target": 1 },
-        { "gate": "CZ", "control": 0, "target": 1 },
-        { "gate": "H", "target": 0 },
-        { "gate": "H", "target": 1 },
-        { "gate": "X", "target": 0 },
-        { "gate": "X", "target": 1 },
-        { "gate": "CZ", "control": 0, "target": 1 },
-        { "gate": "X", "target": 0 },
-        { "gate": "X", "target": 1 },
-        { "gate": "H", "target": 0 },
-        { "gate": "H", "target": 1 }
-      ],
-      "expected_result": "After one iteration, the target state |11> has almost all of the probability mass."
-    },
-    {
-      "name": "Amplitude Story",
-      "description": "The target starts at 25 percent, gets phase-marked, then jumps to full probability after one diffusion step.",
-      "probability_growth": [
-        { "iteration": 0, "probability_target": 0.25 },
-        { "iteration": 1, "probability_target": 1.0 }
-      ]
-    }
-  ],
-  "applications": [
-    "Unstructured search",
-    "Constraint satisfaction",
-    "Brute-force style optimization",
-    "Cryptanalysis and key search"
-  ],
-  "advantages": [
-    "Clear quadratic speedup",
-    "Compact conceptual structure",
-    "Shows how phase becomes probability through interference"
-  ],
-  "limitations": [
-    "Needs an oracle for the problem instance",
-    "Only gives quadratic, not exponential, speedup",
-    "Requires a good estimate of the number of marked states"
-  ],
-  "summary": "Grover's algorithm turns a hidden phase mark into an observable probability boost. It is a classic example of quantum amplitude amplification in action.",
-  "difficulty": "medium",
-  "estimated_time": "30-40 minutes",
-  "prerequisites": [
-    "Superposition",
-    "Multi-Qubit Systems",
-    "Controlled Gates",
-    "Phase Intuition"
-  ],
+  "chapter": "Rendered by src/components/chapters/GroversChapter.jsx rather than from this file. The theory, the circuit walkthrough and the complexity notes that used to live here are written as a hand built chapter with its own figures, whose amplitude figures run the same lib/quantum/grover.js module as the lab below. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
   "simulation": {
     "type": "grover_explorer",
     "section_title": "Amplitude amplification lab",
     "section_subtitle": "Watch the oracle flip the target phase and the diffusion operator reflect amplitudes about their mean.",
     "initial_state": "|00>",
     "operations": [
-      { "gate": "H", "target": 0 },
-      { "gate": "H", "target": 1 },
-      { "gate": "CZ", "control": 0, "target": 1 },
-      { "gate": "H", "target": 0 },
-      { "gate": "H", "target": 1 },
-      { "gate": "X", "target": 0 },
-      { "gate": "X", "target": 1 },
-      { "gate": "CZ", "control": 0, "target": 1 },
-      { "gate": "X", "target": 0 },
-      { "gate": "X", "target": 1 },
-      { "gate": "H", "target": 0 },
-      { "gate": "H", "target": 1 }
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "CZ",
+        "control": 0,
+        "target": 1
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      },
+      {
+        "gate": "X",
+        "target": 0
+      },
+      {
+        "gate": "X",
+        "target": 1
+      },
+      {
+        "gate": "CZ",
+        "control": 0,
+        "target": 1
+      },
+      {
+        "gate": "X",
+        "target": 0
+      },
+      {
+        "gate": "X",
+        "target": 1
+      },
+      {
+        "gate": "H",
+        "target": 0
+      },
+      {
+        "gate": "H",
+        "target": 1
+      }
     ],
     "expected_result": "Target state |11> amplified after one Grover iteration.",
     "try_this": [
@@ -140,7 +67,6 @@
       "Notice that the oracle changes phase first and probability only later."
     ]
   },
-
   "guided_experiments": [
     {
       "id": "gr_exp_1",
@@ -197,40 +123,73 @@
         "O(N^2)"
       ],
       "answer": "O(N)",
-      "explanation": "Without structure, a classical algorithm may need to check each candidate one by one."
+      "explanation": "A no from the checker rules out one candidate and says nothing about any other, so there is no order to search in that beats any other. The worst case is N queries and the average is about N/2. O(log N) is binary search, which needs a sorted list, and the checker gives nothing to sort by."
     },
     {
       "question": "What does the oracle do in Grover's algorithm?",
       "options": [
         "Measures the register",
-        "Flips the phase of the marked state",
-        "Creates superposition",
-        "Resets the circuit"
+        "Flips the phase of the marked state and changes no probability",
+        "Raises the probability of the marked state",
+        "Creates the equal superposition"
       ],
-      "answer": "Flips the phase of the marked state",
-      "explanation": "The oracle marks the answer by changing its sign, which prepares it for amplitude amplification."
+      "answer": "Flips the phase of the marked state and changes no probability",
+      "explanation": "Probability is amplitude squared, and squaring throws the sign away, so after the oracle every candidate still has probability 1/N. The common wrong move is to think the oracle raises the marked probability. It does not, which is exactly why a second step is needed."
     },
     {
       "question": "What is the job of the diffusion operator?",
       "options": [
-        "Destroy superposition",
-        "Amplify the marked state's probability by reflecting amplitudes about their mean",
-        "Add more qubits",
-        "Estimate the phase directly"
+        "Destroy the superposition",
+        "Reflect every amplitude about their mean, which turns the sign into a height",
+        "Add more qubits to the register",
+        "Measure the register and restart if it fails"
       ],
-      "answer": "Amplify the marked state's probability by reflecting amplitudes about their mean",
-      "explanation": "Diffusion is the step that converts a phase-marked answer into a high-probability answer."
+      "answer": "Reflect every amplitude about their mean, which turns the sign into a height",
+      "explanation": "Each amplitude a becomes 2m minus a, where m is the mean. The one negative amplitude is far below the mean, so it is thrown far above it, while the others are barely above the mean and barely move. Nothing is created: the marked candidate climbs because the others each give up a little."
     },
     {
       "question": "Why can too many Grover iterations be harmful?",
       "options": [
-        "The oracle stops working after one call",
-        "The state can rotate past the target and reduce success probability",
-        "Hadamard gates become irreversible",
-        "Measurement no longer works"
+        "The oracle stops working after the first call",
+        "The state rotates past the answer, so the success probability falls again",
+        "Hadamard gates stop being reversible",
+        "The register decoheres after a fixed number of gates"
       ],
-      "answer": "The state can rotate past the target and reduce success probability",
-      "explanation": "Grover amplification behaves like a rotation, so overshooting the optimal step count moves probability away from the solution again."
+      "answer": "The state rotates past the answer, so the success probability falls again",
+      "explanation": "One iteration is a rotation by a fixed angle in a two dimensional plane, and it has no idea where the state currently points. Past the best count it keeps turning, away from the answer. At N = 4, two iterations put the success probability back at 25 percent, which is where it started."
+    },
+    {
+      "question": "Roughly how many iterations should a run use when N = 2^20 and one candidate is marked?",
+      "options": [
+        "About 20",
+        "About 800",
+        "About 500,000",
+        "As many as the hardware allows"
+      ],
+      "answer": "About 800",
+      "explanation": "The count is about (pi/4) times root N. Root of 2^20 is 1024, and 0.785 times 1024 is about 804. The classical average is about 524,000, so the saving is a factor of about 650. The count is computed from N before the run and is not something the algorithm discovers as it goes."
+    },
+    {
+      "question": "Why is it wrong to say Grover searches an unsorted database in root N time?",
+      "options": [
+        "Because it is slower than a classical scan in practice",
+        "Because it makes root N calls to a checker, and loading a real list into a register would cost about N first",
+        "Because it only works on sorted data",
+        "Because the speedup is exponential rather than quadratic"
+      ],
+      "answer": "Because it makes root N calls to a checker, and loading a real list into a register would cost about N first",
+      "explanation": "Grover counts oracle calls, and the oracle is a circuit that recognises an answer. If the candidates really are records in memory, getting them into a quantum register costs about N operations, which drowns the saving. The problems it helps with are the ones where no list exists, such as key search or checking a formula."
+    },
+    {
+      "question": "Grover halves the exponent of the search cost. What does that mean for a 128 bit key?",
+      "options": [
+        "It becomes a few hundred steps, so the key is broken",
+        "It becomes about 2^64 sequential oracle calls, which is still out of reach",
+        "It has no effect at all on symmetric cryptography",
+        "It becomes 2^127 calls, which is a negligible saving"
+      ],
+      "answer": "It becomes about 2^64 sequential oracle calls, which is still out of reach",
+      "explanation": "The square root of an exponential is still an exponential, so the problem stays infeasible and doubling the key length undoes the saving cheaply. Grover is also provably optimal for this problem: any quantum algorithm with only the checker needs at least about root N queries."
     }
   ]
 }

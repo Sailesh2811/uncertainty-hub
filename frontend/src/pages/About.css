@@ -115,6 +115,13 @@
 
 .about-lab .lab-abstract { margin-bottom: 1.85rem; }
 
+/* Not var(--measure) here: .lab-hero is a grid column, and the column is
+   already the measure. Capping again leaves the abstract short of the
+   column's right edge. (.lab-prose doesn't need the same override — every
+   use of it already sits in the narrower .demo-copy column below.) */
+.about-lab .lab-hero .lab-abstract { max-width: none; }
+.about-lab .demo-copy .lab-prose { max-width: none; }
+
 /* Display equation: real KaTeX, set as a ruled figure line rather than a code
    chip. The accent tint marks it as mathematics without shouting. */
 .about-lab .lab-eq-display {
@@ -248,6 +255,12 @@
   max-width: var(--measure);
   margin: 0;
 }
+
+/* Not var(--measure) here: .demo-copy is a grid column, and the column is
+   already the measure. Capping again leaves the lede short of the column's
+   right edge. The other two uses of .fig-lede sit directly in full-width
+   sections, where the reading-measure cap above is correct and stays. */
+.about-lab .demo-copy .fig-lede { max-width: none; }
 
 /* Caption sits inside the box, under a rule — journal placement */
 .about-lab .fig-caption {

@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { createPortal } from 'react-dom'
 import { X, Sparkle } from 'lucide-react'
 import { GATE_DEFS, gateColor } from '../../lib/quantum/gates.js'
-import { gateSpan, gateWires, columnCount } from '../../lib/quantum/circuitModel.js'
+import {
+  gateSpan, gateWires, columnCount, conditionClauses, describeCondition,
+} from '../../lib/quantum/circuitModel.js'
 import { subscribe, getSnapshot, registerDrop, armDrag, consumeClickSuppression } from './dragBus.js'
 
 // Given the active drag descriptor and a hovered wire, return the list of wires
@@ -10,6 +12,8 @@ import { subscribe, getSnapshot, registerDrop, armDrag, consumeClickSuppression 
 // Used to preview a multi-qubit drop across every wire it will touch.
 function previewWires(active, row, numQubits) {
   if (!active) return [row]
+  // Re-pointing a control touches exactly the wire under the pointer.
+  if (active.kind === 'rewire') return [row]
   if (active.kind === 'new') {
     const size = active.size
     let top = row - (size - 1)
@@ -39,6 +43,10 @@ const PAD = 32
 const NODE = 38
 const RIGHT_PAD = 12
 
+// Band reserved below the qubit wires for the classical register, drawn only
+// when the circuit has something to put on it.
+const CLASSICAL_H = 44
+
 const rowY = r => PAD + r * ROW_H + ROW_H / 2
 const colX = c => GUTTER + c * COL_W + COL_W / 2
 
@@ -46,14 +54,17 @@ const colX = c => GUTTER + c * COL_W + COL_W / 2
 // Keyboard-focusable so a mouse/touch is not the only way to select, move, or
 // remove a gate: arrows nudge it a wire/column at a time, Delete removes it,
 // Enter/Space opens the inspector — mirroring what pointer drag + the × button do.
-function GateNode({ gate, row, selected, onSelect, onMove, onDelete, outcome }) {
+function GateNode({ gate, row, selected, onSelect, onMove, onDelete, outcome, idle }) {
   const def = GATE_DEFS[gate.type]
   const accent = gateColor(gate.type).accent
   const isControl = (gate.controls || []).includes(row)
+  const controlIndex = isControl ? gate.controls.indexOf(row) : -1
   const isTarget = (gate.targets || []).includes(row)
-  const sel = selected ? ' is-selected' : ''
+  const sel = `${selected ? ' is-selected' : ''}${idle ? ' is-idle' : ''}`
   const role = isControl ? 'control' : 'target'
-  const label = `${def.label} ${role} on qubit ${row}, step ${gate.column + 1}`
+  const label = `${def.label} ${role} on qubit ${row}, step ${gate.column + 1}` +
+    (isControl ? ' — drag to re-point it at another wire' : '') +
+    (idle ? ' — did not run on this shot' : '')
 
   const common = {
     role: 'button',
@@ -67,9 +78,18 @@ function GateNode({ gate, row, selected, onSelect, onMove, onDelete, outcome }) 
     },
     // Pointer-based grab (mouse + touch). A tap selects; a drag past the
     // threshold moves the gate. touchAction:none stops the page scrolling.
+    // Dragging a control re-points that one wire; dragging a target moves the
+    // whole gate. That split is what lets a drag build a non-adjacent CX at
+    // all, and it keeps the common gesture — grab the box, move the gate —
+    // working exactly as before.
     onPointerDown: e => {
       e.stopPropagation()
-      armDrag({ kind: 'move', gate, grabRow: row, glyph: def.glyph, accent }, e)
+      armDrag(
+        isControl
+          ? { kind: 'rewire', gate, controlIndex, grabRow: row, glyph: '●', accent }
+          : { kind: 'move', gate, grabRow: row, glyph: def.glyph, accent },
+        e,
+      )
     },
     onKeyDown: e => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -142,12 +162,52 @@ export default function CircuitCanvas({
   onSelect,
   onDropNewGate,
   onMoveGate,
+  onRewireControl,
   onCycleInit,
   onDeleteGate,
   onQuickStart,
 }) {
   const { numQubits } = circuit
   const measurementById = new Map((sim?.measurements || []).map(m => [m.id, m]))
+  // Conditional gates whose bit did not match on this run. Without this a gate
+  // that never fired looks identical to one that did, and the learner reads a
+  // correct circuit as a broken one.
+  const idleIds = new Set((sim?.skipped || []).map(k => k.id))
+
+  // Everything that touches the classical wire, spread horizontally within its
+  // column. Two connectors in one column would otherwise land on the same point
+  // of the wire — a Measure writing one bit next to a conditional gate reading
+  // a different one, drawn as though the first fed the second. The offset is
+  // small enough that each line still reads as belonging to its own gate.
+  const classicalConnectors = (() => {
+    const byColumn = new Map()
+    const push = item => {
+      if (!byColumn.has(item.gate.column)) byColumn.set(item.gate.column, [])
+      byColumn.get(item.gate.column).push(item)
+    }
+    for (const gate of circuit.gates) {
+      if (gate.type === 'MEASURE') {
+        push({ gate, isMeasure: true, row: gate.targets[0], clauses: [] })
+        continue
+      }
+      const clauses = conditionClauses(gate)
+      // One connector per gate, never one per clause. The bit-flip code puts
+      // three two-clause corrections in a single column, and six markers do not
+      // fit on 56px of classical wire — a lone clause keeps its control-style
+      // dot, and anything wider collapses into a pattern chip.
+      if (clauses.length) push({ gate, isMeasure: false, row: Math.max(...gateWires(gate)), clauses })
+    }
+    const out = []
+    for (const group of byColumn.values()) {
+      group.sort((a, b) => (a.row - b.row) || ((a.clauses[0]?.bit ?? -1) - (b.clauses[0]?.bit ?? -1)))
+      // Chips are wider than dots, so a column carrying one needs more room.
+      const step = group.some(it => it.clauses.length > 1) ? 24 : 18
+      group.forEach((item, i) => {
+        out.push({ ...item, offset: (i - (group.length - 1) / 2) * step })
+      })
+    }
+    return out
+  })()
 
   // Shared pointer-drag state (works for mouse + touch). { active, x, y, target }
   const drag = useSyncExternalStore(subscribe, getSnapshot)
@@ -175,17 +235,23 @@ export default function CircuitCanvas({
   const cols = Math.max(columnCount(circuit, 4), fitCols)
   const lastCol = circuit.gates.reduce((m, g) => Math.max(m, g.column), -1)
 
+  // The classical register is drawn only once something writes or reads it —
+  // an empty double line under every circuit would be chrome, not information.
+  const showClassical = circuit.gates.some(g => g.type === 'MEASURE' || conditionClauses(g).length)
+  const classicalY = PAD + numQubits * ROW_H + CLASSICAL_H / 2
+
   const width = GUTTER + cols * COL_W + RIGHT_PAD
-  const height = PAD * 2 + numQubits * ROW_H
+  const height = PAD * 2 + numQubits * ROW_H + (showClassical ? CLASSICAL_H : 0)
 
   // Tell the drag bus how a completed drop should mutate the circuit.
   useEffect(() => {
     registerDrop((active, target) => {
       if (active.kind === 'new') onDropNewGate(active.type, target.row, target.col)
+      else if (active.kind === 'rewire') onRewireControl(active.gate.id, active.controlIndex, target.row, target.col)
       else if (active.kind === 'move') onMoveGate(active.gate.id, target.row, target.col, active.grabRow)
     })
     return () => registerDrop(null)
-  }, [onDropNewGate, onMoveGate])
+  }, [onDropNewGate, onMoveGate, onRewireControl])
 
   // Preview: which (col, wires) the current drag would occupy if dropped now.
   const previewCol = drag.active && drag.target ? drag.target.col : null
@@ -209,6 +275,31 @@ export default function CircuitCanvas({
             style={{ left: GUTTER - 12, right: 8, top: rowY(r), height: 1, background: 'var(--cs-hair-strong)' }}
           />
         ))}
+
+        {/* ── Classical register: one bit per qubit wire, c[q] written by a
+              Measure on q. Drawn as the conventional double line, and only
+              when a Measure or a condition actually uses it. ── */}
+        {showClassical && (
+          <>
+            {[0, 3].map(dy => (
+              <div
+                key={`cwire-${dy}`}
+                className="absolute"
+                style={{
+                  left: GUTTER - 12, right: 8, top: classicalY + dy, height: 1,
+                  background: 'var(--gate-measure-stroke)', opacity: 0.55,
+                }}
+              />
+            ))}
+            <div
+              className="absolute flex items-center"
+              style={{ left: 10, top: classicalY - 8, width: GUTTER - 22, height: 20 }}
+              title={`Classical register — ${numQubits} bits, c[q] written by a Measure on qubit q`}
+            >
+              <span className="cs-wire-label cs-cwire-label">c / {numQubits}</span>
+            </div>
+          </>
+        )}
 
         {/* ── Left gutter: wire index + initial state ── */}
         {Array.from({ length: numQubits }).map((_, r) => (
@@ -290,8 +381,47 @@ export default function CircuitCanvas({
           </div>
         )}
 
+        {/* ── Barriers ──
+              A stage marker across the whole register, drawn as the dashed
+              divider it is rather than as a node sitting on one wire. It has no
+              per-wire nodes, so it gets its own pass. ── */}
+        {circuit.gates.filter(g => g.type === 'BARRIER').map(gate => {
+          const selected = gate.id === selectedId
+          return (
+            <div
+              key={gate.id}
+              className={`cs-barrier${selected ? ' is-selected' : ''}`}
+              style={{ left: colX(gate.column) - COL_W / 2, top: PAD, width: COL_W, height: numQubits * ROW_H }}
+            >
+              <button
+                className="cs-barrier-grip"
+                role="button"
+                tabIndex={0}
+                aria-label={`Barrier at step ${gate.column + 1}`}
+                aria-pressed={selected}
+                title="Barrier — a stage marker; drag to move it, Del to remove"
+                onClick={e => {
+                  e.stopPropagation()
+                  if (consumeClickSuppression()) return
+                  onSelect(gate.id)
+                }}
+                onPointerDown={e => {
+                  e.stopPropagation()
+                  armDrag({ kind: 'move', gate, grabRow: 0, glyph: '❙', accent: gateColor('BARRIER').accent }, e)
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(gate.id) }
+                  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); onDeleteGate(gate.id) }
+                  else if (e.key === 'ArrowLeft') { e.preventDefault(); onMoveGate(gate.id, 0, gate.column - 1, 0) }
+                  else if (e.key === 'ArrowRight') { e.preventDefault(); onMoveGate(gate.id, 0, gate.column + 1, 0) }
+                }}
+              />
+            </div>
+          )
+        })}
+
         {/* ── Gates ── */}
-        {circuit.gates.map(gate => {
+        {circuit.gates.filter(g => g.type !== 'BARRIER').map(gate => {
           const span = gateSpan(gate)
           const wires = gateWires(gate)
           const min = span.min
@@ -336,6 +466,7 @@ export default function CircuitCanvas({
                     onMove={onMoveGate}
                     onDelete={onDeleteGate}
                     outcome={measurementById.get(gate.id)}
+                    idle={idleIds.has(gate.id)}
                   />
                 </div>
               ))}
@@ -349,6 +480,61 @@ export default function CircuitCanvas({
               >
                 <X size={11} strokeWidth={2.5} />
               </button>
+            </div>
+          )
+        })}
+
+        {/* ── Classical connectors ──
+              A Measure drops an arrow onto the classical wire; a conditional
+              gate hangs a marker off it — filled for "run when the bit is 1",
+              hollow for 0, the same way a control dot reads on a quantum wire.
+              Both are labelled with the bit, because one drawn line stands in
+              for the whole register. ── */}
+        {showClassical && classicalConnectors.map(({ gate, isMeasure, row, clauses, offset }) => {
+          const cx = colX(gate.column) + offset
+          const top = rowY(row) + NODE / 2 - 2
+          const idle = idleIds.has(gate.id)
+          const multi = clauses.length > 1
+          const title = isMeasure
+            ? `Measure writes c${gate.targets[0]}`
+            : `Runs only when ${describeCondition(gate)}` +
+              (idle ? ' — it did not run on this shot' : '')
+          // Which bits are involved, above the wire; what they must equal, on
+          // it. Ascending bit order in both, so the two read left to right.
+          const label = isMeasure
+            ? `${gate.targets[0]}`
+            : clauses.map(c => c.bit).join(',')
+
+          return (
+            <div
+              key={`cc-${gate.id}`}
+              className={`cs-cconn-wrap${idle ? ' is-idle' : ''}`}
+              title={title}
+            >
+              <div
+                className="cs-cconn"
+                style={{ left: cx - 0.5, top, height: Math.max(0, classicalY - top) }}
+              />
+              {isMeasure && (
+                <div className="cs-cconn-arrow" style={{ left: cx - 4, top: classicalY - 7 }} />
+              )}
+              {!isMeasure && !multi && (
+                <div
+                  className={`cs-ccond-dot${clauses[0].value === 0 ? ' is-zero' : ''}`}
+                  style={{ left: cx - 5, top: classicalY - 3 }}
+                />
+              )}
+              {!isMeasure && multi && (
+                <span className="cs-ccond-chip" style={{ left: cx - 9, top: classicalY - 5 }}>
+                  {clauses.map(c => c.value).join('')}
+                </span>
+              )}
+              {/* Right of its own connector and clear above the wire: a pattern
+                  chip is tall enough that a label sitting any lower would clip
+                  the chip belonging to the next connector along. */}
+              <span className="cs-cbit" style={{ left: cx + 6, top: classicalY - 22 }}>
+                {label}
+              </span>
             </div>
           )
         })}

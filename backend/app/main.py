@@ -8,7 +8,10 @@ from app.routes.lessons import router as lessons_router
 from app.routes.execute import router as execute_router
 from app.routes.progress import router as progress_router
 from app.routes.saved_code import router as saved_code_router
+from app.routes.saved_circuits import router as saved_circuits_router
 from app.routes.activity import router as activity_router
+from app.routes.projects import router as projects_router
+from app.routes.engagement import router as engagement_router
 from app.services.worker_pool import get_pool
 
 @asynccontextmanager
@@ -47,7 +50,10 @@ app.include_router(lessons_router, prefix="/api/lessons")
 app.include_router(execute_router, prefix="/api")
 app.include_router(progress_router, prefix="/api")
 app.include_router(saved_code_router, prefix="/api")
+app.include_router(saved_circuits_router, prefix="/api")
 app.include_router(activity_router, prefix="/api")
+app.include_router(projects_router, prefix="/api")
+app.include_router(engagement_router, prefix="/api")
 
 
 @app.get("/")

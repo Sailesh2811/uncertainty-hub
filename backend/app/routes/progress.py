@@ -16,7 +16,7 @@ Completion is decided here, not by the client. A lesson is complete when:
 Both halves matter. If /progress/explored accepted any lesson id, a client
 could complete the entire course without answering a question.
 
-These handlers are deliberately `def`, not `async def`. supabase-py is
+These handlers are deliberately `def`, not `async def`. The PostgREST client is
 synchronous: `.execute()` is a blocking httpx call. Declared `async`, it runs
 *on* the event loop and stalls every other request in the process for its whole
 duration — measured at an 11.7x slowdown across 10 concurrent requests, i.e.
@@ -27,7 +27,7 @@ database call non-blocking.
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
-from app.db import supabase
+from app.db import user_db
 from app.auth import get_authenticated_user
 from app.services.db_errors import run_query
 from app.services.lesson_index import completes_by_exploring, lesson_level
@@ -35,9 +35,11 @@ from app.services.lesson_index import completes_by_exploring, lesson_level
 router = APIRouter()
 
 # The knowledge-check pass mark, as a fraction. Repeated in
-# supabase/migrations/006_completion_rules_and_activity.sql, which had to
-# recompute historical rows by the same rule; if you change it here, that file
-# records what the old data was built against.
+# supabase/migrations/0003_learning.sql, as the expression behind the generated
+# `quiz_scores.passed` column. The duplication is deliberate and unavoidable:
+# this route has to answer "did I pass?" in the same response that records the
+# attempt, and it cannot read a generated column it has not inserted yet. If you
+# change one, change both.
 PASS_MARK = 0.7
 
 
@@ -51,13 +53,17 @@ class QuizScoreRequest(BaseModel):
     total: int = Field(gt=0)
 
 
-def _record_completion(user_id, lesson_id, source):
-    """Upsert the completion. Idempotent — re-passing a quiz is not an error."""
+def _record_completion(db, user_id, lesson_id, source):
+    """Upsert the completion. Idempotent — re-passing a quiz is not an error.
+
+    The idempotency is the table's, not this function's: (user_id, lesson_id) is
+    the primary key of lesson_progress, which is what `on_conflict` names.
+    """
     # Keyed by auth uid, not email: an email is mutable in Supabase, and a user
     # who changed theirs would silently reappear as a new person with no
-    # progress. See supabase/migrations/004_user_id_backfill.sql.
+    # progress. See the ownership rule in supabase/migrations/0001_foundation.sql.
     run_query(
-        supabase.table("lesson_progress").upsert({
+        db.table("lesson_progress").upsert({
             "user_id": user_id,
             "lesson_id": lesson_id,
             "source": source,
@@ -82,7 +88,7 @@ def mark_explored(request: Request, req: ExploredRequest):
             detail="This lesson is completed by passing its knowledge check.",
         )
 
-    _record_completion(user.id, req.lesson_id, "explored")
+    _record_completion(user_db(user), user.id, req.lesson_id, "explored")
     return {"status": "ok", "completed": True, "source": "explored"}
 
 
@@ -91,7 +97,8 @@ def get_progress(request: Request):
     """Get all completed lessons for the authenticated user."""
     user = get_authenticated_user(request)
     result = run_query(
-        supabase.table("lesson_progress")
+        user_db(user)
+        .table("lesson_progress")
         .select("lesson_id, completed_at, source")
         .eq("user_id", user.id),
         "load your progress",
@@ -107,10 +114,12 @@ def submit_quiz(request: Request, req: QuizScoreRequest):
     if lesson_level(req.lesson_id) is None:
         raise HTTPException(status_code=404, detail="Lesson not found")
 
+    db = user_db(user)
+
     # Every attempt is stored, passing or not — the dashboard shows the best of
     # them, and a history of near-misses is the useful signal for the learner.
     run_query(
-        supabase.table("quiz_scores").insert({
+        db.table("quiz_scores").insert({
             "user_id": user.id,
             "lesson_id": req.lesson_id,
             "score": req.score,
@@ -122,11 +131,16 @@ def submit_quiz(request: Request, req: QuizScoreRequest):
     # `total > 0` is enforced by the request model, so this cannot divide by
     # zero — but the score is clamped anyway, since a client sending
     # score > total would otherwise pass every lesson with one request.
+    #
+    # The insert above would now also be refused outright by the
+    # quiz_scores_score_in_range constraint, which is the copy that holds when
+    # something reaches PostgREST without coming through here. This clamp stays
+    # because it is what makes the *response* honest about the attempt.
     fraction = min(req.score, req.total) / req.total
     passed = fraction >= PASS_MARK
 
     if passed:
-        _record_completion(user.id, req.lesson_id, "quiz")
+        _record_completion(db, user.id, req.lesson_id, "quiz")
 
     return {
         "status": "ok",
@@ -141,8 +155,9 @@ def get_quiz_scores(request: Request):
     """Get all quiz scores for the authenticated user."""
     user = get_authenticated_user(request)
     result = run_query(
-        supabase.table("quiz_scores")
-        .select("lesson_id, score, total, submitted_at")
+        user_db(user)
+        .table("quiz_scores")
+        .select("lesson_id, score, total, passed, submitted_at")
         .eq("user_id", user.id)
         .order("submitted_at", desc=True),
         "load your quiz scores",

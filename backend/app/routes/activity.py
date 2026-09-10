@@ -18,7 +18,7 @@ See the note in progress.py.
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Query, Request
-from app.db import supabase
+from app.db import user_db
 from app.auth import get_authenticated_user
 from app.services.db_errors import run_query
 
@@ -45,7 +45,7 @@ def ping_activity(request: Request):
     today = _today().isoformat()
 
     run_query(
-        supabase.table("login_days").upsert(
+        user_db(user).table("login_days").upsert(
             {"user_id": user.id, "day": today},
             on_conflict="user_id,day",
         ),
@@ -67,7 +67,8 @@ def get_activity(
     since_date = datetime.fromordinal(since).date().isoformat()
 
     result = run_query(
-        supabase.table("login_days")
+        user_db(user)
+        .table("login_days")
         .select("day")
         .eq("user_id", user.id)
         .gte("day", since_date)

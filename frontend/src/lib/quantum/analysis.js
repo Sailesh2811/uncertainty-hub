@@ -2,7 +2,7 @@
 // Kept side-effect free so the UI stays deterministic and these are testable.
 
 import { GATE_DEFS, STATIC_MATRICES, rotationMatrix, phaseMatrix } from './gates.js'
-import { gateWires } from './circuitModel.js'
+import { gateWires, measureColumnFor, conditionClauses } from './circuitModel.js'
 
 // ── Circuit statistics ───────────────────────────────────────────────────────
 
@@ -89,6 +89,23 @@ export function validateCircuit(circuit, _sim) {
     const def = GATE_DEFS[g.type]
     if (def?.param && g.params?.[0] === 0) {
       issues.push({ level: 'warning', message: `${def.label} on q${g.targets[0]} has θ = 0 — it acts as identity.` })
+    }
+  }
+
+  // Classical conditions must read a bit something has already written.
+  // A gate conditioned on an unwritten bit is not a harmless no-op: it sits on
+  // the canvas looking like part of the circuit and never fires once.
+  for (const g of gates) {
+    const def = GATE_DEFS[g.type]
+    for (const { bit } of conditionClauses(g)) {
+      if (measureColumnFor(circuit, bit, g.column) !== -1) continue
+      const laterMeasure = measureColumnFor(circuit, bit) !== -1
+      issues.push({
+        level: 'error',
+        message: laterMeasure
+          ? `${def.label} on q${g.targets[0]} reads c${bit} at step ${g.column + 1}, but q${bit} is not measured until later — it can never fire.`
+          : `${def.label} on q${g.targets[0]} is conditioned on c${bit}, which nothing writes. Add a Measure on q${bit} before step ${g.column + 1}.`,
+      })
     }
   }
 

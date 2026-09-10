@@ -1,0 +1,356 @@
+/* ═══════════════════════════════════════════════════════════
+   TOOLS — "The bench"
+
+   The third sheet, beside Learn.css (the syllabus) and
+   Projects.css (the schedule). Same furniture — ruled bars,
+   mono numbering, serif prose — because the three destinations
+   are one publication and should read as one.
+
+   Where the practicals page is a long schedule of many small
+   cards, this page has exactly three objects and can afford to
+   let each one say what it is for. So: three tall cards, each
+   carrying a number, a role, a sentence, a paragraph and the
+   three things it actually does.
+
+   Scoped under .bench-page. Every colour is a token — a raw hex
+   here would survive the light/dark flip and freeze one theme's
+   value into the other.
+═══════════════════════════════════════════════════════════ */
+
+.bench-page {
+  --bn-pad: clamp(1.25rem, 3.5vw, 3rem);
+  --bn-max: 92rem;
+  --bn-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
+  --bn-hair-strong: var(--border-strong);
+  --bn-radius: 4px;
+
+  max-width: var(--bn-max);
+  margin: 0 auto;
+  padding: 0 var(--bn-pad) 5rem;
+  color: var(--text-primary);
+}
+
+/* ── Masthead ─────────────────────────────────────────────── */
+
+.bench-masthead {
+  padding: clamp(1.75rem, 4vw, 3.25rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+  border-bottom: 1px solid var(--bn-hair-strong);
+}
+
+.bench-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 1.1rem;
+}
+
+.bench-masthead-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 3vw, 3.5rem);
+  align-items: end;
+}
+
+@media (min-width: 900px) {
+  .bench-masthead-top {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  .bench-title-main { margin-bottom: 0; }
+}
+
+.bench-title-main {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.6vw, var(--text-3xl));
+  line-height: var(--leading-tight);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 1.35rem;
+  max-width: 20ch;
+}
+
+.bench-standfirst {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  /* Not var(--measure): .bench-masthead-top is a grid column above 900px,
+     and the column is already the measure. Capping again leaves the
+     standfirst short of the column's right edge. */
+  max-width: none;
+  margin: 0;
+}
+
+.bench-contents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--bn-hair);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+.bench-contents-cap { color: var(--text-muted); }
+
+.bench-contents a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.bench-contents a:hover {
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent);
+}
+
+/* ── The three ────────────────────────────────────────────── */
+
+.bench-grid {
+  list-style: none;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  /* One hairline between cards rather than a border on each: the gap *is*
+     the rule, so three cards read as one ruled block instead of three
+     floating tiles. */
+  background: var(--bn-hair);
+  border: 1px solid var(--bn-hair);
+  border-radius: var(--bn-radius);
+  overflow: hidden;
+}
+
+@media (min-width: 860px) {
+  .bench-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.bench-grid > li { display: flex; }
+
+/* The card is a Link on two tools and a <button> on the gated one, so the
+   reset has to cover both element defaults. */
+.bench-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  padding: clamp(1.35rem, 2.4vw, 1.9rem);
+  background: var(--bg-card);
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.bench-card:hover { background: var(--surface-soft); }
+
+.bench-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.bench-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+.bench-num { color: var(--text-muted); }
+
+.bench-topic { color: var(--accent-strong); }
+
+.bench-lock {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+}
+
+.bench-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 0.35rem;
+  border-radius: var(--bn-radius);
+  border: 1px solid var(--bn-hair);
+  background: var(--surface-soft);
+  color: var(--accent);
+}
+
+.bench-card:hover .bench-icon {
+  border-color: var(--border-hover);
+  background: var(--accent-dim);
+}
+
+.bench-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  margin: 0.15rem 0 0;
+}
+
+.bench-summary {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.bench-detail {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: var(--leading-read);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.bench-does {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid var(--bn-hair);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.bench-does li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.bench-does li::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+
+.bench-open {
+  margin-top: auto;
+  padding-top: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--accent-strong);
+}
+
+.bench-open svg { transition: transform 0.18s ease; }
+.bench-card:hover .bench-open svg { transform: translateX(3px); }
+
+.bench-card.is-locked .bench-title,
+.bench-card.is-locked .bench-icon { color: var(--text-secondary); }
+
+/* ── Colophon ─────────────────────────────────────────────── */
+
+.bench-colophon {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--bn-hair-strong);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+@media (min-width: 900px) {
+  .bench-colophon { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
+}
+
+.bench-colophon-main h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  margin: 0 0 0.9rem;
+}
+
+.bench-colophon-main p {
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  /* Not var(--measure): .bench-colophon is a grid column above 900px, and
+     the column is already the measure. Capping again leaves the paragraph
+     short of the column's right edge. */
+  max-width: none;
+  margin: 0;
+}
+
+.bench-index-cap {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 0.85rem;
+}
+
+.bench-ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bench-ladder li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--bn-hair);
+  font-size: var(--text-sm);
+}
+
+.bench-ladder li:last-child { border-bottom: 1px solid var(--bn-hair); }
+
+.bench-ladder-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.bench-ladder-label { color: var(--text-primary); }
+
+.bench-ladder-tag {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}

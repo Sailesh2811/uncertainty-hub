@@ -1,5 +1,9 @@
-import { useState } from 'react'
-import { Globe, Sparkles, Grid3x3, BarChart3, ListTree } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Globe, Sparkles, Grid3x3, BarChart3, ListTree, RotateCw } from 'lucide-react'
+import {
+  SHOT_PRESETS, NOISE_PRESETS, NOISE_CHANNELS, isNoisy,
+} from '../../lib/quantum/simulator.js'
+import { requestSample } from '../../lib/quantum/sampleClient.js'
 import BlochSphere from '../BlochSphere.jsx'
 import ProbabilityGraph from './ProbabilityGraph.jsx'
 import QSphere from './QSphere.jsx'
@@ -103,6 +107,85 @@ export default function VizDock({ circuit, sim }) {
   const [pref, setPref] = useState(null)
   const tab = pref || 'probs'
 
+  // 0 = show the exact distribution; anything else = run that many shots.
+  const [shots, setShots] = useState(0)
+  const [runTick, setRunTick] = useState(0)
+  const [noiseId, setNoiseId] = useState('off')
+  const [channel, setChannel] = useState('depolarizing')
+
+  const preset = NOISE_PRESETS.find(n => n.id === noiseId) || NOISE_PRESETS[0]
+  const noise = useMemo(() => ({ ...preset, channel }), [preset, channel])
+  const noisy = isNoisy(noise)
+  const hasMeasure = circuit.gates.some(g => g.type === 'MEASURE')
+
+  // runTick is not part of the circuit — it exists only to force a fresh draw
+  // when the user asks to re-run the same circuit, which is the whole point of
+  // a shot count. Deliberately not keyed on `tab`: every panel reads the same
+  // run, so switching tabs must not resample and show a different one.
+  // Sampling runs in a worker, so this is state fed by an effect rather than a
+  // useMemo. The previous run stays on screen while a new one is in flight —
+  // blanking the chart on every keystroke reads as breakage, not as progress.
+  const [latestRun, setLatestRun] = useState(null)
+  const [sampling, setSampling] = useState(false)
+  const liveRequest = useRef(0)
+
+  // Derived rather than cleared in the effect: with no shots there is nothing
+  // to show, and writing that as state would be a synchronous setState inside
+  // an effect for a value the render already knows.
+  const shotRun = shots > 0 ? latestRun : null
+
+  useEffect(() => {
+    if (shots <= 0) return undefined
+
+    const token = ++liveRequest.current
+    let cancelled = false
+
+    // Most samples land in a few milliseconds; flashing a spinner for those
+    // reads as thrashing. Only say we are working once it is worth saying.
+    const slow = setTimeout(() => { if (!cancelled) setSampling(true) }, 120)
+    const settle = () => {
+      clearTimeout(slow)
+      if (!cancelled && token === liveRequest.current) setSampling(false)
+    }
+
+    requestSample(circuit, shots, noisy ? noise : null)
+      .then(run => {
+        if (cancelled || token !== liveRequest.current) return
+        setLatestRun(run)
+        settle()
+      })
+      .catch(settle)
+
+    return () => { cancelled = true; clearTimeout(slow) }
+    // runTick is not part of the circuit — it exists only to force a fresh draw
+    // when the user asks to re-run the same circuit.
+  }, [shots, circuit, runTick, noisy, noise])
+
+  // A noisy circuit read once is one error history, not a distribution — the
+  // number on screen would move every edit and mean nothing. Turning noise on
+  // from the exact view therefore lands the user somewhere the reading is real.
+  const enableNoise = useCallback((id) => {
+    setNoiseId(id)
+    if (id !== 'off') setShots(sh => (sh === 0 ? 1024 : sh))
+  }, [])
+
+  // In trajectory mode the register is genuinely mixed: no statevector
+  // describes it, so the views built on amplitudes have nothing honest to draw.
+  // The Bloch view survives because a mixed reduced state is still a Bloch
+  // vector — it just sits inside the sphere rather than on it.
+  const mixed = shotRun?.mode === 'trajectory'
+  const amplitudes = shotRun ? (shotRun.amplitudes || {}) : (sim?.amplitudes || {})
+  const reducedStates = shotRun ? shotRun.reducedStates : sim?.reducedStates
+  const mixedNotice = (
+    <div className="cs-empty">
+      This circuit does something different depending on what a measurement returned, so
+      across {shotRun?.shots.toLocaleString()} runs the register ends in a mixture of
+      outcomes — and a mixture has no single statevector to show. Switch Shots back to
+      Exact for one run, or read the Probabilities and Bloch tabs, which describe a
+      mixture correctly.
+    </div>
+  )
+
   const TABS = [
     { key: 'probs', label: 'Probabilities', icon: BarChart3 },
     { key: 'statevector', label: 'Statevector', icon: ListTree },
@@ -111,10 +194,18 @@ export default function VizDock({ circuit, sim }) {
   ]
 
   const subtitle = {
-    probs: 'Measurement outcome distribution over the basis states.',
-    statevector: 'Every populated basis state with amplitude, probability, or phase.',
-    bloch: isMulti ? 'Per-qubit reduced states on the Bloch sphere.' : 'Single-qubit state on the Bloch sphere.',
-    qsphere: 'Amplitude magnitude and phase across basis states.',
+    probs: shotRun
+      ? `Outcomes of ${shotRun.shots.toLocaleString()} runs, against the exact distribution.`
+      : 'Measurement outcome distribution over the basis states.',
+    statevector: mixed
+      ? 'A mixed register has no statevector.'
+      : 'Every populated basis state with amplitude, probability, or phase.',
+    bloch: mixed
+      ? `Per-qubit reduced states, averaged over ${shotRun.shots.toLocaleString()} runs.`
+      : (isMulti ? 'Per-qubit reduced states on the Bloch sphere.' : 'Single-qubit state on the Bloch sphere.'),
+    qsphere: mixed
+      ? 'A mixed register has no statevector.'
+      : 'Amplitude magnitude and phase across basis states.',
   }[tab]
 
   return (
@@ -144,35 +235,152 @@ export default function VizDock({ circuit, sim }) {
         </div>
 
         <div className="cs-viz-body">
+          {/* The shot count governs every tab, not just the chart, so it sits
+              above the panel body rather than inside one view. */}
+          <div className="cs-shotbar">
+            <span className="cs-stepper-label">Shots</span>
+            <div className="cs-tabs">
+              <button
+                className={`cs-tab${shots === 0 ? ' is-active' : ''}`}
+                onClick={() => setShots(0)}
+                title={noisy
+                  ? 'A single noisy run — one sampled error history'
+                  : 'One run of the circuit, with no sampling noise'}
+              >
+                {noisy ? '1 run' : 'Exact'}
+              </button>
+              {SHOT_PRESETS.map(n => (
+                <button
+                  key={n}
+                  className={`cs-tab${shots === n ? ' is-active' : ''}`}
+                  onClick={() => setShots(n)}
+                  title={`Run the circuit ${n.toLocaleString()} times and tally the outcomes`}
+                >
+                  {n.toLocaleString()}
+                </button>
+              ))}
+            </div>
+
+            {shots > 0 && (
+              <button
+                className="cs-btn is-icon"
+                onClick={() => setRunTick(t => t + 1)}
+                title="Run again — a fresh set of shots from the same circuit"
+                aria-label="Run again"
+              >
+                <RotateCw size={13} className={sampling ? 'cs-spin' : undefined} />
+              </button>
+            )}
+          </div>
+
+          {/* Noise sits on its own row: it changes what the circuit does, where
+              the shot count only changes how often you look. */}
+          <div className="cs-shotbar">
+            <span className="cs-stepper-label">Noise</span>
+            <div className="cs-tabs">
+              {NOISE_PRESETS.map(n => (
+                <button
+                  key={n.id}
+                  className={`cs-tab${noiseId === n.id ? ' is-active' : ''}`}
+                  onClick={() => enableNoise(n.id)}
+                  title={n.id === 'off'
+                    ? 'A perfect device'
+                    : `1-qubit gate ${(n.p1 * 100).toFixed(1)}% · 2-qubit gate ${(n.p2 * 100).toFixed(0)}% · readout ${(n.readout * 100).toFixed(0)}%`}
+                >
+                  {n.label}
+                </button>
+              ))}
+            </div>
+
+            {noisy && (
+              <select
+                value={channel}
+                onChange={e => setChannel(e.target.value)}
+                title={NOISE_CHANNELS.find(c => c.id === channel)?.blurb}
+              >
+                {NOISE_CHANNELS.map(c => (
+                  <option key={c.id} value={c.id}>{c.label}</option>
+                ))}
+              </select>
+            )}
+          </div>
+
           {/* min-w-0: a flex/grid child defaults to min-width:auto, so the
               chart's intrinsic width pushed the whole analysis rail wider than
               its column instead of scrolling inside its own box. */}
           {tab === 'probs' && (
             <div style={{ minWidth: 0 }}>
-              <ProbabilityGraph probs={sim?.probs || {}} amplitudes={sim?.amplitudes || {}} numQubits={circuit.numQubits} />
+              <ProbabilityGraph
+                probs={shotRun ? shotRun.exact : (sim?.probs || {})}
+                amplitudes={amplitudes}
+                numQubits={circuit.numQubits}
+                counts={shotRun?.counts || null}
+                shots={shotRun?.shots || 0}
+              />
+
+              {/* A single run collapses at the Measure gate, so the exact view
+                  shows one outcome at 100% and superposition looks like it
+                  vanished. Say where the distribution went rather than leaving
+                  the learner to conclude the tool is broken. */}
+              {!shotRun && hasMeasure && (
+                <p className="cs-caption">
+                  This circuit measures, so the chart above is the <em>one</em> outcome this
+                  run collapsed to.{' '}
+                  <button className="cs-linkbtn" onClick={() => setShots(1024)}>
+                    Run 1,024 shots
+                  </button>{' '}
+                  to see the distribution it was drawn from.
+                </p>
+              )}
+
+              {noisy && shotRun && (
+                <p className="cs-caption">
+                  Every gate now carries a chance of error
+                  ({(noise.p1 * 100).toFixed(1)}% per 1-qubit gate,{' '}
+                  {(noise.p2 * 100).toFixed(0)}% per 2-qubit gate,{' '}
+                  {(noise.readout * 100).toFixed(0)}% per readout), sampled fresh for each of
+                  the {shotRun.shots.toLocaleString()} runs. Deepen the circuit and watch the
+                  distribution flatten — that is the reason a real machine cannot just run
+                  a longer algorithm. Exports stay exact; noise is a reading, not part of
+                  the circuit.
+                </p>
+              )}
+
+              {shotRun?.mode === 'trajectory' && !noisy && (
+                <p className="cs-caption">
+                  This circuit does something different depending on what a measurement
+                  returned — a conditional gate, or a gate acting on an already-measured
+                  wire — so the register ends up mixed and no single statevector describes
+                  it. Each shot is a full re-run
+                  {shotRun.truncated
+                    ? `, and this circuit is costly enough that it stopped at ${shotRun.shots.toLocaleString()}`
+                    : ''}, so the dashed reference is estimated from those runs rather than
+                  computed exactly.
+                </p>
+              )}
             </div>
           )}
 
           {tab === 'statevector' && (
-            <StatevectorPanel amplitudes={sim?.amplitudes || {}} sim={sim} circuit={circuit} />
+            mixed ? mixedNotice : <StatevectorPanel amplitudes={amplitudes} sim={sim} circuit={circuit} />
           )}
 
           {tab === 'bloch' && (
             isMulti ? (
-              <BlochNavigator circuit={circuit} reducedStates={sim?.reducedStates} />
+              <BlochNavigator circuit={circuit} reducedStates={reducedStates} />
             ) : (
               <div className="cs-figure" style={{ maxWidth: 360, margin: '0 auto' }}>
                 <div className="cs-figure-caption"><span>Qubit 0</span></div>
-                <BlochSphere state={{ vector: sim?.reducedStates?.[0] || { x: 0, y: 0, z: 1 } }} sourceLabel="Qubit 0" showDetails={false} />
+                <BlochSphere state={{ vector: reducedStates?.[0] || { x: 0, y: 0, z: 1 } }} sourceLabel="Qubit 0" showDetails={false} />
               </div>
             )
           )}
 
           {tab === 'qsphere' && (
-            hasData ? (
+            mixed ? mixedNotice : hasData ? (
               <div className="cs-figure" style={{ maxWidth: 380, margin: '0 auto' }}>
                 <div className="cs-figure-caption"><span>Q-sphere — {circuit.numQubits} qubits</span></div>
-                <QSphere amplitudes={sim?.amplitudes || {}} numQubits={circuit.numQubits} />
+                <QSphere amplitudes={amplitudes} numQubits={circuit.numQubits} />
               </div>
             ) : (
               <div className="cs-empty">Add gates to populate the Q-sphere.</div>

@@ -4,9 +4,10 @@ import {
   Play, RotateCcw, Loader2, Check, ChevronLeft, ChevronRight,
   Lightbulb, CircleCheck, CircleDot, Lock, Eye, EyeOff, ClipboardCheck,
 } from 'lucide-react'
-import axios from 'axios'
 import { MathContent } from '../RichMathText.jsx'
 import { useMonacoTheme } from '../../lib/editorTheme.js'
+import { executeCode, SIGNED_OUT_RUN_MESSAGE } from '../../lib/executeCode.js'
+import { useSessionUser } from '../../lib/useSessionUser.js'
 
 function summarizeError(stderr) {
   if (!stderr) return null
@@ -22,6 +23,7 @@ function summarizeError(stderr) {
 
 export default function GuidedCodeTrack({ steps, onComplete }) {
   const { beforeMount: monacoBeforeMount, theme: monacoTheme } = useMonacoTheme()
+  const signedIn = Boolean(useSessionUser())
   const [stepIndex, setStepIndex] = useState(0)
   const [codes, setCodes] = useState(() => steps.map((s) => s.code))
   const [passed, setPassed] = useState(() => steps.map(() => false))
@@ -42,14 +44,23 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
     : passed.findIndex((p) => !p)
 
   // Reset transient run state when switching steps.
-  useEffect(() => {
+  //
+  // Done during render, not in an effect. As an effect this ran a *second*
+  // render pass after every step change — the new step painted once carrying
+  // the previous step's output and check result, then again cleared. React's
+  // documented pattern for "reset state when a value changes" is to compare
+  // against the previous value while rendering, which discards the stale pass
+  // before it is ever committed.
+  const [prevStepIndex, setPrevStepIndex] = useState(stepIndex)
+  if (prevStepIndex !== stepIndex) {
+    setPrevStepIndex(stepIndex)
     setOutput('')
     setError('')
     setImages([])
     setCheckResult(null)
     setShowHint(false)
     setShowSolution(false)
-  }, [stepIndex])
+  }
 
   function updateCode(val) {
     setCodes((prev) => prev.map((c, i) => (i === stepIndex ? (val || '') : c)))
@@ -63,6 +74,14 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
 
   const runAndCheck = useCallback(async () => {
     if (running) return
+    // Projects aren't behind RequireAuth, so a signed-out visitor can reach a
+    // lab. /api/execute is authenticated, so tell them that plainly rather than
+    // failing the step with a server error they can't act on.
+    if (!signedIn) {
+      setError(SIGNED_OUT_RUN_MESSAGE)
+      setCheckResult({ pass: false, message: 'Sign in to run this step.' })
+      return
+    }
     const thisRunId = ++runIdRef.current
     setRunning(true)
     setOutput('')
@@ -70,34 +89,26 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
     setImages([])
     setCheckResult(null)
 
-    let stdout = ''
-    let stderr = ''
-    let imageCount = 0
+    const run = await executeCode(code) // never throws
+    if (runIdRef.current !== thisRunId) return
 
-    try {
-      const res = await axios.post('/api/execute', { code })
-      if (runIdRef.current !== thisRunId) return
-      stdout = res.data.success ? (res.data.stdout || '') : (res.data.stdout || '')
-      stderr = res.data.stderr || (res.data.success ? '' : 'Execution failed')
-      const imgs = res.data.images || []
-      imageCount = imgs.length
-      setOutput(stdout || (res.data.success ? '(no output)' : ''))
-      setError(stderr)
-      setImages(imgs)
-    } catch (err) {
-      if (runIdRef.current !== thisRunId) return
-      stderr = err.code === 'ERR_NETWORK'
-        ? 'Cannot connect to the server. Is the backend running?'
-        : (err.response?.data?.detail || `Server error (${err.response?.status || 'unknown'})`)
-      setError(stderr)
+    if (run.failed) {
+      // The request never completed, so there is no output to validate against.
+      // Running `step.validate` on empty stdout would report the step as failed
+      // for a reason that has nothing to do with the learner's code.
+      setError(run.stderr)
       setRunning(false)
       setCheckResult({ pass: false, message: 'Could not run your code.' })
       return
-    } finally {
-      if (runIdRef.current === thisRunId) setRunning(false)
     }
 
-    const result = step.validate({ code, stdout, stderr, imageCount })
+    const { stdout, stderr, images } = run
+    setOutput(stdout || (run.ok ? '(no output)' : ''))
+    setError(stderr)
+    setImages(images)
+    setRunning(false)
+
+    const result = step.validate({ code, stdout, stderr, imageCount: images.length })
     setCheckResult(result)
     if (result.pass) {
       setPassed((prev) => {
@@ -107,7 +118,7 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
         return next
       })
     }
-  }, [code, running, step, stepIndex, onComplete])
+  }, [code, running, signedIn, step, stepIndex, onComplete])
 
   function resetStep() {
     setCodes((prev) => prev.map((c, i) => (i === stepIndex ? steps[i].code : c)))

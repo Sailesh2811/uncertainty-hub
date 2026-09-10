@@ -1,78 +1,76 @@
-import axios from 'axios';
-import { generateAnsatz } from './ansatzGenerator';
+import { simulate } from '../../../lib/quantum/simulator'
+import { generateAnsatz } from './ansatzGenerator'
 
-/**
- * Calculates expectation value from statevector amplitudes.
- * Expects amplitudes in big-endian bitstring format (e.g. '00', '01' for 2 qubits).
- * Qubit 0 is the rightmost bit in standard Qiskit/Stim. Wait, Qiskit ordering: bit 0 is rightmost.
- */
-function expectationZ(amplitudes, targetQubit) {
-  let expVal = 0.0;
-  for (const [bitstring, amp] of Object.entries(amplitudes)) {
-    const prob = (amp.real * amp.real) + (amp.imag * amp.imag);
-    // Find value of targetQubit. If bitstring="10", string length is 2. 
-    // Rightmost is index length-1. In Qiskit, bit 0 is the rightmost bit.
-    const bit = bitstring[bitstring.length - 1 - targetQubit];
-    const eigenvalue = bit === '1' ? -1 : 1;
-    expVal += prob * eigenvalue;
-  }
-  return expVal;
+// Runs the ansatz on this project's own client-side statevector engine
+// (lib/quantum/simulator.js), the same engine every other lesson lab uses.
+// A gradient step needs one evaluation per parameter, so a network round
+// trip per evaluation was the wrong shape here: for a 4-qubit, depth-5
+// ansatz a single optimizer step meant 25 HTTP calls, and a 100-iteration
+// run meant thousands. Running locally makes the whole loop near-instant
+// and removes a failure mode where a dropped request silently reported
+// cost 0 and the optimizer kept "improving" against a wrong number.
+
+function circuitGatesFor(operations) {
+  return operations.map((op, index) => (
+    op.gate === 'RY'
+      ? { id: `g${index}`, type: 'RY', targets: [op.target], params: [op.angle], column: index }
+      : { id: `g${index}`, type: 'CX', targets: [op.target], controls: [op.control], column: index }
+  ))
 }
 
-export async function computeCost(params, numQubits, depth, hamiltonianType) {
-  const { operations } = generateAnsatz(numQubits, depth, params);
+// <Z_i Z_j>, read off the diagonal of the probability distribution: Z⊗Z is
+// diagonal in the computational basis, so no amplitude phase ever enters.
+function expectationZZ(probs, i, j) {
+  let value = 0
+  for (const [bitstring, p] of Object.entries(probs)) {
+    const bi = bitstring[bitstring.length - 1 - i] === '1' ? -1 : 1
+    const bj = bitstring[bitstring.length - 1 - j] === '1' ? -1 : 1
+    value += p * bi * bj
+  }
+  return value
+}
 
-  try {
-    const res = await axios.post('/api/simulate/custom', {
-      operations,
-      shots: 1000 // Even though statevector doesn't use shots, API requires it
-    });
+export function computeCost(params, numQubits, depth, hamiltonianType) {
+  const { operations } = generateAnsatz(numQubits, depth, params)
+  const circuit = { numQubits, gates: circuitGatesFor(operations) }
+  const { reducedStates, probs } = simulate(circuit, { lean: true })
 
-    const result = res.data.result;
-    const amplitudes = result?.amplitudes;
+  switch (hamiltonianType) {
+    case 'Z0':
+      return reducedStates[0].z
 
-    if (!amplitudes) {
-      throw new Error("Backend did not return amplitudes. Ensure MEASURE gates are omitted for statevector simulation.");
+    case 'Z0+Z1':
+      if (numQubits < 2) throw new Error('The Z0 + Z1 observable needs at least 2 qubits.')
+      return reducedStates[0].z + reducedStates[1].z
+
+    case 'Ising': {
+      if (numQubits < 2) throw new Error('The Ising chain needs at least 2 qubits.')
+      let cost = 0
+      for (let i = 0; i < numQubits - 1; i += 1) cost += expectationZZ(probs, i, i + 1)
+      return cost
     }
 
-    let cost = 0.0;
-    
-    switch (hamiltonianType) {
-      case 'Z0':
-        cost = expectationZ(amplitudes, 0);
-        break;
-      case 'Z0+Z1':
-        if (numQubits < 2) throw new Error("Need >= 2 qubits for Z0+Z1");
-        cost = expectationZ(amplitudes, 0) + expectationZ(amplitudes, 1);
-        break;
-      case 'Ising':
-        // Simplified Ising: summation of Zi Z_{i+1} + Xi
-        // A full Ising model expectation involves X terms which require basis changes in the circuit.
-        // For simplicity in this demo without augmenting the circuit array dynamically per term, 
-        // we'll approximate a ZZ coupling: sum( Zi * Zi+1 ).
-        if (numQubits < 2) throw new Error("Need >= 2 qubits for Ising");
-        cost = 0;
-        for (let i = 0; i < numQubits - 1; i++) {
-           let zz_term_val = 0;
-           for (const [bitstring, amp] of Object.entries(amplitudes)) {
-              const prob = (amp.real * amp.real) + (amp.imag * amp.imag);
-              const bit_i = bitstring[bitstring.length - 1 - i];
-              const bit_next = bitstring[bitstring.length - 1 - (i+1)];
-              const b_i = bit_i === '1' ? -1 : 1;
-              const b_next = bit_next === '1' ? -1 : 1;
-              zz_term_val += prob * (b_i * b_next);
-           }
-           cost += zz_term_val;
-        }
-        break;
-      default:
-        cost = expectationZ(amplitudes, 0);
-    }
+    default:
+      return reducedStates[0].z
+  }
+}
 
-    return cost;
-
-  } catch (error) {
-    console.error("Simulation error:", error);
-    return 0; // Fallback
+// The exact ground-state energy for each observable above. Every term is a
+// Z or a Z⊗Z, so the full Hamiltonian is diagonal in the computational
+// basis: its minimum eigenvalue is just the best assignment of +-1 to each
+// qubit, always reachable by *some* computational basis state, whether or
+// not this ansatz can reach it. Z0 + Z1 bottoms out at -2 (both qubits at
+// |1>). The Ising chain bottoms out at -(numQubits - 1), one alternating
+// |0101...> assignment putting every bond in its lower ZZ state.
+export function theoreticalMinimum(hamiltonianType, numQubits) {
+  switch (hamiltonianType) {
+    case 'Z0':
+      return -1
+    case 'Z0+Z1':
+      return -2
+    case 'Ising':
+      return -(numQubits - 1)
+    default:
+      return -1
   }
 }
