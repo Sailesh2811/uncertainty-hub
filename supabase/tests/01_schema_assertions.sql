@@ -113,6 +113,45 @@ begin
   raise notice 'ok  quiz_scores: generated passed column, score <= total';
 end $$;
 
+-- ── assessment & challenge attempts ────────────────────────────────────────
+do $$
+declare
+  alice uuid := '11111111-1111-1111-1111-111111111111';
+  ok    boolean;
+begin
+  insert into public.assessment_attempts (user_id, test_id, score, total)
+  values (alice, 'superposition-basics', 8, 10);
+  select passed into ok from public.assessment_attempts
+   where user_id = alice and test_id = 'superposition-basics';
+  assert ok, '8/10 should pass the 0.70 mark, same as quiz_scores';
+
+  begin
+    insert into public.assessment_attempts (user_id, test_id, score, total)
+    values (alice, 'entanglement-basics', 100, 1);
+    assert false, 'score > total should have been rejected';
+  exception when check_violation then null;
+  end;
+
+  insert into public.challenge_attempts (user_id, challenge_id, challenge_type, score, passed)
+  values (alice, 'bell-pair', 'circuit', 0.999, true);
+
+  begin
+    insert into public.challenge_attempts (user_id, challenge_id, challenge_type, score, passed)
+    values (alice, 'bad-type', 'nonsense', 0.5, false);
+    assert false, 'an unknown challenge_type should be rejected';
+  exception when check_violation then null;
+  end;
+
+  begin
+    insert into public.challenge_attempts (user_id, challenge_id, challenge_type, score, passed)
+    values (alice, 'out-of-range', 'code', 1.5, true);
+    assert false, 'a score outside 0..1 should be rejected';
+  exception when check_violation then null;
+  end;
+
+  raise notice 'ok  assessment_attempts/challenge_attempts: generated passed column, range checks';
+end $$;
+
 -- ── lesson progress ────────────────────────────────────────────────────────
 do $$
 declare
@@ -420,6 +459,369 @@ begin
   raise notice 'ok  user_stats: zero row for a brand-new account';
 end $$;
 
+-- ── admin: the role, and what it widens ────────────────────────────────────
+-- 0008 is the file that makes profiles.role mean something. Three claims are
+-- worth proving against a real database, because all three are the kind that
+-- read as true and enforce nothing: the privilege guard actually refuses a
+-- self-promotion, an admin actually sees other people's progress, and an admin
+-- deliberately still cannot see other people's private work.
+
+-- The bootstrap account. It signs up here rather than in the fixtures above so
+-- that the assertion is about the trigger, not about the backfill.
+do $$
+declare got record;
+begin
+  insert into auth.users (id, email, raw_user_meta_data)
+  values ('44444444-4444-4444-4444-444444444444', 'QUALIUM.AI@gmail.com',
+          '{"full_name":"Portal Owner"}'::jsonb);
+
+  select * into got from public.profiles
+   where id = '44444444-4444-4444-4444-444444444444';
+  -- Matched case-insensitively: an address typed with capitals at the signup
+  -- form is the same account, and a case-sensitive compare would silently
+  -- create the one account that cannot be promoted by anybody.
+  assert got.role = 'admin',
+    format('the bootstrap address should sign up as an admin, got %L', got.role);
+
+  assert public.bootstrap_admin_email() = 'qualium.ai@gmail.com',
+    'the bootstrap address moved; 0008 is the only place it should be spelled';
+
+  raise notice 'ok  admin: the bootstrap address is granted the role at signup';
+end $$;
+
+-- A learner cannot promote themselves. The "Users update their own profile"
+-- policy from 0002 permits the UPDATE -- its WITH CHECK is only auth.uid() = id
+-- -- so the trigger is the only thing refusing it. This is the assertion that
+-- fails if trg_profiles_guard_privileges is ever dropped.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+
+do $$
+begin
+  -- an ordinary profile edit still works
+  update public.profiles set bio = 'learning' where id = auth.uid();
+
+  begin
+    update public.profiles set role = 'admin' where id = auth.uid();
+    assert false, 'a learner was able to promote themselves to admin';
+  exception when insufficient_privilege then null;
+  end;
+
+  begin
+    update public.profiles set suspended_at = now() where id = auth.uid();
+    assert false, 'a learner was able to touch their own suspension';
+  exception when insufficient_privilege then null;
+  end;
+
+  assert not public.is_admin(), 'is_admin() should be false for a learner';
+
+  raise notice 'ok  admin: a learner may edit their profile but not their privileges';
+end $$;
+commit;
+
+-- The admin's view. Bob owns a lesson completion and a saved snippet; the
+-- admin must see the first and not the second.
+insert into public.saved_code (user_id, title, code)
+values ('22222222-2222-2222-2222-222222222222', 'bob private', 'print(1)');
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+
+do $$
+declare n int;
+begin
+  assert public.is_admin(), 'is_admin() should be true for the bootstrap admin';
+
+  select count(*) into n from public.profiles;
+  assert n > 1, format('an admin should see every profile, saw %s', n);
+
+  select count(*) into n from public.lesson_progress
+   where user_id = '22222222-2222-2222-2222-222222222222';
+  assert n = 1, format('an admin should see another user''s completion, saw %s', n);
+
+  -- AND THIS IS THE ONE THAT MUST KEEP FAILING TO RETURN ROWS.
+  -- saved_code, saved_circuits, notebook_notes and bookmarks get no admin
+  -- policy on purpose: they hold the user's own work, and no admin screen has
+  -- a reason to open one. If this assertion ever breaks, a policy was widened
+  -- and the answer to "can an admin read my notebook?" changed.
+  select count(*) into n from public.saved_code
+   where user_id = '22222222-2222-2222-2222-222222222222';
+  assert n = 0, 'an admin must NOT be able to read another user''s saved code';
+
+  select count(*) into n from public.notebook_notes
+   where user_id = '11111111-1111-1111-1111-111111111111';
+  assert n = 0, 'an admin must NOT be able to read another user''s notes';
+
+  -- the reporting views answer over the whole platform for an admin
+  select total_users into n from public.admin_platform_stats;
+  assert n > 1, format('admin_platform_stats should count every account, got %s', n);
+
+  select count(*) into n from public.admin_user_overview;
+  assert n > 1, 'admin_user_overview should have a row per account for an admin';
+
+  raise notice 'ok  admin: reads progress across accounts, never private work';
+end $$;
+
+-- The two write actions, still as the admin.
+do $$
+declare got record;
+begin
+  -- suspending someone else works, and the reason travels with it
+  update public.profiles
+     set suspended_at = now(), suspended_reason = 'spam'
+   where id = '22222222-2222-2222-2222-222222222222';
+
+  select * into got from public.profiles
+   where id = '22222222-2222-2222-2222-222222222222';
+  assert got.suspended_at is not null, 'an admin should be able to suspend an account';
+
+  -- a reason with no suspension is refused: the pair moves together, or an
+  -- un-suspend leaves a row that still reads as suspended in the UI
+  begin
+    update public.profiles
+       set suspended_at = null
+     where id = '22222222-2222-2222-2222-222222222222';
+    assert false, 'clearing the suspension without the reason should be refused';
+  exception when check_violation then null;
+  end;
+
+  update public.profiles
+     set suspended_at = null, suspended_reason = null
+   where id = '22222222-2222-2222-2222-222222222222';
+
+  -- promoting someone else works
+  update public.profiles set role = 'admin'
+   where id = '22222222-2222-2222-2222-222222222222';
+  select role into got from public.profiles
+   where id = '22222222-2222-2222-2222-222222222222';
+  assert got.role = 'admin', 'an admin should be able to promote another account';
+
+  -- but never themselves, in either direction. The accident this prevents --
+  -- the last admin locking themselves out of the portal that grants the role
+  -- -- has no recovery short of running SQL by hand.
+  begin
+    update public.profiles set role = 'learner' where id = auth.uid();
+    assert false, 'an admin should not be able to demote themselves';
+  exception when insufficient_privilege then null;
+  end;
+
+  begin
+    update public.profiles set suspended_at = now() where id = auth.uid();
+    assert false, 'an admin should not be able to suspend themselves';
+  exception when insufficient_privilege then null;
+  end;
+
+  raise notice 'ok  admin: may change another account''s privileges, never their own';
+end $$;
+commit;
+
+-- A suspended admin is not an admin. is_admin() tests the suspension as well
+-- as the role, so a suspension reaches the database boundary and not only the
+-- session.
+--
+-- Suspending bob is done as the admin and not as postgres, because the guard
+-- polices this column for *every* caller: auth.uid() is null outside a request,
+-- so is_admin() is false and a superuser UPDATE is refused like any other. That
+-- is why 0008 has to disable the trigger around its own backfill.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+update public.profiles
+   set suspended_at = now(), suspended_reason = 'test'
+ where id = '22222222-2222-2222-2222-222222222222';
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$
+declare n int;
+begin
+  assert not public.is_admin(),
+    'a suspended account must not count as an admin, whatever its role column says';
+
+  select count(*) into n from public.profiles;
+  assert n = 1,
+    format('a suspended admin should be back to seeing only themselves, saw %s', n);
+
+  raise notice 'ok  admin: a suspension revokes the role at the database boundary';
+end $$;
+commit;
+
+-- Put bob back the way the assertions below expect to find him -- again as the
+-- admin, for the reason above.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+update public.profiles
+   set role = 'learner', suspended_at = null, suspended_reason = null
+ where id = '22222222-2222-2222-2222-222222222222';
+commit;
+
+-- ── contests: invited, sealed, and written only by the server ───────────────
+-- 0009 makes four claims that read as true and could enforce nothing:
+--   * a draft is invisible even to the people invited to it,
+--   * an uninvited account cannot see the contest at all,
+--   * a participant cannot write their own session -- no insert, no update,
+--     because a client that could would award itself the contest,
+--   * the leaderboard is sealed until release, and then shows invitees only.
+-- Dave signs up with capitals in his address and is invited in lowercase, so
+-- the invite match is proved case-insensitive in the same breath.
+do $$
+begin
+  insert into auth.users (id, email) values
+    ('55555555-5555-5555-5555-555555555555', 'Dave@Example.com'),
+    ('66666666-6666-6666-6666-666666666666', 'erin@example.com');
+end $$;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+insert into public.contests (id, slug, title, test_id, duration_minutes, created_by)
+values ('c0000000-0000-0000-0000-000000000001', 'spring-cup', 'Spring Cup',
+        'superposition-basics', 30, '44444444-4444-4444-4444-444444444444');
+insert into public.contest_invites (contest_id, email, invited_by)
+values ('c0000000-0000-0000-0000-000000000001', 'dave@example.com',
+        '44444444-4444-4444-4444-444444444444');
+commit;
+
+do $$
+begin
+  begin
+    insert into public.contest_invites (contest_id, email)
+    values ('c0000000-0000-0000-0000-000000000001', 'Mixed@Example.com');
+    assert false, 'an invite with capitals was stored; it would never match current_email()';
+  exception when check_violation then null;
+  end;
+  raise notice 'ok  contests: invites are stored lowercase or not at all';
+end $$;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
+do $$
+declare n int;
+begin
+  assert public.current_email() = 'dave@example.com',
+    format('current_email() should fold case, got %L', public.current_email());
+  assert public.is_contest_participant('c0000000-0000-0000-0000-000000000001'),
+    'dave is invited (by address) and should count as a participant';
+
+  select count(*) into n from public.contests;
+  assert n = 0, 'a draft contest must be invisible to its own invitees';
+
+  select count(*) into n from public.contest_invites;
+  assert n = 1, format('an invitee should see their own invite and only that, saw %s', n);
+
+  raise notice 'ok  contests: a draft is invisible even to the people invited to it';
+end $$;
+commit;
+
+-- The admin opens the door.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+update public.contests
+   set status = 'live', started_at = now(), ends_at = now() + interval '1 hour'
+ where id = 'c0000000-0000-0000-0000-000000000001';
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '66666666-6666-6666-6666-666666666666';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.contests;
+  assert n = 0, 'an uninvited account must not see a live contest';
+  select count(*) into n from public.contest_invites;
+  assert n = 0, 'an uninvited account must not see anyone else''s invite';
+  raise notice 'ok  contests: an uninvited account sees nothing, live or not';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.contests;
+  assert n = 1, 'an invitee should see the contest once it is live';
+
+  -- No insert policy on contest_sessions: the write is refused outright.
+  begin
+    insert into public.contest_sessions
+      (contest_id, user_id, question_ids, expires_at, status, submitted_at, score, total, passed)
+    values ('c0000000-0000-0000-0000-000000000001', auth.uid(), array['sb-q1'],
+            now() + interval '30 minutes', 'submitted', now(), 4, 4, true);
+    assert false, 'a participant was able to write their own contest session';
+  exception when insufficient_privilege then null;
+  end;
+
+  raise notice 'ok  contests: a participant cannot insert their own session';
+end $$;
+commit;
+
+-- The server writes the session, as service_role does in the API.
+insert into public.contest_sessions
+  (contest_id, user_id, question_ids, expires_at, status, submitted_at, score, total, passed)
+values ('c0000000-0000-0000-0000-000000000001', '55555555-5555-5555-5555-555555555555',
+        array['sb-q1', 'sb-q2'], now() + interval '30 minutes', 'submitted', now(), 1, 2, false);
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
+do $$
+declare n int; s int;
+begin
+  -- No update policy either: an UPDATE matches no row rather than erroring,
+  -- and the score must come out exactly as the server wrote it.
+  update public.contest_sessions set score = 2, passed = true where user_id = auth.uid();
+  select score into s from public.contest_sessions where user_id = auth.uid();
+  assert s = 1, format('a participant rewrote their own score to %s', s);
+
+  select count(*) into n from public.contest_leaderboard;
+  assert n = 0, 'the leaderboard must be sealed until results are released';
+
+  raise notice 'ok  contests: a participant cannot rewrite their score, and results start sealed';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '44444444-4444-4444-4444-444444444444';
+update public.contests
+   set status = 'ended', results_released_at = now()
+ where id = 'c0000000-0000-0000-0000-000000000001';
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.contest_leaderboard;
+  assert n = 1, format('an invitee should see the released leaderboard, saw %s rows', n);
+  raise notice 'ok  contests: the leaderboard opens to invitees on release';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '66666666-6666-6666-6666-666666666666';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.contest_leaderboard;
+  assert n = 0, 'an uninvited account must not read a released leaderboard';
+  raise notice 'ok  contests: a released leaderboard is still invitees-only';
+end $$;
+commit;
+
 -- ── the cascade ────────────────────────────────────────────────────────────
 do $$
 declare
@@ -442,6 +844,8 @@ begin
   + (select count(*) from public.login_days       where user_id = alice)
   + (select count(*) from public.user_achievements where user_id = alice)
   + (select count(*) from public.project_progress where user_id = alice)
+  + (select count(*) from public.assessment_attempts where user_id = alice)
+  + (select count(*) from public.challenge_attempts where user_id = alice)
   into n;
   assert n = 0, format('deleting an account left %s orphaned rows', n);
 

@@ -12,6 +12,10 @@ from app.routes.saved_circuits import router as saved_circuits_router
 from app.routes.activity import router as activity_router
 from app.routes.projects import router as projects_router
 from app.routes.engagement import router as engagement_router
+from app.routes.assessment import router as assessment_router
+from app.routes.admin import router as admin_router
+from app.routes.admin_contests import router as admin_contests_router
+from app.routes.contests import router as contests_router
 from app.services.worker_pool import get_pool
 
 @asynccontextmanager
@@ -54,6 +58,17 @@ app.include_router(saved_circuits_router, prefix="/api")
 app.include_router(activity_router, prefix="/api")
 app.include_router(projects_router, prefix="/api")
 app.include_router(engagement_router, prefix="/api")
+app.include_router(assessment_router, prefix="/api")
+# Contests are the *graded* half of assessment: server-side scoring, a clock the
+# server owns, and an invite list. Separate from assessment_router because the
+# two make opposite trust assumptions -- see the header of routes/contests.py.
+app.include_router(contests_router, prefix="/api/contests")
+# Every route on this one resolves the caller through require_admin(); the
+# prefix is not the protection. See backend/app/routes/admin.py.
+app.include_router(admin_router, prefix="/api/admin")
+# Same prefix, same require_admin on every handler. A separate module only
+# because admin.py is already five screens long.
+app.include_router(admin_contests_router, prefix="/api/admin")
 
 
 @app.get("/")

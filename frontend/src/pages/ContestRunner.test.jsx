@@ -1,0 +1,163 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * Mounts the contest runner against a stubbed API, once per screen. Nothing
+ * else in the suite renders it, so this is what catches a bad import or a
+ * question component that assumes a practice-only field (an answer key) is
+ * present. A contest question arrives with every answer field stripped, and a
+ * component that reads `item.expectedOutput.trim()` would crash only here.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+
+vi.mock('@monaco-editor/react', () => ({
+  default: ({ value }) => <textarea data-testid="editor" defaultValue={value} />,
+}))
+
+// The circuit composer and state dock draw SVG/canvas that jsdom cannot lay
+// out. They are covered by their own suites; here they only need to mount.
+vi.mock('../components/circuit/VizDock.jsx', () => ({ default: () => <div data-testid="vizdock" /> }))
+vi.mock('../components/assessment/questions/CircuitQuestion.jsx', () => ({
+  default: () => <div data-testid="circuit-question" />,
+}))
+
+const api = vi.hoisted(() => ({
+  fetchContest: vi.fn(),
+  resumeContest: vi.fn(),
+  startContest: vi.fn(),
+  saveContestAnswers: vi.fn(),
+  submitContest: vi.fn(),
+  fetchLeaderboard: vi.fn(),
+}))
+
+vi.mock('../lib/contests.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  ...api,
+}))
+
+const { default: ContestRunner } = await import('./ContestRunner.jsx')
+
+const CONTEST = {
+  id: 'c-1',
+  slug: 'spring-cup',
+  title: 'Spring Cup',
+  description: 'Round one.',
+  duration_minutes: 30,
+  question_count: null,
+  pass_mark: 0.7,
+  status: 'live',
+  phase: 'open',
+  started_at: new Date(Date.now() - 60_000).toISOString(),
+  ends_at: new Date(Date.now() + 3_600_000).toISOString(),
+  results_released_at: null,
+}
+
+// Exactly what the server sends: no correctOptionId, expectedOutput, target,
+// explanation or option `state`.
+const QUESTIONS = [
+  { type: 'mcq', id: 'q1', prompt: 'Pick one', options: [{ id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta' }] },
+  { type: 'code', id: 'q2', prompt: 'Print it', starterCode: 'print()\n' },
+  { type: 'circuit', id: 'q3', prompt: 'Build it', numQubits: 2, par: 2 },
+]
+
+function mount() {
+  return render(
+    <MemoryRouter initialEntries={['/assessment/contest/spring-cup']}>
+      <Routes>
+        <Route path="/assessment/contest/:slug" element={<ContestRunner />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+beforeEach(() => {
+  Object.values(api).forEach(fn => fn.mockReset())
+  window.matchMedia = window.matchMedia || (() => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
+})
+afterEach(cleanup)
+
+describe('ContestRunner', () => {
+  it('shows the briefing and a Start button while the contest is open', async () => {
+    api.fetchContest.mockResolvedValue({ ...CONTEST, session: { status: 'none' } })
+    mount()
+    expect(await screen.findByText('Spring Cup')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /start the contest/i })).toBeTruthy()
+  })
+
+  it('refuses entry with a plain sentence when the server says not invited', async () => {
+    api.fetchContest.mockRejectedValue(new Error('No contest here, or you are not on its list.'))
+    mount()
+    expect(await screen.findByText(/not open to you/i)).toBeTruthy()
+    expect(screen.getByText(/not on its list/i)).toBeTruthy()
+  })
+
+  it('renders every question type from a stripped paper without an answer key', async () => {
+    api.fetchContest.mockResolvedValue({ ...CONTEST, session: { status: 'none' } })
+    api.startContest.mockResolvedValue({
+      contest: CONTEST,
+      session: { status: 'active' },
+      questions: QUESTIONS,
+      answers: {},
+      seconds_remaining: 1800,
+    })
+    mount()
+    fireEvent.click(await screen.findByRole('button', { name: /start the contest/i }))
+
+    expect(await screen.findByRole('timer')).toBeTruthy()
+    expect(screen.getByText('Alpha')).toBeTruthy()
+
+    fireEvent.click(screen.getByText('Q2'))
+    expect(await screen.findByTestId('editor')).toBeTruthy()
+
+    fireEvent.click(screen.getByText('Q3'))
+    expect(await screen.findByTestId('circuit-question')).toBeTruthy()
+    expect(screen.getByTestId('vizdock')).toBeTruthy()
+  })
+
+  it('asks before submitting, and submits the answers on screen', async () => {
+    api.fetchContest.mockResolvedValue({ ...CONTEST, session: { status: 'none' } })
+    api.startContest.mockResolvedValue({
+      contest: CONTEST, session: { status: 'active' }, questions: QUESTIONS, answers: {}, seconds_remaining: 1800,
+    })
+    api.submitContest.mockResolvedValue({ status: 'submitted', score: null, total: 3, results_released: false })
+    mount()
+    fireEvent.click(await screen.findByRole('button', { name: /start the contest/i }))
+    fireEvent.click(await screen.findByText('Beta'))
+
+    fireEvent.click(screen.getAllByRole('button', { name: /^submit$/i })[0])
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByText(/2 unanswered/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /submit and lock/i }))
+    await waitFor(() => expect(api.submitContest).toHaveBeenCalledWith('spring-cup', { q1: 'b' }))
+    expect(await screen.findByText(/your answers are in/i)).toBeTruthy()
+  })
+
+  it('resumes straight into the paper on reload mid-contest', async () => {
+    api.fetchContest.mockResolvedValue({
+      ...CONTEST,
+      session: { status: 'active', expires_at: new Date(Date.now() + 600_000).toISOString() },
+    })
+    api.resumeContest.mockResolvedValue({
+      contest: CONTEST, session: { status: 'active' }, questions: QUESTIONS, answers: { q1: 'a' }, seconds_remaining: 600,
+    })
+    mount()
+    expect(await screen.findByRole('timer')).toBeTruthy()
+    expect(screen.getByText(/1 of 3 answered/)).toBeTruthy()
+  })
+
+  it('submits by itself when the clock reaches zero', async () => {
+    api.fetchContest.mockResolvedValue({
+      ...CONTEST,
+      session: { status: 'active', expires_at: new Date(Date.now() + 1000).toISOString() },
+    })
+    api.resumeContest.mockResolvedValue({
+      contest: CONTEST, session: { status: 'active' }, questions: QUESTIONS, answers: { q1: 'a' }, seconds_remaining: 0,
+    })
+    api.submitContest.mockResolvedValue({ status: 'submitted', total: 3, results_released: false })
+    mount()
+    await waitFor(() => expect(api.submitContest).toHaveBeenCalledTimes(1))
+    expect(api.submitContest).toHaveBeenCalledWith('spring-cup', { q1: 'a' })
+  })
+})

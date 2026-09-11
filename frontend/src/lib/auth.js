@@ -410,3 +410,47 @@ export async function updateProfile({ full_name, bio, interests, avatar_url }) {
   }
   return data
 }
+
+// ── account status (role and suspension) ────────────────────────────────────
+
+/**
+ * The caller's own role and suspension state, read from their profile row.
+ *
+ * Two facts, one query, because the two callers need them together: the app
+ * shell asks "is this account suspended?" on every load, and the admin gate
+ * asks "is this an admin?" — and an admin is by definition not suspended, so
+ * splitting them would mean two round-trips to answer one question.
+ *
+ * It is not read from the JWT. Supabase can stamp a custom claim, but then a
+ * demotion or a suspension only lands when the access token next refreshes,
+ * which is up to an hour of an ex-admin still holding the portal. This is one
+ * primary-key read and it is right the moment the row changes.
+ *
+ * NOTHING HERE IS A SECURITY BOUNDARY. It decides what the chrome shows. The
+ * database decides what can actually be read: `public.is_admin()` gates every
+ * admin policy in migration 0008, and the admin API re-checks on every request.
+ * A user who edits this value in devtools gets an empty admin portal.
+ *
+ * Returns null when signed out or when the profile row is missing — the latter
+ * is an account whose signup trigger did not fire, and treating it as "not an
+ * admin, not suspended" is right for both callers.
+ */
+export async function getAccountStatus() {
+  if (!isAuthConfigured) return null
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return null
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('role, suspended_at, suspended_reason')
+    .eq('id', user.id)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  return {
+    role: data.role || 'learner',
+    isAdmin: data.role === 'admin' && !data.suspended_at,
+    isSuspended: Boolean(data.suspended_at),
+    suspendedAt: data.suspended_at || null,
+    suspendedReason: data.suspended_reason || null,
+  }
+}

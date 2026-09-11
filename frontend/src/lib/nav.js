@@ -11,4 +11,5 @@ export const TABS = [
   { label: 'Learning', path: '/learn' },
   { label: 'Projects', path: '/projects' },
   { label: 'Tools', path: '/tools' },
+  { label: 'Assessment', path: '/assessment' },
 ]

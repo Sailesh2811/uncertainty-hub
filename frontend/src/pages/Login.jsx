@@ -144,6 +144,14 @@ export default function Login() {
     if (callbackFailure) return messageFor(callbackFailure.reason)
     // Say it up front rather than after a submit that cannot succeed.
     if (!isAuthConfigured) return messageFor(AuthError.CONFIG)
+    // Layout.jsx signs a suspended account out and sends it here with this
+    // flag. Without the message the sign-out looks like a session that expired
+    // on its own, and the user's next move is to sign back in and be ejected
+    // again. The reason is deliberately not carried in the URL: it is written
+    // by one administrator for another, and it is not addressed to the reader.
+    if (new URLSearchParams(location.search).get('suspended') === '1') {
+      return 'This account has been suspended. Contact support if you think that is a mistake.'
+    }
     return ''
   })
   const [notice, setNotice] = useState('')

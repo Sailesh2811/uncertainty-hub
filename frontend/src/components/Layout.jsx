@@ -4,7 +4,7 @@ import ToolsSidebar from './ToolsSidebar'
 import Header from './Header'
 import { TABS } from '../lib/nav.js'
 import { pingActivity } from '../lib/activity.js'
-import { getUser, signOut, checkSession, onAuthChange } from '../lib/auth.js'
+import { getUser, signOut, checkSession, onAuthChange, getAccountStatus } from '../lib/auth.js'
 import { initAccess } from '../lib/access.js'
 import { AmbientMotifs } from './QuantumMotifs'
 
@@ -45,6 +45,55 @@ export default function Layout() {
   useEffect(() => {
     if (userId) pingActivity()
   }, [userId])
+
+  // The account's role and suspension, resolved once per signed-in session.
+  //
+  // TWO THINGS DEPEND ON IT, AND THEY ARE NOT THE SAME KIND OF THING.
+  //
+  // The admin entry in the user menu is chrome: it decides what is advertised,
+  // and the portal's own guard plus the database decide what actually opens.
+  //
+  // The suspension check is enforcement, and this is the level it is enforced
+  // at. A suspended account is signed out on its next page load. That is the
+  // whole of it, stated plainly: it does not revoke an access token already in
+  // flight, and it does not stop a write the notebook makes straight to
+  // PostgREST. Making it airtight means an `is_active()` test in the WITH
+  // CHECK of every user-owned table's write policy, which is a schema change
+  // and not this. Here rather than in RequireAuth because RequireAuth only
+  // covers the dashboard and the settings page, and a suspended reader should
+  // not keep the run of the lessons either.
+  //
+  // The stored value carries the uid it was resolved for. Clearing it on sign
+  // out would mean writing state from the effect body, and the check below is
+  // the same answer without the extra render: a status belonging to the
+  // previous account is not this account's status.
+  const [account, setAccount] = useState(null)
+  const activeAccount = account?.forUserId === userId ? account : null
+
+  useEffect(() => {
+    if (!userId) return undefined
+
+    let alive = true
+    getAccountStatus()
+      .then(status => {
+        if (!alive || !status) return
+        setAccount({ ...status, forUserId: userId })
+        if (status.isSuspended) {
+          // Global scope: a suspension should not leave the account signed in
+          // on the other three devices it was signed in on.
+          signOut('global')
+            .catch(() => {})
+            .finally(() => { if (alive) navigate('/login?suspended=1', { replace: true }) })
+        }
+      })
+      // A failed check leaves the chrome as it is. It is not a licence to
+      // suspend somebody because the network blinked, and it is not a licence
+      // to show an admin link either: `account` stays null and both fall to
+      // their signed-in-learner defaults.
+      .catch(() => {})
+
+    return () => { alive = false }
+  }, [userId, navigate])
 
   // The learning surfaces have no rail at all any more. The track sidebar that
   // used to run down every lesson page was a second, permanent copy of the
@@ -144,6 +193,7 @@ export default function Layout() {
           isSidebarOpen={sidebarOpen}
           onToggleSidebar={toggleSidebar}
           user={user}
+          isAdmin={Boolean(activeAccount?.isAdmin)}
           onSignInClick={() => navigate('/login')}
           onSignOut={handleSignOut}
           isFloating={isHome}

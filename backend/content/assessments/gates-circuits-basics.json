@@ -1,0 +1,124 @@
+{
+  "id": "gates-circuits-basics",
+  "title": "Gates & Circuits",
+  "level": "Beginner",
+  "summary": "Reading and building small circuits: what individual gates do, and how they compose.",
+  "questions": [
+    {
+      "type": "mcq",
+      "id": "gc-q1",
+      "prompt": "What does the X gate do to |0⟩?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Leaves it unchanged",
+          "state": {
+            "numQubits": 1,
+            "target": {
+              "0": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "b",
+          "label": "Flips it to |1⟩",
+          "state": {
+            "numQubits": 1,
+            "target": {
+              "1": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "c",
+          "label": "Puts it into superposition",
+          "state": {
+            "numQubits": 1,
+            "target": {
+              "0": [
+                0.7071067811865476,
+                0
+              ],
+              "1": [
+                0.7071067811865476,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "d",
+          "label": "Applies a phase flip",
+          "state": {
+            "numQubits": 1,
+            "target": {
+              "0": [
+                1,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "X is the quantum NOT gate: it swaps the |0⟩ and |1⟩ amplitudes exactly, same as a classical bit flip."
+    },
+    {
+      "type": "circuit",
+      "id": "gc-q2",
+      "prompt": "Build the GHZ state on three qubits: (|000⟩ + |111⟩)/√2.",
+      "numQubits": 3,
+      "par": 3,
+      "target": {
+        "111": [
+          0.7071067811865476,
+          0
+        ],
+        "000": [
+          0.7071067811865476,
+          0
+        ]
+      },
+      "explanation": "H on qubit 0, then CX from 0→1 and CX from 0→2: the first CX makes a Bell pair, the second extends the correlation to the third qubit."
+    },
+    {
+      "type": "code",
+      "id": "gc-q3",
+      "prompt": "Complete the program so it prints how many gates are in a 2-qubit Bell-pair circuit (an H followed by a CX).",
+      "starterCode": "from qiskit import QuantumCircuit\n\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)\n\n# TODO: print the number of gates in qc\n",
+      "expectedOutput": "2",
+      "explanation": "qc.data holds one entry per instruction, so print(len(qc.data)) (or qc.size()) reports 2."
+    },
+    {
+      "type": "mcq",
+      "id": "gc-q4",
+      "prompt": "A CX (CNOT) gate has a control and a target qubit. When does it flip the target?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Always"
+        },
+        {
+          "id": "b",
+          "label": "Only when the control qubit is |1⟩"
+        },
+        {
+          "id": "c",
+          "label": "Only when the target qubit is |1⟩"
+        },
+        {
+          "id": "d",
+          "label": "Never — CX only measures"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "CX applies X to the target conditioned on the control being |1⟩ — in superposition, this is exactly what creates entanglement between the two."
+    }
+  ]
+}

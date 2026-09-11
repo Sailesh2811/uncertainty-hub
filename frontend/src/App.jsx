@@ -18,11 +18,29 @@ const SharedNote = lazy(() => import('./pages/SharedNote'))
 const Projects = lazy(() => import('./pages/Projects'))
 const Tools = lazy(() => import('./pages/Tools'))
 const ProjectWorkspace = lazy(() => import('./pages/ProjectWorkspace'))
+const Assessment = lazy(() => import('./pages/Assessment'))
+const TestRunner = lazy(() => import('./pages/TestRunner'))
+const ChallengeRunner = lazy(() => import('./pages/ChallengeRunner'))
+const ContestRunner = lazy(() => import('./pages/ContestRunner'))
 const Login = lazy(() => import('./pages/Login'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Settings = lazy(() => import('./pages/Settings'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+
+// The admin portal. Lazy like every other route, and lazy for a second reason
+// here: none of it is downloaded by a reader who is not an administrator, so
+// the operator screens cost the curriculum nothing.
+const RequireAdmin = lazy(() => import('./components/RequireAdmin'))
+const AdminLayout = lazy(() => import('./components/AdminLayout'))
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'))
+const AdminUserDetail = lazy(() => import('./pages/admin/AdminUserDetail'))
+const AdminLessons = lazy(() => import('./pages/admin/AdminLessons'))
+const AdminProjects = lazy(() => import('./pages/admin/AdminProjects'))
+const AdminContent = lazy(() => import('./pages/admin/AdminContent'))
+const AdminContests = lazy(() => import('./pages/admin/AdminContests'))
+const AdminContestDetail = lazy(() => import('./pages/admin/AdminContestDetail'))
 
 function RouteFallback() {
   return (
@@ -42,6 +60,30 @@ export default function App() {
           {/* Standalone full-screen auth routes (no app chrome) */}
           <Route path="/login" element={<Login />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+
+          {/* The admin portal, outside the app Layout on purpose: the learner
+              chrome is a reading surface for a curriculum, and an operator
+              here is reading tables and changing accounts. Two guards, in
+              order — RequireAuth resolves the session, RequireAdmin resolves
+              the role and renders the 404 page for anyone who does not hold
+              it. Neither is the protection: `public.is_admin()` in migration
+              0008 gates every admin policy, and `require_admin` re-checks the
+              profile on every API request. */}
+          <Route element={<RequireAuth />}>
+            <Route element={<RequireAdmin />}>
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboard />} />
+                <Route path="users" element={<AdminUsers />} />
+                <Route path="users/:userId" element={<AdminUserDetail />} />
+                <Route path="lessons" element={<AdminLessons />} />
+                <Route path="projects" element={<AdminProjects />} />
+                <Route path="content" element={<AdminContent />} />
+                <Route path="contests" element={<AdminContests />} />
+                <Route path="contests/:contestId" element={<AdminContestDetail />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Route>
+          </Route>
 
           <Route path="/" element={<Layout />}>
             {/* The overview is the landing page: it makes the argument for why
@@ -79,6 +121,21 @@ export default function App() {
             <Route path="notebook/:id" element={<NotebookNote />} />
             <Route path="projects" element={<Projects />} />
             <Route path="projects/:slug" element={<ProjectWorkspace />} />
+            {/* The assessment platform: a grid of tests plus a grid of
+                single-question challenges (see pages/Assessment.jsx), each
+                opening into its own runner. Challenge routes carry :kind
+                because circuit/code/hardware challenge ids are not unique
+                against each other — see lib/assessment/challenges.js. */}
+            <Route path="assessment" element={<Assessment />} />
+            <Route path="assessment/test/:testId" element={<TestRunner />} />
+            <Route path="assessment/challenge/:kind/:challengeId" element={<ChallengeRunner />} />
+            {/* A contest needs a session: the invite is matched against the
+                account's address, and the server keys the attempt by uid.
+                Signed out, RequireAuth sends the reader to /login and back
+                here with ?next=, so an emailed contest link just works. */}
+            <Route element={<RequireAuth />}>
+              <Route path="assessment/contest/:slug" element={<ContestRunner />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

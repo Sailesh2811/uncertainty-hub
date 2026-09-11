@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Menu, X, LogOut, LayoutDashboard, Settings, Sun, Moon } from 'lucide-react'
+import { Bell, Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck, Sun, Moon } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
 import { TABS } from '../lib/nav.js'
 import { useTheme } from '../lib/useTheme.js'
@@ -24,7 +24,7 @@ function ThemeToggle() {
   )
 }
 
-function UserMenu({ user, onSignOut }) {
+function UserMenu({ user, isAdmin, onSignOut }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   const navigate = useNavigate()
@@ -53,7 +53,7 @@ function UserMenu({ user, onSignOut }) {
       >
         <span className="app-topbar-user-copy">
           <span className="app-topbar-user-name">{user.name}</span>
-          <span className="app-topbar-user-role">Reader</span>
+          <span className="app-topbar-user-role">{isAdmin ? 'Administrator' : 'Reader'}</span>
         </span>
         {user.avatar
           ? <img src={user.avatar} alt="" className="app-topbar-avatar-img" referrerPolicy="no-referrer" />
@@ -73,6 +73,17 @@ function UserMenu({ user, onSignOut }) {
               <LayoutDashboard size={14} /> Dashboard
             </span>
           </button>
+          {/* Only for an admin, and only as an entrance. Hiding it from
+              everyone else is about not advertising a door they cannot open;
+              the door itself is held shut by RequireAdmin, by `require_admin`
+              in the API, and by `public.is_admin()` in the policies. */}
+          {isAdmin && (
+            <button className="app-topbar-dropdown-item" onClick={() => go('/admin')}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <ShieldCheck size={14} /> Admin portal
+              </span>
+            </button>
+          )}
           <button className="app-topbar-dropdown-item" onClick={() => go('/settings')}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Settings size={14} /> Settings
@@ -96,6 +107,7 @@ export default function Header({
   isSidebarOpen,
   onToggleSidebar,
   user,
+  isAdmin = false,
   onSignInClick,
   onSignOut,
   // On the landing page the bar is lifted out of the grid and floated over the
@@ -154,7 +166,7 @@ export default function Header({
           </div>
 
           {user ? (
-            <UserMenu user={user} onSignOut={onSignOut} />
+            <UserMenu user={user} isAdmin={isAdmin} onSignOut={onSignOut} />
           ) : (
             <button className="app-topbar-sign-in" onClick={onSignInClick}>
               Sign in

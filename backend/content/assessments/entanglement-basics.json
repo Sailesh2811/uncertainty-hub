@@ -1,0 +1,94 @@
+{
+  "id": "entanglement-basics",
+  "title": "Entanglement",
+  "level": "Intermediate",
+  "summary": "Correlated qubits, Bell pairs, and what it means for two qubits to share one state.",
+  "questions": [
+    {
+      "type": "mcq",
+      "id": "eb-q1",
+      "prompt": "Two qubits are in the Bell state (|00⟩ + |11⟩)/√2. You measure the first qubit and get 1. What happens to the second?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It collapses to |1⟩ with certainty"
+        },
+        {
+          "id": "b",
+          "label": "It stays in superposition"
+        },
+        {
+          "id": "c",
+          "label": "It collapses to |0⟩ with certainty"
+        },
+        {
+          "id": "d",
+          "label": "It becomes undefined"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The Bell state only has support on |00⟩ and |11⟩. Measuring the first qubit as 1 rules out |00⟩ entirely, leaving |11⟩ — so the second qubit is forced to 1."
+    },
+    {
+      "type": "circuit",
+      "id": "eb-q2",
+      "prompt": "Build a Bell pair: (|00⟩ + |11⟩)/√2.",
+      "numQubits": 2,
+      "par": 2,
+      "target": {
+        "11": [
+          0.7071067811865476,
+          0
+        ],
+        "00": [
+          0.7071067811865476,
+          0
+        ]
+      },
+      "explanation": "H on qubit 0, then a CX from qubit 0 to qubit 1: the Hadamard puts the control into superposition, and the CX correlates the target with it."
+    },
+    {
+      "type": "circuit",
+      "id": "eb-q3",
+      "prompt": "Build the anti-correlated pair (|01⟩ + |10⟩)/√2 — still maximally entangled, but the two qubits always disagree.",
+      "numQubits": 2,
+      "par": 3,
+      "target": {
+        "10": [
+          0.7071067811865476,
+          0
+        ],
+        "01": [
+          0.7071067811865476,
+          0
+        ]
+      },
+      "explanation": "Start from the Bell pair recipe (H, then CX), then an X on the second qubit flips both terms' second bit."
+    },
+    {
+      "type": "mcq",
+      "id": "eb-q4",
+      "prompt": "Which of these is true of an entangled pair, but not of two independently random coins?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Each qubit measures 0 or 1 with 50% probability on its own"
+        },
+        {
+          "id": "b",
+          "label": "The outcomes are correlated in a way no shared classical randomness can reproduce"
+        },
+        {
+          "id": "c",
+          "label": "Measuring one qubit takes longer than measuring the other"
+        },
+        {
+          "id": "d",
+          "label": "The qubits must be physically adjacent"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Individually, each qubit in a Bell pair does look like a fair coin — option A is true of both. What's unique to entanglement is the correlation itself: it violates Bell inequalities that any classical shared-randomness scheme must obey."
+    }
+  ]
+}

@@ -23,12 +23,18 @@ no longer the only thing standing between two users.
 
 WHAT STILL NEEDS service_role
 -----------------------------
-Exactly one thing: writing rows the user must not be able to write for
-themselves. `user_achievements` is readable by its owner and writable by nobody
--- a client that could insert there could award itself every badge -- so the
-award path uses `service_db()`. Anything reached that way is filtered by hand,
-because nothing else is filtering it. Reach for it only when a policy genuinely
-cannot express the rule, and say why at the call site.
+One kind of thing: writing rows the user must not be able to write for
+themselves. Two tables are like that, for the same reason:
+
+  * `user_achievements` -- a client that could insert there could award itself
+    every badge, so the award path uses `service_db()`.
+  * `contest_sessions` -- a client that could write there could write itself a
+    perfect contest score, so starting, autosaving and grading an attempt all go
+    through `service_db()` in routes/contests.py (see migration 0009).
+
+Anything reached that way is filtered by hand, because nothing else is
+filtering it. Reach for it only when a policy genuinely cannot express the
+rule, and say why at the call site.
 
 CLIENT LIFETIME
 ---------------
