@@ -84,6 +84,111 @@ describe('gradeItem', () => {
   })
 })
 
+const explainItem = {
+  type: 'explain',
+  id: 'e1',
+  concepts: [
+    { id: 'c1', label: 'one', patterns: ['squar'] },
+    { id: 'c2', label: 'two', patterns: ['random'] },
+    { id: 'c3', label: 'three', patterns: ['collapse'] },
+  ],
+  minConcepts: 2,
+}
+
+const orderItem = {
+  type: 'order',
+  id: 'o1',
+  steps: [{ id: 'x', text: 'x' }, { id: 'y', text: 'y' }, { id: 'z', text: 'z' }],
+  correctOrder: ['y', 'z', 'x'],
+}
+
+const numericItem = { type: 'numeric', id: 'n1', expectedAnswer: 0.64, tolerance: 0.01 }
+
+const matchItem = {
+  type: 'match',
+  id: 'ma1',
+  left: [{ id: 'x', label: 'X' }, { id: 'y', label: 'Y' }],
+  right: [{ id: 'p', label: 'P' }, { id: 'q', label: 'Q' }],
+  correctMap: { x: 'p', y: 'q' },
+}
+
+describe('gradeItem: explain', () => {
+  it('a few stray words is not answered', () => {
+    expect(gradeItem(explainItem, 'random').answered).toBe(false)
+  })
+
+  it('a real attempt hitting enough concepts grades correct', () => {
+    const g = gradeItem(explainItem, 'the probability comes from squaring the amplitude and the outcome is random')
+    expect(g.answered).toBe(true)
+    expect(g.correct).toBe(true)
+    expect(g.detail.matchedCount).toBe(2)
+  })
+
+  it('a real attempt hitting too few concepts is answered but not correct', () => {
+    const g = gradeItem(explainItem, 'the outcome you get back is completely random every single time you check')
+    expect(g.answered).toBe(true)
+    expect(g.correct).toBe(false)
+  })
+})
+
+describe('gradeItem: order', () => {
+  it('the untouched (still-shuffled) order is not the correct one', () => {
+    const g = gradeItem(orderItem, ['x', 'y', 'z'])
+    expect(g.answered).toBe(true)
+    expect(g.correct).toBe(false)
+  })
+
+  it('the correct sequence grades correct', () => {
+    const g = gradeItem(orderItem, ['y', 'z', 'x'])
+    expect(g.answered).toBe(true)
+    expect(g.correct).toBe(true)
+  })
+
+  it('no answer yet is not answered', () => {
+    expect(gradeItem(orderItem, undefined).answered).toBe(false)
+  })
+})
+
+describe('gradeItem: match', () => {
+  it('no placements yet is not answered', () => {
+    expect(gradeItem(matchItem, undefined).answered).toBe(false)
+  })
+
+  it('a partial placement is not answered', () => {
+    expect(gradeItem(matchItem, { x: 'p' }).answered).toBe(false)
+  })
+
+  it('every pair matched correctly grades correct', () => {
+    const g = gradeItem(matchItem, { x: 'p', y: 'q' })
+    expect(g.answered).toBe(true)
+    expect(g.correct).toBe(true)
+  })
+
+  it('a full but wrong placement is answered but not correct', () => {
+    const g = gradeItem(matchItem, { x: 'q', y: 'p' })
+    expect(g.answered).toBe(true)
+    expect(g.correct).toBe(false)
+  })
+})
+
+describe('gradeItem: numeric', () => {
+  it('an empty answer is not answered', () => {
+    expect(gradeItem(numericItem, '').answered).toBe(false)
+  })
+
+  it('within tolerance grades correct', () => {
+    const g = gradeItem(numericItem, '0.635')
+    expect(g.answered).toBe(true)
+    expect(g.correct).toBe(true)
+  })
+
+  it('outside tolerance is answered but not correct', () => {
+    const g = gradeItem(numericItem, '0.5')
+    expect(g.answered).toBe(true)
+    expect(g.correct).toBe(false)
+  })
+})
+
 describe('gradeTest', () => {
   it('rolls up per-item grades into a score/total/passed', () => {
     const items = [mcqItem, circuitItem]

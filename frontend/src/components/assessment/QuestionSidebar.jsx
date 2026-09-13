@@ -1,6 +1,15 @@
 import { Check, Circle } from 'lucide-react'
 
-const TYPE_LABEL = { mcq: 'Multiple choice', circuit: 'Circuit', code: 'Code', hardware: 'Hardware' }
+const TYPE_LABEL = {
+  mcq: 'Multiple choice',
+  circuit: 'Circuit',
+  code: 'Code',
+  hardware: 'Hardware',
+  explain: 'Explain',
+  order: 'Puzzle',
+  match: 'Match',
+  numeric: 'Problem',
+}
 
 /**
  * Left pane: question index and progress. Test mode only — a challenge is one

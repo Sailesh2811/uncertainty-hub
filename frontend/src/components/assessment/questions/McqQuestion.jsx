@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle, Circle } from 'lucide-react'
+import AssessmentText from '../AssessmentText.jsx'
 
 const LETTER = (i) => String.fromCharCode(65 + i)
 
@@ -36,7 +37,7 @@ export default function McqQuestion({ item, answer, onAnswer, onPreview }) {
             onBlur={() => setHoveredId(null)}
           >
             <span className="qr-mcq-badge">{LETTER(i)}</span>
-            <span className="qr-mcq-label">{option.label}</span>
+            <AssessmentText as="span" className="qr-mcq-label" value={option.label} />
             {selected
               ? <CheckCircle size={14} color="var(--accent)" />
               : <Circle size={14} color="var(--text-muted)" />}

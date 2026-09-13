@@ -26,6 +26,12 @@ const { TESTS } = await import(pathToFileURL(testsModule).href)
 const TOLERANCE = 1e-9
 const problems = []
 
+// A contest can only be graded server-side for mcq/code/circuit (see
+// backend/app/services/assessment_content.py) — 'explain', 'order',
+// 'numeric' and 'match' are practice-only by construction, so a question of
+// one of these types is expected to have no server-side mirror at all.
+const PRACTICE_ONLY_TYPES = new Set(['explain', 'order', 'numeric', 'match'])
+
 const server = new Map(
   readdirSync(contentDir)
     .filter(f => f.endsWith('.json'))
@@ -91,6 +97,7 @@ for (const practice of TESTS) {
   }
   const byId = new Map((contest.questions || []).map(q => [q.id, q]))
   for (const question of practice.questions) {
+    if (PRACTICE_ONLY_TYPES.has(question.type)) continue
     const other = byId.get(question.id)
     if (!other) {
       problems.push(`${practice.id}/${question.id}: in practice but not on the server`)

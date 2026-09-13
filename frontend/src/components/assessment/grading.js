@@ -9,6 +9,7 @@
 import { emptyCircuit } from '../../lib/quantum/circuitModel.js'
 import { scoreChallenge, PASS_FIDELITY } from '../../lib/quantum/challenges.js'
 import { scoreHardwareStack } from '../../lib/assessment/hardwareChallenges.js'
+import { gradeExplain } from '../../lib/assessment/explainGrading.js'
 
 /** `{ answered, correct, detail }` for one item, given its current answer. */
 export function gradeItem(item, answer) {
@@ -38,6 +39,47 @@ export function gradeItem(item, answer) {
       const placements = answer || {}
       const result = scoreHardwareStack(placements, { slots: item.slots })
       return { answered: Object.keys(placements).length > 0, correct: result.passed, detail: result }
+    }
+
+    // Free-text: graded on concept coverage rather than an exact match. See
+    // lib/assessment/explainGrading.js for why.
+    case 'explain': {
+      const result = gradeExplain(item, answer)
+      return { answered: result.answered, correct: result.passed, detail: result }
+    }
+
+    // Puzzle: steps arranged into a sequence. `answer` is the array of step
+    // ids in the order the student left them; correct only if it matches
+    // `item.correctOrder` exactly, position for position.
+    case 'order': {
+      const correctOrder = item.correctOrder || []
+      const given = Array.isArray(answer) ? answer : []
+      const answered = given.length === correctOrder.length
+      const correct = answered && given.every((id, i) => id === correctOrder[i])
+      return { answered, correct, detail: null }
+    }
+
+    // Puzzle: drag each left-hand item onto the right-hand target it
+    // matches. `answer` is a { leftId: rightId } map; correct only when
+    // every left item named in `item.correctMap` is placed on its match.
+    case 'match': {
+      const correctMap = item.correctMap || {}
+      const leftIds = (item.left || []).map(l => l.id)
+      const given = answer && typeof answer === 'object' ? answer : {}
+      const answered = leftIds.length > 0 && leftIds.every(id => given[id] !== undefined)
+      const correct = answered && leftIds.every(id => given[id] === correctMap[id])
+      return { answered, correct, detail: null }
+    }
+
+    // Problem statement: a single computed value, checked to within
+    // `item.tolerance` so a student is not marked wrong for a rounding
+    // difference the question did not ask them to avoid.
+    case 'numeric': {
+      const parsed = typeof answer === 'string' ? Number(answer) : answer
+      const answered = answer !== undefined && answer !== null && answer !== '' && !Number.isNaN(parsed)
+      const tolerance = item.tolerance ?? 0.01
+      const correct = answered && Math.abs(parsed - item.expectedAnswer) <= tolerance
+      return { answered, correct, detail: null }
     }
 
     default:

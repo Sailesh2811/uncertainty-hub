@@ -18,7 +18,36 @@
   container-name: qr;
 }
 
-.qr-header { margin-bottom: 1.25rem; }
+.qr-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.qr-header-text { min-width: 0; }
+
+.qr-notes-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.qr-notes-toggle:hover { border-color: var(--accent); color: var(--text-primary); }
 
 .qr-title {
   font-family: var(--font-display);
@@ -66,22 +95,30 @@
 .qr-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 20px;
   align-items: start;
 }
 
 /* No sidebar (challenge mode): the question panel is the dominant column. */
 @container qr (min-width: 760px) {
-  .qr-layout:not(.has-sidebar) { grid-template-columns: minmax(0, 1fr) 380px; }
+  .qr-layout:not(.has-sidebar) { grid-template-columns: minmax(0, 1fr) 360px; }
 }
 
-/* With sidebar (test mode). */
+/* With sidebar (test mode). Between 760 and 1180px there are only two
+   explicit columns, but a main+viz question still renders three panels —
+   without an explicit row/column for the sidebar, the grid's own
+   auto-placement drops the viz panel into a *new* row starting back at
+   column 1, squeezed into the 220px sidebar track instead of stacking under
+   main at full width. Spanning the sidebar down every row it shares fixes
+   that: the auto-placement cursor then skips column 1 entirely for main and
+   viz, which is what was starving the circuit composer of room to drag in. */
 @container qr (min-width: 760px) {
   .qr-layout.has-sidebar { grid-template-columns: 220px minmax(0, 1fr); }
+  .qr-layout.has-sidebar .qr-sidebar { grid-column: 1; grid-row: 1 / -1; }
 }
 
 @container qr (min-width: 1180px) {
-  .qr-layout.has-sidebar { grid-template-columns: 220px minmax(0, 1fr) 380px; }
+  .qr-layout.has-sidebar { grid-template-columns: 220px minmax(0, 1fr) 360px; }
 }
 
 .qr-viz { min-width: 0; }
@@ -168,9 +205,58 @@
 
 /* ── Circuit question ─────────────────────────────────────── */
 
-.qr-circuit-question { display: flex; flex-direction: column; }
-.qr-circuit-palette { padding: 10px 16px; border-bottom: 1px solid var(--border-strong); }
-.qr-circuit-canvas { padding: 16px; }
+/* Own container context, sized to this panel rather than the whole runner
+   shell: the runner grid already decides how wide qr-main is (sidebar and
+   viz both eat into it), so a query keyed to the shell would switch to the
+   side-by-side layout at a shell width where qr-main itself is still narrow.
+   It holds nothing but the container — the flex row is the child below,
+   because an element is never its own query container, so a rule inside
+   @container qrc could not have flipped this element's own direction. */
+.qr-circuit-question {
+  container-type: inline-size;
+  container-name: qrc;
+}
+
+.qr-circuit-split { display: flex; flex-direction: column; }
+
+.qr-circuit-palette { padding: 12px 16px; border-bottom: 1px solid var(--border-strong); }
+
+/* Same eyebrow as .qr-concept-checklist-label / .qr-code-output-label — the
+   Sandbox titles this rail "Gate Palette"; here it was a bare grid of tiles
+   with nothing saying what they were. */
+.qr-circuit-palette-label {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+/* Extra bottom padding, not just a number bumped for its own sake: the
+   composer's own horizontal scrollbar (.cs-canvas-scroll, index.css) sits
+   right under the last wire, and with no room under it a drag that ends near
+   the bottom edge fights the scrollbar instead of dropping on the wire. */
+.qr-circuit-canvas { padding: 16px 16px 24px; min-height: 22rem; }
+
+/* Stacked (palette above canvas) makes every drag a long vertical haul from
+   the top of the panel down to a wire — the Circuit Sandbox itself never
+   does this (see .cs-rail in index.css). Wide enough, put the palette back
+   as a side rail instead, the same fix, so a drag only has to cross the
+   short gap between them. */
+@container qrc (min-width: 520px) {
+  .qr-circuit-split { flex-direction: row; align-items: stretch; }
+
+  .qr-circuit-palette {
+    flex: none;
+    width: 220px;
+    padding: 16px 12px;
+    border-bottom: none;
+    border-right: 1px solid var(--border-strong);
+    overflow-y: auto;
+  }
+
+  .qr-circuit-canvas { flex: 1; min-width: 0; }
+}
 
 .qr-circuit-viz { display: flex; flex-direction: column; gap: 12px; }
 
@@ -548,6 +634,356 @@
 .qr-hardware-chip.is-armed { border-color: var(--accent); background: var(--accent-dim); color: var(--accent-strong); }
 .qr-hardware-chip.is-used { opacity: 0.55; }
 
+/* ── Shared instruction line (explain/order/numeric) ─────── */
+
+.qr-instruction {
+  margin: 0 0 12px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* ── Explain question ─────────────────────────────────────── */
+
+.qr-explain-question { display: flex; flex-direction: column; gap: 10px; max-width: 62rem; }
+
+.qr-explain-textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.qr-explain-textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.qr-explain-textarea:disabled { opacity: 0.75; }
+
+.qr-word-count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.qr-concept-checklist {
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-soft);
+}
+
+.qr-concept-checklist-label {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.qr-concept-checklist ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+.qr-concept-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.qr-concept-checklist li.is-hit { color: var(--success); }
+.qr-concept-checklist li svg { flex: none; }
+
+.qr-model-answer {
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--success) 40%, var(--border-strong));
+  background: var(--surface-soft);
+}
+
+.qr-model-answer-label {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.qr-model-answer p { margin: 0; font-family: var(--font-serif); font-size: var(--text-sm); color: var(--text-secondary); }
+
+/* ── Order (puzzle) question ──────────────────────────────── */
+
+.qr-order-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qr-order-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  cursor: grab;
+  transition: border-color 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+}
+
+.qr-order-item:active { cursor: grabbing; }
+.qr-order-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.qr-order-item.is-dragging { opacity: 0.4; }
+.qr-order-item.is-dragover { border-style: dashed; border-color: var(--accent); background: var(--accent-dim); }
+.qr-order-item.is-correct { border-color: color-mix(in srgb, var(--success) 45%, var(--border-strong)); }
+.qr-order-item.is-wrong { border-color: color-mix(in srgb, var(--danger) 45%, var(--border-strong)); }
+
+.qr-order-grip { flex: none; color: var(--text-muted); }
+
+.qr-order-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.qr-order-text { flex: 1; min-width: 0; font-family: var(--font-serif); font-size: var(--text-sm); }
+
+/* ── Match (drag-and-drop puzzle) question ────────────────── */
+
+.qr-match-board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 56rem;
+}
+
+@media (max-width: 640px) {
+  .qr-match-board { grid-template-columns: 1fr; }
+}
+
+.qr-match-column { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.qr-match-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  cursor: grab;
+  transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.qr-match-card:active { cursor: grabbing; }
+.qr-match-card:hover { border-color: var(--accent); }
+.qr-match-card.is-selected { border-color: var(--accent); background: var(--accent-dim); }
+.qr-match-card.is-placed { opacity: 0.55; }
+.qr-match-card.is-correct { border-color: color-mix(in srgb, var(--success) 45%, var(--border-strong)); opacity: 1; }
+.qr-match-card.is-wrong { border-color: color-mix(in srgb, var(--danger) 45%, var(--border-strong)); opacity: 1; }
+
+.qr-match-grip { flex: none; color: var(--text-muted); }
+.qr-match-card-text { flex: 1; min-width: 0; }
+
+.qr-match-clear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.qr-match-clear:hover { color: var(--text-primary); }
+
+.qr-match-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  min-height: 64px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  cursor: pointer;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.qr-match-slot.is-dragover { border-style: solid; border-color: var(--accent); background: var(--accent-dim); }
+.qr-match-slot.is-filled { border-style: solid; }
+.qr-match-slot.is-correct { border-color: color-mix(in srgb, var(--success) 45%, var(--border-strong)); }
+.qr-match-slot.is-wrong { border-color: color-mix(in srgb, var(--danger) 45%, var(--border-strong)); }
+
+.qr-match-slot-target {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.qr-match-slot-fill { font-family: var(--font-serif); font-size: var(--text-sm); color: var(--text-primary); }
+.qr-match-slot-placeholder { color: var(--text-muted); font-style: italic; }
+
+/* ── Numeric (problem statement) question ─────────────────── */
+
+.qr-numeric-question { display: flex; flex-direction: column; gap: 12px; }
+
+.qr-numeric-input-row { display: flex; align-items: center; gap: 10px; }
+
+.qr-numeric-input {
+  width: min(220px, 100%);
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  box-sizing: border-box;
+}
+
+.qr-numeric-input:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+.qr-numeric-unit { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-muted); }
+
+/* ── Hints (shared: code + numeric) ───────────────────────── */
+
+.qr-hints { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+.qr-hint-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.qr-hint-line svg { flex: none; margin-top: 2px; color: var(--warning); }
+
+.qr-hint-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.qr-hint-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+
+/* ── Notes scratchpad (slide-over, not a grid column) ─────── */
+
+.qr-notes-overlay {
+  position: fixed;
+  inset: 0;
+  /* Above .app-topbar (z-index: 100) — a slide-over must cover the site
+     header too, or its top edge reads as clipped behind the nav bar. Below
+     the notebook's own modals (4100/4200), which is the highest tier this
+     app uses. */
+  z-index: 220;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--scrim);
+  padding: clamp(0px, 2vw, 24px);
+}
+
+.qr-notes-panel {
+  width: min(420px, 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  background: var(--sidebar-bg);
+  border-left: 1px solid var(--border-strong);
+  box-sizing: border-box;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);
+}
+
+@media (max-width: 480px) {
+  .qr-notes-overlay { padding: 0; }
+  .qr-notes-panel { border-left: none; border-top: 1px solid var(--border-strong); }
+}
+
+.qr-notes-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qr-notes-title { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 500; }
+
+.qr-notes-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.qr-notes-sub { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
+
+.qr-notes-textarea {
+  flex: 1;
+  min-height: 0;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  resize: none;
+  box-sizing: border-box;
+}
+
+.qr-notes-textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+
 /* ── Explanation ──────────────────────────────────────────── */
 
 .qr-explanation {
@@ -563,6 +999,13 @@
 
 .qr-explanation.is-correct { border-color: color-mix(in srgb, var(--success) 40%, var(--border-strong)); }
 .qr-explanation p { margin: 0; }
+
+/* The explanation takes its side inset from the panel body's own padding,
+   which a flush body (circuit questions) sets to zero — leaving this one card
+   running edge to edge against the panel border while the same card on every
+   other question type sits inset. Put the inset back on the card itself where
+   the body cannot supply it. */
+.cs-panel-body.is-flush > .qr-explanation { margin: 14px 16px 16px; }
 
 /* ── Bottom toolbar ───────────────────────────────────────── */
 

@@ -18,6 +18,6 @@ export default function TestRunner() {
   }
 
   return (
-    <QuestionRunner mode="test" title={test.title} items={test.questions} onFinish={handleFinish} />
+    <QuestionRunner mode="test" title={test.title} items={test.questions} onFinish={handleFinish} testId={test.id} />
   )
 }

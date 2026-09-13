@@ -69,8 +69,8 @@ describe('circuit questions', () => {
     for (const label of Object.keys(q.target)) expect(label).toHaveLength(q.numQubits)
   })
 
-  it('sb-q3: H on q0 reaches the equal-superposition target', () => {
-    const q = circuits.find(c => c.id === 'sb-q3')
+  it('sb-q5: H on q0 reaches the equal-superposition target', () => {
+    const q = circuits.find(c => c.id === 'sb-q5')
     const score = scoreChallenge(build(1, [{ type: 'H', row: 0 }]), q)
     expect(score.fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
   })
@@ -105,6 +105,58 @@ describe('circuit questions', () => {
     ])
     const score = scoreChallenge(circuit, q)
     expect(score.fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
+  })
+})
+
+describe('order questions', () => {
+  const orderQs = allQuestions.filter(q => q.type === 'order')
+
+  it.each(orderQs.map(q => [q.id, q]))('%s correctOrder is a permutation of its step ids', (_id, q) => {
+    const stepIds = q.steps.map(s => s.id).sort()
+    expect([...q.correctOrder].sort()).toEqual(stepIds)
+  })
+
+  it.each(orderQs.map(q => [q.id, q]))('%s starts shuffled, not already in the correct order', (_id, q) => {
+    const displayOrder = q.steps.map(s => s.id)
+    expect(displayOrder).not.toEqual(q.correctOrder)
+  })
+})
+
+describe('match questions', () => {
+  const matchQs = allQuestions.filter(q => q.type === 'match')
+
+  it.each(matchQs.map(q => [q.id, q]))('%s correctMap covers every left item with a valid right id', (_id, q) => {
+    const rightIds = new Set(q.right.map(r => r.id))
+    for (const l of q.left) {
+      expect(q.correctMap[l.id]).toBeDefined()
+      expect(rightIds.has(q.correctMap[l.id])).toBe(true)
+    }
+  })
+})
+
+describe('numeric questions', () => {
+  const numericQs = allQuestions.filter(q => q.type === 'numeric')
+
+  it.each(numericQs.map(q => [q.id, q]))('%s has a finite expectedAnswer', (_id, q) => {
+    expect(Number.isFinite(q.expectedAnswer)).toBe(true)
+  })
+})
+
+describe('explain questions', () => {
+  const explainQs = allQuestions.filter(q => q.type === 'explain')
+
+  it.each(explainQs.map(q => [q.id, q]))('%s has at least one concept with a valid pattern', (_id, q) => {
+    expect(q.concepts.length).toBeGreaterThan(0)
+    for (const concept of q.concepts) {
+      expect(concept.patterns.length).toBeGreaterThan(0)
+      for (const pattern of concept.patterns) expect(() => new RegExp(pattern, 'i')).not.toThrow()
+    }
+  })
+
+  it.each(explainQs.map(q => [q.id, q]))('%s model answer actually satisfies its own concept check', (_id, q) => {
+    const normalized = q.modelAnswer.toLowerCase()
+    const matched = q.concepts.filter(c => c.patterns.some(p => new RegExp(p, 'i').test(normalized)))
+    expect(matched.length).toBeGreaterThanOrEqual(q.minConcepts ?? Math.ceil(q.concepts.length * 0.6))
   })
 })
 

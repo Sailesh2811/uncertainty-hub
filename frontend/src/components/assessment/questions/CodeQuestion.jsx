@@ -4,6 +4,7 @@ import { Play, Loader2 } from 'lucide-react'
 import { useMonacoTheme } from '../../../lib/editorTheme.js'
 import { executeCode, SIGNED_OUT_RUN_MESSAGE } from '../../../lib/executeCode.js'
 import { getUser } from '../../../lib/auth.js'
+import HintList from '../HintList.jsx'
 
 /**
  * Code question: real execution through /api/execute, the same pipeline the
@@ -68,6 +69,8 @@ export default function CodeQuestion({ item, answer, onAnswer }) {
         </button>
         {!signedIn && <span className="qr-code-hint">{SIGNED_OUT_RUN_MESSAGE}</span>}
       </div>
+
+      <HintList hints={item.hints} />
     </div>
   )
 }
