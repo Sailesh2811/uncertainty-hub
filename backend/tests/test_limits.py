@@ -62,6 +62,25 @@ class FakeResource:
         self.set_calls[which] = limits
 
 
+@pytest.fixture(autouse=True)
+def _neutral_baseline(monkeypatch):
+    """Take the *host's* memory footprint out of the unit tests.
+
+    apply_worker_limits() measures the calling process before it applies
+    RLIMIT_AS, and skips the cap if the process is already close to it. That
+    measurement is real even when the `resource` module is fake, so on Linux
+    the pytest runner's own footprint (qiskit and numpy are imported long
+    before this module) skipped a 512 MB cap and failed two tests that are
+    about the fake module, not about this host. On Windows the probe returns
+    None anyway, which is why it only ever failed in CI.
+
+    The guard keeps its own test below; that one stubs a baseline of its own,
+    and a later monkeypatch wins over this one.
+    """
+    monkeypatch.setattr("app.services.limits.current_address_space_bytes",
+                        lambda: None)
+
+
 # ── unit: what gets applied ─────────────────────────────────────────────────
 
 def test_applies_every_limit_by_default():

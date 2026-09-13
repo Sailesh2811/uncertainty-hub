@@ -20,6 +20,32 @@ from fastapi import HTTPException
 from conftest import resolve
 from app.routes import contests as routes
 from app.services import contests as rules
+# Aliased: pytest would collect a module-level name starting with "test_".
+from app.services.assessment_content import load_test, test_summaries as _summaries
+
+def _paper_with_two_mcqs():
+    """A shipped test with two MCQs, as (test_id, [(question_id, answer), ...]).
+
+    These were written out by hand until a content edit renumbered the
+    questions of the test they named, and the suite failed on grading that had
+    not changed. Read them off the key the server actually grades against
+    instead. MCQ because it is the only type gradeable without starting the
+    executor pool; two of them because a partial score is what distinguishes
+    grading from counting.
+    """
+    for summary in _summaries():
+        test = load_test(summary["id"])
+        keyed = [(q["id"], q["correctOptionId"]) for q in test.get("questions") or []
+                 if q.get("type") == "mcq" and q.get("correctOptionId")]
+        if len(keyed) >= 2:
+            return summary["id"], keyed[:2]
+    raise RuntimeError("no shipped assessment carries two graded MCQs")
+
+
+TEST_ID, ((Q1, A1), (Q2, A2)) = _paper_with_two_mcqs()
+
+# An option id no question offers, so it is wrong on whichever paper was picked.
+WRONG = "not-an-option"
 
 UID = "55555555-5555-5555-5555-555555555555"
 USER = SimpleNamespace(id=UID, email="dave@example.com", token="t")
@@ -35,7 +61,7 @@ def live_contest(**overrides):
         "id": "c-1",
         "slug": "spring-cup",
         "title": "Spring Cup",
-        "test_id": "superposition-basics",
+        "test_id": TEST_ID,
         "status": "live",
         "duration_minutes": 30,
         "question_count": None,
@@ -55,7 +81,7 @@ def active_session(**overrides):
         "id": "s-1",
         "contest_id": "c-1",
         "user_id": UID,
-        "question_ids": ["sb-q1", "sb-q2"],
+        "question_ids": [Q1, Q2],
         "started_at": rules.iso(now - timedelta(minutes=1)),
         "expires_at": rules.iso(now + timedelta(minutes=29)),
         "status": "active",
@@ -123,11 +149,10 @@ def run_with(patches, fn, *args):
 
 def test_a_score_in_the_submit_body_is_ignored_and_the_server_grades():
     service, patches = stubbed(live_contest(), active_session())
-    # sb-q1's answer is "c", sb-q2's is "b". Both wrong here, and the body
-    # carries a forged perfect score alongside them, parsed the way FastAPI
-    # would parse it off the wire.
+    # Both answers are wrong, and the body carries a forged perfect score
+    # alongside them, parsed the way FastAPI would parse it off the wire.
     body = routes.SubmitRequest.model_validate(
-        {"answers": {"sb-q1": "a", "sb-q2": "a"}, "score": 2, "total": 2, "passed": True}
+        {"answers": {Q1: WRONG, Q2: WRONG}, "score": 2, "total": 2, "passed": True}
     )
     run_with(patches, routes.submit_contest, DummyRequest(), "spring-cup", body)
 
@@ -136,12 +161,12 @@ def test_a_score_in_the_submit_body_is_ignored_and_the_server_grades():
     assert write["payload"]["score"] == 0
     assert write["payload"]["total"] == 2
     assert write["payload"]["passed"] is False
-    assert write["payload"]["detail"]["sb-q1"]["correct"] is False
+    assert write["payload"]["detail"][Q1]["correct"] is False
 
 
 def test_correct_answers_are_graded_correct_against_the_server_key():
     service, patches = stubbed(live_contest(), active_session())
-    body = routes.SubmitRequest(answers={"sb-q1": "c", "sb-q2": "b"})
+    body = routes.SubmitRequest(answers={Q1: A1, Q2: A2})
     run_with(patches, routes.submit_contest, DummyRequest(), "spring-cup", body)
     [write] = [w for w in service.writes if w["table"] == "contest_sessions"]
     assert (write["payload"]["score"], write["payload"]["passed"]) == (2, True)
@@ -159,7 +184,7 @@ def test_the_close_out_write_is_filtered_to_this_user_and_an_active_row():
 
 def test_answers_to_questions_not_on_the_paper_are_dropped():
     service, patches = stubbed(live_contest(), active_session())
-    body = routes.SubmitRequest(answers={"sb-q1": "c", "not-mine": "x"})
+    body = routes.SubmitRequest(answers={Q1: A1, "not-mine": "x"})
     run_with(patches, routes.submit_contest, DummyRequest(), "spring-cup", body)
     [write] = [w for w in service.writes if w["table"] == "contest_sessions"]
     assert "not-mine" not in write["payload"]["answers"]
@@ -176,7 +201,7 @@ def test_a_second_submit_is_refused():
 def test_the_score_is_withheld_from_the_response_until_release():
     _, patches = stubbed(live_contest(), active_session())
     out = run_with(patches, routes.submit_contest, DummyRequest(), "spring-cup",
-                   routes.SubmitRequest(answers={"sb-q1": "c"}))
+                   routes.SubmitRequest(answers={Q1: A1}))
     assert out["score"] is None and out["passed"] is None and out["results_released"] is False
 
 
@@ -185,12 +210,12 @@ def test_a_late_submit_grades_the_autosave_not_the_body():
     late = active_session(
         started_at=rules.iso(now - timedelta(minutes=40)),
         expires_at=rules.iso(now - timedelta(minutes=10)),
-        answers={"sb-q1": "c"},
+        answers={Q1: A1},
     )
     service, patches = stubbed(live_contest(), late)
     with pytest.raises(HTTPException) as err:
         run_with(patches, routes.submit_contest, DummyRequest(), "spring-cup",
-                 routes.SubmitRequest(answers={"sb-q1": "c", "sb-q2": "b"}))
+                 routes.SubmitRequest(answers={Q1: A1, Q2: A2}))
     assert err.value.status_code == 409
     [write] = [w for w in service.writes if w["table"] == "contest_sessions"]
     # Graded on the one autosaved answer, not the two in the late body.
@@ -199,10 +224,10 @@ def test_a_late_submit_grades_the_autosave_not_the_body():
 
 def test_an_admin_end_cuts_short_an_attempt_already_in_progress():
     ended = live_contest(status="ended", ends_at=rules.iso(rules.now_utc() - timedelta(minutes=5)))
-    service, patches = stubbed(ended, active_session(answers={"sb-q1": "c"}))
+    service, patches = stubbed(ended, active_session(answers={Q1: A1}))
     with pytest.raises(HTTPException) as err:
         run_with(patches, routes.submit_contest, DummyRequest(), "spring-cup",
-                 routes.SubmitRequest(answers={"sb-q1": "c", "sb-q2": "b"}))
+                 routes.SubmitRequest(answers={Q1: A1, Q2: A2}))
     assert err.value.status_code == 409
     [write] = [w for w in service.writes if w["table"] == "contest_sessions"]
     assert write["payload"]["score"] == 1
@@ -215,7 +240,7 @@ def test_autosave_is_refused_once_the_clock_has_run_out():
     service, patches = stubbed(live_contest(), expired)
     with pytest.raises(HTTPException) as err:
         run_with(patches, routes.save_answers, DummyRequest(), "spring-cup",
-                 routes.AnswerSaveRequest(answers={"sb-q1": "c"}))
+                 routes.AnswerSaveRequest(answers={Q1: A1}))
     assert err.value.status_code == 409
     assert service.writes == []
 
@@ -282,7 +307,7 @@ class _SelectHonouringQuery:
 def test_start_through_the_real_lookup_draws_the_paper_and_hides_the_test_id():
     contest_row = live_contest()
     service = RecordingServiceDb()
-    sessions = iter([None, active_session(question_ids=["sb-q1"])])
+    sessions = iter([None, active_session(question_ids=[Q1])])
 
     def fake_user_db(_user):
         return SimpleNamespace(table=lambda name: _SelectHonouringQuery(contest_row))
