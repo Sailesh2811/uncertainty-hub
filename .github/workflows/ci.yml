@@ -24,7 +24,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -42,10 +42,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # db.py raises at import time if these are unset. The tests mock every real
-      # Supabase call, and create_client() makes no network request, so dummy
+      # Supabase call, and building a PostgREST client makes no network request, so dummy
       # values are enough to let the app import and the suite run in CI.
       SUPABASE_URL: https://example.supabase.co
-      SUPABASE_KEY: ci-dummy-key
+      SUPABASE_ANON_KEY: ci-dummy-anon-key
+      SUPABASE_SERVICE_KEY: ci-dummy-service-key
     defaults:
       run:
         working-directory: backend
