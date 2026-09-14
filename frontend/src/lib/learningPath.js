@@ -1,0 +1,86 @@
+/**
+ * The reader-facing copy for /learn: what each level is about, what it
+ * assumes, what it leaves you able to do, and one plain line per lesson.
+ *
+ * It replaces the captions that lived in conceptMap.js beside the atlas
+ * geometry. Those were written to sit on a figure, in a figure's compressed
+ * voice ("period finding wearing a number-theory hat"); these are written to be
+ * read by someone deciding where to start, so they follow the content voice in
+ * CLAUDE.md: short sentences, no em dash. learningPath.test.js holds this table
+ * to the roster, so a lesson added to lib/lessons.js without a line here fails.
+ */
+
+export const LEVELS = {
+  beginner: {
+    part: 1,
+    name: 'Beginner',
+    title: 'Qubits and gates',
+    intro:
+      'Start with one qubit. Learn what its state is, how gates change it, what superposition means, what happens when you measure, and how two qubits become entangled.',
+    needs: 'Basic algebra. No physics needed.',
+    after: 'You can read and build small circuits and predict what they will measure.',
+  },
+  intermediate: {
+    part: 2,
+    name: 'Intermediate',
+    title: 'Algorithms and protocols',
+    intro:
+      'Move from one qubit to many. Send information with entanglement, run the famous quantum algorithms step by step, and see how noise and error correction change the picture.',
+    needs: 'Level 1, or you are comfortable with Dirac notation and simple gates.',
+    after: 'You understand how the main quantum algorithms work and why noise limits them.',
+  },
+  advance: {
+    part: 3,
+    name: 'Advanced',
+    title: 'Scaling and error correction',
+    intro:
+      'Ask what it takes to run an algorithm for real. Factor numbers with Shor, simulate physical systems, solve optimisation problems, and protect qubits with surface codes.',
+    needs: 'Level 2, especially the Fourier transform, phase estimation and error correction.',
+    after: 'You can judge whether an algorithm could run on real hardware, and at what cost.',
+  },
+  research: {
+    part: 4,
+    name: 'Research',
+    title: 'Research frontiers',
+    intro:
+      'Explore the questions scientists are still working on. Each lesson explains an open problem and comes with a simulator so you can test the ideas yourself.',
+    needs: 'Level 3, or a solid background in quantum algorithms and error correction.',
+    after: 'You are ready to read current papers and rebuild their results in a project.',
+  },
+}
+
+export const LESSON_BLURBS = {
+  // Level 1
+  qubits_states: 'What a qubit is, how its state is written, and the Bloch sphere that pictures it.',
+  single_gates: 'The gates that rotate one qubit, and what each one does to its state.',
+  superposition: 'How a qubit holds two outcomes at once, and why the phase between them matters.',
+  measurement: 'What happens when you read a qubit, and how to predict the result.',
+  entanglement: 'Two qubits that share one state, so measuring one tells you about the other.',
+
+  // Level 2
+  multi_qubit_system: 'How several qubits combine into one state, and why that state grows so fast.',
+  superdense_coding: 'Send two classical bits by moving only one qubit.',
+  quantum_teleportation: 'Move an unknown qubit state to another place using entanglement.',
+  deutsch_jozsa: 'Your first quantum speedup: answer a question with a single query.',
+  qft: 'The quantum version of the Fourier transform, used inside many algorithms.',
+  phase_estimation: 'Measure a hidden phase precisely. The engine behind Shor and chemistry.',
+  grovers_algorithm: 'Search an unsorted list quadratically faster than any classical method.',
+  vqe: 'Find a molecule\'s lowest energy with a short circuit and a classical optimiser.',
+  noise_model: 'How real hardware makes mistakes: decoherence, gate errors and readout errors.',
+  quantum_error_correction: 'Spread one qubit over several so errors can be found and fixed.',
+
+  // Level 3
+  shors_algorithm: 'Factor large numbers fast, and why that threatens today\'s encryption.',
+  hamiltonian_simulation: 'Simulate how a physical system changes over time on a quantum computer.',
+  qaoa: 'Tackle optimisation problems by alternating two simple circuits and tuning them.',
+  quantum_walks: 'The quantum version of a random walk, which spreads much faster.',
+  surface_code: 'The leading error correcting code, and the error rate it needs to work.',
+
+  // Level 4
+  variational_quantum_algorithms: 'Hybrid quantum and classical algorithms, and why they can be hard to train.',
+  quantum_machine_learning: 'Quantum models for learning from data, and where they really help.',
+  topological_quantum_computing: 'Qubits protected by their shape, built by braiding exotic particles.',
+  quantum_chemistry: 'Using quantum computers to calculate molecular energies, and what it costs.',
+  fault_tolerant_quantum_computing: 'Running long, reliable computations on qubits that make errors.',
+  quantum_networking: 'Linking quantum computers with entanglement to build a quantum internet.',
+}

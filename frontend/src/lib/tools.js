@@ -20,9 +20,9 @@ export const TOOLS = [
     tag: 'Build',
     requiresAuth: false,
     summary:
-      'Drag gates onto a register and watch the state answer back — statevector, Bloch spheres, Q-sphere and a shot histogram, all recomputed as you place.',
+      'Drag gates onto qubits and watch the quantum state respond. The state vector, Bloch spheres, Q-sphere and measurement histogram all update as you build.',
     detail:
-      'Runs entirely in the browser on the statevector engine, so there is no queue and no round-trip. Add a noise channel to see how quickly an ideal circuit stops being one, or export the whole thing as OpenQASM, Qiskit or Cirq when you want to take it somewhere else.',
+      'It runs entirely in your browser, so there is no waiting. Add noise to see how quickly a perfect circuit starts making mistakes, or export it as OpenQASM, Qiskit or Cirq code to use somewhere else.',
     does: ['Up to 12 qubits', 'Noise + shot sampling', 'QASM / Qiskit / Cirq export'],
   },
   {
@@ -33,9 +33,9 @@ export const TOOLS = [
     tag: 'Record',
     requiresAuth: false,
     summary:
-      'A block editor for the write-up: prose, LaTeX, runnable code and live circuits in one document, kept with the account rather than in a folder somewhere.',
+      'Write up what you discover: text, equations, runnable code and live circuits in one document, saved to your account.',
     detail:
-      'Circuits embed as blocks you can still edit, and code blocks execute against the same backend the compiler uses. Notes can be shared by link when you want someone else to read the result without an account of their own.',
+      'Circuits sit in your notes as blocks you can still edit, and code blocks run on the same backend as the compiler. Share a note by link, and anyone can read it without an account.',
     does: ['Math + Markdown', 'Embedded circuits', 'Share by link'],
   },
   {
@@ -46,9 +46,9 @@ export const TOOLS = [
     tag: 'Run',
     requiresAuth: true,
     summary:
-      'A Monaco editor wired to a real Python and Qiskit runtime on the server — write the program properly, run it, keep it.',
+      'A code editor connected to real Python and Qiskit on our servers. Write a full quantum program, run it and save it.',
     detail:
-      'This is where a circuit stops being a diagram. Anything the sandbox exports can be pasted here and run as code, and saved programs follow the account so the work survives the tab. Requires an account, because it executes on our machines.',
+      'This is where a circuit becomes a program. Paste in anything the sandbox exports and run it as code. Your programs are saved to your account, so closing the tab loses nothing. It needs a free account, because your code runs on our machines.',
     does: ['Python + Qiskit', 'Server-side execution', 'Saved to your account'],
   },
 ]

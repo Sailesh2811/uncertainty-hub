@@ -1,4 +1,5 @@
 import os
+import threading
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -29,6 +30,7 @@ from app.routes.admin import router as admin_router
 from app.routes.admin_contests import router as admin_contests_router
 from app.routes.contests import router as contests_router
 from app.services.worker_pool import get_pool
+from app.simulator.stim_simulator import qiskit_classes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -36,6 +38,10 @@ async def lifespan(app: FastAPI):
     # they start on the first /api/execute call and stay warm afterwards, so an
     # idle deployment holds no executor memory.
     pool = get_pool()
+    # Qiskit loads after startup rather than before it, so a cold replica
+    # answers lessons and progress without waiting on it. Daemon: a shutdown
+    # mid-import must not hang on it. See qiskit_classes().
+    threading.Thread(target=qiskit_classes, name="qiskit-warmup", daemon=True).start()
     yield
     await pool.shutdown()
 

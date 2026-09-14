@@ -426,14 +426,14 @@ export default function Projects() {
       <header className="practicals-masthead">
         <div className="practicals-masthead-top">
           <div>
-            <p className="practicals-eyebrow">Practicals</p>
-            <h1 className="practicals-title">Every one of these was a paper first</h1>
+            <p className="practicals-eyebrow">Projects</p>
+            <h1 className="practicals-title">Build quantum projects from real papers</h1>
           </div>
           <p className="practicals-standfirst">
-            {TOTAL_PROJECTS} builds across four levels, ordered to run alongside the
-            syllabus. Each opens a workspace holding the circuit, the code track,
-            the measurements, and the paper it reproduces — so you can check your
-            result against the one that was published.
+            {TOTAL_PROJECTS} guided quantum projects in four levels, in step with the
+            lessons. Each one opens a workspace with the circuit, step-by-step code,
+            your measurements and the paper it comes from. Build it, measure it, and
+            compare your result with the one that was published.
           </p>
         </div>
 
@@ -457,14 +457,13 @@ export default function Projects() {
       {/* ── How to work through them ── */}
       <Motion.section className="practicals-colophon" {...reveal}>
         <div className="practicals-colophon-main">
-          <h2>Working through them</h2>
+          <h2>How to get the most from them</h2>
           <p>
-            Finish three practicals in a level before moving up, and keep a short
-            write-up of each: what you built, what you measured, and where your
-            number sat relative to the paper's. The gap is usually the
-            interesting part. Where a practical maps onto something from your own
-            field — your data, your molecules, your network — run it on that
-            instead of the toy instance.
+            Finish three projects in a level before you move up. For each one,
+            write a few lines: what you built, what you measured, and how close
+            your number came to the paper's. The gap is often where you learn the
+            most. If a project fits your own field, swap the toy example for your
+            own data, molecules or network.
           </p>
         </div>
         <aside className="practicals-colophon-aside" aria-label="The four levels">

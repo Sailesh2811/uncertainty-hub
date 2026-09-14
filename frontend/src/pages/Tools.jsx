@@ -96,13 +96,14 @@ export default function Tools() {
         <div className="bench-masthead-top">
           <div>
             <p className="bench-eyebrow">Tools</p>
-            <h1 className="bench-title-main">The bench you work at, not the reading</h1>
+            <h1 className="bench-title-main">Simulate, write and run quantum code</h1>
           </div>
           <p className="bench-standfirst">
-            Three instruments that belong to no particular lesson. Build a circuit
-            and watch the state answer, write the result up with the circuit still
-            live inside the page, or drop to real Python when the diagram has done
-            all it can. Nothing here is graded and nothing has to be finished.
+            Lessons explain an idea. These three tools let you test it yourself.
+            Build a circuit and watch the quantum state respond, write up what you
+            found with the circuit still live on the page, or switch to real Python
+            when a diagram is not enough. Nothing here is graded, so experiment
+            freely.
           </p>
         </div>
 
@@ -132,16 +133,15 @@ export default function Tools() {
       {/* ── How they fit together ── */}
       <Motion.section className="bench-colophon" {...reveal}>
         <div className="bench-colophon-main">
-          <h2>Using them together</h2>
+          <h2>Better together</h2>
           <p>
-            The three are meant to be used in that order, and the handoffs are
-            real rather than decorative. A circuit built in the sandbox exports as
-            OpenQASM, Qiskit or Cirq, and the same QASM imports back — so a
-            circuit can leave for the compiler and return. A notebook page embeds
-            a circuit as a live block rather than a screenshot, which means the
-            write-up stays runnable long after you have forgotten what you set the
-            shot count to. Keep one note per practical: what you built, what you
-            measured, and where the number sat relative to the paper's.
+            Use them in this order, and let your work move between them. A
+            circuit from the sandbox exports as OpenQASM, Qiskit or Cirq, and QASM
+            imports back in, so a circuit can go to the compiler and come back. A
+            notebook page holds a circuit as a live block, not a screenshot, so
+            your write-up still runs months later. A good habit: one note per
+            project, with what you built, what you measured and how it compared
+            with the paper.
           </p>
         </div>
         <aside className="bench-colophon-aside" aria-label="The workbench">

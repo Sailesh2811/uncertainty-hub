@@ -299,13 +299,13 @@ export default function CircuitSandbox() {
           <CircuitBoard size={13} /> Circuit Studio
         </p>
 
-        <h1 className="cs-title">Build, simulate, and read a quantum circuit</h1>
+        <h1 className="cs-title">Quantum circuit simulator: build it, run it, understand it</h1>
 
         <p className="cs-summary">
-          Place gates on the wires and the state is recomputed on every edit. Below the
-          composer, the same circuit is reported four ways — as outcome probabilities, as a
-          statevector, on the Bloch sphere, and on the Q-sphere — then transcribed into
-          Qiskit, Cirq, PennyLane, or OpenQASM.
+          Drop gates onto the wires and the quantum state updates with every change. Below the
+          composer you see the same circuit four ways: measurement probabilities, the state
+          vector, the Bloch sphere and the Q-sphere. When you are ready, export it as Qiskit,
+          Cirq, PennyLane or OpenQASM code.
         </p>
       </header>
 

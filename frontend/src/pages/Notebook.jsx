@@ -383,7 +383,7 @@ export default function Notebook() {
           </span>
           <h1 className="nb-dash-title">Your quantum notes</h1>
           <p className="nb-dash-sub">
-            Make clean study notes with folders, pins, rendered KaTeX, runnable code, and saved circuits in one place.
+            Write down what you learn, with equations, runnable code and live circuits on the same page. Keep it all tidy with folders and pins.
           </p>
         </div>
         <div className="nb-header-actions">

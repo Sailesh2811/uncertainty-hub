@@ -1,8 +1,26 @@
 import math
+from functools import lru_cache
 
 import stim
-from qiskit import QuantumCircuit
-from qiskit.quantum_info import Statevector
+
+
+@lru_cache(maxsize=1)
+def qiskit_classes():
+    """QuantumCircuit and Statevector, imported on first use.
+
+    Qiskit is the heaviest import in the API (~0.8 s warm, far more on a cold
+    0.5-vCPU replica), and this module is imported by routes/simulate.py, so a
+    top-level import made every route wait for it before uvicorn could accept
+    a connection. A replica scaled up to serve /api/lessons had to load a
+    quantum SDK it would never touch. main.py's lifespan calls this from a
+    background thread once the server is up, so a simulation normally finds it
+    already loaded; one that arrives mid-import waits on Python's import lock
+    rather than importing twice.
+    """
+    from qiskit import QuantumCircuit
+    from qiskit.quantum_info import Statevector
+
+    return QuantumCircuit, Statevector
 
 
 class StimSimulator:
@@ -128,6 +146,7 @@ class StimSimulator:
 
         num_qubits = self._get_num_qubits(operations)
 
+        QuantumCircuit, Statevector = qiskit_classes()
         qc = QuantumCircuit(num_qubits)
 
         for op in operations:

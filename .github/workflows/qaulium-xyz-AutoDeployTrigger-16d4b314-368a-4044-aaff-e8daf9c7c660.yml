@@ -36,11 +36,11 @@ jobs:
         with:
           appSourcePath: ${{ github.workspace }}/backend
           dockerfilePath: Dockerfile
-          registryUrl: qaulium2026acr.azurecr.io
+          registryUrl: qauliumsea.azurecr.io
           registryUsername: ${{ secrets.QAULIUMXYZ_REGISTRY_USERNAME }}
           registryPassword: ${{ secrets.QAULIUMXYZ_REGISTRY_PASSWORD }}
-          containerAppName: qaulium-xyz
+          containerAppName: qaulium-api
           resourceGroup: QauliumAi_group
-          imageToBuild: qaulium2026acr.azurecr.io/qaulium-xyz:${{ github.sha }}
+          imageToBuild: qauliumsea.azurecr.io/qaulium-xyz:${{ github.sha }}
 
 

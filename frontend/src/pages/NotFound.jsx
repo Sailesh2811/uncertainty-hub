@@ -82,15 +82,15 @@ export default function NotFound() {
         </div>
 
         <h1 className="not-found-code">404</h1>
-        <h2 className="not-found-title">State Collapsed: Not Found</h2>
+        <h2 className="not-found-title">This page collapsed into nothing</h2>
         <p className="not-found-copy">
-          The qubit has collapsed into an undefined state. The page you are
-          looking for does not exist in this superposition.
+          The page you were looking for does not exist, or it has moved. You
+          measured, and this is the outcome. Luckily, you can always start again.
         </p>
 
         <Link to="/" className="not-found-link">
           <ArrowLeft size={16} />
-          Return to Hub
+          Back to the start
         </Link>
       </div>
     </div>

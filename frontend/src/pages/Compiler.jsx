@@ -501,9 +501,9 @@ function CompilerGate() {
         <div className="lesson-locked-icon">
           <Lock size={32} />
         </div>
-        <h2 className="lesson-locked-title">Sign in to use the Compiler</h2>
+        <h2 className="lesson-locked-title">Sign in to run real quantum code</h2>
         <p className="lesson-locked-description">
-          The quantum code compiler requires a free account. Sign in to write and run Qiskit, Cirq, and PennyLane code.
+          The compiler runs your code on our servers, so it needs a free account. Sign in to write and run Qiskit, Cirq and PennyLane programs, and keep them saved.
         </p>
         <button className="btn-cta" onClick={() => navigate(`/login?next=${encodeURIComponent('/compiler')}`)}>
           Sign in to continue

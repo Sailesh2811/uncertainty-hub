@@ -184,17 +184,17 @@ export default function Assessment() {
               <ClipboardCheck size={13} /> Assessment
             </p>
             <h1 className="asmt-title-main">
-              {mode === 'tests' ? 'Test what you actually understand'
-                : mode === 'challenges' ? 'One problem, no partial credit'
-                : 'Contests you are invited to'}
+              {mode === 'tests' ? 'Test your quantum knowledge for real'
+                : mode === 'challenges' ? 'Quantum challenges, no partial credit'
+                : 'Your quantum contests'}
             </h1>
           </div>
           <p className="asmt-standfirst">
             {mode === 'contests'
-              ? 'A contest is a timed test an organiser runs for a list of people. You get one attempt, the clock does not pause, and the server grades your answers. Scores appear when the organiser releases them.'
+              ? 'A contest is a timed test that an organiser runs for invited people. You get one attempt, the clock does not stop, and the server marks your answers. Scores appear when the organiser releases them.'
               : mode === 'tests'
-              ? 'A test is a handful of questions on one topic — multiple choice, a circuit to build, or a program to complete. Answer, and the panel on the right shows what your answer actually does.'
-              : 'A challenge is a single problem: build a circuit against a fidelity target, complete a program against real output, or assemble an abstract quantum-computer stack. Scored live as you work, the same as the Sandbox\'s own challenges.'}
+              ? 'Reading a lesson is one thing. Using it is another. Each test is a few questions on one topic: multiple choice, a circuit to build or a program to finish. When you answer, the panel beside it shows what your answer actually does.'
+              : 'A challenge is a single problem. Build a circuit that hits a fidelity target, finish a program so it prints the right output, or assemble the hardware stack of a quantum computer. Your score updates live as you work.'}
           </p>
         </div>
 
