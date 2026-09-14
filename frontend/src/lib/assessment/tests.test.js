@@ -96,6 +96,16 @@ describe('circuit questions', () => {
     expect(score.fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
   })
 
+  it('gc-q9: H then Z, or X then H, reaches |−⟩; H alone does not', () => {
+    const q = circuits.find(c => c.id === 'gc-q9')
+    const hz = scoreChallenge(build(1, [{ type: 'H', row: 0 }, { type: 'Z', row: 0 }]), q)
+    const xh = scoreChallenge(build(1, [{ type: 'X', row: 0 }, { type: 'H', row: 0 }]), q)
+    const h = scoreChallenge(build(1, [{ type: 'H', row: 0 }]), q)
+    expect(hz.fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
+    expect(xh.fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
+    expect(h.passed).toBe(false)
+  })
+
   it('gc-q2: H then two CXs from q0 reaches the GHZ state', () => {
     const q = circuits.find(c => c.id === 'gc-q2')
     const circuit = build(3, [

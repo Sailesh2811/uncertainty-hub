@@ -89,6 +89,14 @@
       ],
       "correctOptionId": "b",
       "explanation": "Individually, each qubit in a Bell pair does look like a fair coin — option A is true of both. What's unique to entanglement is the correlation itself: it violates Bell inequalities that any classical shared-randomness scheme must obey."
+    },
+    {
+      "type": "code",
+      "id": "eb-q9",
+      "prompt": "Complete the program so it prints every outcome that can occur for a Bell pair, sorted and separated by a single space.",
+      "starterCode": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)\n\nstate = Statevector.from_instruction(qc)\nprobs = state.probabilities_dict()\n\n# TODO: print the possible outcomes, sorted, separated by spaces\n",
+      "expectedOutput": "00 11",
+      "explanation": "print(' '.join(sorted(probs))) prints 00 11. The outcomes 01 and 10 never appear, which is the correlation a Bell pair is built to have."
     }
   ]
 }

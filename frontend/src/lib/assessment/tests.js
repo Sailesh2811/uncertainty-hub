@@ -230,6 +230,116 @@ export const TESTS = [
         explanation: 'The Bell state only has support on |00⟩ and |11⟩. Measuring the first qubit as 1 rules out |00⟩ entirely, leaving |11⟩ — so the second qubit is forced to 1.',
       },
       {
+        type: 'match',
+        id: 'eb-q5',
+        prompt:
+          'Match each two-qubit state to what you see when you measure both qubits many times. '
+          + 'In a label like |01⟩, the left digit is the left qubit and the right digit is the right qubit.',
+        left: [
+          { id: 'bell', label: '(|00⟩ + |11⟩)/√2' },
+          { id: 'anti', label: '(|01⟩ + |10⟩)/√2' },
+          { id: 'product', label: '(|00⟩ + |01⟩)/√2' },
+          { id: 'uniform', label: '(|00⟩ + |01⟩ + |10⟩ + |11⟩)/2' },
+        ],
+        right: [
+          { id: 'agree', label: 'Each bit is random, but the two bits always agree' },
+          { id: 'disagree', label: 'Each bit is random, but the two bits always disagree' },
+          { id: 'fixed-left', label: 'The left bit is always 0; the right bit is random' },
+          { id: 'independent', label: 'Both bits are random, and knowing one tells you nothing about the other' },
+        ],
+        correctMap: { bell: 'agree', anti: 'disagree', product: 'fixed-left', uniform: 'independent' },
+        explanation:
+          'Read the labels that appear in each state. (|00⟩ + |11⟩)/√2 only contains 00 and 11, so the bits agree. '
+          + '(|01⟩ + |10⟩)/√2 only contains 01 and 10, so they disagree. (|00⟩ + |01⟩)/√2 always has a 0 on the left '
+          + 'and either digit on the right: that is a product state, with no correlation. The uniform state contains '
+          + 'all four labels equally, so the bits are independent. A common mistake is to call any two-qubit '
+          + 'superposition entangled: only the first two here are.',
+      },
+      {
+        type: 'explain',
+        id: 'eb-q6',
+        prompt:
+          'Two qubits share the state (|00⟩ + |11⟩)/√2. Explain why this state cannot be split into a separate state '
+          + 'for each qubit, and why measuring one qubit still cannot be used to send a message to whoever holds the other.',
+        concepts: [
+          {
+            id: 'not-product',
+            label: 'It cannot be written as one qubit\'s state times the other\'s',
+            patterns: [
+              'product',
+              'separab(le|ility)',
+              'cannot be (split|separated|factored|factorised|factorized|written)',
+              "can'?t be (split|separated|factored|factorised|factorized|written)",
+              'no (separate|individual|own) state',
+            ],
+          },
+          {
+            id: 'correlated',
+            label: 'The two outcomes are perfectly correlated',
+            patterns: ['correlat', 'always (agree|match|the same)', 'same (outcome|result|value|answer)'],
+          },
+          {
+            id: 'locally-random',
+            label: 'Each qubit on its own gives a random 50/50 result',
+            patterns: ['random', '50 ?(/|%|-) ?50', 'half the time', 'fair coin', 'equal (chance|probability)'],
+          },
+          {
+            id: 'no-signal',
+            label: 'The correlation only shows up after comparing results over a normal channel',
+            patterns: [
+              'compar(e|ing|ed)',
+              'classical (channel|communication|message|signal)',
+              'no (message|information|signal)',
+              "(can'?t|cannot) (choose|control|pick)",
+            ],
+          },
+        ],
+        minConcepts: 3,
+        modelAnswer:
+          'If each qubit had its own state, the pair would be a product of two single-qubit states, and a product state '
+          + 'that can give 00 and 11 would also have to give 01 and 10 sometimes. This state never does, so it cannot be '
+          + 'factored into two separate states. The two outcomes are perfectly correlated: they always agree. But each '
+          + 'person on their own sees a random 50/50 result, and nobody can choose which outcome they get. The holder of '
+          + 'the second qubit sees the same random list whether or not the first qubit was measured. The correlation only '
+          + 'appears when the two lists are compared, and comparing them needs an ordinary classical message.',
+      },
+      {
+        type: 'order',
+        id: 'eb-q7',
+        prompt: 'Put these steps for preparing and checking a Bell pair into the correct order.',
+        steps: [
+          { id: 'c', text: 'Apply a CX with that qubit as the control: the target flips only in the branch where the control is 1.' },
+          { id: 'e', text: 'Measure both qubits many times: every shot reads 00 or 11, never 01 or 10.' },
+          { id: 'a', text: 'Both qubits start in |00⟩.' },
+          { id: 'd', text: 'The two qubits now share the single state (|00⟩ + |11⟩)/√2.' },
+          { id: 'b', text: 'Apply H to the control qubit, so it is in an equal superposition of 0 and 1.' },
+        ],
+        correctOrder: ['a', 'b', 'c', 'd', 'e'],
+        explanation:
+          'The Hadamard has to come first. A CX on |00⟩ does nothing, because its control is 0. Once the control is in '
+          + 'superposition, the CX copies each branch of the control onto the target, which creates the shared state. '
+          + 'The measurement is last because it is how you check the correlation, and it collapses the pair.',
+      },
+      {
+        type: 'numeric',
+        id: 'eb-q8',
+        prompt:
+          'Two qubits are in the state (|00⟩ + |01⟩ + |11⟩)/√3. You measure both. What is the probability that the two '
+          + 'bits agree? Give your answer as a decimal to 2 places.',
+        expectedAnswer: 0.67,
+        tolerance: 0.01,
+        state: { numQubits: 2, target: { '00': [1 / Math.sqrt(3), 0], '01': [1 / Math.sqrt(3), 0], 11: [1 / Math.sqrt(3), 0] } },
+        hints: [
+          'The bits agree on the outcomes 00 and 11. Check which of those appear in the state.',
+          'Each amplitude is 1/√3, so each outcome has probability (1/√3)² = 1/3.',
+          'Add the probabilities of 00 and 11: 1/3 + 1/3 = 2/3 ≈ 0.67.',
+        ],
+        explanation:
+          'Each of the three outcomes has probability (1/√3)² = 1/3. The bits agree on 00 and 11, so the probability is '
+          + '1/3 + 1/3 = 2/3 ≈ 0.67. Adding the amplitudes first (2/√3) and then squaring gives 4/3, which is more than 1: '
+          + 'probabilities of different outcomes add, amplitudes of different outcomes do not.',
+      },
+      {
         type: 'circuit',
         id: 'eb-q2',
         prompt: 'Build a Bell pair: (|00⟩ + |11⟩)/√2.',
@@ -260,6 +370,31 @@ export const TESTS = [
         correctOptionId: 'b',
         explanation: "Individually, each qubit in a Bell pair does look like a fair coin — option A is true of both. What's unique to entanglement is the correlation itself: it violates Bell inequalities that any classical shared-randomness scheme must obey.",
       },
+      {
+        type: 'code',
+        id: 'eb-q9',
+        prompt:
+          'Complete the program so it prints every outcome that can occur for a Bell pair, sorted and separated by a '
+          + 'single space.',
+        starterCode:
+          'from qiskit import QuantumCircuit\n' +
+          'from qiskit.quantum_info import Statevector\n\n' +
+          'qc = QuantumCircuit(2)\n' +
+          'qc.h(0)\n' +
+          'qc.cx(0, 1)\n\n' +
+          'state = Statevector.from_instruction(qc)\n' +
+          'probs = state.probabilities_dict()\n\n' +
+          '# TODO: print the possible outcomes, sorted, separated by spaces\n',
+        expectedOutput: '00 11',
+        hints: [
+          'probs only contains outcomes whose probability is not zero, so its keys are exactly the possible outcomes.',
+          "sorted(probs) gives the keys in order, and ' '.join(...) glues a list of strings together with spaces.",
+          "print(' '.join(sorted(probs))) is the whole answer.",
+        ],
+        explanation:
+          "print(' '.join(sorted(probs))) prints 00 11. The outcomes 01 and 10 never appear, which is the correlation "
+          + 'a Bell pair is built to have.',
+      },
     ],
   },
   {
@@ -282,6 +417,131 @@ export const TESTS = [
         explanation: 'X is the quantum NOT gate: it swaps the |0⟩ and |1⟩ amplitudes exactly, same as a classical bit flip.',
       },
       {
+        type: 'match',
+        id: 'gc-q5',
+        prompt: 'Match each gate to what it does.',
+        left: [
+          { id: 'x', label: 'X' },
+          { id: 'z', label: 'Z' },
+          { id: 'h', label: 'H' },
+          { id: 'cx', label: 'CX' },
+        ],
+        right: [
+          { id: 'swap', label: 'Swaps the amplitudes of |0⟩ and |1⟩' },
+          { id: 'sign', label: 'Flips the sign of the |1⟩ amplitude and leaves |0⟩ alone' },
+          { id: 'super', label: 'Sends |0⟩ to (|0⟩ + |1⟩)/√2 and |1⟩ to (|0⟩ − |1⟩)/√2' },
+          { id: 'cond', label: 'Flips a target qubit only when a control qubit is 1' },
+        ],
+        correctMap: { x: 'swap', z: 'sign', h: 'super', cx: 'cond' },
+        explanation:
+          'X is the bit flip. Z is the phase flip: it multiplies the |1⟩ amplitude by −1, so on its own it changes no '
+          + 'probability. H creates and undoes equal superpositions. CX is the only two-qubit gate here: it applies X to '
+          + 'the target when the control is 1. A common mix-up is X with Z, because both are called "flips".',
+      },
+      {
+        type: 'explain',
+        id: 'gc-q6',
+        prompt:
+          'Apply H to |0⟩, and then apply H again, with no measurement in between. The qubit ends in |0⟩ every time, '
+          + 'not a random result. Explain why, using amplitudes.',
+        concepts: [
+          {
+            id: 'first-h',
+            label: 'The first H makes an equal superposition',
+            patterns: ['superposition', '1/√2', 'equal (amplitude|parts|weight)'],
+          },
+          {
+            id: 'signs',
+            label: 'The second H gives the |1⟩ parts opposite signs',
+            patterns: ['opposite sign', 'minus', 'negative', '−', '(plus|positive) and (minus|negative)'],
+          },
+          {
+            id: 'interference',
+            label: 'Amplitudes add or cancel (interference)',
+            patterns: ['cancel', 'interfer', 'add up', 'add together', 'reinforce'],
+          },
+          {
+            id: 'no-measurement',
+            label: 'Nothing random happens because nothing was measured',
+            patterns: ['no measurement', 'not measured', 'never measured', 'without measuring', 'reversible', 'inverse', 'undo(es)?'],
+          },
+        ],
+        minConcepts: 3,
+        modelAnswer:
+          'The first H turns |0⟩ into the superposition (|0⟩ + |1⟩)/√2. The second H acts on each part separately. '
+          + 'The |0⟩ part becomes (|0⟩ + |1⟩)/2 and the |1⟩ part becomes (|0⟩ − |1⟩)/2. Now add them. The two |0⟩ '
+          + 'amplitudes are both positive, so they add up to 1. The two |1⟩ amplitudes have opposite signs, so they '
+          + 'cancel to 0. This is interference. The result is exactly |0⟩. Nothing random happened, because the qubit was '
+          + 'never measured: H is its own inverse, so the second H undoes the first.',
+      },
+      {
+        type: 'order',
+        id: 'gc-q7',
+        prompt: 'A qubit starts in |0⟩ and goes through the circuit H, then Z, then H. Put the states it passes through in order.',
+        steps: [
+          { id: 'c', text: 'After Z: (|0⟩ − |1⟩)/√2' },
+          { id: 'e', text: 'Measuring now gives 1 every time.' },
+          { id: 'a', text: 'Start: |0⟩' },
+          { id: 'd', text: 'After the second H: |1⟩' },
+          { id: 'b', text: 'After the first H: (|0⟩ + |1⟩)/√2' },
+        ],
+        correctOrder: ['a', 'b', 'c', 'd', 'e'],
+        explanation:
+          'Gates act left to right in a circuit diagram, one at a time. H makes |+⟩. Z flips the sign of the |1⟩ '
+          + 'amplitude, giving |−⟩, and the probabilities have not changed yet. The second H turns |−⟩ into |1⟩, so the '
+          + 'sign change Z made now shows up as a different measurement result. This is why H, Z, H acts exactly like X.',
+      },
+      {
+        type: 'numeric',
+        id: 'gc-q8',
+        prompt:
+          'Three qubits start in |000⟩ and an H gate is applied to each of them. What is the probability of measuring '
+          + '101? Give your answer as a decimal to 3 places.',
+        expectedAnswer: 0.125,
+        tolerance: 0.005,
+        state: {
+          numQubits: 3,
+          target: Object.fromEntries(
+            ['000', '001', '010', '011', '100', '101', '110', '111'].map(label => [label, [1 / Math.sqrt(8), 0]]),
+          ),
+        },
+        hints: [
+          'Each H gives its qubit a 1/2 chance of reading 0 and a 1/2 chance of reading 1.',
+          'The three qubits are independent, so multiply their probabilities.',
+          '1/2 × 1/2 × 1/2 = 1/8 = 0.125.',
+        ],
+        explanation:
+          'Three qubits give 2³ = 8 possible outcomes, and the three H gates make them all equally likely. '
+          + 'So 101 has probability 1/8 = 0.125. Each amplitude is 1/√8, and (1/√8)² = 1/8 gives the same answer.',
+      },
+      {
+        type: 'mcq',
+        id: 'gc-q4',
+        prompt: 'A CX (CNOT) gate has a control and a target qubit. When does it flip the target?',
+        options: [
+          { id: 'a', label: 'Always' },
+          { id: 'b', label: 'Only when the control qubit is |1⟩' },
+          { id: 'c', label: 'Only when the target qubit is |1⟩' },
+          { id: 'd', label: 'Never — CX only measures' },
+        ],
+        correctOptionId: 'b',
+        explanation: 'CX applies X to the target conditioned on the control being |1⟩ — in superposition, this is exactly what creates entanglement between the two.',
+      },
+      {
+        type: 'circuit',
+        id: 'gc-q9',
+        prompt:
+          'Build a circuit that takes |0⟩ to |−⟩ = (|0⟩ − |1⟩)/√2. Its probability chart looks the same as |+⟩, '
+          + 'so check the Bloch sphere.',
+        numQubits: 1,
+        par: 2,
+        target: { 0: [R2, 0], 1: [-R2, 0] },
+        explanation:
+          'Two gates are enough. H then Z works: H makes (|0⟩ + |1⟩)/√2 and Z flips the sign of the |1⟩ amplitude. '
+          + 'X then H also works: X makes |1⟩, and H sends |1⟩ to (|0⟩ − |1⟩)/√2. H alone is not enough, because it gives '
+          + '|+⟩, which has the same probabilities but the opposite sign.',
+      },
+      {
         type: 'circuit',
         id: 'gc-q2',
         prompt: 'Build the GHZ state on three qubits: (|000⟩ + |111⟩)/√2.',
@@ -301,20 +561,12 @@ export const TESTS = [
           'qc.cx(0, 1)\n\n' +
           '# TODO: print the number of gates in qc\n',
         expectedOutput: '2',
-        explanation: 'qc.data holds one entry per instruction, so print(len(qc.data)) (or qc.size()) reports 2.',
-      },
-      {
-        type: 'mcq',
-        id: 'gc-q4',
-        prompt: 'A CX (CNOT) gate has a control and a target qubit. When does it flip the target?',
-        options: [
-          { id: 'a', label: 'Always' },
-          { id: 'b', label: 'Only when the control qubit is |1⟩' },
-          { id: 'c', label: 'Only when the target qubit is |1⟩' },
-          { id: 'd', label: 'Never — CX only measures' },
+        hints: [
+          'qc.data is a list with one entry for each gate added to the circuit.',
+          'len(some_list) gives the number of items in a list.',
+          'print(len(qc.data)) is the whole answer. print(qc.size()) also works.',
         ],
-        correctOptionId: 'b',
-        explanation: 'CX applies X to the target conditioned on the control being |1⟩ — in superposition, this is exactly what creates entanglement between the two.',
+        explanation: 'qc.data holds one entry per instruction, so print(len(qc.data)) (or qc.size()) reports 2.',
       },
     ],
   },

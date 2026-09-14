@@ -1095,7 +1095,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* inline-block: in a half-width cell on a phone a two-word unit wraps, and as
+   plain inline text it wrapped inside the value's line-height of 1, so its
+   second line sat on top of the note below. As one box it drops whole, and
+   its own line-height sets the room it takes. */
 .about-lab .readout-unit {
+  display: inline-block;
+  line-height: 1.25;
   font-size: var(--text-sm);
   font-weight: 400;
   color: var(--accent);
@@ -1420,6 +1426,28 @@
 
   .about-lab .cryo-stage,
   .about-lab .cryo-stage-placeholder { height: 22rem; }
+}
+
+/* Phones. The pinned instrument was transparent and, with its caption, taller
+   than half the screen, so the stage log scrolled straight through the
+   drawing and its HUD. Pinned it stays, so the machine still follows the
+   entry being read, but as a short opaque band flush with the top of the
+   scroller. The caption goes: the HUD already names the current stage, and
+   a paragraph pinned over the log is the text being covered. */
+@media (max-width: 767px) {
+  .about-lab .cryo-sticky {
+    top: 0;
+    padding-block: 0.25rem 0.5rem;
+    margin-inline: calc(-1 * var(--space-md));
+    padding-inline: var(--space-md);
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .about-lab .cryo-stage,
+  .about-lab .cryo-stage-placeholder { height: min(15rem, 38dvh); }
+
+  .about-lab .cryo-caption { display: none; }
 }
 
 @media (max-width: 900px) {

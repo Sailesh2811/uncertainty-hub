@@ -119,6 +119,24 @@
       ],
       "correctOptionId": "b",
       "explanation": "CX applies X to the target conditioned on the control being |1⟩ — in superposition, this is exactly what creates entanglement between the two."
+    },
+    {
+      "type": "circuit",
+      "id": "gc-q9",
+      "prompt": "Build a circuit that takes |0⟩ to |−⟩ = (|0⟩ − |1⟩)/√2. Its probability chart looks the same as |+⟩, so check the Bloch sphere.",
+      "numQubits": 1,
+      "par": 2,
+      "target": {
+        "0": [
+          0.7071067811865476,
+          0
+        ],
+        "1": [
+          -0.7071067811865476,
+          0
+        ]
+      },
+      "explanation": "Two gates are enough. H then Z works: H makes (|0⟩ + |1⟩)/√2 and Z flips the sign of the |1⟩ amplitude. X then H also works: X makes |1⟩, and H sends |1⟩ to (|0⟩ − |1⟩)/√2. H alone is not enough, because it gives |+⟩, which has the same probabilities but the opposite sign."
     }
   ]
 }
