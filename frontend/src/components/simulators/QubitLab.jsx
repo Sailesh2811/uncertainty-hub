@@ -395,7 +395,7 @@ export default function QubitLab({ simulation, lesson }) {
             sphere and the readouts into two columns inside a narrow container
             and everything inside overflowed. auto-fit measures the space that
             actually exists and drops to one column when it is tight. */}
-        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' }}>
           <BlochSphere
             state={blochState}
             sourceLabel={activePreset ? activePreset.label : 'Custom state'}

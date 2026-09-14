@@ -27,6 +27,16 @@
   color: var(--text-primary);
 }
 
+/* Phones. Below 768px the shell keeps its own gutter and .lesson-container
+   adds another, so the chapter's inset made a third: 40px a side, a fifth of
+   the screen. The shell's gutter is the one that stays. */
+@media (max-width: 599px) {
+  .chapter {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
 .chapter-loading {
   min-height: 60vh;
 }
@@ -35,7 +45,7 @@
 
 .chapter-cover {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.25rem, 2.5vw, 2.25rem);
   align-items: start;
   padding: clamp(1rem, 2vw, 1.5rem) 0 clamp(1rem, 2vw, 1.25rem);
@@ -258,7 +268,10 @@
 .chapter-split,
 .chapter-row {
   display: grid;
-  grid-template-columns: 1fr;
+  /* minmax(0, …), not a bare 1fr: 1fr floors at the widest child's
+     min-content, so one wide figure or formula pushed the whole single column
+     past a phone's edge, prose included. */
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(0.85rem, 1.6vw, 1.4rem);
   margin-bottom: 1rem;
 }
@@ -278,7 +291,7 @@
      the shorter box floating above a slab of bare page while the taller one
      ran on below it — stretch lets the shorter box's own border and tint
      fill the row instead, so the pair reads as two matched cards. */
-  .chapter-row { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: stretch; }
+  .chapter-row { grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); align-items: stretch; }
   .chapter-row.is-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chapter-row.is-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -470,7 +483,7 @@
 
 .chapter-stage {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 
@@ -626,7 +639,7 @@
 
 .fig-bit {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 1rem;
   align-items: center;
 }
@@ -742,7 +755,7 @@
 
 .fig-hw {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -845,7 +858,7 @@
   /* 11rem, not 13: at 13 the third cell wrapped onto a row of its own inside
      a Split column, and "one state, three views" only reads as three views
      when they are side by side. */
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0.75rem;
   align-items: stretch;
 }
@@ -1026,7 +1039,7 @@
 
 .fig-int-ledger {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -1144,7 +1157,7 @@
 
 .fig-phase-panels {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
   gap: 0.75rem;
   margin-bottom: 1rem;
 }
@@ -1365,7 +1378,7 @@
 
 .fig-pol-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 0.75rem 1.25rem;
   align-items: end;
   margin-bottom: 0.75rem;
@@ -1541,7 +1554,7 @@
 
 .fig-meas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -1894,7 +1907,7 @@
 
 .chapter-exit-cols {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
   gap: clamp(1rem, 2.5vw, 2rem);
 }
 
@@ -2023,7 +2036,7 @@
 
 .fig-cvq-lanes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
   gap: 0.9rem;
 }
 
@@ -2521,7 +2534,7 @@
 
 .fig-verbs-bar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   gap: 0.75rem;
   margin-bottom: 1rem;
 }
@@ -2761,7 +2774,7 @@
 
 .fig-pf-panels {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -2825,7 +2838,7 @@
 
 .fig-om-lanes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -2872,7 +2885,7 @@
 
 .fig-ra {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 1rem;
   align-items: start;
 }
@@ -2942,7 +2955,7 @@
 
 .fig-pd {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   gap: 1rem;
   align-items: start;
 }
@@ -3348,7 +3361,7 @@
 
 .fig-ost-body {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
   align-items: center;
 }
@@ -3406,7 +3419,7 @@
 
 .fig-bias-shots {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   align-items: center;
 }
@@ -3449,7 +3462,7 @@
 
 .fig-race-lanes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -3500,7 +3513,7 @@
 
 .fig-mix-boxes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -3541,7 +3554,7 @@
 
 .fig-path-adders {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -3870,7 +3883,7 @@
 
 .fig4-readout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 0.5rem 1rem;
   margin: 0;
 }
@@ -3980,7 +3993,7 @@
 
 .fig-q-pickers {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -3988,7 +4001,7 @@
 
 .fig-col-flow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0.6rem;
 }
 
@@ -4045,7 +4058,7 @@
 .fig-rot-lanes,
 .fig-rew-lanes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -4098,7 +4111,7 @@
 
 .fig-axis-body {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
 }
@@ -4220,13 +4233,13 @@
 
 .fig-tom-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
 .fig-tom-body {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
 }
@@ -4610,7 +4623,7 @@
 
 .fig5-readout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 0.5rem 1rem;
   margin: 0;
 }
@@ -4702,7 +4715,7 @@
 
 .fig-prod-dials {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -4730,7 +4743,7 @@
 
 .fig-cn-lanes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -4759,7 +4772,7 @@
 
 .fig-half-spheres {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -4808,7 +4821,7 @@
 .fig-pm-sides,
 .fig-sig-cols {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -4942,7 +4955,7 @@
 
 .fig-sd-wires {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -5057,7 +5070,7 @@
 
 .fig6-readout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 0.5rem 1rem;
   margin: 0;
 }
@@ -5255,7 +5268,7 @@
 
 .fig-wire-picks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -5267,7 +5280,7 @@
 
 .fig-sym-lanes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -5287,7 +5300,7 @@
 
 .fig-route-body {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
 }
@@ -5436,7 +5449,7 @@
 
 .fig-ghz-branches {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -5739,7 +5752,7 @@
 
 .fig-full-lanes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   gap: 0.6rem;
 }
 
@@ -6019,7 +6032,7 @@
 
 .fig8-readout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 0.5rem 1rem;
   margin: 0;
 }
@@ -6171,7 +6184,7 @@
 .fig-corr-pair,
 .fig-btb-pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -6309,7 +6322,7 @@
 
 .fig-gone-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -6329,7 +6342,7 @@
 
 .fig-btb-dials {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -6417,7 +6430,7 @@
 
 .fig9-readout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 0.5rem 1rem;
   margin: 0;
 }
@@ -6880,7 +6893,7 @@
 
 .fig10-readout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 0.5rem 1rem;
   margin: 0;
 }
@@ -7087,7 +7100,7 @@
 
 .fig-qft-doors {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 0.6rem;
   list-style: none;
   margin: 0;
@@ -7275,7 +7288,7 @@
 
 .fig11-readout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 0.5rem 1rem;
   margin: 0;
 }
@@ -7420,7 +7433,7 @@
 
 .fig-qpe-two {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -7612,7 +7625,7 @@
 
 .fig12-readout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 0.5rem 1rem;
   margin: 0;
 }
@@ -7951,7 +7964,7 @@ svg.fig-grv-amps {
 
 .fig-vqe-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
   gap: 0.6rem;
 }
 

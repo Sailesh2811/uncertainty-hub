@@ -228,6 +228,14 @@ export default function Layout() {
                     {tab.label}
                   </button>
                 ))}
+                {!user && (
+                  <button
+                    className="mobile-nav-sign-in"
+                    onClick={() => { setSidebarOpen(false); navigate('/login') }}
+                  >
+                    Sign in
+                  </button>
+                )}
               </nav>
 
               {showSidebar && (

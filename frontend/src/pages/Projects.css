@@ -49,7 +49,7 @@
    the schedule below it does. */
 .practicals-masthead-top {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.25rem, 3vw, 3.5rem);
   align-items: end;
 }
@@ -272,7 +272,7 @@
 .practicals-grid {
   list-style: none;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(0.75rem, 1.5vw, 1.1rem);
   margin: clamp(1.35rem, 3vw, 1.9rem) 0 0;
   padding: 0 clamp(1.35rem, 3vw, 2rem) clamp(1.35rem, 3vw, 2rem);
@@ -470,6 +470,34 @@
     padding-top: 1.2rem;
     border-top: 1px solid var(--pr-hair-strong);
   }
+}
+
+/* Phones. The page pad sat inside the shell's own pad, then the part's pad
+   inside that, then the card's: four insets left a card's text about 250px
+   wide on a 375px screen. The shell already keeps the gutter, so the page
+   drops its own and the part and card insets tighten. */
+@media (max-width: 599px) {
+  .practicals-page { --pr-pad: 0.25rem; }
+
+  .practicals-part-head {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    padding: 0.85rem 1rem;
+  }
+  .practicals-part-number,
+  .practicals-part-count { white-space: nowrap; }
+  .practicals-part-title { font-size: 1.2rem; }
+
+  .practicals-part-intro { padding: 1.1rem 1rem 0; }
+  .practicals-grid {
+    margin-top: 1.1rem;
+    padding: 0 1rem 1rem;
+  }
+  .practical-card { padding: 1rem; }
+  /* A lift on hover means nothing under a finger and leaves the card raised
+     after the tap. */
+  .practical-card:hover { transform: none; }
 }
 
 /* ── Not-found fallback (shared with ProjectWorkspace) ────── */

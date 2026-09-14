@@ -777,7 +777,7 @@
 }
 
 @media (max-width: 640px) {
-  .qr-match-board { grid-template-columns: 1fr; }
+  .qr-match-board { grid-template-columns: minmax(0, 1fr); }
 }
 
 .qr-match-column { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

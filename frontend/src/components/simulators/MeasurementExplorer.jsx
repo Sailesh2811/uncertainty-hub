@@ -418,7 +418,7 @@ export default function MeasurementExplorer({ lesson }) {
           <h3 style={{ margin: '0 0 12px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
             Repeatable in this basis, random in the other
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 12 }}>
             <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--surface-soft)', border: '1px solid var(--accent)' }}>
               <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, color: 'var(--accent-strong)' }}>
                 Again in {basis.id}
@@ -543,7 +543,7 @@ export default function MeasurementExplorer({ lesson }) {
         <p style={{ margin: '0 0 10px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)' }}>
           The core idea
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 12 }}>
           {[
             { icon: '🌊', title: 'Before', body: 'The qubit holds amplitude on both outcomes of whichever basis you are about to use.' },
             { icon: '⚡', title: 'During', body: 'Measurement asks one question. The basis you pick is that question.' },

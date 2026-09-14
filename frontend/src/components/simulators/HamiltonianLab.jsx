@@ -61,7 +61,7 @@ export default function HamiltonianLab({ lesson }) {
             viewport, but this lab renders inside the lesson's right rail, which
             is under 500px on a 1512px screen. The wide-window case therefore
             forced two columns into a container half that size. */}
-        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' }}>
           <BlochSphere state={blochState} sourceLabel="|ψ(t)⟩" stateLabel="|ψ(t)⟩" showDetails={false} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div className="value-card" style={{ textAlign: 'center' }}>

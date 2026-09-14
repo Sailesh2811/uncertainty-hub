@@ -53,7 +53,7 @@
 
 .record-masthead-top {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.25rem, 3vw, 2.5rem);
   align-items: end;
 }
@@ -294,7 +294,7 @@
 
 .record-resume {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
   margin-top: clamp(1rem, 2.5vw, 1.5rem);
@@ -451,7 +451,7 @@
 
 .record-tracks {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(0.75rem, 1.5vw, 1.1rem);
 }
 
@@ -558,7 +558,7 @@
 
 .record-columns {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(0.75rem, 1.5vw, 1.1rem);
   align-items: start;
 }
@@ -575,7 +575,7 @@
 .record-badges {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
   gap: clamp(0.5rem, 1.2vw, 0.75rem);
   margin: 0;
   padding: 0;
