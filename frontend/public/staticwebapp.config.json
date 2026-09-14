@@ -1,6 +1,15 @@
 {
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/api/*", "/assets/*", "*.{svg,png,jpg,jpeg,gif,ico,webp,css,js,json,woff,woff2,map,txt,wasm}"]
-  }
+    "exclude": ["/api/*", "/assets/*", "*.{svg,png,jpg,jpeg,gif,ico,webp,css,js,json,woff,woff2,map,txt,xml,wasm}"]
+  },
+  "globalHeaders": {
+    "cache-control": "no-cache"
+  },
+  "routes": [
+    {
+      "route": "/assets/*",
+      "headers": { "cache-control": "public, max-age=31536000, immutable" }
+    }
+  ]
 }

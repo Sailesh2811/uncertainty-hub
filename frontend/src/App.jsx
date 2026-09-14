@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
+import RouteMeta from './components/RouteMeta'
 
 // Route components are code-split so heavy, route-specific dependencies (the
 // Monaco editor on /compiler and /sandbox, the MDX + KaTeX lesson renderer on
@@ -55,6 +56,7 @@ function RouteFallback() {
 export default function App() {
   return (
     <BrowserRouter>
+      <RouteMeta />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           {/* Standalone full-screen auth routes (no app chrome) */}

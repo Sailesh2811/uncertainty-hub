@@ -178,6 +178,13 @@ export default function Lesson() {
   // synchronous setState inside the fetch effect.
   const loading = hasAccess && !data && !error
 
+  // A chapter is written into its component and never reads the lesson JSON;
+  // only the lab and the knowledge check on its last page do. So a chapter is
+  // shown as soon as its code arrives, and the fetch gates only that tail.
+  // Everything else waits for the data, because the generated renderer is
+  // built out of it.
+  const isChapter = hasChapter(id)
+
   const headerState = resolveHeaderState(location.pathname)
   const lessonCtx = findLessonContext(id)
   const lessonTrackStyle = trackStyle(lessonCtx?.track.key || 'beginner')
@@ -306,8 +313,6 @@ export default function Lesson() {
   // reference-shaped lesson and the wrong one for a chapter — there the lab's
   // controls do not mean anything until the reading has defined them, so
   // showing it first is an invitation to poke at knobs and learn nothing.
-  const isChapter = hasChapter(id)
-
   // The lab and the knowledge check live at the foot of a chapter's *last*
   // page. Repeating them under every page would put the thing that completes
   // the lesson three pages before the reading that earns it.
@@ -445,7 +450,7 @@ export default function Lesson() {
 
   return (
     <div className="lesson-container" data-level={data?.level} style={lessonTrackStyle}>
-      {loading && (
+      {loading && !isChapter && (
         <div className="lesson-skeleton">
           <div className="section-shell lesson-skeleton-header">
             <div className="skeleton-line skeleton-badge" />
@@ -467,14 +472,14 @@ export default function Lesson() {
         </div>
       )}
 
-      {error && (
+      {error && !isChapter && (
         <div className="error-banner">
           <AlertCircle size={20} className="error-banner-icon" />
           <p>{error}</p>
         </div>
       )}
 
-      {data && (
+      {(data || isChapter) && (
         <div className="lesson-layout" data-has-rail={hasRightColumn ? 'true' : 'false'}>
           {isChapter ? (
             /* The chapter replaces the page header and the theory column
@@ -514,10 +519,22 @@ export default function Lesson() {
           {/* Stacked under the chapter, in the order the chapter promises:
               the lab, then the check. */}
           {showChapterTail && (
-            <div className="chapter-tail">{labColumn}</div>
+            <div className="chapter-tail">
+              {data ? labColumn : error ? (
+                /* Down here rather than above the chapter: the reading
+                   loaded, so a banner over it would say the lesson failed
+                   when only the lab and the check did. */
+                <div className="error-banner">
+                  <AlertCircle size={20} className="error-banner-icon" />
+                  <p>{error}</p>
+                </div>
+              ) : (
+                <div className="chapter-loading" aria-busy="true" />
+              )}
+            </div>
           )}
 
-          {data.level === 'research' && (
+          {data?.level === 'research' && (
             <ExploredSentinel key={id} lessonId={id} />
           )}
 

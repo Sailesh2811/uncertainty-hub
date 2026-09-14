@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /reset-password
+Disallow: /dashboard
+Disallow: /settings
+
+Sitemap: https://uncertainty.qauliumai.com/sitemap.xml

@@ -1,23 +1,47 @@
 @import "tailwindcss";
-@import "@fontsource/space-grotesk/400.css";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/700.css";
+/* Fonts are imported per subset, not per weight. A bare `400.css` declares
+   every script the family covers (Cyrillic, Vietnamese and the rest), and each
+   of those @font-face rules sits in this render-blocking stylesheet whether or
+   not a glyph ever needs it: 57 rules, ~15 kB gzipped. The content is English
+   plus Greek, and Greek is not optional here: θ, φ, ψ and |ψ⟩ are the subject.
+   Only Inter and JetBrains Mono ship a Greek subset, so those two load it; the
+   other families fall back to them for Greek, as they always did.
+   Adding a subset back is one line; check a glyph actually needs it first. */
+@import "@fontsource/space-grotesk/latin-400.css";
+@import "@fontsource/space-grotesk/latin-ext-400.css";
+@import "@fontsource/space-grotesk/latin-500.css";
+@import "@fontsource/space-grotesk/latin-ext-500.css";
+@import "@fontsource/space-grotesk/latin-700.css";
+@import "@fontsource/space-grotesk/latin-ext-700.css";
 
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-ext-400.css";
+@import "@fontsource/inter/greek-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-ext-500.css";
+@import "@fontsource/inter/greek-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-ext-600.css";
+@import "@fontsource/inter/greek-600.css";
 
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-ext-400.css";
+@import "@fontsource/jetbrains-mono/greek-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-ext-500.css";
+@import "@fontsource/jetbrains-mono/greek-500.css";
 
 /* Reading voice. IBM Plex Serif was drawn for technical and engineering
    documentation — the register this platform's theory sections are actually
    written in — and it is the type family of Qiskit's own house, which is the
    toolchain these lessons teach. Italic is loaded because scientific prose
    genuinely uses it: quantities, operators, first-use terms. */
-@import "@fontsource/ibm-plex-serif/400.css";
-@import "@fontsource/ibm-plex-serif/400-italic.css";
-@import "@fontsource/ibm-plex-serif/600.css";
+@import "@fontsource/ibm-plex-serif/latin-400.css";
+@import "@fontsource/ibm-plex-serif/latin-ext-400.css";
+@import "@fontsource/ibm-plex-serif/latin-400-italic.css";
+@import "@fontsource/ibm-plex-serif/latin-ext-400-italic.css";
+@import "@fontsource/ibm-plex-serif/latin-600.css";
+@import "@fontsource/ibm-plex-serif/latin-ext-600.css";
 
 /* ═══════════════════════════════════════════════════════════
    QUALIUM AI — QUANTUM CODEBOOK DESIGN SYSTEM

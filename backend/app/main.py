@@ -2,6 +2,7 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 # Error monitoring is opt-in via SENTRY_DSN so local dev needs no account.
 _sentry_dsn = os.environ.get("SENTRY_DSN")
@@ -59,6 +60,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Lesson JSON, admin reports and simulation results are all text that shrinks
+# to about a quarter compressed. No route streams, so buffering a response to
+# compress it changes nothing a client can observe; the floor skips bodies too
+# small to be worth the CPU.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 app.include_router(simulate_router, prefix="/api")
 app.include_router(lessons_router, prefix="/api/lessons")

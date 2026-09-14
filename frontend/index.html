@@ -31,7 +31,66 @@
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B0F19' : '#F4F7FB')
       })()
     </script>
-    <title>Qaulium AI | Uncertainty Hub</title>
+    <title>Learn Quantum Computing &amp; Quantum Mechanics Online | Qaulium AI</title>
+    <!-- Search and link-preview metadata. Per-route title, description,
+         canonical and robots are applied by components/RouteMeta.jsx from
+         lib/seo.js; what is here is the fallback for readers that run no JS.
+         Link unfurlers (WhatsApp, Slack, LinkedIn, X) read only this static
+         head, so the landing page's pitch has to live here too. No canonical
+         in this file on purpose: it is served for every route. -->
+    <meta name="description" content="Learn quantum computing from the ground up. Understand quantum mechanics, qubits, quantum hardware and algorithms like Grover and Shor with interactive simulations, a Qiskit compiler and 24 hands-on quantum projects. Free to start." />
+    <meta name="keywords" content="learn quantum computing, quantum computing course, quantum mechanics, understand quantum mechanics, qubits, quantum hardware, quantum projects, Qiskit tutorial, quantum circuit simulator, quantum algorithms, quantum error correction, quantum machine learning" />
+    <meta name="robots" content="index, follow" />
+    <meta name="application-name" content="Qaulium AI" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://uncertainty.qauliumai.com/icon-512.png" />
+    <meta property="og:image:alt" content="Qaulium AI logo" />
+    <meta property="og:site_name" content="Qaulium AI" />
+    <meta property="og:title" content="Learn Quantum Computing at the Deepest Layer of the Universe" />
+    <meta property="og:description" content="Master the uncertain nature of the universe. Learn quantum mechanics and quantum computing, understand real quantum hardware, and build quantum projects with interactive simulations." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Learn Quantum Computing at the Deepest Layer of the Universe" />
+    <meta name="twitter:description" content="Learn quantum mechanics and quantum computing, understand quantum hardware, and build quantum projects. Free to start." />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Qaulium AI",
+            "alternateName": "Uncertainty Hub",
+            "url": "https://uncertainty.qauliumai.com/"
+          },
+          {
+            "@type": "EducationalOrganization",
+            "name": "Qaulium AI",
+            "url": "https://uncertainty.qauliumai.com/",
+            "logo": "https://uncertainty.qauliumai.com/icon-512.png",
+            "alternateName": ["Qualium AI", "Uncertainty Hub", "Quantum Codebook"],
+            "slogan": "Master the uncertainty",
+            "description": "An interactive learning platform for quantum computing and quantum mechanics."
+          },
+          {
+            "@type": "Course",
+            "name": "Quantum Computing: From One Qubit to Quantum Research",
+            "url": "https://uncertainty.qauliumai.com/learn",
+            "description": "Learn quantum computing and quantum mechanics step by step: qubits, superposition, entanglement, quantum gates, Grover's and Shor's algorithms, quantum hardware, error correction and quantum machine learning, with interactive simulations and hands-on Qiskit projects.",
+            "provider": { "@type": "EducationalOrganization", "name": "Qaulium AI" },
+            "educationalLevel": "Beginner to Advanced",
+            "teaches": ["Quantum mechanics", "Quantum computing", "Qubits and superposition", "Quantum entanglement", "Quantum algorithms", "Quantum hardware", "Quantum error correction", "Qiskit programming", "Quantum machine learning"],
+            "coursePrerequisites": "Complex numbers and basic matrix algebra",
+            "isAccessibleForFree": true,
+            "inLanguage": "en",
+            "hasCourseInstance": {
+              "@type": "CourseInstance",
+              "courseMode": "online"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

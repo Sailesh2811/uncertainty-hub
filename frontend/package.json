@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/check-bundle.mjs",
-    "build:only": "vite build",
+    "build": "node scripts/generate-sitemap.mjs && vite build && node scripts/check-bundle.mjs",
+    "build:only": "node scripts/generate-sitemap.mjs && vite build",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -16,7 +16,8 @@
     "check:cryostat": "node scripts/check-cryostat.mjs",
     "check:schema": "node scripts/check-schema.mjs",
     "check:assessments": "node scripts/check-assessments.mjs",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "gen:sitemap": "node scripts/generate-sitemap.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-serif": "^5.2.7",

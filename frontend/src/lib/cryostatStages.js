@@ -57,7 +57,7 @@ export const STAGES = [
     kelvin: 0.01,
     name: 'Mixing chamber',
     detail:
-      'The processor bolts on here, about a hundredth of a degree above absolute zero — colder than deep space. Only down here does the surrounding heat drop far enough below the qubit’s own energy gap for superposition to last long enough to compute with.',
+      'The quantum processor bolts on here, about a hundredth of a degree above absolute zero. That is colder than deep space. Only this cold does stray heat stop knocking the qubits out of superposition long enough to compute with them.',
     y: -2.20, r: 0.92, cold: 1,
   },
 ]

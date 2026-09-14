@@ -16,17 +16,25 @@ import './About.css'
 // apparatus streams in behind. Same treatment as the hero figure on /learn.
 const Cryostat3D = lazy(() => import('../components/Cryostat3D'))
 const QubitPlayground = lazy(() => import('../components/QubitPlayground'))
-import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
+import { BRAND_NAME, TAGLINE } from '../lib/branding.js'
 import { TRACKS } from '../lib/lessons.js'
 
 /**
- * About — written as a figure-led paper rather than a product page.
+ * About — the landing page, told as a story in chapters.
  *
- * The conversion skeleton is conventional on purpose (hero → evidence →
- * apparatus → live demonstration → curriculum → call to action), but every
- * surface speaks the vernacular of an experimental physics lab: numbered
- * figures in ruled boxes with labelled header bars, quantities carrying
- * units, captions under the visuals, prose in the serif reading voice.
+ * The skeleton is conventional on purpose (hero → evidence → apparatus →
+ * live demonstration → curriculum → call to action), and the surfaces still
+ * speak the vernacular of a physics lab: ruled boxes, quantities with units,
+ * captions under the visuals. The *copy* is a narrative: the reader goes down
+ * to the rule layer of nature (Ch. 1), into the machine built on it (Ch. 2),
+ * picks up the tools (Ch. 3), meets a qubit (Ch. 4), writes code (Ch. 5) and
+ * is handed the path (Ch. 6).
+ *
+ * This is also the page search engines land on, so the headings carry the
+ * phrases people actually type ("learn quantum computing", "quantum
+ * mechanics", "quantum hardware", "quantum projects") in sentences that still
+ * read as the story. There is exactly one <h1>; every chapter title is an h2.
+ * The static metadata for crawlers that do not run JS lives in index.html.
  */
 
 const reveal = {
@@ -38,71 +46,71 @@ const reveal = {
 
 // ── The record card: a paper's metadata block, above the abstract ──
 const RECORD = [
-  { k: 'Subject', v: 'Quantum computing' },
-  { k: 'Level', v: 'Undergraduate to research' },
-  { k: 'Method', v: 'Theory, math, live simulation, quizzes' },
-  { k: 'Toolchain', v: 'Qiskit · Stim · PennyLane · Cirq' },
-  { k: 'Assumes', v: 'Complex numbers and basic matrix algebra' },
+  { k: 'You start', v: 'With one qubit' },
+  { k: 'You finish', v: 'At fault tolerance and quantum machine learning' },
+  { k: 'You learn by', v: 'Reading, doing the math, running simulations' },
+  { k: 'You build with', v: 'Qiskit · Stim · PennyLane · Cirq' },
+  { k: 'You bring', v: 'Complex numbers and basic matrix algebra' },
 ]
 
-// The left-gutter rail: one rule per figure, in reading order. Ids live on the
-// <section> elements below; the labels are the figure labels, shortened.
+// The left-gutter rail: one rule per chapter, in reading order. Ids live on the
+// <section> elements below; the labels are the chapter labels, shortened.
 const RAIL = [
-  { id: 'lab-cover', label: 'Cover' },
-  { id: 'lab-abstract', label: 'Abstract' },
-  { id: 'lab-cryostat', label: 'Apparatus' },
-  { id: 'lab-tools', label: 'Tools' },
-  { id: 'lab-demo', label: 'Demonstration' },
-  { id: 'lab-execution', label: 'Execution' },
-  { id: 'lab-curriculum', label: 'Curriculum' },
-  { id: 'lab-start', label: 'Start' },
+  { id: 'lab-cover', label: 'Prologue' },
+  { id: 'lab-abstract', label: 'The rules' },
+  { id: 'lab-cryostat', label: 'The machine' },
+  { id: 'lab-tools', label: 'The tools' },
+  { id: 'lab-demo', label: 'A qubit' },
+  { id: 'lab-execution', label: 'Real code' },
+  { id: 'lab-curriculum', label: 'The path' },
+  { id: 'lab-start', label: 'Begin' },
 ]
 
 const TOTAL_LESSONS = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
 
 // ── Measured quantities, not marketing counters. Units carry the meaning. ──
 const READOUT = [
-  { value: String(TOTAL_LESSONS), unit: 'lessons', note: 'theory, math, simulation, and a quiz in each' },
-  { value: '24', unit: 'projects', note: 'guided builds, each with a code walkthrough' },
+  { value: String(TOTAL_LESSONS), unit: 'lessons', note: 'each one: the idea, the math, a simulation' },
+  { value: '24', unit: 'projects', note: 'real builds, from random numbers to error correction' },
   { value: '5', unit: 'engines', note: 'Stim · Qiskit · Aer · PennyLane · Cirq' },
-  { value: '6', unit: 'qubits max', note: 'simulated in your browser, nothing to install' },
+  { value: '12', unit: 'qubits', note: 'simulated in your browser, nothing to install' },
 ]
 
 const APPARATUS = [
   {
     panel: 'a',
-    title: 'Per-lesson simulators',
-    body: 'Each topic gets a simulator built for that topic alone. A JavaScript state-vector engine runs in your browser so results appear instantly, and a Stim + Qiskit backend picks up the circuits that are too heavy to solve locally.',
+    title: 'A simulator in every lesson',
+    body: 'Each lesson has its own lab, built for that one idea. You change a value, and the quantum state changes in front of you. Small circuits run in your browser. Heavy ones run on our Stim and Qiskit backend.',
     figure: 'Bloch',
   },
   {
     panel: 'b',
-    title: 'Circuit sandbox',
-    body: 'Build circuits one gate at a time. The state vector, the measurement probabilities, and each qubit’s Bloch vector update the moment you drop a gate, and the matching Qiskit code exports in one click.',
+    title: 'Quantum circuit sandbox',
+    body: 'Drag gates onto qubits and watch what happens. The state vector, the measurement odds and every Bloch sphere update the moment a gate lands. When you like the circuit, export it as Qiskit code.',
     figure: 'Circuit',
   },
   {
     panel: 'c',
-    title: 'Python compiler',
-    body: 'A Monaco editor that runs real Qiskit, PennyLane, and Cirq code on the server, inside a sandboxed worker. You get the real output back — printed text, error tracebacks, and Matplotlib plots — exactly as if you had run it on your own machine.',
+    title: 'Python and Qiskit compiler',
+    body: 'Write real Qiskit, PennyLane or Cirq code and run it. You get back what your own machine would give you: printed output, error tracebacks and Matplotlib plots.',
     figure: 'Terminal',
   },
   {
     panel: 'd',
-    title: 'Project environments',
-    body: 'Twenty-four builds, starting with a quantum random-number generator and ending at surface-code error correction. Each one pairs a live lab with a step-by-step code track.',
+    title: 'Quantum projects',
+    body: 'Twenty-four guided builds. The first is a quantum random-number generator. The last reaches surface-code error correction. Each one pairs a live lab with step-by-step code.',
     figure: 'Flask',
   },
   {
     panel: 'e',
     title: 'Research notebook',
-    body: 'A block-based workspace where writing, math, runnable code, and circuit diagrams sit in the same document, so your reasoning stays next to the experiment it explains.',
+    body: 'One page for notes, equations, runnable code and circuit diagrams. Your reasoning stays next to the experiment it explains.',
     figure: 'Notebook',
   },
   {
     panel: 'f',
-    title: 'Structured tracks',
-    body: 'Four tracks that run from first principles to open research questions. Every lesson follows the same shape: the intuition, then the math, then a simulation you can change, then a check that it stuck.',
+    title: 'Four learning tracks',
+    body: 'Beginner to research, in order. Every lesson follows the same rhythm: the idea in words, then the math, then a simulation you can change, then a check that it stuck.',
     figure: 'Layers',
   },
 ]
@@ -204,7 +212,7 @@ function FigureHead({ n, label, title, lede }) {
   return (
     <header className="fig-head">
       <div className="fig-marker">
-        <span className="fig-n">Fig.&nbsp;{n}</span>
+        <span className="fig-n">Chapter&nbsp;{n}</span>
         <span className="fig-rule" aria-hidden="true" />
         <span className="fig-label">{label}</span>
       </div>
@@ -264,25 +272,26 @@ export default function About() {
             {TAGLINE}
           </p>
           <h1 className="lab-cover-title">
-            A quantum computing course you can <em>run</em>.
+            Learn quantum computing at the <em>deepest layer</em> of the universe.
           </h1>
           <p className="lab-cover-lede">
-            Every topic arrives as three things at once: the physics in plain language, the
-            mathematics written out rather than waved at, and a simulator you can pull apart in
-            the browser. Nothing here is a diagram of a result — the state vectors are computed
-            live while you watch.
+            Zoom in on anything. Past the cells, past the atoms. Down there the world stops being
+            certain. A particle has no fixed place, only chances of being found in each one.
+            Quantum mechanics is the rulebook for those chances. A quantum computer is a machine
+            built to use them.
           </p>
           <p className="lab-cover-lede lab-cover-lede--sub">
-            You start at what a qubit physically is and finish at error correction, fault
-            tolerance, and quantum machine learning — {TOTAL_LESSONS} lessons, 24 projects, and a
-            Python compiler that runs real Qiskit. Free to read, no account needed to begin.
+            This is where you learn that rulebook and build with it. You begin with a single qubit.
+            You end at quantum hardware, error correction and open research. Along the way:{' '}
+            {TOTAL_LESSONS} lessons, 24 quantum projects, and a compiler that runs real Qiskit.
+            Free to start. No account needed.
           </p>
           <div className="lab-actions">
             <Link to="/lesson/qubits_states" className="lab-btn">
-              Start the first lesson <ArrowRight size={16} />
+              Meet your first qubit <ArrowRight size={16} />
             </Link>
             <Link to="/learn" className="lab-link">
-              See the syllabus <ArrowRight size={14} />
+              See the whole journey <ArrowRight size={14} />
             </Link>
           </div>
 
@@ -293,7 +302,7 @@ export default function About() {
               document.getElementById('lab-abstract')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }}
           >
-            <span>Scroll to begin</span>
+            <span>Scroll to begin the story</span>
             <ArrowDown size={14} />
           </button>
         </Motion.div>
@@ -308,28 +317,33 @@ export default function About() {
         >
           <div className="lab-eyebrow">
             <span className="lab-eyebrow-dot" aria-hidden="true" />
-            {BRAND_NAME} · {PRODUCT_NAME}
+            Chapter 1 · The rules nobody expected
           </div>
-          <h1 className="lab-title">
-            Quantum computing is
-            <em> physics</em>, not just math. We teach it that way.
-          </h1>
+          {/* h2, not h1: the cover already carries the page's one h1. */}
+          <h2 className="lab-title">
+            Nature does not run on <em>certainty</em>. It runs on chances.
+          </h2>
           <p className="lab-abstract">
-            A qubit is not an idea that happens to need hardware. It is a superconducting circuit
-            held ten millikelvin above absolute zero, and nearly everything hard about quantum
-            computing follows from that one fact. {PRODUCT_NAME} teaches both sides at once: every
-            concept comes with the theory, the equations, and a live simulation you can pull apart.
+            A century ago, physicists found that the smallest things in the universe break our
+            everyday rules. An electron is not simply here or there. It holds several possibilities
+            at once, and those possibilities can add up or cancel out, like waves on water. For a
+            hundred years this was a strange fact about nature. Today it is a new way to compute.
+          </p>
+          <p className="lab-abstract">
+            {BRAND_NAME} tells that story one idea at a time. For each idea you get the plain
+            explanation, the math written out in full, and a simulation you can change with your
+            own hands. You do not just read about quantum mechanics. You watch it work.
           </p>
           <div className="lab-actions">
             <Link to="/lesson/qubits_states" className="lab-btn">
-              Start the first lesson <ArrowRight size={16} />
+              Start learning quantum <ArrowRight size={16} />
             </Link>
             <Link to="/projects" className="lab-link">
-              Browse projects <ArrowRight size={14} />
+              Build quantum projects <ArrowRight size={14} />
             </Link>
           </div>
           <p className="cryo-cue">
-            <ArrowDown size={13} /> Scroll down to travel through the fridge
+            <ArrowDown size={13} /> Keep scrolling. Next stop: the coldest place in the building
           </p>
         </Motion.div>
 
@@ -375,6 +389,12 @@ export default function About() {
 
       {/* ══ Fig. 1 — the cryostat, walked stage by stage ══ */}
       <section className="cryo-section" id="lab-cryostat">
+        <FigureHead
+          n="2"
+          label="The machine"
+          title="Inside a quantum computer: a journey to 10 millikelvin"
+          lede="A qubit is not just an idea. It is a real circuit, and it only behaves quantumly when almost all heat is gone. Scroll to ride down through the fridge that makes that possible, one stage colder at a time."
+        />
         <div className="cryo-layout">
           <div className="cryo-sticky">
             <Motion.div
@@ -403,10 +423,10 @@ export default function About() {
                 </div>
               </div>
               <p className="fig-caption cryo-caption">
-                <b>Fig. 1</b> Six cooling stages inside the vacuum chamber, with plate radii drawn
-                to scale. Pulse tube on the right, still pumping line on the left, control cables
-                clamped and heat-sunk at every plate. The dilution column runs down the middle to
-                the processor at 10 mK.
+                <b>Fig. 1</b> A dilution refrigerator, the machine that keeps superconducting
+                qubits cold. It has six stages, each colder than the one above. The pulse tube is on
+                the right and the pumping line on the left. Control cables are clamped to every
+                plate. At the bottom sits the quantum processor, at 10 mK.
               </p>
             </Motion.div>
           </div>
@@ -432,14 +452,14 @@ export default function About() {
       {/* ══ Fig. 2 — apparatus ══ */}
       <Motion.section className="lab-section" id="lab-tools" {...reveal}>
         <FigureHead
-          n="2"
-          label="Apparatus"
-          title="What you get to work with"
-          lede="Six tools, each doing one job well. Nothing here is a mockup: the simulators run real state-vector math, and the compiler runs real Python."
+          n="3"
+          label="The tools"
+          title="Every idea comes with a tool to test it"
+          lede="Reading about a qubit is a start. Changing one and seeing what happens is how it sticks. These six tools are real: the simulators do the actual quantum math, and the compiler runs actual Python."
         />
         <div className="box">
           <div className="box-bar">
-            <span>Fig. 2 — Instrument inventory</span>
+            <span>Fig. 2 · Your workbench</span>
             <b>6 panels</b>
           </div>
           <div className="apparatus-grid">
@@ -462,13 +482,14 @@ export default function About() {
         <div className="demo-split">
           <div className="demo-copy">
             <FigureHead
-              n="3"
-              label="Demonstration"
+              n="4"
+              label="Your first qubit"
               title="A qubit is not a bit that hasn't decided yet"
-              lede="Drag the sphere to move the state vector, and watch the measurement probabilities react."
+              lede="Here is one. Drag the arrow on the sphere and watch the measurement odds change."
             />
             <p className="lab-prose">
-              Any pure single-qubit state is one point on the surface of the Bloch sphere:
+              A classical bit is 0 or 1. A qubit can point anywhere on a sphere, called the Bloch
+              sphere. Every point on it is a possible state, written as:
             </p>
             <MathText
               block
@@ -476,13 +497,14 @@ export default function About() {
               className="lab-eq-display"
             />
             <p className="lab-prose">
-              The polar angle <MathText value="\theta" /> sets how likely each measurement outcome
-              is. The azimuthal angle <MathText value="\varphi" /> carries the relative phase. Phase
-              has no classical equivalent and never shows up in the probabilities at all — yet it is
-              exactly what interference algorithms push around.
+              The angle <MathText value="\theta" /> (up and down) sets how likely you are to measure
+              0 or 1. The angle <MathText value="\varphi" /> (around the equator) is the phase. Phase
+              never shows up in the odds of a single measurement. Yet it is exactly what quantum
+              algorithms use to make wrong answers cancel and right answers grow.
             </p>
             <p className="lab-prose">
-              This is the same math running under every simulation on the platform.
+              The same math runs under every simulation on the platform. This sphere is where the
+              story of every algorithm begins.
             </p>
             <Link to="/sandbox" className="lab-link">
               Build a full circuit <ArrowRight size={14} />
@@ -501,8 +523,8 @@ export default function About() {
                 </Suspense>
               </div>
               <p className="fig-caption">
-                <b>Fig. 3</b> A pure single-qubit state on the Bloch sphere. The polar angle sets
-                the measurement odds; the azimuth carries the relative phase.
+                <b>Fig. 3</b> One qubit on the Bloch sphere. Tilting the arrow up or down changes
+                the odds of measuring 0 or 1. Turning it around the equator changes only the phase.
               </p>
             </div>
           </div>
@@ -514,17 +536,20 @@ export default function About() {
         <div className="demo-split demo-split--flip">
           <div className="demo-copy">
             <FigureHead
-              n="4"
-              label="Execution"
-              title="Your Python runs. Actually runs."
-              lede="No canned answers — a sandboxed worker process with the real libraries installed."
+              n="5"
+              label="Real code"
+              title="Write quantum code in Qiskit. Watch it actually run."
+              lede="No canned answers. Your program runs in a sandbox with the real quantum libraries installed."
             />
             <p className="lab-prose">
-              Code you send from the compiler runs on the server against Qiskit, Qiskit-Aer,
-              PennyLane, and Cirq, and you get back whatever those libraries produce: printed output,
-              a traceback when you get it wrong, and Matplotlib figures drawn inline. When you want
-              the answer immediately instead, the drag-and-drop sandbox builds the same circuits
-              with a state-vector engine right in your browser.
+              At some point every learner wants to stop dragging gates and start writing programs.
+              When you reach that point, open the compiler. Your code runs on our server with
+              Qiskit, Qiskit Aer, PennyLane and Cirq. You get back exactly what those libraries
+              print, the error when something breaks, and your Matplotlib plots.
+            </p>
+            <p className="lab-prose">
+              Want an answer instantly instead? The drag-and-drop sandbox builds the same circuits
+              and simulates them right in your browser.
             </p>
             <div className="box spec-list">
               <div className="spec">
@@ -574,8 +599,9 @@ export default function About() {
                 <code>{"{'00': 497, '11': 527}"}</code>
               </div>
               <p className="fig-caption">
-                <b>Fig. 4</b> A Bell state over 1024 shots. The outcomes 01 and 10 never appear —
-                the two qubits always agree.
+                <b>Fig. 4</b> Two entangled qubits (a Bell state), measured 1024 times. You only
+                ever see 00 or 11. The outcomes 01 and 10 never appear, because the two qubits
+                always agree.
               </p>
             </div>
           </div>
@@ -585,14 +611,14 @@ export default function About() {
       {/* ══ Fig. 5 — curriculum ══ */}
       <Motion.section className="lab-section" id="lab-curriculum" {...reveal}>
         <FigureHead
-          n="5"
-          label="Curriculum"
-          title="One ordered path, with the prerequisites spelled out"
-          lede="The order matters. Each track builds on the one before it, and tells you what it expects you to know."
+          n="6"
+          label="The path"
+          title="From one qubit to the edge of quantum research"
+          lede="Every good story has an order. Each track picks up where the last one ended, and tells you up front what it expects you to know."
         />
         <div className="box">
           <div className="box-bar">
-            <span>Table 1 — Track sequence</span>
+            <span>Table 1 · Your route</span>
             <b>{TOTAL_LESSONS} lessons · {TRACKS.length} tracks</b>
           </div>
           <table className="track-table">
@@ -622,14 +648,15 @@ export default function About() {
 
       {/* ══ Closing ══ */}
       <Motion.section className="box lab-close" id="lab-start" {...reveal}>
-        <h2 className="lab-close-title">Start at ten millikelvin</h2>
+        <h2 className="lab-close-title">Your story starts with one qubit</h2>
         <p className="lab-close-body">
-          Open the first lesson, or go straight to the sandbox and drop a Hadamard gate on a qubit to
-          see what it does. Both are free, and neither needs an account.
+          The universe has been uncertain all along. Now you get to understand it, and build with
+          it. Open the first lesson, or jump into the sandbox and drop a Hadamard gate on a qubit
+          to see what happens. Both are free, and neither needs an account.
         </p>
         <div className="lab-actions lab-actions--center">
           <Link to="/lesson/qubits_states" className="lab-btn">
-            Start the first lesson <ArrowRight size={16} />
+            Begin the first chapter <ArrowRight size={16} />
           </Link>
           <Link to="/sandbox" className="lab-link">
             Open the sandbox <ArrowRight size={14} />

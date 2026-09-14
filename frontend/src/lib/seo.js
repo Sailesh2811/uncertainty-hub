@@ -1,0 +1,407 @@
+/**
+ * Search metadata for every route: title, description, canonical URL and
+ * whether a crawler should index the page.
+ *
+ * One table, read two ways. `RouteMeta.jsx` applies it to the document on
+ * every navigation, and `scripts/generate-sitemap.mjs` walks it at build time
+ * to write `public/sitemap.xml`, so the sitemap cannot list a page the app
+ * does not describe, or miss one it does.
+ *
+ * Deliberately plain data with no JSX in its import graph, because the sitemap
+ * script runs in bare Node. That is why the lesson and project copy lives here
+ * rather than being read off `lessons.js` (which imports icon components) or
+ * `Projects.jsx`; `seo.test.js` holds both rosters to this table, so a lesson
+ * added without search copy fails the suite instead of shipping untitled.
+ *
+ * The copy is written for the phrase a person would type ("grover's algorithm
+ * explained", "online quantum circuit simulator"), and follows the content
+ * voice: no em dashes. Titles here exclude the brand; `withBrand` adds it.
+ */
+
+import { chapterPagesFor } from '../components/chapters/chapterPages.js'
+
+export const SITE_URL = 'https://uncertainty.qauliumai.com'
+export const SITE_NAME = 'Qaulium AI'
+
+const HOME_TITLE = 'Learn Quantum Computing & Quantum Mechanics Online'
+export const DEFAULT_DESCRIPTION =
+  'Learn quantum computing from the ground up. Understand quantum mechanics, qubits, quantum hardware and algorithms like Grover and Shor with interactive simulations, a Qiskit compiler and 24 hands-on quantum projects. Free to start.'
+
+// ── Lessons, keyed by canonical lesson id (the content file name) ──
+export const LESSON_SEO = {
+  // Track 1
+  qubits_states: {
+    name: 'Qubits and States',
+    title: 'What Is a Qubit? Qubits and Quantum States Explained',
+    description: 'Learn what a qubit is, how a quantum state is written with amplitudes and phase, and how the Bloch sphere shows every state. Interactive beginner lesson.',
+  },
+  single_gates: {
+    name: 'Single-Qubit Gates',
+    title: 'Single-Qubit Quantum Gates: X, Y, Z, H, S and T',
+    description: 'Understand single-qubit quantum gates (Pauli X, Y, Z, Hadamard, S, T) as turns on the Bloch sphere, with a live simulator you can drive yourself.',
+  },
+  superposition: {
+    name: 'Superposition',
+    title: 'Quantum Superposition Explained, with a Simulation',
+    description: 'What quantum superposition really is, why it is not randomness, and how phase and interference change measurement results. Try it in a live simulator.',
+  },
+  measurement: {
+    name: 'Measurement',
+    title: 'Quantum Measurement and Collapse Explained',
+    description: 'Learn how measuring a qubit works: the Born rule, measurement bases, collapse, and why repeated shots build a probability distribution. Beginner lesson.',
+  },
+  entanglement: {
+    name: 'Entanglement',
+    title: 'Quantum Entanglement Explained: Bell States',
+    description: 'Understand quantum entanglement from the math up: Bell states, correlated measurements, and why entangled qubits cannot be described one at a time.',
+  },
+  // Track 2
+  multi_qubit_system: {
+    name: 'Multi-Qubit Systems',
+    title: 'Multi-Qubit Systems: Tensor Products, CNOT and GHZ',
+    description: 'Learn how qubits combine into registers: tensor products, the CNOT gate, Bell and GHZ states, and how to tell superposition from entanglement.',
+  },
+  superdense_coding: {
+    name: 'Superdense Coding',
+    title: 'Superdense Coding: Send Two Bits with One Qubit',
+    description: 'Learn the superdense coding protocol step by step: how one shared entangled pair lets a single qubit carry two classical bits. Interactive circuit.',
+  },
+  quantum_teleportation: {
+    name: 'Quantum Teleportation',
+    title: 'Quantum Teleportation Protocol, Step by Step',
+    description: "Understand quantum teleportation: the Bell measurement, classical communication and corrections that move a qubit's state without moving the qubit.",
+  },
+  deutsch_jozsa: {
+    name: 'Deutsch-Jozsa Algorithm',
+    title: 'Deutsch-Jozsa Algorithm Explained',
+    description: 'Learn the Deutsch-Jozsa algorithm: quantum oracles, phase kickback, and how a single query tells a constant function from a balanced one.',
+  },
+  qft: {
+    name: 'Quantum Fourier Transform',
+    title: 'Quantum Fourier Transform (QFT) Explained',
+    description: "Learn the quantum Fourier transform: how phase encodes frequency, the QFT circuit of Hadamards and controlled rotations, and why Shor's algorithm needs it.",
+  },
+  phase_estimation: {
+    name: 'Quantum Phase Estimation',
+    title: 'Quantum Phase Estimation (QPE) Algorithm Explained',
+    description: "Understand quantum phase estimation: reading an eigenvalue's phase with controlled unitaries and the inverse QFT, the engine inside Shor's algorithm.",
+  },
+  grovers_algorithm: {
+    name: "Grover's Algorithm",
+    title: "Grover's Algorithm Explained: Quantum Search",
+    description: "Learn Grover's search algorithm: the oracle, amplitude amplification, the diffusion operator, and why it finds a marked item in about √N steps.",
+  },
+  vqe: {
+    name: 'Variational Quantum Eigensolver',
+    title: 'Variational Quantum Eigensolver (VQE) Tutorial',
+    description: 'Learn how the variational quantum eigensolver finds ground-state energies: ansatz circuits, expectation values and a classical optimizer in the loop.',
+  },
+  noise_model: {
+    name: 'Noise Models',
+    title: 'Quantum Noise Models: Why Real Qubits Make Errors',
+    description: 'Understand where quantum noise comes from: bit flips, phase flips, depolarizing noise and amplitude damping, and how each one changes a circuit.',
+  },
+  quantum_error_correction: {
+    name: 'Quantum Error Correction',
+    title: 'Quantum Error Correction Explained',
+    description: 'Learn quantum error correction from the start: the bit-flip and phase-flip codes, syndrome measurement, and fixing errors without reading the data.',
+  },
+  // Track 3
+  shors_algorithm: {
+    name: "Shor's Algorithm",
+    title: "Shor's Algorithm Explained: Quantum Factoring",
+    description: "Learn Shor's algorithm: turning factoring into period finding, modular exponentiation, the quantum Fourier transform, and what it means for RSA.",
+  },
+  hamiltonian_simulation: {
+    name: 'Hamiltonian Simulation',
+    title: 'Hamiltonian Simulation and Trotterization Explained',
+    description: 'Learn how quantum computers simulate physics: Hamiltonians, time evolution, Trotter product formulas, and how the error shrinks with more steps.',
+  },
+  qaoa: {
+    name: 'QAOA',
+    title: 'QAOA: Quantum Approximate Optimization Algorithm',
+    description: 'Learn QAOA for combinatorial optimization: cost and mixer Hamiltonians, layered circuits, and solving Max-Cut with a variational quantum algorithm.',
+  },
+  quantum_walks: {
+    name: 'Quantum Walks',
+    title: 'Quantum Walks Explained: Coins, Spread and Search',
+    description: 'Understand quantum walks: coin and shift operators, interference that spreads faster than a random walk, and walks that search for a marked node.',
+  },
+  surface_code: {
+    name: 'Surface Codes',
+    title: 'Surface Code Explained: Scalable Error Correction',
+    description: 'Learn the surface code: stabilizers on a 2D lattice, syndrome extraction, code distance, decoding, and the threshold behind fault-tolerant quantum computers.',
+  },
+  // Track 4
+  variational_quantum_algorithms: {
+    name: 'Variational Quantum Algorithms',
+    title: 'Variational Quantum Algorithms: VQE, QAOA, Barren Plateaus',
+    description: 'Explore variational quantum algorithms at research level: parameterized circuits, VQE and QAOA, barren plateaus, and the open questions of near-term quantum computing.',
+  },
+  quantum_machine_learning: {
+    name: 'Quantum Machine Learning',
+    title: 'Quantum Machine Learning (QML) Explained',
+    description: 'Explore quantum machine learning: data encoding, quantum kernels, variational classifiers, and where a quantum advantage in learning is and is not proven.',
+  },
+  topological_quantum_computing: {
+    name: 'Topological Quantum Computing',
+    title: 'Topological Quantum Computing: Anyons and Braiding',
+    description: 'Explore topological quantum computing: anyons, braiding as a quantum gate, Majorana modes, and why topology could protect qubits from noise.',
+  },
+  quantum_chemistry: {
+    name: 'Quantum Chemistry',
+    title: 'Quantum Chemistry on Quantum Computers',
+    description: 'Explore quantum computational chemistry: molecular Hamiltonians, qubit mappings, VQE and phase estimation for the ground-state energies of molecules.',
+  },
+  fault_tolerant_quantum_computing: {
+    name: 'Fault-Tolerant Quantum Computing',
+    title: 'Fault-Tolerant Quantum Computing Explained',
+    description: 'Explore fault-tolerant quantum computing: logical qubits, the threshold theorem, transversal gates, magic state distillation, and the real cost of scaling up.',
+  },
+  quantum_networking: {
+    name: 'Quantum Networking',
+    title: 'Quantum Networking and the Quantum Internet',
+    description: 'Explore quantum networks: entanglement distribution, purification, quantum repeaters, BB84 key distribution, and what a quantum internet needs.',
+  },
+}
+
+// ── Projects and research studios, keyed by slug ──
+export const PROJECT_SEO = {
+  'quantum-random-number-generator': {
+    title: 'Build a Quantum Random Number Generator (QRNG)',
+    description: 'Build a quantum random number generator with Hadamard gates and measurement, then test the output for bias. Guided beginner quantum project.',
+  },
+  'bell-state-entanglement-chsh': {
+    title: 'Bell States and the CHSH Game: Entanglement Project',
+    description: 'Create Bell states, measure their correlations, and win the CHSH game more often than any classical strategy can. Hands-on quantum entanglement project.',
+  },
+  'grovers-search-unstructured-database': {
+    title: "Grover's Search Project: Quantum Database Search",
+    description: "Implement Grover's algorithm on a small unstructured database: build the oracle and diffuser, then watch the marked item's probability grow.",
+  },
+  'deutsch-jozsa-bernstein-vazirani': {
+    title: 'Deutsch-Jozsa and Bernstein-Vazirani Project',
+    description: 'Build quantum oracles and run the Deutsch-Jozsa and Bernstein-Vazirani algorithms to see a one-query quantum speedup. Guided quantum project.',
+  },
+  'quantum-teleportation-protocol': {
+    title: 'Quantum Teleportation Project',
+    description: 'Build the quantum teleportation circuit: a Bell pair, a Bell measurement and classical corrections, then verify the state arrived. Guided project.',
+  },
+  'bb84-quantum-key-distribution': {
+    title: 'BB84 Quantum Key Distribution Simulation',
+    description: 'Simulate the BB84 quantum key distribution protocol, add an eavesdropper, and catch them through the error rate. Hands-on quantum cryptography project.',
+  },
+  'qaoa-maxcut-network-partitioning': {
+    title: 'QAOA Max-Cut Project: Network Partitioning',
+    description: 'Solve Max-Cut graph partitioning with QAOA: encode the cost Hamiltonian, tune the circuit parameters, and compare with the best classical cut.',
+  },
+  'vqe-ground-state-chemistry': {
+    title: 'VQE Project: Ground-State Energy of H2 and LiH',
+    description: 'Use the variational quantum eigensolver to compute the ground-state energies of H2 and LiH molecules. Guided quantum chemistry project.',
+  },
+  'quantum-kernel-svm': {
+    title: 'Quantum Kernel SVM: Quantum Machine Learning Project',
+    description: 'Build a quantum support vector machine with a quantum kernel, encode data into circuits, and compare it with a classical SVM. Guided QML project.',
+  },
+  'shor-factoring-rsa': {
+    title: "Shor's Algorithm Project: Factoring 15 and 21",
+    description: "Implement Shor's algorithm to factor 15 and 21 with period finding and the quantum Fourier transform, and see why it threatens RSA encryption.",
+  },
+  'quantum-phase-estimation-chemistry': {
+    title: 'Quantum Phase Estimation Project for Chemistry',
+    description: 'Build quantum phase estimation and use it to estimate energies, the building block of quantum chemistry on fault-tolerant quantum computers.',
+  },
+  'portfolio-optimization-quantum-finance': {
+    title: 'Quantum Portfolio Optimization with QAOA and VQE',
+    description: 'Formulate portfolio optimization as a quantum problem and solve it with QAOA and VQE. Hands-on quantum finance project.',
+  },
+  'surface-code-logical-qubit': {
+    title: 'Surface Code Project: Build a Logical Qubit',
+    description: 'Build a surface-code logical qubit, inject noise, decode the syndromes, and measure the logical error rate as the code distance grows.',
+  },
+  'error-mitigation-zne-pec': {
+    title: 'Quantum Error Mitigation Project: ZNE and PEC',
+    description: 'Apply zero-noise extrapolation and probabilistic error cancellation to noisy circuits and recover accurate results on NISQ hardware models.',
+  },
+  'quantum-gan-financial-distributions': {
+    title: 'Quantum GAN Project: Generating Financial Data',
+    description: 'Train a quantum generative adversarial network to load and generate financial probability distributions. Hands-on quantum machine learning project.',
+  },
+  'hhl-linear-systems': {
+    title: 'HHL Algorithm Project: Solving Linear Systems',
+    description: 'Implement the HHL quantum algorithm for small systems of linear equations, from phase estimation to eigenvalue inversion.',
+  },
+  'barren-plateaus-trainability': {
+    title: 'Barren Plateaus in Variational Quantum Circuits',
+    description: 'Investigate barren plateaus: measure how gradients vanish as variational circuits grow, and test strategies that keep them trainable.',
+  },
+  'qaoa-logistics-scheduling': {
+    title: 'QAOA for Logistics: Vehicle Routing and Scheduling',
+    description: 'Apply QAOA to a real logistics problem such as vehicle routing or job-shop scheduling, from encoding the problem to judging the solutions.',
+  },
+  // Research studios: each reproduces a published result.
+  'fault-tolerant-surface-code-lattice-surgery': {
+    title: 'Surface Code Lattice Surgery: Research Studio',
+    description: 'Reproduce fault-tolerant logical qubit operations with surface codes and lattice surgery in an interactive quantum research studio.',
+  },
+  'random-circuit-sampling-xeb': {
+    title: 'Random Circuit Sampling and XEB: Quantum Advantage',
+    description: 'Reproduce a quantum advantage experiment: random circuit sampling and cross-entropy benchmarking (XEB), run interactively in your browser.',
+  },
+  'qldpc-low-overhead-decoding': {
+    title: 'qLDPC Codes and BP+OSD Decoding: Research Studio',
+    description: 'Explore low-overhead fault tolerance with quantum LDPC bivariate bicycle codes and BP+OSD decoding in an interactive research studio.',
+  },
+  'utility-scale-trotter-pec': {
+    title: 'Utility-Scale Ising Dynamics with Error Mitigation',
+    description: 'Reproduce a utility-scale quantum experiment: Trotterized Ising dynamics with zero-noise extrapolation and probabilistic error cancellation.',
+  },
+  'provable-quantum-kernel-speedup': {
+    title: 'Provable Quantum Kernel Speedup: QML Research Studio',
+    description: 'Reproduce a provable quantum machine learning speedup: a discrete-log quantum kernel SVM, with generalization and shot-count studies.',
+  },
+  'pulse-level-drag-control': {
+    title: 'DRAG Pulse Control for High-Fidelity Qubit Gates',
+    description: 'Shape microwave pulses with DRAG to suppress leakage out of the qubit, and study the trade-off between gate time and fidelity with randomized benchmarking.',
+  },
+}
+
+const LESSON_COUNT = Object.keys(LESSON_SEO).length
+const PROJECT_COUNT = Object.keys(PROJECT_SEO).length
+
+// ── Fixed routes. `index: false` keeps a page out of search and the sitemap. ──
+export const STATIC_SEO = {
+  '/': {
+    title: HOME_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+  '/learn': {
+    title: `Quantum Computing Course: ${LESSON_COUNT} Lessons, Beginner to Research`,
+    description: 'A step-by-step quantum computing course in four tracks: qubits and gates, quantum algorithms, advanced topics and research. Every lesson pairs theory and math with a simulation.',
+  },
+  '/projects': {
+    title: 'Quantum Computing Projects with Guided Code',
+    description: `${PROJECT_COUNT} hands-on quantum projects, beginner to research: random number generators, Grover's search, BB84, VQE, QAOA, Shor's algorithm and surface codes.`,
+  },
+  '/tools': {
+    title: 'Quantum Computing Tools: Simulator, Compiler, Notebook',
+    description: 'Free quantum computing tools in your browser: a drag-and-drop quantum circuit simulator, a Python and Qiskit compiler, and a research notebook.',
+  },
+  '/sandbox': {
+    title: 'Online Quantum Circuit Simulator (Drag and Drop)',
+    description: 'Build quantum circuits by dragging gates onto qubits. See the state vector, Bloch spheres and measurement results live, add noise, and export to Qiskit, Cirq or QASM.',
+  },
+  '/compiler': {
+    title: 'Online Qiskit Compiler: Run Quantum Python Code',
+    description: 'Write and run real Qiskit, PennyLane and Cirq code online. See printed output, error tracebacks and Matplotlib plots, and save your programs to your account.',
+  },
+  '/notebook': {
+    title: 'Quantum Research Notebook',
+    description: 'A research notebook for quantum computing: notes, equations, runnable code and circuit diagrams in one document, synced to your account.',
+  },
+  '/assessment': {
+    title: 'Quantum Computing Quizzes, Practice Tests and Challenges',
+    description: 'Test your quantum computing knowledge with practice tests, circuit-building challenges, coding problems and quantum hardware puzzles.',
+  },
+  '/login': { title: 'Sign In', description: DEFAULT_DESCRIPTION, index: false },
+  '/reset-password': { title: 'Reset Password', description: DEFAULT_DESCRIPTION, index: false },
+  '/dashboard': { title: 'Your Dashboard', description: DEFAULT_DESCRIPTION, index: false },
+  '/settings': { title: 'Settings', description: DEFAULT_DESCRIPTION, index: false },
+}
+
+const NOT_FOUND = { title: 'Page Not Found', description: DEFAULT_DESCRIPTION, index: false }
+
+export function withBrand(title) {
+  return `${title} | ${SITE_NAME}`
+}
+
+function trimSlash(pathname) {
+  const p = (pathname || '/').split(/[?#]/)[0]
+  return p.length > 1 ? p.replace(/\/+$/, '') : '/'
+}
+
+/**
+ * Everything the document head should say for one path.
+ *
+ * Returns `{ title, description, canonical, index }`, where `title` already
+ * carries the brand and `canonical` is absolute. The query string never
+ * reaches the canonical: `/learn?level=2` is the same page as `/learn` to a
+ * search engine, and indexing both would split its ranking between them.
+ */
+export function metaForPath(pathname) {
+  const path = trimSlash(pathname)
+  const seg = path.split('/').filter(Boolean)
+  const build = (meta, canonicalPath = path) => ({
+    title: withBrand(meta.title),
+    description: meta.description,
+    canonical: SITE_URL + (canonicalPath === '/' ? '/' : canonicalPath),
+    index: meta.index !== false,
+  })
+
+  if (STATIC_SEO[path]) return build(STATIC_SEO[path])
+
+  if (seg[0] === 'about' && seg.length === 1) return build(STATIC_SEO['/'], '/')
+  if (seg[0] === 'track') return build(STATIC_SEO['/learn'], '/learn')
+
+  if (seg[0] === 'lesson' && (seg.length === 2 || seg.length === 3)) {
+    const lesson = LESSON_SEO[seg[1]]
+    if (!lesson) return build(NOT_FOUND)
+    const pages = chapterPagesFor(seg[1])
+    const index = seg[2] && pages ? pages.findIndex((p) => p.slug === seg[2]) : -1
+    // Page one of a chapter is the lesson's own address; an unknown part
+    // opens page one too (see chapterPageIndex), so both point there.
+    if (index <= 0) return build(lesson, `/lesson/${seg[1]}`)
+    return build(
+      { title: `${pages[index].title} | ${lesson.name}`, description: lesson.description },
+      `/lesson/${seg[1]}/${pages[index].slug}`,
+    )
+  }
+
+  if (seg[0] === 'projects' && seg.length === 2) {
+    return PROJECT_SEO[seg[1]] ? build(PROJECT_SEO[seg[1]]) : build(NOT_FOUND)
+  }
+
+  if (seg[0] === 'assessment') {
+    if (seg[1] === 'test' && seg.length === 3) {
+      return build({
+        title: 'Quantum Computing Practice Test',
+        description: 'A timed practice test on quantum computing concepts, with explanations for every answer.',
+      })
+    }
+    if (seg[1] === 'challenge' && seg.length === 4) {
+      return build({
+        title: 'Quantum Computing Challenge',
+        description: 'A hands-on quantum computing challenge: build the circuit, write the code or assemble the hardware, then check your answer.',
+      })
+    }
+    // Invite-only, and meaningless to anyone who was not invited.
+    if (seg[1] === 'contest') return build({ title: 'Contest', description: DEFAULT_DESCRIPTION, index: false })
+  }
+
+  // A note is someone's own work, and a shared note is still theirs.
+  if (seg[0] === 'notebook' && seg.length >= 2) {
+    return build({ title: 'Notebook', description: STATIC_SEO['/notebook'].description, index: false })
+  }
+
+  if (seg[0] === 'admin') return build({ title: 'Admin', description: DEFAULT_DESCRIPTION, index: false })
+
+  return build(NOT_FOUND)
+}
+
+/**
+ * Every indexable URL, for the sitemap. Chapter pages after the first get
+ * their own entries because each is a different page of content; the first
+ * is the lesson's own address.
+ */
+export function sitemapPaths() {
+  const paths = Object.entries(STATIC_SEO)
+    .filter(([, meta]) => meta.index !== false)
+    .map(([path]) => path)
+  for (const id of Object.keys(LESSON_SEO)) {
+    paths.push(`/lesson/${id}`)
+    const pages = chapterPagesFor(id) ?? []
+    for (const page of pages.slice(1)) paths.push(`/lesson/${id}/${page.slug}`)
+  }
+  for (const slug of Object.keys(PROJECT_SEO)) paths.push(`/projects/${slug}`)
+  return paths
+}
