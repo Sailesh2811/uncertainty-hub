@@ -13,7 +13,6 @@
 export const LEVELS = {
   beginner: {
     part: 1,
-    name: 'Beginner',
     title: 'Qubits and gates',
     intro:
       'Start with one qubit. Learn what its state is, how gates change it, what superposition means, what happens when you measure, and how two qubits become entangled.',
@@ -22,7 +21,6 @@ export const LEVELS = {
   },
   intermediate: {
     part: 2,
-    name: 'Intermediate',
     title: 'Algorithms and protocols',
     intro:
       'Move from one qubit to many. Send information with entanglement, run the famous quantum algorithms step by step, and see how noise and error correction change the picture.',
@@ -31,7 +29,6 @@ export const LEVELS = {
   },
   advance: {
     part: 3,
-    name: 'Advanced',
     title: 'Scaling and error correction',
     intro:
       'Ask what it takes to run an algorithm for real. Factor numbers with Shor, simulate physical systems, solve optimisation problems, and protect qubits with surface codes.',
@@ -40,7 +37,6 @@ export const LEVELS = {
   },
   research: {
     part: 4,
-    name: 'Research',
     title: 'Research frontiers',
     intro:
       'Explore the questions scientists are still working on. Each lesson explains an open problem and comes with a simulator so you can test the ideas yourself.',

@@ -129,7 +129,7 @@ export default function Learn() {
                 aria-pressed={active}
                 onClick={() => openLevel(t.key)}
               >
-                <span className="learn-level-tab-num">Level {level.part} · {level.name}</span>
+                <span className="learn-level-tab-num">Level {level.part}</span>
                 <span className="learn-level-tab-title">{level.title}</span>
                 <span className="learn-level-tab-meta">
                   {done === reachable.length && done > 0 ? (
@@ -176,7 +176,7 @@ function NextStep({ progress, user }) {
     cap = done === 0 ? 'Start here' : 'Your next lesson'
     title = next.label
     blurb = LESSON_BLURBS[next.id]
-    meta = `Level ${level.part} · ${level.name} · Lesson ${index + 1} of ${next.track.lessons.length}`
+    meta = `Level ${level.part} · Lesson ${index + 1} of ${next.track.lessons.length}`
     action = done === 0 ? 'Start the first lesson' : 'Continue learning'
     to = lessonHref(next.track, next.id)
   } else if (lockedAhead > 0) {
@@ -253,7 +253,7 @@ function LevelPanel({ track, completed, user, onNextLevel }) {
     >
       <div className="learn-panel-head">
         <div>
-          <p className="learn-panel-num">Level {level.part} · {level.name} · {track.lessons.length} lessons</p>
+          <p className="learn-panel-num">Level {level.part} · {track.lessons.length} lessons</p>
           <h3 className="learn-panel-title">{level.title}</h3>
           <p className="learn-panel-intro">{level.intro}</p>
         </div>

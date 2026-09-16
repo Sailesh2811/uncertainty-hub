@@ -14,7 +14,7 @@ describe('learning path copy', () => {
 
   it('keeps the content voice: no em dash, and lines short enough for one row', () => {
     const copy = [
-      ...Object.values(LEVELS).flatMap((l) => [l.name, l.title, l.intro, l.needs, l.after]),
+      ...Object.values(LEVELS).flatMap((l) => [l.title, l.intro, l.needs, l.after]),
       ...Object.values(LESSON_BLURBS),
     ]
     for (const text of copy) {
