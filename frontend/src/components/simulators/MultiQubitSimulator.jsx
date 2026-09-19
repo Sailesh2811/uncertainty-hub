@@ -1,938 +1,322 @@
 /**
- * MultiQubitSimulator
- * Clean drag-and-drop circuit builder for 1–3 qubits.
- * Gates are dragged from the palette or clicked to add, and dropped onto qubit wires.
+ * MultiQubitSimulator — the 1–3 qubit circuit builder for the multi-qubit lesson.
+ *
+ * This used to be a 900-line builder of its own: its own gate table, its own
+ * pointer-drag, its own drop slots, its own SVG connector overlay. The drop
+ * slots grew from 20px to 48px the instant a drag began, so the wire shifted
+ * under the pointer and a gate aimed at a slot landed on the gate beside it
+ * (or nowhere). Controlled gates were added through a confirm dialog, a placed
+ * gate could only be removed — never moved — and CNOT drew as the text
+ * "CX ctrl:q0" instead of the ⊕ every textbook uses.
+ *
+ * The Circuit Sandbox already has all of this working and tested: a circuit
+ * model with collision and auto-arrange (`circuitModel.js`), a pointer drag bus
+ * that hit-tests a fixed grid, a canvas that draws controls as dots and targets
+ * as ⊕, and an inspector for re-wiring. This lab is now that canvas with a
+ * restricted palette and live results — the state updates as gates land, so
+ * there is no Run button to forget.
  */
-import { useEffect, useState, useRef } from 'react'
-import { createPortal } from 'react-dom'
-import { Play, Loader2, RotateCcw, Trash2, Zap, Info } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
+import { Trash2, Dices } from 'lucide-react'
+import CircuitCanvas from '../circuit/CircuitCanvas.jsx'
+import GateInspector from '../circuit/GateInspector.jsx'
 import ProbabilityChart from '../ProbabilityChart'
+import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
-import { gateColor } from '../../lib/quantum/gates.js'
-import { runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
-
-// ─── Gate catalog ────────────────────────────────────────────
-// Colour comes from the shared catalogue, not from a private table. The table
-// this replaced carried eleven hardcoded rgba values picked against the dark
-// theme, so in "Quantum Clear" the tiles rendered pastel-on-pastel and their
-// captions were unreadable — and X was red, which reads as danger everywhere
-// else in the app. `gateColor` returns CSS variable references, so the palette
-// now follows whichever theme is active and matches the beginner labs.
-const tone = type => {
-  const accent = gateColor(type).accent
-  return { bg: 'var(--surface-soft)', border: accent, text: accent }
-}
-
-const GATE_DEFS = {
-  H: {
-    label: 'H',
-    fullName: 'Hadamard',
-    color: tone('H'),
-    tip: 'Superposition: |0⟩ → (|0⟩+|1⟩)/√2',
-    type: 'single',
-  },
-  X: {
-    label: 'X',
-    fullName: 'Pauli-X (NOT)',
-    color: tone('X'),
-    tip: 'Bit-flip: |0⟩ ↔ |1⟩',
-    type: 'single',
-  },
-  Y: {
-    label: 'Y',
-    fullName: 'Pauli-Y',
-    color: tone('Y'),
-    tip: 'Bit+Phase flip: |0⟩→i|1⟩, |1⟩→−i|0⟩',
-    type: 'single',
-  },
-  Z: {
-    label: 'Z',
-    fullName: 'Pauli-Z',
-    color: tone('Z'),
-    tip: 'Phase-flip: |1⟩ → −|1⟩',
-    type: 'single',
-  },
-  S: {
-    label: 'S',
-    fullName: 'S Gate',
-    color: tone('S'),
-    tip: '90° phase: |1⟩ → i|1⟩',
-    type: 'single',
-  },
-  T: {
-    label: 'T',
-    fullName: 'T Gate',
-    color: tone('T'),
-    tip: '45° phase: |1⟩ → e^(iπ/4)|1⟩',
-    type: 'single',
-  },
-  CNOT: {
-    label: 'CX',
-    fullName: 'CNOT',
-    color: tone('CX'),
-    tip: 'Flip target if control=|1⟩. Drop on target wire.',
-    type: 'multi',
-    needsControl: true,
-  },
-  CZ: {
-    label: 'CZ',
-    fullName: 'CZ Gate',
-    color: tone('CZ'),
-    tip: 'Phase-flip |11⟩. Drop on target wire.',
-    type: 'multi',
-    needsControl: true,
-  },
-  SWAP: {
-    label: 'SW',
-    fullName: 'SWAP',
-    color: tone('SWAP'),
-    tip: 'Exchange two qubits. Drop on first wire.',
-    type: 'multi',
-    needsSecond: true,
-  },
-  // Without a measurement the "1000 shots" this lab asks for can never produce
-  // a single count, so the whole outcome panel stayed empty no matter what you
-  // built.
-  MEASURE: {
-    label: 'M',
-    fullName: 'Measure',
-    color: tone('MEASURE'),
-    tip: 'Collapse this qubit to 0 or 1 and record the outcome.',
-    type: 'single',
-  },
-}
+import { armDrag, consumeClickSuppression } from '../circuit/dragBus.js'
+import { GATE_DEFS, INIT_ORDER, gateColor } from '../../lib/quantum/gates.js'
+import {
+  emptyCircuit, placeNewGate, moveGate, rewireControl, removeGate, setNumQubits,
+  setInit, setCondition, updateGate, findFreeColumn, gateSpan, maxColumn,
+} from '../../lib/quantum/circuitModel.js'
+import { simulate, sampleShots } from '../../lib/quantum/simulator.js'
+import { amplitudeLatex } from '../../lib/quantum/stateLatex.js'
 
 const SHOTS = 1000
+const MAX_GATES = 12
+const DEFAULT_ALLOWED = ['H', 'X', 'Z', 'CX', 'CZ', 'SWAP', 'MEASURE']
+// Older lesson JSON names the controlled-NOT the way Qiskit's docs do.
+const ALIASES = { CNOT: 'CX' }
 
-const DEFAULT_ALLOWED = ['H', 'X', 'Z', 'CNOT', 'CZ', 'SWAP', 'MEASURE']
+// Palette tiles wear their symbol, the way the sandbox does: a glyph that is
+// unique to a gate (H, X, Z) is the tile; the controlled family all draw as
+// dot-and-⊕ on the wire, so in the palette they carry their name.
+const TILE_LABEL = { CX: 'CX', CZ: 'CZ', SWAP: 'SWAP', MEASURE: 'M' }
 
-// ─── Circuit layout constants (used for SVG connector overlay) ─
-const ROW_H   = 64   // minHeight of each QubitWire
-const ROW_GAP = 12   // gap between rows
-const LABEL_W = 44   // qubit label column width
-const DROP0_W = 24   // initial drop slot (non-dragging)
-const GATE_W  = 60   // gate cell width
-const SLOT_W  = 24   // subsequent drop slots
-const INNER_G = 4    // gap inside the wire flex
-
-// x-center of gate column k (from circuit-rows container left):
-function gateColX(k) {
-  // layout: [LABEL_W] [DROP0_W + INNER_G] [k * (GATE_W + INNER_G + SLOT_W + INNER_G)]  + GATE_W/2
-  return LABEL_W + INNER_G + DROP0_W + INNER_G + k * (GATE_W + INNER_G + SLOT_W + INNER_G) + GATE_W / 2
+// The variables the sandbox canvas styles read. `.sandbox-page` sets them for
+// the studio; the lab sits inside a lesson, so it brings its own.
+const STUDIO_VARS = {
+  '--cs-hair': 'color-mix(in srgb, var(--border-strong) 70%, transparent)',
+  '--cs-hair-strong': 'var(--border-strong)',
+  '--cs-radius': '4px',
+  '--cs-gutter': '2.4rem',
+  '--cs-accent': 'var(--accent-strong)',
 }
 
-// y-center of qubit row q (from circuit-rows container top):
-function qubitRowY(q) {
-  return q * (ROW_H + ROW_GAP) + ROW_H / 2
+function bellState(numQubits) {
+  let c = emptyCircuit(numQubits)
+  c = placeNewGate(c, 'H', 0, 0)
+  c = placeNewGate(c, 'CX', 0, 1)
+  return c
 }
 
-// ─── Utility ─────────────────────────────────────────────────
-function formatAmplitude(amp) {
-  const r = Number(amp?.real ?? 0)
-  const i = Number(amp?.imag ?? 0)
-  if (Math.abs(i) < 1e-8) return r.toFixed(4)
-  if (Math.abs(r) < 1e-8) return `${i.toFixed(4)}i`
-  return `${r.toFixed(4)} ${i >= 0 ? '+' : '−'} ${Math.abs(i).toFixed(4)}i`
-}
-function ampProb(amp) {
-  const r = Number(amp?.real ?? 0); const i = Number(amp?.imag ?? 0)
-  return r * r + i * i
-}
-
-// Find the drop slot under a viewport point (pointer-drag hit-testing). Slots
-// opt in via data-mq-slot / data-mq-qubit / data-mq-slotidx.
-function hitSlot(x, y) {
-  const el = document.elementFromPoint(x, y)
-  const slot = el && el.closest ? el.closest('[data-mq-slot]') : null
-  if (!slot) return null
-  return { qubit: Number(slot.dataset.mqQubit), slotIdx: Number(slot.dataset.mqSlotidx) }
-}
-
-// ─── Sub-components ──────────────────────────────────────────
-
-/** Draggable gate tile in the palette (pointer-based: mouse + touch) */
-function PaletteTile({ gateId, disabled, onGrab, onClick }) {
-  const [hovered, setHovered] = useState(false)
-  const def = GATE_DEFS[gateId]
-  if (!def) return null
-
+function Palette({ gates, numQubits, full, onAppend }) {
   return (
-    <div
-      onPointerDown={e => { if (!disabled) onGrab?.(gateId, e) }}
-      onClick={() => !disabled && onClick?.(gateId)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      title={disabled ? 'Circuit full' : undefined}
-      style={{
-        width: 62,
-        height: 64,
-        borderRadius: 12,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 4,
-        cursor: disabled ? 'not-allowed' : 'grab',
-        userSelect: 'none',
-        touchAction: 'none',
-        background: def.color.bg,
-        border: `2px solid ${hovered && !disabled ? def.color.text : def.color.border}`,
-        color: def.color.text,
-        fontWeight: 900,
-        fontFamily: 'var(--font-mono)',
-        fontSize: def.label.length > 2 ? 13 : 20,
-        opacity: disabled ? 0.35 : 1,
-        transition: 'border-color 0.15s, opacity 0.15s',
-        flexShrink: 0,
-        position: 'relative',
-      }}
-    >
-      {def.label}
-      <span style={{ fontSize: 9, fontFamily: 'sans-serif', fontWeight: 600, opacity: 0.7, letterSpacing: '0.02em' }}>
-        {def.fullName.split(' ')[0]}
-      </span>
-      {hovered && !disabled && (
-        <RichMathText
-          as="div"
-          value={def.tip}
-          style={{
-            position: 'absolute',
-            left: 0,
-            bottom: 'calc(100% + 8px)',
-            width: 220,
-            zIndex: 50,
-            padding: '9px 11px',
-            borderRadius: 10,
-            background: 'var(--bg-card)',
-            border: '1px solid var(--border)',
-            boxShadow: '0 12px 28px rgba(0,0,0,0.18)',
-            color: 'var(--text-secondary)',
-            fontFamily: 'var(--font-sans)',
-            fontSize: 12,
-            fontWeight: 500,
-            lineHeight: 1.5,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-    </div>
-  )
-}
-
-/** A single qubit wire row with drop zones between steps */
-function QubitWire({ qubitIdx, ops, activeStep, onRemoveOp, isDragActive, dragTarget }) {
-  const isOver = (slotIdx) =>
-    !!dragTarget && dragTarget.qubit === qubitIdx && dragTarget.slotIdx === slotIdx
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 0, position: 'relative', minHeight: ROW_H }}>
-      {/* Qubit label */}
-      <div style={{
-        width: LABEL_W, flexShrink: 0, textAlign: 'right', paddingRight: 10,
-        fontFamily: 'monospace', fontWeight: 700, fontSize: 13, color: 'var(--text-secondary)',
-      }}>
-        q{qubitIdx}
-      </div>
-
-      {/* Wire + gate cells */}
-      <div style={{ flex: 1, position: 'relative', display: 'flex', alignItems: 'center' }}>
-        {/* Horizontal wire behind everything */}
-        <div style={{
-          position: 'absolute', left: 0, right: 0, top: '50%',
-          height: 2, background: 'var(--border)', transform: 'translateY(-50%)',
-          pointerEvents: 'none', zIndex: 0,
-        }} />
-
-        {/* Gate + drop zone flex row */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: INNER_G, zIndex: 1, flexWrap: 'nowrap' }}>
-          <DropSlot qubitIdx={qubitIdx} slotIdx={0} isOver={isOver(0)} isDragActive={isDragActive} />
-
-          {ops.map((op, colIdx) => {
-            const isTarget  = op.target === qubitIdx || op.target1 === qubitIdx || op.target2 === qubitIdx
-            const isControl = op.control === qubitIdx
-            const involved  = isTarget || isControl
-            const def = involved ? GATE_DEFS[op.gate] : null
-            const isActive  = colIdx === activeStep
-
-            return (
-              <div key={colIdx} style={{ display: 'flex', alignItems: 'center', gap: INNER_G }}>
-                {/* Gate cell */}
-                <div style={{ width: GATE_W, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-                  {involved && def ? (
-                    <GateButton
-                      op={op}
-                      qubitIdx={qubitIdx}
-                      isControl={isControl}
-                      isTarget={isTarget}
-                      isActive={isActive}
-                      def={def}
-                      onRemove={() => onRemoveOp(colIdx)}
-                    />
-                  ) : (
-                    <div style={{ width: GATE_W, height: 2, background: 'transparent' }} />
-                  )}
-                </div>
-
-                <DropSlot qubitIdx={qubitIdx} slotIdx={colIdx + 1} isOver={isOver(colIdx + 1)} isDragActive={isDragActive} />
-              </div>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* End cap */}
-      <div style={{ width: 3, height: 28, background: 'var(--border)', borderRadius: 2, flexShrink: 0, marginLeft: 8, opacity: 0.6 }} />
-    </div>
-  )
-}
-
-function GateButton({ op, qubitIdx, isControl, isTarget, isActive, def, onRemove }) {
-  const [hovered, setHovered] = useState(false)
-
-  const label = isControl
-    ? '●'
-    : def.label
-
-  const subLabel = !isControl && isTarget && op.control !== undefined
-    ? `ctrl:q${op.control}`
-    : op.target1 !== undefined && op.target2 !== undefined
-      ? `↔q${qubitIdx === op.target1 ? op.target2 : op.target1}`
-      : ''
-
-  return (
-    <button
-      onClick={onRemove}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      title="Click to remove"
-      style={{
-        width: 52, height: 48, borderRadius: 11,
-        background: hovered ? 'var(--danger-soft)' : def.color.bg,
-        border: `2px solid ${isActive ? def.color.text : hovered ? 'var(--danger-border)' : def.color.border}`,
-        color: hovered ? 'var(--danger)' : def.color.text,
-        fontWeight: 900, fontFamily: 'monospace',
-        fontSize: isControl ? 20 : (def.label.length > 2 ? 11 : 18),
-        cursor: 'pointer', transition: 'all 0.15s',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        lineHeight: 1.1,
-        animation: isActive ? 'pulse-gate 0.5s ease' : 'none',
-      }}
-    >
-      {hovered ? '×' : label}
-      {!hovered && subLabel && (
-        <span style={{ fontSize: 8, fontFamily: 'sans-serif', opacity: 0.7, marginTop: 1 }}>
-          {subLabel}
-        </span>
-      )}
-    </button>
-  )
-}
-
-function DropSlot({ qubitIdx, slotIdx, isOver, isDragActive }) {
-  return (
-    <div
-      data-mq-slot=""
-      data-mq-qubit={qubitIdx}
-      data-mq-slotidx={slotIdx}
-      style={{
-        width: isDragActive ? 48 : 20,
-        height: 44, borderRadius: 9,
-        border: `2px dashed ${isOver ? 'var(--accent)' : isDragActive ? 'rgba(var(--accent-rgb),0.35)' : 'transparent'}`,
-        background: isOver ? 'rgba(var(--accent-rgb),0.12)' : isDragActive ? 'rgba(var(--accent-rgb),0.04)' : 'transparent',
-        transition: 'all 0.15s',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-      }}
-    >
-      {(isOver || isDragActive) && (
-        <span style={{ fontSize: 14, color: 'var(--accent)', pointerEvents: 'none' }}>+</span>
-      )}
-    </div>
-  )
-}
-
-/** Config popup for multi-qubit gates */
-function MultiGateConfig({ gateId, numQubits, targetQubit, existingQubits, onConfirm, onCancel }) {
-  const def = GATE_DEFS[gateId]
-  const isSWAP = gateId === 'SWAP'
-  const otherQubits = Array.from({ length: numQubits }, (_, i) => i).filter(i => !existingQubits.includes(i))
-  const [selectedQ, setSelectedQ] = useState(otherQubits[0] ?? null)
-  const rootRef = useRef(null)
-
-  // This panel used to be `position: absolute; top: 100%` on the qubit row,
-  // which put it inside an `overflow: auto` panel and hung its Add button
-  // ~46px past the clip edge — invisible on open, with no scroll-into-view, so
-  // no controlled gate could be added without discovering a nested scrollbar.
-  // It also covered the very wire it was asking about. It is now a block in
-  // normal flow below the circuit, and it brings itself into view.
-  useEffect(() => {
-    rootRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  }, [])
-
-  if (!def) return null
-
-  return (
-    <div ref={rootRef} style={{
-      marginTop: 12,
-      padding: '14px 16px', borderRadius: 14, background: 'var(--surface-muted)',
-      border: `1.5px solid ${def.color.border}`, boxShadow: '0 8px 32px rgba(0,0,0,0.16)',
-    }}>
-      <p style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 700, color: def.color.text }}>
-        {def.fullName} on q{targetQubit} — {isSWAP ? 'pick the second qubit to swap' : 'pick the control qubit'}
-      </p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {Array.from({ length: numQubits }, (_, i) => {
-          const isDisabled = existingQubits.includes(i)
-          return (
-            <button key={i} disabled={isDisabled} onClick={() => setSelectedQ(i)} style={{
-              width: 38, height: 38, borderRadius: 9, fontWeight: 700, fontSize: 13, fontFamily: 'monospace',
-              border: `1.5px solid ${selectedQ === i ? def.color.border : 'var(--border)'}`,
-              background: selectedQ === i ? def.color.bg : 'var(--surface-soft)',
-              color: selectedQ === i ? def.color.text : 'var(--text-muted)',
-              cursor: isDisabled ? 'not-allowed' : 'pointer', opacity: isDisabled ? 0.3 : 1,
-            }}>
-              q{i}
-            </button>
-          )
-        })}
-      </div>
-      {otherQubits.length === 0 && (
-        <p style={{ fontSize: 12, color: 'var(--danger)', margin: '8px 0 0' }}>
-          Need at least 2 qubits. Increase qubit count.
-        </p>
-      )}
-      <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-        <button
-          disabled={selectedQ === null || otherQubits.length === 0}
-          onClick={() => onConfirm(selectedQ)}
-          style={{
-            padding: '6px 14px', borderRadius: 9, fontWeight: 700, fontSize: 12, cursor: 'pointer',
-            background: def.color.bg, border: `1.5px solid ${def.color.border}`, color: def.color.text,
-          }}
-        >
-          Add ✓
-        </button>
-        <button onClick={onCancel} style={{
-          padding: '6px 12px', borderRadius: 9, fontSize: 12, cursor: 'pointer',
-          background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-muted)',
-        }}>
-          Cancel
-        </button>
-      </div>
-    </div>
-  )
-}
-
-/** SVG overlay that draws connection lines for multi-qubit gates */
-function ConnectorOverlay({ ops, numQubits }) {
-  const totalH = numQubits * ROW_H + Math.max(numQubits - 1, 0) * ROW_GAP
-
-  const lines = ops.flatMap((op, colIdx) => {
-    const def = GATE_DEFS[op.gate]
-    if (!def || def.type !== 'multi') return []
-
-    const x = gateColX(colIdx)
-    const result = []
-
-    if (op.gate === 'SWAP' && op.target1 !== undefined && op.target2 !== undefined) {
-      const y1 = qubitRowY(op.target1)
-      const y2 = qubitRowY(op.target2)
-      result.push({ key: `${colIdx}-swap`, x, y1: y1 + 24, y2: y2 - 24, color: def.color.border })
-    } else if ((op.gate === 'CNOT' || op.gate === 'CZ') && op.control !== undefined && op.target !== undefined) {
-      const yC = qubitRowY(op.control)
-      const yT = qubitRowY(op.target)
-      const top    = Math.min(yC, yT) + 24
-      const bottom = Math.max(yC, yT) - 24
-      if (bottom > top) {
-        result.push({ key: `${colIdx}-ctrl`, x, y1: top, y2: bottom, color: def.color.border })
-      }
-    }
-    return result
-  })
-
-  if (lines.length === 0) return null
-
-  return (
-    <svg
-      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: totalH, pointerEvents: 'none', overflow: 'visible', zIndex: 2 }}
-    >
-      {lines.map(({ key, x, y1, y2, color }) => (
-        <line key={key} x1={x} y1={y1} x2={x} y2={y2} stroke={color} strokeWidth={2.5} strokeDasharray="4 3" />
-      ))}
-    </svg>
-  )
-}
-
-// ─── Main component ──────────────────────────────────────────
-export default function MultiQubitSimulator({ simulation, lesson }) {
-  const allowedGates = simulation?.allowed_gates || DEFAULT_ALLOWED
-  const MAX_GATES = 12
-
-  const [numQubits, setNumQubits] = useState(2)
-  const [ops, setOps] = useState([])
-  const [isDragActive, setIsDragActive] = useState(false)
-  const [drag, setDrag] = useState(null) // { gateId, x, y, target } while pointer-dragging
-  const [pendingDrop, setPendingDrop] = useState(null)
-  const suppressClickRef = useRef(false)
-
-  const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState(null)
-  const [error, setError] = useState(null)
-  const [ran, setRan] = useState(false)
-  const [activeStep, setActiveStep] = useState(null)
-  const [isAnimating, setIsAnimating] = useState(false)
-
-  const configRef = useRef(null)
-
-  function addSingleGateOp(gateId, qubitIdx, slotIdx) {
-    if (ops.length >= MAX_GATES) return
-    const op = { gate: gateId, target: qubitIdx }
-    insertOpAtSlot(op, slotIdx)
-  }
-
-  function addMultiGateOp(gateId, targetQubitIdx, controlOrSecondQ, slotIdx) {
-    if (ops.length >= MAX_GATES) return
-    let op
-    if (gateId === 'SWAP') {
-      op = { gate: 'SWAP', target1: Math.min(targetQubitIdx, controlOrSecondQ), target2: Math.max(targetQubitIdx, controlOrSecondQ) }
-    } else {
-      op = { gate: gateId, control: controlOrSecondQ, target: targetQubitIdx }
-    }
-    insertOpAtSlot(op, slotIdx)
-  }
-
-  function insertOpAtSlot(op, slotIdx) {
-    setOps(prev => {
-      const next = [...prev]
-      if (slotIdx >= next.length) next.push(op)
-      else next.splice(slotIdx, 0, op)
-      return next
-    })
-    resetResult()
-  }
-
-  function removeOp(colIdx) {
-    setOps(prev => prev.filter((_, i) => i !== colIdx))
-    resetResult()
-  }
-
-  function clearAll() { setOps([]); resetResult() }
-
-  function handleQubitCountChange(n) {
-    setNumQubits(n)
-    setOps(prev => prev.filter(op => {
-      const indices = [op.target, op.control, op.target1, op.target2].filter(v => v !== undefined)
-      return indices.every(i => i < n)
-    }))
-    resetResult()
-  }
-
-  function handleWireDrop(gateId, qubitIdx, slotIdx) {
-    const def = GATE_DEFS[gateId]
-    if (!def) return
-    if (def.type === 'single') {
-      addSingleGateOp(gateId, qubitIdx, slotIdx)
-    } else {
-      setPendingDrop({ gateId, qubitIdx, slotIdx })
-    }
-    setIsDragActive(false)
-  }
-
-  // Pointer-based drag (mouse + touch). Arms on pointerdown; only becomes a real
-  // drag once the pointer moves past a small threshold, so a plain tap still
-  // fires the tile's onClick (click-to-add). Works where HTML5 DnD can't (touch).
-  function startGrab(gateId, e) {
-    if (ops.length >= MAX_GATES) return
-    const startX = e.clientX
-    const startY = e.clientY
-    let armed = false
-
-    const move = ev => {
-      if (!armed) {
-        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return
-        armed = true
-        setIsDragActive(true)
-      }
-      setDrag({ gateId, x: ev.clientX, y: ev.clientY, target: hitSlot(ev.clientX, ev.clientY) })
-    }
-    const up = ev => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-      if (armed) {
-        const t = hitSlot(ev.clientX, ev.clientY)
-        suppressClickRef.current = true // swallow the trailing click so we don't also add to q0
-        setTimeout(() => { suppressClickRef.current = false }, 0)
-        if (t) handleWireDrop(gateId, t.qubit, t.slotIdx)
-      }
-      setDrag(null)
-      setIsDragActive(false)
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
-  }
-
-  function handlePaletteClick(gateId) {
-    if (suppressClickRef.current) return // a drag just completed
-    const def = GATE_DEFS[gateId]
-    if (!def || ops.length >= MAX_GATES) return
-    if (def.type === 'single') {
-      addSingleGateOp(gateId, 0, ops.length)
-    } else {
-      // Target the second wire and let q0 be the control, so a click builds
-      // the circuit the lesson describes (H on q0, then CNOT q0→q1) rather
-      // than its mirror image. Dropping onto a wire still targets that wire.
-      if (numQubits < 2) return
-      setPendingDrop({ gateId, qubitIdx: 1, slotIdx: ops.length })
-    }
-  }
-
-  function resetResult() {
-    setResult(null); setRan(false); setError(null)
-    setActiveStep(null); setIsAnimating(false)
-  }
-
-  // Runs in the browser. This used to POST to /api/simulate/custom while every
-  // beginner lab ran locally, so the first lesson of the track died without the
-  // API and gained nothing for the round trip — every gate here has a local
-  // matrix. `minQubits` carries the register width the reader selected, which
-  // was never sent at all: a 2-qubit register with one gate on q0 came back
-  // labelled |0>/|1> instead of |00>/|10>.
-  function runSim() {
-    if (ops.length === 0 || loading || isAnimating) return
-    setLoading(true); setRan(false); setResult(null); setError(null)
-    setActiveStep(null); setIsAnimating(false)
-
-    const data = runLocalSimulation(ops, { shots: SHOTS, minQubits: numQubits })
-    setLoading(false)
-
-    if (!data) {
-      setError('This circuit cannot be simulated.')
-      return
-    }
-
-    setIsAnimating(true)
-    let step = 0
-    setActiveStep(0)
-    const timer = setInterval(() => {
-      step++
-      if (step >= ops.length) {
-        clearInterval(timer)
-        setActiveStep(null); setIsAnimating(false)
-        setResult(data); setRan(true)
-      } else setActiveStep(step)
-    }, 460)
-  }
-
-  const hasMeasurement = ops.some(op => op.gate === 'MEASURE')
-  const simResult      = result?.result
-  // With a measurement in the circuit, `amplitudes` is one collapsed shot —
-  // showing that under the heading "Resulting Amplitudes" reads as though the
-  // circuit deterministically produced a basis state. The superposition the
-  // measurement acted on is the interesting one.
-  const preMeasurement = simResult?.pre_measurement_state?.amplitudes
-  const amplitudes     = preMeasurement || simResult?.amplitudes || {}
-  const probabilities  = simResult?.probabilities || {}
-  const counts         = simResult?.counts        || {}
-  const isRunDisabled  = loading || isAnimating || ops.length === 0
-  const initLabel      = numQubits === 1 ? '|0⟩' : numQubits === 2 ? '|00⟩' : '|000⟩'
-  const singleGates    = allowedGates.filter(g => GATE_DEFS[g]?.type === 'single')
-  const multiGates     = allowedGates.filter(g => GATE_DEFS[g]?.type === 'multi')
-  const circuitRowsH   = numQubits * ROW_H + Math.max(numQubits - 1, 0) * ROW_GAP
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <style>{`
-        @keyframes pulse-gate { 0%{transform:scale(1)} 50%{transform:scale(1.12)} 100%{transform:scale(1)} }
-        @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
-      `}</style>
-
-      {/* ── Header ── */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <p className="section-eyebrow">Interactive Circuit Builder</p>
-          <h3 className="section-title">Multi-Qubit Simulator</h3>
-          <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
-            Click or drag gates onto qubit wires to build your circuit, then run the simulation.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          {ran && (
-            <button onClick={resetResult} style={btnSecondary}>
-              <RotateCcw size={13} /> Reset
-            </button>
-          )}
+    <div className="cs-palette-grid" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      {gates.map(type => {
+        const def = GATE_DEFS[type]
+        if (!def) return null
+        const accent = gateColor(type).accent
+        const disabled = full || def.controls + def.targets > numQubits
+        const label = TILE_LABEL[type] || def.glyph
+        return (
           <button
-            onClick={runSim}
-            disabled={isRunDisabled}
-            style={{ ...btnPrimary, opacity: isRunDisabled ? 0.6 : 1, cursor: isRunDisabled ? 'not-allowed' : 'pointer' }}
+            key={type}
+            type="button"
+            disabled={disabled}
+            className="cs-gate"
+            style={{ '--_g': accent }}
+            title={disabled
+              ? (full ? `Limit is ${MAX_GATES} gates` : `Needs ${def.controls + def.targets} qubits`)
+              : `${def.label} — drag onto a wire, or click to append`}
+            aria-label={`Add ${def.label}`}
+            onPointerDown={e => {
+              if (disabled) return
+              armDrag({ kind: 'new', size: def.controls + def.targets, type, glyph: def.glyph, accent }, e)
+            }}
+            onClick={() => {
+              if (consumeClickSuppression()) return
+              if (!disabled) onAppend(type)
+            }}
           >
-            {loading || isAnimating ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
-            {loading ? 'Fetching…' : isAnimating ? 'Simulating…' : ran ? 'Run again' : 'Run simulation'}
+            <span className={label.length > 2 ? 'cs-gate-sub' : undefined}>{label}</span>
           </button>
-        </div>
-      </div>
+        )
+      })}
+    </div>
+  )
+}
 
-      {/* ── Qubit count ── */}
-      <div className="soft-panel" style={{ padding: '16px 20px' }}>
-        <p style={labelStyle}>Number of qubits</p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          {[1, 2, 3].map(n => (
-            <button
-              key={n}
-              onClick={() => handleQubitCountChange(n)}
-              style={{
-                padding: '8px 20px', borderRadius: 11, fontWeight: 700, fontSize: 14,
-                border: `1.5px solid ${numQubits === n ? 'var(--accent)' : 'var(--border)'}`,
-                background: numQubits === n ? 'var(--accent)' : 'var(--surface-soft)',
-                color: numQubits === n ? 'var(--text-inverse)' : 'var(--text-secondary)',
-                cursor: 'pointer', transition: 'all 0.15s',
-              }}
-            >
-              {n} qubit{n > 1 ? 's' : ''}
-              <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.7, marginLeft: 6 }}>
-                ({Math.pow(2, n)} states)
-              </span>
-            </button>
-          ))}
-          <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 4 }}>
-            Start: <strong style={{ fontFamily: 'monospace', color: 'var(--text-secondary)' }}>{initLabel}</strong>
-          </span>
-        </div>
+export default function MultiQubitSimulator({ simulation, lesson }) {
+  const allowed = (simulation?.allowed_gates || DEFAULT_ALLOWED)
+    .map(g => ALIASES[g] || g)
+    .filter(g => GATE_DEFS[g])
+
+  const [circuit, setCircuit] = useState(() => emptyCircuit(2))
+  const [selectedId, setSelectedId] = useState(null)
+  // Bumping this redraws the shot sample without touching the circuit.
+  const [shotTick, setShotTick] = useState(0)
+
+  const { numQubits } = circuit
+  const full = circuit.gates.length >= MAX_GATES
+  const hasMeasure = circuit.gates.some(g => g.type === 'MEASURE')
+
+  // Live: every edit re-simulates. A 3-qubit register is 8 amplitudes; there is
+  // nothing here worth a Run button.
+  const sim = useMemo(() => simulate(circuit, { ignoreMeasurement: true }), [circuit])
+  const sample = useMemo(
+    () => (hasMeasure ? sampleShots(circuit, SHOTS) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [circuit, hasMeasure, shotTick],
+  )
+
+  const commit = useCallback(next => { if (next !== circuit) setCircuit(next) }, [circuit])
+
+  const dropNewGate = useCallback((type, row, col) => {
+    if (full) return
+    const next = placeNewGate(circuit, type, row, col)
+    if (next === circuit) return
+    setCircuit(next)
+    setSelectedId(next.gates[next.gates.length - 1].id)
+  }, [circuit, full])
+
+  // Click-to-append lands a controlled gate with q0 as control and q1 as
+  // target — the orientation every lesson circuit here uses.
+  const appendGate = useCallback(type => dropNewGate(type, 0, maxColumn(circuit) + 1), [circuit, dropNewGate])
+
+  const handleMove = useCallback((id, row, col, grabRow) => commit(moveGate(circuit, id, row, col, grabRow)), [circuit, commit])
+  const handleRewire = useCallback((id, index, row, col) => {
+    const next = rewireControl(circuit, id, index, row, col)
+    if (next === circuit) return
+    setCircuit(next)
+    setSelectedId(id)
+  }, [circuit])
+  const handleDelete = useCallback(id => {
+    setCircuit(removeGate(circuit, id))
+    setSelectedId(s => (s === id ? null : s))
+  }, [circuit])
+  const cycleInit = useCallback(row => {
+    const cur = circuit.inits[row]
+    commit(setInit(circuit, row, INIT_ORDER[(INIT_ORDER.indexOf(cur) + 1) % INIT_ORDER.length]))
+  }, [circuit, commit])
+
+  // Inspector re-wiring: change the wire, then slide to the first column where
+  // the new span does not collide with anything.
+  const applyWireChange = useCallback((id, patch) => {
+    let next = updateGate(circuit, id, patch)
+    const g = next.gates.find(x => x.id === id)
+    next = updateGate(next, id, { column: findFreeColumn(next, gateSpan(g), g.column, id) })
+    commit(next)
+  }, [circuit, commit])
+  const setControl = useCallback((id, idx, value) => {
+    const controls = [...circuit.gates.find(x => x.id === id).controls]
+    controls[idx] = value
+    applyWireChange(id, { controls })
+  }, [circuit, applyWireChange])
+  const setTarget = useCallback((id, idx, value) => {
+    const targets = [...circuit.gates.find(x => x.id === id).targets]
+    targets[idx] = value
+    applyWireChange(id, { targets })
+  }, [circuit, applyWireChange])
+
+  const selectedGate = circuit.gates.find(g => g.id === selectedId) || null
+  const amplitudes = Object.entries(sim.amplitudes || {}).sort(([a], [b]) => a.localeCompare(b))
+  // Inits are presets like '|0>' and '|+>'; the register label wants just the symbols.
+  const initLabel = `|${circuit.inits.map(i => i.replace(/[|>]/g, '')).join('')}⟩`
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, ...STUDIO_VARS }}>
+      <div className="section-heading">
+        <p className="section-eyebrow">Interactive Circuit Builder</p>
+        <h3 className="section-title">Multi-Qubit Simulator</h3>
+        <p className="section-subtitle">Drag gates onto the wires. The register below updates as they land.</p>
       </div>
 
       <GuidedExperiments
         experiments={lesson?.guided_experiments}
-        footnote="Build the circuit, then run it and read the register the gates actually produced."
+        footnote="Build the circuit and read the register the gates actually produced."
       />
 
-      {/* ── Gate palette ── */}
-      <div className="soft-panel" style={{ padding: '16px 20px' }}>
-        {singleGates.length > 0 && (
-          <>
-            <p style={labelStyle}>Single-qubit gates — click to add to q0, or drag onto a wire</p>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: multiGates.length > 0 ? 14 : 0 }}>
-              {singleGates.map(g => (
-                <PaletteTile
-                  key={g}
-                  gateId={g}
-                  disabled={ops.length >= MAX_GATES}
-                  onGrab={startGrab}
-                  onClick={handlePaletteClick}
-                />
-              ))}
-            </div>
-          </>
-        )}
-
-        {multiGates.length > 0 && numQubits >= 2 && (
-          <>
-            <p style={labelStyle}>Multi-qubit gates — drag onto target wire, or click to add</p>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {multiGates.map(g => (
-                <PaletteTile
-                  key={g}
-                  gateId={g}
-                  disabled={ops.length >= MAX_GATES || numQubits < 2}
-                  onGrab={startGrab}
-                  onClick={handlePaletteClick}
-                />
-              ))}
-            </div>
-            <p style={{ margin: '10px 0 0', fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-              <Info size={11} style={{ display: 'inline', marginRight: 4, verticalAlign: 'middle' }} />
-              Multi-qubit gates prompt you to pick the second qubit after adding.
-            </p>
-          </>
-        )}
-
-        {multiGates.length > 0 && numQubits < 2 && (
-          <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
-            Enable 2 or 3 qubits to use multi-qubit gates.
-          </p>
-        )}
-      </div>
-
-      {/* ── Circuit wires ── */}
-      <div className="soft-panel" style={{ padding: '18px 20px', overflow: 'auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <div>
-            <p style={labelStyle}>Circuit</p>
-            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-muted)' }}>
-              <Zap size={11} style={{ display: 'inline', marginRight: 4, verticalAlign: 'middle' }} />
-              Drag gates here · Click a gate to remove it
-            </p>
+      {/* ── Palette + canvas in one panel: the gate you pick and the wire it
+            lands on are one motion, so they are one surface. ── */}
+      <div className="soft-panel p-4">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <span className="section-eyebrow" style={{ margin: '0 6px 0 0' }}>Qubits</span>
+            {[1, 2, 3].map(n => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={numQubits === n}
+                onClick={() => { commit(setNumQubits(circuit, n)); setSelectedId(null) }}
+                style={{
+                  padding: '5px 12px', borderRadius: 9, cursor: 'pointer',
+                  fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 13,
+                  border: `1px solid ${numQubits === n ? 'var(--accent)' : 'var(--border)'}`,
+                  background: numQubits === n ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
+                  color: numQubits === n ? 'var(--accent-strong)' : 'var(--text-secondary)',
+                }}
+              >{n}</button>
+            ))}
+            <span className="font-mono" style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 6 }}>start {initLabel}</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{
-              fontSize: 11.5, fontWeight: 600, padding: '3px 10px', borderRadius: 99,
-              background: ops.length >= MAX_GATES ? 'var(--accent)' : 'var(--surface-muted)',
-              color: ops.length >= MAX_GATES ? 'var(--text-inverse)' : 'var(--text-muted)',
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <span className="font-mono" style={{
+              fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 999, letterSpacing: '0.08em',
               border: '1px solid var(--border)',
-            }}>
-              {ops.length} / {MAX_GATES}
-            </span>
-            {ops.length > 0 && (
-              <button onClick={clearAll} style={{ ...btnSecondary, fontSize: 12, padding: '5px 12px', color: 'var(--danger)', borderColor: 'var(--danger-border)' }}>
-                <Trash2 size={12} /> Clear
-              </button>
+              background: full ? 'var(--accent)' : 'var(--surface-muted)',
+              color: full ? 'var(--text-inverse)' : 'var(--text-muted)',
+            }}>{circuit.gates.length}/{MAX_GATES}</span>
+            {circuit.gates.length > 0 && (
+              <button
+                type="button"
+                className="cs-btn"
+                onClick={() => { setCircuit(emptyCircuit(numQubits)); setSelectedId(null) }}
+                title="Remove every gate"
+              ><Trash2 size={13} /> Clear</button>
             )}
           </div>
         </div>
 
-        {/* Wire rows with SVG connector overlay */}
-        <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: ROW_GAP, minWidth: 320, minHeight: circuitRowsH }}>
-          <ConnectorOverlay ops={ops} numQubits={numQubits} />
+        <Palette gates={allowed} numQubits={numQubits} full={full} onAppend={appendGate} />
+        <p style={{ margin: '8px 0 12px', fontSize: 11.5, color: 'var(--text-muted)' }}>
+          Click a tile to append · drag it onto a wire to place · drag a control dot to re-point it · Del removes
+        </p>
 
-          {Array.from({ length: numQubits }, (_, qi) => (
-            <div key={qi} style={{ position: 'relative' }}>
-              <QubitWire
-                qubitIdx={qi}
-                ops={ops}
-                activeStep={activeStep}
-                onRemoveOp={removeOp}
-                isDragActive={isDragActive}
-                dragTarget={drag?.target}
-              />
-            </div>
-          ))}
-        </div>
+        <CircuitCanvas
+          circuit={circuit}
+          sim={sim}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onDropNewGate={dropNewGate}
+          onMoveGate={handleMove}
+          onRewireControl={handleRewire}
+          onCycleInit={cycleInit}
+          onDeleteGate={handleDelete}
+          onQuickStart={numQubits >= 2 ? () => setCircuit(bellState(numQubits)) : null}
+        />
 
-        {pendingDrop && (
-          <div ref={configRef}>
-            <MultiGateConfig
-              key={`${pendingDrop.gateId}-${pendingDrop.qubitIdx}-${pendingDrop.slotIdx}`}
-              gateId={pendingDrop.gateId}
-              numQubits={numQubits}
-              targetQubit={pendingDrop.qubitIdx}
-              existingQubits={[pendingDrop.qubitIdx]}
-              onConfirm={(secondQ) => {
-                addMultiGateOp(pendingDrop.gateId, pendingDrop.qubitIdx, secondQ, pendingDrop.slotIdx)
-                setPendingDrop(null)
-              }}
-              onCancel={() => setPendingDrop(null)}
-            />
-          </div>
-        )}
-
-        {ops.length === 0 && (
-          <div style={{
-            marginTop: 20, padding: '22px 0', textAlign: 'center',
-            color: 'var(--text-muted)', fontSize: 13,
-            borderRadius: 12, border: '2px dashed var(--border)', animation: 'fadeIn 0.3s ease',
-          }}>
-            ↑ Drag a gate from the palette and drop it onto a qubit wire, or click a gate to add it to q0
-          </div>
+        {selectedGate && (
+          <GateInspector
+            circuit={circuit}
+            gate={selectedGate}
+            onSetControl={setControl}
+            onSetTarget={setTarget}
+            onSetParam={(id, params) => commit(updateGate(circuit, id, { params }))}
+            onSetCondition={(id, condition) => commit(setCondition(circuit, id, condition))}
+            onDuplicate={() => {}}
+            onDelete={handleDelete}
+          />
         )}
       </div>
 
-      {/* ── Try this ── */}
-      {simulation?.try_this && ops.length === 0 && (
-        <div style={{
-          padding: '14px 18px', borderRadius: 16,
-          background: 'rgba(var(--accent-rgb),0.06)', border: '1px solid rgba(var(--accent-rgb),0.2)',
-          animation: 'fadeIn 0.3s ease',
-        }}>
-          <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--accent)' }}>
-            Try these circuits
-          </p>
-          <ul style={{ margin: 0, padding: '0 0 0 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {simulation.try_this.map((tip, i) => (
-              <RichMathText as="li" key={i} value={tip} style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }} />
-            ))}
+      {simulation?.try_this?.length > 0 && circuit.gates.length === 0 && (
+        <div className="value-card">
+          <span className="value-label">Try</span>
+          <ul style={{ margin: '6px 0 0', paddingLeft: 18, color: 'var(--text-secondary)', lineHeight: 1.65, fontSize: 13 }}>
+            {simulation.try_this.map((tip, i) => <RichMathText as="li" key={i} value={tip} />)}
           </ul>
         </div>
       )}
 
-      {/* ── Error ── */}
-      {error && (
-        <div style={{ padding: '12px 16px', borderRadius: 12, fontSize: 13, lineHeight: 1.6, background: 'var(--danger-soft)', border: '1px solid var(--danger-border)', color: 'var(--danger)' }}>
-          {error}
-        </div>
-      )}
-
-      {/* ── Results ── */}
-      {ran && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, animation: 'fadeIn 0.35s ease' }}>
-          {Object.keys(amplitudes).length > 0 && (
-            <div className="soft-panel" style={{ padding: '18px 20px' }}>
-              <p style={labelStyle}>{preMeasurement ? 'State before measurement' : 'State vector'}</p>
-              <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                {preMeasurement ? 'Amplitudes the measurement acted on' : 'Resulting Amplitudes'}
-              </h3>
-              <div className="section-grid" data-columns="2">
-                {Object.entries(amplitudes)
-                  .sort(([a], [b]) => a.localeCompare(b))
-                  .map(([state, amp]) => (
-                    <div key={state} className="value-card" style={{ padding: '12px 16px' }}>
-                      <span className="value-label" style={{ fontSize: 11.5, marginBottom: 6 }}>|{state}⟩</span>
-                      <p style={{ margin: 0, fontSize: 14, fontWeight: 700, fontFamily: 'monospace', color: 'var(--text-primary)' }}>
-                        {formatAmplitude(amp)}
-                      </p>
-                      <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
-                        P = {(ampProb(amp) * 100).toFixed(1)}%
-                      </p>
-                    </div>
-                  ))}
-              </div>
+      {/* ── Register, live ── */}
+      {circuit.gates.length > 0 && (
+        <div className="lab-grid">
+          <div className="soft-panel p-4">
+            <p className="section-eyebrow" style={{ marginBottom: 12 }}>
+              {hasMeasure ? 'State before measurement' : 'State vector'}
+            </p>
+            <div className="section-grid" data-columns="2">
+              {amplitudes.map(([state, amp]) => {
+                const p = amp.real * amp.real + amp.imag * amp.imag
+                return (
+                  <div key={state} className="value-card" style={{ opacity: p < 1e-9 ? 0.45 : 1 }}>
+                    <span className="value-label"><MathText raw value={`\\ket{${state}}`} /></span>
+                    <p style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--text-primary)' }}>
+                      <MathText raw value={amplitudeLatex(amp)} />
+                    </p>
+                    <p className="text-sm mt-1 font-mono" style={{ color: 'var(--text-secondary)' }}>{(p * 100).toFixed(1)}%</p>
+                  </div>
+                )
+              })}
             </div>
-          )}
+          </div>
 
-          {Object.keys(probabilities).length > 0 && (
-            <div className="soft-panel" style={{ padding: '18px 20px' }}>
-              <p style={labelStyle}>Measurement</p>
-              <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                Probability Distribution
-              </h3>
-              <ProbabilityChart probabilities={probabilities} counts={counts} shots={hasMeasurement ? SHOTS : 0} />
+          <div className="soft-panel p-4">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <p className="section-eyebrow" style={{ margin: 0 }}>
+                {hasMeasure ? `Measured · ${SHOTS} shots` : 'Probabilities'}
+              </p>
+              {hasMeasure && (
+                <button type="button" className="cs-btn" onClick={() => setShotTick(t => t + 1)} title="Draw a fresh sample">
+                  <Dices size={13} /> Re-sample
+                </button>
+              )}
             </div>
-          )}
+            <ProbabilityChart
+              probabilities={sim.probs}
+              counts={sample?.counts || {}}
+              shots={hasMeasure ? SHOTS : 0}
+            />
+            {!hasMeasure && (
+              <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+                Exact probabilities. Add an M gate to sample them.
+              </p>
+            )}
+          </div>
         </div>
-      )}
-
-      {/* ── Floating drag ghost (follows the pointer; mouse + touch) ── */}
-      {drag && GATE_DEFS[drag.gateId] && createPortal(
-        <div
-          style={{
-            position: 'fixed', left: drag.x, top: drag.y, transform: 'translate(-50%, -50%)',
-            zIndex: 999, pointerEvents: 'none',
-            width: 48, height: 48, borderRadius: 11,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'monospace', fontWeight: 900,
-            fontSize: GATE_DEFS[drag.gateId].label.length > 2 ? 13 : 18,
-            background: GATE_DEFS[drag.gateId].color.bg,
-            border: `2px solid ${GATE_DEFS[drag.gateId].color.border}`,
-            color: GATE_DEFS[drag.gateId].color.text,
-            opacity: 0.92, boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
-          }}
-        >
-          {GATE_DEFS[drag.gateId].label}
-        </div>,
-        document.body,
       )}
     </div>
   )
-}
-
-// ─── Shared micro-styles ─────────────────────────────────────
-const labelStyle = {
-  margin: '0 0 10px', fontSize: 10.5, fontWeight: 700,
-  textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--text-muted)',
-}
-
-const btnPrimary = {
-  display: 'flex', alignItems: 'center', gap: 6,
-  padding: '9px 18px', borderRadius: 11,
-  background: 'var(--accent)', border: '1px solid var(--accent)',
-  color: 'var(--text-inverse)', fontSize: 13, fontWeight: 700,
-  transition: 'all 0.16s', cursor: 'pointer',
-}
-
-const btnSecondary = {
-  display: 'flex', alignItems: 'center', gap: 5,
-  padding: '7px 14px', borderRadius: 10,
-  background: 'var(--surface-soft)', border: '1px solid var(--border)',
-  color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer',
-  transition: 'all 0.15s',
 }
