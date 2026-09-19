@@ -102,6 +102,9 @@ function CreateContestForm({ onCancel }) {
     question_count: '',
     shuffle: true,
     pass_mark: 70,
+    visibility: 'invite',
+    starts_at: '',
+    window_minutes: 180,
   })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
@@ -130,6 +133,9 @@ function CreateContestForm({ onCancel }) {
         question_count: form.question_count === '' ? null : Number(form.question_count),
         shuffle: form.shuffle,
         pass_mark: Number(form.pass_mark) / 100,
+        visibility: form.visibility,
+        starts_at: form.starts_at ? new Date(form.starts_at).toISOString() : null,
+        window_minutes: form.starts_at ? Number(form.window_minutes) : null,
       })
       navigate(`/admin/contests/${contest.id}`)
     } catch (err) {
@@ -207,6 +213,23 @@ function CreateContestForm({ onCancel }) {
           <span>Shuffle question order for each participant</span>
         </label>
 
+        <label className="admin-check">
+          <input type="checkbox" checked={form.visibility === 'public'} onChange={e => set('visibility', e.target.checked ? 'public' : 'invite')} />
+          <span>Public: anyone signed in can enter, no invites, results unseal when the window closes</span>
+        </label>
+
+        <label className="admin-field">
+          <span>Opens at (leave empty to start by hand)</span>
+          <input className="admin-input" type="datetime-local" value={form.starts_at}
+            onChange={e => set('starts_at', e.target.value)} />
+        </label>
+
+        <label className="admin-field">
+          <span>Window length (minutes)</span>
+          <input className="admin-input" type="number" min={1} max={10080} disabled={!form.starts_at}
+            value={form.window_minutes} onChange={e => set('window_minutes', e.target.value)} />
+        </label>
+
         {error && <div className="admin-state admin-state--error admin-field--wide" role="alert">{error}</div>}
 
         <div className="admin-form-actions">
@@ -214,7 +237,7 @@ function CreateContestForm({ onCancel }) {
             Cancel
           </button>
           <button type="submit" className="admin-button" disabled={saving || !form.test_id}>
-            {saving ? 'Creating…' : 'Create draft'}
+            {saving ? 'Creating…' : form.starts_at ? 'Schedule contest' : 'Create draft'}
           </button>
         </div>
       </form>
