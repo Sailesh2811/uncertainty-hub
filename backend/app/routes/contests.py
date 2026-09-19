@@ -54,6 +54,7 @@ from app.services.assessment_content import (
 )
 from app.services.circuit_grader import score_circuit_answer
 from app.services.approach import genuine_probability, verdict
+from app.services.credits import award_contest_credits
 from app.services.db_errors import require_rows, run_query
 from app.services.worker_pool import get_pool
 
@@ -605,6 +606,9 @@ async def get_leaderboard(request: Request, slug: str):
     ))
 
     ranked = rules.rank_sessions(result.data or [])
+    # Results are out, so the placings are final: pay them. Idempotent by the
+    # ledger's unique key, so every read after the first offers nothing new.
+    await run_in_threadpool(award_contest_credits, contest, ranked)
     return {
         "contest": {"slug": contest["slug"], "title": contest["title"]},
         "entries": [

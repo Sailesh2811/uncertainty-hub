@@ -876,6 +876,63 @@ begin
 end $$;
 commit;
 
+-- ── credits (0012) ─────────────────────────────────────────────────────────
+-- The ledger is server-written only; spending is atomic and refuses what it
+-- must; the balance is a sum.
+insert into public.credit_ledger (user_id, amount, reason, ref_id)
+values ('11111111-1111-1111-1111-111111111111', 120, 'contest_payout', 'weekly-1');
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare n int; left_over int;
+begin
+  begin
+    insert into public.credit_ledger (user_id, amount, reason, ref_id)
+    values ('11111111-1111-1111-1111-111111111111', 999, 'contest_payout', 'self-award');
+    assert false, 'a user must not be able to write their own credits';
+  exception when insufficient_privilege then null;
+  end;
+
+  select balance into left_over from public.credit_balance;
+  assert left_over = 120, format('balance should be 120, saw %s', left_over);
+
+  begin
+    perform public.unlock_perk('daily-ten');   -- costs 150, has 120
+    assert false, 'an unaffordable perk must be refused';
+  exception when raise_exception then null;
+  end;
+
+  left_over := public.unlock_perk('badge-contender');   -- costs 100
+  assert left_over = 20, format('unlock should return the new balance 20, saw %s', left_over);
+  select count(*) into n from public.user_achievements where achievement_key = 'credits-contender';
+  assert n = 1, 'the badge perk should award the badge in the same transaction';
+
+  begin
+    perform public.unlock_perk('badge-contender');
+    assert false, 'a perk must not be bought twice';
+  exception when unique_violation then null;
+  end;
+
+  select count(*) into n from public.credit_ledger;
+  assert n = 2, format('alice should see her two ledger rows, saw %s', n);
+  raise notice 'ok  credits: ledger is server-written, unlock is atomic and refuses the poor and the repeat';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.credit_ledger;
+  assert n = 0, 'bob must not see alice''s ledger';
+  raise notice 'ok  credits: the ledger is private';
+end $$;
+commit;
+
 -- ── the cascade ────────────────────────────────────────────────────────────
 do $$
 declare

@@ -78,12 +78,20 @@ def today(request: Request):
     items.sort(key=lambda r: r["due_at"])
 
     due = [r for r in items if datetime.fromisoformat(r["due_at"]) <= now]
+    # The 'daily-ten' perk (0012) doubles the day's queue. Read off the ledger
+    # rather than a flag, because the ledger is the only record of the unlock.
+    unlocked = run_query(
+        db.table("credit_ledger").select("ref_id").eq("user_id", user.id)
+        .eq("reason", "unlock").eq("ref_id", "daily-ten").limit(1),
+        "check your perks",
+    ).data
+    limit = DAILY_COUNT * 2 if unlocked else DAILY_COUNT
     questions = []
     for r in due:
         qs = review_questions(r["lesson_id"])
         if r["q_index"] < len(qs):
             questions.append(public_question(r["lesson_id"], r["q_index"], qs[r["q_index"]]))
-        if len(questions) == DAILY_COUNT:
+        if len(questions) == limit:
             break
 
     upcoming = [r["due_at"] for r in items if datetime.fromisoformat(r["due_at"]) > now]
@@ -92,6 +100,7 @@ def today(request: Request):
         "due": len(due),
         "total": len(items),
         "next_due_at": upcoming[0] if upcoming else None,
+        "limit": limit,
     }
 
 

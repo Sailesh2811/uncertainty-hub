@@ -48,6 +48,7 @@ from app.db import user_db
 from app.routes.admin import require_admin
 from app.routes.contests import close_out, grade_session
 from app.services import contests as rules
+from app.services.credits import award_contest_credits
 from app.services.assessment_content import load_test, test_summaries
 from app.services.db_errors import require_rows, run_query
 
@@ -623,4 +624,12 @@ async def release_results(request: Request, contest_id: str):
         )
     )
     contest = require_rows(result, "release these results")[0]
-    return {"contest": {**contest, "phase": rules.contest_phase(contest)}, "graded_abandoned": finalised}
+
+    board = await run_in_threadpool(lambda: run_query(
+        user_db(user).table("contest_leaderboard")
+        .select("user_id, score, total, points, started_at, submitted_at")
+        .eq("contest_id", contest_id),
+        "load the leaderboard",
+    ))
+    paid = await run_in_threadpool(award_contest_credits, contest, rules.rank_sessions(board.data or []))
+    return {"contest": {**contest, "phase": rules.contest_phase(contest)}, "graded_abandoned": finalised, "credits_paid": paid}

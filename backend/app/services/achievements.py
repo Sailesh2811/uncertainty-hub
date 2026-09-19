@@ -26,6 +26,11 @@ leaving the rows alone.
 #
 # Ordered roughly by when a learner meets them, which is the order they are
 # awarded in and therefore the order they appear in a first sync.
+# Badges the database awards outside these rules: bought with contest credits
+# inside unlock_perk() (0012). Listed so the frontend catalogue test can hold
+# copy for them too. Never renamed, for the same reason as a rule key.
+UNLOCKED_KEYS = ("credits-contender",)
+
 RULES = {
     # ── getting started ────────────────────────────────────────────────────
     "first-lesson":       lambda s: s["lessons_completed"] >= 1,
