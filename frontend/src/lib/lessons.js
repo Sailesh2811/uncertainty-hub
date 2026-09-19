@@ -33,6 +33,7 @@ export const HARDWARE_LESSONS = [
   { id: 'superconducting_chip', label: 'Superconducting Chip' },
   { id: 'trapped_ions_and_atoms', label: 'Ions and Atoms' },
   { id: 'diamond_and_spin_qubits', label: 'Diamond and Spins' },
+  { id: 'cryogenics_and_control', label: 'The Room Around the Qubit' },
 ]
 
 export const ADVANCED_LESSONS = [

@@ -31,9 +31,9 @@ export const LEVELS = {
     part: 3,
     title: 'Hardware and devices',
     intro:
-      'Meet the machine. See what physical object holds a qubit, design a transmon from its two energies, and learn why five different technologies are all being built at once.',
+      'Meet the machine. See what physical object holds a qubit, design a transmon from its two energies, and follow seven technologies from the chip to the refrigerator around it.',
     needs: 'Level 1. Level 2 helps but is not required.',
-    after: 'You can read a hardware announcement and say which trade the team made, and design a transmon by hand.',
+    after: 'You can read a hardware announcement and say which trade the team made, design a transmon by hand, and name every part of the machine around it.',
   },
   advance: {
     part: 4,
@@ -59,6 +59,7 @@ export const LESSON_BLURBS = {
   superconducting_chip: 'The junction, the readout resonator, the heavy hex lattice, and where a transmon lifetime goes.',
   trapped_ions_and_atoms: 'The Paul trap, photon counting readout, gates through shared motion, and the Rydberg blockade.',
   diamond_and_spin_qubits: 'The NV centre in diamond: made, read with light, sensing a proton, networking. Then silicon spins.',
+  cryogenics_and_control: 'Why 15 mK, the fridge as five heat budgets, a pulse as an angle, and the amplifier chain.',
   // Level 1
   qubits_states: 'What a qubit is, how its state is written, and the Bloch sphere that pictures it.',
   single_gates: 'The gates that rotate one qubit, and what each one does to its state.',

@@ -163,6 +163,11 @@ export const LESSON_SEO = {
     title: 'Quantum Networking and the Quantum Internet',
     description: 'Explore quantum networks: entanglement distribution, purification, quantum repeaters, BB84 key distribution, and what a quantum internet needs.',
   },
+  cryogenics_and_control: {
+    name: 'The Room Around the Qubit',
+    title: 'Cryogenics and Control for Superconducting Qubits',
+    description: 'Why 15 millikelvin, the dilution refrigerator as five heat budgets and the wiring wall, attenuation down the line, a microwave pulse as a Rabi rotation with leakage and DRAG, and the readout amplifier chain.',
+  },
   diamond_and_spin_qubits: {
     name: 'Diamond and Spins',
     title: 'NV Centres in Diamond and Silicon Spin Qubits',

@@ -56,6 +56,7 @@ const CHAPTERS = {
   superconducting_chip: lazy(() => import('./SuperconductingChip.jsx')),
   trapped_ions_and_atoms: lazy(() => import('./TrappedIonsAndAtoms.jsx')),
   diamond_and_spin_qubits: lazy(() => import('./DiamondAndSpinQubits.jsx')),
+  cryogenics_and_control: lazy(() => import('./CryogenicsAndControl.jsx')),
 }
 
 /** The ids that have a chapter. Exported for the content test. */

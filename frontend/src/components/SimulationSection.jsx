@@ -39,6 +39,7 @@ const TransmonDesignLab = lazy(() => import('./simulators/TransmonDesignLab'))
 const ChipWeatherMap = lazy(() => import('./simulators/ChipWeatherMap'))
 const IonTrapLab = lazy(() => import('./simulators/IonTrapLab'))
 const NvSensorLab = lazy(() => import('./simulators/NvSensorLab'))
+const CryoSystemLab = lazy(() => import('./simulators/CryoSystemLab'))
 
 const RESEARCH_SIMULATORS = {
   quantum_machine_learning: QMLSimulator,
@@ -139,6 +140,10 @@ const TOPIC_LABS = {
   },
   diamond_and_spin_qubits: {
     Component: NvSensorLab,
+    includeStandard: false,
+  },
+  cryogenics_and_control: {
+    Component: CryoSystemLab,
     includeStandard: false,
   },
 }

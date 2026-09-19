@@ -244,8 +244,8 @@ export default function QubitModalities({ page = 0 }) {
           ]}
           deferred={[
             'How a chip is laid out: couplers, resonators, and why the lattice is heavy hex. Chapter 2.',
-            'How a microwave pulse becomes a gate, and how a resonator reads the qubit out. Chapter 3.',
-            'Why 15 millikelvin, and what a dilution refrigerator does. Chapter 4.',
+            'Ions and atoms as machines, then diamond and the solid state spins. Chapters 3 and 4.',
+            'Why 15 millikelvin, how a pulse becomes a gate, and how a few photons are read back. Chapter 5.',
           ]} />
       </Part>
       )}

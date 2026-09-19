@@ -1,0 +1,118 @@
+{
+ "id": "cryogenics_and_control",
+ "title": "The Room Around the Qubit",
+ "level": "hardware",
+ "chapter": "Rendered by src/components/chapters/CryogenicsAndControl.jsx rather than from this file. The simulation, guided experiments and quiz below are the source of truth and are rendered under it. See chapterRegistry.js.",
+ "simulation": {
+  "type": "cryo_system_lab",
+  "description": "Design the refrigerator, wiring, pulses and readout chain around a chip and read four verdicts.",
+  "try_this": [
+   "Add qubits until a plate goes red, then find which plate and why.",
+   "Take all the attenuation off a drive line and read the qubit's effective temperature.",
+   "Remove the parametric amplifier and find how long the readout must run to get back under 2 percent."
+  ]
+ },
+ "guided_experiments": [
+  {
+   "id": "cr_exp_1",
+   "title": "Find The Wiring Wall",
+   "goal": "See which plate caps a machine, and at how many qubits.",
+   "steps": [
+    "Start at 127 qubits, one line each. Read the heat on each plate: every one has room.",
+    "Slide the qubit count up. The 4 K plate fills first: a milliwatt per line plus ten milliwatts per readout amplifier.",
+    "Find the count where it turns red. That is the wiring wall for this refrigerator, and it is why the field is building multiplexed lines, cryogenic control chips and larger fridges.",
+    "Set three lines per qubit, a tunable qubit with tunable couplers, and watch the wall arrive three times sooner."
+   ]
+  },
+  {
+   "id": "cr_exp_2",
+   "title": "Room Temperature Leaks Down The Wire",
+   "goal": "See what attenuation is for.",
+   "steps": [
+    "Set attenuation to 0 dB. The line carries room temperature's photons straight to the chip: the qubit is effectively at a few kelvin and starts excited more often than not.",
+    "Add 20 dB, then 40, then 60. The thermal photons fall a hundredfold per step and the effective temperature drops toward the plate's.",
+    "At 60 dB the qubit is a few thousandths of a photon, about 40 mK, and starts in its ground state. That is where every real fridge sits.",
+    "Note that a real attenuator is a heat source too; this lab charges the wires, not the attenuators. Nothing here is free."
+   ]
+  },
+  {
+   "id": "cr_exp_3",
+   "title": "Fast Gates And Clean Readouts",
+   "goal": "Trade speed against leakage, and time against readout error.",
+   "steps": [
+    "Raise the drive strength until the π pulse is 10 ns. Leakage into the third level climbs past a percent; the gate is fast and wrong.",
+    "Turn on DRAG. The same pulse leaks a hundred times less. Pulse shaping is what makes 20 ns gates possible.",
+    "Now remove the parametric amplifier. Readout error in one microsecond jumps to over ten percent.",
+    "Lengthen the integration until the error is under two percent again, and read how long that took. The parametric amplifier is worth that much time on every single shot."
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why must a superconducting qubit sit at about 15 mK rather than at 4 K, the temperature of liquid helium?",
+   "options": [
+    "At 4 K the environment holds about sixteen thermal photons at the qubit's 5 GHz frequency and the qubit is excited nearly half the time; at 15 mK it is one photon in ten million",
+    "Aluminium is not superconducting at 4 K",
+    "The wiring melts at 4 K",
+    "4 K is colder than 15 mK"
+   ],
+   "answer": "At 4 K the environment holds about sixteen thermal photons at the qubit's 5 GHz frequency and the qubit is excited nearly half the time; at 15 mK it is one photon in ten million",
+   "explanation": "A 5 GHz photon carries the energy of 0.24 K. Bose Einstein occupation at 4 K is about 16 photons; at 15 mK it is e^−16. Aluminium superconducts below 1.2 K, so superconductivity alone would allow 1 K; it is the thermal photons that demand the last factor of a hundred."
+  },
+  {
+   "question": "Each coaxial line into the fridge dumps about a milliwatt on the 4 K plate and each cryogenic amplifier about ten. The plate can remove 1.5 W. Roughly how many fixed frequency qubits with one line each and one readout amplifier per eight qubits can it hold?",
+   "options": [
+    "Several hundred to about a thousand: this is the wiring wall",
+    "About ten",
+    "About a million",
+    "There is no limit"
+   ],
+   "answer": "Several hundred to about a thousand: this is the wiring wall",
+   "explanation": "A thousand qubits is about 1250 lines including readout, so 1.25 W, plus 125 amplifiers at 10 mW, another 1.25 W: already over. Real machines with over a thousand qubits either use larger fridges, multiplex several qubits onto one line, or both. This budget is why IBM stopped at 1121 qubits in one fridge and moved to linking smaller ones."
+  },
+  {
+   "question": "Why are 60 dB of attenuators fitted along every drive line, when the pulses then have to be a million times stronger at room temperature?",
+   "options": [
+    "The line carries room temperature's thermal photons to the chip; each 20 dB stage divides them by a hundred and re-emits at its own colder temperature, so the qubit sees an effective temperature near 40 mK instead of hundreds of kelvin",
+    "To protect the room temperature electronics",
+    "Attenuators cool the fridge",
+    "To slow the pulses down"
+   ],
+   "answer": "The line carries room temperature's thermal photons to the chip; each 20 dB stage divides them by a hundred and re-emits at its own colder temperature, so the qubit sees an effective temperature near 40 mK instead of hundreds of kelvin",
+   "explanation": "A coax cable is a pipe for blackbody radiation as much as for pulses. Without attenuation the qubit would sit in a 300 K photon bath. Attenuators absorb that radiation and, being cold, radiate far less. The price is heat dissipated on the plates and a million times more drive power from the rack."
+  },
+  {
+   "question": "A resonant microwave pulse gives a Rabi frequency of 25 MHz. How long is an X gate, and what limits making it shorter?",
+   "options": [
+    "20 ns, since a π rotation needs 2πΩt = π; shorter pulses have bandwidths that reach the 1→2 transition, 250 MHz away, and leak population into the third level",
+    "1 second",
+    "It cannot be shorter than 1 µs",
+    "There is no limit"
+   ],
+   "answer": "20 ns, since a π rotation needs 2πΩt = π; shorter pulses have bandwidths that reach the 1→2 transition, 250 MHz away, and leak population into the third level",
+   "explanation": "t = 1/(2Ω) = 20 ns. A shorter pulse is spectrally wider; once its width approaches the anharmonicity it drives 1→2 as well as 0→1 and the qubit leaks out of its two levels. DRAG pulse shaping cancels most of that leakage and is why 20 ns single qubit gates are routine."
+  },
+  {
+   "question": "Why does the first amplifier in the readout chain matter more than all the others?",
+   "options": [
+    "Its added noise is amplified along with the signal by every later stage, while later stages' noise is divided by the gain before it; a half photon parametric amplifier at the mixing chamber versus a six photon HEMT at 4 K is the difference between a usable one microsecond readout and not",
+    "It is the most expensive",
+    "It is the only one that is cold",
+    "Later amplifiers do not add noise"
+   ],
+   "answer": "Its added noise is amplified along with the signal by every later stage, while later stages' noise is divided by the gain before it; a half photon parametric amplifier at the mixing chamber versus a six photon HEMT at 4 K is the difference between a usable one microsecond readout and not",
+   "explanation": "Noise referred to the input is the first stage's added noise plus each later stage's divided by the cumulative gain in front of it. With 20 dB of parametric gain first, the HEMT's six photons become 0.06. The signal to noise, and so the readout error in a given time, follows the first stage almost entirely."
+  },
+  {
+   "question": "What does a 1000 qubit superconducting machine in 2026 look like physically?",
+   "options": [
+    "Several dilution refrigerators, each holding a chip of a few hundred qubits at 15 mK, linked by cryogenic or microwave connections, with racks of room temperature electronics generating a pulse per line",
+    "One chip on a desk",
+    "A single fridge holding all the qubits with one wire each",
+    "A laptop running Qiskit"
+   ],
+   "answer": "Several dilution refrigerators, each holding a chip of a few hundred qubits at 15 mK, linked by cryogenic or microwave connections, with racks of room temperature electronics generating a pulse per line",
+   "explanation": "The heat budget caps a fridge near a thousand lines. Beyond that the field is modular: IBM's System Two links several Heron processors, and the coupling between fridges is itself an open engineering problem. The rack, not the chip, is most of the machine by volume and by cost."
+  }
+ ]
+}

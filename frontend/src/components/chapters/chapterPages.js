@@ -1315,6 +1315,24 @@ const DIAMOND_PAGES = [
     parts: [{ id: 'part-silicon', label: 'Silicon' }] },
 ]
 
+const CRYO_PAGES = [
+  { slug: 'why-cold', label: 'Why cold', title: 'Why 15 millikelvin and not 4',
+    lede: 'Superconductivity would be happy at one kelvin. The qubit is not, and the reason is one number.',
+    parts: [{ id: 'part-cold', label: 'Why cold' }] },
+  { slug: 'the-fridge', label: 'The fridge', title: 'The dilution refrigerator, and the heat every wire brings',
+    lede: 'Five plates with five budgets, and the wall the wiring hits.',
+    parts: [{ id: 'part-fridge', label: 'The fridge' }] },
+  { slug: 'pulse-to-gate', label: 'Pulse to gate', title: 'How a gate reaches the chip, and what it is when it gets there',
+    lede: 'A matrix is a pulse: amplitude times duration, through sixty decibels of attenuation.',
+    parts: [{ id: 'part-pulse', label: 'The pulse' }] },
+  { slug: 'readout-chain', label: 'Readout chain', title: 'Bringing a few photons back up through fifty kelvin of noise',
+    lede: 'The first amplifier decides the readout.',
+    parts: [{ id: 'part-readout-chain', label: 'Amplifiers' }] },
+  { slug: 'the-machine', label: 'The machine', title: 'What a quantum computer is, and where it stops',
+    lede: 'Read the photograph, then design the machine in the lab and take the check.',
+    parts: [{ id: 'part-machine', label: 'The machine' }] },
+]
+
 const CHAPTER_PAGES = {
   qubits_states: QUBITS_STATES_PAGES,
   single_gates: SINGLE_GATES_PAGES,
@@ -1345,6 +1363,7 @@ const CHAPTER_PAGES = {
   superconducting_chip: SUPERCONDUCTING_CHIP_PAGES,
   trapped_ions_and_atoms: TRAPPED_IONS_PAGES,
   diamond_and_spin_qubits: DIAMOND_PAGES,
+  cryogenics_and_control: CRYO_PAGES,
 }
 
 /** The pages of a lesson's chapter, or null if it is not paginated. */

@@ -40,6 +40,7 @@ TRACK_ORDER = {
         "superconducting_chip",
         "trapped_ions_and_atoms",
         "diamond_and_spin_qubits",
+        "cryogenics_and_control",
     ],
     "advance": [
         "shors_algorithm",
