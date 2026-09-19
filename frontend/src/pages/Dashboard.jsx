@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, Flame, FolderGit2, Loader2, Lock, Notebook,
+  ArrowRight, Coins, Flame, FolderGit2, Loader2, Lock, Notebook,
   Settings as SettingsIcon, Sparkles,
 } from 'lucide-react'
 
@@ -19,6 +19,7 @@ import ActivityCalendar from '../components/ActivityCalendar'
 import ProfileAbout from '../components/ProfileAbout'
 import ProgressRing from '../components/ProgressRing'
 import DailyFive from '../components/DailyFive'
+import { getCredits } from '../lib/credits.js'
 import './Dashboard.css'
 
 /**
@@ -60,6 +61,7 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null)
   const [badges, setBadges] = useState([])
   const [projects, setProjects] = useState([])
+  const [credits, setCredits] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export default function Dashboard() {
       // wall one badge out of date on the visit that earned it. Only the badge
       // read depends on it, so the sync runs alongside everything else rather
       // than holding six unrelated requests back by a round trip.
-      const [prof, comp, qs, days, st, earned, projs] = await Promise.all([
+      const [prof, comp, qs, days, st, earned, projs, cr] = await Promise.all([
         getProfile().catch(() => null),
         getCompletionsDB(),
         getQuizScoresDB(),
@@ -79,6 +81,7 @@ export default function Dashboard() {
         getStats(),
         syncAchievements().then(() => getAchievements()),
         getProjectProgress(),
+        getCredits().catch(() => null),
       ])
       if (!alive) return
       setProfile(prof)
@@ -88,6 +91,7 @@ export default function Dashboard() {
       setStats(st)
       setBadges(earned || [])
       setProjects(projs || [])
+      setCredits(cr)
       setLoading(false)
     })()
     return () => { alive = false }
@@ -208,6 +212,7 @@ export default function Dashboard() {
           <a href="#badges">Badges</a>
           {quizzesTaken > 0 && <a href="#checks">Knowledge checks</a>}
           <Link to="/certificate">Certificate</Link>
+          <Link to="/credits">Credits</Link>
           <Link to="/settings" className="record-account">
             <SettingsIcon size={12} /> Account
           </Link>
@@ -227,6 +232,8 @@ export default function Dashboard() {
           sub={notes === 0 ? 'Notebook is empty' : 'In your notebook'} />
         <Figure icon={Sparkles} value={`${badgesEarned}/${wall.length}`} label="Badges"
           sub={badgesEarned === wall.length ? 'All earned' : 'Earned'} />
+        <Figure icon={Coins} value={credits ? credits.balance : '—'} label="Credits"
+          sub={credits ? (credits.perks?.some(p => p.owned) ? 'Perks unlocked' : 'Spend on the credits page') : 'Win them in contests'} />
         <Figure icon={ArrowRight} value={`${overallPct}%`} label="Course complete"
           sub={`${doneCount} of ${totalLessons} lessons`} />
       </section>

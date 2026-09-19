@@ -333,6 +333,7 @@ export const STATIC_SEO = {
   '/dashboard': { title: 'Your Dashboard', description: DEFAULT_DESCRIPTION, index: false },
   '/settings': { title: 'Settings', description: DEFAULT_DESCRIPTION, index: false },
   '/certificate': { title: 'Course Certificate', description: DEFAULT_DESCRIPTION, index: false },
+  '/credits': { title: 'Credits', description: DEFAULT_DESCRIPTION, index: false },
 }
 
 const NOT_FOUND = { title: 'Page Not Found', description: DEFAULT_DESCRIPTION, index: false }
