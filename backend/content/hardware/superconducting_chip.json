@@ -1,0 +1,115 @@
+{
+ "id": "superconducting_chip",
+ "title": "How a Superconducting Chip Is Made",
+ "level": "hardware",
+ "chapter": "Rendered by src/components/chapters/SuperconductingChip.jsx rather than from this file. The simulation, guided experiments and quiz below are the source of truth and are rendered under it. See chapterRegistry.js.",
+ "simulation": {
+  "type": "chip_weather_map",
+  "description": "Read a real IBM chip's calibration as a map: colour every qubit by T1, T2 or readout error and find the best chain.",
+  "try_this": [
+   "Switch to readout error and find the three worst qubits. They are rarely next to each other.",
+   "Compare T1 and T2 for one qubit. T2 is never more than twice T1, and usually much less.",
+   "Change device and see whether the best chain moves."
+  ]
+ },
+ "guided_experiments": [
+  {
+   "id": "sc_exp_1",
+   "title": "Every Qubit Is Different",
+   "goal": "See that a chip is a population, not a specification.",
+   "steps": [
+    "Colour the map by T1. Read the range in the caption: the best qubit can outlive the worst by five times or more.",
+    "Click the brightest qubit and the darkest. Same design, same wafer, different numbers.",
+    "Conclude that a chip's headline T1 is a median, and a compiler has to know which qubit is which."
+   ]
+  },
+  {
+   "id": "sc_exp_2",
+   "title": "Find The Chain",
+   "goal": "See what a compiler does before your circuit runs.",
+   "steps": [
+    "Note the highlighted three qubit chain: the lowest two qubit gate errors that connect.",
+    "Switch device. The chain moves, because a different chip has different good couplers.",
+    "Recall chapter 3 of Level 2: a three qubit circuit you write runs on these three, not on q0, q1, q2."
+   ]
+  },
+  {
+   "id": "sc_exp_3",
+   "title": "Worst Three",
+   "goal": "Learn what operators watch for each morning.",
+   "steps": [
+    "Colour by readout error and read the worst three qubits.",
+    "Switch to 1q gate error. The worst three are usually a different set: readout and gates fail for different reasons.",
+    "Conclude that a qubit can be excellent at holding a state and poor at reporting it, and the map is how you tell."
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "In double angle shadow evaporation, where does the Josephson junction form?",
+   "options": [
+    "Only where the two aluminium films overlap under the resist bridge, with the oxide grown between the two evaporations in between",
+    "Everywhere the first film touches the substrate",
+    "In the resist bridge itself",
+    "At the edge of the wafer"
+   ],
+   "answer": "Only where the two aluminium films overlap under the resist bridge, with the oxide grown between the two evaporations in between",
+   "explanation": "The bridge shadows each evaporation differently, so the two films land offset. They overlap only under the bridge, and the oxide grown between the two steps separates them there. That metal, oxide, metal sandwich is the junction; its area sets Ic and so EJ."
+  },
+  {
+   "question": "A junction measures 10 kΩ at room temperature. Roughly what critical current does it have, and why can you know that before cooling it?",
+   "options": [
+    "About 28 nA, because Ic × Rn is fixed at about 0.28 mV by aluminium's superconducting gap",
+    "About 10 nA, because Ic equals 1/Rn",
+    "It cannot be known until the chip is cold",
+    "About 1 µA, because resistance and current are unrelated"
+   ],
+   "answer": "About 28 nA, because Ic × Rn is fixed at about 0.28 mV by aluminium's superconducting gap",
+   "explanation": "Ambegaokar and Baratoff showed that Ic·Rn = πΔ/2e, a constant for a given superconductor. For aluminium that is about 0.28 mV, so 0.28 mV / 10 kΩ = 28 nA. A room temperature probe therefore tells the fab what EJ each qubit will have."
+  },
+  {
+   "question": "Why does a readout resonator sit 1 to 2 GHz away from the qubit rather than at the same frequency?",
+   "options": [
+    "So the qubit and resonator exchange no energy; the resonator's frequency merely shifts by χ with the qubit state, which a weak probe can read without destroying the qubit",
+    "Because resonators cannot be built at qubit frequencies",
+    "To make the qubit faster",
+    "Detuning has no effect"
+   ],
+   "answer": "So the qubit and resonator exchange no energy; the resonator's frequency merely shifts by χ with the qubit state, which a weak probe can read without destroying the qubit",
+   "explanation": "On resonance the two would swap energy and the qubit's state would leak into the resonator. Detuned, the coupling only shifts the resonator's frequency, by χ ≈ g²/Δ times a transmon factor. Reading that shift is a measurement of the qubit that leaves the qubit's energy alone."
+  },
+  {
+   "question": "Why did IBM move from a square lattice to heavy hex, giving up some connectivity?",
+   "options": [
+    "Fewer neighbours per qubit means fewer frequency collisions between fixed frequency transmons, so more of the fabricated chip actually works",
+    "Heavy hex is cheaper to fabricate",
+    "Square lattices cannot be cooled",
+    "Heavy hex has more neighbours"
+   ],
+   "answer": "Fewer neighbours per qubit means fewer frequency collisions between fixed frequency transmons, so more of the fabricated chip actually works",
+   "explanation": "Each coupled pair is a chance for two frequencies to land too close, or for one qubit's 0→1 to sit on another's 1→2. A square lattice has four neighbours per qubit, heavy hex has two or three. Fewer edges, fewer collisions, higher yield. Connectivity was traded for chips that work."
+  },
+  {
+   "question": "A transmon has a dielectric limited T1 of 300 µs, a Purcell limited T1 of 300 µs and a quasiparticle limit of 600 µs. What is its T1?",
+   "options": [
+    "About 120 µs, because decay rates add",
+    "300 µs, the smallest of the three",
+    "600 µs, the largest",
+    "1200 µs, the sum"
+   ],
+   "answer": "About 120 µs, because decay rates add",
+   "explanation": "Independent loss channels add as rates: 1/T1 = 1/300 + 1/300 + 1/600 = 5/600, so T1 = 120 µs. The tempting mistake is to take the shortest bar; the real lifetime is always below it."
+  },
+  {
+   "question": "Why is T2 never more than 2 × T1 for a transmon?",
+   "options": [
+    "Energy loss also scrambles phase, so the T1 process alone puts a ceiling of 2T1 on T2; extra dephasing only lowers it",
+    "T2 is defined as twice T1",
+    "Because T2 measures the same thing as T1",
+    "There is no such limit"
+   ],
+   "answer": "Energy loss also scrambles phase, so the T1 process alone puts a ceiling of 2T1 on T2; extra dephasing only lowers it",
+   "explanation": "Losing energy from |1⟩ destroys the superposition's phase as well, and a decay rate of 1/T1 contributes 1/(2T1) to dephasing. So T2 ≤ 2T1 even for a qubit with no other noise. Fixed frequency transmons typically reach T2 of about T1, well under the ceiling, because photon shot noise and charge noise add their own dephasing."
+  }
+ ]
+}

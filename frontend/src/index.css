@@ -245,6 +245,8 @@
   --track-beginner-rgb: 110, 138, 166;
   --track-intermediate: #4E6478;
   --track-intermediate-rgb: 78, 100, 120;
+  --track-hardware: #445A6E;
+  --track-hardware-rgb: 68, 90, 110;
   --track-advanced: #3A4A5E;
   --track-advanced-rgb: 58, 74, 94;
   --track-research: #2B3949;
@@ -533,6 +535,8 @@
   --track-beginner-rgb: 180, 198, 212;
   --track-intermediate: #8FA6B8;
   --track-intermediate-rgb: 143, 166, 184;
+  --track-hardware: #7E97AB;
+  --track-hardware-rgb: 126, 151, 171;
   --track-advanced: #6E8698;
   --track-advanced-rgb: 110, 134, 152;
   --track-research: #CFDAE3;

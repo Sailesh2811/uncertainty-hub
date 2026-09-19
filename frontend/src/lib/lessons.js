@@ -1,4 +1,4 @@
-import { KetIcon, CnotIcon, PlaquetteIcon, FrontierIcon } from '../components/LevelIcons.jsx'
+import { KetIcon, CnotIcon, ChipIcon, PlaquetteIcon, FrontierIcon } from '../components/LevelIcons.jsx'
 import { TRACK_COLORS } from './theme.js'
 
 // ── Single source of truth for all lesson/track data ──
@@ -24,6 +24,16 @@ export const INTERMEDIATE_LESSONS = [
   { id: 'vqe', label: 'Variational Quantum Eigen Solver' },
   { id: 'noise_model', label: 'Noise Model' },
   { id: 'quantum_error_correction', label: 'Quantum Error Correction' },
+]
+
+// The hardware track sits between algorithms and scaling: a reader who can run
+// Grover should meet the machine before asking what it costs to run Shor on it.
+export const HARDWARE_LESSONS = [
+  { id: 'qubit_modalities', label: 'Kinds of Qubits' },
+  { id: 'superconducting_chip', label: 'Superconducting Chip' },
+  { id: 'trapped_ions_and_atoms', label: 'Ions and Atoms' },
+  { id: 'diamond_and_spin_qubits', label: 'Diamond and Spins' },
+  { id: 'cryogenics_and_control', label: 'The Room Around the Qubit' },
 ]
 
 export const ADVANCED_LESSONS = [
@@ -70,6 +80,14 @@ export const TRACKS = [
     lessons: INTERMEDIATE_LESSONS,
     linkPrefix: '/lesson/',
     ...TRACK_COLORS.intermediate,
+  },
+  {
+    key: 'hardware',
+    topic: 'Hardware & Devices',
+    icon: ChipIcon,
+    lessons: HARDWARE_LESSONS,
+    linkPrefix: '/lesson/',
+    ...TRACK_COLORS.hardware,
   },
   {
     key: 'advance',

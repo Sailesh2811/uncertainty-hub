@@ -74,7 +74,7 @@ export default function Learn() {
             <h1 className="learn-title">Learn quantum computing, one level at a time</h1>
           </div>
           <p className="learn-standfirst">
-            {progress.total} lessons in four levels take you from your first qubit
+            {progress.total} lessons in five levels take you from your first qubit
             to open research questions. Go in order, one lesson at a time. Each
             one explains an idea, lets you try it in a simulator and checks that
             it made sense.
