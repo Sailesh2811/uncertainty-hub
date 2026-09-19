@@ -1,0 +1,151 @@
+.cert-page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem) 4rem;
+}
+
+.cert-note { color: var(--text-secondary); }
+
+.cert-h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.cert-lede {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.cert-reqs {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cert-req {
+  display: flex;
+  gap: 0.9rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--bg-card);
+}
+
+.cert-req.is-ok { border-color: var(--success-border); background: var(--success-soft); }
+
+.cert-req-mark { color: var(--text-muted); display: inline-flex; padding-top: 2px; }
+.cert-req.is-ok .cert-req-mark { color: var(--success); }
+
+.cert-req-body { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+
+.cert-req-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cert-req-detail { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+
+.cert-missing {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.cert-missing a, .cert-hint a { color: var(--accent-strong); }
+.cert-hint { margin: 0.35rem 0 0; font-size: 0.85rem; }
+
+.cert-actions { display: flex; justify-content: flex-end; margin: 2rem 0 0.75rem; }
+
+.cert-print {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.cert-print:hover { background: var(--accent-strong); }
+
+/* The sheet is drawn in fixed light colours on purpose: it is a document that
+   leaves the app on paper, so it must not follow the theme. */
+.cert-sheet {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #f7f3ea;
+}
+
+.cert-sheet-inner {
+  border: 2px solid #2b3a55;
+  outline: 1px solid #2b3a55;
+  outline-offset: 5px;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 5vw, 3rem);
+  text-align: center;
+  color: #1c2433;
+  font-family: var(--font-sans);
+}
+
+.cert-seal { display: block; margin: 0 auto; color: #2b3a55; }
+
+.cert-sheet-cap {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5a6478;
+}
+
+.cert-sheet-title {
+  margin: 0.4rem 0 1.5rem;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.cert-sheet-line { margin: 0.5rem auto; max-width: 56ch; line-height: 1.7; font-size: 0.98rem; }
+
+.cert-sheet-name {
+  margin: 0.25rem 0 0.75rem;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 600;
+  border-bottom: 1px solid #2b3a55;
+  display: inline-block;
+  padding: 0 1.5rem 0.25rem;
+}
+
+.cert-sheet-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #c9c2b4;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #5a6478;
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  .cert-sheet, .cert-sheet * { visibility: visible !important; }
+  .cert-sheet { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0; background: #fff; }
+}
