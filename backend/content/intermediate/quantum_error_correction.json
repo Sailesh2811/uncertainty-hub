@@ -31,6 +31,16 @@
       "id": "qec_exp_1",
       "title": "A Superposition Survives",
       "goal": "Protect something a classical code could not.",
+      "predict": {
+        "question": "A bit flip on one qubit of an encoded superposition. What is the fidelity after correction?",
+        "options": [
+          "1.0000",
+          "About 0.67",
+          "About 0.5"
+        ],
+        "answer": "1.0000",
+        "explanation": "The syndrome names the qubit, the correction undoes the flip, and no data qubit was ever measured."
+      },
       "steps": [
         "Set θ away from 0° and 180° so the encoded state is a real superposition.",
         "Inject a bit flip on any qubit and read the syndrome.",
@@ -42,6 +52,16 @@
       "id": "qec_exp_2",
       "title": "The Syndrome Names the Qubit",
       "goal": "Read the diagnosis without reading the data.",
+      "predict": {
+        "question": "You drag θ with an error left in place. What does the syndrome do?",
+        "options": [
+          "Changes with θ",
+          "Does not move",
+          "Goes to 00"
+        ],
+        "answer": "Does not move",
+        "explanation": "The syndrome depends on where the error is, not on what is being protected."
+      },
       "steps": [
         "Move the error between q0, q1 and q2 and watch the two ancillas.",
         "Each position gives a different pair: 10, 11, 01.",
@@ -53,6 +73,16 @@
       "id": "qec_exp_3",
       "title": "The Code Has a Blind Spot",
       "goal": "Find the error this code cannot see.",
+      "predict": {
+        "question": "Switch the error to a phase flip. What does the syndrome read?",
+        "options": [
+          "00",
+          "11",
+          "01"
+        ],
+        "answer": "00",
+        "explanation": "Parity checks compare populations, and a phase flip moves none. The state is damaged and nothing notices."
+      },
       "steps": [
         "Keep a superposition and switch the error to a phase flip.",
         "The syndrome reads 00, so the parity checks are satisfied.",
@@ -64,6 +94,16 @@
       "id": "qec_exp_4",
       "title": "Why Parity Checks Miss Phase",
       "goal": "Connect the blind spot to what the checks measure.",
+      "predict": {
+        "question": "Which quantity does a phase flip change in the encoded state?",
+        "options": [
+          "A sign",
+          "An amplitude size",
+          "The number of terms"
+        ],
+        "answer": "A sign",
+        "explanation": "Z checks cannot see a sign. Catching it needs X-type checks, which a Hadamard on every data qubit provides."
+      },
       "steps": [
         "Compare the encoded state before and after a phase flip.",
         "A sign changed. No amplitude moved between basis states.",

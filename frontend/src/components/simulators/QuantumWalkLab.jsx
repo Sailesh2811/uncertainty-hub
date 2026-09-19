@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import RichMathText from '../RichMathText.jsx'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 // Discrete-time quantum walk on a line with a Hadamard coin.
 // State: complex amplitudes over (position, coin ∈ {0,1}).
@@ -54,7 +55,7 @@ function classical(steps) {
   return dist
 }
 
-export default function QuantumWalkLab() {
+export default function QuantumWalkLab({ lesson }) {
   const [steps, setSteps] = useState(25)
 
   const q = simulate(steps)
@@ -69,6 +70,7 @@ export default function QuantumWalkLab() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <GuidedExperiments experiments={lesson?.guided_experiments} footnote="Move the step slider slowly and compare the two sets of bars at each stop." />
       <div className="soft-panel p-4 md:p-5">
         <RichMathText as="p" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           A Hadamard-coin walker explores positions in superposition. Interference pushes probability toward

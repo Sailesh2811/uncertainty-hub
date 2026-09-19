@@ -49,6 +49,16 @@
       "id": "tp_exp_1",
       "title": "The Bits Are Pure Noise",
       "goal": "Show that Alice's message says nothing about the state.",
+      "predict": {
+        "question": "You change the teleported state and run again. What do Alice's two bits do?",
+        "options": [
+          "Follow the state",
+          "Stay uniform and random",
+          "Always read 00"
+        ],
+        "answer": "Stay uniform and random",
+        "explanation": "The bits carry no information about the state. Otherwise measuring them would signal faster than light."
+      },
       "steps": [
         "Set θ and φ to any values you like and press Run again several times.",
         "The two bits change from run to run with no pattern.",
@@ -60,6 +70,16 @@
       "id": "tp_exp_2",
       "title": "The Correction Is the Whole Point",
       "goal": "See what Bob holds before he applies it.",
+      "predict": {
+        "question": "Before Bob's correction, when Alice got 11, what is his fidelity?",
+        "options": [
+          "1.000",
+          "Below 1, a flip is needed",
+          "Exactly 0"
+        ],
+        "answer": "Below 1, a flip is needed",
+        "explanation": "Three of the four outcomes leave Bob with a rotated copy. The correction is what makes every case 1.000."
+      },
       "steps": [
         "Run until Alice's outcome is 00 and read Bob's uncorrected state.",
         "Run again until you get 11, and read it again.",
@@ -71,6 +91,16 @@
       "id": "tp_exp_3",
       "title": "Nothing Was Cloned",
       "goal": "Check that the original is gone.",
+      "predict": {
+        "question": "After the Bell measurement, where is the original state?",
+        "options": [
+          "Still with Alice",
+          "Only in Bob's qubit",
+          "In both"
+        ],
+        "answer": "Only in Bob's qubit",
+        "explanation": "The measurement destroys Alice's copy. An unmeasured copy would contradict no-cloning."
+      },
       "steps": [
         "Note the state Alice was given at the top of the panel.",
         "Her Bell measurement destroys it, only Bob's qubit holds it afterwards.",

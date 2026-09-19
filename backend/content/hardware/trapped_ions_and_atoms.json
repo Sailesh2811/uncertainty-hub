@@ -17,6 +17,16 @@
    "id": "ion_exp_1",
    "title": "Lose The Ion",
    "goal": "Find the edge of stability.",
+   "predict": {
+     "question": "You raise the RF amplitude until q passes about 0.9. What happens?",
+     "options": [
+       "The trap gets stiffer and stays stable",
+       "The trap becomes unstable",
+       "Nothing changes"
+     ],
+     "answer": "The trap becomes unstable",
+     "explanation": "That is the Mathieu boundary. Raising the RF frequency instead brings q back down and recovers the trap."
+   },
    "steps": [
     "Start with 200 V, 25 MHz, 150 µm. Read q, comfortably below 0.9.",
     "Raise the RF amplitude step by step. q grows in proportion; the radial frequency grows with it.",
@@ -28,6 +38,16 @@
    "id": "ion_exp_2",
    "title": "The Chain Fills Up",
    "goal": "See why ion chains stop at a few dozen.",
+   "predict": {
+     "question": "Going from 8 to 32 ions, what happens to the closest mode gap and the gate time?",
+     "options": [
+       "Gap closes, gates slow down",
+       "Gap opens, gates speed up",
+       "Neither changes"
+     ],
+     "answer": "Gap closes, gates slow down",
+     "explanation": "The gap shrinks roughly as 1/N² and gates stretch past 100 µs. That is why long chains are shuttled in zones instead."
+   },
    "steps": [
     "Set 8 ions and read the closest mode gap and the gate time.",
     "Go to 16, then 24, then 32. The gap closes roughly as 1/N² and the gate time stretches past 100 µs.",
@@ -39,6 +59,16 @@
    "id": "ion_exp_3",
    "title": "Pay For Fidelity With Time",
    "goal": "Trade readout time against readout error.",
+   "predict": {
+     "question": "You lengthen the detection window from 40 µs. What happens to readout error?",
+     "options": [
+       "Collapses by orders of magnitude",
+       "Stays at percent level",
+       "Gets worse"
+     ],
+     "answer": "Collapses by orders of magnitude",
+     "explanation": "Bright and dark photon counts separate with time. The price is a readout that becomes the longest item in the shot."
+   },
    "steps": [
     "Set the detection window to 40 µs. Read the error: percent level.",
     "Lengthen the window. Bright and dark photon counts separate and the error collapses by orders of magnitude.",

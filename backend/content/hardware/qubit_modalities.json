@@ -17,6 +17,16 @@
    "id": "hw_exp_1",
    "title": "The Transmon Trade",
    "goal": "See what EJ/EC buys and what it costs.",
+   "predict": {
+     "question": "You drag Ic from 60 nA down to 6 nA. What happens to the charge dispersion?",
+     "options": [
+       "Falls to hertz",
+       "Jumps to megahertz",
+       "Does not change"
+     ],
+     "answer": "Jumps to megahertz",
+     "explanation": "EJ/EC falls under 15 and charge noise reaches the qubit frequency. The capacitor, not the junction, sets anharmonicity."
+   },
    "steps": [
     "Start from the IBM style preset. Read the charge dispersion: a few kilohertz.",
     "Drag Ic down to 6 nA. EJ/EC falls under 15 and the dispersion jumps to megahertz.",
@@ -28,6 +38,16 @@
    "id": "hw_exp_2",
    "title": "Stay In The Band",
    "goal": "Find the designs the control electronics can actually talk to.",
+   "predict": {
+     "question": "Moving C from 40 fF to 120 fF, what happens to the Ic window that keeps f01 in band?",
+     "options": [
+       "Moves to larger junctions",
+       "Moves to smaller junctions",
+       "Stays the same"
+     ],
+     "answer": "Moves to larger junctions",
+     "explanation": "A bigger capacitor lowers the frequency, so a bigger junction is needed to bring it back. Anharmonicity shrinks with it."
+   },
    "steps": [
     "Set C to 40 fF and sweep Ic until f01 turns green. Note the range of Ic that works.",
     "Set C to 120 fF and repeat. The window has moved to larger junctions.",
@@ -38,6 +58,16 @@
    "id": "hw_exp_3",
    "title": "Break It On Purpose",
    "goal": "Build a Cooper pair box and see why nobody ships one.",
+   "predict": {
+     "question": "Cooper pair box preset, then raise C step by step. What happens to dispersion and f01?",
+     "options": [
+       "Both fall fast",
+       "Dispersion collapses, f01 barely moves",
+       "Both stay put"
+     ],
+     "answer": "Dispersion collapses, f01 barely moves",
+     "explanation": "That is the 2007 transmon paper in one slider: charge immunity for almost no frequency cost."
+   },
    "steps": [
     "Choose the Cooper pair box preset. EJ/EC is near 5.",
     "Read the charge dispersion. Tens of megahertz: the qubit frequency moves every time a stray electron lands nearby.",

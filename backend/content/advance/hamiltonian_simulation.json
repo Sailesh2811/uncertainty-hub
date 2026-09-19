@@ -25,6 +25,16 @@
       "id": "ham_exp_1",
       "title": "The Naive Product Is Wrong",
       "goal": "See the gap a non-commuting split leaves behind.",
+      "predict": {
+        "question": "One Trotter step, t moved away from 0. What does the error do?",
+        "options": [
+          "Stays zero",
+          "Grows with t",
+          "Shrinks"
+        ],
+        "answer": "Grows with t",
+        "explanation": "X and Z do not commute, so the naive product is exact only at t = 0 and drifts away from there."
+      },
       "steps": [
         "Set the Trotter steps to 1. This is the naive product e^(-iXt) e^(-iZt), no splitting at all.",
         "Move t away from 0 and watch the Trotter error grow.",
@@ -36,6 +46,16 @@
       "id": "ham_exp_2",
       "title": "More Steps, Smaller Error",
       "goal": "Turn the qualitative fix into a number.",
+      "predict": {
+        "question": "You double the step count m. Roughly what happens to the error?",
+        "options": [
+          "Halves",
+          "Falls by about four times",
+          "Stays the same"
+        ],
+        "answer": "Halves",
+        "explanation": "First-order Trotter error scales like t²/m, so doubling m roughly halves it and doubles the gate count."
+      },
       "steps": [
         "Pick a fixed t away from 0 and read the error at m = 1.",
         "Raise m to 4, then 8, then 16, reading the error each time.",
@@ -47,6 +67,16 @@
       "id": "ham_exp_3",
       "title": "No Optimizer Here",
       "goal": "Locate the one way this lab is unlike the VQE lab.",
+      "predict": {
+        "question": "What is this lab searching for?",
+        "options": [
+          "A minimum energy",
+          "Nothing, it prepares a state at a chosen time",
+          "The best angle"
+        ],
+        "answer": "Nothing, it prepares a state at a chosen time",
+        "explanation": "Unlike VQE there is no optimizer. Both labs share only a Hamiltonian written as Pauli terms."
+      },
       "steps": [
         "Move t and m directly. Nothing is being searched for.",
         "Compare this to the VQE lab, where an optimizer adjusts an angle to minimise an energy.",
@@ -58,6 +88,16 @@
       "id": "ham_exp_4",
       "title": "Exact At The Extremes",
       "goal": "Find where the approximation is not needed at all.",
+      "predict": {
+        "question": "At t = 0, what is the Trotter error for any m?",
+        "options": [
+          "Zero",
+          "Largest",
+          "Depends on m"
+        ],
+        "answer": "Zero",
+        "explanation": "Nothing has evolved, so every circuit is exact. Accuracy against depth only matters once t moves."
+      },
       "steps": [
         "Set t = 0 at any step count and read the error.",
         "Explain why every Trotter circuit is exact at t = 0, regardless of m.",

@@ -4,6 +4,7 @@ import BlochSphere from '../BlochSphere'
 import ProbabilityChart from '../ProbabilityChart'
 import MathText from '../MathText'
 import RichMathText from '../RichMathText.jsx'
+import PredictPrompt from './PredictPrompt.jsx'
 
 // Preset single-qubit states expressed in Bloch angles (theta, phi).
 // |psi> = cos(theta/2)|0> + e^{i phi} sin(theta/2)|1>
@@ -198,6 +199,7 @@ export default function QubitLab({ simulation, lesson }) {
             })}
           </div>
           <h3 style={{ margin: 0, fontSize: 17, color: 'var(--text-primary)' }}>{missions[missionIndex]?.goal}</h3>
+          <PredictPrompt key={missions[missionIndex]?.id || missionIndex} predict={missions[missionIndex]?.predict} />
           {missions[missionIndex]?.steps?.length > 0 && (
             <ol style={{ margin: '10px 0 0', paddingLeft: 20, color: 'var(--text-secondary)', lineHeight: 1.75, fontSize: 13 }}>
               {missions[missionIndex].steps.map(step => <li key={step}>{step}</li>)}

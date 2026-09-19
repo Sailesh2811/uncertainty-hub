@@ -38,6 +38,16 @@
       "id": "dj_exp_1",
       "title": "One Query Either Way",
       "goal": "Compare the two kinds of oracle with the same circuit.",
+      "predict": {
+        "question": "How many oracle calls does the circuit make for a balanced function?",
+        "options": [
+          "One",
+          "Half the inputs plus one",
+          "One per input"
+        ],
+        "answer": "One",
+        "explanation": "One query either way. The register reads all zeros for constant and something else for balanced."
+      },
       "steps": [
         "Pick Constant 0 and read the register: all zeros.",
         "Pick Balanced, first bit: the register is no longer all zeros.",
@@ -49,6 +59,16 @@
       "id": "dj_exp_2",
       "title": "A Constant Oracle Can Still Do Something",
       "goal": "Show that a global phase is invisible.",
+      "predict": {
+        "question": "Constant 0 versus Constant 1. What differs in the verdict?",
+        "options": [
+          "Nothing",
+          "Constant 1 reads all ones",
+          "Constant 1 looks balanced"
+        ],
+        "answer": "Nothing",
+        "explanation": "Constant 1 flips the target for every input, which is a global phase. Global phase never reaches a measurement."
+      },
       "steps": [
         "Compare Constant 0 against Constant 1.",
         "Constant 1 flips the target for every input, yet the verdict is identical.",
@@ -60,6 +80,16 @@
       "id": "dj_exp_3",
       "title": "The Register Names the Function",
       "goal": "Read more than a yes/no answer out of the outcome.",
+      "predict": {
+        "question": "A balanced oracle that depends on the second bit only. What will the register read?",
+        "options": [
+          "010",
+          "100",
+          "111"
+        ],
+        "answer": "010",
+        "explanation": "The measured string is the set of input bits the oracle depends on. First bit gives 100, parity gives 111."
+      },
       "steps": [
         "Set 3 input qubits and select Balanced, first bit; the register reads 100.",
         "Switch to Balanced, parity; it reads 111.",
@@ -71,6 +101,16 @@
       "id": "dj_exp_4",
       "title": "Where the Gap Grows",
       "goal": "Watch the classical cost climb while the quantum cost does not.",
+      "predict": {
+        "question": "Going from 2 to 3 input qubits, what happens to the worst-case classical query count?",
+        "options": [
+          "It stays the same",
+          "It roughly doubles",
+          "It drops"
+        ],
+        "answer": "It roughly doubles",
+        "explanation": "Classical needs 2^(n-1) + 1 queries in the worst case. Quantum stays at one."
+      },
       "steps": [
         "Step the input count from 1 to 2 to 3 and watch the classical figure.",
         "It doubles each time; the quantum figure stays at 1.",
