@@ -32,6 +32,7 @@ export const HARDWARE_LESSONS = [
   { id: 'qubit_modalities', label: 'Kinds of Qubits' },
   { id: 'superconducting_chip', label: 'Superconducting Chip' },
   { id: 'trapped_ions_and_atoms', label: 'Ions and Atoms' },
+  { id: 'diamond_and_spin_qubits', label: 'Diamond and Spins' },
 ]
 
 export const ADVANCED_LESSONS = [

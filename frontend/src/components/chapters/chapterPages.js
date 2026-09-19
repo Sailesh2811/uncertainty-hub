@@ -1297,6 +1297,24 @@ const TRAPPED_IONS_PAGES = [
     parts: [{ id: 'part-uses', label: 'Uses' }] },
 ]
 
+const DIAMOND_PAGES = [
+  { slug: 'the-defect', label: 'The defect', title: 'The defect: a nitrogen next to a missing carbon',
+    lede: 'A flaw in the stiffest crystal there is, and why it is placed by chance.',
+    parts: [{ id: 'part-defect', label: 'The defect' }] },
+  { slug: 'odmr', label: 'ODMR', title: 'Reading the spin with a torch, and reading a field with the same curve',
+    lede: 'Green in, red out, and two dips that are the readout and the magnetometer at once.',
+    parts: [{ id: 'part-odmr', label: 'ODMR' }] },
+  { slug: 'coherence', label: 'Coherence', title: 'Where diamond coherence comes from and where it goes',
+    lede: 'Three times, three causes, and only one of them cares about temperature.',
+    parts: [{ id: 'part-coherence', label: 'Coherence' }] },
+  { slug: 'sensing-and-networks', label: 'Sensing & networks', title: 'Sensing at the nanoscale and networking across a city',
+    lede: 'Two jobs where a handful of perfect qubits beats a thousand adequate ones.',
+    parts: [{ id: 'part-uses', label: 'Uses' }] },
+  { slug: 'silicon-spins', label: 'Silicon spins', title: 'Spins in silicon, and the other solid state spins',
+    lede: 'The same physics with the opposite wager, then the lab and the check.',
+    parts: [{ id: 'part-silicon', label: 'Silicon' }] },
+]
+
 const CHAPTER_PAGES = {
   qubits_states: QUBITS_STATES_PAGES,
   single_gates: SINGLE_GATES_PAGES,
@@ -1326,6 +1344,7 @@ const CHAPTER_PAGES = {
   qubit_modalities: QUBIT_MODALITIES_PAGES,
   superconducting_chip: SUPERCONDUCTING_CHIP_PAGES,
   trapped_ions_and_atoms: TRAPPED_IONS_PAGES,
+  diamond_and_spin_qubits: DIAMOND_PAGES,
 }
 
 /** The pages of a lesson's chapter, or null if it is not paginated. */

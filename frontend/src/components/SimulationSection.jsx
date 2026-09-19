@@ -38,6 +38,7 @@ const VQASimulator = lazy(() => import('./simulators/VQASimulator'))
 const TransmonDesignLab = lazy(() => import('./simulators/TransmonDesignLab'))
 const ChipWeatherMap = lazy(() => import('./simulators/ChipWeatherMap'))
 const IonTrapLab = lazy(() => import('./simulators/IonTrapLab'))
+const NvSensorLab = lazy(() => import('./simulators/NvSensorLab'))
 
 const RESEARCH_SIMULATORS = {
   quantum_machine_learning: QMLSimulator,
@@ -134,6 +135,10 @@ const TOPIC_LABS = {
   },
   trapped_ions_and_atoms: {
     Component: IonTrapLab,
+    includeStandard: false,
+  },
+  diamond_and_spin_qubits: {
+    Component: NvSensorLab,
     includeStandard: false,
   },
 }

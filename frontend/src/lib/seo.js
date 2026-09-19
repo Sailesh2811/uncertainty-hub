@@ -163,6 +163,11 @@ export const LESSON_SEO = {
     title: 'Quantum Networking and the Quantum Internet',
     description: 'Explore quantum networks: entanglement distribution, purification, quantum repeaters, BB84 key distribution, and what a quantum internet needs.',
   },
+  diamond_and_spin_qubits: {
+    name: 'Diamond and Spins',
+    title: 'NV Centres in Diamond and Silicon Spin Qubits',
+    description: 'The nitrogen vacancy centre: structure, fabrication, optical readout and ODMR, coherence from the carbon 13 bath to hours at 4 K, nanoscale magnetometry and quantum networking, then spin qubits in silicon and the other solid state spins.',
+  },
   trapped_ions_and_atoms: {
     name: 'Ions and Atoms',
     title: 'Trapped Ion and Neutral Atom Quantum Computers',
