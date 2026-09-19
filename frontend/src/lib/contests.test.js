@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   clockTone, formatClock, formatDuration, isAnswered, parseEmailList,
-  participantState, secondsLeft, slugify, toWire,
+  participantState, resultsOut, secondsLeft, slugify, toWire,
 } from './contests.js'
 
 describe('toWire', () => {
@@ -99,5 +99,19 @@ describe('formatting', () => {
     expect(formatDuration(42)).toBe('42s')
     expect(formatDuration(754)).toBe('12m 34s')
     expect(formatDuration(3725)).toBe('1h 02m')
+  })
+})
+
+describe('resultsOut', () => {
+  const now = Date.parse('2026-09-20T12:00:00Z')
+  it('is true once an admin releases, whatever the visibility', () => {
+    expect(resultsOut({ visibility: 'invite', results_released_at: '2026-09-20T11:00:00Z' }, now)).toBe(true)
+  })
+  it('opens a public contest on its own when the window closes, and not before', () => {
+    expect(resultsOut({ visibility: 'public', ends_at: '2026-09-20T11:59:00Z' }, now)).toBe(true)
+    expect(resultsOut({ visibility: 'public', ends_at: '2026-09-20T12:01:00Z' }, now)).toBe(false)
+  })
+  it('never opens an invite contest by the clock alone', () => {
+    expect(resultsOut({ visibility: 'invite', ends_at: '2026-09-20T11:00:00Z' }, now)).toBe(false)
   })
 })

@@ -834,6 +834,48 @@ begin
 end $$;
 commit;
 
+-- ── public contests (0011) ─────────────────────────────────────────────────
+-- Anyone signed in may read a live public contest; nobody may read a draft one;
+-- and its leaderboard opens by itself once the window has closed.
+insert into public.contests (id, slug, title, test_id, duration_minutes, visibility, status, started_at, ends_at)
+values ('c0000000-0000-0000-0000-000000000002', 'weekly-1', 'Weekly 1', 'superposition-basics', 20, 'public', 'live',
+        now() - interval '2 hours', now() - interval '1 hour'),
+       ('c0000000-0000-0000-0000-000000000003', 'weekly-draft', 'Weekly draft', 'superposition-basics', 20, 'public', 'draft', null, null);
+insert into public.contest_sessions (contest_id, user_id, question_ids, started_at, expires_at, submitted_at, status, score, total, passed, points)
+values ('c0000000-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222', array['q1'],
+        now() - interval '110 minutes', now() - interval '90 minutes', now() - interval '100 minutes', 'submitted', 1, 1, true, 140);
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare n int;
+begin
+  assert public.is_contest_participant('c0000000-0000-0000-0000-000000000002'),
+         'a signed-in account should count as a participant of a public contest';
+  select count(*) into n from public.contests where slug = 'weekly-1';
+  assert n = 1, 'a live public contest must be visible to an uninvited account';
+  select count(*) into n from public.contests where slug = 'weekly-draft';
+  assert n = 0, 'a draft public contest must stay invisible';
+  select count(*) into n from public.contest_leaderboard where contest_id = 'c0000000-0000-0000-0000-000000000002';
+  assert n = 1, format('a closed public contest should show its board without Release, saw %s rows', n);
+  assert (select points from public.contest_leaderboard where contest_id = 'c0000000-0000-0000-0000-000000000002') = 140,
+         'the leaderboard should carry points';
+  raise notice 'ok  contests: public contests admit everyone signed in and unseal on close';
+end $$;
+commit;
+
+begin;
+set local role anon;
+do $$
+declare n int;
+begin
+  select count(*) into n from public.contests where visibility = 'public';
+  assert n = 0, 'a signed-out caller must not see public contests';
+  raise notice 'ok  contests: public still means signed in';
+end $$;
+commit;
+
 -- ── the cascade ────────────────────────────────────────────────────────────
 do $$
 declare

@@ -192,8 +192,34 @@ def roll_up(detail: Dict[str, dict], total: int, pass_mark: float) -> Tuple[int,
     return score, total, passed
 
 
+# Points. 100 per correct answer, plus a speed bonus of up to SPEED_BONUS per
+# *genuine* correct answer that falls linearly to zero over the participant's
+# own allowed time. A correct code answer the approach check judged hard-coded
+# earns HARDCODED_POINTS and no bonus: the output was right, the work was not.
+# Wrong and unanswered earn nothing; there is no negative marking, because a
+# single submission has no "wrong tries" to penalise.
+CORRECT_POINTS = 100
+HARDCODED_POINTS = 50
+SPEED_BONUS = 50
+
+
+def points_for(detail: Dict[str, dict], seconds_taken: float, seconds_allowed: float) -> int:
+    """The attempt's points from its per-question verdicts and its clock."""
+    correct = [v for v in detail.values() if v.get("correct")]
+    genuine = [v for v in correct if v.get("approach") != "hardcoded"]
+    base = len(genuine) * CORRECT_POINTS + (len(correct) - len(genuine)) * HARDCODED_POINTS
+    if seconds_allowed <= 0:
+        return base
+    fraction_left = max(0.0, min(1.0, 1.0 - seconds_taken / seconds_allowed))
+    return base + round(SPEED_BONUS * len(genuine) * fraction_left)
+
+
 def rank_sessions(sessions: List[dict]) -> List[dict]:
-    """Leaderboard order: score desc, then time taken asc, then submission time.
+    """Leaderboard order: points desc, then score desc, then time taken asc.
+
+    Points carry the speed bonus, so a faster full-marks attempt already ranks
+    above a slower one; score and time remain as tie-breaks and for contests
+    graded before points existed (their `points` is null and sorts as zero).
 
     Time taken breaks ties because two participants on full marks are not tied:
     one of them finished faster, and a contest that called them equal would be
@@ -209,7 +235,7 @@ def rank_sessions(sessions: List[dict]) -> List[dict]:
         started = parse_time(row.get("started_at"))
         submitted = parse_time(row.get("submitted_at"))
         taken = (submitted - started).total_seconds() if started and submitted else float("inf")
-        return (0 if score is not None else 1, -(score or 0), taken)
+        return (0 if score is not None else 1, -(row.get("points") or 0), -(score or 0), taken)
 
     ordered = sorted(sessions, key=key)
 

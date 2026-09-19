@@ -277,8 +277,12 @@ def test_the_participant_view_never_includes_the_test_id():
 def test_the_blocking_handlers_are_not_coroutines():
     import inspect
     for fn in (routes.list_contests, routes.get_contest, routes.start_contest,
-               routes.resume_contest, routes.save_answers, routes.get_leaderboard):
+               routes.resume_contest, routes.save_answers):
         assert not inspect.iscoroutinefunction(fn), fn.__name__
+    # The leaderboard grades walked-away attempts on a public contest's first
+    # read, which awaits the executor pool, so it is async like submit and
+    # pushes its database work into the threadpool by hand.
+    assert inspect.iscoroutinefunction(routes.get_leaderboard)
 
 
 # ── the real lookup, with a database that honours the select ───────────────
