@@ -32,6 +32,16 @@
       "id": "vqe_exp_1",
       "title": "Two Circuits, One Energy",
       "goal": "See why the device cannot measure H in one go.",
+      "predict": {
+        "question": "A Hamiltonian with ten Pauli terms. How many circuits does one energy estimate need?",
+        "options": [
+          "One",
+          "Ten",
+          "A hundred"
+        ],
+        "answer": "Ten",
+        "explanation": "Each term is read in its own basis. The Z term reads straight off the ansatz; the X term needs a Hadamard first."
+      },
       "steps": [
         "Read the two term cards. The Z value comes straight off the ansatz with no extra gate.",
         "The X value needs a Hadamard first, to turn the X axis onto the readout axis.",
@@ -43,6 +53,16 @@
       "id": "vqe_exp_2",
       "title": "The Quantum Part Never Optimises",
       "goal": "Locate the division of labour.",
+      "predict": {
+        "question": "You press Optimize. What changes in the circuit?",
+        "options": [
+          "Its shape",
+          "Only the one angle",
+          "The Hamiltonian"
+        ],
+        "answer": "Only the one angle",
+        "explanation": "The quantum part never optimises. The optimizer is ordinary calculus walking the angle downhill."
+      },
       "steps": [
         "Drag theta by hand and watch the energy follow the curve.",
         "Press Optimize and watch the same point walk downhill on its own.",
@@ -54,6 +74,16 @@
       "id": "vqe_exp_3",
       "title": "Find the Ground State",
       "goal": "Reach the minimum and recognise it.",
+      "predict": {
+        "question": "At the ground state angle, which is true of the two terms?",
+        "options": [
+          "The Z term is at its minimum",
+          "The X term is at its minimum",
+          "The two terms balance"
+        ],
+        "answer": "The two terms balance",
+        "explanation": "3.682 radians is where the sum is lowest, not where either term alone is extreme."
+      },
       "steps": [
         "Sweep theta until the gap above ground reads 0.0000.",
         "Note the angle, 3.682 radians. It is where the two terms balance, not where either is extreme.",
@@ -65,6 +95,16 @@
       "id": "vqe_exp_4",
       "title": "The Bound Is Only A Bound",
       "goal": "See that a lower energy is a better one, without knowing the answer.",
+      "predict": {
+        "question": "θ = 2.0 gives one energy and θ = 3.2 gives a lower one. What can you conclude?",
+        "options": [
+          "3.2 is the ground state",
+          "3.2 is closer to the ground energy",
+          "Nothing"
+        ],
+        "answer": "3.2 is closer to the ground energy",
+        "explanation": "Every energy is an upper bound, so lower is certainly better. How far either still is from the truth stays unknown."
+      },
       "steps": [
         "Set theta to 2.0 and write down the energy.",
         "Set theta to 3.2 and write down the energy again.",

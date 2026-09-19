@@ -28,6 +28,16 @@
       "id": "shor_exp_1",
       "title": "Find the Peaks",
       "goal": "See the period written into the measurement distribution.",
+      "predict": {
+        "question": "N = 15, a = 7, after the transform. How is the probability distributed?",
+        "options": [
+          "Flat",
+          "Collected onto four outcomes",
+          "One outcome only"
+        ],
+        "answer": "Collected onto four outcomes",
+        "explanation": "The peaks are spaced 2^n divided by the period, and the period of 7 mod 15 is 4."
+      },
       "steps": [
         "Set N to 15 and a to 7, then look at the chart before the transform. It is flat.",
         "Switch to after the transform. The probability has collected onto four outcomes.",
@@ -39,6 +49,16 @@
       "id": "shor_exp_2",
       "title": "One Shot Is Not Enough",
       "goal": "Watch the algorithm fail in the way it normally fails.",
+      "predict": {
+        "question": "N = 21, a = 2. How often does a single shot fail to give the period?",
+        "options": [
+          "Never",
+          "About one shot in three",
+          "Almost always"
+        ],
+        "answer": "About one shot in three",
+        "explanation": "Outcome 0 and a few others give no period. That is normal, and a handful of shots covers it."
+      },
       "steps": [
         "Set N to 21 and a to 2, then take single shots until one returns no period.",
         "Note the outcome that failed. Outcome 0 is the clearest case.",
@@ -50,6 +70,16 @@
       "id": "shor_exp_3",
       "title": "A Base That Cannot Work",
       "goal": "Separate a quantum failure from a classical one.",
+      "predict": {
+        "question": "N = 21, a = 5. Once the period comes back correctly, will more shots factor 21?",
+        "options": [
+          "Yes, eventually",
+          "No, this base cannot work",
+          "Only with a longer register"
+        ],
+        "answer": "No, this base cannot work",
+        "explanation": "5 cubed mod 21 is minus one, so both gcds are trivial. The fix is a new base, not a new shot."
+      },
       "steps": [
         "Set N to 21 and a to 5. Run shots until the period comes back correctly.",
         "The period is 6, and 5 cubed mod 21 is 20, which is minus one.",
@@ -61,6 +91,16 @@
       "id": "shor_exp_4",
       "title": "Why the Register Is Long",
       "goal": "See what the counting register length actually buys.",
+      "predict": {
+        "question": "Shrink the counting register from 9 to 5 qubits. What happens to the success rate?",
+        "options": [
+          "Unchanged",
+          "Falls",
+          "Rises"
+        ],
+        "answer": "Falls",
+        "explanation": "The peaks widen relative to the register and the continued fraction starts returning the wrong denominator."
+      },
       "steps": [
         "Set N to 21, a to 2, and reduce the counting register to 5 qubits.",
         "The peaks are still there and they are wider relative to the register.",

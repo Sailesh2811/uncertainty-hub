@@ -47,6 +47,16 @@
       "id": "sd_exp_1",
       "title": "The Pair Carries No Message",
       "goal": "Confirm that the shared state is identical before Alice acts.",
+      "predict": {
+        "question": "Step through all four messages. What does stage 1 read?",
+        "options": [
+          "A different Bell state each time",
+          "(|00⟩ + |11⟩)/√2 every time",
+          "Alice's two bits"
+        ],
+        "answer": "(|00⟩ + |11⟩)/√2 every time",
+        "explanation": "The pair carries no message. It can be shared long before Alice decides what to send."
+      },
       "steps": [
         "Step through all four messages and watch stage 1.",
         "It reads (|00⟩ + |11⟩)/√2 every time, whatever Alice intends to send.",
@@ -58,6 +68,16 @@
       "id": "sd_exp_2",
       "title": "One Gate, Two Bits",
       "goal": "Trace how a single local operation encodes two bits.",
+      "predict": {
+        "question": "How many qubits travel from Alice to Bob to deliver two bits?",
+        "options": [
+          "One",
+          "Two",
+          "Four"
+        ],
+        "answer": "One",
+        "explanation": "One local gate steers the pair to one of four Bell states, and Bob decodes both bits from his readout."
+      },
       "steps": [
         "Select 00 and note that Alice applies nothing at all.",
         "Select 01, 10, then 11 and watch stage 2 move to a different Bell state each time.",
@@ -69,6 +89,16 @@
       "id": "sd_exp_3",
       "title": "Why Bob Never Guesses",
       "goal": "Connect perfect decoding to orthogonality.",
+      "predict": {
+        "question": "Why can Bob decode with certainty?",
+        "options": [
+          "The four states are orthogonal",
+          "He has two copies",
+          "The channel is noiseless"
+        ],
+        "answer": "The four states are orthogonal",
+        "explanation": "Orthogonal states can be told apart perfectly. Two encodings landing on the same state would make one message unreadable."
+      },
       "steps": [
         "Compare the four stage-2 states written out in full.",
         "Check that no two of them share a common term with the same sign.",

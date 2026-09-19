@@ -17,6 +17,16 @@
    "id": "nv_exp_1",
    "title": "Purify The Crystal",
    "goal": "See what the ¹³C bath costs and what removing it buys.",
+   "predict": {
+     "question": "Lowering the ¹³C fraction from 1.1% to 0.01%, what happens to T2* and sensitivity?",
+     "options": [
+       "Only T2* improves",
+       "Both improve by about the same factor",
+       "Neither changes"
+     ],
+     "answer": "Both improve by about the same factor",
+     "explanation": "The linewidth sits in the numerator of the sensitivity, so a purer crystal is a sensor upgrade too."
+   },
    "steps": [
     "Start at natural carbon, 1.1 %. Read T2*: a couple of microseconds, and a linewidth over 100 kHz.",
     "Slide the ¹³C fraction down to 0.01 %. T2* is now hundreds of microseconds and the ODMR dip is a hundred times sharper.",
@@ -28,6 +38,16 @@
    "id": "nv_exp_2",
    "title": "See A Proton",
    "goal": "Find a design that detects one proton in reasonable time.",
+   "predict": {
+     "question": "Photon rate goes from 10^5 to 10^6 per second. What happens to the averaging time?",
+     "options": [
+       "Drops tenfold",
+       "Drops a hundredfold",
+       "Unchanged"
+     ],
+     "answer": "Drops tenfold",
+     "explanation": "Time goes as 1/R. Depth is the bigger lever: moving the proton from 5 nm to 20 nm multiplies the time by 4096."
+   },
    "steps": [
     "Choose the proton at 5 nm. Read the target field, about 11 nT.",
     "At natural carbon and 10^5 photons per second the averaging time is a few minutes: the 160 kHz linewidth is already better than the round megahertz in the text.",
@@ -39,6 +59,16 @@
    "id": "nv_exp_3",
    "title": "Cold Does Not Help The Sensor",
    "goal": "Separate what temperature changes from what it does not.",
+   "predict": {
+     "question": "Cooling from 300 K to 4 K, what happens to DC sensitivity?",
+     "options": [
+       "Improves a lot",
+       "Does not move",
+       "Gets worse"
+     ],
+     "answer": "Does not move",
+     "explanation": "The linewidth is set by T2*, which the spin bath sets, not the phonons. Cooling buys memory time, not sensing."
+   },
    "steps": [
     "At 300 K read T1: milliseconds. Cool to 4 K: hours.",
     "Read the DC sensitivity before and after. It did not move, because the linewidth is set by T2*, which the bath sets, not the phonons.",

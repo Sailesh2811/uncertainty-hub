@@ -72,6 +72,16 @@
       "id": "gr_exp_1",
       "title": "The Oracle Moves Nothing",
       "goal": "Confirm that marking is invisible to a measurement.",
+      "predict": {
+        "question": "Right after the oracle step, what is the probability of the marked item?",
+        "options": [
+          "Still 25%",
+          "Already near 100%",
+          "Zero"
+        ],
+        "answer": "Still 25%",
+        "explanation": "The oracle flips the sign of the marked amplitude and leaves its size alone. Measuring here tells you nothing."
+      },
       "steps": [
         "Set N = 4 and scrub the timeline to the oracle step.",
         "The marked bar flips below the axis but its height is unchanged.",
@@ -83,6 +93,16 @@
       "id": "gr_exp_2",
       "title": "Too Many Iterations Undo the Work",
       "goal": "Break the algorithm by running it too long.",
+      "predict": {
+        "question": "N = 4, optimum is 1 iteration. After 2 iterations, what is the hit probability?",
+        "options": [
+          "100%",
+          "Back to 25%",
+          "50%"
+        ],
+        "answer": "Back to 25%",
+        "explanation": "Grover is a rotation. Past the optimum you rotate away from the target again."
+      },
       "steps": [
         "Set N = 4, note the optimal count is 1, then scrub past it.",
         "After the second iteration the marked item is back down to 25%.",
@@ -94,6 +114,16 @@
       "id": "gr_exp_3",
       "title": "Iterations Grow Like √N",
       "goal": "Trace the cost as the search space grows.",
+      "predict": {
+        "question": "N goes 4, 8, 16. How does the optimal iteration count grow?",
+        "options": [
+          "1, 2, 4",
+          "1, 2, 3",
+          "2, 4, 8"
+        ],
+        "answer": "1, 2, 3",
+        "explanation": "The count tracks √N while the classical average tracks N."
+      },
       "steps": [
         "Step N through 4, 8 and 16 and read the optimal iteration count each time.",
         "It goes 1, 2, 3 while the classical average goes 2, 4, 8.",
@@ -105,6 +135,16 @@
       "id": "gr_exp_4",
       "title": "Success Is Not Certain",
       "goal": "Find a size where even the best run can fail.",
+      "predict": {
+        "question": "N = 8 at the optimal count. What is the peak success probability?",
+        "options": [
+          "Exactly 100%",
+          "About 94.5%",
+          "About 50%"
+        ],
+        "answer": "About 94.5%",
+        "explanation": "The rotation lands exactly only for N = 4. Elsewhere a small miss remains, and you repeat the run to cover it."
+      },
       "steps": [
         "Set N = 8 and go to the optimal iteration count.",
         "The peak sits near 94.5%, not 100%.",

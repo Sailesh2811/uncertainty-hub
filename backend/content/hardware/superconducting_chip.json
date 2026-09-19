@@ -17,6 +17,16 @@
    "id": "sc_exp_1",
    "title": "Every Qubit Is Different",
    "goal": "See that a chip is a population, not a specification.",
+   "predict": {
+     "question": "On one chip, how far apart are the best and worst T1?",
+     "options": [
+       "Within 10%",
+       "About two times",
+       "Five times or more"
+     ],
+     "answer": "Five times or more",
+     "explanation": "A chip is a population. The headline T1 is a median and a compiler has to know which qubit is which."
+   },
    "steps": [
     "Colour the map by T1. Read the range in the caption: the best qubit can outlive the worst by five times or more.",
     "Click the brightest qubit and the darkest. Same design, same wafer, different numbers.",
@@ -27,6 +37,16 @@
    "id": "sc_exp_2",
    "title": "Find The Chain",
    "goal": "See what a compiler does before your circuit runs.",
+   "predict": {
+     "question": "You switch device. What happens to the highlighted three-qubit chain?",
+     "options": [
+       "Stays on q0, q1, q2",
+       "Moves to a different set of qubits",
+       "Disappears"
+     ],
+     "answer": "Moves to a different set of qubits",
+     "explanation": "The chain follows the lowest two-qubit gate errors, and every chip has different good couplers."
+   },
    "steps": [
     "Note the highlighted three qubit chain: the lowest two qubit gate errors that connect.",
     "Switch device. The chain moves, because a different chip has different good couplers.",
@@ -37,6 +57,16 @@
    "id": "sc_exp_3",
    "title": "Worst Three",
    "goal": "Learn what operators watch for each morning.",
+   "predict": {
+     "question": "The worst three qubits by readout error versus by 1q gate error. Are they the same set?",
+     "options": [
+       "Usually the same",
+       "Usually different",
+       "Always identical"
+     ],
+     "answer": "Usually different",
+     "explanation": "Readout and gates fail for different reasons. A qubit can hold a state well and report it badly."
+   },
    "steps": [
     "Colour by readout error and read the worst three qubits.",
     "Switch to 1q gate error. The worst three are usually a different set: readout and gates fail for different reasons.",
