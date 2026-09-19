@@ -107,11 +107,10 @@ Known gap, documented at the call site: `getQuizScoresDB` returns `[]` for both 
 - Add inline visuals for select topics during explanation
 - Refine UI consistency across components
 
-### Open backlog: broken simulations
-(Owner's notes, kept verbatim. `lib/quantum/grover.js` and `circuitModel.js` now
-have test coverage, so changes here can be made against a green suite.)
+### Simulation backlog — closed 2026-09-19
+(Owner's notes, kept for the record. All four are done; the reasons are in each file's header comment.)
 
-- in single gates add and drop of gates is not efficient.. i mean we are adding one place and circuit is being generated at one place and gates desing is also not good i want it to simple each reperesenting their symbol or properties like for hadamard gate just H on top
-- right now measurement and superpostion has same simulation can u make them more specific 
-- in multi qubit syetem also gates are not good and add and drop has so many issues can u fix it 
-- grovers algorithm also their so many issue with simulation and representation of oracle mark and aplitude view make sure they are represented properly and easy for user to understand by looking.. i mean graph section needs loot of improvement
+- ~~single gates: add/drop of gates is not efficient, gates being added in one place and the circuit generated in another; gate design should be just the symbol~~ — `CircuitComposer` now draws the palette and the timeline on one surface, so picking a gate up and putting it down is one motion. Tiles were already bare glyphs (H, X, M).
+- ~~measurement and superposition have the same simulation~~ — already separate upstream: `SuperpositionExplorer` is the H·P(φ)·H interference lab, `MeasurementExplorer` is the prepare / choose-basis / collapse demonstrator.
+- ~~multi-qubit system: gates are not good and add/drop has so many issues~~ — `MultiQubitSimulator` was a 900-line builder of its own whose drop slots grew from 20px to 48px the moment a drag began, so the wire shifted under the pointer and the gate landed on its neighbour or nowhere; CNOT drew as the text "CX ctrl:q0". It is now the sandbox's `CircuitCanvas` + `circuitModel` + `dragBus` with a restricted palette and live results: dots and ⊕, movable gates, an inspector for re-wiring, no Run button.
+- ~~grovers algorithm: oracle mark and amplitude view need to be represented properly; graph section needs a lot of improvement~~ — `GroverExplorer`: the marked item is a row of |xx⟩ buttons rather than an unlabelled slider; the timeline has prev/next and a chip per half-step (H⊗n · O1 · D1 · O2 …); the signed-amplitude chart carries a MARKED / SIGN FLIPPED tag with a probability row directly beneath it, so the oracle step visibly changes the top row and not the bottom; the hit-probability curve has axes, per-iteration ticks, BEST and the current step; the one-iteration circuit is split into its oracle and diffusion halves.
