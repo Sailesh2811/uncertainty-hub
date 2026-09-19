@@ -202,10 +202,12 @@ export default function Dashboard() {
 
         <nav className="record-contents">
           <span className="record-contents-cap">On this page</span>
+          <a href="#review">Daily review</a>
           <a href="#tracks">Tracks</a>
           <a href="#calendar">Calendar</a>
           <a href="#badges">Badges</a>
           {quizzesTaken > 0 && <a href="#checks">Knowledge checks</a>}
+          <Link to="/certificate">Certificate</Link>
           <Link to="/settings" className="record-account">
             <SettingsIcon size={12} /> Account
           </Link>
