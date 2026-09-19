@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 
 from conftest import resolve
 from app.routes import contests as routes
@@ -240,7 +240,7 @@ def test_autosave_is_refused_once_the_clock_has_run_out():
     service, patches = stubbed(live_contest(), expired)
     with pytest.raises(HTTPException) as err:
         run_with(patches, routes.save_answers, DummyRequest(), "spring-cup",
-                 routes.AnswerSaveRequest(answers={Q1: A1}))
+                 routes.AnswerSaveRequest(answers={Q1: A1}), BackgroundTasks())
     assert err.value.status_code == 409
     assert service.writes == []
 

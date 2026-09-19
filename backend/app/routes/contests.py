@@ -36,7 +36,7 @@ import logging
 import tempfile
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -55,6 +55,7 @@ from app.services.assessment_content import (
 from app.services.circuit_grader import score_circuit_answer
 from app.services.approach import genuine_probability, verdict
 from app.services.credits import award_contest_credits
+from app.services import precheck
 from app.services.db_errors import require_rows, run_query
 from app.services.worker_pool import get_pool
 
@@ -364,7 +365,7 @@ def _claim_invite(user, contest_id: str) -> None:
 # ── answering ──────────────────────────────────────────────────────────────
 
 @router.post("/{slug}/answers")
-def save_answers(request: Request, slug: str, req: AnswerSaveRequest):
+def save_answers(request: Request, slug: str, req: AnswerSaveRequest, background: BackgroundTasks):
     """Autosave the draft, so a closed tab does not cost the paper.
 
     Draft only. Nothing here grades, and the stored blob is scored from scratch
@@ -387,7 +388,55 @@ def save_answers(request: Request, slug: str, req: AnswerSaveRequest):
         .eq("id", session["id"]).eq("user_id", user.id).eq("status", "active"),
         "save your answers",
     )
+    # Code answers with new programs are run now, after the response, so that
+    # Submit finds them already graded (0013). Nothing about the result reaches
+    # the participant; it is a cache the grader consults.
+    background.add_task(_precheck_code, contest, session, answers)
     return {"status": "ok", "seconds_remaining": rules.seconds_remaining(rules.effective_expiry(session, contest))}
+
+
+async def _precheck_code(contest: dict, session: dict, answers: Dict[str, Any]) -> None:
+    """Run each changed code answer once and cache the result on the session.
+
+    Throttled per question by precheck.stale; one participant cannot take the
+    pool by autosaving a new program every two seconds. Two autosaves racing
+    for the same question may both run it; the second write wins and the cost
+    is one spare run. ponytail: a per-session lock would remove that if the
+    pool ever shows it.
+    """
+    try:
+        test = await run_in_threadpool(_load_test_or_500, contest)
+    except HTTPException:
+        return
+    questions = question_map(test)
+    cache = dict(session.get("precheck") or {})
+    changed = False
+    for qid, answer in answers.items():
+        question = questions.get(qid)
+        if not question or question.get("type") != "code":
+            continue
+        code = precheck.code_of(answer)
+        if code is None or not precheck.stale(cache.get(qid), code):
+            continue
+        stdout, error = await _run_code_answer(answer)
+        entry = {"hash": precheck.fingerprint(code), "at": rules.iso(rules.now_utc()),
+                 "stdout": stdout, "error": error}
+        correct, _info = grade_code(question, stdout)
+        if correct and not error:
+            probability = await genuine_probability(question, code)
+            if probability is not None:
+                entry["approach"] = verdict(probability)
+                entry["approach_p"] = round(probability, 3)
+        cache[qid] = entry
+        changed = True
+    if not changed:
+        return
+    try:
+        await run_in_threadpool(lambda: service_db().table("contest_sessions")
+                                .update({"precheck": cache})
+                                .eq("id", session["id"]).eq("status", "active").execute())
+    except Exception:  # noqa: BLE001 - a cache miss at Submit is the only consequence
+        logger.warning("Could not store precheck for session %s", session.get("id"), exc_info=True)
 
 
 @router.post("/{slug}/submit")
@@ -496,18 +545,27 @@ async def grade_session(contest: dict, session: dict, answers: Dict[str, Any]) -
             if error:
                 info["error"] = error
         elif kind == "code":
-            stdout, error = await _run_code_answer(answer)
+            code = precheck.code_of(answer)
+            hit = precheck.cached_run((session.get("precheck") or {}).get(qid), code) if code else None
+            if hit:
+                # Graded in the background on autosave (0013); same code, same
+                # run. This is what keeps Submit cheap when a field finishes at
+                # once.
+                stdout, error, extra = hit
+            else:
+                stdout, error = await _run_code_answer(answer)
+                extra = {}
             correct, info = grade_code(question, stdout)
             if error:
                 info["error"] = error
-            if correct:
+            if correct and not extra and code:
                 # Right output; was it computed? Only a correct answer is worth
                 # asking about, and Jev being unreachable leaves it at genuine.
-                code = answer.get("code") if isinstance(answer, dict) else answer
                 probability = await genuine_probability(question, code)
                 if probability is not None:
-                    info["approach"] = verdict(probability)
-                    info["approach_p"] = round(probability, 3)
+                    extra = {"approach": verdict(probability), "approach_p": round(probability, 3)}
+            if correct:
+                info.update(extra)
         else:
             logger.error("Contest %s has a question of unknown type %r", contest.get("slug"), kind)
             correct, info = False, {"error": "This question type cannot be graded."}
