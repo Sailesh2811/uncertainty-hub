@@ -26,7 +26,7 @@ CONTENT_BASE_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "content
 
 # Folder name per track. Note "advance", not "advanced" — that is how the
 # folder is spelled on disk, and the frontend roster matches it.
-LEVELS = ("beginner", "intermediate", "advance", "research")
+LEVELS = ("beginner", "intermediate", "hardware", "advance", "research")
 
 
 @lru_cache(maxsize=1)

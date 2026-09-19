@@ -163,6 +163,11 @@ export const LESSON_SEO = {
     title: 'Quantum Networking and the Quantum Internet',
     description: 'Explore quantum networks: entanglement distribution, purification, quantum repeaters, BB84 key distribution, and what a quantum internet needs.',
   },
+  qubit_modalities: {
+    name: 'Kinds of Qubits',
+    title: 'Kinds of Qubits: Transmons, Ions, Atoms, Photons and Spins',
+    description: 'What physically holds a qubit. Design a transmon from its Josephson and charging energies, then compare superconducting, trapped ion, neutral atom, photonic and spin qubits on speed, coherence and fidelity.',
+  },
 }
 
 // ── Projects and research studios, keyed by slug ──

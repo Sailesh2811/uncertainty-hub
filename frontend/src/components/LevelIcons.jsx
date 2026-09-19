@@ -52,6 +52,17 @@ export function CnotIcon({ size = 18, ...rest }) {
  * The cell is a tint rather than an outline: a stroked rect landed exactly on
  * four of the dots and ate them.
  */
+/** A chip: a die with a core and eight pads, the hardware track. */
+export function ChipIcon({ size = 18, ...rest }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>
+      <rect x="6" y="6" width="12" height="12" rx="2" />
+      <rect x="10" y="10" width="4" height="4" rx="0.5" />
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+    </svg>
+  )
+}
+
 export function PlaquetteIcon({ size = 18, ...rest }) {
   return (
     <svg width={size} height={size} {...iconBase} {...rest} aria-hidden="true">

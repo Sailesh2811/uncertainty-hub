@@ -35,6 +35,9 @@ TRACK_ORDER = {
         "noise_model",
         "quantum_error_correction",
     ],
+    "hardware": [
+        "qubit_modalities",
+    ],
     "advance": [
         "shors_algorithm",
         "hamiltonian_simulation",
@@ -56,6 +59,7 @@ TRACK_ORDER = {
 FREE_LESSONS = {
     "beginner": 3,
     "intermediate": 2,
+    "hardware": 1,
     "advance": 2,
     "research": 2,
 }

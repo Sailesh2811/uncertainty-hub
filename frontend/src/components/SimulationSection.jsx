@@ -35,6 +35,7 @@ const QuantumChemistrySimulator = lazy(() => import('./simulators/QuantumChemist
 const FaultTolerantSimulator = lazy(() => import('./simulators/FaultTolerantSimulator'))
 const QuantumNetworkSimulator = lazy(() => import('./simulators/QuantumNetworkSimulator'))
 const VQASimulator = lazy(() => import('./simulators/VQASimulator'))
+const TransmonDesignLab = lazy(() => import('./simulators/TransmonDesignLab'))
 
 const RESEARCH_SIMULATORS = {
   quantum_machine_learning: QMLSimulator,
@@ -119,6 +120,10 @@ const TOPIC_LABS = {
   },
   surface_code: {
     Component: SurfaceCodeLab,
+    includeStandard: false,
+  },
+  qubit_modalities: {
+    Component: TransmonDesignLab,
     includeStandard: false,
   },
 }

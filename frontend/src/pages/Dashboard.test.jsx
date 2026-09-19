@@ -112,11 +112,11 @@ describe('Dashboard', () => {
     mount()
 
     await screen.findByText('Ada Lovelace')
-    // 2 of 26 lessons, and 100 XP a lesson is the one term of the formula the
+    // 2 of 27 lessons, and 100 XP a lesson is the one term of the formula the
     // page can see for itself.
     const figures = document.querySelector('.record-figures')
     expect(within(figures).getByText('200')).toBeTruthy()
-    expect(screen.getByText(/2 of 26 lessons complete/)).toBeTruthy()
+    expect(screen.getByText(/2 of 27 lessons complete/)).toBeTruthy()
     // The next unread lesson, not the first in the roster.
     const resume = document.querySelector('.record-resume')
     expect(within(resume).getByText('Superposition')).toBeTruthy()

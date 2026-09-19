@@ -1243,6 +1243,24 @@ const QUANTUM_NETWORKING_PAGES = [
   },
 ]
 
+const QUBIT_MODALITIES_PAGES = [
+  { slug: 'two-levels', label: 'Two levels', title: 'A qubit is two levels you can reach without touching a third',
+    lede: 'The one test every candidate technology has to pass, and the simplest oscillator failing it.',
+    parts: [{ id: 'part-two-levels', label: 'The requirement' }] },
+  { slug: 'transmon', label: 'Transmon', title: 'The transmon is a bargain written in two energies',
+    lede: 'Two numbers, one ratio, and a qubit you can design by hand before the lab lets you.',
+    parts: [{ id: 'part-transmon', label: 'Two energies' }] },
+  { slug: 'ions-and-atoms', label: 'Ions & atoms', title: 'Ions and atoms: the same qubit, held two ways',
+    lede: 'Identical by nature, slow by nature, and held either by electricity or by light.',
+    parts: [{ id: 'part-atoms', label: 'Atoms' }] },
+  { slug: 'photons-and-spins', label: 'Photons & spins', title: 'Photons and spins in silicon',
+    lede: 'One has no idle decoherence and no deterministic gate; the other fits in a transistor.',
+    parts: [{ id: 'part-light-and-silicon', label: 'Light and silicon' }] },
+  { slug: 'scorecard', label: 'Scorecard', title: 'Reading a scorecard with no first place',
+    lede: 'Five criteria, five platforms, a shape rather than a ranking, then the design lab and the check.',
+    parts: [{ id: 'part-scorecard', label: 'The scorecard' }] },
+]
+
 const CHAPTER_PAGES = {
   qubits_states: QUBITS_STATES_PAGES,
   single_gates: SINGLE_GATES_PAGES,
@@ -1269,6 +1287,7 @@ const CHAPTER_PAGES = {
   quantum_chemistry: QUANTUM_CHEMISTRY_PAGES,
   fault_tolerant_quantum_computing: FAULT_TOLERANT_PAGES,
   quantum_networking: QUANTUM_NETWORKING_PAGES,
+  qubit_modalities: QUBIT_MODALITIES_PAGES,
 }
 
 /** The pages of a lesson's chapter, or null if it is not paginated. */

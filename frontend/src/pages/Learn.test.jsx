@@ -71,9 +71,10 @@ describe('Learn', () => {
   })
 
   it('keeps the research query string on the next-lesson link', () => {
-    const upTo = TRACKS.slice(0, 3).flatMap((t) => t.lessons.map((l) => l.id))
+    const research = TRACKS.findIndex((t) => t.key === 'research')
+    const upTo = TRACKS.slice(0, research).flatMap((t) => t.lessons.map((l) => l.id))
     const { container } = draw({ completed: upTo })
-    expect(next(container).href).toBe(`/lesson/${TRACKS[3].lessons[0].id}?level=research`)
+    expect(next(container).href).toBe(`/lesson/${TRACKS[research].lessons[0].id}?level=research`)
   })
 
   it('sends a signed-out reader who used every free lesson to sign in', () => {
@@ -95,7 +96,8 @@ describe('Learn', () => {
 
   it('switches level from the picker', () => {
     const { container } = draw()
-    fireEvent.click(container.querySelectorAll('.learn-level-tab')[2])
+    const advance = TRACKS.findIndex((t) => t.key === 'advance')
+    fireEvent.click(container.querySelectorAll('.learn-level-tab')[advance])
     expect(panelTitle(container)).toBe('Scaling and error correction')
   })
 

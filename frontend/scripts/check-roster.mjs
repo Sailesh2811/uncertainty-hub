@@ -19,6 +19,7 @@ const contentBase = join(here, '..', '..', 'backend', 'content')
 const TRACKS = [
   { array: 'BEGINNER_LESSONS', folder: 'beginner' },
   { array: 'INTERMEDIATE_LESSONS', folder: 'intermediate' },
+  { array: 'HARDWARE_LESSONS', folder: 'hardware' },
   { array: 'ADVANCED_LESSONS', folder: 'advance' },
   { array: 'RESEARCH_LESSONS', folder: 'research' },
 ]

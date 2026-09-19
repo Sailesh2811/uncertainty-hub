@@ -27,8 +27,16 @@ export const LEVELS = {
     needs: 'Level 1, or you are comfortable with Dirac notation and simple gates.',
     after: 'You understand how the main quantum algorithms work and why noise limits them.',
   },
-  advance: {
+  hardware: {
     part: 3,
+    title: 'Hardware and devices',
+    intro:
+      'Meet the machine. See what physical object holds a qubit, design a transmon from its two energies, and learn why five different technologies are all being built at once.',
+    needs: 'Level 1. Level 2 helps but is not required.',
+    after: 'You can read a hardware announcement and say which trade the team made, and design a transmon by hand.',
+  },
+  advance: {
+    part: 4,
     title: 'Scaling and error correction',
     intro:
       'Ask what it takes to run an algorithm for real. Factor numbers with Shor, simulate physical systems, solve optimisation problems, and protect qubits with surface codes.',
@@ -36,16 +44,18 @@ export const LEVELS = {
     after: 'You can judge whether an algorithm could run on real hardware, and at what cost.',
   },
   research: {
-    part: 4,
+    part: 5,
     title: 'Research frontiers',
     intro:
       'Explore the questions scientists are still working on. Each lesson explains an open problem and comes with a simulator so you can test the ideas yourself.',
-    needs: 'Level 3, or a solid background in quantum algorithms and error correction.',
+    needs: 'Level 4, or a solid background in quantum algorithms and error correction.',
     after: 'You are ready to read current papers and rebuild their results in a project.',
   },
 }
 
 export const LESSON_BLURBS = {
+  // Level 3
+  qubit_modalities: 'What physically holds a qubit, why a transmon is two numbers, and the trade every platform makes.',
   // Level 1
   qubits_states: 'What a qubit is, how its state is written, and the Bloch sphere that pictures it.',
   single_gates: 'The gates that rotate one qubit, and what each one does to its state.',

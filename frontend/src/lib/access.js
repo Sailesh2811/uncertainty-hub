@@ -17,6 +17,7 @@ import { TRACKS } from './lessons.js'
 const FREE_LESSONS = {
   beginner: 3,      // qubits_states, single_gates, superposition
   intermediate: 2,  // multi_qubit_system, superdense_coding
+  hardware: 1,      // qubit_modalities
   advance: 2,       // shors_algorithm, hamiltonian_simulation
   research: 2,      // variational_quantum_algorithms, quantum_machine_learning
 }
