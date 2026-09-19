@@ -383,6 +383,18 @@ begin
   exception when insufficient_privilege then null;
   end;
 
+  -- review items (0010) are the user's own, like bookmarks
+  insert into public.review_items (user_id, lesson_id, q_index)
+  values ('11111111-1111-1111-1111-111111111111', 'qubits_states', 0);
+  begin
+    insert into public.review_items (user_id, lesson_id, q_index)
+    values ('22222222-2222-2222-2222-222222222222', 'qubits_states', 0);
+    assert false, 'alice should not be able to queue a review for bob';
+  exception when insufficient_privilege then null;
+  end;
+  select count(*) into n from public.review_items;
+  assert n = 1, format('alice should see 1 review item, saw %s', n);
+
   raise notice 'ok  rls: isolation on read, WITH CHECK on write, achievements read-only';
 end $$;
 commit;

@@ -18,6 +18,7 @@ import { TRACKS, LESSON_TITLES } from '../lib/lessons.js'
 import ActivityCalendar from '../components/ActivityCalendar'
 import ProfileAbout from '../components/ProfileAbout'
 import ProgressRing from '../components/ProgressRing'
+import DailyFive from '../components/DailyFive'
 import './Dashboard.css'
 
 /**
@@ -264,10 +265,18 @@ export default function Dashboard() {
           )}
       </section>
 
+      {/* ── Daily Five ───────────────────────────────────────── */}
+      <section id="review" className="record-section">
+        <h2 className="record-section-title">
+          <span className="record-section-num">01</span> Daily review
+        </h2>
+        <DailyFive />
+      </section>
+
       {/* ── Tracks ───────────────────────────────────────────── */}
       <section id="tracks" className="record-section">
         <h2 className="record-section-title">
-          <span className="record-section-num">01</span> Tracks
+          <span className="record-section-num">02</span> Tracks
         </h2>
 
         <div className="record-tracks">
@@ -324,7 +333,7 @@ export default function Dashboard() {
       {/* ── Calendar and profile ─────────────────────────────── */}
       <section id="calendar" className="record-section">
         <h2 className="record-section-title">
-          <span className="record-section-num">02</span> Activity
+          <span className="record-section-num">03</span> Activity
         </h2>
 
         <div className="record-columns">
@@ -345,7 +354,7 @@ export default function Dashboard() {
       {/* ── Badges ───────────────────────────────────────────── */}
       <section id="badges" className="record-section">
         <h2 className="record-section-title">
-          <span className="record-section-num">03</span> Badges
+          <span className="record-section-num">04</span> Badges
           <span className="record-section-count">{badgesEarned} of {wall.length}</span>
         </h2>
 
@@ -378,7 +387,7 @@ export default function Dashboard() {
       {quizzesTaken > 0 && (
         <section id="checks" className="record-section">
           <h2 className="record-section-title">
-            <span className="record-section-num">04</span> Knowledge checks
+            <span className="record-section-num">05</span> Knowledge checks
             <span className="record-section-count">{quizzesTaken} taken</span>
           </h2>
 
