@@ -57,6 +57,7 @@ export const LESSON_BLURBS = {
   // Level 3
   qubit_modalities: 'What physically holds a qubit, why a transmon is two numbers, and the trade every platform makes.',
   superconducting_chip: 'The junction, the readout resonator, the heavy hex lattice, and where a transmon lifetime goes.',
+  trapped_ions_and_atoms: 'The Paul trap, photon counting readout, gates through shared motion, and the Rydberg blockade.',
   // Level 1
   qubits_states: 'What a qubit is, how its state is written, and the Bloch sphere that pictures it.',
   single_gates: 'The gates that rotate one qubit, and what each one does to its state.',

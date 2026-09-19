@@ -163,6 +163,11 @@ export const LESSON_SEO = {
     title: 'Quantum Networking and the Quantum Internet',
     description: 'Explore quantum networks: entanglement distribution, purification, quantum repeaters, BB84 key distribution, and what a quantum internet needs.',
   },
+  trapped_ions_and_atoms: {
+    name: 'Ions and Atoms',
+    title: 'Trapped Ion and Neutral Atom Quantum Computers',
+    description: 'How a Paul trap holds a charge by shaking the field, fluorescence readout, Mølmer Sørensen gates through shared motion, why ion chains stop at a few dozen, optical tweezers and the Rydberg blockade.',
+  },
   superconducting_chip: {
     name: 'Superconducting Chip',
     title: 'How a Superconducting Quantum Chip Is Made',

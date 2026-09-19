@@ -37,6 +37,7 @@ const QuantumNetworkSimulator = lazy(() => import('./simulators/QuantumNetworkSi
 const VQASimulator = lazy(() => import('./simulators/VQASimulator'))
 const TransmonDesignLab = lazy(() => import('./simulators/TransmonDesignLab'))
 const ChipWeatherMap = lazy(() => import('./simulators/ChipWeatherMap'))
+const IonTrapLab = lazy(() => import('./simulators/IonTrapLab'))
 
 const RESEARCH_SIMULATORS = {
   quantum_machine_learning: QMLSimulator,
@@ -129,6 +130,10 @@ const TOPIC_LABS = {
   },
   superconducting_chip: {
     Component: ChipWeatherMap,
+    includeStandard: false,
+  },
+  trapped_ions_and_atoms: {
+    Component: IonTrapLab,
     includeStandard: false,
   },
 }

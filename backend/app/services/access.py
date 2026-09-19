@@ -38,6 +38,7 @@ TRACK_ORDER = {
     "hardware": [
         "qubit_modalities",
         "superconducting_chip",
+        "trapped_ions_and_atoms",
     ],
     "advance": [
         "shors_algorithm",

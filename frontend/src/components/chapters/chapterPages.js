@@ -1279,6 +1279,24 @@ const SUPERCONDUCTING_CHIP_PAGES = [
     parts: [{ id: 'part-real-chip', label: 'Uses' }] },
 ]
 
+const TRAPPED_IONS_PAGES = [
+  { slug: 'the-trap', label: 'The trap', title: 'You cannot hold a charge still, so you shake the field',
+    lede: 'A theorem forbids the static bowl; the Paul trap gets around it by flipping a saddle.',
+    parts: [{ id: 'part-trap', label: 'The trap' }] },
+  { slug: 'readout', label: 'Readout', title: 'The qubit is two levels of one atom, and you read it by making it glow',
+    lede: 'Clock states for the qubit, photon counting for the readout.',
+    parts: [{ id: 'part-readout', label: 'Readout' }] },
+  { slug: 'gates', label: 'Gates', title: 'Two ions that never touch, coupled by the chain they share',
+    lede: 'The best two qubit gate in the field, and the mode crowding that caps the chain.',
+    parts: [{ id: 'part-gates', label: 'Gates' }] },
+  { slug: 'neutral-atoms', label: 'Neutral atoms', title: 'Neutral atoms: the same qubit, held by a laser and coupled by making it enormous',
+    lede: 'Optical tweezers, a thousand at a time, and the Rydberg blockade as a switch.',
+    parts: [{ id: 'part-atoms', label: 'Atoms' }] },
+  { slug: 'uses', label: 'Uses', title: 'What atomic machines are good at, and the shot budget',
+    lede: 'The platform shape and the record devices, then the lab and the check.',
+    parts: [{ id: 'part-uses', label: 'Uses' }] },
+]
+
 const CHAPTER_PAGES = {
   qubits_states: QUBITS_STATES_PAGES,
   single_gates: SINGLE_GATES_PAGES,
@@ -1307,6 +1325,7 @@ const CHAPTER_PAGES = {
   quantum_networking: QUANTUM_NETWORKING_PAGES,
   qubit_modalities: QUBIT_MODALITIES_PAGES,
   superconducting_chip: SUPERCONDUCTING_CHIP_PAGES,
+  trapped_ions_and_atoms: TRAPPED_IONS_PAGES,
 }
 
 /** The pages of a lesson's chapter, or null if it is not paginated. */

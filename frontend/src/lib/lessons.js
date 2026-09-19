@@ -31,6 +31,7 @@ export const INTERMEDIATE_LESSONS = [
 export const HARDWARE_LESSONS = [
   { id: 'qubit_modalities', label: 'Kinds of Qubits' },
   { id: 'superconducting_chip', label: 'Superconducting Chip' },
+  { id: 'trapped_ions_and_atoms', label: 'Ions and Atoms' },
 ]
 
 export const ADVANCED_LESSONS = [
