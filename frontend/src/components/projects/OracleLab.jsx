@@ -1,181 +1,619 @@
 import { useMemo, useState } from 'react'
-import { Search, Binary, Zap } from 'lucide-react'
+import {
+  Binary, Dices, Zap, RotateCcw, ArrowLeft, ArrowRight, Check, Compass, Wand2, Target,
+  EyeOff, Eye, Shuffle, ListOrdered, FastForward, Cpu,
+} from 'lucide-react'
+import {
+  MIN_INPUTS, MAX_INPUTS, toBits, presets, randomBalanced, classify, linearForm, countOnes,
+  kickback, probabilities, sampleOnce, sampleCounts, mysteryOracle, classicalPlan,
+  classicalVerdict, randomGuessError, constantTable, linearTable,
+} from '../../lib/quantum/oracles.js'
 
-// Interactive oracle explorer for the Deutsch-Jozsa / Bernstein-Vazirani project.
+// Interactive instrument for the Deutsch–Jozsa / Bernstein–Vazirani project.
 //
-// Two modes share one punchline: a single quantum query answers a question that
-// costs a classical computer many queries.
-//   - Deutsch-Jozsa: pick a hidden function (constant or balanced) and the
-//     measured register is all-zeros iff the function is constant.
-//   - Bernstein-Vazirani: pick a hidden secret string and the measured register
-//     IS that string, recovered in one shot.
+// The old lab simulated nothing: the Deutsch–Jozsa result was hard-coded per
+// preset ("we show 111 / 100 as representative"), and "Run 1 query" in
+// Bernstein–Vazirani printed back the secret the student had just typed. There
+// was no oracle to build, no phase kickback to see and no classical search to
+// count. It is now laid out like the QRNG and Bell benches, with three modules:
 //
-// The verdicts are exact, so we compute the measurement outcome directly rather
-// than running a simulator.
+//   1. **Oracle**: the truth table of f, every output clickable, with presets
+//      and a hidden "mystery" oracle. The display shows the input amplitudes
+//      right after the oracle, so the kickback of f(x) into a sign is visible.
+//   2. **Quantum query**: the drawn circuit, one call to the oracle, and the
+//      exact outcome distribution. All zeros means constant; for f = s·x the
+//      result is s. A function that breaks the promise gives a mixed answer.
+//   3. **Classical**: the same oracle asked one input at a time, until a
+//      program that must be certain can stop: 2^(n−1) + 1 for a constant f,
+//      n for the secret. It also says what changes if guessing is allowed.
+//
+// Numerics live in lib/quantum/oracles.js, in the code track's convention
+// (bit i of x is qubit i, printed q(n−1) … q0).
 
-const N = 3
-const ZEROS = '0'.repeat(N)
+const SHOTS = 1024
 
-const DJ_FUNCS = [
-  { key: 'const0', label: 'Constant (always 0)', kind: 'constant' },
-  { key: 'const1', label: 'Constant (always 1)', kind: 'constant' },
-  { key: 'parity', label: 'Balanced (parity)', kind: 'balanced' },
-  { key: 'first', label: 'Balanced (first bit)', kind: 'balanced' },
+const STAGES = [
+  { id: 'oracle', label: 'Oracle' },
+  { id: 'query', label: 'Quantum query' },
+  { id: 'classical', label: 'Classical' },
 ]
 
-function djOutcome(kind) {
-  // Constant -> all zeros. Balanced -> any non-zero string (we show 111 / 100
-  // as representative deterministic outcomes for these two oracles).
-  return kind === 'constant' ? ZEROS : null
-}
+const pct = (v) => `${(v * 100).toFixed(1)}%`
+const KIND_LABEL = { constant: 'Constant', balanced: 'Balanced', neither: 'Neither' }
 
 export default function OracleLab() {
-  const [mode, setMode] = useState('dj') // 'dj' | 'bv'
-  const [func, setFunc] = useState('parity')
-  const [secret, setSecret] = useState([1, 0, 1]) // q2 q1 q0 visual order
-  const [revealed, setRevealed] = useState(false)
+  const [stage, setStage] = useState('oracle')
 
-  const dj = DJ_FUNCS.find((f) => f.key === func)
+  const [n, setN] = useState(3)
+  const [table, setTable] = useState(() => presets(3)[2].table)
+  const [hidden, setHidden] = useState(false)
+  const [built, setBuilt] = useState({ balanced: true })
 
-  const result = useMemo(() => {
-    if (mode === 'dj') {
-      const zeros = djOutcome(dj.kind) === ZEROS
-      // representative non-zero register for the two balanced oracles
-      const reg = dj.kind === 'constant' ? ZEROS : dj.key === 'parity' ? '111' : '100'
-      return { register: reg, verdict: zeros ? 'constant' : 'balanced' }
+  const [lastShot, setLastShot] = useState(null)
+  const [counts, setCounts] = useState(null)
+  const [queried, setQueried] = useState({})
+  const [mysteryShot, setMysteryShot] = useState(false)
+  const [mysterySolved, setMysterySolved] = useState(false)
+
+  const [question, setQuestion] = useState('dj')
+  const [asked, setAsked] = useState(0)
+  const [classicalDone, setClassicalDone] = useState({})
+
+  const N = 2 ** n
+  const kind = classify(table)
+  const lin = linearForm(table, n)
+  const ones = countOnes(table)
+  const probs = useMemo(() => probabilities(table), [table])
+  const kick = useMemo(() => kickback(table), [table])
+  const plan = classicalPlan(question, n)
+  const classical = classicalVerdict(question, table, n, asked)
+  const bvReady = !!lin && lin.b === 0
+  // A hidden oracle must not leak its kind through a disabled button.
+  const bvBlocked = question === 'bv' && !bvReady && !hidden
+
+  // Any change to the oracle throws every result it produced away.
+  function setOracle(next, { secret = false } = {}) {
+    setTable(next)
+    setHidden(secret)
+    setLastShot(null)
+    setCounts(null)
+    setAsked(0)
+    setMysteryShot(false)
+    if (!secret) {
+      const k = classify(next)
+      setBuilt((b) => ({ ...b, [k]: true }))
     }
-    const reg = secret.join('')
-    return { register: reg, verdict: `secret = ${reg}` }
-  }, [mode, dj, secret])
-
-  const classicalQueries = mode === 'dj' ? Math.pow(2, N - 1) + 1 : N
-
-  function toggleSecretBit(i) {
-    setSecret((prev) => prev.map((b, j) => (j === i ? (b ? 0 : 1) : b)))
-    setRevealed(false)
+  }
+  function changeN(next) {
+    setN(next)
+    setOracle(presets(next)[2].table)
+  }
+  const toggleCell = (x) => setOracle(table.map((v, i) => (i === x ? 1 - v : v)))
+  const pickBalanced = () => setOracle(randomBalanced(n))
+  const pickMystery = () => setOracle(mysteryOracle(n), { secret: true })
+  function reveal() {
+    setHidden(false)
+    setBuilt((b) => ({ ...b, [kind]: true }))
+    if (mysteryShot) setMysterySolved(true)
   }
 
+  function runOnce() {
+    setLastShot(sampleOnce(probs))
+    setQueried((q) => ({ ...q, [kind]: true }))
+    if (hidden) setMysteryShot(true)
+  }
+  function runMany() {
+    setCounts(sampleCounts(probs, SHOTS))
+  }
+
+  function queryTo(k) {
+    const next = Math.min(k, plan.length)
+    setAsked(next)
+    const v = classicalVerdict(question, table, n, next)
+    if (v.done) setClassicalDone((d) => ({ ...d, [question]: true }))
+  }
+  function queryAll() {
+    let k = asked
+    while (k < plan.length && !classicalVerdict(question, table, n, k).done) k++
+    queryTo(k)
+  }
+  function changeQuestion(q) {
+    setQuestion(q)
+    setAsked(0)
+  }
+
+  const shotBits = lastShot === null ? null : toBits(lastShot, n)
+  const shotVerdict = lastShot === null ? null : lastShot === 0 ? 'All zeros: constant' : 'Not all zeros: balanced'
+  const half = N / 2
+  const guessK = Math.min(4, half)
+
+  // ── The coach: one next action, read off the current state ──────────────
+  const coach = useMemo(() => {
+    if (stage === 'oracle') {
+      if (hidden) {
+        return { text: 'This oracle is hidden, as a real black box would be. You can only learn about it by calling it. Test it with one quantum query.', jump: 'query' }
+      }
+      if (kind === 'neither') {
+        return {
+          text: `f gives 1 for ${ones} of the ${N} inputs, so it is neither constant nor balanced. Deutsch–Jozsa is only promised to work on those two kinds.`,
+          cta: { label: 'Make it balanced', do: 'balanced' },
+        }
+      }
+      const other = kind === 'constant' ? 'balanced' : 'constant'
+      return {
+        text: `f is ${kind}. In the display, every input with f(x) = 1 now has a negative amplitude, and the output qubit did not change. The oracle wrote its answer into signs. That is phase kickback.${built[other] ? '' : ` Click some outputs in the table, or pick a preset, to build a ${other} function too.`}`,
+        jump: 'query',
+      }
+    }
+
+    if (stage === 'query') {
+      if (lastShot === null && !counts) {
+        return { text: `Press Run 1 query. The circuit calls the oracle once, then measures the ${n} input qubits.`, cta: { label: 'Run 1 query', do: 'once' } }
+      }
+      if (hidden) {
+        return {
+          text: lastShot === null
+            ? 'Run one query on the hidden oracle first.'
+            : `Measured ${shotBits}. ${shotVerdict}${lastShot ? `, and if f is s·x, then s = ${shotBits}` : ''}. Reveal the oracle to check.`,
+          cta: lastShot === null ? { label: 'Run 1 query', do: 'once' } : { label: 'Reveal the oracle', do: 'reveal' },
+        }
+      }
+      if (kind === 'neither') {
+        return {
+          text: `For this f the chance of all zeros is ${pct(probs[0])}: not 100% and not 0%, so one shot cannot settle anything. The circuit gives a sure answer only when f is promised to be constant or balanced.`,
+          cta: counts ? { label: 'Make it balanced', do: 'balanced' } : { label: `Run ${SHOTS.toLocaleString()} shots`, do: 'many' },
+        }
+      }
+      if (lastShot === null) {
+        return { text: 'Press Run 1 query to read an answer from one call.', cta: { label: 'Run 1 query', do: 'once' } }
+      }
+      const intro = kind === 'constant'
+        ? `All zeros, and it would be every time: a constant f sends the register back to ${toBits(0, n)} with certainty. One call decided it.`
+        : lin
+          ? `Measured ${shotBits}, not all zeros, so f is balanced. This f is also s·x with s = ${shotBits}, so Bernstein–Vazirani read the whole secret from the same single call.`
+          : `Measured ${shotBits}, not all zeros, so f is balanced. A balanced f can never give all zeros: at ${toBits(0, n)} the plus and minus signs cancel exactly.`
+      if (!queried.constant) return { text: `${intro} Now try a constant function.`, cta: { label: 'Use constant 0', do: 'const0' } }
+      if (!queried.balanced) return { text: `${intro} Now try a balanced function.`, cta: { label: 'Use a random balanced function', do: 'balanced' } }
+      if (!mysterySolved) return { text: `${intro} Now test an oracle you cannot see.`, cta: { label: 'Hand me a mystery oracle', do: 'mystery' } }
+      return { text: `${intro} Next, count how many calls a classical program needs for the same answers.`, jump: 'classical' }
+    }
+
+    if (bvBlocked) {
+      return {
+        text: 'Bernstein–Vazirani promises that f(x) = s·x for some secret s. This f is not of that form, so there is no secret to find.',
+        cta: { label: 'Use the parity function', do: 'parity' },
+      }
+    }
+    if (question === 'bv') {
+      if (!classical.done) {
+        return { text: `To learn s, ask for f at the ${n} input${n === 1 ? '' : 's'} with a single 1 bit (${plan.map((x) => toBits(x, n)).join(', ')}). Each answer is one bit of s. Press Query next input.` }
+      }
+      return {
+        text: `${n} queries, one per bit, found s = ${classical.answer}. The quantum circuit read all ${n} bits from one call. This gap holds even for a program that may guess: each classical answer is one bit, and s has ${n}.`,
+        ...(classicalDone.dj ? {} : { cta: { label: 'Ask constant or balanced instead', do: 'dj' } }),
+      }
+    }
+    if (!classical.done) {
+      return {
+        text: `A classical program asks for f(x) one input at a time. Asking in order, it can stop at the first answer that differs from f(${toBits(0, n)}). If they keep agreeing, it needs ${half + 1} answers to be sure. Press Query next input.`,
+      }
+    }
+    const guess = n >= 3
+      ? ` A program allowed to be wrong sometimes could ask ${guessK} random inputs and guess "constant" if they agree. For a balanced f it would be wrong ${pct(randomGuessError(n, guessK))} of the time. So Deutsch–Jozsa's big gap is about being certain.`
+      : ''
+    const tail = `Certain after ${asked} ${asked === 1 ? 'query' : 'queries'}: ${classical.answer}. The quantum circuit used one.${guess}`
+    if (hidden) return { text: `${tail} Reveal the oracle to check.`, cta: { label: 'Reveal the oracle', do: 'reveal' } }
+    if (kind !== 'constant') return { text: `${tail} Now try the worst case, a constant function.`, cta: { label: 'Use constant 0', do: 'const0' } }
+    if (!classicalDone.bv) return { text: tail, cta: { label: 'Ask for the secret s instead', do: 'bv' } }
+    return { text: tail }
+  }, [stage, hidden, kind, ones, N, built, lastShot, counts, n, shotBits, shotVerdict, probs, lin, queried, mysterySolved, question, classical, classicalDone, half, guessK, asked, bvBlocked, plan])
+
+  function runCoach(cta) {
+    if (cta.do === 'balanced') pickBalanced()
+    else if (cta.do === 'once') runOnce()
+    else if (cta.do === 'many') runMany()
+    else if (cta.do === 'reveal') reveal()
+    else if (cta.do === 'mystery') pickMystery()
+    else if (cta.do === 'const0') setOracle(constantTable(n, 0))
+    else if (cta.do === 'parity') setOracle(linearTable(n, N - 1))
+    else if (cta.do === 'dj' || cta.do === 'bv') changeQuestion(cta.do)
+  }
+
+  const stageDone = {
+    oracle: !!(built.constant && built.balanced),
+    query: !!(queried.constant && queried.balanced && mysterySolved),
+    classical: !!(classicalDone.dj && classicalDone.bv),
+  }
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+
+  const lamp = hidden
+    ? { tone: 'busy', label: 'Hidden oracle' }
+    : { tone: kind === 'neither' ? 'warn' : 'ok', label: `${KIND_LABEL[kind]}${lin ? `, s = ${toBits(lin.s, n)}` : ''}` }
+
+  const many = N > 8
+  const cellValue = (x) => (hidden ? '?' : table[x])
+
   return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        Hand the quantum computer a hidden function as a black box and it answers in a{' '}
-        <strong>single query</strong>. A classical computer would need{' '}
-        <strong>{classicalQueries}</strong> queries for the same {N}-bit problem.
-      </p>
-
-      {/* Mode switch */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Algorithm</span>
-        </div>
-        <div className="bell-gate-row">
-          <button
-            type="button"
-            className={`bell-toggle${mode === 'dj' ? ' is-on' : ''}`}
-            onClick={() => { setMode('dj'); setRevealed(false) }}
-            aria-pressed={mode === 'dj'}
-          >
-            <span className="bell-toggle-label">Deutsch–Jozsa</span>
-            <span className="bell-toggle-sub">constant or balanced?</span>
-          </button>
-          <button
-            type="button"
-            className={`bell-toggle${mode === 'bv' ? ' is-on' : ''}`}
-            onClick={() => { setMode('bv'); setRevealed(false) }}
-            aria-pressed={mode === 'bv'}
-          >
-            <span className="bell-toggle-label">Bernstein–Vazirani</span>
-            <span className="bell-toggle-sub">recover the secret</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Configure the hidden function */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">
-            {mode === 'dj' ? 'Choose the hidden function' : 'Set the hidden secret string'}
+    <div className="qrng-lab oracle-lab">
+      {/* ── Console ── */}
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Binary size={14} /> Oracle bench</span>
+          <span className="qrng-lamps">
+            <span className={`qrng-lamp is-${lamp.tone}`} role="status">
+              <span className="qrng-lamp-dot" /> {lamp.label}
+            </span>
           </span>
-        </div>
-        {mode === 'dj' ? (
-          <div className="bell-gate-row" style={{ flexWrap: 'wrap' }}>
-            {DJ_FUNCS.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                className={`bell-toggle${func === f.key ? ' is-on' : ''}`}
-                onClick={() => { setFunc(f.key); setRevealed(false) }}
-                aria-pressed={func === f.key}
-              >
-                <span className="bell-toggle-label">{f.label.split(' ')[0]}</span>
-                <span className="bell-toggle-sub">{f.label.replace(/^\S+\s/, '')}</span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="bell-gate-row">
-            {secret.map((b, i) => (
-              <button
-                key={i}
-                type="button"
-                className={`bell-toggle${b ? ' is-on' : ''}`}
-                onClick={() => toggleSecretBit(i)}
-                aria-pressed={b === 1}
-              >
-                <span className="bell-toggle-label">{b}</span>
-                <span className="bell-toggle-sub">bit q{N - 1 - i}</span>
-              </button>
-            ))}
+        </header>
+
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span>
+            <strong>Goal:</strong> learn something about a hidden function f with <strong>one</strong> call
+            to it, and count how many calls a classical program needs for the same answer.
+          </span>
+        </p>
+
+        {stage === 'oracle' && (
+          <div className="qrng-screen">
+            <div className="qrng-readout">
+              <span className="qrng-screen-label">Function f</span>
+              <span className="qrng-readout-value oracle-readout-word">{hidden ? 'Hidden' : KIND_LABEL[kind]}</span>
+              <span className="qrng-readout-meta">
+                {hidden ? 'Only calls can tell you' : `f(x) = 1 for ${ones} of ${N} inputs`}
+                {!hidden && lin && <><br />f(x) = s·x{lin.b ? ' ⊕ 1' : ''}, s = {toBits(lin.s, n)}</>}
+              </span>
+            </div>
+            <div className="oracle-display">
+              <div className="qrng-hist-head">
+                <span className="qrng-screen-label">Input amplitudes after the oracle</span>
+              </div>
+              {hidden ? (
+                <p className="oracle-hidden-note"><EyeOff size={14} /> Hidden. A state cannot be read off directly; only a measurement tells you anything.</p>
+              ) : (
+                <>
+                  <div className="grover-plot" style={{ '--_cols': N }} role="img" aria-label="Signed amplitude of each input after the oracle">
+                    <span className="grover-zero" />
+                    {kick.map((a, x) => (
+                      <div key={x} className="grover-col" title={`x = ${toBits(x, n)}: f(x) = ${table[x]}, amplitude ${a < 0 ? '−' : '+'}${Math.abs(a).toFixed(3)}`}>
+                        <span className="grover-half is-pos"><span className="grover-bar" style={{ height: `${Math.max(0, a) * 100}%` }} /></span>
+                        <span className="grover-half is-neg"><span className="grover-bar is-neg" style={{ height: `${Math.max(0, -a) * 100}%` }} /></span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className={`grover-col-labels${many ? ' is-many' : ''}`} style={{ '--_cols': N }}>
+                    {kick.map((_, x) => <span key={x}>{toBits(x, n)}</span>)}
+                  </div>
+                </>
+              )}
+              <span className="qrng-screen-hint">
+                Each input starts at +1/√{N}. The oracle multiplies it by −1 wherever f(x) = 1.
+                The output qubit, prepared in |−⟩, is left exactly as it was.
+              </span>
+            </div>
           </div>
         )}
-      </div>
 
-      {/* Run the single query */}
-      <div className="qrng-controls">
-        <span className="qrng-shots" style={{ pointerEvents: 'none' }}>
-          <span>Quantum queries: <strong>1</strong> · classical: <strong>{classicalQueries}</strong></span>
-        </span>
-        <div className="qrng-control-btns">
-          <button type="button" className="qrng-btn-primary" onClick={() => setRevealed(true)}>
-            <Zap size={16} /> Run 1 query
-          </button>
-        </div>
-      </div>
-
-      {/* Result */}
-      {revealed ? (
-        <div className="qrng-histogram">
-          <div className="qrng-hist-head">
-            <span className="qrng-stream-label">
-              <Binary size={12} style={{ verticalAlign: '-1px' }} /> Measured input register
-            </span>
-            <span className="qrng-uniformity is-good">
-              {mode === 'dj'
-                ? (result.verdict === 'constant' ? 'All zeros → CONSTANT' : 'Non-zero → BALANCED')
-                : <><Search size={12} style={{ verticalAlign: '-1px' }} /> Recovered {result.register}</>}
-            </span>
-          </div>
-          <div className="bell-amps">
-            {result.register.split('').map((bit, i) => (
-              <div key={i} className="bell-amp-row">
-                <span className="bell-amp-ket">q{N - 1 - i}</span>
-                <span className="bell-amp-track">
-                  <span className="bell-amp-fill" style={{ width: bit === '1' ? '100%' : '6%' }} />
-                </span>
-                <span className="bell-amp-val">{bit}</span>
+        {stage === 'query' && (
+          <div className="qrng-screen">
+            <div className="qrng-readout">
+              <span className="qrng-screen-label">Measured inputs</span>
+              <span className="qrng-readout-value">{shotBits ?? '--'}</span>
+              <span className="qrng-readout-meta">
+                {shotVerdict ?? 'No query yet'}
+                <br />P(all zeros) = {hidden ? '?' : pct(probs[0])}
+              </span>
+            </div>
+            <div className="oracle-display">
+              <div className="qrng-hist-head">
+                <span className="qrng-screen-label">{hidden ? 'Outcome chances (hidden)' : 'Chance of each outcome'}</span>
               </div>
-            ))}
+              <div className={`qrng-bars oracle-outcomes${many ? ' is-many' : ''}`} style={{ '--_bars': N }}>
+                {probs.map((p, y) => {
+                  const c = counts?.[y]
+                  const shown = hidden ? (counts ? c / SHOTS : 0) : p
+                  return (
+                    <div
+                      key={y}
+                      className={`qrng-bar-col${y === lastShot ? ' is-hit' : ''}${shown === 0 ? ' is-empty' : ''}`}
+                      title={`${toBits(y, n)}: ${hidden ? '?' : pct(p)}${counts ? `, ${c} of ${SHOTS} shots` : ''}`}
+                    >
+                      <div className="qrng-bar-track">
+                        <div className="qrng-bar-fill" style={{ height: `${shown * 100}%` }} />
+                      </div>
+                      <span className="qrng-bar-label">{toBits(y, n)}</span>
+                    </div>
+                  )
+                })}
+              </div>
+              <span className="qrng-screen-hint">
+                {counts ? `${SHOTS.toLocaleString()} shots: ${counts[0]} gave all zeros. ` : ''}
+                The circled bar is the last single query. Constant f: all zeros every time. Balanced f: never all zeros.
+              </span>
+            </div>
           </div>
-          {mode === 'bv' && (
-            <p className="qrng-empty" style={{ marginTop: '0.5rem' }}>
-              The whole {N}-bit secret fell out of a single measurement. Classically you would have to
-              query the oracle once per bit.
-            </p>
+        )}
+
+        {stage === 'classical' && (
+          <div className="qrng-screen">
+            <div className="qrng-readout">
+              <span className="qrng-screen-label">Classical queries</span>
+              <span className="qrng-readout-value">{asked}</span>
+              <span className="qrng-readout-meta">
+                {classical.done ? <>Certain: {question === 'bv' ? `s = ${classical.answer}` : classical.answer}</> : 'Not certain yet'}
+                <br />Quantum: 1 query
+              </span>
+            </div>
+            <div className="oracle-display">
+              <div className="qrng-hist-head">
+                <span className="qrng-screen-label">What the program has seen</span>
+              </div>
+              <div className={`oracle-table is-compact${many ? ' is-many' : ''}`}>
+                {table.map((_, x) => {
+                  const order = classical.asked.indexOf(x)
+                  const seen = order >= 0
+                  return (
+                    <span key={x} className={`oracle-cell${seen ? ' is-seen' : ''}${seen && table[x] ? ' is-one' : ''}`}>
+                      <span className="oracle-cell-x">{toBits(x, n)}</span>
+                      <span className="oracle-cell-f">{seen ? table[x] : '?'}</span>
+                      {seen && <span className="oracle-cell-order">#{order + 1}</span>}
+                    </span>
+                  )
+                })}
+              </div>
+              <span className="qrng-screen-hint">
+                {question === 'bv'
+                  ? `Plan: ask the ${n} inputs with a single 1 bit. Each answer is one bit of s.`
+                  : `Plan: ask inputs in order until one differs from the first, or ${half + 1} agree.`}
+              </span>
+            </div>
+          </div>
+        )}
+
+        <div className="qrng-transport">
+          {stage === 'oracle' && (
+            <>
+              <label className="qrng-shots">
+                <span>Input qubits <strong>{n}</strong> <span className="qrng-shots-sub">· {N} inputs</span></span>
+                <input type="range" min={MIN_INPUTS} max={MAX_INPUTS} step={1} value={n} onChange={(e) => changeN(Number(e.target.value))} />
+              </label>
+              <div className="qrng-control-btns">
+                <button type="button" className="qrng-btn-ghost" onClick={pickBalanced}><Shuffle size={15} /> Random balanced</button>
+                <button type="button" className="qrng-btn-primary" onClick={pickMystery}><EyeOff size={15} /> Mystery oracle</button>
+              </div>
+            </>
+          )}
+          {stage === 'query' && (
+            <div className="qrng-control-btns">
+              <button type="button" className="qrng-btn-primary" onClick={runOnce}><Zap size={16} /> Run 1 query</button>
+              <button type="button" className="qrng-btn-ghost" onClick={runMany}><Dices size={15} /> Run {SHOTS.toLocaleString()} shots</button>
+              {hidden
+                ? <button type="button" className="qrng-btn-ghost" onClick={reveal}><Eye size={15} /> Reveal the oracle</button>
+                : <button type="button" className="qrng-btn-ghost" onClick={pickMystery}><EyeOff size={15} /> Mystery oracle</button>}
+              <button
+                type="button" className="qrng-btn-ghost qrng-btn-icon"
+                onClick={() => { setLastShot(null); setCounts(null) }} disabled={lastShot === null && !counts}
+                aria-label="Clear results" title="Clear results"
+              >
+                <RotateCcw size={14} />
+              </button>
+            </div>
+          )}
+          {stage === 'classical' && (
+            <div className="qrng-control-btns">
+              <button type="button" className="qrng-btn-primary" onClick={() => queryTo(asked + 1)} disabled={classical.done || bvBlocked}>
+                <ListOrdered size={16} /> Query next input
+              </button>
+              <button type="button" className="qrng-btn-ghost" onClick={queryAll} disabled={classical.done || bvBlocked}>
+                <FastForward size={15} /> Query until certain
+              </button>
+              <button
+                type="button" className="qrng-btn-ghost qrng-btn-icon"
+                onClick={() => setAsked(0)} disabled={asked === 0}
+                aria-label="Start over" title="Start over"
+              >
+                <RotateCcw size={14} />
+              </button>
+            </div>
           )}
         </div>
-      ) : (
-        <p className="qrng-empty">Press <strong>Run 1 query</strong> to read the answer out of one measurement.</p>
-      )}
+      </div>
+
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text">
+          <span className="qrng-coach-label">Next step</span>
+          {coach.text}
+        </p>
+        <div className="qrng-coach-actions">
+          {coach.cta && (
+            <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)}>
+              <Wand2 size={13} /> {coach.cta.label}
+            </button>
+          )}
+          {coach.jump && coach.jump !== stage && (
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>
+              Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ── Modules ── */}
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+          {STAGES.map((st, i) => (
+            <button
+              key={st.id}
+              type="button"
+              role="tab"
+              aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}
+            >
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'query' && shotBits && <span className="qrng-rail-note">{shotBits}</span>}
+              {st.id === 'classical' && asked > 0 && <span className="qrng-rail-note">{asked} asked</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'oracle' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Truth table of f</span>
+                <span className="qrng-stage-note">
+                  f takes {n} input bit{n === 1 ? '' : 's'} and returns one bit. Click an output to flip it.
+                </span>
+              </header>
+              <div className="oracle-presets">
+                {presets(n).map((p) => (
+                  <button
+                    key={p.id} type="button"
+                    className={`oracle-preset${!hidden && p.table.every((v, i) => v === table[i]) ? ' is-on' : ''}`}
+                    onClick={() => setOracle(p.table)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <div className={`oracle-table${many ? ' is-many' : ''}`} role="group" aria-label="Truth table">
+                {table.map((_, x) => (
+                  <button
+                    key={x}
+                    type="button"
+                    className={`oracle-cell is-seen${!hidden && table[x] ? ' is-one' : ''}`}
+                    onClick={() => toggleCell(x)}
+                    disabled={hidden}
+                    aria-label={`f(${toBits(x, n)}) = ${cellValue(x)}`}
+                  >
+                    <span className="oracle-cell-x">{toBits(x, n)}</span>
+                    <span className="oracle-cell-f">{cellValue(x)}</span>
+                  </button>
+                ))}
+              </div>
+              {hidden && (
+                <button type="button" className="qrng-inline-fix" onClick={reveal}><Eye size={13} /> Reveal the oracle</button>
+              )}
+              <p className="qrng-fault-hint">
+                <strong>Constant:</strong> the same output for every input. <strong>Balanced:</strong> 1 for
+                exactly half the inputs. Deutsch–Jozsa is promised f is one of these two.{' '}
+                <strong>Bernstein–Vazirani</strong> is promised f(x) = s·x: multiply the bits of x and a
+                secret string s in pairs, add them up, and keep only whether the total is odd.
+                Such an f is balanced unless s is all zeros.
+              </p>
+            </section>
+          )}
+
+          {stage === 'query' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">The circuit</span>
+                <span className="qrng-stage-note">The same circuit answers both questions. Only the reading changes.</span>
+              </header>
+              <div className="oracle-circuit-scroll">
+                <div className="oracle-circuit" style={{ '--_rows': n + 1 }} role="img" aria-label={`Circuit on ${n} input qubits and one output qubit`}>
+                  {Array.from({ length: n + 1 }, (_, r) => {
+                    const out = r === n
+                    const row = r + 1
+                    return (
+                      <span key={r} className="oracle-row" style={{ gridRow: row }}>
+                        <span className="oracle-wire" style={{ gridRow: row }} aria-hidden="true" />
+                        <span className="oracle-qlabel" style={{ gridRow: row }}>{out ? 'out' : `q${r}`}</span>
+                        {out && <span className="grover-gate oracle-gate" style={{ gridRow: row, gridColumn: 2 }}>X</span>}
+                        <span className="grover-gate oracle-gate" style={{ gridRow: row, gridColumn: 3 }}>H</span>
+                        {!out && <span className="grover-gate oracle-gate" style={{ gridRow: row, gridColumn: 5 }}>H</span>}
+                        {!out && <span className="qrng-meter oracle-gate" style={{ gridRow: row, gridColumn: 6 }}>M</span>}
+                      </span>
+                    )
+                  })}
+                  <span className="oracle-box" style={{ gridRow: `1 / span ${n + 1}` }}>
+                    Oracle<small>{hidden ? 'hidden' : 'f'}</small>
+                  </span>
+                </div>
+              </div>
+              <ol className="oracle-steps">
+                <li><strong>X then H on the output qubit</strong> puts it in |−⟩ = (|0⟩ − |1⟩)/√2.</li>
+                <li><strong>H on every input</strong> gives all {N} inputs the same amplitude, 1/√{N}.</li>
+                <li><strong>One call to the oracle</strong> flips the sign of each input where f(x) = 1 (phase kickback).</li>
+                <li>
+                  <strong>H on every input again</strong> makes the signs interfere. The amplitude of
+                  all zeros becomes the average of the {N} signs: 1 or −1 if f is constant, 0 if it is
+                  balanced. For f = s·x, every amplitude cancels except the one at s.
+                </li>
+              </ol>
+              <p className="qrng-alpha-note">
+                The oracle is called once, on a superposition. That is not the same as reading all {N}{' '}
+                values of f: a measurement returns just {n} bits, and here those bits answer one
+                question about f, not its whole table.
+              </p>
+            </section>
+          )}
+
+          {stage === 'classical' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">The question</span>
+                <span className="qrng-stage-note">A classical program can only ask for f(x), one input per query.</span>
+              </header>
+              <div className="qrng-source-grid">
+                <button type="button" className={`qrng-source${question === 'dj' ? ' is-on' : ''}`} aria-pressed={question === 'dj'} onClick={() => changeQuestion('dj')}>
+                  <span className="qrng-source-title"><Cpu size={14} /> Constant or balanced?</span>
+                  <span className="qrng-source-blurb">Deutsch–Jozsa. Worst case {half + 1} queries to be certain; quantum needs 1.</span>
+                </button>
+                <button type="button" className={`qrng-source${question === 'bv' ? ' is-on' : ''}`} aria-pressed={question === 'bv'} onClick={() => changeQuestion('bv')}>
+                  <span className="qrng-source-title"><Cpu size={14} /> What is s?</span>
+                  <span className="qrng-source-blurb">Bernstein–Vazirani. Always {n} queries, one per bit; quantum needs 1.</span>
+                </button>
+              </div>
+              <div className="grover-table-wrap">
+                <table className="grover-table">
+                  <thead>
+                    <tr><th scope="col">Inputs n</th><th scope="col">Constant, certain</th><th scope="col">Guess, {guessK} random</th><th scope="col">Find s</th><th scope="col">Quantum</th></tr>
+                  </thead>
+                  <tbody>
+                    {Array.from({ length: MAX_INPUTS - MIN_INPUTS + 1 }, (_, i) => MIN_INPUTS + i).map((m) => (
+                      <tr key={m} className={m === n ? 'is-current' : undefined}>
+                        <td>{m}</td>
+                        <td>{2 ** (m - 1) + 1}</td>
+                        <td>{m >= 3 ? `wrong ≤ ${pct(randomGuessError(m, Math.min(4, 2 ** (m - 1))))}` : 'n/a'}</td>
+                        <td>{m}</td>
+                        <td>1</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="qrng-alpha-note">
+                For n = 50 a certain classical answer to Deutsch–Jozsa can need over 10¹⁴ queries, and
+                the quantum circuit still needs one. But a few random queries give the right answer
+                almost always, so the famous gap is against programs that must be certain.
+                Bernstein–Vazirani’s gap, n queries against 1, survives guessing.
+              </p>
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button
+              type="button" className="qrng-btn-ghost qrng-btn-sm"
+              onClick={() => stageIdx > 0 && setStage(STAGES[stageIdx - 1].id)}
+              disabled={stageIdx === 0}
+            >
+              <ArrowLeft size={13} /> {stageIdx > 0 ? STAGES[stageIdx - 1].label : 'Back'}
+            </button>
+            <span className="qrng-module-count">{stageIdx + 1} / {STAGES.length}</span>
+            <button
+              type="button" className="qrng-btn-ghost qrng-btn-sm"
+              onClick={() => stageIdx < STAGES.length - 1 && setStage(STAGES[stageIdx + 1].id)}
+              disabled={stageIdx === STAGES.length - 1}
+            >
+              {stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].label : 'Next'} <ArrowRight size={13} />
+            </button>
+          </footer>
+        </div>
+      </div>
     </div>
   )
 }

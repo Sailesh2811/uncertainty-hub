@@ -67,16 +67,16 @@ export default function Dashboard() {
       // Badges are synced before they are read, not after: the sync is
       // idempotent and derives every rule from the stats view, so asking on
       // open is the whole scheduling strategy — and reading first would show a
-      // wall one badge out of date on the visit that earned it.
-      await syncAchievements()
-
+      // wall one badge out of date on the visit that earned it. Only the badge
+      // read depends on it, so the sync runs alongside everything else rather
+      // than holding six unrelated requests back by a round trip.
       const [prof, comp, qs, days, st, earned, projs] = await Promise.all([
         getProfile().catch(() => null),
         getCompletionsDB(),
         getQuizScoresDB(),
         getActivityDays(365),
         getStats(),
-        getAchievements(),
+        syncAchievements().then(() => getAchievements()),
         getProjectProgress(),
       ])
       if (!alive) return

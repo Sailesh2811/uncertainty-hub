@@ -8,36 +8,58 @@ export default {
     levelLabel: 'Beginner',
     tag: 'Oracles',
     title: 'Deutsch–Jozsa and Bernstein–Vazirani Oracle Algorithms',
-    estimate: '30 to 40 min',
+    estimate: '40 to 50 min',
     summary:
-      'Answer a question about a hidden function in a single query that would take a classical computer many tries. A function is given as a black box (an "oracle"). In Deutsch–Jozsa you decide whether it is constant (same output for every input) or balanced (0 for half the inputs, 1 for the other half) with one quantum query instead of up to 2^{n-1}+1 classical ones. In Bernstein–Vazirani you recover a hidden bit-string s in one query instead of n. The trick behind both is phase kickback: the oracle writes its answer into the phase of a superposition, and a layer of Hadamards turns that phase into an answer you can read.',
-    concepts: ['Quantum oracle', 'Phase kickback', 'Quantum parallelism', 'Interference'],
+      'You will build the circuit behind two of the first quantum algorithms. Both work with an oracle: a black box that computes a one-bit function f of n input bits, and that you may only call. Deutsch–Jozsa decides whether f is constant (the same output for every input) or balanced (1 for exactly half of the inputs) with one call, where a classical program that must be certain can need 2^{n-1}+1 calls. Bernstein–Vazirani finds a hidden bit string s from f(x) = s·x with one call, where a classical program needs n. Both rely on phase kickback: the oracle writes f(x) into the sign of each input\'s amplitude, and Hadamards turn those signs into a measurement result. You will also see the limit: Deutsch–Jozsa\'s big gap mostly disappears if the classical program is allowed to guess.',
+    concepts: ['Quantum oracle', 'Phase kickback', 'Interference', 'Query complexity'],
     objectives: [
-      'Build the shared setup: inputs in superposition and an output qubit in the |-\\rangle state.',
+      'Prepare the output qubit in |-\\rangle and the inputs in an equal superposition, and explain how the oracle then turns f(x) into a sign.',
       'Tell a constant function from a balanced one with a single Deutsch–Jozsa query.',
-      'Recover a hidden bit-string s with a single Bernstein–Vazirani query.',
-      'Compare the one quantum query against the many queries a classical algorithm needs.',
+      'Explain why the all-zeros amplitude is the average of the signs, so it is 1 or -1 for constant f and 0 for balanced f.',
+      'Recover a hidden bit string s with a single Bernstein–Vazirani query.',
+      'Count the queries a classical program needs, 2^{n-1}+1 to be certain for Deutsch–Jozsa and n for Bernstein–Vazirani, and say which gap survives guessing.',
+      'Say what one query does not do: it does not read out every value of f.',
     ],
     steps: [
       {
-        title: 'Set up the oracle workspace',
+        title: 'Oracles, promises and queries',
         body:
-          'Use n input qubits plus one output qubit. Put the output qubit into |-\\rangle = (|0\\rangle - |1\\rangle)/\\sqrt{2} with an X then an H, and put the inputs into superposition with Hadamards. Now when the oracle flips the output for some inputs, that flip shows up as a phase on those input states. This is phase kickback.',
+          'A function f takes n input bits and returns one bit. An oracle is f given as a black box: you can call it on an input, but you cannot look inside. Each call is one query, and the cost of an algorithm is counted in queries. Both algorithms here come with a promise about f. Deutsch–Jozsa promises f is either constant, the same output for every input, or balanced, 1 for exactly half of the 2^{n} inputs. Bernstein–Vazirani promises f(x) = s·x for a hidden string s: multiply the bits of x and s in pairs, add them up, and keep only whether the total is odd.',
+      },
+      {
+        title: 'Prepare the qubits',
+        workbench: 'code',
+        body:
+          'Use n input qubits and one output qubit. An X then an H puts the output qubit in |-\\rangle = (|0\\rangle - |1\\rangle)/\\sqrt{2}. A Hadamard on each input gives all 2^{n} inputs the same amplitude, 1/\\sqrt{2^{n}}. The quantum oracle adds f(x) to the output bit: it maps |x\\rangle|y\\rangle to |x\\rangle|y \\oplus f(x)\\rangle, where \\oplus is addition that wraps 1 + 1 back to 0. Code step 1 builds this setup.',
+      },
+      {
+        title: 'See phase kickback',
+        workbench: 'lab',
+        body:
+          'When f(x) = 0 the oracle leaves |x\\rangle|-\\rangle alone. When f(x) = 1 it swaps |0\\rangle and |1\\rangle in the output, and (|1\\rangle - |0\\rangle)/\\sqrt{2} is just -|-\\rangle. So the output qubit ends where it started, and |x\\rangle picks up a sign of -1 exactly when f(x) = 1. The answer moved from the output qubit into the phase of the inputs. This is called phase kickback. In the lab\'s Oracle module, flip outputs in the truth table and watch the matching bars turn negative.',
       },
       {
         title: 'Deutsch–Jozsa: constant or balanced',
+        workbench: 'code',
         body:
-          'After the oracle, apply Hadamards to the inputs again and measure them. The interference makes the answer crisp: you read all zeros if and only if the function is constant. Any other result means it is balanced. One query settles it, where a classical algorithm might need to check more than half of all 2^{n} inputs.',
+          'After the oracle, a Hadamard on every input makes the signs interfere. The amplitude of the all-zeros result becomes the average of the 2^{n} signs. Worked example with n = 3: a constant f gives eight equal signs, so the average is 1 or -1 and you measure 000 every time. A balanced f gives four plus signs and four minus signs, so the average is 0 and you never measure 000. One query settles it: all zeros means constant, anything else means balanced. Run code steps 1 and 2, then try the Quantum query module in the lab.',
       },
       {
-        title: 'Bernstein–Vazirani: steal the secret string',
+        title: 'Bernstein–Vazirani: read the secret',
+        workbench: 'code',
         body:
-          'Now the oracle hides a secret string s and computes s·x (the bit-dot-product). The same circuit, measure the inputs after the final Hadamards, hands you s directly in the measurement outcome. One query reveals all n bits at once, instead of the n separate queries a classical attacker would need.',
+          'Now let f(x) = s·x. Worked example with s = 101 and x = 011: the pairs are 1 and 0, 0 and 1, 1 and 1, so one pair of ones, the total is odd, and f(011) = 1. After the same circuit, every amplitude cancels except the one at s, so the measurement returns s itself, all n bits from one query. Such an f is balanced unless s is all zeros, so this is a special case of the same circuit. Run code step 3.',
       },
       {
-        title: 'Count the speedup',
+        title: 'Count the classical queries',
+        workbench: 'lab',
         body:
-          'Change the secret or the function type and confirm the quantum circuit still answers in exactly one query. Then write down how many queries the classical approach would need (n for Bernstein–Vazirani, up to 2^{n-1}+1 for Deutsch–Jozsa). This is the conceptual blueprint behind the bigger oracle speedups in Grover and Shor.',
+          'A classical program can only ask for f(x), one input per query. For Deutsch–Jozsa it can stop as soon as two answers differ, but if they keep agreeing it must ask 2^{n-1}+1 inputs, one more than half, before it can be certain f is constant. For n = 3 that is 5, and for n = 50 it is over 10^{14}. For Bernstein–Vazirani it asks the n inputs with a single 1 bit, and each answer is one bit of s. Run both in the lab\'s Classical module, then run code step 4, which recovers several secrets with one query each.',
+      },
+      {
+        title: 'What one query does and does not show',
+        body:
+          'Three honest limits. First, one call on a superposition does not read every value of f: the measurement returns just n bits, and they answer one question about f, not its whole table. Second, Deutsch–Jozsa\'s huge gap is against a program that must be certain. A program that asks 4 random inputs and guesses constant if they agree is wrong about a balanced f with n = 3 only 2.9% of the time, and that error shrinks fast as it asks more. Third, Bernstein–Vazirani\'s gap, n queries against 1, survives guessing, because each classical answer carries only one bit. These promise problems matter less for their own sake than as the first examples of oracle speedups, which Simon\'s algorithm and Shor\'s algorithm later extend.',
       },
     ],
     codeTrack: [
@@ -161,7 +183,7 @@ print("Verdict:", verdict)
       },
       {
         title: 'Bernstein–Vazirani: recover the secret',
-        goal: 'Build the BV oracle for the hidden string so the measurement returns SECRET in a single query.',
+        goal: 'Build the Bernstein–Vazirani oracle for the hidden string, f(x) = s·x, so one query measures the secret 1011.',
         hint: 'For each bit set to "1" in the secret, add a CNOT: qc.cx(i, N). Iterate over reversed(SECRET) so bit i lines up with qubit i.',
         code: `# Step 3: Bernstein-Vazirani recovers a hidden bit-string
 # The oracle hides a secret string and computes secret . x. The same DJ-style
@@ -279,7 +301,7 @@ for s in secrets:
     got = recover(s)
     print(f"secret {s}: recovered {got}  ok={got == s}  quantum_queries=1  classical_queries={len(s)}")
 `,
-        validate: ({ _code, stdout, stderr }) => {
+        validate: ({ stdout, stderr }) => {
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
           const oks = [...stdout.matchAll(/ok=(True|False)/g)].map((m) => m[1])
           if (oks.length < 2) return { pass: false, message: 'Loop over the secrets and print the result for each.' }
@@ -289,12 +311,13 @@ for s in secrets:
       },
     ],
     challenges: [
-      'Make a balanced oracle that is NOT the parity function and confirm Deutsch–Jozsa still says "balanced".',
-      'Grow the Bernstein–Vazirani secret to 8 bits and confirm it is still one query.',
-      'Add a constant_oracle that returns 1 for every input (flip the output qubit) and check the verdict is still "constant".',
+      'Write a balanced oracle that is not the parity function, for example a CNOT from input 0 alone, and check that Deutsch–Jozsa still says balanced. Which string does it measure, and why?',
+      'Make the constant oracle return 1 for every input by putting an X on the output qubit. Check the verdict is still constant: the amplitude of all zeros is now -1, and a sign cannot be measured.',
+      'Grow the Bernstein–Vazirani secret to 8 bits and confirm it still takes one query. A classical program would need 8.',
+      'Break the promise: make f equal to 1 on exactly one input of 3 and run 1,024 shots. Predict the share of all-zeros results first. The all-zeros amplitude is the average of the signs, (7 - 1)/8 = 0.75, so about 56% of shots.',
     ],
     expectedOutput:
-      'The constant oracle measures the all-zeros string ("constant"); the balanced oracle measures a non-zero string ("balanced"). Bernstein–Vazirani returns exactly the hidden secret, and every secret is recovered in a single quantum query.',
+      'Step 1 prints only 000 and the verdict constant. Step 2 prints only 111 and the verdict balanced. Step 3 prints the secret 1011 as recovered, with Match: True. Step 4 prints ok=True for all four secrets, each with one quantum query against as many classical queries as the secret has bits.',
     paper: {
       cite: 'Quantum Algorithms Revisited by Cleve, Ekert, Macchiavello and Mosca (1998)',
       arxiv: 'quant-ph/9708016',

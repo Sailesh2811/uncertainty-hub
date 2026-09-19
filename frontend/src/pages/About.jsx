@@ -7,6 +7,7 @@ import { ArrowRight, ArrowDown } from 'lucide-react'
 import MathText from '../components/MathText.jsx'
 import SectionRail from '../components/SectionRail.jsx'
 import CoverScene from '../components/CoverScene.jsx'
+import LazyMount from '../components/LazyMount.jsx'
 import { STAGES } from '../lib/cryostatStages'
 import './About.css'
 
@@ -404,9 +405,11 @@ export default function About() {
               transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
             >
               <div className="cryo-viewport">
-                <Suspense fallback={<div className="cryo-stage-placeholder" />}>
-                  <Cryostat3D active={active} />
-                </Suspense>
+                <LazyMount fallback={<div className="cryo-stage-placeholder" />}>
+                  <Suspense fallback={<div className="cryo-stage-placeholder" />}>
+                    <Cryostat3D active={active} />
+                  </Suspense>
+                </LazyMount>
                 {/* aria-hidden: the stage log below carries the same text, so
                     this would otherwise read every stage twice. */}
                 <div className="cryo-hud" aria-hidden="true">
@@ -518,9 +521,11 @@ export default function About() {
                 <b>Interactive</b>
               </div>
               <div className="demo-figure-body">
-                <Suspense fallback={<div className="bloch-placeholder" />}>
-                  <QubitPlayground />
-                </Suspense>
+                <LazyMount fallback={<div className="bloch-placeholder" />}>
+                  <Suspense fallback={<div className="bloch-placeholder" />}>
+                    <QubitPlayground />
+                  </Suspense>
+                </LazyMount>
               </div>
               <p className="fig-caption">
                 <b>Fig. 3</b> One qubit on the Bloch sphere. Tilting the arrow up or down changes

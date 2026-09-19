@@ -3,8 +3,18 @@
     "rewrite": "/index.html",
     "exclude": ["/api/*", "/assets/*", "*.{svg,png,jpg,jpeg,gif,ico,webp,css,js,json,woff,woff2,map,txt,xml,wasm}"]
   },
+  "responseOverrides": {
+    "404": {
+      "rewrite": "/index.html",
+      "statusCode": 404
+    }
+  },
   "globalHeaders": {
-    "cache-control": "no-cache"
+    "cache-control": "no-cache",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' 'sha256-bQ16ZTW6kVG+0tZzsc3Ekp0aC8biQRHIlhUbJrbVaEw=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://ijvdvtdcyanoroeysaxt.supabase.co wss://ijvdvtdcyanoroeysaxt.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
   },
   "routes": [
     {

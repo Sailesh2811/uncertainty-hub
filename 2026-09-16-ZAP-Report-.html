@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncertainty Website Attack report</title>
+<link
+	href="2026-09-16-ZAP-Report-2/normalize/normalize.css" rel="stylesheet">
+<link
+	href="2026-09-16-ZAP-Report-2/themes/original/main.css" rel="stylesheet">
+<link
+	href="2026-09-16-ZAP-Report-2/themes/original/colors.css" rel="stylesheet">
+</head>
+<body>
+	<header>
+		<h1>Uncertainty Website Attack report</h1>
+		<p>
+			<span>Generated with</span> <a href="https://zaproxy.org"><img
+				src="2026-09-16-ZAP-Report-2/zap32x32.png" alt="The ZAP logo" class="zap-logo">ZAP</a>
+			<span>on Wed 16 Sept 2026, at 20:12:55</span>
+		</p>
+		<p>ZAP Version: 2.17.0</p>
+		<p>
+			ZAP by <a href="https://checkmarx.com/">Checkmarx</a>
+		</p>
+	</header>
+
+	<main>
+
+		<section id="contents" class="contents">
+			<h2>Contents</h2>
+			<nav>
+				<ol>
+					<li><a
+						href="#about-this-report">About This Report</a>
+						<ol>
+							
+							<li><a
+								href="#report-parameters">Report Parameters</a></li>
+						</ol></li>
+					<data-th-block>
+					<li><a
+						href="#summaries">Summaries</a>
+						<ol>
+							<li><a
+								href="#risk-confidence-counts">Alert Counts by Risk and Confidence</a></li>
+							<li><a
+								href="#site-risk-counts">Alert Counts by Site and Risk</a></li>
+							<li><a
+								href="#alert-type-counts">Alert Counts by Alert Type</a></li>
+							<li><a
+								href="#insights">Insights</a></li>
+						</ol></li>
+					<li><a
+						href="#alerts">Alerts</a>
+						<ol>
+							
+							 
+							
+							
+							
+							
+							<li><a
+								href="#alerts--risk-2-confidence-3"><span>Risk</span>=<span
+									class="risk-level">Medium</span>, <span>Confidence</span>=<span
+									class="confidence-level">High</span> <span>(2)</span></a></li>
+							
+							<li><a
+								href="#alerts--risk-2-confidence-2"><span>Risk</span>=<span
+									class="risk-level">Medium</span>, <span>Confidence</span>=<span
+									class="confidence-level">Medium</span> <span>(1)</span></a></li>
+							
+							
+							  
+							
+							
+							
+							
+							<li><a
+								href="#alerts--risk-1-confidence-3"><span>Risk</span>=<span
+									class="risk-level">Low</span>, <span>Confidence</span>=<span
+									class="confidence-level">High</span> <span>(1)</span></a></li>
+							
+							<li><a
+								href="#alerts--risk-1-confidence-2"><span>Risk</span>=<span
+									class="risk-level">Low</span>, <span>Confidence</span>=<span
+									class="confidence-level">Medium</span> <span>(1)</span></a></li>
+							
+							
+							  
+							
+							
+							
+							
+							
+							
+							<li><a
+								href="#alerts--risk-0-confidence-2"><span>Risk</span>=<span
+									class="risk-level">Informational</span>, <span>Confidence</span>=<span
+									class="confidence-level">Medium</span> <span>(2)</span></a></li>
+							
+							<li><a
+								href="#alerts--risk-0-confidence-1"><span>Risk</span>=<span
+									class="risk-level">Informational</span>, <span>Confidence</span>=<span
+									class="confidence-level">Low</span> <span>(1)</span></a></li>
+							  
+						</ol></li>
+					<li><a
+						href="#appendix">Appendix</a>
+						<ol>
+							<li><a
+								href="#alert-types">Alert Types</a></li>
+						</ol></li>
+					</data-th-block>
+				</ol>
+			</nav>
+		</section>
+
+		<section
+			id="about-this-report" class="about-this-report">
+			<h2>About This Report</h2>
+
+			
+
+			<section
+				id="report-parameters">
+				<h3>Report Parameters</h3>
+				<div class="report-parameters--container">
+					<h4>Contexts</h4>
+					
+					
+					<p>No contexts were selected, so all contexts were included by default.</p>
+					  
+
+					<h4>Sites</h4>
+					
+					<p>The following sites were included:</p>
+					<ul class="sites-list">
+						<li><span class="site">https://uncertainty.qauliumai.com</span></li>
+					</ul>
+					
+					<p>(If no sites were selected, all sites were included by default.)</p>
+					<p>An included site must also be within one of the included contexts for its data to be included in the report.</p>
+
+					<h4>Risk levels</h4>
+					<p>
+						<span>Included</span>:
+						 
+						<span class="included-risk-codes"><span class="risk-level">High</span>, <span class="risk-level">Medium</span>, <span class="risk-level">Low</span>, <span class="risk-level">Informational</span></span>
+					</p>
+					<p>
+						<span>Excluded</span>:
+						 <span>None</span>
+						
+					</p>
+
+					<h4>Confidence levels</h4>
+					<p>
+						<span>Included</span>:
+						
+						
+						<span class="included-confidence-codes"><span class="confidence-level">User Confirmed</span>, <span class="confidence-level">High</span>, <span class="confidence-level">Medium</span>, <span class="confidence-level">Low</span></span>
+					</p>
+					<p>
+						<span>Excluded</span>:
+						
+						
+						<span class="included-confidence-codes"> <span class="confidence-level">User Confirmed</span>, <span class="confidence-level">High</span>, <span class="confidence-level">Medium</span>, <span class="confidence-level">Low</span>, <span class="confidence-level">False Positive</span></span>
+					</p>
+				</div>
+			</section>
+		</section>
+
+		
+		<section>
+			
+		</section>
+		
+		<section id="summaries" class="summaries">
+			<h2>Summaries</h2>
+
+			<section
+				id="risk-confidence-counts">
+				<h3>Alert Counts by Risk and Confidence</h3>
+				<table class="risk-confidence-counts-table">
+					<caption>
+						<p>This table shows the number of alerts for each level of risk and confidence included in the report.</p>
+						<p>(The percentages in brackets represent the count as a percentage of the total number of alerts included in the report, rounded to one decimal place.)</p>
+					</caption>
+					<colgroup>
+						<col>
+						<col>
+					</colgroup>
+					<colgroup>
+						<col
+							style="width: 14.0%"><col
+							style="width: 14.0%"><col
+							style="width: 14.0%"><col
+							style="width: 14.0%">
+						<col style="width: 14.0%">
+					</colgroup>
+					<thead>
+						<tr>
+							<td colspan="2" rowspan="2"></td>
+							<th scope="colgroup"
+								colspan="5">Confidence</th>
+						</tr>
+						<tr>
+							<th scope="col">User Confirmed</th>
+							<th scope="col">High</th>
+							<th scope="col">Medium</th>
+							<th scope="col">Low</th>
+							<th scope="col">Total</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="rowgroup"
+								rowspan="5">Risk</th>
+							<th scope="row">High</th>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>0</span><br> <span class="additional-info-percentages">(0.0%)</span></td>
+						</tr>
+						<tr>
+							
+							<th scope="row">Medium</th>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>2</span><br> <span
+								class="additional-info-percentages">(25.0%)</span></td>
+							<td><span>1</span><br> <span
+								class="additional-info-percentages">(12.5%)</span></td>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>3</span><br> <span class="additional-info-percentages">(37.5%)</span></td>
+						</tr>
+						<tr>
+							
+							<th scope="row">Low</th>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>1</span><br> <span
+								class="additional-info-percentages">(12.5%)</span></td>
+							<td><span>1</span><br> <span
+								class="additional-info-percentages">(12.5%)</span></td>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>2</span><br> <span class="additional-info-percentages">(25.0%)</span></td>
+						</tr>
+						<tr>
+							
+							<th scope="row">Informational</th>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>2</span><br> <span
+								class="additional-info-percentages">(25.0%)</span></td>
+							<td><span>1</span><br> <span
+								class="additional-info-percentages">(12.5%)</span></td>
+							<td><span>3</span><br> <span class="additional-info-percentages">(37.5%)</span></td>
+						</tr>
+						<tr>
+							<th scope="row">Total</th>
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0.0%)</span></td>
+							<td><span>3</span><br> <span
+								class="additional-info-percentages">(37.5%)</span></td>
+							<td><span>4</span><br> <span
+								class="additional-info-percentages">(50.0%)</span></td>
+							<td><span>1</span><br> <span
+								class="additional-info-percentages">(12.5%)</span></td>
+							<td><span>8</span><br> <span
+								class="additional-info-percentages">(100%)</span></td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section
+				id="site-risk-counts">
+				<h3>Alert Counts by Site and Risk</h3>
+				<table class="site-risk-counts-table">
+					<caption>
+						<p>This table shows, for each site for which one or more alerts were raised, the number of alerts raised at each risk level.</p>
+						<p>Alerts with a confidence level of &quot;False Positive&quot; have been excluded from these counts.</p>
+						<p>(The numbers in brackets are the number of alerts raised for the site at or above that risk level.)</p>
+					</caption>
+					<colgroup>
+						<col>
+						<col>
+					</colgroup>
+					<colgroup>
+						<col
+							style="width: 16.25%"><col
+							style="width: 16.25%"><col
+							style="width: 16.25%"><col
+							style="width: 16.25%">
+					</colgroup>
+					<thead>
+						<tr>
+							<td colspan="2" rowspan="2"></td>
+							<th scope="colgroup" colspan="4">Risk</th>
+						</tr>
+						<tr>
+							<th scope="col">
+								<span>High</span><br>  <span
+									class="additional-info-percentages">(= High)</span>  
+							</th>
+							<th scope="col">
+								<span>Medium</span><br>   <span
+									class="additional-info-percentages">(&gt;= Medium)</span> 
+							</th>
+							<th scope="col">
+								<span>Low</span><br>   <span
+									class="additional-info-percentages">(&gt;= Low)</span> 
+							</th>
+							<th scope="col">
+								<span>Informational</span><br>   <span
+									class="additional-info-percentages">(&gt;= Informational)</span> 
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="rowgroup"
+								rowspan="1">Site</th>
+							<th scope="row">https://uncertainty.qauliumai.com</th>
+							
+							<td><span>0</span><br> <span
+								class="additional-info-percentages">(0)</span></td>
+							<td><span>3</span><br> <span
+								class="additional-info-percentages">(3)</span></td>
+							<td><span>2</span><br> <span
+								class="additional-info-percentages">(5)</span></td>
+							<td><span>3</span><br> <span
+								class="additional-info-percentages">(8)</span></td>
+							
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section
+				id="alert-type-counts">
+				<h3>Alert Counts by Alert Type</h3>
+				<table class="alert-type-counts-table">
+					<caption>
+						<p>This table shows the number of alerts of each alert type, together with the alert type&#39;s risk level.</p>
+						<p>(The percentages in brackets represent each count as a percentage, rounded to one decimal place, of the total number of alerts included in this report.)</p>
+					</caption>
+					<thead>
+						<tr>
+							<th scope="col">Alert type</th>
+							<th scope="col">Risk</th>
+							<th scope="col">Count</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row"><a
+								href="#alert-type-0">Content Security Policy (CSP) Header Not Set</a></th>
+							<td class="risk-level">Medium</td>
+							<td><span>5</span><br> <span
+								class="additional-info-percentages">(62.5%)</span></td>
+						</tr>
+						<tr>
+							<th scope="row"><a
+								href="#alert-type-1">Missing Anti-clickjacking Header</a></th>
+							<td class="risk-level">Medium</td>
+							<td><span>5</span><br> <span
+								class="additional-info-percentages">(62.5%)</span></td>
+						</tr>
+						<tr>
+							<th scope="row"><a
+								href="#alert-type-2">Sub Resource Integrity Attribute Missing</a></th>
+							<td class="risk-level">Medium</td>
+							<td><span>5</span><br> <span
+								class="additional-info-percentages">(62.5%)</span></td>
+						</tr>
+						<tr>
+							<th scope="row"><a
+								href="#alert-type-3">Cross-Domain JavaScript Source File Inclusion</a></th>
+							<td class="risk-level">Low</td>
+							<td><span>3</span><br> <span
+								class="additional-info-percentages">(37.5%)</span></td>
+						</tr>
+						<tr>
+							<th scope="row"><a
+								href="#alert-type-4">Strict-Transport-Security Header Not Set</a></th>
+							<td class="risk-level">Low</td>
+							<td><span>1</span><br> <span
+								class="additional-info-percentages">(12.5%)</span></td>
+						</tr>
+						<tr>
+							<th scope="row"><a
+								href="#alert-type-5">Information Disclosure - Suspicious Comments</a></th>
+							<td class="risk-level">Informational</td>
+							<td><span>305</span><br> <span
+								class="additional-info-percentages">(3,812.5%)</span></td>
+						</tr>
+						<tr>
+							<th scope="row"><a
+								href="#alert-type-6">Modern Web Application</a></th>
+							<td class="risk-level">Informational</td>
+							<td><span>5</span><br> <span
+								class="additional-info-percentages">(62.5%)</span></td>
+						</tr>
+						<tr>
+							<th scope="row"><a
+								href="#alert-type-7">Re-examine Cache-control Directives</a></th>
+							<td class="risk-level">Informational</td>
+							<td><span>5</span><br> <span
+								class="additional-info-percentages">(62.5%)</span></td>
+						</tr>
+					</tbody>
+					<tfoot>
+						<tr>
+							<th scope="row">Total</th>
+							<td></td>
+							<td>8</td>
+						</tr>
+					</tfoot>
+				</table>
+			</section>
+			
+			<section
+				id="insights">
+				<h3 class="left-header">Insights</h3>
+				<table class="insights-table">
+						<caption>
+						<p>This table shows information that is likely to be very relevant to you, but which is not related to vulnerabilities, or potentially even related to the application in question.</p>
+					</caption>
+					<thead>
+					<tr>
+						<th scope="col">Level</th>
+						<th scope="col">Reason</th>
+						<th scope="col">Site</th>
+						<th scope="col">Description</th>
+						<th scope="col">Statistic</th>
+					</tr>
+					</thead>
+					<tbody>
+					
+						<tr>
+						<td class="risk-1">
+							<div>Low</div>
+						</td>
+						<td>
+							<div>Warning</div>
+						</td>
+						<td>
+							<div></div>
+						</td>
+						<td>
+							<div>ZAP errors logged - see the zap.log file for details</div>
+						</td>
+						<td align="center">
+							<div>2   </div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-1">
+							<div>Low</div>
+						</td>
+						<td>
+							<div>Warning</div>
+						</td>
+						<td>
+							<div></div>
+						</td>
+						<td>
+							<div>ZAP warnings logged - see the zap.log file for details</div>
+						</td>
+						<td align="center">
+							<div>15   </div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div></div>
+						</td>
+						<td>
+							<div>Percentage of network failures</div>
+						</td>
+						<td align="center">
+							<div>1 %</div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div>https://uncertainty.qauliumai.com</div>
+						</td>
+						<td>
+							<div>Percentage of responses with status code 2xx</div>
+						</td>
+						<td align="center">
+							<div>93 %</div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div>https://uncertainty.qauliumai.com</div>
+						</td>
+						<td>
+							<div>Percentage of responses with status code 4xx</div>
+						</td>
+						<td align="center">
+							<div>6 %</div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div>https://uncertainty.qauliumai.com</div>
+						</td>
+						<td>
+							<div>Percentage of endpoints with content type application/json</div>
+						</td>
+						<td align="center">
+							<div>1 %</div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div>https://uncertainty.qauliumai.com</div>
+						</td>
+						<td>
+							<div>Percentage of endpoints with content type image/png</div>
+						</td>
+						<td align="center">
+							<div>1 %</div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div>https://uncertainty.qauliumai.com</div>
+						</td>
+						<td>
+							<div>Percentage of endpoints with content type text/html</div>
+						</td>
+						<td align="center">
+							<div>91 %</div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div>https://uncertainty.qauliumai.com</div>
+						</td>
+						<td>
+							<div>Percentage of endpoints with content type text/javascript</div>
+						</td>
+						<td align="center">
+							<div>3 %</div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div>https://uncertainty.qauliumai.com</div>
+						</td>
+						<td>
+							<div>Percentage of endpoints with method GET</div>
+						</td>
+						<td align="center">
+							<div>100 %</div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div>https://uncertainty.qauliumai.com</div>
+						</td>
+						<td>
+							<div>Count of total endpoints</div>
+						</td>
+						<td align="center">
+							<div>166   </div>
+						</td>
+						</tr>
+					
+						<tr>
+						<td class="risk-0">
+							<div>Info</div>
+						</td>
+						<td>
+							<div>Informational</div>
+						</td>
+						<td>
+							<div>https://uncertainty.qauliumai.com</div>
+						</td>
+						<td>
+							<div>Percentage of slow responses</div>
+						</td>
+						<td align="center">
+							<div>74 %</div>
+						</td>
+						</tr>
+					
+					</tbody>
+				</table>
+			</section>
+		</section>
+
+		<section id="alerts" class="alerts">
+			<h2>Alerts</h2>
+			<ol>
+				
+				 
+				 
+				
+				
+				<li id="alerts--risk-2-confidence-3">
+					<h3>
+						<span>Risk</span>=<span
+							class="risk-level">Medium</span>, <span>Confidence</span>=<span
+							class="confidence-level">High</span> <span>(2)</span>
+					</h3>
+					<ol>
+						
+						<li class="alerts--site-li">
+							<h4>
+								<span class="site">https://uncertainty.qauliumai.com</span> <span>(2)</span>
+							</h4>
+							<ol>
+								
+								<li>
+									<h5>
+										<a
+											href="#alert-type-0">Content Security Policy (CSP) Header Not Set</a> <span>(1)</span>
+									</h5>
+									<ol>
+										<li><details>
+												<summary>
+													<span class="request-method-n-url">GET https://uncertainty.qauliumai.com</span>
+												</summary>
+												
+<table class="alerts-table">
+	<tr>
+		<th scope="row">Alert tags</th>
+		<td>
+			<ul class="alert-tags-list">
+				<li>
+					<span><a href="https://owasp.org/Top10/2021/A05_2021-Security_Misconfiguration/">OWASP_2021_A05</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_QA_STD = </span>
+				</li>
+				<li>
+					 <span>POLICY_PENTEST = </span>
+				</li>
+				<li>
+					<span><a href="https://www.zaproxy.org/docs/desktop/addons/common-library/alerttags/#systemic">SYSTEMIC</a></span> 
+				</li>
+				<li>
+					<span><a href="https://cwe.mitre.org/data/definitions/693.html">CWE-693</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html">OWASP_2017_A06</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/">OWASP_2025_A02</a></span> 
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">Alert description</th>
+		<td> 
+<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page — covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>
+ </td>
+	</tr>
+	
+	<tr>
+		<th scope="row">Request</th>
+		<td><details open="open">
+				<summary>Request line and header section (251 bytes)</summary>
+				
+				<pre><code>GET https://uncertainty.qauliumai.com HTTP/1.1
+host: uncertainty.qauliumai.com
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+pragma: no-cache
+cache-control: no-cache
+
+</code></pre>
+				
+				
+			</details> <details class="request-body" open="open">
+				<summary>Request body (0 bytes)</summary>
+				
+				<pre><code></code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Response</th>
+		<td><details open="open">
+				<summary>Status line and header section (390 bytes)</summary>
+				
+				<pre><code>HTTP/1.1 200 OK
+Content-Length: 6466
+Content-Type: text/html
+Date: Wed, 16 Sep 2026 14:35:39 GMT
+Cache-Control: no-cache
+ETag: &quot;79700748&quot;
+Last-Modified: Wed, 16 Sep 2026 05:45:01 GMT
+Strict-Transport-Security: max-age=10886400; includeSubDomains; preload
+Referrer-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+X-DNS-Prefetch-Control: off
+
+</code></pre>
+				
+				
+			</details> <details class="response-body">
+				<summary>Response body (6466 bytes)</summary>
+				
+				<pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/svg+xml&quot; href=&quot;/favicon.svg&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/png&quot; sizes=&quot;32x32&quot; href=&quot;/favicon-32.png&quot; /&gt;
+    &lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/apple-touch-icon.png&quot; /&gt;
+    &lt;link rel=&quot;manifest&quot; href=&quot;/manifest.json&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+    &lt;meta name=&quot;theme-color&quot; content=&quot;#F4F7FB&quot; /&gt;
+    &lt;!-- Fonts are self-hosted through @fontsource and imported in index.css.
+         The Google Fonts request that used to sit here pulled Outfit and
+         Orbitron, neither of which appears anywhere in the source, and
+         re-fetched JetBrains Mono over the network on every load. --&gt;
+    &lt;script&gt;
+      // Resolve the theme BEFORE first paint. This has to be an inline,
+      // render-blocking script in &lt;head&gt;: if React set the attribute instead,
+      // the first frame would paint with :root&#39;s light defaults and a dark-mode
+      // user would get a white flash on every navigation-triggered reload.
+      // Kept in sync with resolveInitialTheme() in src/lib/themeMode.js.
+      (function () {
+        var theme
+        try { theme = localStorage.getItem(&#39;qualium-theme&#39;) } catch (e) {}
+        if (theme !== &#39;light&#39; &amp;&amp; theme !== &#39;dark&#39;) {
+          // Default to light theme when no explicit preference is stored
+          theme = &#39;light&#39;
+        }
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+        var meta = document.querySelector(&#39;meta[name=&quot;theme-color&quot;]&#39;)
+        if (meta) meta.setAttribute(&#39;content&#39;, theme === &#39;dark&#39; ? &#39;#0B0F19&#39; : &#39;#F4F7FB&#39;)
+      })()
+    &lt;/script&gt;
+    &lt;title&gt;Learn Quantum Computing &amp;amp; Quantum Mechanics Online | Qaulium AI&lt;/title&gt;
+    &lt;!-- Search and link-preview metadata. Per-route title, description,
+         canonical and robots are applied by components/RouteMeta.jsx from
+         lib/seo.js; what is here is the fallback for readers that run no JS.
+         Link unfurlers (WhatsApp, Slack, LinkedIn, X) read only this static
+         head, so the landing page&#39;s pitch has to live here too. No canonical
+         in this file on purpose: it is served for every route. --&gt;
+    &lt;meta name=&quot;description&quot; content=&quot;Learn quantum computing from the ground up. Understand quantum mechanics, qubits, quantum hardware and algorithms like Grover and Shor with interactive simulations, a Qiskit compiler and 24 hands-on quantum projects. Free to start.&quot; /&gt;
+    &lt;meta name=&quot;keywords&quot; content=&quot;learn quantum computing, quantum computing course, quantum mechanics, understand quantum mechanics, qubits, quantum hardware, quantum projects, Qiskit tutorial, quantum circuit simulator, quantum algorithms, quantum error correction, quantum machine learning&quot; /&gt;
+    &lt;meta name=&quot;robots&quot; content=&quot;index, follow&quot; /&gt;
+    &lt;meta name=&quot;application-name&quot; content=&quot;Qaulium AI&quot; /&gt;
+
+    &lt;meta property=&quot;og:type&quot; content=&quot;website&quot; /&gt;
+    &lt;meta property=&quot;og:image&quot; content=&quot;https://uncertainty.qauliumai.com/icon-512.png&quot; /&gt;
+    &lt;meta property=&quot;og:image:alt&quot; content=&quot;Qaulium AI logo&quot; /&gt;
+    &lt;meta property=&quot;og:site_name&quot; content=&quot;Qaulium AI&quot; /&gt;
+    &lt;meta property=&quot;og:title&quot; content=&quot;Learn Quantum Computing at the Deepest Layer of the Universe&quot; /&gt;
+    &lt;meta property=&quot;og:description&quot; content=&quot;Master the uncertain nature of the universe. Learn quantum mechanics and quantum computing, understand real quantum hardware, and build quantum projects with interactive simulations.&quot; /&gt;
+    &lt;meta name=&quot;twitter:card&quot; content=&quot;summary&quot; /&gt;
+    &lt;meta name=&quot;twitter:title&quot; content=&quot;Learn Quantum Computing at the Deepest Layer of the Universe&quot; /&gt;
+    &lt;meta name=&quot;twitter:description&quot; content=&quot;Learn quantum mechanics and quantum computing, understand quantum hardware, and build quantum projects. Free to start.&quot; /&gt;
+
+    &lt;script type=&quot;application/ld+json&quot;&gt;
+      {
+        &quot;@context&quot;: &quot;https://schema.org&quot;,
+        &quot;@graph&quot;: [
+          {
+            &quot;@type&quot;: &quot;WebSite&quot;,
+            &quot;name&quot;: &quot;Qaulium AI&quot;,
+            &quot;alternateName&quot;: &quot;Uncertainty Hub&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/&quot;
+          },
+          {
+            &quot;@type&quot;: &quot;EducationalOrganization&quot;,
+            &quot;name&quot;: &quot;Qaulium AI&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/&quot;,
+            &quot;logo&quot;: &quot;https://uncertainty.qauliumai.com/icon-512.png&quot;,
+            &quot;alternateName&quot;: [&quot;Qualium AI&quot;, &quot;Uncertainty Hub&quot;, &quot;Quantum Codebook&quot;],
+            &quot;slogan&quot;: &quot;Master the uncertainty&quot;,
+            &quot;description&quot;: &quot;An interactive learning platform for quantum computing and quantum mechanics.&quot;
+          },
+          {
+            &quot;@type&quot;: &quot;Course&quot;,
+            &quot;name&quot;: &quot;Quantum Computing: From One Qubit to Quantum Research&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/learn&quot;,
+            &quot;description&quot;: &quot;Learn quantum computing and quantum mechanics step by step: qubits, superposition, entanglement, quantum gates, Grover&#39;s and Shor&#39;s algorithms, quantum hardware, error correction and quantum machine learning, with interactive simulations and hands-on Qiskit projects.&quot;,
+            &quot;provider&quot;: { &quot;@type&quot;: &quot;EducationalOrganization&quot;, &quot;name&quot;: &quot;Qaulium AI&quot; },
+            &quot;educationalLevel&quot;: &quot;Beginner to Advanced&quot;,
+            &quot;teaches&quot;: [&quot;Quantum mechanics&quot;, &quot;Quantum computing&quot;, &quot;Qubits and superposition&quot;, &quot;Quantum entanglement&quot;, &quot;Quantum algorithms&quot;, &quot;Quantum hardware&quot;, &quot;Quantum error correction&quot;, &quot;Qiskit programming&quot;, &quot;Quantum machine learning&quot;],
+            &quot;coursePrerequisites&quot;: &quot;Complex numbers and basic matrix algebra&quot;,
+            &quot;isAccessibleForFree&quot;: true,
+            &quot;inLanguage&quot;: &quot;en&quot;,
+            &quot;hasCourseInstance&quot;: {
+              &quot;@type&quot;: &quot;CourseInstance&quot;,
+              &quot;courseMode&quot;: &quot;online&quot;
+            }
+          }
+        ]
+      }
+    &lt;/script&gt;
+    &lt;script type=&quot;module&quot; crossorigin src=&quot;/assets/index-DopVQmI4.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/rolldown-runtime-Cyuzqnbw.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/vendor-react-DLCYYBzG.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/vendor-supabase-Cs798S3A.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/createLucideIcon-Bm3gcOfx.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/LevelIcons-BWXMH3r1.js&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; crossorigin href=&quot;/assets/index-DSKsL0Rs.css&quot;&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+				
+				
+			</details></td>
+	</tr>
+	
+	
+	
+	<tr>
+		<th scope="row">Solution</th>
+		<td> 
+<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>
+ </td>
+	</tr>
+</table>
+
+											</details></li>
+									</ol>
+								</li>
+								
+								<li>
+									<h5>
+										<a
+											href="#alert-type-2">Sub Resource Integrity Attribute Missing</a> <span>(1)</span>
+									</h5>
+									<ol>
+										<li><details>
+												<summary>
+													<span class="request-method-n-url">GET https://uncertainty.qauliumai.com/assets</span>
+												</summary>
+												
+<table class="alerts-table">
+	<tr>
+		<th scope="row">Alert tags</th>
+		<td>
+			<ul class="alert-tags-list">
+				<li>
+					<span><a href="https://cwe.mitre.org/data/definitions/345.html">CWE-345</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/Top10/2021/A05_2021-Security_Misconfiguration/">OWASP_2021_A05</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_QA_STD = </span>
+				</li>
+				<li>
+					 <span>POLICY_PENTEST = </span>
+				</li>
+				<li>
+					<span><a href="https://www.zaproxy.org/docs/desktop/addons/common-library/alerttags/#systemic">SYSTEMIC</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html">OWASP_2017_A06</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/">OWASP_2025_A02</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_DEV_STD = </span>
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">Alert description</th>
+		<td> 
+<p>The integrity attribute is missing on a script or link tag served by an external server. The integrity tag prevents an attacker who have gained access to this server from injecting a malicious content.</p>
+ </td>
+	</tr>
+	
+	<tr>
+		<th scope="row">Request</th>
+		<td><details open="open">
+				<summary>Request line and header section (258 bytes)</summary>
+				
+				<pre><code>GET https://uncertainty.qauliumai.com/assets HTTP/1.1
+host: uncertainty.qauliumai.com
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+pragma: no-cache
+cache-control: no-cache
+
+</code></pre>
+				
+				
+			</details> <details class="request-body" open="open">
+				<summary>Request body (0 bytes)</summary>
+				
+				<pre><code></code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Response</th>
+		<td><details open="open">
+				<summary>Status line and header section (110 bytes)</summary>
+				
+				<pre><code>HTTP/1.1 404 Not Found
+Content-Type: text/html
+Date: Wed, 16 Sep 2026 14:39:21 GMT
+content-length: 2400
+
+</code></pre>
+				
+				
+			</details> <details class="response-body">
+				<summary>Response body (2400 bytes)</summary>
+				
+				<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=en&gt;
+&lt;head&gt;
+&lt;meta charset=utf-8 /&gt;
+&lt;meta name=viewport content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+&lt;meta http-equiv=X-UA-Compatible content=&quot;IE=edge&quot; /&gt;
+&lt;title&gt;Azure Static Web Apps - 404: Not found&lt;/title&gt;
+&lt;link rel=&quot;shortcut icon&quot; href=https://appservice.azureedge.net/images/static-apps/v3/favicon.svg type=image/x-icon /&gt;
+&lt;link rel=stylesheet href=https://ajax.aspnetcdn.com/ajax/bootstrap/5.2.3/css/bootstrap.min.css crossorigin=anonymous /&gt;
+&lt;link rel=stylesheet type=text/css href=&quot;https://appservice.azureedge.net/css/static-apps/v3/main.css&quot;/&gt;
+&lt;script src=https://appservice.azureedge.net/scripts/static-apps/v3/loc.min.js crossorigin=anonymous&gt;&lt;/script&gt;
+&lt;script type=text/javascript&gt;window.onload=function(){try{loc(&quot;404notFound&quot;)}catch(a){}};&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;nav class=&quot;navbar navbar-light ps-5 ms-5&quot;&gt;
+&lt;div class=navbar-brand&gt;
+&lt;div class=&quot;container pl-4 ml-5&quot;&gt;
+&lt;img src=https://appservice.azureedge.net/images/static-apps/v3/microsoft_azure_logo.svg width=270 height=108 alt /&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/nav&gt;
+&lt;div class=&quot;container-fluid container-height mr-2&quot;&gt;
+&lt;div class=&quot;pt-10 pb-10 mt-10 mb-10 d-xxs-none d-xs-none d-sm-none d-md-none d-lg-block d-xl-block&quot; style=height:20px;width:100%;clear:both&gt;&lt;/div&gt;
+&lt;div class=row&gt;
+&lt;div class=&quot;row col-xs-12 col-sm-12 d-block d-lg-none d-xl-none d-md-block d-sm-block d-xs-block&quot;&gt;
+&lt;div class=text-center&gt;
+&lt;img src=https://appservice.azureedge.net/images/static-apps/v3/staticapps.svg /&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;extra-pl-small-scr offset-xl-1 offset-lg-1 offset-md-2 offset-sm-2 offset-xs-4 col-xl-5 col-lg-5 col-md-10 col-sm-11 col-xs-11 div-vertical-center&quot;&gt;
+&lt;div class=container-fluid&gt;
+&lt;div class=row&gt;
+&lt;h2 id=titleText&gt;404: Not Found&lt;/h2&gt;
+&lt;/div&gt;
+&lt;br /&gt;
+&lt;div class=row&gt;
+&lt;div id=subText class=sub-text&gt;We couldn’t find that page, please check the URL and try again.&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col-xl-5 col-lg-5 col-md-12 d-none d-lg-block&quot;&gt;
+&lt;div class=text-center&gt;
+&lt;img src=https://appservice.azureedge.net/images/static-apps/v3/staticapps.svg /&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col-xl-1 col-lg-1 col-md-1&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;script src=https://ajax.aspnetcdn.com/ajax/jquery/jquery-3.7.1.min.js crossorigin=anonymous&gt;&lt;/script&gt;
+&lt;script src=https://ajax.aspnetcdn.com/ajax/bootstrap/5.2.3/bootstrap.min.js crossorigin=anonymous&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+				
+				
+			</details></td>
+	</tr>
+	
+	
+	<tr>
+		<th scope="row">Evidence</th>
+		<td><pre><code>&lt;link rel=stylesheet href=https://ajax.aspnetcdn.com/ajax/bootstrap/5.2.3/css/bootstrap.min.css crossorigin=anonymous /&gt;</code></pre></td>
+	</tr>
+	<tr>
+		<th scope="row">Solution</th>
+		<td> 
+<p>Provide a valid integrity attribute to the tag.</p>
+ </td>
+	</tr>
+</table>
+
+											</details></li>
+									</ol>
+								</li>
+								
+							</ol>
+						</li>
+						
+					</ol>
+				</li>
+				
+				<li id="alerts--risk-2-confidence-2">
+					<h3>
+						<span>Risk</span>=<span
+							class="risk-level">Medium</span>, <span>Confidence</span>=<span
+							class="confidence-level">Medium</span> <span>(1)</span>
+					</h3>
+					<ol>
+						
+						<li class="alerts--site-li">
+							<h4>
+								<span class="site">https://uncertainty.qauliumai.com</span> <span>(1)</span>
+							</h4>
+							<ol>
+								
+								<li>
+									<h5>
+										<a
+											href="#alert-type-1">Missing Anti-clickjacking Header</a> <span>(1)</span>
+									</h5>
+									<ol>
+										<li><details>
+												<summary>
+													<span class="request-method-n-url">GET https://uncertainty.qauliumai.com</span>
+												</summary>
+												
+<table class="alerts-table">
+	<tr>
+		<th scope="row">Alert tags</th>
+		<td>
+			<ul class="alert-tags-list">
+				<li>
+					<span><a href="https://owasp.org/Top10/2021/A05_2021-Security_Misconfiguration/">OWASP_2021_A05</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_QA_STD = </span>
+				</li>
+				<li>
+					 <span>POLICY_PENTEST = </span>
+				</li>
+				<li>
+					<span><a href="https://cwe.mitre.org/data/definitions/1021.html">CWE-1021</a></span> 
+				</li>
+				<li>
+					<span><a href="https://www.zaproxy.org/docs/desktop/addons/common-library/alerttags/#systemic">SYSTEMIC</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/11-Client-side_Testing/09-Testing_for_Clickjacking">WSTG-v42-CLNT-09</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html">OWASP_2017_A06</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/">OWASP_2025_A02</a></span> 
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">Alert description</th>
+		<td> 
+<p>The response does not protect against &#39;ClickJacking&#39; attacks. It should include either Content-Security-Policy with &#39;frame-ancestors&#39; directive or X-Frame-Options.</p>
+ </td>
+	</tr>
+	
+	<tr>
+		<th scope="row">Request</th>
+		<td><details open="open">
+				<summary>Request line and header section (251 bytes)</summary>
+				
+				<pre><code>GET https://uncertainty.qauliumai.com HTTP/1.1
+host: uncertainty.qauliumai.com
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+pragma: no-cache
+cache-control: no-cache
+
+</code></pre>
+				
+				
+			</details> <details class="request-body" open="open">
+				<summary>Request body (0 bytes)</summary>
+				
+				<pre><code></code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Response</th>
+		<td><details open="open">
+				<summary>Status line and header section (390 bytes)</summary>
+				
+				<pre><code>HTTP/1.1 200 OK
+Content-Length: 6466
+Content-Type: text/html
+Date: Wed, 16 Sep 2026 14:35:39 GMT
+Cache-Control: no-cache
+ETag: &quot;79700748&quot;
+Last-Modified: Wed, 16 Sep 2026 05:45:01 GMT
+Strict-Transport-Security: max-age=10886400; includeSubDomains; preload
+Referrer-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+X-DNS-Prefetch-Control: off
+
+</code></pre>
+				
+				
+			</details> <details class="response-body">
+				<summary>Response body (6466 bytes)</summary>
+				
+				<pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/svg+xml&quot; href=&quot;/favicon.svg&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/png&quot; sizes=&quot;32x32&quot; href=&quot;/favicon-32.png&quot; /&gt;
+    &lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/apple-touch-icon.png&quot; /&gt;
+    &lt;link rel=&quot;manifest&quot; href=&quot;/manifest.json&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+    &lt;meta name=&quot;theme-color&quot; content=&quot;#F4F7FB&quot; /&gt;
+    &lt;!-- Fonts are self-hosted through @fontsource and imported in index.css.
+         The Google Fonts request that used to sit here pulled Outfit and
+         Orbitron, neither of which appears anywhere in the source, and
+         re-fetched JetBrains Mono over the network on every load. --&gt;
+    &lt;script&gt;
+      // Resolve the theme BEFORE first paint. This has to be an inline,
+      // render-blocking script in &lt;head&gt;: if React set the attribute instead,
+      // the first frame would paint with :root&#39;s light defaults and a dark-mode
+      // user would get a white flash on every navigation-triggered reload.
+      // Kept in sync with resolveInitialTheme() in src/lib/themeMode.js.
+      (function () {
+        var theme
+        try { theme = localStorage.getItem(&#39;qualium-theme&#39;) } catch (e) {}
+        if (theme !== &#39;light&#39; &amp;&amp; theme !== &#39;dark&#39;) {
+          // Default to light theme when no explicit preference is stored
+          theme = &#39;light&#39;
+        }
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+        var meta = document.querySelector(&#39;meta[name=&quot;theme-color&quot;]&#39;)
+        if (meta) meta.setAttribute(&#39;content&#39;, theme === &#39;dark&#39; ? &#39;#0B0F19&#39; : &#39;#F4F7FB&#39;)
+      })()
+    &lt;/script&gt;
+    &lt;title&gt;Learn Quantum Computing &amp;amp; Quantum Mechanics Online | Qaulium AI&lt;/title&gt;
+    &lt;!-- Search and link-preview metadata. Per-route title, description,
+         canonical and robots are applied by components/RouteMeta.jsx from
+         lib/seo.js; what is here is the fallback for readers that run no JS.
+         Link unfurlers (WhatsApp, Slack, LinkedIn, X) read only this static
+         head, so the landing page&#39;s pitch has to live here too. No canonical
+         in this file on purpose: it is served for every route. --&gt;
+    &lt;meta name=&quot;description&quot; content=&quot;Learn quantum computing from the ground up. Understand quantum mechanics, qubits, quantum hardware and algorithms like Grover and Shor with interactive simulations, a Qiskit compiler and 24 hands-on quantum projects. Free to start.&quot; /&gt;
+    &lt;meta name=&quot;keywords&quot; content=&quot;learn quantum computing, quantum computing course, quantum mechanics, understand quantum mechanics, qubits, quantum hardware, quantum projects, Qiskit tutorial, quantum circuit simulator, quantum algorithms, quantum error correction, quantum machine learning&quot; /&gt;
+    &lt;meta name=&quot;robots&quot; content=&quot;index, follow&quot; /&gt;
+    &lt;meta name=&quot;application-name&quot; content=&quot;Qaulium AI&quot; /&gt;
+
+    &lt;meta property=&quot;og:type&quot; content=&quot;website&quot; /&gt;
+    &lt;meta property=&quot;og:image&quot; content=&quot;https://uncertainty.qauliumai.com/icon-512.png&quot; /&gt;
+    &lt;meta property=&quot;og:image:alt&quot; content=&quot;Qaulium AI logo&quot; /&gt;
+    &lt;meta property=&quot;og:site_name&quot; content=&quot;Qaulium AI&quot; /&gt;
+    &lt;meta property=&quot;og:title&quot; content=&quot;Learn Quantum Computing at the Deepest Layer of the Universe&quot; /&gt;
+    &lt;meta property=&quot;og:description&quot; content=&quot;Master the uncertain nature of the universe. Learn quantum mechanics and quantum computing, understand real quantum hardware, and build quantum projects with interactive simulations.&quot; /&gt;
+    &lt;meta name=&quot;twitter:card&quot; content=&quot;summary&quot; /&gt;
+    &lt;meta name=&quot;twitter:title&quot; content=&quot;Learn Quantum Computing at the Deepest Layer of the Universe&quot; /&gt;
+    &lt;meta name=&quot;twitter:description&quot; content=&quot;Learn quantum mechanics and quantum computing, understand quantum hardware, and build quantum projects. Free to start.&quot; /&gt;
+
+    &lt;script type=&quot;application/ld+json&quot;&gt;
+      {
+        &quot;@context&quot;: &quot;https://schema.org&quot;,
+        &quot;@graph&quot;: [
+          {
+            &quot;@type&quot;: &quot;WebSite&quot;,
+            &quot;name&quot;: &quot;Qaulium AI&quot;,
+            &quot;alternateName&quot;: &quot;Uncertainty Hub&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/&quot;
+          },
+          {
+            &quot;@type&quot;: &quot;EducationalOrganization&quot;,
+            &quot;name&quot;: &quot;Qaulium AI&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/&quot;,
+            &quot;logo&quot;: &quot;https://uncertainty.qauliumai.com/icon-512.png&quot;,
+            &quot;alternateName&quot;: [&quot;Qualium AI&quot;, &quot;Uncertainty Hub&quot;, &quot;Quantum Codebook&quot;],
+            &quot;slogan&quot;: &quot;Master the uncertainty&quot;,
+            &quot;description&quot;: &quot;An interactive learning platform for quantum computing and quantum mechanics.&quot;
+          },
+          {
+            &quot;@type&quot;: &quot;Course&quot;,
+            &quot;name&quot;: &quot;Quantum Computing: From One Qubit to Quantum Research&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/learn&quot;,
+            &quot;description&quot;: &quot;Learn quantum computing and quantum mechanics step by step: qubits, superposition, entanglement, quantum gates, Grover&#39;s and Shor&#39;s algorithms, quantum hardware, error correction and quantum machine learning, with interactive simulations and hands-on Qiskit projects.&quot;,
+            &quot;provider&quot;: { &quot;@type&quot;: &quot;EducationalOrganization&quot;, &quot;name&quot;: &quot;Qaulium AI&quot; },
+            &quot;educationalLevel&quot;: &quot;Beginner to Advanced&quot;,
+            &quot;teaches&quot;: [&quot;Quantum mechanics&quot;, &quot;Quantum computing&quot;, &quot;Qubits and superposition&quot;, &quot;Quantum entanglement&quot;, &quot;Quantum algorithms&quot;, &quot;Quantum hardware&quot;, &quot;Quantum error correction&quot;, &quot;Qiskit programming&quot;, &quot;Quantum machine learning&quot;],
+            &quot;coursePrerequisites&quot;: &quot;Complex numbers and basic matrix algebra&quot;,
+            &quot;isAccessibleForFree&quot;: true,
+            &quot;inLanguage&quot;: &quot;en&quot;,
+            &quot;hasCourseInstance&quot;: {
+              &quot;@type&quot;: &quot;CourseInstance&quot;,
+              &quot;courseMode&quot;: &quot;online&quot;
+            }
+          }
+        ]
+      }
+    &lt;/script&gt;
+    &lt;script type=&quot;module&quot; crossorigin src=&quot;/assets/index-DopVQmI4.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/rolldown-runtime-Cyuzqnbw.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/vendor-react-DLCYYBzG.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/vendor-supabase-Cs798S3A.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/createLucideIcon-Bm3gcOfx.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/LevelIcons-BWXMH3r1.js&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; crossorigin href=&quot;/assets/index-DSKsL0Rs.css&quot;&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Parameter</th>
+		<td><pre><code>x-frame-options</code></pre></td>
+	</tr>
+	
+	
+	<tr>
+		<th scope="row">Solution</th>
+		<td> 
+<p>Modern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/app.</p>
+
+<p>If you expect the page to be framed only by pages on your server (e.g. it&#39;s part of a FRAMESET) then you&#39;ll want to use SAMEORIGIN, otherwise if you never expect the page to be framed, you should use DENY. Alternatively consider implementing Content Security Policy&#39;s &quot;frame-ancestors&quot; directive.</p>
+ </td>
+	</tr>
+</table>
+
+											</details></li>
+									</ol>
+								</li>
+								
+							</ol>
+						</li>
+						
+					</ol>
+				</li>
+				
+				
+				  
+				 
+				
+				
+				<li id="alerts--risk-1-confidence-3">
+					<h3>
+						<span>Risk</span>=<span
+							class="risk-level">Low</span>, <span>Confidence</span>=<span
+							class="confidence-level">High</span> <span>(1)</span>
+					</h3>
+					<ol>
+						
+						<li class="alerts--site-li">
+							<h4>
+								<span class="site">https://uncertainty.qauliumai.com</span> <span>(1)</span>
+							</h4>
+							<ol>
+								
+								<li>
+									<h5>
+										<a
+											href="#alert-type-4">Strict-Transport-Security Header Not Set</a> <span>(1)</span>
+									</h5>
+									<ol>
+										<li><details>
+												<summary>
+													<span class="request-method-n-url">GET https://uncertainty.qauliumai.com/assets</span>
+												</summary>
+												
+<table class="alerts-table">
+	<tr>
+		<th scope="row">Alert tags</th>
+		<td>
+			<ul class="alert-tags-list">
+				<li>
+					<span><a href="https://owasp.org/Top10/2021/A05_2021-Security_Misconfiguration/">OWASP_2021_A05</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_QA_STD = </span>
+				</li>
+				<li>
+					 <span>POLICY_PENTEST = </span>
+				</li>
+				<li>
+					<span><a href="https://www.zaproxy.org/docs/desktop/addons/common-library/alerttags/#systemic">SYSTEMIC</a></span> 
+				</li>
+				<li>
+					<span><a href="https://cwe.mitre.org/data/definitions/319.html">CWE-319</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html">OWASP_2017_A06</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/">OWASP_2025_A02</a></span> 
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">Alert description</th>
+		<td> 
+<p>HTTP Strict Transport Security (HSTS) is a web security policy mechanism whereby a web server declares that complying user agents (such as a web browser) are to interact with it using only secure HTTPS connections (i.e. HTTP layered over TLS/SSL). HSTS is an IETF standards track protocol and is specified in RFC 6797.</p>
+ </td>
+	</tr>
+	
+	<tr>
+		<th scope="row">Request</th>
+		<td><details open="open">
+				<summary>Request line and header section (258 bytes)</summary>
+				
+				<pre><code>GET https://uncertainty.qauliumai.com/assets HTTP/1.1
+host: uncertainty.qauliumai.com
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+pragma: no-cache
+cache-control: no-cache
+
+</code></pre>
+				
+				
+			</details> <details class="request-body" open="open">
+				<summary>Request body (0 bytes)</summary>
+				
+				<pre><code></code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Response</th>
+		<td><details open="open">
+				<summary>Status line and header section (110 bytes)</summary>
+				
+				<pre><code>HTTP/1.1 404 Not Found
+Content-Type: text/html
+Date: Wed, 16 Sep 2026 14:39:21 GMT
+content-length: 2400
+
+</code></pre>
+				
+				
+			</details> <details class="response-body">
+				<summary>Response body (2400 bytes)</summary>
+				
+				<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=en&gt;
+&lt;head&gt;
+&lt;meta charset=utf-8 /&gt;
+&lt;meta name=viewport content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+&lt;meta http-equiv=X-UA-Compatible content=&quot;IE=edge&quot; /&gt;
+&lt;title&gt;Azure Static Web Apps - 404: Not found&lt;/title&gt;
+&lt;link rel=&quot;shortcut icon&quot; href=https://appservice.azureedge.net/images/static-apps/v3/favicon.svg type=image/x-icon /&gt;
+&lt;link rel=stylesheet href=https://ajax.aspnetcdn.com/ajax/bootstrap/5.2.3/css/bootstrap.min.css crossorigin=anonymous /&gt;
+&lt;link rel=stylesheet type=text/css href=&quot;https://appservice.azureedge.net/css/static-apps/v3/main.css&quot;/&gt;
+&lt;script src=https://appservice.azureedge.net/scripts/static-apps/v3/loc.min.js crossorigin=anonymous&gt;&lt;/script&gt;
+&lt;script type=text/javascript&gt;window.onload=function(){try{loc(&quot;404notFound&quot;)}catch(a){}};&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;nav class=&quot;navbar navbar-light ps-5 ms-5&quot;&gt;
+&lt;div class=navbar-brand&gt;
+&lt;div class=&quot;container pl-4 ml-5&quot;&gt;
+&lt;img src=https://appservice.azureedge.net/images/static-apps/v3/microsoft_azure_logo.svg width=270 height=108 alt /&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/nav&gt;
+&lt;div class=&quot;container-fluid container-height mr-2&quot;&gt;
+&lt;div class=&quot;pt-10 pb-10 mt-10 mb-10 d-xxs-none d-xs-none d-sm-none d-md-none d-lg-block d-xl-block&quot; style=height:20px;width:100%;clear:both&gt;&lt;/div&gt;
+&lt;div class=row&gt;
+&lt;div class=&quot;row col-xs-12 col-sm-12 d-block d-lg-none d-xl-none d-md-block d-sm-block d-xs-block&quot;&gt;
+&lt;div class=text-center&gt;
+&lt;img src=https://appservice.azureedge.net/images/static-apps/v3/staticapps.svg /&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;extra-pl-small-scr offset-xl-1 offset-lg-1 offset-md-2 offset-sm-2 offset-xs-4 col-xl-5 col-lg-5 col-md-10 col-sm-11 col-xs-11 div-vertical-center&quot;&gt;
+&lt;div class=container-fluid&gt;
+&lt;div class=row&gt;
+&lt;h2 id=titleText&gt;404: Not Found&lt;/h2&gt;
+&lt;/div&gt;
+&lt;br /&gt;
+&lt;div class=row&gt;
+&lt;div id=subText class=sub-text&gt;We couldn’t find that page, please check the URL and try again.&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col-xl-5 col-lg-5 col-md-12 d-none d-lg-block&quot;&gt;
+&lt;div class=text-center&gt;
+&lt;img src=https://appservice.azureedge.net/images/static-apps/v3/staticapps.svg /&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col-xl-1 col-lg-1 col-md-1&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;script src=https://ajax.aspnetcdn.com/ajax/jquery/jquery-3.7.1.min.js crossorigin=anonymous&gt;&lt;/script&gt;
+&lt;script src=https://ajax.aspnetcdn.com/ajax/bootstrap/5.2.3/bootstrap.min.js crossorigin=anonymous&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+				
+				
+			</details></td>
+	</tr>
+	
+	
+	
+	<tr>
+		<th scope="row">Solution</th>
+		<td> 
+<p>Ensure that your web server, application server, load balancer, etc. is configured to enforce Strict-Transport-Security.</p>
+ </td>
+	</tr>
+</table>
+
+											</details></li>
+									</ol>
+								</li>
+								
+							</ol>
+						</li>
+						
+					</ol>
+				</li>
+				
+				<li id="alerts--risk-1-confidence-2">
+					<h3>
+						<span>Risk</span>=<span
+							class="risk-level">Low</span>, <span>Confidence</span>=<span
+							class="confidence-level">Medium</span> <span>(1)</span>
+					</h3>
+					<ol>
+						
+						<li class="alerts--site-li">
+							<h4>
+								<span class="site">https://uncertainty.qauliumai.com</span> <span>(1)</span>
+							</h4>
+							<ol>
+								
+								<li>
+									<h5>
+										<a
+											href="#alert-type-3">Cross-Domain JavaScript Source File Inclusion</a> <span>(1)</span>
+									</h5>
+									<ol>
+										<li><details>
+												<summary>
+													<span class="request-method-n-url">GET https://uncertainty.qauliumai.com/assets</span>
+												</summary>
+												
+<table class="alerts-table">
+	<tr>
+		<th scope="row">Alert tags</th>
+		<td>
+			<ul class="alert-tags-list">
+				<li>
+					<span><a href="https://owasp.org/Top10/2025/A08_2025-Software_or_Data_Integrity_Failures/">OWASP_2025_A08</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_QA_STD = </span>
+				</li>
+				<li>
+					 <span>POLICY_PENTEST = </span>
+				</li>
+				<li>
+					<span><a href="https://www.zaproxy.org/docs/desktop/addons/common-library/alerttags/#systemic">SYSTEMIC</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/Top10/2021/A08_2021-Software_and_Data_Integrity_Failures/">OWASP_2021_A08</a></span> 
+				</li>
+				<li>
+					<span><a href="https://cwe.mitre.org/data/definitions/829.html">CWE-829</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_DEV_STD = </span>
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">Alert description</th>
+		<td> 
+<p>The page includes one or more script files from a third-party domain.</p>
+ </td>
+	</tr>
+	
+	<tr>
+		<th scope="row">Request</th>
+		<td><details open="open">
+				<summary>Request line and header section (258 bytes)</summary>
+				
+				<pre><code>GET https://uncertainty.qauliumai.com/assets HTTP/1.1
+host: uncertainty.qauliumai.com
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+pragma: no-cache
+cache-control: no-cache
+
+</code></pre>
+				
+				
+			</details> <details class="request-body" open="open">
+				<summary>Request body (0 bytes)</summary>
+				
+				<pre><code></code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Response</th>
+		<td><details open="open">
+				<summary>Status line and header section (110 bytes)</summary>
+				
+				<pre><code>HTTP/1.1 404 Not Found
+Content-Type: text/html
+Date: Wed, 16 Sep 2026 14:39:21 GMT
+content-length: 2400
+
+</code></pre>
+				
+				
+			</details> <details class="response-body">
+				<summary>Response body (2400 bytes)</summary>
+				
+				<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=en&gt;
+&lt;head&gt;
+&lt;meta charset=utf-8 /&gt;
+&lt;meta name=viewport content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+&lt;meta http-equiv=X-UA-Compatible content=&quot;IE=edge&quot; /&gt;
+&lt;title&gt;Azure Static Web Apps - 404: Not found&lt;/title&gt;
+&lt;link rel=&quot;shortcut icon&quot; href=https://appservice.azureedge.net/images/static-apps/v3/favicon.svg type=image/x-icon /&gt;
+&lt;link rel=stylesheet href=https://ajax.aspnetcdn.com/ajax/bootstrap/5.2.3/css/bootstrap.min.css crossorigin=anonymous /&gt;
+&lt;link rel=stylesheet type=text/css href=&quot;https://appservice.azureedge.net/css/static-apps/v3/main.css&quot;/&gt;
+&lt;script src=https://appservice.azureedge.net/scripts/static-apps/v3/loc.min.js crossorigin=anonymous&gt;&lt;/script&gt;
+&lt;script type=text/javascript&gt;window.onload=function(){try{loc(&quot;404notFound&quot;)}catch(a){}};&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;nav class=&quot;navbar navbar-light ps-5 ms-5&quot;&gt;
+&lt;div class=navbar-brand&gt;
+&lt;div class=&quot;container pl-4 ml-5&quot;&gt;
+&lt;img src=https://appservice.azureedge.net/images/static-apps/v3/microsoft_azure_logo.svg width=270 height=108 alt /&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/nav&gt;
+&lt;div class=&quot;container-fluid container-height mr-2&quot;&gt;
+&lt;div class=&quot;pt-10 pb-10 mt-10 mb-10 d-xxs-none d-xs-none d-sm-none d-md-none d-lg-block d-xl-block&quot; style=height:20px;width:100%;clear:both&gt;&lt;/div&gt;
+&lt;div class=row&gt;
+&lt;div class=&quot;row col-xs-12 col-sm-12 d-block d-lg-none d-xl-none d-md-block d-sm-block d-xs-block&quot;&gt;
+&lt;div class=text-center&gt;
+&lt;img src=https://appservice.azureedge.net/images/static-apps/v3/staticapps.svg /&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;extra-pl-small-scr offset-xl-1 offset-lg-1 offset-md-2 offset-sm-2 offset-xs-4 col-xl-5 col-lg-5 col-md-10 col-sm-11 col-xs-11 div-vertical-center&quot;&gt;
+&lt;div class=container-fluid&gt;
+&lt;div class=row&gt;
+&lt;h2 id=titleText&gt;404: Not Found&lt;/h2&gt;
+&lt;/div&gt;
+&lt;br /&gt;
+&lt;div class=row&gt;
+&lt;div id=subText class=sub-text&gt;We couldn’t find that page, please check the URL and try again.&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col-xl-5 col-lg-5 col-md-12 d-none d-lg-block&quot;&gt;
+&lt;div class=text-center&gt;
+&lt;img src=https://appservice.azureedge.net/images/static-apps/v3/staticapps.svg /&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col-xl-1 col-lg-1 col-md-1&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;script src=https://ajax.aspnetcdn.com/ajax/jquery/jquery-3.7.1.min.js crossorigin=anonymous&gt;&lt;/script&gt;
+&lt;script src=https://ajax.aspnetcdn.com/ajax/bootstrap/5.2.3/bootstrap.min.js crossorigin=anonymous&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Parameter</th>
+		<td><pre><code>https://appservice.azureedge.net/scripts/static-apps/v3/loc.min.js</code></pre></td>
+	</tr>
+	
+	<tr>
+		<th scope="row">Evidence</th>
+		<td><pre><code>&lt;script src=https://appservice.azureedge.net/scripts/static-apps/v3/loc.min.js crossorigin=anonymous&gt;&lt;/script&gt;</code></pre></td>
+	</tr>
+	<tr>
+		<th scope="row">Solution</th>
+		<td> 
+<p>Ensure JavaScript source files are loaded from only trusted sources, and the sources can&#39;t be controlled by end users of the application.</p>
+ </td>
+	</tr>
+</table>
+
+											</details></li>
+									</ol>
+								</li>
+								
+							</ol>
+						</li>
+						
+					</ol>
+				</li>
+				
+				
+				  
+				 
+				
+				
+				
+				
+				<li id="alerts--risk-0-confidence-2">
+					<h3>
+						<span>Risk</span>=<span
+							class="risk-level">Informational</span>, <span>Confidence</span>=<span
+							class="confidence-level">Medium</span> <span>(2)</span>
+					</h3>
+					<ol>
+						
+						<li class="alerts--site-li">
+							<h4>
+								<span class="site">https://uncertainty.qauliumai.com</span> <span>(2)</span>
+							</h4>
+							<ol>
+								
+								<li>
+									<h5>
+										<a
+											href="#alert-type-5">Information Disclosure - Suspicious Comments</a> <span>(1)</span>
+									</h5>
+									<ol>
+										<li><details>
+												<summary>
+													<span class="request-method-n-url">GET https://uncertainty.qauliumai.com/tools</span>
+												</summary>
+												
+<table class="alerts-table">
+	<tr>
+		<th scope="row">Alert tags</th>
+		<td>
+			<ul class="alert-tags-list">
+				<li>
+					<span><a href="https://owasp.org/Top10/2021/A01_2021-Broken_Access_Control/">OWASP_2021_A01</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_PENTEST = </span>
+				</li>
+				<li>
+					<span><a href="https://cwe.mitre.org/data/definitions/615.html">CWE-615</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/01-Information_Gathering/05-Review_Webpage_Content_for_Information_Leakage">WSTG-v42-INFO-05</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure.html">OWASP_2017_A03</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/">OWASP_2025_A01</a></span> 
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">Alert description</th>
+		<td> 
+<p>The response appears to contain suspicious comments which may help an attacker.</p>
+ </td>
+	</tr>
+	<tr>
+		<th scope="row">Other info</th>
+		<td> 
+<p>The following pattern was used: \bUSER\b and was detected in likely comment: &quot;// user would get a white flash on every navigation-triggered reload.&quot;, see evidence field for the suspicious comment/snippet.</p>
+ </td>
+	</tr>
+	<tr>
+		<th scope="row">Request</th>
+		<td><details open="open">
+				<summary>Request line and header section (313 bytes)</summary>
+				
+				<pre><code>GET https://uncertainty.qauliumai.com/tools HTTP/1.1
+host: uncertainty.qauliumai.com
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+pragma: no-cache
+cache-control: no-cache
+referer: https://uncertainty.qauliumai.com/sitemap.xml
+
+</code></pre>
+				
+				
+			</details> <details class="request-body" open="open">
+				<summary>Request body (0 bytes)</summary>
+				
+				<pre><code></code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Response</th>
+		<td><details open="open">
+				<summary>Status line and header section (390 bytes)</summary>
+				
+				<pre><code>HTTP/1.1 200 OK
+Content-Length: 6466
+Content-Type: text/html
+Date: Wed, 16 Sep 2026 14:35:40 GMT
+Cache-Control: no-cache
+ETag: &quot;79700748&quot;
+Last-Modified: Wed, 16 Sep 2026 05:45:01 GMT
+Strict-Transport-Security: max-age=10886400; includeSubDomains; preload
+Referrer-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+X-DNS-Prefetch-Control: off
+
+</code></pre>
+				
+				
+			</details> <details class="response-body">
+				<summary>Response body (6466 bytes)</summary>
+				
+				<pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/svg+xml&quot; href=&quot;/favicon.svg&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/png&quot; sizes=&quot;32x32&quot; href=&quot;/favicon-32.png&quot; /&gt;
+    &lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/apple-touch-icon.png&quot; /&gt;
+    &lt;link rel=&quot;manifest&quot; href=&quot;/manifest.json&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+    &lt;meta name=&quot;theme-color&quot; content=&quot;#F4F7FB&quot; /&gt;
+    &lt;!-- Fonts are self-hosted through @fontsource and imported in index.css.
+         The Google Fonts request that used to sit here pulled Outfit and
+         Orbitron, neither of which appears anywhere in the source, and
+         re-fetched JetBrains Mono over the network on every load. --&gt;
+    &lt;script&gt;
+      // Resolve the theme BEFORE first paint. This has to be an inline,
+      // render-blocking script in &lt;head&gt;: if React set the attribute instead,
+      // the first frame would paint with :root&#39;s light defaults and a dark-mode
+      // user would get a white flash on every navigation-triggered reload.
+      // Kept in sync with resolveInitialTheme() in src/lib/themeMode.js.
+      (function () {
+        var theme
+        try { theme = localStorage.getItem(&#39;qualium-theme&#39;) } catch (e) {}
+        if (theme !== &#39;light&#39; &amp;&amp; theme !== &#39;dark&#39;) {
+          // Default to light theme when no explicit preference is stored
+          theme = &#39;light&#39;
+        }
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+        var meta = document.querySelector(&#39;meta[name=&quot;theme-color&quot;]&#39;)
+        if (meta) meta.setAttribute(&#39;content&#39;, theme === &#39;dark&#39; ? &#39;#0B0F19&#39; : &#39;#F4F7FB&#39;)
+      })()
+    &lt;/script&gt;
+    &lt;title&gt;Learn Quantum Computing &amp;amp; Quantum Mechanics Online | Qaulium AI&lt;/title&gt;
+    &lt;!-- Search and link-preview metadata. Per-route title, description,
+         canonical and robots are applied by components/RouteMeta.jsx from
+         lib/seo.js; what is here is the fallback for readers that run no JS.
+         Link unfurlers (WhatsApp, Slack, LinkedIn, X) read only this static
+         head, so the landing page&#39;s pitch has to live here too. No canonical
+         in this file on purpose: it is served for every route. --&gt;
+    &lt;meta name=&quot;description&quot; content=&quot;Learn quantum computing from the ground up. Understand quantum mechanics, qubits, quantum hardware and algorithms like Grover and Shor with interactive simulations, a Qiskit compiler and 24 hands-on quantum projects. Free to start.&quot; /&gt;
+    &lt;meta name=&quot;keywords&quot; content=&quot;learn quantum computing, quantum computing course, quantum mechanics, understand quantum mechanics, qubits, quantum hardware, quantum projects, Qiskit tutorial, quantum circuit simulator, quantum algorithms, quantum error correction, quantum machine learning&quot; /&gt;
+    &lt;meta name=&quot;robots&quot; content=&quot;index, follow&quot; /&gt;
+    &lt;meta name=&quot;application-name&quot; content=&quot;Qaulium AI&quot; /&gt;
+
+    &lt;meta property=&quot;og:type&quot; content=&quot;website&quot; /&gt;
+    &lt;meta property=&quot;og:image&quot; content=&quot;https://uncertainty.qauliumai.com/icon-512.png&quot; /&gt;
+    &lt;meta property=&quot;og:image:alt&quot; content=&quot;Qaulium AI logo&quot; /&gt;
+    &lt;meta property=&quot;og:site_name&quot; content=&quot;Qaulium AI&quot; /&gt;
+    &lt;meta property=&quot;og:title&quot; content=&quot;Learn Quantum Computing at the Deepest Layer of the Universe&quot; /&gt;
+    &lt;meta property=&quot;og:description&quot; content=&quot;Master the uncertain nature of the universe. Learn quantum mechanics and quantum computing, understand real quantum hardware, and build quantum projects with interactive simulations.&quot; /&gt;
+    &lt;meta name=&quot;twitter:card&quot; content=&quot;summary&quot; /&gt;
+    &lt;meta name=&quot;twitter:title&quot; content=&quot;Learn Quantum Computing at the Deepest Layer of the Universe&quot; /&gt;
+    &lt;meta name=&quot;twitter:description&quot; content=&quot;Learn quantum mechanics and quantum computing, understand quantum hardware, and build quantum projects. Free to start.&quot; /&gt;
+
+    &lt;script type=&quot;application/ld+json&quot;&gt;
+      {
+        &quot;@context&quot;: &quot;https://schema.org&quot;,
+        &quot;@graph&quot;: [
+          {
+            &quot;@type&quot;: &quot;WebSite&quot;,
+            &quot;name&quot;: &quot;Qaulium AI&quot;,
+            &quot;alternateName&quot;: &quot;Uncertainty Hub&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/&quot;
+          },
+          {
+            &quot;@type&quot;: &quot;EducationalOrganization&quot;,
+            &quot;name&quot;: &quot;Qaulium AI&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/&quot;,
+            &quot;logo&quot;: &quot;https://uncertainty.qauliumai.com/icon-512.png&quot;,
+            &quot;alternateName&quot;: [&quot;Qualium AI&quot;, &quot;Uncertainty Hub&quot;, &quot;Quantum Codebook&quot;],
+            &quot;slogan&quot;: &quot;Master the uncertainty&quot;,
+            &quot;description&quot;: &quot;An interactive learning platform for quantum computing and quantum mechanics.&quot;
+          },
+          {
+            &quot;@type&quot;: &quot;Course&quot;,
+            &quot;name&quot;: &quot;Quantum Computing: From One Qubit to Quantum Research&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/learn&quot;,
+            &quot;description&quot;: &quot;Learn quantum computing and quantum mechanics step by step: qubits, superposition, entanglement, quantum gates, Grover&#39;s and Shor&#39;s algorithms, quantum hardware, error correction and quantum machine learning, with interactive simulations and hands-on Qiskit projects.&quot;,
+            &quot;provider&quot;: { &quot;@type&quot;: &quot;EducationalOrganization&quot;, &quot;name&quot;: &quot;Qaulium AI&quot; },
+            &quot;educationalLevel&quot;: &quot;Beginner to Advanced&quot;,
+            &quot;teaches&quot;: [&quot;Quantum mechanics&quot;, &quot;Quantum computing&quot;, &quot;Qubits and superposition&quot;, &quot;Quantum entanglement&quot;, &quot;Quantum algorithms&quot;, &quot;Quantum hardware&quot;, &quot;Quantum error correction&quot;, &quot;Qiskit programming&quot;, &quot;Quantum machine learning&quot;],
+            &quot;coursePrerequisites&quot;: &quot;Complex numbers and basic matrix algebra&quot;,
+            &quot;isAccessibleForFree&quot;: true,
+            &quot;inLanguage&quot;: &quot;en&quot;,
+            &quot;hasCourseInstance&quot;: {
+              &quot;@type&quot;: &quot;CourseInstance&quot;,
+              &quot;courseMode&quot;: &quot;online&quot;
+            }
+          }
+        ]
+      }
+    &lt;/script&gt;
+    &lt;script type=&quot;module&quot; crossorigin src=&quot;/assets/index-DopVQmI4.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/rolldown-runtime-Cyuzqnbw.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/vendor-react-DLCYYBzG.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/vendor-supabase-Cs798S3A.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/createLucideIcon-Bm3gcOfx.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/LevelIcons-BWXMH3r1.js&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; crossorigin href=&quot;/assets/index-DSKsL0Rs.css&quot;&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+				
+				
+			</details></td>
+	</tr>
+	
+	
+	<tr>
+		<th scope="row">Evidence</th>
+		<td><pre><code>// user would get a white f</code></pre></td>
+	</tr>
+	<tr>
+		<th scope="row">Solution</th>
+		<td> 
+<p>Remove all comments that return information that may help an attacker and fix any underlying problems they refer to.</p>
+ </td>
+	</tr>
+</table>
+
+											</details></li>
+									</ol>
+								</li>
+								
+								<li>
+									<h5>
+										<a
+											href="#alert-type-6">Modern Web Application</a> <span>(1)</span>
+									</h5>
+									<ol>
+										<li><details>
+												<summary>
+													<span class="request-method-n-url">GET https://uncertainty.qauliumai.com/tools</span>
+												</summary>
+												
+<table class="alerts-table">
+	<tr>
+		<th scope="row">Alert tags</th>
+		<td>
+			<ul class="alert-tags-list">
+				<li>
+					 <span>POLICY_QA_STD = </span>
+				</li>
+				<li>
+					 <span>POLICY_PENTEST = </span>
+				</li>
+				<li>
+					<span><a href="https://www.zaproxy.org/docs/desktop/addons/common-library/alerttags/#systemic">SYSTEMIC</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_DEV_STD = </span>
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">Alert description</th>
+		<td> 
+<p>The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one.</p>
+ </td>
+	</tr>
+	<tr>
+		<th scope="row">Other info</th>
+		<td> 
+<p>No links have been found while there are scripts, which is an indication that this is a modern web application.</p>
+ </td>
+	</tr>
+	<tr>
+		<th scope="row">Request</th>
+		<td><details open="open">
+				<summary>Request line and header section (313 bytes)</summary>
+				
+				<pre><code>GET https://uncertainty.qauliumai.com/tools HTTP/1.1
+host: uncertainty.qauliumai.com
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+pragma: no-cache
+cache-control: no-cache
+referer: https://uncertainty.qauliumai.com/sitemap.xml
+
+</code></pre>
+				
+				
+			</details> <details class="request-body" open="open">
+				<summary>Request body (0 bytes)</summary>
+				
+				<pre><code></code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Response</th>
+		<td><details open="open">
+				<summary>Status line and header section (390 bytes)</summary>
+				
+				<pre><code>HTTP/1.1 200 OK
+Content-Length: 6466
+Content-Type: text/html
+Date: Wed, 16 Sep 2026 14:35:40 GMT
+Cache-Control: no-cache
+ETag: &quot;79700748&quot;
+Last-Modified: Wed, 16 Sep 2026 05:45:01 GMT
+Strict-Transport-Security: max-age=10886400; includeSubDomains; preload
+Referrer-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+X-DNS-Prefetch-Control: off
+
+</code></pre>
+				
+				
+			</details> <details class="response-body">
+				<summary>Response body (6466 bytes)</summary>
+				
+				<pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/svg+xml&quot; href=&quot;/favicon.svg&quot; /&gt;
+    &lt;link rel=&quot;icon&quot; type=&quot;image/png&quot; sizes=&quot;32x32&quot; href=&quot;/favicon-32.png&quot; /&gt;
+    &lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/apple-touch-icon.png&quot; /&gt;
+    &lt;link rel=&quot;manifest&quot; href=&quot;/manifest.json&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+    &lt;meta name=&quot;theme-color&quot; content=&quot;#F4F7FB&quot; /&gt;
+    &lt;!-- Fonts are self-hosted through @fontsource and imported in index.css.
+         The Google Fonts request that used to sit here pulled Outfit and
+         Orbitron, neither of which appears anywhere in the source, and
+         re-fetched JetBrains Mono over the network on every load. --&gt;
+    &lt;script&gt;
+      // Resolve the theme BEFORE first paint. This has to be an inline,
+      // render-blocking script in &lt;head&gt;: if React set the attribute instead,
+      // the first frame would paint with :root&#39;s light defaults and a dark-mode
+      // user would get a white flash on every navigation-triggered reload.
+      // Kept in sync with resolveInitialTheme() in src/lib/themeMode.js.
+      (function () {
+        var theme
+        try { theme = localStorage.getItem(&#39;qualium-theme&#39;) } catch (e) {}
+        if (theme !== &#39;light&#39; &amp;&amp; theme !== &#39;dark&#39;) {
+          // Default to light theme when no explicit preference is stored
+          theme = &#39;light&#39;
+        }
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+        var meta = document.querySelector(&#39;meta[name=&quot;theme-color&quot;]&#39;)
+        if (meta) meta.setAttribute(&#39;content&#39;, theme === &#39;dark&#39; ? &#39;#0B0F19&#39; : &#39;#F4F7FB&#39;)
+      })()
+    &lt;/script&gt;
+    &lt;title&gt;Learn Quantum Computing &amp;amp; Quantum Mechanics Online | Qaulium AI&lt;/title&gt;
+    &lt;!-- Search and link-preview metadata. Per-route title, description,
+         canonical and robots are applied by components/RouteMeta.jsx from
+         lib/seo.js; what is here is the fallback for readers that run no JS.
+         Link unfurlers (WhatsApp, Slack, LinkedIn, X) read only this static
+         head, so the landing page&#39;s pitch has to live here too. No canonical
+         in this file on purpose: it is served for every route. --&gt;
+    &lt;meta name=&quot;description&quot; content=&quot;Learn quantum computing from the ground up. Understand quantum mechanics, qubits, quantum hardware and algorithms like Grover and Shor with interactive simulations, a Qiskit compiler and 24 hands-on quantum projects. Free to start.&quot; /&gt;
+    &lt;meta name=&quot;keywords&quot; content=&quot;learn quantum computing, quantum computing course, quantum mechanics, understand quantum mechanics, qubits, quantum hardware, quantum projects, Qiskit tutorial, quantum circuit simulator, quantum algorithms, quantum error correction, quantum machine learning&quot; /&gt;
+    &lt;meta name=&quot;robots&quot; content=&quot;index, follow&quot; /&gt;
+    &lt;meta name=&quot;application-name&quot; content=&quot;Qaulium AI&quot; /&gt;
+
+    &lt;meta property=&quot;og:type&quot; content=&quot;website&quot; /&gt;
+    &lt;meta property=&quot;og:image&quot; content=&quot;https://uncertainty.qauliumai.com/icon-512.png&quot; /&gt;
+    &lt;meta property=&quot;og:image:alt&quot; content=&quot;Qaulium AI logo&quot; /&gt;
+    &lt;meta property=&quot;og:site_name&quot; content=&quot;Qaulium AI&quot; /&gt;
+    &lt;meta property=&quot;og:title&quot; content=&quot;Learn Quantum Computing at the Deepest Layer of the Universe&quot; /&gt;
+    &lt;meta property=&quot;og:description&quot; content=&quot;Master the uncertain nature of the universe. Learn quantum mechanics and quantum computing, understand real quantum hardware, and build quantum projects with interactive simulations.&quot; /&gt;
+    &lt;meta name=&quot;twitter:card&quot; content=&quot;summary&quot; /&gt;
+    &lt;meta name=&quot;twitter:title&quot; content=&quot;Learn Quantum Computing at the Deepest Layer of the Universe&quot; /&gt;
+    &lt;meta name=&quot;twitter:description&quot; content=&quot;Learn quantum mechanics and quantum computing, understand quantum hardware, and build quantum projects. Free to start.&quot; /&gt;
+
+    &lt;script type=&quot;application/ld+json&quot;&gt;
+      {
+        &quot;@context&quot;: &quot;https://schema.org&quot;,
+        &quot;@graph&quot;: [
+          {
+            &quot;@type&quot;: &quot;WebSite&quot;,
+            &quot;name&quot;: &quot;Qaulium AI&quot;,
+            &quot;alternateName&quot;: &quot;Uncertainty Hub&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/&quot;
+          },
+          {
+            &quot;@type&quot;: &quot;EducationalOrganization&quot;,
+            &quot;name&quot;: &quot;Qaulium AI&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/&quot;,
+            &quot;logo&quot;: &quot;https://uncertainty.qauliumai.com/icon-512.png&quot;,
+            &quot;alternateName&quot;: [&quot;Qualium AI&quot;, &quot;Uncertainty Hub&quot;, &quot;Quantum Codebook&quot;],
+            &quot;slogan&quot;: &quot;Master the uncertainty&quot;,
+            &quot;description&quot;: &quot;An interactive learning platform for quantum computing and quantum mechanics.&quot;
+          },
+          {
+            &quot;@type&quot;: &quot;Course&quot;,
+            &quot;name&quot;: &quot;Quantum Computing: From One Qubit to Quantum Research&quot;,
+            &quot;url&quot;: &quot;https://uncertainty.qauliumai.com/learn&quot;,
+            &quot;description&quot;: &quot;Learn quantum computing and quantum mechanics step by step: qubits, superposition, entanglement, quantum gates, Grover&#39;s and Shor&#39;s algorithms, quantum hardware, error correction and quantum machine learning, with interactive simulations and hands-on Qiskit projects.&quot;,
+            &quot;provider&quot;: { &quot;@type&quot;: &quot;EducationalOrganization&quot;, &quot;name&quot;: &quot;Qaulium AI&quot; },
+            &quot;educationalLevel&quot;: &quot;Beginner to Advanced&quot;,
+            &quot;teaches&quot;: [&quot;Quantum mechanics&quot;, &quot;Quantum computing&quot;, &quot;Qubits and superposition&quot;, &quot;Quantum entanglement&quot;, &quot;Quantum algorithms&quot;, &quot;Quantum hardware&quot;, &quot;Quantum error correction&quot;, &quot;Qiskit programming&quot;, &quot;Quantum machine learning&quot;],
+            &quot;coursePrerequisites&quot;: &quot;Complex numbers and basic matrix algebra&quot;,
+            &quot;isAccessibleForFree&quot;: true,
+            &quot;inLanguage&quot;: &quot;en&quot;,
+            &quot;hasCourseInstance&quot;: {
+              &quot;@type&quot;: &quot;CourseInstance&quot;,
+              &quot;courseMode&quot;: &quot;online&quot;
+            }
+          }
+        ]
+      }
+    &lt;/script&gt;
+    &lt;script type=&quot;module&quot; crossorigin src=&quot;/assets/index-DopVQmI4.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/rolldown-runtime-Cyuzqnbw.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/vendor-react-DLCYYBzG.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/vendor-supabase-Cs798S3A.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/createLucideIcon-Bm3gcOfx.js&quot;&gt;
+    &lt;link rel=&quot;modulepreload&quot; crossorigin href=&quot;/assets/LevelIcons-BWXMH3r1.js&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; crossorigin href=&quot;/assets/index-DSKsL0Rs.css&quot;&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+				
+				
+			</details></td>
+	</tr>
+	
+	
+	<tr>
+		<th scope="row">Evidence</th>
+		<td><pre><code>&lt;script&gt;
+      // Resolve the theme BEFORE first paint. This has to be an inline,
+      // render-blocking script in &lt;head&gt;: if React set the attribute instead,
+      // the first frame would paint with :root&#39;s light defaults and a dark-mode
+      // user would get a white flash on every navigation-triggered reload.
+      // Kept in sync with resolveInitialTheme() in src/lib/themeMode.js.
+      (function () {
+        var theme
+        try { theme = localStorage.getItem(&#39;qualium-theme&#39;) } catch (e) {}
+        if (theme !== &#39;light&#39; &amp;&amp; theme !== &#39;dark&#39;) {
+          // Default to light theme when no explicit preference is stored
+          theme = &#39;light&#39;
+        }
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+        var meta = document.querySelector(&#39;meta[name=&quot;theme-color&quot;]&#39;)
+        if (meta) meta.setAttribute(&#39;content&#39;, theme === &#39;dark&#39; ? &#39;#0B0F19&#39; : &#39;#F4F7FB&#39;)
+      })()
+    &lt;/script&gt;</code></pre></td>
+	</tr>
+	<tr>
+		<th scope="row">Solution</th>
+		<td> 
+<p>This is an informational alert and so no changes are required.</p>
+ </td>
+	</tr>
+</table>
+
+											</details></li>
+									</ol>
+								</li>
+								
+							</ol>
+						</li>
+						
+					</ol>
+				</li>
+				
+				<li id="alerts--risk-0-confidence-1">
+					<h3>
+						<span>Risk</span>=<span
+							class="risk-level">Informational</span>, <span>Confidence</span>=<span
+							class="confidence-level">Low</span> <span>(1)</span>
+					</h3>
+					<ol>
+						
+						<li class="alerts--site-li">
+							<h4>
+								<span class="site">https://uncertainty.qauliumai.com</span> <span>(1)</span>
+							</h4>
+							<ol>
+								
+								<li>
+									<h5>
+										<a
+											href="#alert-type-7">Re-examine Cache-control Directives</a> <span>(1)</span>
+									</h5>
+									<ol>
+										<li><details>
+												<summary>
+													<span class="request-method-n-url">GET https://uncertainty.qauliumai.com/sitemap.xml</span>
+												</summary>
+												
+<table class="alerts-table">
+	<tr>
+		<th scope="row">Alert tags</th>
+		<td>
+			<ul class="alert-tags-list">
+				<li>
+					<span><a href="https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/">OWASP_2025_A07</a></span> 
+				</li>
+				<li>
+					<span><a href="https://cwe.mitre.org/data/definitions/525.html">CWE-525</a></span> 
+				</li>
+				<li>
+					 <span>POLICY_PENTEST = </span>
+				</li>
+				<li>
+					<span><a href="https://owasp.org/Top10/2021/A07_2021-Identification_and_Authentication_Failures/">OWASP_2021_A07</a></span> 
+				</li>
+				<li>
+					<span><a href="https://www.zaproxy.org/docs/desktop/addons/common-library/alerttags/#systemic">SYSTEMIC</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/04-Authentication_Testing/06-Testing_for_Browser_Cache_Weaknesses">WSTG-v42-ATHN-06</a></span> 
+				</li>
+				<li>
+					<span><a href="https://owasp.org/www-project-top-ten/2017/A2_2017-Broken_Authentication.html">OWASP_2017_A02</a></span> 
+				</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">Alert description</th>
+		<td> 
+<p>The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.</p>
+ </td>
+	</tr>
+	
+	<tr>
+		<th scope="row">Request</th>
+		<td><details open="open">
+				<summary>Request line and header section (263 bytes)</summary>
+				
+				<pre><code>GET https://uncertainty.qauliumai.com/sitemap.xml HTTP/1.1
+host: uncertainty.qauliumai.com
+user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+pragma: no-cache
+cache-control: no-cache
+
+</code></pre>
+				
+				
+			</details> <details class="request-body" open="open">
+				<summary>Request body (0 bytes)</summary>
+				
+				<pre><code></code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Response</th>
+		<td><details open="open">
+				<summary>Status line and header section (390 bytes)</summary>
+				
+				<pre><code>HTTP/1.1 200 OK
+Content-Length: 13313
+Content-Type: text/xml
+Date: Wed, 16 Sep 2026 14:35:39 GMT
+Cache-Control: no-cache
+ETag: &quot;79700748&quot;
+Last-Modified: Wed, 16 Sep 2026 05:45:01 GMT
+Strict-Transport-Security: max-age=10886400; includeSubDomains; preload
+Referrer-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+X-DNS-Prefetch-Control: off
+
+</code></pre>
+				
+				
+			</details> <details class="response-body">
+				<summary>Response body (13313 bytes)</summary>
+				
+				<pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;urlset xmlns=&quot;http://www.sitemaps.org/schemas/sitemap/0.9&quot;&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/learn&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/tools&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/sandbox&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/compiler&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/notebook&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/assessment&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qubits_states&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qubits_states/writing-a-state&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qubits_states/probability-and-phase&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qubits_states/bloch-sphere&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qubits_states/measurement&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/single_gates&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/single_gates/flip-and-sign&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/single_gates/hadamard-and-order&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/single_gates/rotations&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/single_gates/the-rule&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superposition&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superposition/not-a-coin&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superposition/interference&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superposition/many-qubits&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superposition/the-question&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/measurement&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/measurement/on-hardware&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/measurement/repeating&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/measurement/learning-a-state&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/measurement/one-way&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/entanglement&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/entanglement/making-it&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/entanglement/each-half&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/entanglement/not-a-telephone&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/entanglement/what-it-buys&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/multi_qubit_system&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/multi_qubit_system/gates-on-many&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/multi_qubit_system/real-machines&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/multi_qubit_system/three-and-up&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/multi_qubit_system/the-toolkit&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superdense_coding&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superdense_coding/decoding&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superdense_coding/what-it-needs&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superdense_coding/the-limit&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/superdense_coding/the-other-way&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_teleportation&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_teleportation/four-branches&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_teleportation/what-bob-has&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_teleportation/beyond-one-state&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_teleportation/in-practice&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/deutsch_jozsa&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/deutsch_jozsa/the-oracle&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/deutsch_jozsa/one-query&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/deutsch_jozsa/the-answer&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/deutsch_jozsa/the-speedup&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qft&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qft/one-wire-at-a-time&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qft/building-it&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qft/what-it-is-for&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qft/in-practice&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/phase_estimation&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/phase_estimation/borrowing-the-phase&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/phase_estimation/the-circuit&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/phase_estimation/precision&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/phase_estimation/the-cost&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/grovers_algorithm&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/grovers_algorithm/two-mirrors&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/grovers_algorithm/how-many&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/grovers_algorithm/the-circuit&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/grovers_algorithm/what-it-is-worth&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/vqe&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/vqe/the-guess&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/vqe/reading-the-energy&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/vqe/the-loop&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/vqe/what-goes-wrong&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/noise_model&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_error_correction&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_error_correction/the-three-qubit-code&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_error_correction/why-it-works&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_error_correction/a-complete-code&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_error_correction/what-it-costs&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/shors_algorithm&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/shors_algorithm/period-finding&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/shors_algorithm/the-transform&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/shors_algorithm/reading-the-answer&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/shors_algorithm/what-it-costs&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/hamiltonian_simulation&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/hamiltonian_simulation/building-blocks&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/hamiltonian_simulation/the-approximation&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/hamiltonian_simulation/precision-and-cost&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/hamiltonian_simulation/in-practice&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qaoa&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qaoa/the-two-layers&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qaoa/the-search&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qaoa/in-the-wild&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/qaoa/the-catalogue&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_walks&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_walks/by-hand&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_walks/the-gap&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_walks/search&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_walks/the-catalogue&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/surface_code&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/surface_code/both-types&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/surface_code/distance&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/surface_code/the-threshold&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/variational_quantum_algorithms&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/variational_quantum_algorithms/what-goes-wrong&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/variational_quantum_algorithms/the-verdict&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_machine_learning&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_machine_learning/trainability-and-generalization&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_machine_learning/the-verdict&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/topological_quantum_computing&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/topological_quantum_computing/braiding&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/topological_quantum_computing/the-verdict&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_chemistry&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_chemistry/what-it-costs&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_chemistry/the-verdict&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/fault_tolerant_quantum_computing&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/fault_tolerant_quantum_computing/the-missing-gate&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/fault_tolerant_quantum_computing/the-bill&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_networking&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_networking/quality-and-keys&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/lesson/quantum_networking/what-exists&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/quantum-random-number-generator&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/bell-state-entanglement-chsh&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/grovers-search-unstructured-database&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/deutsch-jozsa-bernstein-vazirani&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/quantum-teleportation-protocol&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/bb84-quantum-key-distribution&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/qaoa-maxcut-network-partitioning&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/vqe-ground-state-chemistry&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/quantum-kernel-svm&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/shor-factoring-rsa&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/quantum-phase-estimation-chemistry&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/portfolio-optimization-quantum-finance&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/surface-code-logical-qubit&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/error-mitigation-zne-pec&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/quantum-gan-financial-distributions&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/hhl-linear-systems&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/barren-plateaus-trainability&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/qaoa-logistics-scheduling&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/fault-tolerant-surface-code-lattice-surgery&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/random-circuit-sampling-xeb&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/qldpc-low-overhead-decoding&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/utility-scale-trotter-pec&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/provable-quantum-kernel-speedup&lt;/loc&gt;&lt;/url&gt;
+  &lt;url&gt;&lt;loc&gt;https://uncertainty.qauliumai.com/projects/pulse-level-drag-control&lt;/loc&gt;&lt;/url&gt;
+&lt;/urlset&gt;
+</code></pre>
+				
+				
+			</details></td>
+	</tr>
+	<tr>
+		<th scope="row">Parameter</th>
+		<td><pre><code>cache-control</code></pre></td>
+	</tr>
+	
+	<tr>
+		<th scope="row">Evidence</th>
+		<td><pre><code>no-cache</code></pre></td>
+	</tr>
+	<tr>
+		<th scope="row">Solution</th>
+		<td> 
+<p>For secure content, ensure the cache-control HTTP header is set with &quot;no-cache, no-store, must-revalidate&quot;. If an asset should be cached consider setting the directives &quot;public, max-age, immutable&quot;.</p>
+ </td>
+	</tr>
+</table>
+
+											</details></li>
+									</ol>
+								</li>
+								
+							</ol>
+						</li>
+						
+					</ol>
+				</li>
+				  
+			</ol>
+		</section>
+
+		<section id="appendix" class="appendix">
+			<h2>Appendix</h2>
+
+			<section id="alert-types" class="alert-types">
+				<h3>Alert Types</h3>
+				<p class="alert-types-intro">This section contains additional information on the types of alerts in the report.</p>
+				<ol>
+					<li
+						id="alert-type-0">
+						<h4>Content Security Policy (CSP) Header Not Set</h4>
+						<table class="alert-types-table">
+							<tr>
+								<th scope="row">Source</th>
+								<td>
+									
+									   <span>raised by a passive scanner</span> <span>(<a
+										href="https://www.zaproxy.org/docs/alerts/10038/">Content Security Policy (CSP) Header Not Set</a>)
+									</span>   
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">CWE ID</th>
+								<td><a
+									href="https://cwe.mitre.org/data/definitions/693.html">693</a></td>
+							</tr>
+							<tr>
+								<th scope="row">WASC ID</th>
+								<td>15</td>
+							</tr>
+							<tr>
+								<th scope="row">Reference</th>
+								<td>
+									<ol>
+										<li><a
+											href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP">https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</a></li>
+										<li><a
+											href="https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</a></li>
+										<li><a
+											href="https://www.w3.org/TR/CSP/">https://www.w3.org/TR/CSP/</a></li>
+										<li><a
+											href="https://w3c.github.io/webappsec-csp/">https://w3c.github.io/webappsec-csp/</a></li>
+										<li><a
+											href="https://web.dev/articles/csp">https://web.dev/articles/csp</a></li>
+										<li><a
+											href="https://caniuse.com/#feat=contentsecuritypolicy">https://caniuse.com/#feat=contentsecuritypolicy</a></li>
+										<li><a
+											href="https://content-security-policy.com/">https://content-security-policy.com/</a></li>
+									</ol>
+								</td>
+							</tr>
+						</table>
+					</li>
+					<li
+						id="alert-type-1">
+						<h4>Missing Anti-clickjacking Header</h4>
+						<table class="alert-types-table">
+							<tr>
+								<th scope="row">Source</th>
+								<td>
+									
+									   <span>raised by a passive scanner</span> <span>(<a
+										href="https://www.zaproxy.org/docs/alerts/10020/">Anti-clickjacking Header</a>)
+									</span>   
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">CWE ID</th>
+								<td><a
+									href="https://cwe.mitre.org/data/definitions/1021.html">1021</a></td>
+							</tr>
+							<tr>
+								<th scope="row">WASC ID</th>
+								<td>15</td>
+							</tr>
+							<tr>
+								<th scope="row">Reference</th>
+								<td>
+									<ol>
+										<li><a
+											href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options</a></li>
+									</ol>
+								</td>
+							</tr>
+						</table>
+					</li>
+					<li
+						id="alert-type-2">
+						<h4>Sub Resource Integrity Attribute Missing</h4>
+						<table class="alert-types-table">
+							<tr>
+								<th scope="row">Source</th>
+								<td>
+									
+									   <span>raised by a passive scanner</span> <span>(<a
+										href="https://www.zaproxy.org/docs/alerts/90003/">Sub Resource Integrity Attribute Missing</a>)
+									</span>   
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">CWE ID</th>
+								<td><a
+									href="https://cwe.mitre.org/data/definitions/345.html">345</a></td>
+							</tr>
+							<tr>
+								<th scope="row">WASC ID</th>
+								<td>15</td>
+							</tr>
+							<tr>
+								<th scope="row">Reference</th>
+								<td>
+									<ol>
+										<li><a
+											href="https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity">https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity</a></li>
+									</ol>
+								</td>
+							</tr>
+						</table>
+					</li>
+					<li
+						id="alert-type-3">
+						<h4>Cross-Domain JavaScript Source File Inclusion</h4>
+						<table class="alert-types-table">
+							<tr>
+								<th scope="row">Source</th>
+								<td>
+									
+									   <span>raised by a passive scanner</span> <span>(<a
+										href="https://www.zaproxy.org/docs/alerts/10017/">Cross-Domain JavaScript Source File Inclusion</a>)
+									</span>   
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">CWE ID</th>
+								<td><a
+									href="https://cwe.mitre.org/data/definitions/829.html">829</a></td>
+							</tr>
+							<tr>
+								<th scope="row">WASC ID</th>
+								<td>15</td>
+							</tr>
+							
+						</table>
+					</li>
+					<li
+						id="alert-type-4">
+						<h4>Strict-Transport-Security Header Not Set</h4>
+						<table class="alert-types-table">
+							<tr>
+								<th scope="row">Source</th>
+								<td>
+									
+									   <span>raised by a passive scanner</span> <span>(<a
+										href="https://www.zaproxy.org/docs/alerts/10035/">Strict-Transport-Security Header</a>)
+									</span>   
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">CWE ID</th>
+								<td><a
+									href="https://cwe.mitre.org/data/definitions/319.html">319</a></td>
+							</tr>
+							<tr>
+								<th scope="row">WASC ID</th>
+								<td>15</td>
+							</tr>
+							<tr>
+								<th scope="row">Reference</th>
+								<td>
+									<ol>
+										<li><a
+											href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html</a></li>
+										<li><a
+											href="https://owasp.org/www-community/Security_Headers">https://owasp.org/www-community/Security_Headers</a></li>
+										<li><a
+											href="https://en.wikipedia.org/wiki/HTTP_Strict_Transport_Security">https://en.wikipedia.org/wiki/HTTP_Strict_Transport_Security</a></li>
+										<li><a
+											href="https://caniuse.com/stricttransportsecurity">https://caniuse.com/stricttransportsecurity</a></li>
+										<li><a
+											href="https://datatracker.ietf.org/doc/html/rfc6797">https://datatracker.ietf.org/doc/html/rfc6797</a></li>
+									</ol>
+								</td>
+							</tr>
+						</table>
+					</li>
+					<li
+						id="alert-type-5">
+						<h4>Information Disclosure - Suspicious Comments</h4>
+						<table class="alert-types-table">
+							<tr>
+								<th scope="row">Source</th>
+								<td>
+									
+									   <span>raised by a passive scanner</span> <span>(<a
+										href="https://www.zaproxy.org/docs/alerts/10027/">Information Disclosure - Suspicious Comments</a>)
+									</span>   
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">CWE ID</th>
+								<td><a
+									href="https://cwe.mitre.org/data/definitions/615.html">615</a></td>
+							</tr>
+							<tr>
+								<th scope="row">WASC ID</th>
+								<td>13</td>
+							</tr>
+							
+						</table>
+					</li>
+					<li
+						id="alert-type-6">
+						<h4>Modern Web Application</h4>
+						<table class="alert-types-table">
+							<tr>
+								<th scope="row">Source</th>
+								<td>
+									
+									   <span>raised by a passive scanner</span> <span>(<a
+										href="https://www.zaproxy.org/docs/alerts/10109/">Modern Web Application</a>)
+									</span>   
+								</td>
+							</tr>
+							
+							
+							
+						</table>
+					</li>
+					<li
+						id="alert-type-7">
+						<h4>Re-examine Cache-control Directives</h4>
+						<table class="alert-types-table">
+							<tr>
+								<th scope="row">Source</th>
+								<td>
+									
+									   <span>raised by a passive scanner</span> <span>(<a
+										href="https://www.zaproxy.org/docs/alerts/10015/">Re-examine Cache-control Directives</a>)
+									</span>   
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">CWE ID</th>
+								<td><a
+									href="https://cwe.mitre.org/data/definitions/525.html">525</a></td>
+							</tr>
+							<tr>
+								<th scope="row">WASC ID</th>
+								<td>13</td>
+							</tr>
+							<tr>
+								<th scope="row">Reference</th>
+								<td>
+									<ol>
+										<li><a
+											href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching">https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching</a></li>
+										<li><a
+											href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control</a></li>
+										<li><a
+											href="https://grayduck.mn/2021/09/13/cache-control-recommendations/">https://grayduck.mn/2021/09/13/cache-control-recommendations/</a></li>
+									</ol>
+								</td>
+							</tr>
+						</table>
+					</li>
+				</ol>
+			</section>
+		</section>
+		 
+	</main>
+</body>
+</html>
+
+
+

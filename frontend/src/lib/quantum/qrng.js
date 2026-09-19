@@ -116,19 +116,19 @@ export const SOURCES = [
   {
     id: 'quantum',
     label: 'Quantum',
-    blurb: 'A real statevector run: rotate each wire, then measure it.',
+    blurb: 'A simulated qubit register. Each wire is rotated, then measured.',
     honest: true,
   },
   {
     id: 'prng',
     label: 'Seeded PRNG',
-    blurb: 'Software pseudorandomness. Looks perfect, replays exactly.',
+    blurb: 'Software randomness computed from a seed. Looks perfect. Anyone with the seed can replay it.',
     honest: false,
   },
   {
     id: 'vendor',
     label: 'Vendor tape',
-    blurb: 'A box that ships a pre-recorded bit tape and calls it quantum.',
+    blurb: 'A box that plays back bits recorded in advance, sold as quantum.',
     honest: false,
   },
 ]
@@ -261,22 +261,22 @@ export const EXTRACTORS = [
   {
     id: 'none',
     label: 'Raw',
-    blurb: 'Ship the source bits untouched. Whatever bias is there, stays there.',
+    blurb: 'Ship the source bits unchanged. Any bias in them stays.',
   },
   {
     id: 'vonneumann',
     label: 'Von Neumann',
-    blurb: 'Pairs: 01→0, 10→1, 00 and 11 discarded. Perfectly unbiased output from any fixed bias — at under a quarter of the throughput.',
+    blurb: 'Read bits in pairs: 01 gives 0, 10 gives 1, 00 and 11 are dropped. Unbiased for any fixed bias. Keeps at most a quarter of the bits.',
   },
   {
     id: 'xor',
     label: 'Parity fold',
-    blurb: 'XOR bits in pairs. Halves the throughput and squares the bias — but only if the bits are independent.',
+    blurb: 'XOR the bits in pairs. Halves the output and shrinks the bias, but only if the bits are independent.',
   },
   {
     id: 'toeplitz',
     label: 'Toeplitz hash',
-    blurb: 'The real one: hash the stream down to the number of bits its measured min-entropy can justify, and no further.',
+    blurb: 'What real devices use. Hash the stream down to the number of bits its measured min-entropy (the worst-case randomness per bit) can support.',
   },
 ]
 
@@ -577,7 +577,7 @@ export function chiSquareUniform(values, outcomes) {
 // ── Dice: the modulo-bias trap ───────────────────────────────────────────────
 
 export const DICE_MODES = [
-  { id: 'modulo', label: 'value % sides', blurb: 'The obvious one — and it is biased.' },
+  { id: 'modulo', label: 'value % sides', blurb: 'The obvious method. It is biased.' },
   { id: 'rejection', label: 'rejection sampling', blurb: 'Throw away the leftover range. Fair, and costs a few rolls.' },
 ]
 
@@ -658,7 +658,7 @@ export function certify({ bits, values, outcomes, coverage }) {
     },
     {
       id: 'runs',
-      label: 'Runs — does the stream have memory?',
+      label: 'Runs (does the stream have memory?)',
       ok: runs.p !== null && runs.p >= ALPHA,
       detail: runs.note ? runs.note : `${runs.runs} runs · p = ${fmtP(runs.p)}`,
       want: `p ≥ ${ALPHA}`,
@@ -676,7 +676,7 @@ export function certify({ bits, values, outcomes, coverage }) {
       id: 'uniform',
       label: `Uniformity across ${outcomes} values`,
       ok: chi.df === 0 || chi.p >= ALPHA,
-      detail: chi.df === 0 ? 'single outcome — nothing to test' : `reduced χ² = ${chi.reduced.toFixed(3)} · p = ${fmtP(chi.p)}`,
+      detail: chi.df === 0 ? 'only one possible value, so nothing to test' : `reduced χ² = ${chi.reduced.toFixed(3)} · p = ${fmtP(chi.p)}`,
       want: `p ≥ ${ALPHA}`,
       skipped: chi.df === 0,
     },
@@ -745,31 +745,31 @@ export const DEVICE_PRESETS = [
   {
     id: 'perfect',
     label: 'Textbook device',
-    blurb: 'Perfect rotation, perfect detector, enough shots to certify. The target to beat.',
+    blurb: 'Perfect rotation, perfect detector, enough shots to certify. Start here.',
     source: 'quantum', qubits: 3, theta: FAIR_THETA, relax: 0, extractor: 'none', shots: 1408,
   },
   {
     id: 'drifted',
     label: 'Drifted rotation',
-    blurb: 'The gate is running RY(70°) instead of H. Fixable: find the calibration.',
+    blurb: 'The gate runs RY(70°) instead of H. You can fix this by recalibrating.',
     source: 'quantum', qubits: 3, theta: (70 * Math.PI) / 180, relax: 0, extractor: 'none', shots: 1408,
   },
   {
     id: 'lossy',
     label: 'Lossy detector',
-    blurb: 'Calibration is perfect and the bits are still biased. No knob fixes this one.',
+    blurb: 'Calibration is perfect but the bits are still biased. Only an extractor fixes this.',
     source: 'quantum', qubits: 3, theta: FAIR_THETA, relax: 0.18, extractor: 'none', shots: 2560,
   },
   {
     id: 'fake',
     label: "The vendor's box",
-    blurb: 'Passes every test in the battery. Ask the attacker what it is worth.',
+    blurb: 'Passes every test. Then ask the attacker to predict it.',
     source: 'vendor', qubits: 3, theta: FAIR_THETA, relax: 0, extractor: 'none', shots: 1408,
   },
 ]
 
 export function fmtP(p) {
-  if (p === null || p === undefined) return '—'
+  if (p === null || p === undefined) return 'n/a'
   if (p < 1e-4) return '< 0.0001'
   return p.toFixed(4)
 }

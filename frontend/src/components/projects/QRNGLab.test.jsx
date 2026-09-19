@@ -58,17 +58,24 @@ async function runOnce() {
   await finishReveal()
 }
 
+/** Open one of the lab's modules by its tab. Only one module is mounted at a time. */
+async function openModule(name) {
+  await act(async () => { fireEvent.click(screen.getByRole('tab', { name: new RegExp(name) })) })
+}
+
 describe('QRNGLab', () => {
-  it('renders the commissioning stages before anything is measured', () => {
+  it('shows the console and the module tabs before anything is measured', () => {
     render(<QRNGLab />)
     expect(screen.getByText(/Entropy source/)).toBeTruthy()
-    expect(screen.getByText(/Randomness extractor/)).toBeTruthy()
-    expect(screen.getByText(/Press/)).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /Extractor/ })).toBeTruthy()
+    expect(screen.getByText(/Press Run/)).toBeTruthy()
+    expect(screen.getByText(/No shots yet/)).toBeTruthy()
   })
 
   it('certifies a clean 3-qubit build after a run', async () => {
     const { container } = render(<QRNGLab />)
     await runOnce()
+    await openModule('Certify')
     await waitFor(() => expect(container.querySelector('.qrng-grade-title')).toBeTruthy())
     // Default build is fully wired and perfectly calibrated, so it must not be
     // reporting a failure.
@@ -78,19 +85,22 @@ describe('QRNGLab', () => {
   it('throws the results away when the build changes underneath them', async () => {
     render(<QRNGLab />)
     await runOnce()
-    expect(screen.queryByText(/Harvested numbers/)).toBeTruthy()
+    expect(screen.queryByText(/Recent outputs/)).toBeTruthy()
 
     // Turning a wire off makes the device a different device.
-    await act(async () => { fireEvent.click(screen.getAllByRole('button', { pressed: true })[0]) })
-    expect(screen.queryByText(/Harvested numbers/)).toBeNull()
+    await openModule('Hardware')
+    await act(async () => { fireEvent.click(screen.getAllByTitle(/fair coin/)[0]) })
+    expect(screen.queryByText(/Recent outputs/)).toBeNull()
   })
 
   it('survives a register with every gate switched off', async () => {
     const { container } = render(<QRNGLab />)
+    await openModule('Hardware')
     for (const gate of screen.getAllByTitle(/Hadamard|fair coin/)) {
       await act(async () => { fireEvent.click(gate) })
     }
     await runOnce()
+    await openModule('Certify')
     // No entropy anywhere: there is nothing to certify, so the lab must show
     // no grade at all rather than crash on a zero-width battery.
     expect(container.querySelector('.qrng-grade-title')).toBeNull()
@@ -99,10 +109,13 @@ describe('QRNGLab', () => {
   it('predicts the seeded PRNG exactly, and the quantum source not at all', async () => {
     render(<QRNGLab />)
 
+    await openModule('Attacker')
     await act(async () => { fireEvent.click(screen.getByText(/Reveal the prediction/)) })
     expect(screen.getByText(/No prediction possible/)).toBeTruthy()
 
+    await openModule('Source')
     await act(async () => { fireEvent.click(screen.getByText('Seeded PRNG')) })
+    await openModule('Attacker')
     await act(async () => { fireEvent.click(screen.getByText(/Reveal the prediction/)) })
     await runOnce()
     await waitFor(() => expect(screen.getByText(/8 of 8 predicted correctly/)).toBeTruthy())
@@ -112,8 +125,9 @@ describe('QRNGLab', () => {
   // 0.4, and no whole number of those steps lands on π/2 — so one drag stranded
   // the device permanently off a perfect Hadamard. It is in whole degrees now,
   // and 90° is a value the control can actually hold.
-  it('can be dragged off calibration and put back on it', () => {
+  it('can be dragged off calibration and put back on it', async () => {
     render(<QRNGLab />)
+    await openModule('Hardware')
     const slider = screen.getByRole('slider', { name: /Rotation calibration/i })
     expect(screen.getAllByTitle(/fair coin/).length).toBeGreaterThan(0)
 
@@ -125,8 +139,9 @@ describe('QRNGLab', () => {
     expect(screen.getAllByTitle(/fair coin/).length).toBeGreaterThan(0)
   })
 
-  it('offers a one-click way back to a perfect Hadamard', () => {
+  it('offers a one-click way back to a perfect Hadamard', async () => {
     render(<QRNGLab />)
+    await openModule('Hardware')
     expect(screen.queryByText(/Snap back to 90/)).toBeNull()
     fireEvent.change(screen.getByRole('slider', { name: /Rotation calibration/i }), {
       target: { value: '55' },
@@ -135,29 +150,43 @@ describe('QRNGLab', () => {
     expect(screen.getAllByTitle(/fair coin/).length).toBeGreaterThan(0)
   })
 
-  // The rail is the lab's only navigation, and it doubles as the progress
-  // readout, so a stage that quietly stops being listed is a stage the student
+  // The tabs are the lab's only navigation, and they double as the progress
+  // readout, so a module that quietly stops being listed is one the student
   // cannot reach.
-  it('lists every stage in the rail and ticks them off as they are done', async () => {
+  it('lists every module in the tabs and ticks them off as they are done', async () => {
     const { container } = render(<QRNGLab />)
     const rail = container.querySelector('.qrng-rail')
-    expect(rail.querySelectorAll('.qrng-rail-step')).toHaveLength(7)
+    expect(rail.querySelectorAll('.qrng-rail-step')).toHaveLength(6)
     // Source and hardware are already satisfied on a fresh mount; nothing else is.
     expect(rail.querySelectorAll('.qrng-rail-step.is-done')).toHaveLength(2)
+    // "Use the bits" cannot open until there are bits to use.
+    expect(screen.getByRole('tab', { name: /Use the bits/ }).disabled).toBe(true)
 
     await runOnce()
     await waitFor(() => {
-      // Harvest, extractor, certify and "use the bits" all land after a clean run.
+      // Extractor, certify and "use the bits" all land after a clean run.
       expect(rail.querySelectorAll('.qrng-rail-step.is-done').length).toBeGreaterThanOrEqual(5)
     })
+    expect(screen.getByRole('tab', { name: /Use the bits/ }).disabled).toBe(false)
+  })
+
+  it('walks the modules in order with Back and Next', async () => {
+    render(<QRNGLab />)
+    expect(screen.getByText(/Entropy source/)).toBeTruthy()
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /^Hardware/ })) })
+    expect(screen.getByText(/Register and hardware/)).toBeTruthy()
+    expect(screen.queryByText(/Entropy source/)).toBeNull()
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /^Source/ })) })
+    expect(screen.getByText(/Entropy source/)).toBeTruthy()
   })
 
   it('names one next action, and the action does what it says', async () => {
     render(<QRNGLab />)
-    // Before a run the coach points at the harvest control.
-    expect(screen.getByText(/Press Run to harvest/)).toBeTruthy()
+    // Before a run the coach points at the Run control.
+    expect(screen.getByText(/Press Run to measure/)).toBeTruthy()
 
     // A partly wired register is the failure the coach has a one-click fix for.
+    await openModule('Hardware')
     await act(async () => { fireEvent.click(screen.getAllByTitle(/fair coin/)[0]) })
     await runOnce()
     await waitFor(() => expect(screen.getByText(/Wire every qubit/)).toBeTruthy())
@@ -182,6 +211,7 @@ describe('QRNGLab', () => {
   it('switching extractor re-certifies the same run without re-measuring', async () => {
     const { container } = render(<QRNGLab />)
     await runOnce()
+    await openModule('Extractor')
     const valueOf = sel => Number(container.querySelector(sel).textContent.replace(/,/g, ''))
     const raw = valueOf('.qrng-pipe-stage:not(.is-out) .qrng-pipe-value')
 

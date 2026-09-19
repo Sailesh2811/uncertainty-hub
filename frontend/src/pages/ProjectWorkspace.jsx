@@ -1,9 +1,9 @@
 import { useState, useMemo, useRef, useEffect, Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  ArrowLeft, Target, ListChecks, Lightbulb, ExternalLink, Atom,
-  CheckCircle2, FlaskConical, Code2, PartyPopper, Beaker, Sparkles,
-  Clock, FileText, GripVertical,
+  ArrowLeft, ArrowRight, Target, ListChecks, Lightbulb, ExternalLink, Atom,
+  CheckCircle2, Circle, FlaskConical, Code2, PartyPopper, Beaker, Sparkles,
+  Clock, FileText, GripVertical, BookOpen,
 } from 'lucide-react'
 import { loadProjectWorkspace } from '../lib/projectWorkspaces.js'
 import { getResearchWorkspace } from '../lib/researchWorkspaces.js'
@@ -73,6 +73,11 @@ function ProjectWorkspaceInner({ slug }) {
   const [tab, setTab] = useState(() => (LabComponent ? 'lab' : 'code'))
   const [doneSteps, setDoneSteps] = useState({})
   const [completed, setCompleted] = useState(false)
+  // Below 900px the two panes stack, and the workbench used to sit under the
+  // whole brief: a phone reader scrolled past every section to reach the lab.
+  // There, only one pane shows at a time behind a two-way switch. Desktop
+  // ignores this, since both panes are always visible side by side.
+  const [mobilePane, setMobilePane] = useState('brief')
 
   // Resizable split — pure UI state, nothing persisted server-side.
   const splitRef = useRef(null)
@@ -115,14 +120,22 @@ function ProjectWorkspaceInner({ slug }) {
   const project = loaded.project
   if (!project) return <NotFoundBrief />
 
-  const objectivesDone = project.objectives.filter((_, i) => doneSteps[i]).length
-  const objectivesTotal = project.objectives.length
-  const objectivesPct = objectivesTotal
-    ? Math.round((objectivesDone / objectivesTotal) * 100)
-    : 0
+  // Progress counts procedure steps, not objectives: a step is something the
+  // reader does and can tick off, while an objective states what they will be
+  // able to do, and ticking one off by hand meant nothing.
+  const stepsDone = project.steps.filter((_, i) => doneSteps[i]).length
+  const stepsTotal = project.steps.length
+  const stepsPct = stepsTotal ? Math.round((stepsDone / stepsTotal) * 100) : 0
 
-  function toggleObjective(i) {
+  function toggleStep(i) {
     setDoneSteps((prev) => ({ ...prev, [i]: !prev[i] }))
+  }
+
+  const hasWorkbench = (key) => (key === 'lab' ? Boolean(LabComponent) : key === 'code')
+  function openWorkbench(key) {
+    if (!hasWorkbench(key)) return
+    setTab(key)
+    setMobilePane('workbench')
   }
 
   const activePreset = PRESETS.reduce(
@@ -147,8 +160,30 @@ function ProjectWorkspaceInner({ slug }) {
         </div>
       </div>
 
+      <div className="pw-pane-switch" role="tablist" aria-label="Show">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === 'brief'}
+          className={`pw-pane-btn${mobilePane === 'brief' ? ' is-active' : ''}`}
+          onClick={() => setMobilePane('brief')}
+        >
+          <BookOpen size={14} /> Guide
+          <span className="pw-pane-count">{stepsDone}/{stepsTotal}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === 'workbench'}
+          className={`pw-pane-btn${mobilePane === 'workbench' ? ' is-active' : ''}`}
+          onClick={() => setMobilePane('workbench')}
+        >
+          <FlaskConical size={14} /> Workbench
+        </button>
+      </div>
+
       <div
-        className="pw-split"
+        className={`pw-split shows-${mobilePane}`}
         ref={splitRef}
         style={{ '--pw-brief-w': `${briefPct}%` }}
       >
@@ -156,10 +191,12 @@ function ProjectWorkspaceInner({ slug }) {
         <BriefPane
           project={project}
           doneSteps={doneSteps}
-          toggleObjective={toggleObjective}
-          objectivesDone={objectivesDone}
-          objectivesTotal={objectivesTotal}
-          objectivesPct={objectivesPct}
+          toggleStep={toggleStep}
+          stepsDone={stepsDone}
+          stepsTotal={stepsTotal}
+          stepsPct={stepsPct}
+          hasWorkbench={hasWorkbench}
+          openWorkbench={openWorkbench}
           presets={PRESETS}
           presetIsActive={presetIsActive}
           onPreset={(pct) => setBriefPct(pct)}
@@ -226,7 +263,7 @@ function ProjectWorkspaceInner({ slug }) {
 
           {completed && (
             <div className="pw-complete-banner">
-              <PartyPopper size={16} /> Build complete — you shipped a working {project.title}.
+              <PartyPopper size={16} /> Build complete. You built a working {project.title}.
             </div>
           )}
         </div>
@@ -235,24 +272,30 @@ function ProjectWorkspaceInner({ slug }) {
   )
 }
 
-/* ── Brief pane: pinned header + progress, section tabs, scrolling body ── */
+/* ── Brief pane: a compact pinned header, three section tabs, one scrolling body.
+   It used to be six tabs (Objectives, Procedure, Take further, Result, Paper,
+   Notes), and three of them held one paragraph or one link each. What a
+   reader needs while working is one Guide: what the project is, what they will
+   be able to do, the steps, and what a correct result looks like. The extras
+   share one tab, and notes keep their own. ── */
+const WORKBENCH_LABEL = { lab: 'Try it in the Lab', code: 'Build it in Code' }
+
 function BriefPane({
-  project, doneSteps, toggleObjective,
-  objectivesDone, objectivesTotal, objectivesPct,
+  project, doneSteps, toggleStep,
+  stepsDone, stepsTotal, stepsPct,
+  hasWorkbench, openWorkbench,
   presets, presetIsActive, onPreset,
 }) {
+  const hasFurther = Boolean(project.challenges?.length || project.paper)
   const sections = useMemo(() => ([
-    { key: 'objectives', label: 'Objectives', show: true },
-    { key: 'procedure', label: 'Procedure', show: true },
-    { key: 'further', label: 'Take further', show: Boolean(project.challenges?.length) },
-    { key: 'result', label: 'Result', show: Boolean(project.expectedOutput) },
-    { key: 'paper', label: 'Paper', show: Boolean(project.paper) },
+    { key: 'guide', label: 'Guide', show: true },
+    { key: 'further', label: 'Go further', show: hasFurther },
     // Always shown: an empty notes tab is still the affordance that tells
     // someone they can keep a lab record here at all.
     { key: 'notes', label: 'Notes', show: true },
-  ].filter((s) => s.show)), [project])
+  ].filter((s) => s.show)), [hasFurther])
 
-  const [active, setActive] = useState('objectives')
+  const [active, setActive] = useState('guide')
   const bodyRef = useRef(null)
 
   const go = (key) => {
@@ -263,9 +306,8 @@ function BriefPane({
   return (
     <aside className="pw-brief">
       <header className="pw-brief-header">
-        <p className="pw-eyebrow"><Beaker size={12} /> {project.levelLabel} build brief</p>
+        <p className="pw-eyebrow"><Beaker size={12} /> {project.levelLabel} project</p>
         <h1 className="pw-title">{project.title}</h1>
-        <RichMathText as="p" value={project.summary} className="pw-summary" />
         <div className="pw-concepts">
           {project.concepts.map((c) => (
             <span key={c} className="pw-concept">{c}</span>
@@ -273,14 +315,14 @@ function BriefPane({
         </div>
 
         <div className="pw-brief-meta">
-          <div className="pw-progress-inline" title={`${objectivesDone} of ${objectivesTotal} objectives`}>
-            <span className="pw-progress-inline-label">Progress</span>
+          <div className="pw-progress-inline" title={`${stepsDone} of ${stepsTotal} steps done`}>
+            <span className="pw-progress-inline-label">Steps</span>
             <span className="pw-progress-inline-track" aria-hidden="true">
-              <span className="pw-progress-inline-fill" style={{ width: `${objectivesPct}%` }} />
+              <span className="pw-progress-inline-fill" style={{ width: `${stepsPct}%` }} />
             </span>
-            <span className="pw-progress-inline-count">{objectivesDone}/{objectivesTotal}</span>
+            <span className="pw-progress-inline-count">{stepsDone}/{stepsTotal}</span>
           </div>
-          <div className="pw-presets" role="group" aria-label="Resize presets">
+          <div className="pw-presets" role="group" aria-label="Panel width">
             {presets.map((p) => (
               <button
                 key={p.key}
@@ -305,69 +347,106 @@ function BriefPane({
             onClick={() => go(s.key)}
           >
             {s.label}
-            {s.key === 'objectives' && (
-              <span className="pw-brief-tab-badge">{objectivesDone}/{objectivesTotal}</span>
+            {s.key === 'guide' && (
+              <span className="pw-brief-tab-badge">{stepsDone}/{stepsTotal}</span>
             )}
           </button>
         ))}
       </nav>
 
       <div className="pw-brief-body" ref={bodyRef}>
-        {active === 'objectives' && (
-          <section className="pw-section">
-            <h2 className="pw-section-title">
-              <Target size={15} /> Objectives
-              <span className="pw-progress">{objectivesDone}/{objectivesTotal}</span>
-            </h2>
-            <ul className="pw-objectives">
-              {project.objectives.map((obj, i) => (
-                <li key={i}>
-                  <button
-                    type="button"
-                    className={`pw-objective${doneSteps[i] ? ' is-done' : ''}`}
-                    onClick={() => toggleObjective(i)}
-                    aria-pressed={Boolean(doneSteps[i])}
-                  >
-                    <CheckCircle2 size={16} className="pw-objective-check" />
-                    <span><MathContent value={obj} /></span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+        {active === 'guide' && (
+          <>
+            <section className="pw-section">
+              <RichMathText as="p" value={project.summary} className="pw-summary" />
+            </section>
+
+            <section className="pw-section">
+              <h2 className="pw-section-title"><Target size={15} /> By the end you can</h2>
+              <ul className="pw-goals">
+                {project.objectives.map((obj, i) => (
+                  <li key={i}><MathContent value={obj} /></li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="pw-section">
+              <h2 className="pw-section-title">
+                <ListChecks size={15} /> Steps
+                <span className="pw-progress">{stepsDone}/{stepsTotal}</span>
+              </h2>
+              <ol className="pw-steps">
+                {project.steps.map((step, i) => (
+                  <li key={i} className={`pw-step${doneSteps[i] ? ' is-done' : ''}`}>
+                    <span className="pw-step-num" aria-hidden="true">
+                      {doneSteps[i] ? <CheckCircle2 size={15} /> : i + 1}
+                    </span>
+                    <div className="pw-step-copy">
+                      <h3 className="pw-step-title">{step.title}</h3>
+                      <RichMathText as="p" value={step.body} className="pw-step-body" />
+                      <div className="pw-step-actions">
+                        {step.workbench && hasWorkbench(step.workbench) && (
+                          <button
+                            type="button"
+                            className="pw-step-link"
+                            onClick={() => openWorkbench(step.workbench)}
+                          >
+                            {WORKBENCH_LABEL[step.workbench]} <ArrowRight size={13} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className={`pw-step-check${doneSteps[i] ? ' is-done' : ''}`}
+                          onClick={() => toggleStep(i)}
+                          aria-pressed={Boolean(doneSteps[i])}
+                        >
+                          {doneSteps[i] ? <CheckCircle2 size={13} /> : <Circle size={13} />}
+                          {doneSteps[i] ? 'Done' : 'Mark done'}
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {project.expectedOutput && (
+              <section className="pw-section pw-expected">
+                <h2 className="pw-section-title"><Sparkles size={15} /> What a correct result looks like</h2>
+                <RichMathText as="p" value={project.expectedOutput} className="pw-step-body" />
+              </section>
+            )}
+          </>
         )}
 
-        {active === 'procedure' && (
-          <section className="pw-section">
-            <h2 className="pw-section-title"><ListChecks size={15} /> Procedure</h2>
-            <ol className="pw-steps">
-              {project.steps.map((step, i) => (
-                <li key={i} className="pw-step">
-                  <span className="pw-step-num">{i + 1}</span>
-                  <div className="pw-step-copy">
-                    <h3 className="pw-step-title">{step.title}</h3>
-                    <RichMathText as="p" value={step.body} className="pw-step-body" />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        {active === 'further' && Boolean(project.challenges?.length) && (
-          <section className="pw-section">
-            <h2 className="pw-section-title"><Lightbulb size={15} /> Take it further</h2>
-            <ul className="pw-challenges">
-              {project.challenges.map((c, i) => <li key={i}><MathContent value={c} /></li>)}
-            </ul>
-          </section>
-        )}
-
-        {active === 'result' && project.expectedOutput && (
-          <section className="pw-section pw-expected">
-            <h2 className="pw-section-title"><Sparkles size={15} /> Expected result</h2>
-            <RichMathText as="p" value={project.expectedOutput} className="pw-step-body" />
-          </section>
+        {active === 'further' && hasFurther && (
+          <>
+            {Boolean(project.challenges?.length) && (
+              <section className="pw-section">
+                <h2 className="pw-section-title"><Lightbulb size={15} /> Challenges</h2>
+                <ul className="pw-challenges">
+                  {project.challenges.map((c, i) => <li key={i}><MathContent value={c} /></li>)}
+                </ul>
+              </section>
+            )}
+            {project.paper && (
+              <section className="pw-section">
+                <h2 className="pw-section-title"><FileText size={15} /> Reference paper</h2>
+                <a
+                  className="pw-paper"
+                  href={`https://arxiv.org/abs/${project.paper.arxiv}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="pw-paper-body">
+                    <span className="pw-paper-cite">{project.paper.cite}</span>
+                    <span className="pw-paper-arxiv">arXiv:{project.paper.arxiv}</span>
+                  </span>
+                  <ExternalLink size={14} />
+                </a>
+              </section>
+            )}
+          </>
         )}
 
         {active === 'notes' && (
@@ -380,24 +459,6 @@ function BriefPane({
               // arrives with something runnable rather than an empty block.
               code={project.codeTrack?.[0]?.code}
             />
-          </section>
-        )}
-
-        {active === 'paper' && project.paper && (
-          <section className="pw-section">
-            <h2 className="pw-section-title"><FileText size={15} /> Reference paper</h2>
-            <a
-              className="pw-paper"
-              href={`https://arxiv.org/abs/${project.paper.arxiv}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span className="pw-paper-body">
-                <span className="pw-paper-cite">{project.paper.cite}</span>
-                <span className="pw-paper-arxiv">arXiv:{project.paper.arxiv}</span>
-              </span>
-              <ExternalLink size={14} />
-            </a>
           </section>
         )}
       </div>

@@ -1,5 +1,5 @@
 // Brief, guided code track and lab wiring for one project workspace.
-// One module per project so /projects/:slug downloads only its own brief —
+// One module per project so /projects/:slug downloads only its own brief;
 // see ../projectWorkspaces.js for the loader that maps slugs to these files.
 
 export default {
@@ -10,52 +10,61 @@ export default {
     title: 'Quantum Random Number Generator',
     estimate: '20 to 30 min',
     summary:
-      'Make real random numbers with a qubit. A Hadamard gate puts a qubit halfway between 0 and 1, so |0\\rangle becomes (|0\\rangle + |1\\rangle)/\\sqrt{2}. When you measure it you get a true 50/50 coin flip. You will turn those random bits into random numbers and check that they come out evenly spread. This is real randomness, not the fake kind a normal computer makes.',
-    concepts: ['Superposition', 'Hadamard gate', 'Measurement collapse', 'Born rule'],
+      'Build a random number generator from qubit measurements. A Hadamard gate puts a qubit into an equal superposition: |0\\rangle becomes (|0\\rangle + |1\\rangle)/\\sqrt{2}. Measuring that state gives 0 or 1, each with probability \\tfrac{1}{2}. The result is not decided before the measurement, so nobody can know it in advance. An ordinary computer cannot do this: its random numbers are pseudorandom, which means they are calculated from a starting value called a seed. You will turn qubit bits into numbers, check that they are evenly spread, repair a faulty device, and find out why passing statistical tests does not prove randomness.',
+    concepts: ['Superposition', 'Hadamard gate', 'Measurement', 'Born rule', 'Randomness extraction'],
     objectives: [
       'Put a qubit into the equal superposition (|0\\rangle + |1\\rangle)/\\sqrt{2} with a Hadamard gate.',
-      'Measure it many times and check the results are about 50/50. That gives one fair random bit each shot.',
-      'Use n qubits to make a random whole number from 0 to 2^{n}-1.',
-      'Check the randomness: the counts should be roughly even across all 2^{n} results.',
-      'Fix a biased device with a randomness extractor instead of pretending the hardware is perfect.',
-      'Turn certified bits into a number in a range without reintroducing bias.',
-      'Understand why passing every statistical test still does not prove a generator is random.',
+      'Measure it many times and confirm that 0 and 1 each appear about half the time.',
+      'Combine n qubits into a random whole number from 0 to 2^{n}-1.',
+      'Check that all 2^{n} values appear about equally often.',
+      'Remove the bias of a faulty device with a randomness extractor.',
+      'Turn random bits into a fair number in a range, such as a die roll.',
+      'Explain why passing every statistical test does not prove a generator is random.',
     ],
+    // `workbench` names the panel where the step is done, and the Guide shows a
+    // button that opens it. Omit it for a step that is reading only.
     steps: [
       {
         title: 'One qubit, one fair coin',
+        workbench: 'code',
         body:
-          'A qubit that starts in |0\\rangle and gets a Hadamard becomes (|0\\rangle + |1\\rangle)/\\sqrt{2}, an even mix of 0 and 1. Measuring it gives 0 or 1 with the same chance (the Born rule gives \\tfrac{1}{2} for each). That one measured bit is your basic unit of quantum randomness. Run the code and look at the counts: each should sit near 50%.',
+          'Start with a qubit in |0\\rangle and apply a Hadamard gate, H. The state becomes (|0\\rangle + |1\\rangle)/\\sqrt{2}. The Born rule says the probability of a result is the squared size of its amplitude, and here that is (1/\\sqrt{2})^{2} = \\tfrac{1}{2} for each. So a measurement gives 0 or 1 with equal chance. One measured qubit is one random bit. Do code steps 1 and 2, and check that each result is near 50%.',
       },
       {
         title: 'Stack qubits into a number',
+        workbench: 'code',
         body:
-          'n random bits give you a random n-bit number from 0 to 2^{n}-1. Put n qubits in superposition, measure them all, and read the bits as a binary number. Set NUM_QUBITS to 4 and watch the range grow to 0 to 15.',
+          'One qubit gives one bit. n qubits, each with its own H and its own measurement, give n independent bits. Read those bits as a binary number and you get a value from 0 to 2^{n}-1. For example, 3 qubits give a value from 0 to 7. In code step 3, change the qubit count near the top of the program and watch the range change.',
       },
       {
-        title: 'Check that it is even',
+        title: 'Check that the spread is even',
+        workbench: 'lab',
         body:
-          'Real randomness means every result is equally likely over many shots. Plot the results. With enough shots, every value should land near \\text{shots}/2^{n}. Big gaps or spikes would mean the generator is biased. Here it stays flat because the simulator is perfect.',
+          'A fair generator makes every value equally likely. After many shots, each value should appear about \\text{shots}/2^{n} times. The counts never match that exactly. Small differences are sampling noise, and they shrink compared with the total as you take more shots. A value that stays far too high or too low over many runs means the generator is biased. In the Lab, press Run and watch the bars settle toward the dashed line.',
       },
       {
-        title: 'No real device is this clean',
+        title: 'Real devices have faults',
+        workbench: 'lab',
         body:
-          'A real QRNG is never a perfect coin. Two faults dominate. The rotation may be miscalibrated, so the gate is really RY(\\theta) for some \\theta \\neq \\pi/2 and P(1) = \\sin^{2}(\\theta/2) instead of \\tfrac{1}{2} — that one you fix by recalibrating. The detector may also be asymmetric: a true 1 sometimes reads as 0, because the photon was missed or the qubit relaxed during readout. That one happens after the quantum state is gone, so no amount of recalibration touches it. Dial both in the lab and watch the certification fail.',
+          'A real device is never a perfect coin. Two faults are common. First, the rotation can be miscalibrated. The gate is then RY(\\theta) with \\theta \\neq \\pi/2, so P(1) = \\sin^{2}(\\theta/2) instead of \\tfrac{1}{2}. Recalibrating the gate fixes this. Second, the detector can be asymmetric: a true 1 is sometimes read as 0. This happens after the measurement, so recalibrating the gate cannot fix it. In the Lab, open Hardware, set each fault, press Run, and watch the certification fail.',
       },
       {
-        title: 'Extract, do not wish',
+        title: 'Remove bias with an extractor',
+        workbench: 'code',
         body:
-          'Because you cannot fix the detector, you post-process. Von Neumann\'s trick is the cleanest idea in the field: read the raw bits in pairs, emit 0 for 01 and 1 for 10, and throw away 00 and 11. For a source with any fixed bias p, the pairs 01 and 10 are equally likely, so the output is provably unbiased no matter how bad p is. You pay for it in throughput — at most 25% of the input survives, and far less as the bias grows. Toeplitz hashing is what real hardware ships: it emits only as many bits as the measured min-entropy can justify, minus a security margin. Every deployed QRNG has a stage like this.',
+          'An extractor turns biased bits into fair bits by throwing some of them away. Von Neumann\'s method reads the bits in pairs. It outputs 0 for the pair 01, outputs 1 for the pair 10, and discards 00 and 11. Suppose each bit is 1 with probability p and the bits are independent. Then 01 and 10 each have probability p(1-p), so the output is fair for any p. The cost is output rate: at most 1 input bit in 4 survives, and fewer when p is far from \\tfrac{1}{2}. Real devices usually use Toeplitz hashing instead. It keeps only as many bits as the measured min-entropy supports. Min-entropy is the worst-case amount of randomness in each bit. Code step 5 has you write Von Neumann\'s method, and the Lab\'s Extractor module lets you compare all three.',
       },
       {
-        title: 'Why tests cannot certify randomness',
+        title: 'A fair number in a range',
+        workbench: 'code',
         body:
-          'Run the lab with the source set to Seeded PRNG or Vendor tape. Both earn GOLD: perfectly balanced, flat histogram, every p-value clean. Then reveal the attacker\'s prediction and watch it match all eight numbers before you press run. This is the fact that motivates the whole field — a statistical test measures what a stream looks like, never whether somebody else already has a copy. The only way out is device-independent certification, where a Bell inequality violation guarantees the numbers cannot have been written down in advance. That is the Bell / CHSH project.',
+          'A six-sided die needs a value from 1 to 6. Three bits give a value from 0 to 7. The obvious method is (\\text{value} \\bmod 6) + 1. It sends 6 and 7 to faces 1 and 2, so those two faces come up twice as often as the others. Rejection sampling fixes this: discard 6 and 7 and draw again. Every value that remains is equally likely. Code step 6 has you compare both methods.',
       },
       {
-        title: 'Make it your own',
+        title: 'Why tests cannot prove randomness',
+        workbench: 'lab',
         body:
-          'Turn it into a quantum_randint(low, high) helper — carefully, because \\text{value} \\bmod 6 on three bits is biased and rejection sampling is not — or build a random hex string for a key. The reference paper (Herrero-Collantes and Garcia-Escartin, arXiv:1604.03304) shows how real hardware does all of this.',
+          'In the Lab, open Source and choose Seeded PRNG or Vendor tape. Both pass every test, and with enough shots both reach GOLD. Now open Attacker and reveal the prediction before you press Run. It lists the next eight outputs. After the run, all eight match. A statistical test checks what a stream of bits looks like. It cannot check whether someone else already knows the stream. Device-independent certification closes this gap: a violated Bell inequality shows that the outputs could not have been fixed in advance. The Bell / CHSH project covers it.',
       },
     ],
     // Guided code track: each checkpoint must pass before the next unlocks.
@@ -138,12 +147,12 @@ for bit in ("0", "1"):
           const pcts = [...stdout.matchAll(/([\d.]+)%/g)].map((m) => parseFloat(m[1]))
           const balanced = pcts.length >= 2 && pcts.every((p) => p > 35 && p < 65)
           if (!balanced) return { pass: false, message: 'Not about 50/50 yet. Make sure both 0 and 1 show up.' }
-          return { pass: true, message: 'A fair quantum coin. Each shot is one true random bit.' }
+          return { pass: true, message: 'A fair quantum coin. Each shot gives one random bit.' }
         },
       },
       {
         title: 'Stack qubits into a random number',
-        goal: 'Use several qubits to make a random whole number from 0 to 2^{n}-1. Set NUM_QUBITS, then apply H and measure to all of them.',
+        goal: 'Use several qubits to make a random whole number from 0 to 2^{n}-1. Set the number of qubits, then apply H to every qubit and measure them all.',
         hint: 'qc.h(range(NUM_QUBITS)) and qc.measure(range(NUM_QUBITS), range(NUM_QUBITS)). Read each bitstring with int(bits, 2).',
         code: `# Step 3: a random number from n bits
 from qiskit import QuantumCircuit
@@ -190,7 +199,7 @@ print("Distinct values seen:", len(numbers))
       },
       {
         title: 'Check the spread is even',
-        goal: 'Plot the results. With enough shots, every value should land near \\text{shots}/2^{n}, so the chart looks flat.',
+        goal: 'Plot the results. With enough shots, every value should land near \\text{shots}/2^{n}, so the chart looks almost flat.',
         hint: 'Use plot_histogram(counts) from qiskit.visualization with matplotlib.',
         code: `# Step 4: check the spread with a chart
 from qiskit import QuantumCircuit
@@ -235,13 +244,13 @@ plot_histogram(counts, title="Quantum Random Number Distribution")
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
           if (!/plot_histogram/.test(code)) return { pass: false, message: 'Call plot_histogram(counts) to draw the spread.' }
           if (!imageCount) return { pass: false, message: 'No chart was made. Make sure plot_histogram runs.' }
-          return { pass: true, message: 'Project done. You built a working quantum random number generator.' }
+          return { pass: true, message: 'The spread is even. Two steps left: repair a biased device, then make a fair die roll.' }
         },
       },
       {
         title: 'Debias a broken device',
-        goal: 'The detector is biased and you cannot fix it. Implement Von Neumann debiasing so the output is fair anyway.',
-        hint: 'Walk the raw bits two at a time. Skip a pair when both bits match; otherwise append the first bit of the pair.',
+        goal: 'This device reads 1 only 35% of the time. Suppose you cannot fix the hardware. Write Von Neumann\'s extractor so the output is fair anyway.',
+        hint: 'Read the raw bits two at a time. Skip a pair when both bits match. Otherwise, append the first bit of the pair.',
         code: `# Step 5: rescue a biased source with an extractor
 from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -307,24 +316,24 @@ else:
 `,
         validate: ({ code, stdout, stderr }) => {
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
-          if (/pass\s*#\s*TODO/.test(code)) return { pass: false, message: 'The extractor is still a stub — fill in the loop body.' }
+          if (/pass\s*#\s*TODO/.test(code)) return { pass: false, message: 'The extractor is still empty. Fill in the loop body.' }
           const m = stdout.match(/Extracted\s+P\(1\)\s*=\s*([\d.]+)/)
           if (!m) return { pass: false, message: 'No extracted bits yet. Make von_neumann return the kept bits.' }
           const p1 = parseFloat(m[1])
           if (p1 < 0.47 || p1 > 0.53) {
-            return { pass: false, message: `Extracted P(1) = ${p1.toFixed(3)}, still not fair. Emit one bit per *unequal* pair only.` }
+            return { pass: false, message: `Extracted P(1) = ${p1.toFixed(3)}, still not fair. Output one bit only for pairs whose two bits differ.` }
           }
           const t = stdout.match(/Throughput:.*?=\s*([\d.]+)%/)
           if (t && parseFloat(t[1]) > 30) {
-            return { pass: false, message: 'Throughput above 30% means you kept pairs you should have discarded.' }
+            return { pass: false, message: 'More than 30% of the bits survived, so some matching pairs were kept. Discard 00 and 11.' }
           }
-          return { pass: true, message: `A 35/65 device now emits perfectly fair bits — at ${t ? t[1] : '~23'}% of the rate. That trade is what every real QRNG makes.` }
+          return { pass: true, message: `A 35/65 device now gives fair bits, at ${t ? t[1] : 'about 23'}% of the raw rate. Every real QRNG makes this trade.` }
         },
       },
       {
         title: 'A fair number in a range',
-        goal: 'Write quantum_randint(1, 6). The obvious modulo version is biased — use rejection sampling so it is not.',
-        hint: 'Three bits give 0..7. Discard any draw of 6 or 7 and take another, then add 1.',
+        goal: 'Make fair die rolls from 1 to 6. The obvious modulo method is biased. Use rejection sampling instead.',
+        hint: 'Three bits give 0 to 7. Keep only the draws below 6, then add 1.',
         code: `# Step 6: a fair die from quantum bits
 from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -386,7 +395,7 @@ if fair:
 `,
         validate: ({ code, stdout, stderr }) => {
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
-          if (!/Fair rejection/.test(stdout)) return { pass: false, message: 'fair is still empty — build it by rejecting the out-of-range draws.' }
+          if (!/Fair rejection/.test(stdout)) return { pass: false, message: 'fair is still empty. Build it from the draws below 6.' }
           if (!/<\s*limit|<\s*6|!=\s*6|not in \(6, 7\)/.test(code)) {
             return { pass: false, message: 'No rejection step yet. Skip the draws that land on 6 or 7 instead of folding them back with %.' }
           }
@@ -394,21 +403,21 @@ if fair:
           if (!m) return { pass: false, message: 'Print the worst face ratio so the fairness can be checked.' }
           const ratio = parseFloat(m[1])
           if (ratio > 1.12) {
-            return { pass: false, message: `Worst face ratio ${ratio.toFixed(3)} — still lumpy. Make sure 6 and 7 are discarded, not remapped.` }
+            return { pass: false, message: `Worst face ratio ${ratio.toFixed(3)}, still uneven. Make sure 6 and 7 are discarded, not remapped.` }
           }
-          return { pass: true, message: 'Fair in a range, and you can see the naive version was not. Project complete — you built, broke, debiased and certified a QRNG.' }
+          return { pass: true, message: 'Fair die rolls, and the output shows the modulo version was not fair. Project complete: you built a QRNG, repaired a biased one and used its bits correctly.' }
         },
       },
     ],
     challenges: [
-      'Make a random 128-bit key and print it as a hex string.',
-      'Raise SHOTS and see how much more even the counts get — and how much of that evenness was only ever sample size.',
-      'Implement the parity extractor (XOR the bits in pairs) and find a source it fails on. Hint: it assumes the bits are independent.',
-      'Estimate min-entropy the way NIST SP 800-90B does — the upper confidence bound on the most common value — and see why a 40-bit sample can never claim 1.000 bits per bit.',
-      'Seed a Python PRNG, run the full test battery on it, and confirm it passes everything. Then print the seed.',
+      'Make a random 128-bit key from quantum bits and print it as a hex string.',
+      'Increase SHOTS and watch the counts even out. Work out how much of the unevenness was only sampling noise.',
+      'Write the parity extractor (XOR the bits in pairs). Then find a source it fails on. Hint: it assumes the bits are independent.',
+      'Estimate min-entropy the way NIST SP 800-90B does, from an upper confidence bound on the probability of the most common value. Explain why a 40-bit sample can never claim a full 1.000 bits of randomness per bit.',
+      'Seed a Python PRNG, run the full test battery on it and confirm it passes. Then print the seed, and check that anyone who has it can repeat every output.',
     ],
     expectedOutput:
-      'An almost even spread across all 2^{n} results and a flat chart. With NUM_QUBITS set to 1 you should see about 50% for |0\\rangle and 50% for |1\\rangle.',
+      'In code step 4 the histogram is almost flat: each of the 2^{n} values appears close to \\text{shots}/2^{n} times. With 1 qubit you see about 50% 0 and 50% 1. In code step 5, P(1) after Von Neumann extraction is close to 0.5, although the raw bits give about 0.35. In code step 6, the rejection-sampled die has a worst face ratio close to 1.000.',
     paper: {
       cite: 'Quantum Random Number Generators by Herrero-Collantes and Garcia-Escartin (2017)',
       arxiv: '1604.03304',

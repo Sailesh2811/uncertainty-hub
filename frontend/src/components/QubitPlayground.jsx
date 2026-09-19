@@ -605,6 +605,21 @@ export default function QubitPlayground() {
     return () => mq.removeEventListener?.('change', apply)
   }, [])
 
+  // Freeze the frame loop while scrolled out of view, as Cryostat3D does. The
+  // idle spin and the easing run every frame, so without this the sphere
+  // renders at full rate for as long as the page is open, wherever it is.
+  const [onScreen, setOnScreen] = useState(true)
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined
+    const io = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry.isIntersecting),
+      { rootMargin: '200px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   // Shift is held, not pressed, and the sphere may not have focus — so this
   // listens at the window. The blur handler is the one that matters: alt-tab
   // away mid-hold without it and the left button stays lent to the camera.
@@ -697,6 +712,7 @@ export default function QubitPlayground() {
       >
         <Canvas
           className="bloch-canvas"
+          frameloop={onScreen ? 'always' : 'never'}
           dpr={[1, 2]}
           camera={{ position: [2.15, 1.5, 2.6], fov: 38 }}
           gl={{ antialias: true, alpha: true }}

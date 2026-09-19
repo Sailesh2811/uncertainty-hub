@@ -10552,6 +10552,180 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 
 
+/* ── Guide tab: summary, goals, steps and the expected result on one page ── */
+.pw-brief-body .pw-section + .pw-section {
+  margin-top: var(--space-xl);
+}
+
+.pw-brief-body .pw-summary {
+  max-width: none;
+}
+
+.pw-goals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.pw-goals li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.pw-goals li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--_level-color) 70%, transparent);
+}
+
+.pw-steps { gap: 12px; }
+
+.pw-step {
+  padding: 14px 14px 12px;
+  border-radius: var(--pw-radius);
+  border: 1px solid var(--pw-hair);
+  background: var(--bg-card);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pw-step.is-done {
+  background: color-mix(in srgb, var(--success) 5%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--success) 35%, var(--pw-hair));
+}
+
+.pw-step.is-done .pw-step-num {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  border-color: color-mix(in srgb, var(--success) 35%, transparent);
+}
+
+.pw-step-copy { flex: 1; }
+
+.pw-brief-body .pw-step-body {
+  font-size: var(--text-base);
+  line-height: 1.7;
+}
+
+.pw-step-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.pw-step-link,
+.pw-step-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--pw-radius);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.pw-step-link {
+  color: var(--_level-color);
+  background: color-mix(in srgb, var(--_level-color) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--_level-color) 30%, transparent);
+}
+
+.pw-step-link:hover {
+  background: color-mix(in srgb, var(--_level-color) 14%, transparent);
+}
+
+.pw-step-check {
+  margin-left: auto;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--pw-hair-strong);
+}
+
+.pw-step-check:hover { color: var(--text-primary); }
+
+.pw-step-check.is-done {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+}
+
+.pw-step-link:focus-visible,
+.pw-step-check:focus-visible,
+.pw-pane-btn:focus-visible {
+  outline: 2px solid var(--_level-color);
+  outline-offset: 2px;
+}
+
+/* ── Phone: one pane at a time behind a two-way switch ── */
+.pw-pane-switch { display: none; }
+
+@media (max-width: 900px) {
+  .pw-pane-switch {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--pw-hair-strong);
+    background: var(--bg-secondary);
+  }
+
+  .pw-pane-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .pw-pane-btn.is-active {
+    color: var(--_level-color);
+    background: var(--bg-card);
+    border-color: var(--pw-hair-strong);
+  }
+
+  .pw-pane-count {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--text-muted);
+  }
+
+  .pw-split.shows-brief .pw-workbench,
+  .pw-split.shows-workbench .pw-brief { display: none; }
+
+  /* Nothing to resize once the panes stack. */
+  .pw-presets { display: none; }
+
+  .pw-topbar { padding: 8px 16px; }
+  .pw-brief-header { padding: 16px 16px 12px; gap: 10px; }
+  .pw-brief-tabs { padding: 0 16px; }
+  .pw-brief-body { padding: 16px 16px 32px; }
+  .qrng-lab { padding: 12px; }
+}
+
 /* ===== Guided code track — a build station ===== */
 .gct {
   display: flex;
@@ -12221,7 +12395,738 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   color: var(--text-secondary);
 }
 
+/* ── QRNG lab as an instrument ──
+   A console (status lamps, a sunken display, the transport) that never scrolls
+   away, and one configuration module open at a time underneath it. The display
+   is a recessed panel on --surface-canvas rather than a "dark screen": a
+   literal dark screen would need a colour below the token layer, and it would
+   freeze into the light theme. */
+.qrng-lab {
+  container-type: inline-size;
+  gap: 12px;
+}
+
+/* .qrng-lab scrolls, so its children are flex items in an overflow container:
+   anything with its own overflow (the tab strip) resolves min-height to 0 and
+   gets squashed. That is what used to clip the stage rail in half. */
+.qrng-lab > * { flex-shrink: 0; }
+
+.qrng-console {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, var(--surface-soft), var(--bg-secondary));
+  box-shadow: var(--card-shadow), inset 0 1px 0 color-mix(in srgb, var(--bg-card) 80%, transparent);
+}
+
+.qrng-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.qrng-console-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.qrng-console-name svg { color: var(--_level-color); }
+
+.qrng-lamps {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qrng-lamp {
+  --_lamp: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.qrng-lamp.is-ok { --_lamp: var(--success); }
+.qrng-lamp.is-busy { --_lamp: var(--warning); }
+.qrng-lamp.is-warn { --_lamp: var(--danger); }
+
+.qrng-lamp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--_lamp);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--_lamp) 70%, transparent);
+}
+
+.qrng-lamp.is-busy .qrng-lamp-dot { animation: pw-bezel-pulse 0.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qrng-lamp.is-busy .qrng-lamp-dot { animation: none; }
+}
+
+.qrng-console .qrng-mission {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.qrng-console .qrng-mission svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--_level-color);
+}
+
+/* The display: recessed, data in mono. */
+.qrng-screen {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.7fr) minmax(0, 2fr);
+  gap: 14px 18px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-canvas);
+  box-shadow: inset 0 2px 8px color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+.qrng-screen-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.qrng-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 18px;
+  border-right: 1px dashed var(--border);
+}
+
+.qrng-readout-value {
+  font-family: var(--font-mono);
+  font-size: 2.8rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--_level-color);
+}
+
+.qrng-readout-bits {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.qrng-bit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-card);
+}
+
+.qrng-bit.is-one {
+  color: var(--on-accent);
+  border-color: var(--_level-color);
+  background: var(--_level-color);
+}
+
+.qrng-bit.is-dead { opacity: 0.4; }
+
+.qrng-readout-meta {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.qrng-screen .qrng-histogram {
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.qrng-screen .qrng-hist-head { margin-bottom: 10px; }
+.qrng-screen .qrng-bars { height: 118px; }
+.qrng-screen .qrng-bar-track {
+  background: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.qrng-screen .qrng-bar-fill {
+  background: color-mix(in srgb, var(--_level-color) 85%, var(--surface-canvas));
+  border-radius: 3px 3px 0 0;
+}
+
+.qrng-screen-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.qrng-screen .qrng-stream {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.qrng-screen .qrng-chip {
+  padding: 2px 8px;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-card);
+}
+
+.qrng-transport {
+  display: flex;
+  align-items: center;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+}
+
+.qrng-transport .qrng-shots { min-width: 180px; }
+.qrng-shots-sub { color: var(--text-muted); }
+.qrng-btn-icon { padding: 9px 11px; }
+
+/* Modules: a tab strip, one panel, Back/Next. */
+.qrng-modules {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+.qrng-modules .qrng-rail {
+  position: static;
+  flex-wrap: wrap;
+  overflow: visible;
+  margin: 0;
+  padding: 8px 10px;
+  gap: 6px;
+  background: var(--surface-soft);
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.qrng-rail-step.is-active {
+  color: var(--text-primary);
+  border-color: var(--_level-color);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--_level-color) 16%, transparent);
+}
+
+.qrng-rail-step:focus-visible,
+.qrng-btn-ghost:focus-visible,
+.qrng-btn-primary:focus-visible {
+  outline: 2px solid var(--_level-color);
+  outline-offset: 2px;
+}
+
+.qrng-module {
+  padding: 16px;
+}
+
+.qrng-module .qrng-stage {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  gap: 12px;
+}
+
+.qrng-stage-lead {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.qrng-meter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+}
+
+.qrng-lane .qrng-lane-state { margin-left: 6px; }
+
+.qrng-module-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.qrng-module-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+@container (max-width: 560px) {
+  .qrng-screen { grid-template-columns: minmax(0, 1fr); }
+  .qrng-readout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 0 0 12px;
+    border-right: none;
+    border-bottom: 1px dashed var(--border);
+  }
+  .qrng-readout .qrng-screen-label,
+  .qrng-readout-meta { grid-column: 1 / -1; }
+  .qrng-readout-value { font-size: 2.2rem; }
+  .qrng-control-btns { width: 100%; }
+  .qrng-control-btns .qrng-btn-primary { flex: 1; justify-content: center; }
+  .qrng-lane-state { min-width: 0; font-size: 0.7rem; }
+}
+
 /* ===== Bell / entanglement lab ===== */
+/* ── Bell / CHSH bench: builds on the QRNG instrument classes (.qrng-console,
+   .qrng-screen, .qrng-modules). Only what is specific to two qubits and the
+   CHSH score lives here. ── */
+
+/* Last pair: Alice and Bob's bits side by side. */
+.bell-pair-readout {
+  display: flex;
+  gap: 14px;
+}
+
+.bell-party {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.bell-party-name {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.qrng-bit.bell-bit {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  font-size: 1.4rem;
+}
+
+/* The CHSH display: a meter for |S| and the four correlations. */
+.bell-chsh-screen {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bell-meter { padding-top: 18px; }
+
+.bell-meter-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.bell-meter-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.bell-meter-zone.is-classical {
+  border-radius: 999px 0 0 999px;
+  background: color-mix(in srgb, var(--text-muted) 22%, transparent);
+}
+
+.bell-meter-zone.is-quantum {
+  background: color-mix(in srgb, var(--success) 30%, transparent);
+}
+
+.bell-meter-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 2px solid var(--text-secondary);
+}
+
+.bell-meter-mark > span {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-secondary);
+}
+
+.bell-meter-mark.is-top { border-left-color: var(--success); }
+.bell-meter-mark.is-top > span {
+  bottom: auto;
+  top: calc(100% + 2px);
+  color: var(--success);
+}
+
+.bell-meter-needle {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--_level-color);
+  border: 2px solid var(--surface-canvas);
+  box-shadow: 0 0 0 2px var(--_level-color);
+  transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bell-meter-needle { transition: none; }
+}
+
+.bell-meter-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+.bell-corr {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.bell-corr li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 10px;
+}
+
+.bell-corr-label,
+.bell-corr-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bell-corr-val { text-align: right; }
+
+/* A centred track: positive E grows right from the middle, negative grows left. */
+.bell-corr-track {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--surface-muted);
+}
+
+.bell-corr-track::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  border-left: 1px solid var(--border-strong);
+}
+
+.bell-corr-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--_level-color);
+  transition: width 0.3s ease;
+}
+
+.bell-corr-fill.is-neg { background: var(--danger); }
+
+.bell-corr li.bell-corr-empty {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* The drawn circuit: two wires, one slot per gate, the CNOT joined across. */
+.bell-circuit {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 4px;
+  overflow-x: auto;
+}
+
+.bell-wire-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+}
+
+/* One wire behind the whole row. */
+.bell-wire-row::before {
+  content: '';
+  position: absolute;
+  left: 58px;
+  right: 14px;
+  top: 50%;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.bell-wire-label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 48px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.bell-wire-label small {
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.bell-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
+/* The CNOT's vertical line, drawn from the control down to the target. */
+.bell-slot.is-control::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 56px;
+  width: 0;
+  border-left: 2px dashed var(--border-strong);
+  transform: translateX(-1px);
+}
+
+.bell-slot.is-control.is-on::after {
+  border-left: 2px solid var(--_level-color);
+}
+
+.bell-gate {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-card);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.bell-gate:hover { border-color: var(--_level-color); color: var(--text-primary); }
+
+.bell-gate.is-on {
+  border-style: solid;
+  border-color: var(--_level-color);
+  background: var(--_level-color);
+  color: var(--on-accent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--_level-color) 30%, transparent);
+}
+
+/* Control dot and target ring read as symbols, not boxes. */
+.bell-gate.is-cnot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.bell-gate.is-cnot.is-on {
+  background: var(--bg-card);
+  color: var(--_level-color);
+}
+
+.bell-slot.is-control .bell-gate.is-cnot.is-on {
+  background: var(--_level-color);
+  color: var(--_level-color);
+}
+
+.bell-gate:focus-visible {
+  outline: 2px solid var(--_level-color);
+  outline-offset: 2px;
+}
+
+.bell-wire-row .qrng-meter {
+  position: relative;
+  margin-left: 6px;
+}
+
+.bell-state-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.bell-state-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bell-state-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.bell-state-tag.is-ent {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 8%, transparent);
+}
+
+.bell-amp-prob {
+  width: 56px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.bell-angles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.bell-angle-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+
+.bell-flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.bell-flip input { accent-color: var(--_level-color); }
+
+.bell-lab .qrng-attack-verdict {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+@container (max-width: 560px) {
+  .bell-angles { grid-template-columns: minmax(0, 1fr); }
+  .bell-flip { margin-left: 0; }
+  .bell-corr li { grid-template-columns: 84px minmax(0, 1fr) 48px; }
+}
+
 .bell-gate-row {
   display: flex;
   flex-wrap: wrap;
@@ -12321,6 +13226,969 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   width: 56px;
   flex-shrink: 0;
   text-align: right;
+}
+
+/* ===== Grover search bench ===== */
+/* Builds on the QRNG instrument classes (.qrng-console, .qrng-screen,
+   .qrng-modules). What lives here: the signed amplitude plot with its mean
+   line, the drawn iteration circuit, the item picker, the success-by-k bars
+   and the log-log race chart. OracleLab reuses the signed plot (.grover-plot,
+   with --_cols set to its input count). Danger marks a negative amplitude, the level
+   colour marks data, and the marked item is the one full-strength bar. */
+.grover-display { min-width: 0; }
+
+.grover-plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--_cols, 8), minmax(0, 1fr));
+  gap: 6px;
+  height: 150px;
+}
+
+.grover-zero,
+.grover-mean {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.grover-zero {
+  top: 50%;
+  border-top: 1px solid var(--border-strong);
+}
+
+.grover-mean {
+  z-index: 1;
+  border-top: 1.5px dashed var(--text-secondary);
+  transition: top 0.3s ease;
+}
+
+.grover-mean > span {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--surface-canvas);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.grover-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.grover-half {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+}
+
+.grover-half.is-pos { align-items: flex-end; }
+.grover-half.is-neg { align-items: flex-start; }
+
+.grover-bar {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--_level-color) 45%, var(--surface-canvas));
+  transition: height 0.3s ease;
+}
+
+.grover-bar.is-neg {
+  border-radius: 0 0 3px 3px;
+  background: var(--danger);
+}
+
+.grover-col.is-target .grover-bar:not(.is-neg) { background: var(--_level-color); }
+
+@media (prefers-reduced-motion: reduce) {
+  .grover-bar,
+  .grover-mean { transition: none; }
+}
+
+.grover-col-labels {
+  display: grid;
+  grid-template-columns: repeat(var(--_cols, 8), minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.grover-col-labels > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.grover-col-labels > span.is-target {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.grover-col-labels small {
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* Item picker: the marked item builds the oracle. */
+.grover-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.grover-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: left;
+}
+
+.grover-item:hover { border-color: var(--_level-color); }
+
+.grover-item.is-on {
+  border-color: var(--_level-color);
+  background: color-mix(in srgb, var(--_level-color) 12%, var(--bg-card));
+  color: var(--text-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--_level-color) 20%, transparent);
+}
+
+.grover-item:focus-visible {
+  outline: 2px solid var(--_level-color);
+  outline-offset: 2px;
+}
+
+.grover-item-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.grover-item-bits {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+/* The circuit: three wires behind a row of gate columns and iteration blocks. */
+.grover-circuit-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.grover-circuit {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: max-content;
+  min-width: 100%;
+  height: 102px;
+  padding-right: 4px;
+}
+
+.grover-wires {
+  position: absolute;
+  inset: 0 0 0 26px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.grover-wires > span {
+  flex: 1;
+  background: linear-gradient(var(--border-strong), var(--border-strong)) center / 100% 1px no-repeat;
+}
+
+.grover-qlabels,
+.grover-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.grover-qlabels {
+  width: 18px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.grover-gate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1.5px solid var(--_level-color);
+  background: var(--bg-card);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.grover-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 62px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1.5px solid var(--_level-color);
+  background: color-mix(in srgb, var(--_level-color) 12%, var(--bg-card));
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.grover-block.is-diffuser { background: var(--bg-card); }
+
+.grover-block small {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.grover-block.is-next {
+  border-style: dashed;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+}
+
+/* Success after k iterations: the shared bar chart, current k and the best k marked. */
+.grover-curve { height: 130px; }
+
+.grover-curve .qrng-bar-fill {
+  background: color-mix(in srgb, var(--_level-color) 45%, transparent);
+}
+
+.grover-curve .qrng-bar-col.is-current .qrng-bar-fill { background: var(--_level-color); }
+.grover-curve .qrng-bar-col.is-current .qrng-bar-label { color: var(--text-primary); font-weight: 700; }
+.grover-curve .qrng-bar-col.is-best .qrng-bar-label { color: var(--success); }
+
+.grover-curve-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* Race chart: drawn at a size, so CSS must not stretch it past it. */
+.grover-race-chart {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.grover-grid { stroke: var(--border); stroke-width: 1; }
+.grover-cursor { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+
+.grover-tick {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--text-muted);
+}
+
+.grover-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.grover-line.is-classical { stroke: var(--viz-3); stroke-dasharray: 5 3; }
+.grover-line.is-grover { stroke: var(--_level-color); }
+
+.grover-dot { stroke: var(--surface-canvas); stroke-width: 1.5; }
+.grover-dot.is-classical { fill: var(--viz-3); }
+.grover-dot.is-grover { fill: var(--_level-color); }
+
+.grover-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.grover-legend > span.is-classical,
+.grover-legend > span.is-grover {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.grover-legend > span.is-classical::before,
+.grover-legend > span.is-grover::before {
+  content: '';
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed var(--viz-3);
+}
+
+.grover-legend > span.is-grover::before { border-top: 2px solid var(--_level-color); }
+
+.grover-rules {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.grover-table-wrap { overflow-x: auto; }
+
+.grover-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.grover-table th,
+.grover-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.grover-table th:first-child,
+.grover-table td:first-child { text-align: left; }
+
+.grover-table th {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.grover-table td small { color: var(--text-muted); }
+.grover-table tr.is-current td { color: var(--text-primary); font-weight: 600; }
+
+@container (max-width: 560px) {
+  .grover-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grover-plot,
+  .grover-col-labels { gap: 3px; }
+  .grover-plot { height: 130px; }
+}
+
+/* ===== Oracle bench (Deutsch–Jozsa / Bernstein–Vazirani) ===== */
+/* Builds on the QRNG instrument classes and reuses the Grover signed plot and
+   table. What lives here: the truth table (editable, or hidden cells a
+   classical program uncovers), the circuit drawn on a grid whose row count is
+   the qubit count, and the outcome bars with the last single shot marked. */
+.oracle-display { min-width: 0; }
+
+.qrng-readout-value.oracle-readout-word { font-size: 1.9rem; }
+
+.oracle-hidden-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 120px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* 16 labels of 4 bits do not fit side by side on a phone: stand them up. */
+.grover-col-labels.is-many > span,
+.oracle-outcomes.is-many .qrng-bar-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  align-self: center;
+}
+
+.oracle-outcomes { height: 140px; }
+
+.oracle-outcomes .qrng-bar-col.is-hit .qrng-bar-label {
+  padding: 1px 2px;
+  border-radius: 4px;
+  outline: 1.5px solid var(--_level-color);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.oracle-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.oracle-preset {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.oracle-preset:hover { border-color: var(--_level-color); }
+
+.oracle-preset.is-on {
+  border-color: var(--_level-color);
+  background: color-mix(in srgb, var(--_level-color) 12%, var(--bg-card));
+  color: var(--text-primary);
+}
+
+.oracle-preset:focus-visible,
+.oracle-cell:focus-visible {
+  outline: 2px solid var(--_level-color);
+  outline-offset: 2px;
+}
+
+.oracle-table {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.oracle-table.is-many { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.oracle-table.is-compact { gap: 4px; }
+
+.oracle-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 2px;
+  border-radius: 7px;
+  border: 1px dashed var(--border);
+  background: var(--surface-soft);
+  font: inherit;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+button.oracle-cell { cursor: pointer; }
+button.oracle-cell:disabled { cursor: default; }
+button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
+
+.oracle-cell.is-seen {
+  border-style: solid;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.oracle-cell.is-one {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg-card));
+}
+
+.oracle-cell-x { font-size: var(--text-2xs); }
+
+.oracle-cell-f {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.oracle-cell.is-one .oracle-cell-f { color: var(--danger); }
+
+.oracle-cell-order {
+  font-size: 0.58rem;
+  color: var(--text-muted);
+}
+
+/* The circuit: one grid row per qubit, the oracle spanning all of them. */
+.oracle-circuit-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.oracle-circuit {
+  display: grid;
+  grid-template-columns: 30px 34px 34px 72px 34px 34px 1fr;
+  grid-template-rows: repeat(var(--_rows), 32px);
+  column-gap: 8px;
+  align-items: center;
+  min-width: 320px;
+}
+
+.oracle-row { display: contents; }
+
+.oracle-wire {
+  grid-column: 2 / -1;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.oracle-qlabel {
+  grid-column: 1;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.oracle-gate {
+  position: relative;
+  justify-self: center;
+}
+
+.oracle-box {
+  grid-column: 4;
+  align-self: stretch;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 3px 0;
+  border-radius: 8px;
+  border: 1.5px solid var(--_level-color);
+  background: color-mix(in srgb, var(--_level-color) 12%, var(--bg-card));
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.oracle-box small {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.oracle-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* The query transport has four buttons; let them wrap rather than squeeze. */
+.oracle-lab .qrng-control-btns { flex-wrap: wrap; }
+.oracle-lab .qrng-control-btns > button { white-space: nowrap; }
+
+@container (max-width: 560px) {
+  .oracle-table.is-many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .oracle-lab .qrng-control-btns > button:not(.qrng-btn-icon) { flex: 1 1 auto; justify-content: center; }
+  .qrng-readout-value.oracle-readout-word { font-size: 1.6rem; }
+}
+
+/* ===== Teleportation bench ===== */
+/* Builds on the QRNG instrument classes, the Bell signed bars (.bell-corr,
+   reused for Bloch coordinates) and the Oracle preset chips. What lives here:
+   the three-wire circuit drawn as SVG with Bob's corrections as switches, the
+   three Bloch cards of one run, and the outcome bars marked by whether Bob's
+   qubit came out right. */
+.tele-display {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tele-ket {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.tele-meta-line { display: block; }
+
+.tele-run-line {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.tele-run-line strong { color: var(--text-primary); }
+
+.tele-bloch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tele-bloch .bell-corr li { grid-template-columns: 14px minmax(0, 1fr) 46px; gap: 8px; }
+
+.tele-bloch-note {
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.tele-bloch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px 18px;
+}
+
+.tele-angles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 18px;
+}
+
+/* An outcome whose correction is switched off: Bob's qubit is wrong there. */
+.qrng-bar-col.tele-bad .qrng-bar-fill { background: var(--danger); }
+.qrng-bar-col.tele-bad .qrng-bar-label { color: var(--danger); }
+/* The outcome of the last single run. */
+.qrng-bar-col.tele-last .qrng-bar-label {
+  color: var(--text-primary);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bell-state-tag.tele-tag-bad {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+/* The circuit. Drawn at 600 units; it scrolls rather than shrink its labels
+   below legibility on a phone. */
+.tele-circuit {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.tele-circuit svg {
+  display: block;
+  width: 100%;
+  min-width: 520px;
+  max-width: 640px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.tele-wire {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.tele-classical path {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 5;
+}
+
+.tele-classical path.tele-classical-gap {
+  stroke: var(--bg-card);
+  stroke-width: 1.5;
+}
+
+.tele-classical.is-hot path:not(.tele-classical-gap) { stroke: var(--_level-color); }
+
+.tele-label,
+.tele-bit,
+.tele-stage {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--text-secondary);
+}
+
+.tele-bit,
+.tele-stage {
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+.tele-gate rect {
+  fill: var(--bg-card);
+  stroke: var(--_level-color);
+  stroke-width: 1.5;
+}
+
+.tele-gate text {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  fill: var(--text-primary);
+}
+
+.tele-prep rect { fill: color-mix(in srgb, var(--_level-color) 14%, var(--bg-card)); }
+
+.tele-meter path,
+.tele-meter line {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+}
+
+.tele-dot { fill: var(--_level-color); }
+
+.tele-target {
+  fill: none;
+  stroke: var(--_level-color);
+  stroke-width: 2;
+}
+
+.tele-link {
+  stroke: var(--_level-color);
+  stroke-width: 2;
+}
+
+/* Bob's corrections are switches: dashed when off, filled when on. */
+.tele-toggle { cursor: pointer; }
+.tele-toggle rect {
+  stroke: var(--border-strong);
+  stroke-dasharray: 4 3;
+}
+.tele-toggle text { fill: var(--text-muted); }
+.tele-toggle:hover rect { stroke: var(--_level-color); }
+.tele-toggle.is-on rect {
+  fill: var(--_level-color);
+  stroke: var(--_level-color);
+  stroke-dasharray: none;
+}
+.tele-toggle.is-on text { fill: var(--on-accent); }
+/* The run's bit asked for this correction. */
+.tele-toggle.is-fired rect {
+  stroke: var(--text-primary);
+  stroke-width: 3;
+}
+.tele-toggle:focus { outline: none; }
+.tele-toggle:focus-visible rect {
+  stroke: var(--text-primary);
+  stroke-width: 3;
+}
+
+@container (max-width: 560px) {
+  .tele-lab .qrng-control-btns { flex-wrap: wrap; }
+  .tele-lab .qrng-control-btns > button:not(.qrng-btn-icon) { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ===== BB84 link ===== */
+/* Builds on the QRNG instrument classes and the Bell meter. What lives here:
+   the error-rate gauge's zones (safe under 11%, abort above), the kept-key
+   strip, the qubit table, the one-qubit circuit with Eve's stretch of the
+   channel shaded, and the ledger of the check. */
+.bb84-display {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bell-meter-zone.bb84-zone-safe {
+  border-radius: 999px 0 0 999px;
+  background: color-mix(in srgb, var(--success) 28%, transparent);
+}
+
+.bell-meter-zone.bb84-zone-abort {
+  border-radius: 0 999px 999px 0;
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+}
+
+.bell-meter-mark.bb84-mark-eve { border-left-color: var(--danger); }
+.bell-meter-mark.bb84-mark-eve > span {
+  bottom: auto;
+  top: calc(100% + 2px);
+  color: var(--danger);
+}
+
+/* What the settings predict: a short tick under the track. */
+.bb84-predicted {
+  position: absolute;
+  top: 100%;
+  width: 0;
+  height: 7px;
+  border-left: 2px solid var(--text-secondary);
+  transform: translateX(-1px);
+}
+
+.bell-meter-needle.bb84-needle-abort {
+  background: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger);
+}
+
+.bb84-meta-line { display: block; }
+
+.bb84-key {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bb84-key-bits {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.bb84-key-bits.is-void {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.bb84-table-wrap { overflow-x: auto; }
+
+.bb84-table,
+.bb84-ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.bb84-table th,
+.bb84-table td {
+  padding: 5px 8px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.bb84-table th {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bb84-table td { color: var(--text-secondary); }
+.bb84-table tbody tr { cursor: pointer; }
+.bb84-table tbody tr:hover td { background: var(--surface-soft); }
+.bb84-table tr.is-dropped td { color: var(--text-muted); }
+.bb84-table tr.is-error td { color: var(--danger); font-weight: 700; }
+.bb84-table tr.is-selected td {
+  background: color-mix(in srgb, var(--_level-color) 12%, transparent);
+  color: var(--text-primary);
+}
+
+.bb84-circuit { overflow-x: auto; }
+
+.bb84-circuit svg {
+  display: block;
+  width: 100%;
+  min-width: 460px;
+  max-width: 600px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.bb84-wire {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+/* Eve's stretch of the channel. */
+.bb84-zone {
+  fill: none;
+  stroke: var(--border);
+  stroke-dasharray: 4 4;
+}
+
+.bb84-zone.is-eve {
+  fill: color-mix(in srgb, var(--danger) 7%, transparent);
+  stroke: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+.bb84-gate rect {
+  fill: var(--bg-card);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.bb84-gate text {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  fill: var(--text-muted);
+}
+
+.bb84-gate.is-on rect {
+  stroke: var(--_level-color);
+  stroke-dasharray: none;
+}
+
+.bb84-gate.is-on text { fill: var(--text-primary); }
+
+.bb84-meter path,
+.bb84-meter line {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+}
+
+.bb84-caption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+.bb84-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 18px;
+}
+
+.bb84-ledger th,
+.bb84-ledger td {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.bb84-ledger th {
+  width: 50%;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.bb84-ledger td { color: var(--text-primary); }
+
+@container (max-width: 560px) {
+  .bb84-lab .qrng-control-btns { flex-wrap: wrap; }
+  .bb84-lab .qrng-control-btns > button:not(.qrng-btn-icon) { flex: 1 1 auto; justify-content: center; }
+  .bb84-ledger th { width: 55%; }
 }
 
 /* Per-level accent for the workspace (default is set on .project-workspace) */

@@ -8,36 +8,64 @@ export default {
     levelLabel: 'Beginner',
     tag: 'Search',
     title: "Grover's Search on a Tiny Unstructured Database",
-    estimate: '30 to 40 min',
+    estimate: '40 to 50 min',
     summary:
-      'Find one item hidden in an unsorted list faster than any normal computer can. We use a tiny 8-item "database" and search for one target with no clues about where it is. A classical computer has to check items one by one. Grover\'s algorithm instead puts all 8 indices into superposition, marks the target with an oracle, and then amplifies it so it almost always shows up when measured. With 8 items the answer pops out in about 2 steps instead of up to 8 checks. This square-root speedup is one of the most famous results in quantum computing.',
+      'You will search a list of 8 items for one marked item, using Grover\'s algorithm on 3 qubits. The list has no order and gives no clues, so a classical search must check items one at a time, and on average it checks about half of them. Grover\'s algorithm finds the item with about \\tfrac{\\pi}{4}\\sqrt{N} calls to a checking circuit called the oracle, instead of about N/2 checks. For 8 items that is 2 calls against about 4, a small gain. For a million items it is about 785 calls against about 500,000. This is called a quadratic speedup: the cost goes from N to about \\sqrt{N}. It is a large saving, but it is not exponential.',
     concepts: ['Quantum oracle', 'Amplitude amplification', 'Diffusion operator', 'Quadratic speedup'],
     objectives: [
-      'Load all 8 database indices into an equal superposition with Hadamard gates.',
-      'Build an oracle that flips the phase of just the target item and leaves the rest alone.',
-      'Apply the diffusion operator so the marked item grows and the others shrink.',
-      'Run the optimal \\lfloor\\tfrac{\\pi}{4}\\sqrt{N}\\rfloor iterations and watch the target dominate the histogram.',
+      'Put 3 qubits into an equal superposition of all 8 indices, and say why each index has amplitude \\tfrac{1}{\\sqrt{8}} \\approx 0.354.',
+      'Build an oracle that flips the sign of one index, and explain why that alone changes no measurement result.',
+      'Apply the diffuser and predict the new amplitudes from the mean.',
+      'Choose the number of iterations with \\lfloor\\tfrac{\\pi}{4}\\sqrt{N}\\rfloor and show that more iterations make the result worse.',
+      'Count oracle queries for Grover and for a one-by-one search, and explain why the speedup is quadratic and not exponential.',
+      'Say plainly what Grover\'s algorithm does not do: it does not check every item at once.',
     ],
     steps: [
       {
-        title: 'Spread across the whole database',
+        title: 'The search problem, and how we count cost',
         body:
-          'We index 8 items with 3 qubits, since 2^{3}=8. A Hadamard on every qubit makes the equal superposition where all 8 indices are equally likely (about 12.5% each). At this point the quantum computer is "looking at" every item at once.',
+          'We have N = 8 items, numbered 0 to 7. One of them is marked. The only way to learn anything is to ask a checker called the oracle about an item. It answers yes for the marked item and no for every other one. Each question is one query, and cost is counted in queries. A classical search asks about one item per query. The list has no order to exploit, so it goes through items one at a time and needs about half of them on average. If the first 7 all say no, the 8th must be the answer, so it never needs more than 7.',
       },
       {
-        title: 'Mark the target with an oracle',
+        title: 'Spread the amplitude evenly',
+        workbench: 'code',
         body:
-          'The oracle is a black box that knows the answer when it sees it. It flips the sign (phase) of just the target index and leaves the other seven unchanged. This phase is invisible to a direct measurement, so on its own it changes nothing you can see, but it sets up the next step.',
+          'Three qubits have 2^{3} = 8 basis states, |000\\rangle to |111\\rangle, one for each item. An amplitude is a number attached to each possible result, and its square is the probability of that result. A Hadamard on every qubit gives all 8 states the same amplitude, \\tfrac{1}{\\sqrt{8}} \\approx 0.354, so each has a chance of 0.354^{2} = 0.125, or 12.5%. This is not the computer looking at all 8 items. It is a state that, if you measured it now, would give a random item. Run code step 1 and check that all 8 results come up about equally often.',
       },
       {
-        title: 'Amplify with the diffusion operator',
+        title: 'Mark the item with the oracle',
+        workbench: 'lab',
         body:
-          'The diffusion operator reflects every amplitude about their average. Because the target is the only negative one, this reflection grows it and shrinks the rest. One oracle plus one diffuser is a single Grover iteration, and the target probability jumps from 12.5% to about 78%.',
+          'The quantum oracle is the checker built as a circuit. It flips the sign of the marked item\'s amplitude and leaves the other seven alone. For fig, index 5 or |101\\rangle, the amplitude goes from +0.354 to −0.354. The probability is the square, and (−0.354)² is still 0.125, so measuring now would tell you nothing. The sign is information you cannot see directly. The next step turns it into something you can see. In the lab, pick an item and press Apply the oracle. In code step 2, check that one amplitude is negative while every probability stays at 0.125.',
       },
       {
-        title: 'Repeat the optimal number of times',
+        title: 'Reflect about the mean with the diffuser',
+        workbench: 'lab',
         body:
-          'Each iteration rotates the state a little closer to the target. The sweet spot is about \\tfrac{\\pi}{4}\\sqrt{N} iterations, which is 2 for 8 items. Stop there: doing too many actually rotates past the target and the probability falls again. Plot the result and the target towers over everything else.',
+          'The diffuser replaces every amplitude a with 2m − a, where m is the mean (the average) of all 8 amplitudes. This is a reflection about the mean: a value below the mean ends up the same distance above it. Worked example: after the oracle, seven amplitudes are 0.354 and one is −0.354. Add the eight amplitudes and divide by 8: the mean is about 0.265. Each unmarked amplitude becomes twice the mean minus 0.354, about 0.177. The marked one becomes twice the mean plus 0.354, about 0.884, and 0.884² is about 0.78. One oracle plus one diffuser is one Grover iteration, and it lifts the marked item from 12.5% to 78%. Press Apply the diffuser and watch the bars jump across the dashed mean line.',
+      },
+      {
+        title: 'Stop at the right number of iterations',
+        workbench: 'lab',
+        body:
+          'Each iteration turns the state by the same angle toward the marked item. That angle is 2\\theta, where \\sin\\theta = \\tfrac{1}{\\sqrt{N}}. After k iterations the chance of finding the item is \\sin^{2}((2k+1)\\theta). For N = 8, \\theta \\approx 20.7^{\\circ}, so the chance is 12.5% at k = 0, 78.1% at k = 1, 94.5% at k = 2 and 33.0% at k = 3. The best whole number is \\lfloor\\tfrac{\\pi}{4}\\sqrt{N}\\rfloor, which is 2 here. Past it the state turns beyond the target and the chance falls. Measure at 2 iterations: the item comes up about 945 times in 1,000, not every time. Grover\'s algorithm can miss, and then you run it again. Then apply one more iteration and watch the chance drop.',
+      },
+      {
+        title: 'Race a one-by-one search',
+        workbench: 'lab',
+        body:
+          'Now the item is hidden in a random place for each search, and both sides pay one query per oracle call. Grover\'s algorithm pays \\lfloor\\tfrac{\\pi}{4}\\sqrt{N}\\rfloor queries for its iterations, then one more to check the item it measured, and starts again if the check says no. At N = 8 it averages about 3.2 queries and the one-by-one search about 4.4, a small gain. At N = 1024 (10 qubits) it is about 26 against about 512. Open the Race module, race at three or more sizes, and check that the measured dots sit on the two expected lines.',
+      },
+      {
+        title: 'Run the whole search in code',
+        workbench: 'code',
+        body:
+          'Code steps 3 and 4 put it together: Hadamards, then oracle and diffuser repeated, then a measurement on 2,048 shots. After one iteration the target |101\\rangle should come up about 78% of the time, and after two about 94.5%, towering over the other seven in the histogram. Then change the target number and run it again. The same circuit finds any item, because only the oracle knows which one is marked.',
+      },
+      {
+        title: 'What Grover\'s algorithm does not do',
+        body:
+          'Three wrong ideas are common. First, it does not check all items at once. If it did, one query would be enough. It needs about \\sqrt{N} queries, and each one moves a little amplitude toward the answer. Second, the speedup is quadratic, not exponential: for a million items it cuts about 500,000 checks to about 785 queries. Third, it is not a fast way to look things up in a stored table. Loading N records into a circuit already costs about N steps. It pays off when the oracle is a test you can compute, such as whether a candidate satisfies every rule of a puzzle, and there is no better method than trying candidates. It is also the best possible: no quantum algorithm can search an unstructured list with fewer than about \\sqrt{N} queries.',
       },
     ],
     codeTrack: [
@@ -96,7 +124,7 @@ for bits, n in sorted(counts.items()):
       },
       {
         title: 'Build the oracle that marks the target',
-        goal: 'Call the oracle so it flips the phase of just the target index (5, "fig"). The target amplitude should turn negative.',
+        goal: 'Call the oracle so it flips the sign of the target index, 5 (fig, written |101\\rangle). Its amplitude should turn negative while every probability stays at 0.125.',
         hint: 'The oracle is already written. Just call oracle(qc) where the TODO is.',
         code: `# Step 2: mark the item we are looking for
 # The oracle flips the SIGN (phase) of only the target index and leaves the
@@ -129,7 +157,7 @@ qc.h(range(N_QUBITS))
 amps = Statevector(qc).data.real
 for i, a in enumerate(amps):
     flag = "  <-- marked" if a < -1e-6 else ""
-    print(f"  |{i:03b}> ({i}) amplitude {a:+.3f}{flag}")
+    print(f"  |{i:03b}> ({i}) amplitude {a:+.3f}  probability {a*a:.3f}{flag}")
 `,
         solution: `# Step 2: mark the item we are looking for
 # The oracle flips the SIGN (phase) of only the target index and leaves the
@@ -161,18 +189,18 @@ oracle(qc)   # flip the phase of the target index
 amps = Statevector(qc).data.real
 for i, a in enumerate(amps):
     flag = "  <-- marked" if a < -1e-6 else ""
-    print(f"  |{i:03b}> ({i}) amplitude {a:+.3f}{flag}")
+    print(f"  |{i:03b}> ({i}) amplitude {a:+.3f}  probability {a*a:.3f}{flag}")
 `,
         validate: ({ code, stdout, stderr }) => {
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
           if (!/oracle\s*\(\s*qc\s*\)/.test(code)) return { pass: false, message: 'Call oracle(qc) where the TODO is.' }
           if (!/marked/.test(stdout)) return { pass: false, message: 'No marked item. The target amplitude should be negative.' }
-          return { pass: true, message: 'Target marked with a negative phase. Now amplify it.' }
+          return { pass: true, message: 'The target amplitude is negative and every probability is still 0.125. Measuring now would find nothing. Next, amplify it.' }
         },
       },
       {
         title: 'Amplify the target (one Grover iteration)',
-        goal: 'Run one full Grover iteration: oracle then diffuser. The target probability should jump well above 12.5%.',
+        goal: 'Run one full Grover iteration: the oracle, then the diffuser. The target probability should jump from 12.5% to about 78%.',
         hint: 'Call oracle(qc) then diffuser(qc) inside the TODO.',
         code: `# Step 3: amplify the marked item with the diffusion operator
 # Marking alone does not change what you measure (the sign is hidden). The
@@ -273,10 +301,10 @@ print(f"Target |{target_bits}> probability: {hit:.1f}%  (started at 12.5%)")
       },
       {
         title: 'Run the full search and chart it',
-        goal: 'Use the optimal number of iterations and plot the histogram. The target should dominate the chart.',
+        goal: 'Use the best number of iterations, 2 for 8 items, and plot the histogram. The target should come up in about 94.5% of shots.',
         hint: 'Call plot_histogram(counts) from qiskit.visualization with matplotlib.',
         code: `# Step 4: the full search with a chart
-# For N items the best number of iterations is about (pi/4)*sqrt(N). For 8
+# For N items the best number of iterations is floor((pi/4)*sqrt(N)). For 8
 # items that is 2. Run the full circuit, then plot it: the target wins big.
 from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -309,7 +337,7 @@ def diffuser(qc):
     qc.x(range(N_QUBITS))
     qc.h(range(N_QUBITS))
 
-iterations = round((math.pi / 4) * math.sqrt(N_ITEMS))
+iterations = math.floor((math.pi / 4) * math.sqrt(N_ITEMS))
 print("Optimal iterations:", iterations)
 
 qc = QuantumCircuit(N_QUBITS, N_QUBITS)
@@ -320,12 +348,14 @@ for _ in range(iterations):
 qc.measure(range(N_QUBITS), range(N_QUBITS))
 
 counts = AerSimulator().run(qc, shots=2048).result().get_counts()
+target_bits = format(TARGET, f"0{N_QUBITS}b")
+print(f"Target |{target_bits}> found in {counts.get(target_bits, 0) / 2048 * 100:.1f}% of shots")
 
 # TODO: draw the result
 # plot_histogram(counts, title="Grover search: the marked item wins")
 `,
         solution: `# Step 4: the full search with a chart
-# For N items the best number of iterations is about (pi/4)*sqrt(N). For 8
+# For N items the best number of iterations is floor((pi/4)*sqrt(N)). For 8
 # items that is 2. Run the full circuit, then plot it: the target wins big.
 from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -358,7 +388,7 @@ def diffuser(qc):
     qc.x(range(N_QUBITS))
     qc.h(range(N_QUBITS))
 
-iterations = round((math.pi / 4) * math.sqrt(N_ITEMS))
+iterations = math.floor((math.pi / 4) * math.sqrt(N_ITEMS))
 print("Optimal iterations:", iterations)
 
 qc = QuantumCircuit(N_QUBITS, N_QUBITS)
@@ -369,24 +399,29 @@ for _ in range(iterations):
 qc.measure(range(N_QUBITS), range(N_QUBITS))
 
 counts = AerSimulator().run(qc, shots=2048).result().get_counts()
+target_bits = format(TARGET, f"0{N_QUBITS}b")
+print(f"Target |{target_bits}> found in {counts.get(target_bits, 0) / 2048 * 100:.1f}% of shots")
 
 plot_histogram(counts, title="Grover search: the marked item wins")
 `,
-        validate: ({ code, stderr, imageCount }) => {
+        validate: ({ code, stdout, stderr, imageCount }) => {
           if (stderr && stderr.trim()) return { pass: false, message: 'Fix the error above first.' }
           if (!/plot_histogram/.test(code)) return { pass: false, message: 'Call plot_histogram(counts) to draw the result.' }
           if (!imageCount) return { pass: false, message: 'No chart was made. Make sure plot_histogram runs.' }
-          return { pass: true, message: 'Project done. You searched an unstructured database with Grover’s algorithm.' }
+          const m = stdout.match(/found in\s*([\d.]+)%/)
+          if (!m || parseFloat(m[1]) < 85) return { pass: false, message: 'The target should come up in about 94.5% of shots. Check that the loop runs oracle then diffuser the printed number of times.' }
+          return { pass: true, message: `Search complete: the target came up in ${m[1]}% of shots after 2 iterations. Try the challenges in Go further.` }
         },
       },
     ],
     challenges: [
-      'Change TARGET to a different index and confirm Grover still finds it in 2 iterations.',
-      'Run 3 or 4 iterations and watch the target probability fall back down (over-rotation).',
-      'Scale up to 4 qubits (16 items) and check the optimal iteration count becomes 3.',
+      'Change TARGET to another index, for example 6 (grape, |110\\rangle), and check that 2 iterations still find it about 94.5% of the time.',
+      'Run 3 and then 4 iterations. The target should fall to about 33% and then about 1%, because the state keeps turning past it.',
+      'Scale up to 4 qubits (16 items) by changing the qubit count near the top of the program. The best number is now \\lfloor\\tfrac{\\pi}{4}\\sqrt{16}\\rfloor = 3, and the target should reach about 96%.',
+      'Mark two items: call the oracle for two different targets in each iteration. With M marked items \\sin\\theta = \\sqrt{M/N}, so with 2 of 8 marked a single iteration finds one of them every time.',
     ],
     expectedOutput:
-      'Step 1 shows all 8 items near 12.5%. Step 2 shows the target with a negative amplitude. Step 3 lifts the target to about 78%. Step 4 uses 2 iterations and the target |101\\rangle dominates the histogram at well over 90%.',
+      'Step 1 shows all 8 items near 12.5%. Step 2 shows index 5, |101\\rangle, with amplitude −0.354 and every probability still 0.125. Step 3 lifts the target to about 78%. Step 4 prints 2 iterations and the target at about 94.5%, and the histogram shows |101\\rangle towering over the other seven.',
     paper: {
       cite: 'A fast quantum mechanical algorithm for database search by Grover (1996)',
       arxiv: 'quant-ph/9605043',
