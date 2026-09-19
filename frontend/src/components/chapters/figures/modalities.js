@@ -1,5 +1,6 @@
 /**
- * The qubit platforms this chapter compares, with order-of-magnitude figures
+ * The qubit platforms this chapter compares (seven; the last two are the ones
+ * defined by what they have not yet shown), with order-of-magnitude figures
  * for devices published 2023 to 2026. These are ranges, not specifications:
  * a platform's best paper and its shipped product can differ by 10×, and the
  * point of the figures is where each platform sits on a log axis, not the
@@ -55,6 +56,26 @@ export const MODALITIES = [
     who: 'Intel, Diraq, Quantum Motion',
     plus: 'Nanometre footprint, can be made in a CMOS fab.',
     minus: 'Every dot is slightly different; scaling the count is the open problem.',
+  },
+  {
+    key: 'nv', name: 'NV centre in diamond', short: 'Diamond',
+    qubit: 'The electron spin of a nitrogen atom sitting next to a missing carbon in the diamond lattice.',
+    control: 'Microwaves for the electron spin, radio waves for nearby nuclear spins; a green laser resets it.', readout: 'Red fluorescence: bright in one spin state, dimmer in the other.',
+    gate1: 20e-9, gate2: 5e-6, t1: 1e-3, t2: 1e-3, fid2: 0.99,
+    scale: 'A handful per diamond; 10 nodes in a network', connectivity: 'Local nuclear spins plus photons between diamonds',
+    who: 'Delft QuTech, Quantum Brilliance, Harvard',
+    plus: 'Works at room temperature, senses magnetic fields at the nanoscale, links to photons for networking.',
+    minus: 'Every defect sits somewhere slightly different; scaling the count on one chip is unsolved.',
+  },
+  {
+    key: 'topo', name: 'Topological (Majorana)', short: 'Topological',
+    qubit: 'Proposed: a pair of Majorana modes at the ends of a superconducting nanowire, storing one bit non-locally.',
+    control: 'Braiding the modes by moving them past each other; measurement based schemes instead in current designs.', readout: 'Parity measurement of the wire with a quantum dot or a resonator.',
+    gate1: null, gate2: null, t1: null, t2: null, fid2: null,
+    scale: 'No qubit demonstrated yet', connectivity: 'Designed for a 2D array of wires',
+    who: 'Microsoft, with Delft and Copenhagen',
+    plus: 'If it works, errors are suppressed by the physics rather than corrected by software.',
+    minus: 'The signatures reported so far have other explanations; the field is still arguing about the evidence.',
   },
 ]
 

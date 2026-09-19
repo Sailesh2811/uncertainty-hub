@@ -163,6 +163,11 @@ export const LESSON_SEO = {
     title: 'Quantum Networking and the Quantum Internet',
     description: 'Explore quantum networks: entanglement distribution, purification, quantum repeaters, BB84 key distribution, and what a quantum internet needs.',
   },
+  superconducting_chip: {
+    name: 'Superconducting Chip',
+    title: 'How a Superconducting Quantum Chip Is Made',
+    description: 'Josephson junction fabrication by shadow evaporation, dispersive readout and the Purcell effect, why IBM uses a heavy hex lattice, and the T1 budget of a transmon, with a live calibration map of a real chip.',
+  },
   qubit_modalities: {
     name: 'Kinds of Qubits',
     title: 'Kinds of Qubits: Transmons, Ions, Atoms, Photons and Spins',

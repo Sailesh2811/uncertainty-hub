@@ -102,6 +102,17 @@
    "explanation": "A qubit that lives an hour but needs a millisecond per gate and one that lives 100 µs with 30 ns gates both fit a few thousand operations. The ratio T2 / gate time is the fair number, and on that number the platforms are much closer than their T2 values suggest."
   },
   {
+   "question": "Why is the nitrogen vacancy centre in diamond the leading platform for quantum sensing rather than for large computers?",
+   "options": [
+    "Its spin keeps its state at room temperature and sits nanometres from whatever it measures, but each defect lands wherever the nitrogen happened to be, so counting them up on one chip is hard",
+    "It has no spin",
+    "It only works below 1 kelvin",
+    "It cannot be read out optically"
+   ],
+   "answer": "Its spin keeps its state at room temperature and sits nanometres from whatever it measures, but each defect lands wherever the nitrogen happened to be, so counting them up on one chip is hard",
+   "explanation": "The same stiffness and purity of diamond that protect the spin at room temperature make it an excellent probe of nearby magnetic fields. The weakness is placement: a fab can pattern a transmon anywhere, but a defect is where the nitrogen is. Good for a few exquisite qubits, hard for a thousand matched ones."
+  },
+  {
    "question": "What do photonic qubits lack that every matter based qubit has?",
    "options": [
     "A deterministic two qubit gate, because photons do not interact with each other",

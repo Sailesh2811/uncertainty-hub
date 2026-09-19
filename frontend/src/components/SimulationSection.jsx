@@ -36,6 +36,7 @@ const FaultTolerantSimulator = lazy(() => import('./simulators/FaultTolerantSimu
 const QuantumNetworkSimulator = lazy(() => import('./simulators/QuantumNetworkSimulator'))
 const VQASimulator = lazy(() => import('./simulators/VQASimulator'))
 const TransmonDesignLab = lazy(() => import('./simulators/TransmonDesignLab'))
+const ChipWeatherMap = lazy(() => import('./simulators/ChipWeatherMap'))
 
 const RESEARCH_SIMULATORS = {
   quantum_machine_learning: QMLSimulator,
@@ -124,6 +125,10 @@ const TOPIC_LABS = {
   },
   qubit_modalities: {
     Component: TransmonDesignLab,
+    includeStandard: false,
+  },
+  superconducting_chip: {
+    Component: ChipWeatherMap,
     includeStandard: false,
   },
 }

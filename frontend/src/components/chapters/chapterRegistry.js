@@ -53,6 +53,7 @@ const CHAPTERS = {
   fault_tolerant_quantum_computing: lazy(() => import('./FaultTolerantQuantumComputingChapter.jsx')),
   quantum_networking: lazy(() => import('./QuantumNetworkingChapter.jsx')),
   qubit_modalities: lazy(() => import('./QubitModalities.jsx')),
+  superconducting_chip: lazy(() => import('./SuperconductingChip.jsx')),
 }
 
 /** The ids that have a chapter. Exported for the content test. */

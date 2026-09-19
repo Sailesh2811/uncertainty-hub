@@ -4,7 +4,7 @@ import { MODALITIES, opsPerLifetime } from './modalities.js'
  * Fig. — The scorecard, five criteria, no winner.
  *
  * Each row is one thing a machine needs and each cell is a rank among the
- * five platforms, 1 best. The point is the shape of each column: no
+ * platforms, 1 best. The point is the shape of each column: no
  * platform is first in more than two rows, and the platform that leads
  * fidelity trails speed by a factor of a thousand. This is why five
  * companies can each be right that theirs is the way.
@@ -14,7 +14,7 @@ const ROWS = [
   { k: 'Coherence', v: (m) => m.t2, fmt: (m) => (m.t2 ? human(m.t2) : 'none idle') },
   { k: 'Gates per lifetime', v: (m) => opsPerLifetime(m), fmt: (m) => { const n = opsPerLifetime(m); return n ? `~10^${Math.round(Math.log10(n))}` : 'n/a' } },
   { k: '2 qubit fidelity', v: (m) => m.fid2, fmt: (m) => (m.fid2 ? `${(m.fid2 * 100).toFixed(1)}%` : 'probabilistic') },
-  { k: 'Qubits today', v: (m) => ({ transmon: 3, ion: 1, atom: 4, photon: 2, spin: 0 })[m.key], fmt: (m) => m.scale.split(' ').slice(0, 2).join(' ') },
+  { k: 'Qubits today', v: (m) => ({ transmon: 4, ion: 2, atom: 5, photon: 3, spin: 1, nv: 0, topo: null })[m.key], fmt: (m) => m.scale.split(' ').slice(0, 2).join(' ') },
 ]
 
 function human(s) {
@@ -67,7 +67,7 @@ export default function Scorecard() {
         </tbody>
       </table>
       <p style={{ margin: '8px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
-        Rank among the five, 1 is best. Order of magnitude figures for 2023 to 2026 devices; the ranking is stable even where a single number is not.
+        Rank among the seven, 1 is best. A dot means the number does not apply, or does not exist yet. Order of magnitude figures for 2023 to 2026 devices; the ranking is stable even where a single number is not.
       </p>
     </div>
   )

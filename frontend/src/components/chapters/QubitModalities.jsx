@@ -86,7 +86,7 @@ export default function QubitModalities({ page = 0 }) {
           <ul>
             <li>Say what any physical system needs before it can be called a qubit, and why a plain oscillator fails.</li>
             <li>Design a transmon from its junction and its capacitor, and predict its frequency and anharmonicity.</li>
-            <li>Explain the trade each of five platforms makes, in one sentence each.</li>
+            <li>Explain the trade each of seven platforms makes, in one sentence each.</li>
             <li>Compare two platforms by the number that is fair to both: gates per lifetime.</li>
           </ul>
         </div>
@@ -187,8 +187,8 @@ export default function QubitModalities({ page = 0 }) {
 
       {/* 04 */}
       {show('part-light-and-silicon') && (
-      <Part id="part-light-and-silicon" index={4} eyebrow="Defined by what they lack" title="Photons and spins in silicon"
-        lede="One platform has no idle decoherence and no deterministic two qubit gate. The other fits in a transistor and struggles to make two alike.">
+      <Part id="part-light-and-silicon" index={4} eyebrow="Defined by what they lack" title="Photons, spins, diamond, and a qubit that does not exist yet"
+        lede="Four platforms defined by what they lack or what they promise: no decoherence but no gate, a transistor sized qubit that is hard to duplicate, a room temperature sensor, and a design still waiting for its first qubit.">
         <Split lean>
         <Prose>
           <p>
@@ -197,13 +197,19 @@ export default function QubitModalities({ page = 0 }) {
           <p>
             A spin qubit is the spin of one electron held in a quantum dot in silicon, a few tens of nanometres across. It is made in a process close to a normal transistor's, which is the whole attraction: if it scales, it scales the way chips do. Isotopically purified silicon gives coherence times of milliseconds. The difficulty is uniformity. Every dot sits in a slightly different local environment, so every qubit has a slightly different frequency, and lining up a dozen has taken the field a decade.
           </p>
+          <p>
+            A nitrogen vacancy centre is a spin qubit in diamond rather than silicon: a nitrogen atom next to a missing carbon, deep inside a crystal so stiff and so pure that the spin keeps its state for milliseconds at room temperature. A green laser resets it and it answers in red light, brighter in one spin state than the other. It is the one qubit in this chapter you can run on a lab bench. That makes it the leading platform for quantum sensing, where a single defect measures a magnetic field a few nanometres away, and for quantum networking, where two diamonds in different buildings have been entangled through a fibre. What it does not do well is scale on one chip: each defect lands where the nitrogen happened to be.
+          </p>
+          <p>
+            A topological qubit is the one entry here with no device behind it yet. The proposal stores a qubit in a pair of Majorana modes at the two ends of a superconducting nanowire, so that no local disturbance can read or flip it. If that works, most of the error correction the later levels of this course spend their effort on would be done by the physics. Signatures consistent with Majoranas have been reported since 2012 and each time other explanations have also fitted the data. The honest status in 2026 is a hypothesis under test, funded because the payoff would be large.
+          </p>
         </Prose>
         <Figure id="map" label="Where each platform sits"
-          caption="Two qubit gate time across, coherence time up, both on logarithmic axes. The dashed diagonals join points with the same number of gates per lifetime. Hover a platform to read that number. Photons are absent because they have no idle lifetime to plot: that absence is their story.">
+          caption="Two qubit gate time across, coherence time up, both on logarithmic axes. The dashed diagonals join points with the same number of gates per lifetime. Hover a platform to read that number. Photons and topological qubits are absent: photons have no idle lifetime to plot, and no topological qubit has been measured. Both absences are the story.">
           <ModalityMap />
         </Figure>
         </Split>
-        <Takeaway>Photons: no decoherence at rest, no deterministic gates. Spins: a transistor sized qubit, and the challenge is making two the same.</Takeaway>
+        <Takeaway>Photons: no decoherence at rest, no deterministic gates. Spins: a transistor sized qubit, and the challenge is making two the same. Diamond: room temperature, built for sensing and networking rather than counting. Topological: a promise, not yet a qubit.</Takeaway>
       </Part>
       )}
 
@@ -213,14 +219,14 @@ export default function QubitModalities({ page = 0 }) {
         lede="Five criteria, five platforms, and a shape rather than a ranking. This is why five companies can each be right.">
         <Prose>
           <p>
-            Put the five platforms in five rows: gate speed, coherence, gates per lifetime, two qubit fidelity, and qubit count today. Rank each row. No platform is first in more than two rows. The one that leads fidelity trails speed by a factor of a thousand. The one that leads count trails fidelity. The scorecard has a shape, not a winner.
+            Put the platforms in five rows: gate speed, coherence, gates per lifetime, two qubit fidelity, and qubit count today. Rank each row. No platform is first in more than two rows. The one that leads fidelity trails speed by a factor of a thousand. The one that leads count trails fidelity. The scorecard has a shape, not a winner.
           </p>
           <p>
             This is not a temporary state that engineering will resolve. It follows from the physics. A system that couples strongly to its controls, so it can be driven fast, also couples strongly to its environment, so it decoheres fast. A system that is isolated enough to live for seconds is hard to push. Every platform is a point on that trade, and the interesting question about any hardware announcement is which direction along it the team chose to move.
           </p>
         </Prose>
         <Figure id="scorecard" label="Rank, not value" wide
-          caption="Each cell is a rank among the five, 1 is best, with the order of magnitude figure beneath it. Read down a column to see a platform's shape. Read across a row to see how far apart the platforms are. Photons have no coherence or fidelity rank because those numbers do not apply to them.">
+          caption="Each cell is a rank, 1 is best, with the order of magnitude figure beneath it. Read down a column to see a platform's shape. Read across a row to see how far apart the platforms are. Photons have no coherence or fidelity rank because those numbers do not apply to them; the topological column is empty because nothing has been measured.">
           <Scorecard />
         </Figure>
         <Row>
@@ -233,7 +239,7 @@ export default function QubitModalities({ page = 0 }) {
           settled={[
             'A qubit is two levels with a gap between the gaps. The oscillator fails; the junction fixes it.',
             'A transmon is two energies, and their ratio trades charge immunity for gate speed.',
-            'Atoms are identical and slow. Photons are lossless and cannot interact. Spins are small and hard to match.',
+            'Atoms are identical and slow. Photons are lossless and cannot interact. Spins are small and hard to match. Diamond works warm and senses. Topological is a hypothesis.',
             'The fair comparison is gates per lifetime, and on it the platforms are closer than their headline numbers.',
           ]}
           deferred={[

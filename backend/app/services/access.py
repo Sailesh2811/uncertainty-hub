@@ -37,6 +37,7 @@ TRACK_ORDER = {
     ],
     "hardware": [
         "qubit_modalities",
+        "superconducting_chip",
     ],
     "advance": [
         "shors_algorithm",

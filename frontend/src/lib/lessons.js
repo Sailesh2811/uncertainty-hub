@@ -30,6 +30,7 @@ export const INTERMEDIATE_LESSONS = [
 // Grover should meet the machine before asking what it costs to run Shor on it.
 export const HARDWARE_LESSONS = [
   { id: 'qubit_modalities', label: 'Kinds of Qubits' },
+  { id: 'superconducting_chip', label: 'Superconducting Chip' },
 ]
 
 export const ADVANCED_LESSONS = [
