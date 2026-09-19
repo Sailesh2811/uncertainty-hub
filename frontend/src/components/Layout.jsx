@@ -7,6 +7,7 @@ import { pingActivity } from '../lib/activity.js'
 import { getUser, signOut, checkSession, onAuthChange, getAccountStatus } from '../lib/auth.js'
 import { initAccess } from '../lib/access.js'
 import { AmbientMotifs } from './QuantumMotifs'
+import { startSmoothScroll } from '../lib/smoothScroll.js'
 
 const MOBILE_BREAKPOINT = 768
 
@@ -117,6 +118,7 @@ export default function Layout() {
   // the bar docked in row 1 as before.
   const isHome = location.pathname === '/'
   const scrollRef = useRef(null)
+  const contentRef = useRef(null)
   const [scrolledPast, setScrolledPast] = useState(false)
   // Off the landing page the bar is always docked and always visible; the
   // scroll position only decides anything on '/'.
@@ -141,6 +143,14 @@ export default function Layout() {
       if (frame) cancelAnimationFrame(frame)
     }
   }, [isHome])
+
+  // Premium easing on the shell scroller. Mounted once for the life of the
+  // shell: the scroller element is stable across routes, so re-creating it per
+  // navigation would only drop the reader's momentum mid-flick.
+  useEffect(
+    () => startSmoothScroll(scrollRef.current, contentRef.current),
+    []
+  )
 
   // Ambient quantum-motif backdrop on every page.
   const showAmbient = true
@@ -259,7 +269,9 @@ export default function Layout() {
         <section className="app-shell-content">
           {showAmbient && <AmbientMotifs />}
           <main className="app-shell-content-scroll" ref={scrollRef}>
-            <Outlet />
+            <div className="app-shell-content-inner" ref={contentRef}>
+              <Outlet />
+            </div>
           </main>
         </section>
       </div>
