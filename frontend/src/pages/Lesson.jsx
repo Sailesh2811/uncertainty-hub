@@ -6,6 +6,7 @@ import TheorySection from '../components/TheorySection'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
 import { resolveHeaderState } from '../lib/headerState.js'
+import { getLenis } from '../lib/smoothScroll.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import ExploredSentinel from '../components/ExploredSentinel'
@@ -200,7 +201,11 @@ export default function Lesson() {
   // Paging is a page change, not a scroll: without this, moving to page 3
   // lands the reader halfway down it, at whatever offset page 2 was left at.
   useEffect(() => {
-    document.querySelector('.app-shell-content-scroll')?.scrollTo({ top: 0 })
+    const lenis = getLenis()
+    // `immediate` because this is a page change, not a scroll the reader made:
+    // easing back to the top would replay the previous page on the way past.
+    if (lenis) lenis.scrollTo(0, { immediate: true })
+    else document.querySelector('.app-shell-content-scroll')?.scrollTo({ top: 0 })
   }, [id, pageIndex])
 
   useEffect(() => {

@@ -1,47 +1,42 @@
 @import "tailwindcss";
-/* Fonts are imported per subset, not per weight. A bare `400.css` declares
+/* One typeface for every word on the platform: IBM Plex Sans, the family
+   Carbon (and so IBM Quantum) is built on. Hierarchy is weight and size, never
+   a second family — a heading is Plex Sans at 600, body is Plex Sans at 400.
+   This replaced a three-way split (Space Grotesk headings, Inter UI, IBM Plex
+   Serif prose) that read as three products bolted together.
+
+   Fonts are imported per subset, not per weight. A bare `400.css` declares
    every script the family covers (Cyrillic, Vietnamese and the rest), and each
    of those @font-face rules sits in this render-blocking stylesheet whether or
-   not a glyph ever needs it: 57 rules, ~15 kB gzipped. The content is English
-   plus Greek, and Greek is not optional here: θ, φ, ψ and |ψ⟩ are the subject.
-   Only Inter and JetBrains Mono ship a Greek subset, so those two load it; the
-   other families fall back to them for Greek, as they always did.
+   not a glyph ever needs it. The content is English plus Greek, and Greek is
+   not optional here: θ, φ, ψ and |ψ⟩ are the subject. Plex Sans ships Greek,
+   so it loads it at every weight that carries running text.
    Adding a subset back is one line; check a glyph actually needs it first. */
-@import "@fontsource/space-grotesk/latin-400.css";
-@import "@fontsource/space-grotesk/latin-ext-400.css";
-@import "@fontsource/space-grotesk/latin-500.css";
-@import "@fontsource/space-grotesk/latin-ext-500.css";
-@import "@fontsource/space-grotesk/latin-700.css";
-@import "@fontsource/space-grotesk/latin-ext-700.css";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-400.css";
+@import "@fontsource/ibm-plex-sans/greek-400.css";
+@import "@fontsource/ibm-plex-sans/latin-400-italic.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-400-italic.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-500.css";
+@import "@fontsource/ibm-plex-sans/greek-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-600.css";
+@import "@fontsource/ibm-plex-sans/greek-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-700.css";
+@import "@fontsource/ibm-plex-sans/greek-700.css";
 
-@import "@fontsource/inter/latin-400.css";
-@import "@fontsource/inter/latin-ext-400.css";
-@import "@fontsource/inter/greek-400.css";
-@import "@fontsource/inter/latin-500.css";
-@import "@fontsource/inter/latin-ext-500.css";
-@import "@fontsource/inter/greek-500.css";
-@import "@fontsource/inter/latin-600.css";
-@import "@fontsource/inter/latin-ext-600.css";
-@import "@fontsource/inter/greek-600.css";
-
+/* Code stays JetBrains Mono rather than moving to IBM Plex Mono with the rest
+   of the family: Plex Mono ships no Greek subset, and this platform writes
+   |psi>, theta and phi inside monospace constantly. Plex Mono would hand every
+   one of those to the system fallback, mid-word. */
 @import "@fontsource/jetbrains-mono/latin-400.css";
 @import "@fontsource/jetbrains-mono/latin-ext-400.css";
 @import "@fontsource/jetbrains-mono/greek-400.css";
 @import "@fontsource/jetbrains-mono/latin-500.css";
 @import "@fontsource/jetbrains-mono/latin-ext-500.css";
 @import "@fontsource/jetbrains-mono/greek-500.css";
-
-/* Reading voice. IBM Plex Serif was drawn for technical and engineering
-   documentation — the register this platform's theory sections are actually
-   written in — and it is the type family of Qiskit's own house, which is the
-   toolchain these lessons teach. Italic is loaded because scientific prose
-   genuinely uses it: quantities, operators, first-use terms. */
-@import "@fontsource/ibm-plex-serif/latin-400.css";
-@import "@fontsource/ibm-plex-serif/latin-ext-400.css";
-@import "@fontsource/ibm-plex-serif/latin-400-italic.css";
-@import "@fontsource/ibm-plex-serif/latin-ext-400-italic.css";
-@import "@fontsource/ibm-plex-serif/latin-600.css";
-@import "@fontsource/ibm-plex-serif/latin-ext-600.css";
 
 /* ═══════════════════════════════════════════════════════════
    QUALIUM AI — QUANTUM CODEBOOK DESIGN SYSTEM
@@ -109,22 +104,27 @@
   --color-rule: var(--rule);
   --color-soft-hover: var(--soft-hover);
 
-  /* ── Four voices, four jobs ──
-     The app asks the reader to do two different things — study a text, and
-     operate an instrument — and until now one face did both. It now reads
-     as what it is at each moment:
+  /* ── One voice, two jobs ──
+     Every word on the platform is IBM Plex Sans, the way IBM Quantum and the
+     rest of Carbon do it: a heading is not a different typeface, it is the
+     same one at 600 and a larger step. The app used to run three text faces
+     at once — Space Grotesk titling, Inter chrome, IBM Plex Serif prose —
+     which is three products' worth of voice for one product.
 
-       serif    reading   lesson prose, theory, the argument being made
-       sans     operating UI chrome: nav, controls, panels, labels
-       mono     data      measured or entered values, never decoration
-       display  titling   product-level headings on tool and index pages
+       sans     everything   prose, chrome, headings, labels
+       mono     data         measured or entered values, never decoration
 
-     Do not reach for a voice because a line "looks better" in it. Pick the
-     one that matches what the line is.
+     `serif` and `display` are kept as aliases rather than deleted: 57 rules
+     across this file name them, and collapsing those by hand would be a very
+     large diff for no rendered difference. They resolve to the same face, so
+     a rule asking for one is not making a claim any more. Reintroducing a
+     reading face means pointing `--font-serif` back at 'IBM Plex Serif' (its
+     @fontsource import is the only other line needed) -- but then it is a
+     deliberate two-face system again, not an accident.
      Theme-independent: type does not change between light and dark. */
-  --font-serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-display: var(--font-sans);
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* ── Type scale ──
@@ -134,8 +134,9 @@
   --text-xs:  0.75rem;     /* 12px — captions, table data, meta */
   --text-sm:  0.875rem;    /* 14px — secondary UI, help text */
   --text-base: 1rem;       /* 16px — UI default */
-  --text-read: 1.0625rem;  /* 17px — lesson prose; serif sets small, so it
-                              gets a step of its own to match sans at 16 */
+  --text-read: 1.0625rem;  /* 17px — lesson prose. A step above UI text: the
+                              reading column is long-form and wants the size
+                              even now that it is the same face as the chrome */
   --text-lg:  1.25rem;     /* 20px — sub-headings */
   --text-xl:  1.5625rem;   /* 25px — section titles */
   --text-2xl: 1.953rem;    /* 31px — page titles */
@@ -1533,6 +1534,17 @@ body {
 .app-shell-content-scroll {
   height: 100%;
   overflow-y: auto;
+  /* A grid row of at least the viewport height, growing with the content, so
+     `.app-shell-content-inner` is a definite-height box. Pages that fill the
+     shell (the compiler, a project workspace, a lesson with a rail) set
+     `height: 100%` on their own root, and that percentage needs a parent with
+     a real height to resolve against -- otherwise wrapping the outlet for
+     Lenis would collapse every one of them. */
+  display: grid;
+  grid-template-rows: minmax(100%, max-content);
+  /* Reaching the end of a page should stop there, not start dragging whatever
+     is behind the shell. */
+  overscroll-behavior: contain;
   /* Full-bleed children (the cover scene) are laid out against 100vw, which
      includes the vertical scrollbar's width — without this the extra couple
      of pixels raise a horizontal scrollbar across every page. */
@@ -3255,11 +3267,24 @@ body {
 
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
   border-radius: 10px;
+  transition: background 160ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  /* Toward the foreground, whichever theme is on: --text-secondary is dark in
+     light mode and light in dark mode, so naming it directly would invert the
+     hover on one of the two. */
+  background: color-mix(in srgb, var(--scrollbar-thumb) 65%, var(--text-primary));
 }
 
 /* ── Skeleton Loading ── */
@@ -6546,9 +6571,8 @@ a:focus-visible,
   }
 }
 
-/* ==========================================
-   FORCE DISPLAY FONT TEST — SPACE GROTESK
-========================================== */
+/* Headings and the controls that read as headings. One family now, so this
+   block only carries the weight/step decision -- see the type tokens. */
 
 h1,
 h2,
@@ -6567,7 +6591,7 @@ h6,
 .lesson-pager-title,
 .about-pillars-heading,
 .page-footer-title {
-  font-family: 'Space Grotesk', 'Inter', sans-serif !important;
+  font-family: var(--font-display);
 }
 
 .app-topbar-tab,
@@ -6577,7 +6601,7 @@ h6,
 .btn-primary,
 .btn-cta,
 .course-card-cta {
-  font-family: 'Space Grotesk', 'Inter', sans-serif !important;
+  font-family: var(--font-display);
 }
 
 .lesson-matrix-row {
@@ -7046,7 +7070,7 @@ h6,
 
 .nb-report-code,
 .nb-report-output {
-  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   line-height: 1.55;
   background: var(--surface-soft);
@@ -7397,7 +7421,7 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 
 .nb-history-preview-code {
-  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
@@ -9574,6 +9598,12 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 
 /* Custom full-screen override for project workspaces to remove padding and scrollbar */
+/* Lenis's content element (Layout.jsx). `min-width: 0` keeps a wide child --
+   a circuit canvas, a long code block -- from stretching the grid row. */
+.app-shell-content-inner {
+  min-width: 0;
+}
+
 .app-shell-content-scroll:has(.project-workspace) {
   padding: 0 !important;
   overflow: hidden !important;
