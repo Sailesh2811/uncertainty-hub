@@ -24,6 +24,7 @@ import ProbabilityChart from '../ProbabilityChart'
 import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import HardwareWeather from '../HardwareWeather.jsx'
 import { armDrag, consumeClickSuppression } from '../circuit/dragBus.js'
 import { GATE_DEFS, INIT_ORDER, gateColor } from '../../lib/quantum/gates.js'
 import {
@@ -107,6 +108,9 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
   const [selectedId, setSelectedId] = useState(null)
   // Bumping this redraws the shot sample without touching the circuit.
   const [shotTick, setShotTick] = useState(0)
+  // Hardware Weather: null = ideal machine; otherwise a noise object built from
+  // a real device's calibration for this register size.
+  const [deviceNoise, setDeviceNoise] = useState(null)
 
   const { numQubits } = circuit
   const full = circuit.gates.length >= MAX_GATES
@@ -115,10 +119,11 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
   // Live: every edit re-simulates. A 3-qubit register is 8 amplitudes; there is
   // nothing here worth a Run button.
   const sim = useMemo(() => simulate(circuit, { ignoreMeasurement: true }), [circuit])
+  const noisy = Boolean(deviceNoise)
   const sample = useMemo(
-    () => (hasMeasure ? sampleShots(circuit, SHOTS) : null),
+    () => (hasMeasure || noisy ? sampleShots(circuit, SHOTS, { noise: deviceNoise }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [circuit, hasMeasure, shotTick],
+    [circuit, hasMeasure, noisy, deviceNoise, shotTick],
   )
 
   const commit = useCallback(next => { if (next !== circuit) setCircuit(next) }, [circuit])
@@ -234,6 +239,10 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
           Click a tile to append · drag it onto a wire to place · drag a control dot to re-point it · Del removes
         </p>
 
+        <div style={{ marginBottom: 12 }}>
+          <HardwareWeather numQubits={numQubits} value={deviceNoise} onChange={setDeviceNoise} />
+        </div>
+
         <CircuitCanvas
           circuit={circuit}
           sim={sim}
@@ -296,20 +305,26 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
           <div className="soft-panel p-4">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <p className="section-eyebrow" style={{ margin: 0 }}>
-                {hasMeasure ? `Measured · ${SHOTS} shots` : 'Probabilities'}
+                {noisy ? `On ${deviceNoise.device} · ${SHOTS} shots` : hasMeasure ? `Measured · ${SHOTS} shots` : 'Probabilities'}
               </p>
-              {hasMeasure && (
+              {(hasMeasure || noisy) && (
                 <button type="button" className="cs-btn" onClick={() => setShotTick(t => t + 1)} title="Draw a fresh sample">
                   <Dices size={13} /> Re-sample
                 </button>
               )}
             </div>
             <ProbabilityChart
-              probabilities={sim.probs}
+              probabilities={noisy ? sample.exact : sim.probs}
               counts={sample?.counts || {}}
-              shots={hasMeasure ? SHOTS : 0}
+              shots={hasMeasure || noisy ? SHOTS : 0}
             />
-            {!hasMeasure && (
+            {noisy && (
+              <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+                Every gate carries that qubit's error rate from today's calibration, sampled fresh per shot.
+                Outcomes the ideal circuit never produces are hardware leaking in.
+              </p>
+            )}
+            {!hasMeasure && !noisy && (
               <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
                 Exact probabilities. Add an M gate to sample them.
               </p>

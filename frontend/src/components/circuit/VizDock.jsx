@@ -8,6 +8,7 @@ import BlochSphere from '../BlochSphere.jsx'
 import ProbabilityGraph from './ProbabilityGraph.jsx'
 import QSphere from './QSphere.jsx'
 import StatevectorPanel from './StatevectorPanel.jsx'
+import HardwareWeather from '../HardwareWeather.jsx'
 
 function blochInfo(v) {
   const length = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z)
@@ -113,8 +114,11 @@ export default function VizDock({ circuit, sim }) {
   const [noiseId, setNoiseId] = useState('off')
   const [channel, setChannel] = useState('depolarizing')
 
+  // Hardware Weather: a real device's calibration, mapped onto this register.
+  // When set it replaces the preset — a device *is* a noise level.
+  const [deviceNoise, setDeviceNoise] = useState(null)
   const preset = NOISE_PRESETS.find(n => n.id === noiseId) || NOISE_PRESETS[0]
-  const noise = useMemo(() => ({ ...preset, channel }), [preset, channel])
+  const noise = useMemo(() => deviceNoise || { ...preset, channel }, [deviceNoise, preset, channel])
   const noisy = isNoisy(noise)
   const hasMeasure = circuit.gates.some(g => g.type === 'MEASURE')
 
@@ -166,7 +170,13 @@ export default function VizDock({ circuit, sim }) {
   // from the exact view therefore lands the user somewhere the reading is real.
   const enableNoise = useCallback((id) => {
     setNoiseId(id)
+    setDeviceNoise(null)
     if (id !== 'off') setShots(sh => (sh === 0 ? 1024 : sh))
+  }, [])
+
+  const enableDevice = useCallback((next) => {
+    setDeviceNoise(next)
+    if (next) { setNoiseId('off'); setShots(sh => (sh === 0 ? 1024 : sh)) }
   }, [])
 
   // In trajectory mode the register is genuinely mixed: no statevector
@@ -281,7 +291,7 @@ export default function VizDock({ circuit, sim }) {
               {NOISE_PRESETS.map(n => (
                 <button
                   key={n.id}
-                  className={`cs-tab${noiseId === n.id ? ' is-active' : ''}`}
+                  className={`cs-tab${noiseId === n.id && !deviceNoise ? ' is-active' : ''}`}
                   onClick={() => enableNoise(n.id)}
                   title={n.id === 'off'
                     ? 'A perfect device'
@@ -303,6 +313,10 @@ export default function VizDock({ circuit, sim }) {
                 ))}
               </select>
             )}
+          </div>
+
+          <div className="cs-shotbar" style={{ alignItems: 'flex-start' }}>
+            <HardwareWeather numQubits={circuit.numQubits} value={deviceNoise} onChange={enableDevice} />
           </div>
 
           {/* min-w-0: a flex/grid child defaults to min-width:auto, so the
@@ -335,8 +349,10 @@ export default function VizDock({ circuit, sim }) {
 
               {noisy && shotRun && (
                 <p className="cs-caption">
-                  Every gate now carries a chance of error
-                  ({(noise.p1 * 100).toFixed(1)}% per 1-qubit gate,{' '}
+                  {deviceNoise
+                    ? `Every gate now carries ${deviceNoise.device}'s calibrated error for the qubit it runs on (on average `
+                    : 'Every gate now carries a chance of error ('}
+                  {(noise.p1 * 100).toFixed(deviceNoise ? 2 : 1)}% per 1-qubit gate,{' '}
                   {(noise.p2 * 100).toFixed(0)}% per 2-qubit gate,{' '}
                   {(noise.readout * 100).toFixed(0)}% per readout), sampled fresh for each of
                   the {shotRun.shots.toLocaleString()} runs. Deepen the circuit and watch the
