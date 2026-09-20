@@ -284,7 +284,7 @@ export default function StandardCircuitSimulation({ simulation, theory, lesson }
     : hasMeasureGate && !ran
       ? 'Run to collapse this state.'
       : hasOps
-        ? isLocal ? 'Live — updates as you place gates.' : 'Updates after a run.'
+        ? isLocal ? 'Live, updates as you place gates.' : 'Updates after a run.'
         : 'Starting state.'
 
   return (

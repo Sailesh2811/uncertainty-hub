@@ -44,7 +44,7 @@ function normalizeHeading(text) {
   return (text || '')
     .toLowerCase()
     .replace(/[*_`]/g, '') // strip inline markdown emphasis
-    .replace(/[:—–-]+\s*$/, '') // trailing punctuation: "Method:" is still Method
+    .replace(/[:,\s-]+$/, '') // trailing punctuation: "Method:" is still Method
     .trim()
 }
 
@@ -157,12 +157,12 @@ export function buildReport(note) {
 const NUDGE_ORDER = ['objective', 'method', 'result', 'interpretation', 'conclusion']
 
 const NUDGES = {
-  objective: 'No objective yet — what question was this run meant to answer?',
-  method: 'No method yet — what circuit or procedure produced this?',
-  result: 'No result yet — what did the run actually output?',
+  objective: 'No objective yet, what question was this run meant to answer?',
+  method: 'No method yet, what circuit or procedure produced this?',
+  result: 'No result yet, what did the run actually output?',
   interpretation:
-    'No interpretation yet — this is the section that turns a result into an explanation, and the one most often skipped.',
-  conclusion: 'No conclusion yet — did the result match the prediction?',
+    'No interpretation yet, this is the section that turns a result into an explanation, and the one most often skipped.',
+  conclusion: 'No conclusion yet, did the result match the prediction?',
 }
 
 /**

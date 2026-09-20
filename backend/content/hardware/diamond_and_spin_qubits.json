@@ -1,0 +1,148 @@
+{
+ "id": "diamond_and_spin_qubits",
+ "title": "Diamond and the Solid State Spins",
+ "level": "hardware",
+ "chapter": "Rendered by src/components/chapters/DiamondAndSpinQubits.jsx rather than from this file. The simulation, guided experiments and quiz below are the source of truth and are rendered under it. See chapterRegistry.js.",
+ "simulation": {
+  "type": "nv_sensor_lab",
+  "description": "Design an NV magnetometer from the diamond, the optics and the room, then point it at a target and read how long it takes to see it.",
+  "try_this": [
+   "Purify the carbon to 0.01 % and watch the linewidth sharpen and the sensitivity improve tenfold.",
+   "Point the sensor at the heartbeat and find the photon rate that brings the time under a minute.",
+   "Cool to 4 K and watch T1 go from milliseconds to hours while the DC sensitivity does not move."
+  ]
+ },
+ "guided_experiments": [
+  {
+   "id": "nv_exp_1",
+   "title": "Purify The Crystal",
+   "goal": "See what the ¹³C bath costs and what removing it buys.",
+   "predict": {
+     "question": "Lowering the ¹³C fraction from 1.1% to 0.01%, what happens to T2* and sensitivity?",
+     "options": [
+       "Only T2* improves",
+       "Both improve by about the same factor",
+       "Neither changes"
+     ],
+     "answer": "Both improve by about the same factor",
+     "explanation": "The linewidth sits in the numerator of the sensitivity, so a purer crystal is a sensor upgrade too."
+   },
+   "steps": [
+    "Start at natural carbon, 1.1 %. Read T2*: a couple of microseconds, and a linewidth over 100 kHz.",
+    "Slide the ¹³C fraction down to 0.01 %. T2* is now hundreds of microseconds and the ODMR dip is a hundred times sharper.",
+    "Read the sensitivity. It improved by the same factor, because the linewidth is in the numerator.",
+    "Conclude that isotopically pure diamond is a sensor upgrade, not just a coherence upgrade."
+   ]
+  },
+  {
+   "id": "nv_exp_2",
+   "title": "See A Proton",
+   "goal": "Find a design that detects one proton in reasonable time.",
+   "predict": {
+     "question": "Photon rate goes from 10^5 to 10^6 per second. What happens to the averaging time?",
+     "options": [
+       "Drops tenfold",
+       "Drops a hundredfold",
+       "Unchanged"
+     ],
+     "answer": "Drops tenfold",
+     "explanation": "Time goes as 1/R. Depth is the bigger lever: moving the proton from 5 nm to 20 nm multiplies the time by 4096."
+   },
+   "steps": [
+    "Choose the proton at 5 nm. Read the target field, about 11 nT.",
+    "At natural carbon and 10^5 photons per second the averaging time is a few minutes: the 160 kHz linewidth is already better than the round megahertz in the text.",
+    "Raise the photon rate to 10^6 with a better lens: the time drops tenfold, because it goes as 1 / R.",
+    "Purify the carbon as well and the same proton is under a second. Then choose the proton at 20 nm and watch the time multiply by 64² = 4096. Depth is everything."
+   ]
+  },
+  {
+   "id": "nv_exp_3",
+   "title": "Cold Does Not Help The Sensor",
+   "goal": "Separate what temperature changes from what it does not.",
+   "predict": {
+     "question": "Cooling from 300 K to 4 K, what happens to DC sensitivity?",
+     "options": [
+       "Improves a lot",
+       "Does not move",
+       "Gets worse"
+     ],
+     "answer": "Does not move",
+     "explanation": "The linewidth is set by T2*, which the spin bath sets, not the phonons. Cooling buys memory time, not sensing."
+   },
+   "steps": [
+    "At 300 K read T1: milliseconds. Cool to 4 K: hours.",
+    "Read the DC sensitivity before and after. It did not move, because the linewidth is set by T2*, which the bath sets, not the phonons.",
+    "Conclude that the NV senses at room temperature for free; cooling is for the memory, which is chapter 5's network.",
+    "Raise the decoupling pulses at 4 K and watch T2 climb toward a second: that is the 2018 record, and it is what a network node needs."
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What is a nitrogen vacancy centre?",
+   "options": [
+    "A nitrogen atom next to a missing carbon in the diamond lattice, whose trapped electrons form a spin 1 system with a 2.87 GHz zero field splitting",
+    "A diamond with no nitrogen in it",
+    "A vacancy in a nitrogen crystal",
+    "A nitrogen molecule inside diamond"
+   ],
+   "answer": "A nitrogen atom next to a missing carbon in the diamond lattice, whose trapped electrons form a spin 1 system with a 2.87 GHz zero field splitting",
+   "explanation": "The defect is two adjacent lattice sites: one holding a nitrogen, the other empty. The negatively charged form has a spin 1 ground state whose ms = 0 level sits 2.87 GHz below ms = ±1 even at zero field. The qubit is ms = 0 and one of the ±1 levels."
+  },
+  {
+   "question": "How is an NV centre's spin state read out?",
+   "options": [
+    "Green light excites it and red fluorescence comes back about 30 % brighter for ms = 0 than for ms = ±1, so counting red photons reads the spin",
+    "By measuring its electrical resistance",
+    "With a microwave alone",
+    "It cannot be read at room temperature"
+   ],
+   "answer": "Green light excites it and red fluorescence comes back about 30 % brighter for ms = 0 than for ms = ±1, so counting red photons reads the spin",
+   "explanation": "The excited state of ms = ±1 has an extra decay path through a dark shelving state, so it fluoresces less. Green in, red out, and the brightness is the spin. The same green light also pumps the defect into ms = 0, which is how it is initialised."
+  },
+  {
+   "question": "Why is an NV centre a magnetometer?",
+   "options": [
+    "A magnetic field splits the ms = ±1 levels by 2γB with γ = 28 MHz per mT, so reading the two microwave transitions with ODMR reads the field",
+    "It is attracted to magnets",
+    "It emits a field of its own",
+    "It is not; it is only a qubit"
+   ],
+   "answer": "A magnetic field splits the ms = ±1 levels by 2γB with γ = 28 MHz per mT, so reading the two microwave transitions with ODMR reads the field",
+   "explanation": "The Zeeman shift moves the two ODMR dips apart in proportion to the field along the defect axis. The readout of the spin and the measurement of the field are the same curve. The sensitivity is set by how narrow the dips are, how deep, and how many photons you collect."
+  },
+  {
+   "question": "What limits T2* in natural diamond, and what fixes it?",
+   "options": [
+    "The 1.1 % of carbon that is ¹³C, each a nuclear magnet jittering the defect; growing the diamond from ¹²C removes the bath and T2* grows a hundredfold",
+    "The colour of the laser",
+    "The diamond's hardness",
+    "Nothing; T2* is fixed"
+   ],
+   "answer": "The 1.1 % of carbon that is ¹³C, each a nuclear magnet jittering the defect; growing the diamond from ¹²C removes the bath and T2* grows a hundredfold",
+   "explanation": "¹²C has no nuclear spin; ¹³C does. In natural diamond the ¹³C around the defect produce a slowly wandering field that dephases it in a couple of microseconds. Isotopically purified diamond at 0.01 % gives hundreds of microseconds. Decoupling pulses then push T2 toward T1."
+  },
+  {
+   "question": "Why does cooling an NV centre to 4 K help a quantum network node but not a DC magnetometer?",
+   "options": [
+    "Cooling stretches T1 from milliseconds to hours, which a memory needs, but the DC sensitivity is set by the linewidth from the ¹³C bath, which temperature does not change",
+    "Cooling improves the laser",
+    "Cooling changes the zero field splitting",
+    "It helps both equally"
+   ],
+   "answer": "Cooling stretches T1 from milliseconds to hours, which a memory needs, but the DC sensitivity is set by the linewidth from the ¹³C bath, which temperature does not change",
+   "explanation": "T1 is phonons and phonons freeze out. A network node must hold a state while photons travel and are heralded, so it wants the long T1 and the second of T2 that decoupling can then reach. A sensor reading a static field only needs the dip to be narrow, and the bath sets that at any temperature."
+  },
+  {
+   "question": "Why is the NV centre good at sensing but hard to scale into a processor?",
+   "options": [
+    "A single defect is an exquisite, room temperature probe of its few nanometre surroundings, but each defect lands where its nitrogen happened to be, so placing thousands at set spacings on one chip is unsolved",
+    "It has too many energy levels",
+    "It only works in vacuum",
+    "Diamond is too expensive to buy"
+   ],
+   "answer": "A single defect is an exquisite, room temperature probe of its few nanometre surroundings, but each defect lands where its nitrogen happened to be, so placing thousands at set spacings on one chip is unsolved",
+   "explanation": "Nitrogen is implanted or grown in, then vacancies are annealed toward it; where a defect forms is statistical. A transmon can be drawn anywhere on the wafer. That is why diamond leads sensing and networking, where a few perfect qubits are what is wanted, and not the qubit count race."
+  }
+ ]
+}

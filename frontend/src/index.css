@@ -245,6 +245,8 @@
   --track-beginner-rgb: 110, 138, 166;
   --track-intermediate: #4E6478;
   --track-intermediate-rgb: 78, 100, 120;
+  --track-hardware: #445A6E;
+  --track-hardware-rgb: 68, 90, 110;
   --track-advanced: #3A4A5E;
   --track-advanced-rgb: 58, 74, 94;
   --track-research: #2B3949;
@@ -533,6 +535,8 @@
   --track-beginner-rgb: 180, 198, 212;
   --track-intermediate: #8FA6B8;
   --track-intermediate-rgb: 143, 166, 184;
+  --track-hardware: #7E97AB;
+  --track-hardware-rgb: 126, 151, 171;
   --track-advanced: #6E8698;
   --track-advanced-rgb: 110, 134, 152;
   --track-research: #CFDAE3;
@@ -20394,3 +20398,100 @@ circle.pulse-grape-line { fill: var(--success); stroke: var(--bg-card); }
 }
 
 .nb-topbar-action:disabled { opacity: 0.55; cursor: default; }
+
+/* ── Predict-then-check prompt (guided experiments) ─────────────────────── */
+.predict-prompt {
+  margin: 12px 0 0;
+  padding: var(--space-md);
+  border-radius: var(--card-radius);
+  border: 1px dashed var(--border-hover);
+  background: var(--surface-soft);
+}
+
+.predict-prompt-cap {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.predict-prompt-q {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.predict-prompt-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.predict-prompt-option {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.predict-prompt-option:hover:not(:disabled) { border-color: var(--border-hover); }
+.predict-prompt-option:disabled { cursor: default; }
+
+.predict-prompt-option.is-selected {
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.predict-prompt-option.is-correct {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.predict-prompt-option.is-wrong {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.predict-prompt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.predict-prompt-check {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.predict-prompt-check:hover { background: var(--accent-strong); }
+
+.predict-prompt-verdict {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.predict-prompt-verdict.is-correct strong { color: var(--success); }
+.predict-prompt-verdict.is-wrong strong { color: var(--danger); }

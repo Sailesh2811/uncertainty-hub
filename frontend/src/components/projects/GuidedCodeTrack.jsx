@@ -203,7 +203,7 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
             </button>
           </div>
           <pre className="gct-solution-code">{step.solution}</pre>
-          <p className="gct-solution-note">Try it yourself first — peeking is fine when you're stuck. Apply replaces your editor with this code.</p>
+          <p className="gct-solution-note">Try it yourself first, peeking is fine when you're stuck. Apply replaces your editor with this code.</p>
         </div>
       )}
 

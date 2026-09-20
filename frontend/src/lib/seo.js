@@ -163,6 +163,31 @@ export const LESSON_SEO = {
     title: 'Quantum Networking and the Quantum Internet',
     description: 'Explore quantum networks: entanglement distribution, purification, quantum repeaters, BB84 key distribution, and what a quantum internet needs.',
   },
+  cryogenics_and_control: {
+    name: 'The Room Around the Qubit',
+    title: 'Cryogenics and Control for Superconducting Qubits',
+    description: 'Why 15 millikelvin, the dilution refrigerator as five heat budgets and the wiring wall, attenuation down the line, a microwave pulse as a Rabi rotation with leakage and DRAG, and the readout amplifier chain.',
+  },
+  diamond_and_spin_qubits: {
+    name: 'Diamond and Spins',
+    title: 'NV Centres in Diamond and Silicon Spin Qubits',
+    description: 'The nitrogen vacancy centre: structure, fabrication, optical readout and ODMR, coherence from the carbon 13 bath to hours at 4 K, nanoscale magnetometry and quantum networking, then spin qubits in silicon and the other solid state spins.',
+  },
+  trapped_ions_and_atoms: {
+    name: 'Ions and Atoms',
+    title: 'Trapped Ion and Neutral Atom Quantum Computers',
+    description: 'How a Paul trap holds a charge by shaking the field, fluorescence readout, Mølmer Sørensen gates through shared motion, why ion chains stop at a few dozen, optical tweezers and the Rydberg blockade.',
+  },
+  superconducting_chip: {
+    name: 'Superconducting Chip',
+    title: 'How a Superconducting Quantum Chip Is Made',
+    description: 'Josephson junction fabrication by shadow evaporation, dispersive readout and the Purcell effect, why IBM uses a heavy hex lattice, and the T1 budget of a transmon, with a live calibration map of a real chip.',
+  },
+  qubit_modalities: {
+    name: 'Kinds of Qubits',
+    title: 'Kinds of Qubits: Transmons, Ions, Atoms, Photons and Spins',
+    description: 'What physically holds a qubit. Design a transmon from its Josephson and charging energies, then compare superconducting, trapped ion, neutral atom, photonic and spin qubits on speed, coherence and fidelity.',
+  },
 }
 
 // ── Projects and research studios, keyed by slug ──
@@ -307,6 +332,8 @@ export const STATIC_SEO = {
   '/reset-password': { title: 'Reset Password', description: DEFAULT_DESCRIPTION, index: false },
   '/dashboard': { title: 'Your Dashboard', description: DEFAULT_DESCRIPTION, index: false },
   '/settings': { title: 'Settings', description: DEFAULT_DESCRIPTION, index: false },
+  '/certificate': { title: 'Course Certificate', description: DEFAULT_DESCRIPTION, index: false },
+  '/credits': { title: 'Credits', description: DEFAULT_DESCRIPTION, index: false },
 }
 
 const NOT_FOUND = { title: 'Page Not Found', description: DEFAULT_DESCRIPTION, index: false }

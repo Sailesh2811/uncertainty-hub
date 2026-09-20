@@ -1243,6 +1243,96 @@ const QUANTUM_NETWORKING_PAGES = [
   },
 ]
 
+const QUBIT_MODALITIES_PAGES = [
+  { slug: 'two-levels', label: 'Two levels', title: 'A qubit is two levels you can reach without touching a third',
+    lede: 'The one test every candidate technology has to pass, and the simplest oscillator failing it.',
+    parts: [{ id: 'part-two-levels', label: 'The requirement' }] },
+  { slug: 'transmon', label: 'Transmon', title: 'The transmon is a bargain written in two energies',
+    lede: 'Two numbers, one ratio, and a qubit you can design by hand before the lab lets you.',
+    parts: [{ id: 'part-transmon', label: 'Two energies' }] },
+  { slug: 'ions-and-atoms', label: 'Ions & atoms', title: 'Ions and atoms: the same qubit, held two ways',
+    lede: 'Identical by nature, slow by nature, and held either by electricity or by light.',
+    parts: [{ id: 'part-atoms', label: 'Atoms' }] },
+  { slug: 'photons-and-spins', label: 'Photons, spins, diamond', title: 'Photons, spins, diamond, and a qubit that does not exist yet',
+    lede: 'Four platforms defined by what they lack or what they promise.',
+    parts: [{ id: 'part-light-and-silicon', label: 'Light and silicon' }] },
+  { slug: 'scorecard', label: 'Scorecard', title: 'Reading a scorecard with no first place',
+    lede: 'Five criteria, five platforms, a shape rather than a ranking, then the design lab and the check.',
+    parts: [{ id: 'part-scorecard', label: 'The scorecard' }] },
+]
+
+const SUPERCONDUCTING_CHIP_PAGES = [
+  { slug: 'the-junction', label: 'The junction', title: 'The qubit is made by evaporating aluminium twice',
+    lede: 'Ordinary lithography everywhere except one part, and that part is a nanometre of oxide under a stencil.',
+    parts: [{ id: 'part-junction', label: 'The junction' }] },
+  { slug: 'readout', label: 'Readout', title: 'A resonator two gigahertz away tells you the state',
+    lede: 'The qubit is never measured directly; a detuned strip of metal changes pitch with its state.',
+    parts: [{ id: 'part-readout', label: 'Readout' }] },
+  { slug: 'heavy-hex', label: 'Heavy hex', title: 'Heavy hex: fewer neighbours, more working chips',
+    lede: 'A lattice that looks like a weakness and is a yield calculation.',
+    parts: [{ id: 'part-lattice', label: 'The lattice' }] },
+  { slug: 'lifetime', label: 'Lifetime', title: 'Where the lifetime goes',
+    lede: 'T1 as a budget of loss channels, and the one hard rule on T2.',
+    parts: [{ id: 'part-lifetime', label: 'Lifetime' }] },
+  { slug: 'real-chip', label: 'A real chip', title: 'What a superconducting chip is good at, and reading one',
+    lede: 'The platform shape, the record devices, then a live calibration map and the check.',
+    parts: [{ id: 'part-real-chip', label: 'Uses' }] },
+]
+
+const TRAPPED_IONS_PAGES = [
+  { slug: 'the-trap', label: 'The trap', title: 'You cannot hold a charge still, so you shake the field',
+    lede: 'A theorem forbids the static bowl; the Paul trap gets around it by flipping a saddle.',
+    parts: [{ id: 'part-trap', label: 'The trap' }] },
+  { slug: 'readout', label: 'Readout', title: 'The qubit is two levels of one atom, and you read it by making it glow',
+    lede: 'Clock states for the qubit, photon counting for the readout.',
+    parts: [{ id: 'part-readout', label: 'Readout' }] },
+  { slug: 'gates', label: 'Gates', title: 'Two ions that never touch, coupled by the chain they share',
+    lede: 'The best two qubit gate in the field, and the mode crowding that caps the chain.',
+    parts: [{ id: 'part-gates', label: 'Gates' }] },
+  { slug: 'neutral-atoms', label: 'Neutral atoms', title: 'Neutral atoms: the same qubit, held by a laser and coupled by making it enormous',
+    lede: 'Optical tweezers, a thousand at a time, and the Rydberg blockade as a switch.',
+    parts: [{ id: 'part-atoms', label: 'Atoms' }] },
+  { slug: 'uses', label: 'Uses', title: 'What atomic machines are good at, and the shot budget',
+    lede: 'The platform shape and the record devices, then the lab and the check.',
+    parts: [{ id: 'part-uses', label: 'Uses' }] },
+]
+
+const DIAMOND_PAGES = [
+  { slug: 'the-defect', label: 'The defect', title: 'The defect: a nitrogen next to a missing carbon',
+    lede: 'A flaw in the stiffest crystal there is, and why it is placed by chance.',
+    parts: [{ id: 'part-defect', label: 'The defect' }] },
+  { slug: 'odmr', label: 'ODMR', title: 'Reading the spin with a torch, and reading a field with the same curve',
+    lede: 'Green in, red out, and two dips that are the readout and the magnetometer at once.',
+    parts: [{ id: 'part-odmr', label: 'ODMR' }] },
+  { slug: 'coherence', label: 'Coherence', title: 'Where diamond coherence comes from and where it goes',
+    lede: 'Three times, three causes, and only one of them cares about temperature.',
+    parts: [{ id: 'part-coherence', label: 'Coherence' }] },
+  { slug: 'sensing-and-networks', label: 'Sensing & networks', title: 'Sensing at the nanoscale and networking across a city',
+    lede: 'Two jobs where a handful of perfect qubits beats a thousand adequate ones.',
+    parts: [{ id: 'part-uses', label: 'Uses' }] },
+  { slug: 'silicon-spins', label: 'Silicon spins', title: 'Spins in silicon, and the other solid state spins',
+    lede: 'The same physics with the opposite wager, then the lab and the check.',
+    parts: [{ id: 'part-silicon', label: 'Silicon' }] },
+]
+
+const CRYO_PAGES = [
+  { slug: 'why-cold', label: 'Why cold', title: 'Why 15 millikelvin and not 4',
+    lede: 'Superconductivity would be happy at one kelvin. The qubit is not, and the reason is one number.',
+    parts: [{ id: 'part-cold', label: 'Why cold' }] },
+  { slug: 'the-fridge', label: 'The fridge', title: 'The dilution refrigerator, and the heat every wire brings',
+    lede: 'Five plates with five budgets, and the wall the wiring hits.',
+    parts: [{ id: 'part-fridge', label: 'The fridge' }] },
+  { slug: 'pulse-to-gate', label: 'Pulse to gate', title: 'How a gate reaches the chip, and what it is when it gets there',
+    lede: 'A matrix is a pulse: amplitude times duration, through sixty decibels of attenuation.',
+    parts: [{ id: 'part-pulse', label: 'The pulse' }] },
+  { slug: 'readout-chain', label: 'Readout chain', title: 'Bringing a few photons back up through fifty kelvin of noise',
+    lede: 'The first amplifier decides the readout.',
+    parts: [{ id: 'part-readout-chain', label: 'Amplifiers' }] },
+  { slug: 'the-machine', label: 'The machine', title: 'What a quantum computer is, and where it stops',
+    lede: 'Read the photograph, then design the machine in the lab and take the check.',
+    parts: [{ id: 'part-machine', label: 'The machine' }] },
+]
+
 const CHAPTER_PAGES = {
   qubits_states: QUBITS_STATES_PAGES,
   single_gates: SINGLE_GATES_PAGES,
@@ -1269,6 +1359,11 @@ const CHAPTER_PAGES = {
   quantum_chemistry: QUANTUM_CHEMISTRY_PAGES,
   fault_tolerant_quantum_computing: FAULT_TOLERANT_PAGES,
   quantum_networking: QUANTUM_NETWORKING_PAGES,
+  qubit_modalities: QUBIT_MODALITIES_PAGES,
+  superconducting_chip: SUPERCONDUCTING_CHIP_PAGES,
+  trapped_ions_and_atoms: TRAPPED_IONS_PAGES,
+  diamond_and_spin_qubits: DIAMOND_PAGES,
+  cryogenics_and_control: CRYO_PAGES,
 }
 
 /** The pages of a lesson's chapter, or null if it is not paginated. */

@@ -37,6 +37,16 @@
       "id": "gate_exp_1",
       "title": "Every Gate Is Reversible",
       "goal": "Undo a gate with itself and watch the state come back exactly.",
+      "predict": {
+        "question": "H, then H again, on |0⟩. What is the state?",
+        "options": [
+          "|0⟩ exactly",
+          "|1⟩",
+          "A 50/50 superposition"
+        ],
+        "answer": "|0⟩ exactly",
+        "explanation": "H is its own inverse. Every gate in the palette is reversible; only MEASURE is not."
+      },
       "steps": [
         "Clear the timeline, then place a single H. The state reads (|0⟩ + |1⟩)/√2.",
         "Place a second H. The state snaps back to |0⟩ with no residue.",
@@ -48,6 +58,16 @@
       "id": "gate_exp_2",
       "title": "Order Matters",
       "goal": "Prove that gates do not commute.",
+      "predict": {
+        "question": "H then X, compared with X then H, on |0⟩. What differs?",
+        "options": [
+          "The measurement probabilities",
+          "The sign of the |1⟩ amplitude",
+          "Nothing at all"
+        ],
+        "answer": "The sign of the |1⟩ amplitude",
+        "explanation": "One gives |+⟩ and the other |−⟩. Both read 50/50, so only the amplitude sign tells them apart."
+      },
       "steps": [
         "Build H then X and read the amplitudes.",
         "Drag the X in front of the H so the circuit reads X then H.",
@@ -59,6 +79,16 @@
       "id": "gate_exp_3",
       "title": "Quarter Turns Add Up",
       "goal": "Verify S² = Z and T⁴ = Z by construction.",
+      "predict": {
+        "question": "How many T gates equal one Z?",
+        "options": [
+          "Two",
+          "Four",
+          "Eight"
+        ],
+        "answer": "Four",
+        "explanation": "T is a 45° phase turn. Four of them make 180°, which is Z. S is two of them."
+      },
       "steps": [
         "Place H first so there is a phase for the gates to act on.",
         "Add two S gates and note the resulting amplitudes.",
@@ -70,6 +100,16 @@
       "id": "gate_exp_4",
       "title": "The Invisible Gate",
       "goal": "Find a gate that changes the state without changing any probability.",
+      "predict": {
+        "question": "H, Z, then MEASURE, compared with H then MEASURE. What do the histograms show?",
+        "options": [
+          "Different splits",
+          "The same 50/50",
+          "Z forces all 1"
+        ],
+        "answer": "The same 50/50",
+        "explanation": "Z never moves a probability. It becomes visible only when a later H turns the phase into a population."
+      },
       "steps": [
         "Build H, then Z, then MEASURE, and run the shots.",
         "Remove the Z and run again. The distributions are the same 50/50.",
@@ -81,6 +121,16 @@
       "id": "gate_exp_5",
       "title": "X Is Not Always a NOT",
       "goal": "Break the habit of reading X as a classical bit flip.",
+      "predict": {
+        "question": "X applied after H. What happens to the |+⟩ state?",
+        "options": [
+          "It flips to |−⟩",
+          "It becomes |1⟩",
+          "It is unchanged"
+        ],
+        "answer": "It is unchanged",
+        "explanation": "X swaps the two amplitudes, and |+⟩ has two equal amplitudes. Swapping them changes nothing."
+      },
       "steps": [
         "Apply X to |0⟩ and confirm you land on |1⟩. This is the classical intuition.",
         "Now build H then X.",

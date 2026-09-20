@@ -383,6 +383,18 @@ begin
   exception when insufficient_privilege then null;
   end;
 
+  -- review items (0010) are the user's own, like bookmarks
+  insert into public.review_items (user_id, lesson_id, q_index)
+  values ('11111111-1111-1111-1111-111111111111', 'qubits_states', 0);
+  begin
+    insert into public.review_items (user_id, lesson_id, q_index)
+    values ('22222222-2222-2222-2222-222222222222', 'qubits_states', 0);
+    assert false, 'alice should not be able to queue a review for bob';
+  exception when insufficient_privilege then null;
+  end;
+  select count(*) into n from public.review_items;
+  assert n = 1, format('alice should see 1 review item, saw %s', n);
+
   raise notice 'ok  rls: isolation on read, WITH CHECK on write, achievements read-only';
 end $$;
 commit;
@@ -819,6 +831,105 @@ begin
   select count(*) into n from public.contest_leaderboard;
   assert n = 0, 'an uninvited account must not read a released leaderboard';
   raise notice 'ok  contests: a released leaderboard is still invitees-only';
+end $$;
+commit;
+
+-- ── public contests (0011) ─────────────────────────────────────────────────
+-- Anyone signed in may read a live public contest; nobody may read a draft one;
+-- and its leaderboard opens by itself once the window has closed.
+insert into public.contests (id, slug, title, test_id, duration_minutes, visibility, status, started_at, ends_at)
+values ('c0000000-0000-0000-0000-000000000002', 'weekly-1', 'Weekly 1', 'superposition-basics', 20, 'public', 'live',
+        now() - interval '2 hours', now() - interval '1 hour'),
+       ('c0000000-0000-0000-0000-000000000003', 'weekly-draft', 'Weekly draft', 'superposition-basics', 20, 'public', 'draft', null, null);
+insert into public.contest_sessions (contest_id, user_id, question_ids, started_at, expires_at, submitted_at, status, score, total, passed, points)
+values ('c0000000-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222', array['q1'],
+        now() - interval '110 minutes', now() - interval '90 minutes', now() - interval '100 minutes', 'submitted', 1, 1, true, 140);
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare n int;
+begin
+  assert public.is_contest_participant('c0000000-0000-0000-0000-000000000002'),
+         'a signed-in account should count as a participant of a public contest';
+  select count(*) into n from public.contests where slug = 'weekly-1';
+  assert n = 1, 'a live public contest must be visible to an uninvited account';
+  select count(*) into n from public.contests where slug = 'weekly-draft';
+  assert n = 0, 'a draft public contest must stay invisible';
+  select count(*) into n from public.contest_leaderboard where contest_id = 'c0000000-0000-0000-0000-000000000002';
+  assert n = 1, format('a closed public contest should show its board without Release, saw %s rows', n);
+  assert (select points from public.contest_leaderboard where contest_id = 'c0000000-0000-0000-0000-000000000002') = 140,
+         'the leaderboard should carry points';
+  raise notice 'ok  contests: public contests admit everyone signed in and unseal on close';
+end $$;
+commit;
+
+begin;
+set local role anon;
+do $$
+declare n int;
+begin
+  select count(*) into n from public.contests where visibility = 'public';
+  assert n = 0, 'a signed-out caller must not see public contests';
+  raise notice 'ok  contests: public still means signed in';
+end $$;
+commit;
+
+-- ── credits (0012) ─────────────────────────────────────────────────────────
+-- The ledger is server-written only; spending is atomic and refuses what it
+-- must; the balance is a sum.
+insert into public.credit_ledger (user_id, amount, reason, ref_id)
+values ('11111111-1111-1111-1111-111111111111', 120, 'contest_payout', 'weekly-1');
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare n int; left_over int;
+begin
+  begin
+    insert into public.credit_ledger (user_id, amount, reason, ref_id)
+    values ('11111111-1111-1111-1111-111111111111', 999, 'contest_payout', 'self-award');
+    assert false, 'a user must not be able to write their own credits';
+  exception when insufficient_privilege then null;
+  end;
+
+  select balance into left_over from public.credit_balance;
+  assert left_over = 120, format('balance should be 120, saw %s', left_over);
+
+  begin
+    perform public.unlock_perk('daily-ten');   -- costs 150, has 120
+    assert false, 'an unaffordable perk must be refused';
+  exception when raise_exception then null;
+  end;
+
+  left_over := public.unlock_perk('badge-contender');   -- costs 100
+  assert left_over = 20, format('unlock should return the new balance 20, saw %s', left_over);
+  select count(*) into n from public.user_achievements where achievement_key = 'credits-contender';
+  assert n = 1, 'the badge perk should award the badge in the same transaction';
+
+  begin
+    perform public.unlock_perk('badge-contender');
+    assert false, 'a perk must not be bought twice';
+  exception when unique_violation then null;
+  end;
+
+  select count(*) into n from public.credit_ledger;
+  assert n = 2, format('alice should see her two ledger rows, saw %s', n);
+  raise notice 'ok  credits: ledger is server-written, unlock is atomic and refuses the poor and the repeat';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.credit_ledger;
+  assert n = 0, 'bob must not see alice''s ledger';
+  raise notice 'ok  credits: the ledger is private';
 end $$;
 commit;
 

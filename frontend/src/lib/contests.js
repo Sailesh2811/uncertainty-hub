@@ -233,6 +233,19 @@ export function clockTone(seconds) {
  *   missed     the door shut and they never went in
  *   expired    they went in, and the clock ran out before they submitted
  */
+/**
+ * Are this contest's results out? Released by an admin, or a public contest
+ * whose window has closed. Mirrors `_results_out` in routes/contests.py and the
+ * gate on the contest_leaderboard view (0011).
+ */
+export function resultsOut(contest, nowMs = Date.now()) {
+  if (contest?.results_released_at) return true
+  if (contest?.visibility !== 'public') return false
+  if (contest.status === 'ended') return true
+  const ends = contest.ends_at ? new Date(contest.ends_at).getTime() : 0
+  return ends > 0 && ends <= nowMs
+}
+
 export function participantState(contest, nowMs = Date.now()) {
   const session = contest?.session || { status: 'none' }
   if (session.status === 'submitted') return 'submitted'
@@ -277,7 +290,7 @@ export function slugify(text) {
 
 /** 754 → "12m 34s"; null → "—". For the results table. */
 export function formatDuration(seconds) {
-  if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return '—'
+  if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return '·'
   const s = Math.max(0, Math.round(seconds))
   const m = Math.floor(s / 60)
   const rest = s % 60

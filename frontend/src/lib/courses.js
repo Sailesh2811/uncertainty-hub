@@ -1,16 +1,16 @@
 /**
  * Courses: the curriculum grouped by subject rather than by difficulty.
  *
- * The four levels in lessons.js are a difficulty ladder, and they stay one.
+ * The five levels in lessons.js are a difficulty ladder, and they stay one.
  * They are a poor table of contents though, because subjects run *vertically*
  * through them: the Fourier thread starts at qft in level 2 and finishes at
- * shors_algorithm in level 3, the error correction thread runs noise_model,
+ * shors_algorithm in level 4, the error correction thread runs noise_model,
  * quantum_error_correction, surface_code and fault_tolerant_quantum_computing
  * across all three upper levels, and level 2 alone held ten lessons covering
  * four unrelated subjects. A reader who wanted to learn error correction had
  * no single place to go.
  *
- * This table is that place. It groups the *existing* lesson ids into six
+ * This table is that place. It groups the *existing* lesson ids into seven
  * courses of three to six lessons, each a subject followed to its end and
  * capped by a guided project. Nothing below it moves:
  *
@@ -21,7 +21,7 @@
  *    adding one is a frontend change with no migration behind it.
  *  - A course therefore spans levels, and its lessons keep their own level
  *    badge. `courseSpan()` reports the range so a course can say "Level 2 to
- *    3" rather than pretending to one difficulty.
+ *    4" rather than pretending to one difficulty.
  *  - Completion rules still differ inside a course: the research lessons in
  *    Course 5 and Course 6 complete on reading, the rest on passing the
  *    check. The course does not flatten that.
@@ -150,6 +150,26 @@ export const COURSES = [
     capstone: 'surface-code-logical-qubit',
     capstoneTitle:
       'Build a logical qubit and measure its logical error rate.',
+  },
+  {
+    key: 'hardware',
+    number: 7,
+    title: 'How Quantum Hardware Works',
+    subtitle: 'The machine under the circuit',
+    intro:
+      'Every circuit in the other courses assumed a qubit that behaves. This one opens the box. Compare the platforms people actually build, take a superconducting chip apart, see how ions and neutral atoms hold a state for seconds, meet the spin qubits that work at room temperature, and follow the wiring from a control rack down to millikelvin.',
+    needs: 'Course 1 for what a qubit and a gate are. No electronics or solid state physics needed.',
+    after: 'You can read a device calibration page and say what its numbers mean for your circuit.',
+    lessons: [
+      'qubit_modalities',
+      'superconducting_chip',
+      'trapped_ions_and_atoms',
+      'diamond_and_spin_qubits',
+      'cryogenics_and_control',
+    ],
+    capstone: 'error-mitigation-zne-pec',
+    capstoneTitle:
+      'Mitigate the noise of a real device and recover the answer underneath it.',
   },
 ]
 

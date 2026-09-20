@@ -252,7 +252,7 @@ export default function QPFinanceLab() {
   return (
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
-        Pick a basket of assets that earns the most return for the least risk — the classic
+        Pick a basket of assets that earns the most return for the least risk, the classic
         <strong> mean-variance</strong> problem, written as a QUBO and solved on a quantum circuit.
         Toggle which assets can trade, set your <strong>risk aversion q</strong>, your{' '}
         <strong>budget B</strong> (how many to hold) and the budget <strong>penalty λ</strong>, then
@@ -264,7 +264,7 @@ export default function QPFinanceLab() {
       <div className="qrng-register">
         <div className="qrng-register-head">
           <span className="qrng-register-title">
-            <Coins size={13} style={{ verticalAlign: '-2px' }} /> Asset universe — tap to add or remove
+            <Coins size={13} style={{ verticalAlign: '-2px' }} /> Asset universe, tap to add or remove
           </span>
           <span className="vqe-bond-readout">{n} tradable · {dim} portfolios</span>
         </div>
@@ -299,7 +299,7 @@ export default function QPFinanceLab() {
         <div className="qaoa-stat">
           <span className="qaoa-stat-label">Chosen risk σ</span>
           <span className="qaoa-stat-value">{(bestStats.risk * 100).toFixed(1)}%</span>
-          <span className="qaoa-stat-sub">Sharpe {bestStats.risk ? (bestStats.ret / bestStats.risk).toFixed(2) : '—'}</span>
+          <span className="qaoa-stat-sub">Sharpe {bestStats.risk ? (bestStats.ret / bestStats.risk).toFixed(2) : '·'}</span>
         </div>
         <div className={`qaoa-stat${ratio >= 0.99 ? ' is-good' : ''}`}>
           <span className="qaoa-stat-label">Approximation</span>
@@ -388,7 +388,7 @@ export default function QPFinanceLab() {
           <p className="qrng-empty" style={{ marginTop: 0 }}>
             VQE uses a hardware-efficient ansatz (R<sub>y</sub> · CZ-ring · R<sub>y</sub>) with{' '}
             {2 * n} trainable angles. Press <strong>Auto-tune</strong> to optimize them with a
-            classical minimizer — the quantum-classical loop at the heart of VQE.
+            classical minimizer, the quantum-classical loop at the heart of VQE.
           </p>
         )}
 
@@ -408,7 +408,7 @@ export default function QPFinanceLab() {
           <span className="qrng-stream-label">Most likely portfolios</span>
           <span className={`qrng-uniformity${analysis.bestX === analysis.optX ? ' is-good' : ' is-biased'}`}>
             <Target size={12} style={{ verticalAlign: '-1px' }} />{' '}
-            {analysis.bestX === analysis.optX ? 'Found the optimal basket' : 'Not optimal yet — tune more'}
+            {analysis.bestX === analysis.optX ? 'Found the optimal basket' : 'Not optimal yet, tune more'}
           </span>
         </div>
         <div className="bell-amps">
@@ -460,7 +460,7 @@ function FrontierChart({ active, bestX, optX, B }) {
 
   return (
     <div className="vqe-chart" style={{ width: '100%' }}>
-      <span className="vqe-chart-title"><TrendingUp size={12} style={{ verticalAlign: '-1px' }} /> Risk vs return — every portfolio</span>
+      <span className="vqe-chart-title"><TrendingUp size={12} style={{ verticalAlign: '-1px' }} /> Risk vs return, every portfolio</span>
       <svg viewBox={`0 0 ${W} ${H}`} className="qpf-frontier" role="img" aria-label="Risk versus return scatter">
         <line x1={padL} y1={H - padB} x2={W - 8} y2={H - padB} className="qpe-axis-line" />
         <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />

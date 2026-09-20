@@ -74,6 +74,16 @@
       "id": "qpe_exp_1",
       "title": "Exact Phases Give One Spike",
       "goal": "Find the phases the register can represent perfectly.",
+      "predict": {
+        "question": "3 counting qubits and φ = 0.250. What does the distribution look like?",
+        "options": [
+          "One bar at 100%",
+          "A peak near 58% with neighbours",
+          "Flat"
+        ],
+        "answer": "One bar at 100%",
+        "explanation": "0.250 is 2/8, exactly representable in three bits, so the register is certain."
+      },
       "steps": [
         "Set 3 counting qubits and drag φ to 0.250.",
         "The distribution collapses onto a single bar at 100%.",
@@ -85,6 +95,16 @@
       "id": "qpe_exp_2",
       "title": "Everything Else Leaks",
       "goal": "See what happens when φ falls between grid points.",
+      "predict": {
+        "question": "φ = 0.300 with 3 counting qubits. What happens to the peak?",
+        "options": [
+          "Still 100%",
+          "Drops to about 58%, neighbours pick up the rest",
+          "Vanishes"
+        ],
+        "answer": "Drops to about 58%, neighbours pick up the rest",
+        "explanation": "φ falls between grid points. The nearest 3-bit value is still the most likely readout."
+      },
       "steps": [
         "Move φ to 0.300 with 3 counting qubits.",
         "The peak drops to about 58% and its neighbours pick up the rest.",
@@ -96,6 +116,16 @@
       "id": "qpe_exp_3",
       "title": "Each Qubit Doubles the Resolution",
       "goal": "Watch precision buy itself with register width.",
+      "predict": {
+        "question": "Adding one counting qubit does what to the resolution?",
+        "options": [
+          "Halves the step size",
+          "Doubles the step size",
+          "Nothing"
+        ],
+        "answer": "Halves the step size",
+        "explanation": "Each qubit doubles the number of grid points, so the resolution goes 1/4, 1/8, 1/16, 1/32."
+      },
       "steps": [
         "Keep φ = 0.300 and step the counting register from 2 to 5 qubits.",
         "The resolution reads 1/4, 1/8, 1/16, 1/32, halving each time.",
@@ -107,6 +137,16 @@
       "id": "qpe_exp_4",
       "title": "The Eigenstate Is Never Disturbed",
       "goal": "Check that only phase was borrowed.",
+      "predict": {
+        "question": "After the algorithm, what state is the eigenstate register in?",
+        "options": [
+          "Exactly as it arrived",
+          "Collapsed to |0⟩",
+          "Random"
+        ],
+        "answer": "Exactly as it arrived",
+        "explanation": "Every gate after the X is controlled and acts on the counting register. Only phase was borrowed."
+      },
       "steps": [
         "Look at the circuit: the lone X prepares |1⟩, the eigenvector of U.",
         "Every gate after it is controlled, acting on the counting register.",

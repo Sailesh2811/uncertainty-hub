@@ -158,7 +158,7 @@ export default function QuizSection({ quiz, lessonId }) {
           <h3 className="section-intro-title">Answer the quiz</h3>
           <p className="section-intro-subtitle">
             {submitted
-              ? 'Every answer is explained below — the wrong ones are the useful ones.'
+              ? 'Every answer is explained below, the wrong ones are the useful ones.'
               : 'Pick an answer for each. Nothing is scored until you submit.'}
           </p>
         </div>
@@ -198,14 +198,14 @@ export default function QuizSection({ quiz, lessonId }) {
           }
           <div>
             <p className="quiz-result-title">
-              {score}/{total} correct{perfect ? ' — perfect score' : ''}
+              {score}/{total} correct{perfect ? ', perfect score' : ''}
             </p>
             <p className="quiz-result-subtitle">
               {outcome === null
                 ? 'Saving your result…'
                 : outcome.passed
                   ? outcome.offline
-                    ? 'Passed — recorded on this device. Sign in to keep it across devices.'
+                    ? 'Passed, recorded on this device. Sign in to keep it across devices.'
                     : 'Passed. This lesson is now marked complete.'
                   : `You need ${passPercent}% to complete this lesson. Review the explanations below, then retry.`}
             </p>

@@ -17,6 +17,10 @@ import { render, screen, cleanup, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import { AuthUserContext } from '../lib/authContext.js'
+import { TRACKS } from '../lib/lessons.js'
+
+// The roster grows; the assertion should not have to be edited when it does.
+const TOTAL_LESSONS = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
 
 vi.mock('../lib/auth.js', () => ({
   getProfile: vi.fn(async () => ({ full_name: 'Ada Lovelace', created_at: '2026-01-04T00:00:00Z' })),
@@ -112,11 +116,11 @@ describe('Dashboard', () => {
     mount()
 
     await screen.findByText('Ada Lovelace')
-    // 2 of 26 lessons, and 100 XP a lesson is the one term of the formula the
+    // 2 of every lesson in the roster, and 100 XP a lesson is the one term of the formula the
     // page can see for itself.
     const figures = document.querySelector('.record-figures')
     expect(within(figures).getByText('200')).toBeTruthy()
-    expect(screen.getByText(/2 of 26 lessons complete/)).toBeTruthy()
+    expect(screen.getByText(new RegExp(`2 of ${TOTAL_LESSONS} lessons complete`))).toBeTruthy()
     // The next unread lesson, not the first in the roster.
     const resume = document.querySelector('.record-resume')
     expect(within(resume).getByText('Superposition')).toBeTruthy()

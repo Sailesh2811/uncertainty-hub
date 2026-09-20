@@ -20,6 +20,16 @@
       "id": "qaoa_exp_1",
       "title": "The Cost Layer Alone Does Nothing",
       "goal": "See phase move with no effect on probability yet.",
+      "predict": {
+        "question": "\u03b2 = 0 and you sweep \u03b3. What do the four bars do?",
+        "options": [
+          "Stay at 25% each",
+          "Favour 01 and 10",
+          "Collapse to one state"
+        ],
+        "answer": "Stay at 25% each",
+        "explanation": "The cost layer changes phases only. Without the mixer nothing turns phase into probability."
+      },
       "steps": [
         "Set beta all the way to 0.",
         "Move gamma across its whole range and watch the four bars.",
@@ -31,6 +41,16 @@
       "id": "qaoa_exp_2",
       "title": "The Mixer Alone Has Nothing to Sort",
       "goal": "See what the mixer does without the cost layer's phase to work with.",
+      "predict": {
+        "question": "\u03b3 = 0 and you sweep \u03b2. What do the bars do?",
+        "options": [
+          "Favour the cut states",
+          "Move together, no preference",
+          "Stay fixed"
+        ],
+        "answer": "Move together, no preference",
+        "explanation": "The mixer has no phase pattern to work with, so it cannot single out 01 and 10."
+      },
       "steps": [
         "Set gamma back to 0.",
         "Move beta across its whole range and watch the four bars.",
@@ -42,6 +62,16 @@
       "id": "qaoa_exp_3",
       "title": "Finding The Best Angles By Hand",
       "goal": "Locate the point where cut probability is highest.",
+      "predict": {
+        "question": "\u03b3 near three quarters, \u03b2 near one eighth of its range. Where does the probability go?",
+        "options": [
+          "Almost all onto the cut states",
+          "Spread evenly",
+          "Onto 00 and 11"
+        ],
+        "answer": "Almost all onto the cut states",
+        "explanation": "With the right pair of angles one layer sorts the phase pattern into probability on the good cut."
+      },
       "steps": [
         "Move gamma near three quarters of the way across its range.",
         "Move beta near one eighth of the way across its range.",
@@ -53,6 +83,16 @@
       "id": "qaoa_exp_4",
       "title": "One Layer, Fully Solved",
       "goal": "Notice why this particular graph needs nothing more than one layer.",
+      "predict": {
+        "question": "Nudge \u03b3 or \u03b2 slightly off the best angles. What does the cut weight do?",
+        "options": [
+          "Stays at the peak",
+          "Falls in both directions",
+          "Rises further"
+        ],
+        "answer": "Falls in both directions",
+        "explanation": "A single edge is fully solved by one layer. A larger graph would need more layers to reach its peak."
+      },
       "steps": [
         "With the best angles from the last experiment in place, try nudging gamma or beta slightly off them.",
         "Watch the cut weight fall away from its peak in both directions.",

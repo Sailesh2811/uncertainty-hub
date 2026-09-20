@@ -27,7 +27,7 @@ const TOOL_COMPONENTS = {
   'surface-code-studio': { title: 'Surface-code lab', sub: 'investigate', Component: SurfaceCodeStudio },
   'lattice-surgery': { title: 'Lattice surgery', sub: 'logical CNOT', Component: LatticeSurgeryPanel },
   'rcs-xeb-studio': { title: 'RCS + XEB lab', sub: 'benchmark', Component: RCSXEBStudio },
-  'porter-thomas-lab': { title: 'Porter–Thomas', sub: 'statistics', Component: PorterThomasLab },
+  'porter-thomas-lab': { title: 'Porter-Thomas', sub: 'statistics', Component: PorterThomasLab },
   'qldpc-studio': { title: 'qLDPC decoder', sub: 'BP + OSD', Component: QLDPCStudio },
   'qldpc-overhead': { title: 'Overhead lab', sub: 'vs surface code', Component: OverheadLab },
   'trotter-ising-lab': { title: 'Trotter Ising', sub: 'dynamics', Component: TrotterIsingLab },

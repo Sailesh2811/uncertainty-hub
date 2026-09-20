@@ -7,7 +7,7 @@ import {
 import { simulate } from '../lib/quantum/simulator.js'
 import { emptyCircuit } from '../lib/quantum/circuitModel.js'
 import {
-  clockTone, fetchContest, fetchLeaderboard, formatClock, formatDuration, isAnswered,
+  clockTone, fetchContest, fetchLeaderboard, formatClock, formatDuration, isAnswered, resultsOut,
   participantState, resumeContest, saveContestAnswers, secondsLeft, startContest, submitContest,
 } from '../lib/contests.js'
 import McqQuestion from '../components/assessment/questions/McqQuestion.jsx'
@@ -151,15 +151,17 @@ function toPaper(session) {
 
 function ContestBriefing({ contest, onStart, busy, error, slug }) {
   const state = participantState(contest)
-  const released = Boolean(contest.results_released_at)
+  const released = resultsOut(contest)
   const session = contest.session || {}
+  const isPublic = contest.visibility === 'public'
+  const startsAt = contest.started_at ? new Date(contest.started_at) : null
 
   return (
     <div className="qr-shell">
       <Link to="/assessment" className="ct-back"><ArrowLeft size={14} /> Assessment</Link>
 
       <header className="ct-brief-head">
-        <p className="ct-eyebrow"><ShieldCheck size={13} aria-hidden="true" /> Invited contest</p>
+        <p className="ct-eyebrow"><ShieldCheck size={13} aria-hidden="true" /> {isPublic ? 'Weekly contest, open to everyone' : 'Invited contest'}</p>
         <h1 className="qr-title">{contest.title}</h1>
         {contest.description && <p className="ct-brief-copy">{contest.description}</p>}
       </header>
@@ -171,6 +173,16 @@ function ContestBriefing({ contest, onStart, busy, error, slug }) {
         <div><dt>Attempts</dt><dd>One</dd></div>
       </dl>
 
+      <section className="ct-card ct-scoring">
+        <h2 className="ct-card-title"><Trophy size={16} aria-hidden="true" /> How points work</h2>
+        <ul className="ct-list">
+          <li><strong>100 points</strong> for every correct answer. A wrong or blank answer scores nothing; there is no penalty.</li>
+          <li><strong>Up to 50 bonus points</strong> per correct answer for speed. The bonus falls steadily to zero over your allowed time, so finishing in half your time keeps half the bonus.</li>
+          <li><strong>Code must be computed.</strong> A program that prints the expected text instead of working it out earns 50 points and no bonus. The server checks the approach, not just the output.</li>
+          <li>Ties are broken by score, then by time taken.</li>
+        </ul>
+      </section>
+
       {state === 'open' && (
         <section className="ct-card">
           <h2 className="ct-card-title">Before you start</h2>
@@ -179,7 +191,7 @@ function ContestBriefing({ contest, onStart, busy, error, slug }) {
             <li>You get one attempt. Pressing Start again later resumes the same attempt.</li>
             <li>Your answers save automatically as you work. Submit when you are done.</li>
             <li>When the clock reaches zero, your saved answers are submitted for you.</li>
-            <li>The server grades your answers. You will not see a score until the organiser releases results.</li>
+            <li>The server grades your answers. {isPublic ? 'Scores and the leaderboard appear the moment the contest closes.' : 'You will not see a score until the organiser releases results.'}</li>
             {contest.ends_at && (
               <li>The contest closes at {new Date(contest.ends_at).toLocaleTimeString()}. If you start late, you get the time left until then.</li>
             )}
@@ -193,8 +205,12 @@ function ContestBriefing({ contest, onStart, busy, error, slug }) {
 
       {state === 'upcoming' && (
         <section className="ct-card">
-          <h2 className="ct-card-title">Not open yet</h2>
-          <p className="ct-card-copy">The organiser has not started this contest. This page will let you in once they do. Refresh to check.</p>
+          <h2 className="ct-card-title"><Clock size={16} aria-hidden="true" /> Not open yet</h2>
+          {startsAt && contest.phase === 'scheduled' ? (
+            <OpensIn contest={contest} startsAt={startsAt} />
+          ) : (
+            <p className="ct-card-copy">The organiser has not started this contest. This page will let you in once they do. Refresh to check.</p>
+          )}
         </section>
       )}
 
@@ -209,6 +225,21 @@ function ContestBriefing({ contest, onStart, busy, error, slug }) {
         <FinishedCard contest={contest} session={session} released={released} slug={slug} />
       )}
     </div>
+  )
+}
+
+/** The scheduled-contest notice. Its own component so the clock is read once, in state, not during render. */
+function OpensIn({ contest, startsAt }) {
+  const [anchor] = useState(() => ({ seconds: Math.max(0, Math.floor((startsAt.getTime() - Date.now()) / 1000)), at: monotonicNow() }))
+  const when = d => new Date(d).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })
+  return (
+    <>
+      <p className="ct-card-copy">
+        Opens {when(startsAt)}{contest.ends_at && ` and closes ${when(contest.ends_at)}`}.
+        Start any time in that window; you get {contest.duration_minutes} minutes from when you press Start.
+      </p>
+      <p className="ct-countdown-line">Opens in <Countdown anchor={anchor} onExpire={() => window.location.reload()} bare /></p>
+    </>
   )
 }
 
@@ -230,7 +261,9 @@ function FinishedCard({ contest, session, released, slug }) {
       </h2>
       {!released ? (
         <p className="ct-card-copy">
-          Your attempt is submitted and locked. The organiser will release scores and the leaderboard after the contest closes.
+          Your attempt is submitted and locked. {contest.visibility === 'public'
+            ? 'Scores and the leaderboard appear the moment the contest closes.'
+            : 'The organiser will release scores and the leaderboard after the contest closes.'}
         </p>
       ) : (
         <>
@@ -238,7 +271,7 @@ function FinishedCard({ contest, session, released, slug }) {
             <Trophy size={18} color={session.passed ? 'var(--success)' : 'var(--warning)'} />
             <div>
               <p className="qr-result-title">
-                {session.score ?? '—'}/{session.total ?? '—'} correct{session.passed ? ', passed' : ''}
+                {me?.points ?? session.points ?? '·'} points, {session.score ?? '·'}/{session.total ?? '·'} correct{session.passed ? ', passed' : ''}
               </p>
               {me && (
                 <p className="qr-result-sub">
@@ -251,12 +284,13 @@ function FinishedCard({ contest, session, released, slug }) {
           {board && (
             <div className="ct-board-wrap">
               <table className="ct-board">
-                <thead><tr><th>Rank</th><th>Score</th><th>Time</th><th /></tr></thead>
+                <thead><tr><th>Rank</th><th>Points</th><th>Score</th><th>Time</th><th /></tr></thead>
                 <tbody>
                   {board.entries.map((entry, i) => (
                     <tr key={i} className={entry.is_you ? 'is-you' : ''}>
                       <td>{entry.rank}</td>
-                      <td>{entry.score ?? '—'}/{entry.total ?? '—'}</td>
+                      <td><strong>{entry.points ?? '·'}</strong></td>
+                      <td>{entry.score ?? '·'}/{entry.total ?? '·'}</td>
                       <td>{formatDuration(entry.seconds_taken)}</td>
                       <td>{entry.is_you ? 'You' : ''}</td>
                     </tr>

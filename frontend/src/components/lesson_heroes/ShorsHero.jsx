@@ -32,30 +32,30 @@ const STEPS = [
   {
     N: 15,
     a: 7,
-    label: 'N = 15, a = 7 — the basic example',
+    label: 'N = 15, a = 7, the basic example',
     caption:
-      'Keep multiplying by 7 and keep only the remainder after dividing by 15. You get 1, 7, 4, 13, then 1 again. It repeats every 4 steps, so r = 4 — and finding that 4 is the only job the quantum computer has.',
+      'Keep multiplying by 7 and keep only the remainder after dividing by 15. You get 1, 7, 4, 13, then 1 again. It repeats every 4 steps, so r = 4, and finding that 4 is the only job the quantum computer has.',
   },
   {
     N: 15,
     a: 2,
-    label: 'N = 15, a = 2 — new base, same repeat',
+    label: 'N = 15, a = 2, new base, same repeat',
     caption:
-      'Change the base and the numbers change completely — 1, 2, 4, 8 — but it still comes back to 1 after 4 steps. The repeat length depends mostly on N, which is why almost any base works.',
+      'Change the base and the numbers change completely, 1, 2, 4, 8, but it still comes back to 1 after 4 steps. The repeat length depends mostly on N, which is why almost any base works.',
   },
   {
     N: 21,
     a: 2,
-    label: 'N = 21, a = 2 — when the repeat doesn’t fit',
+    label: 'N = 21, a = 2, when the repeat doesn’t fit',
     caption:
       'Here the sequence repeats every 6 steps, but 6 does not divide evenly into our 16 slots. The peaks land close to where they should instead of exactly on it, so the reading is blurry and needs a little extra maths to clean up.',
   },
   {
     N: 15,
     a: 11,
-    label: 'N = 15, a = 11 — a very short repeat',
+    label: 'N = 15, a = 11, a very short repeat',
     caption:
-      '11 × 11 = 121, and 121 leaves a remainder of 1 when divided by 15. So it repeats after just 2 steps. Short repeats give sharp peaks and easy maths — but you don’t get to pick which base you land on.',
+      '11 × 11 = 121, and 121 leaves a remainder of 1 when divided by 15. So it repeats after just 2 steps. Short repeats give sharp peaks and easy maths, but you don’t get to pick which base you land on.',
   },
 ]
 
@@ -207,8 +207,8 @@ export default function ShorsHero() {
         <rect width="900" height="460" rx="24" fill="url(#shor-bg)" />
         <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Shor’s Algorithm — Factoring by Finding a Repeat</text>
-        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">The quantum part never factors anything — it just finds how often the sequence repeats.</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Shor’s Algorithm, Factoring by Finding a Repeat</text>
+        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">The quantum part never factors anything, it just finds how often the sequence repeats.</text>
 
         {/* ── the modular exponentiation sequence ── */}
         <rect x="40" y="86" width="820" height="228" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
@@ -264,7 +264,7 @@ export default function ShorsHero() {
           )
         })}
         <text x="240" y="428" textAnchor="middle" fill={showReadout ? '#A8A49C' : '#3A3A40'} fontFamily="JetBrains Mono, monospace" fontSize="11" style={{ transition: 'fill 0.35s ease' }}>
-          {showReadout ? (exact ? `repeats every ${r} — peaks land ${Q / r} apart, sharp` : `repeats every ${r} — 16 doesn’t split into ${r}, so they blur`) : ' '}
+          {showReadout ? (exact ? `repeats every ${r}, peaks land ${Q / r} apart, sharp` : `repeats every ${r}, 16 doesn’t split into ${r}, so they blur`) : ' '}
         </text>
 
         {/* ── classical post-processing ── */}

@@ -224,7 +224,9 @@ export function simulate(circuit, { rng = Math.random, ignoreMeasurement = false
       // the strict model would not. Every measured wire in the templates is an
       // ancilla that is never touched again, so this does not bite in practice.
       let recorded = outcome
-      if (noise?.readout > 0 && rng() < noise.readout) {
+      // Hardware Weather hands in per-qubit rates; presets are one scalar.
+      const readoutP = noise?.perQubit?.[qubit]?.readout ?? noise?.readout ?? 0
+      if (readoutP > 0 && rng() < readoutP) {
         recorded = outcome ^ 1
         applyControlled(state, numQubits, STATIC_MATRICES.X, qubit, [])
       }
@@ -262,7 +264,9 @@ export function simulate(circuit, { rng = Math.random, ignoreMeasurement = false
     // `continue`d above.
     if (noise && gate.type !== 'BARRIER' && gate.type !== 'I') {
       const wires = spanRows(gate)
-      const p = wires.length > 1 ? noise.p2 : noise.p1
+      const p = wires.length > 1
+        ? (noise.perPair?.[pairKey(wires[0], wires[1])] ?? noise.p2)
+        : (noise.perQubit?.[wires[0]]?.p1 ?? noise.p1)
       applyGateNoise(state, numQubits, wires, p, rng, noise.channel)
     }
   }
@@ -329,8 +333,8 @@ function orderedGates(gates) {
 // "error correction wins below threshold" demonstration needs this channel to
 // be the honest one rather than a rigged one.
 export const NOISE_CHANNELS = [
-  { id: 'depolarizing', label: 'Depolarizing', blurb: 'Random X, Y or Z — what real hardware does.' },
-  { id: 'bitflip', label: 'Bit-flip', blurb: 'X errors only — the channel the 3-qubit code corrects.' },
+  { id: 'depolarizing', label: 'Depolarizing', blurb: 'Random X, Y or Z, what real hardware does.' },
+  { id: 'bitflip', label: 'Bit-flip', blurb: 'X errors only, the channel the 3-qubit code corrects.' },
 ]
 
 // Two-qubit error dominates on real hardware and is the number people quote, so
@@ -347,6 +351,9 @@ export const isNoisy = noise =>
   !!noise && ((noise.p1 > 0) || (noise.p2 > 0) || (noise.readout > 0))
 
 const PAULI_ORDER = ['I', 'X', 'Y', 'Z']
+
+// Coupler key, orientation-free: a CX from 0→1 and 1→0 share the same hardware pair.
+const pairKey = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`)
 
 /**
  * Sample one gate error on `wires` with strength p.

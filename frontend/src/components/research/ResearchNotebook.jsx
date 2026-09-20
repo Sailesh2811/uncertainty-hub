@@ -40,7 +40,7 @@ export default function ResearchNotebook({ slug }) {
   return (
     <div className="rw-notebook">
       <div className="rw-notebook-head">
-        <span><NotebookPen size={15} style={{ verticalAlign: '-2px' }} /> Lab notebook — autosaved to this browser</span>
+        <span><NotebookPen size={15} style={{ verticalAlign: '-2px' }} /> Lab notebook, autosaved to this browser</span>
         <span className="rw-notebook-status">
           {savedAt ? <><Check size={13} /> saved</> : 'edits save automatically'}
           <button type="button" className="rw-notebook-reset" onClick={reset}><RotateCcw size={12} /> clear</button>

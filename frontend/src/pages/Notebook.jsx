@@ -291,7 +291,7 @@ export default function Notebook() {
         const payload = JSON.parse(String(reader.result))
         const { imported, ok } = importNotes(payload, { mode: 'merge' })
         if (!ok) {
-          toastError('Import failed — the file was unreadable or storage is full.')
+          toastError('Import failed, the file was unreadable or storage is full.')
           return
         }
         refreshNotes()
@@ -451,8 +451,8 @@ export default function Notebook() {
           <AlertTriangle size={15} />
           <span>
             {syncStatus.conflicts.length === 1
-              ? 'A note was edited on two devices at once. Your version was kept and the other was saved as a copy — '
-              : `${syncStatus.conflicts.length} notes were edited on two devices at once. Your versions were kept and the others were saved as copies — `}
+              ? 'A note was edited on two devices at once. Your version was kept and the other was saved as a copy, '
+              : `${syncStatus.conflicts.length} notes were edited on two devices at once. Your versions were kept and the others were saved as copies, `}
             {syncStatus.conflicts.map((c, i) => (
               <span key={c.conflictId}>
                 {i > 0 && ', '}
@@ -473,7 +473,7 @@ export default function Notebook() {
           <span>
             Local storage is {Math.round(storage.ratio * 100)}% full.
             {storage.level === 'critical' && ' New images can’t be embedded until you free some space.'}
-            {' '}Notes are saved in this browser —
+            {' '}Notes are saved in this browser , 
             <button className="nb-storage-warn-action" onClick={exportBackup}>export a backup</button>
             to avoid losing them.
           </span>
@@ -659,7 +659,7 @@ export default function Notebook() {
                     {highlightMatch(note.title || 'Untitled note', query)}
                   </Link>
                 </h3>
-                <p className="nb-card-snippet">{highlightMatch(snippet(note), query) || 'Empty note — open it and start writing.'}</p>
+                <p className="nb-card-snippet">{highlightMatch(snippet(note), query) || 'Empty note, open it and start writing.'}</p>
                 <div className="nb-card-badges">
                   {counts.text > 0 && <span className="nb-badge"><Type size={11} /> {counts.text}</span>}
                   {counts.code > 0 && <span className="nb-badge"><Code2 size={11} /> {counts.code}</span>}

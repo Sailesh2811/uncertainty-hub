@@ -41,27 +41,27 @@ const GATE_GAP = 24
 const STEPS = [
   {
     n: 1,
-    label: '1 slice — one big step, way off',
+    label: '1 slice, one big step, way off',
     caption:
       'A single step does the whole X turn, then the whole Z turn. Doing them one after the other is not the same as doing both at once, so the path leaves the true curve straight away.',
   },
   {
     n: 2,
-    label: '2 slices — smaller steps, smaller error',
+    label: '2 slices, smaller steps, smaller error',
     caption:
-      'Two thinner slices swap between the two turns, so neither one gets to run far ahead of the other. The worst gap drops from 1.27 to 0.61 — smaller steps, less error.',
+      'Two thinner slices swap between the two turns, so neither one gets to run far ahead of the other. The worst gap drops from 1.27 to 0.61, smaller steps, less error.',
   },
   {
     n: 4,
-    label: '4 slices — the shape comes back',
+    label: '4 slices, the shape comes back',
     caption:
       'Four slices follow the dip and the climb of the true curve and end up close to where they should. The path still cuts corners in between, so it is only right at a rough level.',
   },
   {
     n: 12,
-    label: '12 slices — close, but it costs you',
+    label: '12 slices, close, but it costs you',
     caption:
-      'Twelve slices sit almost on top of the true curve. But that needs twelve times as many gates, and longer circuits pick up more noise — picking the number of slices is the real trade-off.',
+      'Twelve slices sit almost on top of the true curve. But that needs twelve times as many gates, and longer circuits pick up more noise, picking the number of slices is the real trade-off.',
   },
 ]
 
@@ -216,8 +216,8 @@ export default function HamiltonianSimulationHero() {
         <rect width="900" height="460" rx="24" fill="url(#ham-bg)" />
         <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Hamiltonian Simulation — Slice Time Into Small Steps</text>
-        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Doing X then Z is not the same as doing both at once — but thin enough slices get very close.</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Hamiltonian Simulation, Slice Time Into Small Steps</text>
+        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Doing X then Z is not the same as doing both at once, but thin enough slices get very close.</text>
 
         {/* ── the Hamiltonian, the goal, and the approximation ── */}
         <rect x="40" y="92" width="236" height="256" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
@@ -239,7 +239,7 @@ export default function HamiltonianSimulationHero() {
 
         {/* ── the plot ── */}
         <rect x={PLOT.x - 24} y={PLOT.y - 24} width={PLOT.w + 40} height={PLOT.h + 56} rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
-        <text x={PLOT.x} y={PLOT.y - 4} fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">⟨Z⟩ — WHERE THE QUBIT POINTS</text>
+        <text x={PLOT.x} y={PLOT.y - 4} fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">⟨Z⟩, WHERE THE QUBIT POINTS</text>
 
         {/* axes */}
         <line x1={PLOT.x} y1={z2y(0)} x2={PLOT.x + PLOT.w} y2={z2y(0)} stroke="#2A2A31" strokeWidth="1.2" />

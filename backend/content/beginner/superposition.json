@@ -22,6 +22,16 @@
       "id": "sup_exp_1",
       "title": "Phase Is Invisible",
       "goal": "Confirm that the middle stage never changes, however far you turn φ.",
+      "predict": {
+        "question": "You turn φ all the way around. What do the stage 2 bars do?",
+        "options": [
+          "Swing between 100/0 and 0/100",
+          "Stay at 50/50",
+          "Follow the phase dial slowly"
+        ],
+        "answer": "Stay at 50/50",
+        "explanation": "Phase changes the sign pattern of the amplitudes, not their size. Stage 2 is 50/50 for every φ."
+      },
       "steps": [
         "Sweep φ from 0° to 360° with the slider.",
         "Watch stage 2: the phase dial spins all the way around.",
@@ -33,6 +43,16 @@
       "id": "sup_exp_2",
       "title": "H Undoes H",
       "goal": "Show that superposition is not randomness by reversing it exactly.",
+      "predict": {
+        "question": "Two H gates in a row on |0⟩, with φ = 0. What is P(0) at stage 3?",
+        "options": [
+          "50%",
+          "100%",
+          "0%"
+        ],
+        "answer": "100%",
+        "explanation": "The two paths into |1⟩ cancel exactly. A real coin flip could never be undone this way."
+      },
       "steps": [
         "Set φ = 0 with the I preset.",
         "Read stage 3: P(0) = 100%, P(1) = 0%.",
@@ -44,6 +64,16 @@
       "id": "sup_exp_3",
       "title": "Prove HZH = X",
       "goal": "Turn an invisible phase into a certain, inverted answer.",
+      "predict": {
+        "question": "With φ = 180° between the two H gates, what does stage 3 read?",
+        "options": [
+          "P(0) = 100%",
+          "P(1) = 100%",
+          "50/50"
+        ],
+        "answer": "P(1) = 100%",
+        "explanation": "HZH = X. The invisible phase at stage 2 becomes a certain, inverted answer at stage 3."
+      },
       "steps": [
         "Press the Z preset to set φ = 180°.",
         "Note that stage 2 still reads 50/50, nothing measurable happened.",
@@ -55,6 +85,16 @@
       "id": "sup_exp_4",
       "title": "Find the Halfway Point",
       "goal": "Hit a target probability by choosing the phase yourself.",
+      "predict": {
+        "question": "Which φ gives P(0) = 0.5 at the output?",
+        "options": [
+          "45°",
+          "90°",
+          "180°"
+        ],
+        "answer": "90°",
+        "explanation": "P(0) = cos²(φ/2). Half needs φ/2 = 45°, so φ = 90°, the S preset."
+      },
       "steps": [
         "Aim for P(0) = 0.5, which needs cos²(φ/2) = 0.5.",
         "Predict the value of φ before you move the slider.",
@@ -66,6 +106,16 @@
       "id": "sup_exp_5",
       "title": "Race the Coin",
       "goal": "See the exact point where the classical analogy breaks.",
+      "predict": {
+        "question": "As you sweep φ, what does the classical coin row do?",
+        "options": [
+          "Follows the quantum row",
+          "Never leaves 50/50",
+          "Moves in the opposite direction"
+        ],
+        "answer": "Never leaves 50/50",
+        "explanation": "A coin has probabilities and no phase. There is nothing for φ to change."
+      },
       "steps": [
         "Open the 'Superposition vs classical randomness' panel.",
         "Sweep φ across the full range and watch both rows at once.",

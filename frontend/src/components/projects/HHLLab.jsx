@@ -257,7 +257,7 @@ export default function HHLLab() {
         <Sparkles size={13} style={{ verticalAlign: '-1px' }} />{' '}
         {model.fidelity > 0.995 ? (
           <>The recovered state is almost exactly the true solution. Now drag <em>c</em> toward ±1 to
-            raise the condition number and watch the ancilla success rate collapse — that scarcity is
+            raise the condition number and watch the ancilla success rate collapse, that scarcity is
             the real cost hiding behind HHL&apos;s exponential speedup.</>
         ) : (
           <>Only {model.fidelity < 0.9 ? 'about' : 'roughly'} {(model.fidelity * 100).toFixed(0)}% fidelity:

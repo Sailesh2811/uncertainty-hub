@@ -105,12 +105,12 @@ function ContestCard({ contest, index }) {
       <Link to={`/assessment/contest/${contest.slug}`} className="asmt-card" aria-label={`${meta.action} ${contest.title}`}>
         <span className="asmt-card-top">
           <span className="asmt-num">{String(index + 1).padStart(2, '0')}</span>
-          <span className="asmt-tag asmt-tag--kind"><ShieldCheck size={11} aria-hidden="true" /> Invited</span>
+          <span className="asmt-tag asmt-tag--kind"><ShieldCheck size={11} aria-hidden="true" /> {contest.visibility === 'public' ? 'Weekly, open to all' : 'Invited'}</span>
         </span>
 
         <h3 className="asmt-card-title">{contest.title}</h3>
         <p className="asmt-card-summary">
-          {contest.description || `${contest.duration_minutes} minutes, one attempt, graded by the server.`}
+          {contest.description || `${contest.duration_minutes} minutes, one attempt, graded by the server. 100 points a correct answer, up to 50 more for speed.`}
         </p>
 
         <span className="asmt-card-foot">
@@ -191,7 +191,7 @@ export default function Assessment() {
           </div>
           <p className="asmt-standfirst">
             {mode === 'contests'
-              ? 'A contest is a timed test that an organiser runs for invited people. You get one attempt, the clock does not stop, and the server marks your answers. Scores appear when the organiser releases them.'
+              ? 'A contest is a timed test with a leaderboard. The weekly contest is open to everyone signed in; others are by invitation. One attempt, the clock does not stop, the server marks every answer, and faster correct answers earn more points.'
               : mode === 'tests'
               ? 'Reading a lesson is one thing. Using it is another. Each test is a few questions on one topic: multiple choice, a circuit to build or a program to finish. When you answer, the panel beside it shows what your answer actually does.'
               : 'A challenge is a single problem. Build a circuit that hits a fidelity target, finish a program so it prints the right output, or assemble the hardware stack of a quantum computer. Your score updates live as you work.'}
@@ -232,7 +232,7 @@ export default function Assessment() {
           <p className="asmt-standfirst" role="alert">{mine.error}</p>
         ) : mine.contests.length === 0 ? (
           <p className="asmt-standfirst">
-            You have not been invited to a contest. When an organiser adds your address ({user?.email}), it appears here.
+            No contest is open right now. The weekly contest appears here when it is scheduled, and any contest an organiser invites you to shows up as well.
           </p>
         ) : (
           <Motion.ol className="asmt-grid" {...reveal} key="contests">

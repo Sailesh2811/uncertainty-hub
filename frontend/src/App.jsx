@@ -27,6 +27,8 @@ const Login = lazy(() => import('./pages/Login'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Settings = lazy(() => import('./pages/Settings'))
+const Certificate = lazy(() => import('./pages/Certificate'))
+const Credits = lazy(() => import('./pages/Credits'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 // The admin portal. Lazy like every other route, and lazy for a second reason
@@ -102,6 +104,8 @@ export default function App() {
             <Route element={<RequireAuth />}>
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="settings" element={<Settings />} />
+              <Route path="certificate" element={<Certificate />} />
+              <Route path="credits" element={<Credits />} />
             </Route>
             <Route path="track/:level" element={<Navigate to="/learn" replace />} />
             <Route path="lesson/:id" element={<Lesson />} />

@@ -166,7 +166,7 @@ export default function ActivityCalendar({
                 cell.iso,
                 wasHere ? 'studied' : 'no activity',
                 names && `completed ${names}`,
-              ].filter(Boolean).join(' — ')
+              ].filter(Boolean).join(', ')
 
           return (
             <span

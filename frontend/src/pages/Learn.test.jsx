@@ -80,9 +80,10 @@ describe('Learn', () => {
   })
 
   it('keeps the research query string on the next-lesson link', () => {
-    const upTo = TRACKS.slice(0, 3).flatMap((t) => t.lessons.map((l) => l.id))
+    const research = TRACKS.findIndex((t) => t.key === 'research')
+    const upTo = TRACKS.slice(0, research).flatMap((t) => t.lessons.map((l) => l.id))
     const { container } = draw({ completed: upTo })
-    expect(next(container).href).toBe(`/lesson/${TRACKS[3].lessons[0].id}?level=research`)
+    expect(next(container).href).toBe(`/lesson/${TRACKS[research].lessons[0].id}?level=research`)
   })
 
   it('sends a signed-out reader who used every free lesson to sign in', () => {
@@ -126,7 +127,7 @@ describe('Learn', () => {
     // picking one difficulty.
     const { container: fourier } = draw({ url: '/learn?course=fourier' })
     expect(fourier.querySelector('.learn-panel-num').textContent).toBe(
-      'Course 4 · 3 lessons · Level 2 to 3'
+      'Course 4 · 3 lessons · Level 2 to 4'
     )
   })
 
@@ -144,8 +145,8 @@ describe('Learn', () => {
   it('badges each lesson with the level it is filed under', () => {
     const { container } = draw({ url: '/learn?course=fourier' })
     const badges = [...container.querySelectorAll('.learn-lesson-level')].map((b) => b.textContent)
-    // qft and phase_estimation are level 2, shors_algorithm is level 3.
-    expect(badges).toEqual(['Level 2', 'Level 2', 'Level 3'])
+    // qft and phase_estimation are level 2, shors_algorithm is level 4.
+    expect(badges).toEqual(['Level 2', 'Level 2', 'Level 4'])
   })
 
   it('ends a course on its capstone project', () => {

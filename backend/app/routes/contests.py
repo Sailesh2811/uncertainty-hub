@@ -36,7 +36,7 @@ import logging
 import tempfile
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -53,6 +53,9 @@ from app.services.assessment_content import (
     question_map,
 )
 from app.services.circuit_grader import score_circuit_answer
+from app.services.approach import genuine_probability, verdict
+from app.services.credits import award_contest_credits
+from app.services import precheck
 from app.services.db_errors import require_rows, run_query
 from app.services.worker_pool import get_pool
 
@@ -66,7 +69,7 @@ router = APIRouter()
 # straight at the key.
 PARTICIPANT_CONTEST_FIELDS = (
     "id, slug, title, description, duration_minutes, question_count, "
-    "pass_mark, status, started_at, ends_at, results_released_at"
+    "pass_mark, status, started_at, ends_at, results_released_at, visibility"
 )
 
 # Fields the server needs and the participant must not see. `_load_contest`
@@ -128,11 +131,23 @@ def _load_session(user, contest_id: str) -> Optional[dict]:
     return result.data[0] if result.data else None
 
 
+def _results_out(contest: dict) -> bool:
+    """Released by an admin, or a public contest whose window has closed.
+
+    Mirrors the gate on the contest_leaderboard view in 0011: the two must
+    agree, or a participant would be told results are out and then read an
+    empty board.
+    """
+    if contest.get("results_released_at"):
+        return True
+    return contest.get("visibility") == "public" and rules.contest_phase(contest) == "closed"
+
+
 def _session_view(contest: dict, session: Optional[dict]) -> dict:
     """What the runner needs to draw a state, without the grade before release."""
     if not session:
         return {"status": "none"}
-    released = bool(contest.get("results_released_at"))
+    released = _results_out(contest)
     # The effective expiry, not the stored one: an admin's End has to show up
     # on a participant's clock too. See rules.effective_expiry.
     expires = rules.effective_expiry(session, contest)
@@ -148,6 +163,7 @@ def _session_view(contest: dict, session: Optional[dict]) -> dict:
             "score": session.get("score"),
             "total": session.get("total"),
             "passed": session.get("passed"),
+            "points": session.get("points"),
             "detail": session.get("detail"),
         })
     return view
@@ -349,7 +365,7 @@ def _claim_invite(user, contest_id: str) -> None:
 # ── answering ──────────────────────────────────────────────────────────────
 
 @router.post("/{slug}/answers")
-def save_answers(request: Request, slug: str, req: AnswerSaveRequest):
+def save_answers(request: Request, slug: str, req: AnswerSaveRequest, background: BackgroundTasks):
     """Autosave the draft, so a closed tab does not cost the paper.
 
     Draft only. Nothing here grades, and the stored blob is scored from scratch
@@ -372,7 +388,55 @@ def save_answers(request: Request, slug: str, req: AnswerSaveRequest):
         .eq("id", session["id"]).eq("user_id", user.id).eq("status", "active"),
         "save your answers",
     )
+    # Code answers with new programs are run now, after the response, so that
+    # Submit finds them already graded (0013). Nothing about the result reaches
+    # the participant; it is a cache the grader consults.
+    background.add_task(_precheck_code, contest, session, answers)
     return {"status": "ok", "seconds_remaining": rules.seconds_remaining(rules.effective_expiry(session, contest))}
+
+
+async def _precheck_code(contest: dict, session: dict, answers: Dict[str, Any]) -> None:
+    """Run each changed code answer once and cache the result on the session.
+
+    Throttled per question by precheck.stale; one participant cannot take the
+    pool by autosaving a new program every two seconds. Two autosaves racing
+    for the same question may both run it; the second write wins and the cost
+    is one spare run. ponytail: a per-session lock would remove that if the
+    pool ever shows it.
+    """
+    try:
+        test = await run_in_threadpool(_load_test_or_500, contest)
+    except HTTPException:
+        return
+    questions = question_map(test)
+    cache = dict(session.get("precheck") or {})
+    changed = False
+    for qid, answer in answers.items():
+        question = questions.get(qid)
+        if not question or question.get("type") != "code":
+            continue
+        code = precheck.code_of(answer)
+        if code is None or not precheck.stale(cache.get(qid), code):
+            continue
+        stdout, error = await _run_code_answer(answer)
+        entry = {"hash": precheck.fingerprint(code), "at": rules.iso(rules.now_utc()),
+                 "stdout": stdout, "error": error}
+        correct, _info = grade_code(question, stdout)
+        if correct and not error:
+            probability = await genuine_probability(question, code)
+            if probability is not None:
+                entry["approach"] = verdict(probability)
+                entry["approach_p"] = round(probability, 3)
+        cache[qid] = entry
+        changed = True
+    if not changed:
+        return
+    try:
+        await run_in_threadpool(lambda: service_db().table("contest_sessions")
+                                .update({"precheck": cache})
+                                .eq("id", session["id"]).eq("status", "active").execute())
+    except Exception:  # noqa: BLE001 - a cache miss at Submit is the only consequence
+        logger.warning("Could not store precheck for session %s", session.get("id"), exc_info=True)
 
 
 @router.post("/{slug}/submit")
@@ -426,12 +490,19 @@ def close_out(session: dict, graded: dict) -> None:
     authorization. The admin release path calls this too, for attempts whose
     owner never came back; that is why it takes the session rather than a user.
     """
+    now = rules.now_utc()
+    started = rules.parse_time(session.get("started_at"))
+    expires = rules.parse_time(session.get("expires_at"))
+    allowed = (expires - started).total_seconds() if started and expires else 0
+    # An abandoned attempt graded at release used its whole clock; min() says so.
+    taken = min((now - started).total_seconds(), allowed) if started else allowed
     payload = {
         "status": "submitted",
-        "submitted_at": rules.iso(rules.now_utc()),
+        "submitted_at": rules.iso(now),
         "score": graded["score"],
         "total": graded["total"],
         "passed": graded["passed"],
+        "points": rules.points_for(graded["detail"], taken, allowed),
         "detail": graded["detail"],
     }
     if "answers" in graded:
@@ -474,10 +545,27 @@ async def grade_session(contest: dict, session: dict, answers: Dict[str, Any]) -
             if error:
                 info["error"] = error
         elif kind == "code":
-            stdout, error = await _run_code_answer(answer)
+            code = precheck.code_of(answer)
+            hit = precheck.cached_run((session.get("precheck") or {}).get(qid), code) if code else None
+            if hit:
+                # Graded in the background on autosave (0013); same code, same
+                # run. This is what keeps Submit cheap when a field finishes at
+                # once.
+                stdout, error, extra = hit
+            else:
+                stdout, error = await _run_code_answer(answer)
+                extra = {}
             correct, info = grade_code(question, stdout)
             if error:
                 info["error"] = error
+            if correct and not extra and code:
+                # Right output; was it computed? Only a correct answer is worth
+                # asking about, and Jev being unreachable leaves it at genuine.
+                probability = await genuine_probability(question, code)
+                if probability is not None:
+                    extra = {"approach": verdict(probability), "approach_p": round(probability, 3)}
+            if correct:
+                info.update(extra)
         else:
             logger.error("Contest %s has a question of unknown type %r", contest.get("slug"), kind)
             correct, info = False, {"error": "This question type cannot be graded."}
@@ -519,8 +607,33 @@ async def _run_code_answer(answer: Any):
 
 # ── results ────────────────────────────────────────────────────────────────
 
+async def _grade_abandoned(contest: dict) -> None:
+    """Grade the attempts nobody submitted, once a public contest has closed.
+
+    The admin Release route does this for invite contests; a weekly public
+    contest has no admin at the door, so the first leaderboard read does it.
+    service_role is the only reader that can see everyone's active sessions,
+    and the write is close_out, the same path a live submit takes. Two readers
+    racing here is harmless: close_out's `.eq("status", "active")` lets exactly
+    one of them close each session and the other's write touches nothing.
+    """
+    sessions = await run_in_threadpool(lambda: run_query(
+        service_db().table("contest_sessions").select("*")
+        .eq("contest_id", contest["id"]).eq("status", "active"),
+        "load the unfinished attempts",
+    ))
+    for session in sessions.data or []:
+        if not rules.is_abandoned(session, contest=contest):
+            continue
+        graded = await grade_session(contest, session, session.get("answers") or {})
+        try:
+            await run_in_threadpool(close_out, session, graded)
+        except HTTPException:
+            logger.info("Session %s was closed by its owner during auto-release", session.get("id"))
+
+
 @router.get("/{slug}/leaderboard")
-def get_leaderboard(request: Request, slug: str):
+async def get_leaderboard(request: Request, slug: str):
     """The standings, once an admin has released them.
 
     Sealed until then, and sealed by this route rather than by the policy,
@@ -535,20 +648,25 @@ def get_leaderboard(request: Request, slug: str):
     above it in 0009. No names: it carries an opaque uuid, which is enough to
     mark which row is yours and nothing else.
     """
-    user = get_authenticated_user(request)
-    contest = _load_contest(user, slug)
-    if not contest.get("results_released_at"):
+    user = await run_in_threadpool(get_authenticated_user, request)
+    contest = await run_in_threadpool(_load_contest, user, slug)
+    if not _results_out(contest):
         raise HTTPException(status_code=409, detail="Results are not out yet.")
+    if not contest.get("results_released_at"):
+        await _grade_abandoned(contest)
 
-    result = run_query(
+    result = await run_in_threadpool(lambda: run_query(
         user_db(user)
         .table("contest_leaderboard")
-        .select("user_id, score, total, passed, started_at, submitted_at, status")
+        .select("user_id, score, total, points, passed, started_at, submitted_at, status")
         .eq("contest_id", contest["id"]),
         "load the leaderboard",
-    )
+    ))
 
     ranked = rules.rank_sessions(result.data or [])
+    # Results are out, so the placings are final: pay them. Idempotent by the
+    # ledger's unique key, so every read after the first offers nothing new.
+    await run_in_threadpool(award_contest_credits, contest, ranked)
     return {
         "contest": {"slug": contest["slug"], "title": contest["title"]},
         "entries": [
@@ -557,6 +675,7 @@ def get_leaderboard(request: Request, slug: str):
                 "score": row.get("score"),
                 "total": row.get("total"),
                 "passed": row.get("passed"),
+                "points": row.get("points"),
                 "seconds_taken": row.get("seconds_taken"),
                 "is_you": row["user_id"] == user.id,
             }

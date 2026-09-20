@@ -233,3 +233,16 @@
 }
 .ct-board td { font-variant-numeric: tabular-nums; }
 .ct-board tr.is-you td { background: color-mix(in srgb, var(--accent) 10%, transparent); font-weight: 600; }
+
+/* ── points and the weekly countdown (0011) ─────────────────────────────── */
+.ct-scoring { border-left: 3px solid var(--accent); }
+.ct-scoring .ct-list li strong { color: var(--text-primary); }
+.ct-countdown-line {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

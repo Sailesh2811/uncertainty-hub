@@ -111,7 +111,7 @@ export const TESTS = [
         id: 'sb-q2',
         prompt:
           'A qubit is in the state (|0⟩ + |1⟩)/√2. In your own words, explain why measuring it does not simply '
-          + 'reveal a value it already had — and what happens to the qubit\'s state the moment you measure it.',
+          + 'reveal a value it already had, and what happens to the qubit\'s state the moment you measure it.',
         concepts: [
           {
             id: 'amplitude-not-value',
@@ -143,7 +143,7 @@ export const TESTS = [
           'The two numbers in front of |0⟩ and |1⟩ are amplitudes, not probabilities and not hidden classical '
           + "values the qubit was secretly holding all along. A probability is the amplitude's squared magnitude: "
           + '|1/√2|² = 1/2 for each outcome here. Measuring the qubit samples one of the two outcomes at random, '
-          + "weighted by those probabilities — and once it does, the qubit's state collapses to exactly that "
+          + "weighted by those probabilities, and once it does, the qubit's state collapses to exactly that "
           + 'outcome. Ask it again immediately and you get the same answer every time: the superposition is gone.',
       },
       {
@@ -202,11 +202,11 @@ export const TESTS = [
           '# TODO: print the probability of measuring |1>, rounded to 2 decimals\n',
         expectedOutput: '0.5',
         hints: [
-          "probs is a dictionary keyed by outcome label, as strings — the label for |1⟩ is the string '1'.",
+          "probs is a dictionary keyed by outcome label, as strings, the label for |1⟩ is the string '1'.",
           "round(x, 2) rounds x to 2 decimal places.",
           "print(round(probs['1'], 2)) is the whole answer.",
         ],
-        explanation: "probs['1'] is 0.5 — print(round(probs['1'], 2)) is the simplest way to get there.",
+        explanation: "probs['1'] is 0.5, print(round(probs['1'], 2)) is the simplest way to get there.",
       },
     ],
   },
@@ -227,7 +227,7 @@ export const TESTS = [
           { id: 'd', label: 'It becomes undefined' },
         ],
         correctOptionId: 'a',
-        explanation: 'The Bell state only has support on |00⟩ and |11⟩. Measuring the first qubit as 1 rules out |00⟩ entirely, leaving |11⟩ — so the second qubit is forced to 1.',
+        explanation: 'The Bell state only has support on |00⟩ and |11⟩. Measuring the first qubit as 1 rules out |00⟩ entirely, leaving |11⟩, so the second qubit is forced to 1.',
       },
       {
         type: 'match',
@@ -351,7 +351,7 @@ export const TESTS = [
       {
         type: 'circuit',
         id: 'eb-q3',
-        prompt: 'Build the anti-correlated pair (|01⟩ + |10⟩)/√2 — still maximally entangled, but the two qubits always disagree.',
+        prompt: 'Build the anti-correlated pair (|01⟩ + |10⟩)/√2, still maximally entangled, but the two qubits always disagree.',
         numQubits: 2,
         par: 3,
         target: { '01': [R2, 0], 10: [R2, 0] },
@@ -368,7 +368,7 @@ export const TESTS = [
           { id: 'd', label: 'The qubits must be physically adjacent' },
         ],
         correctOptionId: 'b',
-        explanation: "Individually, each qubit in a Bell pair does look like a fair coin — option A is true of both. What's unique to entanglement is the correlation itself: it violates Bell inequalities that any classical shared-randomness scheme must obey.",
+        explanation: "Individually, each qubit in a Bell pair does look like a fair coin, option A is true of both. What's unique to entanglement is the correlation itself: it violates Bell inequalities that any classical shared-randomness scheme must obey.",
       },
       {
         type: 'code',
@@ -522,10 +522,10 @@ export const TESTS = [
           { id: 'a', label: 'Always' },
           { id: 'b', label: 'Only when the control qubit is |1⟩' },
           { id: 'c', label: 'Only when the target qubit is |1⟩' },
-          { id: 'd', label: 'Never — CX only measures' },
+          { id: 'd', label: 'Never, CX only measures' },
         ],
         correctOptionId: 'b',
-        explanation: 'CX applies X to the target conditioned on the control being |1⟩ — in superposition, this is exactly what creates entanglement between the two.',
+        explanation: 'CX applies X to the target conditioned on the control being |1⟩, in superposition, this is exactly what creates entanglement between the two.',
       },
       {
         type: 'circuit',

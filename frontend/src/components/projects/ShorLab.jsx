@@ -175,7 +175,7 @@ export default function ShorLab() {
         id: Date.now(),
         N, a, t, trials,
         rate: success / trials,
-        factors: last ? `${last.p}×${last.q}` : '—',
+        factors: last ? `${last.p}×${last.q}` : '·',
       },
       ...log,
     ].slice(0, 8))
@@ -185,7 +185,7 @@ export default function ShorLab() {
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
         Factor a number the way Shor&apos;s algorithm threatens RSA. Factoring <strong>N</strong> reduces
-        to finding the <strong>period r</strong> of <em>f(x) = aˣ mod N</em> — the one step a quantum
+        to finding the <strong>period r</strong> of <em>f(x) = aˣ mod N</em>, the one step a quantum
         computer does fast. Pick <strong>N</strong> and a base <strong>a</strong>, then run quantum
         order-finding shot by shot and watch the factors appear. The measurement statistics are an exact
         simulation of the quantum phase estimation.
@@ -205,7 +205,7 @@ export default function ShorLab() {
       <div className="qrng-register" style={{ marginTop: 'var(--space-xs)' }}>
         <div className="qaoa-layer">
           <label className="qaoa-slider">
-            <span>Base a <strong>{a}</strong> {coprime ? `· order r = ${r || '—'}` : '· shares a factor with N!'}</span>
+            <span>Base a <strong>{a}</strong> {coprime ? `· order r = ${r || '·'}` : '· shares a factor with N!'}</span>
             <input type="range" min="2" max={N - 1} step="1" value={a} onChange={(e) => { setA(Number(e.target.value)); setShot(null) }} />
           </label>
           <label className="qaoa-slider">
@@ -229,14 +229,14 @@ export default function ShorLab() {
         </div>
         <div className={`qaoa-stat${usable ? ' is-good' : ''}`}>
           <span className="qaoa-stat-label">Period r of a mod N</span>
-          <span className="qaoa-stat-value">{coprime ? r || '—' : 'gcd!'}</span>
+          <span className="qaoa-stat-value">{coprime ? r || '·' : 'gcd!'}</span>
           <span className="qaoa-stat-sub">
-            {!coprime ? `gcd(${a},${N}) = ${gcd(a, N)} is already a factor` : usable ? 'even & usable ✓' : 'odd / unusable — pick another a'}
+            {!coprime ? `gcd(${a},${N}) = ${gcd(a, N)} is already a factor` : usable ? 'even & usable ✓' : 'odd / unusable, pick another a'}
           </span>
         </div>
         <div className={`qaoa-stat${shot && shot.ok ? ' is-good' : ''}`}>
           <span className="qaoa-stat-label">Last shot</span>
-          <span className="qaoa-stat-value">{shot ? (shot.ok ? `${shot.p}×${shot.q}` : 'no factor') : '—'}</span>
+          <span className="qaoa-stat-value">{shot ? (shot.ok ? `${shot.p}×${shot.q}` : 'no factor') : '·'}</span>
           <span className="qaoa-stat-sub">{shot && shot.ok ? `measured y = ${shot.y}` : shot ? 'try again (peaks are probabilistic)' : 'run a shot'}</span>
         </div>
       </div>
@@ -293,7 +293,7 @@ export default function ShorLab() {
       <p className="qrng-empty">
         <KeyRound size={13} style={{ verticalAlign: '-1px' }} /> RSA keys are products of two big primes,
         secure only because factoring is hard. Try a base a that <strong>shares a factor</strong> with N
-        (gcd shortcut!), or an a with an <strong>odd period</strong> (no luck — pick another). Then run
+        (gcd shortcut!), or an a with an <strong>odd period</strong> (no luck, pick another). Then run
         200 shots and watch the success rate: a few tries always crack it. Scale this to 2048-bit N and
         you have the attack the post-quantum-crypto migration is racing to prevent.
       </p>
@@ -327,7 +327,7 @@ function ModExpChart({ seq, N, a, r, coprime }) {
         {!coprime && <text x={W / 2} y={H / 2} textAnchor="middle" className="vqe-axis">a shares a factor with N</text>}
       </svg>
       <span className="vqe-axis" style={{ display: 'block', marginTop: 4, opacity: 0.7 }}>
-        the highlighted block repeats forever — its width is the period r
+        the highlighted block repeats forever, its width is the period r
       </span>
     </div>
   )
@@ -373,7 +373,7 @@ function PhaseChart({ P, t, r, usable, shotY }) {
         <text x={W - 6} y={H - 8} className="vqe-axis" textAnchor="end">2ᵗ</text>
       </svg>
       <span className="vqe-axis" style={{ display: 'block', marginTop: 4, opacity: 0.7 }}>
-        the gold line marks your last measured outcome — it lands on a peak
+        the gold line marks your last measured outcome, it lands on a peak
       </span>
     </div>
   )

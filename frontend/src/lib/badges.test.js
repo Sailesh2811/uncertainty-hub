@@ -21,7 +21,10 @@ const rulesFile = join(
 function backendKeys() {
   const src = readFileSync(rulesFile, 'utf-8')
   const body = src.slice(src.indexOf('RULES = {'), src.indexOf('\ndef evaluate_achievements'))
-  return [...body.matchAll(/^\s*"([a-z0-9_-]+)":\s*lambda/gm)].map((m) => m[1])
+  const rules = [...body.matchAll(/^\s*"([a-z0-9_-]+)":\s*lambda/gm)].map((m) => m[1])
+  // Keys the database awards directly (unlock_perk, 0012) are listed beside the rules.
+  const unlocked = [...(src.match(/UNLOCKED_KEYS = \(([^)]*)\)/)?.[1] || '').matchAll(/"([a-z0-9_-]+)"/g)].map((m) => m[1])
+  return [...rules, ...unlocked]
 }
 
 describe('badge catalogue', () => {

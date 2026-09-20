@@ -517,7 +517,7 @@ export default function About() {
           <div className="demo-stage">
             <div className="box demo-figure">
               <div className="box-bar">
-                <span>Fig. 3 — Bloch sphere</span>
+                <span>Fig. 3, Bloch sphere</span>
                 <b>Interactive</b>
               </div>
               <div className="demo-figure-body">

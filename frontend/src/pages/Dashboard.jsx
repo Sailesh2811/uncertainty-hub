@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, Flame, FolderGit2, Loader2, Lock, Notebook,
+  ArrowRight, Coins, Flame, FolderGit2, Loader2, Lock, Notebook,
   Settings as SettingsIcon, Sparkles,
 } from 'lucide-react'
 
@@ -18,6 +18,8 @@ import { TRACKS, LESSON_TITLES } from '../lib/lessons.js'
 import ActivityCalendar from '../components/ActivityCalendar'
 import ProfileAbout from '../components/ProfileAbout'
 import ProgressRing from '../components/ProgressRing'
+import DailyFive from '../components/DailyFive'
+import { getCredits } from '../lib/credits.js'
 import './Dashboard.css'
 
 /**
@@ -59,6 +61,7 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null)
   const [badges, setBadges] = useState([])
   const [projects, setProjects] = useState([])
+  const [credits, setCredits] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -70,7 +73,7 @@ export default function Dashboard() {
       // wall one badge out of date on the visit that earned it. Only the badge
       // read depends on it, so the sync runs alongside everything else rather
       // than holding six unrelated requests back by a round trip.
-      const [prof, comp, qs, days, st, earned, projs] = await Promise.all([
+      const [prof, comp, qs, days, st, earned, projs, cr] = await Promise.all([
         getProfile().catch(() => null),
         getCompletionsDB(),
         getQuizScoresDB(),
@@ -78,6 +81,7 @@ export default function Dashboard() {
         getStats(),
         syncAchievements().then(() => getAchievements()),
         getProjectProgress(),
+        getCredits().catch(() => null),
       ])
       if (!alive) return
       setProfile(prof)
@@ -87,6 +91,7 @@ export default function Dashboard() {
       setStats(st)
       setBadges(earned || [])
       setProjects(projs || [])
+      setCredits(cr)
       setLoading(false)
     })()
     return () => { alive = false }
@@ -201,10 +206,13 @@ export default function Dashboard() {
 
         <nav className="record-contents">
           <span className="record-contents-cap">On this page</span>
+          <a href="#review">Daily review</a>
           <a href="#tracks">Tracks</a>
           <a href="#calendar">Calendar</a>
           <a href="#badges">Badges</a>
           {quizzesTaken > 0 && <a href="#checks">Knowledge checks</a>}
+          <Link to="/certificate">Certificate</Link>
+          <Link to="/credits">Credits</Link>
           <Link to="/settings" className="record-account">
             <SettingsIcon size={12} /> Account
           </Link>
@@ -215,7 +223,7 @@ export default function Dashboard() {
       <section className="record-figures" aria-label="Summary figures">
         <Figure icon={Sparkles} value={rank.xp.toLocaleString()} label="Experience"
           sub={rank.next ? `Rank ${rank.level + 1} at ${rank.next.at.toLocaleString()}` : 'Top rank'} />
-        <Figure icon={Flame} value={streak || '—'} label="Day streak"
+        <Figure icon={Flame} value={streak || '·'} label="Day streak"
           sub={longest > 1 ? `Best ${longest} days` : 'Study today to start one'}
           accent="var(--danger)" />
         <Figure icon={FolderGit2} value={projectsDone} label="Projects done"
@@ -224,6 +232,8 @@ export default function Dashboard() {
           sub={notes === 0 ? 'Notebook is empty' : 'In your notebook'} />
         <Figure icon={Sparkles} value={`${badgesEarned}/${wall.length}`} label="Badges"
           sub={badgesEarned === wall.length ? 'All earned' : 'Earned'} />
+        <Figure icon={Coins} value={credits ? credits.balance : '·'} label="Credits"
+          sub={credits ? (credits.perks?.some(p => p.owned) ? 'Perks unlocked' : 'Spend on the credits page') : 'Win them in contests'} />
         <Figure icon={ArrowRight} value={`${overallPct}%`} label="Course complete"
           sub={`${doneCount} of ${totalLessons} lessons`} />
       </section>
@@ -264,10 +274,18 @@ export default function Dashboard() {
           )}
       </section>
 
+      {/* ── Daily Five ───────────────────────────────────────── */}
+      <section id="review" className="record-section">
+        <h2 className="record-section-title">
+          <span className="record-section-num">01</span> Daily review
+        </h2>
+        <DailyFive />
+      </section>
+
       {/* ── Tracks ───────────────────────────────────────────── */}
       <section id="tracks" className="record-section">
         <h2 className="record-section-title">
-          <span className="record-section-num">01</span> Tracks
+          <span className="record-section-num">02</span> Tracks
         </h2>
 
         <div className="record-tracks">
@@ -324,7 +342,7 @@ export default function Dashboard() {
       {/* ── Calendar and profile ─────────────────────────────── */}
       <section id="calendar" className="record-section">
         <h2 className="record-section-title">
-          <span className="record-section-num">02</span> Activity
+          <span className="record-section-num">03</span> Activity
         </h2>
 
         <div className="record-columns">
@@ -345,7 +363,7 @@ export default function Dashboard() {
       {/* ── Badges ───────────────────────────────────────────── */}
       <section id="badges" className="record-section">
         <h2 className="record-section-title">
-          <span className="record-section-num">03</span> Badges
+          <span className="record-section-num">04</span> Badges
           <span className="record-section-count">{badgesEarned} of {wall.length}</span>
         </h2>
 
@@ -378,7 +396,7 @@ export default function Dashboard() {
       {quizzesTaken > 0 && (
         <section id="checks" className="record-section">
           <h2 className="record-section-title">
-            <span className="record-section-num">04</span> Knowledge checks
+            <span className="record-section-num">05</span> Knowledge checks
             <span className="record-section-count">{quizzesTaken} taken</span>
           </h2>
 

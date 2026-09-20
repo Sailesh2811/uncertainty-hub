@@ -1,0 +1,157 @@
+{
+ "id": "qubit_modalities",
+ "title": "Kinds of Qubits",
+ "level": "hardware",
+ "chapter": "Rendered by src/components/chapters/QubitModalities.jsx rather than from this file. The simulation, guided experiments and quiz below are the source of truth and are rendered under it. See chapterRegistry.js.",
+ "simulation": {
+  "type": "transmon_design",
+  "description": "Design a transmon from its junction and its capacitor and read off the qubit the fab would produce.",
+  "try_this": [
+   "Halve the capacitance and watch f01 climb out of the 4 to 6 GHz band.",
+   "Shrink the junction until EJ/EC drops under 10 and read the charge dispersion.",
+   "Find two different designs with the same f01. Compare their anharmonicity."
+  ]
+ },
+ "guided_experiments": [
+  {
+   "id": "hw_exp_1",
+   "title": "The Transmon Trade",
+   "goal": "See what EJ/EC buys and what it costs.",
+   "predict": {
+     "question": "You drag Ic from 60 nA down to 6 nA. What happens to the charge dispersion?",
+     "options": [
+       "Falls to hertz",
+       "Jumps to megahertz",
+       "Does not change"
+     ],
+     "answer": "Jumps to megahertz",
+     "explanation": "EJ/EC falls under 15 and charge noise reaches the qubit frequency. The capacitor, not the junction, sets anharmonicity."
+   },
+   "steps": [
+    "Start from the IBM style preset. Read the charge dispersion: a few kilohertz.",
+    "Drag Ic down to 6 nA. EJ/EC falls under 15 and the dispersion jumps to megahertz.",
+    "Drag Ic back up to 60 nA. Dispersion is now hertz, but read the anharmonicity: it did not change. Only the capacitor sets it.",
+    "Conclude that the junction buys charge immunity and the capacitor sets how fast you can drive the qubit."
+   ]
+  },
+  {
+   "id": "hw_exp_2",
+   "title": "Stay In The Band",
+   "goal": "Find the designs the control electronics can actually talk to.",
+   "predict": {
+     "question": "Moving C from 40 fF to 120 fF, what happens to the Ic window that keeps f01 in band?",
+     "options": [
+       "Moves to larger junctions",
+       "Moves to smaller junctions",
+       "Stays the same"
+     ],
+     "answer": "Moves to larger junctions",
+     "explanation": "A bigger capacitor lowers the frequency, so a bigger junction is needed to bring it back. Anharmonicity shrinks with it."
+   },
+   "steps": [
+    "Set C to 40 fF and sweep Ic until f01 turns green. Note the range of Ic that works.",
+    "Set C to 120 fF and repeat. The window has moved to larger junctions.",
+    "Compare anharmonicity in the two cases. The 120 fF design has a smaller |α| and a longer fastest clean gate."
+   ]
+  },
+  {
+   "id": "hw_exp_3",
+   "title": "Break It On Purpose",
+   "goal": "Build a Cooper pair box and see why nobody ships one.",
+   "predict": {
+     "question": "Cooper pair box preset, then raise C step by step. What happens to dispersion and f01?",
+     "options": [
+       "Both fall fast",
+       "Dispersion collapses, f01 barely moves",
+       "Both stay put"
+     ],
+     "answer": "Dispersion collapses, f01 barely moves",
+     "explanation": "That is the 2007 transmon paper in one slider: charge immunity for almost no frequency cost."
+   },
+   "steps": [
+    "Choose the Cooper pair box preset. EJ/EC is near 5.",
+    "Read the charge dispersion. Tens of megahertz: the qubit frequency moves every time a stray electron lands nearby.",
+    "Raise C step by step. Watch the dispersion collapse by orders of magnitude while f01 barely moves. That is the 2007 transmon paper in one slider."
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why can a plain LC circuit not be used as a qubit?",
+   "options": [
+    "Its levels are evenly spaced, so a pulse that drives 0→1 also drives 1→2",
+    "It has no energy levels at all",
+    "It only works at room temperature",
+    "Its frequency is too low to control"
+   ],
+   "answer": "Its levels are evenly spaced, so a pulse that drives 0→1 also drives 1→2",
+   "explanation": "A harmonic oscillator has rungs the same distance apart, so nothing singles out the bottom two. The Josephson junction makes the spacing shrink going up, and that mismatch (the anharmonicity) is what lets a pulse pick one transition."
+  },
+  {
+   "question": "In a transmon, what does increasing the shunt capacitance C do?",
+   "options": [
+    "Lowers EC, which lowers the anharmonicity and lowers f01",
+    "Raises EJ",
+    "Raises the anharmonicity",
+    "Has no effect on the qubit frequency"
+   ],
+   "answer": "Lowers EC, which lowers the anharmonicity and lowers f01",
+   "explanation": "EC = e²/2C, so a bigger capacitor means a smaller EC. The anharmonicity is about −EC and f01 ≈ √(8EJEC) − EC both fall with it. The tempting mistake is to think a bigger part means a bigger effect; here it means a softer one."
+  },
+  {
+   "question": "Roughly where does EJ/EC need to sit for a qubit to count as a transmon, and why?",
+   "options": [
+    "Around 50 or more, because charge dispersion falls exponentially with √(EJ/EC)",
+    "Below 1, so charge noise is large",
+    "Exactly 1, for symmetry",
+    "It does not matter"
+   ],
+   "answer": "Around 50 or more, because charge dispersion falls exponentially with √(EJ/EC)",
+   "explanation": "The transmon idea is to make the qubit deaf to stray charge by raising EJ/EC until the dispersion is below anything you could measure. The cost is a smaller anharmonicity, which is why the ratio is pushed to about 50 to 100 and no further."
+  },
+  {
+   "question": "Which platform has the longest coherence time but the slowest two qubit gates?",
+   "options": [
+    "Trapped ions",
+    "Superconducting transmons",
+    "Photons",
+    "Spins in silicon"
+   ],
+   "answer": "Trapped ions",
+   "explanation": "An ion's hyperfine state can hold for seconds and its T1 for hours, but a two qubit gate driven by lasers takes tens of microseconds. Transmons are the mirror image: gates in hundreds of nanoseconds, coherence in hundreds of microseconds."
+  },
+  {
+   "question": "Why is comparing platforms by coherence time alone misleading?",
+   "options": [
+    "What matters is how many gates fit inside one coherence time, so gate speed counts equally",
+    "Coherence time cannot be measured",
+    "All platforms have the same coherence time",
+    "Only gate fidelity matters"
+   ],
+   "answer": "What matters is how many gates fit inside one coherence time, so gate speed counts equally",
+   "explanation": "A qubit that lives an hour but needs a millisecond per gate and one that lives 100 µs with 30 ns gates both fit a few thousand operations. The ratio T2 / gate time is the fair number, and on that number the platforms are much closer than their T2 values suggest."
+  },
+  {
+   "question": "Why is the nitrogen vacancy centre in diamond the leading platform for quantum sensing rather than for large computers?",
+   "options": [
+    "Its spin keeps its state at room temperature and sits nanometres from whatever it measures, but each defect lands wherever the nitrogen happened to be, so counting them up on one chip is hard",
+    "It has no spin",
+    "It only works below 1 kelvin",
+    "It cannot be read out optically"
+   ],
+   "answer": "Its spin keeps its state at room temperature and sits nanometres from whatever it measures, but each defect lands wherever the nitrogen happened to be, so counting them up on one chip is hard",
+   "explanation": "The same stiffness and purity of diamond that protect the spin at room temperature make it an excellent probe of nearby magnetic fields. The weakness is placement: a fab can pattern a transmon anywhere, but a defect is where the nitrogen is. Good for a few exquisite qubits, hard for a thousand matched ones."
+  },
+  {
+   "question": "What do photonic qubits lack that every matter based qubit has?",
+   "options": [
+    "A deterministic two qubit gate, because photons do not interact with each other",
+    "A way to be measured",
+    "Any use in networking",
+    "Room temperature operation"
+   ],
+   "answer": "A deterministic two qubit gate, because photons do not interact with each other",
+   "explanation": "Two photons pass through each other. A photonic two qubit gate therefore relies on measurement and post selection, which succeeds only some of the time. That is the price paid for room temperature operation and natural long distance transmission."
+  }
+ ]
+}

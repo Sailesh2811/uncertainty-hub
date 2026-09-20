@@ -21,7 +21,7 @@
  */
 
 import {
-  Award, BookOpen, Compass, Flame, GraduationCap, Hammer,
+  Award, BookOpen, Coins, Compass, Flame, GraduationCap, Hammer,
   Library, Medal, Notebook, Rocket, Sparkles, Telescope, Trophy, Wrench,
 } from 'lucide-react'
 
@@ -42,6 +42,9 @@ export const BADGES = [
   // ── the research track ──
   { key: 'first-research',   icon: Telescope,     title: 'Frontier',         hint: 'Read one research lesson to the end.' },
   { key: 'research-track',   icon: Compass,       title: 'Full frontier',    hint: 'Read all six research lessons.' },
+
+  // ── bought with contest credits (unlock_perk, 0012) ──
+  { key: 'credits-contender', icon: Coins,         title: 'Contender',        hint: 'Place in a contest and spend the winnings.' },
 
   // ── habit ──
   { key: 'three-day-streak', icon: Flame,         title: 'Three days',       hint: 'Study three days in a row.' },

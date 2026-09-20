@@ -1,0 +1,147 @@
+{
+ "id": "trapped_ions_and_atoms",
+ "title": "Ions and Atoms as Machines",
+ "level": "hardware",
+ "chapter": "Rendered by src/components/chapters/TrappedIonsAndAtoms.jsx rather than from this file. The simulation, guided experiments and quiz below are the source of truth and are rendered under it. See chapterRegistry.js.",
+ "simulation": {
+  "type": "ion_trap_lab",
+  "description": "Run a trapped ion processor from its three knobs and read the shot budget.",
+  "try_this": [
+   "Push the RF amplitude up until q passes 0.9 and the trap lets go.",
+   "Take the chain from 8 ions to 30 and watch the gate time climb with the closing mode gap.",
+   "Find the shortest detection window that still reads below 0.1% error."
+  ]
+ },
+ "guided_experiments": [
+  {
+   "id": "ion_exp_1",
+   "title": "Lose The Ion",
+   "goal": "Find the edge of stability.",
+   "predict": {
+     "question": "You raise the RF amplitude until q passes about 0.9. What happens?",
+     "options": [
+       "The trap gets stiffer and stays stable",
+       "The trap becomes unstable",
+       "Nothing changes"
+     ],
+     "answer": "The trap becomes unstable",
+     "explanation": "That is the Mathieu boundary. Raising the RF frequency instead brings q back down and recovers the trap."
+   },
+   "steps": [
+    "Start with 200 V, 25 MHz, 150 µm. Read q, comfortably below 0.9.",
+    "Raise the RF amplitude step by step. q grows in proportion; the radial frequency grows with it.",
+    "Past about 0.9 the readout says unstable. That is the Mathieu boundary: the average of the flipping saddle is no longer a well.",
+    "Bring the RF frequency up instead of the amplitude down and recover the trap. Stiffer shaking, not weaker pushing."
+   ]
+  },
+  {
+   "id": "ion_exp_2",
+   "title": "The Chain Fills Up",
+   "goal": "See why ion chains stop at a few dozen.",
+   "predict": {
+     "question": "Going from 8 to 32 ions, what happens to the closest mode gap and the gate time?",
+     "options": [
+       "Gap closes, gates slow down",
+       "Gap opens, gates speed up",
+       "Neither changes"
+     ],
+     "answer": "Gap closes, gates slow down",
+     "explanation": "The gap shrinks roughly as 1/N² and gates stretch past 100 µs. That is why long chains are shuttled in zones instead."
+   },
+   "steps": [
+    "Set 8 ions and read the closest mode gap and the gate time.",
+    "Go to 16, then 24, then 32. The gap closes roughly as 1/N² and the gate time stretches past 100 µs.",
+    "Set the circuit to 100 two qubit gates and read one shot. At 32 ions a shot is tens of milliseconds.",
+    "Conclude that a long chain is slow, which is why Quantinuum shuttles short chains between zones instead."
+   ]
+  },
+  {
+   "id": "ion_exp_3",
+   "title": "Pay For Fidelity With Time",
+   "goal": "Trade readout time against readout error.",
+   "predict": {
+     "question": "You lengthen the detection window from 40 µs. What happens to readout error?",
+     "options": [
+       "Collapses by orders of magnitude",
+       "Stays at percent level",
+       "Gets worse"
+     ],
+     "answer": "Collapses by orders of magnitude",
+     "explanation": "Bright and dark photon counts separate with time. The price is a readout that becomes the longest item in the shot."
+   },
+   "steps": [
+    "Set the detection window to 40 µs. Read the error: percent level.",
+    "Lengthen the window. Bright and dark photon counts separate and the error collapses by orders of magnitude.",
+    "Note the readout is now the largest single item in the shot after the gates. This is why ion processors run a thousand shots where transmons run a million, and why each one is worth more."
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Why can a charged ion not be held still by static electric fields alone?",
+   "options": [
+    "Any static potential is a saddle, uphill in one direction and downhill in another, so the ion always has a way out; a Paul trap flips the saddle at radio frequency so the average is a well",
+    "Ions are too heavy",
+    "Static fields cannot exert force on charges",
+    "It can; the RF is only for cooling"
+   ],
+   "answer": "Any static potential is a saddle, uphill in one direction and downhill in another, so the ion always has a way out; a Paul trap flips the saddle at radio frequency so the average is a well",
+   "explanation": "Earnshaw's theorem: a static field has no minimum in free space. The Paul trap swaps hill and valley millions of times a second. The ion is pushed harder when it is further out, so the time average is inward. That average is the trap."
+  },
+  {
+   "question": "The stability parameter q of a Paul trap is raised past about 0.9. What happens?",
+   "options": [
+    "The ion's motion grows without limit and it is lost from the trap",
+    "The ion becomes more tightly held",
+    "Nothing; q has no effect",
+    "The ion turns into a neutral atom"
+   ],
+   "answer": "The ion's motion grows without limit and it is lost from the trap",
+   "explanation": "q = 2eV0 / (m r0² Ω²) measures how hard the RF pushes relative to how fast it flips. Below about 0.908 the flipping saddle averages to a well; above it the ion's oscillation grows every cycle. Raising the RF frequency lowers q and restores the trap."
+  },
+  {
+   "question": "How is a trapped ion qubit read out?",
+   "options": [
+    "A laser makes one qubit state fluoresce and leaves the other dark; photons are counted for a few hundred microseconds and compared to a threshold",
+    "By measuring its electric charge",
+    "By weighing it",
+    "It cannot be read directly"
+   ],
+   "answer": "A laser makes one qubit state fluoresce and leaves the other dark; photons are counted for a few hundred microseconds and compared to a threshold",
+   "explanation": "State dependent fluorescence. One state scatters photons continuously, the other is off resonance. The two photon count distributions are Poisson and separate as the window grows; a threshold between them gives readout errors well below a tenth of a percent, at the price of hundreds of microseconds."
+  },
+  {
+   "question": "How do two ions in a chain perform a two qubit gate when they never touch?",
+   "options": [
+    "A laser pushes on each ion depending on its qubit state, and the push travels through the shared motion of the whole chain, entangling the two spins",
+    "They exchange electrons",
+    "The ions are moved into contact",
+    "They cannot; each ion is a separate computer"
+   ],
+   "answer": "A laser pushes on each ion depending on its qubit state, and the push travels through the shared motion of the whole chain, entangling the two spins",
+   "explanation": "The Coulomb repulsion couples all the ions' motion into shared normal modes. A state dependent laser force on one mode acts on every ion that mode moves, so two spins become correlated through the motion. That is the Mølmer Sørensen gate, and it is why any ion can talk to any other in the chain."
+  },
+  {
+   "question": "Why does a long ion chain make two qubit gates slow?",
+   "options": [
+    "N ions have N motional modes packed under a fixed ceiling, so the gaps between modes shrink and a gate that addresses one mode must last longer than 1 over that gap",
+    "Longer chains have weaker lasers",
+    "Ions further apart repel more",
+    "Gates are equally fast at any length"
+   ],
+   "answer": "N ions have N motional modes packed under a fixed ceiling, so the gaps between modes shrink and a gate that addresses one mode must last longer than 1 over that gap",
+   "explanation": "The lowest mode is the whole chain swaying at the trap frequency; the highest is bounded. Adding ions squeezes more modes between them. Past about 20 ions the gaps are tens of kilohertz and mode selective gates take over 100 µs. Shuttling short chains between zones is the answer in practice."
+  },
+  {
+   "question": "What is the Rydberg blockade, and why does the r⁶ matter?",
+   "options": [
+    "An excited atom shifts its neighbour's Rydberg level by C6/r⁶; inside the radius where that shift exceeds the laser's Rabi frequency the neighbour cannot be excited, and r⁶ makes that a sharp switch rather than a gradual dial",
+    "Atoms physically block the laser beam",
+    "A magnetic effect that only works at 1 kelvin",
+    "A way of cooling atoms"
+   ],
+   "answer": "An excited atom shifts its neighbour's Rydberg level by C6/r⁶; inside the radius where that shift exceeds the laser's Rabi frequency the neighbour cannot be excited, and r⁶ makes that a sharp switch rather than a gradual dial",
+   "explanation": "Halving the distance multiplies the shift by 64. So there is a well defined blockade radius, a few micrometres for rubidium, inside which two atoms cannot both be excited. A CZ gate is one Rabi cycle applied to two atoms inside that radius: three of the four states pick up one phase and the doubly excited one is forbidden."
+  }
+ ]
+}

@@ -33,7 +33,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 // The lesson JSON is served by the backend and is the source of truth for
 // which lessons exist — see scripts/check-roster.mjs.
 const contentBase = join(here, '..', '..', '..', 'backend', 'content')
-const LEVELS = ['beginner', 'intermediate', 'advance', 'research']
+const LEVELS = ['beginner', 'intermediate', 'hardware', 'advance', 'research']
 
 function loadLessons() {
   const lessons = []

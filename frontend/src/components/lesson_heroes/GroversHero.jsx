@@ -35,7 +35,7 @@ const STEPS = [
     key: 'superpose',
     label: 'Equal superposition',
     caption:
-      'Hadamards on both qubits give every one of the 4 candidates the same 25% chance. No marked item has been used yet — this is pure, uninformed guessing.',
+      'Hadamards on both qubits give every one of the 4 candidates the same 25% chance. No marked item has been used yet, this is pure, uninformed guessing.',
   },
   {
     key: 'oracle',
@@ -51,7 +51,7 @@ const STEPS = [
   },
   {
     key: 'measure',
-    label: 'Measure — found it',
+    label: 'Measure, found it',
     caption:
       'For N = 4 with one marked item, a single Grover iteration is enough to find it with certainty. In general it takes about (π/4)√N iterations, a quadratic speedup over classical search.',
   },

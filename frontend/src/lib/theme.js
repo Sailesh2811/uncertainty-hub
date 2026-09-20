@@ -49,6 +49,7 @@ export const SEMANTIC = {
 export const TRACK_COLORS = {
   beginner:     { color: 'var(--track-beginner)',     rgb: 'var(--track-beginner-rgb)'     },
   intermediate: { color: 'var(--track-intermediate)', rgb: 'var(--track-intermediate-rgb)' },
+  hardware:     { color: 'var(--track-hardware)',     rgb: 'var(--track-hardware-rgb)'     },
   advanced:     { color: 'var(--track-advanced)',     rgb: 'var(--track-advanced-rgb)'     },
   research:     { color: 'var(--track-research)',     rgb: 'var(--track-research-rgb)'     },
 }

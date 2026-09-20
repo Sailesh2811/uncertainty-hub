@@ -56,7 +56,7 @@ function Stage({ index, title, who, latex, note, accent }) {
       </p>
       <div className="lab-strip" style={{ marginTop: 8 }}>
         <div style={{ fontSize: 15, color: 'var(--text-primary)', minWidth: 'max-content' }}>
-          {latex ? <MathText raw value={latex} /> : <span style={{ color: 'var(--text-muted)' }}>—</span>}
+          {latex ? <MathText raw value={latex} /> : <span style={{ color: 'var(--text-muted)' }}>, </span>}
         </div>
       </div>
       <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>{note}</p>
@@ -142,7 +142,7 @@ export default function SuperdenseCodingLab({ lesson }) {
         <Stage
           index="2"
           title={`Alice applies ${message.gateLabel}`}
-          who="LOCAL — q0 ONLY"
+          who="LOCAL, q0 ONLY"
           latex={stages.encoded}
           note="One local gate moves the pair onto a different Bell state."
           accent="var(--accent-strong)"
@@ -162,7 +162,7 @@ export default function SuperdenseCodingLab({ lesson }) {
       </div>
 
       <div className="soft-panel p-4">
-        <p className="section-eyebrow" style={{ marginBottom: 10 }}>Full circuit — share, encode, decode</p>
+        <p className="section-eyebrow" style={{ marginBottom: 10 }}>Full circuit, share, encode, decode</p>
         <div className="lab-strip">
           <CircuitRenderer operations={circuit} initialState="|00>" />
         </div>
@@ -193,8 +193,8 @@ export default function SuperdenseCodingLab({ lesson }) {
           fontSize: 12.5, color: 'var(--text-primary)',
         }}>
           {correct
-            ? `Bob read ${readBits} on every shot — exactly the two bits Alice chose, from one travelling qubit.`
-            : `Bob read ${readBits || '—'}, which does not match ${bits}.`}
+            ? `Bob read ${readBits} on every shot, exactly the two bits Alice chose, from one travelling qubit.`
+            : `Bob read ${readBits || '·'}, which does not match ${bits}.`}
         </p>
       </div>
     </div>

@@ -181,7 +181,7 @@ export default function SurfaceCodeStudio() {
       {/* Single-shot lattice */}
       <div className="qrng-register">
         <div className="qrng-register-head">
-          <span className="qrng-register-title">Interactive lattice — inject errors, run a cycle, decode</span>
+          <span className="qrng-register-title">Interactive lattice, inject errors, run a cycle, decode</span>
           <span className="vqe-bond-readout">click an edge qubit to flip an error</span>
         </div>
 
@@ -377,7 +377,7 @@ function ThresholdChart({ data, studyDs }) {
 function AnalysisTable({ data, studyDs }) {
   const has = Object.keys(data).length > 0
   if (!has) {
-    return <p className="qrng-empty" style={{ marginTop: 10 }}>Run the study to populate logical-error-rate data. Below ~10% larger d should suppress errors; above it, larger d makes them worse — that crossing is the threshold.</p>
+    return <p className="qrng-empty" style={{ marginTop: 10 }}>Run the study to populate logical-error-rate data. Below ~10% larger d should suppress errors; above it, larger d makes them worse, that crossing is the threshold.</p>
   }
   return (
     <div className="vqe-chart" style={{ width: '100%', marginTop: 10, overflowX: 'auto' }}>
@@ -391,7 +391,7 @@ function AnalysisTable({ data, studyDs }) {
               <td>{(pp * 100).toFixed(0)}%</td>
               {studyDs.map((d) => {
                 const e = data[`${d}|${pp}`]
-                return <td key={d}>{e && e.shots ? (e.fails / e.shots).toFixed(3) : '—'}</td>
+                return <td key={d}>{e && e.shots ? (e.fails / e.shots).toFixed(3) : '·'}</td>
               })}
             </tr>
           ))}

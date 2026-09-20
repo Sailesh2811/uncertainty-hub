@@ -35,7 +35,7 @@ export default function FigurePart({
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="button"
-      aria-label={`${slotLabel || label} — ${state === 'empty' ? 'empty' : state}`}
+      aria-label={`${slotLabel || label}, ${state === 'empty' ? 'empty' : state}`}
     >
       <rect className="qh-hit" x={hitBox.x} y={hitBox.y} width={hitBox.w} height={hitBox.h} />
       <g className="qh-glow" key={state}>{children}</g>

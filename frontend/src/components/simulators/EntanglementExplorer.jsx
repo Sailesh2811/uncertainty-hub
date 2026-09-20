@@ -43,7 +43,7 @@ const PREPARATIONS = [
     steps: [
       { gate: null, caption: 'Both qubits start at 0.' },
       { type: 'H', targets: [0], caption: 'H makes qubit A uncertain.' },
-      { type: 'H', targets: [1], caption: 'H makes B uncertain too — but separately. This is NOT entanglement.' },
+      { type: 'H', targets: [1], caption: 'H makes B uncertain too, but separately. This is NOT entanglement.' },
     ],
   },
 ]
@@ -301,7 +301,7 @@ export default function EntanglementExplorer({ lesson }) {
               {prep.entangled ? 'Entangled.' : 'Separable.'}
             </strong>{' '}
             {prep.entangled
-              ? `Each qubit's Bloch vector has collapsed to length ${lengthA.toFixed(2)} — it sits at the dead centre of the sphere, which is why an entangled qubit cannot be drawn as a point on the surface. The state exists, but only for the pair.`
+              ? `Each qubit's Bloch vector has collapsed to length ${lengthA.toFixed(2)}, it sits at the dead centre of the sphere, which is why an entangled qubit cannot be drawn as a point on the surface. The state exists, but only for the pair.`
               : `Both Bloch vectors still have length ${lengthA.toFixed(2)}, so each qubit keeps a perfectly good state of its own. Random is not the same thing as entangled.`}
           </p>
         )}
@@ -390,7 +390,7 @@ export default function EntanglementExplorer({ lesson }) {
               </p>
               <p style={{ margin: '8px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
                 {collapse.pB0 > 0.999 || collapse.pB1 > 0.999
-                  ? 'B was a 50/50 coin a moment ago and is now certain — the correlation was already in the shared state, waiting. No signal travelled: you cannot steer which value A returns, so B’s owner sees nothing but noise until the two of you compare notes.'
+                  ? 'B was a 50/50 coin a moment ago and is now certain, the correlation was already in the shared state, waiting. No signal travelled: you cannot steer which value A returns, so B’s owner sees nothing but noise until the two of you compare notes.'
                   : 'B is still a 50/50 coin. Measuring A told you nothing about B, because this state was never entangled.'}
               </p>
             </div>
@@ -405,12 +405,12 @@ export default function EntanglementExplorer({ lesson }) {
                   Agreement rate {(agreementRate * 100).toFixed(1)}%.
                 </strong>{' '}
                 {prep.id === 'phi_plus' && basisA === basisB
-                  ? 'The two results match every single time, in whichever basis you both pick — and they match in the X-basis too, which no pre-agreed classical list of answers can reproduce. Individually each column is still perfectly random.'
+                  ? 'The two results match every single time, in whichever basis you both pick, and they match in the X-basis too, which no pre-agreed classical list of answers can reproduce. Individually each column is still perfectly random.'
                   : prep.id === 'phi_plus'
                     ? 'With A and B read in different bases the perfect correlation is gone: mismatched questions give roughly 50/50. Correlation lives in the pair *and* the choice of basis.'
                     : prep.id === 'psi_plus'
                       ? 'The results disagree every time. Perfect anti-correlation is just as non-classical as perfect agreement.'
-                      : 'All four outcomes appear at roughly 25%. Two independently random qubits produce no correlation at all — this is the control case.'}
+                      : 'All four outcomes appear at roughly 25%. Two independently random qubits produce no correlation at all, this is the control case.'}
               </p>
               {prediction && (
                 <p style={{ margin: '10px 0 0', fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>

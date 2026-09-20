@@ -64,7 +64,7 @@ export default function ProbabilityChart({ probabilities = {}, counts = {}, shot
       })}
 
       <p className="text-xs pt-1" style={{ color: 'var(--text-muted)' }}>
-        {shots > 0 ? `Sampled over ${shots} shots` : 'Exact state probabilities — add a measurement to sample them'}
+        {shots > 0 ? `Sampled over ${shots} shots` : 'Exact state probabilities, add a measurement to sample them'}
       </p>
     </div>
   )

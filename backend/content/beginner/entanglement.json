@@ -22,6 +22,16 @@
       "id": "ent_exp_1",
       "title": "Random Is Not Entangled",
       "goal": "Separate the two ideas that beginners most often merge.",
+      "predict": {
+        "question": "H on both qubits, no CNOT. What does |r| read for each qubit?",
+        "options": [
+          "1.00",
+          "0.00",
+          "0.50"
+        ],
+        "answer": "1.00",
+        "explanation": "Each qubit is random but still has its own definite state. Random is not entangled."
+      },
       "steps": [
         "Choose the separable preparation (H on both qubits) and step through it.",
         "Note that both qubits are perfectly random, yet |r| stays at 1.00 for each.",
@@ -33,6 +43,16 @@
       "id": "ent_exp_2",
       "title": "Where the State Goes",
       "goal": "Watch each qubit lose its individual description.",
+      "predict": {
+        "question": "After the CNOT completes Φ⁺, what does |r| read for each qubit?",
+        "options": [
+          "1.00",
+          "0.00",
+          "0.71"
+        ],
+        "answer": "0.00",
+        "explanation": "An entangled qubit has no Bloch vector of its own. Its point is the centre of the sphere."
+      },
       "steps": [
         "Start Φ⁺ and read |r| for both qubits after the H: still 1.00 for B.",
         "Apply the CNOT and read |r| again: both drop to 0.00.",
@@ -44,6 +64,16 @@
       "id": "ent_exp_3",
       "title": "Measure One, Decide Both",
       "goal": "See B become certain without anything touching B.",
+      "predict": {
+        "question": "You measure qubit A only. What does B's distribution become?",
+        "options": [
+          "Still 50/50",
+          "100/0, fixed by A's result",
+          "Slightly biased"
+        ],
+        "answer": "100/0, fixed by A's result",
+        "explanation": "In Φ⁺ the outcomes always match, so A's result decides B's without anything touching B."
+      },
       "steps": [
         "Build the full Φ⁺ state and note that B reads 50/50.",
         "Press 'Measure qubit A only'.",
@@ -55,6 +85,16 @@
       "id": "ent_exp_4",
       "title": "Correlation Survives a Change of Question",
       "goal": "Find the effect that no pre-agreed classical list can reproduce.",
+      "predict": {
+        "question": "Both in Z gives 100% agreement. With A in Z and B in X, what is the agreement?",
+        "options": [
+          "Still 100%",
+          "About 50%",
+          "0%"
+        ],
+        "answer": "About 50%",
+        "explanation": "The correlation depends on the pair of questions asked. No fixed list of answers can do that."
+      },
       "steps": [
         "With Φ⁺ prepared, set both bases to Z and run 200 pairs. Agreement is 100%.",
         "Set both bases to X and run again. Agreement is still 100%.",
@@ -66,6 +106,16 @@
       "id": "ent_exp_5",
       "title": "Anti-Correlation Is Just as Strange",
       "goal": "Confirm the effect is about strength, not about matching.",
+      "predict": {
+        "question": "In Ψ⁺, what do 200 measured pairs show?",
+        "options": [
+          "Always agree",
+          "Always disagree",
+          "Agree half the time"
+        ],
+        "answer": "Always disagree",
+        "explanation": "Perfect anti-correlation. Disagreeing every time is exactly as entangled as agreeing every time."
+      },
       "steps": [
         "Build the Ψ⁺ preparation and step through all four gates.",
         "Predict the joint outcomes before measuring.",

@@ -65,11 +65,11 @@ export default function HamiltonianLab({ lesson }) {
           <BlochSphere state={blochState} sourceLabel="|ψ(t)⟩" stateLabel="|ψ(t)⟩" showDetails={false} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div className="value-card" style={{ textAlign: 'center' }}>
-              <span className="value-label">P(1) — exact</span>
+              <span className="value-label">P(1), exact</span>
               <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: 'var(--accent-strong)' }}>{(pExact * 100).toFixed(1)}%</p>
             </div>
             <div className="value-card" style={{ textAlign: 'center' }}>
-              <span className="value-label">P(1) — {m}-step Trotter</span>
+              <span className="value-label">P(1), {m}-step Trotter</span>
               <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: 'var(--text-primary)' }}>{(pTrotter * 100).toFixed(1)}%</p>
             </div>
             <div className="value-card" style={{ textAlign: 'center' }}>

@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 
 from conftest import resolve
 from app.routes import contests as routes
@@ -240,7 +240,7 @@ def test_autosave_is_refused_once_the_clock_has_run_out():
     service, patches = stubbed(live_contest(), expired)
     with pytest.raises(HTTPException) as err:
         run_with(patches, routes.save_answers, DummyRequest(), "spring-cup",
-                 routes.AnswerSaveRequest(answers={Q1: A1}))
+                 routes.AnswerSaveRequest(answers={Q1: A1}), BackgroundTasks())
     assert err.value.status_code == 409
     assert service.writes == []
 
@@ -277,8 +277,12 @@ def test_the_participant_view_never_includes_the_test_id():
 def test_the_blocking_handlers_are_not_coroutines():
     import inspect
     for fn in (routes.list_contests, routes.get_contest, routes.start_contest,
-               routes.resume_contest, routes.save_answers, routes.get_leaderboard):
+               routes.resume_contest, routes.save_answers):
         assert not inspect.iscoroutinefunction(fn), fn.__name__
+    # The leaderboard grades walked-away attempts on a public contest's first
+    # read, which awaits the executor pool, so it is async like submit and
+    # pushes its database work into the threadpool by hand.
+    assert inspect.iscoroutinefunction(routes.get_leaderboard)
 
 
 # ── the real lookup, with a database that honours the select ───────────────

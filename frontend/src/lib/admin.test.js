@@ -52,9 +52,9 @@ describe('percent', () => {
   })
 
   it('renders a dash for nothing to divide', () => {
-    expect(percent(null)).toBe('—')
-    expect(percent(undefined)).toBe('—')
-    expect(percent(Number.NaN)).toBe('—')
+    expect(percent(null)).toBe('·')
+    expect(percent(undefined)).toBe('·')
+    expect(percent(Number.NaN)).toBe('·')
   })
 })
 
@@ -65,8 +65,8 @@ describe('count', () => {
   })
 
   it('renders a dash for a value that never arrived', () => {
-    expect(count(null)).toBe('—')
-    expect(count(undefined)).toBe('—')
+    expect(count(null)).toBe('·')
+    expect(count(undefined)).toBe('·')
   })
 })
 
@@ -195,7 +195,7 @@ describe('timeAgo', () => {
   it('renders a dash for a missing or unparseable timestamp', () => {
     // Every "last activity" column can be null: it means nobody has done the
     // thing yet, which must not print as 1970.
-    expect(timeAgo(null)).toBe('—')
-    expect(timeAgo('not a date')).toBe('—')
+    expect(timeAgo(null)).toBe('·')
+    expect(timeAgo('not a date')).toBe('·')
   })
 })

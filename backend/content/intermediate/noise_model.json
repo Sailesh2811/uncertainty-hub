@@ -138,6 +138,16 @@
       "id": "nm_exp_1",
       "title": "Phase Noise Hides in the Z Basis",
       "goal": "Find an error the computational basis cannot see.",
+      "predict": {
+        "question": "|+⟩ with the phase-flip channel turned up. Which bars move?",
+        "options": [
+          "Z basis only",
+          "X basis only",
+          "Both"
+        ],
+        "answer": "X basis only",
+        "explanation": "A phase flip is a Z error. It leaves the Z populations alone and scrambles the X ones."
+      },
       "steps": [
         "Choose |+⟩ and the phase-flip channel, then raise the error probability.",
         "The Z-basis bars stay locked at 50/50 the whole way.",
@@ -149,6 +159,16 @@
       "id": "nm_exp_2",
       "title": "Bit Flips Are the Mirror Image",
       "goal": "Swap which basis is blind.",
+      "predict": {
+        "question": "|0⟩ with the bit-flip channel. Which basis is blind now?",
+        "options": [
+          "Z",
+          "X",
+          "Neither"
+        ],
+        "answer": "X",
+        "explanation": "The mirror image of experiment 1. Each channel shrinks a different pair of Bloch axes."
+      },
       "steps": [
         "Choose |0⟩ and the bit-flip channel.",
         "Now the Z basis moves and the X basis does not.",
@@ -160,9 +180,19 @@
       "id": "nm_exp_3",
       "title": "Depolarising Loses Everything",
       "goal": "Watch a state forget its direction entirely.",
+      "predict": {
+        "question": "Depolarising at full strength. What is the Bloch vector length?",
+        "options": [
+          "1",
+          "0.5",
+          "0"
+        ],
+        "answer": "0",
+        "explanation": "The state forgets its direction entirely. Both bases read 50/50 and nothing distinguishes it from any other state."
+      },
       "steps": [
         "Choose any state and the depolarising channel, then push strength to 1.",
-        "The Bloch vector shrinks to the centre — length zero.",
+        "The Bloch vector shrinks to the centre, length zero.",
         "Both bases read 50/50 and nothing distinguishes the state from any other.",
         "Explain what a zero-length Bloch vector means physically."
       ]
@@ -171,9 +201,19 @@
       "id": "nm_exp_4",
       "title": "Damping Has a Destination",
       "goal": "Spot the channel that is not symmetric.",
+      "predict": {
+        "question": "|1⟩ with amplitude damping turned up. Where does the Bloch point go?",
+        "options": [
+          "Toward the centre",
+          "Toward |0⟩",
+          "Toward |+⟩"
+        ],
+        "answer": "Toward |0⟩",
+        "explanation": "Damping is energy loss. It has a destination, the ground state, and does nothing at all to |0⟩."
+      },
       "steps": [
         "Choose |1⟩ and amplitude damping, then raise the strength.",
-        "The point does not shrink toward the centre — it drifts toward |0⟩.",
+        "The point does not shrink toward the centre, it drifts toward |0⟩.",
         "Try it from |0⟩ and nothing happens at all.",
         "Say what physical process this asymmetry is modelling."
       ]

@@ -61,7 +61,7 @@ export const WikiSuggestion = Extension.create({
             matched.push({
               key: '__new__',
               title: `Link "${query.trim()}"`,
-              subtitle: 'Unlinked — resolves when a note matches',
+              subtitle: 'Unlinked, resolves when a note matches',
               Icon: FileText,
               label: query.trim(),
               noteId: null,

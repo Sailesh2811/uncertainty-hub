@@ -132,7 +132,7 @@ export default function HistoryPanel({ noteId, onClose, onRestore, onCopy }) {
           <div className="nb-history-empty nb-history-error">
             <TriangleAlert size={16} />
             <span>
-              Couldn’t load version history — {state.error}. Your note itself is unaffected.
+              Couldn’t load version history, {state.error}. Your note itself is unaffected.
             </span>
           </div>
         )}

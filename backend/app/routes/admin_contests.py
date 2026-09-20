@@ -37,8 +37,8 @@ place where a grading complaint arrives before the leaderboard should.
 
 import logging
 import re
-from datetime import timedelta
-from typing import List, Optional
+from datetime import datetime, timedelta, timezone
+from typing import List, Literal, Optional
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -48,6 +48,7 @@ from app.db import user_db
 from app.routes.admin import require_admin
 from app.routes.contests import close_out, grade_session
 from app.services import contests as rules
+from app.services.credits import award_contest_credits
 from app.services.assessment_content import load_test, test_summaries
 from app.services.db_errors import require_rows, run_query
 
@@ -70,7 +71,7 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 CONTEST_FIELDS = (
     "id, slug, title, description, test_id, duration_minutes, question_count, "
-    "shuffle, pass_mark, status, started_at, ends_at, results_released_at, "
+    "shuffle, pass_mark, status, started_at, ends_at, results_released_at, visibility, "
     "created_at, updated_at"
 )
 
@@ -84,6 +85,14 @@ class ContestCreateRequest(BaseModel):
     question_count: Optional[int] = Field(default=None, ge=1, le=200)
     shuffle: bool = True
     pass_mark: float = Field(default=0.70, gt=0, le=1)
+    # 'public' is the weekly contest: any signed-in account may enter, results
+    # unseal on their own when the window closes (0011). 'invite' is 0009.
+    visibility: Literal["invite", "public"] = "invite"
+    # Scheduling. A contest with `starts_at` is created live with its window
+    # already set, so it opens on its own: contest_phase reads 'scheduled'
+    # until then. Without it the contest is a draft an admin starts by hand.
+    starts_at: Optional[datetime] = None
+    window_minutes: Optional[int] = Field(default=None, ge=1, le=7 * 24 * 60)
 
 
 class ContestUpdateRequest(BaseModel):
@@ -232,18 +241,32 @@ def create_contest(request: Request, req: ContestCreateRequest):
     user = require_admin(request)
     _check_test(req.test_id)
 
+    row = {
+        "slug": req.slug.strip().lower(),
+        "title": req.title.strip(),
+        "description": (req.description or "").strip() or None,
+        "test_id": req.test_id,
+        "duration_minutes": req.duration_minutes,
+        "question_count": req.question_count,
+        "shuffle": req.shuffle,
+        "pass_mark": req.pass_mark,
+        "visibility": req.visibility,
+        "created_by": user.id,
+    }
+    if req.starts_at is not None:
+        if req.window_minutes is None:
+            raise HTTPException(status_code=400, detail="A scheduled contest needs a window length.")
+        starts = req.starts_at if req.starts_at.tzinfo else req.starts_at.replace(tzinfo=timezone.utc)
+        if starts <= rules.now_utc():
+            raise HTTPException(status_code=400, detail="The start time must be in the future.")
+        row.update({
+            "status": "live",
+            "started_at": rules.iso(starts),
+            "ends_at": rules.iso(starts + timedelta(minutes=req.window_minutes)),
+        })
+
     result = run_query(
-        user_db(user).table("contests").insert({
-            "slug": req.slug.strip().lower(),
-            "title": req.title.strip(),
-            "description": (req.description or "").strip() or None,
-            "test_id": req.test_id,
-            "duration_minutes": req.duration_minutes,
-            "question_count": req.question_count,
-            "shuffle": req.shuffle,
-            "pass_mark": req.pass_mark,
-            "created_by": user.id,
-        }),
+        user_db(user).table("contests").insert(row),
         "create this contest",
     )
     return {"contest": require_rows(result, "create this contest")[0]}
@@ -481,12 +504,13 @@ def start_contest(request: Request, contest_id: str, req: StartRequest):
     if contest["status"] != "draft":
         raise HTTPException(status_code=409, detail="This contest has already been started.")
 
-    invites = run_query(
-        user_db(user).table("contest_invites").select("id").eq("contest_id", contest_id).limit(1),
-        "check the invite list",
-    )
-    if not invites.data:
-        raise HTTPException(status_code=409, detail="Invite somebody before starting this contest.")
+    if contest.get("visibility") != "public":
+        invites = run_query(
+            user_db(user).table("contest_invites").select("id").eq("contest_id", contest_id).limit(1),
+            "check the invite list",
+        )
+        if not invites.data:
+            raise HTTPException(status_code=409, detail="Invite somebody before starting this contest.")
 
     started = rules.now_utc()
     ends = started + timedelta(minutes=req.window_minutes)
@@ -600,4 +624,12 @@ async def release_results(request: Request, contest_id: str):
         )
     )
     contest = require_rows(result, "release these results")[0]
-    return {"contest": {**contest, "phase": rules.contest_phase(contest)}, "graded_abandoned": finalised}
+
+    board = await run_in_threadpool(lambda: run_query(
+        user_db(user).table("contest_leaderboard")
+        .select("user_id, score, total, points, started_at, submitted_at")
+        .eq("contest_id", contest_id),
+        "load the leaderboard",
+    ))
+    paid = await run_in_threadpool(award_contest_credits, contest, rules.rank_sessions(board.data or []))
+    return {"contest": {**contest, "phase": rules.contest_phase(contest)}, "graded_abandoned": finalised, "credits_paid": paid}

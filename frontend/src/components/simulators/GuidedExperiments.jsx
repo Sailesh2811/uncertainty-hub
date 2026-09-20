@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import RichMathText from '../RichMathText.jsx'
+import PredictPrompt from './PredictPrompt.jsx'
 
 /**
  * The mission panel that sits above a lesson lab.
@@ -64,6 +65,8 @@ export default function GuidedExperiments({ experiments = [], footnote }) {
           style={{ margin: 0, fontSize: 17, color: 'var(--text-primary)', fontWeight: 700 }}
         />
       )}
+
+      <PredictPrompt key={active?.id || activeIndex} predict={active?.predict} />
 
       {active?.steps?.length > 0 && (
         <ol style={{ margin: '10px 0 0', paddingLeft: 20, color: 'var(--text-secondary)', lineHeight: 1.75, fontSize: 13 }}>

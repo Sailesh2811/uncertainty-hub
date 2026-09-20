@@ -96,7 +96,7 @@ export default function SurfaceCodeLab() {
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
         A surface code spreads <strong>one logical qubit</strong> across many physical ones. Click the
-        round <strong>data qubits</strong> to inject X errors — the diamond <strong>stabilizers</strong>{' '}
+        round <strong>data qubits</strong> to inject X errors, the diamond <strong>stabilizers</strong>{' '}
         light up wherever an error chain ends. Then hit <strong>Decode</strong>: a minimum-weight
         matching decoder pairs up the lit syndromes and proposes a correction. You win if the logical
         qubit survives; you lose if an error chain quietly crossed the lattice.
@@ -226,7 +226,7 @@ export default function SurfaceCodeLab() {
         {decoded && (
           <div className={`sc-verdict${decoded.fail ? ' is-fail' : ' is-pass'}`}>
             {decoded.fail
-              ? <><Skull size={16} /> Logical error! A correction was applied, but the error chain crossed the lattice — the logical qubit flipped. Try fewer errors, or raise the distance.</>
+              ? <><Skull size={16} /> Logical error! A correction was applied, but the error chain crossed the lattice, the logical qubit flipped. Try fewer errors, or raise the distance.</>
               : <><ShieldCheck size={16} /> Corrected. The decoder matched every syndrome and the logical qubit survived. The correction (rings) cancels your errors back to a clean state.</>}
           </div>
         )}

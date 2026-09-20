@@ -19,6 +19,16 @@
             "id": "qw_exp_1",
             "title": "Where They Still Agree",
             "goal": "Find the step count where quantum and classical still overlap.",
+            "predict": {
+                "question": "At 1 to a handful of steps, how do the quantum and classical bars compare?",
+                "options": [
+                    "Already very different",
+                    "Match closely",
+                    "Quantum is narrower"
+                ],
+                "answer": "Match closely",
+                "explanation": "Interference needs several steps to build up. Before that the two walks look alike."
+            },
             "steps": [
                 "Set the step slider to its smallest values, 1 through a handful of steps.",
                 "Compare the quantum bars to the classical ones directly behind them.",
@@ -30,6 +40,16 @@
             "id": "qw_exp_2",
             "title": "Watching the Peaks Split Off",
             "goal": "See the asymmetric double peak emerge as the step count grows.",
+            "predict": {
+                "question": "After a few dozen steps, where does the quantum probability sit?",
+                "options": [
+                    "Peaked at the centre",
+                    "Two peaks near the edges, unequal in height",
+                    "Flat"
+                ],
+                "answer": "Two peaks near the edges, unequal in height",
+                "explanation": "The Hadamard coin is not symmetric, so the two ballistic peaks differ. A classical coin gives one central bump."
+            },
             "steps": [
                 "Move the slider up to a few dozen steps.",
                 "Watch the quantum bars pull away from the classical curve's centre.",
@@ -41,6 +61,16 @@
             "id": "qw_exp_3",
             "title": "Reading Off the Spread",
             "goal": "Compare how far each walk has spread at a large step count.",
+            "predict": {
+                "question": "Which spread grows faster with the step count N?",
+                "options": [
+                    "Quantum, proportional to N",
+                    "Classical, proportional to \u221aN",
+                    "They grow at the same rate"
+                ],
+                "answer": "Quantum, proportional to N",
+                "explanation": "The quantum walk is ballistic, the classical walk is diffusive. The ratio keeps widening."
+            },
             "steps": [
                 "Move the slider close to its maximum.",
                 "Notice how far the quantum walk's peaks sit from the centre, compared to the classical curve's width.",

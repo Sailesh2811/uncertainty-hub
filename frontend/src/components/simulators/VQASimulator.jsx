@@ -39,7 +39,7 @@ function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
 }
 
 function formatCost(value) {
-  return Number.isFinite(value) ? value.toFixed(4) : '—'
+  return Number.isFinite(value) ? value.toFixed(4) : '·'
 }
 
 const workflowSteps = [

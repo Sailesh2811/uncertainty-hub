@@ -27,8 +27,16 @@ export const LEVELS = {
     needs: 'Level 1, or you are comfortable with Dirac notation and simple gates.',
     after: 'You understand how the main quantum algorithms work and why noise limits them.',
   },
-  advance: {
+  hardware: {
     part: 3,
+    title: 'Hardware and devices',
+    intro:
+      'Meet the machine. See what physical object holds a qubit, design a transmon from its two energies, and follow seven technologies from the chip to the refrigerator around it.',
+    needs: 'Level 1. Level 2 helps but is not required.',
+    after: 'You can read a hardware announcement and say which trade the team made, design a transmon by hand, and name every part of the machine around it.',
+  },
+  advance: {
+    part: 4,
     title: 'Scaling and error correction',
     intro:
       'Ask what it takes to run an algorithm for real. Factor numbers with Shor, simulate physical systems, solve optimisation problems, and protect qubits with surface codes.',
@@ -36,16 +44,22 @@ export const LEVELS = {
     after: 'You can judge whether an algorithm could run on real hardware, and at what cost.',
   },
   research: {
-    part: 4,
+    part: 5,
     title: 'Research frontiers',
     intro:
       'Explore the questions scientists are still working on. Each lesson explains an open problem and comes with a simulator so you can test the ideas yourself.',
-    needs: 'Level 3, or a solid background in quantum algorithms and error correction.',
+    needs: 'Level 4, or a solid background in quantum algorithms and error correction.',
     after: 'You are ready to read current papers and rebuild their results in a project.',
   },
 }
 
 export const LESSON_BLURBS = {
+  // Level 3
+  qubit_modalities: 'What physically holds a qubit, why a transmon is two numbers, and the trade every platform makes.',
+  superconducting_chip: 'The junction, the readout resonator, the heavy hex lattice, and where a transmon lifetime goes.',
+  trapped_ions_and_atoms: 'The Paul trap, photon counting readout, gates through shared motion, and the Rydberg blockade.',
+  diamond_and_spin_qubits: 'The NV centre in diamond: made, read with light, sensing a proton, networking. Then silicon spins.',
+  cryogenics_and_control: 'Why 15 mK, the fridge as five heat budgets, a pulse as an angle, and the amplifier chain.',
   // Level 1
   qubits_states: 'What a qubit is, how its state is written, and the Bloch sphere that pictures it.',
   single_gates: 'The gates that rotate one qubit, and what each one does to its state.',

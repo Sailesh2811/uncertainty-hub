@@ -82,7 +82,7 @@ function PaletteGate({ type, disabled, onAdd, onInspect, onDragStart, isDragSour
     <button
       type="button"
       aria-label={`Add ${meta.label} gate`}
-      title={disabled ? 'Circuit is full' : `${meta.label} — ${meta.purpose}`}
+      title={disabled ? 'Circuit is full' : `${meta.label}, ${meta.purpose}`}
       disabled={disabled}
       onPointerDown={event => { if (!disabled) onDragStart(event, { source: 'palette', type }) }}
       // Pointer-up handles the tap-to-add case, so this only needs to catch
@@ -421,7 +421,7 @@ export default function CircuitComposer({
 
   return (
     <div className="space-y-3">
-      {/* ── Palette ── */}
+      {/* ── Palette + timeline ── */}
       <div className="soft-panel p-4">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
           <p className="section-eyebrow" style={{ margin: 0 }}>Gates</p>
@@ -457,10 +457,11 @@ export default function CircuitComposer({
             {notice}
           </p>
         )}
-      </div>
 
-      {/* ── Timeline ── */}
-      <div className="soft-panel p-4">
+        {/* ── Timeline, directly under the palette. Picking a gate and putting
+              it down is one motion, so the two live on one surface; the old
+              second card put a full panel gap in the middle of that motion. ── */}
+        <p className="section-eyebrow" style={{ margin: '16px 0 8px' }}>Circuit</p>
         <div className="lab-strip">
           <div
             ref={rowRef}

@@ -189,7 +189,7 @@ export default function PhaseEstimationLab({ lesson }) {
         <p className="section-eyebrow" style={{ marginBottom: 4 }}>The circuit</p>
         <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-muted)' }}>
           Counting qubit j controls <MathText raw value="U^{2^j}" />, so each one doubles the angle and writes one more
-          bit of φ. Here <MathText raw value="U = P(2\pi\varphi)" />, whose eigenvector is <MathText raw value="\ket{1}" /> — that is the lone X.
+          bit of φ. Here <MathText raw value="U = P(2\pi\varphi)" />, whose eigenvector is <MathText raw value="\ket{1}" />, that is the lone X.
         </p>
         <div className="lab-strip">
           <CircuitRenderer operations={circuit} initialState={`|${'0'.repeat(n + 1)}>`} />

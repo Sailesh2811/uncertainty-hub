@@ -10,7 +10,7 @@ export default {
     title: 'Investigating Barren Plateaus in Variational Circuit Training',
     estimate: '55 to 75 min',
     summary:
-      'Variational quantum algorithms only work if their cost landscape has a slope to descend. Barren plateaus are the opposite: for random, deep, hardware-efficient ansätze the cost concentrates so tightly around its mean that the gradient \\partial_\\theta C is exponentially small almost everywhere. McClean et al. proved that for a global observable the variance \\mathrm{Var}[\\partial_\\theta C] decays like 2^{-n} in the number of qubits n, so an optimizer sees a flat, featureless surface and cannot train. You will reproduce this numerically — sampling gradients of random circuits with the exact parameter-shift rule and watching the variance collapse as you grow n — then test the two headline mitigations: switching to a local cost function and using identity-block (small-angle) initialisation. This single phenomenon caps the scalability of nearly every variational QML and optimization model, so understanding exactly when it strikes is essential.',
+      'Variational quantum algorithms only work if their cost landscape has a slope to descend. Barren plateaus are the opposite: for random, deep, hardware-efficient ansätze the cost concentrates so tightly around its mean that the gradient \\partial_\\theta C is exponentially small almost everywhere. McClean et al. proved that for a global observable the variance \\mathrm{Var}[\\partial_\\theta C] decays like 2^{-n} in the number of qubits n, so an optimizer sees a flat, featureless surface and cannot train. You will reproduce this numerically, sampling gradients of random circuits with the exact parameter-shift rule and watching the variance collapse as you grow n, then test the two headline mitigations: switching to a local cost function and using identity-block (small-angle) initialisation. This single phenomenon caps the scalability of nearly every variational QML and optimization model, so understanding exactly when it strikes is essential.',
     concepts: ['Cost-landscape concentration', 'Parameter-shift gradients', 'Gradient variance & 2-designs', 'Global vs local cost functions', 'Identity-block initialisation'],
     objectives: [
       'Build a random hardware-efficient ansatz and compute its cost \\langle\\psi(\\theta)|H|\\psi(\\theta)\\rangle exactly.',
@@ -22,22 +22,22 @@ export default {
       {
         title: 'Build a random variational circuit',
         body:
-          'A hardware-efficient ansatz alternates a layer of single-qubit rotations (each a random Pauli axis with a trainable angle) with a ladder of entangling gates. As the depth grows, a random choice of angles makes the circuit behave like a random unitary — an approximate 2-design. That randomness is exactly what flattens the landscape, so start by building one such circuit and measuring its cost \\langle\\psi(\\theta)|H|\\psi(\\theta)\\rangle for an observable H.',
+          'A hardware-efficient ansatz alternates a layer of single-qubit rotations (each a random Pauli axis with a trainable angle) with a ladder of entangling gates. As the depth grows, a random choice of angles makes the circuit behave like a random unitary, an approximate 2-design. That randomness is exactly what flattens the landscape, so start by building one such circuit and measuring its cost \\langle\\psi(\\theta)|H|\\psi(\\theta)\\rangle for an observable H.',
       },
       {
         title: 'Take a gradient with the parameter-shift rule',
         body:
-          'For a gate e^{-i\\theta P/2} the derivative of the cost is exact: \\partial_\\theta C = \\tfrac12[C(\\theta+\\tfrac\\pi2) - C(\\theta-\\tfrac\\pi2)]. No finite differences, no noise from a step size. Pick one parameter, evaluate the cost at the two shifted points, and you have the true gradient component — the quantity whose statistics decide trainability.',
+          'For a gate e^{-i\\theta P/2} the derivative of the cost is exact: \\partial_\\theta C = \\tfrac12[C(\\theta+\\tfrac\\pi2) - C(\\theta-\\tfrac\\pi2)]. No finite differences, no noise from a step size. Pick one parameter, evaluate the cost at the two shifted points, and you have the true gradient component, the quantity whose statistics decide trainability.',
       },
       {
         title: 'Measure the gradient variance',
         body:
-          'A single gradient tells you nothing; its distribution does. Sample many random circuits at fixed n, compute the same gradient component in each, and take the variance. On a barren plateau the mean is ~0 and the variance is tiny — the gradients cluster around zero, so a shot-based estimate of the slope is drowned in sampling noise.',
+          'A single gradient tells you nothing; its distribution does. Sample many random circuits at fixed n, compute the same gradient component in each, and take the variance. On a barren plateau the mean is ~0 and the variance is tiny, the gradients cluster around zero, so a shot-based estimate of the slope is drowned in sampling noise.',
       },
       {
-        title: 'Watch it vanish — and mitigate it',
+        title: 'Watch it vanish, and mitigate it',
         body:
-          'Repeat the variance measurement for a range of qubit counts. With a global observable the variance falls geometrically, ~2^{-n} on a log axis — the barren plateau. Then change one thing at a time: a local observable (acting on a few qubits, with a shallow circuit) keeps the variance polynomially large, and small-angle "identity-block" initialisation starts the circuit near the identity so gradients are non-vanishing. Those are the levers that make variational algorithms scalable.',
+          'Repeat the variance measurement for a range of qubit counts. With a global observable the variance falls geometrically, ~2^{-n} on a log axis, the barren plateau. Then change one thing at a time: a local observable (acting on a few qubits, with a shallow circuit) keeps the variance polynomially large, and small-angle "identity-block" initialisation starts the circuit near the identity so gradients are non-vanishing. Those are the levers that make variational algorithms scalable.',
       },
     ],
     codeTrack: [
@@ -285,9 +285,9 @@ print("Var[dC/dtheta] =", float(np.var(grads)))
       },
       {
         title: 'Expose the plateau and compare a local cost',
-        goal: 'Sweep n = 2..6 for both a global (Z^n) and a local (Z on qubit 0) cost, then plot log Var[∂C] vs n — the global curve should fall like 2^{-n}.',
+        goal: 'Sweep n = 2..6 for both a global (Z^n) and a local (Z on qubit 0) cost, then plot log Var[∂C] vs n, the global curve should fall like 2^{-n}.',
         hint: 'Parametrise the observable by cost type, loop n, collect variances, and plt.plot(ns, np.log10(var)) for each cost.',
-        code: `# Step 4: variance vs qubits — the barren plateau appears
+        code: `# Step 4: variance vs qubits, the barren plateau appears
 import numpy as np
 import matplotlib.pyplot as plt
 from qiskit import QuantumCircuit
@@ -336,7 +336,7 @@ for n, g in zip(ns, vg):
 # plt.xlabel("qubits n"); plt.ylabel("log10 Var[dC/dtheta]")
 # plt.legend(); plt.title("Barren plateau: variance vs qubit count")
 `,
-        solution: `# Step 4: variance vs qubits — the barren plateau appears
+        solution: `# Step 4: variance vs qubits, the barren plateau appears
 import numpy as np
 import matplotlib.pyplot as plt
 from qiskit import QuantumCircuit
@@ -391,16 +391,16 @@ plt.legend(); plt.title("Barren plateau: variance vs qubit count")
           if (rows.length < 3) return { pass: false, message: 'Print the global variance for each n in the sweep.' }
           const first = parseFloat(rows[0][2])
           const last = parseFloat(rows[rows.length - 1][2])
-          if (!(last < first * 0.5)) return { pass: false, message: 'The global-cost variance should drop sharply as n grows — that is the barren plateau. Check the observable.' }
+          if (!(last < first * 0.5)) return { pass: false, message: 'The global-cost variance should drop sharply as n grows, that is the barren plateau. Check the observable.' }
           return { pass: true, message: 'Plateau reproduced: global variance decays ~2^-n while the local cost stays flat. Project complete.' }
         },
       },
     ],
     challenges: [
-      'Sweep the depth at fixed n: a global cost is barren at almost any depth, but a local cost only becomes barren once the circuit is deep — find the crossover.',
+      'Sweep the depth at fixed n: a global cost is barren at almost any depth, but a local cost only becomes barren once the circuit is deep, find the crossover.',
       'Add small-angle "identity-block" initialisation (angles ~ N(0, 0.1)) and show the gradient variance no longer collapses with n.',
       'Replace the CZ ladder with an all-to-all entangler and check whether the plateau appears at shallower depth (faster approach to a 2-design).',
-      'Estimate how many measurement shots you would need to resolve the gradient sign at n = 8 for the global cost — this is why plateaus are fatal in practice.',
+      'Estimate how many measurement shots you would need to resolve the gradient sign at n = 8 for the global cost, this is why plateaus are fatal in practice.',
     ],
     expectedOutput:
       'Step 1 gives a small global cost near 0 for a random deep circuit. Step 2 returns an exact parameter-shift gradient. Step 3 reports a mean gradient ≈ 0 with a small variance at n = 4. Step 4 prints a global-cost variance that falls sharply with n and a chart where the global curve drops roughly linearly on a log axis (≈ 2^{-n}) while the local-cost curve stays nearly flat. In the Lab, choosing the global cost with random init traces the dashed 2^{-n} reference almost exactly, and switching to a local cost or identity-block init lifts the curve back into the trainable region.',

@@ -145,7 +145,7 @@ export default function HardwareStackBuilder({ item, answer, onAnswer, grade }) 
           <div className="qr-hardware-checklist" key={validateRun}>
             <p className={`qr-hardware-checklist-verdict${grade?.correct ? ' is-pass' : ''}`}>
               {grade?.correct
-                ? 'Design valid — every check passes.'
+                ? 'Design valid, every check passes.'
                 : `${item.slots.length - (grade?.detail?.correct || 0)} of ${item.slots.length} checks failing.`}
             </p>
             <ul>

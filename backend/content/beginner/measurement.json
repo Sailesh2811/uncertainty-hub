@@ -26,6 +26,16 @@
       "id": "meas_exp_1",
       "title": "Randomness Needs a Basis",
       "goal": "Show that the same state is random in one basis and certain in another.",
+      "predict": {
+        "question": "|+⟩ measured in Z gives 50/50. Measured in X, what will 1000 shots give?",
+        "options": [
+          "Still 50/50",
+          "Every shot |+⟩",
+          "Every shot |−⟩"
+        ],
+        "answer": "Every shot |+⟩",
+        "explanation": "|+⟩ is an X-basis state. Certainty belongs to the state and the basis together."
+      },
       "steps": [
         "Prepare |+⟩ and leave the basis on Z. Run 1000 shots and confirm roughly 50/50.",
         "Switch the basis to X without touching the preparation.",
@@ -37,6 +47,16 @@
       "id": "meas_exp_2",
       "title": "Where the Phase Hides",
       "goal": "Find the basis that can tell |+⟩ and |−⟩ apart.",
+      "predict": {
+        "question": "In which basis do |+⟩ and |−⟩ give different results?",
+        "options": [
+          "Z only",
+          "X only",
+          "Neither, they are the same state"
+        ],
+        "answer": "X only",
+        "explanation": "Both are 50/50 in Z. The relative phase that separates them is visible only in X."
+      },
       "steps": [
         "Prepare |+⟩, measure in Z, and record the split.",
         "Prepare |−⟩, measure in Z, and record the split. They are identical.",
@@ -48,6 +68,16 @@
       "id": "meas_exp_3",
       "title": "Repeatable, But Only Just",
       "goal": "Pin down exactly how far 'measurement is repeatable' goes.",
+      "predict": {
+        "question": "After measuring |+⟩ in Z once, what does an X measurement give?",
+        "options": [
+          "The same certainty as the repeated Z",
+          "A coin flip",
+          "Always +"
+        ],
+        "answer": "A coin flip",
+        "explanation": "Repeatability holds only in the basis you measured. The state is now a Z eigenstate, which is 50/50 in X."
+      },
       "steps": [
         "Prepare |+⟩ and measure once in the Z-basis.",
         "Read the 'measure again' panel: the same basis is now certain.",
@@ -59,6 +89,16 @@
       "id": "meas_exp_4",
       "title": "An Uneven Split",
       "goal": "Check the Born rule against real counts on a biased state.",
+      "predict": {
+        "question": "On the 75/25 state, which shot count lands closest to 75/25?",
+        "options": [
+          "10 shots",
+          "100 shots",
+          "1000 shots"
+        ],
+        "answer": "1000 shots",
+        "explanation": "Frequencies close in on probabilities as the sample grows. Small samples scatter."
+      },
       "steps": [
         "Prepare the 75/25 state and stay in the Z-basis.",
         "Predict the theoretical split before running anything.",
@@ -70,6 +110,16 @@
       "id": "meas_exp_5",
       "title": "Ask the Wrong Question",
       "goal": "Measure a definite state in the basis that cannot see it.",
+      "predict": {
+        "question": "|0⟩ measured in the X basis. What do 1000 shots show?",
+        "options": [
+          "All one outcome",
+          "About 50/50",
+          "Mostly 0 with a few errors"
+        ],
+        "answer": "About 50/50",
+        "explanation": "|0⟩ is definite in Z and a fair coin in X. A state is never definite on its own."
+      },
       "steps": [
         "Prepare |0⟩, as definite as a qubit gets, and measure in Z. Every shot is 0.",
         "Switch to the X-basis and run 1000 shots.",

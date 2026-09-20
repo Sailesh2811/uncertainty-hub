@@ -203,7 +203,7 @@ export default function NoiseModelExplorer({ lesson }) {
 
       <GuidedExperiments
         experiments={lesson?.guided_experiments}
-        footnote="Read both bases every time — the Z histogram alone will not tell you what happened."
+        footnote="Read both bases every time, the Z histogram alone will not tell you what happened."
       />
 
       <div className="section-grid" data-columns="2">

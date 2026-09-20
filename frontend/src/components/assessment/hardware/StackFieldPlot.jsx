@@ -60,7 +60,7 @@ export default function StackFieldPlot({ slots, placements }) {
         const base = ROLE_COLOR[slot.id] || '#8a8fa0'
         const fillColor = wrong ? '#c8584a' : base
         const fillWidth = placedId ? PLOT_W : PLOT_W * 0.14
-        const state = correct ? 'MATCH' : wrong ? 'MISMATCH' : placedId ? '' : '—'
+        const state = correct ? 'MATCH' : wrong ? 'MISMATCH' : placedId ? '' : '·'
         return (
           <g key={slot.id}>
             <text x="0" y={y + BAND_H / 2 + 4} className="qr-hardware-plot-tick">{slot.label}</text>

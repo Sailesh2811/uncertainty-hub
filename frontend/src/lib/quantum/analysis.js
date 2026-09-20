@@ -60,7 +60,7 @@ export function validateCircuit(circuit, _sim) {
   const gates = circuit.gates
 
   if (gates.length === 0) {
-    issues.push({ level: 'info', message: 'Empty circuit — drag a gate onto a wire to begin.' })
+    issues.push({ level: 'info', message: 'Empty circuit, drag a gate onto a wire to begin.' })
     return issues
   }
 
@@ -88,7 +88,7 @@ export function validateCircuit(circuit, _sim) {
   for (const g of gates) {
     const def = GATE_DEFS[g.type]
     if (def?.param && g.params?.[0] === 0) {
-      issues.push({ level: 'warning', message: `${def.label} on q${g.targets[0]} has θ = 0 — it acts as identity.` })
+      issues.push({ level: 'warning', message: `${def.label} on q${g.targets[0]} has θ = 0, it acts as identity.` })
     }
   }
 
@@ -103,7 +103,7 @@ export function validateCircuit(circuit, _sim) {
       issues.push({
         level: 'error',
         message: laterMeasure
-          ? `${def.label} on q${g.targets[0]} reads c${bit} at step ${g.column + 1}, but q${bit} is not measured until later — it can never fire.`
+          ? `${def.label} on q${g.targets[0]} reads c${bit} at step ${g.column + 1}, but q${bit} is not measured until later, it can never fire.`
           : `${def.label} on q${g.targets[0]} is conditioned on c${bit}, which nothing writes. Add a Measure on q${bit} before step ${g.column + 1}.`,
       })
     }
@@ -114,7 +114,7 @@ export function validateCircuit(circuit, _sim) {
   // amber put a warning rule under a perfectly correct Bell pair and taught
   // learners to read the notes strip as noise.
   if (!gates.some(g => g.type === 'MEASURE')) {
-    issues.push({ level: 'info', message: 'No measurement — the full state is shown below. Add a Measure gate to sample a single outcome instead.' })
+    issues.push({ level: 'info', message: 'No measurement, the full state is shown below. Add a Measure gate to sample a single outcome instead.' })
   }
 
   return issues
@@ -186,14 +186,14 @@ function classifyState(entries, sim, circuit) {
 
   if (count === 1) {
     return { title: 'Basis State', kind: 'basis',
-      detail: 'A definite computational basis state — no superposition or entanglement.' }
+      detail: 'A definite computational basis state, no superposition or entanglement.' }
   }
 
   if (n === 2 && count === 2 && equal) {
     const s = [...labels].sort()
     if ((s[0] === '00' && s[1] === '11') || (s[0] === '01' && s[1] === '10')) {
       return { title: 'Bell State', kind: 'entangled',
-        detail: 'A maximally entangled Bell pair between Q0 and Q1 — measuring one instantly determines the other.' }
+        detail: 'A maximally entangled Bell pair between Q0 and Q1, measuring one instantly determines the other.' }
     }
   }
 
@@ -202,13 +202,13 @@ function classifyState(entries, sim, circuit) {
     const allOne = '1'.repeat(n)
     if (labels.includes(allZero) && labels.includes(allOne)) {
       return { title: 'GHZ State', kind: 'entangled',
-        detail: `All ${n} qubits are entangled in a GHZ state — a register-wide superposition of all-0 and all-1.` }
+        detail: `All ${n} qubits are entangled in a GHZ state, a register-wide superposition of all-0 and all-1.` }
     }
   }
 
   if (ent > 0) {
     return { title: 'Entangled State', kind: 'entangled',
-      detail: `${ent} qubit${ent > 1 ? 's are' : ' is'} entangled — their measurement outcomes are correlated.` }
+      detail: `${ent} qubit${ent > 1 ? 's are' : ' is'} entangled, their measurement outcomes are correlated.` }
   }
 
   if (equal && count === 2 ** n) {

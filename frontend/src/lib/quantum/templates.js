@@ -56,7 +56,7 @@ export const TEMPLATES = [
     level: 'Intermediate',
     blurb: 'The full protocol. q0 starts in |i⟩; a Bell pair on q1/q2 carries it across, ' +
       'both are measured, and the corrections on q2 are conditioned on those two classical bits. ' +
-      'Check the Bloch tab — q2 ends up in |i⟩ whichever outcome the measurements happen to give.',
+      'Check the Bloch tab, q2 ends up in |i⟩ whichever outcome the measurements happen to give.',
     make: () => build(3, [
       { type: 'H', targets: [1] },
       { type: 'CX', targets: [2], controls: [1] },
@@ -75,7 +75,7 @@ export const TEMPLATES = [
     level: 'Intermediate',
     blurb: 'One logical qubit spread over q0-q2, with an X error injected on q0. ' +
       'The ancillas measure the parity of neighbouring pairs, and the three conditional X ' +
-      'gates read that two-bit syndrome to repair whichever qubit flipped — never by ' +
+      'gates read that two-bit syndrome to repair whichever qubit flipped, never by ' +
       'looking at the data qubits. Move the error to q1 or q2 and the right correction fires.',
     make: () => build(5, [
       // Encode |+> across three data qubits.
@@ -101,7 +101,7 @@ export const TEMPLATES = [
   },
   {
     id: 'deutsch-jozsa',
-    label: 'Deutsch–Jozsa',
+    label: 'Deutsch-Jozsa',
     level: 'Advanced',
     blurb: 'Two-qubit DJ with a balanced oracle (CNOT); a single query reveals the function type.',
     make: () => build(2, [

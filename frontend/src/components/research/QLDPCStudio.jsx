@@ -80,10 +80,10 @@ export default function QLDPCStudio() {
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
         A <strong>quantum LDPC</strong> code protects <em>many</em> logical qubits at once with only
-        sparse, weight-6 checks — unlike the surface code’s one-logical-per-patch. This is a{' '}
+        sparse, weight-6 checks, unlike the surface code’s one-logical-per-patch. This is a{' '}
         <strong>bivariate-bicycle</strong> code (Bravyi 2024): qubits split into two blocks on an
         l×m torus, and each X-check couples six of them. Paint <strong>Z errors</strong>, watch the
-        checks fire, then run <strong>BP + OSD</strong> — belief propagation on the Tanner graph, with
+        checks fire, then run <strong>BP + OSD</strong>, belief propagation on the Tanner graph, with
         an ordered-statistics fallback when BP alone gets stuck on the code’s many degenerate errors.
       </p>
 
@@ -134,12 +134,12 @@ export default function QLDPCStudio() {
           </div>
           <div className="qaoa-stat">
             <span className="qaoa-stat-label">Decoder</span>
-            <span className="qaoa-stat-value" style={{ fontSize: '1rem' }}>{decoded ? decoded.method : '—'}</span>
+            <span className="qaoa-stat-value" style={{ fontSize: '1rem' }}>{decoded ? decoded.method : '·'}</span>
             <span className="qaoa-stat-sub">{decoded?.iters ? `BP conv. ${decoded.iters} it` : 'BP → OSD fallback'}</span>
           </div>
           <div className={`qaoa-stat${decoded ? (decoded.fail ? '' : ' is-good') : ''}`}>
             <span className="qaoa-stat-label">Logical qubits</span>
-            <span className="qaoa-stat-value" style={{ fontSize: '1rem' }}>{decoded ? (decoded.fail ? 'ERROR' : 'Protected') : '—'}</span>
+            <span className="qaoa-stat-value" style={{ fontSize: '1rem' }}>{decoded ? (decoded.fail ? 'ERROR' : 'Protected') : '·'}</span>
             <span className="qaoa-stat-sub">{code.k} encoded</span>
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function QLDPCStudio() {
         {decoded && (
           <div className={`sc-verdict${decoded.fail ? ' is-fail' : ' is-pass'}`} style={{ marginTop: 10 }}>
             {decoded.fail
-              ? <><Skull size={16} /> Logical error. The residual error+correction is undetectable but not a stabilizer — it corrupts an encoded logical qubit. Fewer errors or a higher-distance code would survive.</>
+              ? <><Skull size={16} /> Logical error. The residual error+correction is undetectable but not a stabilizer, it corrupts an encoded logical qubit. Fewer errors or a higher-distance code would survive.</>
               : <><ShieldCheck size={16} /> Corrected by {decoded.method}. The correction returns the state to the code space with no logical fault across all {code.k} logical qubits.</>}
           </div>
         )}
@@ -281,7 +281,7 @@ function SweepTable({ data }) {
         <tbody>
           {SWEEP_PS.map((p) => {
             const e = data[p]
-            return <tr key={p}><td>{(p * 100).toFixed(1)}%</td><td>{e && e.shots ? (e.fails / e.shots).toFixed(4) : '—'}</td><td>{e ? e.shots : 0}</td></tr>
+            return <tr key={p}><td>{(p * 100).toFixed(1)}%</td><td>{e && e.shots ? (e.fails / e.shots).toFixed(4) : '·'}</td><td>{e ? e.shots : 0}</td></tr>
           })}
         </tbody>
       </table>

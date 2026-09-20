@@ -135,7 +135,7 @@ export default function OracleLab() {
       }
       if (kind === 'neither') {
         return {
-          text: `f gives 1 for ${ones} of the ${N} inputs, so it is neither constant nor balanced. Deutsch–Jozsa is only promised to work on those two kinds.`,
+          text: `f gives 1 for ${ones} of the ${N} inputs, so it is neither constant nor balanced. Deutsch-Jozsa is only promised to work on those two kinds.`,
           cta: { label: 'Make it balanced', do: 'balanced' },
         }
       }
@@ -170,7 +170,7 @@ export default function OracleLab() {
       const intro = kind === 'constant'
         ? `All zeros, and it would be every time: a constant f sends the register back to ${toBits(0, n)} with certainty. One call decided it.`
         : lin
-          ? `Measured ${shotBits}, not all zeros, so f is balanced. This f is also s·x with s = ${shotBits}, so Bernstein–Vazirani read the whole secret from the same single call.`
+          ? `Measured ${shotBits}, not all zeros, so f is balanced. This f is also s·x with s = ${shotBits}, so Bernstein-Vazirani read the whole secret from the same single call.`
           : `Measured ${shotBits}, not all zeros, so f is balanced. A balanced f can never give all zeros: at ${toBits(0, n)} the plus and minus signs cancel exactly.`
       if (!queried.constant) return { text: `${intro} Now try a constant function.`, cta: { label: 'Use constant 0', do: 'const0' } }
       if (!queried.balanced) return { text: `${intro} Now try a balanced function.`, cta: { label: 'Use a random balanced function', do: 'balanced' } }
@@ -180,7 +180,7 @@ export default function OracleLab() {
 
     if (bvBlocked) {
       return {
-        text: 'Bernstein–Vazirani promises that f(x) = s·x for some secret s. This f is not of that form, so there is no secret to find.',
+        text: 'Bernstein-Vazirani promises that f(x) = s·x for some secret s. This f is not of that form, so there is no secret to find.',
         cta: { label: 'Use the parity function', do: 'parity' },
       }
     }
@@ -199,7 +199,7 @@ export default function OracleLab() {
       }
     }
     const guess = n >= 3
-      ? ` A program allowed to be wrong sometimes could ask ${guessK} random inputs and guess "constant" if they agree. For a balanced f it would be wrong ${pct(randomGuessError(n, guessK))} of the time. So Deutsch–Jozsa's big gap is about being certain.`
+      ? ` A program allowed to be wrong sometimes could ask ${guessK} random inputs and guess "constant" if they agree. For a balanced f it would be wrong ${pct(randomGuessError(n, guessK))} of the time. So Deutsch-Jozsa's big gap is about being certain.`
       : ''
     const tail = `Certain after ${asked} ${asked === 1 ? 'query' : 'queries'}: ${classical.answer}. The quantum circuit used one.${guess}`
     if (hidden) return { text: `${tail} Reveal the oracle to check.`, cta: { label: 'Reveal the oracle', do: 'reveal' } }
@@ -499,8 +499,8 @@ export default function OracleLab() {
               )}
               <p className="qrng-fault-hint">
                 <strong>Constant:</strong> the same output for every input. <strong>Balanced:</strong> 1 for
-                exactly half the inputs. Deutsch–Jozsa is promised f is one of these two.{' '}
-                <strong>Bernstein–Vazirani</strong> is promised f(x) = s·x: multiply the bits of x and a
+                exactly half the inputs. Deutsch-Jozsa is promised f is one of these two.{' '}
+                <strong>Bernstein-Vazirani</strong> is promised f(x) = s·x: multiply the bits of x and a
                 secret string s in pairs, add them up, and keep only whether the total is odd.
                 Such an f is balanced unless s is all zeros.
               </p>
@@ -561,11 +561,11 @@ export default function OracleLab() {
               <div className="qrng-source-grid">
                 <button type="button" className={`qrng-source${question === 'dj' ? ' is-on' : ''}`} aria-pressed={question === 'dj'} onClick={() => changeQuestion('dj')}>
                   <span className="qrng-source-title"><Cpu size={14} /> Constant or balanced?</span>
-                  <span className="qrng-source-blurb">Deutsch–Jozsa. Worst case {half + 1} queries to be certain; quantum needs 1.</span>
+                  <span className="qrng-source-blurb">Deutsch-Jozsa. Worst case {half + 1} queries to be certain; quantum needs 1.</span>
                 </button>
                 <button type="button" className={`qrng-source${question === 'bv' ? ' is-on' : ''}`} aria-pressed={question === 'bv'} onClick={() => changeQuestion('bv')}>
                   <span className="qrng-source-title"><Cpu size={14} /> What is s?</span>
-                  <span className="qrng-source-blurb">Bernstein–Vazirani. Always {n} queries, one per bit; quantum needs 1.</span>
+                  <span className="qrng-source-blurb">Bernstein-Vazirani. Always {n} queries, one per bit; quantum needs 1.</span>
                 </button>
               </div>
               <div className="grover-table-wrap">
@@ -587,10 +587,10 @@ export default function OracleLab() {
                 </table>
               </div>
               <p className="qrng-alpha-note">
-                For n = 50 a certain classical answer to Deutsch–Jozsa can need over 10¹⁴ queries, and
+                For n = 50 a certain classical answer to Deutsch-Jozsa can need over 10¹⁴ queries, and
                 the quantum circuit still needs one. But a few random queries give the right answer
                 almost always, so the famous gap is against programs that must be certain.
-                Bernstein–Vazirani’s gap, n queries against 1, survives guessing.
+                Bernstein-Vazirani’s gap, n queries against 1, survives guessing.
               </p>
             </section>
           )}
