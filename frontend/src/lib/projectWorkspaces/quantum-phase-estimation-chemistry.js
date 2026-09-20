@@ -9,7 +9,7 @@ export default {
     tag: 'Phase Estimation',
     title: 'Quantum Phase Estimation as a Building Block for Chemistry Energies',
     summary:
-      'Read a number hidden inside a quantum rotation. Every unitary U has eigenvalues of the form e^{2\\pi i\\varphi}, and Quantum Phase Estimation (QPE) writes that phase \\varphi into a register of counting qubits you can simply measure. You put t counting qubits in superposition, let controlled powers of U kick the phase back onto them, run an inverse QFT to turn that phase into a binary number, and measure. With t counting qubits you read \\varphi to t bits of precision. The punchline for chemistry: if U = e^{-iHt_0} then its eigenphase IS the energy, so QPE is the high-accuracy, fault-tolerant way to compute a molecule’s ground-state energy — the engine inside HHL and quantum-chemistry pipelines.',
+      'Read a number hidden inside a quantum rotation. Every unitary U has eigenvalues of the form e^{2\\pi i\\varphi}, and Quantum Phase Estimation (QPE) writes that phase \\varphi into a register of counting qubits you can simply measure. You put t counting qubits in superposition, let controlled powers of U kick the phase back onto them, run an inverse QFT to turn that phase into a binary number, and measure. With t counting qubits you read \\varphi to t bits of precision. The punchline for chemistry: if U = e^{-iHt_0} then its eigenphase IS the energy, so QPE is the high-accuracy, fault-tolerant way to compute a molecule’s ground-state energy, the engine inside HHL and quantum-chemistry pipelines.',
     estimate: '40 to 55 min',
     concepts: ['Eigenphase', 'Phase kickback', 'Controlled-U powers', 'Inverse QFT', 'Precision vs ancillas'],
     objectives: [
@@ -27,7 +27,7 @@ export default {
       {
         title: 'Kick the phase back',
         body:
-          'Put t counting qubits into superposition with Hadamards and prepare the target in |u\\rangle. A controlled-U applied with counting qubit j as control multiplies that branch by e^{2\\pi i\\varphi}. Using controlled-U^{2^{j}} on qubit j writes the phase 2^{j}\\varphi onto qubit j — exactly the binary weights of \\varphi. This is phase kickback doing the heavy lifting.',
+          'Put t counting qubits into superposition with Hadamards and prepare the target in |u\\rangle. A controlled-U applied with counting qubit j as control multiplies that branch by e^{2\\pi i\\varphi}. Using controlled-U^{2^{j}} on qubit j writes the phase 2^{j}\\varphi onto qubit j, exactly the binary weights of \\varphi. This is phase kickback doing the heavy lifting.',
       },
       {
         title: 'Inverse QFT decodes it',
@@ -37,7 +37,7 @@ export default {
       {
         title: 'Precision, ancillas and energies',
         body:
-          'Each extra counting qubit halves the resolution 1/2^{t} and sharpens the peak. To get \\varphi to n bits with success probability 1-\\epsilon you need t = n + \\lceil\\log_2(2 + 1/2\\epsilon)\\rceil qubits. In chemistry we pick U = e^{-iHt_0}, so the eigenphase becomes the energy: E = -2\\pi\\varphi/t_0. More counting qubits means more digits of the molecular energy — the fault-tolerant alternative to VQE.',
+          'Each extra counting qubit halves the resolution 1/2^{t} and sharpens the peak. To get \\varphi to n bits with success probability 1-\\epsilon you need t = n + \\lceil\\log_2(2 + 1/2\\epsilon)\\rceil qubits. In chemistry we pick U = e^{-iHt_0}, so the eigenphase becomes the energy: E = -2\\pi\\varphi/t_0. More counting qubits means more digits of the molecular energy, the fault-tolerant alternative to VQE.',
       },
     ],
     codeTrack: [
@@ -330,7 +330,7 @@ plot_histogram(counts, title="QPE: measured eigenphase")
     ],
     challenges: [
       'Sweep T from 3 to 8 and watch the histogram peak sharpen and the energy error shrink by about half per extra qubit.',
-      'Set phi to a value that is NOT a t-bit fraction (say 0.31) and see the peak spread over neighbouring outcomes — that is QPE leakage.',
+      'Set phi to a value that is NOT a t-bit fraction (say 0.31) and see the peak spread over neighbouring outcomes, that is QPE leakage.',
       'Change t0 and confirm the recovered energy stays the same: the phase rescales but E = -2*pi*phi/t0 is invariant.',
       'Prepare the target in a superposition of two eigenstates and watch QPE return TWO peaks, one per eigenphase.',
     ],

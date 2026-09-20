@@ -10,8 +10,8 @@ import { fetchDevices, noiseFromDevice } from '../lib/quantum/calibration.js'
 // chips underneath say which physical qubit each logical one became and what
 // that qubit's numbers are, so "noise" stops being an abstract percentage.
 
-const fmt = (x, d = 1) => (x == null ? '—' : Number(x).toFixed(d))
-const pct = x => (x == null ? '—' : `${(x * 100).toFixed(x < 0.01 ? 2 : 1)}%`)
+const fmt = (x, d = 1) => (x == null ? '·' : Number(x).toFixed(d))
+const pct = x => (x == null ? '·' : `${(x * 100).toFixed(x < 0.01 ? 2 : 1)}%`)
 
 function dateLabel(iso, source) {
   if (!iso) return source === 'snapshot' ? 'saved calibration' : ''
@@ -90,7 +90,7 @@ export default function HardwareWeather({ numQubits, value, onChange }) {
               title={`2-qubit gate error between logical q${k.replace('-', ' and q')}`}
               style={{ fontSize: 11, padding: '3px 8px', borderRadius: 999, border: '1px solid var(--border)', background: 'var(--surface-soft)', color: 'var(--text-muted)' }}
             >
-              q{k.replace('-', '–q')} · 2q {pct(e)}
+              q{k.replace('-', '-q')} · 2q {pct(e)}
             </span>
           ))}
         </div>

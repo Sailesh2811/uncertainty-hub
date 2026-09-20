@@ -47,7 +47,7 @@ export default function OrderQuestion({ item, answer, onAnswer, submitted }) {
   return (
     <div className="qr-order-question">
       <p className="qr-instruction">
-        Drag these steps into the correct order — or focus one and press the arrow keys.
+        Drag these steps into the correct order, or focus one and press the arrow keys.
       </p>
       <ol className="qr-order-list">
         {order.map((id, i) => {

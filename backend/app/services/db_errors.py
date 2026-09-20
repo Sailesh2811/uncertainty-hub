@@ -72,7 +72,7 @@ def run_query(query, action):
         logger.error("Could not reach the database while trying to %s: %s", action, exc)
         raise HTTPException(
             status_code=502,
-            detail=f"Could not {action} — the database is unreachable. Please try again.",
+            detail=f"Could not {action}: the database is unreachable. Please try again.",
         ) from exc
 
 

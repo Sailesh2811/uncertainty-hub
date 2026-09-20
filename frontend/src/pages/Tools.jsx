@@ -72,7 +72,7 @@ function Bench({ tool, index, locked, onLocked }) {
           type="button"
           className="bench-card is-locked"
           onClick={onLocked}
-          aria-label={`${tool.name} — sign in required`}
+          aria-label={`${tool.name}, sign in required`}
         >
           {body}
         </button>

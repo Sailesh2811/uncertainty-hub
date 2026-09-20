@@ -47,7 +47,7 @@ export default function ProbabilityGraph({
 
   if (labels.length === 0) {
     return (
-      <div className="cs-empty">No probability data yet — add gates to simulate.</div>
+      <div className="cs-empty">No probability data yet, add gates to simulate.</div>
     )
   }
 
@@ -176,7 +176,7 @@ export default function ProbabilityGraph({
         {sampling ? (
           <>
             Basis states along x, the share of {shots.toLocaleString()} shots along y. The
-            dashed line is the exact probability — bars converge onto it as you raise the
+            dashed line is the exact probability, bars converge onto it as you raise the
             shot count. Hover a bar for its raw count.
           </>
         ) : (

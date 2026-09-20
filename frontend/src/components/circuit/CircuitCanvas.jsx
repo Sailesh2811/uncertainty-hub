@@ -63,8 +63,8 @@ function GateNode({ gate, row, selected, onSelect, onMove, onDelete, outcome, id
   const sel = `${selected ? ' is-selected' : ''}${idle ? ' is-idle' : ''}`
   const role = isControl ? 'control' : 'target'
   const label = `${def.label} ${role} on qubit ${row}, step ${gate.column + 1}` +
-    (isControl ? ' — drag to re-point it at another wire' : '') +
-    (idle ? ' — did not run on this shot' : '')
+    (isControl ? ', drag to re-point it at another wire' : '') +
+    (idle ? ', did not run on this shot' : '')
 
   const common = {
     role: 'button',
@@ -147,7 +147,7 @@ function GateNode({ gate, row, selected, onSelect, onMove, onDelete, outcome, id
       {def.glyph}
       {angle && <span className="cs-angle">{angle}</span>}
       {gate.type === 'MEASURE' && outcome != null && (
-        <span className="cs-angle" title={`Sampled outcome — ${Math.round(outcome.probability * 100)}% chance`}>
+        <span className="cs-angle" title={`Sampled outcome, ${Math.round(outcome.probability * 100)}% chance`}>
           → {outcome.outcome}
         </span>
       )}
@@ -294,7 +294,7 @@ export default function CircuitCanvas({
             <div
               className="absolute flex items-center"
               style={{ left: 10, top: classicalY - 8, width: GUTTER - 22, height: 20 }}
-              title={`Classical register — ${numQubits} bits, c[q] written by a Measure on qubit q`}
+              title={`Classical register, ${numQubits} bits, c[q] written by a Measure on qubit q`}
             >
               <span className="cs-wire-label cs-cwire-label">c / {numQubits}</span>
             </div>
@@ -399,7 +399,7 @@ export default function CircuitCanvas({
                 tabIndex={0}
                 aria-label={`Barrier at step ${gate.column + 1}`}
                 aria-pressed={selected}
-                title="Barrier — a stage marker; drag to move it, Del to remove"
+                title="Barrier, a stage marker; drag to move it, Del to remove"
                 onClick={e => {
                   e.stopPropagation()
                   if (consumeClickSuppression()) return
@@ -498,7 +498,7 @@ export default function CircuitCanvas({
           const title = isMeasure
             ? `Measure writes c${gate.targets[0]}`
             : `Runs only when ${describeCondition(gate)}` +
-              (idle ? ' — it did not run on this shot' : '')
+              (idle ? ', it did not run on this shot' : '')
           // Which bits are involved, above the wire; what they must equal, on
           // it. Ascending bit order in both, so the two read left to right.
           const label = isMeasure

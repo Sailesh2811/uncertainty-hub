@@ -137,7 +137,7 @@ export default function AdminProjects() {
                     <td className="admin-col-right">{count(project.no_steps_validated)}</td>
                     <td className="admin-col-right admin-mono">
                       {project.avg_steps_done === null || project.avg_steps_done === undefined
-                        ? '—'
+                        ? '·'
                         : Number(project.avg_steps_done).toFixed(1)}
                     </td>
                     <td className="admin-col-right admin-dim">{timeAgo(project.last_activity_at)}</td>

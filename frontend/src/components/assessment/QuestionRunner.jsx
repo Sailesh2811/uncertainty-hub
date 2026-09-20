@@ -132,9 +132,9 @@ export default function QuestionRunner({ mode, title, items, onFinish, testId })
             {result.passed ? <Trophy size={18} color="var(--success)" /> : <XCircle size={18} color="var(--warning)" />}
             <div>
               {mode === 'test' ? (
-                <p className="qr-result-title">{result.score}/{result.total} correct{result.passed ? ' — passed' : ''}</p>
+                <p className="qr-result-title">{result.score}/{result.total} correct{result.passed ? ', passed' : ''}</p>
               ) : (
-                <p className="qr-result-title">{Math.round(result.score * 100)}%{result.passed ? ' — solved' : ''}</p>
+                <p className="qr-result-title">{Math.round(result.score * 100)}%{result.passed ? ', solved' : ''}</p>
               )}
               <p className="qr-result-sub">
                 {saving ? 'Saving your result…' : saveError ? saveError : 'Result recorded.'}

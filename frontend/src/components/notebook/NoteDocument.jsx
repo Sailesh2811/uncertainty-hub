@@ -133,7 +133,7 @@ async function insertImageFile(editor, file, noteId) {
       toastError("Couldn't upload that image, and it's too large to store in this browser. Try again in a moment.")
       return
     }
-    toastError("Couldn't upload that image — it's stored in this browser instead.")
+    toastError("Couldn't upload that image, it's stored in this browser instead.")
     embedImageAsDataUrl(editor, file)
   }
 }
@@ -164,7 +164,7 @@ export default function NoteDocument({ noteId, initialContent, onChange, autoFoc
         resolveWikiTarget(el.getAttribute('data-note-id') || null, el.getAttribute('data-label') || ''),
       )
       el.classList.toggle('is-unresolved', !resolved)
-      el.title = resolved ? 'Open linked note' : 'No note with this title yet — click to create it'
+      el.title = resolved ? 'Open linked note' : 'No note with this title yet, click to create it'
     }
   }, [])
 

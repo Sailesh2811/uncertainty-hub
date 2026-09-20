@@ -128,7 +128,7 @@ function ZNEPanel() {
               onClick={() => toggleFold(l)}
               aria-pressed={folds[l]}
               disabled={l === 1}
-              title={l === 1 ? 'The real run — always measured' : 'Fold gates to amplify noise ×' + l}
+              title={l === 1 ? 'The real run, always measured' : 'Fold gates to amplify noise ×' + l}
             >
               <span className="bell-toggle-label">λ = {l}</span>
               <span className="bell-toggle-sub">{l === 1 ? 'real run' : `fold ×${l}`}</span>
@@ -184,7 +184,7 @@ function ZNEPanel() {
         <p className="em-note">
           {model === 'exp'
             ? 'The exponential fit matches the true decay, so it lands almost exactly on E₀. Try Linear to see it over-shoot.'
-            : 'A straight line over-corrects — the real decay is curved, so extrapolating a line past λ = 0 overshoots E₀. Switch to Exponential.'}
+            : 'A straight line over-corrects, the real decay is curved, so extrapolating a line past λ = 0 overshoots E₀. Switch to Exponential.'}
           {' '}Add the λ = 7 point or push Γ up and watch the estimate shift.
         </p>
       </div>
@@ -320,7 +320,7 @@ function PECPanel() {
         <p className="em-note">
           The channel <code>D_p(ρ) = (1−p)ρ + p·I/2</code> shrinks <code>⟨Z⟩</code> from{' '}
           <code>{E0}</code> to <strong>{noisy.toFixed(3)}</strong>. To undo it we apply the
-          <em> inverse</em> channel — which is not physical, so we sample it with signs.
+          <em> inverse</em> channel, which is not physical, so we sample it with signs.
         </p>
       </div>
 
@@ -349,7 +349,7 @@ function PECPanel() {
           })}
         </div>
         <p className="em-note">
-          <strong>X, Y and Z weights turn negative</strong> — a physical device cannot apply a
+          <strong>X, Y and Z weights turn negative</strong>, a physical device cannot apply a
           negative-probability operation, so PEC applies each Pauli with probability{' '}
           <code>|q|/γ</code> and keeps its sign in the average.
         </p>
@@ -377,7 +377,7 @@ function PECPanel() {
         </div>
         <p className="em-note">
           Every extra unit of γ multiplies the shots needed by γ² to hold the same precision. That
-          exploding cost is the price of mitigation — and why it only stretches, never replaces,
+          exploding cost is the price of mitigation, and why it only stretches, never replaces,
           fault tolerance.
         </p>
       </div>
@@ -425,7 +425,7 @@ function PECPanel() {
           <p className="em-note">
             The signed average is <strong>unbiased</strong>: it converges to the true {E0}, while the
             naive noisy value stays stuck at {noisy.toFixed(3)}. Raise p and the same shot count gives
-            a noisier estimate — that is the γ² overhead biting.
+            a noisier estimate, that is the γ² overhead biting.
           </p>
         )}
         {!run && (
@@ -481,7 +481,7 @@ export default function ErrorMitigationLab() {
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
         Today's quantum chips are noisy, so a raw measurement is always biased away from the true
-        answer. <strong>Error mitigation</strong> doesn't fix the qubits — it does clever
+        answer. <strong>Error mitigation</strong> doesn't fix the qubits, it does clever
         post-processing to estimate what a clean device <em>would</em> have said. Explore the two
         workhorse methods below: amplify-and-extrapolate (<strong>ZNE</strong>) and
         invert-the-noise-by-sampling (<strong>PEC</strong>).

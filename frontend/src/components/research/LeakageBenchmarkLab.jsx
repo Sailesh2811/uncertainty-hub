@@ -156,10 +156,10 @@ export default function LeakageBenchmarkLab() {
           ]}
         />
         <p className="rw-note">
-          The Gaussian curve rises steeply toward short gates — that is leakage. DRAG and GRAPE flatten it,
+          The Gaussian curve rises steeply toward short gates, that is leakage. DRAG and GRAPE flatten it,
           so their total error tracks the rising decoherence line down to a much shorter optimal gate. The
           gap between DRAG and GRAPE is the extra squeeze from optimising amplitude as well as the DRAG
-          coefficient — small here, decisive at very short gate times where first-order DRAG breaks down.
+          coefficient, small here, decisive at very short gate times where first-order DRAG breaks down.
         </p>
       </div>
 
@@ -192,7 +192,7 @@ export default function LeakageBenchmarkLab() {
           </div>
         </div>
         <p className="rw-note">
-          Motzoi et al. showed the derivative pulse removes leakage to first order in 1/Δ — an analytic
+          Motzoi et al. showed the derivative pulse removes leakage to first order in 1/Δ, an analytic
           result requiring no optimisation, which is why DRAG is the workhorse on real hardware. GRAPE, a
           gradient-based numerical optimiser over a free pulse shape, is the fallback when the anharmonicity
           is small or the gate must be extremely fast and first-order DRAG is no longer enough.

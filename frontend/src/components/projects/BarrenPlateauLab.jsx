@@ -195,11 +195,11 @@ export default function BarrenPlateauLab() {
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
         A <strong>barren plateau</strong> is a cost landscape so flat that gradients are
-        exponentially small almost everywhere — so a classical optimizer has nothing to follow. This
+        exponentially small almost everywhere, so a classical optimizer has nothing to follow. This
         lab builds <strong>random parameterized circuits</strong> in your browser and computes the
         gradient of the cost with the exact <em>parameter-shift rule</em>, then takes its{' '}
         <strong>variance</strong> over many random circuits. Watch{' '}
-        <em>Var(∂C/∂θ)</em> collapse as you add qubits for a <strong>global</strong> cost — and see
+        <em>Var(∂C/∂θ)</em> collapse as you add qubits for a <strong>global</strong> cost, and see
         it survive when you switch to a <strong>local</strong> cost or <strong>identity-block</strong>{' '}
         initialisation.
       </p>
@@ -219,7 +219,7 @@ export default function BarrenPlateauLab() {
             onClick={() => { reset(); setCostType('global') }}
           >
             <span className="bell-toggle-label">Global cost</span>
-            <span className="bell-toggle-sub">Z₀Z₁…Z₍ₙ₋₁₎ — barren</span>
+            <span className="bell-toggle-sub">Z₀Z₁…Z₍ₙ₋₁₎, barren</span>
           </button>
           <button
             type="button"
@@ -227,7 +227,7 @@ export default function BarrenPlateauLab() {
             onClick={() => { reset(); setCostType('local') }}
           >
             <span className="bell-toggle-label">Local cost</span>
-            <span className="bell-toggle-sub">Z₀ only — trainable if shallow</span>
+            <span className="bell-toggle-sub">Z₀ only, trainable if shallow</span>
           </button>
         </div>
       </div>
@@ -324,7 +324,7 @@ export default function BarrenPlateauLab() {
           <p className="qrng-empty">
             <Sparkles size={13} style={{ verticalAlign: '-1px' }} />{' '}
             {costType === 'global' && initType === 'random' ? (
-              <>The global-cost variance drops almost perfectly along the dashed <em>2⁻ⁿ</em> line — a
+              <>The global-cost variance drops almost perfectly along the dashed <em>2⁻ⁿ</em> line, a
                 textbook barren plateau. Every extra qubit roughly halves the gradient. Switch the
                 cost to <strong>local</strong> and re-sample to see the plateau lift.</>
             ) : verdict.trainable ? (
@@ -334,7 +334,7 @@ export default function BarrenPlateauLab() {
                   : 'identity-block initialisation'}{' '}
                 is a standard barren-plateau mitigation.</>
             ) : (
-              <>Even with this mitigation the variance is shrinking — deep circuits and global
+              <>Even with this mitigation the variance is shrinking, deep circuits and global
                 information can still flatten the landscape. Try reducing the depth or using a{' '}
                 <strong>local</strong> cost together with <strong>identity-block</strong> init.</>
             )}

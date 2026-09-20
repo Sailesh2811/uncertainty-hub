@@ -46,7 +46,7 @@ export const CHALLENGES = [
     level: 'Warm-up',
     numQubits: 1,
     par: 2,
-    brief: 'Reach |−⟩ — equal weights, but the |1⟩ amplitude negative. '
+    brief: 'Reach |−⟩, equal weights, but the |1⟩ amplitude negative. '
       + 'Probabilities alone cannot tell it from |+⟩; the Q-sphere can.',
     target: { 0: [R2, 0], 1: [-R2, 0] },
   },
@@ -56,7 +56,7 @@ export const CHALLENGES = [
     level: 'Warm-up',
     numQubits: 1,
     par: 2,
-    brief: 'Reach |i⟩ = (|0⟩ + i|1⟩)/√2 — the +y pole of the Bloch sphere.',
+    brief: 'Reach |i⟩ = (|0⟩ + i|1⟩)/√2, the +y pole of the Bloch sphere.',
     target: { 0: [R2, 0], 1: [0, R2] },
   },
   {
@@ -65,7 +65,7 @@ export const CHALLENGES = [
     level: 'Entanglement',
     numQubits: 2,
     par: 2,
-    brief: 'Build (|00⟩ + |11⟩)/√2 — measuring one qubit decides the other.',
+    brief: 'Build (|00⟩ + |11⟩)/√2, measuring one qubit decides the other.',
     target: { '00': [R2, 0], 11: [R2, 0] },
   },
   {
@@ -74,7 +74,7 @@ export const CHALLENGES = [
     level: 'Entanglement',
     numQubits: 2,
     par: 3,
-    brief: 'Build (|01⟩ + |10⟩)/√2 — still maximally entangled, but the two '
+    brief: 'Build (|01⟩ + |10⟩)/√2, still maximally entangled, but the two '
       + 'qubits now always disagree.',
     target: { '01': [R2, 0], 10: [R2, 0] },
   },
@@ -93,7 +93,7 @@ export const CHALLENGES = [
     level: 'Entanglement',
     numQubits: 3,
     par: 3,
-    brief: 'All eight basis states with equal positive amplitude — the starting '
+    brief: 'All eight basis states with equal positive amplitude, the starting '
       + 'point of almost every quantum algorithm.',
     target: Object.fromEntries(
       Array.from({ length: 8 }, (_, i) => [i.toString(2).padStart(3, '0'), [Math.sqrt(1 / 8), 0]]),
@@ -105,7 +105,7 @@ export const CHALLENGES = [
     level: 'Hard',
     numQubits: 3,
     par: 5,
-    brief: 'Build (|001⟩ + |010⟩ + |100⟩)/√3 — exactly one excitation, spread '
+    brief: 'Build (|001⟩ + |010⟩ + |100⟩)/√3, exactly one excitation, spread '
       + 'evenly. Unlike GHZ it stays entangled when a qubit is lost.',
     target: { '001': [R3, 0], '010': [R3, 0], '100': [R3, 0] },
   },
@@ -115,7 +115,7 @@ export const CHALLENGES = [
     level: 'Hard',
     numQubits: 2,
     par: 4,
-    brief: 'Reach (|00⟩ + |01⟩ + |10⟩ − |11⟩)/2 — equal probabilities with a '
+    brief: 'Reach (|00⟩ + |01⟩ + |10⟩ − |11⟩)/2, equal probabilities with a '
       + 'single sign flipped. The probability chart cannot see the difference.',
     target: { '00': [HALF, 0], '01': [HALF, 0], 10: [HALF, 0], 11: [-HALF, 0] },
   },

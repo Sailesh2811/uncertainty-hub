@@ -73,7 +73,7 @@ export default function RCSXEBStudio() {
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
         Random Circuit Sampling runs a <strong>random</strong> quantum circuit, collects measurement
-        samples, and scores them with <strong>linear cross-entropy benchmarking</strong> —{' '}
+        samples, and scores them with <strong>linear cross-entropy benchmarking</strong> , {' '}
         <em>F<sub>XEB</sub> = 2ⁿ · ⟨p<sub>ideal</sub>(x)⟩ − 1</em>. A perfect device gives F ≈ 1; a
         classical/uniform sampler gives F ≈ 0. Because a classical computer must evaluate those ideal
         probabilities to even score the device, reproducing the distribution at scale is the crux of a{' '}
@@ -126,7 +126,7 @@ export default function RCSXEBStudio() {
       {/* circuit structure */}
       <div className="qrng-register">
         <div className="qrng-register-head">
-          <span className="qrng-register-title">Brickwork circuit — Haar-random 1-qubit gates + CZ</span>
+          <span className="qrng-register-title">Brickwork circuit, Haar-random 1-qubit gates + CZ</span>
           <span className="vqe-bond-readout">{exp.oneQ} single · {exp.twoQ} CZ · {exp.gates} gates</span>
         </div>
         <CircuitDiagram n={n} depth={Math.min(depth, 8)} truncated={depth > 8} />
@@ -172,8 +172,8 @@ export default function RCSXEBStudio() {
         <SpeckleBars top={top} />
         <p className="rw-note">
           A deep random circuit <strong>anti-concentrates</strong>: no single bitstring dominates, and
-          the rescaled heights <em>y = 2ⁿp</em> scatter around 1 following Porter–Thomas. That spread —
-          not any peak — is the fingerprint XEB detects. Explore it fully in the Porter–Thomas lab tab.
+          the rescaled heights <em>y = 2ⁿp</em> scatter around 1 following Porter-Thomas. That spread , 
+          not any peak, is the fingerprint XEB detects. Explore it fully in the Porter-Thomas lab tab.
         </p>
       </div>
 
@@ -287,7 +287,7 @@ function DepthChart({ scan }) {
   if (!scan || scan.length === 0) {
     return (
       <div className="vqe-chart" style={{ width: '100%' }}>
-        <p className="qrng-empty">Run the scan to plot measured XEB (points) against the predicted fidelity curve (line). Both fall roughly exponentially with depth — the deeper the circuit, the harder to hold fidelity, and the stronger the advantage claim.</p>
+        <p className="qrng-empty">Run the scan to plot measured XEB (points) against the predicted fidelity curve (line). Both fall roughly exponentially with depth, the deeper the circuit, the harder to hold fidelity, and the stronger the advantage claim.</p>
       </div>
     )
   }

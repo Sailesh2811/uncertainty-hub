@@ -80,7 +80,7 @@ function BlochNavigator({ circuit, reducedStates }) {
           return (
             <div className="cs-figure" style={{ maxWidth: 380, margin: '0 auto' }}>
               <div className="cs-figure-caption">
-                <span>Qubit {sel} — reduced state</span>
+                <span>Qubit {sel}, reduced state</span>
                 {mixed && <span className="cs-flag">mixed · purity {purity.toFixed(2)}</span>}
               </div>
 
@@ -190,7 +190,7 @@ export default function VizDock({ circuit, sim }) {
     <div className="cs-empty">
       This circuit does something different depending on what a measurement returned, so
       across {shotRun?.shots.toLocaleString()} runs the register ends in a mixture of
-      outcomes — and a mixture has no single statevector to show. Switch Shots back to
+      outcomes, and a mixture has no single statevector to show. Switch Shots back to
       Exact for one run, or read the Probabilities and Bloch tabs, which describe a
       mixture correctly.
     </div>
@@ -254,7 +254,7 @@ export default function VizDock({ circuit, sim }) {
                 className={`cs-tab${shots === 0 ? ' is-active' : ''}`}
                 onClick={() => setShots(0)}
                 title={noisy
-                  ? 'A single noisy run — one sampled error history'
+                  ? 'A single noisy run, one sampled error history'
                   : 'One run of the circuit, with no sampling noise'}
               >
                 {noisy ? '1 run' : 'Exact'}
@@ -275,7 +275,7 @@ export default function VizDock({ circuit, sim }) {
               <button
                 className="cs-btn is-icon"
                 onClick={() => setRunTick(t => t + 1)}
-                title="Run again — a fresh set of shots from the same circuit"
+                title="Run again, a fresh set of shots from the same circuit"
                 aria-label="Run again"
               >
                 <RotateCw size={13} className={sampling ? 'cs-spin' : undefined} />
@@ -356,7 +356,7 @@ export default function VizDock({ circuit, sim }) {
                   {(noise.p2 * 100).toFixed(0)}% per 2-qubit gate,{' '}
                   {(noise.readout * 100).toFixed(0)}% per readout), sampled fresh for each of
                   the {shotRun.shots.toLocaleString()} runs. Deepen the circuit and watch the
-                  distribution flatten — that is the reason a real machine cannot just run
+                  distribution flatten, that is the reason a real machine cannot just run
                   a longer algorithm. Exports stay exact; noise is a reading, not part of
                   the circuit.
                 </p>
@@ -365,8 +365,8 @@ export default function VizDock({ circuit, sim }) {
               {shotRun?.mode === 'trajectory' && !noisy && (
                 <p className="cs-caption">
                   This circuit does something different depending on what a measurement
-                  returned — a conditional gate, or a gate acting on an already-measured
-                  wire — so the register ends up mixed and no single statevector describes
+                  returned, a conditional gate, or a gate acting on an already-measured
+                  wire, so the register ends up mixed and no single statevector describes
                   it. Each shot is a full re-run
                   {shotRun.truncated
                     ? `, and this circuit is costly enough that it stopped at ${shotRun.shots.toLocaleString()}`
@@ -395,7 +395,7 @@ export default function VizDock({ circuit, sim }) {
           {tab === 'qsphere' && (
             mixed ? mixedNotice : hasData ? (
               <div className="cs-figure" style={{ maxWidth: 380, margin: '0 auto' }}>
-                <div className="cs-figure-caption"><span>Q-sphere — {circuit.numQubits} qubits</span></div>
+                <div className="cs-figure-caption"><span>Q-sphere, {circuit.numQubits} qubits</span></div>
                 <QSphere amplitudes={amplitudes} numQubits={circuit.numQubits} />
               </div>
             ) : (

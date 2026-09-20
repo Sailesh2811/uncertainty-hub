@@ -92,7 +92,7 @@ export function validatePassword(password, { email } = {}) {
   } else if (met.size < RULES.length) {
     error = `Password must be at least ${MIN_LENGTH} characters and include a letter, a number, and a symbol or mixed case`
   } else if (isPredictable(password)) {
-    error = 'That password is too predictable — pick something less guessable'
+    error = 'That password is too predictable, pick something less guessable'
   } else if (email) {
     const local = email.split('@')[0]?.toLowerCase()
     if (local && local.length >= 3 && password.toLowerCase().includes(local)) {

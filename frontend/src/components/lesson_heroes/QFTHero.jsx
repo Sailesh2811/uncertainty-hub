@@ -32,27 +32,27 @@ const DIAL_Y = 300
 const STEPS = [
   {
     x: 0,
-    label: 'x = 0 — the trivial case',
+    label: 'x = 0, the trivial case',
     caption:
-      'QFT|0⟩ is the flat equal superposition with zero relative phase in every term — the simplest case, and exactly what plain Hadamards alone would already give you.',
+      'QFT|0⟩ is the flat equal superposition with zero relative phase in every term, the simplest case, and exactly what plain Hadamards alone would already give you.',
   },
   {
     x: 1,
-    label: 'x = 1 — one full turn',
+    label: 'x = 1, one full turn',
     caption:
-      'For |1⟩, the phase of the k-th amplitude is 2π·k/8 — as k runs from 0 to 7 the arrows sweep exactly one full turn across the register. That single winding encodes "x = 1".',
+      'For |1⟩, the phase of the k-th amplitude is 2π·k/8, as k runs from 0 to 7 the arrows sweep exactly one full turn across the register. That single winding encodes "x = 1".',
   },
   {
     x: 3,
-    label: 'x = 3 — winds three times as fast',
+    label: 'x = 3, winds three times as fast',
     caption:
-      'For |3⟩ every arrow’s angle is 2π·3k/8, so the phase completes three full turns instead of one. Higher x doesn’t change the amplitudes’ size — only how fast the phase spins.',
+      'For |3⟩ every arrow’s angle is 2π·3k/8, so the phase completes three full turns instead of one. Higher x doesn’t change the amplitudes’ size, only how fast the phase spins.',
   },
   {
     x: 6,
-    label: 'x = 6 — and it wraps around',
+    label: 'x = 6, and it wraps around',
     caption:
-      'Six turns looks identical to negative two turns modulo 2π — QFT is exactly periodic in x. That periodicity is what phase estimation and Shor’s algorithm both read out.',
+      'Six turns looks identical to negative two turns modulo 2π, QFT is exactly periodic in x. That periodicity is what phase estimation and Shor’s algorithm both read out.',
   },
 ]
 
@@ -138,7 +138,7 @@ export default function QFTHero() {
         <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
         <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Fourier Transform: Amplitude Becomes Phase</text>
-        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Watch the phase arrows spin — each one k times faster than the last, at a rate set by x.</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Watch the phase arrows spin, each one k times faster than the last, at a rate set by x.</text>
 
         {/* Computational basis (left) — one localized spike */}
         <text x="180" y="112" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">COMPUTATIONAL BASIS</text>

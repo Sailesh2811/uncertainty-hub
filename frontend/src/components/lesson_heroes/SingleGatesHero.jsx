@@ -58,7 +58,7 @@ const GATES = [
     name: 'Hadamard',
     matrixTex: '\\tfrac{1}{\\sqrt{2}}\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}',
     transformTex: '|0\\rangle \\rightarrow \\tfrac{|0\\rangle + |1\\rangle}{\\sqrt{2}}',
-    caption: 'The Hadamard gate builds an equal superposition, tilting |0⟩ from the north pole down onto the equator so that measuring 0 or 1 becomes equally likely. It is the usual opening move of almost every quantum algorithm — the step that turns one definite bit into the genuine quantum parallelism that follows.',
+    caption: 'The Hadamard gate builds an equal superposition, tilting |0⟩ from the north pole down onto the equator so that measuring 0 or 1 becomes equally likely. It is the usual opening move of almost every quantum algorithm, the step that turns one definite bit into the genuine quantum parallelism that follows.',
     axis: [0.72, -0.66],
     from: { theta: 0, phi: 0 },
     to: { theta: Math.PI / 2, phi: 0 },
@@ -68,7 +68,7 @@ const GATES = [
     name: 'Pauli-Z',
     matrixTex: '\\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}',
     transformTex: '|+\\rangle \\rightarrow |-\\rangle',
-    caption: 'The Pauli-Z gate leaves the measurement probabilities completely untouched but flips the phase of the |1⟩ component, turning |+⟩ into |−⟩. That hidden 180° twist about the Z-axis is invisible on its own, yet it is exactly the kind of phase that interference — and every algorithm built on it — depends on.',
+    caption: 'The Pauli-Z gate leaves the measurement probabilities completely untouched but flips the phase of the |1⟩ component, turning |+⟩ into |−⟩. That hidden 180° twist about the Z-axis is invisible on its own, yet it is exactly the kind of phase that interference, and every algorithm built on it, depends on.',
     axis: [0, 1],
     from: { theta: Math.PI / 2, phi: 0 },
     to: { theta: Math.PI / 2, phi: Math.PI },
@@ -78,7 +78,7 @@ const GATES = [
     name: 'Pauli-Y',
     matrixTex: '\\begin{pmatrix} 0 & -i \\\\ i & 0 \\end{pmatrix}',
     transformTex: '|0\\rangle \\rightarrow i\\,|1\\rangle',
-    caption: 'The Pauli-Y gate performs a bit-flip and a phase-flip together in a single 180° rotation about the Y-axis, sending |0⟩ to i|1⟩. It is precisely an X followed by a Z up to a global phase — the third of the Pauli trio that, taken together, can build any rotation a single qubit can undergo.',
+    caption: 'The Pauli-Y gate performs a bit-flip and a phase-flip together in a single 180° rotation about the Y-axis, sending |0⟩ to i|1⟩. It is precisely an X followed by a Z up to a global phase, the third of the Pauli trio that, taken together, can build any rotation a single qubit can undergo.',
     axis: [0.42, 0.34],
     from: { theta: 0, phi: Math.PI / 2 },
     to: { theta: Math.PI, phi: Math.PI / 2 },
@@ -227,7 +227,7 @@ export default function SingleGatesHero() {
         <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
         <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Single-Qubit Gates: Rotations on the Bloch Sphere</text>
-        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Every gate is a reversible rotation — watch each one turn the state.</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Every gate is a reversible rotation, watch each one turn the state.</text>
 
         {/* dashed rotation axis for the active gate (endpoints driven per beat) */}
         <line ref={axisRef} x1={CX} y1={CY - R} x2={CX} y2={CY + R} stroke="#F59E0B" strokeWidth="1.6" strokeDasharray="5 5" opacity="0.7" />

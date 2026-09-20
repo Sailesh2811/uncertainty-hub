@@ -38,9 +38,9 @@ function project(theta, phi) {
 }
 
 const STEPS = [
-  { key: 'ground', label: 'Basis state', caption: 'A qubit starts in |0⟩ — a single, definite, readable value.' },
+  { key: 'ground', label: 'Basis state', caption: 'A qubit starts in |0⟩, a single, definite, readable value.' },
   { key: 'super', label: 'Superposition', caption: 'A gate tilts it to the equator: α|0⟩ + β|1⟩, both at once.' },
-  { key: 'phase', label: 'Phase', caption: 'It precesses — the phase turns while the probabilities hold.' },
+  { key: 'phase', label: 'Phase', caption: 'It precesses, the phase turns while the probabilities hold.' },
   { key: 'measure', label: 'Measurement', caption: 'Reading it collapses the state to one outcome, at random.' },
 ]
 
@@ -181,7 +181,7 @@ export default function QubitHero() {
         <rect width="900" height="420" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
         <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">The Qubit: Unit of Quantum Information</text>
-        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">A single qubit lives on the Bloch sphere — a superposition of |0&#x27E9; and |1&#x27E9;</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">A single qubit lives on the Bloch sphere, a superposition of |0&#x27E9; and |1&#x27E9;</text>
 
         {/* Bloch sphere */}
         <g transform={`translate(${CX}, ${CY})`}>

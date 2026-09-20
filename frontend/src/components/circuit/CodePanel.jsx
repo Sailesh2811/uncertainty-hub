@@ -75,7 +75,7 @@ export default function CodePanel({ circuit, onExport }) {
             onClick={() => onExport(code, tab)}
             disabled={tab === 'qasm'}
             title={tab === 'qasm'
-              ? 'The in-app compiler runs Python — copy the QASM instead'
+              ? 'The in-app compiler runs Python, copy the QASM instead'
               : `Send this ${TABS.find(t => t.key === tab).label} program to the compiler`}
           >
             <Send size={12} /> Open in IDE

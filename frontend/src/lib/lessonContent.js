@@ -188,7 +188,7 @@ function renderObjectTable(records) {
 function renderOptimizerTable(items) {
   if (!Array.isArray(items) || items.length === 0) return ''
 
-  const formatType = value => (value ? formatLabel(value) : '—')
+  const formatType = value => (value ? formatLabel(value) : '·')
 
   const rows = items
     .map(item => {
@@ -966,7 +966,7 @@ function renderResearchLesson(lesson) {
     const steps = br.workflow?.steps || []
     if (steps.length > 0) {
       const stepLines = steps.map(s =>
-        `- **Step ${s.step_number}: ${escapeMdxText(s.title || '')}** — ${escapeMdxText(s.description || '')}`
+        `- **Step ${s.step_number}: ${escapeMdxText(s.title || '')}**, ${escapeMdxText(s.description || '')}`
       )
       brParts.push(joinSource(['### Computation Workflow', stepLines.join('\n')]))
     }

@@ -88,7 +88,7 @@ export function docToBlocks(manager, docJSON) {
       // watched their paragraph disappear. Keep the raw text instead: a block
       // with lost formatting beats a block with lost words.
       markdown = plainTextOf(buffer).trim()
-      console.warn('[notebook] markdown serialization failed — kept plain text for this run')
+      console.warn('[notebook] markdown serialization failed, kept plain text for this run')
     }
     // Drop runs that serialize to nothing (e.g. a single empty trailing paragraph)
     // so a note doesn't accumulate blank text blocks around every embed.

@@ -10,7 +10,7 @@ export default {
     title: 'HHL Algorithm for Solving Small Linear Systems',
     estimate: '55 to 70 min',
     summary:
-      'Solve a linear system A x = b on a quantum computer — without ever writing down x. The Harrow–Hassidim–Lloyd (HHL) algorithm prepares the right-hand side as a quantum state |b\\rangle, uses quantum phase estimation to expose the eigenvalues \\lambda_j of A, then rotates an ancilla qubit by an angle whose sine is C/\\lambda_j so each eigencomponent is multiplied by 1/\\lambda_j. Uncomputing the phase estimation and post-selecting the ancilla in |1\\rangle leaves a state proportional to A^{-1}b = x. The headline is an exponential speedup, but the fine print is the real lesson: it needs efficient state preparation, a well-conditioned matrix (small \\kappa), sparsity, and you only ever read out an expectation value \\langle x|M|x\\rangle, never the full vector. You will build it end-to-end for a 2×2 system and measure exactly where the speedup lives and where it leaks away.',
+      'Solve a linear system A x = b on a quantum computer, without ever writing down x. The Harrow-Hassidim-Lloyd (HHL) algorithm prepares the right-hand side as a quantum state |b\\rangle, uses quantum phase estimation to expose the eigenvalues \\lambda_j of A, then rotates an ancilla qubit by an angle whose sine is C/\\lambda_j so each eigencomponent is multiplied by 1/\\lambda_j. Uncomputing the phase estimation and post-selecting the ancilla in |1\\rangle leaves a state proportional to A^{-1}b = x. The headline is an exponential speedup, but the fine print is the real lesson: it needs efficient state preparation, a well-conditioned matrix (small \\kappa), sparsity, and you only ever read out an expectation value \\langle x|M|x\\rangle, never the full vector. You will build it end-to-end for a 2×2 system and measure exactly where the speedup lives and where it leaks away.',
     concepts: ['Quantum phase estimation', 'Eigenvalue inversion', 'Ancilla rotation', 'Condition number', 'Post-selection & readout'],
     objectives: [
       'Prepare |b\\rangle and solve A x = b classically for reference, noting the condition number \\kappa = \\lambda_{max}/\\lambda_{min}.',
@@ -22,22 +22,22 @@ export default {
       {
         title: 'Encode the problem as quantum states',
         body:
-          'A x = b becomes a quantum problem the moment you write the right-hand side as a normalised state |b\\rangle = \\sum_j b_j |u_j\\rangle in the eigenbasis of the Hermitian matrix A, where A|u_j\\rangle = \\lambda_j |u_j\\rangle. The exact solution is x = A^{-1}b = \\sum_j (b_j/\\lambda_j)|u_j\\rangle — every eigencomponent divided by its eigenvalue. HHL\\u2019s whole job is to apply that 1/\\lambda factor with quantum gates.',
+          'A x = b becomes a quantum problem the moment you write the right-hand side as a normalised state |b\\rangle = \\sum_j b_j |u_j\\rangle in the eigenbasis of the Hermitian matrix A, where A|u_j\\rangle = \\lambda_j |u_j\\rangle. The exact solution is x = A^{-1}b = \\sum_j (b_j/\\lambda_j)|u_j\\rangle, every eigencomponent divided by its eigenvalue. HHL\\u2019s whole job is to apply that 1/\\lambda factor with quantum gates.',
       },
       {
         title: 'Expose the eigenvalues with phase estimation',
         body:
-          'You cannot divide by an eigenvalue you cannot see. Simulating U = e^{iAt} makes A\\u2019s eigenvalues into phases: U|u_j\\rangle = e^{i\\lambda_j t}|u_j\\rangle. Quantum phase estimation on U, controlled by a clock register, writes an estimate \\hat\\lambda_j of each eigenvalue into that register — entangled with the matching |u_j\\rangle. Pick t so the eigenvalues land cleanly on the clock grid.',
+          'You cannot divide by an eigenvalue you cannot see. Simulating U = e^{iAt} makes A\\u2019s eigenvalues into phases: U|u_j\\rangle = e^{i\\lambda_j t}|u_j\\rangle. Quantum phase estimation on U, controlled by a clock register, writes an estimate \\hat\\lambda_j of each eigenvalue into that register, entangled with the matching |u_j\\rangle. Pick t so the eigenvalues land cleanly on the clock grid.',
       },
       {
         title: 'Invert the eigenvalues on an ancilla',
         body:
-          'Add one ancilla qubit and apply a rotation controlled by the clock value: RY with angle \\theta = 2\\arcsin(C/\\hat\\lambda). That puts amplitude C/\\hat\\lambda on the ancilla being |1\\rangle for each eigencomponent — exactly the 1/\\lambda weighting the solution needs (C is a constant chosen \\le \\lambda_{min} so the sine is valid). Then run phase estimation in reverse to disentangle and reset the clock.',
+          'Add one ancilla qubit and apply a rotation controlled by the clock value: RY with angle \\theta = 2\\arcsin(C/\\hat\\lambda). That puts amplitude C/\\hat\\lambda on the ancilla being |1\\rangle for each eigencomponent, exactly the 1/\\lambda weighting the solution needs (C is a constant chosen \\le \\lambda_{min} so the sine is valid). Then run phase estimation in reverse to disentangle and reset the clock.',
       },
       {
-        title: 'Read out — and respect the fine print',
+        title: 'Read out, and respect the fine print',
         body:
-          'Measure the ancilla. When it reads |1\\rangle (probability \\propto \\sum_j |b_j|^2 (C/\\lambda_j)^2), the system register holds |x\\rangle \\propto A^{-1}b. That success probability shrinks like 1/\\kappa^2, so ill-conditioned matrices make post-selection rare; too few clock qubits blur \\hat\\lambda and cost fidelity; and you only ever extract \\langle x|M|x\\rangle, not all of x. Those four caveats — state prep, condition number, sparsity, readout — are why HHL\\u2019s exponential speedup is real but narrow.',
+          'Measure the ancilla. When it reads |1\\rangle (probability \\propto \\sum_j |b_j|^2 (C/\\lambda_j)^2), the system register holds |x\\rangle \\propto A^{-1}b. That success probability shrinks like 1/\\kappa^2, so ill-conditioned matrices make post-selection rare; too few clock qubits blur \\hat\\lambda and cost fidelity; and you only ever extract \\langle x|M|x\\rangle, not all of x. Those four caveats, state prep, condition number, sparsity, readout, are why HHL\\u2019s exponential speedup is real but narrow.',
       },
     ],
     codeTrack: [
@@ -484,9 +484,9 @@ plt.title("HHL solution vs classical")
     ],
     challenges: [
       'Change b (say [1, 1] or [0, 1]) and confirm HHL still returns the direction of A⁻¹b.',
-      'Swap in an ill-conditioned matrix like [[1, 0.9], [0.9, 1]] and watch the ancilla success probability collapse — that is the 1/κ² cost.',
+      'Swap in an ill-conditioned matrix like [[1, 0.9], [0.9, 1]] and watch the ancilla success probability collapse, that is the 1/κ² cost.',
       'Raise the clock qubits to nl = 3 or 4 for a matrix whose eigenvalues are NOT exact grid points and watch the fidelity climb.',
-      'Instead of reading the whole vector, estimate a single expectation value ⟨x|M|x⟩ (e.g. M = Z) — the only thing HHL actually gives you cheaply.',
+      'Instead of reading the whole vector, estimate a single expectation value ⟨x|M|x⟩ (e.g. M = Z), the only thing HHL actually gives you cheaply.',
     ],
     expectedOutput:
       'Step 1 reports the classical x with κ = 2. Step 2 shows the clock peaking at λ ≈ 0.67 and 1.33 (the true eigenvalues 2/3 and 4/3). Step 3 recovers a solution direction matching A⁻¹b with overlap ≈ 1.0, and Step 4 confirms fidelity ≈ 1.00 with a bar chart where the HHL and classical bars line up. In the Lab, dragging the matrix toward ±1 off-diagonal raises κ and drops the ancilla success rate, while adding clock qubits sharpens the eigenvalue snapping and lifts fidelity.',

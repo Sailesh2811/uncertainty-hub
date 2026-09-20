@@ -52,25 +52,25 @@ const STEPS = [
     key: 'super',
     label: 'Superposition',
     caption:
-      'Before measurement the qubit is genuinely α|0⟩ + β|1⟩ — not secretly one or the other. Both outcomes are live possibilities, held at once, and nothing about the state has picked a value yet.',
+      'Before measurement the qubit is genuinely α|0⟩ + β|1⟩, not secretly one or the other. Both outcomes are live possibilities, held at once, and nothing about the state has picked a value yet.',
   },
   {
     key: 'born',
     label: 'The Born rule',
     caption:
-      'The amplitudes are not the odds — their squares are. The Born rule says P(x) = |amplitude|², so this tilt toward the north pole makes 0 the likelier reading: 70% for |0⟩, 30% for |1⟩.',
+      'The amplitudes are not the odds, their squares are. The Born rule says P(x) = |amplitude|², so this tilt toward the north pole makes 0 the likelier reading: 70% for |0⟩, 30% for |1⟩.',
   },
   {
     key: 'collapse',
     label: 'Collapse',
     caption:
-      'Reading the qubit forces a single definite outcome and snaps the state onto that pole. The choice is irreversibly random, weighted by the Born rule — measure again and you just get the same value back.',
+      'Reading the qubit forces a single definite outcome and snaps the state onto that pole. The choice is irreversibly random, weighted by the Born rule, measure again and you just get the same value back.',
   },
   {
     key: 'stats',
     label: 'Statistics',
     caption:
-      'One shot tells you almost nothing. Prepare the same state and measure it many times, and the empirical frequencies close in on the Born probabilities — the amplitudes reveal themselves only in the long run.',
+      'One shot tells you almost nothing. Prepare the same state and measure it many times, and the empirical frequencies close in on the Born probabilities, the amplitudes reveal themselves only in the long run.',
   },
 ]
 
@@ -240,7 +240,7 @@ export default function MeasurementHero() {
         <rect width="900" height="500" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
         <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Measurement: Reading a Qubit Collapses It</text>
-        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Amplitudes set the odds — measuring forces one outcome and destroys the rest.</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Amplitudes set the odds, measuring forces one outcome and destroys the rest.</text>
 
         {/* Bloch sphere */}
         <g transform={`translate(${CX}, ${CY})`}>

@@ -10,7 +10,7 @@ export default {
     title: 'QAOA for a Real Logistics Problem (Job-Shop Scheduling)',
     estimate: '55 to 75 min',
     summary:
-      'Max-Cut is a toy because every bitstring is a valid answer. Real logistics is not: a schedule that runs one job on two machines, or a route that visits a city twice, is simply illegal. Encoding those hard constraints is the entire craft of applied QAOA. You will take a job-shop / load-balancing problem — assign jobs with processing times p_j to machines to minimise the makespan — and turn it into a constrained QUBO. Feasibility comes from a one-hot rule (each job on exactly one machine), and you enforce it not with special gates but with a penalty term \\lambda\\sum_j(\\sum_m x_{j,m}-1)^2 folded straight into the cost. You will reduce the QUBO to an Ising cost Hamiltonian, build the phase-separation and mixer layers, run the hybrid loop, and study the two dials that decide success: circuit depth p and the penalty weight \\lambda. Get \\lambda wrong and QAOA confidently returns garbage; get it right and it concentrates on the optimal schedule.',
+      'Max-Cut is a toy because every bitstring is a valid answer. Real logistics is not: a schedule that runs one job on two machines, or a route that visits a city twice, is simply illegal. Encoding those hard constraints is the entire craft of applied QAOA. You will take a job-shop / load-balancing problem, assign jobs with processing times p_j to machines to minimise the makespan, and turn it into a constrained QUBO. Feasibility comes from a one-hot rule (each job on exactly one machine), and you enforce it not with special gates but with a penalty term \\lambda\\sum_j(\\sum_m x_{j,m}-1)^2 folded straight into the cost. You will reduce the QUBO to an Ising cost Hamiltonian, build the phase-separation and mixer layers, run the hybrid loop, and study the two dials that decide success: circuit depth p and the penalty weight \\lambda. Get \\lambda wrong and QAOA confidently returns garbage; get it right and it concentrates on the optimal schedule.',
     concepts: ['Constrained QUBO / Ising', 'Penalty terms & feasibility', 'QUBO-to-Ising reduction', 'Hybrid outer loop', 'Depth vs quality trade-off'],
     objectives: [
       'Encode job-shop scheduling as a QUBO: a load-balance objective \\sum_m(\\sum_j p_j x_{j,m})^2 plus a one-hot penalty \\lambda\\sum_j(\\sum_m x_{j,m}-1)^2.',
@@ -22,7 +22,7 @@ export default {
       {
         title: 'Encode the schedule as a constrained QUBO',
         body:
-          'Give each (job, machine) pair a binary variable x_{j,m}: 1 if job j runs on machine m. The load on machine m is L_m=\\sum_j p_j x_{j,m}, and balancing the machines means minimising \\sum_m L_m^2, which is smallest when the work splits evenly. But nothing so far forbids assigning a job to both machines or neither. The fix is a penalty: \\lambda\\sum_j(\\sum_m x_{j,m}-1)^2 is zero exactly when every job is on one machine, and positive otherwise. The total cost f(x)=\\sum_m L_m^2+\\lambda\\sum_j(\\sum_m x_{j,m}-1)^2 is your QUBO — a pure quadratic function of bits.',
+          'Give each (job, machine) pair a binary variable x_{j,m}: 1 if job j runs on machine m. The load on machine m is L_m=\\sum_j p_j x_{j,m}, and balancing the machines means minimising \\sum_m L_m^2, which is smallest when the work splits evenly. But nothing so far forbids assigning a job to both machines or neither. The fix is a penalty: \\lambda\\sum_j(\\sum_m x_{j,m}-1)^2 is zero exactly when every job is on one machine, and positive otherwise. The total cost f(x)=\\sum_m L_m^2+\\lambda\\sum_j(\\sum_m x_{j,m}-1)^2 is your QUBO, a pure quadratic function of bits.',
       },
       {
         title: 'Reduce QUBO to an Ising cost Hamiltonian',
@@ -363,13 +363,13 @@ print("feasible probability:", round(feas, 3))
           const fm = stdout.match(/feasible probability:\s*([\d.]+)/)
           const cm = stdout.match(/tuned expected cost:\s*([\d.]+)/)
           if (!fm || !cm) return { pass: false, message: 'Print both the tuned expected cost and the feasible probability.' }
-          if (parseFloat(fm[1]) < 0.4) return { pass: false, message: 'Feasible probability is low — the penalty is not dominating. Confirm LAM is folded into the cost layer.' }
+          if (parseFloat(fm[1]) < 0.4) return { pass: false, message: 'Feasible probability is low, the penalty is not dominating. Confirm LAM is folded into the cost layer.' }
           return { pass: true, message: `Tuned: feasible ${(parseFloat(fm[1]) * 100).toFixed(0)}% of the time. Now sample the schedule and study the dials.` }
         },
       },
       {
         title: 'Sample the schedule and sweep the penalty weight',
-        goal: 'Read out the most-likely feasible schedule, then sweep lambda and plot how the feasible probability responds — the core lesson of constrained QAOA.',
+        goal: 'Read out the most-likely feasible schedule, then sweep lambda and plot how the feasible probability responds, the core lesson of constrained QAOA.',
         hint: 'Rebuild the cost layer inside a function of LAM, compute feasible probability for a range of lambdas, and plt.plot(lams, feas).',
         code: `# Step 4: read the schedule + sweep the penalty weight
 import numpy as np
@@ -493,7 +493,7 @@ plt.title("Feasibility vs penalty weight")
       'Swap the objective to true makespan minimisation by adding an inequality (slack-variable) constraint L_m <= T and minimising T, and note how many extra qubits the slack bits cost.',
     ],
     expectedOutput:
-      'Step 1 reports 6 qubits and a brute-force optimal makespan of 5 (loads 5 and 4) for jobs [3, 2, 4]. Step 2 builds the cost layer from RZ and RZZ gates and prints a positive expected cost. Step 3 tunes the angles to a low expected cost with a feasible probability comfortably above ~0.5. Step 4 prints a top schedule whose loads are 5 and 4 (makespan 5) and produces a chart where the feasible probability starts low at lambda = 0, then rises and saturates as the penalty grows — the depth/penalty trade-off made visible. In the Lab, a too-small lambda leaves most amplitude on infeasible schedules; raising it and re-tuning drives the feasible probability up and lands the top schedule on the optimal makespan.',
+      'Step 1 reports 6 qubits and a brute-force optimal makespan of 5 (loads 5 and 4) for jobs [3, 2, 4]. Step 2 builds the cost layer from RZ and RZZ gates and prints a positive expected cost. Step 3 tunes the angles to a low expected cost with a feasible probability comfortably above ~0.5. Step 4 prints a top schedule whose loads are 5 and 4 (makespan 5) and produces a chart where the feasible probability starts low at lambda = 0, then rises and saturates as the penalty grows, the depth/penalty trade-off made visible. In the Lab, a too-small lambda leaves most amplitude on infeasible schedules; raising it and re-tuning drives the feasible probability up and lands the top schedule on the optimal makespan.',
     paper: {
       cite: 'A Quantum Approximate Optimization Algorithm by Farhi, Goldstone and Gutmann (2014); constrained encodings follow Lucas, Ising formulations of many NP problems (2014)',
       arxiv: '1411.4028',

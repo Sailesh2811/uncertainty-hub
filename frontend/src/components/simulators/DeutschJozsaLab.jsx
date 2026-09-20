@@ -78,7 +78,7 @@ function Verdict({ verdict, expected }) {
       fontSize: 12.5, color: agrees ? 'var(--text-primary)' : 'var(--danger)',
     }}>
       {agrees
-        ? `All-zeros means constant, anything else means balanced. The register says ${verdict} — after exactly one query.`
+        ? `All-zeros means constant, anything else means balanced. The register says ${verdict}, after exactly one query.`
         : `Expected ${expected}, read ${verdict}.`}
     </p>
   )
@@ -195,13 +195,13 @@ export default function DeutschJozsaLab({ lesson }) {
             {verdict}
           </p>
           <p className="text-sm mt-1 font-mono" style={{ color: 'var(--text-secondary)' }}>
-            read {read || '—'}
+            read {read || '·'}
           </p>
         </div>
       </div>
 
       <div className="soft-panel p-4">
-        <p className="section-eyebrow" style={{ marginBottom: 10 }}>Circuit — one oracle call, between two layers of H</p>
+        <p className="section-eyebrow" style={{ marginBottom: 10 }}>Circuit, one oracle call, between two layers of H</p>
         <div className="lab-strip">
           <CircuitRenderer operations={circuit} initialState={`|${'0'.repeat(n + 1)}>`} />
         </div>

@@ -95,7 +95,7 @@ describe('formatting', () => {
   })
 
   it('formats a duration for the results table', () => {
-    expect(formatDuration(null)).toBe('—')
+    expect(formatDuration(null)).toBe('·')
     expect(formatDuration(42)).toBe('42s')
     expect(formatDuration(754)).toBe('12m 34s')
     expect(formatDuration(3725)).toBe('1h 02m')

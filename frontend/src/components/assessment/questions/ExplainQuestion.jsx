@@ -18,7 +18,7 @@ export default function ExplainQuestion({ item, answer, onAnswer, submitted }) {
   return (
     <div className="qr-explain-question">
       <p className="qr-instruction">
-        Write your answer in your own words below. The checklist updates as you type — it names
+        Write your answer in your own words below. The checklist updates as you type, it names
         the ideas worth covering, not whether you're right.
       </p>
       <textarea

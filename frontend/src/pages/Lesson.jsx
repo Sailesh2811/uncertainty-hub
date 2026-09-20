@@ -41,7 +41,7 @@ function WorkflowDiagram({ workflow }) {
         label="Visual Summary"
         title={workflow.title || 'Workflow'}
         subtitle={isCyclic
-          ? 'A compact illustration of the iterative loop this lesson follows — each pass feeds the next.'
+          ? 'A compact illustration of the iterative loop this lesson follows, each pass feeds the next.'
           : 'A compact, step-by-step illustration of the workflow described in this lesson.'}
         accentColor="var(--accent)"
       />

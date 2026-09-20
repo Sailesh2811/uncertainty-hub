@@ -27,7 +27,7 @@ const PRESETS = [
 const ERROR_TYPES = [
   { id: 'none', label: 'No error', detail: 'The code should report a clean syndrome.' },
   { id: 'bit', label: 'Bit flip (X)', detail: 'What this code is built to catch.' },
-  { id: 'phase', label: 'Phase flip (Z)', detail: 'Invisible to parity checks — watch what happens.' },
+  { id: 'phase', label: 'Phase flip (Z)', detail: 'Invisible to parity checks, watch what happens.' },
 ]
 
 function Chip({ active, onClick, children, mono = true }) {
@@ -83,7 +83,7 @@ export default function QecLab({ lesson }) {
         </div>
         <RichMathText as="p" style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 13.5, lineHeight: 1.7 }}>
           One logical qubit is spread across three physical ones. Two parity checks are copied onto
-          ancillas and measured there — the data qubits are never measured, so whatever superposition
+          ancillas and measured there, the data qubits are never measured, so whatever superposition
           they carry survives the diagnosis.
         </RichMathText>
       </div>
@@ -140,7 +140,7 @@ export default function QecLab({ lesson }) {
           <span className="value-label">Encoded</span>
           <div className="lab-strip" style={{ marginTop: 6 }}>
             <div style={{ fontSize: 14, minWidth: 'max-content', color: 'var(--text-primary)' }}>
-              {encodedLatex ? <MathText raw value={encodedLatex} /> : '—'}
+              {encodedLatex ? <MathText raw value={encodedLatex} /> : '·'}
             </div>
           </div>
           <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
@@ -151,7 +151,7 @@ export default function QecLab({ lesson }) {
           <span className="value-label">After the error</span>
           <div className="lab-strip" style={{ marginTop: 6 }}>
             <div style={{ fontSize: 14, minWidth: 'max-content', color: 'var(--text-secondary)' }}>
-              {damagedLatex ? <MathText raw value={damagedLatex} /> : '—'}
+              {damagedLatex ? <MathText raw value={damagedLatex} /> : '·'}
             </div>
           </div>
           <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
@@ -181,7 +181,7 @@ export default function QecLab({ lesson }) {
           </div>
           <p style={{ margin: '14px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
             {result.accused === null
-              ? 'Syndrome 00 — the parity checks see nothing to fix.'
+              ? 'Syndrome 00, the parity checks see nothing to fix.'
               : `Syndrome ${result.s1}${result.s2} points at q${result.accused}. Apply X there.`}
           </p>
         </div>
@@ -209,7 +209,7 @@ export default function QecLab({ lesson }) {
           </div>
           <p style={{ margin: '12px 0 0', fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
             {errorType === 'phase'
-              ? 'Parity checks compare populations, and a Z error moves none. This code is blind to phase — which is why the surface code needs both kinds of check.'
+              ? 'Parity checks compare populations, and a Z error moves none. This code is blind to phase, which is why the surface code needs both kinds of check.'
               : 'Any single bit flip is caught and undone. Two at once would out-vote the third and the code would "correct" the wrong qubit.'}
           </p>
         </div>

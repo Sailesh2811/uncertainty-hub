@@ -90,7 +90,7 @@ export default function QftLab({ lesson }) {
           style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 13.5, lineHeight: 1.7 }}
         >
           The QFT turns a basis state |x⟩ into a uniform superposition where every amplitude shares the
-          magnitude 1/√N but carries a different phase. The phases wind around exactly <strong>x</strong> times —
+          magnitude 1/√N but carries a different phase. The phases wind around exactly <strong>x</strong> times , 
           encoding x as a frequency. Change x and watch the arrows rotate.
         </RichMathText>
       </div>
@@ -182,7 +182,7 @@ export default function QftLab({ lesson }) {
           across the whole lab whenever the rail was dragged narrow. */}
       <div className="soft-panel p-4 md:p-5">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>
-          Output <MathText raw value="\mathrm{QFT}\ket{x}" /> — phase per basis state
+          Output <MathText raw value="\mathrm{QFT}\ket{x}" />, phase per basis state
         </p>
         <p style={{ margin: '0 0 14px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
           Every magnitude equals <MathText raw value={`\\tfrac{1}{\\sqrt{${N}}} \\approx ${magnitude.toFixed(3)}`} />. Only the angles differ.

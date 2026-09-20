@@ -30,7 +30,7 @@ from app.services.db_errors import run_query
 from app.services.lesson_content import load_lesson
 from app.services.rate_limit import RateLimiter
 from app.services.tutor import (
-    MODEL, RULES, lesson_context, page_block, reader_context, trim_history,
+    MODEL, RULES, lesson_context, page_block, reader_context, strip_dashes, trim_history,
 )
 
 logger = logging.getLogger(__name__)
@@ -117,7 +117,7 @@ async def tutor(request: Request, req: TutorRequest):
                 output_config={"effort": "low"},
             ) as s:
                 async for text in s.text_stream:
-                    yield text
+                    yield strip_dashes(text)
                 final = await s.get_final_message()
                 if final.stop_reason == "refusal":
                     yield "\n\nI cannot help with that one. Ask me about the lesson."

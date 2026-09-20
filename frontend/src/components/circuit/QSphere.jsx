@@ -184,7 +184,7 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
       {truncated && (
         <p className="cs-caption text-center max-w-[320px]">
           Showing the {MAX_POINTS} heaviest of {populated.length.toLocaleString()} populated
-          states — the rest carry too little probability to place.
+          states, the rest carry too little probability to place.
         </p>
       )}
     </div>

@@ -354,7 +354,7 @@ export default function Login() {
         setConfirm('')
         setMode('signin')
         setNotice(
-          `If ${mail} is new, a confirmation link is on its way — open it, then sign in. ` +
+          `If ${mail} is new, a confirmation link is on its way, open it, then sign in. ` +
           'If you already have an account, sign in below.',
         )
         setCanResend(true)
@@ -462,7 +462,7 @@ export default function Login() {
             <p className="auth-brand-eyebrow">{PRODUCT_NAME}</p>
             <h2 className="auth-brand-headline">{TAGLINE}</h2>
             <p className="auth-brand-copy">
-              An account keeps your lessons, circuits, and experiments in sync —
+              An account keeps your lessons, circuits, and experiments in sync , 
               from your first qubit to fault-tolerant codes.
             </p>
           </div>

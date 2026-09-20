@@ -333,8 +333,8 @@ function orderedGates(gates) {
 // "error correction wins below threshold" demonstration needs this channel to
 // be the honest one rather than a rigged one.
 export const NOISE_CHANNELS = [
-  { id: 'depolarizing', label: 'Depolarizing', blurb: 'Random X, Y or Z — what real hardware does.' },
-  { id: 'bitflip', label: 'Bit-flip', blurb: 'X errors only — the channel the 3-qubit code corrects.' },
+  { id: 'depolarizing', label: 'Depolarizing', blurb: 'Random X, Y or Z, what real hardware does.' },
+  { id: 'bitflip', label: 'Bit-flip', blurb: 'X errors only, the channel the 3-qubit code corrects.' },
 ]
 
 // Two-qubit error dominates on real hardware and is the number people quote, so

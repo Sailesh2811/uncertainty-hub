@@ -144,7 +144,7 @@ export function circuitFromQASM(source) {
       const [, reg, valueText, rest] = cond
       const bits = cregBits.get(reg)
       if (!bits) {
-        warnings.push(`Ignored a condition on "${reg}" — no register by that name is declared.`)
+        warnings.push(`Ignored a condition on "${reg}", no register by that name is declared.`)
         continue
       }
       const value = Number(valueText)
@@ -168,7 +168,7 @@ export function circuitFromQASM(source) {
 
     const [, nameRaw, params, argText] = call
     const def = GATE_MAP[nameRaw.toLowerCase()]
-    if (!def) { warnings.push(`Skipped "${nameRaw}" — the sandbox has no such gate.`); continue }
+    if (!def) { warnings.push(`Skipped "${nameRaw}", the sandbox has no such gate.`); continue }
 
     const args = argText.split(',').map(a => a.trim()).filter(Boolean)
 
@@ -180,7 +180,7 @@ export function circuitFromQASM(source) {
       continue
     }
 
-    if (!args.length) { warnings.push(`Skipped "${nameRaw}" — it names no qubit.`); continue }
+    if (!args.length) { warnings.push(`Skipped "${nameRaw}", it names no qubit.`); continue }
 
     let wires
     try { wires = args.map(qubitIndex) }
@@ -188,7 +188,7 @@ export function circuitFromQASM(source) {
 
     const expected = (def.controls || 0) + (def.targets || 1)
     if (wires.length !== expected) {
-      warnings.push(`Skipped "${nameRaw}" on ${wires.length} qubit(s) — it takes ${expected}.`)
+      warnings.push(`Skipped "${nameRaw}" on ${wires.length} qubit(s), it takes ${expected}.`)
       continue
     }
 
@@ -203,7 +203,7 @@ export function circuitFromQASM(source) {
     ops.push({ type: def.type, wires, controls: def.controls || 0, angle, condition })
   }
 
-  if (!numQubits) throw new Error('No qreg declaration — this does not look like an OpenQASM 2 circuit.')
+  if (!numQubits) throw new Error('No qreg declaration, this does not look like an OpenQASM 2 circuit.')
   if (numQubits > MAX_QUBITS) {
     throw new Error(`This circuit needs ${numQubits} qubits; the sandbox simulates at most ${MAX_QUBITS}.`)
   }

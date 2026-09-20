@@ -96,7 +96,7 @@ export default function ExploredSentinel({ lessonId, onCompleted }) {
           <div>
             <p className="lesson-explored-title">End of the lesson</p>
             <p className="lesson-explored-note">
-              This one has open questions rather than a quiz — stay here a moment
+              This one has open questions rather than a quiz, stay here a moment
               and it will be marked complete.
             </p>
           </div>

@@ -53,11 +53,11 @@ export default function TrotterIsingLab() {
   return (
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
-        The "utility" experiment runs <strong>Trotterized</strong> transverse-field Ising dynamics —{' '}
-        <em>H = −J Σ Z<sub>i</sub>Z<sub>j</sub> − h Σ X<sub>i</sub></em> — on 100+ qubits, a circuit
+        The "utility" experiment runs <strong>Trotterized</strong> transverse-field Ising dynamics , {' '}
+        <em>H = −J Σ Z<sub>i</sub>Z<sub>j</sub> − h Σ X<sub>i</sub></em>, on 100+ qubits, a circuit
         volume beyond brute-force simulation. Each Trotter step applies an <strong>RZZ</strong> layer on
         every bond then an <strong>RX(θ<sub>h</sub>)</strong> layer on every qubit. Here you run it
-        exactly on a small lattice and watch the average magnetization ⟨M⟩ — and how hardware noise
+        exactly on a small lattice and watch the average magnetization ⟨M⟩, and how hardware noise
         pulls the measured curve toward zero, the effect error mitigation must undo.
       </p>
 
@@ -130,12 +130,12 @@ export default function TrotterIsingLab() {
           </div>
           <div className="qaoa-stat">
             <span className="qaoa-stat-label">Suppression</span>
-            <span className="qaoa-stat-value">{idealNow ? `${((1 - noisyNow / idealNow) * 100).toFixed(0)}%` : '—'}</span>
+            <span className="qaoa-stat-value">{idealNow ? `${((1 - noisyNow / idealNow) * 100).toFixed(0)}%` : '·'}</span>
             <span className="qaoa-stat-sub">signal lost to noise</span>
           </div>
         </div>
         <p className="rw-note">
-          Noise multiplies every Pauli observable by e^(−Γ), Γ ∝ depth × error rate — so the measured
+          Noise multiplies every Pauli observable by e^(−Γ), Γ ∝ depth × error rate, so the measured
           signal decays exponentially with circuit volume. Recovering the exact value is the job of the
           error-mitigation tab (ZNE + PEC).
         </p>

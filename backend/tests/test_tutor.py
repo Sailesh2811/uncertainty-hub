@@ -4,7 +4,7 @@ import os
 from unittest.mock import patch
 
 from app.services.lesson_content import load_lesson
-from app.services.tutor import MAX_TURNS, RULES, lesson_context, page_block, reader_context, trim_history
+from app.services.tutor import MAX_TURNS, RULES, lesson_context, strip_dashes, page_block, reader_context, trim_history
 from app.routes.tutor import status
 
 
@@ -59,5 +59,11 @@ def test_rules_match_the_renderer_and_the_voice():
     # MathContent typesets plain Unicode notation, not $...$ LaTeX, and the
     # content voice bans the em dash.
     assert "$" not in RULES.replace("dollar signs", "")
-    assert "|0⟩" in RULES and "never give" not in RULES  # the ban lives in lesson_context
+    assert "|0⟩" in RULES and "Sindhu" in RULES
     assert "—" not in RULES
+
+
+def test_dashes_never_reach_the_reader():
+    assert strip_dashes("phase — not amplitude — changes") == "phase, not amplitude, changes"
+    assert strip_dashes("0–90 degrees") == "0-90 degrees"
+    assert "—" not in RULES and "–" not in RULES

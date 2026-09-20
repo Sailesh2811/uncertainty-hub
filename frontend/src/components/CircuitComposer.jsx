@@ -82,7 +82,7 @@ function PaletteGate({ type, disabled, onAdd, onInspect, onDragStart, isDragSour
     <button
       type="button"
       aria-label={`Add ${meta.label} gate`}
-      title={disabled ? 'Circuit is full' : `${meta.label} — ${meta.purpose}`}
+      title={disabled ? 'Circuit is full' : `${meta.label}, ${meta.purpose}`}
       disabled={disabled}
       onPointerDown={event => { if (!disabled) onDragStart(event, { source: 'palette', type }) }}
       // Pointer-up handles the tap-to-add case, so this only needs to catch

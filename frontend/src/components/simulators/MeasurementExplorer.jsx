@@ -318,7 +318,7 @@ export default function MeasurementExplorer({ lesson }) {
           <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--text-muted)', maxWidth: 320, lineHeight: 1.55 }}>
             {basis.rotation
               ? 'Hardware can only read out in Z, so an X-basis measurement is an H that rotates the X axis onto Z, then a normal readout.'
-              : 'The computational basis needs no rotation — this is the readout the hardware performs natively.'}
+              : 'The computational basis needs no rotation, this is the readout the hardware performs natively.'}
           </p>
         </div>
         <div>
@@ -334,7 +334,7 @@ export default function MeasurementExplorer({ lesson }) {
           </p>
           {isDeterministic && (
             <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--accent-strong)', fontWeight: 600 }}>
-              No randomness at all in this basis — the state is already a basis state here.
+              No randomness at all in this basis, the state is already a basis state here.
             </p>
           )}
         </div>
@@ -427,7 +427,7 @@ export default function MeasurementExplorer({ lesson }) {
                 P({basis.outcomes[0]}) = {(repeatSame[0] * 100).toFixed(0)}% · P({basis.outcomes[1]}) = {(repeatSame[1] * 100).toFixed(0)}%
               </p>
               <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                Certain — you get <MathText value={basis.ketOf(collapsed)} /> again. The first measurement already
+                Certain, you get <MathText value={basis.ketOf(collapsed)} /> again. The first measurement already
                 fixed the answer to this question.
               </p>
             </div>
@@ -439,7 +439,7 @@ export default function MeasurementExplorer({ lesson }) {
                 P({otherBasis.outcomes[0]}) = {(repeatOther[0] * 100).toFixed(0)}% · P({otherBasis.outcomes[1]}) = {(repeatOther[1] * 100).toFixed(0)}%
               </p>
               <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                A coin flip. Asking the other question destroys the answer you just obtained — which is why
+                A coin flip. Asking the other question destroys the answer you just obtained, which is why
                 &ldquo;measurement is repeatable&rdquo; only holds inside one basis.
               </p>
             </div>
@@ -530,7 +530,7 @@ export default function MeasurementExplorer({ lesson }) {
                   : `After ${total} shots the split is ${(freqFirst * 100).toFixed(1)}% / ${((1 - freqFirst) * 100).toFixed(1)}%, against a theoretical ${(pFirst * 100).toFixed(0)}% / ${(pSecond * 100).toFixed(0)}%.${
                       Math.abs(freqFirst - pFirst) < 0.05 && total >= 20
                         ? ' Already within five points of theory.'
-                        : ' Keep measuring — the gap shrinks as the shot count grows.'
+                        : ' Keep measuring, the gap shrinks as the shot count grows.'
                     }`}
               </p>
             </div>
@@ -547,7 +547,7 @@ export default function MeasurementExplorer({ lesson }) {
           {[
             { icon: '🌊', title: 'Before', body: 'The qubit holds amplitude on both outcomes of whichever basis you are about to use.' },
             { icon: '⚡', title: 'During', body: 'Measurement asks one question. The basis you pick is that question.' },
-            { icon: '◉',  title: 'After',  body: 'The state collapses onto a basis state of that basis — and loses its answer to every other question.' },
+            { icon: '◉',  title: 'After',  body: 'The state collapses onto a basis state of that basis, and loses its answer to every other question.' },
           ].map(({ icon, title, body }) => (
             <div key={title} style={{ display: 'flex', gap: 10 }}>
               <span style={{ fontSize: 18, flexShrink: 0, marginTop: 2 }}>{icon}</span>

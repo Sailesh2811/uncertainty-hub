@@ -57,7 +57,7 @@ export default function MatchQuestion({ item, answer, onAnswer, submitted }) {
   return (
     <div className="qr-match-question">
       <p className="qr-instruction">
-        Drag each card on the left onto the outcome it matches on the right — or tap a card, then tap its match.
+        Drag each card on the left onto the outcome it matches on the right, or tap a card, then tap its match.
       </p>
       <div className="qr-match-board">
         <ul className="qr-match-column" role="list">

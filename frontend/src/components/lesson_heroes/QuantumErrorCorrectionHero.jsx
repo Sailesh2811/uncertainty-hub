@@ -37,7 +37,7 @@ const STEPS = [
   {
     key: 'none',
     target: null,
-    label: 'No error — syndrome stays silent',
+    label: 'No error, syndrome stays silent',
     caption:
       'With no error, both parity checks return +1. The syndrome tells you nothing needs fixing, and the logical state is left completely undisturbed by the measurement.',
   },
@@ -46,21 +46,21 @@ const STEPS = [
     target: 0,
     label: 'Qubit 0 flips',
     caption:
-      'An X error hits qubit 0. Z₀Z₁ breaks to −1 while Z₁Z₂ stays +1 — that specific pattern points at qubit 0 alone, and it gets flipped back without ever measuring ψ directly.',
+      'An X error hits qubit 0. Z₀Z₁ breaks to −1 while Z₁Z₂ stays +1, that specific pattern points at qubit 0 alone, and it gets flipped back without ever measuring ψ directly.',
   },
   {
     key: 'q1',
     target: 1,
     label: 'Qubit 1 flips',
     caption:
-      'This time qubit 1 flips. Both parity checks touch it, so both break to −1 — a signature no other single-qubit error produces. The correction lands on qubit 1 exactly.',
+      'This time qubit 1 flips. Both parity checks touch it, so both break to −1, a signature no other single-qubit error produces. The correction lands on qubit 1 exactly.',
   },
   {
     key: 'q2',
     target: 2,
     label: 'Qubit 2 flips',
     caption:
-      'An error on qubit 2 only disturbs the Z₁Z₂ parity, leaving Z₀Z₁ untouched. Three possible single-qubit errors, three distinct syndromes — the code can always tell them apart.',
+      'An error on qubit 2 only disturbs the Z₁Z₂ parity, leaving Z₀Z₁ untouched. Three possible single-qubit errors, three distinct syndromes, the code can always tell them apart.',
   },
 ]
 
@@ -136,7 +136,7 @@ export default function QuantumErrorCorrectionHero() {
         <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
         <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Error Correction: Localize Without Looking</text>
-        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Two parity checks, three possible errors — each leaves a different fingerprint.</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Two parity checks, three possible errors, each leaves a different fingerprint.</text>
 
         <text x="450" y="112" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.06em">LOGICAL QUBIT &#x2014; 3 PHYSICAL QUBITS</text>
 
@@ -173,7 +173,7 @@ export default function QuantumErrorCorrectionHero() {
 
         {/* verdict */}
         <text x="450" y="400" textAnchor="middle" fill={corrected ? '#CFDAE3' : '#3A3A40'} fontFamily="JetBrains Mono, monospace" fontSize="17" fontWeight="700" style={{ transition: 'fill 0.3s' }}>
-          {corrected ? (target === null ? 'no correction needed' : `apply X to q${target} — corrected ✓`) : ' '}
+          {corrected ? (target === null ? 'no correction needed' : `apply X to q${target}, corrected ✓`) : ' '}
         </text>
       </svg>
 

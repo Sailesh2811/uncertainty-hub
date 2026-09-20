@@ -14,7 +14,7 @@ export default {
     concepts: ['Feature map', 'Quantum kernel', 'State overlap (fidelity)', 'Support vector machine', 'Kernel trick'],
     objectives: [
       'Encode a point x into a quantum state with the ZZ feature map (Hadamards, single-qubit and entangling Z-rotations), repeated for depth.',
-      'Engineer the Havlíček "ad hoc" dataset whose labels come from a parity measurement on the feature state — separable by the quantum kernel but not by a straight line.',
+      'Engineer the Havlíček "ad hoc" dataset whose labels come from a parity measurement on the feature state, separable by the quantum kernel but not by a straight line.',
       'Estimate the quantum kernel k(x, y) = |\\langle\\phi(x)|\\phi(y)\\rangle|^2 from the overlap of two feature states.',
       'Fill the kernel matrix, train a least-squares SVM, and beat the linear baseline (near 100% versus a coin flip).',
     ],
@@ -27,7 +27,7 @@ export default {
       {
         title: 'Engineer a dataset that needs a quantum kernel',
         body:
-          'Not every dataset benefits from a quantum kernel. We build one that does: label each point by a parity measurement on its own feature state, v(x) = \\langle\\phi(x)| Z\\!\\otimes\\!Z |\\phi(x)\\rangle, calling it +1 when v is clearly positive and -1 when clearly negative. This is the Havlíček "ad hoc" construction — separable by the quantum kernel by design, yet an ordinary straight-line classifier stays stuck near 50%.',
+          'Not every dataset benefits from a quantum kernel. We build one that does: label each point by a parity measurement on its own feature state, v(x) = \\langle\\phi(x)| Z\\!\\otimes\\!Z |\\phi(x)\\rangle, calling it +1 when v is clearly positive and -1 when clearly negative. This is the Havlíček "ad hoc" construction, separable by the quantum kernel by design, yet an ordinary straight-line classifier stays stuck near 50%.',
       },
       {
         title: 'Measure similarity as a state overlap',
@@ -37,7 +37,7 @@ export default {
       {
         title: 'Train the SVM on the kernel matrix',
         body:
-          'A support vector machine only ever needs the kernel between points, never the raw coordinates — that is the kernel trick. Fill the train-train kernel matrix K, solve for the model in closed form ((K + \\lambda I)\\,\\alpha = y, a least-squares SVM), and classify a new point by the sign of \\sum_i \\alpha_i\\, k(x, x_i). With the quantum kernel the ad hoc data becomes separable and test accuracy jumps from coin-flip to near perfect.',
+          'A support vector machine only ever needs the kernel between points, never the raw coordinates, that is the kernel trick. Fill the train-train kernel matrix K, solve for the model in closed form ((K + \\lambda I)\\,\\alpha = y, a least-squares SVM), and classify a new point by the sign of \\sum_i \\alpha_i\\, k(x, x_i). With the quantum kernel the ad hoc data becomes separable and test accuracy jumps from coin-flip to near perfect.',
       },
     ],
     codeTrack: [
@@ -205,7 +205,7 @@ print(f"Linear classifier test accuracy: {acc*100:.0f}%")
           if (!/lstsq/.test(code)) return { pass: false, message: 'Fit the linear model with np.linalg.lstsq and predict with sign(A_test @ w).' }
           const m = stdout.match(/Linear classifier test accuracy:\s*(\d+)%/)
           if (!m) return { pass: false, message: 'Print the linear classifier accuracy so it can be checked.' }
-          if (Number(m[1]) > 80) return { pass: false, message: `Accuracy is ${m[1]}% — a straight line should NOT do this well on the ad hoc data. Check the build_dataset labels.` }
+          if (Number(m[1]) > 80) return { pass: false, message: `Accuracy is ${m[1]}%, a straight line should NOT do this well on the ad hoc data. Check the build_dataset labels.` }
           return { pass: true, message: `Linear model is stuck at ${m[1]}%, near a coin flip. A quantum kernel will close that gap.` }
         },
       },
@@ -393,14 +393,14 @@ plt.title("Quantum kernel matrix")
           if (!/imshow/.test(code)) return { pass: false, message: 'Plot the kernel matrix with plt.imshow(Ktr).' }
           if (!imageCount) return { pass: false, message: 'No chart was made. Make sure plt.imshow runs.' }
           const m = stdout.match(/Quantum-kernel SVM test accuracy:\s*(\d+)%/)
-          if (!m || Number(m[1]) < 80) return { pass: false, message: `Accuracy is ${m ? m[1] + '%' : 'missing'} — the quantum kernel should reach 90%+ on this data. Check the matrices.` }
+          if (!m || Number(m[1]) < 80) return { pass: false, message: `Accuracy is ${m ? m[1] + '%' : 'missing'}, the quantum kernel should reach 90%+ on this data. Check the matrices.` }
           return { pass: true, message: `Project done. The quantum kernel hit ${m[1]}% where the straight line could not.` }
         },
       },
     ],
     challenges: [
       'Estimate the kernel the hardware way: run the overlap circuit (feature_map(x) followed by the inverse of feature_map(y)) with shots and read k from the fraction of all-zeros outcomes. Compare to the exact statevector value.',
-      'Change REPS to 1 and watch the advantage vanish — with one layer the ZZ parity is flat, so the engineered labels disappear and accuracy collapses.',
+      'Change REPS to 1 and watch the advantage vanish, with one layer the ZZ parity is flat, so the engineered labels disappear and accuracy collapses.',
       'Swap the quantum kernel for a classical RBF kernel and compare accuracy and the kernel-matrix structure.',
       'Lower the gap (0.3) when building the dataset so the classes sit closer together, and find where the quantum kernel starts to struggle.',
     ],

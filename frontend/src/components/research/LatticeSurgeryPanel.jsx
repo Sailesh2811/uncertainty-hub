@@ -42,11 +42,11 @@ export default function LatticeSurgeryPanel() {
   return (
     <div className="qrng-lab" style={{ padding: 0 }}>
       <p className="qrng-lab-intro">
-        You can't just run a two-qubit gate across two surface-code patches — that would break the
+        You can't just run a two-qubit gate across two surface-code patches, that would break the
         protection. <strong>Lattice surgery</strong> gets around this: temporarily <strong>merge</strong>{' '}
         two patches along a shared boundary to measure their <em>joint parity</em>, then <strong>split</strong>{' '}
         them apart again. A Z-boundary merge reads <em>Z<sub>L</sub>⊗Z<sub>L</sub></em>; an X-boundary
-        merge reads <em>X<sub>L</sub>⊗X<sub>L</sub></em> — neither reveals a single logical qubit. With one
+        merge reads <em>X<sub>L</sub>⊗X<sub>L</sub></em>, neither reveals a single logical qubit. With one
         ancilla patch in |+⟩, the sequence below performs a real <strong>logical CNOT</strong>. Pick an
         input and run it; the corrected output is computed by an exact simulator, so you can check it
         against the CNOT truth table yourself.
@@ -115,7 +115,7 @@ export default function LatticeSurgeryPanel() {
           </div>
 
           <p className="rw-note">
-            The three outcomes are random every run — that's projective measurement. But together they
+            The three outcomes are random every run, that's projective measurement. But together they
             tell you exactly which Pauli byproducts (a Z on the control, an X on the target) to undo in
             software, so the corrected output is always the same clean CNOT.
           </p>
@@ -124,7 +124,7 @@ export default function LatticeSurgeryPanel() {
             <div className="qrng-hist-head">
               <span className="qrng-stream-label">Corrected logical output</span>
               <span className={`qrng-uniformity${result.ok ? ' is-good' : ''}`}>
-                {result.ok ? '✓ matches ideal CNOT' : 'unexpected — check inputs'}
+                {result.ok ? '✓ matches ideal CNOT' : 'unexpected, check inputs'}
               </span>
             </div>
             <div className="bell-amps">

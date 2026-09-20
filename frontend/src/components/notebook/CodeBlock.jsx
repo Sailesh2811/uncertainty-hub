@@ -101,7 +101,7 @@ export default function CodeBlock({ block, onChange }) {
         toastSuccess('Code copied to clipboard')
         setTimeout(() => setCopied(false), 1600)
       },
-      () => toastError("Couldn't copy — clipboard blocked"),
+      () => toastError("Couldn't copy, clipboard blocked"),
     )
   }
 

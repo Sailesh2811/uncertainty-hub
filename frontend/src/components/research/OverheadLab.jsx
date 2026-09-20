@@ -30,7 +30,7 @@ export default function OverheadLab() {
       <p className="qrng-lab-intro">
         The surface code is beautiful but <strong>expensive</strong>: every logical qubit needs its own
         patch of ~2d² physical qubits. A <strong>bivariate-bicycle qLDPC code</strong> shares one block
-        of physical qubits across <em>many</em> logical qubits at the <em>same</em> distance — the
+        of physical qubits across <em>many</em> logical qubits at the <em>same</em> distance, the
         low-overhead breakthrough behind Bravyi et al. (2024). Here you can weigh the qubit budgets
         directly and see why BP needs its OSD partner to cash in that saving.
       </p>
@@ -195,7 +195,7 @@ function DecoderStudy({ code }) {
         <span className="vqe-bond-readout">success rate at p = {(p * 100).toFixed(1)}%</span>
       </div>
       <p className="rw-note" style={{ marginTop: 0, marginBottom: 12 }}>
-        Quantum codes are highly <strong>degenerate</strong> — many distinct errors share a syndrome —
+        Quantum codes are highly <strong>degenerate</strong>, many distinct errors share a syndrome , 
         so plain belief propagation often fails to converge. Ordered-statistics post-processing (OSD)
         solves those stuck cases exactly on a reliable sub-set of qubits. Run both and compare.
       </p>

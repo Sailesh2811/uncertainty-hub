@@ -41,7 +41,7 @@ export default function GeneralizationLab() {
         A speed-up is only <strong>provable</strong> if the quantum learner succeeds with few samples
         <em> and</em> no classical learner can. It is only <strong>robust</strong> if it survives the
         finite-shot noise of estimating each kernel entry on hardware. These two curves measure exactly
-        those claims — the quantum learning curve climbs to near-perfect accuracy while the classical one
+        those claims, the quantum learning curve climbs to near-perfect accuracy while the classical one
         never leaves chance, and the accuracy holds up as the SWAP-test shot budget shrinks.
       </p>
 
@@ -110,8 +110,8 @@ export default function GeneralizationLab() {
         />
         <p className="rw-note">
           Each kernel entry is a fidelity estimated from a Binomial(R, F) count, so its error shrinks like
-          1/√R. The learner tolerates surprisingly few shots — the class blocks are large kernel values that
-          survive the noise — which is what makes the speed-up <em>robust</em>, not just an artifact of
+          1/√R. The learner tolerates surprisingly few shots, the class blocks are large kernel values that
+          survive the noise, which is what makes the speed-up <em>robust</em>, not just an artifact of
           infinitely precise kernels.
         </p>
       </div>
@@ -141,7 +141,7 @@ export default function GeneralizationLab() {
         </div>
         <p className="rw-note">
           Liu, Arunachalam & Temme prove that <em>any</em> classical learner that could match the quantum
-          kernel's accuracy on this family would yield an efficient discrete-log algorithm — contradicting a
+          kernel's accuracy on this family would yield an efficient discrete-log algorithm, contradicting a
           standard cryptographic assumption. The gap you see is therefore not a tuning artefact: it is a
           separation that holds against every polynomial-time classical method, the first end-to-end
           supervised-learning problem with a proven, robust quantum advantage.

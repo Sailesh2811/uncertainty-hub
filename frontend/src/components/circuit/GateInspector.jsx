@@ -50,7 +50,7 @@ function ConditionField({ gate, numQubits, onChange }) {
               type="button"
               className={`cs-cond-chip${c.value === 0 ? ' is-zero' : ''}`}
               onClick={() => toggle(c.bit)}
-              title={`Runs when c${c.bit} is ${c.value} — click to require ${c.value ? 0 : 1} instead`}
+              title={`Runs when c${c.bit} is ${c.value}, click to require ${c.value ? 0 : 1} instead`}
             >
               c{c.bit}={c.value}
             </button>

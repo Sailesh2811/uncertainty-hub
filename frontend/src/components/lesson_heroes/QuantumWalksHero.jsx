@@ -32,27 +32,27 @@ const p2x = (pos) => PLOT.x + ((pos + SPAN) / (2 * SPAN)) * PLOT.w
 const STEPS = [
   {
     t: 6,
-    label: '6 steps — they still look alike',
+    label: '6 steps, they still look alike',
     caption:
       'After a few steps both walkers are still bunched near the start. The quantum one is already lumpy instead of a smooth hill, but nothing dramatic has happened yet.',
   },
   {
     t: 18,
-    label: '18 steps — two humps appear',
+    label: '18 steps, two humps appear',
     caption:
-      'The quantum walk has grown two humps that keep moving outwards, with a dip in the middle. That is interference — paths that meet in the middle cancel out, paths heading outwards add up.',
+      'The quantum walk has grown two humps that keep moving outwards, with a dip in the middle. That is interference, paths that meet in the middle cancel out, paths heading outwards add up.',
   },
   {
     t: 36,
-    label: '36 steps — the classical walk falls behind',
+    label: '36 steps, the classical walk falls behind',
     caption:
       'The classical walker is still hugging the start, because its spread only grows like √t. The quantum humps are already out where the classical walker has almost no chance of being.',
   },
   {
     t: 60,
-    label: '60 steps — t against √t',
+    label: '60 steps, t against √t',
     caption:
-      'The quantum spread grows in step with t, the classical one only with √t. At 60 steps that is about 32 sites against 8 — and that gap is what quantum-walk search algorithms cash in.',
+      'The quantum spread grows in step with t, the classical one only with √t. At 60 steps that is about 32 sites against 8, and that gap is what quantum-walk search algorithms cash in.',
   },
 ]
 
@@ -251,8 +251,8 @@ export default function QuantumWalksHero() {
         <rect width="900" height="460" rx="24" fill="url(#qw-bg)" />
         <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Walks — Spreading Out Much Faster</text>
-        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Same number of steps, same line — one walker spreads like t, the other only like √t.</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Quantum Walks, Spreading Out Much Faster</text>
+        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Same number of steps, same line, one walker spreads like t, the other only like √t.</text>
 
         {/* ── the step operator ── */}
         <rect x="40" y="84" width="222" height="252" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
@@ -263,7 +263,7 @@ export default function QuantumWalksHero() {
           tex="H = \tfrac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}" color="#CFDAE3" fontSize={14} />
         <text x="58" y="244" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">2 · move the way it says</text>
         <SvgFormula x="50" y="250" width="202" height="30" tex="S|c,x\rangle = |c, x \pm 1\rangle" color="#CFDAE3" fontSize={14} />
-        <text x="58" y="298" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">the coin is never looked at —</text>
+        <text x="58" y="298" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">the coin is never looked at , </text>
         <text x="58" y="314" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">that is the whole difference</text>
 
         {/* ── the two distributions ── */}
@@ -291,12 +291,12 @@ export default function QuantumWalksHero() {
         <text ref={clockRef} x="58" y="420" fill="#D6D4CE" fontFamily="JetBrains Mono, monospace" fontSize="28" fontWeight="800">0</text>
 
         <rect x="240" y="356" width="300" height="78" rx="14" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
-        <text x="258" y="380" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">QUANTUM SPREAD — GROWS LIKE t</text>
+        <text x="258" y="380" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">QUANTUM SPREAD, GROWS LIKE t</text>
         <text ref={sigQRef} x="258" y="420" fill="#CFDAE3" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800">0.0</text>
         <text x="330" y="420" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="13">sites from the start</text>
 
         <rect x="560" y="356" width="300" height="78" rx="14" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
-        <text x="578" y="380" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">CLASSICAL SPREAD — GROWS LIKE √t</text>
+        <text x="578" y="380" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">CLASSICAL SPREAD, GROWS LIKE √t</text>
         <text ref={sigCRef} x="578" y="420" fill="#A8A49C" fontFamily="JetBrains Mono, monospace" fontSize="26" fontWeight="800">0.0</text>
         <text x="650" y="420" fill="#475569" fontFamily="JetBrains Mono, monospace" fontSize="13">sites from the start</text>
       </svg>

@@ -271,7 +271,7 @@ function FinishedCard({ contest, session, released, slug }) {
             <Trophy size={18} color={session.passed ? 'var(--success)' : 'var(--warning)'} />
             <div>
               <p className="qr-result-title">
-                {me?.points ?? session.points ?? '—'} points, {session.score ?? '—'}/{session.total ?? '—'} correct{session.passed ? ', passed' : ''}
+                {me?.points ?? session.points ?? '·'} points, {session.score ?? '·'}/{session.total ?? '·'} correct{session.passed ? ', passed' : ''}
               </p>
               {me && (
                 <p className="qr-result-sub">
@@ -289,8 +289,8 @@ function FinishedCard({ contest, session, released, slug }) {
                   {board.entries.map((entry, i) => (
                     <tr key={i} className={entry.is_you ? 'is-you' : ''}>
                       <td>{entry.rank}</td>
-                      <td><strong>{entry.points ?? '—'}</strong></td>
-                      <td>{entry.score ?? '—'}/{entry.total ?? '—'}</td>
+                      <td><strong>{entry.points ?? '·'}</strong></td>
+                      <td>{entry.score ?? '·'}/{entry.total ?? '·'}</td>
                       <td>{formatDuration(entry.seconds_taken)}</td>
                       <td>{entry.is_you ? 'You' : ''}</td>
                     </tr>

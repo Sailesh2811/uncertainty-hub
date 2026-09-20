@@ -363,12 +363,12 @@ export default function QKernelLab() {
       <div className="qaoa-scoreboard">
         <div className={`qaoa-stat${testAcc != null && testAcc >= 0.85 ? ' is-good' : ''}`}>
           <span className="qaoa-stat-label">Test accuracy</span>
-          <span className="qaoa-stat-value">{testAcc == null ? '—' : `${(testAcc * 100).toFixed(0)}%`}</span>
+          <span className="qaoa-stat-value">{testAcc == null ? '·' : `${(testAcc * 100).toFixed(0)}%`}</span>
           <span className="qaoa-stat-sub">held-out · {test.length} points</span>
         </div>
         <div className="qaoa-stat">
           <span className="qaoa-stat-label">Train accuracy</span>
-          <span className="qaoa-stat-value">{trainAcc == null ? '—' : `${(trainAcc * 100).toFixed(0)}%`}</span>
+          <span className="qaoa-stat-value">{trainAcc == null ? '·' : `${(trainAcc * 100).toFixed(0)}%`}</span>
           <span className="qaoa-stat-sub">{train.length} points</span>
         </div>
         <div className="qaoa-stat">
@@ -428,7 +428,7 @@ export default function QKernelLab() {
           <Crosshair size={13} style={{ verticalAlign: '-1px' }} /> Probed ({probe.x.toFixed(2)},{' '}
           {probe.y.toFixed(2)}): decision score <strong>{probe.v.toFixed(3)}</strong> →{' '}
           <strong>{probe.v >= 0 ? 'class A' : 'class B'}</strong>. The score is{' '}
-          <em>Σ αᵢ k(x, xᵢ)</em> — the kernel-weighted vote of every training point.
+          <em>Σ αᵢ k(x, xᵢ)</em>, the kernel-weighted vote of every training point.
         </p>
       )}
 
@@ -449,9 +449,9 @@ export default function QKernelLab() {
                 <span>{e.kernel}</span>
                 <span>{e.n}</span>
                 <span>{e.lambda.toFixed(3)}</span>
-                <span>{e.trainAcc == null ? '—' : `${(e.trainAcc * 100).toFixed(0)}%`}</span>
+                <span>{e.trainAcc == null ? '·' : `${(e.trainAcc * 100).toFixed(0)}%`}</span>
                 <span className={e.testAcc != null && e.testAcc >= 0.85 ? 'qk-log-good' : undefined}>
-                  {e.testAcc == null ? '—' : `${(e.testAcc * 100).toFixed(0)}%`}
+                  {e.testAcc == null ? '·' : `${(e.testAcc * 100).toFixed(0)}%`}
                 </span>
               </div>
             ))}
@@ -463,9 +463,9 @@ export default function QKernelLab() {
         <Sparkles size={13} style={{ verticalAlign: '-1px' }} /> Try this: on the{' '}
         <strong>Ad hoc ⚛</strong> data (labels engineered from the feature map&apos;s own parity), run
         the <strong>linear</strong> kernel (stuck near 50%), then switch to the{' '}
-        <strong>quantum</strong> kernel and run again — it should jump to ~100%. Compare the two rows in
+        <strong>quantum</strong> kernel and run again, it should jump to ~100%. Compare the two rows in
         the log. The quantum kernel only wins when the data matches its structure, so on hand-drawn or{' '}
-        <strong>Blobs</strong> data the gap may shrink — that honesty is the real lesson of quantum ML.
+        <strong>Blobs</strong> data the gap may shrink, that honesty is the real lesson of quantum ML.
       </p>
     </div>
   )

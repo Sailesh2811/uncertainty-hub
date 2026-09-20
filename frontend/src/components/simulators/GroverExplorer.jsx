@@ -291,7 +291,7 @@ export default function GroverExplorer({ lesson }) {
           <h3 className="section-title">A phase flip you cannot see, turned into an answer</h3>
         </div>
         <RichMathText as="p" style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 13.5, lineHeight: 1.7 }}>
-          The oracle only changes a sign — no probability moves. Reflecting about the mean converts
+          The oracle only changes a sign, no probability moves. Reflecting about the mean converts
           that hidden sign into height. Repeat about √N times; repeat too often and it unwinds.
         </RichMathText>
       </div>
@@ -316,7 +316,7 @@ export default function GroverExplorer({ lesson }) {
           </div>
           <div style={{ flex: 1, minWidth: 220 }}>
             <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>
-              Marked item — the one the oracle recognises
+              Marked item, the one the oracle recognises
             </span>
             <StatePicker n={n} target={safeTarget} onPick={setTarget} />
           </div>
@@ -382,7 +382,7 @@ export default function GroverExplorer({ lesson }) {
         <div className="lab-grid">
           <div>
             <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 700, color: 'var(--gate-z-stroke)' }}>
-              Oracle — flips the sign of <MathText raw value={`\\ket{${'1'.repeat(n)}}`} />
+              Oracle, flips the sign of <MathText raw value={`\\ket{${'1'.repeat(n)}}`} />
             </p>
             <div className="lab-strip">
               <CircuitRenderer operations={oracle} initialState={`|${'0'.repeat(n)}>`} />
@@ -393,13 +393,13 @@ export default function GroverExplorer({ lesson }) {
           </div>
           <div>
             <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 700, color: 'var(--accent-strong)' }}>
-              Diffusion — reflects every amplitude about the mean
+              Diffusion, reflects every amplitude about the mean
             </p>
             <div className="lab-strip">
               <CircuitRenderer operations={diffusion} initialState={`|${'0'.repeat(n)}>`} />
             </div>
             <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
-              H · X · controlled-Z · X · H — the same sandwich for any marked item.
+              H · X · controlled-Z · X · H, the same sandwich for any marked item.
             </p>
           </div>
         </div>

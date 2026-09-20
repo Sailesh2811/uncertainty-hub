@@ -126,7 +126,7 @@ export default function ResetPassword() {
           {done ? (
             <div className="auth-success" role="status">
               <CheckCircle2 size={40} />
-              <p>Password updated. You've been signed out everywhere — sign in with your new password.</p>
+              <p>Password updated. You've been signed out everywhere, sign in with your new password.</p>
             </div>
           ) : phase === 'checking' ? (
             <div className="auth-card--checking" aria-busy="true">

@@ -129,12 +129,12 @@ print(f"Initial TV distance = {tv:.3f}")
           if (!sum || Math.abs(parseFloat(sum[1]) - 1) > 0.02) return { pass: false, message: 'The generator output must be a probability distribution (sum to 1).' }
           const m = stdout.match(/Initial TV distance\s*=\s*([\d.]+)/)
           if (!m || parseFloat(m[1]) < 0.1) return { pass: false, message: 'The untrained generator should be far from the target (TV > 0.1).' }
-          return { pass: true, message: `Generator built. It starts ${m[1]} away from the target — now train it down.` }
+          return { pass: true, message: `Generator built. It starts ${m[1]} away from the target, now train it down.` }
         },
       },
       {
         title: 'Train the discriminator to spot fakes',
-        goal: 'Update the discriminator weights so D scores the real distribution higher than the generated one. Print both averages — D(real) should clearly exceed D(gen).',
+        goal: 'Update the discriminator weights so D scores the real distribution higher than the generated one. Print both averages, D(real) should clearly exceed D(gen).',
         hint: 'Gradient ascent: w[x] += lr * (pr[x]*(1 - D[x]) - pg[x]*D[x]) for each bin, with D = sigmoid(w).',
         code: `# Step 2: a discriminator learns to tell real bins from generated ones
 import numpy as np
@@ -325,9 +325,9 @@ plt.legend(); plt.title("qGAN: generated vs target distribution")
           if (!/theta\s*-=/.test(code)) return { pass: false, message: 'Add the generator gradient descent step: theta -= 0.5 * grad.' }
           const m = stdout.match(/Final TV distance\s*=\s*([\d.]+)/)
           if (!m) return { pass: false, message: 'Print the final TV distance.' }
-          if (parseFloat(m[1]) > 0.08) return { pass: false, message: `TV is still ${m[1]}. Let it train — the generator update must run every epoch.` }
+          if (parseFloat(m[1]) > 0.08) return { pass: false, message: `TV is still ${m[1]}. Let it train, the generator update must run every epoch.` }
           if (!imageCount) return { pass: false, message: 'Plot the generated vs target distribution.' }
-          return { pass: true, message: `Converged to TV = ${m[1]}. The generator learned the distribution — now put it to work.` }
+          return { pass: true, message: `Converged to TV = ${m[1]}. The generator learned the distribution, now put it to work.` }
         },
       },
       {
@@ -450,7 +450,7 @@ plt.legend(); plt.title("Quantum-loaded price distribution")
     ],
     challenges: [
       'Switch the target to a bimodal (two-regime) distribution and see whether 1 ansatz layer can fit it, or whether you need more depth.',
-      'Track the discriminator and generator losses separately and plot them — can you spot the adversarial back-and-forth?',
+      'Track the discriminator and generator losses separately and plot them, can you spot the adversarial back-and-forth?',
       'Scale to 4 qubits (16 bins) and measure how the parameter count and training time grow.',
       'Replace the finite-difference gradient with the parameter-shift rule and confirm you get the same result with exact gradients.',
     ],

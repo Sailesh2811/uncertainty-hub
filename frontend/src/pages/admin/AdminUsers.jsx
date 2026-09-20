@@ -200,7 +200,7 @@ export default function AdminUsers() {
                 <ChevronLeft size={15} aria-hidden="true" /> Previous
               </button>
               <span className="admin-dim">
-                {count(page * PAGE_SIZE + 1)}–{count(page * PAGE_SIZE + users.length)}
+                {count(page * PAGE_SIZE + 1)}-{count(page * PAGE_SIZE + users.length)}
                 {Number.isFinite(total) ? ` of ${count(total)}` : ''}
               </span>
               <button
