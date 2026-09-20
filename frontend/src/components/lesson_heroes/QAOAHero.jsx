@@ -84,9 +84,9 @@ function runQAOA(gamma, beta) {
 const STEPS = [
   {
     s: 0,
-    label: 'Round 0 — a pure guess',
+    label: 'Round 0, a pure guess',
     caption:
-      'With γ = 0 nothing marks the good answers, so all 16 bitstrings are equally likely at 1 in 16. On average you cut 2 of the 4 edges — no better than tossing coins.',
+      'With γ = 0 nothing marks the good answers, so all 16 bitstrings are equally likely at 1 in 16. On average you cut 2 of the 4 edges, no better than tossing coins.',
   },
   {
     s: 0.4,
@@ -98,13 +98,13 @@ const STEPS = [
     s: 0.7,
     label: 'The optimizer climbs',
     caption:
-      'The ordinary computer checks the average cut, nudges γ and β up a little, and runs the circuit again. There is no quantum searching here — the quantum part only scores each guess.',
+      'The ordinary computer checks the average cut, nudges γ and β up a little, and runs the circuit again. There is no quantum searching here, the quantum part only scores each guess.',
   },
   {
     s: 1,
-    label: 'γ = π/4, β = π/8 — the best one layer can do',
+    label: 'γ = π/4, β = π/8, the best one layer can do',
     caption:
-      'At the best angles the average cut is 3.00, and the two perfect answers — 0101 and 1010 — hold 53% of the probability between them. One layer cannot do better on this graph; that is what adding more layers buys you.',
+      'At the best angles the average cut is 3.00, and the two perfect answers, 0101 and 1010, hold 53% of the probability between them. One layer cannot do better on this graph; that is what adding more layers buys you.',
   },
 ]
 
@@ -207,12 +207,12 @@ export default function QAOAHero() {
         <rect width="900" height="460" rx="24" fill="url(#qaoa-bg)" />
         <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">QAOA — Nudging the Odds Toward Good Answers</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">QAOA, Nudging the Odds Toward Good Answers</text>
         <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">The cost layer marks good answers, the mixer turns those marks into probability.</text>
 
         {/* ── the problem: Max-Cut on a 4-node ring ── */}
         <rect x="40" y="92" width="230" height="256" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
-        <text x="58" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE PUZZLE — SPLIT THE RING</text>
+        <text x="58" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE PUZZLE, SPLIT THE RING</text>
 
         {EDGES.map(([a, b], i) => {
           const cut = showCut && ((shown >> a) & 1) !== ((shown >> b) & 1)
@@ -239,13 +239,13 @@ export default function QAOAHero() {
         })}
 
         <text x="155" y="292" textAnchor="middle" fill="#A8A49C" fontFamily="JetBrains Mono, monospace" fontSize="12">
-          {showCut ? 'best answer — cuts all 4' : 'all on one side — cuts 0'}
+          {showCut ? 'best answer, cuts all 4' : 'all on one side, cuts 0'}
         </text>
         <text x="155" y="316" textAnchor="middle" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">colour = which side each node is on</text>
 
         {/* ── the distribution ── */}
         <rect x="286" y="92" width="574" height="256" rx="16" fill="#17171A" stroke="#8FA6B8" strokeWidth="2" />
-        <text x="304" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">HOW LIKELY EACH ANSWER IS — ALL 16</text>
+        <text x="304" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">HOW LIKELY EACH ANSWER IS, ALL 16</text>
 
         <line x1="298" y1={BASE_Y} x2="848" y2={BASE_Y} stroke="#2A2A31" strokeWidth="1.4" />
 
@@ -271,7 +271,7 @@ export default function QAOAHero() {
 
         {/* ── the loop and the score ── */}
         <rect x="40" y="364" width="500" height="70" rx="14" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
-        <text x="58" y="386" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE CIRCUIT — ONE LAYER</text>
+        <text x="58" y="386" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE CIRCUIT, ONE LAYER</text>
         <SvgFormula key={`ansatz-${step}`} x="52" y="392" width="476" height="34"
           tex="|\gamma,\beta\rangle = e^{-i\beta B}\, e^{-i\gamma C}\, H^{\otimes 4}|0000\rangle"
           color="#A8A49C" fontSize={15} />

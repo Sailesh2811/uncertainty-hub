@@ -267,15 +267,15 @@ export default function QAOALab() {
         QAOA splits the nodes of a graph into two groups to <strong>cut as many edges as
         possible</strong> (Max-Cut). Everything here runs on <em>your</em> graph: click two
         nodes to add or remove an edge, change the depth <code>p</code>, then drag the{' '}
-        <strong>γ</strong> (cost) and <strong>β</strong> (mixer) sliders — or press{' '}
-        <strong>Auto-tune</strong> — and watch the partition and the success probability
+        <strong>γ</strong> (cost) and <strong>β</strong> (mixer) sliders, or press{' '}
+        <strong>Auto-tune</strong>, and watch the partition and the success probability
         respond live.
       </p>
 
       {/* Graph builder */}
       <div className="qrng-register">
         <div className="qrng-register-head">
-          <span className="qrng-register-title">Your graph — click two nodes to toggle an edge</span>
+          <span className="qrng-register-title">Your graph, click two nodes to toggle an edge</span>
           <span className="qaoa-stepper">
             <button type="button" onClick={() => changeNodes(-1)} disabled={n <= MIN_NODES} aria-label="Remove a node">
               <Minus size={13} />
@@ -456,7 +456,7 @@ export default function QAOALab() {
         <p className="qrng-empty">
           <Sparkles size={13} style={{ verticalAlign: '-1px' }} /> Hand-tune the sliders to push the
           approximation ratio up, then hit <strong>Auto-tune</strong> to see how close a classical
-          optimizer gets. Add a layer (higher <code>p</code>) and tune again — deeper circuits can
+          optimizer gets. Add a layer (higher <code>p</code>) and tune again, deeper circuits can
           reach a higher cut.
         </p>
       )}

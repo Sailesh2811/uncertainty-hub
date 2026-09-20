@@ -88,7 +88,7 @@
       "prompt": "Complete the program so it prints the probability of measuring |1⟩ for a qubit put into an equal superposition by a Hadamard gate, rounded to 2 decimal places.",
       "starterCode": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\nqc = QuantumCircuit(1)\nqc.h(0)\n\nstate = Statevector.from_instruction(qc)\nprobs = state.probabilities_dict()\n\n# TODO: print the probability of measuring |1>, rounded to 2 decimals\n",
       "expectedOutput": "0.5",
-      "explanation": "probs['1'] is 0.5 — print(round(probs['1'], 2)) is the simplest way to get there."
+      "explanation": "probs['1'] is 0.5, print(round(probs['1'], 2)) is the simplest way to get there."
     }
   ]
 }

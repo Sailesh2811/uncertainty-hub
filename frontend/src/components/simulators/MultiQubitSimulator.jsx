@@ -80,7 +80,7 @@ function Palette({ gates, numQubits, full, onAppend }) {
             style={{ '--_g': accent }}
             title={disabled
               ? (full ? `Limit is ${MAX_GATES} gates` : `Needs ${def.controls + def.targets} qubits`)
-              : `${def.label} — drag onto a wire, or click to append`}
+              : `${def.label}, drag onto a wire, or click to append`}
             aria-label={`Add ${def.label}`}
             onPointerDown={e => {
               if (disabled) return

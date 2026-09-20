@@ -174,7 +174,7 @@ function LessonRows({ lessons, isResearch }) {
                   quizzes differ in length — so it is printed as a count out of
                   nothing rather than dressed up as a rate it is not. */}
               {lesson.avg_score === null || lesson.avg_score === undefined
-                ? '—'
+                ? '·'
                 : Number(lesson.avg_score).toFixed(2)}
             </td>
             <td className="admin-col-right admin-dim">{timeAgo(lesson.last_completed_at)}</td>

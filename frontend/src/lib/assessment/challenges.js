@@ -27,7 +27,7 @@ export const CODE_CHALLENGES = [
     level: 'Entanglement',
     brief:
       'Build a Bell pair and print the two basis states it actually has non-zero '
-      + 'probability on, comma-separated and sorted — the states a Bell pair '
+      + 'probability on, comma-separated and sorted, the states a Bell pair '
       + 'is a superposition of, not the four it could in principle produce.',
     starterCode:
       'from qiskit import QuantumCircuit\n'
@@ -41,7 +41,7 @@ export const CODE_CHALLENGES = [
       + "# e.g. '00, 11'\n",
     expectedOutput: '00, 11',
     explanation:
-      'A Bell pair (|00⟩ + |11⟩)/√2 only ever measures 00 or 11 — the other two 2-qubit '
+      'A Bell pair (|00⟩ + |11⟩)/√2 only ever measures 00 or 11, the other two 2-qubit '
       + 'outcomes have exactly zero probability, which is what makes the pair correlated.',
   },
 ]

@@ -68,7 +68,7 @@ export default function ChipWeatherMap({ lesson }) {
           </div>
           <div className="value-card">
             <span className="value-label">Best 3 qubit chain today</span>
-            <p className="font-mono" style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'var(--accent-strong)' }}>Q{chain.join(' – Q')}</p>
+            <p className="font-mono" style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'var(--accent-strong)' }}>Q{chain.join(', Q')}</p>
             <p style={{ margin: '4px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>The couplers with the lowest two qubit error, highlighted on the map. A compiler picks these for you; this is what it is picking.</p>
           </div>
           <div className="value-card">

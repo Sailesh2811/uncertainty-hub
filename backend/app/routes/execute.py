@@ -50,7 +50,7 @@ BLOCKED_PATTERNS = [
 
 MAX_OUTPUT_SIZE = 50_000
 TIMEOUT_SECONDS = 30
-TRUNCATION_MARKER = "\n\n... [OUTPUT TRUNCATED — exceeded 50KB limit]"
+TRUNCATION_MARKER = "\n\n... [OUTPUT TRUNCATED: exceeded 50KB limit]"
 
 
 class CodeRequest(BaseModel):

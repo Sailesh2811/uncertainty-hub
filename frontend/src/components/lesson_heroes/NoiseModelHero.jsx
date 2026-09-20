@@ -49,21 +49,21 @@ const CHANNELS = [
     label: 'Bit-flip channel',
     target: { bx: IDEAL.bx, by: (1 - 2 * P_FLIP) * IDEAL.by, bz: (1 - 2 * P_FLIP) * IDEAL.bz },
     caption:
-      'A bit-flip channel shrinks the y and z coordinates while leaving x alone — the state pulls toward the x-axis as |0⟩ and |1⟩ populations mix together.',
+      'A bit-flip channel shrinks the y and z coordinates while leaving x alone, the state pulls toward the x-axis as |0⟩ and |1⟩ populations mix together.',
   },
   {
     key: 'phase_flip',
     label: 'Phase-flip channel',
     target: { bx: (1 - 2 * P_FLIP) * IDEAL.bx, by: (1 - 2 * P_FLIP) * IDEAL.by, bz: IDEAL.bz },
     caption:
-      'A phase-flip channel leaves z untouched but shrinks x and y — the computational-basis readout looks almost the same, while the coherence that interference depends on quietly bleeds away.',
+      'A phase-flip channel leaves z untouched but shrinks x and y, the computational-basis readout looks almost the same, while the coherence that interference depends on quietly bleeds away.',
   },
   {
     key: 'depolarizing',
     label: 'Depolarizing channel',
     target: { bx: (1 - P_DEPOL) * IDEAL.bx, by: (1 - P_DEPOL) * IDEAL.by, bz: (1 - P_DEPOL) * IDEAL.bz },
     caption:
-      'Depolarizing noise shrinks every direction by the same factor, pulling the state uniformly toward the fully random mixture at the center — a compact stand-in for many small imperfections at once.',
+      'Depolarizing noise shrinks every direction by the same factor, pulling the state uniformly toward the fully random mixture at the center, a compact stand-in for many small imperfections at once.',
   },
   {
     key: 'amplitude_damping',
@@ -74,7 +74,7 @@ const CHANNELS = [
       bz: (1 - GAMMA) * IDEAL.bz + GAMMA,
     },
     caption:
-      'Amplitude damping pulls the vector up toward |0⟩ while its sideways spread shrinks — exactly what energy relaxation looks like as an excited qubit settles back to its ground state.',
+      'Amplitude damping pulls the vector up toward |0⟩ while its sideways spread shrinks, exactly what energy relaxation looks like as an excited qubit settles back to its ground state.',
   },
 ]
 
@@ -167,7 +167,7 @@ export default function NoiseModelHero() {
         <rect width="900" height="500" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
         <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Noise Models: Four Ways to Lose Purity</text>
-        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Same starting state, four channels — watch which coordinates each one shrinks.</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Same starting state, four channels, watch which coordinates each one shrinks.</text>
 
         {/* Bloch sphere */}
         <g transform={`translate(${CX}, ${CY})`}>

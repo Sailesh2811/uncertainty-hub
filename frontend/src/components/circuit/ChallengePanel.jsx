@@ -104,8 +104,8 @@ export default function ChallengePanel({ circuit, onPrepare }) {
                 <Check size={14} />
                 <span>
                   {score.underPar
-                    ? `Solved in ${score.gates} gate${score.gates === 1 ? '' : 's'} — at or under par.`
-                    : `Solved, in ${score.gates} gates. Par is ${score.par} — there is a shorter way.`}
+                    ? `Solved in ${score.gates} gate${score.gates === 1 ? '' : 's'}, at or under par.`
+                    : `Solved, in ${score.gates} gates. Par is ${score.par}, there is a shorter way.`}
                 </span>
               </div>
             )}

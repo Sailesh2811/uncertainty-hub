@@ -52,25 +52,25 @@ const STEPS = [
     key: 'build',
     label: 'Building a superposition',
     caption:
-      'A Hadamard gate lifts the definite state |0⟩ down to the equator, producing |+⟩ = (|0⟩+|1⟩)/√2. The qubit now carries both answers at once — this is the move that opens almost every quantum algorithm.',
+      'A Hadamard gate lifts the definite state |0⟩ down to the equator, producing |+⟩ = (|0⟩+|1⟩)/√2. The qubit now carries both answers at once, this is the move that opens almost every quantum algorithm.',
   },
   {
     key: 'amps',
     label: 'Amplitudes, not odds',
     caption:
-      'Each basis state carries an amplitude, here 1/√2 ≈ 0.71 for both. The amplitudes are not the probabilities — you square them, |amplitude|², to get the 50/50 odds. Amplitudes are the deeper quantity, and unlike probabilities they can be negative.',
+      'Each basis state carries an amplitude, here 1/√2 ≈ 0.71 for both. The amplitudes are not the probabilities, you square them, |amplitude|², to get the 50/50 odds. Amplitudes are the deeper quantity, and unlike probabilities they can be negative.',
   },
   {
     key: 'phase',
     label: 'Phase is real',
     caption:
-      'A Z gate turns |+⟩ into |−⟩ = (|0⟩−|1⟩)/√2. The |1⟩ amplitude flips sign — its phase rotates by 180° — yet both probabilities stay pinned at 50%. A single measurement cannot tell |+⟩ from |−⟩; the phase is genuinely there but hidden.',
+      'A Z gate turns |+⟩ into |−⟩ = (|0⟩−|1⟩)/√2. The |1⟩ amplitude flips sign, its phase rotates by 180°, yet both probabilities stay pinned at 50%. A single measurement cannot tell |+⟩ from |−⟩; the phase is genuinely there but hidden.',
   },
   {
     key: 'interfere',
     label: 'Interference reveals it',
     caption:
-      'Apply the Hadamard a second time and the hidden phase decides everything: |+⟩ would return to |0⟩, but |−⟩ interferes the other way and lands on |1⟩. The amplitudes added or cancelled — that is interference, and it is the whole point of superposition.',
+      'Apply the Hadamard a second time and the hidden phase decides everything: |+⟩ would return to |0⟩, but |−⟩ interferes the other way and lands on |1⟩. The amplitudes added or cancelled, that is interference, and it is the whole point of superposition.',
   },
 ]
 
@@ -217,7 +217,7 @@ export default function SuperpositionHero() {
         <rect width="900" height="500" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
         <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Superposition: Amplitudes and Hidden Phase</text>
-        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">A qubit holds both answers at once — and the phase between them is what interferes.</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">A qubit holds both answers at once, and the phase between them is what interferes.</text>
 
         {/* Bloch sphere */}
         <g transform={`translate(${CX}, ${CY})`}>

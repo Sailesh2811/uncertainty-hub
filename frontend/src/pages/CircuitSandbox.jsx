@@ -214,7 +214,7 @@ export default function CircuitSandbox() {
     setNotice(
       after < before
         ? `Arranged: packed ${before} steps into ${after}.`
-        : 'Arranged — gates were already packed as tightly as they can be.',
+        : 'Arranged, gates were already packed as tightly as they can be.',
     )
   }, [circuit, commit])
 
@@ -227,7 +227,7 @@ export default function CircuitSandbox() {
     setSelectedId(null)
     setNotice(
       removed === 0
-        ? 'Nothing to cancel — no inverse pairs or mergeable rotations here.'
+        ? 'Nothing to cancel, no inverse pairs or mergeable rotations here.'
         : `Optimized: ${removed} gate${removed === 1 ? '' : 's'} cancelled or merged. Ctrl+Z restores them.`,
     )
   }, [circuit, commit])
@@ -399,7 +399,7 @@ export default function CircuitSandbox() {
                   onClick={undo}
                   disabled={!past.length}
                   aria-label="Undo"
-                  title={`Undo (Ctrl+Z) — ${past.length} step${past.length === 1 ? '' : 's'}`}
+                  title={`Undo (Ctrl+Z), ${past.length} step${past.length === 1 ? '' : 's'}`}
                 >
                   <Undo2 size={13} />
                 </button>
@@ -408,7 +408,7 @@ export default function CircuitSandbox() {
                   onClick={redo}
                   disabled={!future.length}
                   aria-label="Redo"
-                  title={`Redo (Ctrl+Y) — ${future.length} step${future.length === 1 ? '' : 's'}`}
+                  title={`Redo (Ctrl+Y), ${future.length} step${future.length === 1 ? '' : 's'}`}
                 >
                   <Redo2 size={13} />
                 </button>
@@ -427,7 +427,7 @@ export default function CircuitSandbox() {
                 <button
                   className="cs-btn"
                   onClick={() => setShotTick(t => t + 1)}
-                  title="Measurement is random — draw a fresh shot"
+                  title="Measurement is random, draw a fresh shot"
                 >
                   <Dices size={13} /> Re-roll
                 </button>

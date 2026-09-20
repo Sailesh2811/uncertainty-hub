@@ -20,7 +20,7 @@ import axios from 'axios'
 import { authHeaders } from './auth.js'
 
 /** Shown where a signed-out user would otherwise be offered a Run button. */
-export const SIGNED_OUT_RUN_MESSAGE = 'Sign in to run code — execution happens on the server.'
+export const SIGNED_OUT_RUN_MESSAGE = 'Sign in to run code, execution happens on the server.'
 
 /**
  * Turn a failed /api/execute call into a sentence worth showing a learner.

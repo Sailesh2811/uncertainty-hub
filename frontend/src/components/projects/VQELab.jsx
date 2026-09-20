@@ -145,7 +145,7 @@ export default function VQELab() {
         VQE finds a molecule&apos;s lowest energy by preparing a tunable quantum state and letting a
         classical optimizer search for the angle that minimizes it. Here it is the real H<sub>2</sub>{' '}
         molecule (exact minimal-basis energies). Pull the <strong>bond length</strong> to reshape the
-        molecule, drag the <strong>ansatz angle θ</strong> to mix the Hartree–Fock state with its
+        molecule, drag the <strong>ansatz angle θ</strong> to mix the Hartree-Fock state with its
         double excitation, then hit <strong>Run VQE</strong> and watch the energy roll down to the true
         ground state.
       </p>
@@ -166,7 +166,7 @@ export default function VQELab() {
           <span className="qaoa-stat-sub">full-CI target</span>
         </div>
         <div className="qaoa-stat">
-          <span className="qaoa-stat-label">Hartree–Fock</span>
+          <span className="qaoa-stat-label">Hartree-Fock</span>
           <span className="qaoa-stat-value">{hf.toFixed(4)}</span>
           <span className="qaoa-stat-sub">θ = 0, no entanglement</span>
         </div>
@@ -185,7 +185,7 @@ export default function VQELab() {
         </div>
 
         <div className="bell-amps">
-          <AmpRow label="|01⟩" sub="Hartree–Fock" prob={pHF} />
+          <AmpRow label="|01⟩" sub="Hartree-Fock" prob={pHF} />
           <AmpRow label="|10⟩" sub="double excitation" prob={pExc} accent />
         </div>
 
@@ -224,8 +224,8 @@ export default function VQELab() {
       <p className="qrng-empty">
         <Sparkles size={13} style={{ verticalAlign: '-1px' }} /> Set the bond near{' '}
         <strong>0.74 Å</strong> (H<sub>2</sub>&apos;s equilibrium) and run VQE to hit chemical accuracy.
-        Then stretch the bond past <strong>1.5 Å</strong>: Hartree–Fock fails badly as the molecule
-        breaks, but the entangled VQE ansatz still tracks the true ground state — that gap is exactly
+        Then stretch the bond past <strong>1.5 Å</strong>: Hartree-Fock fails badly as the molecule
+        breaks, but the entangled VQE ansatz still tracks the true ground state, that gap is exactly
         the electron correlation VQE recovers.
       </p>
     </div>

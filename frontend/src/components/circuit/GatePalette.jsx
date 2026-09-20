@@ -74,7 +74,7 @@ export default function GatePalette({ numQubits, onAppend }) {
                   disabled={disabled}
                   className="cs-gate"
                   style={{ '--_g': accent }}
-                  title={`${def.label} — drag to a wire, or click to append`}
+                  title={`${def.label}, drag to a wire, or click to append`}
                   onPointerDown={e => {
                     if (disabled) return
                     armDrag(

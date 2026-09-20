@@ -28,7 +28,7 @@ export default function ProvableKernelStudio() {
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
         Data are elements of the group ℤ_p<sup>×</sup>. The concept is a hidden <strong>half-interval
-        in the discrete-log domain</strong> — y(x) = +1 iff (log_g x − s) mod (p−1) &lt; (p−1)/2 — which
+        in the discrete-log domain</strong>, y(x) = +1 iff (log_g x − s) mod (p−1) &lt; (p−1)/2, which
         a classical learner would have to compute discrete logs to see. The quantum feature map |φ(x)⟩
         superposes the coset of x·gⁱ for i = 0…d−1, so its kernel is a <em>tent</em> in the log distance and
         its Gram matrix splits cleanly along the labels. Watch the quantum machine learn while the
@@ -90,14 +90,14 @@ export default function ProvableKernelStudio() {
       <div className="qrng-register">
         <div className="qrng-register-head">
           <span className="qrng-register-title"><Grid3x3 size={13} style={{ verticalAlign: '-2px' }} /> Kernel Gram matrices</span>
-          <span className="vqe-bond-readout">rows ordered by class — look for block structure</span>
+          <span className="vqe-bond-readout">rows ordered by class, look for block structure</span>
         </div>
         <div className="pqk-gram-row">
           <GramMatrix K={R.gramQ} labels={R.gramLabels} title="Quantum feature-map kernel" tone="q" />
           <GramMatrix K={R.gramC} labels={R.gramLabels} title="Classical RBF kernel (raw x)" tone="c" />
         </div>
         <p className="rw-note">
-          The quantum Gram matrix shows two bright diagonal blocks — points sharing a label are close in
+          The quantum Gram matrix shows two bright diagonal blocks, points sharing a label are close in
           the log domain, so the kernel is large within a class and small across it. The classical kernel
           on the same points is structureless: the discrete log has scrambled any relation between x and
           the label, exactly the barrier a classical learner cannot cross.

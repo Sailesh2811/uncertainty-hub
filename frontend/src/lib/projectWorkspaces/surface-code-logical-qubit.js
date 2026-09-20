@@ -109,7 +109,7 @@ for e in [None, 0, 1, 2]:
           if (new Set(errs).size !== 3 || errs.includes('00')) {
             return { pass: false, message: 'Each single error should give a different non-zero syndrome. Check both stabilizers.' }
           }
-          return { pass: true, message: 'Three distinct syndromes — each error points to itself. Now decode them.' }
+          return { pass: true, message: 'Three distinct syndromes, each error points to itself. Now decode them.' }
         },
       },
       {
@@ -247,12 +247,12 @@ plt.title("Repetition-code threshold"); plt.legend()
           for (const m of stdout.matchAll(/d=(\d):\s*rate at p=0\.1 is\s*([\d.]+)/g)) rates[m[1]] = parseFloat(m[2])
           if (!(rates['3'] >= 0) || !(rates['5'] >= 0)) return { pass: false, message: 'Print the logical error rate for each distance.' }
           if (!(rates['5'] < rates['3'])) return { pass: false, message: 'At p = 0.1 the d=5 rate should be below d=3. Use the majority-vote decoder.' }
-          return { pass: true, message: 'Below threshold, distance-5 beats distance-3 — fault tolerance in one chart.' }
+          return { pass: true, message: 'Below threshold, distance-5 beats distance-3, fault tolerance in one chart.' }
         },
       },
       {
         title: 'The real surface code with Stim',
-        goal: 'Generate the actual rotated surface-code memory circuit with Stim for distance 3 and 5, and sample its detection events — the real object your Lab decodes.',
+        goal: 'Generate the actual rotated surface-code memory circuit with Stim for distance 3 and 5, and sample its detection events, the real object your Lab decodes.',
         hint: 'Use stim.Circuit.generated("surface_code:rotated_memory_z", distance=d, rounds=d, after_clifford_depolarization=p), then circuit.compile_detector_sampler().sample(shots).',
         code: `# Step 4: the real rotated surface code (Stim)
 # This is the same code you painted errors on in the Lab. Stim builds the full
@@ -306,9 +306,9 @@ for d in (3, 5):
     ],
     challenges: [
       'In the Lab, find the shortest error chain that causes a logical error at d = 3, then confirm d = 5 survives that same chain.',
-      'Push the threshold sweep to higher p and read off where the d=3 and d=5 curves cross — that crossing is the code threshold.',
+      'Push the threshold sweep to higher p and read off where the d=3 and d=5 curves cross, that crossing is the code threshold.',
       'Extend the 3-qubit decoder to the 5-qubit repetition code and verify it corrects any two bit-flips.',
-      'In Stim, sweep the depolarizing rate P and watch the detection fraction climb — more physical noise means more syndromes for the decoder to match.',
+      'In Stim, sweep the depolarizing rate P and watch the detection fraction climb, more physical noise means more syndromes for the decoder to match.',
       'Read the Google d=3 vs d=5 result (arXiv:2207.06431): their logical error rate dropped with distance, the first below-threshold demonstration on hardware.',
     ],
     expectedOutput:

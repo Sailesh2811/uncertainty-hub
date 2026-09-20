@@ -101,7 +101,7 @@ export default function ProfileAbout({ profile, onSaved }) {
         {profile?.bio
           ? <p className="dash-about-bio">{profile.bio}</p>
           : <p className="dash-about-empty">
-              Add a short bio and the topics you care about — they show up here.
+              Add a short bio and the topics you care about, they show up here.
             </p>}
 
         {profile?.interests?.length > 0 && (

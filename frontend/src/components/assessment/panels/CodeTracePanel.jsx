@@ -53,7 +53,7 @@ export default function CodeTracePanel({ item, answer }) {
           {answer.correct ? <CheckCircle size={14} /> : <XCircle size={14} />}
           <span>
             {answer.correct
-              ? 'Output matches — correct.'
+              ? 'Output matches, correct.'
               : `Expected "${item.expectedOutput}".`}
           </span>
         </div>

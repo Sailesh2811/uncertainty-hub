@@ -400,7 +400,7 @@ export default function NotebookNote() {
       setSaveState('saved')
     } else {
       setSaveState('error')
-      toastError('Could not save — browser storage is full. Export this note (⋯ → Export .md) to keep it safe.')
+      toastError('Could not save, browser storage is full. Export this note (⋯ → Export .md) to keep it safe.')
     }
     return Boolean(ok)
   }, [])
@@ -556,7 +556,7 @@ export default function NotebookNote() {
 
     const restored = updateNote(id, { title: version.title, content: version.content })
     if (!restored) {
-      toastError('Could not restore — the note was not saved.')
+      toastError('Could not restore, the note was not saved.')
       return
     }
     dirtyRef.current = false
@@ -609,7 +609,7 @@ export default function NotebookNote() {
       await navigator.clipboard.writeText(shareUrl(share.slug))
       toastSuccess('Share link copied.')
     } catch {
-      toastError("Couldn't copy — clipboard blocked.")
+      toastError("Couldn't copy, clipboard blocked.")
     }
   }
 
@@ -661,7 +661,7 @@ export default function NotebookNote() {
       setTimeout(() => setCopiedMarkdown(false), 1600)
     } catch {
       setCopiedMarkdown(false)
-      toastError("Couldn't copy — clipboard blocked")
+      toastError("Couldn't copy, clipboard blocked")
     }
   }
 

@@ -395,7 +395,7 @@ print(f"Ideal   <Z> = {E0:+.3f}")
       },
     ],
     challenges: [
-      'Add a lambda = 7 fold point and compare a linear fit against an exponential fit — which extrapolation is more accurate?',
+      'Add a lambda = 7 fold point and compare a linear fit against an exponential fit, which extrapolation is more accurate?',
       'Sweep the noise probability p and plot the PEC overhead gamma; confirm the shot cost grows like gamma squared.',
       'Replace the single-qubit circuit with a 2-qubit Bell circuit and mitigate the ZZ correlator instead of <Z>.',
       'Read Temme, Bravyi and Gambetta (arXiv:1612.02058) and match their quasi-probability overhead formula to what you measured.',

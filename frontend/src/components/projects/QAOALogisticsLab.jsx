@@ -230,7 +230,7 @@ export default function QAOALogisticsLab() {
       if (b0 && b1) return '×'
       if (b0) return 'A'
       if (b1) return 'B'
-      return '–'
+      return '·'
     }).join(' ')
   }
 
@@ -239,7 +239,7 @@ export default function QAOALogisticsLab() {
       <p className="qrng-lab-intro">
         This is QAOA doing an <strong>operations-research</strong> job: assign {jobs.length} jobs to{' '}
         <strong>2 machines</strong> to balance the workload (minimise the makespan). The catch is the{' '}
-        <strong>constraint</strong> — every job must run on <em>exactly one</em> machine — which we
+        <strong>constraint</strong>, every job must run on <em>exactly one</em> machine, which we
         enforce with a <strong>penalty term</strong> <code>λ·(Σ x − 1)²</code> added to the QUBO cost.
         Tune the angles, then push the <strong>penalty weight λ</strong>: too small and infeasible
         schedules take over, too large and the balance objective washes out. Everything updates live
@@ -292,12 +292,12 @@ export default function QAOALogisticsLab() {
         </div>
         <div className="qaoa-stat">
           <span className="qaoa-stat-label">Best makespan (brute force)</span>
-          <span className="qaoa-stat-value">{Number.isFinite(analysis.optMakespan) ? analysis.optMakespan : '–'}h</span>
+          <span className="qaoa-stat-value">{Number.isFinite(analysis.optMakespan) ? analysis.optMakespan : '·'}h</span>
           <span className="qaoa-stat-sub">of {analysis.totalWork}h total work</span>
         </div>
         <div className={`qaoa-stat${ratio >= 0.999 ? ' is-good' : ''}`}>
           <span className="qaoa-stat-label">QAOA top schedule</span>
-          <span className="qaoa-stat-value">{bestInfo ? `${bestInfo.makespan}h` : '–'}</span>
+          <span className="qaoa-stat-value">{bestInfo ? `${bestInfo.makespan}h` : '·'}</span>
           <span className="qaoa-stat-sub">{ratio >= 0.999 ? 'optimal' : `${(ratio * 100).toFixed(0)}% of optimum`}</span>
         </div>
         <div className={`qaoa-stat${analysis.optProb >= 0.4 ? ' is-good' : ''}`}>
@@ -352,7 +352,7 @@ export default function QAOALogisticsLab() {
           </div>
         ) : (
           <p className="qrng-empty" style={{ margin: 0 }}>
-            The circuit is putting almost no amplitude on a valid schedule — raise the penalty weight λ.
+            The circuit is putting almost no amplitude on a valid schedule, raise the penalty weight λ.
           </p>
         )}
       </div>
@@ -463,7 +463,7 @@ export default function QAOALogisticsLab() {
       <p className="qrng-empty">
         <Sparkles size={13} style={{ verticalAlign: '-1px' }} />{' '}
         {analysis.feasProb < 0.4 ? (
-          <>Most of the amplitude is on <strong>infeasible</strong> schedules (× = both machines, – =
+          <>Most of the amplitude is on <strong>infeasible</strong> schedules (× = both machines,, =
             none). Raise <strong>λ</strong> and re-tune so the penalty pushes those states up in cost
             and out of the state vector.</>
         ) : ratio >= 0.999 && analysis.optProb >= 0.4 ? (
@@ -472,7 +472,7 @@ export default function QAOALogisticsLab() {
             help on a harder instance.</>
         ) : (
           <>Feasible but not yet optimal. Press <strong>Auto-tune</strong>, add a layer
-            (<code>p</code>), or nudge <strong>λ</strong> — you want feasibility high <em>and</em> the
+            (<code>p</code>), or nudge <strong>λ</strong>, you want feasibility high <em>and</em> the
             top schedule at the brute-force makespan.</>
         )}
       </p>

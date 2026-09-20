@@ -36,8 +36,8 @@ export default function PulseStudio() {
       <p className="qrng-lab-intro">
         A transmon is a qutrit: above |0⟩ and |1⟩ lurks |2⟩, detuned by the anharmonicity Δ. A fast
         Gaussian X pulse is spectrally broad, so it drives the off-resonant 1↔2 transition and leaks
-        population out of the qubit. <strong>DRAG</strong> adds a quadrature pulse Q(t) = β·İ(t)/Δ — the
-        derivative of the envelope — which cancels that leakage to first order. Shape the pulse below and
+        population out of the qubit. <strong>DRAG</strong> adds a quadrature pulse Q(t) = β·İ(t)/Δ, the
+        derivative of the envelope, which cancels that leakage to first order. Shape the pulse below and
         watch |2⟩ fill and empty as you tune β.
       </p>
 

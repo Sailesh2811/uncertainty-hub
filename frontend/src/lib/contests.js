@@ -290,7 +290,7 @@ export function slugify(text) {
 
 /** 754 → "12m 34s"; null → "—". For the results table. */
 export function formatDuration(seconds) {
-  if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return '—'
+  if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return '·'
   const s = Math.max(0, Math.round(seconds))
   const m = Math.floor(s / 60)
   const rest = s % 60

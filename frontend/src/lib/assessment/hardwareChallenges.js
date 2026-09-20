@@ -17,7 +17,7 @@ export const HARDWARE_COMPONENTS = [
     id: 'dilution-fridge',
     name: 'Dilution refrigerator',
     category: 'cooling',
-    blurb: 'Cools the chip to millikelvin temperatures — thermal noise at room temperature would randomize every qubit before it could be read.',
+    blurb: 'Cools the chip to millikelvin temperatures, thermal noise at room temperature would randomize every qubit before it could be read.',
   },
   {
     id: 'qubit-chip',
@@ -29,7 +29,7 @@ export const HARDWARE_COMPONENTS = [
     id: 'awg-drive',
     name: 'Arbitrary waveform generator',
     category: 'control',
-    blurb: 'Generates the microwave pulses that implement gates — each pulse shape and timing corresponds to a specific rotation on a specific qubit.',
+    blurb: 'Generates the microwave pulses that implement gates, each pulse shape and timing corresponds to a specific rotation on a specific qubit.',
   },
   {
     id: 'parametric-amp',
@@ -43,7 +43,7 @@ export const HARDWARE_COMPONENTS = [
     id: 'gpu-cluster',
     name: 'GPU cluster',
     category: null,
-    blurb: 'Classical compute, used for control-software and error-correction decoding — not part of the physical qubit stack itself.',
+    blurb: 'Classical compute, used for control-software and error-correction decoding, not part of the physical qubit stack itself.',
   },
   {
     id: 'hard-drive',
@@ -55,7 +55,7 @@ export const HARDWARE_COMPONENTS = [
     id: 'case-fan',
     name: 'Case fan',
     category: null,
-    blurb: 'Room-temperature air cooling — nowhere near cold enough for a superconducting qubit, which needs millikelvin temperatures.',
+    blurb: 'Room-temperature air cooling, nowhere near cold enough for a superconducting qubit, which needs millikelvin temperatures.',
   },
 
   // ── A single transmon's own parts, for design-a-transmon-qubit below.
@@ -67,49 +67,49 @@ export const HARDWARE_COMPONENTS = [
     id: 'interdigitated-capacitor',
     name: 'Shunt capacitor',
     category: 'capacitor',
-    blurb: 'Two interleaved comb-shaped islands. Their size sets the charging energy EC — bigger islands, more capacitance, smaller EC.',
+    blurb: 'Two interleaved comb-shaped islands. Their size sets the charging energy EC, bigger islands, more capacitance, smaller EC.',
   },
   {
     id: 'josephson-junction',
     name: 'Josephson junction',
     category: 'junction',
-    blurb: 'A nanometre-scale insulating break bridging the two islands. Its nonlinear inductance sets EJ — EJ/EC ≫ 1 is what makes this a transmon rather than a Cooper-pair box.',
+    blurb: 'A nanometre-scale insulating break bridging the two islands. Its nonlinear inductance sets EJ, EJ/EC ≫ 1 is what makes this a transmon rather than a Cooper-pair box.',
   },
   {
     id: 'readout-coupling-cap',
     name: 'Readout coupling capacitor',
     category: 'readout-coupler',
-    blurb: 'A small capacitor from the island to a readout resonator — weak enough not to load the qubit, strong enough for a dispersive-shift readout to see it.',
+    blurb: 'A small capacitor from the island to a readout resonator, weak enough not to load the qubit, strong enough for a dispersive-shift readout to see it.',
   },
   {
     id: 'ground-plane',
     name: 'Ground plane',
     category: 'ground',
-    blurb: 'The reference conductor the whole structure sits in, with a cutout around each island — every coplanar-waveguide element on the chip needs one.',
+    blurb: 'The reference conductor the whole structure sits in, with a cutout around each island, every coplanar-waveguide element on the chip needs one.',
   },
   {
     id: 'flux-bias-line',
     name: 'Flux bias line',
     category: 'flux-line',
-    blurb: 'A control line inductively coupled next to the junction, present when the junction is actually a SQUID loop — a current through it tunes the qubit frequency.',
+    blurb: 'A control line inductively coupled next to the junction, present when the junction is actually a SQUID loop, a current through it tunes the qubit frequency.',
   },
   {
     id: 'airbridge',
     name: 'Airbridge',
     category: null,
-    blurb: 'A crossover that ties separated ground-plane islands to the same potential elsewhere on the chip — real layout hardware, but not part of a single qubit cell.',
+    blurb: 'A crossover that ties separated ground-plane islands to the same potential elsewhere on the chip, real layout hardware, but not part of a single qubit cell.',
   },
   {
     id: 'through-silicon-via',
     name: 'Through-silicon via',
     category: null,
-    blurb: 'A vertical connection through the substrate to a backside ground or routing layer — a 3D-integration technique, not something one qubit cell needs on its own.',
+    blurb: 'A vertical connection through the substrate to a backside ground or routing layer, a 3D-integration technique, not something one qubit cell needs on its own.',
   },
   {
     id: 'dc-block',
     name: 'DC block',
     category: null,
-    blurb: 'An inline capacitor that passes RF while blocking a DC path on a cable — bench/wiring hardware, not part of the chip itself.',
+    blurb: 'An inline capacitor that passes RF while blocking a DC path on a cable, bench/wiring hardware, not part of the chip itself.',
   },
 ]
 
@@ -125,7 +125,7 @@ export const HARDWARE_CHALLENGES = [
     brief:
       'Four roles make up a working superconducting quantum processor: something has to '
       + 'cool it, something has to be the qubits, something has to drive gates, and something '
-      + 'has to read the result back out. Place the right component in each slot — the pool '
+      + 'has to read the result back out. Place the right component in each slot, the pool '
       + 'below includes a few that do not belong in the stack at all.',
     slots: [
       { id: 'cooling', label: 'Coldest stage', hint: 'What gets the chip cold enough to work?', correctComponent: 'dilution-fridge' },
@@ -146,7 +146,7 @@ export const HARDWARE_CHALLENGES = [
     brief:
       'One qubit, at the chip-layout level. A transmon is a shunt capacitor in parallel with '
       + 'a Josephson junction, sitting in a ground plane, weakly coupled to a readout '
-      + 'resonator — place the part that plays each role, including the flux line a '
+      + 'resonator, place the part that plays each role, including the flux line a '
       + 'SQUID-loop junction needs to be frequency-tunable. The pool includes real layout '
       + 'hardware that has no place in a single qubit cell.',
     slots: [

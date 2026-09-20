@@ -10,6 +10,7 @@ import { getLenis } from '../lib/smoothScroll.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import ExploredSentinel from '../components/ExploredSentinel'
+import TutorDock from '../components/TutorDock'
 import { authHeaders } from '../lib/auth.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { canAccessLesson } from '../lib/access.js'
@@ -40,7 +41,7 @@ function WorkflowDiagram({ workflow }) {
         label="Visual Summary"
         title={workflow.title || 'Workflow'}
         subtitle={isCyclic
-          ? 'A compact illustration of the iterative loop this lesson follows — each pass feeds the next.'
+          ? 'A compact illustration of the iterative loop this lesson follows, each pass feeds the next.'
           : 'A compact, step-by-step illustration of the workflow described in this lesson.'}
         accentColor="var(--accent)"
       />
@@ -455,6 +456,7 @@ export default function Lesson() {
 
   return (
     <div className="lesson-container" data-level={data?.level} style={lessonTrackStyle}>
+      <TutorDock lessonId={id} title={data?.title} />
       {loading && !isChapter && (
         <div className="lesson-skeleton">
           <div className="section-shell lesson-skeleton-header">

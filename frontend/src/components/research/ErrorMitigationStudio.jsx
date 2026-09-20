@@ -48,7 +48,7 @@ export default function ErrorMitigationStudio() {
         strategies undo this without any error correction. <strong>ZNE</strong> deliberately{' '}
         <em>amplifies</em> the noise (λ = 1, 2, 3…), then extrapolates the trend back to zero noise.{' '}
         <strong>PEC</strong> learns the noise channel and inverts it by sampling a signed
-        quasi-probability — unbiased, but at an exponential <em>sampling overhead</em> γ² = e^(2Γ).
+        quasi-probability, unbiased, but at an exponential <em>sampling overhead</em> γ² = e^(2Γ).
         Both are the tools behind "utility before fault tolerance."
       </p>
 
@@ -157,7 +157,7 @@ export default function ErrorMitigationStudio() {
         <p className="rw-note">
           <strong>The trade-off:</strong> ZNE is cheap (a few noise levels) but its extrapolation adds
           variance and keeps a small model bias; PEC is unbiased but its cost γ² = e^(2Γ) explodes with
-          circuit volume. Push the error rate and depth up and watch the PEC overhead run away — that is
+          circuit volume. Push the error rate and depth up and watch the PEC overhead run away, that is
           why utility-scale runs blend both and validate against classical baselines.
         </p>
       </div>

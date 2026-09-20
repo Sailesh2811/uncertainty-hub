@@ -43,7 +43,7 @@ function StateRow({ label, pair, tone = 'normal', note }) {
           fontSize: 15, minWidth: 'max-content',
           color: tone === 'muted' ? 'var(--text-secondary)' : 'var(--text-primary)',
         }}>
-          {latex ? <MathText raw value={latex} /> : '—'}
+          {latex ? <MathText raw value={latex} /> : '·'}
         </div>
       </div>
       {note && <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>{note}</p>}
@@ -175,14 +175,14 @@ export default function TeleportationLab({ lesson }) {
 
       {/* ── The three states that matter ── */}
       <div className="lab-grid">
-        <StateRow label="Alice was given" pair={source} note="Destroyed by her measurement — no-cloning holds." />
+        <StateRow label="Alice was given" pair={source} note="Destroyed by her measurement, no-cloning holds." />
         <StateRow
           label="Bob's qubit, before correction"
           pair={shot.raw}
           tone="muted"
           note={rawFidelity > 0.999
-            ? 'Already a match — this particular state is unchanged by the flip Alice’s outcome names.'
-            : `Fidelity ${rawFidelity.toFixed(3)} — off by exactly the bit and phase flip Alice’s outcome names.`}
+            ? 'Already a match, this particular state is unchanged by the flip Alice’s outcome names.'
+            : `Fidelity ${rawFidelity.toFixed(3)}, off by exactly the bit and phase flip Alice’s outcome names.`}
         />
         <StateRow
           label="Bob's qubit, after correction"
@@ -197,12 +197,12 @@ export default function TeleportationLab({ lesson }) {
         fontSize: 12.5, color: 'var(--text-primary)',
       }}>
         {finalFidelity > 0.999
-          ? 'Bob now holds exactly the state Alice was handed — and nothing but two classical bits ever crossed the gap.'
+          ? 'Bob now holds exactly the state Alice was handed, and nothing but two classical bits ever crossed the gap.'
           : `Correction left a fidelity of ${finalFidelity.toFixed(3)}.`}
       </div>
 
       <div className="soft-panel p-4">
-        <p className="section-eyebrow" style={{ marginBottom: 10 }}>Circuit — prepare, entangle, Bell-measure</p>
+        <p className="section-eyebrow" style={{ marginBottom: 10 }}>Circuit, prepare, entangle, Bell-measure</p>
         <div className="lab-strip">
           <CircuitRenderer operations={circuit} initialState="|000>" />
         </div>

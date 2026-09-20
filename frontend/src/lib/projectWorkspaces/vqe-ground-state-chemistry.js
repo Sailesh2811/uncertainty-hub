@@ -22,7 +22,7 @@ export default {
       {
         title: 'From molecule to qubits',
         body:
-          'A molecular Hamiltonian, written in a basis of orbitals and mapped to qubits (Jordan-Wigner or Bravyi-Kitaev), becomes a sum of Pauli strings. For minimal-basis H_2 the symmetry reduction collapses it to one qubit: H = g_I I + g_Z Z + g_X X. The ground-state energy is the smallest eigenvalue of this operator — that exact value is the target your VQE must reach.',
+          'A molecular Hamiltonian, written in a basis of orbitals and mapped to qubits (Jordan-Wigner or Bravyi-Kitaev), becomes a sum of Pauli strings. For minimal-basis H_2 the symmetry reduction collapses it to one qubit: H = g_I I + g_Z Z + g_X X. The ground-state energy is the smallest eigenvalue of this operator, that exact value is the target your VQE must reach.',
       },
       {
         title: 'Build the ansatz',
@@ -37,7 +37,7 @@ export default {
       {
         title: 'Read the landscape',
         body:
-          'Plot E(\\theta) over a full turn: it is a smooth curve with one minimum. Hartree-Fock sits at \\theta = 0; the VQE minimum sits lower by the correlation energy. The deeper the gap, the more entanglement the ansatz had to add — and at stretched bond lengths that gap grows, which is exactly where Hartree-Fock breaks and VQE keeps working.',
+          'Plot E(\\theta) over a full turn: it is a smooth curve with one minimum. Hartree-Fock sits at \\theta = 0; the VQE minimum sits lower by the correlation energy. The deeper the gap, the more entanglement the ansatz had to add, and at stretched bond lengths that gap grows, which is exactly where Hartree-Fock breaks and VQE keeps working.',
       },
     ],
     codeTrack: [
@@ -135,7 +135,7 @@ print("Energy at theta=0.5:", round(energy(0.5), 5))
           if (!m || Math.abs(parseFloat(m[1]) + 1.11668) > 0.01) {
             return { pass: false, message: 'Hartree-Fock energy (theta=0) should be about -1.117 Ha.' }
           }
-          return { pass: true, message: `Hartree-Fock energy is ${m[1]} Ha — above the exact ground state. Now optimize theta.` }
+          return { pass: true, message: `Hartree-Fock energy is ${m[1]} Ha, above the exact ground state. Now optimize theta.` }
         },
       },
       {
@@ -193,7 +193,7 @@ print("Optimal theta:", opt_theta)
           if (!m || Math.abs(parseFloat(m[1]) + 1.13727) > 0.005) {
             return { pass: false, message: 'VQE should reach about -1.137 Ha. Make sure the optimizer actually runs and you print result.fun.' }
           }
-          return { pass: true, message: `VQE converged to ${m[1]} Ha — chemical accuracy. Now chart the landscape.` }
+          return { pass: true, message: `VQE converged to ${m[1]} Ha, chemical accuracy. Now chart the landscape.` }
         },
       },
       {
@@ -268,7 +268,7 @@ print("Minimum energy on the grid:", round(energies[best], 5), "Ha")
       'Scale up to the real 2-qubit H2 Hamiltonian (II, IZ, ZI, ZZ, XX terms) with a two-parameter ansatz.',
     ],
     expectedOutput:
-      'At the equilibrium bond length 0.74 Å the exact ground energy is -1.1373 Ha and Hartree-Fock gives -1.1167 Ha. The optimizer drives E(\\theta) down to -1.1373 Ha (optimal \\theta \\approx -0.226), recovering the ~21 mHa of correlation energy and reaching chemical accuracy. Stretch the bond and the Hartree-Fock-to-exact gap widens — that growing gap is the correlation only the entangled ansatz captures.',
+      'At the equilibrium bond length 0.74 Å the exact ground energy is -1.1373 Ha and Hartree-Fock gives -1.1167 Ha. The optimizer drives E(\\theta) down to -1.1373 Ha (optimal \\theta \\approx -0.226), recovering the ~21 mHa of correlation energy and reaching chemical accuracy. Stretch the bond and the Hartree-Fock-to-exact gap widens, that growing gap is the correlation only the entangled ansatz captures.',
     paper: {
       cite: 'A variational eigenvalue solver on a photonic quantum processor by Peruzzo et al. (2014)',
       arxiv: '1304.3061',

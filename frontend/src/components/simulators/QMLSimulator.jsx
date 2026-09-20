@@ -286,7 +286,7 @@ export default function QMLSimulator() {
               </div>
               <div className="vqa-lab-status-tile">
                 <span className="vqa-lab-status-label">Loss</span>
-                <strong className="vqa-lab-status-value font-mono">{currentLoss !== undefined ? currentLoss.toFixed(4) : '—'}</strong>
+                <strong className="vqa-lab-status-value font-mono">{currentLoss !== undefined ? currentLoss.toFixed(4) : '·'}</strong>
               </div>
               <div className="vqa-lab-status-tile">
                 <span className="vqa-lab-status-label">Accuracy</span>

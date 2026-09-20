@@ -210,7 +210,7 @@ export default function QGANLab() {
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
         A <strong>quantum GAN</strong> teaches a small circuit to <em>load</em> a probability
-        distribution — the expensive first step of quantum Monte-Carlo pricing. A parameterized{' '}
+        distribution, the expensive first step of quantum Monte-Carlo pricing. A parameterized{' '}
         <strong>generator</strong> proposes a distribution over 8 price bins; a{' '}
         <strong>discriminator</strong> tries to spot which bins look fake. Press play and watch them
         fight: the generator bends its bars until they match the target and the discriminator can no
@@ -309,10 +309,10 @@ export default function QGANLab() {
         </div>
         <p className="em-note">
           {tv < 0.03
-            ? 'Converged — the generator circuit now loads the target distribution, and its expected price matches. This trained circuit is exactly the state-preparation step quantum Monte-Carlo needs.'
+            ? 'Converged, the generator circuit now loads the target distribution, and its expected price matches. This trained circuit is exactly the state-preparation step quantum Monte-Carlo needs.'
             : running
               ? 'The discriminator (dotted line) rides high where the generator is still missing mass; the generator chases it down each round.'
-              : 'Press Train. Try a deeper ansatz for the bimodal target — one layer cannot express two separated peaks.'}
+              : 'Press Train. Try a deeper ansatz for the bimodal target, one layer cannot express two separated peaks.'}
         </p>
       </div>
 

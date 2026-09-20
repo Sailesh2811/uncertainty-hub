@@ -35,7 +35,7 @@ const STEPS = [
     errors: [],
     label: 'A quiet grid',
     caption:
-      '25 ordinary qubits together store one protected qubit. Every square is checked again and again, and while nothing is wrong they all report +1 — and the stored information itself is never looked at.',
+      '25 ordinary qubits together store one protected qubit. Every square is checked again and again, and while nothing is wrong they all report +1, and the stored information itself is never looked at.',
   },
   {
     key: 'single',
@@ -47,16 +47,16 @@ const STEPS = [
   {
     key: 'chain',
     errors: [[2, 1], [2, 2], [2, 3]],
-    label: 'A chain — only the ends show',
+    label: 'A chain, only the ends show',
     caption:
       'Three flips in a row. Each square in the middle now touches two flipped qubits, so their alarms cancel out and stay quiet. Only the two ends light up, and that is still enough to fix it.',
   },
   {
     key: 'logical',
     errors: [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]],
-    label: 'Edge to edge — the code is fooled',
+    label: 'Edge to edge, the code is fooled',
     caption:
-      'Stretch the chain until it touches both sides and every alarm cancels — the checks see nothing at all. The stored qubit has been flipped and the code cannot tell. The only defence is a bigger grid.',
+      'Stretch the chain until it touches both sides and every alarm cancels, the checks see nothing at all. The stored qubit has been flipped and the code cannot tell. The only defence is a bigger grid.',
   },
 ]
 
@@ -168,8 +168,8 @@ export default function SurfaceCodeHero() {
     : litCount === 0 && active.errors.length === 0
       ? 'nothing to fix'
       : litCount === 0
-        ? 'no alarms at all — the code is fooled'
-        : `${litCount} alarms — the decoder pairs them up and fixes it`
+        ? 'no alarms at all, the code is fooled'
+        : `${litCount} alarms, the decoder pairs them up and fixes it`
 
   return (
     <div className="qubit-hero" ref={rootRef}>
@@ -185,8 +185,8 @@ export default function SurfaceCodeHero() {
         <rect width="900" height="460" rx="24" fill="url(#sc-bg)" />
         <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
-        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Surface Codes — The Checks Only See the Ends</text>
-        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">That is the code’s greatest strength — and, at the last step, exactly how it fails.</text>
+        <text x="450" y="42" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Surface Codes, The Checks Only See the Ends</text>
+        <text x="450" y="66" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">That is the code’s greatest strength, and, at the last step, exactly how it fails.</text>
 
         {/* ── the lattice ── */}
         <rect x="316" y="80" width="284" height="284" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
@@ -247,13 +247,13 @@ export default function SurfaceCodeHero() {
         <rect x="40" y="92" width="248" height="200" rx="16" fill="#17171A" stroke="#2A2A31" strokeWidth="1.5" />
         <text x="58" y="116" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="11" fontWeight="700" letterSpacing="0.08em">THE GRID</text>
         <circle cx="70" cy="146" r="8" fill="#0E3A44" stroke="#8FA6B8" strokeWidth="2" />
-        <text x="90" y="151" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">a qubit — 25 of them</text>
+        <text x="90" y="151" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">a qubit, 25 of them</text>
         <rect x="60" y="170" width="20" height="20" fill="rgba(6,182,212,0.07)" stroke="#2A2A31" strokeWidth="1" />
-        <text x="90" y="185" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">Z square — catches flips</text>
+        <text x="90" y="185" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">Z square, catches flips</text>
         <rect x="60" y="204" width="20" height="20" fill="rgba(148,163,184,0.04)" stroke="#2A2A31" strokeWidth="1" />
-        <text x="90" y="219" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">X square — catches phase errors</text>
+        <text x="90" y="219" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">X square, catches phase errors</text>
         <circle cx="70" cy="248" r="9" fill="#CE8C79" opacity="0.85" />
-        <text x="90" y="253" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">an alarm — the square reads −1</text>
+        <text x="90" y="253" fill="#A8A49C" fontFamily="Outfit, sans-serif" fontSize="12">an alarm, the square reads −1</text>
         <text x="58" y="280" fill="#475569" fontFamily="Outfit, sans-serif" fontSize="11">only flip errors are shown here</text>
 
         {/* ── right readout ── */}

@@ -333,18 +333,18 @@ function ResultsCard({ contest, participants, orphans }) {
       >
         {rows.map(p => (
           <tr key={p.email} className={p.status === 'not started' ? 'admin-row-quiet' : ''}>
-            <td className="admin-mono">{p.rank ?? '—'}</td>
+            <td className="admin-mono">{p.rank ?? '·'}</td>
             <td>
               {p.name || <span className="admin-mono">{p.email}</span>}
               {p.name && <span className="admin-dim admin-mono admin-block">{p.email}</span>}
             </td>
             <td><Pill tone={STATUS_TONE[p.status] || 'neutral'}>{p.status}</Pill></td>
             <td className="admin-col-right">
-              {p.score !== null && p.score !== undefined ? `${p.score}/${p.total}` : '—'}
+              {p.score !== null && p.score !== undefined ? `${p.score}/${p.total}` : '·'}
               {p.passed && <span className="admin-dim admin-block">passed</span>}
             </td>
             <td>{formatDuration(p.seconds_taken)}</td>
-            <td className="admin-dim">{p.submitted_at ? timeAgo(p.submitted_at) : '—'}</td>
+            <td className="admin-dim">{p.submitted_at ? timeAgo(p.submitted_at) : '·'}</td>
           </tr>
         ))}
       </AdminTable>

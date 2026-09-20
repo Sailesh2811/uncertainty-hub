@@ -27,7 +27,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The Bell state only has support on |00⟩ and |11⟩. Measuring the first qubit as 1 rules out |00⟩ entirely, leaving |11⟩ — so the second qubit is forced to 1."
+      "explanation": "The Bell state only has support on |00⟩ and |11⟩. Measuring the first qubit as 1 rules out |00⟩ entirely, leaving |11⟩, so the second qubit is forced to 1."
     },
     {
       "type": "circuit",
@@ -50,7 +50,7 @@
     {
       "type": "circuit",
       "id": "eb-q3",
-      "prompt": "Build the anti-correlated pair (|01⟩ + |10⟩)/√2 — still maximally entangled, but the two qubits always disagree.",
+      "prompt": "Build the anti-correlated pair (|01⟩ + |10⟩)/√2, still maximally entangled, but the two qubits always disagree.",
       "numQubits": 2,
       "par": 3,
       "target": {
@@ -88,7 +88,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Individually, each qubit in a Bell pair does look like a fair coin — option A is true of both. What's unique to entanglement is the correlation itself: it violates Bell inequalities that any classical shared-randomness scheme must obey."
+      "explanation": "Individually, each qubit in a Bell pair does look like a fair coin, option A is true of both. What's unique to entanglement is the correlation itself: it violates Bell inequalities that any classical shared-randomness scheme must obey."
     },
     {
       "type": "code",

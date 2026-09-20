@@ -264,7 +264,7 @@ export default function QPELab() {
         <Sparkles size={13} style={{ verticalAlign: '-1px' }} />{' '}
         {isExact ? (
           <>φ = {peak}/{N} is an exact <em>t</em>-bit fraction, so one outcome carries{' '}
-            {(peakProb * 100).toFixed(1)}% of the probability — a perfectly sharp peak.</>
+            {(peakProb * 100).toFixed(1)}% of the probability, a perfectly sharp peak.</>
         ) : (
           <>φ is not an exact <em>t</em>-bit fraction, so the peak ({(peakProb * 100).toFixed(1)}%)
             leaks into its neighbours. Add a counting qubit to sharpen it and halve the error.</>
@@ -353,17 +353,17 @@ function PhasePanel({ phi, spin, stage, onPhase }) {
 function stageTitle(stage) {
   return {
     idle: 'Hidden phase',
-    super: 'Step 1 — superpose',
-    kick: 'Step 2 — kickback',
-    iqft: 'Step 3 — inverse QFT',
-    done: 'Step 4 — measured',
+    super: 'Step 1, superpose',
+    kick: 'Step 2, kickback',
+    iqft: 'Step 3, inverse QFT',
+    done: 'Step 4, measured',
   }[stage]
 }
 function stageBody(stage) {
   return {
-    idle: 'U|u⟩ = e^{2πiφ}|u⟩. The phase is invisible to a direct look — QPE moves it somewhere measurable.',
+    idle: 'U|u⟩ = e^{2πiφ}|u⟩. The phase is invisible to a direct look, QPE moves it somewhere measurable.',
     super: 'All t counting qubits go into an equal superposition, ready to absorb the phase.',
-    kick: 'Controlled-U^{2ʲ} stamps the phase 2ʲφ onto qubit j — the binary weights of φ.',
+    kick: 'Controlled-U^{2ʲ} stamps the phase 2ʲφ onto qubit j, the binary weights of φ.',
     iqft: 'The inverse QFT turns those relative phases into an ordinary binary number.',
     done: 'Measuring the register reads φ as ŷ/2ᵗ. More qubits → more digits.',
   }[stage]

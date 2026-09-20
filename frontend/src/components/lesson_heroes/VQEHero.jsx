@@ -50,11 +50,11 @@ const STEPS = [
     key: 'start',
     label: 'Random initial guess',
     caption:
-      'The ansatz starts with random parameters θ — a random point on the energy landscape, usually nowhere near the minimum.',
+      'The ansatz starts with random parameters θ, a random point on the energy landscape, usually nowhere near the minimum.',
   },
   {
     key: 'descend',
-    label: 'Measure, then optimize — repeat',
+    label: 'Measure, then optimize, repeat',
     caption:
       'Each hop is one full loop: prepare |ψ(θ)⟩, measure ⟨H⟩, hand that number to a classical optimizer, and update θ. Repeating this walks the energy downhill.',
   },
@@ -62,13 +62,13 @@ const STEPS = [
     key: 'converged',
     label: 'Converged near the ground state',
     caption:
-      'Once the steps stop making progress, θ has settled near the minimum — an estimate of the ground-state energy, found without ever diagonalizing H directly.',
+      'Once the steps stop making progress, θ has settled near the minimum, an estimate of the ground-state energy, found without ever diagonalizing H directly.',
   },
   {
     key: 'reset',
     label: 'A fresh run',
     caption:
-      'Run it again from a different random start and you should land in the same valley — good practice on NISQ hardware, since no single run has to be perfect.',
+      'Run it again from a different random start and you should land in the same valley, good practice on NISQ hardware, since no single run has to be perfect.',
   },
 ]
 
@@ -174,7 +174,7 @@ export default function VQEHero() {
         <rect width="900" height="460" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
         <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">VQE: A Hybrid Loop Walking Downhill</text>
-        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Measure ⟨H⟩, let a classical optimizer move θ, repeat — the energy only ever trends down.</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">Measure ⟨H⟩, let a classical optimizer move θ, repeat, the energy only ever trends down.</text>
 
         {/* Energy landscape (left) */}
         <text x="210" y="112" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="12" fontWeight="700" letterSpacing="0.08em">ENERGY LANDSCAPE E(&#x3B8;)</text>

@@ -40,7 +40,7 @@ export default function SurfaceCodeLab() {
         <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
           Click data qubits to inject X errors. Each plaquette stabilizer measures the parity of its four
           neighbours and lights up when that parity is odd. Notice how a single error always lights the
-          plaquettes around it — that pattern is the <em>syndrome</em> a decoder uses to locate errors,
+          plaquettes around it, that pattern is the <em>syndrome</em> a decoder uses to locate errors,
           all without ever measuring the protected data.
         </p>
       </div>

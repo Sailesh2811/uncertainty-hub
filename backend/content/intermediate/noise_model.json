@@ -192,7 +192,7 @@
       },
       "steps": [
         "Choose any state and the depolarising channel, then push strength to 1.",
-        "The Bloch vector shrinks to the centre — length zero.",
+        "The Bloch vector shrinks to the centre, length zero.",
         "Both bases read 50/50 and nothing distinguishes the state from any other.",
         "Explain what a zero-length Bloch vector means physically."
       ]
@@ -213,7 +213,7 @@
       },
       "steps": [
         "Choose |1⟩ and amplitude damping, then raise the strength.",
-        "The point does not shrink toward the centre — it drifts toward |0⟩.",
+        "The point does not shrink toward the centre, it drifts toward |0⟩.",
         "Try it from |0⟩ and nothing happens at all.",
         "Say what physical process this asymmetry is modelling."
       ]

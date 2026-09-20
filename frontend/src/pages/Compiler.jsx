@@ -942,7 +942,7 @@ export default function Compiler() {
             {!output && !error && !running && images.length === 0 && (
               <div className="compiler-placeholder">
                 <span className="compiler-placeholder-prompt">$</span>
-                <p>No output yet. Run your program to send it to the {selectedSdkLabel} runtime — printed results, measurement counts, and plots return here.</p>
+                <p>No output yet. Run your program to send it to the {selectedSdkLabel} runtime, printed results, measurement counts, and plots return here.</p>
               </div>
             )}
             {running && (

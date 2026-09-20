@@ -1,0 +1,54 @@
+// The lesson tutor client. `askTutor` streams: the server sends plain text
+// chunks and this calls `onChunk` with each. axios cannot read a body as it
+// arrives, so this one helper uses fetch. Errors are thrown with the server's
+// own sentence (the savedCode.js policy): a tutor that silently said nothing
+// would look like it had no answer.
+import axios from 'axios'
+import { authHeaders } from './auth.js'
+
+export async function tutorEnabled() {
+  try {
+    const res = await axios.get('/api/tutor/status')
+    return Boolean(res.data?.enabled)
+  } catch {
+    return false
+  }
+}
+
+export async function askTutor({ lessonId, pageText, messages }, onChunk, signal) {
+  const res = await fetch('/api/tutor', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+    body: JSON.stringify({ lesson_id: lessonId, page_text: pageText, messages }),
+    signal,
+  })
+  if (!res.ok) {
+    let detail = `The tutor could not answer (${res.status}).`
+    try { detail = (await res.json()).detail || detail } catch { /* keep the fallback */ }
+    throw new Error(detail)
+  }
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let full = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    const text = decoder.decode(value, { stream: true })
+    full += text
+    onChunk(text, full)
+  }
+  return full
+}
+
+/** The visible lesson text, for the tutor to anchor to. Capped client-side too. */
+export function currentPageText(limit = 12000) {
+  if (typeof document === 'undefined') return ''
+  const root = document.querySelector('.app-shell-content-inner') || document.body
+  return (root.innerText || '').replace(/\n{3,}/g, '\n\n').slice(0, limit)
+}
+
+export const STARTERS = [
+  'I do not follow this page. Where should I start?',
+  'Give me one hint for the knowledge check, not the answer.',
+  'Quiz me on what this page just explained.',
+]

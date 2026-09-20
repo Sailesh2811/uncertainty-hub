@@ -114,11 +114,11 @@
         },
         {
           "id": "d",
-          "label": "Never — CX only measures"
+          "label": "Never, CX only measures"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "CX applies X to the target conditioned on the control being |1⟩ — in superposition, this is exactly what creates entanglement between the two."
+      "explanation": "CX applies X to the target conditioned on the control being |1⟩, in superposition, this is exactly what creates entanglement between the two."
     },
     {
       "type": "circuit",

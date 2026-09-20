@@ -223,7 +223,7 @@ export default function Dashboard() {
       <section className="record-figures" aria-label="Summary figures">
         <Figure icon={Sparkles} value={rank.xp.toLocaleString()} label="Experience"
           sub={rank.next ? `Rank ${rank.level + 1} at ${rank.next.at.toLocaleString()}` : 'Top rank'} />
-        <Figure icon={Flame} value={streak || '—'} label="Day streak"
+        <Figure icon={Flame} value={streak || '·'} label="Day streak"
           sub={longest > 1 ? `Best ${longest} days` : 'Study today to start one'}
           accent="var(--danger)" />
         <Figure icon={FolderGit2} value={projectsDone} label="Projects done"
@@ -232,7 +232,7 @@ export default function Dashboard() {
           sub={notes === 0 ? 'Notebook is empty' : 'In your notebook'} />
         <Figure icon={Sparkles} value={`${badgesEarned}/${wall.length}`} label="Badges"
           sub={badgesEarned === wall.length ? 'All earned' : 'Earned'} />
-        <Figure icon={Coins} value={credits ? credits.balance : '—'} label="Credits"
+        <Figure icon={Coins} value={credits ? credits.balance : '·'} label="Credits"
           sub={credits ? (credits.perks?.some(p => p.owned) ? 'Perks unlocked' : 'Spend on the credits page') : 'Win them in contests'} />
         <Figure icon={ArrowRight} value={`${overallPct}%`} label="Course complete"
           sub={`${doneCount} of ${totalLessons} lessons`} />

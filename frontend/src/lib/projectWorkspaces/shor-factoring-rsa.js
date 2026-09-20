@@ -9,7 +9,7 @@ export default {
     tag: 'Factoring',
     title: "Shor's Algorithm: Factoring 15 and 21, and the Threat to RSA",
     summary:
-      'Break a number into its prime factors the way a quantum computer threatens to break RSA encryption. The secret is a detour: factoring N reduces to finding the period r of the function f(x) = a^x \\bmod N for a random base a. Once you know r, simple classical arithmetic (a greatest-common-divisor) hands you the factors. Finding that period is exponentially slow classically but fast on a quantum computer, which loads every x at once and uses the quantum Fourier transform to read the period out of the interference pattern. You will run the full pipeline on N = 15 and N = 21, recover the period with quantum phase estimation, and pull out the factors — the exact attack that makes large-scale quantum computers a threat to RSA.',
+      'Break a number into its prime factors the way a quantum computer threatens to break RSA encryption. The secret is a detour: factoring N reduces to finding the period r of the function f(x) = a^x \\bmod N for a random base a. Once you know r, simple classical arithmetic (a greatest-common-divisor) hands you the factors. Finding that period is exponentially slow classically but fast on a quantum computer, which loads every x at once and uses the quantum Fourier transform to read the period out of the interference pattern. You will run the full pipeline on N = 15 and N = 21, recover the period with quantum phase estimation, and pull out the factors, the exact attack that makes large-scale quantum computers a threat to RSA.',
     estimate: '45 to 60 min',
     concepts: ['Period (order) finding', 'Modular exponentiation', 'Quantum Fourier transform', 'Continued fractions', 'RSA / public-key cryptography'],
     objectives: [
@@ -35,9 +35,9 @@ export default {
           'The measurement gives a fraction y / 2^t that is close to j / r for some integer j. Continued fractions find the best small-denominator fraction near y / 2^t, and that denominator is your candidate period r. You verify it (does a^r \\equiv 1?) and, if it is even and useful, feed it into the gcd step. A few shots are usually enough because the peaks are tall.',
       },
       {
-        title: 'Factor — and see the RSA threat',
+        title: 'Factor, and see the RSA threat',
         body:
-          'For N = 15 with a = 7 the period is r = 4, so a^{r/2} = 7^2 = 49 \\equiv 4 \\bmod 15, and \\gcd(3, 15) = 3, \\gcd(5, 15) = 5 — the factors. RSA public keys are exactly products of two large primes; the security rests on factoring being infeasible. Shor turns that infeasible step into a polynomial-time quantum computation, which is why a large fault-tolerant quantum computer would break RSA and why the world is moving to post-quantum cryptography.',
+          'For N = 15 with a = 7 the period is r = 4, so a^{r/2} = 7^2 = 49 \\equiv 4 \\bmod 15, and \\gcd(3, 15) = 3, \\gcd(5, 15) = 5, the factors. RSA public keys are exactly products of two large primes; the security rests on factoring being infeasible. Shor turns that infeasible step into a polynomial-time quantum computation, which is why a large fault-tolerant quantum computer would break RSA and why the world is moving to post-quantum cryptography.',
       },
     ],
     codeTrack: [

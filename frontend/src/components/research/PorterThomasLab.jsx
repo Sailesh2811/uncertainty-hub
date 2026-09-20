@@ -33,11 +33,11 @@ export default function PorterThomasLab() {
   return (
     <div className="qrng-lab">
       <p className="qrng-lab-intro">
-        Why is a random circuit hard to fake? Because its output probabilities are themselves random —
-        distributed as <strong>Porter–Thomas</strong>: <em>P(p) = N·e<sup>−Np</sup></em>, so the
+        Why is a random circuit hard to fake? Because its output probabilities are themselves random , 
+        distributed as <strong>Porter-Thomas</strong>: <em>P(p) = N·e<sup>−Np</sup></em>, so the
         rescaled height <em>y = 2ⁿp</em> follows a unit exponential <em>e<sup>−y</sup></em>. Shallow
         circuits are peaked and easy to sample; only once the circuit is deep enough to{' '}
-        <strong>anti-concentrate</strong> does the histogram collapse onto the exponential — and that is
+        <strong>anti-concentrate</strong> does the histogram collapse onto the exponential, and that is
         exactly the regime where classical spoofing becomes intractable.
       </p>
 
@@ -74,7 +74,7 @@ export default function PorterThomasLab() {
 
       <div className="qrng-register">
         <div className="qrng-register-head">
-          <span className="qrng-register-title"><BarChart3 size={13} style={{ verticalAlign: '-2px' }} /> Rescaled-probability histogram vs Porter–Thomas</span>
+          <span className="qrng-register-title"><BarChart3 size={13} style={{ verticalAlign: '-2px' }} /> Rescaled-probability histogram vs Porter-Thomas</span>
           <span className="vqe-bond-readout">y = 2ⁿ·p</span>
         </div>
         <PTHistogram hist={hist} />
@@ -87,7 +87,7 @@ export default function PorterThomasLab() {
       <div className="qrng-register">
         <div className="qrng-register-head">
           <span className="qrng-register-title">Anti-concentration metrics</span>
-          <span className="vqe-bond-readout">ideal Porter–Thomas targets shown</span>
+          <span className="vqe-bond-readout">ideal Porter-Thomas targets shown</span>
         </div>
         <div className="qaoa-scoreboard">
           <div className={`qaoa-stat${collisionRatio < 1.15 ? ' is-good' : ''}`}>
@@ -114,8 +114,8 @@ export default function PorterThomasLab() {
         <p className="rw-note">
           At low depth the histogram is spiked near y = 0 (most strings nearly forbidden, a few likely)
           and the collision ratio is well above 1. Increase depth: the curve relaxes onto{' '}
-          <em>e<sup>−y</sup></em>, the variance approaches 1, and Σp² approaches the Porter–Thomas value
-          2/(2ⁿ+1) — the circuit is now maximally scrambled.
+          <em>e<sup>−y</sup></em>, the variance approaches 1, and Σp² approaches the Porter-Thomas value
+          2/(2ⁿ+1), the circuit is now maximally scrambled.
         </p>
       </div>
     </div>

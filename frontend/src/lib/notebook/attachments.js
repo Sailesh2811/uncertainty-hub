@@ -90,7 +90,7 @@ export function projectNoteSeed(project, { code, framework = 'qiskit' } = {}) {
   const content = [
     textBlock(
       [
-        `# Lab notebook — ${title}`,
+        `# Lab notebook, ${title}`,
         '',
         slug ? `[Open the workspace](/projects/${slug})` : '',
         '',
@@ -120,7 +120,7 @@ export function projectNoteSeed(project, { code, framework = 'qiskit' } = {}) {
   }
 
   return {
-    title: `Lab notebook — ${title}`,
+    title: `Lab notebook, ${title}`,
     attachedTo: slug ? { kind: 'project', id: slug, label: title } : null,
     content,
   }

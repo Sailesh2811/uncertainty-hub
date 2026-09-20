@@ -87,7 +87,7 @@ export async function publishShare(note, existingSlug = null) {
   const payload = JSON.stringify(report)
   if (payload.length > MAX_SHARE_BYTES) {
     throw new Error(
-      'This report is too large to share — it is mostly embedded plot images. Remove a few run outputs and try again.',
+      'This report is too large to share, it is mostly embedded plot images. Remove a few run outputs and try again.',
     )
   }
 

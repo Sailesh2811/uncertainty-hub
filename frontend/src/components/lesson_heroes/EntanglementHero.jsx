@@ -42,25 +42,25 @@ const STEPS = [
     key: 'separate',
     label: 'Two separate qubits',
     caption:
-      'Start with |00⟩ — two independent qubits, each with a definite value. The pair factorizes: knowing one tells you nothing new about the other, exactly as with two ordinary classical bits.',
+      'Start with |00⟩, two independent qubits, each with a definite value. The pair factorizes: knowing one tells you nothing new about the other, exactly as with two ordinary classical bits.',
   },
   {
     key: 'superpose',
     label: 'Superpose the first',
     caption:
-      'A Hadamard on qubit A makes it uncertain, giving (|00⟩+|10⟩)/√2. A is now a superposition of 0 and 1, while B still sits firmly at 0 — the state still factors as |+⟩⊗|0⟩.',
+      'A Hadamard on qubit A makes it uncertain, giving (|00⟩+|10⟩)/√2. A is now a superposition of 0 and 1, while B still sits firmly at 0, the state still factors as |+⟩⊗|0⟩.',
   },
   {
     key: 'entangle',
     label: 'Link them with CNOT',
     caption:
-      'A CNOT flips B whenever A is 1, producing the Bell state (|00⟩+|11⟩)/√2. This state cannot be written as A⊗B at all — the information now lives in the relationship between the qubits, not in either one alone.',
+      'A CNOT flips B whenever A is 1, producing the Bell state (|00⟩+|11⟩)/√2. This state cannot be written as A⊗B at all, the information now lives in the relationship between the qubits, not in either one alone.',
   },
   {
     key: 'correlate',
     label: 'Perfectly correlated',
     caption:
-      'Measure and you get 00 or 11 with equal odds — never 01 or 10. The outcomes are random yet always agree: reading one qubit instantly fixes the other, however far apart they are. That correlation is entanglement.',
+      'Measure and you get 00 or 11 with equal odds, never 01 or 10. The outcomes are random yet always agree: reading one qubit instantly fixes the other, however far apart they are. That correlation is entanglement.',
   },
 ]
 
@@ -217,7 +217,7 @@ export default function EntanglementHero() {
         <rect width="900" height="520" rx="24" fill="none" stroke="#2A2A31" strokeWidth="1" />
 
         <text x="450" y="52" textAnchor="middle" fill="#D6D4CE" fontFamily="Outfit, sans-serif" fontSize="20" fontWeight="700">Entanglement: One State for Two Qubits</text>
-        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">The information lives in the link — measuring one qubit instantly fixes the other.</text>
+        <text x="450" y="76" textAnchor="middle" fill="#6B655C" fontFamily="Outfit, sans-serif" fontSize="13">The information lives in the link, measuring one qubit instantly fixes the other.</text>
 
         {/* entanglement bond between the two nodes (driven by viz.link) */}
         <line ref={bondGlowRef} x1={NODE_X} y1={A_Y + NODE_R} x2={NODE_X} y2={B_Y - NODE_R} stroke="#CE8C79" strokeWidth="8" strokeLinecap="round" opacity="0" />

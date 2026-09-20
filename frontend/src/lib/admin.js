@@ -130,7 +130,7 @@ export function rate(part, whole) {
 
 /** A 0..1 fraction as a rounded percentage string, or a dash for null. */
 export function percent(value, digits = 0) {
-  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  if (value === null || value === undefined || !Number.isFinite(value)) return '·'
   return `${(value * 100).toFixed(digits)}%`
 }
 
@@ -207,9 +207,9 @@ export function idToTitle(id) {
  * subtract each one from today by hand to answer that.
  */
 export function timeAgo(value, now = Date.now()) {
-  if (!value) return '—'
+  if (!value) return '·'
   const then = new Date(value).getTime()
-  if (!Number.isFinite(then)) return '—'
+  if (!Number.isFinite(then)) return '·'
   const seconds = Math.max(0, Math.round((now - then) / 1000))
   if (seconds < 60) return 'just now'
   const minutes = Math.round(seconds / 60)
@@ -225,7 +225,7 @@ export function timeAgo(value, now = Date.now()) {
 
 /** A whole number with thousands separators, and a dash for nothing at all. */
 export function count(value) {
-  if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—'
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return '·'
   return Number(value).toLocaleString()
 }
 

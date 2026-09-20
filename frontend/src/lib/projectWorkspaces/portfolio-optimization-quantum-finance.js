@@ -9,7 +9,7 @@ export default {
     tag: 'Finance',
     title: 'Portfolio Optimization with QAOA / VQE (Quantum Finance)',
     summary:
-      'Choose the basket of assets that earns the most return for the least risk — the classic mean-variance problem at the heart of finance. You encode "asset i is in or out" as a binary variable x_i \\in \\{0,1\\} and minimize the QUBO energy E(x) = q\\,x^{T}\\Sigma x - \\mu^{T}x + \\lambda(\\sum_i x_i - B)^2, where \\mu are expected returns, \\Sigma is the covariance, q is your risk aversion, B is the budget (how many to hold) and \\lambda enforces it. That QUBO maps straight onto an Ising Hamiltonian you can solve with QAOA or VQE, then benchmark against the exact classical eigensolver. The Lab lets you build your own market, set the trade-offs, and watch both quantum solvers hunt for the optimal portfolio.',
+      'Choose the basket of assets that earns the most return for the least risk, the classic mean-variance problem at the heart of finance. You encode "asset i is in or out" as a binary variable x_i \\in \\{0,1\\} and minimize the QUBO energy E(x) = q\\,x^{T}\\Sigma x - \\mu^{T}x + \\lambda(\\sum_i x_i - B)^2, where \\mu are expected returns, \\Sigma is the covariance, q is your risk aversion, B is the budget (how many to hold) and \\lambda enforces it. That QUBO maps straight onto an Ising Hamiltonian you can solve with QAOA or VQE, then benchmark against the exact classical eigensolver. The Lab lets you build your own market, set the trade-offs, and watch both quantum solvers hunt for the optimal portfolio.',
     estimate: '45 to 60 min',
     concepts: ['QUBO / Ising encoding', 'Mean-variance optimization', 'Penalty constraints', 'QAOA vs VQE', 'Risk-return trade-off'],
     objectives: [
@@ -27,17 +27,17 @@ export default {
       {
         title: 'Add the budget as a penalty',
         body:
-          'A real portfolio has a budget — say "hold exactly B assets". You cannot write that constraint directly into a QUBO, so you add a penalty \\lambda(\\sum_i x_i - B)^2 that is zero when the budget is met and grows fast otherwise. Make \\lambda large enough and every low-energy solution automatically respects the budget. This penalty trick is how constrained optimization becomes an unconstrained QUBO.',
+          'A real portfolio has a budget, say "hold exactly B assets". You cannot write that constraint directly into a QUBO, so you add a penalty \\lambda(\\sum_i x_i - B)^2 that is zero when the budget is met and grows fast otherwise. Make \\lambda large enough and every low-energy solution automatically respects the budget. This penalty trick is how constrained optimization becomes an unconstrained QUBO.',
       },
       {
         title: 'Turn the QUBO into an Ising Hamiltonian',
         body:
-          'Substituting x_i = (1 - Z_i)/2 turns the QUBO into an Ising Hamiltonian H = \\sum_i h_i Z_i + \\sum_{i<j} J_{ij} Z_i Z_j + \\text{const}. The single-Z terms come from returns and the diagonal/penalty pieces; the ZZ couplings come from the covariance and the penalty cross-terms. The ground state of H is the optimal portfolio — exactly the object QAOA and VQE are built to find.',
+          'Substituting x_i = (1 - Z_i)/2 turns the QUBO into an Ising Hamiltonian H = \\sum_i h_i Z_i + \\sum_{i<j} J_{ij} Z_i Z_j + \\text{const}. The single-Z terms come from returns and the diagonal/penalty pieces; the ZZ couplings come from the covariance and the penalty cross-terms. The ground state of H is the optimal portfolio, exactly the object QAOA and VQE are built to find.',
       },
       {
         title: 'Solve it two ways and benchmark',
         body:
-          'QAOA alternates a cost layer e^{-i\\gamma H} with a mixer e^{-i\\beta \\sum X} and tunes \\gamma,\\beta to push the state onto the ground state. VQE instead trains a flexible hardware-efficient ansatz to minimize \\langle H\\rangle. Both are hybrid quantum-classical loops. Because the problem is small you can also diagonalize H exactly — the classical eigensolver — and see how close each quantum method gets.',
+          'QAOA alternates a cost layer e^{-i\\gamma H} with a mixer e^{-i\\beta \\sum X} and tunes \\gamma,\\beta to push the state onto the ground state. VQE instead trains a flexible hardware-efficient ansatz to minimize \\langle H\\rangle. Both are hybrid quantum-classical loops. Because the problem is small you can also diagonalize H exactly, the classical eigensolver, and see how close each quantum method gets.',
       },
     ],
     codeTrack: [
@@ -108,7 +108,7 @@ print("Return:", round(float(mu @ np.array(best)), 4),
       {
         title: 'Map the QUBO to an Ising Hamiltonian',
         goal: 'Substitute x_i = (1 - Z_i)/2 and build H as a SparsePauliOp. Confirm its smallest eigenvalue matches the brute-force optimum.',
-        hint: 'Build H numerically by evaluating energy(x) on every basis state and reading off the diagonal — its argmin is the ground state.',
+        hint: 'Build H numerically by evaluating energy(x) on every basis state and reading off the diagonal, its argmin is the ground state.',
         code: `# Step 2: QUBO -> Ising Hamiltonian
 # With x_i = (1 - Z_i)/2, the QUBO becomes H = sum_i h_i Z_i + sum_{i<j} J_ij Z_i Z_j + const.
 # Here we build H as a diagonal operator and check its ground state.
@@ -388,7 +388,7 @@ plt.title("VQE portfolio distribution")
     ],
     challenges: [
       'Sweep the risk aversion q from 0 to 6 and watch the optimal basket shift from high-return tech toward low-risk bonds and gold.',
-      'Change the budget B and confirm the penalty λ keeps every low-energy solution at exactly B holdings — then lower λ and watch the constraint break.',
+      'Change the budget B and confirm the penalty λ keeps every low-energy solution at exactly B holdings, then lower λ and watch the constraint break.',
       'Add two more assets (N = 6) and compare how QAOA depth p and VQE ansatz reps affect the gap to the exact optimum.',
       'Replace equal weights with continuous weights via a few qubits per asset (a fixed-point encoding) and re-derive the QUBO.',
     ],

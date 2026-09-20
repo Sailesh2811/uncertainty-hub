@@ -65,7 +65,7 @@ const LEVELS = [
         slug: 'grovers-search-unstructured-database',
         title: "Grover's Search on a Tiny Unstructured Database",
         description:
-          "Implement Grover's algorithm on a 2–3 qubit search space, building an oracle that marks a target item and an amplitude-amplification (diffusion) operator that boosts its probability. You will deeply understand quantum oracles, amplitude amplification, and the quadratic (square-root) speedup over classical brute-force search. Real-world use: unstructured search, satisfiability (SAT) solving, and accelerating brute-force subroutines inside larger optimization tasks.",
+          "Implement Grover's algorithm on a 2-3 qubit search space, building an oracle that marks a target item and an amplitude-amplification (diffusion) operator that boosts its probability. You will deeply understand quantum oracles, amplitude amplification, and the quadratic (square-root) speedup over classical brute-force search. Real-world use: unstructured search, satisfiability (SAT) solving, and accelerating brute-force subroutines inside larger optimization tasks.",
         papers: [
           { cite: 'A fast quantum mechanical algorithm for database search by Grover (1996)', arxiv: 'quant-ph/9605043' },
         ],
@@ -73,9 +73,9 @@ const LEVELS = [
       {
         tag: 'Oracles',
         slug: 'deutsch-jozsa-bernstein-vazirani',
-        title: 'Deutsch–Jozsa and Bernstein–Vazirani Oracle Algorithms',
+        title: 'Deutsch-Jozsa and Bernstein-Vazirani Oracle Algorithms',
         description:
-          "Build oracles for the Deutsch–Jozsa problem (decide whether a function is constant or balanced in a single query) and the Bernstein–Vazirani problem (recover a hidden bit-string in one query), then compare against the many classical queries required. You will deeply understand quantum parallelism, phase kickback, and how interference extracts a global property of a function at once. Real-world use: the conceptual blueprint for the oracle-based speedups underlying Shor's and Grover's algorithms.",
+          "Build oracles for the Deutsch-Jozsa problem (decide whether a function is constant or balanced in a single query) and the Bernstein-Vazirani problem (recover a hidden bit-string in one query), then compare against the many classical queries required. You will deeply understand quantum parallelism, phase kickback, and how interference extracts a global property of a function at once. Real-world use: the conceptual blueprint for the oracle-based speedups underlying Shor's and Grover's algorithms.",
         papers: [
           { cite: 'Quantum Algorithms Revisited by Cleve, Ekert, Macchiavello & Mosca (1998)', arxiv: 'quant-ph/9708016' },
         ],
@@ -109,7 +109,7 @@ const LEVELS = [
     icon: CnotIcon,
     color: 'var(--track-intermediate)',
     scope:
-      'Variational methods and the classical problems they are aimed at — chemistry, routing, portfolios, classification — alongside the two algorithms, factoring and phase estimation, that fault-tolerant hardware is being built to run.',
+      'Variational methods and the classical problems they are aimed at, chemistry, routing, portfolios, classification, alongside the two algorithms, factoring and phase estimation, that fault-tolerant hardware is being built to run.',
     assumes: 'Gates and circuits, and working knowledge of Qiskit or PennyLane.',
     projects: [
       {
@@ -117,7 +117,7 @@ const LEVELS = [
         slug: 'qaoa-maxcut-network-partitioning',
         title: 'QAOA for Max-Cut: Network Partitioning and Logistics',
         description:
-          'Implement the Quantum Approximate Optimization Algorithm from scratch for Max-Cut on small graphs (4–8 nodes), encoding the edges as a cost Hamiltonian and tuning the cost/mixer angles with a classical optimizer. You will deeply understand the cost-versus-mixer Hamiltonian structure, the p-layer depth-versus-quality trade-off, and the hybrid quantum-classical optimization loop. Max-Cut maps directly to network design, clustering, VLSI circuit layout, and partitioning workloads across servers.',
+          'Implement the Quantum Approximate Optimization Algorithm from scratch for Max-Cut on small graphs (4-8 nodes), encoding the edges as a cost Hamiltonian and tuning the cost/mixer angles with a classical optimizer. You will deeply understand the cost-versus-mixer Hamiltonian structure, the p-layer depth-versus-quality trade-off, and the hybrid quantum-classical optimization loop. Max-Cut maps directly to network design, clustering, VLSI circuit layout, and partitioning workloads across servers.',
         papers: [
           { cite: 'A Quantum Approximate Optimization Algorithm by Farhi, Goldstone & Gutmann (2014)', arxiv: '1411.4028' },
         ],
@@ -127,7 +127,7 @@ const LEVELS = [
         slug: 'vqe-ground-state-chemistry',
         title: 'VQE for Ground-State Energy of H2 and LiH (Quantum Chemistry)',
         description:
-          'Build a Variational Quantum Eigensolver that prepares a parameterized ansatz, measures the expectation value of a molecular Hamiltonian (mapped to qubits via Jordan–Wigner or Bravyi–Kitaev), and minimizes the energy classically to find the ground state of H2 and LiH. You will master ansatz design, Pauli-term measurement and grouping, and the variational principle on NISQ hardware. This is the workhorse of quantum chemistry, with direct relevance to drug discovery and novel-materials design.',
+          'Build a Variational Quantum Eigensolver that prepares a parameterized ansatz, measures the expectation value of a molecular Hamiltonian (mapped to qubits via Jordan-Wigner or Bravyi-Kitaev), and minimizes the energy classically to find the ground state of H2 and LiH. You will master ansatz design, Pauli-term measurement and grouping, and the variational principle on NISQ hardware. This is the workhorse of quantum chemistry, with direct relevance to drug discovery and novel-materials design.',
         papers: [
           { cite: 'A variational eigenvalue solver on a quantum processor by Peruzzo et al. (2014)', arxiv: '1304.3061' },
           { cite: 'Hardware-efficient VQE for Small Molecules and Quantum Magnets by Kandala et al. (2017)', arxiv: '1704.05018' },
@@ -225,7 +225,7 @@ const LEVELS = [
         slug: 'hhl-linear-systems',
         title: 'HHL Algorithm for Solving Small Linear Systems',
         description:
-          'Implement the Harrow–Hassidim–Lloyd algorithm end-to-end, quantum phase estimation of the system matrix, ancilla-rotation eigenvalue inversion, and uncomputation, to solve a small Ax = b system and read out an expectation value of the solution. You will deeply understand the exponential-speedup conditions and their fine print (state preparation, condition number, sparsity, readout), which is essential for honestly evaluating quantum linear-algebra claims. Linear solvers underpin regression, PDE discretizations, and engineering simulation.',
+          'Implement the Harrow-Hassidim-Lloyd algorithm end-to-end, quantum phase estimation of the system matrix, ancilla-rotation eigenvalue inversion, and uncomputation, to solve a small Ax = b system and read out an expectation value of the solution. You will deeply understand the exponential-speedup conditions and their fine print (state preparation, condition number, sparsity, readout), which is essential for honestly evaluating quantum linear-algebra claims. Linear solvers underpin regression, PDE discretizations, and engineering simulation.',
         papers: [
           { cite: 'Quantum algorithm for solving linear systems of equations by Harrow, Hassidim & Lloyd (2009)', arxiv: '0811.3171' },
         ],
@@ -278,7 +278,7 @@ const LEVELS = [
         slug: 'random-circuit-sampling-xeb',
         title: 'Random Circuit Sampling and Cross-Entropy Benchmarking for Quantum-Advantage Verification',
         description:
-          'Reproduce the random-circuit-sampling protocol: generate Haar-random two-qubit-gate circuits, simulate the output distributions classically up to the tractable limit, and implement the linear cross-entropy benchmarking (XEB) fidelity estimator. Study how XEB tracks circuit fidelity, the convergence to Porter–Thomas statistics, and the evidentiary basis for claims of quantum computational advantage.',
+          'Reproduce the random-circuit-sampling protocol: generate Haar-random two-qubit-gate circuits, simulate the output distributions classically up to the tractable limit, and implement the linear cross-entropy benchmarking (XEB) fidelity estimator. Study how XEB tracks circuit fidelity, the convergence to Porter-Thomas statistics, and the evidentiary basis for claims of quantum computational advantage.',
         papers: [
           { cite: 'Characterizing Quantum Supremacy in Near-Term Devices by Boixo et al. (2018)', arxiv: '1608.00263' },
         ],
@@ -298,9 +298,9 @@ const LEVELS = [
         slug: 'utility-scale-trotter-pec',
         title: 'Utility-Scale Trotterized Ising Dynamics with Probabilistic Error Cancellation',
         description:
-          "Reproduce the 'utility before fault tolerance' workflow: Trotterize a 2D transverse-field Ising evolution on a heavy-hex lattice, learn a sparse Pauli–Lindblad noise model, and apply probabilistic error cancellation (PEC) and zero-noise extrapolation to recover unbiased observables at large circuit volume, validating against tensor-network and other classical baselines. You gain deep command of error-mitigation theory, noise learning, and the sampling-overhead trade-offs that define near-term useful computation.",
+          "Reproduce the 'utility before fault tolerance' workflow: Trotterize a 2D transverse-field Ising evolution on a heavy-hex lattice, learn a sparse Pauli-Lindblad noise model, and apply probabilistic error cancellation (PEC) and zero-noise extrapolation to recover unbiased observables at large circuit volume, validating against tensor-network and other classical baselines. You gain deep command of error-mitigation theory, noise learning, and the sampling-overhead trade-offs that define near-term useful computation.",
         papers: [
-          { cite: 'Probabilistic error cancellation with sparse Pauli–Lindblad models on noisy quantum processors by van den Berg et al. (2023)', arxiv: '2201.09866' },
+          { cite: 'Probabilistic error cancellation with sparse Pauli-Lindblad models on noisy quantum processors by van den Berg et al. (2023)', arxiv: '2201.09866' },
         ],
       },
       {
