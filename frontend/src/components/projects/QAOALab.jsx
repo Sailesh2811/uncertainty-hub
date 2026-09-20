@@ -1,465 +1,662 @@
 import { useMemo, useState } from 'react'
-import { Sparkles, RotateCcw, Plus, Minus, Wand2, Shuffle, Eraser, Scissors } from 'lucide-react'
+import {
+  Network, Dices, RotateCcw, Compass, Wand2, ArrowLeft, ArrowRight, Check, Target,
+  Plus, Minus, Shuffle, Eraser, Mountain, Cpu, Layers, TrendingUp,
+} from 'lucide-react'
+import {
+  maxCut, qaoaProbs, landscape, p1Formula, optimiseDepths, routingCost, singleQubitCount,
+  circuitFidelity, noisyExpectedCut, sampleShots, TOPOLOGIES, GAMMA_RANGE, BETA_RANGE,
+} from '../../lib/quantum/qaoa.js'
 
-// Fully customizable QAOA Max-Cut explorer.
+// Interactive instrument for the QAOA Max-Cut project (intermediate).
 //
-// The whole point of this lab is that *the student's choices drive every
-// number on screen*. They:
-//   1. Build their OWN graph (add/remove nodes, click two nodes to toggle an
-//      edge, or load a preset / random graph).
-//   2. Pick the circuit depth p (1-3 QAOA layers).
-//   3. Hand-tune the cost angles gamma and the mixer angles beta with sliders,
-//      OR press Auto-tune to let a classical optimizer find good angles.
+// The old lab simulated QAOA with a cost layer exp(-iγC) while the code track
+// used rzz(2γ), so an angle found in one gave a different answer in the
+// other; and it was ideal only: no shots, no noise, no idea what the circuit
+// costs on a chip. The bench now shares lib/quantum/qaoa.js's convention with
+// the code, and has three modules:
 //
-// Everything below — the expected cut, the probability landscape, the colored
-// partition on the graph, the approximation ratio — is recomputed live from a
-// real (exact, complex) state-vector QAOA simulation of whatever graph they made.
+//   1. **Graph**: draw or load a graph; brute-force Max-Cut and the
+//      random-guessing baseline QAOA has to beat.
+//   2. **Landscape**: the exact p = 1 expected cut over (γ, β), from the
+//      closed-form formula; click to set the angles.
+//   3. **Depth and hardware**: depth p, an optimiser, a device (connectivity,
+//      CNOT error, readout error), the CNOT count after routing, and a sweep
+//      that finds the best depth for that device.
+//
+// The console shows the expected cut on the chosen device and, after a run,
+// the shots per cut value with an error bar.
 
-// --- exact QAOA state-vector simulator (Max-Cut) -----------------------------
+const SHOT_MIN = 100
+const SHOT_MAX = 10000
+const SHOT_STEP = 100
+const MIN_NODES = 3
+const MAX_NODES = 8
+const P_MAX = 4
 
-// Number of edges cut by assignment x (bit k = which side node k is on).
-function cutValue(x, edges) {
-  let c = 0
-  for (let e = 0; e < edges.length; e++) {
-    const i = edges[e][0]
-    const j = edges[e][1]
-    if (((x >> i) & 1) !== ((x >> j) & 1)) c++
-  }
-  return c
-}
-
-// Run p layers of QAOA on n qubits. Cost unitary is diagonal (phase = -gamma *
-// cut(x)); mixer is RX(2*beta) on every qubit. Returns probabilities, the cut
-// of each basis state, and the expected (average) cut value.
-function runQAOA(n, edges, gammas, betas) {
-  const dim = 1 << n
-  const re = new Array(dim)
-  const im = new Array(dim)
-  const cuts = new Array(dim)
-  const amp0 = 1 / Math.sqrt(dim)
-  for (let x = 0; x < dim; x++) {
-    re[x] = amp0
-    im[x] = 0
-    cuts[x] = cutValue(x, edges)
-  }
-
-  for (let layer = 0; layer < gammas.length; layer++) {
-    // Cost layer: multiply each amplitude by exp(-i * gamma * cut(x)).
-    const g = gammas[layer]
-    for (let x = 0; x < dim; x++) {
-      const ph = -g * cuts[x]
-      const c = Math.cos(ph)
-      const s = Math.sin(ph)
-      const r = re[x]
-      const ii = im[x]
-      re[x] = r * c - ii * s
-      im[x] = r * s + ii * c
-    }
-    // Mixer layer: RX(2*beta) = cos(beta) I - i sin(beta) X on each qubit.
-    const b = betas[layer]
-    const cb = Math.cos(b)
-    const sb = Math.sin(b)
-    for (let q = 0; q < n; q++) {
-      const mask = 1 << q
-      for (let x = 0; x < dim; x++) {
-        if ((x & mask) === 0) {
-          const y = x | mask
-          const r0 = re[x]
-          const i0 = im[x]
-          const r1 = re[y]
-          const i1 = im[y]
-          re[x] = cb * r0 + sb * i1
-          im[x] = cb * i0 - sb * r1
-          re[y] = cb * r1 + sb * i0
-          im[y] = cb * i1 - sb * r0
-        }
-      }
-    }
-  }
-
-  const probs = new Array(dim)
-  let expCut = 0
-  for (let x = 0; x < dim; x++) {
-    const p = re[x] * re[x] + im[x] * im[x]
-    probs[x] = p
-    expCut += p * cuts[x]
-  }
-  return { probs, cuts, expCut }
-}
-
-// Classical coordinate-ascent over the angles to maximize the expected cut.
-function autoTune(n, edges, p) {
-  const g = new Array(p).fill(0.6)
-  const b = new Array(p).fill(0.4)
-  const GRID = 48
-  for (let pass = 0; pass < 5; pass++) {
-    for (let layer = 0; layer < p; layer++) {
-      let best = -Infinity
-      let bestv = g[layer]
-      for (let t = 0; t < GRID; t++) {
-        const v = (2 * Math.PI * t) / GRID
-        g[layer] = v
-        const c = runQAOA(n, edges, g, b).expCut
-        if (c > best) { best = c; bestv = v }
-      }
-      g[layer] = bestv
-      best = -Infinity
-      bestv = b[layer]
-      for (let t = 0; t < GRID; t++) {
-        const v = (Math.PI * t) / GRID
-        b[layer] = v
-        const c = runQAOA(n, edges, g, b).expCut
-        if (c > best) { best = c; bestv = v }
-      }
-      b[layer] = bestv
-    }
-  }
-  return { g, b }
-}
-
-// --- graph helpers -----------------------------------------------------------
-
-const edgeKey = (i, j) => (i < j ? `${i}-${j}` : `${j}-${i}`)
-
-function edgesFromSet(set) {
-  return [...set].map((k) => k.split('-').map(Number))
-}
-
-const PRESETS = [
-  { name: 'Triangle', n: 3, edges: [[0, 1], [1, 2], [0, 2]] },
-  { name: '4-cycle', n: 4, edges: [[0, 1], [1, 2], [2, 3], [0, 3]] },
-  { name: '5-cycle', n: 5, edges: [[0, 1], [1, 2], [2, 3], [3, 4], [0, 4]] },
-  { name: 'Bowtie', n: 5, edges: [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 4]] },
-  { name: 'K4', n: 4, edges: [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] },
+const STAGES = [
+  { id: 'graph', label: 'Graph' },
+  { id: 'landscape', label: 'Landscape' },
+  { id: 'hardware', label: 'Depth and hardware' },
 ]
 
-const MIN_NODES = 3
-const MAX_NODES = 7
+const PRESETS = [
+  { id: 'ring5', name: '5-ring', n: 5, edges: [[0, 1], [1, 2], [2, 3], [3, 4], [0, 4]] },
+  { id: 'ring6', name: '6-ring', n: 6, edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [0, 5]] },
+  { id: 'bowtie', name: 'Bowtie', n: 5, edges: [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 4]] },
+  { id: 'k4', name: 'K4', n: 4, edges: [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] },
+  { id: 'prism', name: 'Prism', n: 6, edges: [[0, 1], [1, 2], [0, 2], [3, 4], [4, 5], [3, 5], [0, 3], [1, 4], [2, 5]] },
+]
 
-function nodePos(k, n, cx, cy, r) {
+const START_ANGLES = { gammas: [0.8], betas: [0.5] }
+const REALISTIC = { topology: 'line', eps2: 0.01, readout: 0.02 }
+
+const edgeKey = (i, j) => (i < j ? `${i}-${j}` : `${j}-${i}`)
+const toEdges = (set) => [...set].map((k) => k.split('-').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`
+const bitsOf = (x, n) => Array.from({ length: n }, (_, k) => (x >> k) & 1).join('')
+
+function nodePos(k, n, c, r) {
   const a = -Math.PI / 2 + (2 * Math.PI * k) / n
-  return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }
+  return { x: c + r * Math.cos(a), y: c + r * Math.sin(a) }
+}
+
+/* The graph. Group 1 nodes are filled, group 0 hollow; a cut edge is solid in
+   the level colour, an uncut one dashed. Shape carries the group, not hue. */
+function GraphView({ n, edges, assignment, selected, onNode }) {
+  const S = 240
+  const pos = Array.from({ length: n }, (_, k) => nodePos(k, n, S / 2, 88))
+  return (
+    <svg viewBox={`0 0 ${S} ${S}`} className="mc-graph" role="group" aria-label="Editable graph">
+      {edges.map(([i, j]) => {
+        const cut = assignment !== null && ((assignment >> i) & 1) !== ((assignment >> j) & 1)
+        return <line key={edgeKey(i, j)} x1={pos[i].x} y1={pos[i].y} x2={pos[j].x} y2={pos[j].y} className={`mc-edge${cut ? ' is-cut' : ''}`} />
+      })}
+      {pos.map((q, k) => {
+        const side = assignment !== null ? (assignment >> k) & 1 : 0
+        return (
+          <g
+            key={k}
+            className={`mc-node${side ? ' is-one' : ''}${selected === k ? ' is-selected' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-label={`Node ${k}${selected === k ? ', selected' : ''}`}
+            onClick={() => onNode(k)}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNode(k) } }}
+          >
+            <circle cx={q.x} cy={q.y} r={15} />
+            <text x={q.x} y={q.y} dy="0.35em" textAnchor="middle">{k}</text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+/* One QAOA layer as a circuit: H, a ZZ block per edge (two dots joined), RX,
+   then measurement. The layer repeats p times. */
+function LayerCircuit({ n, edges, p }) {
+  const rowH = 26
+  const x0 = 44
+  const col = 30
+  const W = x0 + col * (edges.length + 3) + 20
+  const H = rowH * n + 22
+  const y = (q) => 14 + q * rowH
+  const xH = x0 + 10
+  const xZZ = (k) => x0 + col * (k + 1) + 10
+  const xRX = x0 + col * (edges.length + 1) + 10
+  const xM = x0 + col * (edges.length + 2) + 10
+  return (
+    <div className="mc-circuit">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img" aria-label={`One QAOA layer on ${n} qubits with ${edges.length} ZZ blocks, repeated ${p} times`}>
+        {Array.from({ length: n }, (_, q) => (
+          <g key={q}>
+            <text className="mc-circuit-label" x="4" y={y(q) + 4}>q{q}</text>
+            <line className="mc-circuit-wire" x1={x0 - 6} y1={y(q)} x2={W - 8} y2={y(q)} />
+          </g>
+        ))}
+        {Array.from({ length: n }, (_, q) => (
+          <g key={`h${q}`} className="mc-circuit-gate">
+            <rect x={xH - 10} y={y(q) - 10} width="20" height="20" rx="4" />
+            <text x={xH} y={y(q) + 4} textAnchor="middle">H</text>
+          </g>
+        ))}
+        <rect className="mc-circuit-layer" x={xZZ(0) - 14} y="2" width={xRX - xZZ(0) + 28} height={H - 16} rx="6" />
+        {edges.map(([i, j], k) => (
+          <g key={edgeKey(i, j)} className="mc-circuit-zz">
+            <line x1={xZZ(k)} y1={y(i)} x2={xZZ(k)} y2={y(j)} />
+            <circle cx={xZZ(k)} cy={y(i)} r="4" />
+            <circle cx={xZZ(k)} cy={y(j)} r="4" />
+          </g>
+        ))}
+        {Array.from({ length: n }, (_, q) => (
+          <g key={`rx${q}`} className="mc-circuit-gate">
+            <rect x={xRX - 12} y={y(q) - 10} width="24" height="20" rx="4" />
+            <text x={xRX} y={y(q) + 4} textAnchor="middle">RX</text>
+          </g>
+        ))}
+        {Array.from({ length: n }, (_, q) => (
+          <g key={`m${q}`} className="mc-circuit-gate mc-circuit-meter">
+            <rect x={xM - 10} y={y(q) - 10} width="20" height="20" rx="4" />
+            <path d={`M ${xM - 6} ${y(q) + 4} A 6 6 0 0 1 ${xM + 6} ${y(q) + 4}`} />
+          </g>
+        ))}
+        <text className="mc-circuit-label" x={(xZZ(0) + xRX) / 2} y={H - 3} textAnchor="middle">one layer, repeated p = {p} times</text>
+      </svg>
+    </div>
+  )
 }
 
 export default function QAOALab() {
+  const [stage, setStage] = useState('graph')
   const [n, setN] = useState(5)
-  const [edgeSet, setEdgeSet] = useState(
-    () => new Set(PRESETS[2].edges.map(([i, j]) => edgeKey(i, j)))
-  )
-  const [p, setP] = useState(1)
-  const [gammas, setGammas] = useState([0.8])
-  const [betas, setBetas] = useState([0.5])
-  const [selected, setSelected] = useState(null)
+  const [edgeSet, setEdgeSet] = useState(() => new Set(PRESETS[0].edges.map(([i, j]) => edgeKey(i, j))))
+  const [selectedNode, setSelectedNode] = useState(null)
+  const [angles, setAngles] = useState(START_ANGLES)
+  const [device, setDevice] = useState({ topology: 'all', eps2: 0, readout: 0 })
+  const [shots, setShots] = useState(2000)
+  const [sample, setSample] = useState(null)
+  const [sweep, setSweep] = useState(null)
 
-  const edges = useMemo(() => edgesFromSet(edgeSet), [edgeSet])
+  const edges = useMemo(() => toEdges(edgeSet), [edgeSet])
+  const p = angles.gammas.length
+  const mc = useMemo(() => maxCut(n, edges), [n, edges])
+  const probs = useMemo(() => qaoaProbs(n, edges, angles.gammas, angles.betas, mc.cuts), [n, edges, angles, mc])
+  const ideal = useMemo(() => probs.reduce((s, v, x) => s + v * mc.cuts[x], 0), [probs, mc])
+  const land = useMemo(() => landscape(n, edges), [n, edges])
+  const route = useMemo(() => routingCost(n, edges, p, device.topology), [n, edges, p, device.topology])
+  const fidelity = circuitFidelity(route.cx, singleQubitCount(n, edges, p), device.eps2)
+  const nE = edges.length
+  const random = nE / 2
+  const noisy = noisyExpectedCut(ideal, nE, fidelity, device.readout)
+  const isIdealDevice = device.eps2 === 0 && device.readout === 0
+  const ratio = mc.best ? noisy / mc.best : 0
+  const randomHit = mc.count / (1 << n)
 
-  // Live QAOA result for the current graph + angles.
-  const result = useMemo(
-    () => runQAOA(n, edges, gammas.slice(0, p), betas.slice(0, p)),
-    [n, edges, gammas, betas, p]
-  )
+  const mostLikely = useMemo(() => {
+    let bx = 0
+    for (let x = 1; x < probs.length; x++) if (probs[x] > probs[bx]) bx = x
+    return bx
+  }, [probs])
+  const shownAssignment = sample ? sample.bestX : mostLikely
 
-  // Brute-force optimum and the most-likely QAOA outcome.
-  const analysis = useMemo(() => {
-    const dim = 1 << n
-    let optCut = 0
-    for (let x = 0; x < dim; x++) optCut = Math.max(optCut, result.cuts[x])
-    let bestX = 0
-    for (let x = 1; x < dim; x++) if (result.probs[x] > result.probs[bestX]) bestX = x
-    // top outcomes for the histogram
-    const order = [...Array(dim).keys()].sort((a, c) => result.probs[c] - result.probs[a])
-    const top = order.slice(0, Math.min(8, dim))
-    // probability of landing on an optimal assignment
-    let probOpt = 0
-    for (let x = 0; x < dim; x++) if (result.cuts[x] === optCut) probOpt += result.probs[x]
-    return { optCut, bestX, bestCut: result.cuts[bestX], top, probOpt }
-  }, [n, result])
+  // Predicted share of shots per cut value on this device (noise mixes in
+  // uniform guesses; readout flips are left out of this bar-top marker).
+  const predicted = useMemo(() => {
+    const out = new Array(nE + 1).fill(0)
+    const uni = 1 / probs.length
+    for (let x = 0; x < probs.length; x++) out[mc.cuts[x]] += fidelity * probs[x] + (1 - fidelity) * uni
+    return out
+  }, [probs, mc, fidelity, nE])
 
-  const ratio = analysis.optCut ? result.expCut / analysis.optCut : 0
-
-  // --- editing ---------------------------------------------------------------
-  function clickNode(k) {
-    if (selected === null) { setSelected(k); return }
-    if (selected === k) { setSelected(null); return }
-    const key = edgeKey(selected, k)
-    setEdgeSet((prev) => {
-      const next = new Set(prev)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      return next
-    })
-    setSelected(null)
+  // ── Changes throw away what they made stale ──────────────────────────────
+  function changeGraph(nextN, nextSet) {
+    setN(nextN); setEdgeSet(nextSet); setSelectedNode(null)
+    setSample(null); setSweep(null)
   }
+  function changeAngles(next) { setAngles(next); setSample(null) }
+  function changeDevice(patch) { setDevice((d) => ({ ...d, ...patch })); setSample(null); setSweep(null) }
 
+  function clickNode(k) {
+    if (selectedNode === null) { setSelectedNode(k); return }
+    if (selectedNode === k) { setSelectedNode(null); return }
+    const next = new Set(edgeSet)
+    const key = edgeKey(selectedNode, k)
+    if (next.has(key)) next.delete(key); else next.add(key)
+    changeGraph(n, next)
+  }
   function changeNodes(delta) {
     const next = Math.max(MIN_NODES, Math.min(MAX_NODES, n + delta))
     if (next === n) return
-    setEdgeSet((prev) => {
-      const kept = new Set()
-      for (const key of prev) {
-        const [i, j] = key.split('-').map(Number)
-        if (i < next && j < next) kept.add(key)
-      }
-      return kept
-    })
-    setSelected(null)
-    setN(next)
+    const kept = new Set([...edgeSet].filter((key) => key.split('-').every((v) => Number(v) < next)))
+    changeGraph(next, kept)
   }
-
-  function loadPreset(preset) {
-    setN(preset.n)
-    setEdgeSet(new Set(preset.edges.map(([i, j]) => edgeKey(i, j))))
-    setSelected(null)
-  }
-
+  const loadPreset = (pr) => changeGraph(pr.n, new Set(pr.edges.map(([i, j]) => edgeKey(i, j))))
   function randomGraph() {
     const next = new Set()
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        if (Math.random() < 0.5) next.add(edgeKey(i, j))
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (Math.random() < 0.45) next.add(edgeKey(i, j))
+    if (!next.size) next.add(edgeKey(0, 1))
+    changeGraph(n, next)
+  }
+
+  const toPeak = () => changeAngles({ gammas: [land.best.gamma], betas: [land.best.beta] })
+  function optimise(depth = p) {
+    const res = optimiseDepths(n, edges, depth)
+    const last = res[res.length - 1]
+    changeAngles({ gammas: last.gammas, betas: last.betas })
+  }
+  function setDepth(depth) {
+    if (depth === p) return
+    const g = angles.gammas.slice(0, depth); const b = angles.betas.slice(0, depth)
+    while (g.length < depth) { g.push(g[g.length - 1] ?? 0.8); b.push(b[b.length - 1] ?? 0.5) }
+    changeAngles({ gammas: g, betas: b })
+  }
+  function runShots(count = shots) {
+    setSample(sampleShots({
+      n, probs, cuts: mc.cuts, fidelity, readout: device.readout, shots: count, maxCutValue: mc.best, nEdges: nE,
+    }))
+  }
+  function runSweep() {
+    const res = optimiseDepths(n, edges, P_MAX)
+    const rows = res.map((r) => {
+      const rc = routingCost(n, edges, r.p, device.topology)
+      const F = circuitFidelity(rc.cx, singleQubitCount(n, edges, r.p), device.eps2)
+      return { ...r, cx: rc.cx, F, noisy: noisyExpectedCut(r.value, nE, F, device.readout) }
+    })
+    const best = rows.reduce((a, b) => (b.noisy > a.noisy + 1e-9 ? b : a))
+    setSweep({ rows, bestP: best.p })
+  }
+  function applySweepDepth(depth) {
+    const row = sweep.rows.find((r) => r.p === depth)
+    changeAngles({ gammas: row.gammas, betas: row.betas })
+  }
+
+  // ── The coach: one next action, read off the current state ──────────────
+  const nearRandom = mc.best > random && ideal - random < 0.25 * (land.best.value - random)
+  const coach = useMemo(() => {
+    if (!nE) {
+      return { text: 'The graph has no edges, so there is nothing to cut. Click two nodes to join them, or load a preset.', cta: { label: 'Load the 5-ring', do: 'ring' } }
+    }
+    if (nearRandom) {
+      return {
+        text: `These angles give ⟨C⟩ = ${ideal.toFixed(3)}, barely above random guessing (${random.toFixed(2)}). The p = 1 landscape shows where the good angles are.`,
+        cta: { label: 'Jump to the p = 1 peak', do: 'peak' },
+        jump: 'landscape',
       }
     }
-    // guarantee at least one edge so the lab isn't empty
-    if (next.size === 0) next.add(edgeKey(0, 1 % n || 1))
-    setEdgeSet(next)
-    setSelected(null)
+    if (!sample) {
+      return {
+        text: `The expected cut is ${noisy.toFixed(3)}, ${pct(ratio, 0)} of the Max-Cut ${mc.best}. A device returns bitstrings, not averages. Run shots to see the answer with an error bar.`,
+        cta: { label: `Run ${shots.toLocaleString()} shots`, do: 'shots' },
+      }
+    }
+    if (isIdealDevice) {
+      return {
+        text: `Sampled ⟨C⟩ = ${sample.mean.toFixed(3)} ± ${sample.stderr.toFixed(3)}, and an optimal cut in ${pct(sample.hitRate, 0)} of shots against ${pct(randomHit, 0)} for random guessing. That was a perfect device. Put it on realistic hardware.`,
+        cta: { label: 'Use a realistic device', do: 'realistic' },
+      }
+    }
+    if (!sweep) {
+      return {
+        text: `On this device the circuit needs ${route.cx} CNOTs, so it runs without a fault only ${pct(fidelity, 0)} of the time and ⟨C⟩ drops to ${noisy.toFixed(3)}. Is a deeper circuit worth its extra CNOTs here?`,
+        cta: { label: `Sweep p = 1 to ${P_MAX}`, do: 'sweep' },
+        jump: 'hardware',
+      }
+    }
+    const best = sweep.rows.find((r) => r.p === sweep.bestP)
+    if (p !== sweep.bestP) {
+      return {
+        text: `On this device p = ${sweep.bestP} scores best: ⟨C⟩ = ${best.noisy.toFixed(3)} with ${best.cx} CNOTs. On a perfect device deeper is never worse, but here each layer adds CNOTs faster than it adds cut.`,
+        cta: { label: `Use p = ${sweep.bestP}`, do: 'useBest' },
+        jump: 'hardware',
+      }
+    }
+    if (device.eps2 < 0.03) {
+      return {
+        text: `p = ${p} is the best depth for this device. Make the CNOTs worse and sweep again to see the best depth fall.`,
+        cta: { label: 'Set CNOT error to 3%', do: 'eps3' },
+        jump: 'hardware',
+      }
+    }
+    return {
+      text: 'At 3% CNOT error the shallow circuit wins. Now try a graph with triangles, where even the ideal p = 1 peak is lower.',
+      cta: { label: 'Load the Prism', do: 'prism' },
+    }
+  }, [nE, nearRandom, ideal, random, sample, noisy, ratio, mc.best, shots, isIdealDevice, randomHit, sweep, route.cx, fidelity, p, device.eps2])
+
+  function runCoach(cta) {
+    if (cta.do === 'ring') loadPreset(PRESETS[0])
+    else if (cta.do === 'peak') toPeak()
+    else if (cta.do === 'shots') runShots()
+    else if (cta.do === 'realistic') changeDevice(REALISTIC)
+    else if (cta.do === 'sweep') { runSweep(); setStage('hardware') }
+    else if (cta.do === 'useBest') applySweepDepth(sweep.bestP)
+    else if (cta.do === 'eps3') changeDevice({ eps2: 0.03 })
+    else if (cta.do === 'prism') loadPreset(PRESETS[4])
   }
 
-  function setLayers(np) {
-    setP(np)
-    setGammas((prev) => {
-      const out = prev.slice(0, np)
-      while (out.length < np) out.push(0.8)
-      return out
-    })
-    setBetas((prev) => {
-      const out = prev.slice(0, np)
-      while (out.length < np) out.push(0.5)
-      return out
-    })
+  const stageDone = {
+    graph: nE > 0 && !!sample,
+    landscape: ideal >= land.best.value - 0.02,
+    hardware: !!sweep,
+  }
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+  const maxBar = Math.max(1e-9, ...(sample ? sample.byCut.map((c) => c / sample.shots) : []), ...predicted)
+
+  // Landscape geometry.
+  const LW = 360
+  const LH = 200
+  const cellW = LW / land.cols
+  const cellH = LH / land.rows
+  const span = Math.max(1e-9, land.best.value - land.min)
+  const lx = (g) => (g / GAMMA_RANGE) * LW
+  const ly = (b) => LH - (b / BETA_RANGE) * LH
+  function clickLandscape(e) {
+    const r = e.currentTarget.getBoundingClientRect()
+    const g = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width)) * GAMMA_RANGE
+    const b = Math.min(0.999, Math.max(0, 1 - (e.clientY - r.top) / r.height)) * BETA_RANGE
+    changeAngles({ gammas: [g], betas: [b] })
   }
 
-  function tune() {
-    const { g, b } = autoTune(n, edges, p)
-    setGammas(g)
-    setBetas(b)
-  }
-
-  function resetAngles() {
-    setGammas(new Array(p).fill(0.8))
-    setBetas(new Array(p).fill(0.5))
-  }
-
-  // --- render geometry -------------------------------------------------------
-  const SIZE = 260
-  const cx = SIZE / 2
-  const cy = SIZE / 2
-  const radius = 96
-  const positions = Array.from({ length: n }, (_, k) => nodePos(k, n, cx, cy, radius))
-  const partition = analysis.bestX // color nodes by the most-likely assignment
-  const bitString = Array.from({ length: n }, (_, k) => (partition >> k) & 1).join('')
-
-  const maxProb = Math.max(1e-9, ...analysis.top.map((x) => result.probs[x]))
+  const deviceLamp = isIdealDevice
+    ? { tone: 'idle', label: 'Ideal device' }
+    : { tone: 'warn', label: `${pct(device.eps2)} CNOT error` }
 
   return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        QAOA splits the nodes of a graph into two groups to <strong>cut as many edges as
-        possible</strong> (Max-Cut). Everything here runs on <em>your</em> graph: click two
-        nodes to add or remove an edge, change the depth <code>p</code>, then drag the{' '}
-        <strong>γ</strong> (cost) and <strong>β</strong> (mixer) sliders — or press{' '}
-        <strong>Auto-tune</strong> — and watch the partition and the success probability
-        respond live.
-      </p>
-
-      {/* Graph builder */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Your graph — click two nodes to toggle an edge</span>
-          <span className="qaoa-stepper">
-            <button type="button" onClick={() => changeNodes(-1)} disabled={n <= MIN_NODES} aria-label="Remove a node">
-              <Minus size={13} />
-            </button>
-            <span>{n} nodes</span>
-            <button type="button" onClick={() => changeNodes(1)} disabled={n >= MAX_NODES} aria-label="Add a node">
-              <Plus size={13} />
-            </button>
+    <div className="qrng-lab mc-lab">
+      {/* ── Console ── */}
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Network size={14} /> QAOA Max-Cut bench</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> p = {p}</span>
+            <span className={`qrng-lamp is-${deviceLamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {deviceLamp.label}</span>
           </span>
-        </div>
+        </header>
 
-        <div className="qaoa-graph-wrap">
-          <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="qaoa-graph" role="img" aria-label="Editable graph">
-            {edges.map(([i, j]) => {
-              const a = positions[i]
-              const b = positions[j]
-              const cut = ((partition >> i) & 1) !== ((partition >> j) & 1)
-              return (
-                <line
-                  key={edgeKey(i, j)}
-                  x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                  className={`qaoa-edge${cut ? ' is-cut' : ''}`}
-                />
-              )
-            })}
-            {positions.map((pos, k) => {
-              const side = (partition >> k) & 1
-              return (
-                <g
-                  key={k}
-                  className={`qaoa-node side-${side}${selected === k ? ' is-selected' : ''}`}
-                  onClick={() => clickNode(k)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clickNode(k) } }}
-                >
-                  <circle cx={pos.x} cy={pos.y} r={17} />
-                  <text x={pos.x} y={pos.y} dy="0.35em" textAnchor="middle">{k}</text>
-                </g>
-              )
-            })}
-          </svg>
-          <div className="qaoa-legend">
-            <span><span className="qaoa-dot side-0" /> Group A</span>
-            <span><span className="qaoa-dot side-1" /> Group B</span>
-            <span><span className="qaoa-edge-key" /> Edge cut</span>
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span>
+            <strong>Goal:</strong> find angles that cut far more edges than random guessing, then
+            find the depth that still wins once the circuit runs on noisy hardware.
+          </span>
+        </p>
+
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">Expected cut ⟨C⟩</span>
+            <span className="qrng-readout-value">{nE ? noisy.toFixed(3) : '--'}</span>
+            <span className="qrng-readout-meta">
+              <span className="mc-meta-line">{pct(ratio, 1)} of Max-Cut {mc.best}</span>
+              <span className="mc-meta-line">random guessing {random.toFixed(2)}</span>
+              {!isIdealDevice && <span className="mc-meta-line">ideal device {ideal.toFixed(3)}</span>}
+            </span>
+          </div>
+
+          <div className="mc-display">
+            <div className="qrng-hist-head">
+              <span className="qrng-screen-label">Share of shots per number of edges cut</span>
+            </div>
+            <div className="qrng-bars" style={{ '--_bars': nE + 1 }}>
+              {predicted.map((pr, c) => {
+                const got = sample ? sample.byCut[c] / sample.shots : 0
+                return (
+                  <div
+                    key={c}
+                    className={`qrng-bar-col${c === mc.best ? ' mc-best' : ''}${got === 0 ? ' is-empty' : ''}`}
+                    title={`${c} edges cut: ${sample ? pct(got) : 'no shots'}, predicted ${pct(pr)}`}
+                  >
+                    <div className="qrng-bar-track">
+                      <div className="qrng-bar-fill" style={{ height: `${(got / maxBar) * 100}%` }} />
+                      <span className="mc-predicted" style={{ bottom: `${(pr / maxBar) * 100}%` }} />
+                    </div>
+                    <span className="qrng-bar-label">{c}</span>
+                  </div>
+                )
+              })}
+            </div>
+            <span className="qrng-screen-hint">
+              {sample
+                ? <>Sampled ⟨C⟩ = {sample.mean.toFixed(3)} ± {sample.stderr.toFixed(3)} from {sample.shots.toLocaleString()} shots. Optimal cut in {pct(sample.hitRate)} of shots; random guessing gets {pct(randomHit)}.</>
+                : 'Ticks show the predicted share. Run shots to fill the bars.'}
+            </span>
           </div>
         </div>
 
-        <div className="qaoa-graph-tools">
-          {PRESETS.map((preset) => (
-            <button key={preset.name} type="button" className="qaoa-chipbtn" onClick={() => loadPreset(preset)}>
-              {preset.name}
+        <div className="qrng-transport">
+          <label className="qrng-shots">
+            <span>Shots <strong>{shots.toLocaleString()}</strong></span>
+            <input type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots} onChange={(e) => setShots(Number(e.target.value))} />
+          </label>
+          <div className="qrng-control-btns">
+            <button type="button" className="qrng-btn-primary" onClick={() => runShots()} disabled={!nE}>
+              <Dices size={16} /> Run {shots.toLocaleString()} shots
+            </button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={() => setSample(null)} disabled={!sample} aria-label="Clear results" title="Clear results">
+              <RotateCcw size={14} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {coach && (
+        <div className="qrng-coach">
+          <span className="qrng-coach-icon"><Compass size={15} /></span>
+          <p className="qrng-coach-text">
+            <span className="qrng-coach-label">Next step</span>
+            {coach.text}
+          </p>
+          <div className="qrng-coach-actions">
+            {coach.cta && (
+              <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)}>
+                <Wand2 size={13} /> {coach.cta.label}
+              </button>
+            )}
+            {coach.jump && coach.jump !== stage && (
+              <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>
+                Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Modules ── */}
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+          {STAGES.map((st, i) => (
+            <button
+              key={st.id}
+              type="button"
+              role="tab"
+              aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}
+            >
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'graph' && <span className="qrng-rail-note">{n} nodes, {nE} edges</span>}
+              {st.id === 'landscape' && <span className="qrng-rail-note">peak {land.best.value.toFixed(2)}</span>}
+              {st.id === 'hardware' && <span className="qrng-rail-note">{route.cx} CNOTs</span>}
             </button>
           ))}
-          <button type="button" className="qaoa-chipbtn" onClick={randomGraph}>
-            <Shuffle size={12} /> Random
-          </button>
-          <button type="button" className="qaoa-chipbtn" onClick={() => { setEdgeSet(new Set()); setSelected(null) }}>
-            <Eraser size={12} /> Clear
-          </button>
-        </div>
-      </div>
+        </nav>
 
-      {/* Live scoreboard — all driven by the student's graph + angles */}
-      <div className="qaoa-scoreboard">
-        <div className="qaoa-stat">
-          <span className="qaoa-stat-label">Expected cut ⟨C⟩</span>
-          <span className="qaoa-stat-value">{result.expCut.toFixed(2)}</span>
-          <span className="qaoa-stat-sub">avg edges cut per shot</span>
-        </div>
-        <div className="qaoa-stat">
-          <span className="qaoa-stat-label">Best (true Max-Cut)</span>
-          <span className="qaoa-stat-value">{analysis.optCut}</span>
-          <span className="qaoa-stat-sub">of {edges.length} edges</span>
-        </div>
-        <div className={`qaoa-stat${ratio >= 0.9 ? ' is-good' : ''}`}>
-          <span className="qaoa-stat-label">Approximation ratio</span>
-          <span className="qaoa-stat-value">{(ratio * 100).toFixed(0)}%</span>
-          <span className="qaoa-stat-sub">⟨C⟩ / Max-Cut</span>
-        </div>
-        <div className={`qaoa-stat${analysis.probOpt >= 0.5 ? ' is-good' : ''}`}>
-          <span className="qaoa-stat-label">P(optimal)</span>
-          <span className="qaoa-stat-value">{(analysis.probOpt * 100).toFixed(0)}%</span>
-          <span className="qaoa-stat-sub">chance of a best cut</span>
-        </div>
-      </div>
-
-      {/* Depth + angle controls */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Circuit depth &amp; angles</span>
-          <span className="qaoa-layer-pick">
-            {[1, 2, 3].map((np) => (
-              <button
-                key={np}
-                type="button"
-                className={`qaoa-pill${p === np ? ' is-on' : ''}`}
-                onClick={() => setLayers(np)}
-              >
-                p = {np}
-              </button>
-            ))}
-          </span>
-        </div>
-
-        {Array.from({ length: p }, (_, layer) => (
-          <div key={layer} className="qaoa-layer">
-            <span className="qaoa-layer-tag">Layer {layer + 1}</span>
-            <label className="qaoa-slider">
-              <span>γ<sub>{layer + 1}</sub> <strong>{gammas[layer].toFixed(2)}</strong></span>
-              <input
-                type="range" min="0" max={(2 * Math.PI).toFixed(3)} step="0.01"
-                value={gammas[layer]}
-                onChange={(e) => setGammas((prev) => prev.map((g, i) => (i === layer ? Number(e.target.value) : g)))}
-              />
-            </label>
-            <label className="qaoa-slider">
-              <span>β<sub>{layer + 1}</sub> <strong>{betas[layer].toFixed(2)}</strong></span>
-              <input
-                type="range" min="0" max={Math.PI.toFixed(3)} step="0.01"
-                value={betas[layer]}
-                onChange={(e) => setBetas((prev) => prev.map((b, i) => (i === layer ? Number(e.target.value) : b)))}
-              />
-            </label>
-          </div>
-        ))}
-
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          <button type="button" className="qrng-btn-primary" onClick={tune}>
-            <Wand2 size={16} /> Auto-tune angles
-          </button>
-          <button type="button" className="qrng-btn-ghost" onClick={resetAngles}>
-            <RotateCcw size={14} /> Reset angles
-          </button>
-        </div>
-      </div>
-
-      {/* Outcome landscape */}
-      <div className="qrng-histogram">
-        <div className="qrng-hist-head">
-          <span className="qrng-stream-label">Most likely measurements</span>
-          <span className={`qrng-uniformity${analysis.bestCut === analysis.optCut ? ' is-good' : ' is-biased'}`}>
-            <Scissors size={12} style={{ verticalAlign: '-1px' }} /> Top answer {bitString} cuts {analysis.bestCut}/{analysis.optCut}
-          </span>
-        </div>
-        <div className="bell-amps">
-          {analysis.top.map((x) => {
-            const bits = Array.from({ length: n }, (_, k) => (x >> k) & 1).join('')
-            const prob = result.probs[x]
-            const isOpt = result.cuts[x] === analysis.optCut && analysis.optCut > 0
-            return (
-              <div key={x} className="bell-amp-row">
-                <span className="bell-amp-ket" style={isOpt ? { color: 'var(--_level-color)' } : undefined}>
-                  {bits}
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'graph' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">The graph</span>
+                <span className="qrng-stage-note">Click two nodes to add or remove the edge between them.</span>
+                <span className="qaoa-stepper">
+                  <button type="button" onClick={() => changeNodes(-1)} disabled={n <= MIN_NODES} aria-label="Remove a node"><Minus size={13} /></button>
+                  <span>{n} nodes</span>
+                  <button type="button" onClick={() => changeNodes(1)} disabled={n >= MAX_NODES} aria-label="Add a node"><Plus size={13} /></button>
                 </span>
-                <span className="bell-amp-track">
-                  <span
-                    className="bell-amp-fill"
-                    style={{
-                      width: `${(prob / maxProb) * 100}%`,
-                      ...(isOpt ? { background: 'var(--_level-color)' } : {}),
-                    }}
-                  />
-                </span>
-                <span className="bell-amp-val">cut {result.cuts[x]} · {(prob * 100).toFixed(1)}%</span>
+              </header>
+
+              <div className="mc-graph-row">
+                <GraphView n={n} edges={edges} assignment={nE ? shownAssignment : null} selected={selectedNode} onNode={clickNode} />
+                <table className="lab-facts">
+                  <tbody>
+                    <tr><th>Max-Cut (brute force)</th><td>{mc.best} of {nE} edges</td></tr>
+                    <tr><th>Optimal assignments</th><td>{mc.count} of {1 << n}</td></tr>
+                    <tr><th>Random guessing expects</th><td>{random.toFixed(2)} edges</td></tr>
+                    <tr><th>Random guess is optimal</th><td>{pct(randomHit)}</td></tr>
+                    <tr><th>Shown on the graph</th><td>{bitsOf(shownAssignment, n)}, cuts {mc.cuts[shownAssignment]}<br /><small>{sample ? 'best cut in the last shots' : 'most likely outcome'}</small></td></tr>
+                  </tbody>
+                </table>
               </div>
-            )
-          })}
+
+              <div className="oracle-presets">
+                {PRESETS.map((pr) => (
+                  <button key={pr.id} type="button" className="oracle-preset" onClick={() => loadPreset(pr)}>{pr.name}</button>
+                ))}
+                <button type="button" className="oracle-preset" onClick={randomGraph}><Shuffle size={12} /> Random</button>
+                <button type="button" className="oracle-preset" onClick={() => changeGraph(n, new Set())}><Eraser size={12} /> Clear</button>
+              </div>
+
+              <p className="qrng-fault-hint">
+                Filled nodes are one group, hollow nodes the other. A solid edge is cut. Bit k of
+                the bitstring is node k, the same order Qiskit uses, so 01010 puts nodes 1 and 3 in
+                the filled group.
+              </p>
+            </section>
+          )}
+
+          {stage === 'landscape' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Mountain size={13} /> p = 1 landscape</span>
+                <span className="qrng-stage-note">
+                  ⟨C⟩ from the exact p = 1 formula. Stronger colour is a bigger cut; the ring marks the peak. Click to set γ and β{p > 1 ? ' (this sets p back to 1)' : ''}.
+                </span>
+              </header>
+
+              <div className="mc-land-wrap">
+                <span className="mc-axis-y">β →</span>
+                <svg viewBox={`0 0 ${LW} ${LH}`} className="mc-land" onClick={clickLandscape} role="img" aria-label={`p = 1 landscape, peak ${land.best.value.toFixed(3)}`}>
+                  {land.grid.map((row, r) => row.map((v, c) => (
+                    <rect
+                      key={`${r}-${c}`}
+                      x={c * cellW} y={LH - (r + 1) * cellH} width={cellW + 0.5} height={cellH + 0.5}
+                      style={{ fill: `color-mix(in srgb, var(--_level-color) ${Math.round(((v - land.min) / span) * 100)}%, var(--surface-canvas))` }}
+                    />
+                  )))}
+                  <circle className="mc-land-peak" cx={lx(land.best.gamma)} cy={ly(land.best.beta)} r="10" />
+                  <circle className="mc-land-peak is-twin" cx={lx(GAMMA_RANGE - land.best.gamma)} cy={ly(BETA_RANGE - land.best.beta)} r="10" />
+                  {p === 1 && <circle className="mc-land-here" cx={lx(((angles.gammas[0] % GAMMA_RANGE) + GAMMA_RANGE) % GAMMA_RANGE)} cy={ly(((angles.betas[0] % BETA_RANGE) + BETA_RANGE) % BETA_RANGE)} r="5" />}
+                </svg>
+                <span className="mc-axis-x">γ from 0 to π →</span>
+              </div>
+
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>Peak</th><td>⟨C⟩ = {land.best.value.toFixed(3)} at γ = {land.best.gamma.toFixed(3)}, β = {land.best.beta.toFixed(3)}</td></tr>
+                  <tr><th>Its twin</th><td>γ = {(GAMMA_RANGE - land.best.gamma).toFixed(3)}, β = {(BETA_RANGE - land.best.beta).toFixed(3)}, same value</td></tr>
+                  {p === 1 && <tr><th>Your angles</th><td>formula {p1Formula(n, edges, angles.gammas[0], angles.betas[0]).toFixed(4)}, simulation {ideal.toFixed(4)}</td></tr>}
+                  <tr><th>Floor</th><td>{land.min.toFixed(3)}: the worst angles push the cut below random guessing</td></tr>
+                </tbody>
+              </table>
+
+              <div className="bell-angle-actions">
+                <button type="button" className="qrng-inline-fix" onClick={toPeak}>Go to the peak</button>
+              </div>
+
+              <p className="qrng-fault-hint">
+                The picture repeats with period π in γ and π/2 in β, and every peak has a twin at
+                (π − γ, π/2 − β). On a ring each edge gives ½ − ¼ sin 4β sin 4γ, so the peak is ¾ per
+                edge. Load the Bowtie or K4: triangles lower the peak, because a triangle can never
+                have all three edges cut.
+              </p>
+            </section>
+          )}
+
+          {stage === 'hardware' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Layers size={13} /> Depth</span>
+                <span className="qaoa-layer-pick">
+                  {Array.from({ length: P_MAX }, (_, i) => i + 1).map((d) => (
+                    <button key={d} type="button" className={`qaoa-pill${p === d ? ' is-on' : ''}`} onClick={() => setDepth(d)} aria-pressed={p === d}>p = {d}</button>
+                  ))}
+                </span>
+              </header>
+
+              <div className="mc-angle-list">
+                {angles.gammas.map((g, k) => (
+                  <span key={k}>γ<sub>{k + 1}</sub> {g.toFixed(3)}, β<sub>{k + 1}</sub> {angles.betas[k].toFixed(3)}</span>
+                ))}
+                <button type="button" className="qrng-inline-fix" onClick={() => optimise()}>
+                  <TrendingUp size={12} /> Optimise p = {p}
+                </button>
+              </div>
+
+              <LayerCircuit n={n} edges={edges} p={p} />
+
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Cpu size={13} /> Device</span>
+                <span className="qrng-stage-note">Changing the device clears its shots and sweep.</span>
+              </header>
+              <div className="qrng-source-grid">
+                {TOPOLOGIES.map((t) => (
+                  <button key={t.id} type="button" className={`qrng-source${device.topology === t.id ? ' is-on' : ''}`} onClick={() => changeDevice({ topology: t.id })} aria-pressed={device.topology === t.id}>
+                    <span className="qrng-source-title">{t.label}</span>
+                    <span className="qrng-source-blurb">{t.blurb}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="lab-sliders">
+                <label className="qrng-shots">
+                  <span>CNOT error <strong>{pct(device.eps2)}</strong></span>
+                  <input type="range" min="0" max="0.05" step="0.001" value={device.eps2} onChange={(e) => changeDevice({ eps2: Number(e.target.value) })} />
+                </label>
+                <label className="qrng-shots">
+                  <span>Readout error <strong>{pct(device.readout)}</strong></span>
+                  <input type="range" min="0" max="0.05" step="0.005" value={device.readout} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
+                </label>
+              </div>
+
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>CNOTs after routing</th><td>{route.cx} ({route.rzz} ZZ blocks × 2{route.swaps ? ` + ${route.swaps} SWAPs × 3` : ''})</td></tr>
+                  <tr><th>Chance of no CNOT fault, F</th><td>{fidelity.toFixed(3)}</td></tr>
+                  <tr><th>Expected cut</th><td>ideal {ideal.toFixed(3)} → on this device {noisy.toFixed(3)}</td></tr>
+                </tbody>
+              </table>
+
+              <div className="bell-angle-actions">
+                <button type="button" className="qrng-inline-fix" onClick={runSweep} disabled={!nE}>Sweep p = 1 to {P_MAX} on this device</button>
+              </div>
+
+              {sweep && (
+                <table className="mc-sweep">
+                  <thead>
+                    <tr><th>p</th><th>CNOTs</th><th>F</th><th>ideal ⟨C⟩</th><th>on device</th><th /></tr>
+                  </thead>
+                  <tbody>
+                    {sweep.rows.map((r) => (
+                      <tr key={r.p} className={r.p === sweep.bestP ? 'is-best' : ''}>
+                        <td>{r.p}</td>
+                        <td>{r.cx}</td>
+                        <td>{r.F.toFixed(3)}</td>
+                        <td>{r.value.toFixed(3)}</td>
+                        <td>
+                          <span className="mc-sweep-bar"><span style={{ width: `${Math.max(0, (r.noisy - random) / Math.max(1e-9, mc.best - random)) * 100}%` }} /></span>
+                          {r.noisy.toFixed(3)}
+                        </td>
+                        <td>
+                          {r.p === p
+                            ? <small>current</small>
+                            : <button type="button" className="qrng-inline-fix" onClick={() => applySweepDepth(r.p)}>Use</button>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              <p className="qrng-alpha-note">
+                Noise model: with probability F no CNOT fails; otherwise the register comes out
+                random. Each bit is then misread with the readout error r. So ⟨C⟩ on the device is
+                |E|/2 + F(1 − 2r)²(⟨C⟩ − |E|/2). It is pessimistic: a real local error does not
+                scramble every qubit, so a full noisy simulation (code step 5) lands a little higher.
+                The router applies each layer&apos;s ZZ gates in any order, since they commute. For the 5-ring on a line it needs 19 CNOTs at p = 1, the same as Qiskit&apos;s transpiler, and 35 at p = 2, where Qiskit at optimisation level 1 keeps the listed order and needs 42.
+              </p>
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx > 0 && setStage(STAGES[stageIdx - 1].id)} disabled={stageIdx === 0}>
+              <ArrowLeft size={13} /> {stageIdx > 0 ? STAGES[stageIdx - 1].label : 'Back'}
+            </button>
+            <span className="qrng-module-count">{stageIdx + 1} / {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx < STAGES.length - 1 && setStage(STAGES[stageIdx + 1].id)} disabled={stageIdx === STAGES.length - 1}>
+              {stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].label : 'Next'} <ArrowRight size={13} />
+            </button>
+          </footer>
         </div>
       </div>
-
-      {edges.length === 0 ? (
-        <p className="qrng-empty">
-          Your graph has no edges. Click two nodes to connect them, or load a preset above.
-        </p>
-      ) : (
-        <p className="qrng-empty">
-          <Sparkles size={13} style={{ verticalAlign: '-1px' }} /> Hand-tune the sliders to push the
-          approximation ratio up, then hit <strong>Auto-tune</strong> to see how close a classical
-          optimizer gets. Add a layer (higher <code>p</code>) and tune again — deeper circuits can
-          reach a higher cut.
-        </p>
-      )}
     </div>
   )
 }

@@ -14193,7 +14193,7 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   fill: var(--text-muted);
 }
 
-.bb84-sliders {
+.lab-sliders {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 10px 18px;
@@ -14219,6 +14219,371 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   .bb84-lab .qrng-control-btns { flex-wrap: wrap; }
   .bb84-lab .qrng-control-btns > button:not(.qrng-btn-icon) { flex: 1 1 auto; justify-content: center; }
   .bb84-ledger th { width: 55%; }
+}
+
+/* ===== Shared lab tables and slider grids =====
+   .lab-facts (a two-column table of computed facts) and .lab-sliders (a grid
+   of labelled sliders) are used by the BB84, QAOA and VQE benches. Change
+   them only for all three. */
+
+/* ===== QAOA Max-Cut bench ===== */
+/* Builds on the QRNG instrument classes, the Oracle preset chips and the BB84
+   slider grid. What lives here: the editable graph (group by fill, not hue),
+   the predicted-share ticks on the shot bars, the p = 1 landscape heatmap, the
+   one-layer circuit, and the depth sweep table. The older .qaoa-* classes stay
+   for the logistics lab, which shares the stepper, pills and stat cards. */
+.mc-display {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-meta-line { display: block; }
+
+.mc-lab .qrng-bar-track { position: relative; }
+
+.mc-predicted {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  height: 0;
+  border-top: 2px solid var(--text-secondary);
+}
+
+.qrng-bar-col.mc-best .qrng-bar-label {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.qrng-bar-col.mc-best .qrng-bar-fill { background: var(--success); }
+
+.mc-graph-row {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 14px 18px;
+  align-items: center;
+}
+
+.mc-graph {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  margin: 0 auto;
+  touch-action: manipulation;
+}
+
+.mc-edge {
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.mc-edge.is-cut {
+  stroke: var(--_level-color);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.mc-node { cursor: pointer; }
+
+.mc-node circle {
+  fill: var(--bg-card);
+  stroke: var(--_level-color);
+  stroke-width: 2.5;
+}
+
+.mc-node.is-one circle { fill: var(--_level-color); }
+
+.mc-node text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--text-primary);
+  pointer-events: none;
+}
+
+.mc-node.is-one text { fill: var(--on-accent); }
+
+.mc-node.is-selected circle {
+  stroke: var(--text-primary);
+  stroke-width: 3.5;
+}
+
+.mc-node:focus { outline: none; }
+.mc-node:focus-visible circle { stroke: var(--text-primary); stroke-width: 3.5; }
+
+.lab-facts,
+.mc-sweep {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.lab-facts th,
+.lab-facts td {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lab-facts th {
+  width: 48%;
+  padding-right: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.lab-facts td { color: var(--text-primary); }
+.lab-facts td small { color: var(--text-muted); }
+
+.mc-land-wrap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 4px 6px;
+  align-items: center;
+}
+
+.mc-land {
+  grid-column: 2;
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  cursor: crosshair;
+}
+
+.mc-axis-y {
+  grid-row: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.mc-axis-x {
+  grid-column: 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.mc-land-peak {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 3.5;
+}
+
+.mc-land-peak.is-twin { stroke-dasharray: 3 3; }
+
+.mc-land-here {
+  fill: var(--text-primary);
+  stroke: var(--surface-canvas);
+  stroke-width: 2;
+}
+
+.mc-angle-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mc-circuit { overflow-x: auto; padding-bottom: 4px; }
+
+.mc-circuit svg {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+.mc-circuit-wire {
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.mc-circuit-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--text-muted);
+}
+
+.mc-circuit-gate rect {
+  fill: var(--bg-card);
+  stroke: var(--_level-color);
+  stroke-width: 1.3;
+}
+
+.mc-circuit-gate text {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  fill: var(--text-primary);
+}
+
+.mc-circuit-meter path {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.2;
+}
+
+.mc-circuit-layer {
+  fill: color-mix(in srgb, var(--_level-color) 6%, transparent);
+  stroke: var(--border);
+  stroke-dasharray: 4 3;
+}
+
+.mc-circuit-zz line {
+  stroke: var(--_level-color);
+  stroke-width: 2;
+}
+
+.mc-circuit-zz circle { fill: var(--_level-color); }
+
+.mc-sweep th,
+.mc-sweep td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mc-sweep th {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.mc-sweep td { color: var(--text-secondary); }
+.mc-sweep tr.is-best td {
+  color: var(--text-primary);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+}
+
+.mc-sweep-bar {
+  display: inline-block;
+  width: 60px;
+  height: 6px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.mc-sweep-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--_level-color);
+}
+
+@container (max-width: 560px) {
+  .mc-graph-row { grid-template-columns: minmax(0, 1fr); }
+  .mc-sweep th,
+  .mc-sweep td { padding: 5px 4px; }
+  .mc-sweep-bar { display: none; }
+}
+
+/* ===== H2 ground-state bench (VQE) ===== */
+/* Builds on the QRNG instrument classes, the shared .lab-facts table and the
+   .vqe-chart chart classes that the other labs also use. What lives here: the
+   energy readout, the molecule row, the two measurement circuits, and the
+   noisy curve and error band drawn over the shared charts. */
+.h2-display {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.h2-meta-line { display: block; }
+.h2-meta-line.is-good { color: var(--success); }
+
+.qrng-readout-value.h2-energy {
+  font-size: 1.9rem;
+  letter-spacing: -0.01em;
+}
+
+.h2-molecule-row {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 14px 18px;
+  align-items: center;
+}
+
+.h2-hamiltonian {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.h2-circuits { overflow-x: auto; }
+
+.h2-circuits svg {
+  display: block;
+  width: 100%;
+  min-width: 330px;
+  max-width: 420px;
+  height: auto;
+}
+
+.h2-wire {
+  stroke: var(--border-strong);
+  stroke-width: 1.3;
+}
+
+.h2-gate rect {
+  fill: var(--bg-card);
+  stroke: var(--_level-color);
+  stroke-width: 1.4;
+}
+
+.h2-gate text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  fill: var(--text-primary);
+}
+
+.h2-meter path,
+.h2-meter line {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.3;
+}
+
+/* The same landscape as the device would measure it: scaled toward the
+   identity term, so it sits above the exact curve. */
+.h2-noisy-curve {
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+/* One standard error around the exact level. */
+.h2-band {
+  fill: color-mix(in srgb, var(--_level-color) 16%, transparent);
+}
+
+@container (max-width: 560px) {
+  .h2-molecule-row { grid-template-columns: minmax(0, 1fr); }
+  .h2-lab .qrng-control-btns { flex-wrap: wrap; }
+  .h2-lab .qrng-control-btns > button:not(.qrng-btn-icon) { flex: 1 1 auto; justify-content: center; }
+  .qrng-readout-value.h2-energy { font-size: 1.5rem; }
 }
 
 /* Per-level accent for the workspace (default is set on .project-workspace) */

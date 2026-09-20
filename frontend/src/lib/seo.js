@@ -276,8 +276,8 @@ export const STATIC_SEO = {
     description: DEFAULT_DESCRIPTION,
   },
   '/learn': {
-    title: `Quantum Computing Course: ${LESSON_COUNT} Lessons, Beginner to Research`,
-    description: 'A step-by-step quantum computing course in four tracks: qubits and gates, quantum algorithms, advanced topics and research. Every lesson pairs theory and math with a simulation.',
+    title: `Quantum Computing Courses: ${LESSON_COUNT} Lessons, Beginner to Research`,
+    description: 'Six step-by-step quantum computing courses: foundations, entanglement protocols, oracles and search, the Fourier and Shor thread, variational algorithms, and error correction. Every lesson pairs theory and math with a simulation.',
   },
   '/projects': {
     title: 'Quantum Computing Projects with Guided Code',
@@ -325,8 +325,8 @@ function trimSlash(pathname) {
  *
  * Returns `{ title, description, canonical, index }`, where `title` already
  * carries the brand and `canonical` is absolute. The query string never
- * reaches the canonical: `/learn?level=2` is the same page as `/learn` to a
- * search engine, and indexing both would split its ranking between them.
+ * reaches the canonical: `/learn?course=fourier` is the same page as `/learn`
+ * to a search engine, and indexing both would split its ranking between them.
  */
 export function metaForPath(pathname) {
   const path = trimSlash(pathname)
