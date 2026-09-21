@@ -4,7 +4,7 @@ import os
 from unittest.mock import patch
 
 from app.services.lesson_content import load_lesson
-from app.services.tutor import MAX_TURNS, RULES, lesson_context, strip_dashes, page_block, reader_context, trim_history
+from app.services.tutor import MAX_TURNS, RULES, lesson_context, site_context, strip_dashes, page_block, reader_context, trim_history
 from app.routes.tutor import status
 
 
@@ -47,12 +47,13 @@ def test_page_block_caps_and_labels():
     assert block.startswith("The reader is currently looking at") and "truncated" in block and len(block) < 12200
 
 
-def test_status_reflects_the_key():
+def test_status_reflects_the_key_and_the_dev_switch():
     with patch.dict(os.environ, {}, clear=False):
         os.environ.pop("ANTHROPIC_API_KEY", None)
-        assert status() == {"enabled": False}
-    with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "k"}):
-        assert status() == {"enabled": True}
+        os.environ.pop("TUTOR_ALLOW_ANON", None)
+        assert status() == {"enabled": False, "anon": False}
+    with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "k", "TUTOR_ALLOW_ANON": "true"}):
+        assert status() == {"enabled": True, "anon": True}
 
 
 def test_rules_match_the_renderer_and_the_voice():
@@ -67,3 +68,11 @@ def test_dashes_never_reach_the_reader():
     assert strip_dashes("phase — not amplitude — changes") == "phase, not amplitude, changes"
     assert strip_dashes("0–90 degrees") == "0-90 degrees"
     assert "—" not in RULES and "–" not in RULES
+
+
+def test_site_context_names_every_level_and_keeps_the_voice():
+    ctx = site_context()
+    for level in ("beginner", "intermediate", "hardware", "advance", "research"):
+        assert f"- {level}: " in ctx
+    assert "/credits" in ctx and "/sandbox" in ctx
+    assert "—" not in ctx and "–" not in ctx

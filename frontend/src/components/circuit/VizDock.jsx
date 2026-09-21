@@ -9,6 +9,7 @@ import ProbabilityGraph from './ProbabilityGraph.jsx'
 import QSphere from './QSphere.jsx'
 import StatevectorPanel from './StatevectorPanel.jsx'
 import HardwareWeather from '../HardwareWeather.jsx'
+import HardwareRun from '../HardwareRun.jsx'
 
 function blochInfo(v) {
   const length = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z)
@@ -318,6 +319,7 @@ export default function VizDock({ circuit, sim }) {
           <div className="cs-shotbar" style={{ alignItems: 'flex-start' }}>
             <HardwareWeather numQubits={circuit.numQubits} value={deviceNoise} onChange={enableDevice} />
           </div>
+          <HardwareRun circuit={circuit} deviceNoise={deviceNoise} />
 
           {/* min-w-0: a flex/grid child defaults to min-width:auto, so the
               chart's intrinsic width pushed the whole analysis rail wider than

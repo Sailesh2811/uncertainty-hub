@@ -933,6 +933,52 @@ begin
 end $$;
 commit;
 
+-- ── hardware runs (0014) ───────────────────────────────────────────────────
+insert into public.credit_ledger (user_id, amount, reason, ref_id)
+values ('22222222-2222-2222-2222-222222222222', 100, 'contest_payout', 'weekly-2');
+insert into public.hardware_jobs (id, user_id, device, qasm, shots, status)
+values ('a0000000-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 'ibm_brisbane', 'OPENQASM 2.0;', 1024, 'queued');
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$
+declare n int; left_over int;
+begin
+  select count(*) into n from public.hardware_jobs;
+  assert n = 1, 'bob should see his own hardware job';
+  begin
+    insert into public.hardware_jobs (user_id, device, qasm, shots)
+    values ('22222222-2222-2222-2222-222222222222', 'ibm_brisbane', 'OPENQASM 2.0;', 1024);
+    assert false, 'a user must not be able to record a hardware run';
+  exception when insufficient_privilege then null;
+  end;
+  -- a consumable perk: same perk, two refs, two charges; same ref twice, refused
+  left_over := public.unlock_perk('hardware-run', 'a0000000-0000-0000-0000-000000000001');
+  assert left_over = 60, format('first run should leave 60, saw %s', left_over);
+  left_over := public.unlock_perk('hardware-run', 'a0000000-0000-0000-0000-000000000002');
+  assert left_over = 20, format('second run should leave 20, saw %s', left_over);
+  begin
+    perform public.unlock_perk('hardware-run', 'a0000000-0000-0000-0000-000000000002');
+    assert false, 'the same run must not be charged twice';
+  exception when unique_violation then null;
+  end;
+  raise notice 'ok  hardware: jobs are server-written and a run is charged once per job';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare n int;
+begin
+  select count(*) into n from public.hardware_jobs;
+  assert n = 0, 'alice must not see bob''s hardware jobs';
+  raise notice 'ok  hardware: jobs are private';
+end $$;
+commit;
+
 -- ── the cascade ────────────────────────────────────────────────────────────
 do $$
 declare

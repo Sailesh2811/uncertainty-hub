@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, Check, FlaskConical, Lock, ListChecks } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
-import { isLessonFree } from '../lib/access.js'
+import { canAccessLesson } from '../lib/access.js'
 import { curriculumProgress } from '../lib/curriculum.js'
 import { getCompletedLessons, getProgressDB, PASS_MARK } from '../lib/progress.js'
 import { lessonIcon } from '../lib/lessonIcons.js'
@@ -80,7 +80,8 @@ export default function Learn() {
   }, [userId])
 
   const progress = curriculumProgress(completed, { signedIn: Boolean(user) })
-  const isReachable = (id) => Boolean(user) || isLessonFree(id)
+  // The one gate (lib/access.js): signed in, or a free lesson, or the dev unlock.
+  const isReachable = (id) => canAccessLesson(id, user)
 
   const asked = params.get('course')
   const legacy = params.get('level')
