@@ -95,7 +95,7 @@ export default function Credits() {
                 {state.ledger.map((row, i) => (
                   <tr key={i}>
                     <td>{new Date(row.created_at).toLocaleDateString()}</td>
-                    <td>{REASONS[row.reason] || row.reason}: {PERKS[row.ref_id]?.title || row.ref_id}</td>
+                    <td>{REASONS[row.reason] || row.reason}: {PERKS[row.ref_id]?.title || (row.ref_id.length === 36 ? 'Real hardware run' : row.ref_id)}</td>
                     <td className={`cr-num ${row.amount > 0 ? 'is-plus' : 'is-minus'}`}>{row.amount > 0 ? '+' : ''}{row.amount}</td>
                   </tr>
                 ))}

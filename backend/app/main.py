@@ -34,6 +34,7 @@ from app.routes.review import router as review_router
 from app.routes.certificate import router as certificate_router
 from app.routes.credits import router as credits_router
 from app.routes.tutor import router as tutor_router
+from app.routes.hardware import router as hardware_router
 from app.services.worker_pool import get_pool
 from app.simulator.stim_simulator import qiskit_classes
 
@@ -92,6 +93,7 @@ app.include_router(review_router, prefix="/api")
 app.include_router(certificate_router, prefix="/api")
 app.include_router(credits_router, prefix="/api")
 app.include_router(tutor_router, prefix="/api")
+app.include_router(hardware_router, prefix="/api")
 app.include_router(assessment_router, prefix="/api")
 # Contests are the *graded* half of assessment: server-side scoring, a clock the
 # server owns, and an invite list. Separate from assessment_router because the
