@@ -39,9 +39,14 @@ const dist = resolve(here, '..', 'dist')
 // that the thing that grew actually has to load before first paint — the usual
 // answer is that it does not, and belongs behind a lazy import or a
 // codeSplitting group with a lower priority than vendor-react.
+//
+// Both were lowered once the eager set was cut down to what a first paint
+// actually needs: supabase-js moved behind a dynamic import (lib/supabaseClient.js)
+// and index.css was split into route-scoped stylesheets. The old ceilings would
+// have let either one walk straight back in.
 const BUDGET = {
-  js: 200 * 1024,   // eager JavaScript, gzipped
-  css: 90 * 1024,   // eager CSS, gzipped
+  js: 160 * 1024,   // eager JavaScript, gzipped (134 kB today)
+  css: 30 * 1024,   // eager CSS, gzipped (18 kB today)
 }
 
 // A chunk this large is worth a second look even when it is lazy: it is a

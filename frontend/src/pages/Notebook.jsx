@@ -25,6 +25,7 @@ import { NO_FILTERS, activeFilterCount, describeFilters, filterNotes } from '../
 import ToastHost from '../components/notebook/ui/ToastHost.jsx'
 import { useConfirm } from '../components/notebook/ui/useConfirm.jsx'
 import { toast, toastSuccess, toastError } from '../components/notebook/ui/toast.js'
+import '../components/notebook/notebook.css'
 
 const GUIDE_DISMISSED_KEY = 'qcb.notebook.guideDismissed'
 

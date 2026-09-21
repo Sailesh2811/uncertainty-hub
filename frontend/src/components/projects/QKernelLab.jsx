@@ -1,274 +1,399 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
-  Sparkles, Atom, Minus, Plus, Eraser, Crosshair, Shuffle,
-  FlaskConical, Trash2, Cpu,
+  Atom, Compass, Wand2, ArrowLeft, ArrowRight, Check, Target, Plus, Minus, Eraser,
+  Crosshair, Shuffle, Trash2, Cpu, Dices, RotateCcw, Grid3x3, FlaskConical,
 } from 'lucide-react'
+import {
+  featureState, overlap, quantumKernel, factorisedKernel, rbfKernel, linearKernel,
+  kernelMatrix, alignment, trainLSSVM, decide, accuracy, circuitCost, circuitFidelity,
+  noisyKernel, correctKernel, sampleKernel, minEigenvalue, concentration, mulberry32,
+  DATASETS, split, asVector, TAU,
+} from '../../lib/quantum/quantumKernel.js'
 
-// Interactive quantum-kernel SVM workbench.
+// Interactive instrument for the quantum-kernel SVM project (intermediate).
 //
-// The student PERFORMS the project: they build their own dataset (click to add
-// points of either class, erase, or load a preset pattern), choose the kernel
-// (classical linear vs a real 2-qubit ZZ quantum feature map with adjustable
-// reps), set the regularization and train/test split, then RUN experiments and
-// collect multiple results in a log to compare.
+// The old lab computed the kernel exactly and stopped there, which is the one
+// thing a device cannot do: on hardware every entry of the kernel matrix is a
+// separate circuit estimated from a finite number of shots, and both the shot
+// noise and the gate noise change the answer. Everything here comes from
+// lib/quantum/quantumKernel.js, which the code track shares, and the three
+// modules follow the three questions the project asks:
 //
-// Every number is computed live in the browser from an exact 2-qubit
-// statevector simulation of the ZZ feature map:
-//   |phi(x)> =  [ (H⊗H) · U_enc(x) ]^reps |00>
-//   U_enc(x): RZ(2 x0) on q0, RZ(2 x1) on q1, then CX·RZ(2(pi-x0)(pi-x1))·CX.
-// The quantum kernel is the squared overlap k(x,y) = |<phi(x)|phi(y)>|^2.
-// We train a closed-form least-squares SVM ((K + lambda I) alpha = y) and
-// classify the plane by the sign of sum_i alpha_i k(x, x_i).
+//   1. **Data**: build or load a dataset, and see what a straight line can do.
+//   2. **Feature map**: pick the kernel, see its matrix, and read the
+//      alignment, which predicts the accuracy before any training.
+//   3. **Shots and hardware**: estimate every entry from shots on a noisy
+//      device, count the circuits, watch the matrix stop being a kernel.
 
-const TAU = 2 * Math.PI
-const MAX_POINTS = 44
-const GRID = 22 // decision-region resolution
+const GRID = 20
+const SHOT_MIN = 100
+const SHOT_MAX = 8000
+const SHOT_STEP = 100
+const MAX_POINTS = 60
 
-// --- exact 2-qubit statevector feature map ----------------------------------
-// amplitude index: bit for q0 = (idx>>1)&1, q1 = idx&1.
-function applyH(re, im, q) {
-  const mask = q === 0 ? 2 : 1
-  const inv = 1 / Math.SQRT2
-  for (let idx = 0; idx < 4; idx++) {
-    if (idx & mask) continue
-    const p = idx | mask
-    const ar = re[idx], ai = im[idx], br = re[p], bi = im[p]
-    re[idx] = (ar + br) * inv; im[idx] = (ai + bi) * inv
-    re[p] = (ar - br) * inv; im[p] = (ai - bi) * inv
-  }
-}
-function applyRZ(re, im, q, theta) {
-  const mask = q === 0 ? 2 : 1
-  for (let idx = 0; idx < 4; idx++) {
-    const ph = idx & mask ? theta / 2 : -theta / 2
-    const c = Math.cos(ph), s = Math.sin(ph)
-    const r = re[idx], i = im[idx]
-    re[idx] = r * c - i * s
-    im[idx] = r * s + i * c
-  }
-}
-function applyCX(re, im, ctrl, tgt) {
-  const cmask = ctrl === 0 ? 2 : 1
-  const tmask = tgt === 0 ? 2 : 1
-  for (let idx = 0; idx < 4; idx++) {
-    if (!(idx & cmask)) continue
-    const p = idx ^ tmask
-    if (idx < p) {
-      const tr = re[idx], ti = im[idx]
-      re[idx] = re[p]; im[idx] = im[p]
-      re[p] = tr; im[p] = ti
-    }
-  }
-}
-function featureState(x0, x1, reps) {
-  const re = [1, 0, 0, 0]
-  const im = [0, 0, 0, 0]
+const STAGES = [
+  { id: 'data', label: 'Data' },
+  { id: 'map', label: 'Feature map' },
+  { id: 'hardware', label: 'Shots and hardware' },
+]
+
+const KERNEL_LIST = [
+  { id: 'quantum', label: 'Quantum ZZ', note: 'entangled feature map' },
+  { id: 'product', label: 'ZZ, no entangling', note: 'factorises, classically cheap' },
+  { id: 'rbf', label: 'Classical RBF', note: 'the workhorse baseline' },
+  { id: 'linear', label: 'Classical linear', note: 'a straight line' },
+]
+
+const NOISY = { eps2: 0.01, readout: 0.02 }
+const IDEAL = { eps2: 0, readout: 0 }
+
+const pct = (v, d = 0) => (v == null ? '--' : `${(v * 100).toFixed(d)}%`)
+const isQuantum = (id) => id === 'quantum' || id === 'product'
+
+/* The feature map as a circuit, then the same map inverted. Running the two
+   back to back and counting the all-zero results is how a device measures the
+   kernel, so the drawing is the measurement, not an illustration of it. */
+function OverlapCircuit({ reps, entangle }) {
+  const rowH = 30
+  const y = (q) => 22 + q * rowH
+  const perRep = entangle ? 5 : 2
+  const cols = 2 * reps * perRep + 1
+  const col = 30
+  const x0 = 34
+  const W = x0 + col * cols + 18
+  const H = 2 * rowH + 44
+  // U(x) as written, then U(y) inverted: the inverse runs the gates backwards
+  // and daggers each one, so its repetition starts with the entangling block
+  // and ends with the Hadamards.
+  const gates = []
+  let c = 0
   for (let r = 0; r < reps; r++) {
-    applyH(re, im, 0); applyH(re, im, 1)
-    applyRZ(re, im, 0, 2 * x0)
-    applyRZ(re, im, 1, 2 * x1)
-    applyCX(re, im, 0, 1)
-    applyRZ(re, im, 1, 2 * (Math.PI - x0) * (Math.PI - x1))
-    applyCX(re, im, 0, 1)
-  }
-  return { re, im }
-}
-function overlap(A, B) {
-  let r = 0, i = 0
-  for (let k = 0; k < 4; k++) {
-    r += A.re[k] * B.re[k] + A.im[k] * B.im[k]
-    i += A.re[k] * B.im[k] - A.im[k] * B.re[k]
-  }
-  return r * r + i * i
-}
-// Centered linear kernel (cannot solve XOR).
-function linearKernel(ax, ay, bx, by) {
-  const p = Math.PI
-  return ((ax - p) * (bx - p) + (ay - p) * (by - p)) / (p * p) + 1
-}
-
-// --- closed-form least-squares SVM ------------------------------------------
-function solve(M, b) {
-  const n = b.length
-  const A = M.map((row, i) => [...row, b[i]])
-  for (let c = 0; c < n; c++) {
-    let p = c
-    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r
-    if (p !== c) { const t = A[c]; A[c] = A[p]; A[p] = t }
-    const piv = A[c][c] || 1e-12
-    for (let r = 0; r < n; r++) {
-      if (r === c) continue
-      const f = A[r][c] / piv
-      if (f === 0) continue
-      for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]
+    gates.push({ c: c++, kind: 'both', label: 'H' })
+    gates.push({ c: c++, kind: 'both', label: 'P' })
+    if (entangle) {
+      gates.push({ c: c++, kind: 'cx' })
+      gates.push({ c: c++, kind: 'one', label: 'P' })
+      gates.push({ c: c++, kind: 'cx' })
     }
   }
-  return A.map((row, i) => row[n] / (A[i][i] || 1e-12))
-}
-
-// --- preset datasets (deterministic) ----------------------------------------
-function seeded(seed) {
-  let s = seed
-  return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff }
-}
-// parity expectation <phi(x)| Z⊗Z |phi(x)> from the reps-2 feature state
-function zzExpectation(x, y) {
-  const st = featureState(x, y, 2)
-  let v = 0
-  for (let k = 0; k < 4; k++) {
-    const z0 = (k >> 1) & 1
-    const z1 = k & 1
-    const p = st.re[k] ** 2 + st.im[k] ** 2
-    v += p * (1 - 2 * z0) * (1 - 2 * z1)
+  for (let r = 0; r < reps; r++) {
+    if (entangle) {
+      gates.push({ c: c++, kind: 'cx' })
+      gates.push({ c: c++, kind: 'one', label: 'P†' })
+      gates.push({ c: c++, kind: 'cx' })
+    }
+    gates.push({ c: c++, kind: 'both', label: 'P†' })
+    gates.push({ c: c++, kind: 'both', label: 'H' })
   }
-  return v
+  const xAt = (k) => x0 + col * k + col / 2
+  return (
+    <div className="qk-circuit">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img"
+        aria-label={`Overlap circuit: the feature map for x, then the feature map for y inverted, on two qubits, then a measurement`}>
+        {[0, 1].map((q) => (
+          <g key={q}>
+            <text className="qk-wire-label" x="4" y={y(q) + 4}>q{q}</text>
+            <line className="qk-wire" x1={x0 - 8} y1={y(q)} x2={W - 10} y2={y(q)} />
+          </g>
+        ))}
+        <line className="qk-half-line" x1={x0 + col * (cols - 1) / 2} y1="8" x2={x0 + col * (cols - 1) / 2} y2={H - 16} />
+        {gates.map((g, i) => {
+          const gx = xAt(g.c)
+          if (g.kind === 'cx') {
+            return (
+              <g key={i} className="qk-gate">
+                <line className="qk-cx-line" x1={gx} y1={y(0)} x2={gx} y2={y(1)} />
+                <circle className="qk-cx-dot" cx={gx} cy={y(0)} r="4" />
+                <circle className="qk-cx-target" cx={gx} cy={y(1)} r="8" />
+                <line className="qk-cx-line" x1={gx - 8} y1={y(1)} x2={gx + 8} y2={y(1)} />
+              </g>
+            )
+          }
+          const rows = g.kind === 'both' ? [0, 1] : [1]
+          return (
+            <g key={i} className="qk-gate">
+              {rows.map((q) => (
+                <g key={q}>
+                  <rect x={gx - 12} y={y(q) - 11} width="24" height="22" rx="4" />
+                  <text x={gx} y={y(q) + 4} textAnchor="middle">{g.label}</text>
+                </g>
+              ))}
+            </g>
+          )
+        })}
+        <g className="qk-gate qk-measure">
+          <rect x={xAt(cols - 1) - 12} y={y(0) - 11} width="24" height="22" rx="4" />
+          <text x={xAt(cols - 1)} y={y(0) + 4} textAnchor="middle">M</text>
+          <rect x={xAt(cols - 1) - 12} y={y(1) - 11} width="24" height="22" rx="4" />
+          <text x={xAt(cols - 1)} y={y(1) + 4} textAnchor="middle">M</text>
+        </g>
+        <text className="qk-wire-label" x={x0 + col * (cols - 1) / 4} y={H - 4} textAnchor="middle">U(x)</text>
+        <text className="qk-wire-label" x={x0 + col * (cols - 1) * 3 / 4} y={H - 4} textAnchor="middle">U(y) inverted</text>
+      </svg>
+    </div>
+  )
 }
 
-const PRESETS = {
-  'Ad hoc ⚛': () => {
-    // Havlicek "ad hoc" data: labels from the ZZ parity of the feature state,
-    // so the quantum kernel separates it by construction (linear cannot).
-    const rnd = seeded(123)
-    const pos = []
-    const neg = []
-    let tries = 0
-    while ((pos.length < 11 || neg.length < 11) && tries < 9000) {
-      const x = rnd() * TAU
-      const y = rnd() * TAU
-      const v = zzExpectation(x, y)
-      if (v > 0.3 && pos.length < 11) pos.push({ x, y, label: 1 })
-      else if (v < -0.3 && neg.length < 11) neg.push({ x, y, label: -1 })
-      tries++
-    }
-    return [...pos, ...neg]
-  },
-  Rings: () => {
-    const rnd = seeded(7)
-    const pts = []
-    for (let i = 0; i < 22; i++) {
-      const a = rnd() * TAU
-      const inner = i % 2 === 0
-      const r = (inner ? 0.55 : 1.5) + (rnd() - 0.5) * 0.35
-      pts.push({
-        x: Math.PI + r * Math.cos(a),
-        y: Math.PI + r * Math.sin(a),
-        label: inner ? 1 : -1,
-      })
-    }
-    return pts.map((p) => ({ x: clampC(p.x), y: clampC(p.y), label: p.label }))
-  },
-  Blobs: () => {
-    const rnd = seeded(99)
-    const pts = []
-    for (let i = 0; i < 20; i++) {
-      const left = i % 2 === 0
-      const cx = left ? Math.PI - 1.4 : Math.PI + 1.4
-      pts.push({
-        x: clampC(cx + (rnd() - 0.5) * 1.4),
-        y: clampC(Math.PI + (rnd() - 0.5) * 3.2),
-        label: left ? 1 : -1,
-      })
-    }
-    return pts
-  },
+/* The plane: decision regions behind the points. Class A is a filled disc and
+   its region carries the level colour; class B is a hollow square on a neutral
+   region. A test point the model gets wrong wears a danger-coloured ring. */
+function DecisionPlane({ train, test, field, wrong, probe, onPlane, trainable }) {
+  const W = 300, H = 300, pad = 6
+  const span = W - 2 * pad
+  const cell = span / GRID
+  const px = (x) => pad + (x / TAU) * span
+  const py = (yv) => H - pad - (yv / TAU) * span
+  const tint = (v) => {
+    const t = Math.min(1, Math.abs(v))
+    const hue = v >= 0 ? 'var(--_level-color)' : 'var(--text-muted)'
+    return `color-mix(in srgb, ${hue} ${(8 + 34 * t).toFixed(1)}%, transparent)`
+  }
+  function onClick(ev) {
+    const rect = ev.currentTarget.getBoundingClientRect()
+    if (!rect.width) return
+    const sx = ((ev.clientX - rect.left) / rect.width) * W
+    const sy = ((ev.clientY - rect.top) / rect.height) * H
+    const x = ((sx - pad) / span) * TAU
+    const yv = ((H - pad - sy) / span) * TAU
+    if (x < 0 || x > TAU || yv < 0 || yv > TAU) return
+    onPlane(x, yv)
+  }
+  return (
+    <div className="qk-plane">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" className="qk-plane-svg"
+        aria-label="Decision regions of the trained classifier; click to add, erase or probe a point"
+        onClick={onClick}>
+        <rect x={pad} y={pad} width={span} height={span} className="qk-plane-bg" />
+        {trainable && field.map((c) => (
+          <rect key={`${c.gx}-${c.gy}`} x={pad + c.gx * cell} y={H - pad - (c.gy + 1) * cell}
+            width={cell + 0.6} height={cell + 0.6} fill={tint(c.v)} />
+        ))}
+        {test.map((d, i) => (
+          <g key={`t${i}`}>
+            {wrong.has(i) && <circle cx={px(d.x)} cy={py(d.y)} r={9} className="qk-wrong" />}
+            {d.label === 1
+              ? <circle cx={px(d.x)} cy={py(d.y)} r={5} className="qk-pt qk-pt-a is-test" />
+              : <rect x={px(d.x) - 4.5} y={py(d.y) - 4.5} width={9} height={9} className="qk-pt qk-pt-b is-test" />}
+          </g>
+        ))}
+        {train.map((d, i) => (d.label === 1
+          ? <circle key={i} cx={px(d.x)} cy={py(d.y)} r={5} className="qk-pt qk-pt-a" />
+          : <rect key={i} x={px(d.x) - 4.5} y={py(d.y) - 4.5} width={9} height={9} className="qk-pt qk-pt-b" />
+        ))}
+        {probe && (
+          <g className="qk-probe">
+            <line x1={px(probe.x) - 9} y1={py(probe.y)} x2={px(probe.x) + 9} y2={py(probe.y)} />
+            <line x1={px(probe.x)} y1={py(probe.y) - 9} x2={px(probe.x)} y2={py(probe.y) + 9} />
+          </g>
+        )}
+        {!trainable && <text x={W / 2} y={H / 2} textAnchor="middle" className="qk-axis">add points of both classes to train</text>}
+        <text x={pad + 2} y={H - pad - 4} className="qk-axis">0</text>
+        <text x={px(Math.PI)} y={H - pad - 4} className="qk-axis" textAnchor="middle">π</text>
+        <text x={W - pad - 2} y={H - pad - 4} className="qk-axis" textAnchor="end">2π</text>
+      </svg>
+      <span className="qk-legend">
+        <span><span className="qk-key qk-key-a" /> class A, filled</span>
+        <span><span className="qk-key qk-key-b" /> class B, hollow</span>
+        <span>held-out points are paler</span>
+      </span>
+    </div>
+  )
 }
-const clampC = (v) => Math.max(0.15, Math.min(TAU - 0.15, v))
 
-// --- main component ----------------------------------------------------------
+/* The kernel matrix, rows and columns sorted so each class is a block. */
+function KernelMatrix({ K, labels, title, note }) {
+  const order = useMemo(
+    () => labels.map((l, i) => ({ i, l })).sort((a, b) => b.l - a.l).map((o) => o.i),
+    [labels],
+  )
+  const n = order.length
+  const S = 240, pad = 4
+  const cell = (S - 2 * pad) / Math.max(1, n)
+  const flat = K.length ? K.flat() : [0]
+  const lo = Math.min(...flat)
+  const hi = Math.max(...flat)
+  const range = hi - lo || 1
+  const cut = labels.filter((l) => l === 1).length
+  return (
+    <div className="qk-matrix">
+      <span className="qk-chart-title">{title}</span>
+      <svg viewBox={`0 0 ${S} ${S}`} role="img" aria-label={`${title}, ${n} by ${n}, rows grouped by class`}>
+        <rect x={pad} y={pad} width={S - 2 * pad} height={S - 2 * pad} className="qk-plane-bg" />
+        {n > 0 && order.map((ri, a) => order.map((ci, b) => (
+          <rect key={`${a}-${b}`} x={pad + b * cell} y={pad + a * cell} width={cell + 0.6} height={cell + 0.6}
+            fill={`color-mix(in srgb, var(--_level-color) ${(6 + 80 * ((K[ri][ci] - lo) / range)).toFixed(1)}%, transparent)`} />
+        )))}
+        {n > 0 && cut > 0 && cut < n && (
+          <g className="qk-block-line">
+            <line x1={pad + cut * cell} y1={pad} x2={pad + cut * cell} y2={S - pad} />
+            <line x1={pad} y1={pad + cut * cell} x2={S - pad} y2={pad + cut * cell} />
+          </g>
+        )}
+      </svg>
+      <span className="qk-chart-note">
+        Strongest colour is the highest overlap, {hi.toFixed(2)}; the palest is {lo.toFixed(2)}. {note}
+      </span>
+    </div>
+  )
+}
+
 export default function QKernelLab() {
-  const [points, setPoints] = useState(PRESETS['Ad hoc ⚛'])
-  const [datasetName, setDatasetName] = useState('Ad hoc ⚛')
-  const [tool, setTool] = useState('p1') // p1 | m1 | erase | probe
-  const [kind, setKind] = useState('quantum') // quantum | linear
+  const [points, setPoints] = useState(() => DATASETS.adhoc.build())
+  const [datasetName, setDatasetName] = useState('adhoc')
+  const [tool, setTool] = useState('a')
+  const [kernelId, setKernelId] = useState('quantum')
   const [reps, setReps] = useState(2)
+  const [gamma, setGamma] = useState(0.5)
   const [lambda, setLambda] = useState(0.01)
   const [testFrac, setTestFrac] = useState(0.3)
+  const [shots, setShots] = useState(1000)
+  const [device, setDevice] = useState(IDEAL)
+  const [mitigate, setMitigate] = useState(false)
   const [probe, setProbe] = useState(null)
+  const [run, setRun] = useState(null)
   const [log, setLog] = useState([])
+  const [stage, setStage] = useState('data')
+  const [seenNoEntangle, setSeenNoEntangle] = useState(false)
 
-  // train/test split (stable as points are appended: every k-th point is test).
-  const { train, test } = useMemo(() => {
-    const cycle = testFrac <= 0 ? Infinity : Math.max(2, Math.round(1 / testFrac))
-    const tr = [], te = []
-    points.forEach((p, i) => ((i % cycle === cycle - 1 ? te : tr).push(p)))
-    return { train: tr, test: te }
-  }, [points, testFrac])
+  const map = useMemo(() => ({ reps, entangle: kernelId !== 'product' }), [reps, kernelId])
+  const kfn = useMemo(() => {
+    if (kernelId === 'quantum') return (a, b) => quantumKernel(a, b, map)
+    if (kernelId === 'product') return (a, b) => factorisedKernel(a, b, map)
+    if (kernelId === 'rbf') return (a, b) => rbfKernel(a, b, gamma)
+    return linearKernel
+  }, [kernelId, map, gamma])
 
-  // cache quantum feature states for the training points.
+  const { train, test } = useMemo(() => split(points, testFrac), [points, testFrac])
+  const labels = useMemo(() => train.map((p) => p.label), [train])
+  const trainable = train.length >= 2 && new Set(labels).size === 2
+
+  // Exact kernel matrices, the ones a simulator can produce and a device cannot.
+  const exact = useMemo(() => {
+    if (!trainable) return null
+    const X = train.map(asVector)
+    const Ktr = kernelMatrix(X, X, kfn)
+    const Kte = kernelMatrix(test.map(asVector), X, kfn)
+    const alpha = trainLSSVM(Ktr, labels, lambda)
+    const teVals = decide(Kte, alpha)
+    return {
+      Ktr,
+      alpha,
+      align: alignment(Ktr, labels),
+      trainAcc: accuracy(decide(Ktr, alpha), labels),
+      testAcc: accuracy(teVals, test.map((p) => p.label)),
+      wrong: new Set(test.map((p, i) => (Math.sign(teVals[i] || 1) === p.label ? -1 : i)).filter((i) => i >= 0)),
+    }
+  }, [trainable, train, test, labels, kfn, lambda])
+
+  // The straight-line baseline, always on screen next to the quantum number.
+  const baseline = useMemo(() => {
+    if (!trainable) return null
+    const X = train.map(asVector)
+    const score = (fn) => {
+      const K = kernelMatrix(X, X, fn)
+      const a = trainLSSVM(K, labels, lambda)
+      return accuracy(decide(kernelMatrix(test.map(asVector), X, fn), a), test.map((p) => p.label))
+    }
+    return { linear: score(linearKernel), rbf: score((a, b) => rbfKernel(a, b, gamma)) }
+  }, [trainable, train, test, labels, lambda, gamma])
+
+  const cost = useMemo(() => {
+    const c = circuitCost(2, map)
+    const pairs = (train.length * (train.length - 1)) / 2 + test.length * train.length
+    return { ...c, pairs, totalShots: pairs * shots, F: circuitFidelity(c, device.eps2) }
+  }, [map, train.length, test.length, shots, device])
+
+  const quantumDevice = isQuantum(kernelId)
+  const ideal = device.eps2 === 0 && device.readout === 0
+
+  // ── one estimated run: every entry from `shots` circuits on the device ──
+  // `over` lets a coach action change the device and run it in one click, since
+  // the state it sets is not readable until the next render.
+  function estimate(over = {}) {
+    if (!exact) return
+    const hw = over.device ?? device
+    const mit = over.mitigate ?? mitigate
+    const rng = mulberry32(2024 + train.length + shots)
+    const n = train.length
+    const X = train.map(asVector)
+    const dev = { fidelity: circuitFidelity(circuitCost(2, map), hw.eps2), readout: hw.readout }
+    const noisyOf = (k) => (quantumDevice ? noisyKernel(k, 2, dev) : k)
+    const est = (k) => {
+      const sampled = sampleKernel(noisyOf(k), shots, rng)
+      return mit && quantumDevice ? correctKernel(sampled, 2, dev) : sampled
+    }
+    // The diagonal is measured too, but its circuit is U(x) then U(x) inverted,
+    // which is the identity: a compiler deletes every gate, so only readout
+    // error and shot noise reach it. Aer agrees, in code step 5.
+    const estDiag = () => sampleKernel(quantumDevice ? noisyKernel(1, 2, { readout: hw.readout }) : 1, shots, rng)
+    const Ktr = Array.from({ length: n }, () => new Array(n).fill(0))
+    for (let i = 0; i < n; i++) {
+      Ktr[i][i] = estDiag()
+      for (let j = 0; j < i; j++) {
+        const v = est(exact.Ktr[i][j])
+        Ktr[i][j] = v; Ktr[j][i] = v           // one circuit serves both entries
+      }
+    }
+    const Kte = test.map((p) => X.map((xq) => est(kfn(asVector(p), xq))))
+    const alpha = trainLSSVM(Ktr, labels, lambda)
+    const teVals = decide(Kte, alpha)
+    const result = {
+      Ktr,
+      shots,
+      mitigate: mit && quantumDevice,
+      ideal: hw.eps2 === 0 && hw.readout === 0,
+      align: alignment(Ktr, labels),
+      trainAcc: accuracy(decide(Ktr, alpha), labels),
+      testAcc: accuracy(teVals, test.map((p) => p.label)),
+      wrong: new Set(test.map((p, i) => (Math.sign(teVals[i] || 1) === p.label ? -1 : i)).filter((i) => i >= 0)),
+      minEig: minEigenvalue(Ktr),
+      circuits: cost.pairs,
+      totalShots: cost.totalShots,
+    }
+    setRun(result)
+    setLog([{
+      id: Date.now(),
+      dataset: DATASETS[datasetName]?.label ?? 'custom',
+      kernel: KERNEL_LIST.find((k) => k.id === kernelId).label + (quantumDevice ? ` ×${reps}` : ''),
+      shots,
+      device: hw.eps2 === 0 || !quantumDevice ? 'ideal' : `${pct(hw.eps2, 0)} CX`,
+      exact: exact.testAcc,
+      sampled: result.testAcc,
+    }, ...log].slice(0, 6))
+  }
+
+  // Any change to the data, the kernel or the device invalidates the run.
+  const fresh = (fn) => (...args) => { setRun(null); fn(...args) }
+  const setKernel = fresh((id) => { setKernelId(id); if (id === 'product') setSeenNoEntangle(true) })
+  const changeReps = fresh(setReps)
+  const changeDevice = fresh((d) => setDevice((prev) => ({ ...prev, ...d })))
+  const changeShots = fresh(setShots)
+  const changeMitigate = fresh(setMitigate)
+  const loadPreset = fresh((id) => { setPoints(DATASETS[id].build()); setDatasetName(id); setProbe(null) })
+
   const trainStates = useMemo(
-    () => (kind === 'quantum' ? train.map((p) => featureState(p.x, p.y, reps)) : null),
-    [train, reps, kind],
+    () => (kernelId === 'quantum' ? train.map((p) => featureState(asVector(p), map)) : null),
+    [kernelId, train, map],
   )
 
-  const kBetween = useMemo(() => {
-    if (kind === 'quantum') return (i, j) => overlap(trainStates[i], trainStates[j])
-    return (i, j) => linearKernel(train[i].x, train[i].y, train[j].x, train[j].y)
-  }, [kind, trainStates, train])
-
-  const classes = new Set(train.map((p) => p.label))
-  const trainable = train.length >= 2 && classes.size === 2
-
-  // train the SVM.
-  const alpha = useMemo(() => {
-    if (!trainable) return null
-    const n = train.length
-    const K = []
-    for (let i = 0; i < n; i++) {
-      const row = new Array(n)
-      for (let j = 0; j < n; j++) row[j] = kBetween(i, j)
-      K.push(row)
-    }
-    for (let i = 0; i < n; i++) K[i][i] += lambda
-    return solve(K, train.map((p) => p.label))
-  }, [trainable, train, kBetween, lambda])
-
-  // decision value at an arbitrary point.
-  const decideAt = useMemo(() => {
-    if (!alpha) return null
-    if (kind === 'quantum') {
-      return (x, y) => {
-        const st = featureState(x, y, reps)
-        let s = 0
-        for (let i = 0; i < train.length; i++) s += alpha[i] * overlap(st, trainStates[i])
-        return s
-      }
-    }
-    return (x, y) => {
+  const decideAt = useCallback((x, y) => {
+    if (!exact) return 0
+    if (trainStates) {
+      const st = featureState([x, y], map)
       let s = 0
-      for (let i = 0; i < train.length; i++) s += alpha[i] * linearKernel(x, y, train[i].x, train[i].y)
+      for (let i = 0; i < trainStates.length; i++) s += exact.alpha[i] * overlap(st, trainStates[i])
       return s
     }
-  }, [alpha, kind, reps, train, trainStates])
+    return train.reduce((s, p, i) => s + exact.alpha[i] * kfn([x, y], asVector(p)), 0)
+  }, [exact, trainStates, train, map, kfn])
 
-  const acc = (set) => {
-    if (!decideAt || set.length === 0) return null
-    let ok = 0
-    for (const p of set) if (Math.sign(decideAt(p.x, p.y)) === p.label) ok++
-    return ok / set.length
-  }
-  const trainAcc = acc(train)
-  const testAcc = acc(test)
-
-  // decision field.
-  const field = useMemo(() => {
-    if (!decideAt) return []
-    const cells = []
-    for (let gy = 0; gy < GRID; gy++) {
-      for (let gx = 0; gx < GRID; gx++) {
-        const x = ((gx + 0.5) / GRID) * TAU
-        const y = ((gy + 0.5) / GRID) * TAU
-        cells.push({ gx, gy, v: decideAt(x, y) })
-      }
-    }
-    return cells
-  }, [decideAt])
-
-  // --- plane interactions ----
   function handlePlane(x, y) {
     if (tool === 'probe') {
-      setProbe({ x, y, v: decideAt ? decideAt(x, y) : 0 })
+      setProbe({ x, y, v: exact ? decideAt(x, y) : 0 })
       return
     }
+    setRun(null)
+    setDatasetName('custom')
     if (tool === 'erase') {
       let best = -1, bestD = 0.4 * 0.4
       points.forEach((p, i) => {
@@ -276,339 +401,414 @@ export default function QKernelLab() {
         if (d < bestD) { bestD = d; best = i }
       })
       if (best >= 0) setPoints(points.filter((_, i) => i !== best))
-      setDatasetName('custom')
       return
     }
     if (points.length >= MAX_POINTS) return
-    setPoints([...points, { x, y, label: tool === 'p1' ? 1 : -1 }])
-    setDatasetName('custom')
+    setPoints([...points, { x, y, label: tool === 'a' ? 1 : -1 }])
   }
 
-  function loadPreset(name) {
-    setPoints(PRESETS[name]())
-    setDatasetName(name)
-    setProbe(null)
-  }
-
-  function runExperiment() {
-    setLog([
-      {
-        id: Date.now(),
-        dataset: datasetName,
-        kernel: kind === 'quantum' ? `Quantum ×${reps}` : 'Linear',
-        n: train.length + test.length,
-        lambda,
-        trainAcc,
-        testAcc,
-      },
-      ...log,
-    ].slice(0, 8))
-  }
-
-  return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        Build a dataset, pick a kernel, and run the support vector machine yourself. The{' '}
-        <strong>quantum kernel</strong> <em>k(x, y) = |⟨φ(x)|φ(y)⟩|²</em> comes from a real 2-qubit ZZ
-        feature map; the <strong>linear kernel</strong> is the straight-line baseline. Place points,{' '}
-        <strong>probe</strong> the classifier, then <strong>run experiments</strong> and collect
-        results to compare.
-      </p>
-
-      {/* Toolbar: what a click does */}
-      <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
-        <button type="button" className={tool === 'p1' ? 'qrng-btn-primary' : 'qrng-btn-ghost'} onClick={() => setTool('p1')}>
-          <Plus size={14} /> Add class A
-        </button>
-        <button type="button" className={tool === 'm1' ? 'qrng-btn-primary' : 'qrng-btn-ghost'} onClick={() => setTool('m1')}>
-          <Minus size={14} /> Add class B
-        </button>
-        <button type="button" className={tool === 'erase' ? 'qrng-btn-primary' : 'qrng-btn-ghost'} onClick={() => setTool('erase')}>
-          <Eraser size={14} /> Erase
-        </button>
-        <button type="button" className={tool === 'probe' ? 'qrng-btn-primary' : 'qrng-btn-ghost'} onClick={() => setTool('probe')}>
-          <Crosshair size={14} /> Probe
-        </button>
-        <span className="pw-tag-chip" style={{ marginLeft: 'auto' }}>{points.length} points</span>
-      </div>
-
-      {/* Presets */}
-      <div className="qrng-control-btns" style={{ marginTop: 'var(--space-xs)', flexWrap: 'wrap' }}>
-        {Object.keys(PRESETS).map((name) => (
-          <button
-            key={name}
-            type="button"
-            className={datasetName === name ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
-            onClick={() => loadPreset(name)}
-          >
-            <Shuffle size={13} /> {name}
-          </button>
-        ))}
-        <button type="button" className="qrng-btn-ghost" onClick={() => { setPoints([]); setDatasetName('custom'); setProbe(null) }}>
-          <Trash2 size={13} /> Clear points
-        </button>
-      </div>
-
-      {/* Kernel switch */}
-      <div className="qrng-control-btns" style={{ marginTop: 'var(--space-xs)' }}>
-        <button type="button" className={kind === 'quantum' ? 'qrng-btn-primary' : 'qrng-btn-ghost'} onClick={() => setKind('quantum')}>
-          <Atom size={15} /> Quantum kernel
-        </button>
-        <button type="button" className={kind === 'linear' ? 'qrng-btn-primary' : 'qrng-btn-ghost'} onClick={() => setKind('linear')}>
-          <Minus size={15} /> Linear kernel
-        </button>
-      </div>
-
-      {/* Scoreboard */}
-      <div className="qaoa-scoreboard">
-        <div className={`qaoa-stat${testAcc != null && testAcc >= 0.85 ? ' is-good' : ''}`}>
-          <span className="qaoa-stat-label">Test accuracy</span>
-          <span className="qaoa-stat-value">{testAcc == null ? '·' : `${(testAcc * 100).toFixed(0)}%`}</span>
-          <span className="qaoa-stat-sub">held-out · {test.length} points</span>
-        </div>
-        <div className="qaoa-stat">
-          <span className="qaoa-stat-label">Train accuracy</span>
-          <span className="qaoa-stat-value">{trainAcc == null ? '·' : `${(trainAcc * 100).toFixed(0)}%`}</span>
-          <span className="qaoa-stat-sub">{train.length} points</span>
-        </div>
-        <div className="qaoa-stat">
-          <span className="qaoa-stat-label">Kernel</span>
-          <span className="qaoa-stat-value">{kind === 'quantum' ? `ZZ ×${reps}` : 'Linear'}</span>
-          <span className="qaoa-stat-sub">{kind === 'quantum' ? '2-qubit feature map' : 'straight line'}</span>
-        </div>
-      </div>
-
-      {/* Plane + kernel matrix */}
-      <div className="vqe-charts">
-        <DecisionPlane
-          train={train}
-          test={test}
-          field={field}
-          kind={kind}
-          probe={probe}
-          onPlane={handlePlane}
-          trainable={trainable}
-        />
-        <KernelMatrix train={train} kBetween={kBetween} trainable={trainable} />
-      </div>
-
-      {/* Sliders */}
-      <div className="qrng-register">
-        <div className="qaoa-layer">
-          {kind === 'quantum' && (
-            <label className="qaoa-slider">
-              <span>Feature-map reps <strong>{reps}</strong></span>
-              <input type="range" min="1" max="3" step="1" value={reps} onChange={(e) => setReps(Number(e.target.value))} />
-            </label>
-          )}
-          <label className="qaoa-slider">
-            <span>Regularization λ <strong>{lambda.toFixed(3)}</strong></span>
-            <input type="range" min="0.001" max="0.5" step="0.001" value={lambda} onChange={(e) => setLambda(Number(e.target.value))} />
-          </label>
-          <label className="qaoa-slider">
-            <span>Test split <strong>{(testFrac * 100).toFixed(0)}%</strong></span>
-            <input type="range" min="0" max="0.5" step="0.1" value={testFrac} onChange={(e) => setTestFrac(Number(e.target.value))} />
-          </label>
-        </div>
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          <button type="button" className="qrng-btn-primary" onClick={runExperiment} disabled={!trainable}>
-            <FlaskConical size={15} /> Run experiment &amp; log
-          </button>
-          {log.length > 0 && (
-            <button type="button" className="qrng-btn-ghost" onClick={() => setLog([])}>
-              <Trash2 size={13} /> Clear log
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Probe readout */}
-      {probe && (
-        <p className="qrng-empty" style={{ marginTop: 'var(--space-xs)' }}>
-          <Crosshair size={13} style={{ verticalAlign: '-1px' }} /> Probed ({probe.x.toFixed(2)},{' '}
-          {probe.y.toFixed(2)}): decision score <strong>{probe.v.toFixed(3)}</strong> →{' '}
-          <strong>{probe.v >= 0 ? 'class A' : 'class B'}</strong>. The score is{' '}
-          <em>Σ αᵢ k(x, xᵢ)</em>, the kernel-weighted vote of every training point.
-        </p>
-      )}
-
-      {/* Experiment log */}
-      {log.length > 0 && (
-        <div className="qrng-register" style={{ marginTop: 'var(--space-sm)' }}>
-          <div className="qrng-register-head">
-            <span className="qrng-register-title"><FlaskConical size={13} style={{ verticalAlign: '-2px' }} /> Experiment log</span>
-            <span className="vqe-bond-readout">{log.length} run{log.length > 1 ? 's' : ''}</span>
-          </div>
-          <div className="qk-log">
-            <div className="qk-log-row qk-log-head">
-              <span>Dataset</span><span>Kernel</span><span>Points</span><span>λ</span><span>Train</span><span>Test</span>
-            </div>
-            {log.map((e) => (
-              <div className="qk-log-row" key={e.id}>
-                <span>{e.dataset}</span>
-                <span>{e.kernel}</span>
-                <span>{e.n}</span>
-                <span>{e.lambda.toFixed(3)}</span>
-                <span>{e.trainAcc == null ? '·' : `${(e.trainAcc * 100).toFixed(0)}%`}</span>
-                <span className={e.testAcc != null && e.testAcc >= 0.85 ? 'qk-log-good' : undefined}>
-                  {e.testAcc == null ? '·' : `${(e.testAcc * 100).toFixed(0)}%`}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <p className="qrng-empty">
-        <Sparkles size={13} style={{ verticalAlign: '-1px' }} /> Try this: on the{' '}
-        <strong>Ad hoc ⚛</strong> data (labels engineered from the feature map&apos;s own parity), run
-        the <strong>linear</strong> kernel (stuck near 50%), then switch to the{' '}
-        <strong>quantum</strong> kernel and run again, it should jump to ~100%. Compare the two rows in
-        the log. The quantum kernel only wins when the data matches its structure, so on hand-drawn or{' '}
-        <strong>Blobs</strong> data the gap may shrink, that honesty is the real lesson of quantum ML.
-      </p>
-    </div>
-  )
-}
-
-// --- the decision plane ------------------------------------------------------
-function DecisionPlane({ train, test, field, kind, probe, onPlane, trainable }) {
-  const W = 300, H = 300, pad = 6
-  const span = W - 2 * pad
-  const cell = span / GRID
-  const px = (x) => pad + (x / TAU) * span
-  const py = (y) => H - pad - (y / TAU) * span
-
-  const fill = (v) => {
-    const t = Math.max(-1, Math.min(1, v))
-    if (t >= 0) return `rgba(99, 102, 241, ${0.10 + 0.34 * t})`
-    return `rgba(244, 114, 122, ${0.10 + 0.34 * -t})`
-  }
-
-  function onClick(ev) {
-    const rect = ev.currentTarget.getBoundingClientRect()
-    const sx = ((ev.clientX - rect.left) / rect.width) * W
-    const sy = ((ev.clientY - rect.top) / rect.height) * H
-    const x = ((sx - pad) / span) * TAU
-    const y = ((H - pad - sy) / span) * TAU
-    if (x < 0 || x > TAU || y < 0 || y > TAU) return
-    onPlane(x, y)
-  }
-
-  return (
-    <div className="vqe-chart">
-      <span className="vqe-chart-title">
-        Decision regions · {kind === 'quantum' ? 'quantum kernel' : 'linear kernel'} · click to edit
-      </span>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label="Classifier decision regions; click to add or probe points"
-        style={{ cursor: 'crosshair' }}
-        onClick={onClick}
-      >
-        {trainable
-          ? field.map((c) => (
-              <rect
-                key={`${c.gx}-${c.gy}`}
-                x={pad + c.gx * cell}
-                y={H - pad - (c.gy + 1) * cell}
-                width={cell + 0.5}
-                height={cell + 0.5}
-                fill={fill(c.v)}
-              />
-            ))
-          : <rect x={pad} y={pad} width={span} height={span} fill="rgba(148,163,184,0.08)" />}
-
-        <line x1={px(Math.PI)} y1={pad} x2={px(Math.PI)} y2={H - pad} className="vqe-marker-line" />
-        <line x1={pad} y1={py(Math.PI)} x2={W - pad} y2={py(Math.PI)} className="vqe-marker-line" />
-
-        {/* test points drawn as hollow rings, train as filled dots */}
-        {test.map((d, i) => (
-          <rect
-            key={`t${i}`}
-            x={px(d.x) - 4}
-            y={py(d.y) - 4}
-            width={8}
-            height={8}
-            fill="none"
-            stroke={d.label === 1 ? '#8A7A93' : '#f4727a'}
-            strokeWidth="2"
-          />
-        ))}
-        {train.map((d, i) => (
-          <circle key={i} cx={px(d.x)} cy={py(d.y)} r={5} fill={d.label === 1 ? '#8A7A93' : '#f4727a'} stroke="#fff" strokeWidth="1.4" />
-        ))}
-
-        {probe && (
-          <g>
-            <line x1={px(probe.x) - 8} y1={py(probe.y)} x2={px(probe.x) + 8} y2={py(probe.y)} stroke="#E4B5A4" strokeWidth="2" />
-            <line x1={px(probe.x)} y1={py(probe.y) - 8} x2={px(probe.x)} y2={py(probe.y) + 8} stroke="#E4B5A4" strokeWidth="2" />
-          </g>
-        )}
-
-        {!trainable && (
-          <text x={W / 2} y={H / 2} textAnchor="middle" className="vqe-axis">
-            add both classes (A and B) to train
-          </text>
-        )}
-        <text x={pad + 2} y={H - pad - 4} className="vqe-axis">0</text>
-        <text x={px(Math.PI)} y={H - pad - 4} className="vqe-axis" textAnchor="middle">π</text>
-        <text x={W - pad} y={H - pad - 4} className="vqe-axis" textAnchor="end">2π</text>
-      </svg>
-    </div>
-  )
-}
-
-// --- kernel matrix heatmap ---------------------------------------------------
-function KernelMatrix({ train, kBetween, trainable }) {
-  const order = useMemo(
-    () => train.map((d, i) => ({ i, label: d.label })).sort((a, b) => b.label - a.label).map((o) => o.i),
-    [train],
-  )
-  const n = order.length
-  const W = 300, H = 300, pad = 6
-  const cell = (W - 2 * pad) / Math.max(1, n)
-
-  const ramp = (t) => {
-    const stops = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]]
-    const x = Math.max(0, Math.min(1, t)) * (stops.length - 1)
-    const i = Math.floor(x), f = x - i
-    const c0 = stops[i], c1 = stops[Math.min(stops.length - 1, i + 1)]
-    return `rgb(${Math.round(c0[0] + f * (c1[0] - c0[0]))}, ${Math.round(c0[1] + f * (c1[1] - c0[1]))}, ${Math.round(c0[2] + f * (c1[2] - c0[2]))})`
-  }
-
-  const cells = []
-  if (trainable && n > 0) {
-    let vmin = Infinity, vmax = -Infinity
-    const vals = []
-    for (let a = 0; a < n; a++) {
-      vals.push([])
-      for (let b = 0; b < n; b++) {
-        const v = kBetween(order[a], order[b])
-        vals[a].push(v)
-        if (v < vmin) vmin = v
-        if (v > vmax) vmax = v
+  const field = useMemo(() => {
+    if (!exact) return []
+    const cells = []
+    for (let gy = 0; gy < GRID; gy++) {
+      for (let gx = 0; gx < GRID; gx++) {
+        cells.push({ gx, gy, v: decideAt(((gx + 0.5) / GRID) * TAU, ((gy + 0.5) / GRID) * TAU) })
       }
     }
-    const range = vmax - vmin || 1
-    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) cells.push({ a, b, c: ramp((vals[a][b] - vmin) / range) })
+    return cells
+  }, [exact, decideAt])
+
+  const conc = useMemo(
+    () => [2, 4, 6, 8].map((n) => concentration(n, { reps, entangle: true }, mulberry32(3), 60)),
+    [reps],
+  )
+
+  const shown = run ?? exact
+  const stageDone = {
+    data: trainable,
+    map: !!exact && kernelId !== 'linear',
+    hardware: !!run && !run.ideal,
   }
 
+  // ── The coach: one next action, read off the state it can see ───────────
+  const coach = useMemo(() => {
+    if (!trainable) {
+      return { text: 'Training needs points of both classes. Load the ad hoc set, whose labels were written by the feature map itself.', cta: { label: 'Load the ad hoc data', do: 'adhoc' }, jump: 'data' }
+    }
+    if (kernelId !== 'quantum' && !run) {
+      return {
+        text: `The ${KERNEL_LIST.find((k) => k.id === kernelId).label.toLowerCase()} kernel gets ${pct(exact.testAcc)} on the held-out points. Try the entangled quantum kernel on the same data.`,
+        cta: { label: 'Use the quantum kernel', do: 'quantum' },
+        jump: 'map',
+      }
+    }
+    if (!run) {
+      return {
+        text: `Exactly computed, this kernel scores ${pct(exact.testAcc)} against ${pct(baseline.linear)} for a straight line, and its alignment with the labels is ${exact.align.toFixed(3)}. A device cannot compute it exactly: each entry is one circuit, estimated from shots.`,
+        cta: { label: `Estimate every entry from ${shots.toLocaleString()} shots`, do: 'estimate' },
+        jump: 'hardware',
+      }
+    }
+    if (run.ideal && quantumDevice) {
+      return {
+        text: `${run.circuits.toLocaleString()} circuits and ${run.totalShots.toLocaleString()} shots later, the sampled kernel scores ${pct(run.testAcc)} and its smallest eigenvalue is ${run.minEig.toFixed(3)}. A real kernel matrix cannot have a negative one. Now add gate noise.`,
+        cta: { label: 'Run it on a noisy device', do: 'noisy' },
+        jump: 'hardware',
+      }
+    }
+    if (!run.ideal && quantumDevice && !run.mitigate) {
+      return {
+        text: `At ${pct(device.eps2)} CX error the circuit survives only ${pct(cost.F)} of the time, so every entry is squashed toward 0.25 and the score is ${pct(run.testAcc)}. That squashing is a straight line in k, so it can be undone.`,
+        cta: { label: 'Undo the squashing and run again', do: 'mitigate' },
+        jump: 'hardware',
+      }
+    }
+    if (!seenNoEntangle) {
+      return {
+        text: 'Now the honest question. The entangling block is the only part of this map a classical machine cannot shortcut. Take it out and see how much of the accuracy it was actually carrying.',
+        cta: { label: 'Drop the entangling block', do: 'product' },
+        jump: 'map',
+      }
+    }
+    if (datasetName === 'adhoc') {
+      return {
+        text: 'The ad hoc labels were written by this very feature map, so the quantum kernel was always going to fit them. Load a dataset it was not built for.',
+        cta: { label: 'Load the blobs', do: 'blobs' },
+        jump: 'data',
+      }
+    }
+    return {
+      text: `On this data the quantum kernel scores ${pct(exact.testAcc)} against ${pct(baseline.rbf)} for the classical RBF. No kernel wins everywhere; alignment tells you which one fits before you train.`,
+      jump: 'map',
+    }
+  }, [trainable, kernelId, run, exact, baseline, shots, quantumDevice, device.eps2, cost.F, seenNoEntangle, datasetName])
+
+  function runCoach(cta) {
+    if (cta.do === 'adhoc') loadPreset('adhoc')
+    else if (cta.do === 'blobs') loadPreset('blobs')
+    else if (cta.do === 'quantum') setKernel('quantum')
+    else if (cta.do === 'product') { setKernel('product'); setStage('map') }
+    else if (cta.do === 'estimate') { setStage('hardware'); estimate() }
+    else if (cta.do === 'noisy') { setStage('hardware'); setDevice(NOISY); estimate({ device: NOISY }) }
+    else if (cta.do === 'mitigate') { setStage('hardware'); setMitigate(true); estimate({ mitigate: true }) }
+  }
+
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+  const kernelLabel = KERNEL_LIST.find((k) => k.id === kernelId).label
+
   return (
-    <div className="vqe-chart">
-      <span className="vqe-chart-title">Kernel matrix (rows grouped by class)</span>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Kernel matrix heatmap">
-        {trainable
-          ? cells.map((c) => (
-              <rect key={`${c.a}-${c.b}`} x={pad + c.b * cell} y={pad + c.a * cell} width={cell + 0.5} height={cell + 0.5} fill={c.c} />
-            ))
-          : <rect x={pad} y={pad} width={W - 2 * pad} height={H - 2 * pad} fill="rgba(148,163,184,0.08)" />}
-      </svg>
-      <span className="vqe-axis" style={{ display: 'block', marginTop: '4px', opacity: 0.7 }}>
-        <Cpu size={11} style={{ verticalAlign: '-1px' }} /> bright blocks on the diagonal = high
-        same-class overlap (good separation)
-      </span>
+    <div className="qrng-lab qk-lab">
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Atom size={14} /> Quantum kernel bench</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {kernelLabel}{quantumDevice ? ` ×${reps}` : ''}</span>
+            <span className={`qrng-lamp is-${run ? (run.ideal ? 'ok' : 'warn') : 'idle'}`} role="status">
+              <span className="qrng-lamp-dot" />
+              {run ? `${run.shots.toLocaleString()} shots per entry` : 'exact kernel'}
+            </span>
+          </span>
+        </header>
+
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span>
+            <strong>Goal:</strong> find out when a quantum kernel separates data a classical one
+            cannot, and what it costs to measure that kernel one circuit at a time.
+          </span>
+        </p>
+
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">Test accuracy</span>
+            <span className="qrng-readout-value">{shown ? pct(shown.testAcc) : '--'}</span>
+            <span className="qrng-readout-meta">
+              <span className="qk-meta-line">train {shown ? pct(shown.trainAcc) : '--'} on {train.length} points</span>
+              <span className="qk-meta-line">alignment {shown ? shown.align.toFixed(3) : '--'}</span>
+              {baseline && <span className="qk-meta-line">line {pct(baseline.linear)}, RBF {pct(baseline.rbf)}</span>}
+              {run && <span className="qk-meta-line">exact kernel would give {pct(exact.testAcc)}</span>}
+            </span>
+          </div>
+          <div className="qk-display">
+            <DecisionPlane
+              train={train} test={test} field={field}
+              wrong={shown ? shown.wrong : new Set()}
+              probe={probe} onPlane={handlePlane} trainable={trainable}
+            />
+            <span className="qrng-screen-hint">
+              {probe
+                ? <>Probed ({probe.x.toFixed(2)}, {probe.y.toFixed(2)}): the score Σ αᵢ k(x, xᵢ) is <strong>{probe.v.toFixed(3)}</strong>, so the model says <strong>class {probe.v >= 0 ? 'A' : 'B'}</strong>. Every training point votes, weighted by how much its feature state overlaps this one.</>
+                : run
+                  ? <>Regions come from the exact kernel; the accuracy above comes from the sampled one, so a point can sit deep inside a region and still be counted wrong.</>
+                  : <>Regions are the sign of Σ αᵢ k(x, xᵢ). Pick a tool above the plane to add, erase or probe a point.</>}
+            </span>
+          </div>
+        </div>
+
+        <div className="qrng-transport">
+          <label className="qrng-shots">
+            <span>Shots per kernel entry <strong>{shots.toLocaleString()}</strong></span>
+            <input type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots}
+              onChange={(e) => changeShots(Number(e.target.value))} aria-label="Shots per kernel entry" />
+          </label>
+          <div className="qrng-control-btns">
+            <button type="button" className="qrng-btn-primary" onClick={estimate} disabled={!trainable}>
+              <Dices size={16} /> Estimate the kernel
+            </button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={() => setRun(null)}
+              disabled={!run} aria-label="Clear the estimated run" title="Clear the estimated run">
+              <RotateCcw size={14} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {coach && (
+        <div className="qrng-coach">
+          <span className="qrng-coach-icon"><Compass size={15} /></span>
+          <p className="qrng-coach-text">
+            <span className="qrng-coach-label">Next step</span>
+            {coach.text}
+          </p>
+          <div className="qrng-coach-actions">
+            {coach.cta && (
+              <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)}>
+                <Wand2 size={13} /> {coach.cta.label}
+              </button>
+            )}
+            {coach.jump && coach.jump !== stage && (
+              <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>
+                Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+          {STAGES.map((st, i) => (
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'data' && <span className="qrng-rail-note">{points.length} points</span>}
+              {st.id === 'map' && <span className="qrng-rail-note">{exact ? `alignment ${exact.align.toFixed(2)}` : 'no model'}</span>}
+              {st.id === 'hardware' && <span className="qrng-rail-note">{cost.pairs.toLocaleString()} circuits</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'data' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">The dataset</span>
+                <span className="qrng-stage-note">Pick a tool, then click the plane in the console above.</span>
+              </header>
+              <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
+                <button type="button" className={tool === 'a' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('a')}><Plus size={13} /> Add class A</button>
+                <button type="button" className={tool === 'b' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('b')}><Minus size={13} /> Add class B</button>
+                <button type="button" className={tool === 'erase' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('erase')}><Eraser size={13} /> Erase</button>
+                <button type="button" className={tool === 'probe' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('probe')}><Crosshair size={13} /> Probe</button>
+              </div>
+              <div className="qrng-control-btns" style={{ flexWrap: 'wrap', marginTop: 'var(--space-xs)' }}>
+                {Object.entries(DATASETS).map(([id, ds]) => (
+                  <button key={id} type="button" className={datasetName === id ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => loadPreset(id)}>
+                    <Shuffle size={13} /> {ds.label}
+                  </button>
+                ))}
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={fresh(() => { setPoints([]); setDatasetName('custom'); setProbe(null) })}>
+                  <Trash2 size={13} /> Clear
+                </button>
+              </div>
+              <div className="lab-sliders">
+                <label className="qaoa-slider">
+                  <span>Held out for testing <strong>{pct(testFrac)}</strong></span>
+                  <input type="range" min="0.1" max="0.5" step="0.1" value={testFrac} onChange={fresh((e) => setTestFrac(Number(e.target.value)))} aria-label="Held out for testing" />
+                </label>
+                <label className="qaoa-slider">
+                  <span>Regularisation λ <strong>{lambda.toFixed(3)}</strong></span>
+                  <input type="range" min="0.001" max="0.2" step="0.001" value={lambda} onChange={fresh((e) => setLambda(Number(e.target.value)))} aria-label="Regularisation" />
+                </label>
+              </div>
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th scope="row">Training points</th><td>{train.length}, {labels.filter((l) => l === 1).length} in class A</td></tr>
+                  <tr><th scope="row">Held-out points</th><td>{test.length}</td></tr>
+                  <tr><th scope="row">A straight line scores</th><td>{baseline ? pct(baseline.linear) : '--'}</td></tr>
+                  <tr><th scope="row">The classical RBF scores</th><td>{baseline ? pct(baseline.rbf) : '--'}</td></tr>
+                </tbody>
+              </table>
+              <p className="qrng-alpha-note">
+                The ad hoc set labels a point by the parity of its own feature state, above
+                +0.3 for class A and below -0.3 for class B, with the band between the two thrown
+                away. That is the Havlíček construction: the labels come from the quantum feature
+                map, so the quantum kernel can fit them. It shows the machinery works. It is not
+                evidence that quantum kernels beat classical ones on real data.
+              </p>
+            </section>
+          )}
+
+          {stage === 'map' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">The feature map and its kernel</span>
+                <span className="qrng-stage-note">Alignment predicts the accuracy before you train.</span>
+              </header>
+              <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
+                {KERNEL_LIST.map((k) => (
+                  <button key={k.id} type="button" className={kernelId === k.id ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setKernel(k.id)}>
+                    {k.label}
+                  </button>
+                ))}
+              </div>
+              <p className="qrng-alpha-note">{KERNEL_LIST.find((k) => k.id === kernelId).note}</p>
+              {quantumDevice && (
+                <>
+                  <OverlapCircuit reps={reps} entangle={kernelId !== 'product'} />
+                  <p className="qrng-alpha-note">
+                    Running U(x) then U(y) inverted and counting the all-zero results measures
+                    |⟨φ(x)|φ(y)⟩|² directly, because U(y) inverted undoes U(y) and leaves the
+                    overlap as the amplitude on 00. One circuit, one kernel entry.
+                  </p>
+                </>
+              )}
+              <div className="lab-sliders">
+                {quantumDevice && (
+                  <label className="qaoa-slider">
+                    <span>Feature-map repetitions <strong>{reps}</strong></span>
+                    <input type="range" min="1" max="4" step="1" value={reps} onChange={(e) => changeReps(Number(e.target.value))} aria-label="Feature-map repetitions" />
+                  </label>
+                )}
+                {kernelId === 'rbf' && (
+                  <label className="qaoa-slider">
+                    <span>RBF width γ <strong>{gamma.toFixed(2)}</strong></span>
+                    <input type="range" min="0.05" max="2" step="0.05" value={gamma} onChange={fresh((e) => setGamma(Number(e.target.value)))} aria-label="RBF width" />
+                  </label>
+                )}
+              </div>
+              {exact && (
+                <div className="qk-charts">
+                  <KernelMatrix K={exact.Ktr} labels={labels} title="Exact kernel matrix"
+                    note="Two blocks on the diagonal mean the kernel can tell the classes apart." />
+                  {run && <KernelMatrix K={run.Ktr} labels={labels} title={`Estimated from ${run.shots.toLocaleString()} shots`}
+                    note="Shots blur the blocks, and noise pulls every entry toward the middle." />}
+                </div>
+              )}
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th scope="row">Alignment with the labels</th><td>{exact ? exact.align.toFixed(3) : '--'}</td></tr>
+                  <tr><th scope="row">Test accuracy</th><td>{exact ? pct(exact.testAcc) : '--'}</td></tr>
+                  <tr><th scope="row">Entangling blocks per repetition</th><td>{kernelId === 'product' ? '0, so the kernel factorises' : '1, the only classically hard part'}</td></tr>
+                </tbody>
+              </table>
+              <p className="qrng-alpha-note">
+                Alignment is y·K·y divided by N times the size of K, the cosine between the kernel
+                matrix and the perfect one. It is 1 when the kernel already knows the labels, 0 when
+                it is blind to them, and it needs no training, so it is the cheapest way to tell
+                whether a feature map suits a dataset. Drop the entangling block and the kernel
+                becomes a product of one-qubit kernels, which a laptop evaluates directly: watch
+                what that does to the alignment, and be honest about the answer.
+              </p>
+            </section>
+          )}
+
+          {stage === 'hardware' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">What the kernel costs to measure</span>
+                <span className="qrng-stage-note">One circuit per pair of points, every time.</span>
+              </header>
+              <div className="lab-sliders">
+                <label className="qaoa-slider">
+                  <span>CX error rate <strong>{pct(device.eps2, 1)}</strong></span>
+                  <input type="range" min="0" max="0.04" step="0.002" value={device.eps2} onChange={(e) => changeDevice({ eps2: Number(e.target.value) })} aria-label="CX error rate" />
+                </label>
+                <label className="qaoa-slider">
+                  <span>Readout error <strong>{pct(device.readout, 1)}</strong></span>
+                  <input type="range" min="0" max="0.08" step="0.005" value={device.readout} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} aria-label="Readout error" />
+                </label>
+              </div>
+              <div className="qrng-control-btns">
+                <button type="button" className={mitigate ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => changeMitigate(!mitigate)} disabled={!quantumDevice}>
+                  <FlaskConical size={13} /> Undo the squashing
+                </button>
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => changeDevice(IDEAL)} disabled={ideal}>
+                  <RotateCcw size={13} /> Perfect device
+                </button>
+              </div>
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th scope="row">Circuits for one kernel matrix</th><td>{cost.pairs.toLocaleString()} ({train.length} train and {test.length} test points)</td></tr>
+                  <tr><th scope="row">Shots in total</th><td>{cost.totalShots.toLocaleString()}</td></tr>
+                  <tr><th scope="row">CX gates per circuit</th><td>{cost.cx} as written, {cost.cx2} once the pair at the seam cancels</td></tr>
+                  <tr><th scope="row">Chance the circuit is clean</th><td>{pct(cost.F, 1)}</td></tr>
+                  <tr><th scope="row">A true overlap of 0.9 comes back as</th><td>{quantumDevice ? noisyKernel(0.9, 2, { fidelity: cost.F, readout: device.readout }).toFixed(3) : 'not applicable'}</td></tr>
+                  {run && <tr><th scope="row">Smallest eigenvalue of the sampled matrix</th><td>{run.minEig.toFixed(4)}</td></tr>}
+                  {run && <tr><th scope="row">Sampled accuracy against exact</th><td>{pct(run.testAcc)} against {pct(exact.testAcc)}</td></tr>}
+                </tbody>
+              </table>
+              {run && (
+                <p className={`qrng-attack-verdict is-${run.minEig < -0.02 ? 'broken' : 'safe'}`}>
+                  {run.minEig < -0.02
+                    ? `Estimating every entry from ${run.shots.toLocaleString()} shots left the matrix with an eigenvalue of ${run.minEig.toFixed(3)}. No kernel can do that, so the solver is now fitting a matrix that no feature map could have produced. The usual repair is to clip the negative eigenvalues to zero.`
+                    : `With ${run.shots.toLocaleString()} shots per entry the matrix is still close enough to a real kernel: its smallest eigenvalue is ${run.minEig.toFixed(3)}.`}
+                </p>
+              )}
+              <div className="qk-charts">
+                <table className="lab-facts qk-conc">
+                  <caption>Two random points, as the map grows: their mean overlap, the spread between entries, and the shots needed to tell two entries apart.</caption>
+                  <thead>
+                    <tr><th scope="col">Qubits</th><th scope="col">Mean k</th><th scope="col">Spread</th><th scope="col">Shots</th></tr>
+                  </thead>
+                  <tbody>
+                    {conc.map((c) => (
+                      <tr key={c.n}><td>{c.n}</td><td>{c.mean.toFixed(4)}</td><td>{c.sd.toFixed(4)}</td><td>{c.shotsNeeded.toLocaleString()}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="qrng-alpha-note">
+                <Cpu size={13} style={{ verticalAlign: '-2px' }} /> Two things limit this method, and
+                only one of them is a hardware problem. Noise squashes every entry toward 0.25, the
+                all-zero share of a random two-bit register, which is a bias that more shots cannot
+                remove; because the squashing is a straight line in k it can be undone if the device
+                is characterised. Concentration is worse. As the feature map grows, two unrelated
+                points overlap by about 2 to the minus the number of qubits, and the spread between
+                entries shrinks with it, so the shots needed to tell one entry from another climb
+                roughly as 4 to that power. That happens on a perfect device, and it is why nobody
+                runs a quantum kernel over a large feature map by measuring every pair.
+              </p>
+              {log.length > 0 && (
+                <div className="qk-log">
+                  <div className="qk-log-row qk-log-head">
+                    <span>Data</span><span>Kernel</span><span>Shots</span><span>Device</span><span>Exact</span><span>Sampled</span>
+                  </div>
+                  {log.map((e) => (
+                    <div className="qk-log-row" key={e.id}>
+                      <span>{e.dataset}</span><span>{e.kernel}</span><span>{e.shots.toLocaleString()}</span>
+                      <span>{e.device}</span><span>{pct(e.exact)}</span>
+                      <span className={e.sampled >= 0.85 ? 'qk-log-good' : undefined}>{pct(e.sampled)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx > 0 && setStage(STAGES[stageIdx - 1].id)} disabled={stageIdx === 0}>
+              <ArrowLeft size={13} /> {stageIdx > 0 ? STAGES[stageIdx - 1].label : 'Back'}
+            </button>
+            <span className="qrng-module-count"><Grid3x3 size={12} style={{ verticalAlign: '-2px' }} /> {stageIdx + 1} / {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx < STAGES.length - 1 && setStage(STAGES[stageIdx + 1].id)} disabled={stageIdx === STAGES.length - 1}>
+              {stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].label : 'Next'} <ArrowRight size={13} />
+            </button>
+          </footer>
+        </div>
+      </div>
     </div>
   )
 }

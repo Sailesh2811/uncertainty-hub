@@ -72,7 +72,7 @@ function makeNotesQuery() {
 
 vi.mock('../auth.js', () => ({
   getUser: () => currentUser,
-  supabase: { from: () => makeNotesQuery() },
+  getSupabase: async () => ({ from: () => makeNotesQuery() }),
 }))
 
 vi.mock('./assets.js', () => ({

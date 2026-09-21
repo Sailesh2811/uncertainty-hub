@@ -3,6 +3,7 @@ import { findTest } from '../lib/assessment/tests.js'
 import { submitAssessmentAttempt } from '../lib/assessment/attempts.js'
 import { getUser } from '../lib/auth.js'
 import QuestionRunner from '../components/assessment/QuestionRunner.jsx'
+import '../components/circuit/circuit.css'
 
 /** /assessment/test/:testId — a multi-question test, graded on submit. */
 export default function TestRunner() {

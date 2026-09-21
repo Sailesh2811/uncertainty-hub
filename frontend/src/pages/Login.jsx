@@ -21,6 +21,7 @@ import {
   RULES, validatePassword, strengthScore, STRENGTH_LABELS, MAX_LENGTH,
 } from '../lib/passwordPolicy.js'
 import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
+import './auth.css'
 
 function GoogleIcon() {
   return (

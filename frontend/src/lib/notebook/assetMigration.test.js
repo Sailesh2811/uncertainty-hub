@@ -34,7 +34,7 @@ let gate = null
 
 vi.mock('../auth.js', () => ({
   getUser: () => currentUser,
-  supabase: {
+  getSupabase: async () => ({
     storage: {
       from: () => ({
         upload: async (path) => {
@@ -50,7 +50,7 @@ vi.mock('../auth.js', () => ({
         remove: async () => ({ data: [], error: null }),
       }),
     },
-  },
+  }),
 }))
 
 const { createNote, getNote, updateNote } = await import('./notebookStore.js')

@@ -9,6 +9,7 @@ import SectionRail from '../components/SectionRail.jsx'
 import CoverScene from '../components/CoverScene.jsx'
 import LazyMount from '../components/LazyMount.jsx'
 import { STAGES } from '../lib/cryostatStages'
+import './lesson.css'
 import './About.css'
 
 // Three.js is by far the heaviest dependency in the app, and both figures that

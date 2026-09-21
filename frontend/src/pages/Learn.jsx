@@ -7,6 +7,7 @@ import { curriculumProgress } from '../lib/curriculum.js'
 import { getCompletedLessons, getProgressDB, PASS_MARK } from '../lib/progress.js'
 import { lessonIcon } from '../lib/lessonIcons.js'
 import { LEVELS, LESSON_BLURBS } from '../lib/learningPath.js'
+import { COURSES, courseFor, courseLessons, courseSpan, courseProgress } from '../lib/courses.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import './Learn.css'
 
@@ -19,30 +20,53 @@ import './Learn.css'
  *                          progress, so a first visit and a return visit both
  *                          open on an action rather than on a figure to decode.
  *   2. How does it work?   Three steps: read, try the lab, pass the check.
- *   3. What is in it?      A level picker and that level's lessons as a list,
+ *   3. What is in it?      A course picker and that course's lessons as a list,
  *                          each with a plain line and its state.
  *
- * It replaced the atlas (four level columns with relation curves, crossing
- * captions, a hover readout, a key and a jump rail). The atlas said a great
- * deal about how topics relate, but a reader arriving for the first time had
- * to learn to read the figure before it told them where to click, and it
- * offered five competing ways in. The relations are still true; they now live
- * in the lessons, which is where a reader is ready for them.
+ * The picker used to be the four levels, which is how the content is filed and
+ * not how anyone chooses what to learn: subjects run vertically through the
+ * levels, so a reader after error correction met it in three separate places
+ * and level 2 alone was ten lessons of four unrelated subjects. It is now the
+ * six subject courses in lib/courses.js. The levels have not gone anywhere:
+ * they are still the difficulty ladder, still the key the server files content
+ * under, and each lesson row wears its own level badge.
  *
- * The open level lives in `?level=`, so a level can be linked to. Without it
- * the page opens on the level that holds the reader's next lesson.
+ * Hue is left alone on purpose. A course does not get a colour of its own,
+ * because in this app hue means difficulty (see GATE_COLORS in
+ * lib/quantum/gates.js for the same rule applied to gates), and giving six
+ * courses six hues would quietly start a second, contradictory colour axis.
+ * The course states its level span in words instead.
+ *
+ * The open course lives in `?course=`, so a course can be linked to. Without
+ * it the page opens on the course that holds the reader's next lesson. A stale
+ * `?level=` link still works: it opens the first course that teaches at that
+ * level.
  */
 
-const LEVEL_KEYS = new Set(TRACKS.map((t) => t.key))
+const COURSE_KEYS = new Set(COURSES.map((c) => c.key))
 const PASS_PERCENT = Math.round(PASS_MARK * 100)
 const lessonHref = (track, id) => `${track.linkPrefix}${id}${track.suffix || ''}`
+
+/** "Level 2", or "Level 2 to 4" for a course that climbs. */
+function spanLabel(course) {
+  const parts = courseSpan(course).map((key) => LEVELS[key].part)
+  if (parts.length === 0) return ''
+  const low = Math.min(...parts)
+  const high = Math.max(...parts)
+  return low === high ? `Level ${low}` : `Level ${low} to ${high}`
+}
+
+/** The course a stale `?level=` link should open: the first one teaching it. */
+function courseForLevel(levelKey) {
+  return COURSES.find((c) => courseSpan(c).includes(levelKey)) ?? null
+}
 
 export default function Learn() {
   const user = useSessionUser()
   const userId = user?.id
   const [completed, setCompleted] = useState(() => getCompletedLessons())
   const [params, setParams] = useSearchParams()
-  const levelsRef = useRef(null)
+  const coursesRef = useRef(null)
 
   // Progress comes from the DB when signed in, otherwise from localStorage,
   // which is the same external store the rest of the app reads.
@@ -56,13 +80,21 @@ export default function Learn() {
   }, [userId])
 
   const progress = curriculumProgress(completed, { signedIn: Boolean(user) })
-  const raw = params.get('level')
-  const levelKey = raw && LEVEL_KEYS.has(raw) ? raw : progress.next?.track.key ?? TRACKS[0].key
-  const track = TRACKS.find((t) => t.key === levelKey)
+  // The one gate (lib/access.js): signed in, or a free lesson, or the dev unlock.
+  const isReachable = (id) => canAccessLesson(id, user)
 
-  const openLevel = (key, { scroll = false } = {}) => {
-    setParams({ level: key }, { replace: true })
-    if (scroll) levelsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const asked = params.get('course')
+  const legacy = params.get('level')
+  const courseKey =
+    (asked && COURSE_KEYS.has(asked) && asked) ||
+    (legacy && courseForLevel(legacy)?.key) ||
+    (progress.next && courseFor(progress.next.id)?.key) ||
+    COURSES[0].key
+  const course = COURSES.find((c) => c.key === courseKey)
+
+  const openCourse = (key, { scroll = false } = {}) => {
+    setParams({ course: key }, { replace: true })
+    if (scroll) coursesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
@@ -71,13 +103,13 @@ export default function Learn() {
         <div className="learn-masthead-top">
           <div>
             <p className="learn-eyebrow">Learn</p>
-            <h1 className="learn-title">Learn quantum computing, one level at a time</h1>
+            <h1 className="learn-title">Learn quantum computing, one course at a time</h1>
           </div>
           <p className="learn-standfirst">
-            {progress.total} lessons in five levels take you from your first qubit
-            to open research questions. Go in order, one lesson at a time. Each
-            one explains an idea, lets you try it in a simulator and checks that
-            it made sense.
+            {progress.total} lessons in {COURSES.length} courses take you from your
+            first qubit to open research questions. Each course follows one
+            subject from the start to the edge of it, and ends in a project you
+            build yourself.
           </p>
         </div>
       </header>
@@ -111,31 +143,28 @@ export default function Learn() {
         </ol>
       </section>
 
-      <section className="learn-levels" ref={levelsRef} aria-labelledby="learn-levels-title">
-        <h2 id="learn-levels-title" className="learn-section-cap">Choose a level</h2>
+      <section className="learn-courses" ref={coursesRef} aria-labelledby="learn-courses-title">
+        <h2 id="learn-courses-title" className="learn-section-cap">Choose a course</h2>
 
-        <div className="learn-level-picker" role="group" aria-label="Levels">
-          {TRACKS.map((t) => {
-            const level = LEVELS[t.key]
-            const reachable = t.lessons.filter((l) => canAccessLesson(l.id, user))
-            const done = reachable.filter((l) => completed.has(l.id)).length
-            const active = t.key === levelKey
+        <div className="learn-course-picker" role="group" aria-label="Courses">
+          {COURSES.map((c) => {
+            const stats = courseProgress(c, completed, { isReachable })
+            const active = c.key === courseKey
             return (
               <button
-                key={t.key}
+                key={c.key}
                 type="button"
-                className={`learn-level-tab${active ? ' is-active' : ''}`}
-                style={{ '--_track-color': t.color, '--_track-rgb': t.rgb }}
+                className={`learn-course-tab${active ? ' is-active' : ''}`}
                 aria-pressed={active}
-                onClick={() => openLevel(t.key)}
+                onClick={() => openCourse(c.key)}
               >
-                <span className="learn-level-tab-num">Level {level.part}</span>
-                <span className="learn-level-tab-title">{level.title}</span>
-                <span className="learn-level-tab-meta">
-                  {done === reachable.length && done > 0 ? (
+                <span className="learn-course-tab-num">Course {c.number}</span>
+                <span className="learn-course-tab-title">{c.title}</span>
+                <span className="learn-course-tab-meta">
+                  {stats.done === stats.reachable && stats.done > 0 ? (
                     <><Check size={12} aria-hidden="true" /> Complete</>
                   ) : (
-                    `${done} of ${t.lessons.length} complete`
+                    `${stats.done} of ${stats.total} complete`
                   )}
                 </span>
               </button>
@@ -143,12 +172,12 @@ export default function Learn() {
           })}
         </div>
 
-        <LevelPanel
-          key={track.key}
-          track={track}
+        <CoursePanel
+          key={course.key}
+          course={course}
           completed={completed}
-          user={user}
-          onNextLevel={(key) => openLevel(key, { scroll: true })}
+          isReachable={isReachable}
+          onNextCourse={(key) => openCourse(key, { scroll: true })}
         />
       </section>
     </div>
@@ -171,12 +200,16 @@ function NextStep({ progress, user }) {
 
   let cap, title, blurb, meta, action, to
   if (next) {
-    const level = LEVELS[next.track.key]
-    const index = next.track.lessons.findIndex((l) => l.id === next.id)
+    // The reader is placed in the course, which is the unit they chose from.
+    // The lesson's own level still shows on its row in the list below.
+    const course = courseFor(next.id)
+    const index = course ? course.lessons.indexOf(next.id) : -1
     cap = done === 0 ? 'Start here' : 'Your next lesson'
     title = next.label
     blurb = LESSON_BLURBS[next.id]
-    meta = `Level ${level.part} · Lesson ${index + 1} of ${next.track.lessons.length}`
+    meta = course
+      ? `Course ${course.number}: ${course.title} · Lesson ${index + 1} of ${course.lessons.length}`
+      : null
     action = done === 0 ? 'Start the first lesson' : 'Continue learning'
     to = lessonHref(next.track, next.id)
   } else if (lockedAhead > 0) {
@@ -228,7 +261,7 @@ function NextStep({ progress, user }) {
         <p className="learn-next-note">
           {user
             ? 'Saved to your account, on every device.'
-            : `The first lessons in every level are free. Sign in to unlock all ${total}.`}
+            : `All ${total} lessons are free to read. Sign in to save your progress.`}
         </p>
       </div>
     </section>
@@ -236,54 +269,57 @@ function NextStep({ progress, user }) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   ONE LEVEL
+   ONE COURSE
 ═══════════════════════════════════════════════════════════════════════ */
 
-function LevelPanel({ track, completed, user, onNextLevel }) {
-  const level = LEVELS[track.key]
-  const position = TRACKS.indexOf(track)
-  const following = TRACKS[position + 1]
-  const reachable = track.lessons.filter((l) => canAccessLesson(l.id, user))
-  const upNext = reachable.find((l) => !completed.has(l.id))?.id
+function CoursePanel({ course, completed, isReachable, onNextCourse }) {
+  const lessons = courseLessons(course)
+  const position = COURSES.indexOf(course)
+  const following = COURSES[position + 1]
+  const upNext = lessons.find((l) => isReachable(l.id) && !completed.has(l.id))?.id
 
   return (
-    <div
-      className="learn-panel"
-      style={{ '--_track-color': track.color, '--_track-rgb': track.rgb }}
-    >
+    <div className="learn-panel">
       <div className="learn-panel-head">
         <div>
-          <p className="learn-panel-num">Level {level.part} · {track.lessons.length} lessons</p>
-          <h3 className="learn-panel-title">{level.title}</h3>
-          <p className="learn-panel-intro">{level.intro}</p>
+          <p className="learn-panel-num">
+            Course {course.number} · {lessons.length} lessons · {spanLabel(course)}
+          </p>
+          <h3 className="learn-panel-title">{course.title}</h3>
+          <p className="learn-panel-sub">{course.subtitle}</p>
+          <p className="learn-panel-intro">{course.intro}</p>
         </div>
         <dl className="learn-panel-facts">
           <div>
             <dt>Before you start</dt>
-            <dd>{level.needs}</dd>
+            <dd>{course.needs}</dd>
           </div>
           <div>
             <dt>By the end</dt>
-            <dd>{level.after}</dd>
+            <dd>{course.after}</dd>
           </div>
         </dl>
       </div>
 
       <ol className="learn-lessons">
-        {track.lessons.map((lesson, i) => {
+        {lessons.map((lesson, i) => {
           const done = completed.has(lesson.id)
-          const locked = !canAccessLesson(lesson.id, user)
+          const locked = !isReachable(lesson.id)
           const next = lesson.id === upNext
           const state = done ? 'is-done' : locked ? 'is-locked' : next ? 'is-next' : ''
+          const level = LEVELS[lesson.level]
           return (
             <li key={lesson.id}>
               <Link
-                to={locked ? '/login' : lessonHref(track, lesson.id)}
+                to={locked ? '/login' : lessonHref(lesson.track, lesson.id)}
                 className={`learn-lesson ${state}`}
+                // The track colour rides on the row rather than the panel: a
+                // course spans levels, so the hue has to change down the list.
+                style={{ '--_track-color': lesson.track.color, '--_track-rgb': lesson.track.rgb }}
                 aria-label={
                   locked
                     ? `${lesson.label}, sign in to unlock`
-                    : `${lesson.label}${done ? ', complete' : next ? ', up next' : ''}`
+                    : `${lesson.label}, level ${level.part}${done ? ', complete' : next ? ', up next' : ''}`
                 }
               >
                 <span className="learn-lesson-num">{String(i + 1).padStart(2, '0')}</span>
@@ -294,11 +330,14 @@ function LevelPanel({ track, completed, user, onNextLevel }) {
                   {done ? <Check size={14} /> : locked ? <Lock size={13} /> : createElement(lessonIcon(lesson.id), { size: 15 })}
                 </span>
                 <span className="learn-lesson-text">
-                  <span className="learn-lesson-title">{lesson.label}</span>
+                  <span className="learn-lesson-title">
+                    {lesson.label}
+                    <span className="learn-lesson-level" aria-hidden="true">Level {level.part}</span>
+                  </span>
                   <span className="learn-lesson-blurb">{LESSON_BLURBS[lesson.id]}</span>
                 </span>
                 <span className="learn-lesson-state">
-                  {done ? 'Complete' : locked ? 'Sign in' : next ? 'Up next' : isLessonFree(lesson.id) && !user ? 'Free' : ''}
+                  {done ? 'Complete' : locked ? 'Sign in' : next ? 'Up next' : ''}
                   <ArrowRight size={13} aria-hidden="true" />
                 </span>
               </Link>
@@ -308,28 +347,26 @@ function LevelPanel({ track, completed, user, onNextLevel }) {
       </ol>
 
       <div className="learn-panel-foot">
-        {following ? (
-          <>
-            <p>
-              <span className="learn-panel-foot-cap">Up after this level</span>
-              Level {LEVELS[following.key].part}: {LEVELS[following.key].title}
-            </p>
-            <button type="button" className="learn-btn learn-btn--quiet" onClick={() => onNextLevel(following.key)}>
-              See Level {LEVELS[following.key].part} <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </>
-        ) : (
-          <>
-            <p>
-              <span className="learn-panel-foot-cap">After the course</span>
-              Rebuild real research results in a guided project.
-            </p>
-            <Link to="/projects" className="learn-btn learn-btn--quiet">
-              Browse projects <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </>
-        )}
+        <p>
+          <span className="learn-panel-foot-cap">Finish with a project</span>
+          {course.capstoneTitle}
+        </p>
+        <Link to={`/projects/${course.capstone}`} className="learn-btn learn-btn--quiet">
+          Open the project <ArrowRight size={14} aria-hidden="true" />
+        </Link>
       </div>
+
+      {following && (
+        <div className="learn-panel-foot learn-panel-foot--next">
+          <p>
+            <span className="learn-panel-foot-cap">Up after this course</span>
+            Course {following.number}: {following.title}
+          </p>
+          <button type="button" className="learn-btn learn-btn--quiet" onClick={() => onNextCourse(following.key)}>
+            See Course {following.number} <ArrowRight size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

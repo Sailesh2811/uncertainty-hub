@@ -3,6 +3,8 @@ import { Loader2, Check, User, KeyRound } from 'lucide-react'
 import { getProfile, updateProfile, updatePassword, AuthError } from '../lib/auth.js'
 import { useAuthUser } from '../lib/authContext.js'
 import { validatePassword, MAX_LENGTH } from '../lib/passwordPolicy.js'
+import './auth.css'
+import './dashboard-sections.css'
 
 function Toast({ msg }) {
   if (!msg) return null

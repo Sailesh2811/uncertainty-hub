@@ -3,6 +3,7 @@ import { findChallenge } from '../lib/assessment/challenges.js'
 import { submitChallengeAttempt } from '../lib/assessment/attempts.js'
 import { getUser } from '../lib/auth.js'
 import QuestionRunner from '../components/assessment/QuestionRunner.jsx'
+import '../components/circuit/circuit.css'
 
 /**
  * Normalise a challenge (circuit, code or hardware — three different data

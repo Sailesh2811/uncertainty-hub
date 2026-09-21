@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, useId, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Loader2, CheckCircle2, Check, Lock, AlertCircle } from 'lucide-react'
-import { supabase, updatePassword, signOut, AuthError } from '../lib/auth.js'
+import { getSupabase, updatePassword, signOut, AuthError } from '../lib/auth.js'
 import {
   RULES, validatePassword, strengthScore, STRENGTH_LABELS, MAX_LENGTH,
 } from '../lib/passwordPolicy.js'
 import { BRAND_NAME } from '../lib/branding.js'
+import './auth.css'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
@@ -47,25 +48,38 @@ export default function ResetPassword() {
       url.searchParams.has('token_hash') ||     // verify-OTP style link
       /(?:access_token|type=recovery)/.test(url.hash) // legacy implicit link
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
-      if (event === 'PASSWORD_RECOVERY' && alive.current) setPhase('ready')
+    // The client is built on demand, so subscribing is a promise. Nothing is
+    // missed by it: supabase-js replays the recovery event to a listener that
+    // attaches after the exchange, and the getSession() confirmation below
+    // covers the case where it does not.
+    let subscription = null
+    let cancelled = false
+    const ready = getSupabase().then(sb => {
+      if (cancelled) return null
+      const { data } = sb.auth.onAuthStateChange(event => {
+        if (event === 'PASSWORD_RECOVERY' && alive.current) setPhase('ready')
+      })
+      subscription = data.subscription
+      return sb
     })
 
     if (!hasGrant) {
       setPhase('invalid')
-      return () => subscription?.unsubscribe()
+      return () => { cancelled = true; subscription?.unsubscribe() }
     }
 
     // The event can fire before this effect subscribes, so confirm directly
     // too — but only because we already know the URL carried a grant.
-    supabase.auth.getSession()
-      .then(({ data: { session } }) => {
-        if (!alive.current) return
+    ready
+      .then(sb => sb?.auth.getSession())
+      .then(res => {
+        if (!alive.current || !res) return
+        const session = res.data.session
         setPhase(prev => (prev === 'ready' ? prev : session ? 'ready' : 'invalid'))
       })
       .catch(() => { if (alive.current) setPhase('invalid') })
 
-    return () => subscription?.unsubscribe()
+    return () => { cancelled = true; subscription?.unsubscribe() }
   }, [])
 
   // Redirect after the success message has had time to be read.

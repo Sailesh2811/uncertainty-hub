@@ -6,55 +6,20 @@
  * user is mirrored to localStorage so the UI can render an initial value
  * synchronously before the async session check resolves.
  *
+ * The client itself is built on first use, not at module load: see
+ * supabaseClient.js for why. Every call below therefore starts by awaiting
+ * it, which is free after the first one.
+ *
  * Configuration comes from Vite env vars so dev, staging, and production can
  * point at different Supabase projects and the key can be rotated without a
  * code change. See frontend/.env.example.
  */
 
-import { createClient } from '@supabase/supabase-js'
+import { getSupabase, isAuthConfigured } from './supabaseClient.js'
 import { safeNext } from './redirects.js'
 import { OAUTH_CANCELLED, OAUTH_FAILED } from './authCallback.js'
 
-export { safeNext }
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
-
-/**
- * Whether this build has credentials at all.
- *
- * A missing key used to throw here, at module scope — which white-screened the
- * entire app, lessons and sandbox included, over a misconfigured deploy that
- * only breaks accounts. Now the failure stays inside auth: every action
- * rejects with AuthError.CONFIG, and the rest of the platform still runs.
- */
-export const isAuthConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
-
-if (!isAuthConfigured) {
-  console.error(
-    '[auth] VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not set, so ' +
-    'sign-in is disabled. Copy frontend/.env.example to frontend/.env for local ' +
-    'development, and set both variables in your hosting provider for deployed builds.',
-  )
-}
-
-// createClient rejects empty arguments, so an unconfigured build gets a client
-// pointed at nothing. It is never reached: requireConfig() short-circuits
-// every path that would use it.
-export const supabase = createClient(
-  SUPABASE_URL || 'http://unconfigured.invalid',
-  SUPABASE_ANON_KEY || 'unconfigured',
-  {
-    auth: {
-      // PKCE keeps the authorization code exchange off the URL fragment, so a
-      // token is never exposed in browser history, Referer headers, or logs.
-      flowType: 'pkce',
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
-  },
-)
+export { safeNext, getSupabase, isAuthConfigured }
 
 const STORAGE_KEY = 'qlearn-user'
 
@@ -183,7 +148,7 @@ function requireConfig() {
  */
 export async function signUpWithPassword({ email, password, fullName }) {
   requireConfig()
-  const { data, error } = await supabase.auth.signUp({
+  const { data, error } = await (await getSupabase()).auth.signUp({
     email: email.trim().toLowerCase(),
     password,
     options: {
@@ -203,7 +168,7 @@ export async function signUpWithPassword({ email, password, fullName }) {
 /** Sign in with email + password. */
 export async function signInWithPassword({ email, password }) {
   requireConfig()
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await (await getSupabase()).auth.signInWithPassword({
     email: email.trim().toLowerCase(),
     password,
   })
@@ -221,7 +186,7 @@ export async function signInWithGoogle(next) {
   requireConfig()
   const target = safeNext(next)
   const redirectTo = `${window.location.origin}/login?next=${encodeURIComponent(target)}`
-  const { error } = await supabase.auth.signInWithOAuth({
+  const { error } = await (await getSupabase()).auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo },
   })
@@ -231,7 +196,7 @@ export async function signInWithGoogle(next) {
 /** Email a password-reset link that returns the user to /reset-password. */
 export async function sendPasswordReset(email) {
   requireConfig()
-  const { error } = await supabase.auth.resetPasswordForEmail(
+  const { error } = await (await getSupabase()).auth.resetPasswordForEmail(
     email.trim().toLowerCase(),
     { redirectTo: `${window.location.origin}/reset-password` },
   )
@@ -241,7 +206,7 @@ export async function sendPasswordReset(email) {
 /** Re-send the signup confirmation email. */
 export async function resendConfirmation(email) {
   requireConfig()
-  const { error } = await supabase.auth.resend({
+  const { error } = await (await getSupabase()).auth.resend({
     type: 'signup',
     email: email.trim().toLowerCase(),
     options: { emailRedirectTo: `${window.location.origin}/login` },
@@ -252,7 +217,7 @@ export async function resendConfirmation(email) {
 /** Set a new password for the currently authenticated user. */
 export async function updatePassword(newPassword) {
   requireConfig()
-  const { error } = await supabase.auth.updateUser({ password: newPassword })
+  const { error } = await (await getSupabase()).auth.updateUser({ password: newPassword })
   if (error) throw toAuthFailure(error)
 }
 
@@ -267,7 +232,7 @@ export async function updatePassword(newPassword) {
  */
 export async function signOut(scope = 'local') {
   clearUser()
-  try { await supabase.auth.signOut({ scope }) } catch { /* silent */ }
+  try { await (await getSupabase()).auth.signOut({ scope }) } catch { /* silent */ }
 }
 
 /**
@@ -296,7 +261,10 @@ export async function checkSession({ timeoutMs = SESSION_TIMEOUT_MS } = {}) {
   })
   let session
   try {
-    ({ data: { session } } = await Promise.race([supabase.auth.getSession(), deadline]))
+    // The deadline covers fetching the client as well as the call: a dynamic
+    // import on a dead network is one more way for this to hang.
+    const read = getSupabase().then((sb) => sb.auth.getSession())
+    ;({ data: { session } } = await Promise.race([read, deadline]))
   } finally {
     clearTimeout(timer)
   }
@@ -305,13 +273,32 @@ export async function checkSession({ timeoutMs = SESSION_TIMEOUT_MS } = {}) {
   return null
 }
 
-/** Subscribe to auth state changes. Callback receives a user or null. */
+/**
+ * Subscribe to auth state changes. Callback receives a user or null.
+ *
+ * Stays synchronous for its callers, who subscribe in an effect and
+ * unsubscribe in its cleanup. The real subscription is attached once the
+ * client resolves; unsubscribing before that cancels it instead, so a
+ * component that mounts and unmounts inside one tick leaves nothing behind.
+ */
 export function onAuthChange(callback) {
-  const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-    if (session) callback(userFromSession(session))
-    else { clearUser(); callback(null) }
+  let subscription = null
+  let cancelled = false
+  getSupabase().then((sb) => {
+    if (cancelled) return
+    const { data } = sb.auth.onAuthStateChange((_event, session) => {
+      if (session) callback(userFromSession(session))
+      else { clearUser(); callback(null) }
+    })
+    subscription = data.subscription
   })
-  return subscription
+  return {
+    unsubscribe() {
+      cancelled = true
+      subscription?.unsubscribe()
+      subscription = null
+    },
+  }
 }
 
 // ── API authorization ───────────────────────────────────────────────────────
@@ -323,7 +310,7 @@ export function onAuthChange(callback) {
  */
 export async function authHeaders() {
   if (!isAuthConfigured) return {}
-  const { data: { session } } = await supabase.auth.getSession()
+  const { data: { session } } = await (await getSupabase()).auth.getSession()
   return session?.access_token
     ? { Authorization: `Bearer ${session.access_token}` }
     : {}
@@ -334,9 +321,9 @@ export async function authHeaders() {
 /** Fetch the signed-in user's profile row. */
 export async function getProfile() {
   if (!isAuthConfigured) return null
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await (await getSupabase()).auth.getUser()
   if (!user) return null
-  const { data, error } = await supabase
+  const { data, error } = await (await getSupabase())
     .from('profiles')
     .select('id, email, full_name, bio, interests, avatar_url, created_at')
     .eq('id', user.id)
@@ -372,7 +359,7 @@ export function normalizeInterests(list) {
 
 /** Update the signed-in user's profile; keeps the auth metadata + cache in sync. */
 export async function updateProfile({ full_name, bio, interests, avatar_url }) {
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await (await getSupabase()).auth.getUser()
   if (!user) throw new Error('Not signed in')
 
   const patch = {}
@@ -381,7 +368,7 @@ export async function updateProfile({ full_name, bio, interests, avatar_url }) {
   if (interests !== undefined) patch.interests = normalizeInterests(interests)
   if (avatar_url !== undefined) patch.avatar_url = avatar_url
 
-  const { data, error } = await supabase
+  const { data, error } = await (await getSupabase())
     .from('profiles')
     .update(patch)
     .eq('id', user.id)
@@ -394,7 +381,7 @@ export async function updateProfile({ full_name, bio, interests, avatar_url }) {
   if (full_name !== undefined) metaPatch.full_name = full_name
   if (avatar_url !== undefined) metaPatch.avatar_url = avatar_url
   if (Object.keys(metaPatch).length) {
-    try { await supabase.auth.updateUser({ data: metaPatch }) } catch { /* non-fatal */ }
+    try { await (await getSupabase()).auth.updateUser({ data: metaPatch }) } catch { /* non-fatal */ }
   }
 
   // Refresh the synchronous cache.
@@ -437,9 +424,9 @@ export async function updateProfile({ full_name, bio, interests, avatar_url }) {
  */
 export async function getAccountStatus() {
   if (!isAuthConfigured) return null
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await (await getSupabase()).auth.getUser()
   if (!user) return null
-  const { data, error } = await supabase
+  const { data, error } = await (await getSupabase())
     .from('profiles')
     .select('role, suspended_at, suspended_reason')
     .eq('id', user.id)

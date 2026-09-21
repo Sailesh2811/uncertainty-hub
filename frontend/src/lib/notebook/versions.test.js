@@ -79,7 +79,7 @@ function makeQuery() {
 
 vi.mock('../auth.js', () => ({
   getUser: () => currentUser,
-  supabase: { from: () => makeQuery() },
+  getSupabase: async () => ({ from: () => makeQuery() }),
 }))
 
 const {

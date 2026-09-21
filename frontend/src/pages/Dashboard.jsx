@@ -20,6 +20,8 @@ import ProfileAbout from '../components/ProfileAbout'
 import ProgressRing from '../components/ProgressRing'
 import DailyFive from '../components/DailyFive'
 import { getCredits } from '../lib/credits.js'
+import './lesson.css'
+import './dashboard-sections.css'
 import './Dashboard.css'
 
 /**

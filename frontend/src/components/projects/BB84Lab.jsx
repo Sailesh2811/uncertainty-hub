@@ -418,7 +418,7 @@ export default function BB84Lab() {
                 </span>
               </header>
 
-              <div className="bb84-sliders">
+              <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>
                     <Eye size={13} /> Eve intercepts: <strong>{pct(intercept, 0)}</strong>

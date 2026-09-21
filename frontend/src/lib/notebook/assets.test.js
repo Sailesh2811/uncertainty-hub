@@ -33,7 +33,7 @@ const publicUrlFor = (path) =>
 
 vi.mock('../auth.js', () => ({
   getUser: () => currentUser,
-  supabase: {
+  getSupabase: async () => ({
     storage: {
       from: (bucket) => {
         if (bucket !== 'notebook-assets') throw new Error(`unexpected bucket ${bucket}`)
@@ -56,7 +56,7 @@ vi.mock('../auth.js', () => ({
         }
       },
     },
-  },
+  }),
 }))
 
 const {

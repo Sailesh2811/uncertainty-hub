@@ -16,6 +16,7 @@ import CodeQuestion from '../components/assessment/questions/CodeQuestion.jsx'
 import CodeTracePanel from '../components/assessment/panels/CodeTracePanel.jsx'
 import VizDock from '../components/circuit/VizDock.jsx'
 import '../components/assessment/Runner.css'
+import '../components/circuit/circuit.css'
 import './ContestRunner.css'
 
 /**

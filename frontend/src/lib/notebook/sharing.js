@@ -10,7 +10,7 @@
 // blob and the shared page would have been unrenderable for a viewer with no
 // session. Prose images are public URLs now and just work for anonymous readers.
 
-import { supabase, getUser } from '../auth.js'
+import { getSupabase, getUser } from '../auth.js'
 import { buildReport } from './report.js'
 
 const TABLE = 'notebook_shares'
@@ -52,7 +52,7 @@ export async function getShare(noteId) {
   const userId = getUser()?.id
   if (!userId || !noteId) return null
   try {
-    const { data, error } = await supabase
+    const { data, error } = await (await getSupabase())
       .from(TABLE)
       .select('slug, updated_at')
       .eq('user_id', userId)
@@ -101,7 +101,7 @@ export async function publishShare(note, existingSlug = null) {
     updated_at: new Date().toISOString(),
   }
 
-  const { error } = await supabase.from(TABLE).upsert(row)
+  const { error } = await (await getSupabase()).from(TABLE).upsert(row)
   if (error) throw new Error(error.message || 'Could not publish the share link')
 
   return { slug, url: shareUrl(slug) }
@@ -113,7 +113,7 @@ export async function revokeShare(slug) {
   if (!userId || !slug) return
   // Throws for the same reason publishShare does: someone revoking a link
   // believes it is now dead, and being wrong about that is the whole risk.
-  const { error } = await supabase.from(TABLE).delete().eq('user_id', userId).eq('slug', slug)
+  const { error } = await (await getSupabase()).from(TABLE).delete().eq('user_id', userId).eq('slug', slug)
   if (error) throw new Error(error.message || 'Could not revoke the share link')
 }
 
@@ -127,7 +127,7 @@ export async function revokeShare(slug) {
 export async function fetchShared(slug) {
   if (!slug) return null
   try {
-    const { data, error } = await supabase
+    const { data, error } = await (await getSupabase())
       .from(TABLE)
       .select('title, report, updated_at')
       .eq('slug', slug)

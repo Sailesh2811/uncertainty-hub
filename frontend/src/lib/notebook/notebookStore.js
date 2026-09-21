@@ -36,7 +36,7 @@
 //      user can compare and delete one; they cannot get their words back if we
 //      pick for them.
 
-import { supabase, getUser } from '../auth.js'
+import { getSupabase, getUser } from '../auth.js'
 import { saveVersion } from './versions.js'
 
 const STORE_KEY = 'qcb.notebook.notes'
@@ -364,7 +364,7 @@ async function remoteUpsert(note) {
   const userId = getUser()?.id
   if (!userId) return false
   try {
-    const { error } = await supabase.from(REMOTE_TABLE).upsert(noteToRow(note, userId))
+    const { error } = await (await getSupabase()).from(REMOTE_TABLE).upsert(noteToRow(note, userId))
     if (error) throw error
     markSynced(note.id, note.updatedAt || 0)
     clearTombstone(note.id) // a successful write means the note is live again
@@ -455,7 +455,7 @@ async function remoteDelete(id) {
   // deleteNote() stays, and the first sync after signing in replays it.
   if (!userId) return false
   try {
-    const { error } = await supabase
+    const { error } = await (await getSupabase())
       .from(REMOTE_TABLE)
       .update({ deleted_at: new Date().toISOString(), content: [] })
       .eq('id', id)
@@ -540,7 +540,7 @@ export async function syncWithRemote() {
   _pendingPush.clear()
 
   try {
-    const { data, error } = await supabase.from(REMOTE_TABLE).select('*').eq('user_id', userId)
+    const { data, error } = await (await getSupabase()).from(REMOTE_TABLE).select('*').eq('user_id', userId)
     if (error) throw error
 
     const rows = data || []
@@ -660,7 +660,7 @@ export async function fetchNoteRemote(id) {
   const userId = getUser()?.id
   if (!userId) return null
   try {
-    const { data, error } = await supabase
+    const { data, error } = await (await getSupabase())
       .from(REMOTE_TABLE)
       .select('*')
       .eq('id', id)

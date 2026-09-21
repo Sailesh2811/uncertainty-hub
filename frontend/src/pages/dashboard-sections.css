@@ -1,0 +1,317 @@
+/*
+ * Dashboard panels that lived in index.css rather than beside Dashboard.css.
+ *
+ * Imported before Dashboard.css so the two keep the order they had.
+ */
+
+/* ── Activity calendar ───────────────────────────────────────────────────── */
+.dash-cal { padding: var(--space-lg); }
+.dash-cal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.dash-cal-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.dash-cal-sub { margin: 3px 0 0; font-size: 0.74rem; color: var(--text-muted); }
+
+.dash-cal-controls { display: flex; align-items: center; gap: 6px; }
+.dash-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  margin-right: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dash-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.dash-cal-nav:hover:not(:disabled) {
+  background: var(--soft-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.dash-cal-nav:disabled { opacity: 0.35; cursor: default; }
+
+.dash-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.dash-cal-weekday {
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: 4px;
+}
+.dash-cal-pad { aspect-ratio: 1; }
+
+.dash-cal-day {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s, color 0.15s;
+}
+/* Two channels, not one intensity scale: a quiet fill says the reader was
+   here, the dot row says something was finished. Merged into a single shade,
+   a day of reading and a day of passing three quizzes would look like the
+   same event at different strengths. */
+.dash-cal-day.is-active {
+  background: var(--accent-dim);
+  color: var(--text-secondary);
+}
+.dash-cal-day.has-completion {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.dash-cal-day.is-today {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.dash-cal-day.is-future { background: transparent; opacity: 0.4; }
+
+.dash-cal-num { line-height: 1; }
+.dash-cal-dots { display: flex; gap: 2px; height: 4px; }
+.dash-cal-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.dash-cal-legend {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border);
+}
+.dash-cal-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.dash-cal-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+.dash-cal-swatch.is-active { background: var(--accent-dim); }
+.dash-cal-swatch.has-completion {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+}
+
+/* ── Profile: bio + interests ────────────────────────────────────────────── */
+.dash-about { padding: var(--space-lg); }
+.dash-about-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.dash-about-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.dash-about-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.dash-about-edit:hover { background: var(--soft-hover); color: var(--text-primary); }
+
+.dash-about-bio {
+  margin: 0 0 var(--space-md);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+.dash-about-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.dash-about-error {
+  margin: var(--space-sm) 0 0;
+  font-size: 0.76rem;
+  color: var(--danger);
+}
+
+.dash-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dash-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.dash-tag.is-editable button {
+  display: inline-flex;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.dash-tag.is-editable button:hover { color: var(--danger); }
+
+.dash-field { display: block; margin-bottom: var(--space-md); }
+.dash-field-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.dash-field-hint {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+.dash-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+.dash-textarea:focus { outline: none; border-color: var(--accent); }
+
+.dash-tag-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.dash-tag-input:focus-within { border-color: var(--accent); }
+.dash-tag-field {
+  flex: 1 1 110px;
+  min-width: 90px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8rem;
+}
+.dash-tag-field:focus { outline: none; }
+
+.dash-suggestions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.dash-suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.dash-suggestion:hover { color: var(--text-primary); border-color: var(--accent); }
+
+.dash-about-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.dash-btn, .dash-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.dash-btn {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.dash-btn:disabled { opacity: 0.6; cursor: default; }
+.dash-btn-ghost {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+}
+.dash-btn-ghost:hover { background: var(--soft-hover); color: var(--text-primary); }
+@media (prefers-reduced-motion: reduce) {
+  .dash-cal-day,
+  .lesson-explored { transition: none; }
+}

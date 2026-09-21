@@ -13,6 +13,9 @@ import AttachedNotes from '../components/notebook/AttachedNotes.jsx'
 import ResearchWorkspace from './ResearchWorkspace.jsx'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
 // The not-found fallback below is styled as part of the practicals page.
+import '../components/notebook/notebook.css'
+import '../components/projects/labs.css'
+import './compiler.css'
 import './Projects.css'
 
 // Default share of the split given to the brief, and the clamp that keeps

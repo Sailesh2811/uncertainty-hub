@@ -290,24 +290,31 @@
   color: var(--text-secondary);
 }
 
-/* ── Levels ───────────────────────────────────────────────── */
+/* ── Courses ───────────────────────────────────────────────── */
 
-.learn-levels {
+.learn-courses {
   margin-top: clamp(2.25rem, 4vw, 3.25rem);
   scroll-margin-top: 1rem;
 }
 
-.learn-level-picker {
+/* Six tabs: two up on a phone, three from tablet. Three columns is the widest
+   that still holds "Variational and Applied Quantum Computing" on two lines
+   without shrinking the type, so three is where it stops. */
+.learn-course-picker {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
 }
 
 @media (min-width: 900px) {
-  .learn-level-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .learn-course-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.learn-level-tab {
+/* No per-course hue. In this app colour means difficulty and a course spans
+   levels, so six course colours would start a second, contradictory colour
+   axis. The active tab is marked with the accent; the level badge on each
+   lesson row is what carries the track colour. */
+.learn-course-tab {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -317,42 +324,44 @@
   color: var(--text-secondary);
   background: var(--bg-card);
   border: 1px solid var(--ln-hair);
-  border-top: 3px solid color-mix(in srgb, var(--_track-color) 45%, transparent);
+  border-top: 3px solid var(--ln-hair);
   border-radius: var(--ln-radius);
   cursor: pointer;
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-.learn-level-tab:hover { background: var(--surface-soft); color: var(--text-primary); }
+.learn-course-tab:hover { background: var(--surface-soft); color: var(--text-primary); }
 
-.learn-level-tab:focus-visible {
+.learn-course-tab:focus-visible {
   outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
 }
 
-.learn-level-tab.is-active {
+.learn-course-tab.is-active {
   color: var(--text-primary);
-  background: rgba(var(--_track-rgb), 0.08);
-  border-color: color-mix(in srgb, var(--_track-color) 55%, transparent);
-  border-top-color: var(--_track-color);
+  background: var(--surface-soft);
+  border-color: color-mix(in srgb, var(--accent-strong) 45%, transparent);
+  border-top-color: var(--accent-strong);
 }
 
-.learn-level-tab-num {
+.learn-course-tab-num {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--_track-color);
+  color: var(--text-muted);
 }
 
-.learn-level-tab-title {
+.learn-course-tab.is-active .learn-course-tab-num { color: var(--accent-strong); }
+
+.learn-course-tab-title {
   font-family: var(--font-display);
   font-size: var(--text-base);
   font-weight: 500;
   line-height: 1.25;
 }
 
-.learn-level-tab-meta {
+.learn-course-tab-meta {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -361,7 +370,7 @@
   color: var(--text-muted);
 }
 
-/* ── One level ────────────────────────────────────────────── */
+/* ── One course ────────────────────────────────────────────── */
 
 .learn-panel {
   margin-top: 1rem;
@@ -383,7 +392,7 @@
   .learn-panel-head { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 }
 
-.learn-panel-num { margin: 0 0 0.5rem; color: var(--_track-color); }
+.learn-panel-num { margin: 0 0 0.5rem; color: var(--text-muted); }
 
 .learn-panel-title {
   font-family: var(--font-display);
@@ -391,6 +400,14 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   margin: 0;
+}
+
+.learn-panel-sub {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin: 0.4rem 0 0;
 }
 
 .learn-panel-intro {
@@ -480,6 +497,31 @@
   line-height: 1.3;
 }
 
+/* The badge is where the track colour lives now. It is the one place that
+   says which level a lesson is filed under, which a course spanning three of
+   them has to say per row rather than once at the top. */
+.learn-lesson-level {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--_track-color);
+  background: rgba(var(--_track-rgb), 0.1);
+  border: 1px solid color-mix(in srgb, var(--_track-color) 30%, transparent);
+  border-radius: 999px;
+  vertical-align: 0.08em;
+  white-space: nowrap;
+}
+
+.learn-lesson.is-locked .learn-lesson-level {
+  color: var(--text-muted);
+  background: transparent;
+  border-color: var(--ln-hair);
+}
+
 .learn-lesson-blurb {
   font-size: var(--text-sm);
   line-height: 1.45;
@@ -548,6 +590,8 @@
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
+
+.learn-panel-foot--next { background: transparent; }
 
 .learn-panel-foot-cap {
   display: block;
