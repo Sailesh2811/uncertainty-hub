@@ -16,6 +16,7 @@ message costs money and one script must not spend the month's budget.
 
 import logging
 import os
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
 
 import anthropic
@@ -53,9 +54,20 @@ def enabled() -> bool:
     return bool(os.getenv("ANTHROPIC_API_KEY"))
 
 
+def anon_allowed() -> bool:
+    """Local development only: let a signed-out browser talk to the tutor.
+
+    Off by default and never set in a deployed environment: with it on, the
+    rate limit is per client address instead of per account, and the tutor
+    knows nothing about the reader. It exists so the panel can be seen and
+    tried on a machine where sign-in is unavailable.
+    """
+    return os.getenv("TUTOR_ALLOW_ANON") == "true"
+
+
 @router.get("/tutor/status")
 def status():
-    return {"enabled": enabled()}
+    return {"enabled": enabled(), "anon": anon_allowed()}
 
 
 def _reader_rows(user, lesson_id: str):
@@ -77,7 +89,15 @@ def _reader_rows(user, lesson_id: str):
 async def tutor(request: Request, req: TutorRequest):
     if not enabled():
         raise HTTPException(status_code=503, detail="The tutor is not configured on this server.")
-    user = await run_in_threadpool(get_authenticated_user, request)
+    anonymous = False
+    try:
+        user = await run_in_threadpool(get_authenticated_user, request)
+    except HTTPException:
+        if not anon_allowed():
+            raise
+        anonymous = True
+        host = request.client.host if request.client else "local"
+        user = SimpleNamespace(id=f"anon:{host}", email=None)
 
     allowed, retry_after = await _rate_limiter.take(user.id)
     if not allowed:
@@ -94,7 +114,10 @@ async def tutor(request: Request, req: TutorRequest):
         except (FileNotFoundError, OSError, ValueError):
             raise HTTPException(status_code=404, detail="No such lesson.")
 
-    completed, scores, review = await run_in_threadpool(_reader_rows, user, req.lesson_id or "")
+    if anonymous:
+        completed, scores, review = [], [], []
+    else:
+        completed, scores, review = await run_in_threadpool(_reader_rows, user, req.lesson_id or "")
 
     # Stable first, volatile last, so the rules and the lesson (or the site
     # map) cache across every reader; the reader's record and the page vary.

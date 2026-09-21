@@ -18,7 +18,7 @@ function load(id) {
 
 export default function TutorDock({ lessonId }) {
   const user = useSessionUser()
-  const [enabled, setEnabled] = useState(false)
+  const [status, setStatus] = useState(null)
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState(() => load(lessonId))
   const [draft, setDraft] = useState('')
@@ -29,14 +29,15 @@ export default function TutorDock({ lessonId }) {
   const abortRef = useRef(null)
   const endRef = useRef(null)
 
-  useEffect(() => { tutorEnabled().then(setEnabled) }, [])
+  useEffect(() => { tutorEnabled().then(setStatus) }, [])
   useEffect(() => { setMessages(load(lessonId)) }, [lessonId])
   useEffect(() => {
     try { sessionStorage.setItem(key(lessonId), JSON.stringify(messages)) } catch { /* private mode */ }
     endRef.current?.scrollIntoView({ block: 'end' })
   }, [messages, lessonId])
 
-  if (!enabled || !user) return null
+  // Signed in, or a dev server that allows a signed-out browser (TUTOR_ALLOW_ANON).
+  if (!status?.enabled || (!user && !status.anon)) return null
 
   async function send(text) {
     const q = (text || draft).trim()

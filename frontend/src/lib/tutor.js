@@ -6,12 +6,13 @@
 import axios from 'axios'
 import { authHeaders } from './auth.js'
 
+/** { enabled, anon }: anon is true only on a dev server that lets a signed-out browser talk. */
 export async function tutorEnabled() {
   try {
     const res = await axios.get('/api/tutor/status')
-    return Boolean(res.data?.enabled)
+    return { enabled: Boolean(res.data?.enabled), anon: Boolean(res.data?.anon) }
   } catch {
-    return false
+    return { enabled: false, anon: false }
   }
 }
 

@@ -47,12 +47,13 @@ def test_page_block_caps_and_labels():
     assert block.startswith("The reader is currently looking at") and "truncated" in block and len(block) < 12200
 
 
-def test_status_reflects_the_key():
+def test_status_reflects_the_key_and_the_dev_switch():
     with patch.dict(os.environ, {}, clear=False):
         os.environ.pop("ANTHROPIC_API_KEY", None)
-        assert status() == {"enabled": False}
-    with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "k"}):
-        assert status() == {"enabled": True}
+        os.environ.pop("TUTOR_ALLOW_ANON", None)
+        assert status() == {"enabled": False, "anon": False}
+    with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "k", "TUTOR_ALLOW_ANON": "true"}):
+        assert status() == {"enabled": True, "anon": True}
 
 
 def test_rules_match_the_renderer_and_the_voice():
