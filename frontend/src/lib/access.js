@@ -61,9 +61,15 @@ export function isLessonFree(lessonId) {
 }
 
 /** Check if a lesson is accessible for the current user */
+// Dev only: `VITE_UNLOCK_ALL=true` in frontend/.env opens every lesson to a
+// signed-out browser, for reviewing content when sign-in is unavailable
+// locally. `import.meta.env.DEV` is false in a production build, so the flag
+// cannot leak past `npm run dev` even if someone sets it on the host.
+const UNLOCK_ALL = import.meta.env.DEV && import.meta.env.MODE !== 'test' && import.meta.env.VITE_UNLOCK_ALL === 'true'
+
 export function canAccessLesson(lessonId, user) {
-  if (user) return true          // signed in = full access
-  return isLessonFree(lessonId)  // not signed in = free lessons only
+  if (user || UNLOCK_ALL) return true   // signed in (or dev unlock) = full access
+  return isLessonFree(lessonId)         // not signed in = free lessons only
 }
 
 /** Check if compiler is accessible */
