@@ -47,6 +47,12 @@ export function currentPageText(limit = 12000) {
   return (root.innerText || '').replace(/\n{3,}/g, '\n\n').slice(0, limit)
 }
 
+export const SITE_STARTERS = [
+  'What should I learn next?',
+  'How do contests and credits work?',
+  'Where can I run a circuit on a real quantum computer?',
+]
+
 export const STARTERS = [
   'I do not follow this page. Where should I start?',
   'Give me one hint for the knowledge check, not the answer.',

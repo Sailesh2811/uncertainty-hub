@@ -8,6 +8,7 @@ import { getUser, signOut, checkSession, onAuthChange, getAccountStatus } from '
 import { initAccess } from '../lib/access.js'
 import { AmbientMotifs } from './QuantumMotifs'
 import { startSmoothScroll } from '../lib/smoothScroll.js'
+import TutorDock from './TutorDock'
 
 const MOBILE_BREAKPOINT = 768
 
@@ -270,6 +271,9 @@ export default function Layout() {
           {showAmbient && <AmbientMotifs />}
           <main className="app-shell-content-scroll" ref={scrollRef}>
             <div className="app-shell-content-inner" ref={contentRef}>
+              {/* Sindhu, on every page. Inside a lesson she gets that lesson;
+                  elsewhere the server hands her the site map instead. */}
+              <TutorDock lessonId={location.pathname.match(/^\/lesson\/([a-z0-9_]+)/)?.[1] || null} />
               <Outlet />
             </div>
           </main>

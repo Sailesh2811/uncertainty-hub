@@ -16,7 +16,7 @@ message costs money and one script must not spend the month's budget.
 
 import logging
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import anthropic
 from fastapi import APIRouter, HTTPException, Request
@@ -30,7 +30,7 @@ from app.services.db_errors import run_query
 from app.services.lesson_content import load_lesson
 from app.services.rate_limit import RateLimiter
 from app.services.tutor import (
-    MODEL, RULES, lesson_context, page_block, reader_context, strip_dashes, trim_history,
+    MODEL, RULES, lesson_context, page_block, reader_context, site_context, strip_dashes, trim_history,
 )
 
 logger = logging.getLogger(__name__)
@@ -44,7 +44,7 @@ MAX_REPLY_TOKENS = 800  # a tutor turn is a few sentences; this is a hard ceilin
 
 
 class TutorRequest(BaseModel):
-    lesson_id: str = Field(..., min_length=1, max_length=100)
+    lesson_id: Optional[str] = Field(default=None, max_length=100)
     page_text: str = Field(default="", max_length=60_000)
     messages: List[Dict[str, Any]] = Field(default_factory=list, max_length=60)
 
@@ -87,19 +87,22 @@ async def tutor(request: Request, req: TutorRequest):
     if not history:
         raise HTTPException(status_code=400, detail="Ask the tutor something first.")
 
-    try:
-        lesson = await run_in_threadpool(load_lesson, req.lesson_id)
-    except (FileNotFoundError, OSError, ValueError):
-        raise HTTPException(status_code=404, detail="No such lesson.")
+    lesson = None
+    if req.lesson_id:
+        try:
+            lesson = await run_in_threadpool(load_lesson, req.lesson_id)
+        except (FileNotFoundError, OSError, ValueError):
+            raise HTTPException(status_code=404, detail="No such lesson.")
 
-    completed, scores, review = await run_in_threadpool(_reader_rows, user, req.lesson_id)
+    completed, scores, review = await run_in_threadpool(_reader_rows, user, req.lesson_id or "")
 
-    # Stable first, volatile last, so the rules and the lesson cache across
-    # every reader of this lesson; the reader's record and the page vary.
+    # Stable first, volatile last, so the rules and the lesson (or the site
+    # map) cache across every reader; the reader's record and the page vary.
+    context = lesson_context(lesson) if lesson else site_context()
     system = [
         {"type": "text", "text": RULES, "cache_control": {"type": "ephemeral"}},
-        {"type": "text", "text": lesson_context(lesson), "cache_control": {"type": "ephemeral"}},
-        {"type": "text", "text": reader_context(req.lesson_id, completed, scores, review)},
+        {"type": "text", "text": context, "cache_control": {"type": "ephemeral"}},
+        {"type": "text", "text": reader_context(req.lesson_id or "", completed, scores, review)},
     ]
     page = page_block(req.page_text)
     if page:

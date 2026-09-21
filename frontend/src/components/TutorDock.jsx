@@ -6,17 +6,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { GraduationCap, Loader2, Send, Square, X } from 'lucide-react'
 import { useSessionUser } from '../lib/useSessionUser.js'
-import { askTutor, currentPageText, tutorEnabled, STARTERS } from '../lib/tutor.js'
+import { askTutor, currentPageText, tutorEnabled, STARTERS, SITE_STARTERS } from '../lib/tutor.js'
 import { MathContent } from './RichMathText'
 import './TutorDock.css'
 
-const key = id => `qcb-tutor-${id}`
+const key = id => `qcb-tutor-${id || 'site'}`
 
 function load(id) {
   try { return JSON.parse(sessionStorage.getItem(key(id)) || '[]') } catch { return [] }
 }
 
-export default function TutorDock({ lessonId, title }) {
+export default function TutorDock({ lessonId }) {
   const user = useSessionUser()
   const [enabled, setEnabled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -24,6 +24,8 @@ export default function TutorDock({ lessonId, title }) {
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const title = typeof document !== 'undefined' ? document.title.split('|')[0].trim() : ''
+  const starters = lessonId ? STARTERS : SITE_STARTERS
   const abortRef = useRef(null)
   const endRef = useRef(null)
 
@@ -62,14 +64,14 @@ export default function TutorDock({ lessonId, title }) {
   return (
     <>
       {!open && (
-        <button type="button" className="tutor-fab" onClick={() => setOpen(true)} aria-label="Ask the tutor">
-          <GraduationCap size={18} /> Ask the tutor
+        <button type="button" className="tutor-fab" onClick={() => setOpen(true)} aria-label="Ask Sindhu">
+          <GraduationCap size={18} /> Ask Sindhu
         </button>
       )}
       {open && (
         <section className="tutor-dock" aria-label="Lesson tutor">
           <header className="tutor-head">
-            <span className="tutor-title"><GraduationCap size={15} /> Tutor</span>
+            <span className="tutor-title"><GraduationCap size={15} /> Sindhu</span>
             <span className="tutor-sub">{title}</span>
             <div className="tutor-head-actions">
               {messages.length > 0 && <button type="button" className="tutor-link" onClick={clear}>Clear</button>}
@@ -80,9 +82,11 @@ export default function TutorDock({ lessonId, title }) {
           <div className="tutor-body">
             {messages.length === 0 && (
               <div className="tutor-intro">
-                <p>I ask questions back. I will not hand you a knowledge check answer, but I will help you reason to it. Try one of these, or type your own.</p>
+                <p>{lessonId
+                  ? 'I am Sindhu. I ask questions back. I will not hand you a knowledge check answer, but I will help you reason to it. Try one of these, or type your own.'
+                  : 'I am Sindhu, the site tutor. Ask me what to learn next, how something here works, or where to find it.'}</p>
                 <div className="tutor-starters">
-                  {STARTERS.map(s => <button key={s} type="button" className="tutor-starter" onClick={() => send(s)}>{s}</button>)}
+                  {starters.map(s => <button key={s} type="button" className="tutor-starter" onClick={() => send(s)}>{s}</button>)}
                 </div>
               </div>
             )}
@@ -102,7 +106,7 @@ export default function TutorDock({ lessonId, title }) {
               className="tutor-input"
               rows={1}
               value={draft}
-              placeholder="Ask about this page…"
+              placeholder={lessonId ? "Ask about this page…" : "Ask Sindhu…"}
               onChange={e => setDraft(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
               disabled={busy}

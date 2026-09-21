@@ -4,7 +4,7 @@ import os
 from unittest.mock import patch
 
 from app.services.lesson_content import load_lesson
-from app.services.tutor import MAX_TURNS, RULES, lesson_context, strip_dashes, page_block, reader_context, trim_history
+from app.services.tutor import MAX_TURNS, RULES, lesson_context, site_context, strip_dashes, page_block, reader_context, trim_history
 from app.routes.tutor import status
 
 
@@ -67,3 +67,11 @@ def test_dashes_never_reach_the_reader():
     assert strip_dashes("phase — not amplitude — changes") == "phase, not amplitude, changes"
     assert strip_dashes("0–90 degrees") == "0-90 degrees"
     assert "—" not in RULES and "–" not in RULES
+
+
+def test_site_context_names_every_level_and_keeps_the_voice():
+    ctx = site_context()
+    for level in ("beginner", "intermediate", "hardware", "advance", "research"):
+        assert f"- {level}: " in ctx
+    assert "/credits" in ctx and "/sandbox" in ctx
+    assert "—" not in ctx and "–" not in ctx
