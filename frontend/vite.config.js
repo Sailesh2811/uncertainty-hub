@@ -98,7 +98,9 @@ export default defineConfig({
     proxy: {
       '/api': {
         //target: 'https://s-rank-hunter-dojo.hf.space',
-        target: 'http://127.0.0.1:8000',
+        // API_TARGET lets a dev point at a backend on another port without
+        // editing this file, e.g. when 8000 is held by a stale process.
+        target: process.env.API_TARGET || 'http://127.0.0.1:8000',
         //using railway
         //target: 'quantum-codebook-production.up.railway.app',
         changeOrigin: true,
