@@ -125,7 +125,12 @@ async def tutor(request: Request, req: TutorRequest):
             yield "The tutor is busy right now. Try again in a minute."
         except anthropic.APIStatusError as e:
             logger.warning("Tutor upstream error %s", e.status_code, exc_info=True)
-            yield "The tutor could not answer just now. Try again shortly."
+            if "credit balance" in str(e).lower():
+                # The key works but the Anthropic account is out of credit: an
+                # operator problem, and the reader should not be told to retry.
+                yield "Sindhu is offline: the site's tutor account has no credit left. Please tell the site owner."
+            else:
+                yield "The tutor could not answer just now. Try again shortly."
         except anthropic.APIConnectionError:
             yield "The tutor could not be reached. Check your connection and try again."
 
