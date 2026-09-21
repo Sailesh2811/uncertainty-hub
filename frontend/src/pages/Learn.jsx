@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, Check, FlaskConical, Lock, ListChecks } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
-import { isLessonFree } from '../lib/access.js'
+import { canAccessLesson, isLessonFree } from '../lib/access.js'
 import { curriculumProgress } from '../lib/curriculum.js'
 import { getCompletedLessons, getProgressDB, PASS_MARK } from '../lib/progress.js'
 import { lessonIcon } from '../lib/lessonIcons.js'
@@ -117,7 +117,7 @@ export default function Learn() {
         <div className="learn-level-picker" role="group" aria-label="Levels">
           {TRACKS.map((t) => {
             const level = LEVELS[t.key]
-            const reachable = t.lessons.filter((l) => user || isLessonFree(l.id))
+            const reachable = t.lessons.filter((l) => canAccessLesson(l.id, user))
             const done = reachable.filter((l) => completed.has(l.id)).length
             const active = t.key === levelKey
             return (
@@ -243,7 +243,7 @@ function LevelPanel({ track, completed, user, onNextLevel }) {
   const level = LEVELS[track.key]
   const position = TRACKS.indexOf(track)
   const following = TRACKS[position + 1]
-  const reachable = track.lessons.filter((l) => user || isLessonFree(l.id))
+  const reachable = track.lessons.filter((l) => canAccessLesson(l.id, user))
   const upNext = reachable.find((l) => !completed.has(l.id))?.id
 
   return (
@@ -272,7 +272,7 @@ function LevelPanel({ track, completed, user, onNextLevel }) {
       <ol className="learn-lessons">
         {track.lessons.map((lesson, i) => {
           const done = completed.has(lesson.id)
-          const locked = !user && !isLessonFree(lesson.id)
+          const locked = !canAccessLesson(lesson.id, user)
           const next = lesson.id === upNext
           const state = done ? 'is-done' : locked ? 'is-locked' : next ? 'is-next' : ''
           return (
