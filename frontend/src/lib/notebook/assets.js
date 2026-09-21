@@ -20,7 +20,7 @@
 //      fallback rather than dead code — it just carries a much smaller cap,
 //      because that path really does spend the shared localStorage budget.
 
-import { supabase, getUser } from '../auth.js'
+import { getSupabase, getUser } from '../auth.js'
 
 export const ASSET_BUCKET = 'notebook-assets'
 
@@ -87,7 +87,7 @@ export async function uploadImage(file, noteId) {
   if (file.size > MAX_UPLOAD_BYTES) throw new Error('Image is larger than the 10 MB limit')
 
   const path = assetPath(userId, noteId, ext)
-  const { error } = await supabase.storage.from(ASSET_BUCKET).upload(path, file, {
+  const { error } = await (await getSupabase()).storage.from(ASSET_BUCKET).upload(path, file, {
     contentType: file.type,
     // Paths carry a fresh uuid, so a collision would be a bug, not a re-save.
     // Letting it overwrite would hide that.
@@ -95,7 +95,7 @@ export async function uploadImage(file, noteId) {
   })
   if (error) throw error
 
-  const { data } = supabase.storage.from(ASSET_BUCKET).getPublicUrl(path)
+  const { data } = (await getSupabase()).storage.from(ASSET_BUCKET).getPublicUrl(path)
   if (!data?.publicUrl) throw new Error('Upload succeeded but no public URL was returned')
   return { url: data.publicUrl, path }
 }
@@ -191,11 +191,11 @@ export async function deleteNoteAssets(noteId) {
   if (!userId || !noteId) return { deleted: 0 }
 
   const prefix = `${userId}/${noteId}`
-  const { data, error } = await supabase.storage.from(ASSET_BUCKET).list(prefix)
+  const { data, error } = await (await getSupabase()).storage.from(ASSET_BUCKET).list(prefix)
   if (error || !data?.length) return { deleted: 0 }
 
   const paths = data.map((entry) => `${prefix}/${entry.name}`)
-  const { error: removeError } = await supabase.storage.from(ASSET_BUCKET).remove(paths)
+  const { error: removeError } = await (await getSupabase()).storage.from(ASSET_BUCKET).remove(paths)
   if (removeError) return { deleted: 0 }
   return { deleted: paths.length }
 }

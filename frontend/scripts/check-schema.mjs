@@ -72,11 +72,13 @@ for (const file of walk(join(repo, 'backend', 'app'), f => f.endsWith('.py'))) {
   for (const m of src.matchAll(/\.table\(\s*["'](\w+)["']/g)) note(m[1], file)
 }
 
-// Frontend: `supabase.from('name')`, plus the `const X = 'name'` indirection the
-// notebook modules use (REMOTE_TABLE, TABLE) before passing it to .from().
+// Frontend: `(await getSupabase()).from('name')`, plus the `const X = 'name'`
+// indirection the notebook modules use (REMOTE_TABLE, TABLE) before passing it
+// to .from(). Matched case-insensitively because the client is reached through
+// getSupabase() now, and a case-sensitive 'supabase' skipped every caller of it.
 for (const file of walk(join(repo, 'frontend', 'src'), f => /\.jsx?$/.test(f))) {
   const src = readFileSync(file, 'utf-8')
-  if (!src.includes('supabase')) continue
+  if (!/supabase/i.test(src)) continue
 
   for (const m of src.matchAll(/\.from\(\s*['"](\w+)['"]\s*\)/g)) note(m[1], file)
 

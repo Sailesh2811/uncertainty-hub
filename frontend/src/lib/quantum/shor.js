@@ -426,3 +426,233 @@ export function successProbability(N, a, n) {
 
 /** The numbers this lesson factors, small enough to simulate honestly. */
 export const TARGETS = [15, 21, 33, 35]
+
+/* ── What the circuit costs, and what noise does to it ───── */
+//
+// Added for the guided project, which asks a question the lesson does not:
+// what it would take to run this. Everything below is a model, every model is
+// checked against Qiskit in shor.test.js, and where a model errs the comment
+// says which way.
+
+/**
+ * The controlled multiplication ladder, multiplier by multiplier.
+ *
+ * Counting qubit j controls multiplication by a^(2^j) mod N. That number is
+ * computed first and applied once, rather than applying a of them 2^j times,
+ * which is the difference between a circuit and a joke: the naive reading of
+ * the ladder costs 2^n multiplications, which is the very cost the algorithm
+ * exists to avoid.
+ *
+ * Some multipliers come out as 1. The gate is then the identity and can be
+ * deleted, which is a real saving and a dishonest one: a^(2^j) = 1 exactly
+ * when the order divides 2^j, so knowing which gates to delete means already
+ * knowing the order. Every compiled demonstration of factoring 15 takes that
+ * saving anyway. The lab counts both ways and says which is which.
+ */
+export function ladder(N, a, n) {
+  const rows = []
+  for (let j = 0; j < n; j += 1) {
+    const multiplier = modpow(a, 2 ** j, N)
+    rows.push({ q: j, multiplier, trivial: multiplier === 1 })
+  }
+  return rows
+}
+
+/**
+ * Two-qubit gates needed to synthesise an arbitrary q-qubit unitary.
+ *
+ * (4^q - 3q - 1) / 4, the Shende, Bullock and Markov 2004 lower bound. Qiskit's
+ * transpiler lands within about 7% of it for the registers this project uses,
+ * which is what shor.test.js pins.
+ *
+ * This is the cost of handing a compiler a permutation matrix and asking it to
+ * find a circuit. It is exponential in the register width because a general
+ * unitary is, and modular multiplication is not a general unitary: an
+ * arithmetic construction out of adders (Beauregard 2003) costs a number of
+ * gates cubic in the number of bits. The project measures the first and quotes
+ * the second, because the first is what you get if you do the obvious thing.
+ */
+export function synthesisCX(q) {
+  return Math.ceil((4 ** q - 3 * q - 1) / 4)
+}
+
+/** Two-qubit gates in the inverse QFT: a pair per controlled phase, three per swap. */
+export function qftCX(n) {
+  return n * (n - 1) + 3 * Math.floor(n / 2)
+}
+
+/**
+ * The whole circuit's two-qubit gate count, split by which half it sits in.
+ *
+ * The split is not bookkeeping. The two halves fail differently under noise,
+ * and `noisyProbabilities` treats them separately for that reason.
+ */
+export function circuitCost(N, a, n, { skipTrivial = true } = {}) {
+  const m = workBits(N)
+  const rows = ladder(N, a, n)
+  const used = skipTrivial ? rows.filter((row) => !row.trivial) : rows
+  const perMultiplier = synthesisCX(m + 1)
+  const ladderCx = used.length * perMultiplier
+  const qft = qftCX(n)
+  return {
+    m,
+    multipliers: used.length,
+    trivial: rows.length - used.length,
+    perMultiplier,
+    ladderCx,
+    qftCx: qft,
+    cx: ladderCx + qft,
+    qubits: n + m,
+  }
+}
+
+/**
+ * How the work register's values fall into orbits under multiplication by a.
+ *
+ * Returned as a weight per orbit length: the share of the 2^m values the work
+ * register can hold whose orbit closes after that many steps. It is the table
+ * the noise model needs, because an error in the ladder does not destroy the
+ * period, it moves the register into a different orbit, and what matters then
+ * is only how long that orbit is.
+ */
+export function orbitSizes(N, a) {
+  const stride = 2 ** workBits(N)
+  const weights = new Map()
+  for (let y = 0; y < stride; y += 1) {
+    let cur = y < N ? (y * a) % N : y
+    let len = 1
+    while (cur !== y && len <= stride) {
+      cur = cur < N ? (cur * a) % N : cur
+      len += 1
+    }
+    weights.set(len, (weights.get(len) || 0) + 1 / stride)
+  }
+  return weights
+}
+
+/**
+ * The counting register distribution for a comb of period r, in closed form.
+ *
+ * Equal to the marginal of the real statevector, and shor.test.js checks it
+ * against `periodFindingState` rather than taking it on trust. Summing the
+ * geometric series in each residue class gives
+ *   P(k) = (1 / 4^n) sum_c (sin(L_c theta / 2) / sin(theta / 2))^2,
+ * with theta = 2 pi r k / 2^n and L_c the number of exponents below 2^n that
+ * are congruent to c. The closed form is here because the noise model averages
+ * over several orbit lengths, and building a statevector for each of them
+ * would cost a second on every slider drag.
+ */
+export function combDistribution(r, n) {
+  const size = 2 ** n
+  const probs = new Float64Array(size)
+  const lengths = []
+  for (let c = 0; c < r; c += 1) lengths.push(Math.floor((size - 1 - c) / r) + 1)
+  for (let k = 0; k < size; k += 1) {
+    const theta = (2 * Math.PI * r * k) / size
+    const half = Math.sin(theta / 2)
+    let total = 0
+    for (const L of lengths) {
+      if (Math.abs(half) < 1e-12) total += L * L
+      else {
+        const ratio = Math.sin((L * theta) / 2) / half
+        total += ratio * ratio
+      }
+    }
+    probs[k] = total / (size * size)
+  }
+  return probs
+}
+
+/**
+ * The outcome distribution on a device whose two-qubit gates are imperfect.
+ *
+ * The two halves of the circuit fail in different ways, and an Aer run shows
+ * the difference plainly:
+ *
+ *  - An error inside the **ladder** scrambles the work register, which moves it
+ *    into some other orbit. The peaks do not move, because the transform of a
+ *    comb depends on the spacing of its teeth and not on where the first tooth
+ *    sits. What changes is the spacing, and only when the new orbit is shorter.
+ *    For 15 with a = 7 three quarters of the residues still have an orbit of
+ *    length 4, which is why this kind of error is survivable long past the
+ *    point where a gate count says the circuit is dead.
+ *  - An error in the **inverse QFT** acts on the counting register itself, and
+ *    that is what blurs the peaks.
+ *
+ * `p2` is the depolarising error per two-qubit gate in Qiskit's convention,
+ * where the channel leaves a two-qubit state alone 1 - 15p/16 of the time.
+ *
+ * Which way it errs: pessimistically, and on the QFT half. A Pauli error on a
+ * high counting qubit often lands the outcome on a different peak rather than
+ * nowhere, and this model counts every error as a total loss. Against Aer at
+ * 1% per gate it puts 71% of the mass on the peaks where the measurement says
+ * 80% at six counting qubits, and 53% against 66% at eight. On the ladder half
+ * it agrees to better than a percent at both.
+ */
+export function noisyProbabilities(N, a, n, { p2 = 0, cost = null } = {}) {
+  const size = 2 ** n
+  const clean = countingProbabilities(periodFindingState(N, a, n))
+  if (!p2) return clean
+
+  const spec = cost || circuitCost(N, a, n)
+  const survive = (gates) => (1 - (p2 * 15) / 16) ** gates
+  const sLadder = survive(spec.ladderCx)
+  const sQft = survive(spec.qftCx)
+
+  // Where the register lands once the ladder has been disturbed.
+  const scrambled = new Float64Array(size)
+  for (const [len, weight] of orbitSizes(N, a)) {
+    const comb = combDistribution(len, n)
+    for (let k = 0; k < size; k += 1) scrambled[k] += weight * comb[k]
+  }
+
+  const out = new Float64Array(size)
+  const flat = 1 / size
+  for (let k = 0; k < size; k += 1) {
+    const kept = sLadder * clean[k] + (1 - sLadder) * scrambled[k]
+    out[k] = sQft * kept + (1 - sQft) * flat
+  }
+  return out
+}
+
+/**
+ * The chance one shot ends in the true order, for any distribution.
+ *
+ * Split out from `successProbability` so the same rule can score a noisy run.
+ * The period has to come back right, and no credit is given for an outcome
+ * that reaches a factor by some other route: a search over multiples of the
+ * convergent denominator would raise every number here to 100%, because such a
+ * search is a classical hunt for the order and needs no measurement at all.
+ */
+export function successFrom(probs, N, a, n) {
+  const order = multiplicativeOrder(a, N)
+  if (!order) return { period: 0, factor: 0, order: null, usable: false }
+  const usable = factorsFromOrder(N, a, order).factors !== null
+  let period = 0
+  for (let k = 0; k < probs.length; k += 1) {
+    if (probs[k] < 1e-12) continue
+    if (periodFromOutcome(k, n, a, N).r === order) period += probs[k]
+  }
+  return { period, factor: usable ? period : 0, order, usable }
+}
+
+/**
+ * The outer loop: pick a base at random, run order finding once, repeat.
+ *
+ * Averaged over every base worth trying, including the ones that cannot work
+ * at all because their order is odd. `attempts` is one over the mean success
+ * rate, so it is the expected number of shots to the first pair of factors and
+ * not a worst case.
+ */
+export function expectedAttempts(N, n) {
+  const bases = coprimes(N)
+  let total = 0
+  let usable = 0
+  for (const a of bases) {
+    const rate = successFrom(countingProbabilities(periodFindingState(N, a, n)), N, a, n).factor
+    total += rate
+    if (rate > 0) usable += 1
+  }
+  const mean = bases.length ? total / bases.length : 0
+  return { bases: bases.length, usable, mean, attempts: mean > 0 ? 1 / mean : Infinity }
+}

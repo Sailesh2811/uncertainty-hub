@@ -17,7 +17,7 @@
 // per browser per day. That is enough — the window is 30 days and nothing here
 // is urgent.
 
-import { supabase, getUser } from '../auth.js'
+import { getSupabase, getUser } from '../auth.js'
 import { deleteNoteAssets } from './assets.js'
 import { deleteVersionsFor } from './versions.js'
 
@@ -76,7 +76,7 @@ export async function purgeExpiredTombstones({ force = false } = {}) {
   const cutoff = new Date(Date.now() - TOMBSTONE_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString()
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await (await getSupabase())
       .from(REMOTE_TABLE)
       .select('id')
       .eq('user_id', userId)
@@ -101,7 +101,7 @@ export async function purgeExpiredTombstones({ force = false } = {}) {
       assetsDeleted += deleted
       await deleteVersionsFor(id)
 
-      const { error: rowError } = await supabase
+      const { error: rowError } = await (await getSupabase())
         .from(REMOTE_TABLE)
         .delete()
         .eq('user_id', userId)

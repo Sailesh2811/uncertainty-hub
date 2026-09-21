@@ -36,8 +36,8 @@ The user numbers projects in the order of `pages/Projects.jsx`:
 | 6 | bb84-quantum-key-distribution | BB84Lab | beginner | done |
 | 7 | qaoa-maxcut-network-partitioning | QAOALab | intermediate | done (levelled up) |
 | 8 | vqe-ground-state-chemistry | VQELab | intermediate | done (levelled up) |
-| 9 | quantum-kernel-svm | QKernelLab | intermediate | |
-| 10 | shor-factoring-rsa | ShorLab | intermediate | |
+| 9 | quantum-kernel-svm | QKernelLab | intermediate | done (levelled up) |
+| 10 | shor-factoring-rsa | ShorLab | intermediate | done (levelled up) |
 | 11 | quantum-phase-estimation-chemistry | QPELab | intermediate | |
 | 12 | portfolio-optimization-quantum-finance | QPFinanceLab | intermediate | |
 | 13 | surface-code-logical-qubit | SurfaceCodeLab | advanced | |

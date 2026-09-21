@@ -125,7 +125,7 @@ function makeVersionsQuery() {
 }
 
 vi.mock('../auth.js', () => ({
-  supabase: { from: (table) => makeQuery(table) },
+  getSupabase: async () => ({ from: (table) => makeQuery(table) }),
   getUser: () => currentUser,
 }))
 

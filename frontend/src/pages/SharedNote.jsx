@@ -10,6 +10,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Loader2, FileQuestion } from 'lucide-react'
 import ReportView from '../components/notebook/ReportView.jsx'
 import { fetchShared } from '../lib/notebook/sharing.js'
+import '../components/notebook/notebook.css'
 
 export default function SharedNote() {
   const { slug } = useParams()

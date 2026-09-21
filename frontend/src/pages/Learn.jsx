@@ -175,7 +175,6 @@ export default function Learn() {
           key={course.key}
           course={course}
           completed={completed}
-          user={user}
           isReachable={isReachable}
           onNextCourse={(key) => openCourse(key, { scroll: true })}
         />
@@ -261,7 +260,7 @@ function NextStep({ progress, user }) {
         <p className="learn-next-note">
           {user
             ? 'Saved to your account, on every device.'
-            : `The first lessons in every level are free. Sign in to unlock all ${total}.`}
+            : `All ${total} lessons are free to read. Sign in to save your progress.`}
         </p>
       </div>
     </section>
@@ -272,7 +271,7 @@ function NextStep({ progress, user }) {
    ONE COURSE
 ═══════════════════════════════════════════════════════════════════════ */
 
-function CoursePanel({ course, completed, user, isReachable, onNextCourse }) {
+function CoursePanel({ course, completed, isReachable, onNextCourse }) {
   const lessons = courseLessons(course)
   const position = COURSES.indexOf(course)
   const following = COURSES[position + 1]
@@ -337,7 +336,7 @@ function CoursePanel({ course, completed, user, isReachable, onNextCourse }) {
                   <span className="learn-lesson-blurb">{LESSON_BLURBS[lesson.id]}</span>
                 </span>
                 <span className="learn-lesson-state">
-                  {done ? 'Complete' : locked ? 'Sign in' : next ? 'Up next' : isLessonFree(lesson.id) && !user ? 'Free' : ''}
+                  {done ? 'Complete' : locked ? 'Sign in' : next ? 'Up next' : ''}
                   <ArrowRight size={13} aria-hidden="true" />
                 </span>
               </Link>

@@ -1,0 +1,706 @@
+/*
+ * The Qiskit compiler page, and the editor chrome a project workspace shares
+ * with it.
+ */
+
+/* Code is the one surface that is not printed: a texture over an editor
+   reads as a rendering fault, and Monaco paints its own theme regardless of
+   the page. Lifting these above the grain layer keeps them clean. */
+.compiler-editor-pane,
+.nb-code-editor-monaco,
+.monaco-editor {
+  position: relative;
+  z-index: 6;
+}
+
+/* ══════════════════ COMPILER PAGE ══════════════════ */
+.compiler-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.compiler-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.compiler-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.compiler-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.compiler-sdk-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 3px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+}
+
+.compiler-sdk-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-width: 74px;
+  padding: 0 12px;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--card-radius) - 2px);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.compiler-sdk-tab:hover {
+  color: var(--text-primary);
+}
+
+.compiler-sdk-tab.is-active {
+  background: var(--bg-card);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.4);
+}
+
+.compiler-run-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  min-width: 84px;
+  padding: 8px 20px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.compiler-run-btn:hover:not(:disabled) {
+  background: var(--accent-strong);
+  box-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.3);
+}
+
+.compiler-run-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.compiler-reset-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.compiler-reset-btn:hover {
+  background: var(--soft-hover);
+}
+
+.compiler-template-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.compiler-template-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.compiler-template-btn:hover {
+  background: var(--soft-hover);
+}
+
+.compiler-template-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  box-shadow: 0 8px 24px rgba(var(--shadow-ink-rgb), 0.12);
+  padding: var(--space-xs) 0;
+  min-width: 220px;
+  max-height: min(360px, calc(100vh - 120px));
+  overflow-y: auto;
+  z-index: 50;
+  animation: fadeInUp 0.15s ease-out;
+}
+
+.compiler-template-item {
+  display: block;
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  font-family: var(--font-sans);
+}
+
+.compiler-template-item:hover {
+  background: var(--soft-hover);
+  color: var(--text-primary);
+}
+
+/* Saved snippets menu — extends .compiler-template-dropdown with a save row
+   and per-row delete. Tokens only, so it follows the light/dark flip. */
+.compiler-snippet-dropdown {
+  min-width: 280px;
+}
+
+.compiler-snippet-save {
+  display: flex;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md) var(--space-sm);
+  border-bottom: 1px solid var(--border);
+}
+
+.compiler-snippet-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+}
+
+.compiler-snippet-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.compiler-snippet-save-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--card-radius);
+  color: var(--on-accent);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.compiler-snippet-save-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.compiler-snippet-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.compiler-snippet-load {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compiler-snippet-delete {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 var(--space-md);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.compiler-snippet-delete:hover,
+.compiler-snippet-delete.is-confirming {
+  /* Armed state is carried by colour as well as the swapped icon, so the
+     second click is not the first visible sign that anything changed. */
+  background: var(--soft-hover);
+  color: var(--danger);
+}
+
+.compiler-snippet-empty,
+.compiler-snippet-error {
+  padding: var(--space-sm) var(--space-md);
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.compiler-snippet-error {
+  color: var(--danger);
+}
+
+.compiler-hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* Split view */
+.compiler-split {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.compiler-editor-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1px solid var(--border);
+}
+
+.compiler-output-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.compiler-pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-soft);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.compiler-pane-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.compiler-copy-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.compiler-copy-btn:hover {
+  background: var(--soft-hover);
+}
+
+.compiler-output-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+}
+
+.compiler-runtime {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.compiler-output-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-md);
+  background: var(--surface-code);
+}
+
+.compiler-placeholder {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  margin: 0;
+}
+
+.compiler-running {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+}
+
+.compiler-stdout {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.compiler-stderr {
+  margin: 0;
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Result sections (Output / Plots / Errors) */
+.compiler-result-block+.compiler-result-block {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+
+.compiler-result-label {
+  display: inline-block;
+  margin-bottom: var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.compiler-result-label-error {
+  color: var(--danger);
+}
+
+/* Error summary banner — surfaces the final traceback line */
+.compiler-error-banner {
+  margin-bottom: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: 6px;
+  border: 1px solid rgba(var(--danger-rgb), 0.4);
+  border-left: 3px solid var(--danger);
+  background: rgba(var(--danger-rgb), 0.08);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.compiler-images {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.compiler-plot-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 8px;
+}
+
+.compiler-plot-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.compiler-plot {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease;
+}
+
+.compiler-plot-btn:hover .compiler-plot {
+  border-color: var(--accent);
+}
+
+/* Plot lightbox */
+.compiler-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  /* Dark in both themes on purpose: the lightbox exists to isolate the image. */
+  background: rgba(3, 6, 14, 0.82);
+  backdrop-filter: blur(4px);
+  cursor: zoom-out;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.compiler-lightbox-img {
+  max-width: 95%;
+  max-height: 92vh;
+  border-radius: 10px;
+  /* See .nb-code-plot: the figure needs a white plate under it. */
+  background: #FFFFFF;
+  box-shadow: 0 24px 80px rgba(var(--shadow-ink-rgb), 0.6);
+  cursor: default;
+}
+
+.compiler-lightbox-close {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-lg);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(3, 6, 14, 0.45);
+  color: #FFFFFF;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.compiler-lightbox-close:hover {
+  background: rgba(var(--tint-rgb), 0.18);
+}
+@media (max-width: 480px) {
+  .compiler-btn-text {
+    display: none;
+  }
+
+  .compiler-toolbar-left {
+    gap: 6px;
+  }
+
+  .compiler-run-btn {
+    min-width: 42px;
+    padding: 8px 12px;
+  }
+
+  .compiler-reset-btn,
+  .compiler-template-btn {
+    width: 36px;
+    padding: 6px;
+  }
+}
+@media (max-width: 767px) {
+  .compiler-toolbar {
+    align-items: flex-start;
+  }
+
+  .compiler-toolbar-left {
+    flex: 1;
+    flex-wrap: wrap;
+  }
+
+  .compiler-sdk-tabs {
+    width: 100%;
+  }
+
+  .compiler-sdk-tab {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  .compiler-template-dropdown {
+    right: 0;
+    left: auto;
+  }
+
+  .compiler-split {
+    flex-direction: column;
+  }
+
+  .compiler-editor-pane {
+    flex: 1;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    min-height: 0;
+  }
+
+  .compiler-output-pane {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .compiler-hint {
+    display: none;
+  }
+}
+
+/* ══════════════════ QUANTUM CONSOLE (compiler) ══════════════════
+   Reframes the compiler as a job console: a program is dispatched to a real
+   quantum runtime and the RETURN CHANNEL reports its lifecycle. Status is the
+   signature — teal = connected/returned, amber = executing, red = halted. */
+
+/* source-pane backend chip */
+.compiler-backend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+.compiler-backend-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 7px rgba(var(--accent-rgb), 0.8);
+}
+
+/* return-channel status line — the signature element */
+.compiler-return-header { position: relative; overflow: hidden; }
+
+.compiler-status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+.compiler-status-led {
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--text-muted);
+  transform: translateY(1px);
+}
+.compiler-status-label {
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.compiler-status-sep { color: var(--text-muted); }
+.compiler-status-backend {
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* per-state colouring of the LED + label */
+.compiler-return-header.is-ready .compiler-status-led { color: var(--accent); }
+.compiler-return-header.is-executing .compiler-status-led,
+.compiler-return-header.is-executing .compiler-status-label { color: var(--warning); }
+.compiler-return-header.is-returned .compiler-status-led,
+.compiler-return-header.is-returned .compiler-status-label { color: var(--success); }
+.compiler-return-header.is-error .compiler-status-led,
+.compiler-return-header.is-error .compiler-status-label { color: var(--danger); }
+
+/* indeterminate scan-line while a job runs */
+.compiler-scanline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, var(--warning), transparent);
+  animation: compiler-scan 1.15s ease-in-out infinite;
+}
+
+/* empty state — an invitation to act, not mood */
+.compiler-placeholder {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  font-family: var(--font-mono);
+}
+.compiler-placeholder p { margin: 0; }
+.compiler-placeholder-prompt {
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1.6;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .compiler-scanline { animation: none; opacity: 0.5; }
+}

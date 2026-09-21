@@ -1,7 +1,11 @@
 /**
  * Content access control.
- * Free users get limited lessons per track.
- * Signed-in users get everything.
+ *
+ * **Every lesson is currently free.** `ALL_LESSONS_FREE` is the switch, and it
+ * is a flag over the table rather than an edit to it: the per-track counts are
+ * still here and still tested, so restoring the free tier is one line on this
+ * side and one line in `app/services/access.py`. Both sides have to move
+ * together, since the server is the one that enforces it.
  *
  * The server is the authority (`app/services/access.py` refuses a gated lesson
  * at the route). This table is the mirror the UI draws padlocks from, and it is
@@ -12,8 +16,13 @@
 
 import { TRACKS } from './lessons.js'
 
+// While this is true every lesson opens without an account, and FREE_LESSONS
+// is not consulted. Mirrors ALL_LESSONS_FREE in app/services/access.py.
+export const ALL_LESSONS_FREE = true
+
 // Number of free lessons per track (counted from the top of the track, in
-// curriculum order). Mirrored from backend/app/services/access.py.
+// curriculum order). Mirrored from backend/app/services/access.py, and only
+// consulted when ALL_LESSONS_FREE is false.
 const FREE_LESSONS = {
   beginner: 3,      // qubits_states, single_gates, superposition
   intermediate: 2,  // multi_qubit_system, superdense_coding
@@ -25,7 +34,7 @@ const FREE_LESSONS = {
 function localFreeLessonIds() {
   const ids = new Set()
   for (const track of TRACKS) {
-    const count = FREE_LESSONS[track.key] || 0
+    const count = getFreeCount(track.key)
     track.lessons.slice(0, count).forEach(lesson => ids.add(lesson.id))
   }
   return ids
@@ -73,5 +82,7 @@ export function canAccessCompiler(user) {
 
 /** Get the free count for a track */
 export function getFreeCount(trackKey) {
-  return FREE_LESSONS[trackKey] || 0
+  const track = TRACKS.find(t => t.key === trackKey)
+  if (!track) return 0
+  return ALL_LESSONS_FREE ? track.lessons.length : (FREE_LESSONS[trackKey] || 0)
 }

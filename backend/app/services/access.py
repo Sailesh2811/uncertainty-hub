@@ -5,11 +5,19 @@ The server decides this, not the client: `lib/access.js` mirrors the same table
 so the UI can draw a padlock, but a client that lies about it must still be
 refused at the route.
 
-The free lessons are the first N of each track *in curriculum order*, which is
-why the roster below is written out by hand. Deriving it from the content
-folder would order by file name, and file name order is not teaching order:
-alphabetically the beginner track starts at `entanglement`, so a count of three
-would hand out the last two lessons of the track and gate the first two.
+**Every lesson is currently free.** `ALL_LESSONS_FREE` below is the switch, and
+it is deliberately a flag over the table rather than an edit to the table: the
+per-track counts are still here, still tested, and turning the free tier back
+on is one line rather than a reconstruction of which lessons used to be free.
+The route, the mirror and the /access endpoint all keep working either way,
+because they ask this module rather than assuming an answer.
+
+When the tier is on, the free lessons are the first N of each track *in
+curriculum order*, which is why the roster below is written out by hand.
+Deriving it from the content folder would order by file name, and file name
+order is not teaching order: alphabetically the beginner track starts at
+`entanglement`, so a count of three would hand out the last two lessons of the
+track and gate the first two.
 """
 
 # Lesson ids per track, in the order they are taught. Mirrors the TRACKS
@@ -59,7 +67,12 @@ TRACK_ORDER = {
     ],
 }
 
-# Number of free lessons per track, counted from the top of TRACK_ORDER.
+# While this is True, every lesson in TRACK_ORDER opens without an account and
+# FREE_LESSONS below is not consulted. Set it False to restore the free tier.
+ALL_LESSONS_FREE = True
+
+# Number of free lessons per track, counted from the top of TRACK_ORDER. Only
+# consulted when ALL_LESSONS_FREE is False.
 FREE_LESSONS = {
     "beginner": 3,
     "intermediate": 2,
@@ -71,6 +84,10 @@ FREE_LESSONS = {
 
 def get_free_count(track_key: str) -> int:
     """How many lessons of a track open without an account."""
+    if track_key not in TRACK_ORDER:
+        return 0
+    if ALL_LESSONS_FREE:
+        return len(TRACK_ORDER[track_key])
     return FREE_LESSONS.get(track_key, 0)
 
 

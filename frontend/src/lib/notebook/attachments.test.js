@@ -19,7 +19,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../auth.js', () => ({
   getUser: () => null, // signed out: no sync, no versions, just the local store
-  supabase: { from: () => { throw new Error('should not reach the network') } },
+  getSupabase: async () => ({ from: () => { throw new Error('should not reach the network') } }),
 }))
 
 const { LESSON_TITLES } = await import('../lessons.js')

@@ -121,6 +121,31 @@
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_networking</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_networking/quality-and-keys</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_networking/what-exists</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/cryogenics_and_control</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/cryogenics_and_control/the-fridge</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/cryogenics_and_control/pulse-to-gate</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/cryogenics_and_control/readout-chain</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/cryogenics_and_control/the-machine</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/diamond_and_spin_qubits</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/diamond_and_spin_qubits/odmr</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/diamond_and_spin_qubits/coherence</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/diamond_and_spin_qubits/sensing-and-networks</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/diamond_and_spin_qubits/silicon-spins</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/trapped_ions_and_atoms</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/trapped_ions_and_atoms/readout</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/trapped_ions_and_atoms/gates</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/trapped_ions_and_atoms/neutral-atoms</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/trapped_ions_and_atoms/uses</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/superconducting_chip</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/superconducting_chip/readout</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/superconducting_chip/heavy-hex</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/superconducting_chip/lifetime</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/superconducting_chip/real-chip</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qubit_modalities</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qubit_modalities/transmon</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qubit_modalities/ions-and-atoms</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qubit_modalities/photons-and-spins</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/qubit_modalities/scorecard</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/quantum-random-number-generator</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/bell-state-entanglement-chsh</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/grovers-search-unstructured-database</loc></url>

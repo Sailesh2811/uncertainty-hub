@@ -1,380 +1,689 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
-  Sparkles, Dice5, Play, FlaskConical, Trash2, KeyRound, Zap,
+  KeyRound, Compass, Wand2, ArrowRight, Check, Target, Play, Repeat,
+  RotateCcw, Cpu, Dices,
 } from 'lucide-react'
+import {
+  gcd, modpow, multiplicativeOrder, coprimes, orbit, factorsFromOrder,
+  periodFromOutcome, sampleOutcome, workBits, textbookCounting, expectedPeaks,
+  countingProbabilities, periodFindingState, noisyProbabilities, successFrom,
+  circuitCost, ladder, expectedAttempts, TARGETS,
+} from '../../lib/quantum/shor.js'
 
-// Interactive Shor's-algorithm workbench.
+// Interactive instrument for the Shor factoring project (intermediate).
 //
-// The student PERFORMS the attack: choose the number N to factor, pick a base a,
-// set the size of the counting register t, then run quantum order-finding shot
-// by shot and watch the factors fall out. Multiple shots and an experiment log
-// let them measure how often it succeeds.
+// The lab this replaces reported a 100% success rate for every base on every
+// number, which is not what the algorithm does. It recovered the period by
+// trying every multiple of every convergent denominator until one of them
+// satisfied a^r = 1, and that search is a classical hunt for the order: it
+// succeeded even on the outcome 0, the one that carries no information at all.
+// A student could therefore watch a quantum measurement contribute nothing and
+// be told it had worked.
 //
-// The quantum part is simulated EXACTLY. After loading a^x mod N into the work
-// register and applying the inverse QFT, the probability of measuring y in the
-// t-qubit counting register is
-//   P(y) = (1/M^2) * sum_{c=0}^{r-1} | sum_{k: c+kr < M} e^{2πi (c+kr) y / M} |^2
-//        = (1/M^2) * sum_c (sin(L_c·θ/2) / sin(θ/2))^2,   θ = 2π r y / M,
-// where M = 2^t, r is the true order of a mod N, and L_c is how many x ≡ c
-// (mod r) fall below M. This is the genuine QPE peak structure (including the
-// spread when r does not divide M). We sample y from P, run continued fractions
-// to get a candidate period, and finish with the classical gcd factor step.
+// Everything here comes from lib/quantum/shor.js, which the lesson chapter and
+// its simulator already share, so a number in this lab is a number that module
+// computed from a two register statevector. One measured integer gives one
+// continued fraction expansion and one candidate period, which is right about
+// half the time at best, and that is the point: the algorithm is a loop.
+//
+// Three modules, three questions:
+//   1. **Target**: which N, which base, and can this base work at all.
+//   2. **Order finding**: the circuit, the outcome, the fraction, the period.
+//   3. **Cost and noise**: what the circuit would cost on a device, and which
+//      half of it the noise actually damages.
 
-const SEMIPRIMES = [15, 21, 33, 35, 39, 51, 55]
+const STAGES = [
+  { id: 'target', label: 'Target' },
+  { id: 'finding', label: 'Order finding' },
+  { id: 'hardware', label: 'Cost and noise' },
+]
 
-const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b] } return a }
-function modpow(base, exp, mod) {
-  let r = 1
-  base %= mod
-  while (exp > 0) {
-    if (exp & 1) r = (r * base) % mod
-    base = (base * base) % mod
-    exp = Math.floor(exp / 2)
-  }
-  return r
-}
-// multiplicative order of a mod N (a coprime to N)
-function order(a, N) {
-  let r = 1
-  let cur = a % N
-  while (cur !== 1) {
-    cur = (cur * a) % N
-    r++
-    if (r > N) return 0
-  }
-  return r
+const COUNT_MIN = 5
+const COUNT_MAX = 10
+const ERROR_STEPS = [0, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02]
+const LOOP_CAP = 40
+
+const pct = (v, d = 0) => (v == null ? '--' : `${(v * 100).toFixed(d)}%`)
+
+const REASONS = {
+  'odd-order': 'the order is odd, so there is no square root of 1 to split',
+  'minus-one': 'a to the power r over 2 is N minus 1, so both gcds come back trivial',
+  trivial: 'both gcds come back trivial',
+  'no-order': 'this base has no order mod N',
 }
 
-// continued-fraction convergent denominators of num/den, capped at maxDen
-function convergentDenominators(num, den, maxDen) {
-  let a = num, b = den
-  let k0 = 1, k1 = 0
-  const denoms = []
-  while (b !== 0) {
-    const q = Math.floor(a / b)
-    const k2 = q * k1 + k0
-    if (k2 > maxDen) break
-    if (k2 > 0) denoms.push(k2)
-    k0 = k1; k1 = k2
-    const t = a - q * b; a = b; b = t
-  }
-  return denoms
+/* The circuit, drawn as a circuit. Counting wires on top, the work register as
+   one thick wire below, and every controlled multiplier shown at its own
+   counting qubit. A multiplier that came out as the identity is drawn dashed,
+   because it is still in the algorithm: deleting it needs the order, which is
+   the thing being looked for. */
+function LadderCircuit({ N, a, n, rows }) {
+  const rowH = 20
+  const headW = 46
+  const colW = 34
+  const cols = rows.length + 3
+  const W = headW + colW * cols + 10
+  const H = 26 + n * rowH + 44
+  const y = (q) => 22 + q * rowH
+  const workY = 22 + n * rowH + 10
+  const cx = (i) => headW + colW * i + colW / 2
+
+  return (
+    <div className="shor-circuit">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img"
+        aria-label={`Order finding circuit for ${N} with base ${a}`}>
+        {Array.from({ length: n }, (_, q) => (
+          <g key={q}>
+            <text x="4" y={y(q) + 3} className="shor-wire-label">q{q}</text>
+            <line x1={headW - 8} y1={y(q)} x2={W - 6} y2={y(q)} className="shor-wire" />
+          </g>
+        ))}
+        <text x="4" y={workY - 3} className="shor-wire-label">work</text>
+        <text x="4" y={workY + 8} className="shor-wire-label">|1⟩</text>
+        <line x1={headW - 8} y1={workY} x2={W - 6} y2={workY} className="shor-wire is-bus" />
+
+        {/* Hadamards on every counting qubit */}
+        {Array.from({ length: n }, (_, q) => (
+          <g key={`h${q}`}>
+            <rect x={cx(0) - 9} y={y(q) - 8} width="18" height="16" rx="3" className="shor-gate" />
+            <text x={cx(0)} y={y(q) + 4} textAnchor="middle" className="shor-gate-text">H</text>
+          </g>
+        ))}
+
+        {/* The controlled multiplication ladder */}
+        {rows.map((row, i) => (
+          <g key={`m${row.q}`} className={row.trivial ? 'is-trivial' : undefined}>
+            <line x1={cx(i + 1)} y1={y(row.q)} x2={cx(i + 1)} y2={workY}
+              className={`shor-link${row.trivial ? ' is-trivial' : ''}`} />
+            <circle cx={cx(i + 1)} cy={y(row.q)} r="3.2"
+              className={`shor-dot${row.trivial ? ' is-trivial' : ''}`} />
+            <rect x={cx(i + 1) - 14} y={workY - 9} width="28" height="18" rx="3"
+              className={`shor-gate${row.trivial ? ' is-trivial' : ''}`} />
+            <text x={cx(i + 1)} y={workY + 4} textAnchor="middle" className="shor-gate-text">
+              ×{row.multiplier}
+            </text>
+          </g>
+        ))}
+
+        {/* Inverse QFT across the counting register */}
+        <rect x={cx(rows.length + 1) - 15} y={y(0) - 10} width="30" height={(n - 1) * rowH + 20}
+          rx="4" className="shor-gate is-block" />
+        <text x={cx(rows.length + 1)} y={y(0) + (n - 1) * rowH / 2 + 4} textAnchor="middle"
+          className="shor-gate-text">QFT†</text>
+
+        {/* Measurement of the counting register */}
+        {Array.from({ length: n }, (_, q) => (
+          <g key={`m2${q}`}>
+            <rect x={cx(rows.length + 2) - 9} y={y(q) - 8} width="18" height="16" rx="3" className="shor-gate is-meter" />
+            <path d={`M${cx(rows.length + 2) - 5} ${y(q) + 3} a 5 5 0 0 1 10 0`} className="shor-meter-arc" />
+            <line x1={cx(rows.length + 2)} y1={y(q) + 3} x2={cx(rows.length + 2) + 4} y2={y(q) - 3} className="shor-meter-arc" />
+          </g>
+        ))}
+        <text x={W - 6} y={H - 4} textAnchor="end" className="shor-wire-label">
+          read the counting register as one integer k
+        </text>
+      </svg>
+    </div>
+  )
 }
 
-// exact QPE measurement distribution over y = 0..M-1 for true order r
-function qpeDistribution(r, t) {
-  const M = 1 << t
-  const P = new Float64Array(M)
-  const Ls = []
-  for (let c = 0; c < r; c++) Ls.push(Math.floor((M - 1 - c) / r) + 1)
-  for (let y = 0; y < M; y++) {
-    const theta = (2 * Math.PI * r * y) / M
-    const sh = Math.sin(theta / 2)
-    let total = 0
-    for (let c = 0; c < r; c++) {
-      const L = Ls[c]
-      if (Math.abs(sh) < 1e-12) total += L * L
-      else { const s = Math.sin((L * theta) / 2) / sh; total += s * s }
-    }
-    P[y] = total / (M * M)
-  }
-  return P
+/* The outcome distribution, with where the peaks belong marked separately from
+   where the mass actually is. The two agree on a perfect device and come apart
+   as soon as the gates do not. */
+function OutcomeChart({ probs, n, peaks, last, usable }) {
+  const W = 460
+  const H = 190
+  const pad = 26
+  const size = 2 ** n
+  const max = probs ? Math.max(...probs, 1e-12) : 1
+  const xOf = (k) => pad + (k / (size - 1)) * (W - pad - 10)
+  const yOf = (p) => H - pad - (p / max) * (H - pad - 18)
+
+  return (
+    <div className="shor-plot">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Counting register outcome distribution">
+        <line x1={pad} y1={H - pad} x2={W - 8} y2={H - pad} className="shor-axis" />
+        {usable && peaks.map((k) => (
+          <line key={`p${k}`} x1={xOf(k)} y1={12} x2={xOf(k)} y2={H - pad} className="shor-peak-mark" />
+        ))}
+        {probs && Array.from(probs, (p, k) => (
+          p > max * 0.004
+            ? <line key={k} x1={xOf(k)} y1={H - pad} x2={xOf(k)} y2={yOf(p)} className="shor-bar" />
+            : null
+        ))}
+        {last != null && (
+          <g>
+            <line x1={xOf(last)} y1={10} x2={xOf(last)} y2={H - pad} className="shor-shot" />
+            <circle cx={xOf(last)} cy={10} r="3.5" className="shor-shot-dot" />
+          </g>
+        )}
+        <text x={pad} y={H - 9} className="shor-axis-text">k = 0</text>
+        <text x={W - 8} y={H - 9} textAnchor="end" className="shor-axis-text">{size}</text>
+      </svg>
+      <span className="qrng-screen-hint">
+        {usable
+          ? <>Dashed lines are where the peaks belong, at multiples of 2<sup>{n}</sup> over r. The bars are the probability of each outcome. The marker is your last shot.</>
+          : <>Pick a base whose order is even and useful, and the peaks appear.</>}
+      </span>
+    </div>
+  )
 }
 
-function sampleIndex(P, u) {
-  let acc = 0
-  for (let y = 0; y < P.length; y++) { acc += P[y]; if (u <= acc) return y }
-  return P.length - 1
-}
+/* The sequence the whole algorithm is about, with one period shaded. */
+function OrbitChart({ values, N, r, coprime }) {
+  const W = 300
+  const H = 120
+  const pad = 20
+  const bw = values.length ? (W - pad - 8) / values.length : 0
+  const yOf = (v) => H - pad - (v / Math.max(1, N)) * (H - pad - 14)
 
-// one quantum order-finding shot: sample y, recover r, try to factor
-function oneShot(N, a, t, P, u) {
-  const M = 1 << t
-  const y = sampleIndex(P, u)
-  const denoms = convergentDenominators(y, M, N)
-  for (const d of denoms) {
-    for (let mlt = 1; d * mlt <= N; mlt++) {
-      const r = d * mlt
-      if (r % 2 !== 0) continue
-      if (modpow(a, r, N) !== 1) continue
-      const x = modpow(a, Math.floor(r / 2), N)
-      if (x === N - 1) continue
-      const p = gcd(x - 1, N)
-      const q = gcd(x + 1, N)
-      if (p > 1 && p < N) return { y, r, p, q: N / p, ok: true }
-      if (q > 1 && q < N) return { y, r, p: q, q: N / q, ok: true }
-    }
-  }
-  return { y, ok: false }
+  return (
+    <div className="shor-plot">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Powers of the base modulo N">
+        {coprime && r > 0 && r <= values.length && (
+          <rect x={pad} y={10} width={bw * r} height={H - pad - 10} className="shor-period-band" />
+        )}
+        {values.map((v, x) => (
+          <rect key={x} x={pad + x * bw + 0.8} y={yOf(v)} width={Math.max(1.2, bw - 1.6)}
+            height={H - pad - yOf(v)} className={`shor-orbit-bar${r && x % r === 0 ? ' is-tooth' : ''}`} />
+        ))}
+        <line x1={pad} y1={H - pad} x2={W - 8} y2={H - pad} className="shor-axis" />
+        <text x={pad} y={H - 7} className="shor-axis-text">x = 0</text>
+        <text x={W - 8} y={H - 7} textAnchor="end" className="shor-axis-text">x</text>
+      </svg>
+    </div>
+  )
 }
 
 export default function ShorLab() {
   const [N, setN] = useState(15)
   const [a, setA] = useState(7)
-  const [t, setT] = useState(8)
-  const [shot, setShot] = useState(null)
+  const [n, setN0] = useState(8)
+  const [p2, setP2] = useState(0)
+  const [stage, setStage] = useState('target')
   const [log, setLog] = useState([])
 
-  const coprime = gcd(a, N) === 1
-  const r = useMemo(() => (coprime ? order(a, N) : 0), [a, N, coprime])
-  const usable = coprime && r > 0 && r % 2 === 0 && modpow(a, Math.floor(r / 2), N) !== N - 1
+  const m = workBits(N)
+  const common = gcd(a, N)
+  const coprime = common === 1
+  const order = useMemo(() => (coprime ? multiplicativeOrder(a, N) : null), [a, N, coprime])
+  const reduction = useMemo(() => factorsFromOrder(N, a, order), [N, a, order])
+  const usable = coprime && reduction.factors !== null
 
-  // true classical factors (target), for reference
-  const target = useMemo(() => {
-    let res = [1, N]
-    for (let d = 2; d * d <= N; d++) {
-      if (N % d === 0) { res = [d, N / d]; break }
+  const probs = useMemo(
+    () => (usable ? noisyProbabilities(N, a, n, { p2 }) : null),
+    [usable, N, a, n, p2],
+  )
+  const clean = useMemo(
+    () => (usable ? countingProbabilities(periodFindingState(N, a, n)) : null),
+    [usable, N, a, n],
+  )
+  const rate = useMemo(() => (probs ? successFrom(probs, N, a, n) : null), [probs, N, a, n])
+  const cleanRate = useMemo(() => (clean ? successFrom(clean, N, a, n) : null), [clean, N, a, n])
+  const cost = useMemo(() => circuitCost(N, a, n), [N, a, n])
+  const allRows = useMemo(() => ladder(N, a, n), [N, a, n])
+  const loop = useMemo(() => expectedAttempts(N, n), [N, n])
+  const peaks = useMemo(() => (order ? expectedPeaks(n, order) : []), [n, order])
+  const census = useMemo(() => coprimes(N).map((base) => {
+    const r = multiplicativeOrder(base, N)
+    const red = factorsFromOrder(N, base, r)
+    return { base, r, reason: red.reason, ok: red.factors !== null }
+  }), [N])
+  const values = useMemo(
+    () => (coprime ? orbit(a, N, Math.min(2 * (order || 8) + 1, 28)) : []),
+    [a, N, coprime, order],
+  )
+
+  const found = log.find((row) => row.factors) || null
+  const last = log.length ? log[0] : null
+
+  const clear = useCallback(() => setLog([]), [])
+
+  const shoot = useCallback((base, overP) => {
+    const use = base ?? a
+    const dev = overP ?? p2
+    if (gcd(use, N) !== 1) {
+      const f = [gcd(use, N), N / gcd(use, N)].sort((p, q) => p - q)
+      return { id: Math.random(), a: use, k: null, r: null, factors: f, reason: 'lucky-gcd' }
     }
-    return res
-  }, [N])
+    const dist = noisyProbabilities(N, use, n, { p2: dev })
+    const k = sampleOutcome(dist)
+    const { r, convergents: chain } = periodFromOutcome(k, n, use, N)
+    const red = factorsFromOrder(N, use, r)
+    return { id: Math.random(), a: use, k, r, chain, factors: red.factors, reason: r ? red.reason : 'no-period' }
+  }, [a, N, n, p2])
 
-  const P = useMemo(() => (usable ? qpeDistribution(r, t) : null), [usable, r, t])
+  const runShot = useCallback((over = {}) => {
+    if (over.p2 != null) setP2(over.p2)
+    setLog((prev) => [shoot(over.base, over.p2), ...prev].slice(0, 60))
+  }, [shoot])
 
-  // modular-exponentiation sequence for the plot
-  const seq = useMemo(() => {
-    if (!coprime) return []
+  const runLoop = useCallback(() => {
+    const bases = coprimes(N)
     const out = []
-    const len = Math.min(2 * (r || 8) + 1, 24)
-    for (let x = 0; x < len; x++) out.push(modpow(a, x, N))
-    return out
-  }, [a, N, coprime, r])
-
-  function pickRandomA() {
-    const valid = []
-    for (let cand = 2; cand < N; cand++) if (gcd(cand, N) === 1) valid.push(cand)
-    if (valid.length) setA(valid[Math.floor(Math.random() * valid.length)])
-    setShot(null)
-  }
-
-  function changeN(next) {
-    setN(next)
-    // pick a sensible default base coprime to next
-    let cand = 2
-    while (cand < next && gcd(cand, next) !== 1) cand++
-    setA(next === 15 ? 7 : cand)
-    setShot(null)
-  }
-
-  function runOneShot() {
-    if (!P) return
-    setShot(oneShot(N, a, t, P, Math.random()))
-  }
-
-  function runManyShots() {
-    if (!P) return
-    const trials = 200
-    let success = 0
-    let last = null
-    for (let i = 0; i < trials; i++) {
-      const s = oneShot(N, a, t, P, Math.random())
-      if (s.ok) { success++; last = s }
+    for (let i = 0; i < LOOP_CAP; i += 1) {
+      const base = bases[Math.floor(Math.random() * bases.length)]
+      const row = shoot(base)
+      out.push(row)
+      if (row.factors) break
     }
-    setShot(last || { ok: false })
-    setLog([
-      {
-        id: Date.now(),
-        N, a, t, trials,
-        rate: success / trials,
-        factors: last ? `${last.p}×${last.q}` : '·',
-      },
-      ...log,
-    ].slice(0, 8))
+    if (out.length) setA(out[out.length - 1].a)
+    // Newest first, built outside the updater: StrictMode runs an updater
+    // twice, and an in-place reverse inside it undoes itself.
+    const newest = [...out].reverse()
+    setLog((prev) => [...newest, ...prev].slice(0, 60))
+  }, [N, shoot])
+
+  const changeN = useCallback((next) => {
+    setN(next)
+    const bases = coprimes(next)
+    setA(next === 15 ? 7 : bases[Math.min(1, bases.length - 1)])
+    setLog([])
+  }, [])
+
+  const pick = useCallback((base) => { setA(base); setLog([]) }, [])
+  const changeCounting = useCallback((next) => { setN0(next); setLog([]) }, [])
+  const changeError = useCallback((next) => { setP2(next); setLog([]) }, [])
+
+  const stageDone = {
+    target: usable,
+    finding: log.length > 0,
+    hardware: p2 > 0 && log.some((row) => row.k != null),
   }
+
+  let coach = null
+  if (!coprime) {
+    coach = {
+      text: <>The base {a} shares the factor {common} with {N}, so a greatest common divisor already answers the question and no circuit is needed. That shortcut is why the algorithm checks it first, and why it almost never fires for the numbers RSA uses.</>,
+      cta: { label: 'Pick a coprime base', run: () => pick(census[0].base) },
+      jump: 'target',
+    }
+  } else if (!usable) {
+    coach = {
+      text: <>Base {a} has order {order}, and {REASONS[reduction.reason] || 'it cannot produce factors'}. The quantum part would work perfectly and the classical step would still hand you nothing, so the loop throws this base away and draws another.</>,
+      cta: { label: 'Pick a base that can work', run: () => pick((census.find((c) => c.ok) || census[0]).base) },
+      jump: 'target',
+    }
+  } else if (!log.length) {
+    coach = {
+      text: <>Base {a} has order {order}, which is even and useful. Run one shot: the counting register lands somewhere near a multiple of 2<sup>{n}</sup> over {order}, and continued fractions turn that integer into a candidate period.</>,
+      cta: { label: 'Run one shot', run: () => runShot() },
+      jump: 'finding',
+    }
+  } else if (!found) {
+    coach = {
+      text: <>{log.length} shot{log.length === 1 ? '' : 's'} and no factors yet. That is the algorithm working, not failing: this base returns the period about {pct(rate.period)} of the time, so keep shooting or let the loop draw fresh bases for you.</>,
+      cta: { label: 'Run one shot', run: () => runShot() },
+      jump: 'finding',
+    }
+  } else if (p2 === 0) {
+    coach = {
+      text: <>You have {N} = {found.factors[0]} × {found.factors[1]} on a device with perfect gates. Now give it real ones: this circuit is {cost.cx.toLocaleString()} two-qubit gates deep, and the interesting part is which half of it the errors damage.</>,
+      cta: { label: 'Set the gate error to 0.1%', run: () => { changeError(0.001); setStage('hardware') } },
+      jump: 'hardware',
+    }
+  } else {
+    coach = {
+      text: <>At {(p2 * 100).toFixed(2)}% per two-qubit gate this base returns the period {pct(rate.period)} of the time against {pct(cleanRate.period)} on perfect gates. Errors in the ladder move the work register to another orbit and leave the peaks standing; errors in the inverse QFT are what blur them.</>,
+      cta: null,
+      jump: 'hardware',
+    }
+  }
+
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+  const survive = (gates) => (1 - (p2 * 15) / 16) ** gates
+  const onPeak = probs && order ? peaks.reduce((s, k) => s + probs[k], 0) : null
 
   return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        Factor a number the way Shor&apos;s algorithm threatens RSA. Factoring <strong>N</strong> reduces
-        to finding the <strong>period r</strong> of <em>f(x) = aˣ mod N</em>, the one step a quantum
-        computer does fast. Pick <strong>N</strong> and a base <strong>a</strong>, then run quantum
-        order-finding shot by shot and watch the factors appear. The measurement statistics are an exact
-        simulation of the quantum phase estimation.
-      </p>
-
-      {/* N selector */}
-      <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
-        <span className="vqe-axis" style={{ alignSelf: 'center', marginRight: 4 }}>N =</span>
-        {SEMIPRIMES.map((n) => (
-          <button key={n} type="button" className={N === n ? 'qrng-btn-primary' : 'qrng-btn-ghost'} onClick={() => changeN(n)}>
-            {n}
-          </button>
-        ))}
-      </div>
-
-      {/* base a */}
-      <div className="qrng-register" style={{ marginTop: 'var(--space-xs)' }}>
-        <div className="qaoa-layer">
-          <label className="qaoa-slider">
-            <span>Base a <strong>{a}</strong> {coprime ? `· order r = ${r || '·'}` : '· shares a factor with N!'}</span>
-            <input type="range" min="2" max={N - 1} step="1" value={a} onChange={(e) => { setA(Number(e.target.value)); setShot(null) }} />
-          </label>
-          <label className="qaoa-slider">
-            <span>Counting qubits t <strong>{t}</strong> (2ᵗ = {1 << t} outcomes)</span>
-            <input type="range" min="5" max="10" step="1" value={t} onChange={(e) => { setT(Number(e.target.value)); setShot(null) }} />
-          </label>
-        </div>
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          <button type="button" className="qrng-btn-ghost" onClick={pickRandomA}><Dice5 size={14} /> Random base a</button>
-          <button type="button" className="qrng-btn-primary" onClick={runOneShot} disabled={!usable}><Play size={14} /> Run one shot</button>
-          <button type="button" className="qrng-btn-primary" onClick={runManyShots} disabled={!usable}><FlaskConical size={14} /> Run 200 shots &amp; log</button>
-        </div>
-      </div>
-
-      {/* status / scoreboard */}
-      <div className="qaoa-scoreboard">
-        <div className="qaoa-stat">
-          <span className="qaoa-stat-label">Target factors</span>
-          <span className="qaoa-stat-value">{target[0]} × {target[1]}</span>
-          <span className="qaoa-stat-sub">N = {N}</span>
-        </div>
-        <div className={`qaoa-stat${usable ? ' is-good' : ''}`}>
-          <span className="qaoa-stat-label">Period r of a mod N</span>
-          <span className="qaoa-stat-value">{coprime ? r || '·' : 'gcd!'}</span>
-          <span className="qaoa-stat-sub">
-            {!coprime ? `gcd(${a},${N}) = ${gcd(a, N)} is already a factor` : usable ? 'even & usable ✓' : 'odd / unusable, pick another a'}
+    <div className="qrng-lab shor-lab">
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><KeyRound size={14} /> Order finding bench</span>
+          <span className="qrng-lamps">
+            <span className={`qrng-lamp is-${usable ? 'ok' : 'warn'}`}>
+              <span className="qrng-lamp-dot" /> N = {N}, base {a}
+            </span>
+            <span className={`qrng-lamp is-${p2 ? 'warn' : 'idle'}`} role="status">
+              <span className="qrng-lamp-dot" />
+              {p2 ? `${(p2 * 100).toFixed(2)}% per two-qubit gate` : 'perfect gates'}
+            </span>
           </span>
-        </div>
-        <div className={`qaoa-stat${shot && shot.ok ? ' is-good' : ''}`}>
-          <span className="qaoa-stat-label">Last shot</span>
-          <span className="qaoa-stat-value">{shot ? (shot.ok ? `${shot.p}×${shot.q}` : 'no factor') : '·'}</span>
-          <span className="qaoa-stat-sub">{shot && shot.ok ? `measured y = ${shot.y}` : shot ? 'try again (peaks are probabilistic)' : 'run a shot'}</span>
-        </div>
-      </div>
+        </header>
 
-      {/* charts */}
-      <div className="vqe-charts">
-        <ModExpChart seq={seq} N={N} a={a} r={r} coprime={coprime} />
-        <PhaseChart P={P} t={t} r={r} usable={usable} shotY={shot ? shot.y : null} />
-      </div>
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span>
+            <strong>Goal:</strong> find the period of a power sequence with one quantum measurement,
+            turn it into the factors of {N}, and count what the circuit would cost on a real machine.
+          </span>
+        </p>
 
-      {/* factor walk-through for a successful shot */}
-      {shot && shot.ok && (
-        <div className="qrng-register" style={{ marginTop: 'var(--space-xs)' }}>
-          <div className="qrng-register-head">
-            <span className="qrng-register-title"><Zap size={13} style={{ verticalAlign: '-2px' }} /> How the factors fell out</span>
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">Factors of {N}</span>
+            <span className="qrng-readout-value">
+              {found ? `${found.factors[0]} × ${found.factors[1]}` : '--'}
+            </span>
+            <span className="qrng-readout-meta">
+              <span className="shor-meta-line">{log.length} shot{log.length === 1 ? '' : 's'} taken</span>
+              <span className="shor-meta-line">
+                {usable ? `this base works ${pct(rate.period)} of the time` : 'this base cannot work'}
+              </span>
+              <span className="shor-meta-line">order r = {order ?? '·'}, {n} counting qubits</span>
+              {p2 > 0 && <span className="shor-meta-line">perfect gates would give {pct(cleanRate.period)}</span>}
+            </span>
           </div>
-          <p className="pw-step-body" style={{ margin: 0 }}>
-            Measured y = {shot.y} → phase {(shot.y / (1 << t)).toFixed(4)} → continued fractions give
-            period <strong>r = {shot.r}</strong>. Then a<sup>r/2</sup> = {a}<sup>{shot.r / 2}</sup> ={' '}
-            {modpow(a, Math.floor(shot.r / 2), N)} mod {N}, so gcd({modpow(a, Math.floor(shot.r / 2), N) - 1}, {N}) and
-            gcd({modpow(a, Math.floor(shot.r / 2), N) + 1}, {N}) give{' '}
-            <strong>{N} = {shot.p} × {shot.q}</strong>.
-          </p>
+          <div className="shor-display">
+            <OutcomeChart probs={probs} n={n} peaks={peaks} last={last ? last.k : null} usable={usable} />
+          </div>
         </div>
-      )}
 
-      {/* experiment log */}
-      {log.length > 0 && (
-        <div className="qrng-register" style={{ marginTop: 'var(--space-sm)' }}>
-          <div className="qrng-register-head">
-            <span className="qrng-register-title"><FlaskConical size={13} style={{ verticalAlign: '-2px' }} /> Experiment log</span>
-            <button type="button" className="qrng-btn-ghost" onClick={() => setLog([])} style={{ padding: '2px 8px' }}>
-              <Trash2 size={12} /> Clear
+        <div className="qrng-transport">
+          <label className="qrng-shots">
+            <span>Counting qubits <strong>{n}</strong> (2<sup>{n}</sup> = {(2 ** n).toLocaleString()} outcomes)</span>
+            <input type="range" min={COUNT_MIN} max={COUNT_MAX} step="1" value={n}
+              onChange={(e) => changeCounting(Number(e.target.value))} aria-label="Counting qubits" />
+          </label>
+          <div className="qrng-control-btns">
+            <button type="button" className="qrng-btn-primary" onClick={() => runShot()} disabled={!coprime}>
+              <Play size={15} /> Run one shot
+            </button>
+            <button type="button" className="qrng-btn-ghost" onClick={runLoop}>
+              <Repeat size={14} /> Run the loop
+            </button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={clear}
+              disabled={!log.length} aria-label="Clear the shots" title="Clear the shots">
+              <RotateCcw size={14} />
             </button>
           </div>
-          <div className="qk-log">
-            <div className="qk-log-row qk-log-shor qk-log-head">
-              <span>N</span><span>base a</span><span>t</span><span>shots</span><span>success</span><span>factors</span>
-            </div>
-            {log.map((e) => (
-              <div className="qk-log-row qk-log-shor" key={e.id}>
-                <span>{e.N}</span>
-                <span>{e.a}</span>
-                <span>{e.t}</span>
-                <span>{e.trials}</span>
-                <span className={e.rate >= 0.3 ? 'qk-log-good' : undefined}>{(e.rate * 100).toFixed(0)}%</span>
-                <span>{e.factors}</span>
-              </div>
-            ))}
+        </div>
+      </div>
+
+      {coach && (
+        <div className="qrng-coach">
+          <span className="qrng-coach-icon"><Compass size={15} /></span>
+          <p className="qrng-coach-text">
+            <span className="qrng-coach-label">Next step</span>
+            {coach.text}
+          </p>
+          <div className="qrng-coach-actions">
+            {coach.cta && (
+              <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={coach.cta.run}>
+                <Wand2 size={13} /> {coach.cta.label}
+              </button>
+            )}
+            {coach.jump && coach.jump !== stage && (
+              <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>
+                Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} />
+              </button>
+            )}
           </div>
         </div>
       )}
 
-      <p className="qrng-empty">
-        <KeyRound size={13} style={{ verticalAlign: '-1px' }} /> RSA keys are products of two big primes,
-        secure only because factoring is hard. Try a base a that <strong>shares a factor</strong> with N
-        (gcd shortcut!), or an a with an <strong>odd period</strong> (no luck, pick another). Then run
-        200 shots and watch the success rate: a few tries always crack it. Scale this to 2048-bit N and
-        you have the attack the post-quantum-crypto migration is racing to prevent.
-      </p>
-    </div>
-  )
-}
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+          {STAGES.map((st, i) => (
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'target' && <span className="qrng-rail-note">{census.filter((c) => c.ok).length} of {census.length} bases work</span>}
+              {st.id === 'finding' && <span className="qrng-rail-note">{usable ? `${pct(cleanRate.period)} per shot` : 'no period'}</span>}
+              {st.id === 'hardware' && <span className="qrng-rail-note">{cost.cx.toLocaleString()} two-qubit gates</span>}
+            </button>
+          ))}
+        </nav>
 
-// --- a^x mod N sequence, with the period highlighted ------------------------
-function ModExpChart({ seq, N, a, r, coprime }) {
-  const W = 300, H = 300, pad = 28
-  const n = seq.length
-  const bw = n ? (W - 2 * pad) / n : 0
-  const yOf = (v) => H - pad - (v / Math.max(1, N)) * (H - 2 * pad)
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'target' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">The number and the base</span>
+              </header>
+              <p className="qrng-alpha-note">
+                Factoring {N} is the same problem as finding the order of a base a, the smallest r
+                with a<sup>r</sup> = 1 mod {N}. Every base below is coprime to {N}, so none of them
+                gives the answer away, and only some of them can finish the job.
+              </p>
+              <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
+                <span className="shor-inline-label">N =</span>
+                {TARGETS.map((t) => (
+                  <button key={t} type="button" className={N === t ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                    onClick={() => changeN(t)}>{t}</button>
+                ))}
+                <button type="button" className="qrng-btn-ghost"
+                  onClick={() => pick(census[Math.floor(Math.random() * census.length)].base)}>
+                  <Dices size={14} /> Random base
+                </button>
+              </div>
 
-  return (
-    <div className="vqe-chart">
-      <span className="vqe-chart-title">f(x) = {a}ˣ mod {N} {coprime && r ? `· period r = ${r}` : ''}</span>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Modular exponentiation sequence">
-        {/* period shading */}
-        {coprime && r > 0 && r < n && (
-          <rect x={pad} y={pad} width={bw * r} height={H - 2 * pad} fill="rgba(99,102,241,0.12)" />
-        )}
-        {seq.map((v, x) => (
-          <g key={x}>
-            <rect x={pad + x * bw + 1} y={yOf(v)} width={Math.max(1, bw - 2)} height={H - pad - yOf(v)} fill={x % Math.max(1, r) === 0 && r ? '#8A7A93' : 'rgba(148,163,184,0.6)'} />
-          </g>
-        ))}
-        <line x1={pad} y1={H - pad} x2={W - 6} y2={H - pad} className="vqe-marker-line" />
-        <text x={pad} y={H - 8} className="vqe-axis">x = 0</text>
-        <text x={W - 6} y={H - 8} className="vqe-axis" textAnchor="end">x</text>
-        {!coprime && <text x={W / 2} y={H / 2} textAnchor="middle" className="vqe-axis">a shares a factor with N</text>}
-      </svg>
-      <span className="vqe-axis" style={{ display: 'block', marginTop: 4, opacity: 0.7 }}>
-        the highlighted block repeats forever, its width is the period r
-      </span>
-    </div>
-  )
-}
+              <div className="shor-census">
+                {census.map((c) => (
+                  <button key={c.base} type="button"
+                    className={`shor-base${c.ok ? ' is-ok' : ' is-dud'}${c.base === a ? ' is-active' : ''}`}
+                    onClick={() => pick(c.base)}>
+                    <span className="shor-base-a">a = {c.base}</span>
+                    <span className="shor-base-r">order {c.r}</span>
+                    <span className="shor-base-why">
+                      {c.ok ? 'gives factors' : c.reason === 'odd-order' ? 'odd order' : 'square root is N minus 1'}
+                    </span>
+                  </button>
+                ))}
+              </div>
 
-// --- QPE measurement distribution ------------------------------------------
-function PhaseChart({ P, t, r, usable, shotY }) {
-  const W = 300, H = 300, pad = 24
-  const M = 1 << t
-  const maxP = P ? Math.max(...P) : 1
-  const xOf = (y) => pad + (y / M) * (W - pad - 6)
-  const yOf = (p) => H - pad - (p / (maxP || 1)) * (H - 2 * pad)
+              <div className="shor-two">
+                <OrbitChart values={values} N={N} r={order || 0} coprime={coprime} />
+                <table className="lab-facts">
+                  <tbody>
+                    <tr><th>Order of {a} mod {N}</th><td>{order ?? 'shares a factor'}</td></tr>
+                    <tr>
+                      <th>a to the power r over 2</th>
+                      <td>{order && order % 2 === 0 ? modpow(a, order / 2, N) : '·'}
+                        {order && order % 2 !== 0 && <small> the order is odd</small>}</td>
+                    </tr>
+                    <tr>
+                      <th>The two gcds</th>
+                      <td>
+                        {reduction.half != null
+                          ? <>gcd({reduction.half - 1}, {N}) and gcd({reduction.half + 1}, {N})</>
+                          : '·'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Verdict</th>
+                      <td className={usable ? 'shor-good' : 'shor-bad'}>
+                        {usable ? `${reduction.factors[0]} and ${reduction.factors[1]}` : 'no factors from this base'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Bases that can work</th>
+                      <td>{census.filter((c) => c.ok).length} of {census.length}<small> the rest are thrown away</small></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
 
-  // expected peak positions at j * M / r
-  const peaks = []
-  if (usable && r > 0) for (let j = 0; j < r; j++) peaks.push(Math.round((j * M) / r))
+          {stage === 'finding' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">The circuit and what it returns</span>
+              </header>
+              <p className="qrng-alpha-note">
+                Counting qubit j controls multiplication by a<sup>2<sup>j</sup></sup> mod {N}, computed
+                first and applied once. A multiplier that came out as 1 is drawn dashed: it is the
+                identity and could be deleted, but only by someone who already knows the order.
+              </p>
+              <LadderCircuit N={N} a={a} n={n} rows={allRows} />
 
-  return (
-    <div className="vqe-chart">
-      <span className="vqe-chart-title">QPE measurement P(y) {usable ? `· peaks at j·2ᵗ/${r}` : ''}</span>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Quantum phase estimation measurement distribution">
-        {!usable ? (
-          <text x={W / 2} y={H / 2} textAnchor="middle" className="vqe-axis">pick a usable base a (even period)</text>
-        ) : (
-          <>
-            {peaks.map((py, i) => (
-              <line key={`pk${i}`} x1={xOf(py)} y1={pad - 4} x2={xOf(py)} y2={H - pad} stroke="rgba(45, 212, 191,0.5)" strokeWidth="1" strokeDasharray="3 3" />
-            ))}
-            <path
-              d={'M' + Array.from(P).map((p, y) => `${xOf(y).toFixed(1)},${yOf(p).toFixed(1)}`).join(' L')}
-              className="vqe-curve"
-            />
-            {shotY != null && (
-              <g>
-                <line x1={xOf(shotY)} y1={pad - 6} x2={xOf(shotY)} y2={H - pad} stroke="#E4B5A4" strokeWidth="2" />
-                <circle cx={xOf(shotY)} cy={pad - 6} r={3.5} fill="#E4B5A4" />
-              </g>
-            )}
-          </>
-        )}
-        <line x1={pad} y1={H - pad} x2={W - 6} y2={H - pad} className="vqe-marker-line" />
-        <text x={pad} y={H - 8} className="vqe-axis">y = 0</text>
-        <text x={W - 6} y={H - 8} className="vqe-axis" textAnchor="end">2ᵗ</text>
-      </svg>
-      <span className="vqe-axis" style={{ display: 'block', marginTop: 4, opacity: 0.7 }}>
-        the gold line marks your last measured outcome, it lands on a peak
-      </span>
+              <div className="shor-two">
+                <table className="lab-facts">
+                  <tbody>
+                    <tr><th>Counting qubits</th><td>{n}<small> the textbook asks for {textbookCounting(N)}</small></td></tr>
+                    <tr><th>Work qubits</th><td>{m}<small> enough to hold a value below {N}</small></td></tr>
+                    <tr><th>Peaks belong at</th><td>{order ? peaks.slice(0, 5).join(', ') + (peaks.length > 5 ? ' …' : '') : '·'}</td></tr>
+                    <tr><th>One shot returns the order</th><td>{pct(cleanRate ? cleanRate.period : null, 1)}</td></tr>
+                    <tr>
+                      <th>Shots to the first factors</th>
+                      <td>{loop.attempts.toFixed(1)}<small> averaged over every base, good and bad</small></td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div className="shor-chain">
+                  <span className="qrng-screen-label">The last shot, step by step</span>
+                  {!last && <p className="qrng-empty">Run a shot and the expansion appears here.</p>}
+                  {last && last.k == null && (
+                    <p className="qrng-empty">
+                      Base {last.a} shares a factor with {N}, so this one never reached the circuit.
+                    </p>
+                  )}
+                  {last && last.k != null && (
+                    <>
+                      <p className="shor-chain-head">
+                        Measured k = <strong>{last.k}</strong>, so the phase is {last.k} / {2 ** n} = {(last.k / 2 ** n).toFixed(5)}.
+                      </p>
+                      <table className="lab-facts shor-chain-table">
+                        <thead>
+                          <tr><th>fraction</th><th>q</th><th>a<sup>q</sup> mod {N}</th></tr>
+                        </thead>
+                        <tbody>
+                          {last.chain.map((row, i) => (
+                            <tr key={i} className={row.q === last.r ? 'is-hit' : undefined}>
+                              <td>{row.p} / {row.q}</td>
+                              <td>{row.q}</td>
+                              <td>{row.q < N ? modpow(last.a, row.q, N) : 'too large'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      <p className={`qrng-attack-verdict ${last.factors ? 'is-ok' : 'is-warn'}`}>
+                        {last.factors
+                          ? `The first denominator with a to the q equal to 1 is ${last.r}, and it gives ${N} = ${last.factors[0]} × ${last.factors[1]}.`
+                          : last.r
+                            ? `The period came back as ${last.r}, and ${REASONS[last.reason] || 'it gives no factors'}. Draw another base.`
+                            : 'No denominator passes the check, so this shot carries no period. That is what an outcome away from a peak looks like, and k = 0 does it every time.'}
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {log.length > 0 && (
+                <div className="qk-log shor-log">
+                  <div className="qk-log-row shor-log-row qk-log-head">
+                    <span>base</span><span>outcome k</span><span>period</span><span>result</span>
+                  </div>
+                  {log.slice(0, 8).map((row) => (
+                    <div className="qk-log-row shor-log-row" key={row.id}>
+                      <span>{row.a}</span>
+                      <span>{row.k ?? 'gcd'}</span>
+                      <span>{row.r ?? '·'}</span>
+                      <span className={row.factors ? 'qk-log-good' : undefined}>
+                        {row.factors ? `${row.factors[0]} × ${row.factors[1]}` : row.reason === 'no-period' ? 'no period' : REASONS[row.reason] ? 'unusable order' : '·'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {stage === 'hardware' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">What it would cost, and what breaks first</span>
+              </header>
+              <p className="qrng-alpha-note">
+                Hand a compiler a modular multiplication as a matrix and it synthesises a general
+                unitary, which costs about 4<sup>{m + 1}</sup> over 4 two-qubit gates. That is the
+                honest price of the obvious approach, and it is why nobody would build it this way at
+                scale: an arithmetic circuit made of adders costs a number of gates cubic in the bits
+                instead of exponential.
+              </p>
+
+              <div className="shor-two">
+                <table className="lab-facts">
+                  <tbody>
+                    <tr><th>Qubits</th><td>{cost.qubits}<small> {n} counting and {m} work</small></td></tr>
+                    <tr>
+                      <th>Multipliers to build</th>
+                      <td>{cost.multipliers} of {n}
+                        {cost.trivial > 0 && <small> {cost.trivial} are the identity, which only the order reveals</small>}</td>
+                    </tr>
+                    <tr><th>Two-qubit gates each</th><td>{cost.perMultiplier.toLocaleString()}</td></tr>
+                    <tr><th>The ladder</th><td>{cost.ladderCx.toLocaleString()}</td></tr>
+                    <tr><th>The inverse QFT</th><td>{cost.qftCx.toLocaleString()}</td></tr>
+                    <tr><th>Total</th><td className="shor-bad">{cost.cx.toLocaleString()}</td></tr>
+                    <tr>
+                      <th>Without the free identities</th>
+                      <td>{circuitCost(N, a, n, { skipTrivial: false }).cx.toLocaleString()}
+                        <small> what it costs if you do not already know r</small></td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div className="shor-device">
+                  <label className="qrng-shots">
+                    <span>Error per two-qubit gate <strong>{p2 === 0 ? 'none' : `${(p2 * 100).toFixed(2)}%`}</strong></span>
+                    <input type="range" min="0" max={ERROR_STEPS.length - 1} step="1"
+                      value={ERROR_STEPS.indexOf(p2) < 0 ? 0 : ERROR_STEPS.indexOf(p2)}
+                      onChange={(e) => changeError(ERROR_STEPS[Number(e.target.value)])}
+                      aria-label="Error per two-qubit gate" />
+                  </label>
+                  <table className="lab-facts">
+                    <tbody>
+                      <tr><th>Ladder survives</th><td>{pct(survive(cost.ladderCx), 1)}</td></tr>
+                      <tr><th>Inverse QFT survives</th><td>{pct(survive(cost.qftCx), 1)}</td></tr>
+                      <tr>
+                        <th>Mass still on the peaks</th>
+                        <td>{pct(onPeak, 1)}<small> a scrambled work register keeps them</small></td>
+                      </tr>
+                      <tr>
+                        <th>One shot returns the order</th>
+                        <td className={rate && cleanRate && rate.period < cleanRate.period * 0.9 ? 'shor-bad' : 'shor-good'}>
+                          {pct(rate ? rate.period : null, 1)}
+                          <small> {pct(cleanRate ? cleanRate.period : null, 1)} on perfect gates</small>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <p className="qrng-attack-verdict is-warn">
+                <Cpu size={13} style={{ verticalAlign: '-2px' }} />{' '}
+                The two halves fail differently. An error in the ladder puts the work register into a
+                different orbit, and the transform of a comb does not care where its first tooth sits,
+                so the peaks stay exactly where they were and only shorten if the new orbit is shorter.
+                An error in the inverse QFT acts on the counting register itself, and that is what
+                blurs them. This model treats every error as a total loss, so it reads pessimistically:
+                for 15 with base 7, at 1% per two-qubit gate and eight counting qubits, it leaves 53% of the mass on the
+                peaks, where an Aer noise model measures 66%.
+              </p>
+
+              <p className="qrng-empty">
+                RSA keys are products of two
+                primes hundreds of digits long, and the only thing protecting them is that nobody can
+                do this step. Scaling the circuit above is not a matter of patience: a 2048 bit key
+                needs a fault tolerant machine, which is the reason post quantum cryptography is being
+                deployed now rather than later.
+              </p>
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" disabled={stageIdx === 0}
+              onClick={() => setStage(STAGES[stageIdx - 1].id)}>Back</button>
+            <span className="shor-module-count">{stageIdx + 1} of {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" disabled={stageIdx === STAGES.length - 1}
+              onClick={() => setStage(STAGES[stageIdx + 1].id)}>Next</button>
+          </footer>
+        </div>
+      </div>
     </div>
   )
 }

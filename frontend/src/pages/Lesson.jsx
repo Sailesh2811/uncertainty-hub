@@ -21,6 +21,9 @@ import ChapterPageNav from '../components/chapters/ChapterPageNav.jsx'
 import { chapterPagesFor, chapterPageIndex, chapterPagePath } from '../components/chapters/chapterPages.js'
 import RichMathText from '../components/RichMathText.jsx'
 import { LessonHero, hasLessonHero } from '../components/lesson_heroes/index.js'
+import '../components/circuit/circuit.css'
+import '../components/projects/labs.css'
+import './lesson.css'
 
 function WorkflowDiagram({ workflow }) {
   if (!workflow?.steps?.length) return null

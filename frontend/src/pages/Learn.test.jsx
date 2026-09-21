@@ -86,9 +86,12 @@ describe('Learn', () => {
     expect(next(container).href).toBe(`/lesson/${TRACKS[research].lessons[0].id}?level=research`)
   })
 
-  it('sends a signed-out reader who used every free lesson to sign in', () => {
-    const { container } = draw({ completed: ALL.filter(isLessonFree), user: null })
-    expect(next(container)).toMatchObject({ title: 'Sign in to keep going', href: '/login' })
+  it('offers a signed-out reader the same next lesson as a member', () => {
+    // Every lesson is free, so signing out changes what is saved, not what
+    // can be opened. The page must not send a reader to /login for content.
+    const { container } = draw({ completed: [COURSES[0].lessons[0]], user: null })
+    expect(next(container).href).toBe(`/lesson/${COURSES[0].lessons[1]}`)
+    expect(container.textContent).toContain('free to read')
   })
 
   it('sends a reader who finished everything to the projects', () => {
@@ -131,15 +134,28 @@ describe('Learn', () => {
     )
   })
 
-  it('marks each lesson row as complete, up next or locked', () => {
+  it('marks each lesson row as complete or up next', () => {
     const { container } = draw({ completed: [COURSES[0].lessons[0]], user: null })
     const rows = [...container.querySelectorAll('.learn-lesson')]
     expect(rows).toHaveLength(COURSES[0].lessons.length)
     expect(rows[0].className).toContain('is-done')
     expect(rows[1].className).toContain('is-next')
-    const locked = COURSES[0].lessons.findIndex((id) => !isLessonFree(id))
-    expect(rows[locked].className).toContain('is-locked')
-    expect(rows[locked].getAttribute('href')).toBe('/login')
+  })
+
+  it('draws no padlock and sends no lesson row to the login page', () => {
+    // The gating mirror is real (lib/access.js), so this fails the moment a
+    // lesson is gated on one side only.
+    for (const course of COURSES) {
+      cleanup()
+      const { container } = draw({ url: `/learn?course=${course.key}`, user: null })
+      const rows = [...container.querySelectorAll('.learn-lesson')]
+      expect(rows).toHaveLength(course.lessons.length)
+      for (const row of rows) {
+        expect(row.className).not.toContain('is-locked')
+        expect(row.getAttribute('href')).not.toBe('/login')
+      }
+    }
+    for (const id of ALL) expect(isLessonFree(id)).toBe(true)
   })
 
   it('badges each lesson with the level it is filed under', () => {

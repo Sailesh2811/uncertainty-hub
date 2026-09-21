@@ -25,7 +25,7 @@
 //   pre-delete   — the note is about to go. Outlives the note on purpose.
 //   pre-import   — a replace-import is about to drop this note.
 
-import { supabase, getUser } from '../auth.js'
+import { getSupabase, getUser } from '../auth.js'
 
 const TABLE = 'notebook_note_versions'
 const SNAPSHOT_DAYS_KEY = 'qcb.notebook.snapshotDays'
@@ -97,7 +97,7 @@ export async function saveVersion(note, reason = 'manual') {
   if (!userId || !note?.id) return false
 
   try {
-    const { error } = await supabase.from(TABLE).insert({
+    const { error } = await (await getSupabase()).from(TABLE).insert({
       note_id: note.id,
       user_id: userId,
       title: note.title || 'Untitled note',
@@ -171,7 +171,7 @@ export async function listVersions(noteId) {
   if (!userId || !noteId) return { versions: [], error: null }
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await (await getSupabase())
       .from(TABLE)
       .select('*')
       .eq('user_id', userId)
@@ -191,7 +191,7 @@ export async function deleteVersionsFor(noteId) {
   const userId = getUser()?.id
   if (!userId || !noteId) return false
   try {
-    const { error } = await supabase.from(TABLE).delete().eq('user_id', userId).eq('note_id', noteId)
+    const { error } = await (await getSupabase()).from(TABLE).delete().eq('user_id', userId).eq('note_id', noteId)
     if (error) throw error
     return true
   } catch (err) {

@@ -6,6 +6,7 @@ import {
   GripVertical, Telescope,
 } from 'lucide-react'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
+import '../components/projects/labs.css'
 
 // Studios are code-split: only the one the researcher opens is fetched, keeping
 // the workspace chunk small.

@@ -24,6 +24,7 @@ import ValidationPanel from '../components/circuit/ValidationPanel.jsx'
 import TemplatesMenu from '../components/circuit/TemplatesMenu.jsx'
 import ProjectMenu from '../components/circuit/ProjectMenu.jsx'
 import ChallengePanel from '../components/circuit/ChallengePanel.jsx'
+import '../components/circuit/circuit.css'
 
 function initialCircuit() {
   let c = emptyCircuit(3)

@@ -8,6 +8,8 @@ import { canAccessCompiler } from '../lib/access.js'
 import { writeCompilerDraft } from '../lib/notebook/notebookStore.js'
 import { useMonacoTheme } from '../lib/editorTheme.js'
 import { deleteSnippet, listSnippets, saveSnippet } from '../lib/savedCode.js'
+import './lesson.css'
+import './compiler.css'
 
 const TEMPLATES = [
   {

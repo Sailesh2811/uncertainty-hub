@@ -30,6 +30,7 @@ import { useSessionUser } from '../lib/useSessionUser.js'
 import ToastHost from '../components/notebook/ui/ToastHost.jsx'
 import { toast, toastSuccess, toastError } from '../components/notebook/ui/toast.js'
 import { useConfirm } from '../components/notebook/ui/useConfirm.jsx'
+import '../components/notebook/notebook.css'
 
 // The whole-note editor embeds heavy libraries (TipTap, Monaco, KaTeX). Code-split
 // it so the note shell loads first and the editor streams in on demand.
