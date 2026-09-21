@@ -55,6 +55,17 @@ export function startSmoothScroll(wrapper, content) {
     autoRaf: true,
   })
 
+  // Lenis re-measures the page only when a ResizeObserver on the wrapper or
+  // the content fires. The content box here is pinned to the viewport height
+  // by the shell's grid row, so it never changes size when a lesson's lab and
+  // quiz mount a moment after load; Lenis kept the height from first paint
+  // and the wheel stopped dead partway down every long page. Compare the
+  // real scroll height on every wheel or touch input and re-measure when it
+  // moved: one property read per input, and the page can always be reached.
+  instance.on('virtual-scroll', () => {
+    if (instance && wrapper.scrollHeight !== instance.dimensions.scrollHeight) instance.resize()
+  })
+
   return () => {
     instance?.destroy()
     instance = null
