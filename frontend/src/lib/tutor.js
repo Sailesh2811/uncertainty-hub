@@ -6,12 +6,13 @@
 import axios from 'axios'
 import { authHeaders } from './auth.js'
 
+/** { enabled, anon }: anon is true only on a dev server that lets a signed-out browser talk. */
 export async function tutorEnabled() {
   try {
     const res = await axios.get('/api/tutor/status')
-    return Boolean(res.data?.enabled)
+    return { enabled: Boolean(res.data?.enabled), anon: Boolean(res.data?.anon) }
   } catch {
-    return false
+    return { enabled: false, anon: false }
   }
 }
 
@@ -46,6 +47,12 @@ export function currentPageText(limit = 12000) {
   const root = document.querySelector('.app-shell-content-inner') || document.body
   return (root.innerText || '').replace(/\n{3,}/g, '\n\n').slice(0, limit)
 }
+
+export const SITE_STARTERS = [
+  'What should I learn next?',
+  'How do contests and credits work?',
+  'Where can I run a circuit on a real quantum computer?',
+]
 
 export const STARTERS = [
   'I do not follow this page. Where should I start?',

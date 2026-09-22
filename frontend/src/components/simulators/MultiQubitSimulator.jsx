@@ -25,6 +25,7 @@ import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
 import HardwareWeather from '../HardwareWeather.jsx'
+import HardwareRun from '../HardwareRun.jsx'
 import { armDrag, consumeClickSuppression } from '../circuit/dragBus.js'
 import { GATE_DEFS, INIT_ORDER, gateColor } from '../../lib/quantum/gates.js'
 import {
@@ -241,6 +242,7 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
 
         <div style={{ marginBottom: 12 }}>
           <HardwareWeather numQubits={numQubits} value={deviceNoise} onChange={setDeviceNoise} />
+          <HardwareRun circuit={circuit} deviceNoise={deviceNoise} />
         </div>
 
         <CircuitCanvas

@@ -20,3 +20,4 @@ PyJWT[crypto]>=2.8,<3.0
 # local dev without a DSN runs exactly as before.
 sentry-sdk[fastapi]>=2.0,<3.0
 anthropic>=1.0,<2.0
+qiskit-ibm-runtime>=0.30
