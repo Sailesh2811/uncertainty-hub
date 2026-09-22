@@ -1,489 +1,454 @@
-import { useMemo, useState } from 'react'
-import { Sparkles, RotateCcw, Wand2, TrendingUp, Coins, Scale, Target } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
+import {
+  TrendingUp, Compass, Wand2, ArrowRight, Check, Target, Play, RotateCcw, Cpu,
+} from 'lucide-react'
+import {
+  MARKET, marketOf, stats, bruteForce, greedy, minimalPenalty, weight, ising,
+  qaoaProbs, tune, circuitCost, noisyProbs, xyPairs,
+} from '../../lib/quantum/portfolio.js'
 
-// Interactive quantum portfolio optimizer (QAOA / VQE).
+// Interactive instrument for the portfolio optimisation project (intermediate).
 //
-// Mean-variance portfolio selection as a QUBO. For a binary selection
-// x_i ∈ {0,1} (asset i in or out) we MINIMIZE the energy
-//   E(x) = q · xᵀΣx  −  μᵀx  +  λ (Σ x_i − B)²
-// where μ = expected returns, Σ = covariance, q = risk aversion, B = budget
-// (how many assets to hold) and λ enforces the budget. This is exactly the
-// Ising/QUBO form solved by QAOA and VQE; here every number is recomputed live
-// from a real (exact, complex) state-vector simulation of whichever ansatz the
-// student picks, and benchmarked against the brute-force optimum (the "exact
-// classical eigensolver").
+// The lab this replaces reported QAOA's pick without ever comparing it with
+// the simplest alternative, picking a basket that meets the budget at random,
+// and QAOA usually lost that comparison. It also defaulted to a penalty of 1,
+// which swamps returns and risks so thoroughly that the tuned circuit is the
+// uniform superposition. Here every quantum number sits next to three
+// classical ones (brute force, greedy and random guessing), and the student
+// can watch the penalty stop working in both directions.
+//
+// Everything comes from lib/quantum/portfolio.js, which the code track mirrors
+// and which is checked against Qiskit and Aer in its test.
+//
+// Three modules, three questions:
+//   1. **Market**: which assets, how much risk aversion, what budget, and what
+//      the classical answers are.
+//   2. **Solver**: penalty QAOA against a mixer that cannot break the budget,
+//      at depth 1 to 3.
+//   3. **Hardware**: what the circuit costs, routed and not, and how much
+//      gate error it takes to fall below random guessing.
 
-// --- a small synthetic market (decimal returns / volatilities) ----------------
-const MARKET = [
-  { name: 'TECH', mu: 0.12, sigma: 0.20 },
-  { name: 'BANK', mu: 0.09, sigma: 0.15 },
-  { name: 'ENRG', mu: 0.10, sigma: 0.25 },
-  { name: 'GOLD', mu: 0.05, sigma: 0.12 },
-  { name: 'BOND', mu: 0.03, sigma: 0.05 },
-  { name: 'REIT', mu: 0.07, sigma: 0.14 },
+const STAGES = [
+  { id: 'market', label: 'Market' },
+  { id: 'solver', label: 'Solver' },
+  { id: 'hardware', label: 'Hardware' },
 ]
 
-// correlation matrix (symmetric, unit diagonal) — gold/bonds hedge the rest
-const CORR = [
-  [1.00, 0.55, 0.45, -0.20, -0.30, 0.40],
-  [0.55, 1.00, 0.40, -0.10, -0.20, 0.45],
-  [0.45, 0.40, 1.00, 0.05, -0.15, 0.30],
-  [-0.20, -0.10, 0.05, 1.00, 0.25, 0.00],
-  [-0.30, -0.20, -0.15, 0.25, 1.00, -0.05],
-  [0.40, 0.45, 0.30, 0.00, -0.05, 1.00],
+const MIXERS = [
+  { id: 'x', label: 'Penalty and X mixer', note: 'budget enforced by lambda' },
+  { id: 'xy', label: 'XY mixer from the Dicke state', note: 'budget built in' },
 ]
+const LAMBDAS = [0.01, 0.03, 0.05, 0.1, 0.3, 1]
+const ERRORS = [0, 0.003, 0.01, 0.03]
+const DEFAULT_ASSETS = [0, 1, 2, 3, 4]
 
-const covOf = (i, j) => CORR[i][j] * MARKET[i].sigma * MARKET[j].sigma
+const pct = (v, d = 0) => (v == null ? '--' : `${(v * 100).toFixed(d)}%`)
+const basketName = (k, names) => names.filter((_, i) => (k >> i) & 1).join(' + ') || 'nothing'
 
-// portfolio statistics for a bitmask x over the active asset indices
-function portfolioStats(x, active) {
-  let ret = 0
-  let variance = 0
-  let held = 0
-  for (let a = 0; a < active.length; a++) {
-    if ((x >> a) & 1) {
-      const i = active[a]
-      ret += MARKET[i].mu
-      held++
-      for (let b = 0; b < active.length; b++) {
-        if ((x >> b) & 1) variance += covOf(i, active[b])
-      }
-    }
-  }
-  return { ret, variance, risk: Math.sqrt(Math.max(variance, 0)), held }
-}
-
-// the QUBO energy we minimize
-function energyOf(x, active, q, lambda, B) {
-  const { ret, variance, held } = portfolioStats(x, active)
-  return q * variance - ret + lambda * (held - B) ** 2
-}
-
-// --- generic diagonal-cost state-vector engines ------------------------------
-// QAOA: start in uniform superposition, alternate cost-phase + RX mixer.
-function runQAOA(n, F, gammas, betas) {
-  const dim = 1 << n
-  const re = new Array(dim)
-  const im = new Array(dim)
-  const amp0 = 1 / Math.sqrt(dim)
-  for (let x = 0; x < dim; x++) { re[x] = amp0; im[x] = 0 }
-  for (let layer = 0; layer < gammas.length; layer++) {
-    const g = gammas[layer]
-    for (let x = 0; x < dim; x++) {
-      const ph = g * F[x] // maximize F  →  phase = +gamma * F
-      const c = Math.cos(ph), s = Math.sin(ph)
-      const r = re[x], ii = im[x]
-      re[x] = r * c - ii * s
-      im[x] = r * s + ii * c
-    }
-    const b = betas[layer], cb = Math.cos(b), sb = Math.sin(b)
-    for (let q = 0; q < n; q++) {
-      const mask = 1 << q
-      for (let x = 0; x < dim; x++) {
-        if ((x & mask) === 0) {
-          const y = x | mask
-          const r0 = re[x], i0 = im[x], r1 = re[y], i1 = im[y]
-          re[x] = cb * r0 + sb * i1
-          im[x] = cb * i0 - sb * r1
-          re[y] = cb * r1 + sb * i0
-          im[y] = cb * i1 - sb * r0
-        }
-      }
-    }
-  }
-  const probs = new Array(dim)
-  for (let x = 0; x < dim; x++) probs[x] = re[x] * re[x] + im[x] * im[x]
-  return probs
-}
-
-// VQE: hardware-efficient ansatz RY(θ) · CZ-ring · RY(φ) on |0…0>.
-function runVQE(n, thetas, phis) {
-  const dim = 1 << n
-  const re = new Array(dim).fill(0)
-  const im = new Array(dim).fill(0)
-  re[0] = 1
-  const applyRY = (angles) => {
-    for (let q = 0; q < n; q++) {
-      const mask = 1 << q
-      const c = Math.cos(angles[q] / 2), s = Math.sin(angles[q] / 2)
-      for (let x = 0; x < dim; x++) {
-        if ((x & mask) === 0) {
-          const y = x | mask
-          const r0 = re[x], i0 = im[x], r1 = re[y], i1 = im[y]
-          re[x] = c * r0 - s * r1
-          im[x] = c * i0 - s * i1
-          re[y] = s * r0 + c * r1
-          im[y] = s * i0 + c * i1
-        }
-      }
-    }
-  }
-  applyRY(thetas)
-  for (let q = 0; q < n; q++) {
-    const a = 1 << q, b = 1 << ((q + 1) % n)
-    for (let x = 0; x < dim; x++) {
-      if ((x & a) && (x & b)) { re[x] = -re[x]; im[x] = -im[x] } // CZ phase
-    }
-  }
-  applyRY(phis)
-  const probs = new Array(dim)
-  for (let x = 0; x < dim; x++) probs[x] = re[x] * re[x] + im[x] * im[x]
-  return probs
-}
-
-const expectation = (probs, F) => probs.reduce((s, p, x) => s + p * F[x], 0)
-
-// coordinate-ascent auto-tuner shared by both ansätze
-function tuneParams(evalFn, params, ranges) {
-  const p = params.slice()
-  const GRID = 32
-  for (let pass = 0; pass < 5; pass++) {
-    for (let k = 0; k < p.length; k++) {
-      let best = -Infinity, bestv = p[k]
-      for (let t = 0; t < GRID; t++) {
-        p[k] = (ranges[k] * t) / GRID
-        const v = evalFn(p)
-        if (v > best) { best = v; bestv = p[k] }
-      }
-      p[k] = bestv
-    }
-  }
-  return p
-}
-
-export default function QPFinanceLab() {
-  const [activeMask, setActiveMask] = useState(0b011111) // which assets are tradable
-  const [q, setQ] = useState(2.5) // risk aversion
-  const [lambda, setLambda] = useState(1.0) // budget penalty
-  const [B, setB] = useState(3) // budget (target # of holdings)
-  const [solver, setSolver] = useState('qaoa')
-  const [p, setP] = useState(1)
-  const [gammas, setGammas] = useState([0.9])
-  const [betas, setBetas] = useState([0.5])
-  const [vqeParams, setVqeParams] = useState(null) // {thetas, phis}
-
-  const active = useMemo(
-    () => MARKET.map((_, i) => i).filter((i) => (activeMask >> i) & 1),
-    [activeMask]
-  )
-  const n = active.length
-  const dim = 1 << n
-
-  // energies and the maximize-target F (normalized so QAOA angles behave)
-  const { F, energies, eMin, eMax } = useMemo(() => {
-    const energies = new Array(dim)
-    for (let x = 0; x < dim; x++) energies[x] = energyOf(x, active, q, lambda, B)
-    const eMin = Math.min(...energies)
-    const eMax = Math.max(...energies)
-    const span = Math.max(1e-9, eMax - eMin)
-    const F = energies.map((e) => -(e - eMin) / span) // in [-1, 0]
-    return { F, energies, eMin, eMax }
-  }, [active, q, lambda, B, dim])
-
-  // run the chosen ansatz
-  const probs = useMemo(() => {
-    if (solver === 'vqe') {
-      const tp = vqeParams || { thetas: new Array(n).fill(Math.PI / 2), phis: new Array(n).fill(0) }
-      return runVQE(n, tp.thetas.slice(0, n), tp.phis.slice(0, n))
-    }
-    return runQAOA(n, F, gammas.slice(0, p), betas.slice(0, p))
-  }, [solver, vqeParams, n, F, gammas, betas, p])
-
-  // analysis: optimum (exact eigensolver), most-likely portfolio, success prob
-  const analysis = useMemo(() => {
-    let optX = 0
-    for (let x = 1; x < dim; x++) if (energies[x] < energies[optX]) optX = x
-    let bestX = 0
-    for (let x = 1; x < dim; x++) if (probs[x] > probs[bestX]) bestX = x
-    const order = [...Array(dim).keys()].sort((a, c) => probs[c] - probs[a])
-    const top = order.slice(0, Math.min(7, dim))
-    let probOpt = 0
-    for (let x = 0; x < dim; x++) if (Math.abs(energies[x] - energies[optX]) < 1e-9) probOpt += probs[x]
-    const expE = probs.reduce((s, pr, x) => s + pr * energies[x], 0)
-    return { optX, bestX, top, probOpt, expE }
-  }, [dim, energies, probs])
-
-  const optStats = portfolioStats(analysis.optX, active)
-  const bestStats = portfolioStats(analysis.bestX, active)
-  // approximation ratio in energy terms (1 = matched the exact optimum)
-  const ratio = eMax === eMin ? 1 : (eMax - analysis.expE) / (eMax - energies[analysis.optX])
-
-  function setLayers(np) {
-    setP(np)
-    setGammas((prev) => { const o = prev.slice(0, np); while (o.length < np) o.push(0.9); return o })
-    setBetas((prev) => { const o = prev.slice(0, np); while (o.length < np) o.push(0.5); return o })
-  }
-
-  function toggleAsset(i) {
-    setVqeParams(null)
-    setActiveMask((m) => m ^ (1 << i))
-  }
-
-  function tune() {
-    if (solver === 'vqe') {
-      const start = [...new Array(n).fill(Math.PI / 2), ...new Array(n).fill(0)]
-      const ranges = new Array(2 * n).fill(2 * Math.PI)
-      const best = tuneParams(
-        (pp) => expectation(runVQE(n, pp.slice(0, n), pp.slice(n)), F),
-        start, ranges
-      )
-      setVqeParams({ thetas: best.slice(0, n), phis: best.slice(n) })
-    } else {
-      const start = [...gammas.slice(0, p), ...betas.slice(0, p)]
-      const ranges = [...new Array(p).fill(2 * Math.PI), ...new Array(p).fill(Math.PI)]
-      const best = tuneParams(
-        (pp) => expectation(runQAOA(n, F, pp.slice(0, p), pp.slice(p)), F),
-        start, ranges
-      )
-      setGammas(best.slice(0, p))
-      setBetas(best.slice(p))
-    }
-  }
-
-  function reset() {
-    setVqeParams(null)
-    setGammas(new Array(p).fill(0.9))
-    setBetas(new Array(p).fill(0.5))
-  }
-
-  const bitsOf = (x) => active.map((_, a) => (x >> a) & 1)
-  const maxProb = Math.max(1e-9, ...analysis.top.map((x) => probs[x]))
+/* Every basket on a risk and return plane. Baskets that meet the budget are
+   filled; the rest are rings. Size is the probability the circuit gives it,
+   so the plot shows where the quantum state has put its weight. */
+function Frontier({ market, B, probs, opt, pick }) {
+  const W = 460
+  const H = 220
+  const pad = 32
+  const n = market.mu.length
+  const pts = Array.from({ length: 2 ** n }, (_, k) => ({ k, ...stats(k, market) })).filter((p) => p.held > 0)
+  const maxR = Math.max(...pts.map((p) => p.risk)) * 1.05
+  const maxRet = Math.max(...pts.map((p) => p.ret)) * 1.05
+  const xOf = (r) => pad + (r / maxR) * (W - pad - 12)
+  const yOf = (v) => H - pad - (v / maxRet) * (H - pad - 14)
+  const pmax = probs ? Math.max(...probs) : 1
 
   return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        Pick a basket of assets that earns the most return for the least risk, the classic
-        <strong> mean-variance</strong> problem, written as a QUBO and solved on a quantum circuit.
-        Toggle which assets can trade, set your <strong>risk aversion q</strong>, your{' '}
-        <strong>budget B</strong> (how many to hold) and the budget <strong>penalty λ</strong>, then
-        let <strong>QAOA</strong> or <strong>VQE</strong> search for the best portfolio and benchmark
-        it against the exact classical answer.
-      </p>
-
-      {/* Asset universe */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">
-            <Coins size={13} style={{ verticalAlign: '-2px' }} /> Asset universe, tap to add or remove
-          </span>
-          <span className="vqe-bond-readout">{n} tradable · {dim} portfolios</span>
-        </div>
-        <div className="qpf-assets">
-          {MARKET.map((asset, i) => {
-            const on = (activeMask >> i) & 1
-            const held = on && active.length <= 6 && ((analysis.bestX >> active.indexOf(i)) & 1)
-            return (
-              <button
-                key={asset.name}
-                type="button"
-                className={`qpf-asset${on ? ' is-on' : ''}${held ? ' is-held' : ''}`}
-                onClick={() => toggleAsset(i)}
-                disabled={!on && n >= 6}
-              >
-                <span className="qpf-asset-name">{asset.name}</span>
-                <span className="qpf-asset-stat">μ {(asset.mu * 100).toFixed(0)}% · σ {(asset.sigma * 100).toFixed(0)}%</span>
-                {held ? <span className="qpf-asset-badge">held</span> : null}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Live scoreboard */}
-      <div className="qaoa-scoreboard">
-        <div className="qaoa-stat">
-          <span className="qaoa-stat-label">Chosen return</span>
-          <span className="qaoa-stat-value">{(bestStats.ret * 100).toFixed(1)}%</span>
-          <span className="qaoa-stat-sub">{bestStats.held} assets held</span>
-        </div>
-        <div className="qaoa-stat">
-          <span className="qaoa-stat-label">Chosen risk σ</span>
-          <span className="qaoa-stat-value">{(bestStats.risk * 100).toFixed(1)}%</span>
-          <span className="qaoa-stat-sub">Sharpe {bestStats.risk ? (bestStats.ret / bestStats.risk).toFixed(2) : '·'}</span>
-        </div>
-        <div className={`qaoa-stat${ratio >= 0.99 ? ' is-good' : ''}`}>
-          <span className="qaoa-stat-label">Approximation</span>
-          <span className="qaoa-stat-value">{(Math.max(0, ratio) * 100).toFixed(0)}%</span>
-          <span className="qaoa-stat-sub">vs exact optimum</span>
-        </div>
-        <div className={`qaoa-stat${analysis.probOpt >= 0.5 ? ' is-good' : ''}`}>
-          <span className="qaoa-stat-label">P(optimal)</span>
-          <span className="qaoa-stat-value">{(analysis.probOpt * 100).toFixed(0)}%</span>
-          <span className="qaoa-stat-sub">chance of best basket</span>
-        </div>
-      </div>
-
-      {/* Risk/return frontier */}
-      <FrontierChart
-        active={active}
-        bestX={analysis.bestX}
-        optX={analysis.optX}
-        B={B}
-      />
-
-      {/* Constraint controls */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">
-            <Scale size={13} style={{ verticalAlign: '-2px' }} /> Objective &amp; budget
-          </span>
-          <span className="vqe-bond-readout">E = q·σ² − μ·x + λ(Σx − B)²</span>
-        </div>
-        <div className="qaoa-layer">
-          <label className="qaoa-slider">
-            <span>Risk aversion q <strong>{q.toFixed(1)}</strong></span>
-            <input type="range" min="0" max="6" step="0.1" value={q}
-              onChange={(e) => { setVqeParams(null); setQ(Number(e.target.value)) }} />
-          </label>
-          <label className="qaoa-slider">
-            <span>Budget B (hold) <strong>{B}</strong></span>
-            <input type="range" min="1" max={Math.max(1, n)} step="1" value={Math.min(B, n)}
-              onChange={(e) => { setVqeParams(null); setB(Number(e.target.value)) }} />
-          </label>
-          <label className="qaoa-slider">
-            <span>Budget penalty λ <strong>{lambda.toFixed(1)}</strong></span>
-            <input type="range" min="0" max="4" step="0.1" value={lambda}
-              onChange={(e) => { setVqeParams(null); setLambda(Number(e.target.value)) }} />
-          </label>
-        </div>
-      </div>
-
-      {/* Solver controls */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Quantum solver</span>
-          <span className="qaoa-layer-pick">
-            <button type="button" className={`qaoa-pill${solver === 'qaoa' ? ' is-on' : ''}`} onClick={() => setSolver('qaoa')}>QAOA</button>
-            <button type="button" className={`qaoa-pill${solver === 'vqe' ? ' is-on' : ''}`} onClick={() => setSolver('vqe')}>VQE</button>
-          </span>
-        </div>
-
-        {solver === 'qaoa' ? (
-          <>
-            <div className="qaoa-layer">
-              <span className="qaoa-layer-tag">Depth</span>
-              <span className="qaoa-layer-pick">
-                {[1, 2, 3].map((np) => (
-                  <button key={np} type="button" className={`qaoa-pill${p === np ? ' is-on' : ''}`} onClick={() => setLayers(np)}>p = {np}</button>
-                ))}
-              </span>
-            </div>
-            {Array.from({ length: p }, (_, layer) => (
-              <div key={layer} className="qaoa-layer">
-                <span className="qaoa-layer-tag">Layer {layer + 1}</span>
-                <label className="qaoa-slider">
-                  <span>γ<sub>{layer + 1}</sub> <strong>{gammas[layer].toFixed(2)}</strong></span>
-                  <input type="range" min="0" max={(2 * Math.PI).toFixed(3)} step="0.01" value={gammas[layer]}
-                    onChange={(e) => setGammas((prev) => prev.map((g, i) => (i === layer ? Number(e.target.value) : g)))} />
-                </label>
-                <label className="qaoa-slider">
-                  <span>β<sub>{layer + 1}</sub> <strong>{betas[layer].toFixed(2)}</strong></span>
-                  <input type="range" min="0" max={Math.PI.toFixed(3)} step="0.01" value={betas[layer]}
-                    onChange={(e) => setBetas((prev) => prev.map((b, i) => (i === layer ? Number(e.target.value) : b)))} />
-                </label>
-              </div>
-            ))}
-          </>
-        ) : (
-          <p className="qrng-empty" style={{ marginTop: 0 }}>
-            VQE uses a hardware-efficient ansatz (R<sub>y</sub> · CZ-ring · R<sub>y</sub>) with{' '}
-            {2 * n} trainable angles. Press <strong>Auto-tune</strong> to optimize them with a
-            classical minimizer, the quantum-classical loop at the heart of VQE.
-          </p>
+    <div className="pfo-plot">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Risk and return of every basket">
+        <line x1={pad} y1={H - pad} x2={W - 8} y2={H - pad} className="pfo-axis" />
+        <line x1={pad} y1={10} x2={pad} y2={H - pad} className="pfo-axis" />
+        {pts.map((p) => {
+          const size = probs ? 2.5 + 9 * Math.sqrt(probs[p.k] / pmax) : 3.5
+          return (
+            <circle key={p.k} cx={xOf(p.risk)} cy={yOf(p.ret)} r={size}
+              className={`pfo-pt${p.held === B ? ' is-feasible' : ''}${p.k === opt ? ' is-opt' : ''}`} />
+          )
+        })}
+        {pick != null && pick > 0 && (
+          <circle cx={xOf(stats(pick, market).risk)} cy={yOf(stats(pick, market).ret)} r={14} className="pfo-pick" />
         )}
-
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          <button type="button" className="qrng-btn-primary" onClick={tune}>
-            <Wand2 size={16} /> Auto-tune {solver.toUpperCase()}
-          </button>
-          <button type="button" className="qrng-btn-ghost" onClick={reset}>
-            <RotateCcw size={14} /> Reset
-          </button>
-        </div>
-      </div>
-
-      {/* Most-likely portfolios */}
-      <div className="qrng-histogram">
-        <div className="qrng-hist-head">
-          <span className="qrng-stream-label">Most likely portfolios</span>
-          <span className={`qrng-uniformity${analysis.bestX === analysis.optX ? ' is-good' : ' is-biased'}`}>
-            <Target size={12} style={{ verticalAlign: '-1px' }} />{' '}
-            {analysis.bestX === analysis.optX ? 'Found the optimal basket' : 'Not optimal yet, tune more'}
-          </span>
-        </div>
-        <div className="bell-amps">
-          {analysis.top.map((x) => {
-            const isOpt = Math.abs(energies[x] - energies[analysis.optX]) < 1e-9
-            const names = active.filter((_, a) => (x >> a) & 1).map((i) => MARKET[i].name).join(' ') || '∅'
-            return (
-              <div key={x} className="bell-amp-row">
-                <span className="bell-amp-ket" style={isOpt ? { color: 'var(--_level-color)' } : undefined}>
-                  {bitsOf(x).join('')}
-                </span>
-                <span className="bell-amp-track">
-                  <span className="bell-amp-fill" style={{ width: `${(probs[x] / maxProb) * 100}%`, ...(isOpt ? { background: 'var(--_level-color)' } : {}) }} />
-                </span>
-                <span className="bell-amp-val">{names} · {(probs[x] * 100).toFixed(1)}%</span>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-
-      <p className="qrng-empty">
-        <Sparkles size={13} style={{ verticalAlign: '-1px' }} /> The <strong>exact optimum</strong> here
-        holds <strong>{active.filter((_, a) => (analysis.optX >> a) & 1).map((i) => MARKET[i].name).join(', ') || 'nothing'}</strong>{' '}
-        ({(optStats.ret * 100).toFixed(1)}% return, {(optStats.risk * 100).toFixed(1)}% risk). Raise{' '}
-        <strong>q</strong> and watch the optimizer flee to GOLD/BOND; lower it and it chases TECH/ENRG.
-        Then compare how close QAOA and VQE get to that optimum.
-      </p>
+        <text x={W - 8} y={H - 10} textAnchor="end" className="pfo-axis-text">risk (volatility) →</text>
+        <text x={pad + 4} y={20} className="pfo-axis-text">return ↑</text>
+      </svg>
+      <span className="qrng-screen-hint">
+        Filled dots meet the budget, rings do not, and the outlined dot is the optimum. Dot size is the
+        probability the circuit gives that basket; the large ring marks the most likely one.
+      </span>
     </div>
   )
 }
 
-// ---- risk/return scatter with the efficient frontier --------------------------
-function FrontierChart({ active, bestX, optX, B }) {
-  const n = active.length
-  const dim = 1 << n
-  const W = 620, H = 230, padL = 44, padB = 34, padT = 14
-  const pts = []
-  for (let x = 1; x < dim; x++) {
-    const st = portfolioStats(x, active)
-    pts.push({ x, risk: st.risk, ret: st.ret, held: st.held })
+export default function QPFinanceLab() {
+  const [assets, setAssets] = useState(DEFAULT_ASSETS)
+  const [q, setQ] = useState(2.5)
+  const [B, setB] = useState(2)
+  const [lam, setLam] = useState(0.05)
+  const [mixer, setMixer] = useState('x')
+  const [p, setP] = useState(1)
+  const [p2, setP2] = useState(0)
+  const [stage, setStage] = useState('market')
+  const [run, setRun] = useState(null)
+
+  const market = useMemo(() => marketOf(assets), [assets])
+  const n = assets.length
+  const params = useMemo(() => ({ q, lam, B }), [q, lam, B])
+  const bf = useMemo(() => bruteForce(market, params), [market, params])
+  const greedyPick = useMemo(() => greedy(market, params), [market, params])
+  const lamMin = useMemo(() => minimalPenalty(market, params), [market, params])
+  const model = useMemo(() => ising(market, params), [market, params])
+  const cost = circuitCost(model, { mixer, p })
+  const random = 1 / bf.feasibleCount
+  const optInfeasible = weight(bf.best) !== B
+
+  const fresh = (fn) => (...args) => { setRun(null); fn(...args) }
+  const toggleAsset = (i) => {
+    const next = assets.includes(i) ? assets.filter((a) => a !== i) : [...assets, i].sort((a, b) => a - b)
+    if (next.length < 3) return
+    setRun(null)
+    if (B >= next.length) setB(next.length - 1)
+    setAssets(next)
   }
-  const risks = pts.map((p) => p.risk)
-  const rets = pts.map((p) => p.ret)
-  const rMin = 0, rMax = Math.max(...risks) * 1.08 || 1
-  const yMin = 0, yMax = Math.max(...rets) * 1.08 || 1
-  const xOf = (r) => padL + ((r - rMin) / (rMax - rMin)) * (W - padL - 12)
-  const yOf = (v) => H - padB - ((v - yMin) / (yMax - yMin)) * (H - padT - padB)
+  const changeQ = fresh(setQ)
+  const changeB = fresh(setB)
+  const changeLam = fresh(setLam)
+  const changeMixer = fresh(setMixer)
+  const changeP = fresh(setP)
+  const changeP2 = fresh(setP2)
+
+  // Tune and evaluate. `over` lets a coach action change a setting and run in
+  // the same click, so its label can promise both.
+  const solve = useCallback((over = {}) => {
+    const mx = over.mixer ?? mixer
+    const depth = over.p ?? p
+    const noise = over.p2 ?? p2
+    const t = tune(model, bf.E, depth, { mixer: mx, B })
+    const ideal = qaoaProbs(model, t.gammas, t.betas, { mixer: mx, B })
+    const cx = circuitCost(model, { mixer: mx, p: depth }).cx
+    const { probs, fidelity } = noise ? noisyProbs(ideal, cx, noise) : { probs: ideal, fidelity: 1 }
+    let pick = 0
+    for (let k = 1; k < probs.length; k += 1) if (probs[k] > probs[pick]) pick = k
+    const feasible = [...probs].reduce((s, v, k) => (weight(k) === B ? s + v : s), 0)
+    if (over.mixer) setMixer(over.mixer)
+    if (over.p) setP(over.p)
+    if (over.p2 != null) setP2(over.p2)
+    setRun({
+      probs, pick, pOpt: probs[bf.bestFeasible], pIdeal: ideal[bf.bestFeasible], feasible,
+      fidelity, mixer: mx, p: depth, p2: noise, gammas: t.gammas, betas: t.betas, cx,
+    })
+  }, [model, bf, B, mixer, p, p2])
+
+  const stageDone = {
+    market: run != null,
+    solver: run != null && run.mixer === 'xy' && run.pOpt > random,
+    hardware: run != null && run.p2 > 0,
+  }
+
+  let coach
+  if (optInfeasible) {
+    coach = {
+      text: <>At λ = {lam} the penalty is too weak: the lowest-energy basket, {basketName(bf.best, market.names)}, holds {weight(bf.best)} assets against a budget of {B}. The smallest penalty that fixes it here is {lamMin.toFixed(3)}.</>,
+      cta: { label: 'Raise the penalty to just above that', run: () => changeLam(LAMBDAS.find((v) => v > lamMin) ?? 1) },
+      jump: 'market',
+    }
+  } else if (!run) {
+    coach = {
+      text: <>The best basket is {basketName(bf.bestFeasible, market.names)}, found by trying all {2 ** n} baskets. Random guessing among the {bf.feasibleCount} that meet the budget finds it {pct(random)} of the time. Tune a depth-{p} QAOA and see whether it does better.</>,
+      cta: { label: 'Tune QAOA', run: () => solve() },
+      jump: null,
+    }
+  } else if (run.mixer === 'x' && !run.p2) {
+    const beat = run.pOpt > random
+    coach = {
+      text: <>Penalty QAOA gives the optimum {pct(run.pOpt, 1)} of the time and meets the budget {pct(run.feasible)} of the time; random guessing among feasible baskets gives {pct(random, 1)}. {beat ? 'It edges ahead here, which is unusual.' : 'It loses.'} The penalty spends the circuit's effort on the budget. A mixer that can only swap one held asset for another never leaves the budget in the first place.</>,
+      cta: { label: 'Switch to the XY mixer and tune', run: () => solve({ mixer: 'xy' }) },
+      jump: 'solver',
+    }
+  } else if (run.mixer === 'xy' && run.p < 3 && !run.p2) {
+    coach = {
+      text: <>Every shot now meets the budget, and the optimum comes out {pct(run.pOpt, 1)} of the time against {pct(random, 1)} for random guessing. The circuit starts exactly at the random baseline, so all of that gain is QAOA's. Add layers and watch it grow, not always evenly.</>,
+      cta: { label: 'Go to depth 3 and tune', run: () => solve({ p: 3 }) },
+      jump: 'solver',
+    }
+  } else if (!run.p2) {
+    coach = {
+      text: <>{pct(run.pOpt, 1)} at depth 3, against {pct(random, 1)} for random guessing. Greedy selection, a few lines of classical code, {greedyPick === bf.bestFeasible ? 'finds the optimum outright' : 'misses the optimum here'}. Now put the {run.cx} CNOTs on a device.</>,
+      cta: { label: 'Add 1% gate error and tune', run: () => solve({ p2: 0.01 }) },
+      jump: 'hardware',
+    }
+  } else {
+    coach = {
+      text: <>At {(run.p2 * 100).toFixed(1)}% per CNOT only {pct(run.fidelity)} of runs have no gate error, the optimum falls to {pct(run.pOpt, 1)}, and {run.pOpt > random ? 'it still beats' : 'it is now below'} random guessing at {pct(random, 1)}. The budget holds in only {pct(run.feasible)} of shots, because an error breaks the conservation the mixer relies on.</>,
+      cta: null,
+      jump: 'hardware',
+    }
+  }
+
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
 
   return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <span className="vqe-chart-title"><TrendingUp size={12} style={{ verticalAlign: '-1px' }} /> Risk vs return, every portfolio</span>
-      <svg viewBox={`0 0 ${W} ${H}`} className="qpf-frontier" role="img" aria-label="Risk versus return scatter">
-        <line x1={padL} y1={H - padB} x2={W - 8} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
-        {pts.map((p) => {
-          const isOpt = p.x === optX
-          const isBest = p.x === bestX
-          const feasible = p.held === B
-          return (
-            <circle
-              key={p.x}
-              cx={xOf(p.risk)} cy={yOf(p.ret)}
-              r={isOpt ? 7 : isBest ? 6 : 3}
-              className={`qpf-pt${isOpt ? ' is-opt' : ''}${isBest ? ' is-best' : ''}${feasible ? ' is-feasible' : ''}`}
-            />
-          )
-        })}
-        <text x={W - 8} y={H - 8} className="vqe-axis" textAnchor="end">risk σ →</text>
-        <text x={padL + 4} y={padT + 6} className="vqe-axis">return μ ↑</text>
-      </svg>
-      <div className="qaoa-legend" style={{ paddingLeft: 4 }}>
-        <span><span className="qpf-key is-opt" /> Exact optimum</span>
-        <span><span className="qpf-key is-best" /> Quantum pick</span>
-        <span><span className="qpf-key is-feasible" /> On budget (B = {B})</span>
+    <div className="qrng-lab pfo-lab">
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><TrendingUp size={14} /> Portfolio QAOA bench</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {n} assets, hold {B}</span>
+            <span className={`qrng-lamp is-${optInfeasible ? 'warn' : 'idle'}`}>
+              <span className="qrng-lamp-dot" /> {mixer === 'xy' ? 'XY mixer' : `penalty λ = ${lam}`}
+            </span>
+            <span className={`qrng-lamp is-${p2 ? 'warn' : 'idle'}`} role="status">
+              <span className="qrng-lamp-dot" /> {p2 ? `${(p2 * 100).toFixed(1)}% per CNOT` : 'perfect gates'}
+            </span>
+          </span>
+        </header>
+
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span>
+            <strong>Goal:</strong> find the best basket of {B} assets with QAOA, and find out whether it
+            beats picking one at random, a greedy rule, or simply trying them all.
+          </span>
+        </p>
+
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">Chance of the optimum</span>
+            <span className="qrng-readout-value">{run ? pct(run.pOpt, 1) : '--'}</span>
+            <span className="qrng-readout-meta">
+              <span className="pfo-meta-line">random feasible guess {pct(random, 1)}</span>
+              {run && (
+                <span className={`pfo-meta-line ${run.pOpt > random ? 'pfo-good' : 'pfo-bad'}`}>
+                  {run.pOpt > random ? `${(run.pOpt / random).toFixed(1)}× random` : 'below random guessing'}
+                </span>
+              )}
+              <span className="pfo-meta-line">on budget {run ? pct(run.feasible) : '--'}</span>
+              <span className="pfo-meta-line">optimum {basketName(bf.bestFeasible, market.names)}</span>
+            </span>
+          </div>
+          <div className="pfo-display">
+            <Frontier market={market} B={B} probs={run ? run.probs : null} opt={bf.bestFeasible} pick={run ? run.pick : null} />
+          </div>
+        </div>
+
+        <div className="qrng-transport">
+          <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
+            <span className="pfo-inline-label">Depth p</span>
+            {[1, 2, 3].map((d) => (
+              <button key={d} type="button" className={p === d ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                onClick={() => changeP(d)}>{d}</button>
+            ))}
+          </div>
+          <div className="qrng-control-btns">
+            <button type="button" className="qrng-btn-primary" onClick={() => solve()} disabled={optInfeasible && mixer === 'x'}>
+              <Play size={15} /> Tune QAOA
+            </button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={() => setRun(null)}
+              disabled={!run} aria-label="Clear the run" title="Clear the run">
+              <RotateCcw size={14} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text">
+          <span className="qrng-coach-label">Next step</span>
+          {coach.text}
+        </p>
+        <div className="qrng-coach-actions">
+          {coach.cta && (
+            <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={coach.cta.run}>
+              <Wand2 size={13} /> {coach.cta.label}
+            </button>
+          )}
+          {coach.jump && coach.jump !== stage && (
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>
+              Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+          {STAGES.map((st, i) => (
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'market' && <span className="qrng-rail-note">{bf.feasibleCount} baskets on budget</span>}
+              {st.id === 'solver' && <span className="qrng-rail-note">{MIXERS.find((m) => m.id === mixer).note}</span>}
+              {st.id === 'hardware' && <span className="qrng-rail-note">{cost.cx} CNOTs</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'market' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">The market, the objective and the classical answers</span>
+              </header>
+              <p className="qrng-alpha-note">
+                Each asset is one qubit, 1 if held. The energy to minimise is
+                q·risk − return + λ·(holdings − B)², where risk is the variance of the basket.
+                Pick between three and six assets.
+              </p>
+              <div className="pfo-assets">
+                {MARKET.map((a, i) => {
+                  const on = assets.includes(i)
+                  const held = on && (bf.bestFeasible >> assets.indexOf(i)) & 1
+                  return (
+                    <button key={a.name} type="button" aria-pressed={on}
+                      className={`pfo-asset${on ? ' is-on' : ''}${held ? ' is-held' : ''}`}
+                      onClick={() => toggleAsset(i)}>
+                      <span className="pfo-asset-name">{a.name}</span>
+                      <span className="pfo-asset-stat">return {(a.mu * 100).toFixed(0)}%, volatility {(a.sigma * 100).toFixed(0)}%</span>
+                      {held ? <span className="pfo-asset-badge">in the optimum</span> : null}
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="pfo-sliders">
+                <label className="qrng-shots">
+                  <span>Risk aversion q <strong>{q.toFixed(1)}</strong></span>
+                  <input type="range" min="0" max="6" step="0.5" value={q}
+                    onChange={(e) => changeQ(Number(e.target.value))} aria-label="Risk aversion" />
+                </label>
+                <label className="qrng-shots">
+                  <span>Budget B <strong>{B}</strong> of {n}</span>
+                  <input type="range" min="1" max={n - 1} step="1" value={B}
+                    onChange={(e) => changeB(Number(e.target.value))} aria-label="Budget" />
+                </label>
+                <label className="qrng-shots">
+                  <span>Penalty λ <strong>{lam}</strong></span>
+                  <input type="range" min="0" max={LAMBDAS.length - 1} step="1"
+                    value={Math.max(0, LAMBDAS.indexOf(lam))}
+                    onChange={(e) => changeLam(LAMBDAS[Number(e.target.value)])} aria-label="Penalty" />
+                </label>
+              </div>
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>Brute force, all {2 ** n} baskets</th><td className="pfo-good">{basketName(bf.bestFeasible, market.names)}</td></tr>
+                  <tr>
+                    <th>Greedy, one asset at a time</th>
+                    <td className={greedyPick === bf.bestFeasible ? 'pfo-good' : 'pfo-bad'}>
+                      {basketName(greedyPick, market.names)}{greedyPick === bf.bestFeasible ? '' : ' (misses)'}
+                    </td>
+                  </tr>
+                  <tr><th>Random basket on budget</th><td>{pct(random, 1)}<small> 1 in {bf.feasibleCount}</small></td></tr>
+                  <tr>
+                    <th>Smallest penalty that works</th>
+                    <td className={optInfeasible ? 'pfo-bad' : undefined}>
+                      {lamMin.toFixed(3)}{optInfeasible ? <small> above the current λ</small> : <small> below the current λ</small>}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {stage === 'solver' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Two ways to respect a budget</span>
+              </header>
+              <p className="qrng-alpha-note">
+                Penalty QAOA starts in every basket at once and relies on λ to discourage the ones
+                that break the budget. The XY mixer starts in the Dicke state, every basket that meets
+                the budget and nothing else, and only ever swaps a held asset for an unheld one, so it
+                cannot leave. Angles are tuned layer by layer to minimise the average energy.
+              </p>
+              <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
+                {MIXERS.map((m) => (
+                  <button key={m.id} type="button" className={mixer === m.id ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                    onClick={() => changeMixer(m.id)}>{m.label}</button>
+                ))}
+              </div>
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>Depth p</th><td>{p}<small> each layer is one cost step and one mixer step</small></td></tr>
+                  <tr><th>Tuned γ</th><td>{run ? run.gammas.map((g) => g.toFixed(3)).join(', ') : '--'}</td></tr>
+                  <tr><th>Tuned β</th><td>{run ? run.betas.map((b) => b.toFixed(3)).join(', ') : '--'}</td></tr>
+                  <tr><th>Chance of the optimum</th><td>{run ? pct(run.pOpt, 1) : '--'}<small> random {pct(random, 1)}</small></td></tr>
+                  <tr><th>Shots on budget</th><td>{run ? pct(run.feasible, 1) : '--'}</td></tr>
+                  <tr><th>Most likely basket</th><td>{run ? basketName(run.pick, market.names) : '--'}</td></tr>
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {stage === 'hardware' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">What it costs, and when noise wins</span>
+              </header>
+              <p className="qrng-alpha-note">
+                The penalty couples every pair of assets, so each layer needs an interaction between
+                every pair: all-to-all. Real chips are not, and routing the pairs onto a line of qubits
+                adds SWAPs.
+              </p>
+              <div className="pfo-two">
+                <table className="lab-facts">
+                  <tbody>
+                    <tr><th>Coupled pairs</th><td>{cost.couplings}<small> all of them, because of the penalty</small></td></tr>
+                    <tr><th>CNOTs per cost layer</th><td>{cost.costCx}</td></tr>
+                    {mixer === 'xy' && <tr><th>CNOTs per XY mixer</th><td>{cost.mixCx}<small> {xyPairs(n).length} ring pairs</small></td></tr>}
+                    {mixer === 'xy' && <tr><th>Dicke state preparation</th><td>{cost.prepCx ?? '--'}<small> Qiskit's generic routine, measured</small></td></tr>}
+                    <tr><th>Total at depth {p}</th><td className="pfo-bad">{cost.cx}</td></tr>
+                    <tr>
+                      <th>One cost layer on a line</th>
+                      <td>{cost.lineLayerCx ?? '--'}<small> Qiskit's router, measured, against {cost.costCx} all-to-all</small></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="pfo-device">
+                  <label className="qrng-shots">
+                    <span>Error per CNOT <strong>{p2 ? `${(p2 * 100).toFixed(1)}%` : 'none'}</strong></span>
+                    <input type="range" min="0" max={ERRORS.length - 1} step="1"
+                      value={Math.max(0, ERRORS.indexOf(p2))}
+                      onChange={(e) => changeP2(ERRORS[Number(e.target.value)])} aria-label="Error per CNOT" />
+                  </label>
+                  <table className="lab-facts">
+                    <tbody>
+                      <tr><th>Runs with no gate error</th><td>{pct((1 - (15 * p2) / 16) ** cost.cx, 1)}</td></tr>
+                      <tr>
+                        <th>Chance of the optimum</th>
+                        <td className={run && run.pOpt < random ? 'pfo-bad' : undefined}>
+                          {run ? pct(run.pOpt, 1) : '--'}<small> {run ? pct(run.pIdeal, 1) : '--'} on perfect gates</small>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <p className="qrng-attack-verdict is-warn">
+                <Cpu size={13} style={{ verticalAlign: '-2px' }} />{' '}
+                The noise model says a run with any gate error gives a uniformly random basket, with
+                Qiskit's depolarising convention per CNOT. That is pessimistic: against an Aer run of
+                the four-asset depth-2 circuit at 1% per CNOT it predicts 14.8% for the optimum where
+                Aer measures 15.3%. It ignores routing and single-qubit errors, which push the other way.
+              </p>
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" disabled={stageIdx === 0}
+              onClick={() => setStage(STAGES[stageIdx - 1].id)}>Back</button>
+            <span className="pfo-module-count">{stageIdx + 1} of {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" disabled={stageIdx === STAGES.length - 1}
+              onClick={() => setStage(STAGES[stageIdx + 1].id)}>Next</button>
+          </footer>
+        </div>
       </div>
     </div>
   )

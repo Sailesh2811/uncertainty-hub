@@ -5855,87 +5855,6 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   fill: var(--_level-color);
 }
 
-/* ---- Quantum-finance portfolio lab ---- */
-.qpf-assets {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 8px;
-  margin-top: var(--space-xs);
-}
-
-.qpf-asset {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0.55rem 0.6rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--text-muted);
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.16s ease;
-  opacity: 0.6;
-}
-
-.qpf-asset.is-on {
-  opacity: 1;
-  color: var(--text-primary);
-  border-color: color-mix(in srgb, var(--_level-color) 35%, var(--border));
-}
-
-.qpf-asset.is-held {
-  background: color-mix(in srgb, var(--_level-color) 12%, var(--surface-soft));
-  border-color: color-mix(in srgb, var(--_level-color) 55%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--_level-color) 14%, transparent);
-}
-
-.qpf-asset:disabled { cursor: not-allowed; opacity: 0.32; }
-
-.qpf-asset-name { font-weight: 700; font-size: 0.9rem; letter-spacing: 0.02em; }
-.qpf-asset-stat { font-size: 0.72rem; color: var(--text-muted); }
-.qpf-asset-badge {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  font-size: 0.6rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--_level-color);
-}
-
-/* risk/return scatter */
-.qpf-frontier { width: 100%; height: auto; }
-.qpf-pt {
-  fill: color-mix(in srgb, var(--text-muted) 55%, transparent);
-  transition: fill 0.2s ease, r 0.2s ease;
-}
-.qpf-pt.is-feasible { fill: color-mix(in srgb, var(--_level-color) 55%, transparent); }
-.qpf-pt.is-best {
-  fill: var(--accent-strong);
-  stroke: var(--bg-card);
-  stroke-width: 0.8;
-}
-.qpf-pt.is-opt {
-  fill: var(--_level-color);
-  stroke: var(--bg-card);
-  stroke-width: 1;
-}
-
-.qpf-key {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  vertical-align: -1px;
-  margin-right: 3px;
-}
-.qpf-key.is-opt { background: var(--_level-color); }
-.qpf-key.is-best { background: var(--accent-strong); }
-.qpf-key.is-feasible { background: color-mix(in srgb, var(--_level-color) 55%, transparent); }
-
 .qk-log-good {
   color: var(--success) !important;
   font-weight: 700;
@@ -7153,4 +7072,234 @@ circle.pulse-grape-line { fill: var(--success); stroke: var(--bg-card); }
   .shor-two > * { flex: 1 1 100%; }
   .shor-census { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .shor-display { flex: 1 1 100%; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Phase estimation lab (project 11, QPELab.jsx)
+
+   Its own prefix because qpe-* already belongs to the phase estimation
+   chapter and to a dozen other labs. Builds on the QRNG instrument classes
+   and .lab-facts. Hue carries meaning: success for chemically accurate,
+   danger for a miss or an aliased window, the level colour for data, muted
+   for reference lines.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.qpc-display {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qpc-meta-line { display: block; line-height: 1.5; }
+.qpc-good { color: var(--success); font-weight: 600; }
+.qpc-bad { color: var(--danger); font-weight: 600; }
+
+.qpc-two {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: flex-start;
+  margin-top: var(--space-xs);
+}
+
+.qpc-two > * { flex: 1 1 260px; min-width: 0; }
+
+.qpc-device { display: flex; flex-direction: column; gap: var(--space-xs); }
+
+/* ── The circuit: fixed size, scrolled rather than shrunk ── */
+.qpc-circuit { overflow-x: auto; padding-bottom: 4px; margin: var(--space-xs) 0; }
+.qpc-circuit svg { display: block; max-width: none; height: auto; }
+
+.qpc-wire { stroke: var(--border); stroke-width: 1; }
+.qpc-wire.is-target { stroke-width: 2.2; }
+
+.qpc-wire-label {
+  font-size: 9px;
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.qpc-gate { fill: var(--bg-card); stroke: var(--_level-color); stroke-width: 1.2; }
+.qpc-gate.is-block { fill: color-mix(in srgb, var(--_level-color) 12%, var(--bg-card)); }
+.qpc-gate.is-meter { stroke: var(--text-muted); }
+/* A repeated evolution is drawn doubled-up, not hidden: it is the real cost. */
+.qpc-gate.is-repeated { stroke-dasharray: 4 2; stroke-width: 1.6; }
+
+.qpc-gate-text {
+  font-size: 9px;
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.qpc-gate-sup { font-size: 7px; }
+
+.qpc-link { stroke: var(--_level-color); stroke-width: 1.2; }
+.qpc-dot { fill: var(--_level-color); }
+.qpc-meter-arc { fill: none; stroke: var(--text-muted); stroke-width: 1; }
+
+/* ── The energy chart ── */
+.qpc-plot { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+/* Drawn at a size and kept from being stretched into a headline. */
+.qpc-plot svg { width: 100%; max-width: 580px; height: auto; display: block; }
+
+.qpc-axis { stroke: var(--border); stroke-width: 1; }
+
+.qpc-axis-text {
+  font-size: 9px;
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.qpc-bar { stroke: var(--_level-color); stroke-width: 3; stroke-linecap: round; }
+.qpc-bar.is-thin { stroke-width: 1.3; }
+
+.qpc-level { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+
+.qpc-level-text {
+  font-size: 9px;
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.qpc-shot { fill: var(--accent-strong); }
+
+.qpc-module-count {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Kept with the rules above: the lab is a size container, so this follows the
+   split and not the viewport. */
+@container (max-width: 560px) {
+  .qpc-two > * { flex: 1 1 100%; }
+  .qpc-display { flex: 1 1 100%; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Portfolio QAOA lab (project 12, QPFinanceLab.jsx)
+
+   Builds on the QRNG instrument classes and .lab-facts. Hue carries meaning:
+   success for a result that beats random guessing or a basket in the
+   optimum, danger for one below it or a broken budget, the level colour for
+   data. Baskets that meet the budget differ from those that do not by fill,
+   not by hue.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.pfo-display {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pfo-meta-line { display: block; line-height: 1.5; }
+.pfo-good { color: var(--success); font-weight: 600; }
+.pfo-bad { color: var(--danger); font-weight: 600; }
+
+.pfo-inline-label {
+  align-self: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.pfo-two {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: flex-start;
+}
+
+.pfo-two > * { flex: 1 1 260px; min-width: 0; }
+
+.pfo-device { display: flex; flex-direction: column; gap: var(--space-xs); }
+
+.pfo-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+}
+
+/* ── Asset picker ── */
+.pfo-assets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+  margin-top: var(--space-xs);
+}
+
+.pfo-asset {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  text-align: left;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+}
+
+.pfo-asset.is-on {
+  border-style: solid;
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.pfo-asset.is-held { border-color: var(--success); box-shadow: 0 0 0 1px var(--success) inset; }
+
+.pfo-asset-name { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+.pfo-asset-stat { font-size: 10.5px; color: var(--text-muted); }
+.pfo-asset-badge { font-size: 10px; font-weight: 600; color: var(--success); }
+
+/* ── Risk and return plane ── */
+.pfo-plot { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+/* Drawn at a size and kept from being stretched into a headline. */
+.pfo-plot svg { width: 100%; max-width: 560px; height: auto; display: block; }
+
+.pfo-axis { stroke: var(--border); stroke-width: 1; }
+
+.pfo-axis-text {
+  font-size: 9px;
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.pfo-pt {
+  fill: none;
+  stroke: var(--_level-color);
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+
+.pfo-pt.is-feasible { fill: color-mix(in srgb, var(--_level-color) 55%, transparent); }
+.pfo-pt.is-opt { stroke: var(--success); stroke-width: 2.4; opacity: 1; }
+
+.pfo-pick {
+  fill: none;
+  stroke: var(--accent-strong);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 2;
+}
+
+.pfo-module-count {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Kept with the rules above: the lab is a size container, so this follows the
+   split and not the viewport. */
+@container (max-width: 560px) {
+  .pfo-two > * { flex: 1 1 100%; }
+  .pfo-display { flex: 1 1 100%; }
 }
