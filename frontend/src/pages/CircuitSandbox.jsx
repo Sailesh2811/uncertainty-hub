@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  CircuitBoard, Wand2, Undo2, Redo2, Trash2, Zap, Minus, Plus,
-  PanelLeftClose, PanelLeftOpen, Dices, Sparkle, X,
+  Wand2, Undo2, Redo2, Trash2, Zap, Minus, Plus,
+  Dices, Sparkle, X,
 } from 'lucide-react'
 import {
   emptyCircuit, placeNewGate, moveGate as moveGateModel, removeGate, updateGate,
@@ -12,9 +12,8 @@ import {
 } from '../lib/quantum/circuitModel.js'
 import { readSharedCircuit, readDraft, saveDraft } from '../lib/quantum/persistence.js'
 import { INIT_ORDER } from '../lib/quantum/gates.js'
-import { TEMPLATES } from '../lib/quantum/templates.js'
 import { simulate } from '../lib/quantum/simulator.js'
-import GatePalette from '../components/circuit/GatePalette.jsx'
+import GatePalette, { GateShortcuts } from '../components/circuit/GatePalette.jsx'
 import CircuitCanvas from '../components/circuit/CircuitCanvas.jsx'
 import GateInspector from '../components/circuit/GateInspector.jsx'
 import VizDock from '../components/circuit/VizDock.jsx'
@@ -24,6 +23,8 @@ import ValidationPanel from '../components/circuit/ValidationPanel.jsx'
 import TemplatesMenu from '../components/circuit/TemplatesMenu.jsx'
 import ProjectMenu from '../components/circuit/ProjectMenu.jsx'
 import ChallengePanel from '../components/circuit/ChallengePanel.jsx'
+import HardwareRunLauncher from '../components/circuit/HardwareRunLauncher.jsx'
+import TemplatesGallery from '../components/circuit/TemplatesGallery.jsx'
 import '../components/circuit/circuit.css'
 
 function initialCircuit() {
@@ -47,7 +48,6 @@ export default function CircuitSandbox() {
   const [past, setPast] = useState(restored.past)
   const [future, setFuture] = useState(restored.future)
   const [selectedId, setSelectedId] = useState(null)
-  const [paletteOpen, setPaletteOpen] = useState(true)
   const [shotTick, setShotTick] = useState(0)
   // One-shot message for actions that change the circuit out from under the
   // user (Optimize, Arrange, template load). Cleared by the next edit.
@@ -233,14 +233,6 @@ export default function CircuitSandbox() {
     )
   }, [circuit, commit])
 
-  // An empty canvas used to offer nothing but instructions. Drag-and-drop is
-  // the thing a first-time visitor is least sure of, so the empty state now
-  // hands them a working circuit in one click and lets them take it apart.
-  const handleQuickStart = useCallback(() => {
-    const tpl = TEMPLATES.find(t => t.id === 'bell')
-    if (tpl) handleLoadTemplate(tpl.make(), tpl.label)
-  }, [handleLoadTemplate])
-
   const handleClear = useCallback(() => {
     commit({ ...circuit, gates: [] })
     setSelectedId(null)
@@ -294,58 +286,24 @@ export default function CircuitSandbox() {
   const handleExport = (code, sdk) => navigate('/compiler', { state: { code, sdk } })
 
   return (
-    <div className="sandbox-page max-w-[1880px] mx-auto px-4 md:px-8 pt-7 pb-10">
+    <div className="sandbox-page max-w-[1880px] mx-auto px-4 md:px-8 pt-4 pb-10">
       <header className="cs-head">
-        <p className="cs-eyebrow">
-          <CircuitBoard size={13} /> Circuit Studio
-        </p>
-
-        <h1 className="cs-title">Quantum circuit simulator: build it, run it, understand it</h1>
+        <h1 className="cs-title">Circuit Studio</h1>
 
         <p className="cs-summary">
-          Drop gates onto the wires and the quantum state updates with every change. Below the
-          composer you see the same circuit four ways: measurement probabilities, the state
-          vector, the Bloch sphere and the Q-sphere. When you are ready, export it as Qiskit,
-          Cirq, PennyLane or OpenQASM code.
+          Drop gates onto the wires and the quantum state updates with every change.
+          Read the same circuit four ways, run it on a real device, or export it as Qiskit,
+          Cirq, PennyLane or OpenQASM.
         </p>
       </header>
 
       <StatsPanel circuit={circuit} sim={sim} />
 
-      <div className={`cs-layout${paletteOpen ? '' : ' is-collapsed'}`}>
-        {paletteOpen && (
-          <aside className="cs-panel cs-rail">
-            <div className="cs-panel-head">
-              <div className="cs-panel-heading">
-                {/* No sub-line: the legend at the foot of the rail already
-                    says how tiles are placed, and a wrapped two-line caption
-                    here just pushed the first gate group further down. */}
-                <h2 className="cs-panel-title">Gate Palette</h2>
-              </div>
-
-              <button
-                className="cs-btn is-icon"
-                onClick={() => setPaletteOpen(false)}
-                title="Hide palette"
-                aria-label="Hide palette"
-              >
-                <PanelLeftClose size={14} />
-              </button>
-            </div>
-
-            <div className="cs-panel-body">
-              <GatePalette numQubits={circuit.numQubits} onAppend={appendGate} />
-            </div>
-          </aside>
-        )}
-
+      <div className="cs-layout">
         <section className="cs-panel cs-composer-col cs-numbered-panel">
             <div className="cs-panel-head">
               <div className="cs-panel-heading">
                 <h2 className="cs-panel-title">Composer</h2>
-                <p className="cs-panel-sub">
-                  Drag to place · click to edit · Del removes
-                </p>
               </div>
 
               {/* Load/save live on the title row rather than the toolbar: they
@@ -357,20 +315,18 @@ export default function CircuitSandbox() {
               </div>
             </div>
 
-            {/* One control row. The qubit stepper used to live in the panel head,
-                which cost a whole extra band of chrome above a canvas that is
-                itself only ~240px tall. Everything that acts on the circuit now
-                sits on the same line as everything else that acts on it. */}
-            <div className="cs-toolbar">
-              {!paletteOpen && (
-                <>
-                  <button className="cs-btn is-icon" onClick={() => setPaletteOpen(true)} title="Show palette" aria-label="Show palette">
-                    <PanelLeftOpen size={13} />
-                  </button>
-                  <span className="cs-toolbar-rule" />
-                </>
-              )}
+            {/* Palette strip sits at the top of the composer body: gates lined
+                up horizontally, groups separated by a hairline. Removes the
+                260 px sticky left column entirely, giving every downstream panel
+                the full width of the studio. Users pick by click or drag from
+                the same tile they used to reach from a side rail. */}
+            <div className="cs-palette-strip">
+              <GatePalette numQubits={circuit.numQubits} onAppend={appendGate} />
+            </div>
 
+            {/* One control row. Everything that acts on the circuit sits on the
+                same line as everything else that acts on it. */}
+            <div className="cs-toolbar">
               <div className="cs-stepper">
                 <span className="cs-stepper-label">Qubits</span>
                 <button
@@ -416,11 +372,21 @@ export default function CircuitSandbox() {
               </div>
 
               <div className="cs-group">
-                <button className="cs-btn" onClick={handleAutoArrange} title="Tidy gate spacing">
-                  <Wand2 size={13} /> Arrange
+                <button
+                  className="cs-btn is-icon"
+                  onClick={handleAutoArrange}
+                  aria-label="Arrange"
+                  title="Arrange: pack gates tightly"
+                >
+                  <Wand2 size={13} />
                 </button>
-                <button className="cs-btn" onClick={handleOptimize} title="Cancel inverse pairs & merge rotations">
-                  <Zap size={13} /> Optimize
+                <button
+                  className="cs-btn is-icon"
+                  onClick={handleOptimize}
+                  aria-label="Optimize"
+                  title="Optimize: cancel inverse pairs and merge rotations"
+                >
+                  <Zap size={13} />
                 </button>
               </div>
 
@@ -435,6 +401,8 @@ export default function CircuitSandbox() {
               )}
 
               <span className="cs-toolbar-spacer" />
+
+              <HardwareRunLauncher circuit={circuit} />
 
               <button
                 className="cs-btn is-icon is-danger"
@@ -457,8 +425,11 @@ export default function CircuitSandbox() {
               onRewireControl={handleRewireControl}
               onCycleInit={cycleInit}
               onDeleteGate={handleDelete}
-              onQuickStart={handleQuickStart}
             />
+
+            {circuit.gates.length === 0 && (
+              <TemplatesGallery onLoad={handleLoadTemplate} />
+            )}
 
             {selectedGate && (
               <GateInspector
@@ -493,6 +464,8 @@ export default function CircuitSandbox() {
             )}
 
             <ValidationPanel circuit={circuit} sim={sim} />
+
+            <GateShortcuts />
         </section>
 
         <VizDock circuit={circuit} sim={sim} />

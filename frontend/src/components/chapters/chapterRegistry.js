@@ -40,6 +40,7 @@ const CHAPTERS = {
   phase_estimation: lazy(() => import('./PhaseEstimationChapter.jsx')),
   grovers_algorithm: lazy(() => import('./GroversChapter.jsx')),
   vqe: lazy(() => import('./VqeChapter.jsx')),
+  noise_model: lazy(() => import('./NoiseModelChapter.jsx')),
   quantum_error_correction: lazy(() => import('./QecChapter.jsx')),
   shors_algorithm: lazy(() => import('./ShorsChapter.jsx')),
   hamiltonian_simulation: lazy(() => import('./HamiltonianSimulationChapter.jsx')),

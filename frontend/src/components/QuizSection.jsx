@@ -9,6 +9,10 @@ import {
 } from '../lib/quantumText.js'
 import { PASS_MARK, markCompletedLocal, submitQuizDB } from '../lib/progress.js'
 import { getUser } from '../lib/auth.js'
+import { Link } from 'react-router-dom'
+import { courseFor } from '../lib/courses.js'
+import { LESSON_TITLES } from '../lib/lessons.js'
+import { loadDueCount } from '../lib/reviewDue.js'
 import { MathContent } from './RichMathText'
 
 const LETTER = (i) => String.fromCharCode(65 + i)
@@ -89,6 +93,10 @@ export default function QuizSection({ quiz, lessonId }) {
   )
 
   const total = quiz.length
+  // Where the course goes after this lesson, for the pass banner.
+  const course = courseFor(lessonId)
+  const nextId = course ? course.lessons[course.lessons.indexOf(lessonId) + 1] : null
+  const nextInCourse = nextId ? { id: nextId, label: LESSON_TITLES[nextId], course: course.title } : null
   // How many result rows are currently showing their verdict.
   const revealed = submitted ? (staggers ? revealStep : total) : 0
   const answeredCount = Object.keys(answers).length
@@ -133,7 +141,11 @@ export default function QuizSection({ quiz, lessonId }) {
     // The server owns the pass mark and writes the completion in the same
     // request, so the banner reports what actually happened rather than
     // guessing and being contradicted on the next page load.
-    submitQuizDB(lessonId, correct, total).then(setOutcome)
+    submitQuizDB(lessonId, correct, total).then((result) => {
+      setOutcome(result)
+      // A pass seeds new review questions; the bar's count is now stale.
+      if (result.passed && !result.offline) loadDueCount({ force: true })
+    })
   }
 
   function reset() {
@@ -209,6 +221,15 @@ export default function QuizSection({ quiz, lessonId }) {
                     : 'Passed. This lesson is now marked complete.'
                   : `You need ${passPercent}% to complete this lesson. Review the explanations below, then retry.`}
             </p>
+            {outcome?.passed && !outcome.offline && (
+              <p className="quiz-result-next">
+                Its questions now join your daily review on <Link to="/">Today</Link>, and keep
+                coming back on a schedule until you know them.
+                {nextInCourse && (
+                  <> Next in {nextInCourse.course}: <Link to={`/lesson/${nextInCourse.id}`}>{nextInCourse.label}</Link>.</>
+                )}
+              </p>
+            )}
           </div>
         </Motion.div>
       )}

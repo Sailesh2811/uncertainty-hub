@@ -18,3 +18,10 @@ export async function answerReview(lessonId, qIndex, option) {
   }, { headers: await authHeaders() })
   return res.data
 }
+
+/** "tomorrow" or "in 3 days", for a due date; null when there is none. */
+export function whenDue(iso) {
+  if (!iso) return null
+  const days = Math.max(1, Math.ceil((new Date(iso) - Date.now()) / 86400000))
+  return days === 1 ? 'tomorrow' : `in ${days} days`
+}

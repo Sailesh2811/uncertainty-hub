@@ -30,6 +30,14 @@ export default function TutorDock({ lessonId }) {
   const endRef = useRef(null)
 
   useEffect(() => { tutorEnabled().then(setStatus) }, [])
+  // Other surfaces open the dock with a question already started (Today's
+  // "stuck on this?" line). An event rather than a prop, because the dock
+  // lives in the shell and the asker lives in a page.
+  useEffect(() => {
+    const onAsk = (e) => { setOpen(true); if (e.detail?.draft) setDraft(e.detail.draft) }
+    window.addEventListener('qcb:ask-sindhu', onAsk)
+    return () => window.removeEventListener('qcb:ask-sindhu', onAsk)
+  }, [])
   useEffect(() => { setMessages(load(lessonId)) }, [lessonId])
   useEffect(() => {
     try { sessionStorage.setItem(key(lessonId), JSON.stringify(messages)) } catch { /* private mode */ }

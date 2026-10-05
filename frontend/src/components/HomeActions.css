@@ -1,0 +1,126 @@
+/* The overview's start/resume actions and the hero review, on the white
+   sheet: billing face, square corners, cobalt for the one primary action. */
+.home-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.home-actions--center {
+  justify-items: center;
+  text-align: center;
+}
+
+.home-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.home-actions--center .home-actions-row {
+  justify-content: center;
+}
+
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 12px 20px 11px;
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-bill);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.home-btn:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.home-btn:active {
+  transform: translateY(1px);
+}
+
+.home-btn:focus-visible,
+.home-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.home-btn.is-loading {
+  color: transparent;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: transparent;
+  min-width: 14ch;
+}
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-family: var(--font-bill);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.home-link--button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.home-detail {
+  max-width: 62ch;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.home-review {
+  margin-top: 22px;
+}
+
+.home-review-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  max-width: 62ch;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--sheet-rule);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.home-review-line b {
+  color: var(--text-primary);
+}
+
+.home-review-panel:not(:empty) {
+  max-width: 44rem;
+  margin-top: 16px;
+  padding: 18px 20px;
+  background: var(--sheet);
+  border: 2px solid var(--bill-night);
+}

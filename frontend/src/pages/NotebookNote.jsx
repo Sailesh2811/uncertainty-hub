@@ -4,7 +4,7 @@ import {
   ArrowLeft, Trash2, Plus, X, Check,
   Folder, Copy, Star, Download, Printer, ClipboardCheck, MoreHorizontal,
   ListTree, Command, Keyboard, FileText, History, Save, Link2, Link2Off,
-  FlaskConical, Share2, PenLine,
+  FlaskConical, Share2, PenLine, Maximize2, Minimize2,
 } from 'lucide-react'
 import {
   getNote, createNote, updateNote, deleteNote, duplicateNote, restoreNote,
@@ -75,6 +75,24 @@ function noteToMarkdown(note) {
 
     if (block.type === 'circuit') {
       lines.push(circuitBlockToMarkdown({ name: block.name, data: block.data }))
+      continue
+    }
+
+    if (block.type === 'sketch' && block.src) {
+      lines.push(`![Sketch](${block.src})`)
+      continue
+    }
+
+    if (block.type === 'plot') {
+      const meta = []
+      if (block.title) meta.push(`title: ${block.title}`)
+      if (block.kind) meta.push(`kind: ${block.kind}`)
+      if (block.xLabel) meta.push(`xLabel: ${block.xLabel}`)
+      if (block.yLabel) meta.push(`yLabel: ${block.yLabel}`)
+      lines.push('```csv')
+      if (meta.length) lines.push(`# ${meta.join(' | ')}`)
+      if (block.data) lines.push(block.data.trimEnd())
+      lines.push('```')
     }
   }
 
@@ -163,6 +181,24 @@ const PrintDocument = memo(function PrintDocument({ note, wordTotal }) {
           )
         }
 
+        if (block.type === 'sketch' && block.src) {
+          return (
+            <section key={block.id} className="nb-print-block">
+              <p className="nb-print-block-label">Sketch</p>
+              <img src={block.src} alt="Sketch" className="nb-print-sketch" />
+            </section>
+          )
+        }
+
+        if (block.type === 'plot') {
+          return (
+            <section key={block.id} className="nb-print-block">
+              <p className="nb-print-block-label">Plot{block.title ? ` · ${block.title}` : ''}</p>
+              <pre className="nb-print-code">{block.data || '(no data)'}</pre>
+            </section>
+          )
+        }
+
         return null
       })}
     </article>
@@ -202,6 +238,16 @@ export default function NotebookNote() {
   const [showOutline, setShowOutline] = useState(
     () => typeof window === 'undefined' || window.innerWidth >= 1280,
   )
+  // Focus mode hides every piece of chrome that isn't the title or the editor,
+  // so a session that ended up as "twelve icons around a paragraph" can shrink
+  // to a paragraph. Persisted so a reader who works this way is not made to
+  // toggle it back on every visit. Off on a fresh browser.
+  const [focusMode, setFocusMode] = useState(() => {
+    try { return localStorage.getItem('qcb.notebook.focus') === '1' } catch { return false }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('qcb.notebook.focus', focusMode ? '1' : '0') } catch { /* private mode */ }
+  }, [focusMode])
   const saveTimer = useRef(null)
   const titleEditedRef = useRef(false)
   // True between an edit and the autosave that persists it. While it's set we
@@ -446,6 +492,17 @@ export default function NotebookNote() {
         e.preventDefault()
         saveNow()
         setPrintRequested(true)
+      } else if ((e.ctrlKey || e.metaKey) && e.key === '.') {
+        // Ctrl+. toggles focus mode. Chosen over Ctrl+Shift+F (find in files
+        // reflex in editors) and F11 (fullscreen the browser, not the note).
+        e.preventDefault()
+        setFocusMode((f) => !f)
+      } else if (e.key === 'Escape' && focusMode) {
+        // Escape only exits focus when it can, otherwise it belongs to the
+        // topmost overlay (history, help, palette).
+        if (!historyOpen && !helpOpen && !cmdOpen) {
+          setFocusMode(false)
+        }
       } else if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
         // only when not typing into a field / the editor
         const el = e.target
@@ -459,7 +516,7 @@ export default function NotebookNote() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [saveNow])
+  }, [saveNow, focusMode, historyOpen, helpOpen, cmdOpen])
 
   useEffect(() => {
     if (!printRequested) return
@@ -732,8 +789,24 @@ export default function NotebookNote() {
 
   if (!note) return null
 
+  // A reading-time estimate for the topbar. 200 wpm is the standard prose
+  // estimate; below 100 words the number rounds to nothing useful, and above
+  // that a "~ N min read" chip is exactly the signal a reader wants beside
+  // the word count.
+  const readingMin = wordTotal >= 100 ? Math.max(1, Math.round(wordTotal / 200)) : 0
+
   return (
-    <div className="nb-note-page nb-note-page-pro">
+    <div className={`nb-note-page nb-note-page-pro${focusMode ? ' is-focus' : ''}`}>
+      {focusMode && (
+        <button
+          className="nb-focus-exit"
+          onClick={() => setFocusMode(false)}
+          title="Exit focus mode (Esc)"
+          aria-label="Exit focus mode"
+        >
+          <Minimize2 size={13} /> Exit focus
+        </button>
+      )}
       <div className="nb-note-topbar">
         <Link to="/notebook" className="nb-back-link">
           <ArrowLeft size={15} /> All notes
@@ -744,6 +817,19 @@ export default function NotebookNote() {
               browser's write, the pill is the server's acknowledgement. */}
           <SyncStatus />
           <span className="nb-topbar-count">{wordTotal} words</span>
+          {readingMin > 0 && (
+            <span className="nb-topbar-count nb-topbar-read" title="Reading time at 200 words per minute">
+              ~{readingMin} min read
+            </span>
+          )}
+          <button
+            className="nb-icon-btn"
+            onClick={() => setFocusMode(true)}
+            title="Focus mode (Ctrl+.)"
+            aria-label="Enter focus mode"
+          >
+            <Maximize2 size={17} />
+          </button>
           <button
             className={`nb-icon-btn${reportMode ? ' is-open' : ''}`}
             onClick={() => setReportMode((r) => !r)}

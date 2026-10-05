@@ -731,6 +731,40 @@ const VQE_PAGES = [
 ]
 
 /** Pages of the intermediate chapter "Quantum Error Correction". */
+/** Pages of the intermediate chapter "Quantum Noise Models". */
+const NOISE_MODEL_PAGES = [
+  {
+    slug: 'what-a-channel-is',
+    label: 'The channel',
+    title: 'A noise channel is a rule that moves the Bloch vector',
+    lede: 'The picture the rest of the chapter uses, and the four channels the vocabulary is built around.',
+    parts: [
+      { id: 'part-channel', label: 'A channel' },
+      { id: 'part-pauli', label: 'Pauli channels' },
+    ],
+  },
+  {
+    slug: 'where-errors-hide',
+    label: 'Where errors hide',
+    title: 'The basis a measurement uses decides what it can see',
+    lede: 'Phase flip on |+⟩ is invisible in Z and loud in X. Its mirror image is the bit flip on |0⟩, and the two share a shape on purpose.',
+    parts: [
+      { id: 'part-hidden', label: 'Blind bases' },
+      { id: 'part-shrink', label: 'Shrink or slide' },
+    ],
+  },
+  {
+    slug: 'what-it-does-not-cover',
+    label: 'The vocabulary',
+    title: 'What a noise model covers, and what it does not',
+    lede: 'One qubit at a time, independently. Real hardware is not that clean, and being clear about which parts are missing is what stops a code being trusted where it fails.',
+    parts: [
+      { id: 'part-scope', label: 'The scope' },
+      { id: 'part-claims', label: 'The claims' },
+    ],
+  },
+]
+
 const QEC_PAGES = [
   {
     slug: 'what-breaks',
@@ -1347,6 +1381,7 @@ const CHAPTER_PAGES = {
   phase_estimation: PHASE_ESTIMATION_PAGES,
   grovers_algorithm: GROVER_PAGES,
   vqe: VQE_PAGES,
+  noise_model: NOISE_MODEL_PAGES,
   quantum_error_correction: QEC_PAGES,
   shors_algorithm: SHOR_PAGES,
   hamiltonian_simulation: HAMILTONIAN_SIMULATION_PAGES,

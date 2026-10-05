@@ -4,11 +4,13 @@ import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
 
 /**
- * The CSP in staticwebapp.config.json allows the theme script in index.html by
- * its sha256, so any edit to that script (a comment, a space) makes the
- * browser refuse it and every dark-mode reader gets the white flash back. The
- * hash is taken over LF line endings because that is what CI builds and
- * serves; a Windows checkout has CRLF on disk and would hash differently.
+ * index.html carries no inline script any more — the one it had resolved the
+ * theme before first paint, and there is only one theme now — so the CSP no
+ * longer needs a script hash. This test is what keeps that true: add an inline
+ * script back without adding its sha256 to script-src and the browser refuses
+ * to run it. The hash is taken over LF line endings because that is what CI
+ * builds and serves; a Windows checkout has CRLF on disk and would hash
+ * differently.
  */
 const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 
@@ -34,9 +36,17 @@ describe('security headers', () => {
       .filter(([, attrs = '']) => !/\bsrc=|application\/ld\+json/.test(attrs))
       .map(([, , body]) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`)
 
-    expect(inline.length).toBeGreaterThan(0)
     const allowed = cspDirective(policy, 'script-src')
     for (const hash of inline) expect(allowed).toContain(hash)
+  })
+
+  it('keeps no hash for a script that is gone', () => {
+    // A leftover hash is not a hole, but it is a claim about a file that no
+    // longer says that, and the next person to add an inline script trusts it.
+    const hashes = cspDirective(policy, 'script-src').filter((s) => s.startsWith("'sha256-"))
+    const inlineCount = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)]
+      .filter(([, attrs = '']) => !/\bsrc=|application\/ld\+json/.test(attrs)).length
+    expect(hashes.length).toBe(inlineCount)
   })
 
   it('refuses to be framed', () => {

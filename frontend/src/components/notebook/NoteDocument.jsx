@@ -18,6 +18,10 @@ import Highlight from '@tiptap/extension-highlight'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import Image from '@tiptap/extension-image'
+import Table from '@tiptap/extension-table'
+import TableRow from '@tiptap/extension-table-row'
+import TableHeader from '@tiptap/extension-table-header'
+import TableCell from '@tiptap/extension-table-cell'
 import 'katex/dist/katex.min.css'
 import { KATEX_MACROS } from '../../lib/mathNormalize.js'
 import { listNotes, createNote, getStorageInfo } from '../../lib/notebook/notebookStore.js'
@@ -32,6 +36,8 @@ import WikiLink from './extensions/WikiLink.js'
 import Callout from './extensions/Callout.js'
 import RunnableCode from './extensions/RunnableCode.js'
 import CircuitNode from './extensions/CircuitNode.js'
+import SketchNode from './extensions/SketchNode.js'
+import DataPlotNode from './extensions/DataPlotNode.js'
 import { SlashCommand } from './extensions/SlashCommand.js'
 import { WikiSuggestion } from './extensions/WikiSuggestion.js'
 import { toastError } from './ui/toast.js'
@@ -250,10 +256,19 @@ export default function NoteDocument({ noteId, initialContent, onChange, autoFoc
       MdTaskList,
       MdTaskItem.configure({ nested: true }),
       Image.configure({ inline: false, allowBase64: true }),
+      // Tables: resizable columns, header row, and PM handles the drag/drop of
+      // rows and columns natively. The Markdown extension already emits GFM
+      // pipe tables for these nodes on export.
+      Table.configure({ resizable: true, HTMLAttributes: { class: 'nb-table' } }),
+      TableRow,
+      TableHeader,
+      TableCell,
       WikiLink,
       Callout,
       RunnableCode,
       CircuitNode,
+      SketchNode,
+      DataPlotNode,
       WikiSuggestion.configure({ getNotes: () => listNotes() }),
       // eslint-disable-next-line react-hooks/refs
       SlashCommand.configure({ onPickImage: handlePickImage, onInsertEquation: handleInsertEquation }),

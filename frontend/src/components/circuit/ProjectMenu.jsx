@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { FolderOpen, Save, Cloud, Download, Upload, Link2, Trash2, Check, ChevronDown } from 'lucide-react'
+import { FolderOpen, Save, Cloud, Download, Upload, Link2, Trash2, Check, ChevronDown, ClipboardPaste } from 'lucide-react'
 import {
   listProjects, saveProject, loadProject, deleteProject,
   downloadCircuit, circuitFromJSON, shareURL,
@@ -7,6 +7,7 @@ import {
 import { circuitFromQASM, looksLikeQASM } from '../../lib/quantum/qasmImport.js'
 import { getUser } from '../../lib/auth.js'
 import { listCircuits, saveCircuit, deleteCircuit } from '../../lib/savedCircuits.js'
+import QasmImportDialog from './QasmImportDialog.jsx'
 
 // A single menu row. Hoisted to module scope so it isn't recreated on every
 // render of ProjectMenu.
@@ -32,6 +33,7 @@ export default function ProjectMenu({ circuit, onLoad }) {
   // path — it is the only thing a visitor without an account can have.
   const [cloud, setCloud] = useState([])
   const [busy, setBusy] = useState(false)
+  const [pasteOpen, setPasteOpen] = useState(false)
   const signedIn = !!getUser()
   const ref = useRef(null)
   const fileRef = useRef(null)
@@ -133,6 +135,17 @@ export default function ProjectMenu({ circuit, onLoad }) {
 
   return (
     <div className="relative shrink-0" ref={ref}>
+      <QasmImportDialog
+        open={pasteOpen}
+        onClose={() => setPasteOpen(false)}
+        onLoad={(parsed, warnings) => {
+          onLoad(parsed, 'pasted QASM')
+          setNotes(warnings || [])
+          setError(null)
+          setPasteOpen(false)
+          if ((warnings || []).length) setOpen(true)
+        }}
+      />
       <button
         className={`cs-btn${open ? ' is-active' : ''}`}
         onClick={toggleMenu}
@@ -148,7 +161,8 @@ export default function ProjectMenu({ circuit, onLoad }) {
             <Item icon={Cloud} label={busy ? 'Working…' : 'Save to my account'} onClick={handleSaveToAccount} />
           )}
           <Item icon={Download} label="Export as JSON" onClick={() => downloadCircuit(circuit, 'circuit')} />
-          <Item icon={Upload} label="Import JSON or QASM" onClick={() => fileRef.current?.click()} />
+          <Item icon={Upload} label="Import JSON or QASM file" onClick={() => fileRef.current?.click()} />
+          <Item icon={ClipboardPaste} label="Paste QASM…" onClick={() => { setPasteOpen(true); setOpen(false) }} />
           <Item icon={copied ? Check : Link2} label={copied ? 'Link copied' : 'Copy share link'} onClick={handleShare} />
           <input
             ref={fileRef}

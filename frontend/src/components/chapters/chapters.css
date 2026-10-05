@@ -1569,7 +1569,7 @@
   transition: border-color 0.25s ease;
 }
 
-.fig-meas-qubit.is-collapsed { border-left-color: var(--danger); }
+.fig-meas-qubit.is-collapsed { border-left-color: var(--signal); }
 
 .fig-meas-qubit-label {
   font-family: var(--font-mono);
@@ -1587,7 +1587,7 @@
   margin: 0 0 0.5rem;
 }
 
-.fig-meas-qubit.is-collapsed .fig-meas-ket { color: var(--danger); }
+.fig-meas-qubit.is-collapsed .fig-meas-ket { color: var(--signal); }
 
 .fig-meas-qubit-note {
   font-size: var(--text-2xs);
@@ -2178,72 +2178,120 @@
    own measure and borrow the cover's voice — mono eyebrow, serif title — so a
    later page reads as a continuation rather than as a new document. */
 
-.chapter-pagenav {
+/* The lesson bar. It sticks to the top of the reading column so "where am
+   I" is answered at every scroll position, on the white sheet in the
+   lineup's own face: names in the billing face, the current page inverted. */
+.lesson-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--sheet);
+  border-bottom: 2px solid var(--bill-night);
+}
+
+.lesson-bar-row {
   max-width: 80rem;
   margin: 0 auto;
-  padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 0;
+  padding: 10px clamp(1rem, 2.5vw, 2rem) 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.lesson-bar-where {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.75rem 1.25rem;
-}
-
-.chapter-pagenav-label {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
+  gap: 4px 10px;
   margin: 0;
+  font-family: var(--font-bill);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
-.chapter-pagenav-label b {
-  color: var(--_track-color, var(--accent));
-  font-weight: 600;
+.lesson-bar-course {
+  color: var(--bill-night);
+  font-weight: 800;
+  text-decoration: none;
 }
 
-.chapter-pagenav-list {
+.lesson-bar-course:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.lesson-bar-sep {
+  color: var(--sheet-rule);
+}
+
+.lesson-bar-pages {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 2px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.chapter-pagenav-chip {
+.lesson-bar-page {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.45rem;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-soft);
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
+  gap: 6px;
+  padding: 5px 9px 4px;
+  color: var(--bill-night);
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   text-decoration: none;
-  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
 }
 
-.chapter-pagenav-chip:hover {
-  border-color: color-mix(in srgb, var(--_track-color, var(--accent)) 55%, var(--border));
-  color: var(--text-primary);
+.lesson-bar-page:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
-.chapter-pagenav-chip.is-current {
-  border-color: var(--_track-color, var(--accent));
-  background: color-mix(in srgb, var(--_track-color, var(--accent)) 12%, var(--surface-soft));
-  color: var(--text-primary);
+.lesson-bar-page.is-current {
+  background: var(--bill-night);
+  color: var(--sheet);
+  text-decoration: none;
 }
 
-.chapter-pagenav-num {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  color: var(--text-muted);
+.lesson-bar-page-num {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
-.chapter-pagenav-chip.is-current .chapter-pagenav-num {
-  color: var(--_track-color, var(--accent));
+/* Below a laptop width the labels go and the numbers stay. */
+@media (max-width: 1099px) {
+  .lesson-bar-page:not(.is-current) .lesson-bar-page-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.lesson-bar-track {
+  height: 3px;
+  background: transparent;
+}
+
+.lesson-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
 }
 
 /* The opening block on pages two and up. */
@@ -2546,7 +2594,7 @@
   padding: 0.7rem;
 }
 
-.fig-verbs-group.is-measure { border-color: var(--danger-border, var(--border)); }
+.fig-verbs-group.is-measure { border-color: var(--signal-border, var(--border)); }
 
 .fig-verbs-group-label {
   font-family: var(--font-mono);
@@ -2573,8 +2621,8 @@
   color: var(--text-muted);
 }
 
-.fig-verbs-key.is-measure { border-color: var(--danger-border, var(--border)); }
-.fig-verbs-key.is-measure:hover { border-color: var(--danger); color: var(--danger); }
+.fig-verbs-key.is-measure { border-color: var(--signal-border, var(--border)); }
+.fig-verbs-key.is-measure:hover { border-color: var(--signal); color: var(--signal); }
 
 .fig-verbs-state {
   display: flex;
@@ -4103,7 +4151,7 @@
 .fig-rew-node.is-gate { border-color: var(--ch-accent); color: var(--ch-accent); }
 
 .fig-rot-node.is-meas,
-.fig-rew-node.is-meas { border-color: var(--danger); color: var(--danger); }
+.fig-rew-node.is-meas { border-color: var(--signal); color: var(--signal); }
 
 .fig-rew-node.is-read { border-style: dashed; }
 
@@ -4836,7 +4884,7 @@
   background: var(--surface-soft);
 }
 
-.fig-pm-side.is-measured { border-color: var(--danger); }
+.fig-pm-side.is-measured { border-color: var(--signal); }
 .fig-pm-side.is-decided { border-color: var(--ch-accent); }
 .fig-sig-col.is-bob { border-color: var(--ch-accent); }
 
@@ -5248,7 +5296,7 @@
   stroke-width: 1.5;
 }
 
-.fig-anat-box.is-meas { stroke: var(--danger); }
+.fig-anat-box.is-meas { stroke: var(--signal); }
 .fig-anat-box.is-lit { stroke: var(--ch-accent); }
 
 .fig-anat-link { stroke: var(--border-strong); stroke-width: 1.5; }
@@ -6237,7 +6285,7 @@
   stroke-width: 1.5;
 }
 
-.fig-tc-box.is-meas { stroke: var(--danger); }
+.fig-tc-box.is-meas { stroke: var(--signal); }
 .fig-tc-box.is-classical { stroke: var(--ch-accent); stroke-dasharray: 3 2; }
 
 .fig-tc-link { stroke: var(--border-strong); stroke-width: 1.5; }
@@ -9436,3 +9484,289 @@ svg.fig-grv-amps {
 .fig-net-claims tbody tr { cursor: pointer; }
 .fig-net-claims th[scope='row'] { white-space: normal; }
 .fig-net-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
+
+/* ── Measure ──────────────────────────────────────────────────
+   Every run of prose stops at a readable line length, whatever the width of
+   the box around it. The browser pass measured ledes at 93 characters a line,
+   takeaways at 111 and captions at 133; these caps put all of them back
+   inside 60 to 75. Figures and rows keep their full width; only the text
+   inside them is capped. Kept at the end of the file on purpose: these win
+   over the per-block `max-width: none` resets above by order, not by weight. */
+.chapter-lede { max-width: 60ch; }
+.chapter-takeaway { max-width: 78ch; }
+.chapter-check-question { max-width: 68ch; }
+.chapter-figure-caption { max-width: 72ch; }
+.chapter-cover-lede { max-width: 62ch; }
+.chapter-real p { max-width: 68ch; }
+
+/* The cover and part eyebrows were uppercase mono at 11px: small enough to
+   fail at zoom, and a label competing with the heading under it. They stay
+   as a short line in the billing face, sentence size, no tracking. */
+.chapter-cover-eyebrow,
+.chapter-part-eyebrow {
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Headings take the billing face in mixed case. Not uppercase: a title like
+   "Z on a state that is not |+>" is notation, and uppercasing it changes
+   what it says. */
+.chapter-cover-title,
+.chapter-part-title {
+  font-family: var(--font-bill);
+  font-weight: 800;
+  letter-spacing: var(--bill-tracking);
+  line-height: 0.98;
+  color: var(--bill-night);
+}
+
+.chapter-cover-title {
+  font-size: clamp(2.75rem, 1.4rem + 4.2vw, 5.25rem);
+  max-width: 14ch;
+}
+
+.chapter-part-title {
+  font-size: clamp(2rem, 1.25rem + 2.1vw, 3rem);
+  max-width: 22ch;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NOISE MODEL CHAPTER FIGURES
+   Per-chapter prefix .fig-nm-*, so tweaks stay scoped.
+═══════════════════════════════════════════════════════════ */
+
+.fig-nm-panel,
+.fig-nm-zoo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.fig-nm-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.fig-nm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fig-nm-chip {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.fig-nm-chip.is-on {
+  background: var(--ch-accent);
+  border-color: var(--ch-accent);
+  color: var(--surface);
+}
+
+.fig-nm-slider {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-nm-slider input {
+  width: 100%;
+}
+
+.fig-nm-slider b {
+  color: var(--ch-accent);
+  min-width: 2.5rem;
+  text-align: right;
+}
+
+.fig-nm-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.fig-nm-readout b {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.fig-nm-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .fig-nm-two { grid-template-columns: 1fr; }
+}
+
+.fig-nm-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+}
+
+.fig-nm-bars-title {
+  margin: 0 0 0.15rem 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-nm-bar {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr 2.4rem;
+  gap: 0.4rem;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.fig-nm-bar-key { color: var(--text-muted); }
+
+.fig-nm-bar-track {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.fig-nm-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--ch-accent);
+  transition: width 0.2s;
+}
+
+.fig-nm-bar-val {
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.fig-nm-note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.fig-nm-note b {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.fig-nm-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.fig-nm-legend-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fig-nm-legend-row b {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.fig-nm-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.fig-nm-claims {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fig-nm-claims-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fig-nm-claim {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ch-radius);
+  background: var(--surface-soft);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fig-nm-claim:hover { border-color: var(--ch-accent); }
+
+.fig-nm-claim.is-on {
+  border-color: var(--ch-accent);
+  background: color-mix(in srgb, var(--ch-accent) 8%, transparent);
+  color: var(--text-primary);
+}
+
+.fig-nm-claim-mark {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-align: center;
+}
+
+.fig-nm-claim.is-fails .fig-nm-claim-mark { color: var(--danger); }
+.fig-nm-claim.is-holds .fig-nm-claim-mark { color: var(--signal); }
+
+.fig-nm-claim-why {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 2px solid var(--ch-accent);
+  background: var(--surface-soft);
+  border-radius: 0 var(--ch-radius) var(--ch-radius) 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.fig-nm-claim-why b { color: var(--text-primary); font-weight: 500; }
+
+.chapter-figure svg.fig-nm-bloch { max-width: 20rem; margin: 0 auto; }

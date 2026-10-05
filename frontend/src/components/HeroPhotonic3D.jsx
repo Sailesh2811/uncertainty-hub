@@ -33,16 +33,16 @@ import * as THREE from 'three'
  * brand colour — it is the midpoint of the two accents already in use.
  *
  * ── On theme ──
- * The apparatus does not flip. It is one instrument, lit one way, on both
- * Quantum Clear and Quantum Deep — only the stage behind it changes, and that
- * is done in CSS on `.learn-figure` rather than here.
+ * The apparatus is one instrument, lit one way, and the stage behind it is set
+ * in CSS on `.learn-figure` rather than here.
  *
- * This is a deliberate reversal. The figure used to be drawn twice over, with a
- * second set of pigments and ordinary blending for the light page, and the two
- * versions were never the same object: the light one lost the additive glow the
- * beams are made of, so the one thing the figure exists to show — that the
- * brightness of a port *is* a probability — read as a flat grey line. Every
- * material carried a ternary, and every ternary was a second thing to keep in
+ * This is a deliberate reversal, and it predates the palette being single. The
+ * figure used to be drawn twice over, with a second set of pigments and
+ * ordinary blending for the light page, and the two versions were never the
+ * same object: the light one lost the additive glow the beams are made of, so
+ * the one thing the figure exists to show — that the brightness of a port *is*
+ * a probability — read as a flat grey line. Every material carried a ternary,
+ * and every ternary was a second thing to keep in
  * agreement with the first.
  *
  * What replaces it is what a photograph of the real bench would do: a dark
@@ -201,10 +201,10 @@ function makeBreadboard() {
 
   // The dark plate is deliberately well above the floor it sits on. It used to
   // be within a few percent of the backdrop, which is what made the whole
-  // apparatus vanish on Quantum Deep: the anodised kit is nearly black, so it
-  // can only be read as a silhouette, and a silhouette needs something behind
-  // it. The table is that something — it is the lit surface of the figure, not
-  // another piece of the dark.
+  // apparatus vanish: the anodised kit is nearly black, so it can only be read
+  // as a silhouette, and a silhouette needs something behind it. The table is
+  // that something — it is the lit surface of the figure, not another piece of
+  // the dark.
   const base = '#243348'
   const hole = '#080D16'
   const lip = '#6E88AD'

@@ -17,6 +17,7 @@ import Section from '../components/Section'
 import { hasChapter } from '../components/chapters/chapterRegistry.js'
 import ChapterOutlet from '../components/chapters/ChapterOutlet.jsx'
 import ChapterPageNav from '../components/chapters/ChapterPageNav.jsx'
+import { recordLastRead } from '../lib/lastRead.js'
 import { chapterPagesFor, chapterPageIndex, chapterPagePath } from '../components/chapters/chapterPages.js'
 import RichMathText from '../components/RichMathText.jsx'
 import { LessonHero, hasLessonHero } from '../components/lesson_heroes/index.js'
@@ -200,6 +201,11 @@ export default function Lesson() {
   const chapterPages = chapterPagesFor(id)
   const pageIndex = chapterPageIndex(id, part)
   const isLastChapterPage = !chapterPages || pageIndex === chapterPages.length - 1
+
+  // Remember the page, so the overview can offer to resume here.
+  useEffect(() => {
+    if (hasAccess) recordLastRead(id, pageIndex)
+  }, [id, pageIndex, hasAccess])
 
   // Paging is a page change, not a scroll: without this, moving to page 3
   // lands the reader halfway down it, at whatever offset page 2 was left at.

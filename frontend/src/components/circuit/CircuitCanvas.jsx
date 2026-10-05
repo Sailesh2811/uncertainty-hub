@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Sparkle } from 'lucide-react'
+import { X } from 'lucide-react'
 import { GATE_DEFS, gateColor } from '../../lib/quantum/gates.js'
 import {
   gateSpan, gateWires, columnCount, conditionClauses, describeCondition,
@@ -75,6 +75,16 @@ function GateNode({ gate, row, selected, onSelect, onMove, onDelete, outcome, id
       e.stopPropagation()
       if (consumeClickSuppression()) return // a drag just ended — don't also select
       onSelect(gate.id)
+    },
+    // Double-click / double-tap removes the gate. Faster than click-then-Del,
+    // and the touch equivalent of Delete for readers on tablets. The onClick
+    // above still fires for the first click of the pair (selecting the gate);
+    // the double handler runs after and removes it. If the drag interceptor
+    // consumed the click, we also skip here so a released drag never deletes.
+    onDoubleClick: e => {
+      e.stopPropagation()
+      if (consumeClickSuppression()) return
+      onDelete(gate.id)
     },
     // Pointer-based grab (mouse + touch). A tap selects; a drag past the
     // threshold moves the gate. touchAction:none stops the page scrolling.
@@ -165,7 +175,6 @@ export default function CircuitCanvas({
   onRewireControl,
   onCycleInit,
   onDeleteGate,
-  onQuickStart,
 }) {
   const { numQubits } = circuit
   const measurementById = new Map((sim?.measurements || []).map(m => [m.id, m]))
@@ -350,9 +359,11 @@ export default function CircuitCanvas({
         )}
 
         {/* ── Step ruler. Columns past the last gate are free space to drop
-              into, not steps of the circuit — numbering them at full strength
-              made a 2-gate circuit look 14 steps deep. ── */}
-        {Array.from({ length: cols }).map((_, col) => (
+              into, not steps of the circuit — numbering all of them dimmed a
+              2-gate canvas with 12 pale "3 4 5 … 14" labels. Cap at four
+              empty columns after the last real gate; the drop zone itself
+              still extends the full canvas width. ── */}
+        {Array.from({ length: Math.min(cols, lastCol + 5) }).map((_, col) => (
           <span
             key={`col-${col}`}
             className={`cs-step-label absolute${col > lastCol ? ' is-empty' : ''}`}
@@ -362,24 +373,11 @@ export default function CircuitCanvas({
           </span>
         ))}
 
-        {/* ── Empty state ── */}
-        {circuit.gates.length === 0 && (
-          <div
-            className="absolute flex flex-col items-center justify-center cs-canvas-empty"
-            style={{ left: GUTTER, right: 8, top: PAD, bottom: PAD, pointerEvents: 'none' }}
-          >
-            <p style={{ margin: 0 }}>Drag a gate from the palette onto a wire to begin.</p>
-            {onQuickStart && (
-              <button
-                className="cs-btn"
-                style={{ pointerEvents: 'auto', marginTop: 10 }}
-                onClick={e => { e.stopPropagation(); onQuickStart() }}
-              >
-                <Sparkle size={13} /> Build me a Bell state
-              </button>
-            )}
-          </div>
-        )}
+        {/* ── Empty state ────────────────────────────────────────────────
+             The wires stay visible (they teach the grammar), but no prompt
+             overlay: the templates gallery below the composer now provides
+             the starting-point CTA, and two empty-state prompts saying the
+             same thing was the reader's most-reported source of noise. ── */}
 
         {/* ── Barriers ──
               A stage marker across the whole register, drawn as the dashed

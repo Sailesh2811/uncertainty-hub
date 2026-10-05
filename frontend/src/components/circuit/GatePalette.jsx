@@ -52,11 +52,13 @@ const TILE_LABEL = { CX: 'CX', CY: 'CY', CZ: 'CZ', CCX: 'CCX', SWAP: 'SWAP', MEA
 
 // Draggable gate sources, grouped by operation class. A tile carries only its
 // symbol — the identifying mark — and the hover card carries the explanation.
+// Layout is set by the container the palette is mounted in (.cs-palette-strip
+// gives it a horizontal strip; the older side rail stacked groups vertically).
 export default function GatePalette({ numQubits, onAppend }) {
   const [hover, setHover] = useState(null) // { type, anchor }
 
   return (
-    <div>
+    <div className="cs-palette-inner">
       {PALETTE_GROUPS.map(group => (
         <div key={group.label} className="cs-palette-group">
           <div className="cs-palette-label">{group.label}</div>
@@ -99,20 +101,29 @@ export default function GatePalette({ numQubits, onAppend }) {
         </div>
       ))}
 
-      {/* The rail spans the full height of the layout and a short circuit
-          leaves most of it empty, so the keys the studio listens for are
-          printed here rather than left to be discovered. */}
+      {hover && <GateCard type={hover.type} anchor={hover.anchor} />}
+    </div>
+  )
+}
+
+// The shortcut cheatsheet used to live at the foot of the palette rail.
+// With the palette pulled up into a horizontal strip there is no natural
+// spot for a vertical dl inside it, so the sandbox mounts this component
+// below the composer as its own collapsible affordance instead.
+export function GateShortcuts() {
+  return (
+    <details className="cs-keys-details">
+      <summary>Keyboard shortcuts</summary>
       <dl className="cs-keys">
         <div><dt>Click tile</dt><dd>append at the end</dd></div>
         <div><dt>Drag tile</dt><dd>drop on a wire</dd></div>
+        <div><dt>Double-click gate</dt><dd>remove it</dd></div>
         <div><dt>Tab / ↑↓←→</dt><dd>focus and nudge a gate</dd></div>
         <div><dt>Del</dt><dd>remove selected</dd></div>
         <div><dt>Ctrl+D</dt><dd>duplicate selected</dd></div>
         <div><dt>Ctrl+C / Ctrl+V</dt><dd>copy / paste a gate</dd></div>
         <div><dt>Ctrl+Z / Ctrl+Y</dt><dd>undo / redo</dd></div>
       </dl>
-
-      {hover && <GateCard type={hover.type} anchor={hover.anchor} />}
-    </div>
+    </details>
   )
 }

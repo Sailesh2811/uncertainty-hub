@@ -6590,6 +6590,134 @@ button.oracle-cell:hover:not(:disabled) { border-color: var(--_level-color); }
   border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
 }
 
+/* --- Surface-code lab (project 13) --------------------------------------
+   Its own scl- prefix: the four sc- rules above are shared with the qLDPC and
+   Trotter studios, so nothing here may reuse that name. Hue carries meaning:
+   danger for an error, warning for a lit check, success for the decoder's
+   guess, signal for what the decoder could not undo. */
+.scl-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.scl-display .qrng-screen-hint { text-align: center; }
+
+.scl-board {
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.scl-edge-mark {
+  fill: color-mix(in srgb, var(--_level-color, var(--track-advanced)) 16%, transparent);
+  rx: 3;
+}
+
+.scl-plaquette {
+  fill: var(--surface-soft);
+  stroke: color-mix(in srgb, var(--text-muted) 35%, transparent);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.scl-plaquette.is-lit {
+  fill: color-mix(in srgb, var(--warning) 30%, var(--bg-card));
+  stroke: var(--warning);
+}
+
+.scl-stab {
+  fill: var(--bg-card);
+  stroke: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  stroke-width: 1;
+}
+.scl-stab.is-lit { fill: var(--warning); stroke: var(--warning); }
+
+.scl-qubit {
+  fill: var(--bg-card);
+  stroke: color-mix(in srgb, var(--_level-color, var(--track-advanced)) 55%, transparent);
+  stroke-width: 1.5;
+  transition: fill 0.12s;
+}
+.scl-qubit.is-error { fill: var(--danger); stroke: var(--danger); }
+.scl-qubit-x {
+  fill: var(--bg-card);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.scl-qubit-hit { fill: transparent; cursor: pointer; }
+.scl-qubit-g:focus-visible { outline: none; }
+.scl-qubit-g:focus-visible .scl-qubit,
+.scl-qubit-g:hover .scl-qubit {
+  fill: color-mix(in srgb, var(--_level-color, var(--track-advanced)) 30%, var(--bg-card));
+}
+
+.scl-match {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scl-match.is-boundary { stroke-dasharray: 5 3; }
+
+.scl-residual-ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+
+.scl-logical-path {
+  fill: none;
+  stroke: var(--_level-color, var(--track-advanced));
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.22;
+}
+
+.scl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+.scl-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.scl-key { width: 11px; height: 11px; display: inline-block; border-radius: 50%; }
+.scl-key-data { background: var(--bg-card); border: 1.5px solid color-mix(in srgb, var(--_level-color, var(--track-advanced)) 55%, transparent); }
+.scl-key-err { background: var(--danger); }
+.scl-key-stab { background: var(--bg-card); border: 1px solid color-mix(in srgb, var(--text-muted) 55%, transparent); border-radius: 2px; transform: rotate(45deg); }
+.scl-key-lit { background: var(--warning); border-radius: 2px; transform: rotate(45deg); }
+.scl-key-corr { background: transparent; border: 2px dashed var(--success); }
+.scl-key-res { background: transparent; border: 2px solid var(--signal); }
+.scl-key-edge { background: color-mix(in srgb, var(--_level-color, var(--track-advanced)) 16%, transparent); border-radius: 2px; width: 6px; height: 14px; }
+
+.scl-dist-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+.scl-meta-line { display: block; }
+
+.scl-chart { width: 100%; margin-top: var(--space-sm); }
+.scl-chart svg { width: 100%; height: auto; }
+.scl-grid { stroke: color-mix(in srgb, var(--text-muted) 22%, transparent); stroke-width: 1; }
+.scl-chart-note { fill: var(--text-secondary); font-size: 0.62rem; }
+
+.scl-curve polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.scl-curve line { stroke-width: 2; }
+.scl-curve circle { stroke: var(--bg-card); stroke-width: 1; }
+.scl-curve-0 polyline, .scl-curve-0 line { stroke: color-mix(in srgb, var(--text-muted) 70%, transparent); }
+.scl-curve-0 circle { fill: color-mix(in srgb, var(--text-muted) 70%, transparent); }
+.scl-curve-1 polyline, .scl-curve-1 line { stroke: var(--_level-color, var(--track-advanced)); }
+.scl-curve-1 circle { fill: var(--_level-color, var(--track-advanced)); }
+.scl-curve-2 polyline, .scl-curve-2 line { stroke: var(--signal); }
+.scl-curve-2 circle { fill: var(--signal); }
+
+@container (max-width: 560px) {
+  .scl-board { width: 100% !important; }
+}
+
 /* --- qLDPC studio (Quantum LDPC research workspace) ---------------------- */
 .qldpc-hit { fill: transparent; cursor: pointer; }
 .qldpc-qubit {

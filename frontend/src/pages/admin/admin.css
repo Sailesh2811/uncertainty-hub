@@ -5,12 +5,11 @@
    for the whole chapter format: these five screens share every surface, and
    splitting them per page is how two tables end up with two row heights.
 
-   EVERY COLOUR IS A TOKEN. The theme is dual — Quantum Clear and Quantum Deep
-   — and the tokens flip between them, so a raw hex below the token layer
-   survives the flip and freezes one theme's colour into the other. That
-   includes a "harmless" fallback like var(--danger, #d93025). The one place
-   colour is composed rather than named is where a tint is wanted at a specific
-   alpha, and those are all built from an --*-rgb token so they flip too.
+   EVERY COLOUR IS A TOKEN. A raw hex below the token layer is a colour nobody
+   can find and nobody can change from the one :root block that owns the
+   palette. That includes a "harmless" fallback like var(--danger, #d93025).
+   The one place colour is composed rather than named is where a tint is wanted
+   at a specific alpha, and those are all built from an --*-rgb token.
 
    The portal is a working surface, not a reading surface. It sets its own
    background rather than sitting on the app's paper grain, its type is sans

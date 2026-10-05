@@ -660,7 +660,7 @@ export default function QubitsStates({ page = 0 }) {
 
         <Trap
           claim="Complex numbers are a convenience that could be avoided with enough effort."
-          truth="They are doing real work. Amplitudes on a line give only two directions. Complex amplitudes give a whole plane of directions, which lets interference vary smoothly between reinforcement and cancellation."
+          truth="They are the smallest system that fits the physics. Amplitudes on a line give only two directions, which allows only full reinforcement or full cancellation. A plane of directions lets interference vary smoothly between those two extremes, and that smooth variation is what real experiments show."
         />
 
         <Worked
@@ -684,7 +684,7 @@ export default function QubitsStates({ page = 0 }) {
             },
             {
               do: <>Length of the result: <MathText value="\sqrt{0.75^2 + 0.433^2} = \sqrt{0.75} \approx 0.866" />.</>,
-              why: 'The same Pythagoras as the three blocks east walk, and the same as the normalisation triangle two parts ago.',
+              why: 'The same Pythagoras as the three blocks east walk, and the same as the normalisation triangle in the previous part.',
             },
             {
               do: <>Square it: <b>0.75</b>.</>,
@@ -899,7 +899,7 @@ export default function QubitsStates({ page = 0 }) {
           steps={[
             {
               do: <>Halve the polar angle: θ/2 = <b>60°</b>.</>,
-              why: 'The half is the step everyone drops. It is there so that the south pole, θ = 180°, gives cos 90° = 0. A full turn of the sphere is only a half turn of the amplitudes, which is why |0⟩ and |1⟩ sit opposite each other.',
+              why: 'The half is the step everyone drops. On the sphere, |0⟩ and |1⟩ sit 180° apart at opposite poles, but in the amplitudes they are 90° apart: cos(θ/2) falls to zero exactly when sin(θ/2) reaches one. The factor of two is what lets a single amplitude formula cover the whole sphere.',
             },
             {
               do: <>α = cos 60° = <b>0.5</b>.</>,

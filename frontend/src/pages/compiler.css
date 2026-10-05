@@ -704,3 +704,368 @@
 @media (prefers-reduced-motion: reduce) {
   .compiler-scanline { animation: none; opacity: 0.5; }
 }
+
+/* ══════════════════ TEMPLATES MODAL ══════════════════
+   Full-screen gallery replacing the old templates dropdown. A dropdown hid
+   every description behind a title; the modal shows one line of intent per
+   card so a reader who does not know Qiskit yet can still pick with meaning. */
+.compiler-modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh var(--space-md) var(--space-md);
+  background: rgba(11, 15, 42, 0.42);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.15s ease-out;
+  overflow-y: auto;
+}
+
+.compiler-modal {
+  width: min(1080px, 100%);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(var(--shadow-ink-rgb), 0.24);
+  animation: fadeInUp 0.18s ease-out;
+}
+
+.compiler-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.compiler-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-family: var(--font-sans);
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.compiler-modal-sub {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.compiler-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.compiler-modal-close:hover {
+  background: var(--soft-hover);
+  color: var(--text-primary);
+}
+
+.compiler-modal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--border);
+}
+
+.compiler-filter-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.compiler-filter-chip {
+  padding: 5px 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.compiler-filter-chip:hover {
+  background: var(--soft-hover);
+  color: var(--text-primary);
+}
+.compiler-filter-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.compiler-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+.compiler-modal-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-lg);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.compiler-modal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--space-md);
+  text-align: left;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.compiler-modal-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-card);
+  transform: translateY(-1px);
+}
+
+.compiler-modal-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compiler-modal-card-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.compiler-modal-card-sdk {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  background: rgba(var(--accent-rgb), 0.12);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.compiler-modal-card-body {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.compiler-modal-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.compiler-modal-card-meta {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.compiler-modal-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .compiler-modal-scrim { padding: 2vh var(--space-sm) var(--space-sm); }
+  .compiler-modal-head { padding: var(--space-md); }
+  .compiler-modal-filters { padding: var(--space-sm) var(--space-md); }
+  .compiler-modal-grid { padding: var(--space-md); grid-template-columns: 1fr; max-height: 70vh; }
+}
+
+/* ══════════════════ RUNTIME INFO POPOVER ══════════════════
+   A discoverable reveal for the runtime name, the 30 s / 50 KB limits and
+   the package list. Anchored to a small info button in the toolbar. */
+.compiler-info-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.compiler-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.compiler-info-btn:hover {
+  background: var(--soft-hover);
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.compiler-info-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(320px, 90vw);
+  padding: var(--space-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(var(--shadow-ink-rgb), 0.18);
+  z-index: 60;
+  animation: fadeInUp 0.15s ease-out;
+}
+
+.compiler-info-title {
+  margin: 0 0 6px;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.compiler-info-line {
+  margin: 0 0 var(--space-sm);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.compiler-info-subtitle {
+  margin: var(--space-sm) 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.compiler-info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 0.8rem;
+}
+
+.compiler-info-label {
+  color: var(--text-muted);
+}
+
+.compiler-info-value {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.compiler-info-pkgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.compiler-info-pkg {
+  padding: 2px 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.compiler-info-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.compiler-info-list li { margin-bottom: 2px; }
+
+/* ══════════════════ PLOT DOWNLOAD ══════════════════ */
+.compiler-plot-wrap {
+  position: relative;
+}
+.compiler-plot-download {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: rgba(11, 15, 42, 0.72);
+  border: 0;
+  border-radius: 6px;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.compiler-plot-wrap:hover .compiler-plot-download,
+.compiler-plot-download:focus-visible {
+  opacity: 1;
+}
+
+/* ══════════════════ TRACEBACK LINE LINKS ══════════════════
+   A `File "…", line N` fragment in stderr becomes a button that jumps
+   the editor cursor to that line. Clickable trace lines is the single
+   most-asked-for QoL in a code editor error pane. */
+.compiler-trace-link {
+  display: inline;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--danger);
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.compiler-trace-link:hover {
+  text-decoration-style: solid;
+}

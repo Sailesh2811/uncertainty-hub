@@ -96,8 +96,8 @@ export function findBacklinks(target, allNotes) {
 }
 
 // Deterministic tag colour: same tag → same hue, every session. Only sets the
-// hue as a custom property — .nb-tag in index.css derives lightness/alpha per
-// theme so tags stay legible in both "Quantum Clear" and "Quantum Deep".
+// hue as a custom property — notebook.css fixes the lightness and alpha, so a
+// tag lands somewhere legible whatever hue it hashes to.
 export function tagColor(tag) {
   let hash = 0
   for (let i = 0; i < tag.length; i += 1) hash = (hash * 31 + tag.charCodeAt(i)) | 0

@@ -1,10 +1,11 @@
-import { createElement, useEffect, useRef, useState } from 'react'
+import { createElement, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, Check, FlaskConical, Lock, ListChecks } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
 import { canAccessLesson } from '../lib/access.js'
 import { curriculumProgress } from '../lib/curriculum.js'
-import { getCompletedLessons, getProgressDB, PASS_MARK } from '../lib/progress.js'
+import { PASS_MARK } from '../lib/progress.js'
+import { useCompleted } from '../lib/useCompleted.js'
 import { lessonIcon } from '../lib/lessonIcons.js'
 import { LEVELS, LESSON_BLURBS } from '../lib/learningPath.js'
 import { COURSES, courseFor, courseLessons, courseSpan, courseProgress } from '../lib/courses.js'
@@ -61,23 +62,19 @@ function courseForLevel(levelKey) {
   return COURSES.find((c) => courseSpan(c).includes(levelKey)) ?? null
 }
 
+const EMPTY = new Set()
+
 export default function Learn() {
   const user = useSessionUser()
   const userId = user?.id
-  const [completed, setCompleted] = useState(() => getCompletedLessons())
+  // Signed in, progress is the server's and is null until it answers; the
+  // page draws placeholders for the numbers rather than the local mirror,
+  // which disagreed with the server and swapped a second later.
+  const loaded = useCompleted(userId)
+  const progressKnown = loaded !== null
+  const completed = loaded ?? EMPTY
   const [params, setParams] = useSearchParams()
   const coursesRef = useRef(null)
-
-  // Progress comes from the DB when signed in, otherwise from localStorage,
-  // which is the same external store the rest of the app reads.
-  useEffect(() => {
-    if (userId) {
-      getProgressDB().then(setCompleted)
-    } else {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCompleted(getCompletedLessons())
-    }
-  }, [userId])
 
   const progress = curriculumProgress(completed, { signedIn: Boolean(user) })
   // The one gate (lib/access.js): signed in, or a free lesson, or the dev unlock.
@@ -100,21 +97,20 @@ export default function Learn() {
   return (
     <div className="learn-page">
       <header className="learn-masthead">
-        <div className="learn-masthead-top">
-          <div>
-            <p className="learn-eyebrow">Learn</p>
-            <h1 className="learn-title">Learn quantum computing, one course at a time</h1>
-          </div>
-          <p className="learn-standfirst">
-            {progress.total} lessons in {COURSES.length} courses take you from your
-            first qubit to open research questions. Each course follows one
-            subject from the start to the edge of it, and ends in a project you
-            build yourself.
-          </p>
+        <h1 className="learn-title">The Curriculum</h1>
+        <p className="learn-standfirst">
+          {progress.total} lessons in {COURSES.length} courses, from your first qubit
+          to open research. Each course follows one subject to its edge and
+          ends in a project you build yourself.
+        </p>
+        <div className="learn-stats-strip">
+          <span><strong>{progress.total}</strong> lessons</span>
+          <span><strong>{COURSES.length}</strong> courses</span>
+          <span><strong>{TRACKS.length}</strong> tracks</span>
         </div>
       </header>
 
-      <NextStep progress={progress} user={user} />
+      <NextStep progress={progress} user={user} known={progressKnown} />
 
       <section className="learn-how" aria-labelledby="learn-how-title">
         <h2 id="learn-how-title" className="learn-section-cap">How each lesson works</h2>
@@ -158,14 +154,16 @@ export default function Learn() {
                 aria-pressed={active}
                 onClick={() => openCourse(c.key)}
               >
-                <span className="learn-course-tab-num">Course {c.number}</span>
-                <span className="learn-course-tab-title">{c.title}</span>
+                <span className="learn-course-tab-badge">{c.number}</span>
+                <span className="learn-course-tab-body">
+                  <span className="learn-course-tab-title">{c.title}</span>
                 <span className="learn-course-tab-meta">
-                  {stats.done === stats.reachable && stats.done > 0 ? (
+                  {!progressKnown ? ' ' : stats.done === stats.reachable && stats.done > 0 ? (
                     <><Check size={12} aria-hidden="true" /> Complete</>
                   ) : (
                     `${stats.done} of ${stats.total} complete`
                   )}
+                </span>
                 </span>
               </button>
             )
@@ -194,7 +192,17 @@ export default function Learn() {
  * signed-out reader who has used up the free lessons is sent to sign in, and
  * someone who has finished everything is sent to build.
  */
-function NextStep({ progress, user }) {
+function NextStep({ progress, user, known }) {
+  if (!known) {
+    return (
+      <section className="learn-next" aria-busy="true" aria-label="Loading your progress">
+        <div className="learn-next-main">
+          <div className="skeleton-line skeleton-title" />
+          <div className="skeleton-line skeleton-text-mid" />
+        </div>
+      </section>
+    )
+  }
   const { done, reachable, total, lockedAhead, next } = progress
   const pct = reachable ? Math.round((done / reachable) * 100) : 0
 

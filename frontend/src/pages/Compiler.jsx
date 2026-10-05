@@ -1,484 +1,18 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
-import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock, Save, Trash2 } from 'lucide-react'
+import { Play, RotateCcw, ChevronDown, Loader2, Copy, Check, Lock, Save, Trash2, Download, BookOpen } from 'lucide-react'
 import { executeCode } from '../lib/executeCode.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { canAccessCompiler } from '../lib/access.js'
 import { writeCompilerDraft } from '../lib/notebook/notebookStore.js'
 import { useMonacoTheme } from '../lib/editorTheme.js'
 import { deleteSnippet, listSnippets, saveSnippet } from '../lib/savedCode.js'
+import { TEMPLATES, SDK_OPTIONS, defaultTemplate } from '../lib/compilerTemplates.js'
+import TemplatesModal from '../components/compiler/TemplatesModal.jsx'
+import RuntimeInfo from '../components/compiler/RuntimeInfo.jsx'
 import './lesson.css'
 import './compiler.css'
-
-const TEMPLATES = [
-  {
-    sdk: 'qiskit',
-    label: 'Hello Quantum World',
-    code: `from qiskit import QuantumCircuit
-from qiskit_aer import AerSimulator
-from qiskit.visualization import plot_histogram
-import matplotlib.pyplot as plt
-
-# Create a Bell state circuit
-qc = QuantumCircuit(2, 2)
-qc.h(0)          # Hadamard on qubit 0
-qc.cx(0, 1)      # CNOT: entangle qubits
-qc.measure([0, 1], [0, 1])
-
-# Draw the circuit
-qc.draw(output='mpl')
-plt.title("Bell State Circuit")
-
-# Simulate
-simulator = AerSimulator()
-result = simulator.run(qc, shots=1024).result()
-counts = result.get_counts()
-
-print("Bell State Results:")
-for state, count in sorted(counts.items()):
-    print(f"  |{state}> : {count} shots ({count/1024*100:.1f}%)")
-
-# Plot measurement histogram
-plot_histogram(counts, title="Bell State Measurements")
-`,
-  },
-  {
-    sdk: 'cirq',
-    label: 'Bell State',
-    code: `import cirq
-
-# Create a Bell state circuit in Cirq
-q0, q1 = cirq.LineQubit.range(2)
-circuit = cirq.Circuit(
-    cirq.H(q0),
-    cirq.CNOT(q0, q1),
-    cirq.measure(q0, q1, key='m'),
-)
-
-print("Cirq Bell State Circuit:")
-print(circuit)
-
-# Simulate measurements
-simulator = cirq.Simulator()
-result = simulator.run(circuit, repetitions=1024)
-histogram = result.histogram(key='m')
-
-states = ["00", "01", "10", "11"]
-counts = {state: histogram.get(int(state, 2), 0) for state in states}
-
-print("\\nBell State Results:")
-for state, count in counts.items():
-    bar = "#" * int(count / 1024 * 36)
-    print(f"  |{state}> : {count:4d} shots  {bar}")
-`,
-  },
-  {
-    sdk: 'cirq',
-    label: 'Superposition',
-    code: `import cirq
-
-# Put a single qubit into superposition in Cirq
-q = cirq.LineQubit(0)
-circuit = cirq.Circuit(
-    cirq.H(q),
-    cirq.measure(q, key='m'),
-)
-
-print("Cirq Superposition Circuit:")
-print(circuit)
-
-simulator = cirq.Simulator()
-result = simulator.run(circuit, repetitions=1000)
-histogram = result.histogram(key='m')
-
-print("\\nSuperposition measurement:")
-for state in [0, 1]:
-    count = histogram.get(state, 0)
-    bar = "#" * int(count / 1000 * 36)
-    print(f"  |{state}> : {count:4d} shots  {bar}")
-print("\\nExpected: roughly 50/50 split between |0> and |1>")
-`,
-  },
-  {
-    sdk: 'cirq',
-    label: 'GHZ State (3 qubits)',
-    code: `import cirq
-
-# GHZ state: maximally entangled 3-qubit state in Cirq
-q0, q1, q2 = cirq.LineQubit.range(3)
-circuit = cirq.Circuit(
-    cirq.H(q0),
-    cirq.CNOT(q0, q1),
-    cirq.CNOT(q1, q2),
-    cirq.measure(q0, q1, q2, key='m'),
-)
-
-print("Cirq GHZ Circuit:")
-print(circuit)
-
-simulator = cirq.Simulator()
-result = simulator.run(circuit, repetitions=1024)
-histogram = result.histogram(key='m')
-
-states = ["000", "001", "010", "011", "100", "101", "110", "111"]
-counts = {state: histogram.get(int(state, 2), 0) for state in states}
-
-print("\\nGHZ State Results:")
-print("Expected: mostly |000> and |111>\\n")
-for state, count in counts.items():
-    if count:
-        bar = "#" * int(count / 1024 * 36)
-        print(f"  |{state}> : {count:4d} shots  {bar}")
-`,
-  },
-  {
-    sdk: 'pennylane',
-    label: 'Bell State',
-    code: `import pennylane as qml
-
-# Create a Bell state QNode in PennyLane
-dev = qml.device("default.qubit", wires=2)
-
-@qml.qnode(dev)
-def bell_state():
-    qml.Hadamard(wires=0)
-    qml.CNOT(wires=[0, 1])
-    return qml.probs(wires=[0, 1])
-
-probs = bell_state()
-states = ["00", "01", "10", "11"]
-counts = {state: int(round(prob * 1024)) for state, prob in zip(states, probs)}
-
-print("PennyLane Bell State Circuit:")
-print(qml.draw(bell_state)())
-
-print("\\nBell State Results:")
-for state, count in counts.items():
-    bar = "#" * int(count / 1024 * 36)
-    print(f"  |{state}> : {count:4d} shots  {bar}")
-`,
-  },
-  {
-    sdk: 'pennylane',
-    label: 'Superposition',
-    code: `import pennylane as qml
-
-# Put a single qubit into superposition in PennyLane
-dev = qml.device("default.qubit", wires=1)
-
-@qml.qnode(dev)
-def superposition():
-    qml.Hadamard(wires=0)
-    return qml.probs(wires=0)
-
-probs = superposition()
-counts = [int(round(prob * 1000)) for prob in probs]
-
-print("PennyLane Superposition Circuit:")
-print(qml.draw(superposition)())
-
-print("\\nSuperposition measurement:")
-for state, count in enumerate(counts):
-    bar = "#" * int(count / 1000 * 36)
-    print(f"  |{state}> : {count:4d} shots  {bar}")
-print("\\nExpected: roughly 50/50 split between |0> and |1>")
-`,
-  },
-  {
-    sdk: 'pennylane',
-    label: 'GHZ State (3 qubits)',
-    code: `import pennylane as qml
-
-# GHZ state: maximally entangled 3-qubit state in PennyLane
-dev = qml.device("default.qubit", wires=3)
-
-@qml.qnode(dev)
-def ghz_state():
-    qml.Hadamard(wires=0)
-    qml.CNOT(wires=[0, 1])
-    qml.CNOT(wires=[1, 2])
-    return qml.probs(wires=[0, 1, 2])
-
-probs = ghz_state()
-states = ["000", "001", "010", "011", "100", "101", "110", "111"]
-counts = {state: int(round(prob * 1024)) for state, prob in zip(states, probs)}
-
-print("PennyLane GHZ Circuit:")
-print(qml.draw(ghz_state)())
-
-print("\\nGHZ State Results:")
-print("Expected: mostly |000> and |111>\\n")
-for state, count in counts.items():
-    if count:
-        bar = "#" * int(count / 1024 * 36)
-        print(f"  |{state}> : {count:4d} shots  {bar}")
-`,
-  },
-  {
-    sdk: 'qiskit',
-    label: 'Superposition',
-    code: `from qiskit import QuantumCircuit
-from qiskit_aer import AerSimulator
-from qiskit.visualization import plot_histogram
-import matplotlib.pyplot as plt
-
-# Put a single qubit in superposition
-qc = QuantumCircuit(1, 1)
-qc.h(0)           # Hadamard gate
-qc.measure(0, 0)
-
-# Draw circuit
-qc.draw(output='mpl')
-plt.title("Superposition Circuit")
-
-# Run 1000 shots
-sim = AerSimulator()
-result = sim.run(qc, shots=1000).result()
-counts = result.get_counts()
-
-print("Superposition measurement:")
-for state, count in sorted(counts.items()):
-    print(f"  |{state}> : {count} shots")
-print("\\nExpected: roughly 50/50 split between |0> and |1>")
-
-# Plot results
-plot_histogram(counts, title="Superposition Measurement")
-`,
-  },
-  {
-    sdk: 'qiskit',
-    label: 'GHZ State (3 qubits)',
-    code: `from qiskit import QuantumCircuit
-from qiskit_aer import AerSimulator
-from qiskit.visualization import plot_histogram
-import matplotlib.pyplot as plt
-
-# GHZ state: maximally entangled 3-qubit state
-qc = QuantumCircuit(3, 3)
-qc.h(0)
-qc.cx(0, 1)
-qc.cx(1, 2)
-qc.measure([0, 1, 2], [0, 1, 2])
-
-# Draw circuit
-qc.draw(output='mpl')
-plt.title("GHZ State Circuit")
-
-# Simulate
-sim = AerSimulator()
-result = sim.run(qc, shots=1024).result()
-counts = result.get_counts()
-
-
-print("GHZ State Results:")
-print("Expected: only |000> and |111>\\n")
-for state, count in sorted(counts.items()):
-    bar = "#" * int(count / 1024 * 40)
-    print(f"  |{state}> : {count:4d}  {bar}")
-
-# Plot histogram
-plot_histogram(counts, title="GHZ State Measurements")
-`,
-  },
-  {
-    sdk: 'qiskit',
-    label: "Grover's Search (2 qubits)",
-    code: `from qiskit import QuantumCircuit
-from qiskit_aer import AerSimulator
-from qiskit.visualization import plot_histogram
-import matplotlib.pyplot as plt
-
-# Grover's algorithm to find |11>
-qc = QuantumCircuit(2, 2)
-
-# Initialize superposition
-qc.h([0, 1])
-
-# Oracle: mark |11>
-qc.cz(0, 1)
-
-# Diffusion operator
-qc.h([0, 1])
-qc.z([0, 1])
-qc.cz(0, 1)
-qc.h([0, 1])
-
-qc.measure([0, 1], [0, 1])
-
-# Draw circuit
-qc.draw(output='mpl')
-plt.title("Grover's Search Circuit")
-
-# Simulate
-sim = AerSimulator()
-result = sim.run(qc, shots=1024).result()
-counts = result.get_counts()
-
-print("Grover's Search Results:")
-print("Target state: |11>\\n")
-for state, count in sorted(counts.items()):
-    bar = "#" * int(count / 1024 * 40)
-    print(f"  |{state}> : {count:4d}  {bar}")
-
-# Plot results
-plot_histogram(counts, title="Grover's Search - |11> Amplified")
-`,
-  },
-  {
-    sdk: 'qiskit',
-    label: 'Quantum Teleportation',
-    code: `from qiskit import QuantumCircuit
-from qiskit_aer import AerSimulator
-from qiskit.visualization import plot_histogram
-import matplotlib.pyplot as plt
-
-# Quantum teleportation protocol
-qc = QuantumCircuit(3, 3)
-
-# Prepare state to teleport (|1> on qubit 0)
-qc.x(0)
-
-# Create Bell pair between qubit 1 and 2
-qc.h(1)
-qc.cx(1, 2)
-
-# Bell measurement on qubits 0 and 1
-qc.cx(0, 1)
-qc.h(0)
-qc.barrier()
-qc.measure([0, 1], [0, 1])
-
-# Conditional corrections on qubit 2
-qc.cx(1, 2)
-qc.cz(0, 2)
-qc.measure(2, 2)
-
-# Draw circuit
-qc.draw(output='mpl')
-plt.title("Quantum Teleportation Protocol")
-
-# Simulate
-sim = AerSimulator()
-result = sim.run(qc, shots=1024).result()
-counts = result.get_counts()
-
-print("Quantum Teleportation Results:")
-print("Teleported state: |1>\\n")
-for state, count in sorted(counts.items()):
-    print(f"  |{state}> : {count} shots")
-print("\\nQubit 2 (rightmost bit) should always be 1")
-
-# Plot results
-plot_histogram(counts, title="Teleportation Results")
-`,
-  },
-  {
-    sdk: 'qiskit',
-    label: 'Bloch Sphere Visualization',
-    code: `from qiskit import QuantumCircuit
-from qiskit.quantum_info import Statevector
-from qiskit.visualization import plot_bloch_multivector
-import matplotlib.pyplot as plt
-
-# Create different quantum states and visualize on Bloch sphere
-qc = QuantumCircuit(2)
-qc.h(0)            # |+> on qubit 0
-qc.rx(1.2, 1)      # Rotated state on qubit 1
-
-# Get statevector
-state = Statevector.from_instruction(qc)
-print("Statevector:", state)
-
-# Plot Bloch spheres for both qubits
-plot_bloch_multivector(state, title="Qubit States on Bloch Sphere")
-`,
-  },
-  {
-    sdk: 'qiskit',
-    label: 'Gate Comparison',
-    code: `from qiskit import QuantumCircuit
-import matplotlib.pyplot as plt
-
-# Show different quantum gates side by side
-fig, axes = plt.subplots(2, 3, figsize=(14, 8))
-
-gates = [
-    ("Hadamard (H)", lambda qc: qc.h(0)),
-    ("Pauli-X (NOT)", lambda qc: qc.x(0)),
-    ("Pauli-Z", lambda qc: qc.z(0)),
-    ("CNOT", lambda qc: [qc.h(0), qc.cx(0, 1)]),
-    ("Toffoli (CCX)", lambda qc: [qc.h(0), qc.h(1), qc.ccx(0, 1, 2)]),
-    ("SWAP", lambda qc: [qc.x(0), qc.swap(0, 1)]),
-]
-
-for ax, (name, apply_gate) in zip(axes.flat, gates):
-    n = 3 if "Toffoli" in name else 2 if name in ["CNOT", "SWAP"] else 1
-    qc = QuantumCircuit(n)
-    apply_gate(qc)
-    qc.draw(output='mpl', ax=ax)
-    ax.set_title(name, fontsize=12, fontweight='bold')
-
-plt.suptitle("Common Quantum Gates", fontsize=16, fontweight='bold')
-plt.tight_layout()
-`,
-  },
-  {
-    sdk: 'qiskit',
-    label: 'Noise Simulation',
-    code: `from qiskit import QuantumCircuit
-from qiskit_aer import AerSimulator
-from qiskit_aer.noise import NoiseModel, depolarizing_error
-from qiskit.visualization import plot_histogram
-import matplotlib.pyplot as plt
-
-# Build a Bell state circuit
-qc = QuantumCircuit(2, 2)
-qc.h(0)
-qc.cx(0, 1)
-qc.measure([0, 1], [0, 1])
-
-# Ideal simulation
-ideal_sim = AerSimulator()
-ideal_result = ideal_sim.run(qc, shots=2048).result()
-ideal_counts = ideal_result.get_counts()
-
-# Noisy simulation (5% depolarizing error on all gates)
-noise_model = NoiseModel()
-error = depolarizing_error(0.05, 1)
-error_2q = depolarizing_error(0.05, 2)
-noise_model.add_all_qubit_quantum_error(error, ['h', 'x', 'z'])
-noise_model.add_all_qubit_quantum_error(error_2q, ['cx'])
-
-noisy_sim = AerSimulator(noise_model=noise_model)
-noisy_result = noisy_sim.run(qc, shots=2048).result()
-noisy_counts = noisy_result.get_counts()
-
-print("Ideal:", ideal_counts)
-print("Noisy:", noisy_counts)
-
-# Compare side by side
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
-plot_histogram(ideal_counts, ax=ax1, title="Ideal Bell State")
-plot_histogram(noisy_counts, ax=ax2, title="With 5% Depolarizing Noise")
-plt.tight_layout()
-`,
-  },
-]
-
-const SDK_OPTIONS = [
-  { id: 'qiskit', label: 'Qiskit' },
-  { id: 'cirq', label: 'Cirq' },
-  { id: 'pennylane', label: 'PennyLane' },
-]
-
-function getTemplatesForSdk(sdk) {
-  return TEMPLATES.filter((template) => template.sdk === sdk)
-}
-
-function getDefaultTemplate(sdk) {
-  return getTemplatesForSdk(sdk)[0] || TEMPLATES[0]
-}
 
 // Pull the final "ErrorType: message" line out of a Python traceback so it can
 // be surfaced as a banner above the raw trace.
@@ -492,6 +26,45 @@ function summarizeError(stderr) {
     }
   }
   return null
+}
+
+// Traceback line refs come out of the executor as `File "<user_code>", line N`
+// or `File "/tmp/…", line N`. Pull each occurrence so the raw trace can be
+// rendered as clickable segments the editor jumps to.
+function ClickableStderr({ text, onJump }) {
+  const segments = useMemo(() => {
+    const out = []
+    const re = /File "[^"]+", line (\d+)/g
+    let last = 0
+    let m
+    while ((m = re.exec(text)) !== null) {
+      const start = m.index
+      const end = start + m[0].length
+      if (start > last) out.push({ kind: 'text', value: text.slice(last, start) })
+      out.push({ kind: 'link', value: m[0], line: Number(m[1]) })
+      last = end
+    }
+    if (last < text.length) out.push({ kind: 'text', value: text.slice(last) })
+    return out
+  }, [text])
+
+  return (
+    <pre className="compiler-stderr">
+      {segments.map((s, i) => (
+        s.kind === 'link'
+          ? (
+            <button
+              key={i}
+              type="button"
+              className="compiler-trace-link"
+              onClick={() => onJump(s.line)}
+              title={`Jump to line ${s.line}`}
+            >{s.value}</button>
+          )
+          : <span key={i}>{s.value}</span>
+      ))}
+    </pre>
+  )
 }
 
 function CompilerGate() {
@@ -540,6 +113,31 @@ function useDismiss(open, ref, setOpen) {
   }, [open, ref, setOpen])
 }
 
+// A safe file name for a saved program: title if we have one, else a stamp.
+function programFilename(title) {
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')
+  const base = (title || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  return `${base || 'program-' + stamp}.py`
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}
+
+function downloadPng(b64, name) {
+  const bin = atob(b64)
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  downloadBlob(new Blob([bytes], { type: 'image/png' }), name)
+}
+
 export default function Compiler() {
   const location = useLocation()
   // Verified against Supabase rather than read straight from the localStorage
@@ -550,10 +148,12 @@ export default function Compiler() {
 
   const [selectedSdk, setSelectedSdk] = useState(() => location.state?.sdk || 'qiskit')
   const [code, setCode] = useState(() => location.state?.code || TEMPLATES[0].code)
+  const [currentTitle, setCurrentTitle] = useState(TEMPLATES[0].label)
 
   useEffect(() => {
     if (location.state?.code) {
       setCode(location.state.code)
+      if (location.state?.title) setCurrentTitle(location.state.title)
     }
     if (location.state?.sdk) {
       setSelectedSdk(location.state.sdk)
@@ -572,7 +172,7 @@ export default function Compiler() {
   const [images, setImages] = useState([])
   const [running, setRunning] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [templateOpen, setTemplateOpen] = useState(false)
+  const [templatesOpen, setTemplatesOpen] = useState(false)
   const [snippetsOpen, setSnippetsOpen] = useState(false)
   const [snippets, setSnippets] = useState([])
   const [snippetsBusy, setSnippetsBusy] = useState(false)
@@ -585,19 +185,17 @@ export default function Compiler() {
   const [durationMs, setDurationMs] = useState(null)
   const [zoomedImage, setZoomedImage] = useState(null)
   const editorRef = useRef(null)
+  const monacoRef = useRef(null)
   // Registers the palette-derived editor theme and re-registers it on switch.
   const { beforeMount: monacoBeforeMount, theme: monacoTheme } = useMonacoTheme()
-  const templateRef = useRef(null)
   const snippetsRef = useRef(null)
   const runIdRef = useRef(0)
   // Monaco's addCommand captures its callback once at mount, so it would freeze
   // onto the initial `runCode` closure (stale `code`). Route the keybinding
   // through a ref that always points at the latest runCode instead.
   const runCodeRef = useRef(null)
-  const sdkTemplates = getTemplatesForSdk(selectedSdk)
   const selectedSdkLabel = SDK_OPTIONS.find((sdk) => sdk.id === selectedSdk)?.label || 'Qiskit'
 
-  useDismiss(templateOpen, templateRef, setTemplateOpen)
   useDismiss(snippetsOpen, snippetsRef, setSnippetsOpen)
 
   // Snippets are fetched when the menu opens rather than on mount: most visits
@@ -651,7 +249,9 @@ export default function Compiler() {
   useEffect(() => { runCodeRef.current = runCode }, [runCode])
 
   function resetCode() {
-    setCode(getDefaultTemplate(selectedSdk).code)
+    const t = defaultTemplate(selectedSdk)
+    setCode(t.code)
+    setCurrentTitle(t.label)
     setOutput('')
     setError('')
     setImages([])
@@ -668,16 +268,19 @@ export default function Compiler() {
 
   function selectSdk(sdk) {
     if (sdk === selectedSdk) return
+    const t = defaultTemplate(sdk)
     setSelectedSdk(sdk)
-    setCode(getDefaultTemplate(sdk).code)
-    setTemplateOpen(false)
+    setCode(t.code)
+    setCurrentTitle(t.label)
     clearRunState()
   }
 
   function loadTemplate(template) {
     setCode(template.code)
+    setCurrentTitle(template.label)
+    setSelectedSdk(template.sdk)
     clearRunState()
-    setTemplateOpen(false)
+    setTemplatesOpen(false)
   }
 
   function copyOutput() {
@@ -686,11 +289,24 @@ export default function Compiler() {
     setTimeout(() => setCopied(false), 2000)
   }
 
+  function downloadCode() {
+    downloadBlob(new Blob([code], { type: 'text/x-python' }), programFilename(currentTitle))
+  }
+
+  function jumpToLine(line) {
+    const editor = editorRef.current
+    if (!editor || !line) return
+    editor.revealLineInCenter(line)
+    editor.setPosition({ lineNumber: line, column: 1 })
+    editor.focus()
+  }
+
   function handleEditorMount(editor, monaco) {
     editorRef.current = editor
+    monacoRef.current = monaco
     editor.addCommand(
       monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
-      () => runCodeRef.current?.()
+      () => runCodeRef.current?.(),
     )
   }
 
@@ -740,6 +356,7 @@ export default function Compiler() {
 
   function loadSnippet(snippet) {
     setCode(snippet.code)
+    setCurrentTitle(snippet.title)
     setSnippetsOpen(false)
   }
 
@@ -786,27 +403,25 @@ export default function Compiler() {
             <RotateCcw size={14} /> <span className="compiler-btn-text">Reset</span>
           </button>
 
-          {/* Template dropdown */}
-          <div className="compiler-template-wrap" ref={templateRef}>
-            <button
-              className="compiler-template-btn"
-              onClick={() => setTemplateOpen(!templateOpen)}
-              aria-haspopup="menu"
-              aria-expanded={templateOpen}
-              aria-label="Code templates"
-            >
-              <span className="compiler-btn-text">Templates</span> <ChevronDown size={14} />
-            </button>
-            {templateOpen && (
-              <div className="compiler-template-dropdown" role="menu">
-                {sdkTemplates.map((t) => (
-                  <button key={`${t.sdk}-${t.label}`} className="compiler-template-item" role="menuitem" onClick={() => loadTemplate(t)}>
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Template gallery */}
+          <button
+            className="compiler-template-btn"
+            onClick={() => setTemplatesOpen(true)}
+            aria-haspopup="dialog"
+            aria-label="Browse starter programs"
+          >
+            <BookOpen size={14} /> <span className="compiler-btn-text">Examples</span>
+          </button>
+
+          {/* Download the current program */}
+          <button
+            className="compiler-reset-btn"
+            onClick={downloadCode}
+            aria-label="Download current program as a .py file"
+            title="Download the current program (.py)"
+          >
+            <Download size={14} /> <span className="compiler-btn-text">Download</span>
+          </button>
 
           {/* Saved snippets */}
           <div className="compiler-template-wrap" ref={snippetsRef}>
@@ -880,6 +495,8 @@ export default function Compiler() {
               </div>
             )}
           </div>
+
+          <RuntimeInfo />
         </div>
 
         <div className="compiler-toolbar-right">
@@ -892,7 +509,7 @@ export default function Compiler() {
         {/* Editor (left) */}
         <div className="compiler-editor-pane">
           <div className="compiler-pane-header">
-            <span className="compiler-pane-label">Source</span>
+            <span className="compiler-pane-label" title={currentTitle}>Source · {currentTitle}</span>
             <span className="compiler-backend-chip"><span className="compiler-backend-dot" /> {selectedSdkLabel}</span>
           </div>
           <Editor
@@ -968,15 +585,25 @@ export default function Compiler() {
                 </span>
                 <div className="compiler-images">
                   {images.map((b64, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      className="compiler-plot-btn"
-                      onClick={() => setZoomedImage(b64)}
-                      aria-label={`Expand plot ${i + 1}`}
-                    >
-                      <img src={`data:image/png;base64,${b64}`} alt={`Plot ${i + 1}`} className="compiler-plot" />
-                    </button>
+                    <div key={i} className="compiler-plot-wrap">
+                      <button
+                        type="button"
+                        className="compiler-plot-btn"
+                        onClick={() => setZoomedImage(b64)}
+                        aria-label={`Expand plot ${i + 1}`}
+                      >
+                        <img src={`data:image/png;base64,${b64}`} alt={`Plot ${i + 1}`} className="compiler-plot" />
+                      </button>
+                      <button
+                        type="button"
+                        className="compiler-plot-download"
+                        onClick={() => downloadPng(b64, `${programFilename(currentTitle).replace(/\.py$/, '')}-plot-${i + 1}.png`)}
+                        aria-label={`Download plot ${i + 1} as PNG`}
+                        title="Download plot (PNG)"
+                      >
+                        <Download size={12} /> PNG
+                      </button>
+                    </div>
                   ))}
                 </div>
               </section>
@@ -988,12 +615,19 @@ export default function Compiler() {
                 {summarizeError(error) && (
                   <div className="compiler-error-banner">{summarizeError(error)}</div>
                 )}
-                <pre className="compiler-stderr">{error}</pre>
+                <ClickableStderr text={error} onJump={jumpToLine} />
               </section>
             )}
           </div>
         </div>
       </div>
+
+      <TemplatesModal
+        open={templatesOpen}
+        currentSdk={selectedSdk}
+        onSelect={loadTemplate}
+        onClose={() => setTemplatesOpen(false)}
+      />
 
       {zoomedImage && (
         <div

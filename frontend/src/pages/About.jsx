@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, useCallback, Fragment, lazy, Suspense } from 'react'
+import { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 // Aliased to a capitalized name: the project's no-unused-vars only tracks
 // capitalized identifiers as JSX components.
 import { motion as Motion } from 'framer-motion'
-import { ArrowRight, ArrowDown } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import MathText from '../components/MathText.jsx'
 import SectionRail from '../components/SectionRail.jsx'
-import CoverScene from '../components/CoverScene.jsx'
 import LazyMount from '../components/LazyMount.jsx'
+import HomeActions, { HeroReview } from '../components/HomeActions.jsx'
+import { useSessionUser } from '../lib/useSessionUser.js'
 import { STAGES } from '../lib/cryostatStages'
 import './lesson.css'
 import './About.css'
@@ -18,19 +19,17 @@ import './About.css'
 // apparatus streams in behind. Same treatment as the hero figure on /learn.
 const Cryostat3D = lazy(() => import('../components/Cryostat3D'))
 const QubitPlayground = lazy(() => import('../components/QubitPlayground'))
-import { BRAND_NAME, TAGLINE } from '../lib/branding.js'
+import { BRAND_NAME } from '../lib/branding.js'
 import { TRACKS } from '../lib/lessons.js'
 
 /**
- * About — the landing page, told as a story in chapters.
+ * About — the landing page, told as a story in five sections.
  *
- * The skeleton is conventional on purpose (hero → evidence → apparatus →
- * live demonstration → curriculum → call to action), and the surfaces still
- * speak the vernacular of a physics lab: ruled boxes, quantities with units,
- * captions under the visuals. The *copy* is a narrative: the reader goes down
- * to the rule layer of nature (Ch. 1), into the machine built on it (Ch. 2),
- * picks up the tools (Ch. 3), meets a qubit (Ch. 4), writes code (Ch. 5) and
- * is handed the path (Ch. 6).
+ * The order: the hero with the one decision (start, or resume where you
+ * stopped), the motive (why any of this matters), the machine (the 3D
+ * cryostat), the tools, a live qubit, real code, and the decision again
+ * at the close. The surfaces speak the vernacular of a physics lab: ruled
+ * boxes and captions under visuals.
  *
  * This is also the page search engines land on, so the headings carry the
  * phrases people actually type ("learn quantum computing", "quantum
@@ -46,116 +45,56 @@ const reveal = {
   transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
 }
 
-// ── The record card: a paper's metadata block, above the abstract ──
-const RECORD = [
-  { k: 'You start', v: 'With one qubit' },
-  { k: 'You finish', v: 'At fault tolerance and quantum machine learning' },
-  { k: 'You learn by', v: 'Reading, doing the math, running simulations' },
-  { k: 'You build with', v: 'Qiskit · Stim · PennyLane · Cirq' },
-  { k: 'You bring', v: 'Complex numbers and basic matrix algebra' },
-]
-
-// The left-gutter rail: one rule per chapter, in reading order. Ids live on the
-// <section> elements below; the labels are the chapter labels, shortened.
+// The left-gutter rail: one rule per section, in reading order.
 const RAIL = [
-  { id: 'lab-cover', label: 'Prologue' },
-  { id: 'lab-abstract', label: 'The rules' },
+  { id: 'lab-cover', label: 'Start' },
   { id: 'lab-cryostat', label: 'The machine' },
   { id: 'lab-tools', label: 'The tools' },
   { id: 'lab-demo', label: 'A qubit' },
   { id: 'lab-execution', label: 'Real code' },
-  { id: 'lab-curriculum', label: 'The path' },
   { id: 'lab-start', label: 'Begin' },
 ]
 
 const TOTAL_LESSONS = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
 
-// ── Measured quantities, not marketing counters. Units carry the meaning. ──
-const READOUT = [
-  { value: String(TOTAL_LESSONS), unit: 'lessons', note: 'each one: the idea, the math, a simulation' },
-  { value: '24', unit: 'projects', note: 'real builds, from random numbers to error correction' },
-  { value: '5', unit: 'engines', note: 'Stim · Qiskit · Aer · PennyLane · Cirq' },
-  { value: '12', unit: 'qubits', note: 'simulated in your browser, nothing to install' },
-]
-
 const APPARATUS = [
   {
     panel: 'a',
     title: 'A simulator in every lesson',
-    body: 'Each lesson has its own lab, built for that one idea. You change a value, and the quantum state changes in front of you. Small circuits run in your browser. Heavy ones run on our Stim and Qiskit backend.',
+    body: 'Each lesson has its own lab, built for that one idea. You change a value, and the quantum state changes in front of you.',
     figure: 'Bloch',
   },
   {
     panel: 'b',
     title: 'Quantum circuit sandbox',
-    body: 'Drag gates onto qubits and watch what happens. The state vector, the measurement odds and every Bloch sphere update the moment a gate lands. When you like the circuit, export it as Qiskit code.',
+    body: 'Drag gates onto qubits and watch what happens. The state vector and every Bloch sphere update the moment a gate lands.',
     figure: 'Circuit',
   },
   {
     panel: 'c',
     title: 'Python and Qiskit compiler',
-    body: 'Write real Qiskit, PennyLane or Cirq code and run it. You get back what your own machine would give you: printed output, error tracebacks and Matplotlib plots.',
+    body: 'Write real Qiskit, PennyLane or Cirq code and run it. You get back printed output, error tracebacks and Matplotlib plots.',
     figure: 'Terminal',
   },
   {
     panel: 'd',
     title: 'Quantum projects',
-    body: 'Twenty-four guided builds. The first is a quantum random-number generator. The last reaches surface-code error correction. Each one pairs a live lab with step-by-step code.',
+    body: 'Twenty-four guided builds, from a random-number generator to surface-code error correction.',
     figure: 'Flask',
   },
   {
     panel: 'e',
     title: 'Research notebook',
-    body: 'One page for notes, equations, runnable code and circuit diagrams. Your reasoning stays next to the experiment it explains.',
+    body: 'One page for notes, equations, runnable code and circuit diagrams, side by side.',
     figure: 'Notebook',
   },
   {
     panel: 'f',
     title: 'Four learning tracks',
-    body: 'Beginner to research, in order. Every lesson follows the same rhythm: the idea in words, then the math, then a simulation you can change, then a check that it stuck.',
+    body: 'Beginner to research, in order. Read, lab, pass the check, review later.',
     figure: 'Layers',
   },
 ]
-
-/* Tracks are named for what they cover, not for how hard they are: a reader
-   deciding where to start is choosing a subject, and "Intermediate" tells them
-   nothing about one. The name and the lesson count both come from
-   lib/lessons.js, so this table cannot drift from the syllabus — only the
-   editorial columns are written here. `css` keys the track colour ramp and is
-   kept separate from the roster's own key, which spells it "advance". */
-const CURRICULUM = [
-  {
-    track: 'beginner',
-    css: 'beginner',
-    scope: 'Qubits and state vectors, single-qubit gates, superposition, entanglement, measurement.',
-    prereq: 'Complex numbers and basic matrix algebra.',
-  },
-  {
-    track: 'intermediate',
-    css: 'intermediate',
-    scope: 'Multi-qubit registers, the quantum Fourier transform, Grover search, phase estimation, teleportation, noise and error correction.',
-    prereq: 'The first track, or already comfortable with Dirac notation.',
-  },
-  {
-    track: 'advance',
-    css: 'advanced',
-    scope: 'QAOA, Shor factoring, quantum walks, Hamiltonian simulation, surface codes.',
-    prereq: 'Comfort with unitary matrices and the basics of complexity.',
-  },
-  {
-    track: 'research',
-    css: 'research',
-    scope: 'Quantum machine learning, variational algorithms, quantum chemistry, fault tolerance, topological qubits, networking.',
-    prereq: 'Everything above, and the math behind it.',
-  },
-].map((row) => {
-  const track = TRACKS.find((t) => t.key === row.track)
-  return {
-    ...row,
-    label: track.topic,
-    count: `${track.lessons.length} ${row.track === 'research' ? 'studios' : 'lessons'}`,
-  }
-})
 
 /* ── Figure glyphs: line-drawn, single-weight, paper-figure register ── */
 function FigureGlyph({ name }) {
@@ -209,22 +148,18 @@ function FigureGlyph({ name }) {
   return <svg viewBox="0 0 32 32" aria-hidden="true">{paths[name] ?? paths.Bloch}</svg>
 }
 
-/* ── Section header set as a figure caption line ── */
-function FigureHead({ n, label, title, lede }) {
+/* ── Section heading: title carries its own weight, no kicker ── */
+function SectionHead({ title, lede }) {
   return (
-    <header className="fig-head">
-      <div className="fig-marker">
-        <span className="fig-n">Chapter&nbsp;{n}</span>
-        <span className="fig-rule" aria-hidden="true" />
-        <span className="fig-label">{label}</span>
-      </div>
-      <h2 className="fig-title">{title}</h2>
-      {lede && <p className="fig-lede">{lede}</p>}
+    <header className="section-head">
+      <h2 className="section-title">{title}</h2>
+      {lede && <p className="section-lede">{lede}</p>}
     </header>
   )
 }
 
 export default function About() {
+  const user = useSessionUser()
   const [active, setActive] = useState(0)
   const stageRefs = useRef([])
 
@@ -257,145 +192,70 @@ export default function About() {
     <div className="about-lab">
       <SectionRail items={RAIL} />
 
-      {/* ══ Cover: the title page. A drawn quantum sky, and over it the
-             name of the thing and enough prose to tell a first-time reader
-             what they will be doing here. ══ */}
+      {/* ══ Cover: two-column hero ══ */}
       <section className="lab-cover" id="lab-cover">
-        <CoverScene />
-
         <Motion.div
-          className="lab-cover-copy"
+          className="lab-cover-left"
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          <p className="lab-cover-eyebrow">
-            <span className="lab-eyebrow-dot" aria-hidden="true" />
-            {TAGLINE}
-          </p>
           <h1 className="lab-cover-title">
             Learn quantum computing at the <em>deepest layer</em> of the universe.
           </h1>
           <p className="lab-cover-lede">
-            Zoom in on anything. Past the cells, past the atoms. Down there the world stops being
-            certain. A particle has no fixed place, only chances of being found in each one.
-            Quantum mechanics is the rulebook for those chances. A quantum computer is a machine
-            built to use them.
-          </p>
-          <p className="lab-cover-lede lab-cover-lede--sub">
-            This is where you learn that rulebook and build with it. You begin with a single qubit.
-            You end at quantum hardware, error correction and open research. Along the way:{' '}
-            {TOTAL_LESSONS} lessons, 24 quantum projects, and a compiler that runs real Qiskit.
+            {TOTAL_LESSONS} lessons, 24 projects, and a compiler that runs real Qiskit.
+            From a single qubit to quantum hardware, error correction and open research.
             Free to start. No account needed.
           </p>
-          <div className="lab-actions">
-            <Link to="/lesson/qubits_states" className="lab-btn">
-              Meet your first qubit <ArrowRight size={16} />
-            </Link>
-            <Link to="/learn" className="lab-link">
-              See the whole journey <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          <button
-            type="button"
-            className="lab-cover-cue"
-            onClick={() => {
-              document.getElementById('lab-abstract')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }}
-          >
-            <span>Scroll to begin the story</span>
-            <ArrowDown size={14} />
-          </button>
+          <HomeActions user={user} />
+          {user && <HeroReview />}
         </Motion.div>
-      </section>
 
-      {/* ══ Hero: title, abstract, and the record card ══ */}
-      <section className="lab-hero" id="lab-abstract">
         <Motion.div
-          initial={{ opacity: 0, y: 24 }}
+          className="lab-cover-right"
+          id="lab-abstract"
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
         >
-          <div className="lab-eyebrow">
-            <span className="lab-eyebrow-dot" aria-hidden="true" />
-            Chapter 1 · The rules nobody expected
-          </div>
-          {/* h2, not h1: the cover already carries the page's one h1. */}
-          <h2 className="lab-title">
+          <h2 className="lab-motive-title">
             Nature does not run on <em>certainty</em>. It runs on chances.
           </h2>
-          <p className="lab-abstract">
-            A century ago, physicists found that the smallest things in the universe break our
-            everyday rules. An electron is not simply here or there. It holds several possibilities
-            at once, and those possibilities can add up or cancel out, like waves on water. For a
-            hundred years this was a strange fact about nature. Today it is a new way to compute.
+          <p className="lab-motive-body">
+            An electron is not simply here or there. It holds several possibilities at once,
+            and those possibilities can add up or cancel out, like waves on water. For a hundred
+            years this was a strange fact about nature. Today it is a new way to compute.
+            {' '}{BRAND_NAME} tells that story one idea at a time: the plain explanation, the
+            math in full, and a simulation you can change with your own hands.
           </p>
-          <p className="lab-abstract">
-            {BRAND_NAME} tells that story one idea at a time. For each idea you get the plain
-            explanation, the math written out in full, and a simulation you can change with your
-            own hands. You do not just read about quantum mechanics. You watch it work.
-          </p>
-          <div className="lab-actions">
-            <Link to="/lesson/qubits_states" className="lab-btn">
-              Start learning quantum <ArrowRight size={16} />
-            </Link>
-            <Link to="/projects" className="lab-link">
-              Build quantum projects <ArrowRight size={14} />
-            </Link>
-          </div>
-          <p className="cryo-cue">
-            <ArrowDown size={13} /> Keep scrolling. Next stop: the coldest place in the building
-          </p>
-        </Motion.div>
 
-        <Motion.div
-          className="lab-hero-side"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="box record">
-            <div className="box-bar">
-              <span>Record</span>
-              <b>Open access</b>
+          <div className="lab-stats">
+            <div className="lab-stat">
+              <span className="lab-stat-n">{TOTAL_LESSONS}</span>
+              <span className="lab-stat-label">Lessons</span>
             </div>
-            <dl>
-              {RECORD.map((r) => (
-                <Fragment key={r.k}>
-                  <dt>{r.k}</dt>
-                  <dd>{r.v}</dd>
-                </Fragment>
-              ))}
-            </dl>
-          </div>
-
-          <div className="box lab-readout">
-            <div className="box-bar">
-              <span>Contents</span>
-              <b>Measured</b>
+            <div className="lab-stat">
+              <span className="lab-stat-n">24</span>
+              <span className="lab-stat-label">Projects</span>
             </div>
-            <div className="readout-grid">
-              {READOUT.map((r) => (
-                <div key={r.unit} className="readout-cell">
-                  <div className="readout-value">
-                    {r.value} <span className="readout-unit">{r.unit}</span>
-                  </div>
-                  <p className="readout-note">{r.note}</p>
-                </div>
-              ))}
+            <div className="lab-stat">
+              <span className="lab-stat-n">5</span>
+              <span className="lab-stat-label">Tracks</span>
+            </div>
+            <div className="lab-stat">
+              <span className="lab-stat-n">6</span>
+              <span className="lab-stat-label">Courses</span>
             </div>
           </div>
         </Motion.div>
       </section>
 
-      {/* ══ Fig. 1 — the cryostat, walked stage by stage ══ */}
+      {/* ══ Fig. 1: cryostat ══ */}
       <section className="cryo-section" id="lab-cryostat">
-        <FigureHead
-          n="2"
-          label="The machine"
+        <SectionHead
           title="Inside a quantum computer: a journey to 10 millikelvin"
-          lede="A qubit is not just an idea. It is a real circuit, and it only behaves quantumly when almost all heat is gone. Scroll to ride down through the fridge that makes that possible, one stage colder at a time."
+          lede="A qubit is a real circuit that only behaves quantumly when almost all heat is gone. Scroll to ride down through the fridge, one stage colder at a time."
         />
         <div className="cryo-layout">
           <div className="cryo-sticky">
@@ -411,8 +271,6 @@ export default function About() {
                     <Cryostat3D active={active} />
                   </Suspense>
                 </LazyMount>
-                {/* aria-hidden: the stage log below carries the same text, so
-                    this would otherwise read every stage twice. */}
                 <div className="cryo-hud" aria-hidden="true">
                   <span className="cryo-hud-temp">{STAGES[active].temp}</span>
                   <span className="cryo-hud-name">{STAGES[active].name}</span>
@@ -427,10 +285,8 @@ export default function About() {
                 </div>
               </div>
               <p className="fig-caption cryo-caption">
-                <b>Fig. 1</b> A dilution refrigerator, the machine that keeps superconducting
-                qubits cold. It has six stages, each colder than the one above. The pulse tube is on
-                the right and the pumping line on the left. Control cables are clamped to every
-                plate. At the bottom sits the quantum processor, at 10 mK.
+                <b>Fig. 1</b> A dilution refrigerator. Six stages, each colder than the one above.
+                At the bottom sits the quantum processor, at 10 mK.
               </p>
             </Motion.div>
           </div>
@@ -453,13 +309,11 @@ export default function About() {
         </div>
       </section>
 
-      {/* ══ Fig. 2 — apparatus ══ */}
+      {/* ══ Fig. 2: apparatus ══ */}
       <Motion.section className="lab-section" id="lab-tools" {...reveal}>
-        <FigureHead
-          n="3"
-          label="The tools"
+        <SectionHead
           title="Every idea comes with a tool to test it"
-          lede="Reading about a qubit is a start. Changing one and seeing what happens is how it sticks. These six tools are real: the simulators do the actual quantum math, and the compiler runs actual Python."
+          lede="The simulators do the actual quantum math. The compiler runs actual Python."
         />
         <div className="box">
           <div className="box-bar">
@@ -472,7 +326,6 @@ export default function About() {
                 <div className="apparatus-head">
                   <span className="apparatus-figure"><FigureGlyph name={a.figure} /></span>
                   <h3 className="apparatus-title">{a.title}</h3>
-                  <span className="apparatus-panel">({a.panel})</span>
                 </div>
                 <p className="apparatus-body">{a.body}</p>
               </article>
@@ -481,15 +334,13 @@ export default function About() {
         </div>
       </Motion.section>
 
-      {/* ══ Fig. 3 — the Bloch sphere ══ */}
+      {/* ══ Fig. 3: the Bloch sphere ══ */}
       <Motion.section className="lab-section" id="lab-demo" {...reveal}>
         <div className="demo-split">
           <div className="demo-copy">
-            <FigureHead
-              n="4"
-              label="Your first qubit"
+            <SectionHead
               title="A qubit is not a bit that hasn't decided yet"
-              lede="Here is one. Drag the arrow on the sphere and watch the measurement odds change."
+              lede="Drag the arrow on the sphere and watch the measurement odds change."
             />
             <p className="lab-prose">
               A classical bit is 0 or 1. A qubit can point anywhere on a sphere, called the Bloch
@@ -501,14 +352,10 @@ export default function About() {
               className="lab-eq-display"
             />
             <p className="lab-prose">
-              The angle <MathText value="\theta" /> (up and down) sets how likely you are to measure
-              0 or 1. The angle <MathText value="\varphi" /> (around the equator) is the phase. Phase
-              never shows up in the odds of a single measurement. Yet it is exactly what quantum
+              The angle <MathText value="\theta" /> sets how likely you are to measure
+              0 or 1. The angle <MathText value="\varphi" /> is the phase. Phase
+              never shows up in a single measurement. Yet it is exactly what quantum
               algorithms use to make wrong answers cancel and right answers grow.
-            </p>
-            <p className="lab-prose">
-              The same math runs under every simulation on the platform. This sphere is where the
-              story of every algorithm begins.
             </p>
             <Link to="/sandbox" className="lab-link">
               Build a full circuit <ArrowRight size={14} />
@@ -518,7 +365,7 @@ export default function About() {
           <div className="demo-stage">
             <div className="box demo-figure">
               <div className="box-bar">
-                <span>Fig. 3, Bloch sphere</span>
+                <span>Fig. 3 · Bloch sphere</span>
                 <b>Interactive</b>
               </div>
               <div className="demo-figure-body">
@@ -529,33 +376,25 @@ export default function About() {
                 </LazyMount>
               </div>
               <p className="fig-caption">
-                <b>Fig. 3</b> One qubit on the Bloch sphere. Tilting the arrow up or down changes
-                the odds of measuring 0 or 1. Turning it around the equator changes only the phase.
+                <b>Fig. 3</b> One qubit on the Bloch sphere. Tilting the arrow changes
+                the odds. Turning it around the equator changes only the phase.
               </p>
             </div>
           </div>
         </div>
       </Motion.section>
 
-      {/* ══ Fig. 4 — the compiler ══ */}
+      {/* ══ Fig. 4: the compiler ══ */}
       <Motion.section className="lab-section" id="lab-execution" {...reveal}>
         <div className="demo-split demo-split--flip">
           <div className="demo-copy">
-            <FigureHead
-              n="5"
-              label="Real code"
+            <SectionHead
               title="Write quantum code in Qiskit. Watch it actually run."
-              lede="No canned answers. Your program runs in a sandbox with the real quantum libraries installed."
+              lede="Your program runs in a sandbox with the real quantum libraries installed."
             />
             <p className="lab-prose">
-              At some point every learner wants to stop dragging gates and start writing programs.
-              When you reach that point, open the compiler. Your code runs on our server with
-              Qiskit, Qiskit Aer, PennyLane and Cirq. You get back exactly what those libraries
-              print, the error when something breaks, and your Matplotlib plots.
-            </p>
-            <p className="lab-prose">
-              Want an answer instantly instead? The drag-and-drop sandbox builds the same circuits
-              and simulates them right in your browser.
+              When you are ready to stop dragging gates and start writing programs, open the
+              compiler. Your code runs on our server with Qiskit, Qiskit Aer, PennyLane and Cirq.
             </p>
             <div className="box spec-list">
               <div className="spec">
@@ -605,68 +444,31 @@ export default function About() {
                 <code>{"{'00': 497, '11': 527}"}</code>
               </div>
               <p className="fig-caption">
-                <b>Fig. 4</b> Two entangled qubits (a Bell state), measured 1024 times. You only
-                ever see 00 or 11. The outcomes 01 and 10 never appear, because the two qubits
-                always agree.
+                <b>Fig. 4</b> Two entangled qubits (a Bell state), measured 1024 times.
+                Only 00 or 11 appear, because the two qubits always agree.
               </p>
             </div>
           </div>
         </div>
       </Motion.section>
 
-      {/* ══ Fig. 5 — curriculum ══ */}
-      <Motion.section className="lab-section" id="lab-curriculum" {...reveal}>
-        <FigureHead
-          n="6"
-          label="The path"
-          title="From one qubit to the edge of quantum research"
-          lede="Every good story has an order. Each track picks up where the last one ended, and tells you up front what it expects you to know."
-        />
-        <div className="box">
-          <div className="box-bar">
-            <span>Table 1 · Your route</span>
-            <b>{TOTAL_LESSONS} lessons · {TRACKS.length} tracks</b>
-          </div>
-          <table className="track-table">
-            <thead>
-              <tr>
-                <th className="track-mark" aria-label="Track" />
-                <th>Track</th>
-                <th>Length</th>
-                <th>Scope</th>
-                <th>Assumes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {CURRICULUM.map((t) => (
-                <tr key={t.track} className={`track--${t.css}`}>
-                  <td className="track-mark"><span /></td>
-                  <td className="track-name">{t.label}</td>
-                  <td className="track-count">{t.count}</td>
-                  <td className="track-scope">{t.scope}</td>
-                  <td className="track-prereq">{t.prereq}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Motion.section>
-
       {/* ══ Closing ══ */}
-      <Motion.section className="box lab-close" id="lab-start" {...reveal}>
-        <h2 className="lab-close-title">Your story starts with one qubit</h2>
-        <p className="lab-close-body">
-          The universe has been uncertain all along. Now you get to understand it, and build with
-          it. Open the first lesson, or jump into the sandbox and drop a Hadamard gate on a qubit
-          to see what happens. Both are free, and neither needs an account.
-        </p>
-        <div className="lab-actions lab-actions--center">
-          <Link to="/lesson/qubits_states" className="lab-btn">
-            Begin the first chapter <ArrowRight size={16} />
-          </Link>
-          <Link to="/sandbox" className="lab-link">
-            Open the sandbox <ArrowRight size={14} />
-          </Link>
+      <Motion.section className="lab-close" id="lab-start" {...reveal}>
+        <div className="lab-close-inner">
+          <h2 className="lab-close-title">Built by Qaulium AI</h2>
+          <p className="lab-close-body">
+            We are building the bridge between classical and quantum computing.
+            Our research spans photonic quantum processors and AI systems
+            that enhance how we reason about quantum problems.
+          </p>
+          <a
+            className="lab-btn lab-btn--outline"
+            href="https://www.qauliumai.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit qauliumai.com &rarr;
+          </a>
         </div>
       </Motion.section>
     </div>

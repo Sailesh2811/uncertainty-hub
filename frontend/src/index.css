@@ -1,36 +1,42 @@
 @import "tailwindcss";
-/* One typeface for every word on the platform: IBM Plex Sans, the family
-   Carbon (and so IBM Quantum) is built on. Hierarchy is weight and size, never
-   a second family — a heading is Plex Sans at 600, body is Plex Sans at 400.
-   This replaced a three-way split (Space Grotesk headings, Inter UI, IBM Plex
-   Serif prose) that read as three products bolted together.
+/* Two widths of one family, Sofia Sans, and nothing else for words.
+
+     Sofia Sans Extra Condensed  everything *billed*: headings, nav, numbers,
+                                 lesson names. Hierarchy is carried by size
+                                 alone, like a lineup sheet, so the billing
+                                 face comes in three heavy weights.
+     Sofia Sans                  prose. Condensed capitals are unreadable over
+                                 a 25-minute chapter, so reading gets the
+                                 normal width of the same family.
 
    Fonts are imported per subset, not per weight. A bare `400.css` declares
-   every script the family covers (Cyrillic, Vietnamese and the rest), and each
-   of those @font-face rules sits in this render-blocking stylesheet whether or
-   not a glyph ever needs it. The content is English plus Greek, and Greek is
-   not optional here: θ, φ, ψ and |ψ⟩ are the subject. Plex Sans ships Greek,
-   so it loads it at every weight that carries running text.
-   Adding a subset back is one line; check a glyph actually needs it first. */
-@import "@fontsource/ibm-plex-sans/latin-400.css";
-@import "@fontsource/ibm-plex-sans/latin-ext-400.css";
-@import "@fontsource/ibm-plex-sans/greek-400.css";
-@import "@fontsource/ibm-plex-sans/latin-400-italic.css";
-@import "@fontsource/ibm-plex-sans/latin-ext-400-italic.css";
-@import "@fontsource/ibm-plex-sans/latin-500.css";
-@import "@fontsource/ibm-plex-sans/latin-ext-500.css";
-@import "@fontsource/ibm-plex-sans/greek-500.css";
-@import "@fontsource/ibm-plex-sans/latin-600.css";
-@import "@fontsource/ibm-plex-sans/latin-ext-600.css";
-@import "@fontsource/ibm-plex-sans/greek-600.css";
-@import "@fontsource/ibm-plex-sans/latin-700.css";
-@import "@fontsource/ibm-plex-sans/latin-ext-700.css";
-@import "@fontsource/ibm-plex-sans/greek-700.css";
+   every script the family covers, and each of those @font-face rules sits in
+   this render-blocking stylesheet whether or not a glyph ever needs it. The
+   content is English plus Greek, and Greek is not optional here: theta, phi
+   and psi are the subject. Adding a subset back is one line; check a glyph
+   actually needs it first. */
+@import "@fontsource/sofia-sans/latin-400.css";
+@import "@fontsource/sofia-sans/latin-ext-400.css";
+@import "@fontsource/sofia-sans/greek-400.css";
+@import "@fontsource/sofia-sans/latin-400-italic.css";
+@import "@fontsource/sofia-sans/greek-400-italic.css";
+@import "@fontsource/sofia-sans/latin-600.css";
+@import "@fontsource/sofia-sans/latin-ext-600.css";
+@import "@fontsource/sofia-sans/greek-600.css";
+@import "@fontsource/sofia-sans/latin-700.css";
+@import "@fontsource/sofia-sans/latin-ext-700.css";
+@import "@fontsource/sofia-sans/greek-700.css";
+@import "@fontsource/sofia-sans-extra-condensed/latin-600.css";
+@import "@fontsource/sofia-sans-extra-condensed/latin-ext-600.css";
+@import "@fontsource/sofia-sans-extra-condensed/latin-700.css";
+@import "@fontsource/sofia-sans-extra-condensed/latin-ext-700.css";
+@import "@fontsource/sofia-sans-extra-condensed/latin-800.css";
+@import "@fontsource/sofia-sans-extra-condensed/latin-ext-800.css";
+@import "@fontsource/sofia-sans-extra-condensed/greek-800.css";
 
-/* Code stays JetBrains Mono rather than moving to IBM Plex Mono with the rest
-   of the family: Plex Mono ships no Greek subset, and this platform writes
-   |psi>, theta and phi inside monospace constantly. Plex Mono would hand every
-   one of those to the system fallback, mid-word. */
+/* Code stays JetBrains Mono: Plex Mono ships no Greek subset, and this platform writes
+   |psi>, theta and phi inside monospace constantly. Mono is for code, data and
+   measured values only, never a costume for "technical". */
 @import "@fontsource/jetbrains-mono/latin-400.css";
 @import "@fontsource/jetbrains-mono/latin-ext-400.css";
 @import "@fontsource/jetbrains-mono/greek-400.css";
@@ -39,36 +45,37 @@
 @import "@fontsource/jetbrains-mono/greek-500.css";
 
 /* ═══════════════════════════════════════════════════════════
-   QUALIUM AI — QUANTUM CODEBOOK DESIGN SYSTEM
-   Two themes, one structure.
+   QAULIUM AI · UNCERTAINTY HUB DESIGN SYSTEM
+   One world: "the Lineup". There is no dark mode and no toggle.
 
-   "Quantum Clear"  (light, default) — paper-calm, built for daylight study
-   "Quantum Deep"   (dark, opt-in)   — the original, built for night sessions
+   A festival lineup sheet tells you who matters most from across the room
+   by size alone, and that is the job a learning home has: what is due today
+   is the headliner, everything else is billed smaller in the same face,
+   down to the whole curriculum packed into a justified tail.
 
-   Quantum Clear, 60/30/10/10:
-     60  Paper          #F4F7FB   page floor — off-white, never #FFF
-     30  Slate Ink      #0F172A text · #FFFFFF cards, panels, sidebars
-     10  Royal Blue     #2563EB   interactive, active, progress, live state
-     10  Signal Pink    #DB2777   errors, alerts, measurement — sparingly
+   ── Two grounds, one pair of colours ──
+     Billing surfaces   cobalt ground (--bill-ground), white ink. The
+                        Today strip on the overview, and any band whose
+                        job is "what next".
+     Reading surfaces   the inverse: a white sheet, night ink for prose,
+                        cobalt for headings, links and the active state.
+   The same two colours, swapped, so the reader always knows which of the
+   two jobs the page is doing.
 
-   The page floor is deliberately an off-white with a cool cast rather than
-   pure #FFF. A full-white field at typical monitor brightness is the single
-   biggest driver of fatigue in long reading sessions; dropping it ~4% and
-   letting cards rise to true white keeps the contrast where it does work
-   (text, elevation) and takes it out of the background.
-
-   Rule of the system, unchanged from Quantum Deep: hue carries meaning,
-   never decoration. Anything that is merely a category (tracks, sections,
-   unitary gates) separates by luminance inside the blue family. Pink is a
-   budget — spend it only where something has gone wrong or a state has
-   collapsed.
+   ── Rules of the world ──
+   - Hierarchy is size. No cards, no shadows as structure, no icon tiles,
+     no eyebrow labels above headings, no background doodles. Groups are
+     separated by rules and by size steps.
+   - Active is inverted: the chosen name flips to ground-on-ink.
+   - Done is struck: a finished item takes a rule through it.
+   - Level is a word ("LEVEL 2"), not a hue. Hue still carries meaning
+     inside the labs (gates, measurement), where it is data.
+   - Every number is tabular.
 
    ── How to add a colour ──
-   Don't. Add a *token*, defined twice: once in :root (light) and once in
-   :root[data-theme='dark']. A raw hex in a rule below is a bug — it will be
-   wrong in one of the two themes. The same goes for bare rgba(0,0,0,…) and
-   rgba(255,255,255,…): use --shadow-ink-rgb and --highlight instead, which
-   swap direction with the theme.
+   Don't. Add a *token*, here, in this one block, and reference it as
+   var(--name). A raw hex in a rule below is a bug: it is a colour nobody can
+   find and nobody can change.
 ═══════════════════════════════════════════════════════════ */
 
 /* ── Tailwind v4 Theme Mapping ──
@@ -76,10 +83,6 @@
    custom properties so the stylesheet remains compatible with editors
    and linters. */
 
-/* ══════════════════════════════════════════════════════════
-   QUANTUM CLEAR — the default. Off-white paper, slate ink, one royal
-   blue accent with pink reserved for state change.
-══════════════════════════════════════════════════════════ */
 :root {
   color-scheme: light;
 
@@ -120,11 +123,12 @@
      a rule asking for one is not making a claim any more. Reintroducing a
      reading face means pointing `--font-serif` back at 'IBM Plex Serif' (its
      @fontsource import is the only other line needed) -- but then it is a
-     deliberate two-face system again, not an accident.
-     Theme-independent: type does not change between light and dark. */
-  --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+     deliberate two-face system again, not an accident. */
+  --font-sans: 'Sofia Sans', 'Segoe UI', system-ui, sans-serif;
   --font-serif: var(--font-sans);
   --font-display: var(--font-sans);
+  /* The billing face: headings, nav, numbers, lesson names on a bill. */
+  --font-bill: 'Sofia Sans Extra Condensed', 'Sofia Sans', 'Arial Narrow', sans-serif;
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* ── Type scale ──
@@ -144,240 +148,258 @@
   --text-4xl: 3.052rem;    /* 49px — display hero */
 
   /* Measure: the width prose is actually comfortable to read at. Roughly
-     66 characters in Plex Serif at --text-read. */
-  --measure: 34rem;
+     66 characters in Plex Sans at --text-read. */
+  --measure: 68ch;
 
   --leading-tight: 1.2;
   --leading-snug: 1.35;
   --leading-body: 1.7;   /* UI copy */
-  --leading-read: 1.75;  /* long-form serif prose wants a little more air */
+  --leading-read: 1.75;  /* long-form prose wants a little more air */
 
   --tracking-eyebrow: 0.12em;
 
   /* ── Surface & Background — paper elevation ladder ──
-     Light inverts the *direction* of Quantum Deep's ladder but keeps every
-     token's job identical: --bg-primary is still the page floor, --bg-card
-     is still what a card is made of. Here elevation climbs toward white,
-     so a raised card is the brightest thing on screen and the floor is the
-     dimmest. Never pure white on the floor — see the header note. */
-  /* Sheet stock, not screen white. The paper the product's artwork was
-     photographed on is warm, and a blue-white ground under it read as two
-     different papers; the whole app is now printed on the one sheet. The
-     luminance ladder between these five is unchanged — only the hue moved,
-     so every contrast relationship the components rely on still holds. */
-  --bg-primary: #F0ECE2;
-  --bg-secondary: #E7E2D5;
-  --bg-card: #FAF7F0;
-  --surface-soft: #F5F1E7;
-  --surface-muted: #E3DDCE;
+     Five steps, and the direction is the point: elevation climbs toward
+     white, so a raised card is the brightest thing on screen and the page
+     floor is the dimmest. A panel *inside* a card recesses instead, which is
+     what --surface-soft and --surface-muted are for. Never pure white on the
+     floor — see the header note. */
+  --bg-primary: #F6F7FB;     /* page floor */
+  --bg-secondary: #EFF2F6;   /* recessed bands, table stripes */
+  --bg-card: #FFFFFF;        /* cards, panels, rails — the top of the ladder */
+  --surface-soft: #F4F6FA;   /* inset panel on a card */
+  --surface-muted: #E9EDF3;  /* deepest inset: gutters, disabled fills */
   /* Border sits *below* both --bg-card and --surface-soft in luminance by a
      wide enough margin that an edge stays visible whether it separates a
      white card from the paper floor or a panel from a card. */
-  --border: #DAD3C2;
-  --border-strong: #C3B9A2;
-  --border-hover: #A5B4C8;
-  --rule: #E4DDCC;
+  --border: #DCE1E9;
+  --border-strong: #C2CAD7;
+  --border-hover: #9DB2D6;
+  --rule: #E6EAF1;
 
   /* ── Circuit-studio surfaces (canvas / code editor) ── */
-  --surface-canvas: #FBFCFE;      /* circuit canvas + gate punch-out shell */
+  --surface-canvas: #FCFDFE;      /* circuit canvas + gate punch-out shell */
   --surface-code: #FFFFFF;        /* code editor */
-  --surface-code-text: #24221E;
+  --surface-code-text: #10203A;
   --surface-overlay: #FFFFFF;     /* dropdowns, tooltips, popovers */
 
-  /* ── Text — slate ink on paper, never #000 on #FFF ──
+  /* ── Text — navy ink on paper, never #000 on #FFF ──
      Pure black on pure white overshoots: it is the highest-contrast pair
-     available and reads as harsh well before it reads as legible. Slate-900
-     still clears 16:1 on the card surface. */
-  --text-primary: #24221E;
-  --text-secondary: #55504A;
-  /* 5.6:1 on white, 5.2:1 on --surface-muted — clears WCAG AA on every
-     surface in the ladder, which #94A3B8 (the dark theme's value) would not. */
-  --text-muted: #6B655C;
+     available and reads as harsh well before it reads as legible. The navy
+     still clears 15:1 on a card, and it is the same navy the filled
+     surfaces use, so the page has one ink rather than a text grey and an
+     unrelated dark blue. */
+  --text-primary: #0B0F2A;
+  --text-secondary: #3A4163;
+  /* 5.4:1 on white and 4.5:1 on --surface-muted — clears WCAG AA on every
+     surface in the ladder, which a lighter slate would not. Muted labels
+     cluster on exactly those deep panels. */
+  --text-muted: #565D7E;
   --text-inverse: #FFFFFF;
-  /* Text that sits *on* an accent fill. Differs by theme: a blue fill in
-     light needs white type, a cyan fill in dark needs dark type. */
+  /* Text that sits *on* an accent or navy fill. */
   --on-accent: #FFFFFF;
 
-  /* ── Primary Accent: Royal Blue — interactive, "this is live" ──
-     "strong" means *more emphatic*, which in light means darker and in dark
-     means brighter. The token name describes the role, not the direction. */
-  --accent: #3A4A5E;
-  --accent-strong: #2B3949;
-  --accent-dim: rgba(58, 74, 94, 0.10);
-  --accent-rgb: 37, 99, 235;
+  /* ── Primary accent: royal blue — interactive, "this is live" ──
+     #1D4ED8 clears 6.6:1 on a card, so it is safe as link text as well as
+     as a fill. "strong" means *more emphatic*, which here means darker:
+     hover and pressed states go down the ramp, never up. --accent-electric
+     is the saturated top of the ramp, and it is for light only: glows,
+     gradients, a focus ring, the leading edge of a progress bar. It is not
+     a text colour. */
+  --accent: #2A3CF0;
+  --accent-strong: #1E2BC2;
+  --accent-electric: #4A5BFF;
+  --accent-dim: rgba(42, 60, 240, 0.08);
+  --accent-rgb: 42, 60, 240;
 
-  /* ── CTA Accent: also blue ──
-     A two-accent system spends its second accent on meaning, not on buttons.
-     Pink is reserved for state changes, so the primary action stays blue and
-     earns emphasis through fill weight rather than a competing hue. */
-  --cta: #3A4A5E;
-  --cta-strong: #1D4ED8;
-  --cta-dim: rgba(37, 99, 235, 0.10);
-  --cta-rgb: 37, 99, 235;
+  /* ── CTA accent: the same royal blue ──
+     A primary action does not get its own hue. It earns emphasis through
+     fill weight against the paper, which is a stronger signal than a second
+     colour and costs nothing from the budget. */
+  --cta: #2A3CF0;
+  --cta-strong: #1E2BC2;
+  --cta-dim: rgba(42, 60, 240, 0.08);
+  --cta-rgb: 42, 60, 240;
 
-  /* ── Semantic Colors ──
-     Success sits in the cool half (teal) so "correct / working" reads as
-     continuous with the interface's live colour rather than importing a
-     whole new green. Pink escalates: light pink warns, full pink is an
-     error or a collapse. All darkened from the dark theme's values, which
-     were tuned to glow on #0B0F19 and would wash out on paper. */
-  --success: #4F6B3F;
-  --success-soft: rgba(15, 118, 110, 0.10);
-  --success-border: rgba(15, 118, 110, 0.30);
+  /* ── Semantic colours ──
+     Each one is the least loud version of itself that still clears 4.5:1 on
+     a card, because on a near-white page a saturated status colour reads as
+     an alarm even when it is only a label. Success is held in the cool half
+     (teal) so "correct" reads as continuous with the interface's own blue. */
+  --success: #0F766E;
+  --success-soft: rgba(15, 118, 110, 0.09);
+  --success-border: rgba(15, 118, 110, 0.28);
   --success-rgb: 15, 118, 110;
 
-  --warning: #9A6B2F;
-  --warning-soft: rgba(219, 39, 119, 0.10);
-  --warning-border: rgba(219, 39, 119, 0.28);
+  --warning: #9A5B0B;
+  --warning-soft: rgba(154, 91, 11, 0.09);
+  --warning-border: rgba(154, 91, 11, 0.26);
 
-  --danger: #8A4234;
-  --danger-soft: rgba(190, 24, 93, 0.10);
-  --danger-border: rgba(190, 24, 93, 0.30);
-  --danger-rgb: 190, 24, 93;
+  --danger: #B42318;
+  --danger-soft: rgba(180, 35, 24, 0.08);
+  --danger-border: rgba(180, 35, 24, 0.28);
+  --danger-rgb: 180, 35, 24;
 
-  /* ── Track Colors — one hue, four luminances ──
-     Tracks separate by lightness within the blue family so no single track
-     shouts louder than the content it labels. In light the ramp has to run
-     through the *darker* half of the hue to stay legible on paper; the
-     lightest step (--track-beginner) clears 3:1 and so is sound for borders,
-     icons and badge fills, but should not carry small body text on its own. */
-  --track-beginner: #6E8AA6;
-  --track-beginner-rgb: 110, 138, 166;
-  --track-intermediate: #4E6478;
-  --track-intermediate-rgb: 78, 100, 120;
-  --track-hardware: #445A6E;
-  --track-hardware-rgb: 68, 90, 110;
-  --track-advanced: #3A4A5E;
-  --track-advanced-rgb: 58, 74, 94;
-  --track-research: #2B3949;
-  --track-research-rgb: 43, 57, 73;
+  /* ── Cyan: the <2% accent ──
+     Reserved for a measured or collapsed state — a measurement gate, the Z
+     axis of a Bloch sphere, a live hardware reading. It is the one colour on
+     the page that means "this number came from somewhere", so it stops
+     meaning that the moment it is used for decoration. */
+  --signal: #0E7490;
+  --signal-soft: rgba(14, 116, 144, 0.09);
+  --signal-border: rgba(14, 116, 144, 0.30);
+  --signal-rgb: 14, 116, 144;
 
-  /* ── Section Accent Colors — same ramp, same reasoning ── */
-  --section-theory: #6E8AA6;
-  --section-theory-rgb: 110, 138, 166;
-  --section-simulation: #4E6478;
-  --section-simulation-rgb: 78, 100, 120;
-  --section-quiz: #3A4A5E;
-  --section-quiz-rgb: 58, 74, 94;
-  --section-research: #2B3949;
-  --section-research-rgb: 43, 57, 73;
+  /* ── Track colours — one hue, five luminances ──
+     Tracks separate by lightness within the blue family so no track shouts
+     over the content it labels. The ramp runs from a mid blue to the navy
+     ink, i.e. from "start here" to "this is the deep end", which is the
+     order the reader walks it in. The lightest step clears 3:1 on a card and
+     so is sound for borders, icons and badge fills but not for small text. */
+  --track-beginner: #5B7FB9;
+  --track-beginner-rgb: 91, 127, 185;
+  --track-intermediate: #3E64A8;
+  --track-intermediate-rgb: 62, 100, 168;
+  --track-hardware: #2D4E8F;
+  --track-hardware-rgb: 45, 78, 143;
+  --track-advanced: #1F3A6E;
+  --track-advanced-rgb: 31, 58, 110;
+  --track-research: #16294E;
+  --track-research-rgb: 22, 41, 78;
+
+  /* ── Section accent colours — same ramp, same reasoning ── */
+  --section-theory: #5B7FB9;
+  --section-theory-rgb: 91, 127, 185;
+  --section-simulation: #3E64A8;
+  --section-simulation-rgb: 62, 100, 168;
+  --section-quiz: #1F3A6E;
+  --section-quiz-rgb: 31, 58, 110;
+  --section-research: #16294E;
+  --section-research-rgb: 22, 41, 78;
 
   /* ── Data-visualisation ramp ──
-     The one documented place the two-accent rule bends: a chart with six
-     series needs six separable marks, and luminance alone stops working
-     past about three. Blue and pink still take the first two — they are the
-     contrast pair the brief calls for on diagrams — and the rest are held
-     at similar luminance so no series reads as more important than another
-     purely because it is louder. */
-  --viz-1: #3E5266;
-  --viz-2: #8A4B3A;
-  --viz-3: #6B655C;
-  --viz-4: #55603C;
-  --viz-5: #5D4457;
-  --viz-6: #7A5C3C;
+     The one documented place the one-accent rule bends: a chart with six
+     series needs six separable marks, and luminance alone stops working past
+     about three. Royal blue and cyan take the first two — the pair that keeps
+     two overlapping wave functions legible — then navy, amber, plum and slate
+     fill in behind them at similar luminance, so no series reads as more
+     important than another purely because it is louder. Every one of them
+     clears 3:1 on a card, which is the floor for a 2px line or a filled bar. */
+  --viz-1: #1D4ED8;
+  --viz-2: #0E7490;
+  --viz-3: #1F3A6E;
+  --viz-4: #9A5B0B;
+  --viz-5: #5B4A9E;
+  --viz-6: #5E6B7F;
 
-  /* ── Gradients ── */
-  --hero-gradient: linear-gradient(135deg, #6E8AA6 0%, #3A4A5E 45%, #8A4B3A 100%);
+  /* ── Gradients ──
+     Navy into royal into electric: one hue, three luminances, so it reads as
+     light falling across a surface rather than as two colours meeting. */
+  --hero-gradient: linear-gradient(135deg, #10203A 0%, #1D4ED8 58%, #2F6BFF 100%);
 
-  /* ── Shell ── */
+  /* ── Shell ──
+     The chrome is white and the content floor is off-white, so the rails read
+     as sheets laid on the page rather than as tinted furniture. The only thing
+     separating them is a hairline border and the shadow. */
   --sidebar-width: 280px;
-  --topbar-bg: #FAF7F0;
-  --sidebar-bg: #FAF7F0;
-  --sidebar-footer-bg: #F0ECE2;
-  --content-bg: #F0ECE2;
+  --topbar-bg: #FFFFFF;
+  --sidebar-bg: #FFFFFF;
+  --sidebar-footer-bg: #F7F8FA;
+  --content-bg: #F7F8FA;
 
-  --soft-hover: #E9E4D6;
-  --scrollbar-thumb: #C3B9A2;
-  --selection: rgba(58, 74, 94, 0.16);
+  --soft-hover: #EEF2F9;
+  --scrollbar-thumb: #BFC3DA;
+  --selection: rgba(42, 60, 240, 0.18);
 
-  /* ── Theme-direction primitives ──
-     These four exist so that rules further down never need a raw rgba(0,0,0)
-     or rgba(255,255,255): both of those inverted meaning when the theme
-     flipped, and were the main reason the old stylesheet could not be
-     re-themed. Use these instead.
+  /* ── Ink primitives ──
+     These four exist so that no rule below needs a bare rgba(0,0,0,…). A
+     neutral black shadow on a cool white page goes grey and reads as dirt;
+     tinting the shadow with the navy ink is most of what separates this from
+     a default Tailwind surface.
 
        --shadow-ink-rgb  what a shadow is made of
        --highlight       the catch-light on a raised edge
        --scrim           what sits behind a modal
        --grid-dot        the body background texture */
-  --shadow-ink-rgb: 61, 51, 33;
+  --shadow-ink-rgb: 16, 32, 58;
   --highlight: rgba(255, 255, 255, 0.9);
-  --scrim: rgba(15, 23, 42, 0.45);
-  --grid-dot: rgba(15, 23, 42, 0.05);
+  --scrim: rgba(16, 32, 58, 0.55);
+  --grid-dot: rgba(16, 32, 58, 0.045);
 
   /* Frosted panels floating over content */
-  --glass-bg: rgba(255, 255, 255, 0.78);
-  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(16, 32, 58, 0.08);
 
   /* ── Ambience ──
      The About page and the motif layer paint light *onto* the page floor:
-     luminous washes, drifting orbs, angled beams, a dot lattice. All of that
-     is additive by nature, which works on a dark floor and fights a light one.
-     These tokens carry the difference so the effects themselves stay written
-     once. --beam-blend is the important one: screen adds light (right on
-     dark), multiply removes it (right on paper). */
-  --lattice-dot: rgba(15, 23, 42, 0.05);
+     washes, drifting orbs, angled beams, a dot lattice. All of that is
+     additive by nature, which is wrong on paper, so --beam-blend is multiply
+     and every opacity here is a fraction of what an additive version would
+     need. On a near-white field these effects are felt rather than seen, and
+     that is the intended amount. */
+  --lattice-dot: rgba(16, 32, 58, 0.05);
   /* Faint wash used to lift or recess a surface a few percent against its
-     parent (hover plates, inset panels, editor gutters). It is a *tint*, not a
-     colour: on deep space it adds white, on paper it adds ink. Always used as
+     parent (hover plates, inset panels, editor gutters). It is a *tint*, not
+     a colour: here it adds ink. Always used as
      rgba(var(--tint-rgb), <alpha>) so the alpha stays at the call site. */
-  --tint-rgb: 36, 34, 30;
-  --particle-core: #1D4ED8;
-  /* Highlighter pen. Stays yellow in both themes — it imitates a physical
-     marker, which is the one thing on the page that is not part of the UI. */
+  --tint-rgb: 16, 32, 58;
+  --particle-core: #2F6BFF;
+  /* Highlighter pen. Yellow because it imitates a physical marker, which is
+     the one thing on the page that is not part of the UI. */
   --mark-bg: rgba(250, 204, 21, 0.35);
-  --mark-text: #24221E;
+  --mark-text: #10203A;
   --ambient-wash-a: 0.10;
   --ambient-wash-b: 0.07;
-  --orb-opacity: 0.32;
+  --orb-opacity: 0.30;
   --beam-blend: multiply;
   --beam-opacity: 0.7;
-  --motif-opacity: 0.11;
-  --motif-opacity-ambient: 0.06;
+  --motif-opacity: 0.10;
+  --motif-opacity-ambient: 0.05;
   --motif-glow: none;
-  --card-motif-opacity: 0.08;
-  --card-motif-opacity-hover: 0.15;
+  --card-motif-opacity: 0.07;
+  --card-motif-opacity-hover: 0.14;
 
   /* ── Syntax highlighting ──
      One palette for every place code is coloured: the About page's static
-     Qiskit sample, lesson code blocks, and the Monaco themes registered in
+     Qiskit sample, lesson code blocks, and the Monaco theme registered in
      lib/editorTheme.js. Roles, not languages — a keyword is a keyword whether
-     it is Python or QASM. Held inside the blue/violet/teal range so a code
-     block reads as part of the interface rather than a foreign object. */
-  --syn-keyword: #1D4ED8;
+     it is Python or QASM. Held inside the blue / cyan / plum range so a code
+     block reads as part of the interface rather than as a foreign object, and
+     every role clears 4.5:1 on the editor's white. */
+  --syn-keyword: #1740B8;
   --syn-class: #0E7490;
-  --syn-function: #6D28D9;
+  --syn-function: #5B4A9E;
   --syn-string: #0F766E;
-  --syn-number: #B45309;
-  --syn-comment: #64748B;
-  --syn-operator: #475569;
+  --syn-number: #9A5B0B;
+  --syn-comment: #6B7787;
+  --syn-operator: #41526B;
 
   /* ── Figure viewports ──
-     The framed 3D/diagram stages (cryostat, learning-path) light their subject
-     against a graded floor. On dark that floor is a cold pool; on paper it is
-     a shallow tint, since a dark well cut into a light page reads as a hole. */
+     The framed 3D/diagram stages (cryostat, learning-path) light their
+     subject against a graded floor. On paper that floor is a shallow cool
+     tint, since a dark well cut into a light page reads as a hole. */
   --viewport-top: #FFFFFF;
-  --viewport-bottom: #E7EDF6;
-  --viewport-vignette: rgba(15, 23, 42, 0.10);
-  --viewport-pool: rgba(37, 99, 235, 0.07);
+  --viewport-bottom: #E8EDF5;
+  --viewport-vignette: rgba(16, 32, 58, 0.10);
+  --viewport-pool: rgba(29, 78, 216, 0.07);
 
   /* ── Elevation scale ──
-     On paper, elevation is carried almost entirely by the ambient shadow —
-     the top-edge catch-light that does the work on a dark UI is nearly
-     invisible here, so it is dropped to a hairline. Two-layer shadows
-     (tight contact + wide ambient) read as physically grounded where a
-     single soft blur reads as a smudge. Use these instead of hand-rolling
-     box-shadow so elevation stays comparable across components. */
-  --shadow-sm: 0 1px 2px rgba(var(--shadow-ink-rgb), 0.06), 0 1px 3px rgba(var(--shadow-ink-rgb), 0.08);
-  --shadow-md: 0 2px 4px rgba(var(--shadow-ink-rgb), 0.04), 0 8px 20px rgba(var(--shadow-ink-rgb), 0.09);
-  --shadow-lg: 0 4px 8px rgba(var(--shadow-ink-rgb), 0.05), 0 20px 48px rgba(var(--shadow-ink-rgb), 0.13);
-  --shadow-glow: 0 0 0 1px rgba(var(--accent-rgb), 0.30), 0 8px 26px rgba(var(--accent-rgb), 0.18);
+     Two layers per step: a tight contact shadow that anchors the element to
+     the page, and a wide ambient one that says how far above it sits. A
+     single soft blur reads as a smudge. The catch-light is a hairline here,
+     because on paper elevation is carried almost entirely by the ambient
+     shadow. Use these instead of hand-rolling box-shadow so elevation stays
+     comparable across components. */
+  --shadow-sm: 0 1px 2px rgba(var(--shadow-ink-rgb), 0.05), 0 1px 3px rgba(var(--shadow-ink-rgb), 0.07);
+  --shadow-md: 0 2px 4px rgba(var(--shadow-ink-rgb), 0.04), 0 8px 20px rgba(var(--shadow-ink-rgb), 0.08);
+  --shadow-lg: 0 4px 8px rgba(var(--shadow-ink-rgb), 0.05), 0 20px 48px rgba(var(--shadow-ink-rgb), 0.12);
+  --shadow-glow: 0 0 0 1px rgba(var(--accent-rgb), 0.28), 0 8px 26px rgba(var(--accent-rgb), 0.16);
 
   --card-shadow: var(--shadow-md);
-  --lesson-code-bg: #F6F8FC;
-  --lesson-code-text: #24221E;
+  --lesson-code-bg: #F4F6FA;
+  --lesson-code-text: #10203A;
 
-  /* ── Spacing Scale — theme-independent ── */
+  /* ── Spacing scale ── */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
@@ -386,7 +408,7 @@
   --space-2xl: 48px;
   --space-3xl: 64px;
 
-  /* ── Section / Card tokens — theme-independent ── */
+  /* ── Section / card tokens ── */
   --card-padding: var(--space-xl);
   --card-radius: 12px;
   --card-gap: var(--space-lg);
@@ -395,294 +417,105 @@
   --page-padding-y: 40px;
   --page-max-width: 1400px;
 
-  /* ── Bloch Sphere & Visualization ──
-     The sphere is lit from the top-left in both themes; only the direction
-     of the gradient's luminance flips. Z stays pink because Z is the
-     measurement axis — that is the same meaning pink carries everywhere. */
+  /* ── Bloch sphere & visualisation ──
+     Lit from the top-left, elevation climbing toward white like every other
+     surface. Z stays the odd axis out and is cyan, because Z is the
+     measurement axis: that is the same meaning cyan carries everywhere else
+     on the platform. */
   --bloch-panel-bg: #FFFFFF;
   --bloch-sphere-start: #FFFFFF;
-  --bloch-sphere-mid: #EEF3FB;
-  --bloch-sphere-end: #DBE5F4;
-  --bloch-glow: rgba(37, 99, 235, 0.14);
-  --bloch-ring: rgba(37, 99, 235, 0.45);
-  --bloch-circle-z: rgba(37, 99, 235, 0.40);
-  --bloch-circle-x: rgba(37, 99, 235, 0.28);
-  --bloch-circle-y: rgba(219, 39, 119, 0.38);
-  --bloch-axis-x: rgba(37, 99, 235, 0.55);
-  --bloch-axis-y: rgba(37, 99, 235, 0.55);
-  --bloch-axis-z: rgba(219, 39, 119, 0.60);
-  --bloch-axis-label: #24221E;
+  --bloch-sphere-mid: #EDF1F8;
+  --bloch-sphere-end: #D9E1EF;
+  --bloch-glow: rgba(29, 78, 216, 0.14);
+  --bloch-ring: rgba(29, 78, 216, 0.42);
+  --bloch-circle-z: rgba(14, 116, 144, 0.40);
+  --bloch-circle-x: rgba(29, 78, 216, 0.26);
+  --bloch-circle-y: rgba(31, 58, 110, 0.30);
+  --bloch-axis-x: rgba(29, 78, 216, 0.55);
+  --bloch-axis-y: rgba(31, 58, 110, 0.55);
+  --bloch-axis-z: rgba(14, 116, 144, 0.65);
+  --bloch-axis-label: #10203A;
   --bloch-point-stroke: #FFFFFF;
-  --bloch-highlight: rgba(15, 23, 42, 0.08);
+  --bloch-highlight: rgba(16, 32, 58, 0.08);
 
-  /* ── Gate Visualization ──
-     Unitary gates share the blue ramp and are told apart by their glyph, not
-     by hue — H is H. Measurement is the one gate that destroys the state, so
-     it is the one gate that gets pink. */
-  --gate-h-fill: rgba(62, 82, 102, 0.12);
-  --gate-h-shell: #FAF7F0;
-  --gate-h-stroke: #3E5266;
-  --gate-h-label: #2C3D4D;
-  --gate-x-fill: rgba(122, 92, 60, 0.12);
-  --gate-x-shell: #FAF7F0;
-  --gate-x-stroke: #7A5C3C;
-  --gate-x-label: #5E462C;
-  --gate-y-fill: rgba(85, 96, 60, 0.12);
-  --gate-y-shell: #FAF7F0;
-  --gate-y-stroke: #55603C;
-  --gate-y-label: #40492C;
-  --gate-z-fill: rgba(93, 68, 87, 0.12);
-  --gate-z-shell: #FAF7F0;
-  --gate-z-stroke: #5D4457;
-  --gate-z-label: #473343;
-  --gate-cnot-fill: rgba(74, 70, 64, 0.10);
-  --gate-cnot-shell: #FAF7F0;
-  --gate-cnot-stroke: #4A4640;
-  --gate-cnot-label: #35322D;
-  --gate-measure-fill: rgba(138, 75, 58, 0.12);
-  --gate-measure-shell: #FAF7F0;
-  --gate-measure-stroke: #8A4B3A;
-  --gate-measure-label: #6E3A2C;
+  /* ── Gate visualisation ──
+     Five roles, and the colour names the role rather than the letter: a
+     unitary is royal blue, a phase gate is navy, a rotation is the mid blue
+     between them, a controlled gate is slate because the interesting part is
+     the wire and not the box, and measurement is the cyan — it is the one
+     gate that destroys the state, so it is the one gate that leaves the blue
+     family. The token names still say h/x/y/z/cnot for the five slots
+     GATE_COLORS maps onto; see lib/quantum/gates.js for which is which. */
+  --gate-h-fill: rgba(29, 78, 216, 0.10);
+  --gate-h-shell: #FFFFFF;
+  --gate-h-stroke: #1D4ED8;
+  --gate-h-label: #1740B8;
+  --gate-x-fill: rgba(62, 100, 168, 0.10);
+  --gate-x-shell: #FFFFFF;
+  --gate-x-stroke: #3E64A8;
+  --gate-x-label: #2D4E8F;
+  --gate-y-fill: rgba(62, 100, 168, 0.10);
+  --gate-y-shell: #FFFFFF;
+  --gate-y-stroke: #3E64A8;
+  --gate-y-label: #2D4E8F;
+  --gate-z-fill: rgba(31, 58, 110, 0.10);
+  --gate-z-shell: #FFFFFF;
+  --gate-z-stroke: #1F3A6E;
+  --gate-z-label: #16294E;
+  --gate-cnot-fill: rgba(94, 107, 127, 0.10);
+  --gate-cnot-shell: #FFFFFF;
+  --gate-cnot-stroke: #5E6B7F;
+  --gate-cnot-label: #41526B;
+  --gate-measure-fill: rgba(14, 116, 144, 0.12);
+  --gate-measure-shell: #FFFFFF;
+  --gate-measure-stroke: #0E7490;
+  --gate-measure-label: #0B5C73;
 
-  /* ── Circuit Diagram ── */
-  --diagram-canvas-bg: #F7F3EA;
-  --diagram-wire: rgba(58, 74, 94, 0.38);
-  --diagram-label: #24221E;
-  --diagram-subtle: #6B655C;
-  --diagram-endcap: rgba(58, 74, 94, 0.5);
-  --diagram-default-fill: rgba(58, 74, 94, 0.10);
-  --diagram-default-shell: #FAF7F0;
-  --diagram-default-stroke: #3A4A5E;
-  --diagram-default-label: #2B3949;
+  /* ── Circuit diagram ── */
+  --diagram-canvas-bg: #F9FAFC;
+  --diagram-wire: rgba(16, 32, 58, 0.34);
+  --diagram-label: #10203A;
+  --diagram-subtle: #5E6B7F;
+  --diagram-endcap: rgba(16, 32, 58, 0.45);
+  --diagram-default-fill: rgba(29, 78, 216, 0.08);
+  --diagram-default-shell: #FFFFFF;
+  --diagram-default-stroke: #1D4ED8;
+  --diagram-default-label: #1740B8;
+
+  /* ── The bill ──
+     The cobalt ground and its ink. White on #2A3CF0 is 7:1, so the whole
+     billing scale down to 14px body passes AA. --bill-ink-2 is the ground's
+     own tint of white for secondary lines (4.8:1), never a grey.
+     --bill-night is the prose ink of the reading sheet and the ink of an
+     inverted control on white. */
+  --bill-ground: #2A3CF0;
+  --bill-ground-deep: #1E2BC2;
+  --bill-ink: #FFFFFF;
+  --bill-ink-2: #D0D4FC;
+  --bill-rule: rgba(255, 255, 255, 0.38);
+  --bill-rule-strong: #FFFFFF;
+  --bill-night: #0B0F2A;
+  --sheet: #FFFFFF;
+  --sheet-rule: #D5D8EC;
+
+  /* The billing scale: eight sizes of one face, set by rank. Fluid, so a
+     headliner owns the width at any screen, capped at 6rem. */
+  --bill-1: clamp(3rem, 1.2rem + 6.2vw, 6rem);
+  --bill-2: clamp(2rem, 1rem + 3.2vw, 3.75rem);
+  --bill-3: clamp(1.5rem, 0.95rem + 1.7vw, 2.4rem);
+  --bill-4: clamp(1.25rem, 0.95rem + 0.9vw, 1.7rem);
+  --bill-5: 1.25rem;
+  --bill-6: 1.0625rem;
+  --bill-7: 0.9375rem;
+  --bill-8: 0.8125rem;
+  --bill-tracking: 0.01em;
+  --bill-leading: 0.92;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ══════════════════════════════════════════════════════════
-   QUANTUM DEEP — the opt-in dark theme. Deep blue-grey surfaces, slate
-   text, one cyan accent with pink reserved for state change.
-
-   This block overrides *colour only*. Type, spacing, radii and layout
-   tokens are defined once in :root above and are deliberately not
-   repeated here — a theme should not be able to change the grid.
-══════════════════════════════════════════════════════════ */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-
-  /* ── Surface & Background — deep-space elevation ladder ──
-     #0B0F19 page; slate-blue shades climb with elevation so cards, panels
-     and inputs separate by luminance alone. Never pure black: the blue-grey
-     floor keeps light text from haloing during long sessions. */
-  --bg-primary: #131316;
-  --bg-secondary: #17171A;
-  --bg-card: #1C1C20;
-  --surface-soft: #242428;
-  --surface-muted: #2C2C31;
-  /* Border sits *between* --bg-card and --surface-soft in luminance, so an
-     edge stays visible whether it separates a card from the page or a panel
-     from a card. */
-  --border: #2A2A31;
-  --border-strong: #38383F;
-  --border-hover: #3A3A40;
-  --rule: #24242A;
-
-  /* ── Circuit-studio surfaces ── */
-  --surface-canvas: #0E1420;
-  --surface-code: #0B0F19;
-  --surface-code-text: #D6D4CE;
-  --surface-overlay: #151C2C;
-
-  /* ── Text — slate on deep blue, never #FFF on #000 ── */
-  --text-primary: #D6D4CE;
-  --text-secondary: #9C9A93;
-  /* Clears WCAG AA (4.5:1) on every surface in the ladder. The previous
-     #7C8CA5 held on the page (5.61:1) and on cards (4.98:1) but fell to
-     4.29:1 on --surface-soft and 3.68:1 on --surface-muted — the two deepest
-     panels, which is exactly where muted labels cluster. #909EB4 is the
-     lowest value that clears 4.5:1 on all four while still reading as a step
-     below --text-secondary. */
-  --text-muted: #8B8982;
-  --text-inverse: #131316;
-  /* Cyan is a light fill — type on top of it must go dark. */
-  --on-accent: #0B0F19;
-
-  /* ── Primary Accent: Quantum Cyan — energy, light, "this is live" ── */
-  --accent: #8FA6B8;
-  --accent-strong: #B4C6D4;
-  --accent-dim: rgba(143, 166, 184, 0.12);
-  --accent-rgb: 6, 182, 212;
-
-  --cta: #8FA6B8;
-  --cta-strong: #B4C6D4;
-  --cta-dim: rgba(6, 182, 212, 0.12);
-  --cta-rgb: 6, 182, 212;
-
-  /* ── Semantic Colors ── */
-  --success: #9CB57F;
-  --success-soft: rgba(45, 212, 191, 0.12);
-  --success-border: rgba(45, 212, 191, 0.28);
-  --success-rgb: 45, 212, 191;
-
-  --warning: #D2A45E;
-  --warning-soft: rgba(244, 114, 182, 0.12);
-  --warning-border: rgba(244, 114, 182, 0.28);
-
-  --danger: #CE8C79;
-  --danger-soft: rgba(236, 72, 153, 0.12);
-  --danger-border: rgba(236, 72, 153, 0.30);
-  --danger-rgb: 236, 72, 153;
-
-  /* ── Track Colors — one hue, four luminances ── */
-  --track-beginner: #B4C6D4;
-  --track-beginner-rgb: 180, 198, 212;
-  --track-intermediate: #8FA6B8;
-  --track-intermediate-rgb: 143, 166, 184;
-  --track-hardware: #7E97AB;
-  --track-hardware-rgb: 126, 151, 171;
-  --track-advanced: #6E8698;
-  --track-advanced-rgb: 110, 134, 152;
-  --track-research: #CFDAE3;
-  --track-research-rgb: 207, 218, 227;
-
-  /* ── Section Accent Colors ── */
-  --section-theory: #B4C6D4;
-  --section-theory-rgb: 180, 198, 212;
-  --section-simulation: #8FA6B8;
-  --section-simulation-rgb: 143, 166, 184;
-  --section-quiz: #6E8698;
-  --section-quiz-rgb: 110, 134, 152;
-  --section-research: #CFDAE3;
-  --section-research-rgb: 207, 218, 227;
-
-  /* ── Data-visualisation ramp ── */
-  --viz-1: #93A9BE;
-  --viz-2: #CE8C79;
-  --viz-3: #A8A49C;
-  --viz-4: #A8B183;
-  --viz-5: #B296AB;
-  --viz-6: #C2A278;
-
-  /* ── Gradients ── */
-  --hero-gradient: linear-gradient(135deg, #B4C6D4 0%, #8FA6B8 45%, #CE8C79 100%);
-
-  /* ── Shell ── */
-  --topbar-bg: #17171A;
-  --sidebar-bg: #17171A;
-  --sidebar-footer-bg: #1C1C20;
-  --content-bg: #131316;
-
-  --soft-hover: #26262B;
-  --scrollbar-thumb: #3A3A40;
-  --selection: rgba(143, 166, 184, 0.22);
-
-  /* ── Theme-direction primitives — the four that flip ── */
-  --shadow-ink-rgb: 3, 6, 14;
-  --highlight: rgba(226, 232, 240, 0.05);
-  --scrim: rgba(3, 6, 14, 0.72);
-  --grid-dot: rgba(255, 255, 255, 0.025);
-
-  --glass-bg: rgba(21, 28, 44, 0.72);
-  --glass-border: rgba(226, 232, 240, 0.08);
-
-  /* ── Ambience — see the light block for what these do ── */
-  --lattice-dot: rgba(255, 255, 255, 0.04);
-  --tint-rgb: 255, 255, 255;
-  --particle-core: #FFFFFF;
-  --mark-bg: rgba(250, 204, 21, 0.28);
-  --mark-text: #0B0F19;
-  --ambient-wash-a: 0.12;
-  --ambient-wash-b: 0.08;
-  --orb-opacity: 0.55;
-  --beam-blend: screen;
-  --beam-opacity: 1;
-  --motif-opacity: 0.14;
-  --motif-opacity-ambient: 0.07;
-  --motif-glow: drop-shadow(0 0 10px color-mix(in srgb, currentColor 40%, transparent));
-  --card-motif-opacity: 0.10;
-  --card-motif-opacity-hover: 0.20;
-
-  /* ── Syntax highlighting — see the light block ── */
-  --syn-keyword: #22D3EE;
-  --syn-class: #67E8F9;
-  --syn-function: #A5B4FC;
-  --syn-string: #2DD4BF;
-  --syn-number: #94A3B8;
-  --syn-comment: #7C8CA5;
-  --syn-operator: #94A3B8;
-
-  /* ── Figure viewports ── */
-  --viewport-top: #131A2A;
-  --viewport-bottom: #080C15;
-  --viewport-vignette: rgba(3, 6, 14, 0.70);
-  --viewport-pool: rgba(129, 140, 248, 0.10);
-
-  /* ── Elevation scale ──
-     Every step carries the same 1px light inset along the top edge: on a dark
-     UI that catch-light is what actually reads as "raised", far more than the
-     drop shadow does. The ambient shadow then sets *how far* raised. */
-  --shadow-sm: 0 1px 0 var(--highlight), 0 2px 6px rgba(var(--shadow-ink-rgb), 0.45);
-  --shadow-md: 0 1px 0 var(--highlight), 0 10px 30px rgba(var(--shadow-ink-rgb), 0.60);
-  --shadow-lg: 0 1px 0 var(--highlight), 0 24px 60px rgba(var(--shadow-ink-rgb), 0.70);
-  --shadow-glow: 0 1px 0 var(--highlight), 0 0 0 1px rgba(var(--accent-rgb), 0.22), 0 12px 36px rgba(var(--accent-rgb), 0.16);
-
-  --lesson-code-bg: #0F1524;
-  --lesson-code-text: #E2E8F0;
-
-  /* ── Bloch Sphere & Visualization ── */
-  --bloch-panel-bg: #151C2C;
-  --bloch-sphere-start: #1E293B;
-  --bloch-sphere-mid: #0E1320;
-  --bloch-sphere-end: #070A12;
-  --bloch-glow: rgba(6, 182, 212, 0.16);
-  --bloch-ring: rgba(6, 182, 212, 0.45);
-  --bloch-circle-z: rgba(6, 182, 212, 0.4);
-  --bloch-circle-x: rgba(6, 182, 212, 0.3);
-  --bloch-circle-y: rgba(236, 72, 153, 0.38);
-  --bloch-axis-x: rgba(6, 182, 212, 0.55);
-  --bloch-axis-y: rgba(6, 182, 212, 0.55);
-  --bloch-axis-z: rgba(236, 72, 153, 0.6);
-  --bloch-axis-label: #E2E8F0;
-  --bloch-point-stroke: #0B0F19;
-  --bloch-highlight: rgba(226, 232, 240, 0.10);
-
-  /* ── Gate Visualization ── */
-  --gate-h-fill: rgba(147, 169, 190, 0.16);
-  --gate-h-shell: #1C1C20;
-  --gate-h-stroke: #93A9BE;
-  --gate-h-label: #C2D2DF;
-  --gate-x-fill: rgba(194, 162, 120, 0.16);
-  --gate-x-shell: #1C1C20;
-  --gate-x-stroke: #C2A278;
-  --gate-x-label: #DCC4A2;
-  --gate-y-fill: rgba(168, 177, 131, 0.14);
-  --gate-y-shell: #1C1C20;
-  --gate-y-stroke: #A8B183;
-  --gate-y-label: #CBD2AE;
-  --gate-z-fill: rgba(178, 150, 171, 0.18);
-  --gate-z-shell: #1C1C20;
-  --gate-z-stroke: #B296AB;
-  --gate-z-label: #D2BECC;
-  --gate-cnot-fill: rgba(168, 164, 156, 0.12);
-  --gate-cnot-shell: #1C1C20;
-  --gate-cnot-stroke: #A8A49C;
-  --gate-cnot-label: #D6D4CE;
-  --gate-measure-fill: rgba(206, 140, 121, 0.16);
-  --gate-measure-shell: #1C1C20;
-  --gate-measure-stroke: #CE8C79;
-  --gate-measure-label: #E4B5A4;
-
-  /* ── Circuit Diagram ── */
-  --diagram-canvas-bg: #101013;
-  --diagram-wire: rgba(143, 166, 184, 0.38);
-  --diagram-label: #D6D4CE;
-  --diagram-subtle: #8B8982;
-  --diagram-endcap: rgba(143, 166, 184, 0.5);
-  --diagram-default-fill: rgba(143, 166, 184, 0.15);
-  --diagram-default-shell: #1C1C20;
-  --diagram-default-stroke: #8FA6B8;
-  --diagram-default-label: #B4C6D4;
-}
-
-/* The compiler owns its full viewport: no page padding, and it inherits the
-   active theme rather than forcing one (it used to pin color-scheme: dark). */
+/* The compiler owns its full viewport: no page padding, and it paints on the
+   same paper as everything else (it used to pin color-scheme: dark). */
 .app-shell-content-scroll:has(.compiler-page) {
   background: var(--bg-primary);
   padding: 0;
@@ -723,10 +556,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body {
-  background-image: radial-gradient(rgba(var(--tint-rgb), 0.025) 1px, transparent 1px);
-  background-size: 34px 34px;
-}
 
 #root {
   width: 100%;
@@ -739,12 +568,12 @@ body {
 /* The top bar is shorter on phones: 84px of masthead is a tenth of a small
    screen spent on chrome. One variable so the grid row and the bar agree. */
 :root {
-  --topbar-h: 64px;
+  --topbar-h: 58px;
 }
 
 @media (min-width: 768px) {
   :root {
-    --topbar-h: 84px;
+    --topbar-h: 64px;
   }
 }
 
@@ -800,62 +629,49 @@ body {
   grid-row: 2;
 }
 
-/* ══════════════════ PAPER ══════════════════
-   Fibre grain lifted from the product artwork's own sheet, tiled over the
-   whole app. It carries no creases on purpose: a crease is a long shape,
-   and any tile holding one turns into visible wallpaper the moment it
-   repeats. soft-light adds the fibre without shifting the colour beneath,
-   so one asset serves both themes — the light stock just takes more of it
-   than the dark. */
-.paper-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background-image: url('./assets/paper-grain.webp');
-  background-repeat: repeat;
-  background-size: 300px 300px;
-  mix-blend-mode: soft-light;
-  opacity: 0.9;
-}
-
-/* Dark stock takes far less: fibre that reads as texture on cream reads as
-   noise on near-black. */
-:root[data-theme='dark'] .paper-grain {
-  opacity: 0.3;
-}
-
-/* ══════════════════ TOP BAR ══════════════════ */
+/* ══════════════════ TOP BAR ══════════════════
+   The wordmark, four names and the one number that asks something of you
+   (reviews due), on the white sheet in the billing face. Nothing in it is
+   smaller than 13px, and nothing is a pill. The --tb-* variables exist so a
+   surface can re-ground the bar without restating every rule. */
 .app-topbar {
+  --tb-ground: var(--sheet);
+  --tb-ink: var(--bill-night);
+  --tb-ink-2: var(--text-secondary);
+  --tb-rule: var(--border);
   grid-row: 1;
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
+  gap: var(--space-lg);
   padding: 0 var(--space-md);
-  background: var(--topbar-bg);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(12px);
+  background: var(--tb-ground);
+  color: var(--tb-ink);
+  border-bottom: 1px solid var(--tb-rule);
   z-index: 100;
   height: var(--topbar-h);
 }
 
 @media (min-width: 768px) {
   .app-topbar {
-    padding: 0 var(--space-lg);
+    padding: 0 var(--space-xl);
   }
 }
 
-/* Floating variant — see .app-shell-grid.has-floating-topbar above. */
+/* Floating variant, for the signed-out landing: see
+   .app-shell-grid.has-floating-topbar above. */
 .app-topbar--floating {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transform: translateY(0);
   opacity: 1;
   transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s var(--ease-out-expo),
     opacity 0.28s ease;
   will-change: transform;
 }
@@ -865,7 +681,6 @@ body {
   opacity: 0;
   pointer-events: none;
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   .app-topbar--floating {
@@ -881,43 +696,24 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding-right: var(--space-md);
-  border-right: 1px solid var(--border);
   height: 100%;
-  margin-left: calc(-1 * var(--space-md));
-  padding-left: var(--space-md);
-}
-
-@media (min-width: 768px) {
-  .app-topbar-brand {
-    width: auto;
-    min-width: var(--sidebar-width);
-    padding-right: var(--space-lg);
-    margin-left: calc(-1 * var(--space-lg));
-    padding-left: var(--space-lg);
-  }
+  min-width: 0;
 }
 
 .app-topbar-hamburger {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
   border: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--tb-ink);
   cursor: pointer;
-  border-radius: var(--card-radius);
-  transition: background 0.2s;
   flex-shrink: 0;
 }
 
-.app-topbar-hamburger:hover {
-  background: var(--soft-hover);
-}
-
-/* Hide hamburger on desktop */
 @media (min-width: 768px) {
   .app-topbar-hamburger {
     display: none;
@@ -925,47 +721,41 @@ body {
 }
 
 .app-topbar-brand-logo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
   background: none;
   border: none;
+  color: inherit;
   cursor: pointer;
-  display: flex;
-  align-items: center;
   text-align: left;
+  white-space: nowrap;
 }
 
 .app-topbar-brand-name {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-@media (min-width: 768px) {
-  .app-topbar-brand-name {
-    font-size: 17px;
-  }
-}
-
-.app-topbar-brand-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-/* Standfirst under the wordmark. Mono and muted rather than accent-coloured:
-   in the masthead the accent is spent on the active section, and a tagline
-   glowing cyan competed with it for the first thing you read. */
-.app-topbar-brand-tagline {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
+  font-family: var(--font-bill);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--bill-tracking);
   text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  white-space: nowrap;
+  color: var(--tb-ink);
+}
+
+.app-topbar-brand-product {
+  font-family: var(--font-bill);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--tb-ink-2);
+}
+
+@media (max-width: 1023px) {
+  .app-topbar-brand-product {
+    display: none;
+  }
 }
 
 .app-topbar-nav {
@@ -973,22 +763,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-left: var(--space-md);
+  gap: var(--space-md);
   height: 100%;
   min-width: 0;
-}
-
-@media (min-width: 768px) {
-  .app-topbar-nav {
-    padding-left: var(--space-lg);
-  }
 }
 
 .app-topbar-tabs {
   display: none;
   align-items: center;
-  gap: 6px;
-  height: 100%;
+  gap: 2px;
 }
 
 @media (min-width: 768px) {
@@ -997,197 +780,120 @@ body {
   }
 }
 
-/* Between the mobile breakpoint (768px) and a comfortable desktop the full
-   brand + tab strip + actions can exceed the viewport and clip the sign-in /
-   user menu on the right. Reclaim space: drop the sidebar-width reservation on
-   the brand where no sidebar is shown, and let the tab strip shrink and scroll
-   so the right-hand actions stay pinned and reachable. */
-@media (min-width: 768px) and (max-width: 1024px) {
-  .no-sidebar .app-topbar-brand {
-    min-width: auto;
-  }
-  .app-topbar-tabs {
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .app-topbar-tabs::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* Navigation reads as a journal's section index, not as app chrome: mono
-   small-caps set on a baseline, with the active section marked by a rule that
-   lands on the header's own bottom border. Pills were the most product-shaped
-   thing on the page — they fought the academic voice everywhere below them. */
+/* A name on the bill. Active flips to ground-on-ink with a slight
+   radius so the pill reads as a label, not a rectangle. */
 .app-topbar-tab {
-  position: relative;
-  height: 100%;
-  padding: 0 var(--space-md);
+  padding: 6px 14px 5px;
   border: none;
-  border-radius: 0;
+  border-radius: 4px;
   background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
+  color: var(--tb-ink);
+  font-family: var(--font-bill);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.18s ease;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-/* The rule is always present and always the full width of the label — only its
-   opacity and colour change. Animating width instead made the strip feel like
-   a tab bar in a browser; this reads as a mark being set. */
-.app-topbar-tab::after {
-  content: '';
-  position: absolute;
-  left: var(--space-md);
-  right: var(--space-md);
-  bottom: -1px;
-  height: 2px;
-  background: var(--accent);
-  opacity: 0;
-  transition: opacity 0.18s ease;
+.app-topbar-tab:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
 }
-
-.app-topbar-tab:hover { color: var(--text-primary); }
-.app-topbar-tab:hover::after { opacity: 0.3; }
 
 .app-topbar-tab.is-active {
-  color: var(--text-primary);
-  font-weight: 600;
+  background: var(--tb-ink);
+  color: var(--tb-ground);
 }
 
-.app-topbar-tab.is-active::after { opacity: 1; }
+.app-topbar-tab:active {
+  transform: translateY(1px);
+}
 
 .app-topbar-actions {
   display: flex;
   align-items: center;
   gap: var(--space-md);
+  flex-shrink: 0;
 }
 
-.app-topbar-icon-group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.app-topbar-icon-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--card-radius);
-  border: 1px solid transparent;
+/* Reviews due. The one number in the bar, because it is the one thing in
+   the bar that is asking for something today. */
+.app-topbar-due {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px 4px;
+  border: 1.5px solid var(--tb-ink);
+  border-radius: 4px;
   background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-
-.app-topbar-icon-button:hover {
-  background: var(--soft-hover);
-  color: var(--text-primary);
-}
-
-/* The theme toggle is the one live control in this group (the bell is a
-   placeholder), so it carries a visible edge to read as pressable. */
-.app-topbar-theme-toggle {
-  border-color: var(--border);
-}
-
-.app-topbar-theme-toggle:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* The icon swaps between sun and moon on click; a short rotate makes the
-   swap read as one control changing state rather than two buttons. */
-.app-topbar-theme-toggle svg {
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.app-topbar-theme-toggle:hover svg {
-  transform: rotate(-25deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-topbar-theme-toggle svg,
-  .app-topbar-theme-toggle:hover svg {
-    transition: none;
-    transform: none;
-  }
-}
-
-/* Squared off to match the tab strip. A pill here would be the only fully
-   round thing left in the masthead. */
-.app-topbar-sign-in {
-  background: var(--cta);
-  border: none;
-  color: var(--text-inverse);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
+  color: var(--tb-ink);
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.app-topbar-due:hover {
+  background: var(--tb-ink);
+  color: var(--tb-ground);
+}
+
+.app-topbar-due b {
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+
+.app-topbar-sign-in {
+  padding: 7px 16px 6px;
+  border: 1.5px solid var(--tb-ink);
+  border-radius: 4px;
+  background: var(--tb-ink);
+  color: var(--tb-ground);
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   cursor: pointer;
-  margin-left: var(--space-sm);
-  padding: 8px 18px;
-  border-radius: 3px;
-  transition: background 0.2s, box-shadow 0.2s;
-  display: none;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-@media (min-width: 480px) {
-  .app-topbar-sign-in {
-    display: block;
-  }
+.app-topbar-sign-in:hover {
+  background: transparent;
+  color: var(--tb-ink);
 }
 
-/* Phones. The brand, its divider, the tagline and two icon buttons measured
-   412px against a 375px screen, so the right-hand controls were cut off.
-   The tagline and the placeholder bell are the two things that do nothing
-   for a reader on a phone; the divider only separates the brand from tabs
-   that are not shown here. Tap targets grow to 44px, the size a thumb hits. */
 @media (max-width: 767px) {
-  .app-topbar-brand {
-    border-right: none;
-    padding-right: 0;
-    min-width: 0;
+  .app-topbar {
+    gap: var(--space-sm);
   }
-  .app-topbar-brand-logo {
-    min-width: 0;
-  }
-  .app-topbar-hamburger,
-  .app-topbar-icon-button {
-    width: 44px;
-    height: 44px;
-  }
-  .app-topbar-icon-button:not(.app-topbar-theme-toggle) {
-    display: none;
+  .app-topbar-brand-name {
+    font-size: 1.5rem;
   }
   .app-topbar-nav {
     justify-content: flex-end;
-    padding-left: var(--space-sm);
   }
   .app-topbar-actions {
     gap: var(--space-sm);
   }
 }
 
-@media (max-width: 479px) {
-  .app-topbar-brand-tagline {
+@media (max-width: 400px) {
+  .app-topbar-due span {
     display: none;
   }
-}
-
-.app-topbar-sign-in:hover {
-  background: var(--cta-strong);
-  box-shadow: 0 2px 8px rgba(var(--cta-rgb), 0.3);
 }
 
 /* ══════════════════ SIDEBAR ══════════════════ */
@@ -2107,6 +1813,15 @@ body {
   background: var(--selection);
 }
 
+/* The caret ships black from the browser, which is the one ink on the page
+   that is not ours. It is also the only moving thing in a text field, so it is
+   where the accent is cheapest and most noticed. */
+input,
+textarea,
+[contenteditable] {
+  caret-color: var(--accent);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -2398,10 +2113,8 @@ a:focus-visible,
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
-  background: var(--hero-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  /* Solid, not a gradient fill. Emphasis at this size comes from the size. */
+  color: var(--text-primary);
   margin-bottom: var(--space-md);
 }
 
@@ -2443,165 +2156,133 @@ a:focus-visible,
 }
 
 /* ── Reader card in the masthead ──
-   The old control was a circular avatar in a pill — the visual language of a
-   social app. This is a library card instead: a squared portrait, the reader's
-   name set in the serif the lessons use, and a mono line beneath it. */
-.app-topbar-avatar-img,
-.app-topbar-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 3px;
-  flex-shrink: 0;
-}
-
-.app-topbar-avatar-img {
-  object-fit: cover;
-  border: 1px solid var(--border-strong);
+   Initials in a square of the bar's ink, the name beside it on wide screens.
+   The old "Reader" role line was 9px: it is gone rather than enlarged,
+   because it told a learner nothing they did not know. */
+.app-topbar-user-wrap {
+  position: relative;
 }
 
 .app-topbar-user {
   display: flex;
   align-items: center;
   gap: 10px;
-  cursor: pointer;
-  padding: 5px 10px 5px 12px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
+  padding: 0;
+  border: none;
   background: transparent;
-  transition: background 0.2s ease, border-color 0.2s ease;
-  font-family: var(--font-sans);
-}
-
-.app-topbar-user:hover {
-  background: var(--soft-hover);
-  border-color: var(--border-hover);
+  color: var(--tb-ink);
+  cursor: pointer;
 }
 
 .app-topbar-user-copy {
   display: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-  line-height: 1.2;
 }
 
-@media (min-width: 480px) {
-  .app-topbar-user-copy { display: flex; }
+@media (min-width: 1024px) {
+  .app-topbar-user-copy {
+    display: block;
+  }
 }
 
 .app-topbar-user-name {
-  font-family: var(--font-serif);
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.app-topbar-user-role {
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
+.app-topbar-user:hover .app-topbar-user-name {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+
+.app-topbar-avatar-img,
+.app-topbar-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.app-topbar-avatar-img {
+  object-fit: cover;
+  outline: 2px solid var(--tb-ink);
 }
 
 .app-topbar-avatar {
-  background: linear-gradient(160deg, var(--surface-muted), var(--bg-card));
-  border: 1px solid var(--border-strong);
-  color: var(--accent-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  font-family: var(--font-mono);
+  display: grid;
+  place-items: center;
+  background: var(--tb-ink);
+  color: var(--tb-ground);
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
-/* ── User Dropdown ── */
+/* ── User dropdown ── a white sheet with a night rule, like everything
+   that is read rather than billed. */
 .app-topbar-user-dropdown {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 12px);
   right: 0;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  box-shadow: var(--shadow-lg);
-  padding: 0 0 var(--space-xs);
-  min-width: 232px;
-  z-index: 150;
-  animation: fadeInUp 0.15s ease-out;
-  overflow: hidden;
+  min-width: 250px;
+  background: var(--sheet);
+  color: var(--bill-night);
+  border: 2px solid var(--bill-night);
+  box-shadow: 0 10px 28px rgba(var(--shadow-ink-rgb), 0.18);
+  z-index: 200;
 }
 
-/* Card head: the identity block, set off from the actions by a rule rather
-   than by a colour change. */
 .app-topbar-dropdown-head {
-  padding: var(--space-sm) var(--space-md) 10px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-secondary);
+  padding: 14px 16px 12px;
+  border-bottom: 2px solid var(--bill-night);
 }
 
 .app-topbar-dropdown-label {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.55rem;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  margin-bottom: 4px;
+  display: none;
 }
 
 .app-topbar-dropdown-name {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
 }
 
 .app-topbar-dropdown-email {
-  margin: 2px 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--text-muted);
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
 
 .app-topbar-dropdown-item {
-  display: block;
+  display: flex;
   width: 100%;
-  padding: 9px var(--space-md);
-  text-align: left;
-  background: transparent;
+  padding: 10px 16px;
   border: none;
-  border-left: 2px solid transparent;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-family: var(--font-sans);
+  background: transparent;
+  color: var(--bill-night);
+  font-family: var(--font-bill);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: left;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .app-topbar-dropdown-item:hover {
-  background: var(--soft-hover);
-  color: var(--text-primary);
-  border-left-color: var(--accent);
+  background: var(--bill-night);
+  color: var(--sheet);
 }
 
-/* Sign out is separated by a rule — it is the one item here that ends the
-   session, and it should not sit flush with navigation. */
 .app-topbar-dropdown-item--danger {
-  margin-top: var(--space-xs);
-  border-top: 1px solid var(--border);
-}
-
-.app-topbar-dropdown-item--danger:hover {
-  color: var(--danger);
-  border-left-color: var(--danger);
-}
-
-.app-topbar-user-wrap {
-  position: relative;
+  border-top: 1px solid var(--sheet-rule);
 }
 
 /* ══════════════════ ENTRANCE ANIMATIONS ══════════════════ */
@@ -2909,7 +2590,7 @@ h6,
 
    Elevation follows the paper ladder — the floor is --bg-primary, the rail
    sits on --surface-soft, and the form card rises to --bg-card. Colour is
-   token-only, so the whole page flips with Quantum Deep. */
+   token-only, so one edit to the :root block moves the whole page. */
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 0.8s linear infinite; }
 
@@ -3095,10 +2776,10 @@ h6,
   font-size: clamp(2rem, 4.5vw, 3rem);
   font-weight: 800;
   line-height: 1;
-  background: linear-gradient(135deg, var(--accent), var(--cta));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  /* This was a gradient from --accent to --cta, which are now the same blue:
+     a gradient between one colour and itself, paid for with a transparent
+     text fill that no selection highlight or forced-colours mode can read. */
+  color: var(--accent);
 }
 
 .about-stat-label {
@@ -3866,9 +3547,8 @@ h6,
 }
 
 /* Airier translucent panels so the colourful backdrop reads through them.
-   --glass-bg / --glass-border flip with the theme (dark glass on deep space,
-   white glass on paper), which is what used to require a parallel set of
-   [data-theme="light"] overrides here. */
+   --glass-bg / --glass-border carry the white-on-paper values, so these rules
+   are written once rather than duplicated per theme. */
 .about-page .soft-panel,
 .about-page .about-feature,
 .about-page .about-stats,

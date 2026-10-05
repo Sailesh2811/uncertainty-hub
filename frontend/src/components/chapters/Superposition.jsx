@@ -885,7 +885,7 @@ export default function Superposition({ page = 0 }) {
 
         <SelfCheck
           question="Someone tells you a qubit is in an even superposition. What have they not told you?"
-          answer="The relative phase, and the basis. Without the phase you cannot tell |+⟩ from |−⟩ from |i⟩, and those three behave completely differently under the next gate. Without the basis, 'even superposition' does not identify a state at all."
+          answer="The relative phase, and the basis. Without the phase you cannot tell |+⟩ from |−⟩ from |+i⟩, and those three behave completely differently under the next gate. Without the basis, 'even superposition' does not identify a state at all."
         />
       </Part>
       )}

@@ -3,7 +3,6 @@ import { Canvas, useFrame, useThree, extend } from '@react-three/fiber'
 import { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/controls/OrbitControls.js'
 import * as THREE from 'three'
 
-import { useTheme } from '../lib/useTheme.js'
 
 /**
  * QubitPlayground — the interactive Bloch sphere on the overview page (Fig. 3).
@@ -27,18 +26,17 @@ import { useTheme } from '../lib/useTheme.js'
  * |0⟩ then |i⟩ and the arc you see is the rotation that would implement it.
  *
  * ── On colour ──
- * Hue carries meaning, as everywhere else on the site: the accent is |0⟩, pink
+ * Hue carries meaning, as everywhere else on the site: the accent is |0⟩, amber
  * is |1⟩, and the state vector is mixed between them by cos²(θ/2) — so the
  * arrow's colour *is* the measurement weighting, reading off the same number as
  * the probability bars underneath it.
  *
- * Both themes are drawn from the same tokens the surrounding CSS uses, read out
- * of the document at render time — the scene cannot drift from the page it sits
- * on, and the pole dots always match their HTML labels. Two things need more
- * than a colour swap, because they are lighting effects rather than paint:
- * additive blending only brightens, so over paper the trail and the tip glow
- * would blend to nothing. In light they switch to normal blending and fade
- * toward the surface colour instead of toward black.
+ * The scene is drawn from the same tokens the surrounding CSS uses, read out of
+ * the document at render time — it cannot drift from the page it sits on, and
+ * the pole dots always match their HTML labels. The one thing that is not
+ * paint is the trail and the tip glow: additive blending only ever brightens,
+ * which is invisible over paper, so both use normal blending and fade toward
+ * the surface colour rather than toward black.
  *
  * ── Two gestures, one canvas ──
  * A fixed camera made a genuinely three-dimensional object read as a diagram,
@@ -53,26 +51,23 @@ import { useTheme } from '../lib/useTheme.js'
 
 const EPS = 1e-4
 
-/* ── Theme ──
+/* ── Palette ──
  * Every colour in the scene comes from a design token, so WebGL and CSS stay in
- * step. The fallbacks are the dark-theme values: they are only reached if a
- * token is missing, and being wrong in one theme beats rendering nothing.
+ * step. The fallbacks are only reached if a token is missing; they hold the
+ * same values index.css defines, so a missing token costs the link to the
+ * stylesheet and nothing else.
  */
 const TOKENS = {
-  zero: ['--accent-strong', '#B4C6D4'], // matches .bloch-pole.is-zero
-  one: ['--warning', '#E4B5A4'], //        matches .bloch-pole.is-one
-  // A mid-tone in both themes by construction — lighter than a dark page,
-  // darker than paper — so one token draws the wireframe either way.
-  wire: ['--text-muted', '#909EB4'],
-  // The body of the globe is the one thing that cannot share a token: it has to
-  // sit a step *away* from the card it is drawn on, and that step runs in
-  // opposite directions. Deep blue recedes on dark; on paper it has to be a
-  // faint cool grey, or the sphere has no silhouette at all.
-  fillDark: ['--bg-primary', '#131316'],
-  fillLight: ['--surface-muted', '#EAF0F7'],
+  zero: ['--accent-strong', '#1740B8'], // matches .bloch-pole.is-zero
+  one: ['--warning', '#9A5B0B'], //        matches .bloch-pole.is-one
+  wire: ['--text-muted', '#5E6B7F'],
+  // The body of the globe cannot share a surface token with the card it is
+  // drawn on: it has to sit one step *below* that card or the sphere has no
+  // silhouette at all, which on paper means the deepest inset in the ladder.
+  fill: ['--surface-muted', '#E9EDF3'],
 }
 
-function readPalette(isDark) {
+function readPalette() {
   const css = getComputedStyle(document.documentElement)
 
   // `new THREE.Color(hex)` converts sRGB into three's linear working space,
@@ -92,24 +87,23 @@ function readPalette(isDark) {
   }
 
   return {
-    isDark,
     zero: pick(TOKENS.zero),
     one: pick(TOKENS.one),
     zeroRaw: pick(TOKENS.zero, true),
     oneRaw: pick(TOKENS.one, true),
     wire: pick(TOKENS.wire),
-    fill: pick(isDark ? TOKENS.fillDark : TOKENS.fillLight),
-    // Near-opaque on paper: the light fill is only a few percent away from the
-    // card, so any transparency erases the silhouette entirely.
-    fillOpacity: isDark ? 0.55 : 0.95,
-    ringOpacity: isDark ? 0.6 : 0.55,
-    ringFaintOpacity: isDark ? 0.26 : 0.24,
-    axisOpacity: isDark ? 0.4 : 0.38,
-    dropOpacity: isDark ? 0.5 : 0.5,
+    fill: pick(TOKENS.fill),
+    // Near-opaque: the fill is only a few percent away from the card it sits
+    // on, so any transparency erases the silhouette entirely.
+    fillOpacity: 0.95,
+    ringOpacity: 0.55,
+    ringFaintOpacity: 0.24,
+    axisOpacity: 0.38,
+    dropOpacity: 0.5,
     // Additive blending is a glow: it only ever brightens what is behind it,
     // which is invisible over a light surface. See the header note.
-    blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
-    glowOpacity: isDark ? 0.35 : 0.2,
+    blending: THREE.NormalBlending,
+    glowOpacity: 0.2,
   }
 }
 
@@ -248,16 +242,17 @@ function Sphere({ target, reduced, onLive, palette }) {
 
     // Colour by measurement weighting: cos²(θ/2) = (1 + z)/2, with z = v.y.
     const w = (1 + v.y) / 2
-    // lerpHSL, not lerp. Straight RGB interpolation between cyan and pink runs
-    // through desaturated mud at w = 0.5 — precisely at |+⟩, the equal
-    // superposition this figure most wants to show off. Interpolating in HSL
-    // holds saturation and takes the short way round the wheel, so the midpoint
-    // is a saturated violet and the arrow stays legible the whole way. It also
-    // puts the sweep on the same cyan → indigo → magenta arc the atom figure
-    // uses for phase.
+    // lerp, not lerpHSL. HSL interpolation holds saturation, which is the right
+    // trick for two hues that are neighbours on the wheel — it was right when
+    // the poles were cyan and pink. Blue and amber are opposite each other, so
+    // the short way round the wheel runs the arrow through a saturated green at
+    // w = 0.5: a hue that means nothing here, and one step from the cyan that
+    // means "measured". Straight RGB interpolation lands on a neutral instead,
+    // which is the honest reading of an equal superposition — neither outcome
+    // is favoured, so neither colour is.
     // Mixed on the raw sRGB components, then converted into the renderer's
     // working space in one step — see the note on `pick`.
-    scratch.copy(palette.oneRaw).lerpHSL(palette.zeroRaw, w)
+    scratch.copy(palette.oneRaw).lerp(palette.zeroRaw, w)
     THREE.ColorManagement.colorSpaceToWorking(scratch, THREE.SRGBColorSpace)
     if (shaftMat.current) shaftMat.current.color.copy(scratch)
     if (headMat.current) headMat.current.color.copy(scratch)
@@ -281,17 +276,12 @@ function Sphere({ target, reduced, onLive, palette }) {
       for (let i = 0; i < pts.length; i++) {
         pos.setXYZ(i, pts[i][0], pts[i][1], pts[i][2])
         const age = i / Math.max(pts.length - 1, 1) // 0 oldest → 1 newest
-        if (palette.isDark) {
-          // Additive over a dark stage: darkening toward black *is* fading out,
-          // and it costs no alpha blending.
-          col.setXYZ(i, scratch.r * age * 0.9, scratch.g * age * 0.9, scratch.b * age * 0.9)
-        } else {
-          // Over paper the same trick would darken the trail into a smudge that
-          // gets *more* visible with age. Fade toward the surface colour, so the
-          // oldest end genuinely disappears into the background.
-          fade.copy(palette.fill).lerp(scratch, age * 0.9 + 0.1)
-          col.setXYZ(i, fade.r, fade.g, fade.b)
-        }
+        // Fading by darkening toward black would turn the trail into a smudge
+        // over paper, one that gets *more* visible with age. Fade toward the
+        // surface colour instead, so the oldest end genuinely disappears into
+        // the background.
+        fade.copy(palette.fill).lerp(scratch, age * 0.9 + 0.1)
+        col.setXYZ(i, fade.r, fade.g, fade.b)
       }
       pos.needsUpdate = true
       col.needsUpdate = true
@@ -573,11 +563,9 @@ export default function QubitPlayground() {
   const [reduced, setReduced] = useState(false)
   const [touch, setTouch] = useState(false)
 
-  // Re-read the tokens whenever the theme flips. useTheme re-renders on the
-  // change, and the attribute is already on <html> by then, so the computed
-  // values here are the new theme's.
-  const { theme } = useTheme()
-  const palette = useMemo(() => readPalette(theme === 'dark'), [theme])
+  // Read once: there is one palette and it cannot change at runtime. This used
+  // to re-read on every theme flip.
+  const palette = useMemo(() => readPalette(), [])
 
   const stageRef = useRef(null)
   const controlsApi = useRef(null)

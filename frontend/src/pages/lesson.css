@@ -1111,6 +1111,23 @@
   line-height: 1.6;
 }
 
+/* After a pass: where the questions go next, and the next lesson. This is
+   the end of a lesson, the moment a reader remembers, so it names the
+   next step instead of leaving them on a score. */
+.quiz-result-next {
+  margin: 10px 0 0;
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.quiz-result-next a {
+  color: var(--accent);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
 /* ══════════════════ LESSON INLINE FIXES ══════════════════ */
 .lesson-image-wrapper {
   margin-top: var(--space-2xl);

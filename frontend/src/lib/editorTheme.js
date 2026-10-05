@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
-import { useTheme } from './useTheme.js'
+import { useCallback } from 'react'
 
 /**
  * Monaco theming.
@@ -12,9 +11,9 @@ import { useTheme } from './useTheme.js'
  * palette entirely and stayed dark on a light page.
  *
  * Rather than duplicate the palette here as a second set of hex codes, this
- * module *reads the active theme's tokens out of the DOM* at define time and
- * hands Monaco the resolved values. index.css stays the single source of
- * truth; change --syn-keyword there and the editor follows.
+ * module *reads the palette's tokens out of the DOM* at define time and hands
+ * Monaco the resolved values. index.css stays the single source of truth;
+ * change --syn-keyword there and the editor follows.
  */
 
 export const QUALIUM_THEME = 'qualium'
@@ -37,9 +36,7 @@ function normalizeHex(value, fallback = '#000000') {
   return /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v) ? v : fallback
 }
 
-/** Read a custom property off :root. Only ever reads the *active* theme, which
- *  is why the theme is redefined on every switch rather than registered twice
- *  up front — the inactive theme's values are not in the computed style. */
+/** Read a custom property off :root, resolved to a literal by the browser. */
 function token(css, name, fallback = '#000000') {
   return normalizeHex(css.getPropertyValue(name), fallback)
 }
@@ -65,23 +62,20 @@ export function applyMonacoTheme(monaco) {
   if (!monaco?.editor) return
 
   const css = getComputedStyle(document.documentElement)
-  const isDark = document.documentElement.dataset.theme === 'dark'
 
-  // The editor gets its own syntax palette rather than reusing --syn-* as-is.
-  // --syn-* also colours static snippets on the About page and in lesson
-  // content, so retuning it here would rewrite Monaco intent to fit reads
-  // like the interface's design system, but a code *editor* reads better with
-  // the high-contrast, IDE-familiar palette developers already have muscle
-  // memory for. In light mode this is VS Code Light+'s scheme (blue
-  // keywords, brick-red strings, green comments) — dark mode keeps the
-  // existing --syn-* values, which already read as a proper dark IDE theme.
-  const keyword = isDark ? token(css, '--syn-keyword') : '#0000FF'
-  const cls = isDark ? token(css, '--syn-class') : '#267F99'
-  const fn = isDark ? token(css, '--syn-function') : '#795E26'
-  const string = isDark ? token(css, '--syn-string') : '#A31515'
-  const number = isDark ? token(css, '--syn-number') : '#098658'
-  const comment = isDark ? token(css, '--syn-comment') : '#008000'
-  const operator = isDark ? token(css, '--syn-operator') : '#000000'
+  // The editor takes the app's own --syn-* palette, with one exception. Every
+  // role in that palette clears 4.5:1 on white, which is the bar a code editor
+  // has to clear too, so there is no reason to keep a second set of hex codes
+  // here. The exception is strings: --syn-string is a teal that sits too close
+  // to --syn-class to tell apart at 13px, and brick red is what a developer's
+  // muscle memory expects a string literal to be in a light editor.
+  const keyword = token(css, '--syn-keyword')
+  const cls = token(css, '--syn-class')
+  const fn = token(css, '--syn-function')
+  const string = '#A31515'
+  const number = token(css, '--syn-number')
+  const comment = token(css, '--syn-comment')
+  const operator = token(css, '--syn-operator')
 
   const bg = token(css, '--surface-code')
   const fg = token(css, '--surface-code-text')
@@ -94,21 +88,21 @@ export function applyMonacoTheme(monaco) {
   // the whole page — a blank screen caused purely by editor styling. Degrade to
   // Monaco's stock theme instead.
   try {
-    defineQualiumTheme(monaco, { isDark, keyword, cls, fn, string, number, comment, operator, bg, fg, accent, muted, border, css })
+    defineQualiumTheme(monaco, { keyword, cls, fn, string, number, comment, operator, bg, fg, accent, muted, border, css })
     monaco.editor.setTheme(QUALIUM_THEME)
   } catch (error) {
     console.error('[editorTheme] falling back to the stock Monaco theme:', error)
-    monaco.editor.setTheme(isDark ? 'vs-dark' : 'vs')
+    monaco.editor.setTheme('vs')
   }
 }
 
 function defineQualiumTheme(monaco, t) {
-  const { isDark, keyword, cls, fn, string, number, comment, operator, bg, fg, accent, muted, border, css } = t
+  const { keyword, cls, fn, string, number, comment, operator, bg, fg, accent, muted, border, css } = t
 
   monaco.editor.defineTheme(QUALIUM_THEME, {
-    // Inheriting from the matching built-in means any token type not listed
+    // Inheriting from the built-in light theme means any token type not listed
     // below still lands somewhere sane instead of rendering as plain text.
-    base: isDark ? 'vs-dark' : 'vs',
+    base: 'vs',
     inherit: true,
     rules: [
       { token: '', foreground: bare(fg) },
@@ -138,7 +132,7 @@ function defineQualiumTheme(monaco, t) {
       'editorCursor.foreground': accent,
       'editor.selectionBackground': withAlpha(accent, 0.28),
       'editor.inactiveSelectionBackground': withAlpha(accent, 0.14),
-      'editor.lineHighlightBackground': withAlpha(accent, isDark ? 0.07 : 0.05),
+      'editor.lineHighlightBackground': withAlpha(accent, 0.05),
       'editorIndentGuide.background1': border,
       'editorIndentGuide.activeBackground1': withAlpha(accent, 0.45),
       'editorWidget.background': token(css, '--surface-overlay'),
@@ -153,28 +147,20 @@ function defineQualiumTheme(monaco, t) {
 }
 
 /**
- * Wire an <Editor> to the app theme.
+ * Wire an <Editor> to the app palette.
  *
  *   const { beforeMount, theme } = useMonacoTheme()
  *   <Editor beforeMount={beforeMount} theme={theme} … />
  *
  * `beforeMount` registers the theme before the editor's first paint, so there
- * is no flash of the stock palette. The effect re-registers it whenever the
- * user flips themes — defineTheme with an existing name updates it in place,
- * and Monaco repaints every editor currently using it.
+ * is no flash of the stock palette. There is one palette and it cannot change
+ * at runtime, so registering once per editor is all this needs; it used to
+ * carry an effect that re-registered on every theme flip.
  */
 export function useMonacoTheme() {
-  const { theme } = useTheme()
-  const monacoRef = useRef(null)
-
   const beforeMount = useCallback(monaco => {
-    monacoRef.current = monaco
     applyMonacoTheme(monaco)
   }, [])
-
-  useEffect(() => {
-    if (monacoRef.current) applyMonacoTheme(monacoRef.current)
-  }, [theme])
 
   return { beforeMount, theme: QUALIUM_THEME }
 }

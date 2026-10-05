@@ -353,7 +353,11 @@
 .auth-motif-dot { fill: var(--accent); stroke: none; }
 .auth-motif-target { fill: var(--bg-card); stroke: var(--accent); }
 .auth-motif-link { stroke: var(--accent); }
-.auth-motif-meter { stroke: var(--danger); fill: none; }
+/* The meter needle is the one thing in this circuit that is not a unitary, so
+   it takes the cyan the rest of the platform gives a measurement. It used to
+   take --danger, from a palette where the measurement colour and the error
+   colour were the same pink; they are not the same colour any more. */
+.auth-motif-meter { stroke: var(--signal); fill: none; }
 
 /* ── Form card ── */
 .auth-card {
@@ -564,8 +568,8 @@
   justify-content: center;
   padding: 13px var(--space-lg);
   margin-top: var(--space-xs);
-  /* .btn-cta hardcodes white, which is right on the light theme's blue fill
-     but low-contrast on Quantum Deep's cyan. --on-accent flips with the theme. */
+  /* .btn-cta hardcodes white. --on-accent says the same thing by name, so the
+     day the accent stops taking white type this follows it. */
   color: var(--on-accent);
 }
 

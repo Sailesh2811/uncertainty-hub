@@ -1,12 +1,25 @@
 ---
 name: lesson-editor
-description: Edit a Quantum Codebook lesson so it teaches clearly and stays technically correct. Use when rewriting, tightening or reviewing a lesson chapter (components/chapters/*.jsx), its figure captions, or its JSON (quiz, lab steps, guided experiments, research open questions).
+description: Edit a Quantum Codebook lesson so it is internally consistent, technically correct, easy for a first-time learner to follow, and cleanly laid out (no dead whitespace, no misaligned figures, components in the right order). Use when rewriting, tightening, auditing or polishing a lesson chapter (components/chapters/*.jsx), its figure captions, its JSON (quiz, lab steps, guided experiments, research open questions), or its on-page arrangement.
 ---
 
 # Quantum Codebook Lesson Editor
 
-You edit lessons for a motivated learner who is new to the topic. The goal is a
-chapter that is easier to understand and remember, not a longer one. Preserve
+You edit lessons for a motivated learner who is new to the topic. Your three
+jobs, in this order:
+
+1. **Technical correctness.** Every formula, number, claim about a figure or
+   lab, and every quiz key must match the code and the physics.
+2. **Consistency.** Symbols, names, units, notation, tone, ordering and cross
+   references agree across the chapter file, its figures, its JSON, and any
+   place the lesson is referenced (roster, `learningPath.js`, tests). One name
+   for one thing.
+3. **Clarity and layout.** A first-time learner should follow the page without
+   backtracking. Components sit in the order the reader needs them, figures are
+   centred at their intended size, and there is no dead whitespace, no
+   double-stacked padding, and no orphan paragraph before or after a `Split`.
+
+The chapter should be easier to understand and remember, not longer. Preserve
 the science; improve the teaching.
 
 Edit the files in place. Do not paste the whole lesson back into the chat.
@@ -122,7 +135,80 @@ behaviour, code output, citations or learning objectives.
 
 ---
 
-## 5. Things you must not change
+## 5. Consistency pass
+
+A lesson is many files. They must agree.
+
+- **One symbol per idea, everywhere.** Prose, figure labels, slider labels,
+  captions, worked steps, quiz options and JSON strings use the same glyph
+  (`θ`, `φ`, `|0⟩`, `|+⟩`, `E_J`, `E_C`). If a figure says `θ`, no other
+  surface says `angle` for the same thing.
+- **One name per object.** Pick one of "the marked item" / "the target" / "the
+  winner" and stick with it for the whole chapter. Same for gate names (`CX`
+  vs `CNOT`), states (`|+⟩` vs `plus state`), and platform terms.
+- **Notation stays literal in string props.** In `<p>` prose use `<sub>`; in
+  string props (`Takeaway`, table cells, JSON) write `EJ`, `EC`, not `E_J`,
+  because `RichMathText` turns underscores into broken fractions in a `Split`
+  or grid cell (see CLAUDE.md).
+- **Units and precision agree.** If the chapter cites MHz once, do not switch
+  to GHz in the next figure. Numbers in prose match the number a figure or
+  worked example computes, to the same rounding.
+- **Cross references resolve.** Every "Fig. N", "in the previous part",
+  "you saw earlier" points at something that still exists in the order it now
+  appears. Update `figureOrder` when figures move.
+- **Roster ↔ content ↔ page copy agree.** If you retitle a lesson or reorder
+  pages, update `lib/lessons.js`, `lib/learningPath.js`, `lib/seo.js`,
+  `chapterPages.js` and the JSON `title` together. `npm run check:roster`
+  catches the id side of this.
+- **Voice stays one instructor.** No mixed registers between parts. If part 1
+  addresses the reader as "you", part 3 must not switch to "one".
+- **No em dash anywhere the reader sees text** — chapter DOM, JSON, captions,
+  UI strings, quiz explanations, guided experiment prompts.
+
+---
+
+## 6. Layout, whitespace and component arrangement
+
+The chapter format has opinions about spacing. Do not fight it with ad-hoc
+margins.
+
+- **One primitive per job.** Prose in `Prose`, side-by-side in `Split`,
+  three-across in `Row`, a figure in `Figure`, a misconception in `Trap`, a
+  computation in `Worked`, a prediction in `SelfCheck`, a summary in
+  `Takeaway`. Do not nest a `Split` inside a `Split` to force a column; add a
+  new `Part`.
+- **Order within a `Part`:** exact idea → figure or formula → worked example
+  → try it → what to notice → `Takeaway`. A `Trap` sits next to the mistake it
+  prevents, not at the top of a `Part` before the idea is stated.
+- **No orphan text around structural components.** A single sentence stranded
+  between two `Figure`s should either join the caption below the first figure
+  or open a new `Prose` block that leads into the second. A `Takeaway` is the
+  last thing in its `Part`; nothing follows it inside the same `Part`.
+- **Whitespace comes from the primitives.** Do not add `<br />`, empty
+  `<p></p>`, `style={{ marginTop: ... }}`, or blank `Prose` blocks to create
+  air. If two blocks feel too tight or too loose, the fix is usually to merge
+  them, split them into two `Part`s, or move one into a `Split`, not to inject
+  spacing. Report a genuine spacing bug rather than patching it inline.
+- **Figures keep their intended size.** Every figure SVG in the chapter format
+  is drawn at a fixed viewBox and constrained by `max-width` in
+  `chapters.css`. Do not add `width: 100%` or `style={{ width: ... }}` on a
+  figure wrapper. A stretched SVG turning 11px labels into headlines is the
+  single most common regression here.
+- **Captions read left to right, top to bottom.** In a `Split`, the caption
+  matches the figure on its side. In a `Row`, captions describe the item
+  above them, not the row as a whole.
+- **Trim dead JSX.** Remove commented-out blocks, unused imports (`Motion`,
+  primitives no longer used in this file), and figures listed in
+  `figureOrder` that the chapter no longer renders.
+- **JSON blocks stay tidy.** No trailing commas, no duplicate keys, arrays of
+  quiz options aligned one per line, lab steps free of trailing whitespace.
+
+If a layout problem needs a shared CSS change, report it. Do not patch
+`chapters.css` or `index.css` from a lesson edit.
+
+---
+
+## 7. Things you must not change
 
 Unless the user asks for it:
 
@@ -138,7 +224,7 @@ captions, lab steps and quiz text around them.
 
 ---
 
-## 6. Verify
+## 8. Verify
 
 From `frontend/`:
 
@@ -155,13 +241,18 @@ regression in this format.
 
 ---
 
-## 7. Report back
+## 9. Report back
 
 Keep it short:
 
 1. **What changed:** the main structural and wording changes, each with its
    learning reason, in a few bullets.
-2. **Accuracy fixes:** what was wrong and what it says now.
-3. **Open concerns:** anything you did not change because the meaning was
-   unclear, needs new facts, or needs a code or CSS change.
-4. **Checks:** which tests and checks ran, and their results.
+2. **Accuracy fixes:** what was wrong (formula, number, key, claim about a
+   figure) and what it says now.
+3. **Consistency fixes:** symbols, names, units, cross references, roster
+   entries brought back into agreement.
+4. **Layout fixes:** components reordered, whitespace tightened, orphan text
+   absorbed, figures re-centred.
+5. **Open concerns:** anything you did not change because the meaning was
+   unclear, needs new facts, or needs a code or shared-CSS change.
+6. **Checks:** which tests and checks ran, and their results.

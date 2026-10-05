@@ -33,8 +33,8 @@ export default function FluorescenceReadout() {
             </g>
           )
         })}
-        <line x1={(threshold + 1) * bw} x2={(threshold + 1) * bw} y1="4" y2={H - 10} stroke="var(--danger)" strokeWidth="1.2" strokeDasharray="3 2" />
-        <text x={(threshold + 1) * bw + 3} y="9" fontSize="4.5" fontWeight="700" fill="var(--danger)">threshold {threshold}</text>
+        <line x1={(threshold + 1) * bw} x2={(threshold + 1) * bw} y1="4" y2={H - 10} stroke="var(--signal)" strokeWidth="1.2" strokeDasharray="3 2" />
+        <text x={(threshold + 1) * bw + 3} y="9" fontSize="4.5" fontWeight="700" fill="var(--signal)">threshold {threshold}</text>
       </svg>
       <div className="font-mono" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, color: 'var(--text-muted)', marginTop: -6 }}>
         <span>0 photons</span><span>{kMax} photons</span>

@@ -193,10 +193,6 @@
   border-color: hsl(var(--tag-hue, 217) 55% var(--tag-l));
 }
 
-:root[data-theme='dark'] .nb-tagfilter-chip.is-active {
-  --tag-l: 42%;
-}
-
 .nb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
@@ -272,10 +268,6 @@
   background: hsl(var(--tag-hue, 217) 55% 50% / 0.12);
   padding: 2px 8px;
   border-radius: 6px;
-}
-
-:root[data-theme='dark'] .nb-card-tag {
-  --tag-l: 74%;
 }
 
 .nb-card-time {
@@ -958,12 +950,6 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   border: 1px solid hsl(var(--tag-hue, 217) 55% 50% / var(--tag-border-a));
   padding: 4px 6px 4px 11px;
   border-radius: 999px;
-}
-
-:root[data-theme='dark'] .nb-tag {
-  --tag-l: 74%;
-  --tag-bg-a: 0.14;
-  --tag-border-a: 0.4;
 }
 
 .nb-tag button {
@@ -3174,3 +3160,444 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 
 .nb-topbar-action:disabled { opacity: 0.55; cursor: default; }
+
+/* ══════════════════ FOCUS MODE ══════════════════
+   A distraction-free surface for writing: the topbar, folder/tag row, backlinks
+   and outline all hide, and the note settles onto a narrower measure with the
+   title still there but softer. The floating exit chip is the one control that
+   remains on screen, so nobody has to remember the shortcut to get back.
+   Toggle: Ctrl+. or the Maximize button in the topbar. Exit: Esc or the chip. */
+.nb-note-page.is-focus .nb-note-topbar,
+.nb-note-page.is-focus .nb-note-organizer,
+.nb-note-page.is-focus .nb-attach-chip-row,
+.nb-note-page.is-focus .nb-backlinks-panel,
+.nb-note-page.is-focus .nb-outline-panel {
+  display: none;
+}
+
+.nb-note-page.is-focus {
+  max-width: 760px;
+  margin-inline: auto;
+  padding-top: 56px;
+}
+
+.nb-note-page.is-focus .nb-note-title {
+  font-size: 2rem;
+}
+
+.nb-focus-exit {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.nb-focus-exit:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+  background: var(--surface-soft);
+}
+
+/* Reading-time chip, sat beside the word count. Same shape as the count,
+   with a muted tone so it does not compete with it for attention. */
+.nb-topbar-read {
+  opacity: 0.85;
+}
+
+/* ══════════════════ VIEW MODE TOGGLE ══════════════════
+   Grid vs. compact list. The pair sits inside the controls row like the
+   filter pill, so the two second-axis controls read as one group. */
+.nb-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 30px;
+  padding: 2px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.nb-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.nb-view-btn:hover {
+  color: var(--text-primary);
+}
+.nb-view-btn.is-active {
+  background: var(--bg-card);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.35);
+}
+
+/* Compact list layout: same cards, one column, tighter padding, snippet stays
+   but badges and tags line up on one row so a screen can hold twelve rows
+   without scrolling. Grid layout keeps the existing behaviour. */
+.nb-grid.nb-view-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.nb-grid.nb-view-list .nb-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head  actions"
+    "title actions"
+    "meta  actions";
+  align-items: center;
+  padding: 12px 14px;
+  gap: 4px 12px;
+}
+.nb-grid.nb-view-list .nb-card-head { grid-area: head; padding: 0; }
+.nb-grid.nb-view-list .nb-card-actions { grid-area: actions; }
+.nb-grid.nb-view-list .nb-card-title { grid-area: title; margin: 0; font-size: 1rem; }
+.nb-grid.nb-view-list .nb-card-snippet {
+  display: none;
+}
+.nb-grid.nb-view-list .nb-card-badges,
+.nb-grid.nb-view-list .nb-card-tags,
+.nb-grid.nb-view-list .nb-card-footer {
+  grid-area: meta;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.nb-grid.nb-view-list .nb-card-footer { color: var(--text-muted); font-size: 0.72rem; }
+
+/* ══════════════════ TABLES ══════════════════
+   TipTap's table extension owns the drag/drop of rows and columns and the
+   column-resizing handles; these rules just style them. Tables live inside
+   .nb-prose so the site's own type tokens apply. */
+.nb-prose table.nb-table,
+.nb-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-md) 0;
+  font-size: 0.92rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.nb-prose th, .nb-prose td {
+  min-width: 60px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  text-align: left;
+}
+
+.nb-prose th {
+  background: var(--surface-soft);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.nb-prose td { color: var(--text-secondary); }
+
+.nb-prose .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--accent-rgb), 0.12);
+  pointer-events: none;
+}
+.nb-prose th, .nb-prose td { position: relative; }
+
+.nb-prose .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -1px;
+  width: 4px;
+  background: var(--accent);
+  opacity: 0;
+  cursor: col-resize;
+  transition: opacity 0.15s ease;
+}
+.nb-prose table:hover .column-resize-handle { opacity: 0.35; }
+.nb-prose .column-resize-handle:hover { opacity: 1; }
+
+.nb-prose .tableWrapper {
+  overflow-x: auto;
+  margin: var(--space-md) 0;
+}
+
+/* ══════════════════ SKETCH BLOCK ══════════════════
+   Draw pad node view. Editing surface holds the canvas + toolbar; the saved
+   view is just an image. */
+.nb-sketch {
+  margin: var(--space-md) 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+}
+
+.nb-sketch-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.nb-sketch-view-tools {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.nb-sketch-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.nb-sketch-tool:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+.nb-sketch-tool.is-active {
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.nb-sketch-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.nb-sketch-primary:hover {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+.nb-sketch-sep { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+.nb-sketch-spacer { flex: 1; }
+
+.nb-sketch-canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.nb-sketch-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* ══════════════════ DATA PLOT BLOCK ══════════════════
+   Left: data editor. Right: SVG chart. On narrow viewports the two stack. */
+.nb-plot {
+  margin: var(--space-md) 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+}
+
+.nb-plot-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .nb-plot-body { grid-template-columns: 1fr; }
+}
+
+.nb-plot-editor { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.nb-plot-fields { display: flex; flex-direction: column; gap: 6px; }
+.nb-plot-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.nb-plot-input {
+  padding: 5px 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-family: var(--font-sans);
+}
+.nb-plot-input:focus { outline: none; border-color: var(--accent); }
+
+.nb-plot-kinds { display: inline-flex; gap: 4px; }
+.nb-plot-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  padding: 4px 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nb-plot-kind:hover { color: var(--text-primary); }
+.nb-plot-kind.is-active {
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.nb-plot-data {
+  width: 100%;
+  min-height: 140px;
+  padding: 8px 10px;
+  background: var(--surface-code);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.nb-plot-data:focus { outline: none; border-color: var(--accent); }
+
+.nb-plot-errors {
+  margin: 0;
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.nb-plot-render {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px;
+}
+
+.nb-plot-empty {
+  padding: 24px 16px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  text-align: center;
+  max-width: 34ch;
+  line-height: 1.5;
+}
+
+.nb-plot-svg { width: 100%; height: auto; max-height: 260px; }
+.nb-plot-title { fill: var(--text-primary); font-family: var(--font-sans); font-size: 12px; font-weight: 700; }
+.nb-plot-axis { stroke: #1a1a1a; stroke-width: 1; opacity: 0.6; }
+.nb-plot-grid { stroke: #1a1a1a; stroke-width: 0.5; opacity: 0.1; }
+.nb-plot-tick { fill: #4a4a4a; font-family: var(--font-mono); font-size: 9px; }
+.nb-plot-label { fill: #2a2a2a; font-family: var(--font-sans); font-size: 10px; font-weight: 600; }
+.nb-plot-line { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.nb-plot-bar { fill: var(--accent); opacity: 0.85; }
+.nb-plot-point { fill: var(--accent); }
+
+.nb-plot-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.nb-plot-toggle {
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nb-plot-toggle:hover { color: var(--text-primary); border-color: var(--accent); }
+
+.nb-plot-count { flex: 1; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.72rem; }
+
+.nb-plot-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.nb-plot-remove:hover { color: var(--danger); border-color: var(--danger); }
+
+/* ══════════════════ SHORTCUTS GROUPS ══════════════════ */
+.nb-shortcuts-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+  padding: 0;
+}
+.nb-shortcuts-group { display: block; }
+.nb-shortcuts-title {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Print styles for the new blocks */
+.nb-print-sketch {
+  display: block;
+  max-width: 100%;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  margin-top: 6px;
+}

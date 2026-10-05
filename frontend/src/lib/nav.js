@@ -1,15 +1,24 @@
 // Top-level navigation tabs, shared between the desktop header and the mobile
 // menu overlay so both stay in sync.
 //
+// There is no "Overview" tab: the wordmark is the way home, and home is Today
+// for a signed-in reader. Each tab owns the paths under it (`match`), so the
+// bar still says where you are when you are three levels into a lesson or a
+// tool. The old exact-path test left every lesson with no active tab.
+//
 // Tools is its own destination rather than a shelf inside the learning
-// sidebar. The sandbox, the notebook and the compiler are not lessons — they
-// are used *against* whatever you happen to be working on, including nothing
-// at all — so hanging them off the syllabus made them look like the last three
-// items of the research track.
+// sidebar. The sandbox, the notebook and the compiler are used *against*
+// whatever you happen to be working on, including nothing at all.
 export const TABS = [
-  { label: 'Overview', path: '/' },
-  { label: 'Learning', path: '/learn' },
-  { label: 'Projects', path: '/projects' },
-  { label: 'Tools', path: '/tools' },
-  { label: 'Assessment', path: '/assessment' },
+  { label: 'Learn', path: '/learn', match: ['/learn', '/lesson', '/track'] },
+  { label: 'Projects', path: '/projects', match: ['/projects'] },
+  { label: 'Tools', path: '/tools', match: ['/tools', '/compiler', '/sandbox', '/notebook'] },
+  { label: 'Assessment', path: '/assessment', match: ['/assessment'] },
 ]
+
+/** The tab a path belongs to, or null (Today, account pages). */
+export function activeTab(pathname) {
+  return TABS.find((tab) =>
+    tab.match.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
+  ) ?? null
+}

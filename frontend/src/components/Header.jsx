@@ -1,26 +1,32 @@
 import { useState, useRef, useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck, Sun, Moon } from 'lucide-react'
-import { BRAND_NAME, PRODUCT_NAME, TAGLINE } from '../lib/branding.js'
-import { TABS } from '../lib/nav.js'
-import { useTheme } from '../lib/useTheme.js'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck } from 'lucide-react'
+import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
+import { TABS, activeTab } from '../lib/nav.js'
+import { getDueCount, loadDueCount, subscribeDueCount } from '../lib/reviewDue.js'
 
-function ThemeToggle() {
-  const { isDark, toggleTheme } = useTheme()
-  // The icon shows the theme you would switch *to*, which is what a single
-  // toggle button is asking about. Labelling it with the current theme instead
-  // reads as a status indicator and gets clicked by accident.
-  const target = isDark ? 'light' : 'dark'
+/**
+ * Reviews due, as the one number in the bar. Hidden until it is known and
+ * above zero: an unknown count is not "0 due", and nothing due is not news.
+ */
+function DueCount({ userId }) {
+  const [due, setDue] = useState(getDueCount)
 
+  useEffect(() => {
+    const off = subscribeDueCount(setDue)
+    if (userId) loadDueCount()
+    return off
+  }, [userId])
+
+  if (!userId || !due) return null
   return (
-    <button
-      className="app-topbar-icon-button app-topbar-theme-toggle"
-      onClick={toggleTheme}
-      aria-label={`Switch to ${target} theme`}
-      title={`Switch to ${target} theme`}
+    <Link
+      to="/#review"
+      className="app-topbar-due"
+      aria-label={`${due} review ${due === 1 ? 'question' : 'questions'} due today`}
     >
-      {isDark ? <Sun size={16} /> : <Moon size={16} />}
-    </button>
+      <b>{due}</b> <span>due</span>
+    </Link>
   )
 }
 
@@ -53,7 +59,6 @@ function UserMenu({ user, isAdmin, onSignOut }) {
       >
         <span className="app-topbar-user-copy">
           <span className="app-topbar-user-name">{user.name}</span>
-          <span className="app-topbar-user-role">{isAdmin ? 'Administrator' : 'Reader'}</span>
         </span>
         {user.avatar
           ? <img src={user.avatar} alt="" className="app-topbar-avatar-img" referrerPolicy="no-referrer" />
@@ -70,7 +75,7 @@ function UserMenu({ user, isAdmin, onSignOut }) {
           </div>
           <button className="app-topbar-dropdown-item" onClick={() => go('/dashboard')}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <LayoutDashboard size={14} /> Dashboard
+              <LayoutDashboard size={14} /> Your record
             </span>
           </button>
           {/* Only for an admin, and only as an entrance. Hiding it from
@@ -120,6 +125,7 @@ export default function Header({
   const navigate = useNavigate()
 
   const hidden = isFloating && !isVisible
+  const current = activeTab(location.pathname)
 
   return (
     <header
@@ -136,34 +142,32 @@ export default function Header({
           {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
-        <button className="app-topbar-brand-logo" onClick={() => navigate('/')}>
-          <div className="app-topbar-brand-copy">
-            <span className="app-topbar-brand-name">{PRODUCT_NAME}</span>
-            <span className="app-topbar-brand-tagline">{BRAND_NAME} · {TAGLINE}</span>
-          </div>
+        <button
+          className="app-topbar-brand-logo"
+          onClick={() => navigate('/')}
+          aria-label={`${BRAND_NAME}, home`}
+        >
+          <span className="app-topbar-brand-name">{BRAND_NAME}</span>
+          <span className="app-topbar-brand-product">{PRODUCT_NAME}</span>
         </button>
       </div>
 
       <div className="app-topbar-nav">
-        <nav className="app-topbar-tabs">
+        <nav className="app-topbar-tabs" aria-label="Main">
           {TABS.map(tab => (
-            <button
+            <Link
               key={tab.label}
-              className={`app-topbar-tab${location.pathname === tab.path ? ' is-active' : ''}`}
-              onClick={() => navigate(tab.path)}
+              to={tab.path}
+              className={`app-topbar-tab${current === tab ? ' is-active' : ''}`}
+              aria-current={current === tab ? 'page' : undefined}
             >
               {tab.label}
-            </button>
+            </Link>
           ))}
         </nav>
 
         <div className="app-topbar-actions">
-          <div className="app-topbar-icon-group">
-            <ThemeToggle />
-            <button className="app-topbar-icon-button" aria-label="Notifications" title="Notifications coming soon" style={{ opacity: 0.5, cursor: 'default' }}>
-              <Bell size={16} />
-            </button>
-          </div>
+          <DueCount userId={user?.id} />
 
           {user ? (
             <UserMenu user={user} isAdmin={isAdmin} onSignOut={onSignOut} />

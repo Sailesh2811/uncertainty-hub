@@ -60,12 +60,11 @@ export function ChapterRoot({ figureOrder = [], children }) {
   )
 }
 
-const reveal = {
-  initial: { opacity: 0, y: 22 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-80px' },
-  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
-}
+// Text is never animated in. Parts used to fade up from opacity 0 as they
+// scrolled into view, which meant a reader was always reading the half of
+// the paragraph that had not finished arriving, and a screen reader could
+// announce text that was still invisible. Reading surfaces are static; motion
+// belongs to the figures, where it is the content.
 
 /**
  * The chapter cover: what this is, what it assumes, and what you will be able
@@ -75,22 +74,13 @@ const reveal = {
 export function ChapterCover({ eyebrow, title, lede, meta, children }) {
   return (
     <header className="chapter-cover" id="chapter-open">
-      <Motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div>
         <p className="chapter-cover-eyebrow">{eyebrow}</p>
         <h1 className="chapter-cover-title">{title}</h1>
         <p className="chapter-cover-lede">{lede}</p>
-      </Motion.div>
+      </div>
 
-      <Motion.div
-        className="chapter-cover-side"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div className="chapter-cover-side">
         {meta && (
           <dl className="chapter-record">
             {meta.map((row) => (
@@ -102,7 +92,7 @@ export function ChapterCover({ eyebrow, title, lede, meta, children }) {
           </dl>
         )}
         {children}
-      </Motion.div>
+      </div>
     </header>
   )
 }
@@ -110,7 +100,7 @@ export function ChapterCover({ eyebrow, title, lede, meta, children }) {
 /** One numbered part of the argument. */
 export function Part({ id, index, eyebrow, title, lede, children }) {
   return (
-    <Motion.section className="chapter-part" id={id} {...reveal}>
+    <section className="chapter-part" id={id}>
       <header className="chapter-part-head">
         <span className="chapter-part-num">{String(index).padStart(2, '0')}</span>
         <div>
@@ -120,7 +110,7 @@ export function Part({ id, index, eyebrow, title, lede, children }) {
       </header>
       {lede && <p className="chapter-lede">{lede}</p>}
       {children}
-    </Motion.section>
+    </section>
   )
 }
 
@@ -345,7 +335,7 @@ export function Takeaway({ children }) {
  */
 export function ChapterExit({ label, lede, settled = [], deferred = [], children }) {
   return (
-    <Motion.section className="chapter-exit" {...reveal}>
+    <section className="chapter-exit">
       <div className="chapter-exit-head">
         <p className="chapter-exit-label">{label}</p>
         {lede && <p className="chapter-exit-lede">{lede}</p>}
@@ -372,7 +362,7 @@ export function ChapterExit({ label, lede, settled = [], deferred = [], children
         </div>
       </div>
       {children}
-    </Motion.section>
+    </section>
   )
 }
 

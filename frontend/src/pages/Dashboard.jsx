@@ -15,10 +15,10 @@ import {
 import { badgeWall } from '../lib/badges.js'
 import { curriculumProgress } from '../lib/curriculum.js'
 import { TRACKS, LESSON_TITLES } from '../lib/lessons.js'
+import { COURSES, courseFor, courseLessons, courseSpan } from '../lib/courses.js'
 import ActivityCalendar from '../components/ActivityCalendar'
 import ProfileAbout from '../components/ProfileAbout'
 import ProgressRing from '../components/ProgressRing'
-import DailyFive from '../components/DailyFive'
 import { getCredits } from '../lib/credits.js'
 import './lesson.css'
 import './dashboard-sections.css'
@@ -50,6 +50,13 @@ function Figure({ icon: Icon, value, label, sub, accent }) {
       {sub && <span className="record-figure-sub">{sub}</span>}
     </div>
   )
+}
+
+/** "Course 1: Quantum Foundations · lesson 2 of 5", from the course model. */
+function resumeMeta(next) {
+  const course = courseFor(next.id)
+  if (!course) return next.track.topic
+  return `Course ${course.number}: ${course.title} · lesson ${course.lessons.indexOf(next.id) + 1} of ${course.lessons.length}`
 }
 
 export default function Dashboard() {
@@ -128,7 +135,6 @@ export default function Dashboard() {
     }
   }
   const quizzesTaken = Object.keys(bestByLesson).length
-  const passPercent = Math.round(PASS_MARK * 100)
 
   const { current: localStreak, longest: localLongest } = streaks(activeDays)
   // Prefer the view: it counts every login day the account has, where the
@@ -163,8 +169,6 @@ export default function Dashboard() {
     <div className="record-page">
       {/* ── Masthead ─────────────────────────────────────────── */}
       <header className="record-masthead">
-        <p className="record-eyebrow">The record · {user.email}</p>
-
         <div className="record-masthead-top">
           <div className="record-id">
             {user.avatar
@@ -208,8 +212,8 @@ export default function Dashboard() {
 
         <nav className="record-contents">
           <span className="record-contents-cap">On this page</span>
-          <a href="#review">Daily review</a>
-          <a href="#tracks">Tracks</a>
+          <Link to="/#review">Today's review</Link>
+          <a href="#courses">Courses</a>
           <a href="#calendar">Calendar</a>
           <a href="#badges">Badges</a>
           {quizzesTaken > 0 && <a href="#checks">Knowledge checks</a>}
@@ -226,8 +230,7 @@ export default function Dashboard() {
         <Figure icon={Sparkles} value={rank.xp.toLocaleString()} label="Experience"
           sub={rank.next ? `Rank ${rank.level + 1} at ${rank.next.at.toLocaleString()}` : 'Top rank'} />
         <Figure icon={Flame} value={streak || '·'} label="Day streak"
-          sub={longest > 1 ? `Best ${longest} days` : 'Study today to start one'}
-          accent="var(--danger)" />
+          sub={longest > 1 ? `Best ${longest} days` : 'Study today to start one'} />
         <Figure icon={FolderGit2} value={projectsDone} label="Projects done"
           sub={projectsOpen ? `${projectsOpen} in progress` : 'None open'} />
         <Figure icon={Notebook} value={notes} label="Research notes"
@@ -251,7 +254,7 @@ export default function Dashboard() {
           </span>
           <span className="record-resume-sub">
             {next
-              ? `${next.track.topic} · lesson ${next.track.lessons.findIndex(l => l.id === next.id) + 1} of ${next.track.lessons.length}`
+              ? resumeMeta(next)
               : 'The projects are where the course goes next.'}
           </span>
         </div>
@@ -276,61 +279,43 @@ export default function Dashboard() {
           )}
       </section>
 
-      {/* ── Daily Five ───────────────────────────────────────── */}
-      <section id="review" className="record-section">
-        <h2 className="record-section-title">
-          <span className="record-section-num">01</span> Daily review
-        </h2>
-        <DailyFive />
-      </section>
-
-      {/* ── Tracks ───────────────────────────────────────────── */}
-      <section id="tracks" className="record-section">
-        <h2 className="record-section-title">
-          <span className="record-section-num">02</span> Tracks
-        </h2>
+      {/* ── Courses ──────────────────────────────────────────
+          The same model /learn and Today use. This section used to list
+          the five difficulty tracks under different names ("Qubits &
+          Gates") from the courses the rest of the app shows ("Quantum
+          Foundations"), so one lesson had two addresses. */}
+      <section id="courses" className="record-section">
+        <h2 className="record-section-title">Courses</h2>
 
         <div className="record-tracks">
-          {TRACKS.map((track, ti) => {
-            const done = track.lessons.filter(l => completed.has(l.id)).length
-            const pct = track.lessons.length ? Math.round((done / track.lessons.length) * 100) : 0
-            // The research track has no knowledge check — those lessons
-            // complete by reading to the end, and saying so here stops an empty
-            // meter reading as a bug.
-            const rule = track.key === 'research'
-              ? 'Completed by reading to the end'
-              : `Completed at ${passPercent}% on the knowledge check`
-
+          {COURSES.map((course) => {
+            const lessons = courseLessons(course)
+            const done = lessons.filter(l => completed.has(l.id)).length
+            const span = courseSpan(course).map(k => TRACKS.findIndex(t => t.key === k) + 1)
+            const levels = span.length > 1 ? `Levels ${span[0]} to ${span[span.length - 1]}` : `Level ${span[0]}`
             return (
-              <article key={track.key} className="record-track" style={{ '--_c': track.color }}>
+              <article key={course.key} className="record-track">
                 <header className="record-track-head">
-                  <ProgressRing
-                    value={pct}
-                    size={54}
-                    thickness={4}
-                    label={`${track.topic}: ${done} of ${track.lessons.length} complete`}
-                  >
-                    <track.icon size={18} />
-                  </ProgressRing>
                   <div className="record-track-id">
-                    <span className="record-track-level">Level {ti + 1}</span>
-                    <h3 className="record-track-title">{track.topic}</h3>
+                    <span className="record-track-level">Course {course.number} · {levels}</span>
+                    <h3 className="record-track-title">
+                      <Link to={`/learn?course=${course.key}`}>{course.title}</Link>
+                    </h3>
                     <span className="record-track-count">
-                      {done}/{track.lessons.length} complete
+                      {done} of {lessons.length} complete
                     </span>
                   </div>
                 </header>
 
-                <p className="record-track-rule">{rule}</p>
-
                 <ul className="record-track-lessons">
-                  {track.lessons.map(l => (
+                  {lessons.map(l => (
                     <li key={l.id}>
                       <Link
-                        to={`/lesson/${l.id}${track.suffix || ''}`}
+                        to={`/lesson/${l.id}${l.track?.suffix || ''}`}
                         className={`record-chip${completed.has(l.id) ? ' is-done' : ''}`}
                       >
-                        {l.label}
+                        {completed.has(l.id) ? <s>{l.label}</s> : l.label}
+                        {completed.has(l.id) && <span className="sr-only"> (complete)</span>}
                       </Link>
                     </li>
                   ))}
@@ -343,8 +328,7 @@ export default function Dashboard() {
 
       {/* ── Calendar and profile ─────────────────────────────── */}
       <section id="calendar" className="record-section">
-        <h2 className="record-section-title">
-          <span className="record-section-num">03</span> Activity
+        <h2 className="record-section-title">Activity
         </h2>
 
         <div className="record-columns">
@@ -364,8 +348,7 @@ export default function Dashboard() {
 
       {/* ── Badges ───────────────────────────────────────────── */}
       <section id="badges" className="record-section">
-        <h2 className="record-section-title">
-          <span className="record-section-num">04</span> Badges
+        <h2 className="record-section-title">Badges
           <span className="record-section-count">{badgesEarned} of {wall.length}</span>
         </h2>
 
@@ -397,8 +380,7 @@ export default function Dashboard() {
       {/* ── Knowledge checks ─────────────────────────────────── */}
       {quizzesTaken > 0 && (
         <section id="checks" className="record-section">
-          <h2 className="record-section-title">
-            <span className="record-section-num">05</span> Knowledge checks
+          <h2 className="record-section-title">Knowledge checks
             <span className="record-section-count">{quizzesTaken} taken</span>
           </h2>
 

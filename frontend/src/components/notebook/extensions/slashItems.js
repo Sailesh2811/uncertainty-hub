@@ -8,6 +8,7 @@
 import {
   Type, Heading1, Heading2, Heading3, TextQuote, Minus, List, ListOrdered,
   ListChecks, Sigma, Info, Code2, Cpu, Image as ImageIcon,
+  Table as TableIcon, PenTool, LineChart,
 } from 'lucide-react'
 import { FORMULA_TEMPLATES } from '../editorActions.js'
 
@@ -93,6 +94,24 @@ export function buildSlashItems({ onPickImage, onInsertEquation }) {
         editor.chain().focus().deleteRange(range).run()
         onPickImage?.()
       },
+    },
+    {
+      key: 'table', title: 'Table', subtitle: '3 x 3 with header row', Icon: TableIcon,
+      keywords: 'table grid rows columns spreadsheet',
+      run: ({ editor, range }) =>
+        editor.chain().focus().deleteRange(range).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+    },
+    {
+      key: 'plot', title: 'Data plot', subtitle: 'Line, bar or scatter from a small table', Icon: LineChart,
+      keywords: 'plot chart graph line bar scatter data csv',
+      run: ({ editor, range }) =>
+        editor.chain().focus().deleteRange(range).insertContent({ type: 'dataPlot' }).run(),
+    },
+    {
+      key: 'sketch', title: 'Sketch', subtitle: 'Freehand drawing canvas', Icon: PenTool,
+      keywords: 'sketch draw drawing canvas paint diagram whiteboard',
+      run: ({ editor, range }) =>
+        editor.chain().focus().deleteRange(range).insertContent({ type: 'sketch' }).run(),
     },
   ]
 

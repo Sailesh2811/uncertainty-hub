@@ -48,6 +48,19 @@ export function blocksToDoc(manager, content) {
           name: block.name || '',
         },
       })
+    } else if (block.type === 'sketch') {
+      nodes.push({ type: 'sketch', attrs: { src: block.src || '' } })
+    } else if (block.type === 'plot') {
+      nodes.push({
+        type: 'dataPlot',
+        attrs: {
+          data: block.data || '',
+          kind: block.kind || 'line',
+          title: block.title || '',
+          xLabel: block.xLabel || '',
+          yLabel: block.yLabel || '',
+        },
+      })
     } else {
       // Text: parse markdown into prose nodes and splice them in at top level.
       let parsed
@@ -115,6 +128,20 @@ export function docToBlocks(manager, docJSON) {
         data: node.attrs?.data || null,
         source: node.attrs?.source || 'manual',
         name: node.attrs?.name || '',
+      })
+    } else if (node.type === 'sketch') {
+      flush()
+      blocks.push({ id: newId('b'), type: 'sketch', src: node.attrs?.src || '' })
+    } else if (node.type === 'dataPlot') {
+      flush()
+      blocks.push({
+        id: newId('b'),
+        type: 'plot',
+        data: node.attrs?.data || '',
+        kind: node.attrs?.kind || 'line',
+        title: node.attrs?.title || '',
+        xLabel: node.attrs?.xLabel || '',
+        yLabel: node.attrs?.yLabel || '',
       })
     } else {
       buffer.push(node)

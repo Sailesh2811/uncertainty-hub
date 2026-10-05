@@ -1,0 +1,150 @@
+{
+  "title": "Choose the visual world for Qaulium AI",
+  "question": "The roll dealt The Cold Stack. Keep it, take an alternate, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "The Cold Stack",
+      "kicker": "THE ROLL",
+      "lineage": "dilution refrigerator stages: gold-plated copper plates, coax, engraved temperature legends",
+      "thesis": "The app is built like the machine a qubit lives in: stacked plates, coldest where your attention should be.",
+      "palette": ["#ECEEF0", "#1A1E24", "#C08A3E", "#2458E6"],
+      "materials": ["gold-plated copper plates", "engraved stage legends", "coax hairlines"],
+      "viewport": "Today is a stack of plates: Now (reviews due) on the coldest plate at the top, then Next, This week, Your course, Record.",
+      "risk": "A literal fridge turns into costume, and beginners have never seen one, so plain labels must lead and temperatures stay secondary.",
+      "raised": [
+        { "from": "challenger-oscilloscope", "raise": "One graticule: every number tabular, every readout aligned to one measure grid." },
+        { "from": "challenger-cyclorama", "raise": "Mastery phases are named and patterned, never carried by colour alone." },
+        { "from": "challenger-sneakerbox", "raise": "One label grid: every lesson item carries the same field order (name, course, level, minutes)." },
+        { "from": "challenger-cdrom", "raise": "Controls have travel: pressed plates depress, disabled ones flatten into the panel." }
+      ],
+      "comp": ".impeccable/mocks/decision/assigned.png",
+      "wireframe": { "cols": 12, "rows": 10, "regions": [
+        { "label": "top plate: nav", "x": 0, "y": 0, "w": 12, "h": 1 },
+        { "label": "NOW: 3 reviews due", "x": 0, "y": 1, "w": 8, "h": 3, "accent": true },
+        { "label": "coax: traces links", "x": 8, "y": 1, "w": 1, "h": 8 },
+        { "label": "NEXT: resume page 2", "x": 0, "y": 4, "w": 8, "h": 2 },
+        { "label": "THIS WEEK: contest, lab, Sindhu", "x": 0, "y": 6, "w": 8, "h": 2 },
+        { "label": "COURSE + RECORD", "x": 9, "y": 1, "w": 3, "h": 8 },
+        { "label": "record: streak, calendar", "x": 0, "y": 8, "w": 8, "h": 2 }
+      ] }
+    },
+    {
+      "id": "model-pick",
+      "label": "Bench Instrument Panel",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "1970s light-grey bench instruments: labelled controls, readouts, front-panel legends",
+      "thesis": "Every lesson is an instrument: labelled controls, a readout, a measurement you take yourself.",
+      "palette": ["#DAD8D2", "#23262A", "#E4572E", "#2F7D5B"],
+      "materials": ["painted steel panel", "silkscreen legends", "segment readouts"],
+      "viewport": "Today as a front panel: a large readout of reviews due, a labelled RESUME control, smaller channel strips for course and record.",
+      "risk": "Familiar: the scientific-dashboard look is where many science tools already land.",
+      "comp": ".impeccable/mocks/decision/model-pick.png",
+      "wireframe": { "cols": 12, "rows": 10, "regions": [
+        { "label": "panel header", "x": 0, "y": 0, "w": 12, "h": 1 },
+        { "label": "READOUT: 3 due", "x": 0, "y": 1, "w": 6, "h": 4, "accent": true },
+        { "label": "RESUME control", "x": 6, "y": 1, "w": 6, "h": 4 },
+        { "label": "channel strips: course, contest, record", "x": 0, "y": 5, "w": 12, "h": 5 }
+      ] }
+    },
+    {
+      "id": "challenger-cathode",
+      "label": "Struck Cathode",
+      "verdict": "competitive",
+      "lineage": "nixie decade counters behind bronze anode gauze",
+      "thesis": "Every possibility present as a ghost; the one you measure strikes forward.",
+      "palette": ["#0E1420", "#FF7A1A", "#8C6A43", "#EDE6DA"],
+      "materials": ["bronze wire gauze", "cathode glow", "blue-black felt"],
+      "viewport": "Today's due count struck in orange over its unlit neighbours; quiz options sit as ghosts until you pick one.",
+      "case": "Dramatizes superposition and measurement better than anything else here; loses on clarity for long reading on a dark ground.",
+      "risk": "Ghost text and a dark ground tire readers across a 25-minute chapter.",
+      "comp": ".impeccable/mocks/decision/challenger-cathode.png",
+      "hero": "https://impeccable.style/worlds/cards/operate-b-struck-cathode-gauze-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/operate-b-struck-cathode-gauze.webp"
+    },
+    {
+      "id": "challenger-lineup",
+      "label": "Lineup Sheet",
+      "verdict": "competitive",
+      "lineage": "festival lineup posters: one face, hierarchy by size alone",
+      "thesis": "What's due today is the headliner; everything else is billed smaller.",
+      "palette": ["#2B3BE0", "#FFFFFF", "#0B0F2A"],
+      "materials": ["one saturated ground", "one condensed face at eight sizes"],
+      "viewport": "Now spans the width in huge type, Next below it smaller, the course tail packed into a justified block.",
+      "case": "Size-only billing is the clearest hierarchy on the table; learners do not identify with gig posters.",
+      "risk": "One face at eight sizes gets monotonous inside dense labs and quizzes.",
+      "comp": ".impeccable/mocks/decision/challenger-lineup.png",
+      "hero": "https://impeccable.style/worlds/cards/posters-covers-sleeves-festival-lineup-poster-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/posters-covers-sleeves-festival-lineup-poster.webp"
+    },
+    {
+      "id": "challenger-oscilloscope",
+      "label": "Oscilloscope Bench",
+      "verdict": "declined",
+      "lineage": "CRT oscilloscope on a signal bench",
+      "thesis": "Every signal measured against one etched graticule.",
+      "palette": ["#0A0F0A", "#39FF88", "#6B7A70", "#FFB020"],
+      "materials": ["phosphor on glass", "etched graticule"],
+      "viewport": "One screen, reviews and progress as traces on a shared graticule.",
+      "case": "Loses both axes: generic lab rather than quantum, and green on black is hard for long reading.",
+      "risk": "Reads as a dark neon dev tool.",
+      "kept": "One graticule: tabular numbers on one measure grid.",
+      "hero": "https://impeccable.style/worlds/cards/scientific-notation-oscilloscope-signal-bench-hero.webp"
+    },
+    {
+      "id": "challenger-cyclorama",
+      "label": "Cyclorama Dawn",
+      "verdict": "declined",
+      "lineage": "theatre cyclorama lit from night to day",
+      "thesis": "Mastery as dawn: night, first light, day.",
+      "palette": ["#05060A", "#1E3A9E", "#E86A8C", "#FFFFFF"],
+      "materials": ["light on a curved wall"],
+      "viewport": "Horizon bands stacked dark to light by mastery.",
+      "case": "Loses both axes: atmospheric rather than instructional.",
+      "risk": "Mood over task.",
+      "kept": "Named phases with label and pattern, never colour alone.",
+      "hero": "https://impeccable.style/worlds/cards/stagecraft-theater-lighting-cyclorama-dawn-hero.webp"
+    },
+    {
+      "id": "challenger-sneakerbox",
+      "label": "Box Wall",
+      "verdict": "declined",
+      "lineage": "sneaker archive, end labels on stacked boxes",
+      "thesis": "Lessons as boxes indexed by their end labels.",
+      "palette": ["#D9602A", "#111111", "#F7F4EE"],
+      "materials": ["box board", "one-line silhouettes"],
+      "viewport": "A wall of lesson boxes, one pulled half out.",
+      "case": "Loses both axes: a box wall does not speak to physics learners.",
+      "risk": "Retail costume.",
+      "kept": "One fixed label grid on every lesson item.",
+      "hero": "https://impeccable.style/worlds/cards/textiles-weave-drape-fashion-sneaker-box-stacks-hero.webp"
+    },
+    {
+      "id": "challenger-cdrom",
+      "label": "CD-ROM Console",
+      "verdict": "declined",
+      "lineage": "mid-nineties rendered CD-ROM consoles",
+      "thesis": "A fixed console framing a small live window.",
+      "palette": ["#9AA3AB", "#1FA3A3", "#6B4FB8"],
+      "materials": ["rendered bevels", "embossed toggles"],
+      "viewport": "Console with the lesson in a small central window.",
+      "case": "Loses both axes: the window starves long reading and the nostalgia is not the audience's.",
+      "risk": "Novelty chrome.",
+      "kept": "Controls with physical travel.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-cdrom-chrome-navigation-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code", "toggle": true },
+  "canon": true,
+  "canonCard": {
+    "label": "The category standard",
+    "thesis": "What learning apps ship, executed impeccably: friendly, bright, card-based.",
+    "palette": ["#FFFFFF", "#111827", "#6D28D9", "#22C55E"],
+    "materials": ["rounded cards", "progress rings", "spot illustrations"],
+    "viewport": "A greeting, a streak flame, a big Continue card, then course cards in a grid.",
+    "risk": "Indistinguishable from every other learning app by design.",
+    "comp": ".impeccable/mocks/decision/canon.png"
+  },
+  "steer": true
+}

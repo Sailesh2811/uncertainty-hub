@@ -40,7 +40,7 @@ The user numbers projects in the order of `pages/Projects.jsx`:
 | 10 | shor-factoring-rsa | ShorLab | intermediate | done (levelled up) |
 | 11 | quantum-phase-estimation-chemistry | QPELab | intermediate | done (levelled up) |
 | 12 | portfolio-optimization-quantum-finance | QPFinanceLab | intermediate | done (levelled up) |
-| 13 | surface-code-logical-qubit | SurfaceCodeLab | advanced | |
+| 13 | surface-code-logical-qubit | SurfaceCodeLab | advanced | done (levelled up) |
 | 14 | error-mitigation-zne-pec | ErrorMitigationLab | advanced | |
 | 15 | quantum-gan-financial-distributions | QGANLab | advanced | |
 | 16 | hhl-linear-systems | HHLLab | advanced | |

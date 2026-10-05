@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, X,
   Star, Folder, Copy, Clock3, FileText, Filter, Command, Download, Upload, AlertTriangle,
-  MoreHorizontal, Lightbulb, Trash2, CloudOff, SlidersHorizontal,
+  MoreHorizontal, Lightbulb, Trash2, CloudOff, SlidersHorizontal, LayoutGrid, Rows3,
 } from 'lucide-react'
 import {
   listNotes, createNote, allTags, allFolders, updateNote, duplicateNote,
@@ -146,6 +146,20 @@ export default function Notebook() {
   const [guideDismissed, setGuideDismissed] = useState(
     () => localStorage.getItem(GUIDE_DISMISSED_KEY) === '1',
   )
+  // A compact list is the right shape for a large notebook; the mixed-density
+  // grid is right for a small one where each card is doing the work of a
+  // preview. Persisted so a reader who prefers one is not made to switch every
+  // visit. `grid` on a fresh browser, since that is what everything else on
+  // the site draws too.
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      const v = localStorage.getItem('qcb.notebook.viewMode')
+      return v === 'list' || v === 'grid' ? v : 'grid'
+    } catch { return 'grid' }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('qcb.notebook.viewMode', viewMode) } catch { /* private mode */ }
+  }, [viewMode])
 
   const tags = useMemo(() => allTags(notes), [notes])
   const folders = useMemo(() => allFolders(notes), [notes])
@@ -538,6 +552,27 @@ export default function Notebook() {
             {activeCount > 0 && <span className="nb-filter-count">{activeCount}</span>}
           </button>
         )}
+        {/* Compact list vs preview grid. Sits beside the filter pill because
+            it's a second axis on the same list: what is shown, and how it is
+            shown. */}
+        <div className="nb-view-toggle" role="group" aria-label="View mode">
+          <button
+            className={`nb-view-btn${viewMode === 'grid' ? ' is-active' : ''}`}
+            onClick={() => setViewMode('grid')}
+            aria-pressed={viewMode === 'grid'}
+            title="Grid view"
+          >
+            <LayoutGrid size={13} />
+          </button>
+          <button
+            className={`nb-view-btn${viewMode === 'list' ? ' is-active' : ''}`}
+            onClick={() => setViewMode('list')}
+            aria-pressed={viewMode === 'list'}
+            title="List view"
+          >
+            <Rows3 size={13} />
+          </button>
+        </div>
         {/* A collapsed panel must not be able to hide a filter that is on, so
             every active one is also a chip out here, and every chip clears the
             filter it names. */}
@@ -612,7 +647,7 @@ export default function Notebook() {
           </div>
         )
       ) : (
-        <div className="nb-grid nb-grid-pro">
+        <div className={`nb-grid nb-grid-pro nb-view-${viewMode}`}>
           {visible.map((note) => {
             const counts = blockCounts(note)
             return (

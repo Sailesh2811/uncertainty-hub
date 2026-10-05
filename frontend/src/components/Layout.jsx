@@ -1,14 +1,17 @@
-import { useEffect, useState, useCallback, useRef, startTransition } from 'react'
+import { useEffect, useState, useCallback, useRef, startTransition, lazy, Suspense } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import ToolsSidebar from './ToolsSidebar'
 import Header from './Header'
-import { TABS } from '../lib/nav.js'
+import { TABS, activeTab } from '../lib/nav.js'
 import { pingActivity } from '../lib/activity.js'
 import { getUser, signOut, checkSession, onAuthChange, getAccountStatus } from '../lib/auth.js'
 import { initAccess } from '../lib/access.js'
-import { AmbientMotifs } from './QuantumMotifs'
 import { startSmoothScroll } from '../lib/smoothScroll.js'
-import TutorDock from './TutorDock'
+// Lazy: the dock renders math, so importing it here put KaTeX (74 kB) in the
+// first-paint bundle of every page, including pages that never show it. It
+// appears only after /api/tutor/status answers, so nothing waits on it.
+const TutorDock = lazy(() => import('./TutorDock'))
+import { resetDueCount } from '../lib/reviewDue.js'
 
 const MOBILE_BREAKPOINT = 768
 
@@ -114,10 +117,11 @@ export default function Layout() {
 
   const showSidebar = isToolsPage
 
-  // The landing page opens on a bare first screen: the top bar is floated out
-  // of the grid and hidden until the reader scrolls. Every other route keeps
-  // the bar docked in row 1 as before.
-  const isHome = location.pathname === '/'
+  // The overview opens on a bare first screen for a visitor: the top bar is
+  // floated out of the grid and hidden until they scroll. A signed-in reader
+  // gets the Today strip at the top of the same page and needs the bar from
+  // the start, so it stays docked for them, as on every other route.
+  const isHome = location.pathname === '/' && !user
   const scrollRef = useRef(null)
   const contentRef = useRef(null)
   const [scrolledPast, setScrolledPast] = useState(false)
@@ -153,9 +157,6 @@ export default function Layout() {
     []
   )
 
-  // Ambient quantum-motif backdrop on every page.
-  const showAmbient = true
-
   // Check for Supabase session on mount (handles Google OAuth redirect).
   // A rejection means unreachable or timed out; the header falls back to the
   // signed-out state rather than leaving an unhandled promise behind.
@@ -175,6 +176,7 @@ export default function Layout() {
 
   async function handleSignOut() {
     await signOut()
+    resetDueCount()
     setUser(null)
     navigate('/')
   }
@@ -233,7 +235,7 @@ export default function Layout() {
                 {TABS.map(tab => (
                   <button
                     key={tab.path}
-                    className={`mobile-nav-link${location.pathname === tab.path ? ' is-active' : ''}`}
+                    className={`mobile-nav-link${activeTab(location.pathname) === tab ? ' is-active' : ''}`}
                     onClick={() => { setSidebarOpen(false); navigate(tab.path) }}
                   >
                     {tab.label}
@@ -260,20 +262,14 @@ export default function Layout() {
           </>
         )}
 
-        {/* The sheet the whole application is printed on: a seamless crop of
-            the paper the product's artwork was made on, fixed to the viewport
-            so the texture stays put while the page scrolls over it, and
-            blended in soft-light so it grains both themes without tinting
-            either. Sits under the top bar, over everything else. */}
-        <div className="paper-grain" aria-hidden="true" />
-
         <section className="app-shell-content">
-          {showAmbient && <AmbientMotifs />}
           <main className="app-shell-content-scroll" ref={scrollRef}>
             <div className="app-shell-content-inner" ref={contentRef}>
               {/* Sindhu, on every page. Inside a lesson she gets that lesson;
                   elsewhere the server hands her the site map instead. */}
-              <TutorDock lessonId={location.pathname.match(/^\/lesson\/([a-z0-9_]+)/)?.[1] || null} />
+              <Suspense fallback={null}>
+                <TutorDock lessonId={location.pathname.match(/^\/lesson\/([a-z0-9_]+)/)?.[1] || null} />
+              </Suspense>
               <Outlet />
             </div>
           </main>

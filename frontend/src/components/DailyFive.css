@@ -1,0 +1,193 @@
+/* The Daily Five, in the lineup vocabulary. Colours come from the host:
+   --r-ink and --r-ground default to the reading sheet and are flipped by a
+   billing surface by setting them. Meaning never rides
+   on colour alone: the answer is inverted *and* labelled, a wrong pick is
+   struck *and* labelled. */
+.review,
+.review-state {
+  --r-ink: var(--bill-night);
+  --r-ink-2: var(--text-secondary);
+  --r-ground: var(--sheet);
+  --r-rule: var(--sheet-rule);
+  color: var(--r-ink);
+}
+
+.review-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.review-state p {
+  max-width: 60ch;
+}
+
+.review-state[aria-busy='true'] p {
+  color: var(--r-ink-2);
+}
+
+.review-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 8px;
+  border: 2px solid var(--r-ink);
+  background: transparent;
+  color: var(--r-ink);
+  font-family: var(--font-bill);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.review-btn:hover,
+.review-btn.is-primary {
+  background: var(--r-ink);
+  color: var(--r-ground);
+}
+
+.review-btn.is-primary:hover {
+  background: transparent;
+  color: var(--r-ink);
+}
+
+.review-btn:active {
+  transform: translateY(1px);
+}
+
+.review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--r-ink);
+}
+
+.review-count {
+  font-family: var(--font-bill);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-from {
+  font-family: var(--font-bill);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--r-ink-2);
+  text-decoration: none;
+}
+
+.review-from:hover {
+  color: var(--r-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.review-question {
+  max-width: 44ch;
+  margin: 18px 0 20px;
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.review-options {
+  list-style: none;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--r-rule);
+}
+
+.review-option {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 12px 12px 4px;
+  border: none;
+  border-bottom: 1px solid var(--r-rule);
+  background: transparent;
+  color: var(--r-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-option:not(:disabled):hover {
+  background: color-mix(in srgb, var(--r-ink) 10%, transparent);
+}
+
+.review-option:disabled {
+  cursor: default;
+}
+
+.review-letter {
+  font-family: var(--font-bill);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.review-option.is-picked,
+.review-option.is-answer {
+  background: var(--r-ink);
+  color: var(--r-ground);
+}
+
+.review-option.is-wrong .review-option-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.review-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-bill);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.review-mark svg {
+  align-self: center;
+}
+
+.review-result {
+  margin-top: 18px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.review-verdict {
+  font-family: var(--font-bill);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.review-explain {
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--r-ink-2);
+}

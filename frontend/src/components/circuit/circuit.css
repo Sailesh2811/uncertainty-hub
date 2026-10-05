@@ -57,64 +57,61 @@
   container-name: cs;
 }
 
-/* ── Masthead ── */
+/* ── Masthead ────────────────────────────────────────────────────────────
+   No kicker or eyebrow above the heading, on purpose: the title carries its
+   own weight, and a mono all-caps label above a display line adds a beat the
+   reader has to parse before they get to the tool. The rule beneath is
+   softened to a hairline so the studio itself, not the mast, catches the eye. */
 .cs-head {
-  max-width: 72rem;
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--cs-hair-strong);
-}
-
-.cs-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 0 12px;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--cs-accent);
+  max-width: 68rem;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  /* No bottom rule: the metrics strip below already carries its own top
+     hairline. */
 }
 
 .cs-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  /* Trimmed from 1.75-2.15rem to 1.5-1.75rem. The tool is a workspace,
+     not a landing page; the title only needs to name the surface. */
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
   font-weight: 500;
-  line-height: var(--leading-tight);
+  line-height: 1.1;
   letter-spacing: -0.02em;
+  text-wrap: balance;
   color: var(--text-primary);
 }
 
 .cs-summary {
-  margin: 10px 0 0;
-  max-width: 68rem;
+  margin: 6px 0 0;
+  max-width: 62ch;
   font-family: var(--font-serif);
-  font-size: var(--text-read);
-  line-height: var(--leading-read);
+  font-size: 0.86rem;
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
-/* ── Data strip: the circuit's measured quantities, set as a table row of
-      figures rather than five floating cards. Hairline dividers, tabular
-      numerals, unit labels below the value. ── */
+/* ── Data strip: the circuit's measured quantities as a hairline rule of
+      figures, not a hero-metric grid. The value is smaller than the label's
+      cap-height would suggest so the strip reads as a subtle readout beneath
+      the mast, letting the composer keep the visual weight. Border reduced
+      to top+bottom (no shell) for the same reason. ── */
 .cs-metrics {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  border: 1px solid var(--cs-hair-strong);
-  border-radius: var(--cs-radius);
-  background: var(--bg-secondary);
-  margin-bottom: 20px;
+  border-top: 1px solid var(--cs-hair);
+  border-bottom: 1px solid var(--cs-hair);
+  background: transparent;
+  margin-bottom: 14px;
   overflow: hidden;
 }
 
 .cs-metric {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 13px 16px;
+  gap: 2px;
+  padding: 8px 12px;
   border-left: 1px solid var(--cs-hair);
   min-width: 0;
 }
@@ -128,20 +125,19 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: 0.58rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .cs-metric-value {
   font-family: var(--font-mono);
-  font-size: 1.35rem;
+  font-size: 0.92rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -149,9 +145,11 @@
 }
 
 .cs-metric-value.is-text {
-  font-size: 0.95rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
   font-weight: 500;
-  padding-top: 5px;
+  padding-top: 1px;
+  text-transform: none;
 }
 
 .cs-metric.is-live .cs-metric-value,
@@ -168,66 +166,50 @@
       the composer. Named grid areas (not DOM order) so the visual arrangement
       can differ by breakpoint without reshuffling markup.
       Narrow (< 800px of studio width): one column, everything stacked. ── */
+/* Composer + State Analysis are the two panes the reader actually watches:
+   edit a gate here, see the probabilities move there. At wide widths they
+   sit side by side so a change is visible without scrolling; below ~1080
+   px of studio width there is no room for two columns and everything
+   stacks full-width. Export and Challenges go below either way. */
 .cs-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "palette"
     "composer"
     "viz"
-    "export";
-  gap: 20px;
+    "export"
+    "challenge";
+  gap: 14px;
   align-items: start;
   counter-reset: cs-section;
 }
 
-.cs-layout.is-collapsed {
-  grid-template-areas:
-    "composer"
-    "viz"
-    "export";
-}
-
-.cs-rail { grid-area: palette; }
 .cs-composer-col { grid-area: composer; min-width: 0; }
-.cs-viz-rail { grid-area: viz; min-width: 0; }
-.cs-export-row { grid-area: export; min-width: 0; }
-@container cs (min-width: 800px) {
+.cs-viz-rail    { grid-area: viz;      min-width: 0; }
+.cs-export-row  { grid-area: export;   min-width: 0; }
+.cs-challenge   { grid-area: challenge; min-width: 0; }
+
+@container cs (min-width: 960px) {
   .cs-layout {
-    grid-template-columns: 260px minmax(0, 1fr);
-    grid-template-areas:
-      "palette composer"
-      "palette viz"
-      "palette export";
-  }
-  .cs-layout.is-collapsed {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cs-rail {
-    position: sticky;
-    top: 12px;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
-  }
-}
-@container cs (min-width: 1160px) {
-  .cs-layout {
-    grid-template-columns: 260px minmax(0, 1fr) 348px;
-    grid-template-areas:
-      "palette composer viz"
-      "palette export   viz";
-  }
-  .cs-layout.is-collapsed {
-    grid-template-columns: minmax(0, 1fr) 348px;
+    /* Composer takes the larger share because the canvas needs the width;
+       state analysis gets a 360 px column for its chart and tabs. Export
+       and challenges keep the full row width beneath.
+       Threshold 960 px is picked so this kicks in at ~1400 px window with
+       the app sidebar and workbench nav open (280 + 140 = 420 px of chrome
+       on the left). */
+    grid-template-columns: minmax(0, 1fr) 360px;
     grid-template-areas:
       "composer viz"
-      "export   viz";
+      "export   export"
+      "challenge challenge";
   }
-  .cs-viz-rail {
-    position: sticky;
-    top: 12px;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
+}
+
+@container cs (min-width: 1280px) {
+  .cs-layout {
+    /* At an even wider window, give State Analysis a bit more breathing
+       room so bar labels do not compete with each other on an 8-bar chart. */
+    grid-template-columns: minmax(0, 1fr) 420px;
   }
 }
 
@@ -241,10 +223,10 @@
 
 .cs-panel-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 12px 16px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--cs-hair);
 }
 
@@ -298,21 +280,22 @@
 }
 
 .cs-panel-body {
-  padding: 16px;
+  padding: 12px 14px;
 }
 
 .cs-panel-body.is-flush {
   padding: 0;
 }
 
-/* ── Controls: squared, hairline, mono. One button shape everywhere. ── */
+/* ── Controls: squared, hairline, mono. One button shape everywhere.
+      Height dropped from 30 → 26 px. ── */
 .cs-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 10px;
+  height: 26px;
+  padding: 0 9px;
   border: 1px solid var(--cs-hair-strong);
   border-radius: var(--cs-radius);
   background: transparent;
@@ -351,7 +334,7 @@
 }
 
 .cs-btn.is-icon {
-  width: 30px;
+  width: 26px;
   padding: 0;
 }
 
@@ -380,14 +363,16 @@
 .cs-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  padding: 10px 16px;
+  padding: 7px 12px;
   border-bottom: 1px solid var(--cs-hair);
   background: color-mix(in srgb, var(--surface-soft) 32%, transparent);
 }
 
-.cs-toolbar-spacer { flex: 1 1 auto; min-width: 0; }
+/* The old spacer pushed the Clear button to the far right of a wide
+   toolbar with 300+ px of dead middle space. Buttons now pack left. */
+.cs-toolbar-spacer { flex: 0 0 8px; min-width: 0; }
 
 .cs-toolbar-rule {
   width: 1px;
@@ -451,7 +436,8 @@
 .cs-fidelity-fill {
   height: 100%;
   background: var(--text-muted);
-  transition: width 160ms ease-out;
+  /* No width transition: animating a layout property thrashes on every score
+     recompute and the fill re-renders per edit anyway. Snap is honest. */
 }
 
 .cs-fidelity.is-close .cs-fidelity-fill { background: var(--accent); }
@@ -731,19 +717,19 @@
 }
 
 .cs-stepper-label {
-  padding: 0 9px;
+  padding: 0 8px;
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: 0.62rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .cs-stepper-value {
-  min-width: 26px;
+  min-width: 22px;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -756,8 +742,8 @@
 }
 
 .cs-stepper button {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -809,39 +795,55 @@
   border-bottom-color: var(--cs-accent);
 }
 
-/* ── Gate palette ── */
-.cs-palette-group + .cs-palette-group { margin-top: 16px; }
+/* ══════════════════ Gate palette (horizontal strip) ══════════════════
+   The palette used to be a 260 px side rail; it is a horizontal strip at
+   the top of the composer now, so groups sit side by side with a hairline
+   separator and tiles line up in one row. The strip wraps to two rows on
+   narrow viewports without any breakpoint changes because .cs-palette-inner
+   uses flex-wrap. */
+.cs-palette-strip {
+  border-bottom: 1px solid var(--cs-hair);
+  background: color-mix(in srgb, var(--surface-soft, transparent) 40%, transparent);
+  padding: 7px 12px;
+}
 
-.cs-palette-label {
+.cs-palette-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 14px;
+}
+
+.cs-palette-group {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 9px;
+  gap: 7px;
+  min-width: 0;
+  padding-right: 14px;
+  border-right: 1px solid var(--cs-hair);
+}
+.cs-palette-group:last-of-type {
+  padding-right: 0;
+  border-right: none;
+}
+
+.cs-palette-label {
+  flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
-.cs-palette-label::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--cs-hair);
-}
-
-/* Fixed-size tiles (not 1fr) so every gate is the same size regardless of how
-   many tiles its group has — 1fr previously stretched a 2-tile row (Phase
-   Gates) to fill the same width as a 5-tile row (Controlled Gates), making S
-   and T balloon to 3x the size of H/X/Y/Z. auto-fill just adds as many
-   fixed-width columns as fit, wrapping a group's overflow to its own next
-   row without inflating anything. */
+/* Fixed-size tiles at 34 px squared — trimmed from 40 to keep the palette
+   strip readable at one row across a normal desktop studio width. */
 .cs-palette-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 40px);
-  gap: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 /* A gate tile: the symbol, squared, in the colour of its operation class.
@@ -852,13 +854,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  width: 34px;
   aspect-ratio: 1;
   border: 1px solid color-mix(in srgb, var(--_g) 40%, transparent);
   border-radius: var(--cs-radius);
   background: color-mix(in srgb, var(--_g) 9%, transparent);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--_g);
@@ -887,11 +889,34 @@
   opacity: 0.75;
 }
 
-/* Shortcut legend at the foot of the palette rail. */
-.cs-keys {
-  margin: 20px 0 0;
+/* Shortcut legend at the foot of the palette rail, closed by default. */
+.cs-keys-details {
+  margin-top: 18px;
   padding-top: 12px;
   border-top: 1px solid var(--cs-hair);
+}
+.cs-keys-details > summary {
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 2px 0;
+  user-select: none;
+}
+.cs-keys-details > summary::-webkit-details-marker { display: none; }
+.cs-keys-details > summary::before {
+  content: "+ ";
+  color: var(--text-muted);
+}
+.cs-keys-details[open] > summary::before { content: "− "; }
+.cs-keys-details > summary:hover { color: var(--text-primary); }
+
+.cs-keys {
+  margin: 10px 0 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1416,12 +1441,14 @@
   color: var(--danger);
 }
 
-/* ── Statevector readout: a ruled data table, not a stack of cards ── */
+/* ── Statevector readout: a ruled data table, not a stack of cards. Border
+      is a single hairline all round; the accented side-tab it used to wear
+      was a decorative AI-tell that added no meaning here (the equation is
+      obviously the equation from its content) and read as chrome. ── */
 .cs-equation {
   padding: 14px 16px;
   margin-bottom: 14px;
-  border: 1px solid var(--cs-hair);
-  border-left: 2px solid var(--accent);
+  border: 1px solid var(--cs-hair-strong);
   border-radius: var(--cs-radius);
   background: var(--surface-canvas);
   overflow-x: auto;
@@ -1447,12 +1474,13 @@
 
 .cs-row:first-child { border-top: none; }
 
-/* Probability mass, drawn behind the row rather than as a separate chart. */
+/* Probability mass, drawn behind the row rather than as a separate chart.
+   No width transition on the fill: the panel re-renders on every circuit
+   edit, and animating width triggers layout on each frame across all rows. */
 .cs-row-bar {
   position: absolute;
   inset: 0 auto 0 0;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
-  transition: width 0.25s ease;
 }
 
 .cs-row-ket,
@@ -1583,4 +1611,563 @@
 @media (prefers-reduced-motion: reduce) {
   .mvis-flow, .mvis-orbit, .mvis-photon, .mvis-chip-dot { animation: none; }
   .mvis-photon { transform: translateX(58px); }
+}
+
+/* ── Primary action button (cobalt ground, white ink) ────────────────────
+   Used for the load action inside modals, where the affirmative choice has
+   to read as the affirmative one at a glance. Kept scoped to .cs-btn so it
+   does not leak into general chrome, which uses hairline buttons only. */
+.cs-btn.is-primary {
+  color: #fff;
+  background: var(--bill-ground);
+  border-color: var(--bill-ground);
+}
+.cs-btn.is-primary:hover:not(:disabled) {
+  color: #fff;
+  background: var(--bill-ground-deep, var(--bill-ground));
+  border-color: var(--bill-ground-deep, var(--bill-ground));
+}
+.cs-btn.is-primary:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bill-ground) 40%, transparent);
+}
+
+/* ══════════════════ Modal (Paste QASM, and future modals) ══════════════════
+   A hairline sheet centred over a darkened backdrop. The dialog itself uses
+   the same panel vocabulary as the rest of the studio (surface-overlay,
+   hairline border, 4px radius) so opening it does not feel like stepping out
+   of the tool. Backdrop mousedown closes; mousedown inside stops propagation
+   so a drag that starts on the textarea and ends on the backdrop does not. */
+.cs-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  /* Above the fixed app topbar (z:100) so a modal never sits under it. */
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 20px 20px;
+  background: rgba(var(--shadow-ink-rgb), 0.42);
+  backdrop-filter: blur(2px);
+  animation: cs-modal-fade 120ms ease-out;
+}
+
+.cs-modal {
+  width: min(720px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-overlay);
+  border: 1px solid var(--cs-hair-strong);
+  border-radius: var(--cs-radius);
+  box-shadow: 0 24px 60px rgba(var(--shadow-ink-rgb), 0.55);
+  animation: cs-modal-rise 140ms ease-out;
+}
+
+.cs-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--cs-hair);
+}
+
+.cs-modal-title {
+  margin: 0 0 4px;
+  font-family: var(--font-bill, var(--font-sans));
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--text-primary);
+}
+
+.cs-modal-sub {
+  margin: 0;
+  max-width: 52ch;
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.cs-modal-body {
+  padding: 14px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cs-modal-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cs-modal-hint {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.cs-modal-textarea {
+  width: 100%;
+  min-height: 240px;
+  padding: 12px 14px;
+  border: 1px solid var(--cs-hair-strong);
+  border-radius: var(--cs-radius);
+  background: var(--surface-code, #0e1120);
+  color: var(--surface-code-text, #e6e8f4);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.cs-modal-textarea::placeholder {
+  color: color-mix(in srgb, var(--surface-code-text, #e6e8f4) 45%, transparent);
+}
+
+.cs-modal-textarea:focus {
+  outline: none;
+  border-color: var(--cs-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cs-accent) 26%, transparent);
+}
+
+.cs-modal-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-modal-warnings {
+  border: 1px solid var(--cs-hair);
+  border-radius: var(--cs-radius);
+  background: color-mix(in srgb, var(--warning, #b45309) 5%, transparent);
+}
+
+.cs-modal-warnings > summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  user-select: none;
+}
+.cs-modal-warnings > summary:hover { color: var(--text-primary); }
+.cs-modal-warnings > summary svg { color: var(--warning, #b45309); }
+
+.cs-modal-warnings ul {
+  margin: 0;
+  padding: 4px 14px 12px 30px;
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.cs-modal-warnings li + li { margin-top: 4px; }
+
+.cs-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--cs-hair);
+  flex-wrap: wrap;
+}
+
+.cs-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@keyframes cs-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cs-modal-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-modal-backdrop,
+  .cs-modal { animation: none; }
+}
+
+@container cs (max-width: 640px) {
+  .cs-modal { max-height: 94vh; }
+  .cs-modal-head, .cs-modal-body, .cs-modal-foot { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ══════════════════ Hardware Run launcher ══════════════════
+   A promoted toolbar button. The button carries a live badge whenever an
+   IBM job is queued or running, so navigation away and back is safe. The
+   modal itself reuses cs-modal-*; only the section headers and the summary
+   tile row are new. */
+.cs-btn.hw-launch {
+  gap: 7px;
+  padding-right: 8px;
+}
+
+.cs-btn.hw-launch.is-live {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--cs-hair-strong));
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.hw-launch-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--text-muted);
+}
+
+.hw-launch-badge.is-live {
+  background: var(--warning, #b45309);
+}
+
+.hw-launch-badge.is-done {
+  background: var(--success, #15803d);
+}
+
+.hw-modal {
+  width: min(760px, 100%);
+}
+
+.hw-modal-body { gap: 18px; }
+
+.hw-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hw-modal-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hw-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hw-summary-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--cs-hair);
+  border-radius: var(--cs-radius);
+  background: var(--surface-soft, transparent);
+}
+
+.hw-summary-num {
+  font-family: var(--font-bill, var(--font-mono));
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.hw-summary-lbl {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cs-btn.hw-submit {
+  height: 40px;
+  padding: 0 16px;
+  font-size: var(--text-xs);
+  gap: 9px;
+}
+
+.hw-history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hw-history-row {
+  padding: 12px 14px;
+  border: 1px solid var(--cs-hair);
+  border-radius: var(--cs-radius);
+  background: var(--surface-soft, transparent);
+}
+
+.hw-history-row.is-failed { border-color: color-mix(in srgb, var(--danger) 40%, var(--cs-hair)); }
+.hw-history-row.is-done   { border-color: color-mix(in srgb, var(--success, #15803d) 35%, var(--cs-hair)); }
+
+@container cs (max-width: 560px) {
+  .hw-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ══════════════════ Starting-points gallery ══════════════════
+   Renders below the composer only while the canvas has no gates, giving a
+   first-time visitor a visible menu of curated circuits with a tiny
+   preview each. Same hairline vocabulary as the rest of the studio; each
+   card is a button (whole-tile hit target), and the mini SVG lives at the
+   top of the card so the eye lands on the shape before the copy. */
+.cs-gallery {
+  margin-top: 18px;
+  padding: 18px 18px 14px;
+  border-top: 1px solid var(--cs-hair);
+}
+
+.cs-gallery-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.cs-gallery-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-bill, var(--font-sans));
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.cs-gallery-title svg { color: var(--cs-accent); }
+
+.cs-gallery-sub {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.cs-gallery-group + .cs-gallery-group {
+  margin-top: 14px;
+}
+
+.cs-gallery-level {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cs-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.cs-gallery-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--cs-hair-strong);
+  border-radius: var(--cs-radius);
+  background: var(--surface-overlay, transparent);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.cs-gallery-card:hover {
+  border-color: var(--cs-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(var(--shadow-ink-rgb), 0.18);
+}
+
+.cs-gallery-card:focus-visible {
+  outline: none;
+  border-color: var(--cs-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cs-accent) 30%, transparent);
+}
+
+.cs-gallery-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px 8px;
+  background: color-mix(in srgb, var(--surface-soft, transparent) 100%, transparent);
+  border-bottom: 1px solid var(--cs-hair);
+}
+
+.mini-circuit { display: block; }
+
+.cs-gallery-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+}
+
+.cs-gallery-card-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cs-gallery-meta {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cs-gallery-blurb {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  /* Two lines is enough to hint at what the template does; longer copy
+     lives in the dropdown menu once the reader is past the empty state. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cs-gallery-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cs-accent);
+}
+
+.cs-gallery-card:hover .cs-gallery-cta { text-decoration: underline; }
+
+.cs-gallery-foot {
+  margin: 14px 0 0;
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@container cs (max-width: 640px) {
+  .cs-gallery { padding: 14px 14px 10px; }
+  .cs-gallery-grid { grid-template-columns: 1fr; }
+}
+
+/* ══════════════════ Narrow-viewport pass ══════════════════
+   The studio inherits an app-shell whose sidebar can eat 260px of viewport,
+   so every rule here is keyed off the studio's own container width instead
+   of a `@media` on the window: at a 900px window with the sidebar open, the
+   studio sees ~640px, and the layout has to know that. Each override below
+   fixes a real regression that used to appear under ~700px.
+
+   The rules only tighten what looks wrong on narrow. They do not attempt a
+   phone-first redesign of the canvas itself; the canvas keeps its own
+   horizontal scroll for long circuits, which is right, and gate glyphs stay
+   the same size, which is also right (drag targets under 34px stop being
+   thumbable). */
+@container cs (max-width: 780px) {
+  /* Trim the masthead: the four-sentence summary is too tall for a first
+     screen on mobile, and the eyebrow / title already say what the tool is. */
+  .cs-head {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .cs-summary {
+    margin-top: 8px;
+    font-size: var(--text-sm, 0.9rem);
+    line-height: 1.5;
+    max-width: 44rem;
+  }
+
+  /* The toolbar wraps to two rows if needed. The vertical dividers look
+     stranded when a wrap does happen, so hide them; the spacer is already
+     8px flat and packs sensibly. */
+  .cs-toolbar { padding: 8px 12px; gap: 6px; }
+  .cs-toolbar-rule { display: none; }
+
+  /* The panel-head actions (Templates, Project) can crowd the title on a
+     narrow row. Let them flow onto their own row instead of squeezing. */
+  .cs-panel-head { padding: 10px 12px; gap: 8px; }
+  .cs-panel-actions { flex-wrap: wrap; gap: 6px; }
+  .cs-panel-body { padding: 12px; }
+
+  /* Palette rail: when the palette is open on narrow it stacks above the
+     composer at the layout's <800px rule. Give it a bounded height with
+     an internal scroll so the composer is still reachable in one scroll. */
+
+  /* The metric strip already collapses to two columns at 900px; tighten its
+     padding so a 640px screen does not lose a whole viewport to the header. */
+  .cs-metrics { margin-bottom: 14px; }
+  .cs-metric { padding: 8px 10px; }
+
+  /* Numbered-panel titles wear the section index in the gutter; on narrow
+     the gutter borrows some space we do not have, so pull it in. */
+  .sandbox-page { --cs-gutter: 1.4rem; }
+}
+
+@container cs (max-width: 520px) {
+  /* Under ~520px the title clamp bottoms out at 1.6rem, which still
+     wraps ungracefully. Drop it further. */
+  .cs-title { font-size: 1.35rem; letter-spacing: -0.01em; }
+
+  /* Panel-head goes fully vertical: title on top, actions below, so the
+     dropdown menus have their whole row width to land into. Reset the
+     panel-heading's flex-basis first — it is `1 1 140px` for a wide
+     baseline arrangement, and in a column flex that basis becomes a
+     140px MIN HEIGHT for a one-line title, leaving a large empty band
+     between the title and the actions. */
+  .cs-panel-head { flex-direction: column; align-items: flex-start; }
+  .cs-panel-heading { flex: 0 0 auto; }
+  .cs-panel-actions { width: 100%; }
+
+  /* The gallery previews shrink to keep the card readable at one column
+     width on the smallest phones; the SVG scales via viewBox. */
+  .mini-circuit { width: 100%; max-width: 200px; height: auto; }
 }

@@ -1,21 +1,20 @@
 /**
  * Domain colour roles, expressed as CSS variable references.
  *
- * The palettes themselves live in index.css — "Quantum Clear" (light) in
- * `:root`, "Quantum Deep" (dark) in `:root[data-theme='dark']`. This file does
+ * The palette itself lives in the one :root block in index.css. This file does
  * not hold colour values; it holds the mapping from a *domain concept* (a
  * track, a section, the nth chart series) to the token that paints it.
  *
  * Everything here is a `var(--token)` string rather than a hex code, and that
  * is the whole point. These values are handed to React style props and CSS
- * custom properties, so the browser resolves them against whichever theme is
- * active at paint time. When this file held literal hex, every colour it
- * produced stayed dark-theme cyan even on a light page — the values were
- * baked in at module load, before a theme existed.
+ * custom properties, so the browser resolves them against the stylesheet at
+ * paint time and one edit to index.css moves every one of them. When this file
+ * held literal hex instead, the same colour existed twice and the copy here is
+ * the one that went stale.
  *
  * Rule of the system: hue carries meaning, never decoration. Anything that is
- * merely a category separates by luminance inside the accent family. Pink is a
- * budget — spend it only where something went wrong or a state collapsed.
+ * merely a category separates by luminance inside the blue family. Cyan is a
+ * budget — spend it only where a state has been measured or has collapsed.
  *
  * To change what a colour *is*, edit index.css. To change what a colour
  * *means*, edit this file.
@@ -28,10 +27,11 @@
 export const SEMANTIC = {
   accent:  'var(--accent)',        // links, active indicators, progress bars
   cta:     'var(--cta)',           // primary actions — emphasis via fill weight,
-                                   // not a second hue (pink is reserved)
+                                   // not a second hue
   success: 'var(--success)',       // correct / passing
   warning: 'var(--warning)',       // needs attention
-  danger:  'var(--danger)',        // errors, critical alerts, collapse
+  danger:  'var(--danger)',        // errors, critical alerts
+  signal:  'var(--signal)',        // a measured or collapsed state — the <2% cyan
   text:    'var(--text-primary)',
   bg:      'var(--bg-primary)',
   card:    'var(--bg-card)',
@@ -65,9 +65,9 @@ export const SECTION_COLORS = {
 }
 
 // ── Data-visualisation ramp ──
-// The one documented place the two-accent rule bends: six series need six
+// The one documented place the one-accent rule bends: six series need six
 // separable marks, and luminance alone stops working past about three. Accent
-// and pink take the first two — the high-contrast pair that makes overlapping
+// and cyan take the first two — the high-contrast pair that makes overlapping
 // wave functions and entangled pairs legible — then the rest fill in behind
 // them at similar luminance, so no series reads as more important than another
 // purely because it is louder.

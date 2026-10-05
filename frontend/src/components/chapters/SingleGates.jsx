@@ -229,7 +229,7 @@ export default function SingleGates({ page = 0 }) {
             beginners never quite absorb. The new α depends on the old β. A
             gate does not act on the 0 part and the 1 part separately. It mixes
             them, and that mixing is where superposition comes from and where
-            interference will come from two chapters later.
+            interference will come from in Chapter 3.
           </p>
         </Prose>
 
@@ -264,7 +264,7 @@ export default function SingleGates({ page = 0 }) {
               why: 'Always do this. A gate that left the total at anything other than 1 would be arithmetic you got wrong, or a gate that is not allowed to exist.',
             },
           ]}
-          answer={<span>0.71 |0⟩ + 0.71 |1⟩, which is the state chapter 1 called |+⟩.</span>}
+          answer={<span>0.71 |0⟩ + 0.71 |1⟩, which is the state Chapter 1 called |+⟩.</span>}
         />
 
         <Worked
