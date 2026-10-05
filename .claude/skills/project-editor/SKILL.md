@@ -41,8 +41,8 @@ The user numbers projects in the order of `pages/Projects.jsx`:
 | 11 | quantum-phase-estimation-chemistry | QPELab | intermediate | done (levelled up) |
 | 12 | portfolio-optimization-quantum-finance | QPFinanceLab | intermediate | done (levelled up) |
 | 13 | surface-code-logical-qubit | SurfaceCodeLab | advanced | done (levelled up) |
-| 14 | error-mitigation-zne-pec | ErrorMitigationLab | advanced | |
-| 15 | quantum-gan-financial-distributions | QGANLab | advanced | |
+| 14 | error-mitigation-zne-pec | ErrorMitigationLab | advanced | done (levelled up) |
+| 15 | quantum-gan-financial-distributions | QGANLab | advanced | done (levelled up) |
 | 16 | hhl-linear-systems | HHLLab | advanced | |
 | 17 | barren-plateaus-trainability | BarrenPlateauLab | research | |
 | 18 | qaoa-logistics-scheduling | QAOALogisticsLab | advanced | |

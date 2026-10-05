@@ -1,397 +1,622 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Play, Pause, StepForward, RotateCcw, TrendingUp, Swords, LineChart } from 'lucide-react'
+import {
+  Play, Pause, RotateCcw, Compass, Wand2, ArrowLeft, ArrowRight, Check, Target, Layers, Swords,
+  LineChart, Coins, FastForward,
+} from 'lucide-react'
+import {
+  DIM, PRICES, MAX_EPOCHS, SHOT_OPTIONS, TARGETS, targetDist, paramCount, czCount, initTheta,
+  generatorProbs, totalVariation, trainEpoch, sigmoid, exactLoaderCnots, QISKIT_STATEPREP_CX,
+  payoffScaled, expectedPayoff, twoQubitA, twoQubitQ, scheduleFor, oracleCalls, fidelityAt, mlae,
+  estimatorSweep, naiveBias,
+} from '../../lib/quantum/qgan.js'
 
-// Interactive quantum-GAN instrument for the "load a financial distribution"
-// project.
+// Interactive instrument for the qGAN project (advanced).
 //
-// A parameterized quantum GENERATOR circuit (RY layers + ring CZ entanglement)
-// produces a probability distribution over 2^n price bins. A classical
-// DISCRIMINATOR scores each bin, trying to tell the real distribution from the
-// generator's. They train adversarially: the discriminator sharpens its verdict,
-// the generator shifts probability mass to fool it — and over the rounds the
-// generated distribution collapses onto the target. The whole loop runs live in
-// the browser on an exact 3-qubit state-vector simulation, so every bar on
-// screen is the real output of the student's circuit.
+// The old lab trained on exact probabilities, which no device returns, and
+// stopped at the trained distribution; its "pricing" was a classical sum over
+// those exact probabilities, so the circuit was never used the way quantum
+// Monte Carlo uses it. Its tip that one layer cannot fit two peaks was also
+// backwards: one layer fits the bimodal target and fails the symmetric one.
+//
+// The bench shares lib/quantum/qgan.js with the code track (same circuit, same
+// update rule, same parameter-shift gradient; the training run matches numpy
+// to 1e-9 from the same start). Three modules:
+//
+//   1. **Generator**: target, depth, the drawn circuit, and what exact loading
+//      would cost instead.
+//   2. **Training**: shots per circuit evaluation, the TV curve, what the
+//      training spent.
+//   3. **Pricing**: the payoff loaded onto an ancilla, maximum-likelihood
+//      amplitude estimation against plain sampling at equal oracle calls, and
+//      CNOT error.
 
-const N = 3 // qubits -> 8 price bins
-const DIM = 1 << N
+const STAGES = [
+  { id: 'generator', label: 'Generator' },
+  { id: 'training', label: 'Training' },
+  { id: 'pricing', label: 'Pricing' },
+]
+const STRIKES = [120, 150, 180, 210]
+const EPOCHS_PER_FRAME = 4
+const PRICE_SHOTS = 100
+const EPS_STEP = 0.005
 
-// --- exact state-vector generator -----------------------------------------
-
-function applyRY(re, im, q, ang) {
-  const c = Math.cos(ang / 2)
-  const s = Math.sin(ang / 2)
-  const step = 1 << q
-  for (let i = 0; i < DIM; i++) {
-    if ((i & step) === 0) {
-      const j = i | step
-      const r0 = re[i], i0 = im[i], r1 = re[j], i1 = im[j]
-      re[i] = c * r0 - s * r1
-      im[i] = c * i0 - s * i1
-      re[j] = s * r0 + c * r1
-      im[j] = s * i0 + c * i1
-    }
-  }
+const f3 = (v) => (Number.isFinite(v) ? v.toFixed(3) : '·')
+const f2 = (v) => (Number.isFinite(v) ? v.toFixed(2) : '·')
+const signed = (v, d = 2) => {
+  const r = Number(v.toFixed(d))
+  return r === 0 ? (0).toFixed(d) : `${r > 0 ? '+' : '−'}${Math.abs(r).toFixed(d)}`
 }
+const shotLabel = (s) => (s === 0 ? 'Exact' : `${s.toLocaleString()} shots`)
+const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`
 
-function applyCZ(re, im, q1, q2) {
-  for (let i = 0; i < DIM; i++) {
-    if (((i >> q1) & 1) && ((i >> q2) & 1)) { re[i] = -re[i]; im[i] = -im[i] }
-  }
-}
-
-// Probability distribution the generator circuit produces for its parameters.
-function generatorProbs(theta, layers) {
-  const re = new Float64Array(DIM)
-  const im = new Float64Array(DIM)
-  re[0] = 1
-  let p = 0
+/* The generator circuit: RY columns, a CZ ring between them, a meter per wire. */
+function GeneratorCircuit({ layers }) {
+  const rowH = 30
+  const y = (q) => 18 + q * rowH
+  const colRY = 34
+  const colCZ = 20
+  const x0 = 34
+  const items = []
+  let x = x0
   for (let l = 0; l <= layers; l++) {
-    for (let q = 0; q < N; q++) applyRY(re, im, q, theta[p++])
-    if (l < layers) for (let q = 0; q < N; q++) applyCZ(re, im, q, (q + 1) % N)
-  }
-  const probs = new Array(DIM)
-  for (let i = 0; i < DIM; i++) probs[i] = re[i] * re[i] + im[i] * im[i]
-  return probs
-}
-
-// --- target financial distributions ---------------------------------------
-
-const TARGETS = {
-  lognormal: { label: 'Log-normal', sub: 'asset prices' },
-  bimodal: { label: 'Bimodal', sub: 'two regimes' },
-  bell: { label: 'Bell', sub: 'symmetric' },
-}
-
-function targetDist(kind) {
-  const x = [...Array(DIM).keys()]
-  let v
-  if (kind === 'bimodal') {
-    v = x.map((k) => Math.exp(-((k - 1.3) ** 2) / (2 * 0.7 ** 2)) + 0.85 * Math.exp(-((k - 5.2) ** 2) / (2 * 0.9 ** 2)))
-  } else if (kind === 'bell') {
-    v = x.map((k) => Math.exp(-((k - 3.5) ** 2) / (2 * 1.1 ** 2)))
-  } else {
-    v = x.map((k) => Math.exp(-((Math.log(k + 1) - 1.0) ** 2) / (2 * 0.5 ** 2)) / (k + 1))
-  }
-  const s = v.reduce((a, b) => a + b, 0)
-  return v.map((z) => z / s)
-}
-
-// --- one adversarial epoch (mutates theta and w in place) ------------------
-
-function sigmoid(z) { return 1 / (1 + Math.exp(-z)) }
-
-function trainEpoch(theta, w, pr, layers) {
-  const pg = generatorProbs(theta, layers)
-  // discriminator ascends its objective: D(real) -> 1, D(gen) -> 0
-  for (let k = 0; k < 2; k++) {
-    for (let i = 0; i < DIM; i++) {
-      const d = sigmoid(w[i])
-      w[i] += 0.5 * (pr[i] * (1 - d) - pg[i] * d)
+    items.push({ kind: 'ry', x: x + colRY / 2, l })
+    x += colRY
+    if (l < layers) {
+      ;[[0, 1], [1, 2], [2, 0]].forEach(([a, b], k) => items.push({ kind: 'cz', x: x + colCZ / 2 + k * colCZ, a, b }))
+      x += 3 * colCZ + 6
     }
   }
-  const D = w.map((z) => sigmoid(z))
-  const logD = D.map((d) => Math.log(d + 1e-9))
-  // generator descends its non-saturating loss L_G = -sum pg * log D
-  const base = -pg.reduce((a, p, i) => a + p * logD[i], 0)
-  const eps = 1e-3
-  const grad = new Array(theta.length)
-  for (let i = 0; i < theta.length; i++) {
-    const old = theta[i]
-    theta[i] = old + eps
-    const pg2 = generatorProbs(theta, layers)
-    theta[i] = old
-    const l2 = -pg2.reduce((a, p, k) => a + p * logD[k], 0)
-    grad[i] = (l2 - base) / eps
-  }
-  for (let i = 0; i < theta.length; i++) theta[i] -= 0.5 * grad[i]
-  return { pg, D }
+  const xM = x + 16
+  const W = xM + 26
+  const H = y(2) + 22
+  return (
+    <div className="gan-circuit">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img" aria-label={`Generator: ${layers + 1} layers of RY on three qubits with a ring of CZ gates between them, then measurement`}>
+        {[0, 1, 2].map((q) => (
+          <g key={q}>
+            <text className="gan-circuit-label" x="4" y={y(q) + 4}>q{q}</text>
+            <line className="gan-circuit-wire" x1="24" y1={y(q)} x2={W - 6} y2={y(q)} />
+          </g>
+        ))}
+        {items.map((it, i) => (it.kind === 'ry'
+          ? [0, 1, 2].map((q) => (
+            <g key={`${i}-${q}`} className="gan-circuit-gate">
+              <rect x={it.x - 13} y={y(q) - 10} width="26" height="20" rx="4" />
+              <text x={it.x} y={y(q) + 4} textAnchor="middle">RY</text>
+            </g>
+          ))
+          : (
+            <g key={i} className="gan-circuit-cz">
+              <line x1={it.x} y1={y(Math.min(it.a, it.b))} x2={it.x} y2={y(Math.max(it.a, it.b))} />
+              <circle cx={it.x} cy={y(it.a)} r="4" />
+              <circle cx={it.x} cy={y(it.b)} r="4" />
+            </g>
+          )))}
+        {[0, 1, 2].map((q) => (
+          <g key={`m${q}`} className="gan-circuit-gate gan-circuit-meter">
+            <rect x={xM - 11} y={y(q) - 10} width="22" height="20" rx="4" />
+            <path d={`M ${xM - 6} ${y(q) + 5} A 6 6 0 0 1 ${xM + 6} ${y(q) + 5}`} />
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
 }
 
-function totalVariation(pr, pg) {
-  let s = 0
-  for (let i = 0; i < DIM; i++) s += Math.abs(pr[i] - pg[i])
-  return 0.5 * s
+/* Target (outlined) against generator (filled) per bin, with D(x) on its own 0 to 1 axis. */
+function DistributionChart({ pr, pg, D }) {
+  const W = 360
+  const H = 200
+  const padL = 30
+  const padR = 30
+  const padT = 12
+  const padB = 34
+  const yMax = Math.max(0.05, ...pr, ...pg) * 1.12
+  const bw = (W - padL - padR) / DIM
+  const y = (p) => padT + (1 - p / yMax) * (H - padT - padB)
+  const yd = (d) => padT + (1 - d) * (H - padT - padB)
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="gan-chart" role="img" aria-label="Target and generated probability per price bin, with the discriminator's score">
+      <line className="gan-axis-line" x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} />
+      <line className="gan-half" x1={padL} y1={yd(0.5)} x2={W - padR} y2={yd(0.5)} />
+      <text className="gan-axis gan-axis-d" x={W - padR + 4} y={yd(0.5) + 3}>½</text>
+      <text className="gan-axis gan-axis-d" x={W - padR + 4} y={yd(1) + 8}>D=1</text>
+      <text className="gan-axis gan-axis-d" x={W - padR + 4} y={yd(0) - 2}>0</text>
+      <text className="gan-axis" x={padL - 4} y={y(0) + 3} textAnchor="end">0</text>
+      <text className="gan-axis" x={padL - 4} y={y(0.2) + 3} textAnchor="end">.2</text>
+      {yMax > 0.4 && <text className="gan-axis" x={padL - 4} y={y(0.4) + 3} textAnchor="end">.4</text>}
+      {pr.map((p, i) => {
+        const x0 = padL + i * bw
+        return (
+          <g key={i}>
+            <rect className="gan-bar-target" x={x0 + bw * 0.12} y={y(p)} width={bw * 0.76} height={Math.max(0, y(0) - y(p))} />
+            <rect className="gan-bar-gen" x={x0 + bw * 0.3} y={y(pg[i])} width={bw * 0.4} height={Math.max(0, y(0) - y(pg[i]))} />
+            <text className="gan-axis" x={x0 + bw / 2} y={H - padB + 12} textAnchor="middle">{i}</text>
+            <text className="gan-axis gan-axis-price" x={x0 + bw / 2} y={H - padB + 24} textAnchor="middle">{PRICES[i]}</text>
+          </g>
+        )
+      })}
+      <polyline className="gan-disc" points={D.map((d, i) => `${(padL + (i + 0.5) * bw).toFixed(1)},${yd(d).toFixed(1)}`).join(' ')} />
+      {D.map((d, i) => <circle key={i} className="gan-disc-dot" cx={padL + (i + 0.5) * bw} cy={yd(d)} r="2.6" />)}
+    </svg>
+  )
 }
-function expectedValue(p) { return p.reduce((a, v, i) => a + i * v, 0) }
 
-const MAX_EPOCHS = 400
-const randTheta = (layers) =>
-  Array.from({ length: N * (layers + 1) }, () => (Math.random() - 0.5) * 0.6)
+function TVChart({ hist }) {
+  const W = 360
+  const H = 150
+  const padL = 40
+  const padR = 12
+  const padT = 10
+  const padB = 24
+  const lo = 1e-3
+  const hi = 1
+  const x = (i) => padL + (i / Math.max(1, MAX_EPOCHS)) * (W - padL - padR)
+  const y = (v) => padT + (1 - (Math.log10(Math.max(lo, v)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * (H - padT - padB)
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="gan-chart" role="img" aria-label="Total-variation distance against epoch, log scale">
+      <line className="gan-axis-line" x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} />
+      <line className="gan-axis-line" x1={padL} y1={padT} x2={padL} y2={H - padB} />
+      {[1, 0.1, 0.01, 0.001].map((v) => (
+        <g key={v}>
+          <line className="gan-grid" x1={padL} y1={y(v)} x2={W - padR} y2={y(v)} />
+          <text className="gan-axis" x={padL - 4} y={y(v) + 3} textAnchor="end">{v}</text>
+        </g>
+      ))}
+      {[0, 100, 200, 300].map((e) => <text key={e} className="gan-axis" x={x(e)} y={H - padB + 13} textAnchor="middle">{e}</text>)}
+      {hist.length > 1 && <polyline className="gan-tv" points={hist.map((v, i) => `${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} />}
+      <text className="gan-axis" x={W - padR} y={H - 2} textAnchor="end">epoch</text>
+    </svg>
+  )
+}
 
-export default function QGANLab() {
+export default function QGANLab({ rng = Math.random }) {
+  const [stage, setStage] = useState('generator')
   const [kind, setKind] = useState('lognormal')
   const [layers, setLayers] = useState(2)
+  const [shots, setShots] = useState(0)
   const [running, setRunning] = useState(false)
-  const [epoch, setEpoch] = useState(0)
-  const [pg, setPg] = useState(() => generatorProbs(randTheta(2), 2))
-  const [dvals, setDvals] = useState(() => new Array(DIM).fill(0.5))
-  const [tvHist, setTvHist] = useState([])
+  // The first random start, built once; Reset and every setting change draw a new one.
+  const [theta0] = useState(() => initTheta(2, rng))
+  const [snap, setSnap] = useState(() => ({
+    pg: generatorProbs(theta0, 2), D: new Array(DIM).fill(0.5), epoch: 0, hist: [], calls: 0,
+  }))
+  const [strike, setStrike] = useState(150)
+  const [eps, setEps] = useState(0)
+  const [kmax, setKmax] = useState(5)
+  const [price, setPrice] = useState(null)
 
-  const thetaRef = useRef(randTheta(layers))
+  const thetaRef = useRef(theta0.slice())
   const wRef = useRef(new Array(DIM).fill(0))
+  const epochRef = useRef(0)
+  const histRef = useRef([])
+  const callsRef = useRef(0)
   const rafRef = useRef(null)
   const runningRef = useRef(false)
+  const cfgRef = useRef({ layers: 2, shots: 0, pr: targetDist('lognormal') })
 
   const pr = useMemo(() => targetDist(kind), [kind])
-  const prRef = useRef(pr)
-  useEffect(() => { prRef.current = pr }, [pr])
 
-  const tv = totalVariation(pr, pg)
-
-  function reset(nextLayers = layers) {
-    stop()
-    thetaRef.current = randTheta(nextLayers)
-    wRef.current = new Array(DIM).fill(0)
-    setEpoch(0)
-    setTvHist([])
-    setDvals(new Array(DIM).fill(0.5))
-    setPg(generatorProbs(thetaRef.current, nextLayers))
+  function capture() {
+    const pg = generatorProbs(thetaRef.current, cfgRef.current.layers)
+    setSnap({
+      pg,
+      D: wRef.current.map(sigmoid),
+      epoch: epochRef.current,
+      hist: histRef.current.slice(),
+      calls: callsRef.current,
+    })
   }
-
-  // re-initialise whenever the target or depth changes
-  useEffect(() => { reset(layers) }, [kind]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function stop() {
     runningRef.current = false
     setRunning(false)
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    rafRef.current = null
   }
 
-  function stepOnce() {
-    const { pg: newPg, D } = trainEpoch(thetaRef.current, wRef.current, prRef.current, layers)
-    const after = generatorProbs(thetaRef.current, layers)
-    setPg(after)
-    setDvals(D)
-    setEpoch((e) => e + 1)
-    setTvHist((h) => [...h, totalVariation(prRef.current, after)])
-    return newPg
-  }
-
-  function loop() {
-    if (!runningRef.current) return
-    let localEpoch = 0
-    for (let k = 0; k < 4; k++) { // 4 epochs per frame for a smooth animation
-      trainEpoch(thetaRef.current, wRef.current, prRef.current, layers)
-      localEpoch++
-    }
-    const after = generatorProbs(thetaRef.current, layers)
-    const D = wRef.current.map((z) => sigmoid(z))
-    setPg(after)
-    setDvals(D)
-    setEpoch((e) => {
-      const ne = e + localEpoch
-      if (ne >= MAX_EPOCHS) stop()
-      return ne
-    })
-    setTvHist((h) => [...h, totalVariation(prRef.current, after)])
-    if (runningRef.current) rafRef.current = requestAnimationFrame(loop)
-  }
-
-  function toggleRun() {
-    if (runningRef.current) { stop(); return }
-    if (epoch >= MAX_EPOCHS) reset(layers)
-    runningRef.current = true
-    setRunning(true)
-    rafRef.current = requestAnimationFrame(loop)
+  function init(nextLayers = layers, nextKind = kind, nextShots = shots) {
+    stop()
+    cfgRef.current = { layers: nextLayers, shots: nextShots, pr: targetDist(nextKind) }
+    thetaRef.current = initTheta(nextLayers, rng)
+    wRef.current = new Array(DIM).fill(0)
+    epochRef.current = 0
+    histRef.current = []
+    callsRef.current = 0
+    setPrice(null)
+    capture()
   }
 
   useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current) }, [])
 
-  function changeLayers(nl) {
-    setLayers(nl)
-    reset(nl)
+  function advance(epochs) {
+    const { layers: L, shots: s, pr: target } = cfgRef.current
+    for (let k = 0; k < epochs && epochRef.current < MAX_EPOCHS; k++) {
+      callsRef.current += trainEpoch(thetaRef.current, wRef.current, target, L, { shots: s, rng })
+      epochRef.current += 1
+      histRef.current.push(totalVariation(target, generatorProbs(thetaRef.current, L)))
+    }
+    setPrice(null)
+    capture()
   }
 
-  const eTarget = expectedValue(pr)
-  const eGen = expectedValue(pg)
+  function frame() {
+    if (!runningRef.current) return
+    advance(EPOCHS_PER_FRAME)
+    if (epochRef.current >= MAX_EPOCHS) { stop(); return }
+    rafRef.current = requestAnimationFrame(frame)
+  }
+
+  function start() {
+    if (runningRef.current) return
+    if (epochRef.current >= MAX_EPOCHS) init()
+    runningRef.current = true
+    setRunning(true)
+    rafRef.current = requestAnimationFrame(frame)
+  }
+
+  const changeKind = (k) => { setKind(k); init(layers, k, shots) }
+  const changeLayers = (L) => { setLayers(L); init(L, kind, shots) }
+  const changeShots = (s) => { setShots(s); init(layers, kind, s) }
+
+  const { pg, D, epoch } = snap
+  const tv = totalVariation(pr, pg)
+  const done = epoch >= MAX_EPOCHS
+  const dLo = Math.min(...D)
+  const dHi = Math.max(...D)
+
+  // Pricing quantities for the current generator.
+  const { f, max: payMax } = payoffScaled(strike)
+  const a = pg.reduce((s, v, x) => s + v * f[x], 0)
+  const priceTarget = expectedPayoff(pr, strike)
+  const priceGen = expectedPayoff(pg, strike)
+
+  function runPricing(nextEps = eps, nextKmax = kmax, nextStrike = strike) {
+    const { f: ff, max } = payoffScaled(nextStrike)
+    const aa = pg.reduce((s, v, x) => s + v * ff[x], 0)
+    const one = mlae(aa, { kmax: nextKmax, shots: PRICE_SHOTS, layers, eps: nextEps, rng })
+    const rows = estimatorSweep(aa, max, { layers, eps: nextEps, shots: PRICE_SHOTS, reps: 60, rng })
+    setPrice({ estimate: one.value * max, calls: one.calls, rows, eps: nextEps, kmax: nextKmax, strike: nextStrike })
+  }
+  const changeStrike = (k) => { setStrike(k); setPrice(null) }
+  const changeEps = (v) => { setEps(v); setPrice(null) }
+  const changeKmax = (k) => { setKmax(k); setPrice(null) }
+
+  const bestRow = price ? price.rows.reduce((b, r) => (r.mlae < b.mlae ? r : b)) : null
+  const row = price ? price.rows.find((r) => r.kmax === price.kmax) : null
+
+  // ── The coach: one next action, read off the current state ──────────────
+  const coach = (() => {
+    if (running) {
+      return { text: `Training: each epoch the discriminator takes two steps, then the generator takes one parameter-shift step. Epoch ${epoch}, TV ${f3(tv)}.`, cta: { label: 'Pause', do: 'pause' } }
+    }
+    if (epoch === 0) {
+      return {
+        text: `The untrained generator is TV ${f3(tv)} from the target. Its angles start near 0, so almost all its probability sits in bin 0. Train it against the discriminator.`,
+        cta: { label: `Train ${MAX_EPOCHS} epochs`, do: 'train' },
+      }
+    }
+    if (!done) return { text: `Paused at epoch ${epoch} of ${MAX_EPOCHS}, TV ${f3(tv)}.`, cta: { label: 'Resume training', do: 'train' } }
+    if (tv > 0.05 && layers < 3) {
+      return {
+        text: `Training stalled at TV ${f3(tv)}.${kind === 'normal' && layers === 1 ? ' One layer of rotations and CZs cannot make this symmetric shape: there is no setting of its six angles that does, so more epochs would not help.' : ' The circuit is not expressive enough for this target.'} Add a layer.`,
+        cta: { label: `Use ${layers + 1} layers`, do: 'deeper' },
+        jump: 'generator',
+      }
+    }
+    if (shots === 0) {
+      return {
+        text: `${tv < 0.015 ? `Converged to TV ${f3(tv)}` : `After ${MAX_EPOCHS} epochs TV is ${f3(tv)}, still swinging: in a GAN the two players chase each other, so training can circle the answer instead of settling on it`}. D sits between ${f2(dLo)} and ${f2(dHi)}${dHi - dLo < 0.15 ? ', close to ½ everywhere, so it can barely tell the two apart' : ''}. Every probability here was exact, which hardware never returns. Train again from shots.`,
+        cta: { label: 'Retrain with 256 shots', do: 'shots' },
+        jump: 'training',
+      }
+    }
+    if (!price) {
+      return {
+        text: `With ${shots.toLocaleString()} shots per evaluation TV stops at ${f3(tv)}: shot noise in the gradient keeps it from settling. Now use the circuit for what it is for: load the distribution and price a call option with strike ${strike}.`,
+        cta: { label: 'Price the call', do: 'price' },
+        jump: 'pricing',
+      }
+    }
+    if (price.eps === 0) {
+      const last = price.rows.at(-1)
+      return {
+        text: `On an ideal device amplitude estimation reaches ±${f2(last.mlae)} with ${last.calls.toLocaleString()} oracle calls, where plain sampling gets ±${f2(last.sampling)}. Both estimate the generator's price, which is ${signed(priceGen - priceTarget)} from the target's: no estimator removes a loading error. Now give the CNOTs a realistic error.`,
+        cta: { label: `Re-price at ${pct(EPS_STEP)} CNOT error`, do: 'eps' },
+        jump: 'pricing',
+      }
+    }
+    return {
+      text: `At ${pct(price.eps)} CNOT error the best schedule is k up to ${bestRow.kmax === 0 ? 0 : 2 ** (bestRow.kmax - 1)}, at ±${f2(bestRow.mlae)}, against ±${f2(price.rows.at(-1).sampling)} for sampling with ${price.rows.at(-1).calls.toLocaleString()} calls. Deep Grover circuits decohere before they pay off. An estimator that ignored the noise would also be off by ${signed(naiveBias(a, layers, price.eps) * payMax)}.`,
+      jump: 'pricing',
+    }
+  })()
+
+  function runCoach(cta) {
+    if (cta.do === 'pause') stop()
+    else if (cta.do === 'train') start()
+    else if (cta.do === 'deeper') { changeLayers(layers + 1); setStage('generator') }
+    else if (cta.do === 'shots') { changeShots(256); setStage('training'); start() }
+    else if (cta.do === 'price') { runPricing(); setStage('pricing') }
+    else if (cta.do === 'eps') { setEps(EPS_STEP); runPricing(EPS_STEP); setStage('pricing') }
+  }
+
+  const stageDone = {
+    generator: done && tv < 0.05,
+    training: done && shots > 0,
+    pricing: !!price && price.eps > 0,
+  }
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+  const P = paramCount(layers)
 
   return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        A <strong>quantum GAN</strong> teaches a small circuit to <em>load</em> a probability
-        distribution, the expensive first step of quantum Monte-Carlo pricing. A parameterized{' '}
-        <strong>generator</strong> proposes a distribution over 8 price bins; a{' '}
-        <strong>discriminator</strong> tries to spot which bins look fake. Press play and watch them
-        fight: the generator bends its bars until they match the target and the discriminator can no
-        longer tell the difference.
-      </p>
-
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Target distribution</span>
-          <span className="vqe-bond-readout">{DIM} price bins</span>
-        </div>
-        <div className="bell-gate-row">
-          {Object.entries(TARGETS).map(([k, t]) => (
-            <button
-              key={k}
-              type="button"
-              className={`bell-toggle${kind === k ? ' is-on' : ''}`}
-              onClick={() => setKind(k)}
-              aria-pressed={kind === k}
-            >
-              <span className="bell-toggle-label">{t.label}</span>
-              <span className="bell-toggle-sub">{t.sub}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Generator depth (ansatz layers)</span>
-          <span className="vqe-bond-readout">{N * (layers + 1)} parameters</span>
-        </div>
-        <div className="bell-gate-row">
-          {[1, 2, 3].map((nl) => (
-            <button
-              key={nl}
-              type="button"
-              className={`bell-toggle${layers === nl ? ' is-on' : ''}`}
-              onClick={() => changeLayers(nl)}
-              aria-pressed={layers === nl}
-            >
-              <span className="bell-toggle-label">{nl} layer{nl > 1 ? 's' : ''}</span>
-              <span className="bell-toggle-sub">{nl === 1 ? 'shallow' : nl === 3 ? 'expressive' : 'balanced'}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">
-            <Swords size={13} style={{ verticalAlign: '-2px' }} /> Adversarial game
+    <div className="qrng-lab gan-lab">
+      {/* ── Console ── */}
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Swords size={14} /> qGAN loader bench</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {layers} layer{layers > 1 ? 's' : ''}, {czCount(layers)} CZ</span>
+            <span className={`qrng-lamp is-${running ? 'busy' : shots ? 'warn' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {running ? 'Training' : shotLabel(shots)}</span>
           </span>
-          <span className={`qrng-uniformity${tv < 0.05 ? ' is-good' : ' is-biased'}`}>
-            epoch {epoch} · TV {tv.toFixed(3)}
+        </header>
+
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span>
+            <strong>Goal:</strong> train a shallow circuit to load a price distribution, then price
+            a call option from it, and find what limits the price you get.
           </span>
-        </div>
-
-        <QGANChart pr={pr} pg={pg} dvals={dvals} />
-
-        <div className="qgan-legend">
-          <span className="qgan-legend-item"><span className="qgan-swatch qgan-swatch-target" /> target</span>
-          <span className="qgan-legend-item"><span className="qgan-swatch qgan-swatch-gen" /> generator</span>
-          <span className="qgan-legend-item"><span className="qgan-swatch qgan-swatch-disc" /> discriminator D(x)</span>
-        </div>
-
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          <button type="button" className="qrng-btn-primary" onClick={toggleRun}>
-            {running ? <><Pause size={16} /> Pause</> : <><Play size={16} /> Train</>}
-          </button>
-          <button type="button" className="qrng-btn-ghost" onClick={stepOnce} disabled={running}>
-            <StepForward size={14} /> Step
-          </button>
-          <button type="button" className="qrng-btn-ghost" onClick={() => reset(layers)} title="Re-initialise the generator">
-            <RotateCcw size={14} />
-          </button>
-        </div>
-
-        <div className="em-stats">
-          <div className="em-stat">
-            <span className="em-stat-label">Distance (TV)</span>
-            <span className={`em-stat-val${tv < 0.05 ? ' is-good' : ' is-noisy'}`}>{tv.toFixed(3)}</span>
-          </div>
-          <div className="em-stat">
-            <span className="em-stat-label">Target E[X]</span>
-            <span className="em-stat-val is-ideal">{eTarget.toFixed(2)}</span>
-          </div>
-          <div className="em-stat">
-            <span className="em-stat-label">Generated E[X]</span>
-            <span className="em-stat-val is-mit">{eGen.toFixed(2)}</span>
-          </div>
-          <div className="em-stat">
-            <span className="em-stat-label">Epoch</span>
-            <span className="em-stat-val is-noisy">{epoch}</span>
-          </div>
-        </div>
-        <p className="em-note">
-          {tv < 0.03
-            ? 'Converged, the generator circuit now loads the target distribution, and its expected price matches. This trained circuit is exactly the state-preparation step quantum Monte-Carlo needs.'
-            : running
-              ? 'The discriminator (dotted line) rides high where the generator is still missing mass; the generator chases it down each round.'
-              : 'Press Train. Try a deeper ansatz for the bimodal target, one layer cannot express two separated peaks.'}
         </p>
+
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">Distance to target (TV)</span>
+            <span className="qrng-readout-value">{f3(tv)}</span>
+            <span className="qrng-readout-meta">
+              <span className="gan-meta-line">epoch {epoch} of {MAX_EPOCHS}</span>
+              <span className="gan-meta-line">D from {f2(dLo)} to {f2(dHi)}</span>
+              <span className="gan-meta-line">call K={strike}: {f2(priceGen)} vs {f2(priceTarget)}</span>
+            </span>
+          </div>
+          <div className="gan-display">
+            <span className="qrng-screen-label">Probability per price bin</span>
+            <div className="gan-scroll"><DistributionChart pr={pr} pg={pg} D={D} /></div>
+            <span className="qrng-screen-hint">
+              Outlined bars are the target, filled bars the generator. The dotted line is the
+              discriminator&apos;s score D(x) on its own 0 to 1 scale: above ½ it calls that bin real.
+            </span>
+          </div>
+        </div>
+
+        <div className="qrng-transport">
+          <div className="qrng-control-btns">
+            <button type="button" className="qrng-btn-primary" onClick={running ? stop : start}>
+              {running ? <><Pause size={16} /> Pause</> : <><Play size={16} /> {done ? 'Retrain' : 'Train'}</>}
+            </button>
+            <button type="button" className="qrng-btn-ghost" onClick={() => advance(10)} disabled={running || done}>
+              <FastForward size={14} /> 10 epochs
+            </button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={() => init()} aria-label="New random start" title="New random start">
+              <RotateCcw size={14} />
+            </button>
+          </div>
+          <span className="gan-transport-note">{shotLabel(shots)} per circuit evaluation</span>
+        </div>
       </div>
 
-      {tvHist.length > 1 && (
-        <div className="qrng-register">
-          <div className="qrng-register-head">
-            <span className="qrng-register-title">
-              <LineChart size={13} style={{ verticalAlign: '-2px' }} /> Training progress
-            </span>
-            <span className="vqe-bond-readout">TV distance vs epoch</span>
-          </div>
-          <TVChart hist={tvHist} />
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text">
+          <span className="qrng-coach-label">Next step</span>
+          {coach.text}
+        </p>
+        <div className="qrng-coach-actions">
+          {coach.cta && (
+            <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)}>
+              <Wand2 size={13} /> {coach.cta.label}
+            </button>
+          )}
+          {coach.jump && coach.jump !== stage && (
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>
+              Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} />
+            </button>
+          )}
         </div>
-      )}
-    </div>
-  )
-}
+      </div>
 
-function QGANChart({ pr, pg, dvals }) {
-  const W = 620, H = 250, padL = 40, padB = 30, padT = 16, padR = 14
-  const yMax = Math.max(0.05, ...pr, ...pg) * 1.1
-  const bw = (W - padL - padR) / DIM
-  const yOf = (p) => padT + (1 - p / yMax) * (H - padT - padB)
-  const dOf = (d) => padT + (1 - d) * (H - padT - padB) // D in [0,1]
+      {/* ── Modules ── */}
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+          {STAGES.map((st, i) => (
+            <button
+              key={st.id}
+              type="button"
+              role="tab"
+              aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}
+            >
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'generator' && <span className="qrng-rail-note">{P} angles</span>}
+              {st.id === 'training' && <span className="qrng-rail-note">{shotLabel(shots)}</span>}
+              {st.id === 'pricing' && <span className="qrng-rail-note">K = {strike}</span>}
+            </button>
+          ))}
+        </nav>
 
-  return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <span className="vqe-chart-title">Generator vs target distribution</span>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Quantum GAN distribution plot">
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'generator' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Target</span>
+                <span className="qrng-stage-note">Changing the target or the depth starts training again.</span>
+              </header>
+              <div className="qrng-source-grid">
+                {TARGETS.map((t) => (
+                  <button key={t.id} type="button" className={`qrng-source${kind === t.id ? ' is-on' : ''}`} onClick={() => changeKind(t.id)} aria-pressed={kind === t.id}>
+                    <span className="qrng-source-title">{t.label}</span>
+                    <span className="qrng-source-blurb">{t.blurb}</span>
+                  </button>
+                ))}
+              </div>
 
-        {pr.map((p, i) => {
-          const x0 = padL + i * bw
-          const tH = (H - padB) - yOf(p)
-          const gH = (H - padB) - yOf(pg[i])
-          return (
-            <g key={i}>
-              {/* target bar (wide, faint) */}
-              <rect x={x0 + bw * 0.14} y={yOf(p)} width={bw * 0.72} height={Math.max(0, tH)} className="qgan-bar-target" />
-              {/* generator bar (narrow, solid, in front) */}
-              <rect x={x0 + bw * 0.3} y={yOf(pg[i])} width={bw * 0.4} height={Math.max(0, gH)} className="qgan-bar-gen" />
-              <text x={x0 + bw / 2} y={H - padB + 13} textAnchor="middle" className="vqe-axis">{i}</text>
-            </g>
-          )
-        })}
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Layers size={13} /> Depth</span>
+                <span className="qaoa-layer-pick">
+                  {[1, 2, 3].map((L) => (
+                    <button key={L} type="button" className={`qaoa-pill${layers === L ? ' is-on' : ''}`} onClick={() => changeLayers(L)} aria-pressed={layers === L}>
+                      L = {L}
+                    </button>
+                  ))}
+                </span>
+              </header>
+              <GeneratorCircuit layers={layers} />
 
-        {/* discriminator verdict curve */}
-        <polyline
-          points={dvals.map((d, i) => `${(padL + (i + 0.5) * bw).toFixed(1)},${dOf(d).toFixed(1)}`).join(' ')}
-          className="qgan-disc-line"
-        />
-        {dvals.map((d, i) => (
-          <circle key={i} cx={padL + (i + 0.5) * bw} cy={dOf(d)} r={2.6} className="qgan-disc-dot" />
-        ))}
-        <text x={W - padR} y={dOf(1) + 10} textAnchor="end" className="qgan-disc-label">D=1 (looks real)</text>
-      </svg>
-    </div>
-  )
-}
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>Angles to train</th><td>{P} = 3 × (L + 1)</td></tr>
+                  <tr><th>Two-qubit gates</th><td>{czCount(layers)} CZ</td></tr>
+                  <tr><th>Exact loading instead</th><td>{exactLoaderCnots(3)} CNOTs by uniformly controlled RY; Qiskit&apos;s StatePreparation needs {QISKIT_STATEPREP_CX[3]}</td></tr>
+                  <tr><th>At 10 qubits</th><td>exact {exactLoaderCnots(10).toLocaleString()} CNOTs, this ansatz {10 * layers} CZ, if {layers} layer{layers > 1 ? 's' : ''} were enough</td></tr>
+                </tbody>
+              </table>
 
-function TVChart({ hist }) {
-  const W = 620, H = 150, padL = 40, padB = 26, padT = 14, padR = 14
-  const n = hist.length
-  const yMax = Math.max(0.1, hist[0])
-  const xOf = (i) => padL + (i / Math.max(1, n - 1)) * (W - padL - padR)
-  const yOf = (v) => padT + (1 - v / yMax) * (H - padT - padB)
-  const path = 'M' + hist.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' L')
+              <p className="qrng-alpha-note">
+                Bin x is the bitstring b₂b₁b₀ read as a number, qubit q holding bit q, as in Qiskit.
+                Every amplitude stays real, because RY and CZ have real matrices, so the circuit can
+                only shape probabilities. At three qubits a qGAN saves nothing: an exact loader is
+                smaller than this ansatz. The case for it is the exponential growth of exact loading
+                with qubits, and only if a shallow circuit can still express the target, which is not
+                guaranteed.
+              </p>
+            </section>
+          )}
 
-  return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Training progress plot">
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
-        <path d={path} className="em-mc-curve" />
-        <text x={padL - 6} y={yOf(yMax) + 4} textAnchor="end" className="vqe-axis">{yMax.toFixed(2)}</text>
-        <text x={padL - 6} y={H - padB} textAnchor="end" className="vqe-axis">0</text>
-        <text x={W - padR} y={H - padB + 13} textAnchor="end" className="vqe-axis">{n} epochs</text>
-      </svg>
+          {stage === 'training' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><LineChart size={13} /> Probabilities from</span>
+                <span className="qaoa-layer-pick">
+                  {SHOT_OPTIONS.map((s) => (
+                    <button key={s} type="button" className={`qaoa-pill${shots === s ? ' is-on' : ''}`} onClick={() => changeShots(s)} aria-pressed={shots === s}>
+                      {s === 0 ? 'Exact' : s.toLocaleString()}
+                    </button>
+                  ))}
+                </span>
+              </header>
+              <div className="gan-scroll"><TVChart hist={snap.hist} /></div>
+
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>Circuits per epoch</th><td>1 + 2 × {P} = {1 + 2 * P} <small>(the generator, then each angle shifted by ±π/2)</small></td></tr>
+                  <tr><th>Spent so far</th><td>{snap.calls.toLocaleString()} circuits{shots ? `, ${(snap.calls * shots).toLocaleString()} shots` : ''}</td></tr>
+                  <tr><th>Discriminator D(x)</th><td>{f3(dLo)} to {f3(dHi)} <small>(½ everywhere means it cannot tell)</small></td></tr>
+                  <tr><th>Distance now</th><td>TV {f3(tv)}</td></tr>
+                </tbody>
+              </table>
+
+              <p className="qrng-alpha-note">
+                The generator never sees the target. It sees only D, and lowers
+                L = −Σ p(x) log D(x) by moving probability toward bins D calls real. For a
+                rotation RY(θ) the gradient is exact from two runs, ½[L(θ + π/2) − L(θ − π/2)], the
+                parameter-shift rule, so hardware can compute it too. With shots, each of those runs
+                is a histogram, and the noise in the gradient sets a floor on TV. The discriminator
+                here keeps one number per bin, which only works because there are eight bins; a real
+                qGAN uses a neural network on samples.
+              </p>
+            </section>
+          )}
+
+          {stage === 'pricing' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Coins size={13} /> Strike K</span>
+                <span className="qaoa-layer-pick">
+                  {STRIKES.map((k) => (
+                    <button key={k} type="button" className={`qaoa-pill${strike === k ? ' is-on' : ''}`} onClick={() => changeStrike(k)} aria-pressed={strike === k}>{k}</button>
+                  ))}
+                </span>
+              </header>
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Grover powers up to</span>
+                <span className="qaoa-layer-pick">
+                  {[0, 1, 2, 3, 4, 5].map((k) => (
+                    <button key={k} type="button" className={`qaoa-pill${kmax === k ? ' is-on' : ''}`} onClick={() => changeKmax(k)} aria-pressed={kmax === k}>
+                      {k === 0 ? 'none' : 2 ** (k - 1)}
+                    </button>
+                  ))}
+                </span>
+              </header>
+              <div className="lab-sliders">
+                <label className="qrng-shots">
+                  <span>CNOT error <strong>{pct(eps)}</strong></span>
+                  <input type="range" min="0" max="0.01" step="0.0005" value={eps} onChange={(e) => changeEps(Number(e.target.value))} />
+                </label>
+              </div>
+              <div className="bell-angle-actions">
+                <button type="button" className="qrng-inline-fix" onClick={() => runPricing()} disabled={running}>
+                  Estimate the price with {oracleCalls(scheduleFor(kmax), PRICE_SHOTS).toLocaleString()} oracle calls
+                </button>
+              </div>
+
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>Price from the target</th><td>{priceTarget.toFixed(4)}</td></tr>
+                  <tr><th>Price from this generator</th><td>{priceGen.toFixed(4)} <small>(loading error {signed(priceGen - priceTarget, 4)})</small></td></tr>
+                  <tr><th>On the ancilla</th><td>a = E[payoff] / {payMax} = {a.toFixed(5)}</td></tr>
+                  <tr><th>Two-qubit gates</th><td>A {twoQubitA(layers)}, each Grover iterate Q {twoQubitQ(layers)}</td></tr>
+                  <tr><th>Deepest circuit survives</th><td>{pct(fidelityAt(kmax === 0 ? 0 : 2 ** (kmax - 1), layers, eps))} of runs at this CNOT error</td></tr>
+                  {price && <tr><th>This estimate</th><td>{price.estimate.toFixed(3)} from {price.calls.toLocaleString()} calls <small>(typical error ±{f2(row.mlae)})</small></td></tr>}
+                </tbody>
+              </table>
+
+              {price && (
+                <div className="gan-scroll">
+                <table className="mc-sweep gan-sweep">
+                  <thead>
+                    <tr><th>Grover powers</th><th>oracle calls</th><th>amplitude estimation</th><th>sampling</th></tr>
+                  </thead>
+                  <tbody>
+                    {price.rows.map((r) => (
+                      <tr key={r.kmax} className={r.kmax === bestRow.kmax ? 'is-best' : ''}>
+                        <td>{scheduleFor(r.kmax).join(', ')}</td>
+                        <td>{r.calls.toLocaleString()}</td>
+                        <td>± {f3(r.mlae)}</td>
+                        <td>± {f3(r.sampling)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                </div>
+              )}
+              {price && <p className="qrng-screen-hint">Root-mean-square price error over 60 repeats of each schedule, {PRICE_SHOTS} shots per circuit; sampling gets the same number of oracle calls.</p>}
+
+              <p className="qrng-alpha-note">
+                The pricing circuit A runs the generator, then rotates an extra qubit by an angle
+                set by each bin&apos;s payoff, so P(extra qubit reads 1) = E[payoff] / {payMax}. Reading it
+                N times gives an error that falls as 1/√N. Running the Grover iterate Q = A S₀ A† S_χ
+                m times turns that probability into sin²((2m + 1)θ), and fitting several m at once
+                (maximum-likelihood amplitude estimation) gives an error that falls nearly as 1/N.
+                Noise model: a circuit with g two-qubit gates runs clean with probability (1 − ε)^g,
+                otherwise the extra qubit reads 0 or 1 at random; the fit knows that fidelity, as if
+                calibrated.
+              </p>
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx > 0 && setStage(STAGES[stageIdx - 1].id)} disabled={stageIdx === 0}>
+              <ArrowLeft size={13} /> {stageIdx > 0 ? STAGES[stageIdx - 1].label : 'Back'}
+            </button>
+            <span className="qrng-module-count">{stageIdx + 1} / {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx < STAGES.length - 1 && setStage(STAGES[stageIdx + 1].id)} disabled={stageIdx === STAGES.length - 1}>
+              {stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].label : 'Next'} <ArrowRight size={13} />
+            </button>
+          </footer>
+        </div>
+      </div>
     </div>
   )
 }
