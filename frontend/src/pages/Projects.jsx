@@ -1,9 +1,10 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-// Aliased to a capitalized name: the project's no-unused-vars only tracks
-// capitalized identifiers as JSX components.
-import { motion as Motion } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { KetIcon, CnotIcon, PlaquetteIcon, FrontierIcon } from '../components/LevelIcons.jsx'
+import { COURSES } from '../lib/courses.js'
+import { getProjectProgress } from '../lib/engagement.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
 import './Projects.css'
 
 /**
@@ -18,16 +19,12 @@ import './Projects.css'
  * It is now the practical schedule that runs alongside the syllabus on
  * /learn — the same furniture (ruled level bars, mono numbering, serif prose),
  * one contents line instead of three navigations, and each project as a card
- * carrying only what you need to choose it. The citation moved into the
- * workspace, where you actually read the paper.
+ * carrying only what you need to choose it: the opening sentence of the
+ * brief, the paper it reproduces (authors and year; the full citation is in
+ * the workspace), whether it caps a course on /learn, and, signed in, how far
+ * you got. Levels are open sections rather than boxes holding boxes, and the
+ * page no longer fades in on scroll: reading surfaces are static.
  */
-
-const reveal = {
-  initial: { opacity: 0, y: 18 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
-}
 
 const LEVELS = [
   {
@@ -245,9 +242,9 @@ const LEVELS = [
         slug: 'qaoa-logistics-scheduling',
         title: 'QAOA for a Real Logistics Problem (Vehicle Routing / Job-Shop Scheduling)',
         description:
-          'Formulate an operations-research problem (capacitated vehicle routing or job-shop scheduling) as a constrained QUBO/Ising model with penalty terms, run multi-layer QAOA with a classical outer optimizer, and study how solution quality scales with circuit depth and the parameter-initialization strategy. You will deeply understand problem encoding, the adiabatic-to-QAOA connection, and depth-versus-quality trade-offs under realistic constraints. This maps directly to high-value industrial scheduling and routing optimization.',
+          'Assign jobs to two machines with QAOA, where most bitstrings are illegal schedules. Encode the rule "each job on one machine" as a penalty, compute how large the penalty must be, and see that it buys legality but not optimality. Then use an XY mixer that never leaves the legal schedules, count the CNOTs on a line of qubits, and compare everything with random guessing and a greedy rule.',
         papers: [
-          { cite: 'A Quantum Approximate Optimization Algorithm by Farhi, Goldstone & Gutmann (2014)', arxiv: '1411.4028' },
+          { cite: 'From the Quantum Approximate Optimization Algorithm to a Quantum Alternating Operator Ansatz by Hadfield et al. (2019)', arxiv: '1709.03489' },
         ],
       },
     ],
@@ -267,10 +264,11 @@ const LEVELS = [
         slug: 'fault-tolerant-surface-code-lattice-surgery',
         title: 'Fault-Tolerant Logical Qubit via Surface Code + Lattice Surgery',
         description:
-          'Implement a distance-d rotated surface code with a full stabilizer-measurement cycle and a matching / MWPM (or correlated) decoder, then add lattice surgery (split/merge operations) to perform a logical CNOT between two patches. Benchmark the logical error rate per cycle as you scale d and demonstrate error suppression in the sub-threshold regime. You gain deep mastery of the stabilizer formalism, decoding, and 2D-local fault-tolerant architectures, the leading route to scalable fault-tolerant quantum computing.',
+          'Measure the surface code threshold yourself. Sweep the toric code under bit-flip, independent and depolarizing noise with MWPM, union-find and greedy decoders, with error bars and a seed, and check the result against the published 10.3%. Measure how fast the logical error falls below threshold. Then run a logical CNOT by lattice surgery, check it on every measurement branch, and estimate what it costs on a device with the suppression factor Google measured in 2024.',
         papers: [
           { cite: 'Surface code quantum computing by lattice surgery by Horsman et al. (2012)', arxiv: '1111.4022' },
-          { cite: 'Suppressing quantum errors by scaling a surface code logical qubit by Google Quantum AI / Acharya et al. (2022)', arxiv: '2207.06431' },
+          { cite: 'Confinement-Higgs transition in a disordered gauge theory and the accuracy threshold for quantum memory by Wang, Harrington, Preskill (2003)', arxiv: 'quant-ph/0207088' },
+          { cite: 'Quantum error correction below the surface code threshold by Google Quantum AI / Acharya et al. (2024)', arxiv: '2408.13687' },
         ],
       },
       {
@@ -278,9 +276,11 @@ const LEVELS = [
         slug: 'random-circuit-sampling-xeb',
         title: 'Random Circuit Sampling and Cross-Entropy Benchmarking for Quantum-Advantage Verification',
         description:
-          'Reproduce the random-circuit-sampling protocol: generate Haar-random two-qubit-gate circuits, simulate the output distributions classically up to the tractable limit, and implement the linear cross-entropy benchmarking (XEB) fidelity estimator. Study how XEB tracks circuit fidelity, the convergence to Porter-Thomas statistics, and the evidentiary basis for claims of quantum computational advantage.',
+          'Test the two halves of a quantum-advantage claim on circuits you can simulate exactly. Run random circuits with real Pauli errors inside them and check whether linear XEB measures their true fidelity, at Sycamore\'s error rates and beyond. Score a cheap classical spoofer on the same circuits. Then measure how deep a circuit must be before its output is spread out like Porter-Thomas, and why a line of qubits stays easy to simulate.',
         papers: [
           { cite: 'Characterizing Quantum Supremacy in Near-Term Devices by Boixo et al. (2018)', arxiv: '1608.00263' },
+          { cite: 'Phase transition in Random Circuit Sampling by Morvan et al. (2024)', arxiv: '2304.11119' },
+          { cite: 'Limitations of Linear Cross-Entropy as a Measure for Quantum Advantage by Gao et al. (2024)', arxiv: '2112.01657' },
         ],
       },
       {
@@ -288,9 +288,11 @@ const LEVELS = [
         slug: 'qldpc-low-overhead-decoding',
         title: 'Decoding Quantum LDPC Codes for Low-Overhead Fault Tolerance',
         description:
-          "Implement a high-rate qLDPC code family (for example the bivariate-bicycle 'gross' codes), construct its depth-7 nearest-neighbour syndrome-extraction circuit, and build a decoder (BP+OSD or relay / ordered-statistics) to benchmark the circuit-level threshold (about 0.8%) and the dramatic qubit-overhead reduction versus the surface code. You master code construction, Tanner-graph decoding, and the overhead arguments now driving practical error correction at scale.",
+          "Build toric and bivariate-bicycle codes (up to the [[144,12,12]] gross code) from one construction, decode them with belief propagation, BP+OSD-0, BP+OSD-CS and matching, and measure under code-capacity noise where a larger code starts to help. Reproduce the 9.2% toric threshold of Roffe et al., recover the paper's code distances from the lightest logical errors the noise finds, and count physical qubits like for like: about 12 times fewer than surface-code patches at matched distance, not the 24 a data-only count suggests.",
         papers: [
           { cite: 'High-threshold and low-overhead fault-tolerant quantum memory by Bravyi et al. (2024)', arxiv: '2308.07915' },
+          { cite: 'Decoding across the quantum low-density parity-check code landscape by Roffe et al. (2020)', arxiv: '2005.07016' },
+          { cite: 'Improved belief propagation is sufficient for real-time decoding of quantum memory by Müller et al. (2025)', arxiv: '2506.01779' },
         ],
       },
       {
@@ -298,9 +300,10 @@ const LEVELS = [
         slug: 'utility-scale-trotter-pec',
         title: 'Utility-Scale Trotterized Ising Dynamics with Probabilistic Error Cancellation',
         description:
-          "Reproduce the 'utility before fault tolerance' workflow: Trotterize a 2D transverse-field Ising evolution on a heavy-hex lattice, learn a sparse Pauli-Lindblad noise model, and apply probabilistic error cancellation (PEC) and zero-noise extrapolation to recover unbiased observables at large circuit volume, validating against tensor-network and other classical baselines. You gain deep command of error-mitigation theory, noise learning, and the sampling-overhead trade-offs that define near-term useful computation.",
+          "Run the kicked Ising circuit of IBM's 127-qubit utility experiment on a ring of up to 12 qubits, with sparse Pauli-Lindblad noise simulated inside the circuit. Mitigate it two ways on the same shot budget: zero-noise extrapolation by error amplification (gains 1, 1.2, 1.6, as in the experiment) and probabilistic error cancellation by real quasi-probability sampling. Measure how close each gets to the exact value, what γ² costs as the circuit deepens, and what a wrongly learned model or a coherent error does, knowing that circuits this size, and the original, are classically simulable.",
         papers: [
           { cite: 'Probabilistic error cancellation with sparse Pauli-Lindblad models on noisy quantum processors by van den Berg et al. (2023)', arxiv: '2201.09866' },
+          { cite: "Efficient tensor network simulation of IBM's Eagle kicked Ising experiment by Tindall et al. (2024)", arxiv: '2306.14887' },
         ],
       },
       {
@@ -308,7 +311,7 @@ const LEVELS = [
         slug: 'provable-quantum-kernel-speedup',
         title: 'Quantum Kernel Methods with a Provable Speed-up and Generalization Study',
         description:
-          'Implement the discrete-log-based quantum feature map and quantum-kernel SVM that admits a rigorous, robust separation from classical learners, reproduce the hardness construction, and empirically study kernel estimation under finite-shot noise and generalization on the engineered dataset. You build rigorous foundations in learning theory, kernel methods, and what provable (versus heuristic) quantum advantage in machine learning actually requires.',
+          'Build the discrete-log learning problem of Liu, Arunachalam and Temme and run three learners on it: the quantum feature-map kernel with real shot noise (inversion or SWAP test), a generic classical kernel, and the same kernel computed classically from a table of discrete logs. Measure, with error bars over many concepts, how few samples and shots the quantum learner needs and whether that grows with p, and see why the proven separation only appears at cryptographic sizes: here a log table matches the quantum learner exactly.',
         papers: [
           { cite: 'A rigorous and robust quantum speed-up in supervised machine learning by Liu, Arunachalam & Temme (2021)', arxiv: '2010.02174' },
         ],
@@ -318,9 +321,10 @@ const LEVELS = [
         slug: 'pulse-level-drag-control',
         title: 'Pulse-Level Optimal Control: DRAG and Leakage-Suppressed High-Fidelity Gates',
         description:
-          'Model a weakly anharmonic transmon as a qutrit, derive and implement DRAG (Derivative Removal by Adiabatic Gate) pulse shaping, and optimize the in-phase / quadrature envelopes to suppress leakage; benchmark the gate error via randomized benchmarking and compare against GRAPE-style numerical optimal control. You gain hands-on mastery of open-system dynamics, control-theoretic pulse design, and the leakage / coherence trade-offs that set hardware gate fidelity.',
+          'Simulate a transmon as a qutrit and shape its pulses: a Gaussian drive, the DRAG quadrature of Motzoi et al., and a numerically calibrated version. Find the best DRAG coefficient against the first-order value of minus one half, map total error against gate time with T1 and T2, and measure the result with randomized benchmarking built from the simulated pulses, including the case where leakage makes the benchmark report the wrong error.',
         papers: [
           { cite: 'Simple pulses for elimination of leakage in weakly nonlinear qubits by Motzoi et al. (2009)', arxiv: '0901.0534' },
+          { cite: 'Quantification and characterization of leakage errors by Wood and Gambetta (2018)', arxiv: '1704.03081' },
         ],
       },
     ],
@@ -328,6 +332,9 @@ const LEVELS = [
 ]
 
 const TOTAL_PROJECTS = LEVELS.reduce((sum, level) => sum + level.projects.length, 0)
+
+/** Project slug to the course that ends in it, so a card can say so. */
+const CAPSTONE_OF = Object.fromEntries(COURSES.map((c) => [c.capstone, c]))
 
 /**
  * The brief for each project is written as "what you build. what you will
@@ -340,86 +347,149 @@ function opener(text) {
   return match ? match[1] : text
 }
 
-function Practical({ project, level, index }) {
+/**
+ * "A fast quantum mechanical algorithm ... by Grover (1996)" to
+ * { who: 'Grover', year: '1996' }. The page's promise is "from real papers",
+ * so each card names the paper's authors and year; the full title is one
+ * click away in the workspace.
+ */
+function paperOf(project) {
+  const paper = project.papers?.[0]
+  if (!paper) return null
+  // The last "by", since a paper's own title can contain the word.
+  const match = /^.*\bby\s+(.+?)\s*\(([^)]+)\)\s*$/.exec(paper.cite)
+  return {
+    who: match ? match[1].replace(/\s*&\s*/g, ' and ') : paper.cite,
+    year: match ? match[2] : '',
+    arxiv: paper.arxiv,
+    more: project.papers.length - 1,
+  }
+}
+
+/**
+ * The reader's project rows, keyed by slug. Signed out, or on any failure,
+ * this is an empty map and the cards draw no state: getProjectProgress
+ * already warns and returns [], the same "never blank the page" policy as
+ * lesson progress.
+ */
+function useProjectState(signedIn) {
+  const [rows, setRows] = useState({})
+  useEffect(() => {
+    if (!signedIn) return undefined
+    let alive = true
+    getProjectProgress().then((list) => {
+      if (alive) setRows(Object.fromEntries(list.map((r) => [r.project_slug, r])))
+    })
+    return () => { alive = false }
+  }, [signedIn])
+  return signedIn ? rows : {}
+}
+
+function Practical({ project, level, index, row }) {
+  const paper = paperOf(project)
+  const capstone = CAPSTONE_OF[project.slug]
+  const done = row?.status === 'completed'
+  const started = !done && Boolean(row)
+  const steps = row?.completed_steps?.length ?? 0
+  const number = `${level}.${String(index + 1).padStart(2, '0')}`
+
   return (
     <li>
       <Link
         to={`/projects/${project.slug}`}
-        className="practical-card"
-        aria-label={`Open ${project.title}`}
+        className={`practical-card${done ? ' is-done' : started ? ' is-started' : ''}`}
       >
         <span className="practical-card-top">
-          <span className="practical-num">
-            {level}.{String(index + 1).padStart(2, '0')}
-          </span>
+          <span className="practical-num">{number}</span>
           <span className="practical-topic">{project.tag}</span>
+          {done ? (
+            <span className="practical-state is-done"><Check size={12} aria-hidden="true" /> Complete</span>
+          ) : started ? (
+            <span className="practical-state">In progress{steps ? ` · ${steps} ${steps === 1 ? 'step' : 'steps'}` : ''}</span>
+          ) : null}
         </span>
 
-        <h3 className="practical-title">{project.title}</h3>
+        <h3 className="practical-title">
+          {project.title}
+          {done && <span className="practicals-sr"> (complete)</span>}
+        </h3>
         <p className="practical-summary">{opener(project.description)}</p>
 
-        <span className="practical-open">
-          Open workspace <ArrowRight size={14} aria-hidden="true" />
+        {paper && (
+          <span className="practical-paper">
+            <span className="practical-paper-cap">Reproduces</span>
+            <span className="practical-paper-who">
+              {paper.who}{paper.year && <>, {paper.year}</>}
+            </span>
+            {paper.more > 0 && <span className="practical-paper-more"> and {paper.more} more</span>}
+          </span>
+        )}
+
+        <span className="practical-bar">
+          <span>
+            {capstone ? `Capstone of Course ${capstone.number}` : paper ? `arXiv ${paper.arxiv}` : ' '}
+          </span>
+          <span className="practical-open">
+            {done ? 'Revisit' : started ? 'Continue' : 'Open'} <ArrowRight size={13} aria-hidden="true" />
+          </span>
         </span>
       </Link>
     </li>
   )
 }
 
-function Part({ level, index }) {
+function Part({ level, rows }) {
   const Icon = level.icon
+  const done = level.projects.filter((p) => rows[p.slug]?.status === 'completed').length
+  const signedIn = Object.keys(rows).length > 0
 
   return (
-    <Motion.section
+    <section
       id={`level-${level.key}`}
       className="practicals-part"
       style={{ '--_part-color': level.color }}
-      aria-label={`${level.label} practicals`}
-      {...reveal}
-      transition={{ ...reveal.transition, delay: index * 0.06 }}
+      aria-labelledby={`level-${level.key}-title`}
     >
       <header className="practicals-part-head">
-        <span className="practicals-part-icon" aria-hidden="true">
-          <Icon size={17} />
-        </span>
-        <span className="practicals-part-number">Level {level.level}</span>
-        <h2 className="practicals-part-title">{level.label}</h2>
-        <span className="practicals-part-count">{level.projects.length} practicals</span>
-      </header>
-
-      <div className="practicals-part-intro">
-        <div className="practicals-intro-main">
+        <div className="practicals-part-name">
+          <span className="practicals-part-icon" aria-hidden="true">
+            <Icon size={22} />
+          </span>
+          <div>
+            <p className="practicals-part-number">
+              Level {level.level} · {level.projects.length} projects
+              {signedIn && ` · ${done} complete`}
+            </p>
+            <h2 id={`level-${level.key}-title`} className="practicals-part-title">{level.label}</h2>
+          </div>
+        </div>
+        <div className="practicals-part-intro">
           <p className="practicals-scope">{level.scope}</p>
           <p className="practicals-assumes">
-            <span>Assumes</span>
-            {level.assumes}
+            <span>Assumes</span> {level.assumes}
           </p>
         </div>
-        <aside className="practicals-intro-index" aria-label={`Topics in ${level.label}`}>
-          <p className="practicals-index-cap">In this level</p>
-          <ol className="practicals-index-list">
-            {level.projects.map((project, i) => (
-              <li key={project.slug}>
-                <span className="practicals-index-num">
-                  {level.level}.{String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="practicals-index-tag">{project.tag}</span>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      </div>
+      </header>
 
       <ol className="practicals-grid">
         {level.projects.map((project, i) => (
-          <Practical key={project.slug} project={project} level={level.level} index={i} />
+          <Practical
+            key={project.slug}
+            project={project}
+            level={level.level}
+            index={i}
+            row={rows[project.slug]}
+          />
         ))}
       </ol>
-    </Motion.section>
+    </section>
   )
 }
 
 export default function Projects() {
+  const user = useSessionUser()
+  const rows = useProjectState(Boolean(user?.id))
+
   return (
     <div className="practicals-page">
       {/* ── Masthead ── */}
@@ -449,37 +519,37 @@ export default function Projects() {
 
       {/* ── The schedule ── */}
       <div className="practicals-parts">
-        {LEVELS.map((level, i) => (
-          <Part key={level.key} level={level} index={i} />
+        {LEVELS.map((level) => (
+          <Part key={level.key} level={level} rows={rows} />
         ))}
       </div>
 
       {/* ── How to work through them ── */}
-      <Motion.section className="practicals-colophon" {...reveal}>
-        <div className="practicals-colophon-main">
-          <h2>How to get the most from them</h2>
-          <p>
-            Finish three projects in a level before you move up. For each one,
-            write a few lines: what you built, what you measured, and how close
-            your number came to the paper's. The gap is often where you learn the
-            most. If a project fits your own field, swap the toy example for your
-            own data, molecules or network.
-          </p>
-        </div>
-        <aside className="practicals-colophon-aside" aria-label="The four levels">
-          <p className="practicals-index-cap">The path</p>
-          <ol className="practicals-ladder">
-            {LEVELS.map((l) => (
-              <li key={l.key} style={{ '--_part-color': l.color }}>
-                <span className="practicals-ladder-num">{l.level}</span>
-                <span className="practicals-ladder-label">{l.label}</span>
-                <span className="practicals-ladder-count">{l.projects.length}</span>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      </Motion.section>
+      <section className="practicals-colophon" aria-labelledby="practicals-colophon-title">
+        <h2 id="practicals-colophon-title" className="practicals-colophon-title">
+          How to get the most from them
+        </h2>
+        <ol className="practicals-advice">
+          <li>
+            <span className="practicals-advice-num" aria-hidden="true">1</span>
+            <strong>Finish three before you move up.</strong>{' '}
+            A level is a set of related ideas, and the third project is usually where
+            they connect.
+          </li>
+          <li>
+            <span className="practicals-advice-num" aria-hidden="true">2</span>
+            <strong>Write down the gap.</strong>{' '}
+            For each one, note what you built, what you measured, and how close your
+            number came to the paper's. The gap is often where you learn the most.
+          </li>
+          <li>
+            <span className="practicals-advice-num" aria-hidden="true">3</span>
+            <strong>Make it yours.</strong>{' '}
+            If a project fits your own field, swap the toy example for your own data,
+            molecules or network.
+          </li>
+        </ol>
+      </section>
     </div>
   )
 }
-

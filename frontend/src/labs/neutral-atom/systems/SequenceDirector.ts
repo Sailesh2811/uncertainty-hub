@@ -1,0 +1,154 @@
+import { exploration } from "./ExplorationStore";
+import { sequence as findSequence, type Sequence, type Step } from "../data/sequences";
+import { graph } from "./graph";
+import type { MachineController } from "./MachineController";
+import type { StageId } from "@lab-na/data/schema";
+import { stageRoute } from "../data/stages";
+
+/**
+ * Plays a guided sequence.
+ *
+ * The guided tour, "follow a gate" and the scale descent are all the same
+ * shape (an ordered list of: be in this stage, frame this component, isolate
+ * it, say this), so they share one player rather than each getting bespoke
+ * code. Adding a new guided experience is a data file.
+ *
+ * The director is responsible for one subtle thing: a step may name a stage
+ * the user is not currently in, and getting there must happen through the
+ * normal descend/ascend transitions so the continuity is preserved. It never
+ * jumps stages directly.
+ */
+export class SequenceDirector {
+  private active: Sequence | null = null;
+  private index = 0;
+  private running = false;
+  /** Incremented on every navigation so a slow transition cannot land late. */
+  private token = 0;
+
+  constructor(private controller: MachineController) {}
+
+  get current(): Sequence | null {
+    return this.active;
+  }
+
+  get step(): Step | null {
+    return this.active?.steps[this.index] ?? null;
+  }
+
+  get position() {
+    return { index: this.index, total: this.active?.steps.length ?? 0 };
+  }
+
+  async start(id: string) {
+    const found = findSequence(id);
+    if (!found) return false;
+    this.active = found;
+    this.index = 0;
+    exploration.set({ sequenceId: found.id, sequenceStep: 0 });
+    await this.apply();
+    return true;
+  }
+
+  stop() {
+    this.token += 1;
+    this.active = null;
+    this.running = false;
+    this.index = 0;
+    exploration.set({ sequenceId: null, sequenceStep: 0 });
+    this.controller.showSignal(null);
+    this.controller.lightLasers(null);
+    exploration.set({ simTab: null });
+    this.controller.clearSelection();
+  }
+
+  async next() {
+    if (!this.active) return false;
+    if (this.index >= this.active.steps.length - 1) return false;
+    this.index += 1;
+    return this.apply();
+  }
+
+  async previous() {
+    if (!this.active || this.index === 0) return false;
+    this.index -= 1;
+    return this.apply();
+  }
+
+  async goTo(index: number) {
+    if (!this.active) return false;
+    const clamped = Math.max(0, Math.min(index, this.active.steps.length - 1));
+    if (clamped === this.index) return false;
+    this.index = clamped;
+    return this.apply();
+  }
+
+  /** Applies the current step: reach its stage, then frame and isolate. */
+  private async apply(): Promise<boolean> {
+    const step = this.step;
+    if (!step) return false;
+    const token = ++this.token;
+    this.running = true;
+    exploration.set({ sequenceStep: this.index });
+
+    if (step.stage) {
+      const reached = await this.reachStage(step.stage, token);
+      if (!reached || token !== this.token) return false;
+    }
+
+    if (step.arrayMode && step.arrayMode !== exploration.get().arrayMode) this.controller.setArrayMode(step.arrayMode);
+    // The text and the computation share the screen: a step may open a
+    // simulation tab and light the beams it is about.
+    exploration.set({ simTab: step.sim ?? null });
+    this.controller.lightLasers(step.beams ?? null);
+    if (step.explode !== undefined) this.controller.setExplode(step.explode);
+
+    // The route is resolved against the parts currently mounted, so it has to
+    // be raised after any stage change, not before.
+    const routeShown = this.controller.showSignal(step.signalSegment ?? null);
+
+    if (step.component && graph.byId.has(step.component)) {
+      // With a route on screen, select the component for its panel and its
+      // highlight, but let the camera frame the journey rather than the part.
+      this.controller.select(step.component, { fly: !routeShown, duration: 1.5 });
+      if (step.isolate?.length) this.controller.isolateOnly(step.isolate);
+    } else {
+      this.controller.clearSelection();
+    }
+    if (routeShown) this.controller.frameSignal();
+
+    this.running = false;
+    return true;
+  }
+
+  /**
+   * Walks the scale ladder to `target`, one rung at a time in whichever
+   * direction is needed. Stage changes clear the selection, which is why the
+   * step's framing is applied only after arrival.
+   */
+  private async reachStage(target: StageId, token: number): Promise<boolean> {
+    let guard = 0;
+    // Room for the longest crossing on the tree: out of the atom, up to the
+    // lab and back down into the zoned machine is ten rungs.
+    while (this.controller.stages.current !== target && guard < 14) {
+      guard += 1;
+      if (token !== this.token) return false;
+      // The ladder branches, so "further down the list" is not a direction.
+      // Climb to the rung the two journeys have in common, then descend the
+      // target's own chain — one rung at a time, so every match cut plays.
+      const route = stageRoute(this.controller.stages.current ?? "lab", target);
+      const next = route.ascend > 0 ? null : route.descend[0];
+      const ok =
+        route.ascend > 0
+          ? await this.controller.stages.ascend()
+          : next
+            ? await this.controller.stages.descend(next)
+            : false;
+      if (!ok) return false;
+    }
+    return this.controller.stages.current === target;
+  }
+
+  get isBusy() {
+    return this.running;
+  }
+}

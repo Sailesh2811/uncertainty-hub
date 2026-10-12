@@ -28,6 +28,7 @@ from starlette.concurrency import run_in_threadpool
 from app.auth import get_authenticated_user
 from app.db import service_db, user_db
 from app.routes.devices import list_devices
+from app.services import billing
 from app.services import hardware as hw
 from app.services.db_errors import run_query
 
@@ -134,7 +135,11 @@ async def run(request: Request, req: RunRequest):
     mine = await run_in_threadpool(_mine, user)
     if any(r["status"] in OPEN for r in mine):
         raise HTTPException(status_code=409, detail="You already have a run waiting in the queue. Let it finish first.")
-    charge = hw.runs_today(mine) >= hw.FREE_PER_DAY
+    # Pro gets a few more free runs a day; still a handful, since the IBM
+    # minutes are one account's, shared by the whole site.
+    pro = await run_in_threadpool(billing.is_pro, user)
+    free = billing.HARDWARE_FREE_PER_DAY_PRO if pro else hw.FREE_PER_DAY
+    charge = hw.runs_today(mine) >= free
     price = await run_in_threadpool(_price) if charge else 0
     if charge:
         bal = await run_in_threadpool(lambda: run_query(

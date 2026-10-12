@@ -1,4 +1,4 @@
-/* The overview's start/resume actions and the hero review, on the white
+/* The overview's start/resume actions, on the white
    sheet: billing face, square corners, cobalt for the one primary action. */
 .home-actions {
   display: grid;
@@ -80,12 +80,6 @@
   text-underline-offset: 4px;
 }
 
-.home-link--button {
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
 
 .home-detail {
   max-width: 62ch;
@@ -95,32 +89,3 @@
   color: var(--text-secondary);
 }
 
-.home-review {
-  margin-top: 22px;
-}
-
-.home-review-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 18px;
-  max-width: 62ch;
-  margin: 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--sheet-rule);
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.home-review-line b {
-  color: var(--text-primary);
-}
-
-.home-review-panel:not(:empty) {
-  max-width: 44rem;
-  margin-top: 16px;
-  padding: 18px 20px;
-  background: var(--sheet);
-  border: 2px solid var(--bill-night);
-}

@@ -1,0 +1,76 @@
+import type { Sequence } from "./types";
+
+/** From a cold start to a cooled, initialized ion: the loading and preparation story. */
+export const LOADING: Sequence = {
+  id: "loading",
+  title: "Load an ion",
+  shortTitle: "Load an ion",
+  subtitle: "From a hot oven to a prepared qubit",
+  steps: [
+    {
+      id: "01",
+      stage: "trap",
+      component: "atom-oven",
+      beams: ["pi-399", "ionise-369"],
+      title: "Heat the oven",
+      body: "A current through a thin tube warms a few milligrams of ytterbium until it evaporates at a few hundred degrees Celsius. A slit makes the vapor into a beam aimed at the trap.",
+    },
+    {
+      id: "02",
+      stage: "trap",
+      component: "photoionization-beams",
+      beams: ["pi-399", "ionise-369"],
+      title: "Ionize in the crossing",
+      body: "Two lasers cross the atomic beam. One photon at 398.9 nm lifts an electron, a second at 369.5 nm or shorter frees it. Most atoms pass through untouched, and only the ones that are ionized can be held.",
+    },
+    {
+      id: "03",
+      stage: "trap",
+      component: "loading-region",
+      title: "Captured, but hot",
+      body: "A newly made ion is held by the trap, but it carries the energy of the oven, near a thousand kelvin. It moves thousands of times faster than it will after cooling, and it must be cooled before anything else.",
+    },
+    {
+      id: "04",
+      stage: "chain",
+      component: "cooling-beam",
+      beams: ["cool-369"],
+      sim: "cooling",
+      title: "Doppler cooling",
+      body: "Ultraviolet light just below resonance slows the ion. The curve shows its energy falling to the Doppler limit. The repump keeps it from going dark on the way.",
+    },
+    {
+      id: "05",
+      stage: "atom",
+      component: "excited-state",
+      sim: "levels",
+      title: "A cycling transition",
+      body: "The ion absorbs a photon, goes to the excited level for about 8 nanoseconds and emits one. Each absorbed photon pushes the ion a tiny amount, and the random emissions are what set the temperature limit.",
+    },
+    {
+      id: "06",
+      stage: "atom",
+      component: "metastable-state",
+      beams: ["repump-935"],
+      sim: "levels",
+      title: "The dark level and its repump",
+      body: "One decay in 200 lands in a level that lasts 52 milliseconds. A 935 nm infrared laser empties it. Turn the repump rate down in the cooling panel and watch the fluorescence vanish.",
+    },
+    {
+      id: "07",
+      stage: "atom",
+      component: "pumping-transition",
+      sim: "levels",
+      title: "Optical pumping prepares the qubit",
+      body: "Light with a sideband at 2.1 GHz drives the F=1 level and lets it decay into F=0. F=0 has no resonant light, so after a few microseconds the ion is in the dark state with about 99.9 percent probability.",
+    },
+    {
+      id: "08",
+      stage: "chain",
+      component: "ion-chain",
+      sim: "chain",
+      title: "Ready",
+      body: "The ion is cold, initialized and sitting still. Add more ions with the chain panel and each one goes through the same steps. Sideband cooling can take the motion close to its ground state when a gate needs it.",
+    },
+  ],
+};

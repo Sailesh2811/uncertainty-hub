@@ -19,6 +19,7 @@
  */
 
 import { chapterPagesFor } from '../components/chapters/chapterPages.js'
+import { HARDWARE_LABS, labForKey } from './hardwareLabs.js'
 
 export const SITE_URL = 'https://uncertainty.qauliumai.com'
 export const SITE_NAME = 'Qaulium AI'
@@ -312,6 +313,14 @@ export const STATIC_SEO = {
     title: 'Quantum Computing Tools: Simulator, Compiler, Notebook',
     description: 'Free quantum computing tools in your browser: a drag-and-drop quantum circuit simulator, a Python and Qiskit compiler, and a research notebook.',
   },
+  '/pricing': {
+    title: 'Pricing: Free Lessons, Pro and Credit Packs',
+    description: 'Every quantum computing lesson is free. Code runs, tutor messages and real hardware runs have a free daily allowance, then credits or a Pro plan.',
+  },
+  '/labs': {
+    title: 'Quantum Hardware in 3D: Interactive Quantum Computer Labs',
+    description: 'Take a quantum computer apart in 3D. Interactive models of superconducting, trapped-ion and neutral atom machines, from the whole installation down to the qubit.',
+  },
   '/sandbox': {
     title: 'Online Quantum Circuit Simulator (Drag and Drop)',
     description: 'Build quantum circuits by dragging gates onto qubits. See the state vector, Bloch spheres and measurement results live, add noise, and export to Qiskit, Cirq or QASM.',
@@ -384,6 +393,15 @@ export function metaForPath(pathname) {
     )
   }
 
+  // A lab is its own page entry with its own head; this is what the SPA says
+  // in the moment before LabHandoff loads it, and what the sitemap lists.
+  if (seg[0] === 'labs' && seg.length === 2) {
+    const lab = labForKey(seg[1])
+    return lab
+      ? build({ title: lab.seoTitle, description: lab.seoDescription }, lab.path)
+      : build(NOT_FOUND)
+  }
+
   if (seg[0] === 'projects' && seg.length === 2) {
     return PROJECT_SEO[seg[1]] ? build(PROJECT_SEO[seg[1]]) : build(NOT_FOUND)
   }
@@ -410,6 +428,11 @@ export function metaForPath(pathname) {
     return build({ title: 'Notebook', description: STATIC_SEO['/notebook'].description, index: false })
   }
 
+  // A certificate carries a person's name: theirs to share, not ours to index.
+  if (seg[0] === 'certificate' && seg.length === 2) {
+    return build({ title: 'Course Certificate', description: DEFAULT_DESCRIPTION, index: false })
+  }
+
   if (seg[0] === 'admin') return build({ title: 'Admin', description: DEFAULT_DESCRIPTION, index: false })
 
   return build(NOT_FOUND)
@@ -430,5 +453,6 @@ export function sitemapPaths() {
     for (const page of pages.slice(1)) paths.push(`/lesson/${id}/${page.slug}`)
   }
   for (const slug of Object.keys(PROJECT_SEO)) paths.push(`/projects/${slug}`)
+  for (const lab of HARDWARE_LABS) paths.push(lab.path)
   return paths
 }

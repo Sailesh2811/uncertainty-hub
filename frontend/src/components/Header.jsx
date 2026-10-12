@@ -4,6 +4,7 @@ import { Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck } from 'lucide-
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 import { TABS, activeTab } from '../lib/nav.js'
 import { getDueCount, loadDueCount, subscribeDueCount } from '../lib/reviewDue.js'
+import { openReview } from '../lib/reviewDialog.js'
 
 /**
  * Reviews due, as the one number in the bar. Hidden until it is known and
@@ -20,13 +21,15 @@ function DueCount({ userId }) {
 
   if (!userId || !due) return null
   return (
-    <Link
-      to="/#review"
+    <button
+      type="button"
       className="app-topbar-due"
+      onClick={openReview}
+      aria-haspopup="dialog"
       aria-label={`${due} review ${due === 1 ? 'question' : 'questions'} due today`}
     >
       <b>{due}</b> <span>due</span>
-    </Link>
+    </button>
   )
 }
 

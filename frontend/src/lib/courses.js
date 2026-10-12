@@ -26,6 +26,9 @@
  *    Course 5 and Course 6 complete on reading, the rest on passing the
  *    check. The course does not flatten that.
  *
+ * `short` is the course's name in the Learn page's contents line, and
+ * `figure` captions the drawing for the course in components/CourseArt.jsx.
+ *
  * courses.test.js holds this table to the roster: every lesson is in exactly
  * one course, and no course names a lesson that does not exist. Adding a
  * lesson means adding it to a course here, as well as to lib/lessons.js and
@@ -37,6 +40,7 @@ import { TRACKS, LESSON_TITLES, findLessonContext } from './lessons.js'
 export const COURSES = [
   {
     key: 'foundations',
+    short: 'Foundations',
     number: 1,
     title: 'Quantum Foundations',
     subtitle: 'One qubit, and everything you can do to it',
@@ -44,6 +48,7 @@ export const COURSES = [
       'Start with a single qubit. Learn how its state is written, how gates move it, what superposition really means, what measuring costs you, and how two qubits come to share one state.',
     needs: 'Basic algebra. No physics needed.',
     after: 'You can read a small circuit and predict what it will measure.',
+    figure: 'A state on the Bloch sphere, and the odds of reading 0 or 1.',
     lessons: [
       'qubits_states',
       'single_gates',
@@ -57,6 +62,7 @@ export const COURSES = [
   },
   {
     key: 'protocols',
+    short: 'Protocols',
     number: 2,
     title: 'Multi-Qubit Systems and Protocols',
     subtitle: 'What entanglement is actually for',
@@ -64,6 +70,7 @@ export const COURSES = [
       'Move from one qubit to many, then spend that entanglement. Send two bits by moving one qubit, move an unknown state across a room, and see how the same ideas scale up into a quantum network.',
     needs: 'Course 1, especially entanglement and the Bell states.',
     after: 'You can follow a protocol that uses entanglement as a resource, and say what it costs.',
+    figure: 'A shared Bell pair plus two classical bits moves one qubit.',
     lessons: [
       'multi_qubit_system',
       'superdense_coding',
@@ -76,6 +83,7 @@ export const COURSES = [
   },
   {
     key: 'search',
+    short: 'Search',
     number: 3,
     title: 'Oracles and Search',
     subtitle: 'The first real speedups',
@@ -83,6 +91,7 @@ export const COURSES = [
       'Meet the algorithms that ask a question in superposition and read back one answer. Start with the single query that settles a promise, then the search that beats every classical method, then the walk that spreads faster than a random one.',
     needs: 'Course 1, and the multi-qubit register from Course 2.',
     after: 'You can explain where a quantum speedup comes from, and where it does not.',
+    figure: 'One marked amplitude rises while the rest fall below the mean.',
     lessons: [
       'deutsch_jozsa',
       'grovers_algorithm',
@@ -94,6 +103,7 @@ export const COURSES = [
   },
   {
     key: 'fourier',
+    short: 'Fourier and Shor',
     number: 4,
     title: 'Fourier, Phase and Shor',
     subtitle: 'One thread, followed to the end',
@@ -101,6 +111,7 @@ export const COURSES = [
       'The single most important line in quantum computing. Build the Fourier transform, use it to measure a hidden phase, then watch the two combine into the algorithm that factors numbers and breaks RSA.',
     needs: 'Course 3, and comfort with phase from Course 1.',
     after: 'You understand the engine inside Shor, phase estimation and quantum chemistry.',
+    figure: 'The Fourier basis, and the phase it lets you read off a dial.',
     lessons: [
       'qft',
       'phase_estimation',
@@ -112,6 +123,7 @@ export const COURSES = [
   },
   {
     key: 'applied',
+    short: 'Variational',
     number: 5,
     title: 'Variational and Applied Quantum Computing',
     subtitle: 'What you can run on the hardware that exists',
@@ -119,6 +131,7 @@ export const COURSES = [
       'Shor needs a machine nobody has built. This course covers what runs today: short circuits with tunable parameters, driven by a classical optimiser, aimed at chemistry, optimisation and machine learning. It also covers why they are hard to train.',
     needs: 'Course 4, and the phase estimation lesson in particular.',
     after: 'You can judge a claim about a near-term quantum application on its merits.',
+    figure: 'A tunable circuit and a classical optimiser, looping to the lowest energy.',
     lessons: [
       'vqe',
       'qaoa',
@@ -133,6 +146,7 @@ export const COURSES = [
   },
   {
     key: 'faulttolerance',
+    short: 'Error correction',
     number: 6,
     title: 'Noise, Error Correction and Fault Tolerance',
     subtitle: 'Making a machine that finishes the job',
@@ -140,6 +154,7 @@ export const COURSES = [
       'Real qubits make mistakes. Learn how to describe those mistakes precisely, how to spread one qubit over many so errors can be caught, what the leading code needs to work, and what it takes to run a long computation on hardware that is still failing underneath it.',
     needs: 'Course 2 for multi-qubit states, and Course 5 for a sense of circuit depth.',
     after: 'You can read an error rate and say whether an algorithm could actually finish.',
+    figure: 'A distance 3 surface code patch, with one stabilizer flagging an error.',
     lessons: [
       'noise_model',
       'quantum_error_correction',
@@ -153,6 +168,7 @@ export const COURSES = [
   },
   {
     key: 'hardware',
+    short: 'Hardware',
     number: 7,
     title: 'How Quantum Hardware Works',
     subtitle: 'The machine under the circuit',
@@ -160,6 +176,7 @@ export const COURSES = [
       'Every circuit in the other courses assumed a qubit that behaves. This one opens the box. Compare the platforms people actually build, take a superconducting chip apart, see how ions and neutral atoms hold a state for seconds, meet the spin qubits that work at room temperature, and follow the wiring from a control rack down to millikelvin.',
     needs: 'Course 1 for what a qubit and a gate are. No electronics or solid state physics needed.',
     after: 'You can read a device calibration page and say what its numbers mean for your circuit.',
+    figure: 'A dilution refrigerator, plate by plate, down to the chip at 10 mK.',
     lessons: [
       'qubit_modalities',
       'superconducting_chip',

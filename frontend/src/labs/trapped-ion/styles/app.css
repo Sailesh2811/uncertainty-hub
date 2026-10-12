@@ -1,0 +1,1999 @@
+/* ========================================================== app shell ===
+ * Layout rule: the 3D view is the page. Every panel floats over it, is
+ * pinned to an edge, and stays narrow enough that the machine is never
+ * boxed in. Nothing here uses a card, a large radius or a gradient — the
+ * chrome should read as instrument labelling on a dark bench.
+ * ===================================================================== */
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage-mount {
+  position: absolute;
+  inset: 0;
+}
+
+/* Panels sit above the canvas but must not swallow orbit gestures except
+   where they actually have content. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: var(--rail-w) 1fr var(--panel-w);
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+  padding: 14px;
+}
+.overlay > * {
+  pointer-events: auto;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------- surfaces */
+.surface {
+  background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+.eyebrow {
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- brand */
+.masthead {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.masthead h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.masthead p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  max-width: 26ch;
+  line-height: 1.45;
+}
+.masthead .rule {
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  margin: 4px 0 2px;
+}
+
+/* ------------------------------------------------------------ mode bar */
+.modebar {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  align-self: start;
+  display: flex;
+  gap: 1px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+}
+.modebar button {
+  padding: 7px 13px;
+  border-radius: var(--radius);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.modebar button:hover {
+  color: var(--text-secondary);
+  background: var(--hover);
+}
+.modebar button[aria-pressed="true"] {
+  color: var(--text-primary);
+  background: var(--accent-dim);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+/* ---------------------------------------------------------- breadcrumb */
+.breadcrumb {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: center;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 5px 8px;
+  font-size: 10.5px;
+}
+.breadcrumb button {
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.breadcrumb button:hover {
+  color: var(--text-primary);
+  background: var(--hover);
+}
+.breadcrumb button[aria-current="true"] {
+  color: var(--text-primary);
+}
+.breadcrumb .sep {
+  color: var(--text-faint);
+  user-select: none;
+}
+
+/* ----------------------------------------------------------------- rail */
+.rail {
+  grid-column: 1;
+  /* Row 2 only. Spanning into row 3 put the list behind the scale ladder,
+     which reads as a clipped panel rather than as two panels. */
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+.rail-head {
+  padding: 10px 10px 9px;
+  border-bottom: 1px solid var(--line-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rail-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3px;
+}
+.rail-search {
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-inset);
+  color: var(--text-primary);
+}
+.rail-search::placeholder {
+  color: var(--text-faint);
+}
+.rail-search:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+.rail-empty {
+  margin: 12px 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.explode-readout {
+  font-size: 10px;
+  color: var(--text-muted);
+  width: 30px;
+}
+.rail-body {
+  overflow-y: auto;
+  padding: 6px 6px 10px;
+  flex: 1;
+  min-height: 0;
+}
+.rail-group + .rail-group {
+  margin-top: 10px;
+}
+.rail-group > .eyebrow {
+  padding: 6px 8px 5px;
+  display: block;
+}
+
+.part {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 3px 1fr auto;
+  gap: 9px;
+  align-items: center;
+  padding: 7px 9px 7px 0;
+  border-radius: var(--radius);
+  text-align: start;
+  color: var(--text-secondary);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.part:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+.part[aria-current="true"] {
+  background: var(--accent-dim);
+  color: var(--text-primary);
+}
+.part .tick {
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--cat, var(--line-strong));
+  opacity: 0.55;
+}
+.part[aria-current="true"] .tick,
+.part:hover .tick {
+  opacity: 1;
+}
+.part .label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.part .label b {
+  font-weight: 500;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.part .label small {
+  font-size: 10px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.part .temp {
+  font-size: 9.5px;
+  color: var(--text-muted);
+  padding-inline-end: 2px;
+}
+.part.child {
+  padding-inline-start: 14px;
+}
+
+/* ---------------------------------------------------------------- panel */
+.panel {
+  grid-column: 3;
+  grid-row: 2 / span 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.panel-head {
+  padding: 13px 15px 11px;
+  border-bottom: 1px solid var(--line-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.panel-head .title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.panel-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.panel-head .qualifier {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.panel-close {
+  color: var(--text-muted);
+  padding: 3px 5px;
+  border-radius: var(--radius-sm);
+  line-height: 1;
+  font-size: 15px;
+}
+.panel-close:hover {
+  color: var(--text-primary);
+  background: var(--hover-strong);
+}
+
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.cat-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--cat, var(--accent));
+}
+
+/* Level tabs read as a spectrum from plain language to mathematics. */
+.levels {
+  display: flex;
+  gap: 1px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-faint);
+}
+.levels button {
+  flex: 1;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--text-faint);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.levels button:not(:disabled):hover {
+  color: var(--text-secondary);
+  background: var(--hover);
+}
+.levels button[aria-pressed="true"] {
+  color: var(--text-primary);
+  background: var(--hover-strong);
+}
+.levels button:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.panel-body {
+  overflow-y: auto;
+  padding: 13px 15px 16px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.prose {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+.prose strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------ quantities */
+.quantities {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid var(--line-faint);
+}
+.quantity {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-faint);
+  align-items: baseline;
+}
+.quantity dt {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.quantity dd {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  text-align: end;
+  white-space: nowrap;
+}
+.quantity dd .unit {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-inline-start: 3px;
+}
+.quantity .note {
+  grid-column: 1 / -1;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  line-height: 1.5;
+}
+
+/* The value class is never decoration — it is the claim's status. */
+.vclass {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  border: 1px solid;
+  vertical-align: 1.5px;
+}
+.vclass.computed {
+  color: #1a8163;
+  border-color: rgba(26, 129, 99, 0.45);
+  background: rgba(26, 129, 99, 0.08);
+}
+.vclass.typical {
+  color: #7fb0d8;
+  border-color: rgba(127, 176, 216, 0.35);
+}
+.vclass.approximate {
+  color: #8fa0b4;
+  border-color: rgba(143, 160, 180, 0.3);
+}
+.vclass.architecture-dependent {
+  color: var(--warn);
+  border-color: rgba(242, 161, 92, 0.35);
+}
+.vclass.illustrative {
+  color: #b39ae0;
+  border-color: rgba(179, 154, 224, 0.35);
+}
+
+.conceptual-note {
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--text-faint);
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+/* -------------------------------------------------- card blocks (why, fails) */
+.card-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: var(--radius);
+  background: var(--bg-inset);
+  border: 1px solid var(--line-faint);
+}
+.card-block.warn {
+  border-color: rgba(184, 104, 31, 0.28);
+  background: rgba(184, 104, 31, 0.06);
+}
+.card-block .prose {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+/* ---------------------------------------------------------------- links */
+.jump-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.jump {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  transition: border-color var(--dur-fast), color var(--dur-fast), background var(--dur-fast);
+}
+.jump:hover {
+  border-color: var(--accent-line);
+  color: var(--text-primary);
+  background: var(--accent-dim);
+}
+
+/* ---------------------------------------------------------------- tools */
+.toolbar {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: center;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  margin-bottom: 30px;
+}
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: var(--radius);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.tool:hover {
+  color: var(--text-primary);
+  background: var(--hover);
+}
+.tool[aria-pressed="true"] {
+  color: var(--text-primary);
+  background: var(--accent-dim);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.tool-divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line-faint);
+  margin: 3px 4px;
+}
+.explode-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 11px 0 8px;
+}
+.explode-control input[type="range"] {
+  width: 96px;
+  accent-color: var(--accent);
+  background: transparent;
+}
+
+/* ------------------------------------------------------- hover callout */
+.callout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.callout[data-offscreen="true"] .callout-body,
+.callout[data-behind="true"] .callout-body {
+  opacity: 0.22;
+}
+.callout-body {
+  position: absolute;
+  width: 208px;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--bg-raised) 94%, transparent);
+  border: 1px solid var(--line);
+  border-inline-start: 2px solid var(--cat, var(--accent));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-raised);
+  transition: opacity var(--dur-fast);
+}
+.callout[data-side="right"] .callout-body {
+  left: 24px;
+}
+.callout[data-side="left"] .callout-body {
+  right: 24px;
+}
+.callout[data-vside="above"] .callout-body {
+  bottom: 14px;
+}
+.callout[data-vside="below"] .callout-body {
+  top: 14px;
+}
+.callout-body b {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.callout-body small {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------- title intro */
+/* The opening title sits over a live, already-interactive model. The scrim
+   lifts the paper toward the type rather than darkening it — on a cream
+   ground a dark vignette would grey out the whole page and make the machine
+   look like it is behind smoked glass. A solid splash is not an option
+   either: it would break the promise that the model is the interface. */
+.intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse 58% 34% at 50% 34%,
+    rgba(250, 245, 236, 0.94),
+    rgba(250, 245, 236, 0.7) 55%,
+    rgba(250, 245, 236, 0) 76%
+  );
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.intro[data-hidden="true"] {
+  opacity: 0;
+}
+.intro-inner {
+  text-align: center;
+  padding: 0 24px;
+  max-width: 680px;
+  transform: translateY(-16vh);
+}
+.intro h2 {
+  margin: 0 0 16px;
+  color: var(--text-primary);
+  font-size: clamp(21px, 3.1vw, 38px);
+  /* A hairline weight vanishes on paper the way it never does on black. */
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.intro p {
+  margin: 0 auto;
+  max-width: 44ch;
+  font-size: clamp(12px, 1.3vw, 14px);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+.intro .hint {
+  margin-top: 15px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* ------------------------------------------------------------- loading */
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 8;
+  background: var(--bg-void);
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.loading[data-done="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.loading .bar {
+  width: 168px;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.loading .bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: sweep 1.15s var(--ease-inout) infinite;
+}
+@keyframes sweep {
+  0% { transform: scaleX(0); }
+  50% { transform: scaleX(1); }
+  100% { transform: scaleX(0); transform-origin: right; }
+}
+.loading .label {
+  margin-top: 13px;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------- scale ladder */
+/* Stated, not implied. The stages are separate normalised scenes, so the
+   real magnification is reported here rather than faked in the geometry. */
+.ladder {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  padding: 10px 10px 8px;
+}
+.ladder > .eyebrow {
+  display: block;
+  padding: 0 3px 7px;
+}
+.ladder ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ladder li + li {
+  margin-top: 1px;
+}
+.ladder button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 12px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: var(--radius-sm);
+  text-align: start;
+  color: var(--text-faint);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.ladder button:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+.ladder button:disabled {
+  cursor: default;
+}
+.ladder .rung {
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+.ladder .name {
+  font-size: 11px;
+}
+.ladder .size {
+  font-size: 9.5px;
+  opacity: 0.75;
+}
+.ladder .mag {
+  font-size: 9.5px;
+  min-width: 40px;
+  text-align: end;
+  opacity: 0.6;
+}
+.ladder li[data-state="current"] button {
+  color: var(--text-primary);
+  background: var(--accent-dim);
+}
+.ladder li[data-state="current"] .rung {
+  opacity: 1;
+  height: 2px;
+  background: var(--accent);
+}
+.ladder li[data-state="above"] button {
+  color: var(--text-secondary);
+}
+/* A rung below you is somewhere you can go, so it is not merely dimmer than
+   the current one — it is an affordance, and it has to look like one. */
+.ladder li[data-state="below"] button {
+  color: var(--text-muted);
+}
+.ladder li[data-state="below"] .rung {
+  opacity: 0.55;
+}
+.ladder li[data-state="below"] .name::after {
+  content: " ↓";
+  opacity: 0.5;
+}
+/* Where the ladder forks, the branches are siblings rather than a sequence,
+   and indenting them is what stops the list reading as one continuous
+   descent through the processor and into the refrigerator. */
+.ladder li[data-branch="true"] button {
+  padding-inline-start: 14px;
+}
+
+/* ------------------------------------------------------------- descend */
+.descend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-dim);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  transition: background var(--dur-fast);
+}
+.descend:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.descend .arrow {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.descend small {
+  display: block;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ------------------------------------------------------------ sequences */
+/* A guided step is narration over a moving picture, so it reads as a caption
+   pinned to the lower edge rather than as another document panel. */
+.sequence {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: end;
+  width: min(660px, 100%);
+  justify-self: center;
+  padding: 11px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.sequence header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.seq-exit {
+  font-size: 9.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+}
+.seq-exit:hover {
+  color: var(--text-primary);
+  background: var(--hover-strong);
+}
+
+.rungs {
+  display: flex;
+  gap: 3px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rungs button {
+  display: block;
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  transition: background var(--dur-fast);
+}
+.rungs button:hover:not(:disabled) {
+  background: var(--line-strong);
+}
+.rungs li[data-state="done"] button {
+  background: var(--accent-line);
+}
+.rungs li[data-state="now"] button {
+  background: var(--accent);
+}
+
+.seq-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.seq-index {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  padding-top: 2px;
+}
+.seq-index i {
+  font-style: normal;
+  color: var(--text-faint);
+}
+.seq-body h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.seq-body .prose {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.sequence footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 3px;
+  border-top: 1px solid var(--line-faint);
+}
+.sequence footer .tool:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.tool.primary {
+  color: var(--text-primary);
+  background: var(--accent-dim);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.seq-hint {
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* When a sequence is running it owns the lower edge; the toolbar steps up. */
+.app[data-sequence="true"] .toolbar {
+  grid-row: 2;
+  align-self: end;
+  margin-bottom: 0;
+}
+.app[data-sequence="true"] .breadcrumb {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- modules */
+/* The curriculum shares the panel column rather than taking the screen: the
+   machine has to stay visible, because every module points back into it. */
+.modules {
+  grid-column: 3;
+  grid-row: 2 / span 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.module-head {
+  padding: 13px 15px 12px;
+  border-bottom: 1px solid var(--line-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.module-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.module-summary {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.module-back {
+  align-self: flex-start;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 3px 6px 3px 0;
+}
+.module-back:hover {
+  color: var(--text-primary);
+}
+
+.module-list {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+.module-list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 9px 10px;
+  border-radius: var(--radius);
+  text-align: start;
+  transition: background var(--dur-fast);
+}
+.module-list button:hover {
+  background: var(--hover);
+}
+.module-list .idx {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+.module-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.module-text b {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.module-text small {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.module-body {
+  overflow-y: auto;
+  padding: 13px 15px 18px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.module-body article h3 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* The level tag is information: it tells the reader how technical the next
+   paragraph will be before they commit to it. */
+.lvl {
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 2px;
+  border: 1px solid;
+  color: var(--text-faint);
+  border-color: var(--line);
+}
+.lvl.physics {
+  color: #8fa9d8;
+  border-color: rgba(143, 169, 216, 0.35);
+}
+.lvl.mathematics {
+  color: #b39ae0;
+  border-color: rgba(179, 154, 224, 0.35);
+}
+.lvl.engineering {
+  color: #7fbfa8;
+  border-color: rgba(127, 191, 168, 0.35);
+}
+
+/* ------------------------------------------------------------------ stack */
+.stack {
+  grid-column: 3;
+  grid-row: 2 / span 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.stack-head {
+  padding: 13px 15px 11px;
+  border-bottom: 1px solid var(--line-faint);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stack-head h2 {
+  margin: 3px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.stack-list {
+  margin: 0;
+  padding: 8px 10px 14px;
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+.stack-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius);
+  text-align: start;
+  color: inherit;
+  transition: background var(--dur-fast);
+}
+button.stack-row:hover {
+  background: var(--hover);
+}
+/* The rail is the spine of the diagram: a node per layer, joined by a line. */
+.stack-rail {
+  position: relative;
+  display: block;
+}
+.stack-rail i {
+  position: absolute;
+  top: 5px;
+  left: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dom, var(--line-strong));
+}
+.stack-rail b {
+  position: absolute;
+  top: 13px;
+  left: 7px;
+  width: 1px;
+  height: calc(100% + 8px);
+  background: var(--line);
+}
+li[data-domain="software"] { --dom: var(--cat-classical); }
+li[data-domain="electronics"] { --dom: var(--cat-control); }
+li[data-domain="optics"] { --dom: var(--cat-laser); }
+li[data-domain="ion"] { --dom: var(--cat-ion); }
+
+.stack-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.stack-title {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.stack-text small {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.stack-text em {
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--dom, var(--accent));
+  margin-top: 2px;
+}
+.stack-text em.none {
+  color: var(--text-faint);
+}
+.ret {
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--readout);
+  border: 1px solid rgba(127, 227, 192, 0.3);
+  border-radius: 2px;
+  padding: 0 4px;
+}
+
+/* ==================================================== responsive layout ===
+ * Not a shrink. Below the tablet breakpoint the interface is restructured:
+ * the 3D view keeps the top of the screen and stays fully interactive, the
+ * explanation becomes a bottom sheet you can drag up, and the component list
+ * becomes a drawer. A floating callout anchored to a rotating model is
+ * unusable at 390px, so it is replaced rather than scaled.
+ * ======================================================================= */
+
+/* --- narrow desktop: give the model back some width --------------------- */
+@media (max-width: 1320px) {
+  :root {
+    --rail-w: 206px;
+    --panel-w: 330px;
+  }
+  .modebar button {
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+}
+
+/* --- tablet: the rail collapses to a drawer ----------------------------- */
+@media (max-width: 1240px) {
+}
+
+@media (max-width: 1040px) {
+  .overlay {
+    grid-template-columns: 1fr var(--panel-w);
+    gap: 10px;
+    padding: 10px;
+  }
+  .masthead {
+    grid-column: 1;
+    max-width: 260px;
+  }
+  .modebar {
+    grid-column: 1;
+    justify-self: start;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .rail {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    justify-self: start;
+    width: 240px;
+    max-height: 46vh;
+  }
+  .ladder {
+    grid-column: 1;
+    justify-self: start;
+    width: 240px;
+  }
+  .toolbar,
+  .sequence,
+  .breadcrumb {
+    grid-column: 1;
+  }
+  .panel,
+  .modules,
+  .stack {
+    grid-column: 2;
+  }
+}
+
+/* --- mobile: restructure ------------------------------------------------ */
+@media (max-width: 760px) {
+  body {
+    font-size: 14px;
+  }
+
+  /* The model owns the top of the screen and stays interactive. */
+  .stage-mount {
+    inset: 0 0 46% 0;
+  }
+
+  .overlay {
+    display: block;
+    padding: 0;
+    pointer-events: none;
+  }
+  .overlay > * {
+    position: absolute;
+  }
+
+  /* The console joins the other bottom sheets rather than floating: at this
+     width it is a panel of controls and readouts, not a heads-up display. */
+  .console {
+    inset: 54% 0 0 0;
+    width: auto;
+    max-height: none;
+    /* The desktop layout pins this to the bottom of its grid area. Absolutely
+       positioned children of a grid container still honour `align-self`, so
+       left set it would size itself to its content and sit clear of the top
+       edge the sheet inset just gave it — leaving a band of empty page between
+       the model and the sheet. */
+    align-self: stretch;
+    justify-self: stretch;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: none;
+    overflow-y: auto;
+  }
+  /* Two readouts across, not four. Four labels of two or three words each
+     cannot share 390 px without colliding, and a readout you cannot read is
+     worse than one you have to scroll to. */
+  .console .quantities {
+    grid-template-columns: 1fr 1fr;
+  }
+  .console .quantity dt {
+    min-height: 0;
+  }
+  /* The status line owns its own row once the header has no width to spare. */
+  .console-head {
+    flex-wrap: wrap;
+  }
+  .console-state {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .masthead {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 8px 11px;
+    max-width: none;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 9px;
+  }
+  .masthead h1 {
+    font-size: 12px;
+  }
+  .masthead p,
+  .masthead .rule,
+  .masthead .eyebrow {
+    display: none;
+  }
+
+  /* Modes scroll horizontally rather than wrapping into a wall of buttons. */
+  .modebar {
+    top: 46px;
+    left: 0;
+    right: 0;
+    border-radius: 0;
+    border-inline: 0;
+    justify-content: flex-start;
+    /* Scrolls rather than wrapping: two rows of mode buttons would eat the
+       model's share of a small screen. Overrides the tablet rule above. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 8px;
+    gap: 2px;
+  }
+  .modebar::-webkit-scrollbar {
+    display: none;
+  }
+  .modebar button {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    padding: 8px 12px;
+  }
+
+  /* Explanations become a sheet, not a floating card. */
+  .panel,
+  .modules,
+  .stack {
+    inset: 54% 0 0 0;
+    width: auto;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-inline: 0;
+    border-bottom: 0;
+    max-height: none;
+  }
+  .panel-body,
+  .module-body,
+  .module-list,
+  .stack-list {
+    padding-bottom: 26px;
+  }
+
+  /* The rail becomes a sheet too, opened from the toolbar. */
+  .rail {
+    inset: 54% 0 0 0;
+    width: auto;
+    max-height: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-inline: 0;
+    border-bottom: 0;
+  }
+
+  .toolbar {
+    left: 8px;
+    right: 8px;
+    bottom: auto;
+    top: calc(46% - 52px);
+    margin: 0;
+    justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .explode-control input[type="range"] {
+    width: 72px;
+  }
+
+  /* A label tethered to a spinning model is unusable at this width; the
+     bottom sheet already says what is selected. */
+  .callout {
+    display: none;
+  }
+
+  .ladder {
+    top: calc(46% - 112px);
+    left: 8px;
+    width: 168px;
+    padding: 7px 8px 6px;
+  }
+  .ladder .size {
+    display: none;
+  }
+
+  .breadcrumb {
+    display: none;
+  }
+
+  .sequence {
+    inset: 54% 0 0 0;
+    width: auto;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-inline: 0;
+    border-bottom: 0;
+    overflow-y: auto;
+  }
+
+  .intro-inner {
+    transform: translateY(-24vh);
+  }
+  .intro h2 {
+    font-size: clamp(18px, 6vw, 26px);
+  }
+  .intro p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .stage-mount {
+    inset: 0 0 52% 0;
+  }
+  .panel,
+  .modules,
+  .stack,
+  .rail,
+  .sequence {
+    inset: 48% 0 0 0;
+  }
+  /* At this width the diagram would be a smudge. The sliders and the readouts
+     are what a phone-sized reader can actually act on, so they are what
+     survives — and the diagram is still reachable from the panel. */
+  .console .phase-diagram {
+    display: none;
+  }
+  /* One knob above the other: side by side, neither label and its readout fit
+     on the same line. */
+  .console-knobs {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .toolbar {
+    top: calc(48% - 52px);
+  }
+  .ladder {
+    display: none;
+  }
+  .tool {
+    padding: 7px 9px;
+  }
+}
+
+/* The Parts toggle only exists where the sheet is shared. */
+.mobile-only {
+  display: none;
+}
+.sheet-close {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+  .rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-close {
+    display: block;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--text-muted);
+    padding: 2px 6px;
+  }
+  /* The rail is opened deliberately; the explanation owns the sheet by
+     default, because it is what a tap on the model produces. */
+  .rail {
+    display: none;
+    z-index: 4;
+  }
+  .rail[data-open="true"] {
+    display: flex;
+  }
+}
+
+@media (max-width: 760px) {
+  /* One sheet, one purpose. With the parts list open, the explanation is not
+     merely behind it — it is out of the way, so a tap cannot land on a panel
+     the user cannot see. */
+  .app[data-rail="true"] .console,
+  .app[data-rail="true"] .panel,
+  .app[data-rail="true"] .modules,
+  .app[data-rail="true"] .stack,
+  .app[data-rail="true"] .sequence {
+    display: none;
+  }
+}
+
+/* =========================================================== 2026-10 layout ===
+ * The masthead is compact so the parts list gets the height, the tour and
+ * help actions own the top right, and the side panels start below them so
+ * nothing collides. Everything still floats over the model.
+ * ======================================================================= */
+
+.masthead.lab-masthead p,
+.masthead.lab-masthead .rule {
+  display: none;
+}
+
+/* -------------------------------------------------------------- actions */
+.actions {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  display: flex;
+  gap: 6px;
+}
+.action-tour,
+.action-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  border-radius: var(--radius-lg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-panel);
+  transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.action-tour {
+  padding: 0 16px 0 14px;
+  background: var(--accent);
+  color: var(--bg-panel);
+  border: 1px solid var(--accent);
+}
+.action-tour:hover {
+  transform: translateY(-1px);
+}
+.action-tour[data-on="true"] {
+  background: var(--bg-panel);
+  color: var(--accent);
+}
+.action-help {
+  width: 38px;
+  justify-content: center;
+  padding: 0;
+  font-size: 15px;
+  letter-spacing: 0;
+  background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+  border: 1px solid var(--line);
+  color: var(--text-secondary);
+}
+.action-help:hover,
+.action-help[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+/* ------------------------------------------------------------ view menu */
+.view-menu {
+  position: relative;
+}
+.view-list {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: -4px;
+  width: 270px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  z-index: 7;
+}
+.view-list button {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 9px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: var(--radius);
+  text-align: start;
+  color: var(--text-secondary);
+}
+.view-list button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+.view-list button:disabled {
+  opacity: 0.4;
+}
+.view-list b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.view-list small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  line-height: 1.35;
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------ tour autoplay */
+.seq-progress {
+  height: 2px;
+  background: var(--line-faint);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: -2px;
+}
+.seq-progress[data-on="false"] {
+  visibility: hidden;
+}
+.seq-progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation-name: dwell;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes dwell {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.tool.play {
+  color: var(--accent);
+}
+.tool.play[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg-panel);
+  box-shadow: none;
+}
+.play-glyph {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+.sequence footer .seq-hint {
+  flex: 1;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------- intro card */
+/* The card takes the right-hand column, which is empty until something is
+   selected, so the machine itself is never behind it. */
+.intro {
+  background: none;
+  display: block;
+}
+.intro-card {
+  position: absolute;
+  top: 66px;
+  right: 14px;
+  width: var(--panel-w);
+  pointer-events: auto;
+  padding: 18px 22px 16px;
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.intro[data-hidden="true"] .intro-card {
+  pointer-events: none;
+  transform: translateY(12px);
+}
+.intro .intro-card h2 {
+  margin: 0;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.02;
+}
+.intro .intro-card p {
+  margin: 0;
+  max-width: none;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.intro-primary,
+.intro-secondary {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.intro-primary {
+  background: var(--accent);
+  color: var(--bg-panel);
+}
+.intro-primary:hover {
+  filter: brightness(1.08);
+}
+.intro-secondary {
+  border: 1px solid var(--line-strong);
+  color: var(--text-secondary);
+}
+.intro-secondary:hover {
+  border-color: var(--accent-line);
+  color: var(--text-primary);
+}
+.intro .intro-card .hint {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+/* ---------------------------------------------------------- help sheet */
+.help {
+  position: absolute;
+  top: 66px;
+  right: 14px;
+  z-index: 7;
+  width: min(720px, calc(100vw - 28px));
+  padding: 14px 18px 16px;
+  outline: none;
+}
+.help header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.help h2 {
+  margin: 0;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+.help-cols {
+  display: grid;
+  grid-template-columns: 1.15fr 1.25fr 0.8fr;
+  gap: 18px;
+}
+.help dl {
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.help dl > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+.help dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.help dd {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.help section:first-child dl > div {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+@media (max-width: 1040px) {
+  .actions {
+    grid-column: 2;
+  }
+  .panel,
+  .modules,
+  .stack,
+  .compare,
+  .glossary {
+    grid-row: 1 / span 3;
+  }
+  .help-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .actions {
+    top: 8px;
+    right: 8px;
+  }
+  .action-tour,
+  .action-help {
+    height: 30px;
+    font-size: 10px;
+  }
+  .action-tour {
+    padding: 0 11px;
+  }
+  .action-help {
+    width: 30px;
+  }
+  .masthead {
+    right: 160px;
+  }
+  .intro-card {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+  .intro .intro-card h2 {
+    font-size: 22px;
+  }
+  .intro .intro-card p {
+    font-size: 12px;
+  }
+  .help {
+    top: 46px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+  .help-cols {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .view-list {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: auto;
+    top: 100px;
+    width: auto;
+  }
+}
+
+/* --- tablet: one item per grid cell ------------------------------------- *
+ * The old tablet grid put the masthead and the mode bar in the same cell,
+ * and the toolbar in the scale ladder's, so each pair drew over the other.
+ * Five rows on the left column give everything its own place.             */
+@media (max-width: 1040px) and (min-width: 761px) {
+  .overlay {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  }
+  .masthead {
+    grid-row: 1;
+  }
+  .actions {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .modebar {
+    grid-row: 2;
+    margin-top: 0;
+  }
+  .rail {
+    grid-row: 3;
+    max-height: 100%;
+  }
+  .console {
+    grid-row: 3;
+  }
+  .ladder {
+    grid-row: 4;
+  }
+  .toolbar,
+  .sequence,
+  .breadcrumb {
+    grid-row: 5;
+  }
+  .toolbar {
+    margin-bottom: 0;
+  }
+  .breadcrumb {
+    display: none;
+  }
+  .panel,
+  .modules,
+  .stack,
+  .compare,
+  .glossary {
+    grid-row: 1 / span 5;
+  }
+  /* A running tour owns the bottom row; the toolbar takes the ladder's. */
+  .app[data-sequence="true"] .toolbar {
+    grid-row: 4;
+    justify-self: start;
+  }
+  .app[data-sequence="true"] .ladder {
+    display: none;
+  }
+}
+
+/* --- phone ---------------------------------------------------------------- */
+@media (max-width: 760px) {
+  /* Bottom sheets fill the space their inset gives them. The desktop rules
+     pin these to an edge of their grid area, and absolutely positioned grid
+     children still honour that, which left a band of empty page above the
+     tour caption and let its text run off the right edge. */
+  .panel,
+  .modules,
+  .stack,
+  .compare,
+  .glossary,
+  .rail,
+  .sequence {
+    align-self: stretch;
+    justify-self: stretch;
+  }
+  .sequence {
+    width: auto;
+  }
+  /* The back link keeps only its arrow; the title keeps the line. */
+  .masthead.lab-masthead .lab-home {
+    font-size: 0;
+  }
+  .masthead.lab-masthead .lab-home span {
+    font-size: 16px;
+  }
+  .masthead.lab-masthead h1 {
+    font-size: 20px;
+  }
+  .masthead.lab-masthead {
+    align-items: center;
+  }
+}
+
+/* The Tools menu: a dot that fills when the panel it opens is showing. */
+.menu-dot {
+  justify-self: center;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+}
+.menu-dot[data-on="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.view-list button[aria-pressed="true"] b {
+  color: var(--accent);
+}
+
+/* Tablet: the toolbar keeps to its column and scrolls sideways if it must;
+   the strip-down label gives way first. */
+@media (max-width: 1040px) and (min-width: 761px) {
+  .toolbar {
+    justify-self: start;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .explode-control .eyebrow {
+    display: none;
+  }
+}

@@ -11,7 +11,9 @@ import { startSmoothScroll } from '../lib/smoothScroll.js'
 // first-paint bundle of every page, including pages that never show it. It
 // appears only after /api/tutor/status answers, so nothing waits on it.
 const TutorDock = lazy(() => import('./TutorDock'))
+const ReviewDialog = lazy(() => import('./ReviewDialog'))
 import { resetDueCount } from '../lib/reviewDue.js'
+import { closeReview, isReviewOpen, openReview, subscribeReview } from '../lib/reviewDialog.js'
 
 const MOBILE_BREAKPOINT = 768
 
@@ -174,9 +176,23 @@ export default function Layout() {
     return () => subscription?.unsubscribe()
   }, [])
 
+  // Today's review is a popup any page can open (lib/reviewDialog.js). It
+  // closes on navigation, so following a question's "from lesson" link lands
+  // on the lesson rather than under the popup. `#review` is the address the
+  // review used to have on the home page; an old link to it still opens it.
+  const [reviewOpen, setReviewOpen] = useState(isReviewOpen)
+  useEffect(() => subscribeReview(setReviewOpen), [])
+  useEffect(() => { closeReview() }, [location.pathname])
+  useEffect(() => {
+    if (location.hash !== '#review') return
+    if (user) openReview()
+    navigate({ pathname: location.pathname, search: location.search }, { replace: true })
+  }, [location.hash, location.pathname, location.search, user, navigate])
+
   async function handleSignOut() {
     await signOut()
     resetDueCount()
+    closeReview()
     setUser(null)
     navigate('/')
   }
@@ -271,6 +287,11 @@ export default function Layout() {
                 <TutorDock lessonId={location.pathname.match(/^\/lesson\/([a-z0-9_]+)/)?.[1] || null} />
               </Suspense>
               <Outlet />
+              {user && reviewOpen && (
+                <Suspense fallback={null}>
+                  <ReviewDialog />
+                </Suspense>
+              )}
             </div>
           </main>
         </section>

@@ -6,6 +6,17 @@ import { Coins, Check, Lock, Trophy } from 'lucide-react'
 import { getCredits, unlockPerk, PERKS, REASONS } from '../lib/credits.js'
 import './Credits.css'
 
+// What a ledger row's ref names, in words. Refs are written by the server:
+// a perk key, a hardware job uuid, `order-<n>` for a purchase, and
+// `<tool>-<yyyymmdd>-<n>` for a metered use (0015).
+function ledgerLabel(row) {
+  if (PERKS[row.ref_id]) return PERKS[row.ref_id].title
+  if (row.ref_id.length === 36) return 'Real hardware run'
+  if (row.reason === 'purchase') return 'Credit pack'
+  if (row.reason === 'tool_use') return row.ref_id.startsWith('tutor-') ? 'Tutor message' : 'Code run'
+  return row.ref_id
+}
+
 export default function Credits() {
   const [state, setState] = useState(null)
   const [error, setError] = useState(null)
@@ -46,11 +57,12 @@ export default function Credits() {
           <span className="cr-balance-cap">credits</span>
         </div>
         <p className="cr-lede">
-          Credits are won in contests. First place earns 100, second and third 60, the rest of the top ten 30,
+          Credits are won in contests or bought on the Pricing page. First place earns 100, second and third 60, the rest of the top ten 30,
           and anyone who finishes with half or more right earns 10. Spend them here. Credits have no cash value
           and cannot be given to another account.
         </p>
         <Link to="/assessment" className="cr-link"><Trophy size={14} /> Open the contests</Link>
+        {' '}<Link to="/pricing" className="cr-link"><Coins size={14} /> Buy credits or go Pro</Link>
       </header>
 
       {notice && <p className="cr-notice" role="status"><Check size={14} /> {notice}</p>}
@@ -95,7 +107,7 @@ export default function Credits() {
                 {state.ledger.map((row, i) => (
                   <tr key={i}>
                     <td>{new Date(row.created_at).toLocaleDateString()}</td>
-                    <td>{REASONS[row.reason] || row.reason}: {PERKS[row.ref_id]?.title || (row.ref_id.length === 36 ? 'Real hardware run' : row.ref_id)}</td>
+                    <td>{REASONS[row.reason] || row.reason}: {ledgerLabel(row)}</td>
                     <td className={`cr-num ${row.amount > 0 ? 'is-plus' : 'is-minus'}`}>{row.amount > 0 ? '+' : ''}{row.amount}</td>
                   </tr>
                 ))}

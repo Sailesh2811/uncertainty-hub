@@ -30,7 +30,7 @@ from starlette.concurrency import run_in_threadpool
 from app.auth import get_authenticated_user
 from app.db import user_db
 from app.services.db_errors import run_query
-from app.services import guardrails
+from app.services import billing, guardrails
 from app.services.lesson_content import load_lesson
 from app.services.rate_limit import RateLimiter
 from app.services.tutor import (
@@ -139,6 +139,12 @@ async def tutor(request: Request, req: TutorRequest):
     if not guardrails.on_topic(last, history[:-1]):
         _audit(user.id, req.lesson_id, "off_topic", last)
         return _fixed(guardrails.REDIRECT_OFF_TOPIC)
+
+    # Metered after the walls, so a message the guardrails answer with a fixed
+    # sentence costs nothing, and before the model, so a refused charge never
+    # spends an Anthropic call. A local anonymous reader is never metered.
+    if not anonymous:
+        await run_in_threadpool(billing.meter, user, billing.TUTOR)
 
     lesson = None
     if req.lesson_id:

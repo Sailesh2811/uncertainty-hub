@@ -1,550 +1,679 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Play, RotateCcw, Wand2, Gauge, Sparkles, Grid3x3 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import {
+  Play, RotateCcw, Compass, Wand2, ArrowLeft, ArrowRight, Check, Target, Grid3x3, Gauge, Cpu,
+} from 'lucide-react'
+import {
+  TEXTBOOK_T, maxOffDiagonal, hhl, lamHat, clockSweep, cnotCount, noisyOutcomes, zError, sampleRun,
+  shotsNeeded, QISKIT_LINE_CX, QISKIT_MCRY_CX,
+} from '../../lib/quantum/hhl.js'
 
-// Interactive HHL (Harrow–Hassidim–Lloyd) lab.
+// Interactive instrument for the HHL project (advanced).
 //
-// Everything here is REAL linear algebra, computed exactly in the browser for a
-// 2x2 Hermitian system A x = b. HHL never touches x directly: it phase-estimates
-// the eigenvalues of A, rotates an ancilla by an angle whose sine is C/lambda so
-// the amplitude of each eigencomponent is scaled by 1/lambda, uncomputes the
-// phase estimation, and post-selects the ancilla in |1>. What is left is a state
-// proportional to A^{-1} b = x.
+// The old lab rounded each eigenvalue to its nearest clock level, as if phase
+// estimation were exact, and chose C from the true smallest eigenvalue, which the
+// circuit cannot know. Both made its numbers wrong: at six clock qubits its
+// success rate was 100 to 2000 times the real circuit's, and an ill-conditioned
+// system it called 84% faithful is 32% faithful. Its "Run HHL" button played an
+// animation over numbers that were already on screen, and its success-against-
+// kappa curve mixed two branches of a sweep into one zigzag.
 //
-// The two honest "catches" the paper warns about show up live here:
-//   * The success probability of the ancilla post-selection falls as the
-//     condition number kappa = lambda_max / lambda_min grows (~ 1/kappa^2).
-//   * Finite clock (phase-estimation) qubits quantise the eigenvalues, so the
-//     1/lambda inversion uses lambda-hat instead of lambda and the recovered
-//     state loses fidelity. Add clock qubits to sharpen it.
+// This bench runs the actual circuit through lib/quantum/hhl.js, which matches
+// Qiskit's statevector to 1e-15 and shares every convention with the code track
+// (clock range 0 to 2pi/t, rotation C / lamHat(y), keep ancilla 1 and clock 0).
+// A run samples shots and reads <Z> off the kept ones, because that, not the
+// vector x, is what HHL hands back. Three modules:
+//
+//   1. **System**: A and b, the exact answer, kappa.
+//   2. **Clock**: clock qubits, the eigenvalue range it covers, C, and which runs to keep.
+//   3. **Hardware**: the circuit, its CNOT count, CNOT error, and the best clock for that device.
 
-const TWO_PI = Math.PI * 2
-
-// --- exact 2x2 symmetric eigen-decomposition --------------------------------
-
-function eig2(a, c, d) {
-  const tr = a + d
-  const disc = Math.sqrt(((a - d) / 2) ** 2 + c * c)
-  const l1 = tr / 2 + disc // larger eigenvalue
-  const l2 = tr / 2 - disc // smaller eigenvalue
-  const theta = 0.5 * Math.atan2(2 * c, a - d)
-  const u1 = [Math.cos(theta), Math.sin(theta)]
-  const u2 = [-Math.sin(theta), Math.cos(theta)]
-  return { l1, l2, u1, u2 }
-}
-
-const dot = (p, q) => p[0] * q[0] + p[1] * q[1]
-const norm = (p) => Math.hypot(p[0], p[1])
-
-// --- presets ----------------------------------------------------------------
-
-const PRESETS = {
-  textbook: { label: 'Textbook', sub: 'κ = 2', a: 1, c: -1 / 3, d: 1, beta: 0 },
-  ill: { label: 'Ill-conditioned', sub: 'κ ≈ 19', a: 1, c: 0.9, d: 1, beta: Math.PI / 5 },
-  well: { label: 'Well-conditioned', sub: 'κ ≈ 1.6', a: 1.5, c: 0.2, d: 1.2, beta: Math.PI / 4 },
-}
-
-export default function HHLLab() {
-  const [a, setA] = useState(1)
-  const [c, setC] = useState(-1 / 3)
-  const [d, setD] = useState(1)
-  const [beta, setBeta] = useState(0) // b = [cos beta, sin beta]
-  const [nl, setNl] = useState(4) // clock (phase-estimation) qubits
-  const [stage, setStage] = useState('idle') // idle | prep | qpe | rot | unqpe | done
-  const timers = useRef([])
-
-  // keep the matrix positive-definite so every eigenvalue is invertible
-  const cMax = Math.sqrt(Math.max(a * d, 1e-6)) * 0.97
-  const cClamped = Math.max(-cMax, Math.min(cMax, c))
-
-  const { l1, l2, u1, u2 } = useMemo(() => eig2(a, cClamped, d), [a, cClamped, d])
-  const bVec = useMemo(() => [Math.cos(beta), Math.sin(beta)], [beta])
-
-  const model = useMemo(
-    () => solveHHL({ l1, l2, u1, u2, bVec, nl }),
-    [l1, l2, u1, u2, bVec, nl]
-  )
-
-  const kappa = l1 / l2
-
-  function clearTimers() {
-    timers.current.forEach((id) => clearTimeout(id))
-    timers.current = []
-  }
-  useEffect(() => () => clearTimers(), [])
-
-  function reset() {
-    clearTimers()
-    setStage('idle')
-  }
-
-  function applyPreset(p) {
-    reset()
-    setA(p.a)
-    setC(p.c)
-    setD(p.d)
-    setBeta(p.beta)
-  }
-
-  function run() {
-    clearTimers()
-    const push = (fn, ms) => timers.current.push(setTimeout(fn, ms))
-    setStage('prep')
-    push(() => setStage('qpe'), 550)
-    push(() => setStage('rot'), 1250)
-    push(() => setStage('unqpe'), 1950)
-    push(() => setStage('done'), 2600)
-  }
-
-  const busy = stage !== 'idle' && stage !== 'done'
-
-  return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        <strong>HHL</strong> solves a linear system <em>A x = b</em> without ever computing{' '}
-        <em>x</em> directly. It phase-estimates the <strong>eigenvalues</strong> of <em>A</em>, tilts
-        an ancilla by an angle whose sine is <em>C/λ</em> so every eigencomponent is scaled by{' '}
-        <em>1/λ</em>, uncomputes the estimation, and keeps only the runs where the ancilla lands in{' '}
-        |1⟩. What survives is proportional to <em>A⁻¹b = x</em>. Build a system below and watch the
-        two things the paper is honest about: post-selection gets rarer as the matrix becomes{' '}
-        <strong>ill-conditioned</strong>, and too few <strong>clock qubits</strong> blur the answer.
-      </p>
-
-      {/* preset systems */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">
-            <Grid3x3 size={13} style={{ verticalAlign: '-2px' }} /> Choose a linear system
-          </span>
-          <span className="vqe-bond-readout">2×2 Hermitian A</span>
-        </div>
-        <div className="bell-gate-row">
-          {Object.entries(PRESETS).map(([k, p]) => (
-            <button
-              key={k}
-              type="button"
-              className={`bell-toggle${matchesPreset({ a, c, d }, p) ? ' is-on' : ''}`}
-              onClick={() => applyPreset(p)}
-            >
-              <span className="bell-toggle-label">{p.label}</span>
-              <span className="bell-toggle-sub">{p.sub}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* the equation + editable entries */}
-      <SystemPanel a={a} c={cClamped} d={d} bVec={bVec} model={model} />
-
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Tune the matrix and the vector b</span>
-          <span className="vqe-bond-readout">A must stay positive-definite</span>
-        </div>
-        <div className="qaoa-layer">
-          <label className="qaoa-slider">
-            <span>A₀₀ = a <strong>{a.toFixed(2)}</strong></span>
-            <input type="range" min="0.3" max="2" step="0.01" value={a}
-              onChange={(e) => { reset(); setA(Number(e.target.value)) }} />
-          </label>
-        </div>
-        <div className="qaoa-layer">
-          <label className="qaoa-slider">
-            <span>A₀₁ = A₁₀ = c <strong>{cClamped.toFixed(2)}</strong></span>
-            <input type="range" min="-0.95" max="0.95" step="0.01" value={c}
-              onChange={(e) => { reset(); setC(Number(e.target.value)) }} />
-          </label>
-        </div>
-        <div className="qaoa-layer">
-          <label className="qaoa-slider">
-            <span>A₁₁ = d <strong>{d.toFixed(2)}</strong></span>
-            <input type="range" min="0.3" max="2" step="0.01" value={d}
-              onChange={(e) => { reset(); setD(Number(e.target.value)) }} />
-          </label>
-        </div>
-        <div className="qaoa-layer">
-          <label className="qaoa-slider">
-            <span>direction of b <strong>{(beta * 180 / Math.PI).toFixed(0)}°</strong></span>
-            <input type="range" min="0" max="6.2" step="0.02" value={beta}
-              onChange={(e) => { reset(); setBeta(Number(e.target.value)) }} />
-          </label>
-        </div>
-      </div>
-
-      {/* clock qubits + run */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">
-            <Gauge size={13} style={{ verticalAlign: '-2px' }} /> Clock (phase-estimation) qubits
-          </span>
-          <span className="vqe-bond-readout">{nl} qubits · {2 ** nl} eigenvalue levels</span>
-        </div>
-        <div className="qaoa-layer">
-          <label className="qaoa-slider">
-            <span>clock qubits n <strong>{nl}</strong></span>
-            <input type="range" min="2" max="6" step="1" value={nl}
-              onChange={(e) => { reset(); setNl(Number(e.target.value)) }} />
-          </label>
-        </div>
-
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          <button type="button" className="qrng-btn-primary" onClick={run} disabled={busy}>
-            {busy
-              ? <><Play size={16} className="animate-spin" /> {STAGE_LABEL[stage]}…</>
-              : <><Wand2 size={16} /> Run HHL</>}
-          </button>
-          <button type="button" className="qrng-btn-ghost" onClick={reset}>
-            <RotateCcw size={14} /> Reset
-          </button>
-        </div>
-
-        {/* pipeline indicator */}
-        <div className="qpe-pipeline" aria-hidden="true">
-          {PIPELINE.map((s, i) => (
-            <div
-              key={s.key}
-              className={`qpe-pipe-step${stageReached(stage, s.key) ? ' is-on' : ''}${stage === s.key ? ' is-active' : ''}`}
-            >
-              <span className="qpe-pipe-dot">{i + 1}</span>
-              <span className="qpe-pipe-label">{s.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* scoreboard */}
-      <div className="qaoa-scoreboard">
-        <div className={`qaoa-stat${kappa > 10 ? '' : ' is-good'}`}>
-          <span className="qaoa-stat-label">Condition number κ</span>
-          <span className="qaoa-stat-value">{kappa.toFixed(2)}</span>
-          <span className="qaoa-stat-sub">λ_max / λ_min</span>
-        </div>
-        <div className={`qaoa-stat${model.success > 0.1 ? ' is-good' : ''}`}>
-          <span className="qaoa-stat-label">Ancilla success P(|1⟩)</span>
-          <span className="qaoa-stat-value">{(model.success * 100).toFixed(1)}%</span>
-          <span className="qaoa-stat-sub">post-selection rate</span>
-        </div>
-        <div className={`qaoa-stat${model.fidelity > 0.99 ? ' is-good' : ''}`}>
-          <span className="qaoa-stat-label">Solution fidelity</span>
-          <span className="qaoa-stat-value">{(model.fidelity * 100).toFixed(2)}%</span>
-          <span className="qaoa-stat-sub">|⟨x_HHL|x⟩|²</span>
-        </div>
-        <div className="qaoa-stat">
-          <span className="qaoa-stat-label">Eigenvalues</span>
-          <span className="qaoa-stat-value">{l2.toFixed(2)}, {l1.toFixed(2)}</span>
-          <span className="qaoa-stat-sub">λ_min , λ_max</span>
-        </div>
-      </div>
-
-      {/* eigenvalue quantisation chart */}
-      <SpectrumChart model={model} l1={l1} l2={l2} nl={nl} />
-
-      {/* solution comparison */}
-      <SolutionChart model={model} reveal={stage === 'done' || stage === 'idle'} />
-
-      {/* scaling charts */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">The two honest catches of HHL</span>
-          <span className="vqe-bond-readout">why the speedup has fine print</span>
-        </div>
-        <div className="hhl-dual-chart">
-          <SuccessVsKappa a={a} d={d} beta={beta} kappa={kappa} success={model.success} />
-          <FidelityVsClock l1={l1} l2={l2} u1={u1} u2={u2} bVec={bVec} nl={nl} />
-        </div>
-      </div>
-
-      <p className="qrng-empty">
-        <Sparkles size={13} style={{ verticalAlign: '-1px' }} />{' '}
-        {model.fidelity > 0.995 ? (
-          <>The recovered state is almost exactly the true solution. Now drag <em>c</em> toward ±1 to
-            raise the condition number and watch the ancilla success rate collapse, that scarcity is
-            the real cost hiding behind HHL&apos;s exponential speedup.</>
-        ) : (
-          <>Only {model.fidelity < 0.9 ? 'about' : 'roughly'} {(model.fidelity * 100).toFixed(0)}% fidelity:
-            with {nl} clock qubits the eigenvalues snap to the nearest grid level, so the 1/λ inversion
-            is slightly off. Add clock qubits to sharpen the eigenvalue estimate and the answer.</>
-        )}
-      </p>
-    </div>
-  )
-}
-
-// --- HHL math (exact, browser-side) -----------------------------------------
-
-// Snap eigenvalues onto the 2^nl phase-estimation grid, then invert with the
-// estimated eigenvalues (this is what a finite clock register actually does).
-function solveHHL({ l1, l2, u1, u2, bVec, nl }) {
-  const N = 2 ** nl
-  // scale so the largest eigenvalue sits near the top of the readable window
-  const range = l1 * (N / (N - 1))
-  const snap = (lam) => {
-    let k = Math.round((lam / range) * N)
-    if (k < 1) k = 1
-    if (k > N - 1) k = N - 1
-    return { k, est: (k / N) * range }
-  }
-  const s1 = snap(l1)
-  const s2 = snap(l2)
-
-  // components of b in the eigenbasis
-  const b1 = dot(u1, bVec)
-  const b2 = dot(u2, bVec)
-
-  // rotation constant C = smallest invertible eigenvalue estimate (sin<=1)
-  const C = Math.min(s1.est, s2.est)
-
-  // post-selected (ancilla=1) amplitudes, in the eigenbasis
-  const c1 = b1 * (C / s1.est)
-  const c2 = b2 * (C / s2.est)
-  const success = c1 * c1 + c2 * c2
-
-  // HHL solution in the standard basis (unnormalised, ancilla-1 branch)
-  const xh = [c1 * u1[0] + c2 * u2[0], c1 * u1[1] + c2 * u2[1]]
-
-  // exact classical solution x = A^{-1} b  = sum (b_j/lambda_j) u_j
-  const xc = [
-    (b1 / l1) * u1[0] + (b2 / l2) * u2[0],
-    (b1 / l1) * u1[1] + (b2 / l2) * u2[1],
-  ]
-
-  const nh = norm(xh) || 1
-  const nc = norm(xc) || 1
-  const overlap = dot(xh, xc) / (nh * nc)
-  const fidelity = Math.min(1, overlap * overlap)
-
-  return {
-    b1, b2, C, range,
-    est: [s2.est, s1.est], // [min, max] estimated eigenvalues
-    level: [s2.k, s1.k],
-    success,
-    fidelity,
-    xhNorm: [xh[0] / nh, xh[1] / nh],
-    xcNorm: [xc[0] / nc, xc[1] / nc],
-    xc, // raw classical solution (for the equation panel)
-  }
-}
-
-// --- small components -------------------------------------------------------
-
-const STAGE_LABEL = {
-  prep: 'Loading |b⟩',
-  qpe: 'Phase-estimating eigenvalues',
-  rot: 'Rotating ancilla by C/λ',
-  unqpe: 'Uncomputing the clock',
-  done: 'Measured',
-}
-
-const PIPELINE = [
-  { key: 'prep', label: '|b⟩' },
-  { key: 'qpe', label: 'QPE' },
-  { key: 'rot', label: 'RY(C/λ)' },
-  { key: 'unqpe', label: 'QPE†' },
-  { key: 'done', label: '↻ |1⟩' },
+const STAGES = [
+  { id: 'system', label: 'System' },
+  { id: 'clock', label: 'Clock' },
+  { id: 'hardware', label: 'Hardware' },
 ]
 
-function stageReached(current, target) {
-  const order = ['idle', 'prep', 'qpe', 'rot', 'unqpe', 'done']
-  return order.indexOf(current) >= order.indexOf(target)
-}
+const PRESETS = [
+  { id: 'textbook', label: 'Textbook', blurb: 'Eigenvalues 2/3 and 4/3, exactly on the clock levels. κ = 2.', a: 1, c: -1 / 3, d: 1, beta: 0 },
+  { id: 'offgrid', label: 'Off the grid', blurb: 'Eigenvalues 0.46 and 1.54, between clock levels. κ ≈ 3.3.', a: 1.2, c: 0.5, d: 0.8, beta: 0 },
+  { id: 'ill', label: 'Ill-conditioned', blurb: 'Eigenvalues 0.1 and 1.9, and b nearly along the large one. κ = 19.', a: 1, c: 0.9, d: 1, beta: 40 },
+]
+const SHOT_OPTIONS = [1000, 10000, 100000]
+const CLOCK_SIZES = [2, 3, 4, 5, 6]
+const NOISE_STEP = 0.01
 
-function matchesPreset(m, p) {
-  return Math.abs(m.a - p.a) < 1e-3 && Math.abs(m.c - p.c) < 1e-3 && Math.abs(m.d - p.d) < 1e-3
+const f2 = (v) => (Number.isFinite(v) ? v.toFixed(2) : '·')
+const f3 = (v) => (Number.isFinite(v) ? v.toFixed(3) : '·')
+const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`
+const signed = (v, d = 3) => {
+  const r = Number(v.toFixed(d))
+  return r === 0 ? (0).toFixed(d) : `${r > 0 ? '+' : '−'}${Math.abs(r).toFixed(d)}`
 }
+const floor2 = (v) => Math.floor(v * 100 + 1e-9) / 100
+const near = (p, q) => Math.abs(p - q) < 1e-6
 
-function SystemPanel({ a, c, d, bVec, model }) {
-  const xc = model.xc
+/* The clock after phase estimation: one bar per clock value, the ancilla's turn above each. */
+function ClockChart({ run, top }) {
+  const W = 380
+  const H = 196
+  const padL = 30
+  const padR = 12
+  const padT = 30
+  const padB = 38
+  const N = run.N
+  const bw = (W - padL - padR) / N
+  const y = (p) => padT + (1 - p) * (H - padT - padB)
+  const xOfLam = (lam) => padL + ((lam % top) / top) * N * bw + bw / 2
+  const every = Math.ceil(N / 8)
+  const turn = run.f.map((v, i) => `${(padL + (i + 0.5) * bw).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
   return (
-    <div className="qrng-register">
-      <div className="qrng-register-head">
-        <span className="qrng-register-title">The system A x = b</span>
-        <span className="vqe-bond-readout">exact solution shown for reference</span>
+    <svg viewBox={`0 0 ${W} ${H}`} className="hhl-chart" role="img" aria-label="Probability of each clock value after phase estimation, the ancilla turn for each value, and where the true eigenvalues sit">
+      <line className="hhl-axis-line" x1={padL} y1={y(0)} x2={W - padR} y2={y(0)} />
+      <line className="hhl-grid" x1={padL} y1={y(1)} x2={W - padR} y2={y(1)} />
+      <line className="hhl-grid" x1={padL} y1={y(0.5)} x2={W - padR} y2={y(0.5)} />
+      <text className="hhl-axis" x={padL - 4} y={y(0) + 3} textAnchor="end">0</text>
+      <text className="hhl-axis" x={padL - 4} y={y(0.5) + 3} textAnchor="end">½</text>
+      <text className="hhl-axis" x={padL - 4} y={y(1) + 3} textAnchor="end">1</text>
+      {run.clock.map((p, i) => (
+        <rect key={i} className="hhl-bar" x={padL + i * bw + bw * 0.14} y={y(p)} width={bw * 0.72} height={Math.max(0, y(0) - y(p))} />
+      ))}
+      <polyline className="hhl-turn" points={turn} />
+      {run.f.map((v, i) => <circle key={i} className="hhl-turn-dot" cx={padL + (i + 0.5) * bw} cy={y(v)} r={N > 32 ? 1.6 : 2.4} />)}
+      {run.lam.map((lam, j) => {
+        const x = xOfLam(lam)
+        const wrapped = lam >= top
+        return (
+          <g key={j}>
+            <line className={`hhl-eig${wrapped ? ' is-wrapped' : ''}`} x1={x} y1={padT - 6} x2={x} y2={y(0)} />
+            <text className={`hhl-eig-label${wrapped ? ' is-wrapped' : ''}`} x={Math.min(W - padR - 2, Math.max(padL + 2, x))} y={padT - 10} textAnchor={x > W - 60 ? 'end' : x < padL + 40 ? 'start' : 'middle'}>
+              λ{j === 0 ? '₁' : '₂'} {f2(lam)}{wrapped ? ' wraps' : ''}
+            </text>
+          </g>
+        )
+      })}
+      {run.clock.map((_, i) => (i % every === 0 ? (
+        <text key={i} className="hhl-axis" x={padL + (i + 0.5) * bw} y={y(0) + 12} textAnchor="middle">{N > 16 ? i : f2(lamHat(i, run.n, run.t))}</text>
+      ) : null))}
+      <text className="hhl-axis" x={W - padR} y={H - 6} textAnchor="end">{N > 16 ? 'clock value y' : 'eigenvalue λ(y)'}</text>
+    </svg>
+  )
+}
+
+/* The circuit: |b>, phase estimation, the multiplexed turn, the uncompute, and what is read. */
+function HHLCircuit({ n, rule }) {
+  const rowH = 26
+  const rows = n + 2 // b, clock 0..n-1, ancilla
+  const y = (r) => 16 + r * rowH
+  const labels = ['b', ...Array.from({ length: n }, (_, j) => `c${j}`), 'a']
+  const cols = []
+  let x = 38
+  cols.push({ kind: 'box', row: 0, x: x + 16, w: 32, label: 'RY' })
+  x += 40
+  cols.push({ kind: 'h', x: x + 11 })
+  x += 30
+  for (let j = 0; j < n; j++) {
+    cols.push({ kind: 'cu', x: x + 18, ctrl: j + 1, pow: 2 ** j })
+    x += 42
+  }
+  cols.push({ kind: 'span', from: 1, to: n, x: x + 20, w: 40, label: 'QFT†' })
+  x += 50
+  cols.push({ kind: 'mux', x: x + 14 })
+  x += 38
+  cols.push({ kind: 'span', from: 0, to: n, x: x + 22, w: 44, label: 'QPE†' })
+  x += 56
+  const xM = x + 12
+  const W = xM + 60
+  const H = y(rows - 1) + 20
+  const read = (r) => (r === 0 ? 'Z' : r === rows - 1 ? '= 1' : '= 0')
+  return (
+    <div className="hhl-circuit">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img" aria-label={`HHL circuit with ${n} clock qubits: prepare b, phase estimation, a uniformly controlled RY on the ancilla, the inverse phase estimation, then measure`}>
+        {labels.map((l, r) => (
+          <g key={r}>
+            <text className="hhl-circuit-label" x="4" y={y(r) + 4}>{l}</text>
+            <line className="hhl-circuit-wire" x1="22" y1={y(r)} x2={xM} y2={y(r)} />
+          </g>
+        ))}
+        {cols.map((c, i) => {
+          if (c.kind === 'box') {
+            return (
+              <g key={i} className="hhl-circuit-gate">
+                <rect x={c.x - c.w / 2} y={y(c.row) - 10} width={c.w} height="20" rx="4" />
+                <text x={c.x} y={y(c.row) + 4} textAnchor="middle">{c.label}</text>
+              </g>
+            )
+          }
+          if (c.kind === 'h') {
+            return labels.slice(1, n + 1).map((_, j) => (
+              <g key={`${i}-${j}`} className="hhl-circuit-gate">
+                <rect x={c.x - 10} y={y(j + 1) - 10} width="20" height="20" rx="4" />
+                <text x={c.x} y={y(j + 1) + 4} textAnchor="middle">H</text>
+              </g>
+            ))
+          }
+          if (c.kind === 'cu') {
+            return (
+              <g key={i}>
+                <line className="hhl-circuit-link" x1={c.x} y1={y(0) + 10} x2={c.x} y2={y(c.ctrl)} />
+                <circle className="hhl-circuit-dot" cx={c.x} cy={y(c.ctrl)} r="4" />
+                <g className="hhl-circuit-gate">
+                  <rect x={c.x - 17} y={y(0) - 10} width="34" height="20" rx="4" />
+                  <text x={c.x} y={y(0) + 4} textAnchor="middle">U{c.pow > 1 && <tspan className="hhl-circuit-pow" dy="-4">{c.pow}</tspan>}</text>
+                </g>
+              </g>
+            )
+          }
+          if (c.kind === 'span') {
+            const top = y(c.from) - 11
+            return (
+              <g key={i} className="hhl-circuit-gate">
+                <rect x={c.x - c.w / 2} y={top} width={c.w} height={y(c.to) + 11 - top} rx="4" />
+                <text x={c.x} y={(top + y(c.to) + 11) / 2 + 4} textAnchor="middle">{c.label}</text>
+              </g>
+            )
+          }
+          // The uniformly controlled RY: the clock value picks the angle.
+          const top = y(1) - 11
+          return (
+            <g key={i}>
+              <line className="hhl-circuit-link" x1={c.x} y1={y(n) + 11} x2={c.x} y2={y(n + 1) - 10} />
+              <g className="hhl-circuit-gate">
+                <rect x={c.x - 12} y={top} width="24" height={y(n) + 11 - top} rx="4" />
+                <text x={c.x} y={(top + y(n) + 11) / 2 + 4} textAnchor="middle">y</text>
+                <rect x={c.x - 14} y={y(n + 1) - 10} width="28" height="20" rx="4" />
+                <text x={c.x} y={y(n + 1) + 4} textAnchor="middle">RY</text>
+              </g>
+            </g>
+          )
+        })}
+        {labels.map((_, r) => {
+          const off = rule === 'anc' && r > 0 && r < rows - 1
+          return (
+            <g key={`m${r}`} className={`hhl-circuit-gate hhl-circuit-meter${off ? ' is-off' : ''}`}>
+              <rect x={xM - 11} y={y(r) - 10} width="22" height="20" rx="4" />
+              <path d={`M ${xM - 6} ${y(r) + 5} A 6 6 0 0 1 ${xM + 6} ${y(r) + 5}`} />
+              {!off && (
+                <>
+                  <line className="hhl-circuit-bit" x1={xM + 11} y1={y(r) - 1.5} x2={xM + 24} y2={y(r) - 1.5} />
+                  <line className="hhl-circuit-bit" x1={xM + 11} y1={y(r) + 1.5} x2={xM + 24} y2={y(r) + 1.5} />
+                  <text className="hhl-circuit-label" x={xM + 28} y={y(r) + 4}>{read(r)}</text>
+                </>
+              )}
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
+export default function HHLLab({ rng = Math.random }) {
+  const [stage, setStage] = useState('system')
+  const [sys, setSys] = useState({ a: 1, c: -1 / 3, d: 1, beta: 0 })
+  const [n, setN] = useState(2)
+  const [top, setTop] = useState(2 * Math.PI / TEXTBOOK_T)
+  const [C, setC] = useState(2 / 3)
+  const [rule, setRule] = useState('keep')
+  const [eps, setEps] = useState(0)
+  const [shots, setShots] = useState(10000)
+  const [result, setResult] = useState(null)
+  const [done, setDone] = useState({ ran: false, clock: false, noisy: false })
+
+  const cMax = maxOffDiagonal(sys.a, sys.d)
+  const cEff = Math.max(-cMax, Math.min(cMax, sys.c))
+  const t = 2 * Math.PI / top
+  const params = useMemo(
+    () => ({ a: sys.a, c: cEff, d: sys.d, beta: (sys.beta * Math.PI) / 180, n, t, C }),
+    [sys.a, cEff, sys.d, sys.beta, n, t, C],
+  )
+  const run = useMemo(() => hhl(params), [params])
+  const noisy = noisyOutcomes(run, eps, rule)
+  const err = zError(run, eps, shots, rule)
+  const sweep = useMemo(() => clockSweep(params, eps, shots, rule), [params, eps, shots, rule])
+  const best = sweep.reduce((b, r) => (r.rms < b.rms ? r : b))
+  const fid = rule === 'keep' ? run.fidKeep : run.fidAnc
+  const zIdeal = rule === 'keep' ? run.zKeep : run.zAnc
+  const preset = PRESETS.find((p) => near(p.a, sys.a) && near(p.c, cEff) && near(p.d, sys.d) && near(p.beta, sys.beta))
+  const lamMin = run.lam[0]
+
+  // Any change to the device throws the last run away.
+  const changeSys = (patch) => { setSys((s) => ({ ...s, ...patch })); setResult(null) }
+  const changeN = (v) => { setN(v); setResult(null) }
+  const changeTop = (v) => { setTop(v); setResult(null) }
+  const changeC = (v) => { setC(v); setResult(null) }
+  const changeRule = (v) => { setRule(v); setResult(null) }
+  const changeEps = (v) => { setEps(v); setResult(null) }
+
+  function doRun(over = {}) {
+    const p = { ...params, ...over.params }
+    const e = over.eps ?? eps
+    const ru = over.rule ?? rule
+    const r = hhl(p)
+    const s = sampleRun(r, shots, rng, { eps: e, rule: ru })
+    setResult(s)
+    const f = ru === 'keep' ? r.fidKeep : r.fidAnc
+    const onPreset = PRESETS.find((q) => near(q.a, p.a) && near(q.c, p.c) && near(q.d, p.d))
+    setDone((dn) => ({
+      ran: true,
+      clock: dn.clock || (f > 0.99 && !r.wrapped && !r.clipped && onPreset?.id !== 'textbook'),
+      noisy: dn.noisy || e > 0,
+    }))
+  }
+
+  function applyPreset(p, andRun = false) {
+    setSys({ a: p.a, c: p.c, d: p.d, beta: p.beta })
+    setResult(null)
+    if (andRun) doRun({ params: { a: p.a, c: p.c, d: p.d, beta: (p.beta * Math.PI) / 180 } })
+  }
+
+  // ── The coach: one next action, read off the current state ──────────────
+  const coach = (() => {
+    if (run.wrapped) {
+      const v = Math.ceil(run.lam[1] * 1.25 * 20) / 20
+      return {
+        text: `λ₂ = ${f2(run.lam[1])} is above the top of the clock, ${f2(top)}. Its phase λt goes past 2π and wraps round, so the clock reads it as a small eigenvalue and HHL divides by the wrong number. The clock must cover every eigenvalue: widen it, which needs a bound on the largest eigenvalue, not the eigenvalue itself.`,
+        cta: { label: `Cover 0 to ${f2(v)} and run`, do: 'top', v },
+        jump: 'clock',
+      }
+    }
+    if (!result) {
+      return {
+        text: `The circuit loads |b⟩, phase-estimates A's eigenvalues into ${n} clock qubits, turns the ancilla by C/λ(y), undoes the estimate, and measures. Run it ${shots.toLocaleString()} times and read ⟨Z⟩ off the runs it keeps.`,
+        cta: { label: `Run ${shots.toLocaleString()} shots`, do: 'run' },
+      }
+    }
+    if (run.clipped) {
+      const v = floor2(lamMin)
+      return {
+        text: `C = ${f2(C)} is above λ₁ = ${f2(lamMin)}. Where the clock reads ${f2(lamMin)} the turn would need a sine of ${f2(C / lamMin)}, so it stops at 1 and that component is under-weighted: ⟨Z⟩ reads ${f3(result.z)} against ${f3(run.z)}. C must sit at or below the smallest eigenvalue.`,
+        cta: { label: `Set C = ${f2(v)} and run`, do: 'C', v },
+        jump: 'clock',
+      }
+    }
+    if (rule === 'anc' && run.fidKeep - run.fidAnc > 0.02) {
+      return {
+        text: `Reading only the ancilla keeps runs whose clock still holds junk from an inexact estimate: fidelity ${f3(run.fidAnc)}, against ${f3(run.fidKeep)} if you also require the clock to read 0. That filter costs ${pct(1 - run.pKeep / run.pAnc, 0)} of the ancilla-1 runs.`,
+        cta: { label: 'Keep only clock 0 and run', do: 'rule' },
+        jump: 'clock',
+      }
+    }
+    if (eps === 0 && Math.abs(zIdeal - run.z) > 0.03 && n < 6) {
+      // Jump straight to the smallest clock that brings <Z> within 0.03, if one does.
+      const v = CLOCK_SIZES.find((m) => {
+        if (m <= n) return false
+        const r = hhl({ ...params, n: m })
+        return Math.abs((rule === 'keep' ? r.zKeep : r.zAnc) - run.z) <= 0.03
+      }) ?? n + 1
+      return {
+        text: `Even with no shot noise ⟨Z⟩ would read ${f3(zIdeal)} against the exact ${f3(run.z)}, at fidelity ${f3(fid)}: a state can be close and still give a number that is off. The clock levels are ${f2(lamHat(1, n, t))} apart, so an eigenvalue between two of them spreads over several, and HHL divides by an average of 1/λ(y) over that spread instead of 1/λ. A finer clock narrows the spread.`,
+        cta: { label: `Use ${v} clock qubits and run`, do: 'n', v },
+        jump: 'clock',
+      }
+    }
+    if (C < 0.6 * lamMin) {
+      const v = floor2(lamMin)
+      return {
+        text: `C = ${f2(C)} is far below λ₁ = ${f2(lamMin)}. Every kept amplitude carries a factor C, so only ${pct(run.pKeep)} of runs are kept where C = ${f2(v)} would keep about ${pct(run.pKeep * (v / C) ** 2)}. Fewer kept runs means a larger error bar for the same shots.`,
+        cta: { label: `Set C = ${f2(v)} and run`, do: 'C', v },
+        jump: 'clock',
+      }
+    }
+    if (eps === 0) {
+      return {
+        text: `On a perfect device: ⟨Z⟩ = ${f3(result.z)} ± ${f3(result.se)} from ${result.kept.toLocaleString()} kept runs, exact ${f3(run.z)}. This circuit has ${cnotCount(n)} CNOTs, and today's good devices get about 1 in 100 to 1 in 1000 of them wrong.`,
+        cta: { label: `Give each CNOT ${pct(NOISE_STEP, 0)} error and run`, do: 'eps' },
+        jump: 'hardware',
+      }
+    }
+    // Only a clear gain is worth a switch: the noise model is good to a few hundredths.
+    if (best.n !== n && best.rms < 0.8 * err.rms) {
+      return {
+        text: `At ${pct(eps)} CNOT error, ${n} clock qubits give ⟨Z⟩ an expected error of ±${f3(err.rms)}. More clock qubits sharpen the eigenvalues but add CNOTs, and fewer blur them. For ${shots.toLocaleString()} shots on this device the model puts the balance at n = ${best.n}, ±${f3(best.rms)}.`,
+        cta: { label: `Use ${best.n} clock qubits and run`, do: 'n', v: best.n },
+        jump: 'hardware',
+      }
+    }
+    if (preset?.id !== 'ill') {
+      return {
+        text: `n = ${n} is about as good as this device allows: ⟨Z⟩ = ${f3(result.z)} ± ${f3(result.se)}, exact ${f3(run.z)}, bias ${signed(err.bias)} from noise. Now the system HHL is famous for struggling with: κ = 19, where most runs are thrown away.`,
+        cta: { label: 'Load the ill-conditioned system and run', do: 'ill' },
+        jump: 'system',
+      }
+    }
+    if (Math.abs(zIdeal - run.z) > 0.05) {
+      // The noise is not the only problem yet: separate the clock's share first.
+      const v = Math.ceil(run.lam[1] * 1.1 * 20) / 20
+      return {
+        text: `Before blaming the noise: even a perfect device would read ⟨Z⟩ = ${f3(zIdeal)} here, against ${f3(run.z)}. λ₁ = ${f2(lamMin)} sits ${lamMin < lamHat(1, n, t) ? 'below the first clock level' : 'between clock levels'}, ${f2(lamHat(1, n, t))}, so the clock cannot resolve it. Cover only up to just above λ₂ and use a fine clock, so the clock's share of the error goes and the noise's share is what remains.`,
+        cta: { label: `Cover 0 to ${f2(v)}, use 6 clock qubits and run`, do: 'clockfix', v },
+        jump: 'clock',
+      }
+    }
+    const needed = [0.005, 0.002, 0.001, 0.0005, 0.0002, 0.0001].find((e) => Math.abs(zError(run, e, shots, rule).bias) < 0.05)
+    const real = noisy.noClock * (1 - noisy.pAncFlip) * run.pKeep
+    return {
+      text: `κ = ${f2(run.kappa)}: a perfect device keeps only ${pct(run.pKeep, 2)} of runs. Here ${pct(noisy.pKept, 1)} pass the filter, but only ${pct(real, 2)} are real: the rest had the ancilla flipped by a CNOT error during the rotation, which passes off a run from the far larger ancilla-0 branch as a kept one. So ⟨Z⟩ reads ${f3(result.z)} against ${f3(run.z)}. ${needed ? `The bias falls under 0.05 only near ${pct(needed, 2)} CNOT error.` : 'Even 0.01% CNOT error leaves a bias above 0.05.'} Amplitude amplification would cut the cost of rare kept runs from about κ² repetitions to κ, at the price of a deeper circuit.`,
+    }
+  })()
+
+  function runCoach(cta) {
+    if (cta.do === 'run') doRun()
+    else if (cta.do === 'top') { setTop(cta.v); doRun({ params: { t: 2 * Math.PI / cta.v } }) }
+    else if (cta.do === 'C') { setC(cta.v); doRun({ params: { C: cta.v } }) }
+    else if (cta.do === 'n') { setN(cta.v); doRun({ params: { n: cta.v } }) }
+    else if (cta.do === 'rule') { setRule('keep'); doRun({ rule: 'keep' }) }
+    else if (cta.do === 'eps') { setEps(NOISE_STEP); setStage('hardware'); doRun({ eps: NOISE_STEP }) }
+    else if (cta.do === 'ill') applyPreset(PRESETS[2], true)
+    else if (cta.do === 'clockfix') { setTop(cta.v); setN(6); doRun({ params: { t: 2 * Math.PI / cta.v, n: 6 } }) }
+  }
+
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+  const stageDone = { system: done.ran, clock: done.clock, hardware: done.noisy }
+  const status = run.wrapped ? { cls: 'warn', text: 'λ₂ wraps' } : run.clipped ? { cls: 'warn', text: 'C clips' } : { cls: 'ok', text: `${n} clock qubits` }
+
+  return (
+    <div className="qrng-lab hhl-lab">
+      {/* ── Console ── */}
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Grid3x3 size={14} /> HHL solver bench</span>
+          <span className="qrng-lamps">
+            <span className={`qrng-lamp is-${run.kappa < 10 ? 'ok' : 'warn'}`}><span className="qrng-lamp-dot" /> κ = {f2(run.kappa)}</span>
+            <span className={`qrng-lamp is-${status.cls}`}><span className="qrng-lamp-dot" /> {status.text}</span>
+            <span className={`qrng-lamp is-${eps ? 'warn' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {eps ? `${pct(eps)} CNOT error` : 'Ideal device'}</span>
+          </span>
+        </header>
+
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span>
+            <strong>Goal:</strong> solve A x = b for one number, ⟨Z⟩ of the solution state, and find
+            what sets how many runs that number costs.
+          </span>
+        </p>
+
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">⟨Z⟩ from kept runs</span>
+            <span className="qrng-readout-value">{result ? f3(result.z) : '·'}</span>
+            <span className="qrng-readout-meta">
+              <span className="hhl-meta-line">{result ? `± ${f3(result.se)} from ${result.kept.toLocaleString()} of ${result.shots.toLocaleString()}` : 'no run yet'}</span>
+              <span className="hhl-meta-line">exact ⟨Z⟩ = {f3(run.z)}</span>
+              <span className="hhl-meta-line">kept {pct(noisy.pKept)} · fidelity {f3(fid)}</span>
+            </span>
+          </div>
+          <div className="hhl-display">
+            <span className="qrng-screen-label">Clock after phase estimation</span>
+            <div className="hhl-scroll"><ClockChart run={run} top={top} /></div>
+            <span className="qrng-screen-hint">
+              Bars: the chance the clock reads each value. Dots: how far the ancilla turns there,
+              C/λ(y) as the amplitude of |1⟩. Dashed lines: the true eigenvalues.
+            </span>
+          </div>
+        </div>
+
+        <div className="qrng-transport">
+          <div className="qrng-control-btns">
+            <button type="button" className="qrng-btn-primary" onClick={() => doRun()}>
+              <Play size={16} /> Run
+            </button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={() => setResult(null)} aria-label="Clear the run" title="Clear the run" disabled={!result}>
+              <RotateCcw size={14} />
+            </button>
+          </div>
+          <span className="qaoa-layer-pick" role="group" aria-label="Shots per run">
+            {SHOT_OPTIONS.map((s) => (
+              <button key={s} type="button" className={`qaoa-pill${shots === s ? ' is-on' : ''}`} onClick={() => setShots(s)} aria-pressed={shots === s}>
+                {s.toLocaleString()}
+              </button>
+            ))}
+            <span className="hhl-transport-note">shots</span>
+          </span>
+        </div>
       </div>
-      <div className="hhl-equation">
-        <Matrix2 rows={[[a, c], [c, d]]} />
-        <span className="hhl-eq-vec-label">x</span>
-        <span className="hhl-eq-sym">=</span>
-        <Vector2 vals={bVec} />
-        <span className="hhl-eq-sym">→</span>
-        <span className="hhl-eq-vec-label">x =</span>
-        <Vector2 vals={xc} accent />
+
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text">
+          <span className="qrng-coach-label">Next step</span>
+          {coach.text}
+        </p>
+        <div className="qrng-coach-actions">
+          {coach.cta && (
+            <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)}>
+              <Wand2 size={13} /> {coach.cta.label}
+            </button>
+          )}
+          {coach.jump && coach.jump !== stage && (
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>
+              Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ── Modules ── */}
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+          {STAGES.map((st, i) => (
+            <button
+              key={st.id}
+              type="button"
+              role="tab"
+              aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}
+            >
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'system' && <span className="qrng-rail-note">κ = {f2(run.kappa)}</span>}
+              {st.id === 'clock' && <span className="qrng-rail-note">n = {n}, C = {f2(C)}</span>}
+              {st.id === 'hardware' && <span className="qrng-rail-note">{cnotCount(n)} CNOTs</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'system' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Linear system</span>
+                <span className="qrng-stage-note">Changing A or b clears the last run.</span>
+              </header>
+              <div className="qrng-source-grid">
+                {PRESETS.map((p) => (
+                  <button key={p.id} type="button" className={`qrng-source${preset?.id === p.id ? ' is-on' : ''}`} onClick={() => applyPreset(p)} aria-pressed={preset?.id === p.id}>
+                    <span className="qrng-source-title">{p.label}</span>
+                    <span className="qrng-source-blurb">{p.blurb}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="hhl-equation" aria-label="The system A x = b and its exact solution">
+                <Matrix rows={[[sys.a, cEff], [cEff, sys.d]]} />
+                <span className="hhl-eq-vec-label">x</span>
+                <span className="hhl-eq-sym">=</span>
+                <Matrix rows={[[run.b[0]], [run.b[1]]]} />
+                <span className="hhl-eq-sym">gives</span>
+                <span className="hhl-eq-vec-label">x ∝</span>
+                <Matrix rows={[[run.x[0]], [run.x[1]]]} accent />
+              </div>
+
+              <div className="lab-sliders">
+                <label className="qrng-shots">
+                  <span>A₀₀ = a <strong>{f2(sys.a)}</strong></span>
+                  <input type="range" min="0.2" max="2" step="0.01" value={sys.a} onChange={(e) => changeSys({ a: Number(e.target.value) })} />
+                </label>
+                <label className="qrng-shots">
+                  <span>A₀₁ = A₁₀ = c <strong>{f2(cEff)}</strong></span>
+                  <input type="range" min={-cMax} max={cMax} step="0.01" value={cEff} onChange={(e) => changeSys({ c: Number(e.target.value) })} />
+                </label>
+                <label className="qrng-shots">
+                  <span>A₁₁ = d <strong>{f2(sys.d)}</strong></span>
+                  <input type="range" min="0.2" max="2" step="0.01" value={sys.d} onChange={(e) => changeSys({ d: Number(e.target.value) })} />
+                </label>
+                <label className="qrng-shots">
+                  <span>direction of b <strong>{sys.beta}°</strong></span>
+                  <input type="range" min="0" max="179" step="1" value={sys.beta} onChange={(e) => changeSys({ beta: Number(e.target.value) })} />
+                </label>
+              </div>
+
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>Eigenvalues</th><td>λ₁ = {f3(run.lam[0])}, λ₂ = {f3(run.lam[1])}</td></tr>
+                  <tr><th>Condition number</th><td>κ = λ₂/λ₁ = {f2(run.kappa)}</td></tr>
+                  <tr><th>b in the eigenbasis</th><td>{signed(run.bEig[0])} u₁ {run.bEig[1] < 0 ? '−' : '+'} {f3(Math.abs(run.bEig[1]))} u₂</td></tr>
+                  <tr><th>x = A⁻¹b</th><td>{signed(run.bEig[0] / run.lam[0])} u₁ {run.bEig[1] < 0 ? '−' : '+'} {f3(Math.abs(run.bEig[1] / run.lam[1]))} u₂ <small>(each part divided by its eigenvalue)</small></td></tr>
+                  <tr><th>What HHL returns</th><td>⟨Z⟩ = x₀² − x₁² = {f3(run.z)} <small>(of the normalised x)</small></td></tr>
+                </tbody>
+              </table>
+
+              <p className="qrng-alpha-note">
+                A is kept symmetric with its smallest eigenvalue at least 0.05, so it can be inverted
+                and e<sup>iAt</sup> is a unitary. HHL never writes x down. It leaves the normalised x
+                as the state of one qubit, and a measurement of that qubit gives 0 with probability
+                x₀². Reading all of x would take tomography, which costs as many runs as there are
+                entries; reading one number such as ⟨Z⟩ does not.
+              </p>
+            </section>
+          )}
+
+          {stage === 'clock' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Gauge size={13} /> Clock qubits</span>
+                <span className="qaoa-layer-pick">
+                  {CLOCK_SIZES.map((v) => (
+                    <button key={v} type="button" className={`qaoa-pill${n === v ? ' is-on' : ''}`} onClick={() => changeN(v)} aria-pressed={n === v}>n = {v}</button>
+                  ))}
+                </span>
+              </header>
+              <div className="lab-sliders">
+                <label className="qrng-shots">
+                  <span>clock covers 0 to Λ = 2π/t <strong>{f2(top)}</strong></span>
+                  <input type="range" min="0.5" max="5" step="0.01" value={top} onChange={(e) => changeTop(Number(e.target.value))} />
+                </label>
+                <label className="qrng-shots">
+                  <span>rotation constant C <strong>{f2(C)}</strong></span>
+                  <input type="range" min="0.02" max="1.5" step="0.01" value={C} onChange={(e) => changeC(Number(e.target.value))} />
+                </label>
+              </div>
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Keep a run when</span>
+                <span className="qaoa-layer-pick">
+                  <button type="button" className={`qaoa-pill${rule === 'keep' ? ' is-on' : ''}`} onClick={() => changeRule('keep')} aria-pressed={rule === 'keep'}>ancilla 1, clock 0</button>
+                  <button type="button" className={`qaoa-pill${rule === 'anc' ? ' is-on' : ''}`} onClick={() => changeRule('anc')} aria-pressed={rule === 'anc'}>ancilla 1</button>
+                </span>
+              </header>
+
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>Evolution time</th><td>t = {f3(t)}, clock levels {f3(lamHat(1, n, t))} apart</td></tr>
+                  <tr><th>Ancilla reads 1</th><td>{pct(run.pAnc, 2)} of runs</td></tr>
+                  <tr><th>Also clock 0</th><td>{pct(run.pKeep, 2)} of runs</td></tr>
+                  <tr><th>Fidelity of kept state</th><td>{f3(run.fidKeep)} with the clock filter, {f3(run.fidAnc)} without</td></tr>
+                  <tr><th>⟨Z⟩, no shot noise</th><td>{f3(zIdeal)} <small>(exact {f3(run.z)})</small></td></tr>
+                  <tr><th>Shots for ±0.01</th><td>{Math.ceil(shotsNeeded(zIdeal, rule === 'keep' ? run.pKeep : run.pAnc, 0.01)).toLocaleString()}</td></tr>
+                </tbody>
+              </table>
+
+              <p className="qrng-alpha-note">
+                U = e<sup>iAt</sup> turns eigenvalue λ into the phase λt, and n clock qubits read that
+                phase as one of 2<sup>n</sup> values y, which stand for λ(y) = 2πy/(2<sup>n</sup>t). An
+                eigenvalue exactly on a level is read exactly; one between levels spreads over its
+                neighbours. The ancilla then turns so its |1⟩ amplitude is C/λ(y), which is why C may
+                not exceed the smallest eigenvalue. Undoing the estimate returns the clock to 0 only
+                if the estimate was exact, so the kept amplitude of each eigencomponent is C times
+                the average of 1/λ(y) over its spread. Keeping only runs with the clock at 0 throws
+                away the rest of that spread.
+              </p>
+            </section>
+          )}
+
+          {stage === 'hardware' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Cpu size={13} /> The circuit, n = {n}</span>
+                <span className="qrng-stage-note">{rule === 'anc' ? 'Clock meters dashed: not read.' : 'Every run reads all three registers.'}</span>
+              </header>
+              <HHLCircuit n={n} rule={rule} />
+
+              <div className="lab-sliders">
+                <label className="qrng-shots">
+                  <span>CNOT error <strong>{pct(eps)}</strong></span>
+                  <input type="range" min="0" max="0.02" step="0.001" value={eps} onChange={(e) => changeEps(Number(e.target.value))} />
+                </label>
+              </div>
+
+              <table className="lab-facts">
+                <tbody>
+                  <tr><th>CNOTs, all-to-all</th><td>{cnotCount(n)} <small>(Qiskit, any qubit pair connected)</small></td></tr>
+                  <tr><th>CNOTs on a line</th><td>{QISKIT_LINE_CX[n]} <small>(Qiskit adds SWAPs)</small></td></tr>
+                  <tr><th>With one RY per clock value</th><td>{QISKIT_MCRY_CX[n].toLocaleString()} <small>(instead of one uniformly controlled RY)</small></td></tr>
+                  <tr><th>Runs with no CNOT error</th><td>{pct(noisy.F0)}</td></tr>
+                  <tr><th>Expected ⟨Z⟩</th><td>{f3(err.z)}: bias {signed(err.bias)}, shot noise ±{f3(err.sd)}</td></tr>
+                </tbody>
+              </table>
+
+              <div className="hhl-scroll">
+                <table className="mc-sweep hhl-sweep">
+                  <thead>
+                    <tr><th>clock qubits</th><th>CNOTs</th><th>fidelity, ideal</th><th>bias</th><th>shot noise</th><th>expected error</th></tr>
+                  </thead>
+                  <tbody>
+                    {sweep.map((r) => (
+                      <tr key={r.n} className={r.n === best.n ? 'is-best' : ''}>
+                        <td>{r.n}{r.n === n ? ' (now)' : ''}</td>
+                        <td>{r.cx}</td>
+                        <td>{f3(r.fid)}</td>
+                        <td>{signed(r.bias)}</td>
+                        <td>± {f3(r.sd)}</td>
+                        <td>± {f3(r.rms)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="qrng-screen-hint">Expected error of ⟨Z⟩ from {shots.toLocaleString()} shots at {pct(eps)} CNOT error: the bias and the shot noise added in quadrature.</p>
+
+              <p className="qrng-alpha-note">
+                Noise model: each CNOT fails with probability ε and flips one or both of its qubits.
+                A flipped clock qubit leaves the clock away from 0, so the filter discards the run.
+                A flipped system qubit makes the answer random. A flipped ancilla passes off a run
+                from the ancilla-0 branch as a kept one, and that branch is large when κ is. The
+                code track checks this against Qiskit Aer with a depolarising error on every CNOT:
+                the model is optimistic, and Aer&apos;s ⟨Z⟩ sits up to 0.12 lower, more with more
+                clock qubits, because real errors also spread through the gates after them. What no count here
+                includes is the real cost of e<sup>iAt</sup>. For a 2×2 matrix it was computed
+                classically and compiled as a 2-CNOT gate; for a large sparse A it must be built by
+                Hamiltonian simulation, and that is where most of a real HHL circuit goes.
+              </p>
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx > 0 && setStage(STAGES[stageIdx - 1].id)} disabled={stageIdx === 0}>
+              <ArrowLeft size={13} /> {stageIdx > 0 ? STAGES[stageIdx - 1].label : 'Back'}
+            </button>
+            <span className="qrng-module-count">{stageIdx + 1} / {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx < STAGES.length - 1 && setStage(STAGES[stageIdx + 1].id)} disabled={stageIdx === STAGES.length - 1}>
+              {stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].label : 'Next'} <ArrowRight size={13} />
+            </button>
+          </footer>
+        </div>
       </div>
     </div>
   )
 }
 
-function Matrix2({ rows }) {
-  return (
-    <span className="hhl-matrix">
-      <span className="hhl-bracket">[</span>
-      <span className="hhl-matrix-grid">
-        {rows.flat().map((v, i) => (
-          <span key={i} className="hhl-cell">{fmt(v)}</span>
-        ))}
-      </span>
-      <span className="hhl-bracket">]</span>
-    </span>
-  )
-}
-
-function Vector2({ vals, accent }) {
+function Matrix({ rows, accent }) {
   return (
     <span className={`hhl-matrix${accent ? ' is-accent' : ''}`}>
       <span className="hhl-bracket">[</span>
-      <span className="hhl-vec-grid">
-        {vals.map((v, i) => <span key={i} className="hhl-cell">{fmt(v)}</span>)}
+      <span className="hhl-matrix-grid" style={{ gridTemplateColumns: `repeat(${rows[0].length}, auto)` }}>
+        {rows.flat().map((v, i) => <span key={i} className="hhl-cell">{Math.abs(v) < 0.005 ? '0' : v.toFixed(2)}</span>)}
       </span>
       <span className="hhl-bracket">]</span>
     </span>
-  )
-}
-
-const fmt = (v) => (Math.abs(v) < 0.005 ? '0' : v.toFixed(2))
-
-// eigenvalue spectrum + the phase-estimation grid it snaps to
-function SpectrumChart({ model, l1, l2, nl }) {
-  const W = 620, H = 130, padL = 20, padR = 20, padT = 26, padB = 34
-  const N = 2 ** nl
-  const range = model.range
-  const xOf = (lam) => padL + (lam / range) * (W - padL - padR)
-  const baseY = H - padB
-
-  const grid = []
-  for (let k = 0; k <= N; k++) grid.push((k / N) * range)
-
-  return (
-    <div className="qrng-register">
-      <div className="qrng-register-head">
-        <span className="qrng-register-title">Eigenvalues snapped to the clock grid</span>
-        <span className="vqe-bond-readout">{N} levels · C = {model.C.toFixed(2)}</span>
-      </div>
-      <div className="vqe-chart" style={{ width: '100%' }}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Eigenvalue quantisation">
-          <line x1={padL} y1={baseY} x2={W - padR} y2={baseY} className="qpe-axis-line" />
-          {grid.map((g, i) => (
-            <line key={i} x1={xOf(g)} y1={baseY} x2={xOf(g)} y2={baseY + (i % 2 ? 4 : 7)} className="qpe-axis-line" />
-          ))}
-          {/* true eigenvalues */}
-          {[[l2, 'λ_min'], [l1, 'λ_max']].map(([lam, lbl], i) => (
-            <g key={`t${i}`}>
-              <line x1={xOf(lam)} y1={padT} x2={xOf(lam)} y2={baseY} className="hhl-true-line" />
-              <circle cx={xOf(lam)} cy={padT} r={5} className="vqe-marker-dot" />
-              <text x={xOf(lam)} y={padT - 8} textAnchor="middle" className="qpe-peak-label">{lbl} {lam.toFixed(2)}</text>
-            </g>
-          ))}
-          {/* snapped estimates */}
-          {model.est.map((e, i) => (
-            <g key={`e${i}`}>
-              <circle cx={xOf(e)} cy={baseY} r={5} className="hhl-est-dot" />
-              <text x={xOf(e)} y={baseY + 20} textAnchor="middle" className="vqe-axis">λ̂={e.toFixed(2)}</text>
-            </g>
-          ))}
-        </svg>
-      </div>
-    </div>
-  )
-}
-
-// classical vs HHL solution, component by component
-function SolutionChart({ model, reveal }) {
-  const W = 620, H = 210, padL = 40, padR = 16, padT = 20, padB = 34
-  const comps = [0, 1]
-  const maxV = Math.max(0.2, ...model.xcNorm.map(Math.abs), ...model.xhNorm.map(Math.abs)) * 1.15
-  const midY = padT + (H - padT - padB) / 2
-  const half = (H - padT - padB) / 2
-  const yOf = (v) => midY - (v / maxV) * half
-  const groupW = (W - padL - padR) / comps.length
-  const bw = groupW * 0.24
-
-  return (
-    <div className="qrng-register">
-      <div className="qrng-register-head">
-        <span className="qrng-register-title">Recovered solution vs the true x (normalised)</span>
-        <span className="vqe-bond-readout">component amplitudes</span>
-      </div>
-      <div className="vqe-chart" style={{ width: '100%' }}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Solution comparison">
-          <line x1={padL} y1={midY} x2={W - padR} y2={midY} className="qpe-axis-line" />
-          {comps.map((i) => {
-            const gx = padL + i * groupW + groupW / 2
-            const hc = yOf(model.xcNorm[i])
-            const hh = yOf(reveal ? model.xhNorm[i] : 0)
-            return (
-              <g key={i}>
-                <rect x={gx - bw - 3} y={Math.min(midY, hc)} width={bw} height={Math.abs(hc - midY)} className="qgan-bar-target" />
-                <rect x={gx + 3} y={Math.min(midY, hh)} width={bw} height={Math.abs(hh - midY)} className="qgan-bar-gen" />
-                <text x={gx} y={H - 12} textAnchor="middle" className="vqe-axis">x[{i}]</text>
-              </g>
-            )
-          })}
-        </svg>
-        <div className="qgan-legend">
-          <span className="qgan-legend-item"><span className="qgan-swatch qgan-swatch-target" /> true A⁻¹b</span>
-          <span className="qgan-legend-item"><span className="qgan-swatch qgan-swatch-gen" /> HHL output</span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// success probability vs condition number (sweep the off-diagonal)
-function SuccessVsKappa({ a, d, beta, kappa, success }) {
-  const W = 300, H = 150, padL = 34, padR = 12, padT = 14, padB = 28
-  const bVec = [Math.cos(beta), Math.sin(beta)]
-  const pts = []
-  const cMax = Math.sqrt(a * d) * 0.97
-  for (let i = 0; i <= 40; i++) {
-    const cc = -cMax + (2 * cMax * i) / 40
-    const { l1, l2, u1, u2 } = eig2(a, cc, d)
-    const m = solveHHL({ l1, l2, u1, u2, bVec, nl: 8 })
-    pts.push({ k: l1 / l2, p: m.success })
-  }
-  pts.sort((x, y) => x.k - y.k)
-  const kMax = Math.max(...pts.map((p) => p.k), kappa) * 1.05
-  const xOf = (k) => padL + (Math.log(k) / Math.log(kMax)) * (W - padL - padR)
-  const yOf = (p) => padT + (1 - p) * (H - padT - padB)
-  const path = 'M' + pts.map((p) => `${xOf(p.k).toFixed(1)},${yOf(p.p).toFixed(1)}`).join(' L')
-
-  return (
-    <div className="vqe-chart">
-      <span className="vqe-chart-title">Success rate falls with κ</span>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Success probability versus condition number">
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
-        <path d={path} className="vqe-curve" />
-        <circle cx={xOf(kappa)} cy={yOf(success)} r={5} className="vqe-marker-dot" />
-        <text x={padL - 6} y={yOf(1) + 4} textAnchor="end" className="vqe-axis">1</text>
-        <text x={padL - 6} y={H - padB} textAnchor="end" className="vqe-axis">0</text>
-        <text x={W - padR} y={H - 8} textAnchor="end" className="vqe-axis">κ (log)</text>
-      </svg>
-    </div>
-  )
-}
-
-// fidelity vs number of clock qubits
-function FidelityVsClock({ l1, l2, u1, u2, bVec, nl }) {
-  const W = 300, H = 150, padL = 34, padR = 12, padT = 14, padB = 28
-  const ns = [2, 3, 4, 5, 6, 7, 8]
-  const pts = ns.map((n) => ({ n, f: solveHHL({ l1, l2, u1, u2, bVec, nl: n }).fidelity }))
-  const xOf = (i) => padL + (i / (ns.length - 1)) * (W - padL - padR)
-  const yOf = (f) => padT + (1 - f) * (H - padT - padB)
-  const path = 'M' + pts.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.f).toFixed(1)}`).join(' L')
-
-  return (
-    <div className="vqe-chart">
-      <span className="vqe-chart-title">Fidelity rises with clock qubits</span>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Fidelity versus clock qubits">
-        <line x1={padL} y1={yOf(1)} x2={W - padR} y2={yOf(1)} className="vqe-ref-exact" />
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
-        <path d={path} className="vqe-curve" />
-        {pts.map((p, i) => (
-          <g key={p.n}>
-            <circle cx={xOf(i)} cy={yOf(p.f)} r={p.n === nl ? 6 : 3.2}
-              className={p.n === nl ? 'vqe-marker-dot' : 'vqe-converge-dot'} />
-            <text x={xOf(i)} y={H - 8} textAnchor="middle" className="vqe-axis">{p.n}</text>
-          </g>
-        ))}
-        <text x={padL - 6} y={yOf(1) + 4} textAnchor="end" className="vqe-axis">1</text>
-      </svg>
-    </div>
   )
 }

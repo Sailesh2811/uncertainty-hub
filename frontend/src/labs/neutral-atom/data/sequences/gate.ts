@@ -1,0 +1,105 @@
+import type { Sequence } from "./types";
+
+/**
+ * Follow a gate: a circuit becomes commands, tones, light and a phase on a
+ * pair of atoms, then a measurement that goes back the other way.
+ */
+export const GATE: Sequence = {
+  id: "gate",
+  title: "Follow a CZ gate, from software to atoms and back",
+  shortTitle: "Follow a gate",
+  subtitle: "Eleven steps from a circuit to its histogram",
+  steps: [
+    {
+      id: "01",
+      stage: "lab",
+      component: "control-computer",
+      sim: "circuit",
+      title: "A circuit, compiled",
+      body: "A circuit is a list of gates on named qubits. The compiler rewrites it into single-qubit rotations and CZ gates, groups the CZ gates into layers that can run in parallel, and decides which atoms move to the entangling zone. The panel shows the result as a timeline.",
+    },
+    {
+      id: "02",
+      stage: "lab",
+      component: "fpga-control",
+      signalSegment: "gate-command",
+      title: "Commands to the nanosecond",
+      body: "The schedule goes to the FPGA, which stores it as timestamped events. It releases the trigger for each pulse, each move and each exposure at its time, with a resolution of a few nanoseconds.",
+    },
+    {
+      id: "03",
+      stage: "lab",
+      component: "awg",
+      signalSegment: "aod-drive",
+      title: "Tones that move the tweezers",
+      body: "For the move, the waveform generator sums tens of tones near 80 MHz, one per row or column. Changing a tone by 1 MHz moves its tweezer by about a micrometer, and the ramps follow a smooth path so the atoms are not shaken out.",
+    },
+    {
+      id: "04",
+      stage: "lab",
+      component: "aod-unit",
+      beams: ["tweezer-850"],
+      title: "Crystals that deflect the light",
+      body: "The tones drive two crossed AOD crystals. Each tone makes a sound grating that deflects the 850 nm tweezer light by an angle set by its frequency, so a comb of tones makes a grid of beams, and sweeping a tone moves the beam that it makes.",
+    },
+    {
+      id: "05",
+      stage: "lab",
+      component: "laser-rydberg-upper",
+      beams: ["ryd-780", "ryd-480"],
+      sim: "rydberg",
+      title: "The blue laser for the Rydberg state",
+      body: "Meanwhile the 780 nm and 480 nm lasers wait, locked to the ultrastable cavity. When the FPGA triggers their AOMs, they send a pulse of 0.3 microseconds, which is three hundred nanoseconds of the whole shot.",
+    },
+    {
+      id: "06",
+      stage: "zones",
+      component: "transport-lanes",
+      title: "Atoms move into position",
+      body: "Atoms travel along lanes into the entangling zone and stop in pairs 3 micrometers apart. The move takes about 200 microseconds and each atom has a 0.2 percent chance of being lost on it. For most small circuits this is the longest part of a layer.",
+    },
+    {
+      id: "07",
+      stage: "zones",
+      component: "entangling-zone",
+      beams: ["ryd-780", "ryd-480"],
+      sim: "gate",
+      title: "The blockade does the work",
+      body: "In each pair the two atoms are well inside the blockade radius, 7.7 micrometers, so the pair behaves as one two-level system with a Rabi frequency enhanced by the square root of two. One global pulse drives all the pairs at once, and the conditional phase builds up to pi.",
+    },
+    {
+      id: "08",
+      stage: "zones",
+      component: "global-rydberg-beam",
+      beams: ["ryd-780", "ryd-480"],
+      title: "One pulse, many gates",
+      body: "The Rydberg beams cover the whole zone, so a single pulse performs a CZ gate on every slot. How many pairs fit depends on the blockade radius: the slots are far enough apart that neighboring pairs do not interact.",
+    },
+    {
+      id: "09",
+      stage: "zones",
+      component: "entangling-zone",
+      sim: "budget",
+      title: "What limits the gate",
+      body: "The budget panel simulates each source of error on its own. At the default 1 GHz detuning the largest is scattering from the intermediate level, 2 percent. Raise the detuning and the scattering falls in proportion, with more power needed. Switch to the 4 K cell and the decay error halves.",
+    },
+    {
+      id: "10",
+      stage: "zones",
+      component: "readout-zone",
+      beams: ["image-780"],
+      sim: "readout",
+      title: "Moved out and imaged",
+      body: "The atoms go to the readout zone, where a push-out pulse removes one state and the imaging light makes the others fluoresce. The photons are counted site by site.",
+    },
+    {
+      id: "11",
+      stage: "lab",
+      component: "scmos-camera",
+      signalSegment: "readout",
+      sim: "circuit",
+      title: "Back to a histogram",
+      body: "The camera image goes to the computer, a threshold turns it into bits, and hundreds of runs make a histogram. The circuit panel adds the effect of loss and gate errors to the ideal result and shows the survival probability.",
+    },
+  ],
+};

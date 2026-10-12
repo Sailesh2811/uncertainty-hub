@@ -1,319 +1,525 @@
-import { useMemo, useRef, useState } from 'react'
-import { Play, Dice5, Cpu, Activity, Gauge, RefreshCw } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import {
-  QUBIT_OPTIONS, entanglingPairs, idealDistribution, runExperiment,
-} from '../../lib/research/rcsXeb.js'
+  ArrowLeft, ArrowRight, Check, ClipboardCopy, Compass, Cpu, Download, FlaskConical,
+  Gauge, History, Play, RotateCcw, Square, Target, Wand2,
+} from 'lucide-react'
+import { buildCircuit, entanglingPairs } from '../../lib/research/rcsXeb.js'
+import {
+  NOISE_PRESETS, MODELS, XEB_PRECISIONS, XEB_REPRO, SHOTS_PER_TRAJECTORY, INSTANCES, pct,
+  errorsFor, createXebSweep, stepXebSweep, xebProgress, ratioOf, xebCSV, xebSummary, SYCAMORE_LINE,
+} from '../../lib/research/xebBench.js'
 
-// Interactive Random-Circuit-Sampling + linear-XEB instrument.
-//   * pick n qubits, circuit depth, per-gate error rates and shot count;
-//   * see the brickwork circuit structure and its "speckled" ideal output
-//     distribution (anti-concentration);
-//   * measure the linear-XEB fidelity from noisy samples and watch it track the
-//     predicted circuit fidelity;
-//   * run an XEB-vs-depth scan to see fidelity decay exponentially with volume.
+// XEB bench. The question is whether linear XEB measures fidelity. The device
+// here inserts real Pauli errors into the circuit, so the true fidelity is
+// known and XEB can be checked against it; the textbook global-white-noise
+// model is offered too, to show why it cannot do that check. A classical
+// spoofer that cuts the chain in two is scored on the same circuits.
 
-const DEPTHS = [2, 4, 6, 8, 10, 12, 14, 16, 20]
+const STAGES = [
+  { id: 'device', label: 'Device' },
+  { id: 'sweep', label: 'Sweep' },
+  { id: 'results', label: 'Results' },
+]
 
-export default function RCSXEBStudio() {
-  const [n, setN] = useState(8)
-  const [depth, setDepth] = useState(10)
-  const [e1, setE1] = useState(0.002)   // 1-qubit gate error
-  const [e2, setE2] = useState(0.01)    // 2-qubit gate error
-  const [shots, setShots] = useState(20000)
-  const [seed, setSeed] = useState(1)
+const PREDICTIONS = ['well below the true fidelity', 'about equal to it', 'well above it']
 
-  const exp = useMemo(
-    () => runExperiment({ n, depth, e1, e2, shots, seed }),
-    [n, depth, e1, e2, shots, seed],
-  )
-
-  // Top output strings, for the "speckle" bar view.
-  const top = useMemo(() => {
-    const dist = idealDistribution(n, depth, seed)
-    const idx = Array.from(dist.probs.keys())
-    idx.sort((a, b) => dist.probs[b] - dist.probs[a])
-    const dim = dist.probs.length
-    return idx.slice(0, 32).map((i) => ({
-      i, p: dist.probs[i], bits: i.toString(2).padStart(n, '0'),
-      rescaled: dim * dist.probs[i],
-    }))
-  }, [n, depth, seed])
-
-  const [scan, setScan] = useState(null)
-  const [scanning, setScanning] = useState(false)
-  const scanRef = useRef({ active: false })
-
-  function runScan() {
-    if (scanning) return
-    setScanning(true)
-    scanRef.current.active = true
-    const results = []
-    let di = 0
-    const step = () => {
-      if (!scanRef.current.active) { setScanning(false); return }
-      if (di >= DEPTHS.length) { setScanning(false); return }
-      const d = DEPTHS[di]
-      const r = runExperiment({ n, depth: d, e1, e2, shots: Math.min(shots, 20000), seed })
-      results.push({ depth: d, xeb: r.xeb, predicted: r.fidelity })
-      setScan([...results])
-      di++
-      setTimeout(step, 0)
-    }
-    step()
+function download(name, text, type) {
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    URL.revokeObjectURL(url)
+    return true
+  } catch {
+    return false
   }
-  function stopScan() { scanRef.current.active = false; setScanning(false) }
-
-  const stateSpace = Math.pow(2, n)
-  const xebPct = (exp.xeb * 100)
-  const predPct = (exp.fidelity * 100)
-  const agreement = exp.fidelity > 0 ? exp.xeb / exp.fidelity : 0
-  const fmtAmps = (v) => v < 1000 ? `${v}` : v < 1e6 ? `${(v / 1000).toFixed(1)}K` : `${(v / 1e6).toFixed(1)}M`
-
-  return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        Random Circuit Sampling runs a <strong>random</strong> quantum circuit, collects measurement
-        samples, and scores them with <strong>linear cross-entropy benchmarking</strong> , {' '}
-        <em>F<sub>XEB</sub> = 2ⁿ · ⟨p<sub>ideal</sub>(x)⟩ − 1</em>. A perfect device gives F ≈ 1; a
-        classical/uniform sampler gives F ≈ 0. Because a classical computer must evaluate those ideal
-        probabilities to even score the device, reproducing the distribution at scale is the crux of a{' '}
-        <strong>quantum-advantage</strong> claim.
-      </p>
-
-      {/* controls */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Cpu size={13} style={{ verticalAlign: '-2px' }} /> Experiment controls</span>
-          <span className="vqe-bond-readout">2ⁿ = {stateSpace.toLocaleString()} amplitudes</span>
-        </div>
-
-        <div className="rw-control-grid">
-          <div className="rw-control">
-            <span className="rw-control-label">Qubits n</span>
-            <div className="bell-gate-row">
-              {QUBIT_OPTIONS.map((q) => (
-                <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} onClick={() => setN(q)}>{q}</button>
-              ))}
-            </div>
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Circuit depth (cycles) = {depth}</span>
-            <input type="range" min="1" max="24" step="1" value={depth} onChange={(e) => setDepth(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">1-qubit gate error e₁ = {(e1 * 100).toFixed(2)}%</span>
-            <input type="range" min="0" max="0.02" step="0.0005" value={e1} onChange={(e) => setE1(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">2-qubit gate error e₂ = {(e2 * 100).toFixed(2)}%</span>
-            <input type="range" min="0" max="0.05" step="0.001" value={e2} onChange={(e) => setE2(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Shots = {shots.toLocaleString()}</span>
-            <input type="range" min="2000" max="100000" step="2000" value={shots} onChange={(e) => setShots(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Circuit instance (seed)</span>
-            <div className="qrng-control-btns">
-              <button type="button" className="qrng-btn-ghost" onClick={() => setSeed((s) => s + 1)}>
-                <Dice5 size={14} /> New random circuit (#{seed})
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* circuit structure */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Brickwork circuit, Haar-random 1-qubit gates + CZ</span>
-          <span className="vqe-bond-readout">{exp.oneQ} single · {exp.twoQ} CZ · {exp.gates} gates</span>
-        </div>
-        <CircuitDiagram n={n} depth={Math.min(depth, 8)} truncated={depth > 8} />
-      </div>
-
-      {/* XEB scoreboard */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Gauge size={13} style={{ verticalAlign: '-2px' }} /> Cross-entropy benchmarking</span>
-          <span className="vqe-bond-readout">linear XEB from {shots.toLocaleString()} samples</span>
-        </div>
-        <div className="qaoa-scoreboard">
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Predicted fidelity</span>
-            <span className="qaoa-stat-value">{predPct.toFixed(1)}%</span>
-            <span className="qaoa-stat-sub">∏(1−e) over gates</span>
-          </div>
-          <div className="qaoa-stat is-good">
-            <span className="qaoa-stat-label">Measured F<sub>XEB</sub></span>
-            <span className="qaoa-stat-value">{xebPct.toFixed(1)}%</span>
-            <span className="qaoa-stat-sub">normalized linear XEB</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">XEB / predicted</span>
-            <span className="qaoa-stat-value">{agreement.toFixed(2)}</span>
-            <span className="qaoa-stat-sub">≈1 ⇒ XEB tracks fidelity</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Classical cost</span>
-            <span className="qaoa-stat-value">{fmtAmps(stateSpace)}</span>
-            <span className="qaoa-stat-sub">amplitudes to store</span>
-          </div>
-        </div>
-        <XEBGauge xeb={exp.xeb} predicted={exp.fidelity} />
-      </div>
-
-      {/* speckle / anti-concentration */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Activity size={13} style={{ verticalAlign: '-2px' }} /> Ideal output distribution (speckle)</span>
-          <span className="vqe-bond-readout">top 32 of 2ⁿ bitstrings</span>
-        </div>
-        <SpeckleBars top={top} />
-        <p className="rw-note">
-          A deep random circuit <strong>anti-concentrates</strong>: no single bitstring dominates, and
-          the rescaled heights <em>y = 2ⁿp</em> scatter around 1 following Porter-Thomas. That spread , 
-          not any peak, is the fingerprint XEB detects. Explore it fully in the Porter-Thomas lab tab.
-        </p>
-      </div>
-
-      {/* XEB vs depth scan */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Fidelity decay: XEB vs circuit depth</span>
-          <span className="vqe-bond-readout">e₁={(e1 * 100).toFixed(2)}% · e₂={(e2 * 100).toFixed(2)}%</span>
-        </div>
-        <DepthChart scan={scan} />
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          {scanning
-            ? <button type="button" className="qrng-btn-primary" onClick={stopScan}><RefreshCw size={15} className="animate-spin" /> Scanning…</button>
-            : <button type="button" className="qrng-btn-primary" onClick={runScan}><Play size={16} /> Run depth scan</button>}
-        </div>
-      </div>
-    </div>
-  )
 }
 
-// --- circuit diagram ---------------------------------------------------------
-
-function CircuitDiagram({ n, depth, truncated }) {
-  const u = 34, pad = 46, right = 20
-  const W = pad + depth * u + right
-  const H = n * 30 + 20
-  const y = (q) => 16 + q * 30
-  const x = (layer) => pad + layer * u
-
+function CircuitDiagram({ n, depth }) {
+  const shown = Math.min(depth, 6)
+  const u = 30, left = 30
+  const W = left + (shown + 1) * u + 34
+  const H = n * 22 + 14
+  const y = (q) => 12 + (n - 1 - q) * 22 // qubit n-1 at the top, as bitstrings print
+  const x = (layer) => left + 12 + layer * u
+  const layers = Array.from({ length: shown }, (_, l) => l)
   return (
-    <div className="vqe-chart" style={{ width: '100%', overflowX: 'auto' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Random circuit" style={{ maxWidth: '100%' }}>
-        {/* qubit wires + labels */}
+    <div className="jss-scroll">
+      <svg viewBox={`0 0 ${W} ${H}`} className="rcs-circuit" role="img" aria-label={`Brickwork circuit, ${n} qubits, first ${shown} of ${depth} cycles`}>
         {Array.from({ length: n }, (_, q) => (
-          <g key={`w${q}`}>
-            <text x={10} y={y(q) + 4} className="vqe-axis">q{q}</text>
-            <line x1={pad - 8} y1={y(q)} x2={W - 6} y2={y(q)} className="rcs-wire" />
+          <g key={q}>
+            <text className="jss-axis" x={2} y={y(q) + 3}>q{q}</text>
+            <line className="ftq-wire" x1={left - 4} x2={W - 4} y1={y(q)} y2={y(q)} />
           </g>
         ))}
-        {Array.from({ length: depth }, (_, layer) => (
-          <g key={`l${layer}`}>
-            {/* single-qubit Haar boxes */}
-            {Array.from({ length: n }, (_, q) => (
-              <g key={`u${layer}-${q}`}>
-                <rect x={x(layer) - 9} y={y(q) - 9} width={18} height={18} rx={4} className="rcs-gate" />
-                <text x={x(layer)} y={y(q) + 3} textAnchor="middle" className="rcs-gate-label">U</text>
-              </g>
-            ))}
-            {/* CZ entanglers (drawn just right of the single-qubit column) */}
-            {entanglingPairs(n, layer).map(([a, b], k) => (
-              <g key={`cz${layer}-${k}`}>
-                <line x1={x(layer) + 13} y1={y(a)} x2={x(layer) + 13} y2={y(b)} className="rcs-cz-line" />
-                <circle cx={x(layer) + 13} cy={y(a)} r={3.2} className="rcs-cz-dot" />
-                <circle cx={x(layer) + 13} cy={y(b)} r={3.2} className="rcs-cz-dot" />
+        {layers.map((l) => (
+          <g key={l}>
+            {Array.from({ length: n }, (_, q) => <rect key={q} className="rcs-gate" x={x(l) - 7} y={y(q) - 7} width={14} height={14} rx={3} />)}
+            {entanglingPairs(n, l).map(([a, b]) => (
+              <g key={`${a}${b}`}>
+                <line className="rcs-cz-line" x1={x(l) + 13} x2={x(l) + 13} y1={y(a)} y2={y(b)} />
+                <circle className="rcs-cz-dot" cx={x(l) + 13} cy={y(a)} r={2.6} />
+                <circle className="rcs-cz-dot" cx={x(l) + 13} cy={y(b)} r={2.6} />
               </g>
             ))}
           </g>
         ))}
-        {truncated && <text x={W - 4} y={H - 4} textAnchor="end" className="vqe-axis">…more cycles</text>}
+        {depth > shown && <text className="jss-axis" x={x(shown) - 4} y={H / 2 + 3}>…</text>}
+        {Array.from({ length: n }, (_, q) => <rect key={`f${q}`} className="rcs-gate" x={x(shown) + 8} y={y(q) - 7} width={14} height={14} rx={3} />)}
       </svg>
     </div>
   )
 }
 
-// --- XEB gauge ---------------------------------------------------------------
+function Mark({ kind, x, y }) {
+  if (kind === 'square') return <rect className="ftq-mark is-hollow" x={x - 3.5} y={y - 3.5} width="7" height="7" />
+  if (kind === 'triangle') return <path className="rcs-spoof-mark" d={`M${x} ${y - 4.5} L${x + 4.5} ${y + 3.5} L${x - 4.5} ${y + 3.5} Z`} />
+  return <circle className="ftq-mark" cx={x} cy={y} r="3.8" />
+}
 
-function XEBGauge({ xeb, predicted }) {
-  const W = 620, H = 56, padL = 10, padR = 10
-  const track = W - padL - padR
-  const clamp = (v) => Math.max(0, Math.min(1, v))
-  const xw = clamp(xeb) * track
-  const pw = clamp(predicted) * track
-  const labelX = Math.max(padL + 40, Math.min(W - padR - 40, padL + pw))
+function XebChart({ points, config }) {
+  const W = 420, H = 250, padL = 46, padR = 14, padT = 12, padB = 34
+  const xs = config.values
+  const x0 = xs[0], x1 = xs[xs.length - 1]
+  const xOf = (v) => padL + ((v - x0) / Math.max(1, x1 - x0)) * (W - padL - padR)
+  const vals = points.flatMap((p) => [p.xeb - p.xebErr, p.fidelity, p.predicted, p.spoof]).filter((v) => v > 0)
+  const decMin = Math.min(-1, Math.max(-3, Math.floor(Math.log10(Math.min(0.1, ...vals)))))
+  const floor = 10 ** decMin
+  const yOf = (v) => padT + (1 - (Math.log10(Math.max(v, floor)) - decMin) / -decMin) * (H - padT - padB)
+  const decades = []
+  for (let k = decMin; k <= 0; k++) decades.push(k)
+  const path = (key) => {
+    const pts = points.filter((p) => p[key] > floor)
+    return pts.length > 1 ? `M${pts.map((p) => `${xOf(p.x).toFixed(1)},${yOf(p[key]).toFixed(1)}`).join(' L')}` : ''
+  }
   return (
-    <div className="vqe-chart" style={{ width: '100%', marginTop: 10 }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="XEB versus predicted fidelity">
-        <rect x={padL} y={20} width={track} height={16} rx={8} className="rcs-gauge-track" />
-        <rect x={padL} y={20} width={xw} height={16} rx={8} className="rcs-gauge-fill" />
-        <line x1={padL + pw} y1={14} x2={padL + pw} y2={42} className="rcs-gauge-marker" />
-        <text x={labelX} y={11} textAnchor="middle" className="vqe-axis">predicted fidelity {(predicted * 100).toFixed(0)}%</text>
-        <text x={padL} y={52} className="vqe-axis">F = 0 (uniform)</text>
-        <text x={W - padR} y={52} textAnchor="end" className="vqe-axis">F = 1 (ideal)</text>
+    <div className="jss-scroll">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="XEB, true fidelity, digital model and spoofer against the swept variable">
+        {decades.map((k) => (
+          <g key={k}>
+            <line className="jss-grid" x1={padL} x2={W - padR} y1={yOf(10 ** k)} y2={yOf(10 ** k)} />
+            <text className="jss-axis" x={padL - 5} y={yOf(10 ** k) + 3} textAnchor="end">{k === 0 ? '1' : `1e${k}`}</text>
+          </g>
+        ))}
+        {path('predicted') && <path className="ftq-expected" d={path('predicted')} fill="none" />}
+        {path('xeb') && <path className="ftq-line" d={path('xeb')} />}
+        {points.map((p) => (
+          <g key={p.x}>
+            <line className="ftq-errbar" x1={xOf(p.x) - 4} x2={xOf(p.x) - 4} y1={yOf(Math.max(p.xeb - p.xebErr, floor))} y2={yOf(p.xeb + p.xebErr)} />
+            <Mark kind="circle" x={xOf(p.x) - 4} y={yOf(p.xeb)} />
+            <Mark kind="square" x={xOf(p.x) + 4} y={yOf(p.fidelity)} />
+            <Mark kind="triangle" x={xOf(p.x)} y={yOf(p.spoof)} />
+            <title>{`${config.axis === 'depth' ? `depth ${p.x}` : `n = ${p.x}`}: XEB ${p.xeb.toFixed(3)} ± ${p.xebErr.toFixed(3)}, true fidelity ${p.fidelity.toFixed(3)}, model ${p.predicted.toFixed(3)}, spoofer ${p.spoof.toFixed(3)}`}</title>
+          </g>
+        ))}
+        <line className="jss-axis-line" x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} />
+        {xs.map((v) => <text key={v} className="jss-axis" x={xOf(v)} y={H - padB + 13} textAnchor="middle">{v}</text>)}
+        <text className="jss-axis" x={(padL + W - padR) / 2} y={H - 4} textAnchor="middle">{config.axis === 'depth' ? 'cycles' : 'qubits n'}</text>
       </svg>
+      <p className="jss-legend">
+        <span><svg width="12" height="10" aria-hidden="true"><circle className="ftq-mark" cx="6" cy="5" r="3.8" /></svg> XEB</span>
+        <span><svg width="12" height="10" aria-hidden="true"><rect className="ftq-mark is-hollow" x="2.5" y="1.5" width="7" height="7" /></svg> true fidelity</span>
+        <span><svg width="18" height="10" aria-hidden="true"><line className="ftq-expected" x1="0" x2="18" y1="5" y2="5" /></svg> digital model</span>
+        <span><svg width="12" height="10" aria-hidden="true"><path className="rcs-spoof-mark" d="M6 1 L10 9 L2 9 Z" /></svg> cut spoofer</span>
+      </p>
     </div>
   )
 }
 
-// --- speckle bars ------------------------------------------------------------
+export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
+  const [stage, setStage] = useState('device')
+  const [n, setN] = useState(8)
+  const [depth, setDepth] = useState(16)
+  const [preset, setPreset] = useState('sycamore')
+  const [custom, setCustom] = useState({ e1: 0.002, e2: 0.01, er: 0.02 })
+  const [model, setModel] = useState('pauli')
+  const [axis, setAxis] = useState('depth')
+  const [precision, setPrecision] = useState('quick')
+  const [seed, setSeed] = useState(1)
+  const [circuitSeed, setCircuitSeed] = useState(1)
+  const [prediction, setPrediction] = useState(null)
 
-function SpeckleBars({ top }) {
-  const max = Math.max(...top.map((t) => t.rescaled), 1)
-  return (
-    <div className="rcs-speckle">
-      {top.map((t) => (
-        <div key={t.i} className="rcs-speckle-col" title={`|${t.bits}⟩  p=${t.p.toExponential(2)}  y=${t.rescaled.toFixed(2)}`}>
-          <div className="rcs-speckle-bar" style={{ height: `${(t.rescaled / max) * 100}%` }} />
-        </div>
-      ))}
-    </div>
-  )
-}
+  const [points, setPoints] = useState([])
+  const [runConfig, setRunConfig] = useState(null)
+  const [status, setStatus] = useState('idle')
+  const [progress, setProgress] = useState(0)
+  const [log, setLog] = useState([])
+  const [note, setNote] = useState('')
+  const sweepRef = useRef(null)
+  const timerRef = useRef(null)
 
-// --- depth-scan chart --------------------------------------------------------
+  const settings = { n, depth, preset, ...custom, model, axis, precision, seed, circuitSeed }
+  const errs = errorsFor(settings)
+  const circuit = buildCircuit(n, depth, 1)
 
-function DepthChart({ scan }) {
-  const W = 620, H = 260, padL = 48, padR = 16, padT = 16, padB = 40
-  const dMax = 24
-  const xOf = (d) => padL + (d / dMax) * (W - padL - padR)
-  const yOf = (v) => padT + (1 - Math.max(0, Math.min(1, v))) * (H - padT - padB)
+  useEffect(() => () => clearTimeout(timerRef.current), [])
 
-  if (!scan || scan.length === 0) {
-    return (
-      <div className="vqe-chart" style={{ width: '100%' }}>
-        <p className="qrng-empty">Run the scan to plot measured XEB (points) against the predicted fidelity curve (line). Both fall roughly exponentially with depth, the deeper the circuit, the harder to hold fidelity, and the stronger the advantage claim.</p>
-      </div>
-    )
+  function halt() { clearTimeout(timerRef.current); sweepRef.current = null }
+  function clearCurrent() { halt(); setPoints([]); setRunConfig(null); setStatus('idle'); setProgress(0); setNote('') }
+  const change = (setter) => (v) => { setter(v); clearCurrent() }
+
+  function finish(sweep, partial) {
+    setLog((prev) => [{ id: prev.length ? prev[0].id + 1 : 1, at: new Date().toISOString(), config: sweep.config, points: [...sweep.points], partial }, ...prev].slice(0, 12))
   }
 
-  const predPath = 'M' + scan.map((s) => `${xOf(s.depth).toFixed(1)},${yOf(s.predicted).toFixed(1)}`).join(' L')
+  function start(next = settings) {
+    halt()
+    const sweep = createXebSweep(next, { scale })
+    sweepRef.current = sweep
+    setRunConfig(sweep.config)
+    setPoints([])
+    setProgress(0)
+    setStatus('running')
+    setNote('')
+    const tick = () => {
+      if (sweepRef.current !== sweep) return
+      stepXebSweep(sweep, budgetMs)
+      setPoints([...sweep.points])
+      setProgress(xebProgress(sweep))
+      if (sweep.done) { sweepRef.current = null; setStatus('done'); finish(sweep, false); return }
+      timerRef.current = setTimeout(tick, 0)
+    }
+    timerRef.current = setTimeout(tick, 0)
+  }
+
+  function stop() {
+    const sweep = sweepRef.current
+    if (!sweep) return
+    halt()
+    setStatus('partial')
+    finish(sweep, true)
+  }
+
+  function apply(next) {
+    setN(next.n); setDepth(next.depth); setPreset(next.preset); setModel(next.model)
+    setAxis(next.axis); setPrecision(next.precision)
+    if (next.seed !== undefined) setSeed(next.seed)
+    if (next.circuitSeed !== undefined) setCircuitSeed(next.circuitSeed)
+    if (next.preset === 'custom') setCustom({ e1: next.e1, e2: next.e2, er: next.er })
+  }
+  function runWith(patch) { const next = { ...settings, ...patch }; apply(next); start(next) }
+  function restore(entry) { halt(); apply(entry.config); setRunConfig(entry.config); setPoints(entry.points); setStatus('restored'); setProgress(1) }
+
+  const shown = runConfig || { ...settings, ...errs, values: axis === 'depth' ? [2, 24] : [4, 12] }
+  const last = points[points.length - 1] || null
+  const ratio = ratioOf(last)
+  const running = status === 'running'
+  const isSyc = shown.preset === 'sycamore'
+
+  function exportCSV() {
+    setNote(download(`xeb_${shown.axis}_${shown.model}_seed${shown.seed}.csv`, xebCSV(shown, points), 'text/csv') ? 'CSV downloaded.' : 'This browser blocked the download.')
+  }
+  function exportJSON() {
+    const body = { studio: 'XEB bench', circuits: '1D brickwork, Haar single-qubit gates, CZ, final single-qubit layer', config: shown, points, log }
+    setNote(download(`xeb_sweep_seed${shown.seed}.json`, JSON.stringify(body, null, 2), 'application/json') ? 'JSON downloaded, with the run log.' : 'This browser blocked the download.')
+  }
+  async function copySummary() {
+    const text = xebSummary(shown, points)
+    try { await navigator.clipboard.writeText(text); setNote('Summary copied. Paste it into the Notebook tab.') } catch { setNote(text) }
+  }
+
+  const did = (pred) => log.some((e) => !e.partial && pred(e.config))
+  const coach = (() => {
+    if (running) return { text: 'Running. Each point runs its trajectories over four random circuits; Stop keeps the points already finished.' }
+    if (!did((c) => c.preset === 'sycamore' && c.model === 'pauli' && c.axis === 'depth')) {
+      return {
+        text: 'Calibrate first. Google reported that, at Sycamore\'s error rates, measured XEB agreed with the digital error model within 10 to 20%. Does it here, with real errors inside the circuit?',
+        cta: { label: 'Reproduce the 2019 check', do: 'repro' },
+      }
+    }
+    if (!did((c) => c.axis === 'qubits' && c.model === 'pauli')) {
+      return {
+        text: 'This bench knows the true fidelity, which a real experiment never does. Does XEB stay an honest measure of it as the chip grows? Predict in Sweep, then run.',
+        cta: { label: 'Sweep 4 to 12 qubits at depth 16, noisier chip', do: 'qubits' },
+        jump: 'sweep',
+      }
+    }
+    if (!did((c) => c.model === 'white')) {
+      return {
+        text: 'Many analyses model noise as global white noise. Run the same qubit sweep under that model. What does XEB track now, and why can this model never test XEB?',
+        cta: { label: 'Rerun it with global white noise', do: 'white' },
+      }
+    }
+    const q = log.find((e) => e.config.axis === 'qubits' && e.config.model === 'pauli' && !e.partial)
+    const beaten = q && q.points.find((p) => p.spoof >= 0.5 * p.xeb)
+    return {
+      text: beaten
+        ? `In your qubit sweep the cut spoofer, which simulates two halves of ${Math.floor(beaten.n / 2)} qubits and never connects them, reaches half the device's XEB from n = ${beaten.n}. XEB rewards correlation with the ideal output, and noise lowers the bar. Open the Porter-Thomas tab to see why a line of qubits is easy to simulate anyway.`
+        : 'Look at the triangles: the cut spoofer ignores every gate across the middle, yet scores. Open the Porter-Thomas tab to see why a line of qubits is easy to simulate anyway.',
+    }
+  })()
+
+  function runCoach(cta) {
+    if (cta.do === 'repro') runWith(XEB_REPRO)
+    else if (cta.do === 'qubits') runWith({ axis: 'qubits', depth: 16, preset: 'noisy', model: 'pauli' })
+    else if (cta.do === 'white') runWith({ axis: 'qubits', depth: 16, preset: 'noisy', model: 'white' })
+  }
+
+  const lamp = running ? { tone: 'busy', label: `Running ${pct(progress, 0)}` }
+    : status === 'partial' ? { tone: 'warn', label: 'Stopped, partial' }
+      : status === 'done' ? { tone: 'ok', label: 'Sweep complete' }
+        : status === 'restored' ? { tone: 'idle', label: 'Restored from log' }
+          : { tone: 'idle', label: 'No data' }
+  const stageDone = { device: log.length > 0, sweep: log.some((e) => e.config.axis === 'qubits'), results: note !== '' }
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+
   return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="XEB versus depth">
-        {[0, 0.25, 0.5, 0.75, 1].map((g) => (
-          <g key={g}>
-            <line x1={padL} y1={yOf(g)} x2={W - padR} y2={yOf(g)} className="qpe-axis-line" opacity="0.3" />
-            <text x={padL - 8} y={yOf(g) + 4} textAnchor="end" className="vqe-axis">{g.toFixed(2)}</text>
-          </g>
-        ))}
-        {[4, 8, 12, 16, 20, 24].map((d) => (
-          <text key={d} x={xOf(d)} y={H - 22} textAnchor="middle" className="vqe-axis">{d}</text>
-        ))}
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
-        <text x={(W + padL) / 2} y={H - 6} textAnchor="middle" className="vqe-axis">circuit depth (cycles)</text>
-        <path d={predPath} fill="none" stroke="var(--_level-color)" strokeWidth="2" opacity="0.6" strokeDasharray="5 4" />
-        {scan.map((s) => <circle key={s.depth} cx={xOf(s.depth)} cy={yOf(s.xeb)} r={4} fill="var(--_level-color)" />)}
-      </svg>
-      <div className="qgan-legend">
-        <span className="qgan-legend-item"><span className="qgan-swatch" style={{ background: 'var(--track-research)' }} /> measured XEB</span>
-        <span className="qgan-legend-item"><span className="rcs-legend-dash" /> predicted fidelity ∏(1−e)</span>
+    <div className="qrng-lab ftq-lab">
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Gauge size={14} /> XEB bench</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {NOISE_PRESETS[shown.preset].label}, {shown.model === 'white' ? 'white noise' : 'Pauli errors'}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+          </span>
+        </header>
+
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span><strong>Question:</strong> does linear XEB measure the fidelity of a noisy random circuit, and what does a cheap classical sampler score?</span>
+        </p>
+
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">XEB ÷ true fidelity</span>
+            <span className="qrng-readout-value">{ratio ? ratio.value.toFixed(2) : '·'}</span>
+            <span className="qrng-readout-meta">
+              {last ? (
+                <>
+                  <span className="mc-meta-line">{ratio ? `± ${ratio.err.toFixed(2)} ` : ''}at {shown.axis === 'depth' ? `depth ${last.x}` : `n = ${last.x}`}</span>
+                  <span className="mc-meta-line">XEB {last.xeb.toFixed(3)} ± {last.xebErr.toFixed(3)}</span>
+                  <span className="mc-meta-line">true fidelity {last.fidelity.toFixed(3)}</span>
+                  <span className="mc-meta-line">digital model {last.predicted.toFixed(3)}</span>
+                  <span className="mc-meta-line">cut spoofer {last.spoof.toFixed(3)}, uniform 0</span>
+                </>
+              ) : <span className="mc-meta-line">{running ? 'waiting for the first point' : 'run a sweep'}</span>}
+              {isSyc && <span className="mc-meta-line">Sycamore, n = 53, 20 cycles: model {pct(SYCAMORE_LINE.model, 2)}, measured {pct(SYCAMORE_LINE.measured, 3)}</span>}
+              {prediction && (status === 'done' || status === 'partial') && <span className="mc-meta-line">your prediction: {prediction}</span>}
+            </span>
+          </div>
+          <div className="ftq-display">
+            <span className="qrng-screen-label">Fidelity estimates, log scale, 1σ bars</span>
+            <XebChart points={points} config={shown} />
+            <span className="qrng-screen-hint ftq-model-line">
+              {MODELS[shown.model].label} · e₁ {pct(shown.e1, 2)}, e₂ {pct(shown.e2, 2)}, readout {pct(shown.er, 2)} · {shown.axis === 'depth' ? `n = ${shown.n}` : `depth ${shown.depth}`} · {INSTANCES} circuits, {XEB_PRECISIONS[shown.precision].blurb} · seed {shown.seed}
+            </span>
+          </div>
+        </div>
+
+        {running && <div className="ftq-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>}
+
+        <div className="qrng-transport">
+          <span className="ftq-transport-note">{axis === 'depth' ? `Depth 2 to 24 at n = ${n}` : `n = 4 to 12 at depth ${depth}`}</span>
+          <div className="qrng-control-btns">
+            {running
+              ? <button type="button" className="qrng-btn-primary" onClick={stop}><Square size={14} /> Stop</button>
+              : <button type="button" className="qrng-btn-primary" onClick={() => start()}><Play size={15} /> Run sweep</button>}
+            <button type="button" className="qrng-btn-ghost" onClick={() => runWith(XEB_REPRO)} disabled={running}><FlaskConical size={14} /> Reproduce paper</button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={clearCurrent} disabled={!points.length || running} aria-label="Clear results" title="Clear results"><RotateCcw size={14} /></button>
+          </div>
+        </div>
+      </div>
+
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text"><span className="qrng-coach-label">Worth asking</span>{coach.text}</p>
+        <div className="qrng-coach-actions">
+          {coach.cta && <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)}><Wand2 size={13} /> {coach.cta.label}</button>}
+          {coach.jump && coach.jump !== stage && <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} /></button>}
+        </div>
+      </div>
+
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Studio modules">
+          {STAGES.map((st, i) => (
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'device' && <span className="qrng-rail-note">{NOISE_PRESETS[preset].label}</span>}
+              {st.id === 'sweep' && <span className="qrng-rail-note">{axis === 'depth' ? 'depth' : 'qubits'}</span>}
+              {st.id === 'results' && <span className="qrng-rail-note">{log.length} in log</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'device' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Cpu size={13} /> Error rates</span>
+                <span className="qrng-stage-note">{NOISE_PRESETS[preset].blurb}</span>
+              </header>
+              <div className="bell-gate-row">
+                {Object.entries(NOISE_PRESETS).map(([id, p]) => (
+                  <button key={id} type="button" className={`qaoa-pill${preset === id ? ' is-on' : ''}`} onClick={() => change(setPreset)(id)} aria-pressed={preset === id}>{p.label}</button>
+                ))}
+              </div>
+              {preset === 'custom' && (
+                <div className="ftq-sweep-grid">
+                  {[['e1', 'Single-qubit gate', 0.02, 0.0005], ['e2', 'CZ', 0.05, 0.001], ['er', 'Readout', 0.08, 0.002]].map(([k, label, max, step]) => (
+                    <label key={k} className="ftq-field">
+                      <span className="ftq-field-label">{label} error {pct(custom[k], 2)}</span>
+                      <input type="range" min="0" max={max} step={step} value={custom[k]} onChange={(e) => change(setCustom)({ ...custom, [k]: Number(e.target.value) })} />
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Noise model</span>
+                <span className="qrng-stage-note">Same error rates, two ways to apply them.</span>
+              </header>
+              <div className="qrng-source-grid">
+                {Object.entries(MODELS).map(([id, m]) => (
+                  <button key={id} type="button" className={`qrng-source${model === id ? ' is-on' : ''}`} onClick={() => change(setModel)(id)} aria-pressed={model === id}>
+                    <span className="qrng-source-title">{m.label}</span>
+                    <span className="qrng-source-blurb">{m.blurb}</span>
+                  </button>
+                ))}
+              </div>
+
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">The circuit</span>
+                <span className="qrng-stage-note">{n} qubits on a line, {depth} cycles: {circuit.oneQ} single-qubit gates, {circuit.twoQ} CZs, then measurement.</span>
+              </header>
+              <CircuitDiagram n={n} depth={depth} />
+              <p className="qrng-fault-hint">
+                Each box is a Haar-random single-qubit gate; each pair of dots a CZ, alternating between even and odd pairs. A final
+                layer of single-qubit gates comes before measurement, as in Sycamore, which used a 2D grid of 53 qubits and
+                different two-qubit gates. Bitstrings print qubit {n - 1} first. The digital model for this circuit at these rates
+                is {pct((1 - errs.e1) ** circuit.oneQ * (1 - errs.e2) ** circuit.twoQ * (1 - errs.er) ** n, 1)}.
+              </p>
+            </section>
+          )}
+
+          {stage === 'sweep' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">What to sweep</span>
+                <span className="qrng-stage-note">One seed gives every setting the same error draws.</span>
+              </header>
+              <div className="ftq-sweep-grid">
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Axis</span>
+                  <div className="bell-gate-row">
+                    <button type="button" className={`qaoa-pill${axis === 'depth' ? ' is-on' : ''}`} onClick={() => change(setAxis)('depth')} aria-pressed={axis === 'depth'}>Depth 2 to 24</button>
+                    <button type="button" className={`qaoa-pill${axis === 'qubits' ? ' is-on' : ''}`} onClick={() => change(setAxis)('qubits')} aria-pressed={axis === 'qubits'}>Qubits 4 to 12</button>
+                  </div>
+                </div>
+                {axis === 'depth' ? (
+                  <div className="ftq-field">
+                    <span className="ftq-field-label">Qubits n</span>
+                    <div className="bell-gate-row">
+                      {[4, 6, 8, 10, 12].map((q) => <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} onClick={() => change(setN)(q)} aria-pressed={n === q}>{q}</button>)}
+                    </div>
+                  </div>
+                ) : (
+                  <label className="ftq-field">
+                    <span className="ftq-field-label">Depth {depth} cycles</span>
+                    <input type="range" min="2" max="24" step="2" value={depth} onChange={(e) => change(setDepth)(Number(e.target.value))} />
+                  </label>
+                )}
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Precision per point</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(XEB_PRECISIONS).map(([id, pr]) => <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} onClick={() => change(setPrecision)(id)} aria-pressed={precision === id} title={pr.blurb}>{pr.label}</button>)}
+                  </div>
+                  <span className="ftq-field-note">{XEB_PRECISIONS[precision].blurb}, over {INSTANCES} circuits. A 12-qubit point takes a few seconds.</span>
+                </div>
+                <label className="ftq-field">
+                  <span className="ftq-field-label">Seeds: errors, circuits</span>
+                  <span className="ftq-seed">
+                    <input type="number" min="1" value={seed} aria-label="Error seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
+                    <input type="number" min="1" value={circuitSeed} aria-label="Circuit seed" onChange={(e) => change(setCircuitSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
+                  </span>
+                </label>
+              </div>
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Before you run (optional)</span>
+                <span className="qrng-stage-note">At 12 qubits, will XEB read… Nothing is scored.</span>
+              </header>
+              <div className="bell-gate-row">
+                {PREDICTIONS.map((o) => <button key={o} type="button" className={`qaoa-pill${prediction === o ? ' is-on' : ''}`} onClick={() => setPrediction(prediction === o ? null : o)} aria-pressed={prediction === o}>{o}</button>)}
+              </div>
+            </section>
+          )}
+
+          {stage === 'results' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Gauge size={13} /> Points</span>
+                <span className="qrng-stage-note">{SHOTS_PER_TRAJECTORY} shots a trajectory; errors are over trajectories.</span>
+              </header>
+              {points.length ? (
+                <div className="jss-scroll">
+                  <table className="mc-sweep ftq-table">
+                    <thead><tr><th>{shown.axis === 'depth' ? 'depth' : 'n'}</th><th>XEB</th><th>true F</th><th>model</th><th>XEB/F</th><th>spoofer</th></tr></thead>
+                    <tbody>
+                      {points.map((p) => {
+                        const r = ratioOf(p)
+                        return (
+                          <tr key={p.x}>
+                            <td>{p.x}</td>
+                            <td>{p.xeb.toFixed(3)}<small> ±{p.xebErr.toFixed(3)}</small></td>
+                            <td>{p.fidelity.toFixed(3)}<small> ±{p.fidelityErr.toFixed(3)}</small></td>
+                            <td>{p.predicted.toFixed(3)}</td>
+                            <td>{r ? `${r.value.toFixed(2)} ±${r.err.toFixed(2)}` : '·'}</td>
+                            <td>{p.spoof.toFixed(3)}<small> ±{p.spoofErr.toFixed(3)}</small></td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p className="qrng-empty">No sweep yet. Run one from the transport above.</p>}
+              <ul className="ftq-list">
+                <li className="ftq-muted">True F is the mean overlap of each noisy trajectory with the ideal state, times the chance no bit flips at readout. A real experiment cannot measure it; this bench can, which is the point.</li>
+                <li className="ftq-muted">The spoofer drops every CZ across the middle of the chain and is scored exactly, so its error is the spread over the {INSTANCES} circuits.</li>
+              </ul>
+              <div className="qrng-control-btns ftq-export">
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportCSV} disabled={!points.length}><Download size={13} /> CSV</button>
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
+              </div>
+              {note && <p className="ftq-note" role="status">{note}</p>}
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><History size={13} /> Run log</span>
+                <span className="qrng-stage-note">Kept until you leave the page.</span>
+              </header>
+              {log.length ? (
+                <ol className="ftq-log">
+                  {log.map((e) => {
+                    const lp = e.points[e.points.length - 1]
+                    const r = ratioOf(lp)
+                    return (
+                      <li key={e.id}>
+                        <span className="ftq-log-main">
+                          <strong>#{e.id}</strong> {NOISE_PRESETS[e.config.preset].label}, {e.config.model === 'white' ? 'white noise' : 'Pauli errors'}, {e.config.axis === 'depth' ? `n = ${e.config.n}, depth 2 to 24` : `depth ${e.config.depth}, n = 4 to 12`}, {XEB_PRECISIONS[e.config.precision].label.toLowerCase()}, seed {e.config.seed}
+                          <span className="ftq-log-result">{r ? ` XEB/F at the end ${r.value.toFixed(2)} ± ${r.err.toFixed(2)}` : ' no points'}{e.partial ? ', partial' : ''}</span>
+                        </span>
+                        <button type="button" className="qrng-inline-fix" onClick={() => restore(e)} disabled={running}>Restore</button>
+                      </li>
+                    )
+                  })}
+                </ol>
+              ) : <p className="qrng-empty">Every completed or stopped sweep is logged here with its settings.</p>}
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx > 0 && setStage(STAGES[stageIdx - 1].id)} disabled={stageIdx === 0}>
+              <ArrowLeft size={13} /> {stageIdx > 0 ? STAGES[stageIdx - 1].label : 'Back'}
+            </button>
+            <span className="qrng-module-count">{stageIdx + 1} / {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx < STAGES.length - 1 && setStage(STAGES[stageIdx + 1].id)} disabled={stageIdx === STAGES.length - 1}>
+              {stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].label : 'Next'} <ArrowRight size={13} />
+            </button>
+          </footer>
+        </div>
       </div>
     </div>
   )

@@ -4,7 +4,7 @@
 > platform had 22 lessons, no guided projects, no research studios, no saved
 > circuits and no chapter format. Kept as a record of that point in the build.
 > For the current system read [`README.md`](README.md) (what it is and how to
-> run it) and [`CLAUDE.md`](CLAUDE.md) (the contracts that are easy to break).
+> run it) and [`claude.md`](claude.md) (the contracts that are easy to break).
 
 *Generated 2026-06-14. A full technical overview of the codebase: tech stack, architecture, features, and how the pieces connect.*
 
@@ -223,4 +223,4 @@ Monaco editor → `POST /api/execute` → safety regex check → `WorkerPool` ha
 - **CORS is fully open** (`allow_origins=["*"]`) — acceptable in dev, should be tightened for production.
 - The code-executor blocklist is regex-based (deny-list). Robust for an educational tool, but a true sandbox (container/seccomp) would be stronger if ever exposed publicly.
 - Per `CLAUDE.md`, there are known UX issues to address in the gate add/drop interactions and several lesson simulators (single gates, multi-qubit, Grover graph view) — these are tracked improvement goals.
-```    
+```

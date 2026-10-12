@@ -12,6 +12,7 @@
 export const TABS = [
   { label: 'Learn', path: '/learn', match: ['/learn', '/lesson', '/track'] },
   { label: 'Projects', path: '/projects', match: ['/projects'] },
+  { label: 'Labs', path: '/labs', match: ['/labs'] },
   { label: 'Tools', path: '/tools', match: ['/tools', '/compiler', '/sandbox', '/notebook'] },
   { label: 'Assessment', path: '/assessment', match: ['/assessment'] },
 ]

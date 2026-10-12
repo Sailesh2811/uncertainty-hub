@@ -1,4 +1,5 @@
 import process from 'node:process'
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -58,10 +59,31 @@ const VENDOR_GROUPS = [
   // on its own schedule, so it should not invalidate the React chunk.
   { name: 'vendor-supabase', priority: 50, test: /node_modules[\\/]@supabase[\\/]/ },
   { name: 'vendor-motion', priority: 50, test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/ },
+  // The 3D hardware labs' tweening. Only the lab pages reach it.
+  { name: 'vendor-gsap', priority: 50, test: /node_modules[\\/]gsap[\\/]/ },
 ]
+
+// The 3D hardware labs (src/labs/<modality>) are separate page entries, not
+// routes in the SPA: each was written as a full-viewport app that styles
+// html, body and :root, so mounting one inside the SPA would repaint the
+// whole site after the first visit. Each keeps its own import alias, because
+// all three were written against the same `~/` root.
+const LABS = {
+  sc: 'superconducting',
+  na: 'neutral-atom',
+  ti: 'trapped-ion',
+}
+const fromHere = (path) => fileURLToPath(new URL(path, import.meta.url))
+const labAliases = Object.fromEntries(
+  Object.entries(LABS).map(([key, dir]) => [`@lab-${key}`, fromHere(`./src/labs/${dir}`)]),
+)
+const labPages = Object.fromEntries(
+  Object.values(LABS).map((dir) => [`lab-${dir}`, fromHere(`./labs/${dir}/index.html`)]),
+)
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  resolve: { alias: labAliases },
   // Vitest runs its own nested Vite, which the react() plugin above does not
   // reach — so JSX in a component under test fell through to esbuild's default
   // *classic* runtime and threw "React is not defined" on files that (correctly)
@@ -74,7 +96,8 @@ export default defineConfig({
     // suites that touch localStorage or the DOM opt in with a
     // `@vitest-environment jsdom` docblock at the top of the file.
     environment: 'node',
-    include: ['src/**/*.test.{js,jsx}'],
+    // The labs' physics suites are TypeScript, ported from node:test.
+    include: ['src/**/*.test.{js,jsx}', 'src/labs/**/*.test.ts'],
     restoreMocks: true,
   },
   build: {
@@ -88,6 +111,7 @@ export default defineConfig({
     // dependency still says so.
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
+      input: { main: fromHere('./index.html'), ...labPages },
       output: {
         // `advancedChunks` is the deprecated spelling of this; rolldown warns
         // on it and ignores it once `codeSplitting` is present.

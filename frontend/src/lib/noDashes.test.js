@@ -39,7 +39,8 @@ describe('no en or em dashes in reader-facing text', () => {
   })
 
   it('frontend source outside comments', () => {
-    const files = walk(src, p => /\.(jsx?|css)$/.test(p) && !/\.test\.jsx?$/.test(p) && !/quantumText\.js$/.test(p))
+    // .ts/.tsx is the 3D hardware labs (src/labs), held to the same voice.
+    const files = walk(src, p => /\.(jsx?|tsx?|css)$/.test(p) && !/\.test\.[jt]sx?$/.test(p) && !/quantumText\.js$/.test(p))
     const offenders = []
     for (const p of files) {
       const lines = withoutComments(readFileSync(p, 'utf-8')).split('\n')

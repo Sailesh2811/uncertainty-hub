@@ -1,9 +1,6 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import DailyFive from './DailyFive'
 import { useResume } from '../lib/useResume.js'
-import { whenDue } from '../lib/review.js'
 import './HomeActions.css'
 
 /**
@@ -50,52 +47,6 @@ export default function HomeActions({ user, align = 'start' }) {
         </Link>
       </div>
       {detail && <p className="home-detail">{detail}</p>}
-    </div>
-  )
-}
-
-/**
- * Today's review, for a signed-in reader, under the hero's actions. It shows
- * nothing when nothing is due, and says so plainly when the queue fails to
- * load (DailyFive owns that state and its retry).
- */
-export function HeroReview() {
-  const [state, setState] = useState({ status: 'loading', due: 0 })
-  const [open, setOpen] = useState(false)
-
-  const onQueue = (queue, err) =>
-    setState(err ? { status: 'error', due: 0 } : { status: 'ready', due: queue?.questions?.length ?? 0 })
-  const onFinished = (summary) => {
-    setState((s) => ({ ...s, finished: summary }))
-    setOpen(false)
-  }
-
-  const minutes = Math.max(1, Math.round((state.due * 25) / 60))
-  const due = state.finished && whenDue(state.finished.next_due_at)
-
-  return (
-    <div className="home-review" id="review">
-      {state.status === 'ready' && state.due > 0 && !state.finished && !open && (
-        <p className="home-review-line">
-          <span>
-            <b>{state.due} review {state.due === 1 ? 'question' : 'questions'} due</b>, about {minutes} min.
-          </span>
-          <button type="button" className="home-link home-link--button" onClick={() => setOpen(true)}>
-            Start review <ArrowRight size={14} aria-hidden="true" />
-          </button>
-        </p>
-      )}
-      {state.finished && (
-        <p className="home-review-line">
-          <span>
-            <b><s>Today's review</s></b> {state.finished.right} of {state.finished.total} right
-            {due ? `. Next question ${due}` : ''}.
-          </span>
-        </p>
-      )}
-      <div className="home-review-panel">
-        <DailyFive gated started={open} onQueue={onQueue} onFinished={onFinished} />
-      </div>
     </div>
   )
 }

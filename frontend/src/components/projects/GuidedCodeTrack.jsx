@@ -89,7 +89,7 @@ export default function GuidedCodeTrack({ steps, onComplete }) {
     setImages([])
     setCheckResult(null)
 
-    const run = await executeCode(code) // never throws
+    const run = await executeCode(code, { surface: 'project' }) // never throws
     if (runIdRef.current !== thisRunId) return
 
     if (run.failed) {

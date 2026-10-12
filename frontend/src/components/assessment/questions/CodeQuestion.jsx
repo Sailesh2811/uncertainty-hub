@@ -27,7 +27,7 @@ export default function CodeQuestion({ item, answer, onAnswer }) {
       return
     }
     setRunning(true)
-    const result = await executeCode(code)
+    const result = await executeCode(code, { surface: 'assessment' })
     setRunning(false)
     // A contest question arrives with no expectedOutput: the server holds the
     // key and grades the *code* at submit, re-running it itself. `correct` is

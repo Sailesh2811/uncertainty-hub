@@ -1,290 +1,603 @@
-import { useMemo, useRef, useState } from 'react'
-import { Play, Square, Dice5, Eraser, ShieldCheck, Skull, Cpu, Activity, Network } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  BB_CODES, buildBBCode, emptyErr, sampleZErrors, syndromeOf, decode, isLogicalError, monteCarlo,
-} from '../../lib/research/qldpc.js'
+  ArrowLeft, ArrowRight, Check, ClipboardCopy, Compass, Cpu, Dice5, Download, Eraser, FlaskConical,
+  Gauge, History, Network, Play, RotateCcw, ShieldCheck, Skull, Square, Target, Wand2,
+} from 'lucide-react'
+import { CODES, FAMILIES, NOISE, DECODERS, codeFor, syndromeOf, decodeSector, judge, mulberry32 } from '../../lib/research/qldpc.js'
+import { wilson } from '../../lib/research/surfaceCode.js'
+import {
+  PRECISIONS, RANGES, LAMBDAS, REPRO, PREDICTIONS, pct, createSweep, stepSweep, sweepProgress, sweepPoints,
+  seriesOf, crossingsOf, headline, lightestOf, expectedFor, configLabel, sweepCSV, notebookSummary,
+} from '../../lib/research/qldpcBench.js'
 
-// Interactive bivariate-bicycle qLDPC laboratory.
-//   * pick a code family (toy → [[72,12,6]] → [[144,12,12]] gross);
-//   * paint Z errors on the two qubit sub-lattices, watch the weight-6 X-checks
-//     light up, then run BP + OSD-0 and see whether the logical qubits survived;
-//   * run a Monte-Carlo sweep of the logical error rate versus physical error.
+// Decoder bench for quantum LDPC codes. The question is how far below its
+// threshold a decoder keeps a code, and what BP needs OSD for. Everything is
+// code capacity (perfect syndromes); the model line under the chart says so.
 
-const CODE_KEYS = ['toy', 'd6', 'gross']
-const SWEEP_PS = [0.005, 0.01, 0.02, 0.03, 0.05, 0.08]
-const TARGET_SHOTS = 1500
-const BATCH = 100
+const STAGES = [
+  { id: 'code', label: 'Code' },
+  { id: 'sweep', label: 'Sweep' },
+  { id: 'results', label: 'Results' },
+]
+const MARKERS = ['circle', 'square', 'triangle']
 
-export default function QLDPCStudio() {
-  const [codeKey, setCodeKey] = useState('d6')
-  const code = useMemo(() => buildBBCode(BB_CODES[codeKey]), [codeKey])
-
-  const [errors, setErrors] = useState(() => emptyErr(code.n))
-  const [decoded, setDecoded] = useState(null)
-
-  // reset error vector when the code changes
-  const sized = errors.length === code.n
-  const errVec = sized ? errors : emptyErr(code.n)
-
-  const syndrome = useMemo(() => syndromeOf(code, errVec), [code, errVec])
-  const litCount = syndrome.reduce((a, v) => a + v, 0)
-  const errCount = errVec.reduce((a, v) => a + v, 0)
-
-  function changeCode(k) { setCodeKey(k); setErrors(emptyErr(buildBBCode(BB_CODES[k]).n)); setDecoded(null) }
-  function toggleQubit(q) {
-    const next = Uint8Array.from(errVec); next[q] ^= 1
-    setErrors(next); setDecoded(null)
+function download(name, text, type) {
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    URL.revokeObjectURL(url)
+    return true
+  } catch {
+    return false
   }
-  function clearAll() { setErrors(emptyErr(code.n)); setDecoded(null) }
-  function randomErrors() {
-    setErrors(sampleZErrors(code.n, 0.03)); setDecoded(null)
+}
+
+function Marker({ kind, x, y, hollow }) {
+  const cls = `ftq-mark${hollow ? ' is-hollow' : ''}`
+  if (kind === 'square') return <rect className={cls} x={x - 3.5} y={y - 3.5} width="7" height="7" />
+  if (kind === 'triangle') return <path className={cls} d={`M${x} ${y - 4.5} L${x + 4.5} ${y + 3.5} L${x - 4.5} ${y + 3.5} Z`} />
+  return <circle className={cls} cx={x} cy={y} r="3.8" />
+}
+
+function SweepChart({ points, codes, ps, cross, expected }) {
+  const W = 420, H = 250, padL = 46, padR = 62, padT = 12, padB = 34
+  const span = Math.max(ps[ps.length - 1] - ps[0], 0.01)
+  const x0 = ps[0] - span * 0.05, x1 = ps[ps.length - 1] + span * 0.05
+  const lows = points.map((q) => wilson(q.fails, q.shots).lo).filter((v) => v > 0)
+  const uppers = points.filter((q) => q.fails === 0).map((q) => 3 / q.shots)
+  const floor = lows.length || uppers.length ? Math.min(...lows, ...uppers) : 1e-2
+  const decMin = Math.min(-1, Math.max(-5, Math.floor(Math.log10(floor))))
+  const xOf = (p) => padL + ((p - x0) / (x1 - x0)) * (W - padL - padR)
+  const yOf = (v) => padT + (1 - (Math.log10(Math.max(v, 10 ** decMin)) - decMin) / -decMin) * (H - padT - padB)
+  const decades = []
+  for (let k = decMin; k <= 0; k++) decades.push(k)
+  const labelY = {}
+  const ends = codes.map((key) => {
+    const s = seriesOf(points, key)
+    if (!s.length) return null
+    const q = s[s.length - 1]
+    return { key, y: yOf(q.fails ? q.fails / q.shots : 3 / q.shots) + 3 }
+  }).filter(Boolean).sort((a, b) => a.y - b.y)
+  for (let i = 0; i < ends.length; i++) {
+    if (i > 0 && ends[i].y - ends[i - 1].y < 11) ends[i].y = ends[i - 1].y + 11
+    labelY[ends[i].key] = ends[i].y
   }
-  function runDecode() {
-    const res = decode(code, syndrome, 0.03, 60)
-    const fail = isLogicalError(code, errVec, res.ehat)
-    setDecoded({ ...res, fail })
-  }
-
-  // --- Monte-Carlo sweep -----------------------------------------------------
-  const [running, setRunning] = useState(false)
-  const [data, setData] = useState({}) // p -> {fails, shots}
-  const runRef = useRef({ active: false })
-
-  function stopSweep() { runRef.current.active = false; setRunning(false) }
-  function runSweep() {
-    if (running) return
-    setData({}); setRunning(true); runRef.current.active = true
-    const jobs = SWEEP_PS.map((p) => p)
-    let ji = 0
-    const step = () => {
-      if (!runRef.current.active) return
-      if (ji >= jobs.length) { setRunning(false); return }
-      const p = jobs[ji]
-      const fails = monteCarlo(code, p, BATCH, 30)
-      setData((prev) => {
-        const cur = prev[p] || { fails: 0, shots: 0 }
-        const next = { fails: cur.fails + fails, shots: cur.shots + BATCH }
-        const merged = { ...prev, [p]: next }
-        if (next.shots >= TARGET_SHOTS) ji++
-        return merged
-      })
-      setTimeout(step, 0)
-    }
-    step()
-  }
-
-  const correction = decoded ? decoded.ehat : null
-  const rate = (code.k / code.n)
-
   return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        A <strong>quantum LDPC</strong> code protects <em>many</em> logical qubits at once with only
-        sparse, weight-6 checks, unlike the surface code’s one-logical-per-patch. This is a{' '}
-        <strong>bivariate-bicycle</strong> code (Bravyi 2024): qubits split into two blocks on an
-        l×m torus, and each X-check couples six of them. Paint <strong>Z errors</strong>, watch the
-        checks fire, then run <strong>BP + OSD</strong>, belief propagation on the Tanner graph, with
-        an ordered-statistics fallback when BP alone gets stuck on the code’s many degenerate errors.
-      </p>
-
-      {/* code picker */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Cpu size={13} style={{ verticalAlign: '-2px' }} /> Code family</span>
-          <span className="vqe-bond-readout">n={code.n} · k={code.k} · rate {(rate).toFixed(2)} · d_check 6</span>
-        </div>
-        <div className="bell-gate-row">
-          {CODE_KEYS.map((k) => {
-            const c = BB_CODES[k]
-            return (
-              <button key={k} type="button" className={`bell-toggle${codeKey === k ? ' is-on' : ''}`} onClick={() => changeCode(k)}>
-                <span className="bell-toggle-label">{c.label}</span>
-                <span className="bell-toggle-sub">l={c.l} · m={c.m}</span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* lattice + syndrome */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Network size={13} style={{ verticalAlign: '-2px' }} /> Qubit lattice & X-check syndrome</span>
-          <span className={`qrng-uniformity${litCount ? ' is-biased' : ' is-good'}`}>{litCount} check{litCount === 1 ? '' : 's'} lit</span>
-        </div>
-
-        <LatticeView code={code} err={errVec} syndrome={syndrome} correction={correction} onToggle={toggleQubit} />
-
-        <div className="qgan-legend" style={{ marginTop: 8 }}>
-          <span className="qgan-legend-item"><span className="rw-swatch rw-swatch-err" /> Z error</span>
-          <span className="qgan-legend-item"><span className="rw-swatch rw-swatch-corr" /> correction</span>
-          <span className="qgan-legend-item"><span className="qldpc-swatch-check" /> lit X-check</span>
-        </div>
-
-        <div className="qaoa-scoreboard" style={{ marginTop: 12 }}>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Z errors</span>
-            <span className="qaoa-stat-value">{errCount}</span>
-            <span className="qaoa-stat-sub">of {code.n} data qubits</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Syndrome</span>
-            <span className="qaoa-stat-value">{litCount}</span>
-            <span className="qaoa-stat-sub">of {code.lm} X-checks</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Decoder</span>
-            <span className="qaoa-stat-value" style={{ fontSize: '1rem' }}>{decoded ? decoded.method : '·'}</span>
-            <span className="qaoa-stat-sub">{decoded?.iters ? `BP conv. ${decoded.iters} it` : 'BP → OSD fallback'}</span>
-          </div>
-          <div className={`qaoa-stat${decoded ? (decoded.fail ? '' : ' is-good') : ''}`}>
-            <span className="qaoa-stat-label">Logical qubits</span>
-            <span className="qaoa-stat-value" style={{ fontSize: '1rem' }}>{decoded ? (decoded.fail ? 'ERROR' : 'Protected') : '·'}</span>
-            <span className="qaoa-stat-sub">{code.k} encoded</span>
-          </div>
-        </div>
-
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          <button type="button" className="qrng-btn-primary" onClick={runDecode} disabled={errCount === 0}>
-            <ShieldCheck size={16} /> Decode (BP + OSD)
-          </button>
-          <button type="button" className="qrng-btn-ghost" onClick={randomErrors}><Dice5 size={14} /> Random (p=3%)</button>
-          <button type="button" className="qrng-btn-ghost" onClick={clearAll} disabled={errCount === 0}><Eraser size={14} /></button>
-        </div>
-
-        {decoded && (
-          <div className={`sc-verdict${decoded.fail ? ' is-fail' : ' is-pass'}`} style={{ marginTop: 10 }}>
-            {decoded.fail
-              ? <><Skull size={16} /> Logical error. The residual error+correction is undetectable but not a stabilizer, it corrupts an encoded logical qubit. Fewer errors or a higher-distance code would survive.</>
-              : <><ShieldCheck size={16} /> Corrected by {decoded.method}. The correction returns the state to the code space with no logical fault across all {code.k} logical qubits.</>}
-          </div>
+    <div className="jss-scroll">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Block error rate against physical error rate, log scale">
+        {decades.map((k) => (
+          <g key={k}>
+            <line className="jss-grid" x1={padL} x2={W - padR} y1={yOf(10 ** k)} y2={yOf(10 ** k)} />
+            <text className="jss-axis" x={padL - 5} y={yOf(10 ** k) + 3} textAnchor="end">{k === 0 ? '1' : `1e${k}`}</text>
+          </g>
+        ))}
+        {expected && expected.p >= x0 && expected.p <= x1 && (
+          <g>
+            <line className="ftq-expected" x1={xOf(expected.p)} x2={xOf(expected.p)} y1={padT} y2={H - padB} />
+            <text className="jss-axis" x={xOf(expected.p) + 3} y={H - padB - 4}>published</text>
+          </g>
         )}
-      </div>
-
-      {/* Monte-Carlo sweep */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Activity size={13} style={{ verticalAlign: '-2px' }} /> Logical error rate (Monte Carlo)</span>
-          <span className="vqe-bond-readout">{code.label} · BP+OSD</span>
-        </div>
-        <SweepChart data={data} />
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          {running
-            ? <button type="button" className="qrng-btn-primary" onClick={stopSweep}><Square size={15} /> Stop</button>
-            : <button type="button" className="qrng-btn-primary" onClick={runSweep}><Play size={16} /> Run sweep</button>}
-        </div>
-        <SweepTable data={data} />
-      </div>
+        {cross && cross.p !== null && (
+          <g>
+            <rect className="ftq-cross-band" x={xOf(cross.p - cross.err)} y={padT} width={Math.max(1, xOf(cross.p + cross.err) - xOf(cross.p - cross.err))} height={H - padT - padB} />
+            <line className="ftq-cross" x1={xOf(cross.p)} x2={xOf(cross.p)} y1={padT} y2={H - padB} />
+            <text className="jss-axis ftq-cross-label" x={xOf(cross.p) + 3} y={padT + 9}>crossing</text>
+          </g>
+        )}
+        {codes.map((key, i) => {
+          const s = seriesOf(points, key)
+          if (!s.length) return null
+          const pts = s.map((q) => {
+            const w = wilson(q.fails, q.shots)
+            const zero = q.fails === 0
+            return { q, x: xOf(q.p), y: yOf(zero ? 3 / q.shots : w.rate), lo: yOf(w.lo), hi: yOf(w.hi), zero }
+          })
+          const line = pts.filter((t) => !t.zero)
+          const last = pts[pts.length - 1]
+          return (
+            <g key={key} className={`ftq-series ftq-d${i}`}>
+              {line.length > 1 && <path className="ftq-line" d={`M${line.map((t) => `${t.x.toFixed(1)},${t.y.toFixed(1)}`).join(' L')}`} />}
+              {pts.map((t) => (
+                <g key={t.q.p}>
+                  {t.zero
+                    ? <path className="ftq-errbar" d={`M${t.x} ${t.y + 4} V${t.y + 12} M${t.x - 3} ${t.y + 9} L${t.x} ${t.y + 12} L${t.x + 3} ${t.y + 9}`} fill="none" />
+                    : <line className="ftq-errbar" x1={t.x} x2={t.x} y1={t.lo} y2={t.hi} />}
+                  <Marker kind={MARKERS[i % 3]} x={t.x} y={t.y} hollow={t.zero} />
+                  <title>{`${CODES[key].short}, p = ${pct(t.q.p)}: ${t.q.fails} failures in ${t.q.shots.toLocaleString()} shots${t.zero ? ' (upper bound 3/n shown)' : ''}`}</title>
+                </g>
+              ))}
+              <text className="ftq-series-label" x={last.x + 7} y={labelY[key]}>{CODES[key].family === 'toric' ? `L=${CODES[key].l}` : `n=${2 * CODES[key].l * CODES[key].m}`}</text>
+            </g>
+          )
+        })}
+        <line className="jss-axis-line" x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} />
+        {ps.map((p) => <text key={p} className="jss-axis" x={xOf(p)} y={H - padB + 13} textAnchor="middle">{pct(p, 0)}</text>)}
+        <text className="jss-axis" x={(padL + W - padR) / 2} y={H - 4} textAnchor="middle">physical error rate p</text>
+      </svg>
     </div>
   )
 }
 
-// --- lattice visualization ---------------------------------------------------
-// Qubits sit in two l×m blocks (left "A" qubits, right "B" qubits). X-checks are
-// laid out on their own l×m grid between them and light up with the syndrome.
-
+// Qubits in two l x m blocks (left: columns 0..lm-1 of Hx, right: lm..2lm-1),
+// the X checks on their own grid between them.
 function LatticeView({ code, err, syndrome, correction, onToggle }) {
   const { l, m, lm } = code
-  const cell = Math.max(16, Math.min(30, Math.floor(300 / Math.max(l, m))))
-  const gap = 26
+  const cell = Math.max(14, Math.min(26, Math.floor(260 / Math.max(l, m))))
+  const gap = 22
   const gridW = m * cell
   const W = gridW * 3 + gap * 2 + 8
-  const H = l * cell + 26
-
-  const block = (offset, sector) => (
-    Array.from({ length: l }, (_, i) => Array.from({ length: m }, (_, j) => {
-      const q = sector * lm + i * m + j
-      const cx = offset + j * cell + cell / 2
-      const cy = 20 + i * cell + cell / 2
-      const isErr = err[q] === 1
-      const inCorr = correction && correction[q] === 1
-      return (
-        <g key={`q${q}`} className="sc-qubit-g" onClick={() => onToggle(q)}>
-          <circle cx={cx} cy={cy} r={cell * 0.42} className="qldpc-hit" />
-          {inCorr && <circle cx={cx} cy={cy} r={cell * 0.44} className="sc-correction-ring" />}
-          <circle cx={cx} cy={cy} r={cell * 0.3} className={`qldpc-qubit${isErr ? ' is-error' : ''}`} />
-        </g>
-      )
-    }))
-  )
-
+  const H = l * cell + 24
+  const block = (offset, sector) => Array.from({ length: l }, (_, i) => Array.from({ length: m }, (_, j) => {
+    const q = sector * lm + i * m + j
+    const cx = offset + j * cell + cell / 2
+    const cy = 20 + i * cell + cell / 2
+    return (
+      <g key={`q${q}`} className="sc-qubit-g" onClick={() => onToggle(q)}>
+        <title>{`qubit ${q}${err[q] ? ', Z error' : ''}${correction && correction[q] ? ', in the correction' : ''}`}</title>
+        <circle cx={cx} cy={cy} r={cell * 0.42} className="qldpc-hit" />
+        {correction && correction[q] === 1 && <circle cx={cx} cy={cy} r={cell * 0.44} className="sc-correction-ring" />}
+        <circle cx={cx} cy={cy} r={cell * 0.3} className={`qldpc-qubit${err[q] ? ' is-error' : ''}`} />
+      </g>
+    )
+  }))
   return (
-    <div className="vqe-chart" style={{ width: '100%', overflowX: 'auto' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="qLDPC lattice" style={{ maxWidth: '100%' }}>
-        <text x={gridW / 2} y={12} textAnchor="middle" className="vqe-axis">A-block qubits</text>
-        <text x={gridW + gap + gridW / 2} y={12} textAnchor="middle" className="vqe-axis">X-checks</text>
-        <text x={2 * (gridW + gap) + gridW / 2} y={12} textAnchor="middle" className="vqe-axis">B-block qubits</text>
-
+    <div className="jss-scroll">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} className="qldpc-lattice" role="img" aria-label={`${code.label}: left qubits, X checks, right qubits`}>
+        <text x={gridW / 2} y={11} textAnchor="middle" className="jss-axis">left qubits</text>
+        <text x={gridW + gap + gridW / 2} y={11} textAnchor="middle" className="jss-axis">X checks</text>
+        <text x={2 * (gridW + gap) + gridW / 2} y={11} textAnchor="middle" className="jss-axis">right qubits</text>
         {block(0, 0)}
-
-        {/* X-check grid (middle) */}
         {Array.from({ length: l }, (_, i) => Array.from({ length: m }, (_, j) => {
           const c = i * m + j
           const cx = gridW + gap + j * cell + cell / 2
           const cy = 20 + i * cell + cell / 2
-          const lit = syndrome[c] === 1
-          return (
-            <rect key={`c${c}`} x={cx - cell * 0.28} y={cy - cell * 0.28} width={cell * 0.56} height={cell * 0.56}
-              rx={3} transform={`rotate(45 ${cx} ${cy})`} className={`qldpc-check${lit ? ' is-lit' : ''}`} />
-          )
+          return <rect key={`c${c}`} x={cx - cell * 0.26} y={cy - cell * 0.26} width={cell * 0.52} height={cell * 0.52} rx={2} transform={`rotate(45 ${cx} ${cy})`} className={`qldpc-check${syndrome[c] ? ' is-lit' : ''}`} />
         }))}
-
         {block(2 * (gridW + gap), 1)}
       </svg>
     </div>
   )
 }
 
-// --- Monte-Carlo chart -------------------------------------------------------
-
-function SweepChart({ data }) {
-  const W = 620, H = 250, padL = 54, padR = 16, padT = 16, padB = 40
-  const xMin = 0.005, xMax = 0.08
-  const xOf = (p) => padL + (p - xMin) / (xMax - xMin) * (W - padL - padR)
-  const pts = SWEEP_PS.map((p) => ({ p, e: data[p] })).filter((x) => x.e && x.e.shots)
-    .map((x) => ({ p: x.p, pl: x.e.fails / x.e.shots }))
-  const yMax = Math.max(0.05, ...pts.map((q) => q.pl))
-  const yOf = (v) => padT + (1 - v / yMax) * (H - padT - padB)
-
-  if (pts.length === 0) {
-    return <div className="vqe-chart" style={{ width: '100%' }}><p className="qrng-empty">Run the sweep to plot the logical error rate p_L against the physical error rate p. A good code and decoder push p_L below p and steepen as the code distance grows.</p></div>
+function CodeBench({ codeKey, setCodeKey }) {
+  const code = codeFor(codeKey)
+  const [err, setErr] = useState(() => new Uint8Array(code.n))
+  const [dec, setDec] = useState('osdcs')
+  const [result, setResult] = useState(null)
+  const [draw, setDraw] = useState(1)
+  const e = useMemo(() => (err.length === code.n ? err : new Uint8Array(code.n)), [err, code])
+  const syndrome = useMemo(() => syndromeOf(code.z, e), [code, e])
+  const lit = syndrome.reduce((a, v) => a + v, 0)
+  const weight = e.reduce((a, v) => a + v, 0)
+  const setE = (next) => { setErr(next); setResult(null) }
+  function toggle(q) { const next = Uint8Array.from(e); next[q] ^= 1; setE(next) }
+  function random() {
+    const rng = mulberry32(draw)
+    setDraw(draw + 1)
+    setE(new Uint8Array(code.n).map(() => (rng() < 0.05 ? 1 : 0)))
   }
-  const path = 'M' + pts.map((q) => `${xOf(q.p).toFixed(1)},${yOf(q.pl).toFixed(1)}`).join(' L')
+  function run() {
+    const r = decodeSector(code.z, syndrome, 0.05, dec, { lambda: 20 })
+    setResult({ ...r, ...judge(code.z, e, r.ehat), dec, cw: r.ehat.reduce((a, v) => a + v, 0) })
+  }
   return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Logical error rate">
-        {[0, 0.25, 0.5, 0.75, 1].map((g) => (
-          <g key={g}>
-            <line x1={padL} y1={yOf(g * yMax)} x2={W - padR} y2={yOf(g * yMax)} className="qpe-axis-line" opacity="0.3" />
-            <text x={padL - 8} y={yOf(g * yMax) + 4} textAnchor="end" className="vqe-axis">{(g * yMax).toFixed(2)}</text>
-          </g>
+    <section className="qrng-stage">
+      <header className="qrng-stage-head">
+        <span className="qrng-register-title"><Cpu size={13} /> Code</span>
+        <span className="qrng-stage-note">n = {code.n} data qubits, k = {code.k} logical, d = {code.d} ({code.dSource}), checks of weight {code.checkWeight}.</span>
+      </header>
+      <div className="bell-gate-row">
+        {Object.keys(CODES).map((k) => (
+          <button key={k} type="button" className={`qaoa-pill${codeKey === k ? ' is-on' : ''}`} aria-pressed={codeKey === k} onClick={() => { setCodeKey(k); setErr(new Uint8Array(codeFor(k).n)); setResult(null) }}>{CODES[k].short}</button>
         ))}
-        {SWEEP_PS.map((p) => <text key={p} x={xOf(p)} y={H - 22} textAnchor="middle" className="vqe-axis">{(p * 100).toFixed(1)}</text>)}
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
-        <text x={(W + padL) / 2} y={H - 6} textAnchor="middle" className="vqe-axis">physical error rate p (%)</text>
-        <text x={16} y={H / 2} textAnchor="middle" className="vqe-axis" transform={`rotate(-90 16 ${H / 2})`}>logical error rate p_L</text>
-        <path d={path} fill="none" stroke="var(--_level-color)" strokeWidth="2" />
-        {pts.map((q, i) => <circle key={i} cx={xOf(q.p)} cy={yOf(q.pl)} r={4} fill="var(--_level-color)" />)}
-      </svg>
-    </div>
+      </div>
+      <header className="qrng-stage-head">
+        <span className="qrng-register-title"><Network size={13} /> Paint Z errors, then decode</span>
+        <span className="qrng-stage-note">{weight} error{weight === 1 ? '' : 's'}, {lit} of {code.lm} X checks lit.</span>
+      </header>
+      <LatticeView code={code} err={e} syndrome={syndrome} correction={result ? result.ehat : null} onToggle={toggle} />
+      <p className="jss-legend">
+        <span><span className="rw-swatch rw-swatch-err" /> Z error</span>
+        <span><span className="rw-swatch rw-swatch-corr" /> correction</span>
+        <span><span className="qldpc-swatch-check" /> lit check</span>
+      </p>
+      <div className="bell-gate-row">
+        {['bp', 'osd0', 'osdcs'].map((d) => <button key={d} type="button" className={`qaoa-pill${dec === d ? ' is-on' : ''}`} aria-pressed={dec === d} onClick={() => { setDec(d); setResult(null) }}>{DECODERS[d].label}</button>)}
+      </div>
+      <div className="qrng-control-btns">
+        <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={run} disabled={weight === 0}><ShieldCheck size={14} /> Decode</button>
+        <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={random}><Dice5 size={13} /> Random errors, p = 5%</button>
+        <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setE(new Uint8Array(code.n))} disabled={weight === 0}><Eraser size={13} /> Clear</button>
+      </div>
+      {result && (
+        <div className={`sc-verdict${result.fail ? ' is-fail' : ' is-pass'}`}>
+          {result.fail ? <Skull size={16} /> : <ShieldCheck size={16} />}
+          <span>
+            {result.fail
+              ? (result.logical
+                ? `Logical error. Error plus correction is a logical operator of weight ${result.weight}, so d is at most ${result.weight} for this code.`
+                : 'BP did not reproduce the syndrome, and BP alone has no fallback: the shot counts as a failure.')
+              : `Corrected. ${result.converged ? `BP converged in ${result.iters} iteration${result.iters === 1 ? '' : 's'}` : `BP gave up after ${result.iters} iterations and OSD solved it`}; correction of weight ${result.cw} against ${weight} errors.`}
+          </span>
+        </div>
+      )}
+      <p className="qrng-fault-hint">
+        A correction does not have to equal the error: any correction that differs from it by a stabiliser is right. That freedom
+        (degeneracy) is what confuses BP, which tries to find the error itself.
+      </p>
+    </section>
   )
 }
 
-function SweepTable({ data }) {
-  const has = Object.keys(data).length > 0
-  if (!has) return null
+export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
+  const [stage, setStage] = useState('code')
+  const [codeKey, setCodeKey] = useState('bb72')
+  const [family, setFamily] = useState('bb')
+  const [decoder, setDecoder] = useState('osd0')
+  const [model, setModel] = useState('bitflip')
+  const [range, setRange] = useState('wide')
+  const [precision, setPrecision] = useState('quick')
+  const [lambda, setLambda] = useState(20)
+  const [seed, setSeed] = useState(1)
+  const [prediction, setPrediction] = useState(null)
+
+  const [points, setPoints] = useState([])
+  const [runConfig, setRunConfig] = useState(null)
+  const [status, setStatus] = useState('idle')
+  const [progress, setProgress] = useState(0)
+  const [log, setLog] = useState([])
+  const [note, setNote] = useState('')
+  const sweepRef = useRef(null)
+  const timerRef = useRef(null)
+
+  const settings = { family, decoder, model, range, precision, lambda, seed }
+  useEffect(() => () => clearTimeout(timerRef.current), [])
+
+  function halt() { clearTimeout(timerRef.current); sweepRef.current = null }
+  function clearCurrent() { halt(); setPoints([]); setRunConfig(null); setStatus('idle'); setProgress(0); setNote('') }
+  const change = (setter) => (v) => { setter(v); clearCurrent() }
+
+  function finish(sweep, partial) {
+    setLog((prev) => [{ id: prev.length ? prev[0].id + 1 : 1, at: new Date().toISOString(), config: sweep.config, points: sweepPoints(sweep), partial }, ...prev].slice(0, 12))
+  }
+
+  function start(next = settings) {
+    halt()
+    const sweep = createSweep(next)
+    if (scale !== 1) {
+      sweep.config.targetFails = Math.max(5, Math.round(sweep.config.targetFails * scale))
+      sweep.config.maxShots = Math.max(25, Math.round(sweep.config.maxShots * scale))
+    }
+    sweepRef.current = sweep
+    setRunConfig(sweep.config)
+    setPoints([])
+    setProgress(0)
+    setStatus('running')
+    setNote('')
+    const tick = () => {
+      if (sweepRef.current !== sweep) return
+      stepSweep(sweep, budgetMs)
+      setPoints(sweepPoints(sweep))
+      setProgress(sweepProgress(sweep))
+      if (sweep.done) { sweepRef.current = null; setStatus('done'); finish(sweep, false); return }
+      timerRef.current = setTimeout(tick, 0)
+    }
+    timerRef.current = setTimeout(tick, 0)
+  }
+
+  function stop() {
+    const sweep = sweepRef.current
+    if (!sweep) return
+    halt()
+    setStatus('partial')
+    finish(sweep, true)
+  }
+
+  function apply(next) {
+    setFamily(next.family); setDecoder(next.decoder); setModel(next.model); setRange(next.range)
+    setPrecision(next.precision); setLambda(next.lambda)
+    if (next.seed !== undefined) setSeed(next.seed)
+  }
+  function runWith(patch) { const next = { ...settings, ...patch }; apply(next); start(next) }
+  function restore(entry) { halt(); apply(entry.config); setRunConfig(entry.config); setPoints(entry.points); setStatus('restored'); setProgress(1) }
+  function pickFamily(f) { setFamily(f); if (f === 'bb' && decoder === 'mwpm') setDecoder('osd0'); clearCurrent() }
+
+  const shown = runConfig || { ...settings, codes: FAMILIES[family].codes, ps: RANGES[range].ps }
+  const crossings = crossingsOf(points, shown.codes)
+  const cross = headline(crossings)
+  const expected = expectedFor(shown)
+  const light = lightestOf(points, shown.codes)
+  const running = status === 'running'
+
+  function exportCSV() {
+    setNote(download(`qldpc_${shown.family}_${shown.decoder}_seed${shown.seed}.csv`, sweepCSV(shown, points), 'text/csv') ? 'CSV downloaded.' : 'This browser blocked the download.')
+  }
+  function exportJSON() {
+    const body = { studio: 'qLDPC decoder bench', model: 'code capacity, perfect syndromes', config: shown, points, crossings, log }
+    setNote(download(`qldpc_sweep_seed${shown.seed}.json`, JSON.stringify(body, null, 2), 'application/json') ? 'JSON downloaded, with the run log.' : 'This browser blocked the download.')
+  }
+  async function copySummary() {
+    const text = notebookSummary(shown, points)
+    try { await navigator.clipboard.writeText(text); setNote('Summary copied. Paste it into the Notebook tab.') } catch { setNote(text) }
+  }
+
+  const did = (pred) => log.some((e) => !e.partial && pred(e.config))
+  const coach = (() => {
+    if (running) return { text: 'Running. Each point stops at its failure target or its shot cap; Stop keeps the points already finished.' }
+    if (!did((c) => c.family === 'toric' && c.decoder === 'osd0' && c.model === 'bitflip')) {
+      return {
+        text: 'Calibrate on the code BP+OSD was first benchmarked on. Roffe et al. found toric codes cross at 9.2% under BP+OSD-0. Where do L = 5, 7 and 9 cross here?',
+        cta: { label: 'Reproduce the toric threshold', do: 'repro' },
+      }
+    }
+    if (!did((c) => c.family === 'toric' && c.decoder === 'bp')) {
+      return {
+        text: 'Is OSD doing the work? Run the same toric codes with BP alone and see whether a bigger code still helps.',
+        cta: { label: 'Rerun with BP only', do: 'bp' },
+      }
+    }
+    if (!did((c) => c.family === 'bb')) {
+      return {
+        text: 'Now the bivariate-bicycle codes: 12, 8 and 12 logical qubits from 72, 108 and 144 data qubits. Does the bigger block always fail less? Predict, then run.',
+        cta: { label: 'Sweep the BB family, 2% to 12%', do: 'bb' },
+        jump: 'sweep',
+      }
+    }
+    if (!did((c) => c.family === 'bb' && c.decoder === 'osdcs')) {
+      return {
+        text: 'OSD-0 takes the first solution it finds. Does searching single and paired flips (OSD-CS) buy anything on the BB codes, and where?',
+        cta: { label: 'Rerun the BB family with OSD-CS', do: 'cs' },
+      }
+    }
+    const g = log.find((e) => !e.partial && e.config.family === 'bb')
+    const seen = g ? lightestOf(g.points, g.config.codes).find((l) => l.key === 'bb144') : null
+    return {
+      text: seen && seen.seen
+        ? `The lightest logical your BB sweep found on the gross code had weight ${seen.seen}; the paper's distance is 12. Open the Overhead tab to see what those 12 logical qubits cost against surface-code patches.`
+        : 'Open the Overhead tab to count what a BB block costs against surface-code patches, and what each decoder costs in time.',
+    }
+  })()
+
+  function runCoach(cta) {
+    if (cta.do === 'repro') runWith(REPRO)
+    else if (cta.do === 'bp') runWith({ ...REPRO, decoder: 'bp' })
+    else if (cta.do === 'bb') runWith({ family: 'bb', decoder: 'osd0', model: 'bitflip', range: 'wide' })
+    else if (cta.do === 'cs') runWith({ family: 'bb', decoder: 'osdcs', model: 'bitflip', range: 'wide' })
+  }
+
+  const lamp = running ? { tone: 'busy', label: `Running ${pct(progress, 0)}` }
+    : status === 'partial' ? { tone: 'warn', label: 'Stopped, partial' }
+      : status === 'done' ? { tone: 'ok', label: 'Sweep complete' }
+        : status === 'restored' ? { tone: 'idle', label: 'Restored from log' }
+          : { tone: 'idle', label: 'No data' }
+  const stageDone = { code: log.length > 0, sweep: log.some((e) => e.config.family === 'bb'), results: note !== '' }
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+  const lastPoint = points[points.length - 1]
+
   return (
-    <div className="vqe-chart" style={{ width: '100%', marginTop: 10, overflowX: 'auto' }}>
-      <table className="rw-table">
-        <thead><tr><th>p</th><th>logical error rate p_L</th><th>shots</th></tr></thead>
-        <tbody>
-          {SWEEP_PS.map((p) => {
-            const e = data[p]
-            return <tr key={p}><td>{(p * 100).toFixed(1)}%</td><td>{e && e.shots ? (e.fails / e.shots).toFixed(4) : '·'}</td><td>{e ? e.shots : 0}</td></tr>
-          })}
-        </tbody>
-      </table>
+    <div className="qrng-lab ftq-lab">
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Gauge size={14} /> qLDPC decoder bench</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {FAMILIES[shown.family].label}, {DECODERS[shown.decoder].label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+          </span>
+        </header>
+
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span><strong>Question:</strong> below what error rate does a bigger code help, with which decoder, and what does it take to decode a high-rate code at all?</span>
+        </p>
+
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">Crossing (threshold estimate)</span>
+            <span className="qrng-readout-value">{cross ? pct(cross.p, 1) : '·'}</span>
+            <span className="qrng-readout-meta">
+              {cross ? <span className="mc-meta-line">± {pct(cross.err, 1)}, {CODES[cross.small].short} against {CODES[cross.big].short}</span>
+                : <span className="mc-meta-line">{running ? 'waiting for two codes on a shared p' : points.length ? 'no crossing in this range' : 'run a sweep'}</span>}
+              {crossings.filter((c) => !c.extreme && c.p !== null).map((c) => <span key={c.small} className="mc-meta-line">{CODES[c.small].short} × {CODES[c.big].short}: {pct(c.p, 1)} ± {pct(c.err, 1)}</span>)}
+              {expected && <span className="mc-meta-line">published {pct(expected.p, 1)} ± {pct(expected.err, 1)}, {expected.src}</span>}
+              {light.some((l) => l.seen) && <span className="mc-meta-line">lightest logical seen: {light.map((l) => `${l.seen || '·'} (d ${l.d})`).join(', ')}</span>}
+              {prediction && (status === 'done' || status === 'partial') && <span className="mc-meta-line">your prediction: {prediction}</span>}
+            </span>
+          </div>
+          <div className="ftq-display">
+            <span className="qrng-screen-label">Block error rate, log scale, Wilson 1σ bars</span>
+            <SweepChart points={points} codes={shown.codes} ps={shown.ps} cross={cross} expected={expected} />
+            <span className="qrng-screen-hint ftq-model-line">
+              Code capacity, perfect syndromes · {NOISE[shown.model].label.toLowerCase()} · {DECODERS[shown.decoder].label}{shown.decoder === 'osdcs' ? ` λ ${shown.lambda}` : ''}, min-sum, up to n iterations · {PRECISIONS[shown.precision].blurb} · seed {shown.seed}
+            </span>
+          </div>
+        </div>
+
+        {running && <div className="ftq-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>}
+
+        <div className="qrng-transport">
+          <span className="ftq-transport-note">{FAMILIES[family].label}, p {RANGES[range].label}{lastPoint && running ? `, at ${CODES[lastPoint.key].short}` : ''}</span>
+          <div className="qrng-control-btns">
+            {running
+              ? <button type="button" className="qrng-btn-primary" onClick={stop}><Square size={14} /> Stop</button>
+              : <button type="button" className="qrng-btn-primary" onClick={() => start()}><Play size={15} /> Run sweep</button>}
+            <button type="button" className="qrng-btn-ghost" onClick={() => runWith(REPRO)} disabled={running}><FlaskConical size={14} /> Reproduce paper</button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={clearCurrent} disabled={!points.length || running} aria-label="Clear results" title="Clear results"><RotateCcw size={14} /></button>
+          </div>
+        </div>
+      </div>
+
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text"><span className="qrng-coach-label">Worth asking</span>{coach.text}</p>
+        <div className="qrng-coach-actions">
+          {coach.cta && <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)} disabled={running}><Wand2 size={13} /> {coach.cta.label}</button>}
+          {coach.jump && coach.jump !== stage && <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} /></button>}
+        </div>
+      </div>
+
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Studio modules">
+          {STAGES.map((st, i) => (
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'code' && <span className="qrng-rail-note">{CODES[codeKey].short}</span>}
+              {st.id === 'sweep' && <span className="qrng-rail-note">{DECODERS[decoder].label}</span>}
+              {st.id === 'results' && <span className="qrng-rail-note">{log.length} in log</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'code' && <CodeBench codeKey={codeKey} setCodeKey={setCodeKey} />}
+
+          {stage === 'sweep' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">What to sweep</span>
+                <span className="qrng-stage-note">One seed gives every decoder the same errors.</span>
+              </header>
+              <div className="ftq-sweep-grid">
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Codes</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(FAMILIES).map(([id, f]) => <button key={id} type="button" className={`qaoa-pill${family === id ? ' is-on' : ''}`} aria-pressed={family === id} onClick={() => pickFamily(id)}>{f.label}</button>)}
+                  </div>
+                  <span className="ftq-field-note">{FAMILIES[family].blurb}</span>
+                </div>
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Decoder</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(DECODERS).map(([id, d]) => (
+                      <button key={id} type="button" className={`qaoa-pill${decoder === id ? ' is-on' : ''}`} aria-pressed={decoder === id} disabled={id === 'mwpm' && family !== 'toric'} onClick={() => change(setDecoder)(id)} title={d.blurb}>{d.label}</button>
+                    ))}
+                  </div>
+                  <span className="ftq-field-note">{DECODERS[decoder].blurb}</span>
+                </div>
+                {decoder === 'osdcs' && (
+                  <div className="ftq-field">
+                    <span className="ftq-field-label">Search depth λ</span>
+                    <div className="bell-gate-row">
+                      {LAMBDAS.map((v) => <button key={v} type="button" className={`qaoa-pill${lambda === v ? ' is-on' : ''}`} aria-pressed={lambda === v} onClick={() => change(setLambda)(v)}>{v}</button>)}
+                    </div>
+                    <span className="ftq-field-note">Pairs among the first λ unreliable columns: {(lambda * (lambda - 1)) / 2} extra candidates per OSD call.</span>
+                  </div>
+                )}
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Noise</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(NOISE).map(([id, nm]) => <button key={id} type="button" className={`qaoa-pill${model === id ? ' is-on' : ''}`} aria-pressed={model === id} onClick={() => change(setModel)(id)} title={nm.blurb}>{nm.label}</button>)}
+                  </div>
+                  <span className="ftq-field-note">{NOISE[model].blurb}</span>
+                </div>
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Physical error rate</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(RANGES).map(([id, r]) => <button key={id} type="button" className={`qaoa-pill${range === id ? ' is-on' : ''}`} aria-pressed={range === id} onClick={() => change(setRange)(id)}>{r.label}</button>)}
+                  </div>
+                </div>
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Precision per point</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(PRECISIONS).map(([id, pr]) => <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} aria-pressed={precision === id} onClick={() => change(setPrecision)(id)} title={pr.blurb}>{pr.label}</button>)}
+                  </div>
+                  <span className="ftq-field-note">{PRECISIONS[precision].blurb}. A toric L = 9 shot near threshold takes about 2 ms.</span>
+                </div>
+                <label className="ftq-field">
+                  <span className="ftq-field-label">Seed</span>
+                  <span className="ftq-seed">
+                    <input type="number" min="1" value={seed} aria-label="Seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
+                  </span>
+                </label>
+              </div>
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Before you run (optional)</span>
+                <span className="qrng-stage-note">Where will the smallest and largest codes cross? Nothing is scored.</span>
+              </header>
+              <div className="bell-gate-row">
+                {PREDICTIONS.map((o) => <button key={o} type="button" className={`qaoa-pill${prediction === o ? ' is-on' : ''}`} onClick={() => setPrediction(prediction === o ? null : o)} aria-pressed={prediction === o}>{o}</button>)}
+              </div>
+            </section>
+          )}
+
+          {stage === 'results' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Gauge size={13} /> Points</span>
+                <span className="qrng-stage-note">A shot fails if any of the k logical qubits is hit.</span>
+              </header>
+              {points.length ? (
+                <div className="jss-scroll">
+                  <table className="mc-sweep ftq-table">
+                    <thead><tr><th>code</th><th>p</th><th>block error</th><th>shots</th><th>BP conv.</th><th>lightest</th><th>µs/shot</th></tr></thead>
+                    <tbody>
+                      {shown.codes.flatMap((key) => seriesOf(points, key).map((q) => {
+                        const w = wilson(q.fails, q.shots)
+                        return (
+                          <tr key={`${key}${q.p}`}>
+                            <td>{CODES[key].short}</td>
+                            <td>{pct(q.p, 0)}</td>
+                            <td>{q.fails ? w.rate.toFixed(4) : `< ${(3 / q.shots).toFixed(4)}`}<small> [{w.lo.toFixed(4)}, {w.hi.toFixed(4)}]</small></td>
+                            <td>{q.shots.toLocaleString()}</td>
+                            <td>{shown.decoder === 'mwpm' ? '·' : pct(q.converged / q.shots, 0)}</td>
+                            <td>{q.lightest || '·'}</td>
+                            <td>{Math.round((q.ms * 1000) / q.shots)}</td>
+                          </tr>
+                        )
+                      }))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p className="qrng-empty">No sweep yet. Run one from the transport above.</p>}
+              <ul className="ftq-list">
+                <li className="ftq-muted">The crossing is linear interpolation of the difference between two curves; its error is that difference's standard error over its slope. Three small codes leave finite-size drift, which is why the headline uses the widest pair.</li>
+                <li className="ftq-muted">"Lightest" is the smallest weight of a residual that was a logical operator. Every logical has weight at least d, so it is an upper bound on d that the noise found on its own.</li>
+              </ul>
+              <div className="qrng-control-btns ftq-export">
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportCSV} disabled={!points.length}><Download size={13} /> CSV</button>
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
+              </div>
+              {note && <p className="ftq-note" role="status">{note}</p>}
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><History size={13} /> Run log</span>
+                <span className="qrng-stage-note">Kept until you leave the page.</span>
+              </header>
+              {log.length ? (
+                <ol className="ftq-log">
+                  {log.map((e) => {
+                    const c = headline(crossingsOf(e.points, e.config.codes))
+                    return (
+                      <li key={e.id}>
+                        <span className="ftq-log-main">
+                          <strong>#{e.id}</strong> {configLabel(e.config)}
+                          <span className="ftq-log-result">{c ? ` crossing ${pct(c.p, 1)} ± ${pct(c.err, 1)}` : ' no crossing'}{e.partial ? ', partial' : ''}</span>
+                        </span>
+                        <button type="button" className="qrng-inline-fix" onClick={() => restore(e)} disabled={running}>Restore</button>
+                      </li>
+                    )
+                  })}
+                </ol>
+              ) : <p className="qrng-empty">Every completed or stopped sweep is logged here with its settings.</p>}
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx > 0 && setStage(STAGES[stageIdx - 1].id)} disabled={stageIdx === 0}>
+              <ArrowLeft size={13} /> {stageIdx > 0 ? STAGES[stageIdx - 1].label : 'Back'}
+            </button>
+            <span className="qrng-module-count">{stageIdx + 1} / {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx < STAGES.length - 1 && setStage(STAGES[stageIdx + 1].id)} disabled={stageIdx === STAGES.length - 1}>
+              {stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].label : 'Next'} <ArrowRight size={13} />
+            </button>
+          </footer>
+        </div>
+      </div>
     </div>
   )
 }

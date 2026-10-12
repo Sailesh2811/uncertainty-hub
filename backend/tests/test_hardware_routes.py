@@ -1,5 +1,6 @@
 """The hardware routes: every refusal before IBM is touched, and the one happy path."""
 
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -59,7 +60,9 @@ def dbs(*, mine=(), month=0, balance=0, price=40, rpc_error=None, log=None):
     )
 
 
-def job(status_, created="2026-09-21T01:00:00+00:00", ibm="ibm-1"):
+def job(status_, created=None, ibm="ibm-1"):
+    # Today, so "today's free run is used" holds whatever day the suite runs.
+    created = created or datetime.now(timezone.utc).isoformat()
     return {"id": "j", "status": status_, "created_at": created, "qasm": BELL, "ibm_job_id": ibm, "device": "ibm_brisbane"}
 
 

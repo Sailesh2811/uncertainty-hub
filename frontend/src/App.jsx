@@ -18,6 +18,8 @@ const NotebookNote = lazy(() => import('./pages/NotebookNote'))
 const SharedNote = lazy(() => import('./pages/SharedNote'))
 const Projects = lazy(() => import('./pages/Projects'))
 const Tools = lazy(() => import('./pages/Tools'))
+const Labs = lazy(() => import('./pages/Labs'))
+const LabHandoff = lazy(() => import('./pages/Labs').then((m) => ({ default: m.LabHandoff })))
 const ProjectWorkspace = lazy(() => import('./pages/ProjectWorkspace'))
 const Assessment = lazy(() => import('./pages/Assessment'))
 const TestRunner = lazy(() => import('./pages/TestRunner'))
@@ -28,7 +30,9 @@ const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Settings = lazy(() => import('./pages/Settings'))
 const Certificate = lazy(() => import('./pages/Certificate'))
+const CourseCertificate = lazy(() => import('./pages/CourseCertificate'))
 const Credits = lazy(() => import('./pages/Credits'))
+const Pricing = lazy(() => import('./pages/Pricing'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 // The admin portal. Lazy like every other route, and lazy for a second reason
@@ -105,6 +109,7 @@ export default function App() {
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="settings" element={<Settings />} />
               <Route path="certificate" element={<Certificate />} />
+              <Route path="certificate/:course" element={<CourseCertificate />} />
               <Route path="credits" element={<Credits />} />
             </Route>
             <Route path="track/:level" element={<Navigate to="/learn" replace />} />
@@ -118,6 +123,9 @@ export default function App() {
                 than a shelf on the lesson sidebar — see lib/tools.js. Their
                 individual paths are unchanged, so every link the lessons,
                 notebook and project workspaces already carry still resolves. */}
+            {/* Public: a price is something to read before signing up. Buying
+                needs an account, which the page asks for at the button. */}
+            <Route path="pricing" element={<Pricing />} />
             <Route path="tools" element={<Tools />} />
             <Route path="compiler" element={<Compiler />} />
             <Route path="sandbox" element={<CircuitSandbox />} />
@@ -127,6 +135,10 @@ export default function App() {
             <Route path="notebook/:id" element={<NotebookNote />} />
             <Route path="projects" element={<Projects />} />
             <Route path="projects/:slug" element={<ProjectWorkspace />} />
+            {/* The 3D hardware labs are their own page entries (see
+                lib/hardwareLabs.js); /labs/:lab only hands over to them. */}
+            <Route path="labs" element={<Labs />} />
+            <Route path="labs/:lab" element={<LabHandoff />} />
             {/* The assessment platform: a grid of tests plus a grid of
                 single-question challenges (see pages/Assessment.jsx), each
                 opening into its own runner. Challenge routes carry :kind

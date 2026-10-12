@@ -64,6 +64,7 @@
 }
 
 .cert-missing a, .cert-hint a { color: var(--accent-strong); }
+.cert-hint-button { padding: 0; border: 0; background: none; font: inherit; color: var(--accent-strong); text-decoration: underline; cursor: pointer; }
 .cert-hint { margin: 0.35rem 0 0; font-size: 0.85rem; }
 
 .cert-actions { display: flex; justify-content: flex-end; margin: 2rem 0 0.75rem; }
@@ -143,6 +144,21 @@
   font-size: 0.75rem;
   color: #5a6478;
 }
+
+/* Course list on /certificate */
+.cc-section { margin: 0 0 2.75rem; }
+.cert-h2 { margin: 0.3rem 0 1rem; font-family: var(--font-bill); font-size: var(--bill-5, 1.6rem); line-height: 1.05; color: var(--text-primary); }
+.cc-item-state svg { vertical-align: -2px; }
+.cc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.cc-item { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--bg-card); color: var(--text-primary); text-decoration: none; }
+.cc-item:hover { border-color: var(--accent); }
+.cc-item.is-earned { border-color: var(--accent); }
+.cc-item-num { font-family: var(--font-mono); font-size: var(--text-2xs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--text-muted); }
+.cc-item-title { font-family: var(--font-bill); font-size: var(--text-lg); font-weight: 700; line-height: 1.1; }
+.cc-item-state { font-size: var(--text-sm); color: var(--text-secondary); }
+.cc-item.is-earned .cc-item-state { color: var(--accent-strong); font-weight: 600; }
+.cc-bar { height: 3px; background: var(--surface-muted); border-radius: 2px; overflow: hidden; }
+.cc-bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
 
 @media print {
   body * { visibility: hidden !important; }

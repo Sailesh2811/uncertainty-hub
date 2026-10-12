@@ -33,7 +33,7 @@ Loaded when working on a guided project. For the step-by-step method of fixing o
 
 ## The instrument layout for labs
 
-QRNG (`QRNGLab.jsx`) and Bell (`BellLab.jsx`) are the reference labs. A reworked lab uses the same shared classes, all defined in `index.css` next to the QRNG styles:
+QRNG (`QRNGLab.jsx`) and Bell (`BellLab.jsx`) are the reference labs. A reworked lab uses the same shared classes, all defined in `components/projects/labs.css` next to the QRNG styles:
 
 - `.qrng-console`: the device. It holds `.qrng-console-head` (name plus `.qrng-lamp.is-ok|is-busy|is-warn|is-idle` status lamps), `.qrng-mission` (the goal, one sentence), `.qrng-screen` (a recessed display: `.qrng-readout` on the left, a chart on the right) and `.qrng-transport` (the slider and the run buttons).
 - `.qrng-coach`: one "Next step" sentence derived from the current state, with at most one action button and one "Open <module>" button.

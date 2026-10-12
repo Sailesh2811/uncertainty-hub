@@ -979,6 +979,138 @@ begin
 end $$;
 commit;
 
+-- ── billing (0015) ─────────────────────────────────────────────────────────
+-- Orders and subscriptions are server-written; use_tool() spends the free
+-- allowance first, then credits, never below zero, and nothing for Pro;
+-- fulfil_credit_order() credits once and only for the right amount.
+insert into public.credit_orders (user_id, razorpay_order_id, pack, credits, amount_paise)
+values ('11111111-1111-1111-1111-111111111111', 'order_T1', 'credits-100', 100, 9900);
+insert into public.subscriptions (razorpay_subscription_id, user_id, plan, status, current_start, current_end)
+values ('sub_T1', '22222222-2222-2222-2222-222222222222', 'pro-monthly', 'active', now() - interval '1 day', now() + interval '29 days');
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare v jsonb; n int; bal int;
+begin
+  begin
+    perform public.fulfil_credit_order('order_T1', 'pay_x', 9900);
+    assert false, 'a user must not be able to mark their own order paid';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.subscriptions (razorpay_subscription_id, user_id, plan, status, current_end)
+    values ('sub_self', '11111111-1111-1111-1111-111111111111', 'pro-yearly', 'active', now() + interval '1 year');
+    assert false, 'a user must not be able to give themselves Pro';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.credit_orders set status = 'paid', paid_at = now();
+  exception when insufficient_privilege then null;
+  end;
+  select count(*) into n from public.credit_orders where status = 'paid';
+  assert n = 0, 'an update with no policy must change nothing';
+
+  assert not public.is_pro(), 'alice has no subscription';
+
+  select balance into bal from public.credit_balance;
+  assert bal = 20, format('alice should start billing with 20 credits, saw %s', bal);
+
+  for i in 1..20 loop
+    v := public.use_tool('code-run');
+    assert v->>'source' = 'free', format('run %s should be free, saw %s', i, v);
+  end loop;
+  v := public.use_tool('code-run');
+  assert v->>'source' = 'credits' and (v->>'balance')::int = 19, format('run 21 should cost 1 credit, saw %s', v);
+
+  begin
+    for i in 1..100 loop perform public.use_tool('code-run'); end loop;
+    assert false, 'an empty wallet must be refused';
+  exception when raise_exception then null;
+  end;
+  select balance into bal from public.credit_balance;
+  assert bal = 19, format('a refused run rolls back with its batch, balance should be 19, saw %s', bal);
+
+  begin
+    perform public.use_tool('free-lunch');
+    assert false, 'an unknown tool must be refused';
+  exception when invalid_parameter_value then null;
+  end;
+
+  select used into n from public.tool_usage where tool = 'code-run';
+  assert n = 21, format('alice used 21 code runs, saw %s', n);
+
+  -- 0016: coursework has its own meter, so a run that claims to be coursework
+  -- is counted, not free, and does not touch the code-run allowance.
+  v := public.use_tool('coursework-run');
+  assert v->>'source' = 'free' and (v->>'free_left')::int = 149, format('coursework run 1 should be free with 149 left, saw %s', v);
+  select used into n from public.tool_usage where tool = 'coursework-run';
+  assert n = 1, format('the coursework run must be counted, saw %s', n);
+  raise notice 'ok  billing: allowance first, then credits, never below zero; orders and Pro are server-written';
+end $$;
+commit;
+
+begin;
+set local role service_role;
+do $$
+declare bal int;
+begin
+  assert public.fulfil_credit_order('order_T1', 'pay_1', 9900), 'the first fulfil credits the order';
+  assert not public.fulfil_credit_order('order_T1', 'pay_1', 9900), 'a second fulfil changes nothing';
+  select coalesce(sum(amount), 0) into bal from public.credit_ledger
+   where user_id = '11111111-1111-1111-1111-111111111111';
+  assert bal = 119, format('alice should have 19 + 100, saw %s', bal);
+
+  insert into public.credit_orders (user_id, razorpay_order_id, pack, credits, amount_paise)
+  values ('11111111-1111-1111-1111-111111111111', 'order_T2', 'credits-300', 300, 24900);
+  begin
+    perform public.fulfil_credit_order('order_T2', 'pay_2', 100);
+    assert false, 'an underpaid order must not be credited';
+  exception when invalid_parameter_value then null;
+  end;
+  raise notice 'ok  billing: an order is credited once, and only for its price';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$
+declare v jsonb; before_bal int; after_bal int; n int;
+begin
+  assert public.is_pro(), 'bob has an active period';
+  select balance into before_bal from public.credit_balance;
+  for i in 1..30 loop
+    v := public.use_tool('tutor');
+    assert v->>'source' = 'pro', format('Pro use %s should be free, saw %s', i, v);
+  end loop;
+  select balance into after_bal from public.credit_balance;
+  assert after_bal = before_bal, 'Pro must not spend credits';
+  select count(*) into n from public.credit_orders;
+  assert n = 0, 'bob must not see alice''s orders';
+  raise notice 'ok  billing: Pro is unmetered and orders are private';
+end $$;
+commit;
+
+update public.subscriptions set status = 'cancelled' where razorpay_subscription_id = 'sub_T1';
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$ begin
+  assert public.is_pro(), 'a cancelled subscription keeps Pro to the end of the paid period';
+end $$;
+commit;
+update public.subscriptions set status = 'halted' where razorpay_subscription_id = 'sub_T1';
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$ begin
+  assert not public.is_pro(), 'a halted subscription (payments failing) is not Pro';
+  raise notice 'ok  billing: cancelled keeps the paid period, halted does not';
+end $$;
+commit;
+
 -- ── the cascade ────────────────────────────────────────────────────────────
 do $$
 declare

@@ -1,8 +1,11 @@
 /* ═══════════════════════════════════════════════════════════
-   ASSESSMENT — the fourth sheet, beside Learn.css, Projects.css
-   and Tools.css. Same furniture: ruled bars, mono numbering,
-   ruled card grid — so the four destinations read as one
-   publication.
+   ASSESSMENT
+
+   Same furniture as the bench (Tools.css): a billed masthead, a
+   ruled contents band, and cards with a billed rank number and an
+   outlined action that inverts on hover. The contents band here is
+   the mode switch (tests, challenges, contests), and the active
+   mode is ground-on-ink, the Lineup rule for "active".
 
    Scoped under .asmt-page. Every colour is a token.
 ═══════════════════════════════════════════════════════════ */
@@ -20,23 +23,29 @@
   color: var(--text-primary);
 }
 
+/* One billed-label rule, shared by every small uppercase line. */
+.asmt-eyebrow,
+.asmt-mode,
+.asmt-card-top,
+.asmt-card-foot,
+.asmt-card-open {
+  font-family: var(--font-bill);
+  font-size: var(--bill-7);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* ── Masthead ─────────────────────────────────────────────── */
 
 .asmt-masthead {
-  padding: clamp(1.75rem, 4vw, 3.25rem) 0 clamp(1.5rem, 3vw, 2.25rem);
-  border-bottom: 1px solid var(--am-hair-strong);
+  padding: clamp(1.75rem, 4vw, 3.25rem) 0 0;
 }
 
 .asmt-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  margin: 0 0 1.1rem;
+  color: var(--accent-strong);
+  margin: 0 0 0.9rem;
 }
 
 .asmt-masthead-top {
@@ -53,58 +62,86 @@
 }
 
 .asmt-title-main {
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4.6vw, var(--text-3xl));
-  line-height: var(--leading-tight);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  margin: 0 0 1.35rem;
-  max-width: 22ch;
+  font-family: var(--font-bill);
+  font-size: var(--bill-2);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: var(--bill-tracking);
+  text-wrap: balance;
+  color: var(--bill-night);
+  margin: 0;
+  max-width: 16ch;
 }
 
 .asmt-standfirst {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-read);
   line-height: var(--leading-read);
   color: var(--text-secondary);
+  text-wrap: pretty;
   max-width: none;
   margin: 0;
 }
 
-.asmt-toggle {
-  margin-top: clamp(1.5rem, 3vw, 2rem);
+/* ── Mode switch ──────────────────────────────────────────── */
+
+.asmt-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  padding: 1rem 0;
+  border-top: 2px solid var(--bill-night);
+  border-bottom: 1px solid var(--am-hair);
 }
 
-.asmt-toggle-btn {
+.asmt-mode {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  height: 100%;
-  padding: 0 0.9rem;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
+  gap: 0.45rem;
+  padding: 0.6rem 0.85rem 0.55rem;
+  border: 1px solid var(--am-hair);
+  border-radius: var(--am-radius);
+  background: var(--sheet);
+  color: var(--bill-night);
+  font-size: var(--bill-6);
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.asmt-toggle-btn:hover { color: var(--text-primary); }
+.asmt-mode:hover { border-color: var(--bill-night); }
 
-.asmt-toggle-btn.is-active {
-  background: var(--accent-dim);
-  color: var(--accent-strong);
+.asmt-mode.is-active {
+  background: var(--bill-night);
+  border-color: var(--bill-night);
+  color: var(--text-inverse);
+}
+
+.asmt-mode:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.asmt-mode-count {
+  min-width: 1.4em;
+  padding: 0.2em 0.35em 0.15em;
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: var(--bill-8);
+  text-align: center;
+}
+
+.asmt-mode.is-active .asmt-mode-count {
+  background: var(--accent-strong);
+  color: var(--bill-ink);
 }
 
 /* ── Grid ─────────────────────────────────────────────────── */
 
 .asmt-grid {
   list-style: none;
-  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  margin: clamp(1.75rem, 3.5vw, 2.5rem) 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -123,14 +160,15 @@
   .asmt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+.asmt-grid > li { display: flex; }
+
 .asmt-card {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.75rem;
   width: 100%;
-  height: 100%;
-  padding: clamp(1.25rem, 2.2vw, 1.6rem);
-  background: var(--bg-card);
+  padding: clamp(1.25rem, 2.2vw, 1.75rem);
+  background: var(--sheet);
   text-align: left;
   text-decoration: none;
   color: inherit;
@@ -141,7 +179,7 @@
 .asmt-card:hover { background: var(--surface-soft); }
 
 .asmt-card:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-strong);
   outline-offset: -3px;
 }
 
@@ -149,33 +187,40 @@
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
 }
-
-.asmt-num { color: var(--text-muted); }
 
 .asmt-tag { color: var(--accent-strong); }
 
 .asmt-tag--kind {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.35rem;
 }
 
+.asmt-num {
+  margin-left: auto;
+  font-size: var(--bill-3);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: 0;
+  color: var(--am-hair-strong);
+  transition: color 0.2s ease;
+}
+
+.asmt-card:hover .asmt-num { color: var(--bill-night); }
+
 .asmt-card-title {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 500;
-  line-height: var(--leading-tight);
-  letter-spacing: -0.01em;
-  margin: 0.1rem 0 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-4);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--bill-tracking);
+  color: var(--bill-night);
+  margin: 0.2rem 0 0;
 }
 
 .asmt-card-summary {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   line-height: var(--leading-read);
   color: var(--text-secondary);
@@ -184,37 +229,64 @@
 }
 
 .asmt-card-foot {
-  margin-top: 0.4rem;
-  padding-top: 0.85rem;
+  margin-top: 0.5rem;
+  padding-top: 0.9rem;
   border-top: 1px solid var(--am-hair);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
+  gap: 0.75rem;
   color: var(--text-muted);
 }
 
+/* The action: an outlined bill that inverts when the card is hovered. */
 .asmt-card-open {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  color: var(--accent-strong);
+  gap: 0.4rem;
+  padding: 0.55rem 0.8rem 0.5rem;
+  border: 2px solid var(--bill-night);
+  border-radius: var(--am-radius);
+  color: var(--bill-night);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .asmt-card-open svg { transition: transform 0.18s ease; }
+
+.asmt-card:hover .asmt-card-open {
+  background: var(--bill-night);
+  color: var(--text-inverse);
+}
+
 .asmt-card:hover .asmt-card-open svg { transform: translateX(3px); }
 
-/* ── contest cards on /assessment ───────────────────────────── */
+/* ── Empty, loading and error notes ───────────────────────── */
+
+.asmt-note {
+  margin: clamp(1.75rem, 3.5vw, 2.5rem) 0 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px dashed var(--am-hair-strong);
+  border-radius: var(--am-radius);
+  background: var(--sheet);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-read);
+  color: var(--text-secondary);
+  max-width: 62ch;
+}
+
+.asmt-note.is-error {
+  border-style: solid;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ── Contest cards ────────────────────────────────────────── */
 
 .asmt-contest-state {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--text-xs);
-  font-weight: 600;
 }
 .asmt-contest-state.is-open,
 .asmt-contest-state.is-running { color: var(--success); }

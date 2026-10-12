@@ -282,24 +282,30 @@ function shortestPath(adj, a, b) {
  * (three CNOTs each) along a shortest path, and the layout is kept, not
  * restored, as a router would. Greedy and simple, so a real transpiler can do
  * somewhat better, but it shows the cost that connectivity adds.
+ *
+ * `mixerPairs` (optional, used by the scheduling lab) are two-qubit mixer
+ * gates of two CNOTs each, routed after each layer's ZZ gates. They do not
+ * commute with the ZZ set, so they go after it, never mixed in. With the
+ * default empty list the count is exactly the Max-Cut one.
  */
-export function routingCost(n, edges, p, topology) {
+export function routingCost(n, edges, p, topology, mixerPairs = []) {
   const adj = couplingDistance(topology, n)
   const where = Array.from({ length: n }, (_, k) => k) // logical -> physical
   const who = where.slice() // physical -> logical
   let swaps = 0
   let rzz = 0
+  let mixer = 0
   const layerTime = new Array(n).fill(0)
   const touch = (a, b, cost) => {
     const t = Math.max(layerTime[a], layerTime[b]) + cost
     layerTime[a] = t; layerTime[b] = t
   }
-  for (let layer = 0; layer < p; layer++) {
-    // The ZZ gates of one layer commute, so a router may take them in any
-    // order: first every pair that is already adjacent, then the nearest
-    // remaining pair. That makes the count independent of how the edges
-    // happen to be listed.
-    const todo = edges.slice()
+  // The gates of one set commute, so a router may take them in any order:
+  // first every pair that is already adjacent, then the nearest remaining
+  // pair. That makes the count independent of how the edges happen to be
+  // listed.
+  const routeSet = (set, onGate) => {
+    const todo = set.slice()
     while (todo.length) {
       let pick = 0
       let pickLen = Infinity
@@ -318,11 +324,17 @@ export function routingCost(n, edges, p, topology) {
         touch(a, b, 3)
         path = path.slice(1)
       }
-      rzz++
+      onGate()
       touch(where[i], where[j], 2)
     }
   }
-  return { rzz, swaps, cx: 2 * rzz + 3 * swaps, cxDepth: Math.max(0, ...layerTime) }
+  for (let layer = 0; layer < p; layer++) {
+    routeSet(edges, () => { rzz++ })
+    if (mixerPairs.length) routeSet(mixerPairs, () => { mixer++ })
+  }
+  const out = { rzz, swaps, cx: 2 * rzz + 2 * mixer + 3 * swaps, cxDepth: Math.max(0, ...layerTime) }
+  if (mixerPairs.length) out.mixer = mixer
+  return out
 }
 
 /** Single-qubit gate count: n Hadamards, one rz per rzz, n rx per layer. */

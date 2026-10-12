@@ -1,223 +1,261 @@
-import { useMemo, useState } from 'react'
-import { Cpu, Activity, Waves } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Activity, Compass, Cpu, Play, Square, Target, Wand2 } from 'lucide-react'
 import {
-  idealMagnetization, noiseStrength, noisyExpectation, twoQubitGateCount,
+  exactSeries, trajectory, ringEdges, lightConeGates, mulberry32, mixSeed, KIM_THETA_J,
 } from '../../lib/research/errorMitigation.js'
 
-// Trotterized transverse-field Ising dynamics — the "physics under test" in the
-// utility experiment. Evolve H = −J Σ ZZ − h Σ X in Trotter steps and watch the
-// average magnetization ⟨M⟩ both as a function of the drive angle θ_h (the Kim
-// et al. sweep) and as dynamics across Trotter steps, with the noisy-device
-// curve decaying away from the exact one.
+// Dynamics of the circuit the mitigation bench corrects: Mz after each
+// Trotter step, exact (a noiseless statevector) against a noisy device
+// simulated one trajectory at a time, with the same Pauli-Lindblad noise
+// and optional coherent error. Also what the circuit costs to simulate, and
+// why a light cone, not the qubit count, sets that cost.
 
-const HALF_PI = Math.PI / 2
-const N_OPTIONS = [6, 8, 10, 12]
-const thetaJ = HALF_PI // RZZ(π/2): the Clifford entangler used in the experiment
+const QUBITS = [6, 8, 10, 12]
+const MAX_STEPS = 20
+const TRAJ = { quick: 150, careful: 600 }
 
-export default function TrotterIsingLab() {
-  const [n, setN] = useState(10)
-  const [steps, setSteps] = useState(6)
-  const [thetaH, setThetaH] = useState(0.6)
-  const [errorRate, setErrorRate] = useState(0.005)
-
-  // ⟨M⟩ vs drive angle θ_h (ideal + noisy device)
-  const sweep = useMemo(() => {
-    const pts = []
-    const gates = twoQubitGateCount(n, steps)
-    const gamma = noiseStrength(errorRate, gates)
-    for (let i = 0; i <= 32; i++) {
-      const th = (i / 32) * HALF_PI
-      const ideal = idealMagnetization(n, steps, thetaJ, th)
-      pts.push({ th, ideal, noisy: noisyExpectation(ideal, gamma, 1) })
-    }
-    return pts
-  }, [n, steps, errorRate])
-
-  // ⟨M⟩ dynamics vs Trotter step at the chosen θ_h
-  const dynamics = useMemo(() => {
-    const pts = []
-    for (let t = 0; t <= steps; t++) {
-      const gates = twoQubitGateCount(n, t)
-      const gamma = noiseStrength(errorRate, gates)
-      const ideal = idealMagnetization(n, t, thetaJ, thetaH)
-      pts.push({ t, ideal, noisy: noisyExpectation(ideal, gamma, 1) })
-    }
-    return pts
-  }, [n, steps, thetaH, errorRate])
-
-  const gates = twoQubitGateCount(n, steps)
-  const gamma = noiseStrength(errorRate, gates)
-  const idealNow = idealMagnetization(n, steps, thetaJ, thetaH)
-  const noisyNow = noisyExpectation(idealNow, gamma, 1)
-
+function DynamicsChart({ exact, noisy, steps }) {
+  const W = 420, H = 230, padL = 40, padR = 14, padT = 12, padB = 32
+  const xOf = (t) => padL + 6 + (t / steps) * (W - padL - padR - 12)
+  const vals = [...exact, ...noisy.flatMap((p) => [p.mean - p.se, p.mean + p.se])]
+  const yMin = Math.max(-1, Math.floor(Math.min(0, ...vals) * 4) / 4), yMax = 1
+  const yOf = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * (H - padT - padB)
+  const grid = []
+  for (let g = yMin; g <= yMax + 1e-9; g += 0.25) grid.push(g)
+  const ticks = Array.from({ length: steps + 1 }, (_, t) => t).filter((t) => steps <= 10 || t % 2 === 0)
   return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        The "utility" experiment runs <strong>Trotterized</strong> transverse-field Ising dynamics , {' '}
-        <em>H = −J Σ Z<sub>i</sub>Z<sub>j</sub> − h Σ X<sub>i</sub></em>, on 100+ qubits, a circuit
-        volume beyond brute-force simulation. Each Trotter step applies an <strong>RZZ</strong> layer on
-        every bond then an <strong>RX(θ<sub>h</sub>)</strong> layer on every qubit. Here you run it
-        exactly on a small lattice and watch the average magnetization ⟨M⟩, and how hardware noise
-        pulls the measured curve toward zero, the effect error mitigation must undo.
+    <div className="jss-scroll">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Mz against Trotter step, exact and noisy">
+        {grid.map((g) => (
+          <g key={g}>
+            <line className="jss-grid" x1={padL} x2={W - padR} y1={yOf(g)} y2={yOf(g)} />
+            <text className="jss-axis" x={padL - 5} y={yOf(g) + 3} textAnchor="end">{g.toFixed(2)}</text>
+          </g>
+        ))}
+        <path className="ftq-line" d={`M${exact.slice(0, steps + 1).map((v, t) => `${xOf(t).toFixed(1)},${yOf(v).toFixed(1)}`).join(' L')}`} />
+        {noisy.map((p) => (
+          <g key={p.t}>
+            <line className="ftq-errbar" x1={xOf(p.t)} x2={xOf(p.t)} y1={yOf(p.mean - p.se)} y2={yOf(p.mean + p.se)} />
+            <circle className="ftq-mark is-hollow" cx={xOf(p.t)} cy={yOf(p.mean)} r="3.6" />
+            <title>{`step ${p.t}: noisy ${p.mean.toFixed(3)} ± ${p.se.toFixed(3)}, exact ${exact[p.t].toFixed(3)}`}</title>
+          </g>
+        ))}
+        <line className="jss-axis-line" x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} />
+        {ticks.map((t) => <text key={t} className="jss-axis" x={xOf(t)} y={H - padB + 13} textAnchor="middle">{t}</text>)}
+        <text className="jss-axis" x={(padL + W - padR) / 2} y={H - 3} textAnchor="middle">Trotter step</text>
+      </svg>
+      <p className="jss-legend">
+        <span><svg width="18" height="10" aria-hidden="true"><line className="ftq-line" x1="0" x2="18" y1="5" y2="5" /></svg> exact</span>
+        <span><svg width="12" height="10" aria-hidden="true"><circle className="ftq-mark is-hollow" cx="6" cy="5" r="3.6" /></svg> noisy device, unmitigated</span>
       </p>
-
-      {/* controls */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Cpu size={13} style={{ verticalAlign: '-2px' }} /> Model & device</span>
-          <span className="vqe-bond-readout">{gates} two-qubit gates · Γ = {gamma.toFixed(2)}</span>
-        </div>
-        <div className="rw-control-grid">
-          <div className="rw-control">
-            <span className="rw-control-label">Qubits n (ring)</span>
-            <div className="bell-gate-row">
-              {N_OPTIONS.map((q) => (
-                <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} onClick={() => setN(q)}>{q}</button>
-              ))}
-            </div>
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Trotter steps = {steps}</span>
-            <input type="range" min="1" max="12" step="1" value={steps} onChange={(e) => setSteps(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Drive angle θ_h = {(thetaH / HALF_PI).toFixed(2)}·(π/2)</span>
-            <input type="range" min="0" max={HALF_PI} step="0.02" value={thetaH} onChange={(e) => setThetaH(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Error / 2-qubit gate = {(errorRate * 100).toFixed(2)}%</span>
-            <input type="range" min="0" max="0.02" step="0.0005" value={errorRate} onChange={(e) => setErrorRate(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-        </div>
-      </div>
-
-      {/* Trotter layer schematic */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">One Trotter step</span>
-          <span className="vqe-bond-readout">RZZ bonds → RX(θ_h) sites</span>
-        </div>
-        <TrotterSchematic n={Math.min(n, 8)} />
-      </div>
-
-      {/* ⟨M⟩ vs θ_h */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Waves size={13} style={{ verticalAlign: '-2px' }} /> Magnetization vs drive angle θ_h</span>
-          <span className="vqe-bond-readout">exact vs noisy device</span>
-        </div>
-        <CurveChart pts={sweep} xKey="th" xMax={HALF_PI} xLabel="drive angle θ_h (0 → π/2)"
-          marker={thetaH} xTicks={[0, HALF_PI / 2, HALF_PI]} xTickLabels={['0', 'π/4', 'π/2']} />
-      </div>
-
-      {/* dynamics */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Activity size={13} style={{ verticalAlign: '-2px' }} /> Dynamics: ⟨M⟩ vs Trotter step</span>
-          <span className="vqe-bond-readout">at θ_h = {(thetaH / HALF_PI).toFixed(2)}·(π/2)</span>
-        </div>
-        <CurveChart pts={dynamics} xKey="t" xMax={Math.max(1, steps)} xLabel="Trotter step" integerX />
-        <div className="qaoa-scoreboard" style={{ marginTop: 12 }}>
-          <div className="qaoa-stat is-good">
-            <span className="qaoa-stat-label">Exact ⟨M⟩</span>
-            <span className="qaoa-stat-value">{idealNow.toFixed(3)}</span>
-            <span className="qaoa-stat-sub">noiseless truth</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Noisy device ⟨M⟩</span>
-            <span className="qaoa-stat-value">{noisyNow.toFixed(3)}</span>
-            <span className="qaoa-stat-sub">e^(−Γ)·⟨M⟩</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Suppression</span>
-            <span className="qaoa-stat-value">{idealNow ? `${((1 - noisyNow / idealNow) * 100).toFixed(0)}%` : '·'}</span>
-            <span className="qaoa-stat-sub">signal lost to noise</span>
-          </div>
-        </div>
-        <p className="rw-note">
-          Noise multiplies every Pauli observable by e^(−Γ), Γ ∝ depth × error rate, so the measured
-          signal decays exponentially with circuit volume. Recovering the exact value is the job of the
-          error-mitigation tab (ZNE + PEC).
-        </p>
-      </div>
     </div>
   )
 }
 
-// --- Trotter-step schematic --------------------------------------------------
-
 function TrotterSchematic({ n }) {
-  const u = 40, pad = 30, top = 24
-  const W = pad * 2 + (n - 1) * u + 60
-  const H = n * 26 + 30
-  const y = (q) => top + q * 26
-  const xZZ = pad + 20, xRX = pad + 90
-
+  const shown = Math.min(n, 8)
+  const pad = 30, top = 16, gap = 22
+  const W = 190
+  const H = shown * gap + top + 18
+  const y = (q) => top + q * gap
+  const xZZ = pad + 30, xRX = pad + 110
   return (
-    <div className="vqe-chart" style={{ width: '100%', overflowX: 'auto' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Trotter step" style={{ maxWidth: '100%' }}>
-        {Array.from({ length: n }, (_, q) => (
+    <div className="jss-scroll">
+      <svg viewBox={`0 0 ${W} ${H}`} className="em-schematic" role="img" aria-label={`One Trotter step on a ring of ${n}: RZZ on every bond, then RX on every qubit`}>
+        {Array.from({ length: shown }, (_, q) => (
           <g key={q}>
-            <text x={8} y={y(q) + 4} className="vqe-axis">q{q}</text>
-            <line x1={pad} y1={y(q)} x2={W - 8} y2={y(q)} className="rcs-wire" />
+            <text x={4} y={y(q) + 4} className="jss-axis">q{q}</text>
+            <line x1={pad} y1={y(q)} x2={W - 6} y2={y(q)} className="rcs-wire" />
           </g>
         ))}
-        {/* RZZ bonds (nearest-neighbour) */}
-        {Array.from({ length: n - 1 }, (_, i) => (
-          <g key={`zz${i}`}>
-            <line x1={xZZ} y1={y(i)} x2={xZZ} y2={y(i + 1)} className="em-zz-line" />
-            <circle cx={xZZ} cy={y(i)} r={3.4} className="em-zz-dot" />
-            <circle cx={xZZ} cy={y(i + 1)} r={3.4} className="em-zz-dot" />
+        {Array.from({ length: shown - 1 }, (_, i) => (
+          <g key={i}>
+            <line x1={xZZ + (i % 2) * 14} y1={y(i)} x2={xZZ + (i % 2) * 14} y2={y(i + 1)} className="em-zz-line" />
+            <circle cx={xZZ + (i % 2) * 14} cy={y(i)} r={3.2} className="em-zz-dot" />
+            <circle cx={xZZ + (i % 2) * 14} cy={y(i + 1)} r={3.2} className="em-zz-dot" />
           </g>
         ))}
-        <text x={xZZ} y={H - 6} textAnchor="middle" className="vqe-axis">RZZ</text>
-        {/* RX(θ) boxes */}
-        {Array.from({ length: n }, (_, q) => (
+        {n > 2 && (
+          <g>
+            <path d={`M${xZZ + 34} ${y(0)} V${y(shown - 1)}`} className="em-zz-line is-wrap" />
+            <circle cx={xZZ + 34} cy={y(0)} r={3.2} className="em-zz-dot" />
+            <circle cx={xZZ + 34} cy={y(shown - 1)} r={3.2} className="em-zz-dot" />
+          </g>
+        )}
+        {Array.from({ length: shown }, (_, q) => (
           <g key={`rx${q}`}>
-            <rect x={xRX - 12} y={y(q) - 10} width={24} height={20} rx={4} className="em-rx-gate" />
+            <rect x={xRX - 12} y={y(q) - 9} width={24} height={18} rx={4} className="em-rx-gate" />
             <text x={xRX} y={y(q) + 4} textAnchor="middle" className="em-rx-label">Rx</text>
           </g>
         ))}
-        <text x={xRX} y={H - 6} textAnchor="middle" className="vqe-axis">RX(θ_h)</text>
+        <text x={xZZ + 17} y={H - 4} textAnchor="middle" className="jss-axis">RZZ(−π/2)</text>
+        <text x={xRX} y={H - 4} textAnchor="middle" className="jss-axis">RX(θh)</text>
       </svg>
     </div>
   )
 }
 
-// --- ideal-vs-noisy curve chart ---------------------------------------------
+export default function TrotterIsingLab({ budgetMs = 30 }) {
+  const [n, setN] = useState(8)
+  const [steps, setSteps] = useState(10)
+  const [thetaH, setThetaH] = useState(0.6)
+  const [p2, setP2] = useState(0.01)
+  const [eps, setEps] = useState(0)
+  const [precision, setPrecision] = useState('quick')
+  const [seed, setSeed] = useState(1)
+  const [noisy, setNoisy] = useState([])
+  const [running, setRunning] = useState(false)
+  const timer = useRef(null)
+  const job = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
 
-function CurveChart({ pts, xKey, xMax, xLabel, marker, integerX, xTicks, xTickLabels }) {
-  const W = 620, H = 250, padL = 48, padR = 16, padT = 16, padB = 42
-  const xOf = (x) => padL + (x / xMax) * (W - padL - padR)
-  const yOf = (v) => padT + (1 - v) * (H - padT - padB) // M in [0,1]
-  const line = (key) => 'M' + pts.map((p) => `${xOf(p[xKey]).toFixed(1)},${yOf(p[key]).toFixed(1)}`).join(' L')
-  const ticks = xTicks || (integerX ? pts.map((p) => p[xKey]) : [0, xMax / 2, xMax])
+  const exact = useMemo(() => exactSeries(n, MAX_STEPS, thetaH, KIM_THETA_J), [n, thetaH])
+  const coherentExact = useMemo(() => (eps ? exactSeries(n, MAX_STEPS, thetaH, KIM_THETA_J + eps) : null), [n, thetaH, eps])
+
+  function halt() { clearTimeout(timer.current); job.current = null; setRunning(false) }
+  const change = (setter) => (v) => { setter(v); halt(); setNoisy([]) }
+
+  // Noisy Mz at every step: trajectories run through all steps and record Mz
+  // after each, so one trajectory gives the whole curve.
+  function run() {
+    halt()
+    const total = TRAJ[precision]
+    const rng = mulberry32(mixSeed(seed, n, Math.round(thetaH * 1e6), Math.round(p2 * 1e7), Math.round(eps * 1e6)))
+    const sums = Array.from({ length: steps + 1 }, () => ({ s: 0, s2: 0 }))
+    const state = { done: 0 }
+    job.current = state
+    setRunning(true)
+    const tick = () => {
+      if (job.current !== state) return
+      const t0 = performance.now()
+      while (state.done < total && performance.now() - t0 < budgetMs) {
+        for (let t = 1; t <= steps; t++) {
+          const v = trajectory({ n, steps: t, thetaH, p2, eps, shotsPerTrajectory: 4 }, rng).value
+          sums[t].s += v
+          sums[t].s2 += v * v
+        }
+        state.done++
+      }
+      const k = state.done
+      setNoisy(sums.slice(1).map((x, i) => {
+        const mean = x.s / k
+        return { t: i + 1, mean, se: k > 1 ? Math.sqrt(Math.max(0, x.s2 / k - mean * mean) / (k - 1)) : 0 }
+      }))
+      if (k >= total) { job.current = null; setRunning(false); return }
+      timer.current = setTimeout(tick, 0)
+    }
+    timer.current = setTimeout(tick, 0)
+  }
+
+  const last = noisy[noisy.length - 1]
+  const cone = lightConeGates(n, steps)
+  const coach = (() => {
+    if (running) return { text: 'Running. Each step is its own set of noisy trajectories with the same seed.' }
+    if (!noisy.length) return { text: 'How fast does noise pull the signal toward zero, and is the loss a fixed fraction per step?', cta: { label: 'Run the noisy device', do: 'run' } }
+    if (!eps) return { text: 'Pauli noise only shrinks the signal. A coherent over-rotation changes the dynamics themselves. Add 0.1 rad and compare the two exact curves.', cta: { label: 'Add a 0.1 rad coherent error', do: 'eps' } }
+    return { text: `Simulating this exactly takes ${(16 * 2 ** n).toLocaleString()} bytes of amplitudes. At 127 qubits that is impossible, but one ⟨Z⟩ after ${steps} steps depends on only ${cone} gates in its light cone, which is how Tindall et al. and Begušić and Chan simulated Kim et al.'s circuits classically.` }
+  })()
+  function runCoach(cta) { if (cta.do === 'run') run(); else if (cta.do === 'eps') { setEps(0.1); halt(); setNoisy([]) } }
 
   return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={xLabel}>
-        {[0, 0.25, 0.5, 0.75, 1].map((g) => (
-          <g key={g}>
-            <line x1={padL} y1={yOf(g)} x2={W - padR} y2={yOf(g)} className="qpe-axis-line" opacity="0.3" />
-            <text x={padL - 8} y={yOf(g) + 4} textAnchor="end" className="vqe-axis">{g.toFixed(2)}</text>
-          </g>
-        ))}
-        {marker != null && <line x1={xOf(marker)} y1={padT} x2={xOf(marker)} y2={H - padB} className="sc-threshold-line" />}
-        {ticks.map((t, i) => (
-          <text key={i} x={xOf(t)} y={H - 22} textAnchor="middle" className="vqe-axis">
-            {xTickLabels ? xTickLabels[i] : (integerX ? t : t.toFixed(2))}
-          </text>
-        ))}
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
-        <text x={(W + padL) / 2} y={H - 6} textAnchor="middle" className="vqe-axis">{xLabel}</text>
-        <text x={16} y={H / 2} textAnchor="middle" className="vqe-axis" transform={`rotate(-90 16 ${H / 2})`}>⟨M⟩</text>
-        <path d={line('noisy')} fill="none" stroke="var(--text-muted)" strokeWidth="2" strokeDasharray="5 4" />
-        <path d={line('ideal')} fill="none" stroke="var(--_level-color)" strokeWidth="2.4" />
-      </svg>
-      <div className="qgan-legend">
-        <span className="qgan-legend-item"><span className="qgan-swatch" style={{ background: 'var(--track-research)' }} /> exact</span>
-        <span className="qgan-legend-item"><span className="em-legend-dash" /> noisy device</span>
+    <div className="qrng-lab ftq-lab">
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Activity size={14} /> Trotter dynamics</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> ring of {n}, {(p2 * 100).toFixed(1)}% per RZZ{eps ? `, ε ${eps}` : ''}</span>
+            <span className={`qrng-lamp is-${running ? 'busy' : noisy.length ? 'ok' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {running ? 'Running' : noisy.length ? 'Device run complete' : 'Exact only'}</span>
+          </span>
+        </header>
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span><strong>Question:</strong> what does noise do to the magnetization as the circuit deepens, and what would it cost to compute the exact answer classically?</span>
+        </p>
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">Mz after {steps} steps</span>
+            <span className="qrng-readout-value">{exact[steps].toFixed(3)}</span>
+            <span className="qrng-readout-meta">
+              <span className="mc-meta-line">exact, noiseless statevector</span>
+              {last && <span className="mc-meta-line">noisy device {last.mean.toFixed(3)} ± {last.se.toFixed(3)}, ratio {(last.mean / exact[steps]).toFixed(2)}</span>}
+              {coherentExact && <span className="mc-meta-line">with ε = {eps} rad and no other noise: {coherentExact[steps].toFixed(3)}</span>}
+              <span className="mc-meta-line">{steps * n} RZZ gates; one ⟨Z⟩ depends on {cone}</span>
+              <span className="mc-meta-line">statevector: 2^{n} = {(2 ** n).toLocaleString()} amplitudes</span>
+            </span>
+          </div>
+          <div className="ftq-display">
+            <span className="qrng-screen-label">Mz against Trotter step, 1σ bars</span>
+            <DynamicsChart exact={exact} noisy={noisy} steps={steps} />
+            <span className="qrng-screen-hint ftq-model-line">
+              Ring of {n}, RZZ(−π/2) then RX({thetaH.toFixed(2)}) · Pauli-Lindblad {(p2 * 100).toFixed(1)}% per RZZ{eps ? ` · coherent ε ${eps} rad` : ''} · {TRAJ[precision]} trajectories per step, 4 shots each · seed {seed}
+            </span>
+          </div>
+        </div>
+        <div className="qrng-transport">
+          <span className="ftq-transport-note">θh = {thetaH.toFixed(2)}, up to {steps} steps</span>
+          <div className="qrng-control-btns">
+            {running
+              ? <button type="button" className="qrng-btn-primary" onClick={halt}><Square size={14} /> Stop</button>
+              : <button type="button" className="qrng-btn-primary" onClick={run}><Play size={15} /> Run noisy device</button>}
+          </div>
+        </div>
+      </div>
+
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text"><span className="qrng-coach-label">Worth asking</span>{coach.text}</p>
+        <div className="qrng-coach-actions">
+          {coach.cta && <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)}><Wand2 size={13} /> {coach.cta.label}</button>}
+        </div>
+      </div>
+
+      <div className="qrng-modules">
+        <div className="qrng-module">
+          <section className="qrng-stage">
+            <header className="qrng-stage-head">
+              <span className="qrng-register-title"><Cpu size={13} /> Circuit</span>
+              <span className="qrng-stage-note">{ringEdges(n).length} bonds on a ring; Kim et al. used 127 qubits on IBM's heavy-hex lattice.</span>
+            </header>
+            <div className="ftq-sweep-grid">
+              <div className="ftq-field">
+                <span className="ftq-field-label">Qubits</span>
+                <div className="bell-gate-row">
+                  {QUBITS.map((q) => <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} aria-pressed={n === q} onClick={() => change(setN)(q)}>{q}</button>)}
+                </div>
+              </div>
+              <label className="ftq-field">
+                <span className="ftq-field-label">Trotter steps {steps}</span>
+                <input type="range" min="1" max={MAX_STEPS} step="1" value={steps} onChange={(e) => change(setSteps)(Number(e.target.value))} />
+              </label>
+              <label className="ftq-field">
+                <span className="ftq-field-label">Drive angle θh {thetaH.toFixed(2)} (Clifford at 0 and π/2)</span>
+                <input type="range" min="0" max={Math.PI / 2} step="0.05" value={thetaH} onChange={(e) => change(setThetaH)(Number(e.target.value))} />
+              </label>
+              <label className="ftq-field">
+                <span className="ftq-field-label">Error per RZZ {(p2 * 100).toFixed(1)}%</span>
+                <input type="range" min="0" max="0.03" step="0.0025" value={p2} onChange={(e) => change(setP2)(Number(e.target.value))} />
+              </label>
+              <div className="ftq-field">
+                <span className="ftq-field-label">Coherent over-rotation</span>
+                <div className="bell-gate-row">
+                  {[0, 0.05, 0.1].map((v) => <button key={v} type="button" className={`qaoa-pill${eps === v ? ' is-on' : ''}`} aria-pressed={eps === v} onClick={() => change(setEps)(v)}>{v ? `${v} rad` : 'none'}</button>)}
+                </div>
+              </div>
+              <div className="ftq-field">
+                <span className="ftq-field-label">Precision, seed</span>
+                <div className="bell-gate-row">
+                  {Object.keys(TRAJ).map((k) => <button key={k} type="button" className={`qaoa-pill${precision === k ? ' is-on' : ''}`} aria-pressed={precision === k} onClick={() => change(setPrecision)(k)}>{k === 'quick' ? 'Quick' : 'Careful'}</button>)}
+                  <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>
+                </div>
+              </div>
+            </div>
+            <TrotterSchematic n={n} />
+            <p className="qrng-fault-hint">
+              One Trotter step approximates exp(−iHδt) for H = −J Σ Z<sub>i</sub>Z<sub>i+1</sub> − h Σ X<sub>i</sub>; Kim et al. fixed the ZZ angle at −π/2 so each RZZ needs one CNOT,
+              which also means the circuit is a kicked Ising model rather than a small-time-step approximation. The dashed bond closes the ring{n > 8 ? ` (only 8 of ${n} qubits drawn)` : ''}.
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   )

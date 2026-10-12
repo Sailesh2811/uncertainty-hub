@@ -1,5 +1,15 @@
 # Assessment and Competition Improvement Plan
 
+> **Status: the original plan predates the current contest implementation.**
+> The repository now has a distinct server-managed contest flow in
+> `backend/app/routes/contests.py`, `backend/app/routes/admin_contests.py`,
+> and `backend/app/services/contests.py`, with schema in migrations `0009` and
+> `0011` through `0013`. Contest sessions and official scoring are handled on
+> the server. The client-scored practice/challenge flows described below still
+> have weaker integrity guarantees and should not be used as high-stakes exams.
+> Treat the recommendations below as a historical hardening plan for those
+> practice flows, not as a statement that the app has no contest system.
+
 ## Goal
 
 Improve the current assessment flow so it is fit for both:

@@ -1,64 +1,63 @@
 import { useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
 
 /**
- * A month calendar of days the user showed up, with lessons completed marked
- * on the day they were finished.
+ * Half a year of study on one strip: 26 week columns, Monday at the top.
  *
- * Two layers, deliberately distinguished rather than merged into one heat
- * value: a quiet fill for "was here" and a dot row for "finished something".
- * A single intensity scale would make a day of reading and a day of passing
- * three quizzes look like the same shade of the same thing.
+ * It replaced a month grid with paging arrows. A month showed at most four
+ * weeks of a habit, so the one question a study calendar answers, "have I been
+ * keeping this up", needed six clicks backwards. A strip answers it at a
+ * glance and has nothing to page.
  *
- * Days are UTC, matching how the server stores them — see
- * 006_completion_rules_and_activity.sql. Rendering them in local time would
+ * Three levels, not a heat scale: absent, studied (opened the app), and
+ * finished a lesson. A single intensity ramp would make a day of reading and a
+ * day of passing three quizzes look like shades of the same thing.
+ *
+ * Days are UTC, matching how the server stores them (see
+ * 006_completion_rules_and_activity.sql). Rendering them in local time would
  * shift a late-evening session onto the wrong square for anyone west of UTC.
+ *
+ * The cells are not 182 tab stops. The grid is one focusable control: arrow
+ * keys move a selected day (a day left or right, a week up or down) and the
+ * readout under the strip says what happened on it, in a live region.
  */
 
-const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
+const WEEKS = 26
+const DAY_MS = 86_400_000
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const WEEKDAY_ROWS = ['Mon', '', 'Wed', '', 'Fri', '', '']
 
-/** YYYY-MM-DD for a UTC year/month/day, without going through local time. */
-function isoDay(year, month, day) {
-  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+const isoOf = ms => new Date(ms).toISOString().slice(0, 10)
+const msOf = iso => new Date(`${iso}T00:00:00Z`).getTime()
+
+function longDate(iso) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, {
+    weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
+  })
 }
 
 /**
- * The cells of one month, padded so the 1st lands under the right weekday.
- * Monday-first, which is the convention for a study calendar.
+ * WEEKS columns of seven ISO days, ending with the week that holds today.
+ * The trailing days of this week are in the grid but marked future.
  */
-function monthGrid(year, month) {
-  const first = new Date(Date.UTC(year, month, 1))
-  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
-  // getUTCDay() is Sunday-first; shift so Monday is 0.
-  const lead = (first.getUTCDay() + 6) % 7
-
-  const cells = Array.from({ length: lead }, () => null)
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    cells.push({ day, iso: isoDay(year, month, day) })
-  }
-  return cells
+function buildWeeks(todayIso) {
+  const todayMs = msOf(todayIso)
+  const mondayOffset = (new Date(todayMs).getUTCDay() + 6) % 7
+  const firstMonday = todayMs - mondayOffset * DAY_MS - (WEEKS - 1) * 7 * DAY_MS
+  return Array.from({ length: WEEKS }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => isoOf(firstMonday + (w * 7 + d) * DAY_MS)),
+  )
 }
 
 export default function ActivityCalendar({
   days = [],
   completions = [],
   lessonTitles = {},
-  streak = 0,
 }) {
   const todayIso = new Date().toISOString().slice(0, 10)
-  const [cursor, setCursor] = useState(() => {
-    const now = new Date()
-    return { year: now.getUTCFullYear(), month: now.getUTCMonth() }
-  })
+  const [selected, setSelected] = useState(todayIso)
 
   const activeDays = useMemo(() => new Set(days), [days])
 
-  // Completions grouped by the day they happened, so a cell can show what was
-  // finished without scanning the whole list per square.
   const completedByDay = useMemo(() => {
     const map = new Map()
     for (const row of completions) {
@@ -70,141 +69,127 @@ export default function ActivityCalendar({
     return map
   }, [completions])
 
-  const cells = useMemo(
-    () => monthGrid(cursor.year, cursor.month),
-    [cursor.year, cursor.month],
-  )
+  const weeks = useMemo(() => buildWeeks(todayIso), [todayIso])
+  const firstIso = weeks[0][0]
 
-  function shift(by) {
-    setCursor(prev => {
-      const next = prev.month + by
-      return {
-        year: prev.year + Math.floor(next / 12),
-        month: ((next % 12) + 12) % 12,
-      }
-    })
+  // A month label sits over the first column whose Monday falls in it, the
+  // way a wall planner marks the change.
+  const monthLabels = weeks.map((week, i) => {
+    const month = Number(week[0].slice(5, 7)) - 1
+    const prev = i > 0 ? Number(weeks[i - 1][0].slice(5, 7)) - 1 : null
+    return i === 0 || month !== prev ? MONTHS[month] : ''
+  })
+
+  // Figures for the window on screen, so they agree with the squares.
+  let studied = 0
+  let finished = 0
+  let run = 0
+  let bestRun = 0
+  for (const week of weeks) {
+    for (const iso of week) {
+      if (iso > todayIso) continue
+      const here = activeDays.has(iso) || completedByDay.has(iso)
+      if (here) studied += 1
+      finished += completedByDay.get(iso)?.length || 0
+      run = here ? run + 1 : 0
+      bestRun = Math.max(bestRun, run)
+    }
   }
 
-  // Nothing to show past the current month, and no data before the account
-  // existed — but the earliest bound is unknown here, so only the future is
-  // closed off.
-  const now = new Date()
-  const atCurrentMonth =
-    cursor.year === now.getUTCFullYear() && cursor.month === now.getUTCMonth()
+  function describe(iso) {
+    if (iso > todayIso) return `${longDate(iso)}: still to come`
+    const names = (completedByDay.get(iso) || [])
+      .map(row => lessonTitles[row.lesson_id] || row.lesson_id)
+    const here = activeDays.has(iso) || names.length > 0
+    const head = iso === todayIso ? `Today, ${longDate(iso)}` : longDate(iso)
+    if (names.length) return `${head}: completed ${names.join(', ')}`
+    return `${head}: ${here ? 'studied' : 'no activity'}`
+  }
 
-  const monthCompletions = cells.reduce(
-    (n, cell) => n + (cell ? (completedByDay.get(cell.iso)?.length || 0) : 0),
-    0,
-  )
-  const monthActive = cells.reduce(
-    (n, cell) => n + (cell && activeDays.has(cell.iso) ? 1 : 0),
-    0,
-  )
+  function move(byDays) {
+    const next = isoOf(msOf(selected) + byDays * DAY_MS)
+    if (next < firstIso || next > todayIso) return
+    setSelected(next)
+  }
+
+  function onKeyDown(e) {
+    const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key]
+    if (step) {
+      e.preventDefault()
+      move(step)
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      setSelected(firstIso)
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      setSelected(todayIso)
+    }
+  }
+
+  // One handler for the whole strip rather than one per square.
+  function pick(e) {
+    const iso = e.target.closest?.('[data-iso]')?.dataset.iso
+    if (iso && iso <= todayIso) setSelected(iso)
+  }
 
   return (
-    <section className="dash-cal soft-panel" aria-label="Activity calendar">
-      <header className="dash-cal-head">
-        <div>
-          <h3 className="dash-cal-title">
-            {MONTHS[cursor.month]} {cursor.year}
-          </h3>
-          <p className="dash-cal-sub">
-            {monthActive} {monthActive === 1 ? 'day' : 'days'} studied
-            {monthCompletions > 0 && ` · ${monthCompletions} completed`}
-          </p>
+    <div className="yr">
+      <dl className="yr-figures">
+        <div><dt>Days studied</dt><dd>{studied}</dd></div>
+        <div><dt>Lessons completed</dt><dd>{finished}</dd></div>
+        <div><dt>Longest run</dt><dd>{bestRun ? `${bestRun} ${bestRun === 1 ? 'day' : 'days'}` : '·'}</dd></div>
+      </dl>
+
+      <div className="yr-frame">
+        <div className="yr-weekdays" aria-hidden="true">
+          {WEEKDAY_ROWS.map((label, i) => <span key={i}>{label}</span>)}
         </div>
 
-        <div className="dash-cal-controls">
-          {streak > 0 && (
-            <span className="dash-streak" title="Consecutive days">
-              <Flame size={13} />
-              {streak} day{streak === 1 ? '' : 's'}
-            </span>
-          )}
-          <button
-            type="button"
-            className="dash-cal-nav"
-            onClick={() => shift(-1)}
-            aria-label="Previous month"
+        <div className="yr-body">
+          <div className="yr-months" aria-hidden="true">
+            {monthLabels.map((label, i) => <span key={i}>{label}</span>)}
+          </div>
+
+          <div
+            className="yr-grid"
+            role="application"
+            tabIndex={0}
+            aria-label="Study calendar, last 26 weeks. Arrow keys move between days."
+            aria-describedby="yr-readout"
+            onKeyDown={onKeyDown}
+            onClick={pick}
+            onMouseOver={pick}
           >
-            <ChevronLeft size={15} />
-          </button>
-          <button
-            type="button"
-            className="dash-cal-nav"
-            onClick={() => shift(1)}
-            disabled={atCurrentMonth}
-            aria-label="Next month"
-          >
-            <ChevronRight size={15} />
-          </button>
+            {weeks.map(week => week.map(iso => {
+              const done = completedByDay.get(iso)?.length || 0
+              const here = activeDays.has(iso) || done > 0
+              return (
+                <span
+                  key={iso}
+                  data-iso={iso}
+                  className={[
+                    'yr-day',
+                    iso > todayIso && 'is-future',
+                    here && 'is-studied',
+                    done > 0 && 'is-done',
+                    iso === todayIso && 'is-today',
+                    iso === selected && 'is-selected',
+                  ].filter(Boolean).join(' ')}
+                />
+              )
+            }))}
+          </div>
         </div>
-      </header>
-
-      <div className="dash-cal-grid" role="grid">
-        {WEEKDAYS.map((label, i) => (
-          // The letters repeat (T/T, S/S), so the index is the only stable key.
-          <span key={`${label}-${i}`} className="dash-cal-weekday" aria-hidden="true">
-            {label}
-          </span>
-        ))}
-
-        {cells.map((cell, i) => {
-          if (!cell) return <span key={`pad-${i}`} className="dash-cal-pad" />
-
-          const finished = completedByDay.get(cell.iso) || []
-          const wasHere = activeDays.has(cell.iso)
-          const isToday = cell.iso === todayIso
-          const isFuture = cell.iso > todayIso
-
-          const names = finished
-            .map(row => lessonTitles[row.lesson_id] || row.lesson_id)
-            .join(', ')
-          const label = isFuture
-            ? cell.iso
-            : [
-                cell.iso,
-                wasHere ? 'studied' : 'no activity',
-                names && `completed ${names}`,
-              ].filter(Boolean).join(', ')
-
-          return (
-            <span
-              key={cell.iso}
-              role="gridcell"
-              title={label}
-              aria-label={label}
-              className={[
-                'dash-cal-day',
-                wasHere && 'is-active',
-                finished.length > 0 && 'has-completion',
-                isToday && 'is-today',
-                isFuture && 'is-future',
-              ].filter(Boolean).join(' ')}
-            >
-              <span className="dash-cal-num">{cell.day}</span>
-              {finished.length > 0 && (
-                <span className="dash-cal-dots" aria-hidden="true">
-                  {/* Three is the readable limit at this cell size; the count
-                      lives in the tooltip for the rare busier day. */}
-                  {finished.slice(0, 3).map((row, di) => (
-                    <i key={`${row.lesson_id}-${di}`} className="dash-cal-dot" />
-                  ))}
-                </span>
-              )}
-            </span>
-          )
-        })}
       </div>
 
-      <footer className="dash-cal-legend">
-        <span className="dash-cal-key">
-          <i className="dash-cal-swatch is-active" /> Studied
-        </span>
-        <span className="dash-cal-key">
-          <i className="dash-cal-swatch has-completion" /> Lesson completed
-        </span>
-      </footer>
-    </section>
+      <div className="yr-foot">
+        <p id="yr-readout" className="yr-readout" aria-live="polite">{describe(selected)}</p>
+        <ul className="yr-legend" aria-label="Key">
+          <li><i className="yr-day" /> No activity</li>
+          <li><i className="yr-day is-studied" /> Studied</li>
+          <li><i className="yr-day is-studied is-done" /> Lesson completed</li>
+        </ul>
+      </div>
+    </div>
   )
 }

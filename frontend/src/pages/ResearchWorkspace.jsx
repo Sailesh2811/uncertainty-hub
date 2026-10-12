@@ -50,6 +50,14 @@ const PRESETS = [
   { key: 'lab', label: 'Lab', pct: 34 },
 ]
 
+// The theory column's tabs, each a run of brief blocks in reading order.
+const GROUPS = [
+  { key: 'overview', label: 'Overview', keys: ['overview', 'question'] },
+  { key: 'theory', label: 'Theory', keys: ['background', 'controls'] },
+  { key: 'results', label: 'Results', keys: ['analysis', 'comparison'] },
+  { key: 'sources', label: 'Sources', keys: ['literature', 'open', 'references'] },
+]
+
 function SectionHead({ icon: Icon, role, title, kicker }) {
   return (
     <div className="rw-section-head">
@@ -104,152 +112,160 @@ export default function ResearchWorkspace({ data }) {
   )
   const presetIsActive = (p) => Math.abs(p.pct - briefPct) < 2.5 && activePreset.key === p.key
 
-  // Brief sections, in the same "switchable section" model as the other levels.
-  // Only sections the project actually carries become tabs.
-  const sections = useMemo(() => ([
-    {
-      key: 'overview', label: 'Overview',
-      show: Boolean(data.overview),
-      render: () => (
-        <section className="rw-section rw-section-overview">
-          <SectionHead icon={Telescope} role="Studio" title="Overview" kicker="what this studio is about" />
-          <RichMathText as="p" value={data.overview} className="rw-prose" />
-          {Boolean(data.keyConcepts?.length) && (
-            <div className="pw-concepts rw-overview-concepts">
-              {data.keyConcepts.map((c) => <span key={c} className="pw-concept">{c}</span>)}
-            </div>
-          )}
-        </section>
-      ),
-    },
-    {
-      key: 'question', label: 'Question',
-      show: Boolean(data.researchQuestion),
-      render: () => (
-        <section className="rw-section">
-          <SectionHead icon={HelpCircle} role="Hypothesis" title="Research question" kicker="everything in the lab helps answer this" />
-          <blockquote className="rw-question">{data.researchQuestion}</blockquote>
-        </section>
-      ),
-    },
-    {
-      key: 'background', label: 'Background',
-      show: Boolean(data.background?.length),
-      render: () => (
-        <section className="rw-section">
-          <SectionHead icon={BookOpen} role="Theory" title="Background" kicker="the theory you need, no more" />
-          <div className="rw-background-grid">
-            {data.background.map((b) => (
-              <div key={b.title} className="rw-card">
-                <h3 className="rw-card-title">{b.title}</h3>
-                <RichMathText as="p" value={b.body} className="rw-card-body" />
+  // Brief blocks. These used to be nine tabs, one per block, which was more
+  // switching than reading; they are now grouped into four tabs below (GROUPS).
+  // A block the project does not carry is skipped, and a tab with no blocks
+  // left is not drawn.
+  const sections = useMemo(() => {
+    const blocks = [
+      {
+        key: 'overview', label: 'Overview',
+        show: Boolean(data.overview),
+        render: () => (
+          <section className="rw-section rw-section-overview">
+            <SectionHead icon={Telescope} role="Studio" title="Overview" kicker="what this studio is about" />
+            <RichMathText as="p" value={data.overview} className="rw-prose" />
+            {Boolean(data.keyConcepts?.length) && (
+              <div className="pw-concepts rw-overview-concepts">
+                {data.keyConcepts.map((c) => <span key={c} className="pw-concept">{c}</span>)}
               </div>
-            ))}
-          </div>
-        </section>
-      ),
-    },
-    {
-      key: 'controls', label: 'Controls',
-      show: Boolean(data.experimentControls?.length),
-      render: () => (
-        <section className="rw-section">
-          <SectionHead icon={SlidersHorizontal} role="Apparatus" title="Experiment controls" kicker="what each parameter changes" />
-          <div className="vqe-chart" style={{ width: '100%', overflowX: 'auto' }}>
-            <table className="rw-table">
-              <thead><tr><th>Control</th><th>Options</th><th>Effect</th></tr></thead>
-              <tbody>
-                {data.experimentControls.map((c) => (
-                  <tr key={c.name}><td><strong>{c.name}</strong></td><td>{c.options}</td><td>{c.effect}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ),
-    },
-    {
-      key: 'analysis', label: 'Analysis',
-      show: Boolean(data.analysisNotes),
-      render: () => (
-        <section className="rw-section">
-          <SectionHead icon={BarChart3} role="Results" title="Data analysis" kicker="reading the numbers" />
-          <RichMathText as="p" value={data.analysisNotes} className="rw-prose" />
-        </section>
-      ),
-    },
-    {
-      key: 'comparison', label: 'Comparison',
-      show: Boolean(data.publishedComparison?.rows?.length),
-      render: () => (
-        <section className="rw-section">
-          <SectionHead icon={GitCompare} role="Validation" title="Published comparison" kicker="your simulation vs the literature" />
-          <div className="vqe-chart" style={{ width: '100%', overflowX: 'auto' }}>
-            <table className="rw-table">
-              <thead><tr><th>Metric</th><th>This studio</th><th>Published</th></tr></thead>
-              <tbody>
-                {data.publishedComparison.rows.map((r) => (
-                  <tr key={r.metric}><td>{r.metric}</td><td>{r.sim}</td><td>{r.published}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <RichMathText as="p" value={data.publishedComparison.discussion} className="rw-prose" />
-        </section>
-      ),
-    },
-    {
-      key: 'literature', label: 'Literature',
-      show: Boolean(data.literature?.length),
-      render: () => (
-        <section className="rw-section">
-          <SectionHead icon={Library} role="Prior art" title="Literature review" kicker="the papers this workspace is built on" />
-          <div className="rw-lit-list">
-            {data.literature.map((l) => (
-              <a key={l.arxiv} className="rw-lit" href={`https://arxiv.org/abs/${l.arxiv}`} target="_blank" rel="noopener noreferrer">
-                <div className="rw-lit-main">
-                  <h3 className="rw-lit-title">{l.title}</h3>
-                  <p className="rw-lit-meta">{l.authors} · {l.year} · arXiv:{l.arxiv}</p>
-                  <p className="rw-lit-contribution"><strong>Contribution.</strong> {l.contribution}</p>
-                  <p className="rw-lit-why"><strong>Why it matters.</strong> {l.why}</p>
+            )}
+          </section>
+        ),
+      },
+      {
+        key: 'question', label: 'Question',
+        show: Boolean(data.researchQuestion),
+        render: () => (
+          <section className="rw-section">
+            <SectionHead icon={HelpCircle} role="Hypothesis" title="Research question" kicker="everything in the lab helps answer this" />
+            <blockquote className="rw-question">{data.researchQuestion}</blockquote>
+          </section>
+        ),
+      },
+      {
+        key: 'background', label: 'Background',
+        show: Boolean(data.background?.length),
+        render: () => (
+          <section className="rw-section">
+            <SectionHead icon={BookOpen} role="Theory" title="Background" kicker="the theory you need, no more" />
+            <div className="rw-background-grid">
+              {data.background.map((b) => (
+                <div key={b.title} className="rw-card">
+                  <h3 className="rw-card-title">{b.title}</h3>
+                  <RichMathText as="p" value={b.body} className="rw-card-body" />
                 </div>
-                <ExternalLink size={15} className="rw-lit-icon" />
-              </a>
-            ))}
-          </div>
-        </section>
-      ),
-    },
-    {
-      key: 'open', label: 'Open problems',
-      show: Boolean(data.openProblems?.length),
-      render: () => (
-        <section className="rw-section">
-          <SectionHead icon={Lightbulb} role="Frontier" title="Open research problems" kicker="the topic is not finished" />
-          <ul className="rw-open">
-            {data.openProblems.map((o, i) => <li key={i}><MathContent value={o} /></li>)}
-          </ul>
-        </section>
-      ),
-    },
-    {
-      key: 'references', label: 'References',
-      show: Boolean(data.references?.length),
-      render: () => (
-        <section className="rw-section">
-          <SectionHead icon={BookOpen} role="Sources" title="References" kicker="go deeper" />
-          <div className="rw-refs">
-            {data.references.map((r) => (
-              <a key={r.arxiv} href={`https://arxiv.org/abs/${r.arxiv}`} target="_blank" rel="noopener noreferrer" className="rw-ref">
-                <span>{r.cite}</span>
-                <span className="rw-ref-arxiv">arXiv:{r.arxiv} <ExternalLink size={12} /></span>
-              </a>
-            ))}
-          </div>
-        </section>
-      ),
-    },
-  ].filter((s) => s.show)), [data])
+              ))}
+            </div>
+          </section>
+        ),
+      },
+      {
+        key: 'controls', label: 'Controls',
+        show: Boolean(data.experimentControls?.length),
+        render: () => (
+          <section className="rw-section">
+            <SectionHead icon={SlidersHorizontal} role="Apparatus" title="Experiment controls" kicker="what each parameter changes" />
+            <div className="vqe-chart" style={{ width: '100%', overflowX: 'auto' }}>
+              <table className="rw-table">
+                <thead><tr><th>Control</th><th>Options</th><th>Effect</th></tr></thead>
+                <tbody>
+                  {data.experimentControls.map((c) => (
+                    <tr key={c.name}><td><strong>{c.name}</strong></td><td>{c.options}</td><td>{c.effect}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ),
+      },
+      {
+        key: 'analysis', label: 'Analysis',
+        show: Boolean(data.analysisNotes),
+        render: () => (
+          <section className="rw-section">
+            <SectionHead icon={BarChart3} role="Results" title="Data analysis" kicker="reading the numbers" />
+            <RichMathText as="p" value={data.analysisNotes} className="rw-prose" />
+          </section>
+        ),
+      },
+      {
+        key: 'comparison', label: 'Comparison',
+        show: Boolean(data.publishedComparison?.rows?.length),
+        render: () => (
+          <section className="rw-section">
+            <SectionHead icon={GitCompare} role="Validation" title="Published comparison" kicker="your simulation vs the literature" />
+            <div className="vqe-chart" style={{ width: '100%', overflowX: 'auto' }}>
+              <table className="rw-table">
+                <thead><tr><th>Metric</th><th>This studio</th><th>Published</th></tr></thead>
+                <tbody>
+                  {data.publishedComparison.rows.map((r) => (
+                    <tr key={r.metric}><td>{r.metric}</td><td>{r.sim}</td><td>{r.published}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <RichMathText as="p" value={data.publishedComparison.discussion} className="rw-prose" />
+          </section>
+        ),
+      },
+      {
+        key: 'literature', label: 'Literature',
+        show: Boolean(data.literature?.length),
+        render: () => (
+          <section className="rw-section">
+            <SectionHead icon={Library} role="Prior art" title="Literature review" kicker="the papers this workspace is built on" />
+            <div className="rw-lit-list">
+              {data.literature.map((l) => (
+                <a key={l.arxiv} className="rw-lit" href={`https://arxiv.org/abs/${l.arxiv}`} target="_blank" rel="noopener noreferrer">
+                  <div className="rw-lit-main">
+                    <h3 className="rw-lit-title">{l.title}</h3>
+                    <p className="rw-lit-meta">{l.authors} · {l.year} · arXiv:{l.arxiv}</p>
+                    <p className="rw-lit-contribution"><strong>Contribution.</strong> {l.contribution}</p>
+                    <p className="rw-lit-why"><strong>Why it matters.</strong> {l.why}</p>
+                  </div>
+                  <ExternalLink size={15} className="rw-lit-icon" />
+                </a>
+              ))}
+            </div>
+          </section>
+        ),
+      },
+      {
+        key: 'open', label: 'Open problems',
+        show: Boolean(data.openProblems?.length),
+        render: () => (
+          <section className="rw-section">
+            <SectionHead icon={Lightbulb} role="Frontier" title="Open research problems" kicker="the topic is not finished" />
+            <ul className="rw-open">
+              {data.openProblems.map((o, i) => <li key={i}><MathContent value={o} /></li>)}
+            </ul>
+          </section>
+        ),
+      },
+      {
+        key: 'references', label: 'References',
+        show: Boolean(data.references?.length),
+        render: () => (
+          <section className="rw-section">
+            <SectionHead icon={BookOpen} role="Sources" title="References" kicker="go deeper" />
+            <div className="rw-refs">
+              {data.references.map((r) => (
+                <a key={r.arxiv} href={`https://arxiv.org/abs/${r.arxiv}`} target="_blank" rel="noopener noreferrer" className="rw-ref">
+                  <span>{r.cite}</span>
+                  <span className="rw-ref-arxiv">arXiv:{r.arxiv} <ExternalLink size={12} /></span>
+                </a>
+              ))}
+            </div>
+          </section>
+        ),
+      },
+    ]
+    return GROUPS
+      .map((g) => ({ ...g, blocks: blocks.filter((b) => g.keys.includes(b.key) && b.show) }))
+      .filter((g) => g.blocks.length)
+      .map((g) => ({ key: g.key, label: g.label, render: () => g.blocks.map((b) => <div key={b.key}>{b.render()}</div>) }))
+  }, [data])
 
   const [activeSection, setActiveSection] = useState(sections[0]?.key)
   const briefScrollRef = useRef(null)

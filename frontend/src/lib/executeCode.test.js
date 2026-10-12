@@ -46,9 +46,20 @@ describe('executeCode', () => {
 
     expect(axios.post).toHaveBeenCalledWith(
       '/api/execute',
-      { code: 'print(1)' },
+      { code: 'print(1)', surface: 'compiler' },
       { headers: { Authorization: 'Bearer test-token' } },
     )
+  })
+
+  it('names the surface so the server knows which runs are metered', async () => {
+    axios.post.mockResolvedValue(okResponse())
+    await executeCode('x', { surface: 'project' })
+    expect(axios.post.mock.calls.at(-1)[1]).toEqual({ code: 'x', surface: 'project' })
+  })
+
+  it('says how to keep going when the daily allowance is spent', () => {
+    const detail = 'Your 20 free uses today are used up. Buy credits or go Pro on the Pricing page.'
+    expect(describeExecuteError({ response: { status: 402, data: { detail } } })).toBe(detail)
   })
 
   it('resolves the token per call rather than capturing it once', async () => {
@@ -63,7 +74,7 @@ describe('executeCode', () => {
 
     expect(axios.post).toHaveBeenLastCalledWith(
       '/api/execute',
-      { code: 'b' },
+      { code: 'b', surface: 'compiler' },
       { headers: { Authorization: 'Bearer refreshed-token' } },
     )
   })
@@ -131,14 +142,14 @@ describe('executeCode', () => {
 
     const result = await executeCode('print(1)')
 
-    expect(axios.post).toHaveBeenCalledWith('/api/execute', { code: 'print(1)' }, { headers: {} })
+    expect(axios.post).toHaveBeenCalledWith('/api/execute', { code: 'print(1)', surface: 'compiler' }, { headers: {} })
     expect(result.stderr).toMatch(/session has expired/i)
   })
 })
 
 describe('describeExecuteError', () => {
   it('names a dead backend instead of blaming the code', () => {
-    expect(describeExecuteError({ code: 'ERR_NETWORK' })).toMatch(/Is the backend running/)
+    expect(describeExecuteError({ code: 'ERR_NETWORK', surface: 'compiler' })).toMatch(/Is the backend running/)
   })
 
   it('passes the server’s own sentence through for 429 and 400', () => {

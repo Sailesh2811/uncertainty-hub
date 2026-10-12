@@ -1,0 +1,11 @@
+/* Labs page. Everything else is the bench furniture from Tools.css; this is
+   the one line a lab card carries that a tool card does not: the span of
+   scales the model covers, set like a measured value. */
+
+.labs-scale {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.02em;
+  color: var(--accent-strong);
+  margin: -0.35rem 0 0;
+}

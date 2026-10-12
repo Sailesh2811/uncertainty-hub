@@ -30,4 +30,6 @@ export const PERKS = {
 export const REASONS = {
   contest_payout: 'Contest placing',
   unlock: 'Unlocked',
+  purchase: 'Bought',
+  tool_use: 'Used',
 }

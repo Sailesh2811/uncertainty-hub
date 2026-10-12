@@ -178,7 +178,7 @@ The best next investment is:
 
 That order maximizes value without overbuilding the product before the core user flow feels natural.
 
-(additive; follows the two-phase convention in `CLAUDE.md`):
+(additive; follows the two-phase convention in `claude.md`):
 
 ```sql
 alter table public.notebook_notes
@@ -347,7 +347,7 @@ Decisions worth keeping:
   toast lasts eight seconds, this is for the regret that arrives later.
 - **`listVersions` returns `{ versions, error }`, not a bare array.** Returning
   `[]` for both "none yet" and "request failed" is the `getQuizScoresDB` mistake
-  documented in CLAUDE.md; here it would tell someone their safety net is empty
+  documented in `claude.md`; here it would tell someone their safety net is empty
   when it is merely unreachable. The panel renders the two differently.
 - **Retention is a database trigger, not client code.** A client-side trim is
   skippable by a stale tab, a failed request, or a future caller that forgets,
@@ -459,7 +459,7 @@ than a bundled app, and it is cheap relative to its effect.
 
 - **Schema.** `alter table notebook_notes add column attached_to jsonb` —
   `{ kind: 'lesson' | 'project', id: '<lesson-id>' }`. Lesson ids are already
-  canonical (`CLAUDE.md`: a lesson's id is its content file name), so this joins
+canonical (`claude.md`: a lesson's id is its content file name), so this joins
   cleanly against the roster with no new identifier.
 - **From the lesson.** A "Notes for this lesson" affordance in `Lesson.jsx`
   listing attached notes and offering "New note from this lesson", seeded with
@@ -684,7 +684,7 @@ notebook whose contents cannot be lost.
 
 ## 4. Test obligations
 
-Per `CLAUDE.md`, both suites are expected green before any commit.
+Per `claude.md`, both suites are expected green before any commit.
 
 - ~~`notebookStore.test.js`~~ ✅ 20 tests, jsdom (the store *is* a localStorage
   wrapper, so the Node default doesn't apply): tombstone round-trip, the

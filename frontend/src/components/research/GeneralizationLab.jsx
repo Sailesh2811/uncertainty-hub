@@ -1,199 +1,300 @@
-import { useMemo, useState } from 'react'
-import { TrendingUp, Activity, Gauge } from 'lucide-react'
-import { PRIMES, generalizationSweep, shotSweep } from '../../lib/research/provableQML.js'
+import { useEffect, useRef, useState } from 'react'
+import { ClipboardCopy, Compass, Download, FlaskConical, History, Play, Square, Target, TrendingUp, Wand2 } from 'lucide-react'
+import { PRIMES, LEARNERS, ESTIMATORS } from '../../lib/research/provableQML.js'
+import {
+  AXES, TRIALS, SWEEP_REPRO, pct, shotLabel, createSweep, stepSweep, sweepProgress, samplesTo,
+  configLabel, sweepCSV, notebookSummary,
+} from '../../lib/research/qmlBench.js'
 
-// Generalization & robustness lab. Two experiments that make the *provable* and
-// *robust* parts of the speed-up quantitative:
-//   1. learning curve — test accuracy vs training-set size for the quantum kernel
-//      (rises toward 1 with a sample complexity that is polynomial in log p) versus
-//      the classical kernel (pinned at chance);
-//   2. shot robustness — the quantum accuracy as the kernel is estimated from a
-//      finite number of SWAP-test shots, showing the separation survives noise.
-// Plus a panel on the discrete-log hardness that the classical lower bound rests on.
+// Sweeps for the discrete-log learning problem: test accuracy of the three
+// learners against training size, shots per kernel entry, or the group size,
+// each point averaged over many random concepts and samples with a standard
+// error. The claims under test are "few samples", "robust to shot noise"
+// and "a generic classical learner stays at chance".
 
-const SIZES = [8, 16, 24, 32, 48, 64, 96, 128]
-const SHOTS = [32, 64, 128, 256, 512, 1024, 4096]
+const ORDER = ['quantum', 'rbf', 'dlog']
+const SHAPES = { quantum: 'circle', rbf: 'square', dlog: 'triangle' }
+const OFFSET = { quantum: -4, rbf: 0, dlog: 4 }
 
-export default function GeneralizationLab() {
-  const [p, setP] = useState(257)
+function download(name, text, type) {
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    URL.revokeObjectURL(url)
+    return true
+  } catch {
+    return false
+  }
+}
 
-  const geom = useMemo(() => {
-    const d = Math.max(8, Math.round((p - 1) / 4))
-    const s = Math.floor((p - 1) / 6)
-    return { d, s }
-  }, [p])
+function Marker({ kind, x, y, hollow }) {
+  const cls = `ftq-mark${hollow ? ' is-hollow' : ''}`
+  if (kind === 'square') return <rect className={cls} x={x - 3.5} y={y - 3.5} width="7" height="7" />
+  if (kind === 'triangle') return <path className={cls} d={`M${x} ${y - 4.5} L${x + 4.5} ${y + 3.5} L${x - 4.5} ${y + 3.5} Z`} />
+  return <circle className={cls} cx={x} cy={y} r="3.8" />
+}
 
-  const learn = useMemo(
-    () => generalizationSweep({ p, d: geom.d, s: geom.s, sizes: SIZES.filter((n) => n < p - 1), nTest: 80, shots: 0, seed: 7 }),
-    [p, geom],
-  )
-  const robust = useMemo(
-    () => shotSweep({ p, d: geom.d, s: geom.s, nTrain: 48, nTest: 80, shotList: SHOTS, seed: 7 }),
-    [p, geom],
-  )
+const xText = (axis, v) => (axis === 'shots' ? shotLabel(v) : String(v))
 
-  const bestQ = Math.max(...learn.map((r) => r.quantum))
-  const classicalDLogCost = Math.round(Math.sqrt(p)) // ~ generic discrete-log (baby-step/giant-step)
-
+function AccuracyChart({ points, config }) {
+  const W = 420, H = 240, padL = 40, padR = 14, padT = 12, padB = 34
+  const xs = config.values
+  const xOf = (i) => padL + 14 + (i / Math.max(1, xs.length - 1)) * (W - padL - padR - 28)
+  const yOf = (v) => padT + (1 - (v - 0.3) / 0.72) * (H - padT - padB)
   return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        A speed-up is only <strong>provable</strong> if the quantum learner succeeds with few samples
-        <em> and</em> no classical learner can. It is only <strong>robust</strong> if it survives the
-        finite-shot noise of estimating each kernel entry on hardware. These two curves measure exactly
-        those claims, the quantum learning curve climbs to near-perfect accuracy while the classical one
-        never leaves chance, and the accuracy holds up as the SWAP-test shot budget shrinks.
+    <div className="jss-scroll">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Test accuracy of three learners">
+        {[0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map((g) => (
+          <g key={g}>
+            <line className={g === 0.5 ? 'pqk-chance-line' : 'jss-grid'} x1={padL} x2={W - padR} y1={yOf(g)} y2={yOf(g)} />
+            <text className="jss-axis" x={padL - 5} y={yOf(g) + 3} textAnchor="end">{pct(g, 0)}</text>
+          </g>
+        ))}
+        <text className="jss-axis" x={W - padR - 2} y={yOf(0.5) - 4} textAnchor="end">chance</text>
+        {ORDER.map((k, si) => {
+          const pts = points.map((pt) => ({ i: xs.indexOf(pt.x), v: pt[k] }))
+          return (
+            <g key={k} className={`ftq-series ftq-d${si}`}>
+              {pts.length > 1 && <path className="ftq-line" d={`M${pts.map((q) => `${(xOf(q.i) + OFFSET[k]).toFixed(1)},${yOf(q.v.mean).toFixed(1)}`).join(' L')}`} />}
+              {pts.map((q) => (
+                <g key={q.i}>
+                  <line className="ftq-errbar" x1={xOf(q.i) + OFFSET[k]} x2={xOf(q.i) + OFFSET[k]} y1={yOf(q.v.mean - q.v.se)} y2={yOf(q.v.mean + q.v.se)} />
+                  <Marker kind={SHAPES[k]} x={xOf(q.i) + OFFSET[k]} y={yOf(q.v.mean)} hollow={k === 'dlog'} />
+                  <title>{`${LEARNERS[k].label}, ${xText(config.axis, xs[q.i])}: ${pct(q.v.mean)} ± ${pct(q.v.se)}`}</title>
+                </g>
+              ))}
+            </g>
+          )
+        })}
+        <line className="jss-axis-line" x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} />
+        {xs.map((v, i) => <text key={v} className="jss-axis" x={xOf(i)} y={H - padB + 13} textAnchor="middle">{xText(config.axis, v)}</text>)}
+        <text className="jss-axis" x={(padL + W - padR) / 2} y={H - 4} textAnchor="middle">{AXES[config.axis].label.toLowerCase()}</text>
+      </svg>
+      <p className="jss-legend">
+        {ORDER.map((k) => <span key={k}><svg width="12" height="10" aria-hidden="true"><Marker kind={SHAPES[k]} x={6} y={5} hollow={k === 'dlog'} /></svg> {LEARNERS[k].label}</span>)}
       </p>
-
-      {/* prime selector */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Gauge size={13} style={{ verticalAlign: '-2px' }} /> Group size</span>
-          <span className="vqe-bond-readout">d = {geom.d} · s = {geom.s}</span>
-        </div>
-        <div className="rw-control">
-          <span className="rw-control-label">Prime p</span>
-          <div className="bell-gate-row">
-            {PRIMES.map((pr) => (
-              <button key={pr.p} type="button" className={`qaoa-pill${p === pr.p ? ' is-on' : ''}`} title={pr.note} onClick={() => setP(pr.p)}>
-                {pr.p}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* learning curve */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><TrendingUp size={13} style={{ verticalAlign: '-2px' }} /> Learning curve</span>
-          <span className="vqe-bond-readout">test accuracy vs training size</span>
-        </div>
-        <LineChart
-          series={[
-            { label: 'quantum kernel', cls: 'pqk-line-q', pts: learn.map((r) => ({ x: r.nTrain, y: r.quantum })) },
-            { label: 'classical RBF', cls: 'pqk-line-c', pts: learn.map((r) => ({ x: r.nTrain, y: r.classical })) },
-          ]}
-          xLabel="training points" xMax={Math.max(...learn.map((r) => r.nTrain))}
-          xLabels={learn.map((r) => ({ x: r.nTrain, text: String(r.nTrain) }))}
-        />
-        <div className="qaoa-scoreboard" style={{ marginTop: 12 }}>
-          <div className="qaoa-stat is-good">
-            <span className="qaoa-stat-label">Best quantum acc.</span>
-            <span className="qaoa-stat-value">{(bestQ * 100).toFixed(1)}%</span>
-            <span className="qaoa-stat-sub">reached by n = {learn.find((r) => r.quantum === bestQ)?.nTrain}</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Classical plateau</span>
-            <span className="qaoa-stat-value">≈ 50%</span>
-            <span className="qaoa-stat-sub">no signal in raw x</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Sample complexity</span>
-            <span className="qaoa-stat-value">poly(log p)</span>
-            <span className="qaoa-stat-sub">quantum learner</span>
-          </div>
-        </div>
-      </div>
-
-      {/* shot robustness */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Activity size={13} style={{ verticalAlign: '-2px' }} /> Shot robustness</span>
-          <span className="vqe-bond-readout">quantum accuracy vs shots / kernel entry</span>
-        </div>
-        <LineChart
-          series={[{ label: 'quantum kernel', cls: 'pqk-line-q', pts: robust.map((r) => ({ x: Math.log2(r.shots), y: r.test })) }]}
-          xLabels={SHOTS.map((sh) => ({ x: Math.log2(sh), text: String(sh) }))}
-          xLabel="shots per kernel entry (log scale)"
-          xMin={Math.log2(SHOTS[0])} xMax={Math.log2(SHOTS[SHOTS.length - 1])}
-        />
-        <p className="rw-note">
-          Each kernel entry is a fidelity estimated from a Binomial(R, F) count, so its error shrinks like
-          1/√R. The learner tolerates surprisingly few shots, the class blocks are large kernel values that
-          survive the noise, which is what makes the speed-up <em>robust</em>, not just an artifact of
-          infinitely precise kernels.
-        </p>
-      </div>
-
-      {/* hardness panel */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Gauge size={13} style={{ verticalAlign: '-2px' }} /> Why classical fails: discrete-log hardness</span>
-          <span className="vqe-bond-readout">the lower bound behind the separation</span>
-        </div>
-        <div className="qaoa-scoreboard">
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Feature map cost</span>
-            <span className="qaoa-stat-value">O(log³ p)</span>
-            <span className="qaoa-stat-sub">quantum, poly-time</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Classical dlog</span>
-            <span className="qaoa-stat-value">~ √p</span>
-            <span className="qaoa-stat-sub">≈ {classicalDLogCost.toLocaleString()} ops (BSGS), sub-exp best</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Separation</span>
-            <span className="qaoa-stat-value">rigorous</span>
-            <span className="qaoa-stat-sub">under DLP hardness</span>
-          </div>
-        </div>
-        <p className="rw-note">
-          Liu, Arunachalam & Temme prove that <em>any</em> classical learner that could match the quantum
-          kernel's accuracy on this family would yield an efficient discrete-log algorithm, contradicting a
-          standard cryptographic assumption. The gap you see is therefore not a tuning artefact: it is a
-          separation that holds against every polynomial-time classical method, the first end-to-end
-          supervised-learning problem with a proven, robust quantum advantage.
-        </p>
-      </div>
     </div>
   )
 }
 
-// --- generic line chart ------------------------------------------------------
+export default function GeneralizationLab({ budgetMs = 30 }) {
+  const [axis, setAxis] = useState('train')
+  const [p, setP] = useState(1031)
+  const [nTrain, setNTrain] = useState(32)
+  const [shots, setShots] = useState(0)
+  const [estimator, setEstimator] = useState('inversion')
+  const [precision, setPrecision] = useState('quick')
+  const [seed, setSeed] = useState(1)
+  const [points, setPoints] = useState([])
+  const [runConfig, setRunConfig] = useState(null)
+  const [status, setStatus] = useState('idle')
+  const [progress, setProgress] = useState(0)
+  const [log, setLog] = useState([])
+  const [note, setNote] = useState('')
+  const ref = useRef(null)
+  const timer = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
 
-function LineChart({ series, xLabels, xLabel, xMin = 0, xMax = 1 }) {
-  const W = 620, H = 260, padL = 46, padR = 18, padT = 16, padB = 44
-  const xOf = (x) => padL + ((x - xMin) / (xMax - xMin || 1)) * (W - padL - padR)
-  const yOf = (y) => padT + (1 - y) * (H - padT - padB) // y in [0,1] accuracy
+  const settings = { axis, p, nTrain, shots, estimator, precision, seed }
+  function halt() { clearTimeout(timer.current); ref.current = null }
+  function clearCurrent() { halt(); setPoints([]); setRunConfig(null); setStatus('idle'); setProgress(0); setNote('') }
+  const change = (setter) => (v) => { setter(v); clearCurrent() }
 
-  const ticks = xLabels || null
+  function finish(sweep, partial) {
+    setLog((prev) => [{ id: prev.length ? prev[0].id + 1 : 1, config: sweep.config, points: [...sweep.points], partial }, ...prev].slice(0, 12))
+  }
+  function start(next = settings) {
+    halt()
+    const sweep = createSweep(next)
+    ref.current = sweep
+    setRunConfig(sweep.config); setPoints([]); setProgress(0); setStatus('running'); setNote('')
+    const tick = () => {
+      if (ref.current !== sweep) return
+      stepSweep(sweep, budgetMs)
+      setPoints([...sweep.points]); setProgress(sweepProgress(sweep))
+      if (sweep.done) { ref.current = null; setStatus('done'); finish(sweep, false); return }
+      timer.current = setTimeout(tick, 0)
+    }
+    timer.current = setTimeout(tick, 0)
+  }
+  function stop() { const s = ref.current; if (!s) return; halt(); setStatus('partial'); finish(s, true) }
+  function apply(c) { setAxis(c.axis); setP(c.p); setNTrain(c.nTrain); setShots(c.shots); setEstimator(c.estimator); setPrecision(c.precision); if (c.seed !== undefined) setSeed(c.seed) }
+  function runWith(patch) { const next = { ...settings, ...patch }; apply(next); start(next) }
+  function restore(e) { halt(); apply(e.config); setRunConfig(e.config); setPoints(e.points); setStatus('restored'); setProgress(1) }
+
+  const shown = runConfig || { ...settings, values: [] }
+  const running = status === 'running'
+  const n95 = shown.axis === 'train' ? samplesTo(points, 0.95) : null
+  const last = points[points.length - 1]
+
+  function exportCSV() { setNote(download(`dlog_${shown.axis}_seed${shown.seed}.csv`, sweepCSV(shown, points), 'text/csv') ? 'CSV downloaded.' : 'This browser blocked the download.') }
+  function exportJSON() { setNote(download(`dlog_sweep_seed${shown.seed}.json`, JSON.stringify({ studio: 'Generalization lab', config: shown, points, log }, null, 2), 'application/json') ? 'JSON downloaded, with the run log.' : 'This browser blocked the download.') }
+  async function copySummary() { const t = notebookSummary(shown, points); try { await navigator.clipboard.writeText(t); setNote('Summary copied. Paste it into the Notebook tab.') } catch { setNote(t) } }
+
+  const did = (pred) => log.some((e) => !e.partial && pred(e.config))
+  const coach = (() => {
+    if (running) return { text: 'Running. Every point averages fresh concepts and samples; Stop keeps the finished points.' }
+    if (!did((c) => c.axis === 'train')) return { text: 'Few samples is the first claim. How many training points does the quantum learner need for 95%, and does the generic classical learner ever leave chance?', cta: { label: 'Reproduce the learning curve at p = 1031', do: 'repro' } }
+    if (!did((c) => c.axis === 'shots')) return { text: 'Robust is the second claim: the kernel comes from finite shots. How few shots per entry still work, and does the SWAP test need more than the inversion test?', cta: { label: 'Sweep shots, 32 training points', do: 'shots' } }
+    if (!did((c) => c.axis === 'prime')) return { text: 'If the samples needed grew quickly with p, the speed-up would be empty. Sweep p at a fixed 32 training points and look at the trend.', cta: { label: 'Sweep p from 127 to 2,053', do: 'prime' } }
+    return { text: 'The classical learner with a log table matches the quantum one at every setting you ran, because at these p a table is cheap. The separation is a statement about p with hundreds of digits, where neither this browser nor any classical computer can make that table.' }
+  })()
+  function runCoach(cta) {
+    if (cta.do === 'repro') runWith(SWEEP_REPRO)
+    else if (cta.do === 'shots') runWith({ ...SWEEP_REPRO, axis: 'shots', nTrain: 32, precision: 'quick' })
+    else if (cta.do === 'prime') runWith({ ...SWEEP_REPRO, axis: 'prime', nTrain: 32, precision: 'quick' })
+  }
+
+  const lamp = running ? { tone: 'busy', label: `Running ${pct(progress, 0)}` }
+    : status === 'partial' ? { tone: 'warn', label: 'Stopped, partial' }
+      : status === 'done' ? { tone: 'ok', label: 'Sweep complete' }
+        : status === 'restored' ? { tone: 'idle', label: 'Restored from log' } : { tone: 'idle', label: 'No data' }
 
   return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="chart">
-        {/* y gridlines at accuracy 0,.25,.5,.75,1 */}
-        {[0, 0.25, 0.5, 0.75, 1].map((g) => (
-          <g key={g}>
-            <line x1={padL} y1={yOf(g)} x2={W - padR} y2={yOf(g)} className="qpe-axis-line" opacity="0.3" />
-            <text x={padL - 8} y={yOf(g) + 4} textAnchor="end" className="vqe-axis">{(g * 100).toFixed(0)}%</text>
-          </g>
-        ))}
-        {/* chance line */}
-        <line x1={padL} y1={yOf(0.5)} x2={W - padR} y2={yOf(0.5)} className="pqk-chance-line" />
-        <text x={W - padR - 4} y={yOf(0.5) - 5} textAnchor="end" className="vqe-axis">chance</text>
+    <div className="qrng-lab ftq-lab">
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><TrendingUp size={14} /> Generalization lab</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {AXES[shown.axis].label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+          </span>
+        </header>
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span><strong>Question:</strong> how does test accuracy depend on training size, shots per kernel entry and group size, for each learner, with error bars?</span>
+        </p>
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">{shown.axis === 'train' ? 'Training points for 95%' : 'Quantum accuracy at the last point'}</span>
+            <span className="qrng-readout-value">{shown.axis === 'train' ? (n95 ?? '·') : last ? pct(last.quantum.mean) : '·'}</span>
+            <span className="qrng-readout-meta">
+              {last ? ORDER.map((k) => <span key={k} className="mc-meta-line">{LEARNERS[k].label}: {pct(last[k].mean)} ± {pct(last[k].se)} at {xText(shown.axis, last.x)}</span>)
+                : <span className="mc-meta-line">{running ? 'waiting for the first point' : 'run a sweep'}</span>}
+              {last && <span className="mc-meta-line">{TRIALS[shown.precision].trials} trials a point, {last.testSize} test points each</span>}
+            </span>
+          </div>
+          <div className="ftq-display">
+            <span className="qrng-screen-label">Test accuracy, 1σ bars over trials</span>
+            <AccuracyChart points={points} config={shown.values.length ? shown : { ...shown, values: axis === 'train' ? [4, 128] : [0, 1] }} />
+            <span className="qrng-screen-hint ftq-model-line">Kernel ridge, λ 0.05 · d = (p − 1)/4 · {configLabel(shown)}</span>
+          </div>
+        </div>
+        {running && <div className="ftq-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>}
+        <div className="qrng-transport">
+          <span className="ftq-transport-note">{AXES[axis].label}: {AXES[axis].note}</span>
+          <div className="qrng-control-btns">
+            {running
+              ? <button type="button" className="qrng-btn-primary" onClick={stop}><Square size={14} /> Stop</button>
+              : <button type="button" className="qrng-btn-primary" onClick={() => start()}><Play size={15} /> Run sweep</button>}
+            <button type="button" className="qrng-btn-ghost" onClick={() => runWith(SWEEP_REPRO)} disabled={running}><FlaskConical size={14} /> Reproduce paper</button>
+          </div>
+        </div>
+      </div>
 
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text"><span className="qrng-coach-label">Worth asking</span>{coach.text}</p>
+        <div className="qrng-coach-actions">
+          {coach.cta && <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)} disabled={running}><Wand2 size={13} /> {coach.cta.label}</button>}
+        </div>
+      </div>
 
-        {ticks
-          ? ticks.map((t) => <text key={t.x} x={xOf(t.x)} y={H - 24} textAnchor="middle" className="vqe-axis">{t.text}</text>)
-          : null}
-        <text x={(W + padL) / 2} y={H - 6} textAnchor="middle" className="vqe-axis">{xLabel}</text>
-        <text x={16} y={H / 2} textAnchor="middle" className="vqe-axis" transform={`rotate(-90 16 ${H / 2})`}>test accuracy</text>
+      <div className="qrng-modules">
+        <div className="qrng-module">
+          <section className="qrng-stage">
+            <header className="qrng-stage-head">
+              <span className="qrng-register-title">What to sweep</span>
+              <span className="qrng-stage-note">Fixed values apply to the variables not on the axis.</span>
+            </header>
+            <div className="ftq-sweep-grid">
+              <div className="ftq-field">
+                <span className="ftq-field-label">Axis</span>
+                <div className="bell-gate-row">
+                  {Object.entries(AXES).map(([id, a]) => <button key={id} type="button" className={`qaoa-pill${axis === id ? ' is-on' : ''}`} aria-pressed={axis === id} onClick={() => change(setAxis)(id)}>{a.label}</button>)}
+                </div>
+              </div>
+              {axis !== 'prime' && (
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Prime p</span>
+                  <div className="bell-gate-row">
+                    {PRIMES.map((v) => <button key={v} type="button" className={`qaoa-pill${p === v ? ' is-on' : ''}`} aria-pressed={p === v} onClick={() => change(setP)(v)}>{v}</button>)}
+                  </div>
+                </div>
+              )}
+              {axis !== 'train' && (
+                <label className="ftq-field">
+                  <span className="ftq-field-label">Training points {nTrain}</span>
+                  <input type="range" min="4" max="128" step="4" value={nTrain} onChange={(e) => change(setNTrain)(Number(e.target.value))} />
+                </label>
+              )}
+              {axis !== 'shots' && (
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Shots per entry</span>
+                  <div className="bell-gate-row">
+                    {[0, 1024, 64, 16].map((v) => <button key={v} type="button" className={`qaoa-pill${shots === v ? ' is-on' : ''}`} aria-pressed={shots === v} onClick={() => change(setShots)(v)}>{shotLabel(v)}</button>)}
+                  </div>
+                </div>
+              )}
+              <div className="ftq-field">
+                <span className="ftq-field-label">Estimator</span>
+                <div className="bell-gate-row">
+                  {Object.entries(ESTIMATORS).map(([id, e]) => <button key={id} type="button" className={`qaoa-pill${estimator === id ? ' is-on' : ''}`} aria-pressed={estimator === id} onClick={() => change(setEstimator)(id)}>{e.label}</button>)}
+                </div>
+              </div>
+              <div className="ftq-field">
+                <span className="ftq-field-label">Trials per point</span>
+                <div className="bell-gate-row">
+                  {Object.entries(TRIALS).map(([id, t]) => <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} aria-pressed={precision === id} onClick={() => change(setPrecision)(id)}>{t.label}</button>)}
+                  <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>
+                </div>
+              </div>
+            </div>
 
-        {series.map((se) => (
-          <g key={se.label}>
-            <path d={'M' + se.pts.map((pt) => `${xOf(pt.x).toFixed(1)},${yOf(pt.y).toFixed(1)}`).join(' L')} fill="none" className={se.cls} />
-            {se.pts.map((pt, i) => <circle key={i} cx={xOf(pt.x)} cy={yOf(pt.y)} r={3.5} className={`${se.cls} pqk-dot`} />)}
-          </g>
-        ))}
-      </svg>
-      <div className="qgan-legend">
-        {series.map((se) => (
-          <span key={se.label} className="qgan-legend-item"><span className={`pqk-swatch ${se.cls === 'pqk-line-q' ? 'is-q' : 'is-c'}`} /> {se.label}</span>
-        ))}
+            {points.length > 0 && (
+              <div className="jss-scroll">
+                <table className="mc-sweep ftq-table">
+                  <thead><tr><th>{AXES[shown.axis].label}</th>{ORDER.map((k) => <th key={k}>{LEARNERS[k].label}</th>)}<th>test</th></tr></thead>
+                  <tbody>
+                    {points.map((pt) => (
+                      <tr key={pt.x}>
+                        <td>{xText(shown.axis, pt.x)}</td>
+                        {ORDER.map((k) => <td key={k}>{pct(pt[k].mean)}<small> ±{pct(pt[k].se)}</small></td>)}
+                        <td>{pt.testSize}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <div className="qrng-control-btns ftq-export">
+              <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportCSV} disabled={!points.length}><Download size={13} /> CSV</button>
+              <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
+              <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
+            </div>
+            {note && <p className="ftq-note" role="status">{note}</p>}
+            <header className="qrng-stage-head">
+              <span className="qrng-register-title"><History size={13} /> Run log</span>
+              <span className="qrng-stage-note">Kept until you leave the page.</span>
+            </header>
+            {log.length ? (
+              <ol className="ftq-log">
+                {log.map((e) => (
+                  <li key={e.id}>
+                    <span className="ftq-log-main">
+                      <strong>#{e.id}</strong> {AXES[e.config.axis].label}, {configLabel(e.config)}
+                      <span className="ftq-log-result">{e.points.length ? ` quantum ${pct(e.points[e.points.length - 1].quantum.mean)} at the last point` : ' no points'}{e.partial ? ', partial' : ''}</span>
+                    </span>
+                    <button type="button" className="qrng-inline-fix" onClick={() => restore(e)} disabled={running}>Restore</button>
+                  </li>
+                ))}
+              </ol>
+            ) : <p className="qrng-empty">Every completed or stopped sweep is logged here with its settings.</p>}
+          </section>
+        </div>
       </div>
     </div>
   )

@@ -1,0 +1,104 @@
+/* =============================================================== tokens ===
+ * Retuned for the Quantum Codebook's single light palette (the Lineup): cool
+ * paper ground, night-ink text and a cobalt interface accent. The original
+ * app's argument still holds: metal reads as plated metal only against a
+ * bright ground, so the page stays light. The laser, temperature and category
+ * colours are untouched, because each of those hues encodes physics.
+ * ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* -- ground ------------------------------------------------------------ */
+  --bg-void: #f6f7fb;
+  --bg-base: #eff2f6;
+  --bg-panel: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-inset: #f4f6fa;
+
+  /* -- structure --------------------------------------------------------- */
+  --line-faint: rgba(11, 15, 42, 0.08);
+  --line: rgba(11, 15, 42, 0.15);
+  --line-strong: rgba(11, 15, 42, 0.3);
+
+  /* Interaction wash. Tokenised because a white overlay is meaningless on a
+     white ground — here it has to darken, not lighten. */
+  --hover: rgba(42, 60, 240, 0.05);
+  --hover-strong: rgba(42, 60, 240, 0.1);
+
+  /* -- type -------------------------------------------------------------- */
+  --text-primary: #0b0f2a;
+  --text-secondary: #3a4163;
+  --text-muted: #565d7e;
+  --text-faint: #8a90ab;
+
+  /* -- temperature ramp (300 K → 10 mK) ---------------------------------- */
+  --t-300k: #c26a25;
+  --t-50k: #a8871c;
+  --t-4k: #2f7f56;
+  --t-1k: #1f7f93;
+  --t-100mk: #2a63a8;
+  --t-10mk: #5342b4;
+
+  /* -- semantic accents -------------------------------------------------- */
+  --accent: #2a3cf0;
+  --accent-dim: rgba(42, 60, 240, 0.08);
+  --accent-line: rgba(42, 60, 240, 0.4);
+  --signal: #b02f7d;
+  --readout: #0e7490;
+  --warn: #b8681f;
+
+  /* -- category colours (component graph) -------------------------------- */
+  --cat-cryogenic: #2a63a8;
+  --cat-quantum: #5342b4;
+  --cat-control: #b02f7d;
+  --cat-readout: #1a8163;
+  --cat-classical: #9a7d18;
+  --cat-interconnect: #6f6558;
+
+  /* -- typography -------------------------------------------------------- */
+  --font-sans: "Sofia Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+
+  /* -- metrics ----------------------------------------------------------- */
+  --radius-sm: 3px;
+  --radius: 5px;
+  --radius-lg: 8px;   /* deliberately tight. Large radii read as SaaS cards. */
+
+  --rail-w: 232px;
+  --panel-w: 372px;
+
+  /* Shadows on paper are soft and warm, never the hard black drop of a dark
+     UI, which would read as a sticker lying on the page. */
+  --shadow-panel: 0 14px 40px rgba(11, 15, 42, 0.12), 0 2px 6px rgba(11, 15, 42, 0.05);
+  --shadow-raised: 0 3px 14px rgba(11, 15, 42, 0.12);
+
+  /* -- motion ------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur: 260ms;
+  --dur-slow: 480ms;
+
+  /* The renderer's clear colour, kept here so the canvas and the page cannot
+     drift apart. Read by SceneEnvironment. */
+  --scene-ground: #f6f7fb;
+}
+
+/* Reduced motion is handled in the 3D layer too — see src/systems/motion.ts.
+   This block only covers CSS-driven motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur: 1ms;
+    --dur-slow: 1ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

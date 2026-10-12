@@ -1,7 +1,4 @@
 import { Link, useNavigate } from 'react-router-dom'
-// Aliased to a capitalized name: the project's no-unused-vars only tracks
-// capitalized identifiers as JSX components.
-import { motion as Motion } from 'framer-motion'
 import { ArrowRight, Lock } from 'lucide-react'
 import { TOOLS } from '../lib/tools.js'
 import { canAccessCompiler } from '../lib/access.js'
@@ -22,30 +19,22 @@ import './Tools.css'
  * serif prose — so the three destinations read as one publication.
  */
 
-const reveal = {
-  initial: { opacity: 0, y: 18 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
-}
-
 function Bench({ tool, index, locked, onLocked }) {
   const Icon = tool.icon
 
   const body = (
     <>
       <span className="bench-card-top">
-        <span className="bench-num">{String(index + 1).padStart(2, '0')}</span>
+        <span className="bench-icon" aria-hidden="true">
+          <Icon size={20} />
+        </span>
         <span className="bench-topic">{tool.tag}</span>
         {locked && (
           <span className="bench-lock">
-            <Lock size={11} aria-hidden="true" /> Sign in
+            <Lock size={12} aria-hidden="true" /> Sign in
           </span>
         )}
-      </span>
-
-      <span className="bench-icon" aria-hidden="true">
-        <Icon size={20} />
+        <span className="bench-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
       </span>
 
       <h3 className="bench-title">{tool.name}</h3>
@@ -103,7 +92,8 @@ export default function Tools() {
             Build a circuit and watch the quantum state respond, write up what you
             found with the circuit still live on the page, or switch to real Python
             when a diagram is not enough. Nothing here is graded, so experiment
-            freely.
+            freely. Code that runs on our servers has a free daily allowance;
+            see <Link to="/pricing">Pricing</Link> for what comes after it.
           </p>
         </div>
 
@@ -118,7 +108,7 @@ export default function Tools() {
       </header>
 
       {/* ── The bench ── */}
-      <Motion.ol className="bench-grid" {...reveal}>
+      <ol className="bench-grid">
         {TOOLS.map((tool, i) => (
           <Bench
             key={tool.key}
@@ -128,10 +118,10 @@ export default function Tools() {
             onLocked={() => navigate('/login')}
           />
         ))}
-      </Motion.ol>
+      </ol>
 
       {/* ── How they fit together ── */}
-      <Motion.section className="bench-colophon" {...reveal}>
+      <section className="bench-colophon">
         <div className="bench-colophon-main">
           <h2>Better together</h2>
           <p>
@@ -156,7 +146,7 @@ export default function Tools() {
             ))}
           </ol>
         </aside>
-      </Motion.section>
+      </section>
     </div>
   )
 }

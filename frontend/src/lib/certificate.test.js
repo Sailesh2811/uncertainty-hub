@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { CHALLENGE_KINDS } from './assessment/challenges.js'
+import { COURSES } from './courses.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const py = readFileSync(join(here, '..', '..', '..', 'backend', 'app', 'services', 'mastery.py'), 'utf-8')
@@ -16,5 +17,16 @@ describe('certificate requirements', () => {
     const backend = [...block.matchAll(/"([a-z0-9-]+)"/g)].map(m => m[1]).sort()
     const frontend = Object.values(CHALLENGE_KINDS).flat().map(c => c.id).sort()
     expect(backend).toEqual(frontend)
+  })
+
+  it('backend course certificates mirror the course roster, lessons in order', () => {
+    const src = readFileSync(join(here, '..', '..', '..', 'backend', 'app', 'services', 'course_certificates.py'), 'utf-8')
+    const block = src.match(/COURSES = \(([\s\S]*?)\n\)/)[1]
+    const backend = [...block.matchAll(/\("([a-z]+)", "([^"]+)", \(([\s\S]*?)\)\)/g)].map(m => ({
+      key: m[1],
+      title: m[2],
+      lessons: [...m[3].matchAll(/"([a-z_]+)"/g)].map(x => x[1]),
+    }))
+    expect(backend).toEqual(COURSES.map(c => ({ key: c.key, title: c.title, lessons: c.lessons })))
   })
 })

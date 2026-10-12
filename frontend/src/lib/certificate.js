@@ -5,6 +5,11 @@
 import axios from 'axios'
 import { authHeaders } from './auth.js'
 
+export async function getCourseCertificates() {
+  const res = await axios.get('/api/certificate/courses', { headers: await authHeaders() })
+  return res.data
+}
+
 export async function getCertificate() {
   const res = await axios.get('/api/certificate', { headers: await authHeaders() })
   return res.data

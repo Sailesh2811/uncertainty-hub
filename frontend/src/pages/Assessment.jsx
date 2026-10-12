@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-// Aliased to a capitalized name: the project's no-unused-vars only tracks
-// capitalized identifiers as JSX components.
-import { motion as Motion } from 'framer-motion'
 import { ClipboardCheck, Target, CircuitBoard, Code2, Cpu, ArrowRight, ShieldCheck, Lock } from 'lucide-react'
-import { Segmented } from '../components/ui'
 import { TESTS } from '../lib/assessment/tests.js'
 import { CHALLENGE_KINDS } from '../lib/assessment/challenges.js'
 import { fetchMyContests, participantState } from '../lib/contests.js'
@@ -15,16 +11,11 @@ import './Assessment.css'
  * Assessment — the fourth destination, beside the syllabus, the practicals and
  * the bench. A grid of curated tests, one topic each, plus a "Challenge" grid
  * of single-question runs (circuit, code, or a hardware-stack build). Same
- * furniture as Tools.css and Projects.css — ruled bars, mono numbering — so
- * this reads as the same publication as the other three.
+ * furniture as Tools.css (billed rank numbers, an outlined action that
+ * inverts on hover) so the destinations read as one publication. Nothing
+ * fades in on scroll: the grid is static, the Lineup rule for reading
+ * surfaces, and a reveal that never fired used to leave this page empty.
  */
-
-const reveal = {
-  initial: { opacity: 0, y: 18 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
-}
 
 const CHALLENGE_KIND_META = {
   circuit: { icon: CircuitBoard, label: 'Circuit' },
@@ -37,8 +28,8 @@ function TestCard({ test, index }) {
     <li>
       <Link to={`/assessment/test/${test.id}`} className="asmt-card" aria-label={`Take ${test.title}`}>
         <span className="asmt-card-top">
-          <span className="asmt-num">{String(index + 1).padStart(2, '0')}</span>
           <span className="asmt-tag">{test.level}</span>
+          <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         </span>
 
         <h3 className="asmt-card-title">{test.title}</h3>
@@ -47,7 +38,7 @@ function TestCard({ test, index }) {
         <span className="asmt-card-foot">
           <span>{test.questions.length} question{test.questions.length === 1 ? '' : 's'}</span>
           <span className="asmt-card-open">
-            Start <ArrowRight size={13} aria-hidden="true" />
+            Start <ArrowRight size={14} aria-hidden="true" />
           </span>
         </span>
       </Link>
@@ -66,10 +57,10 @@ function ChallengeCard({ challenge, index }) {
         aria-label={`Try ${challenge.name}`}
       >
         <span className="asmt-card-top">
-          <span className="asmt-num">{String(index + 1).padStart(2, '0')}</span>
           <span className="asmt-tag asmt-tag--kind">
-            <Icon size={11} aria-hidden="true" /> {meta.label}
+            <Icon size={13} aria-hidden="true" /> {meta.label}
           </span>
+          <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         </span>
 
         <h3 className="asmt-card-title">{challenge.name}</h3>
@@ -78,7 +69,7 @@ function ChallengeCard({ challenge, index }) {
         <span className="asmt-card-foot">
           <span>{challenge.level}</span>
           <span className="asmt-card-open">
-            Try it <ArrowRight size={13} aria-hidden="true" />
+            Try it <ArrowRight size={14} aria-hidden="true" />
           </span>
         </span>
       </Link>
@@ -104,8 +95,8 @@ function ContestCard({ contest, index }) {
     <li>
       <Link to={`/assessment/contest/${contest.slug}`} className="asmt-card" aria-label={`${meta.action} ${contest.title}`}>
         <span className="asmt-card-top">
-          <span className="asmt-num">{String(index + 1).padStart(2, '0')}</span>
-          <span className="asmt-tag asmt-tag--kind"><ShieldCheck size={11} aria-hidden="true" /> {contest.visibility === 'public' ? 'Weekly, open to all' : 'Invited'}</span>
+          <span className="asmt-tag asmt-tag--kind"><ShieldCheck size={13} aria-hidden="true" /> {contest.visibility === 'public' ? 'Weekly, open to all' : 'Invited'}</span>
+          <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         </span>
 
         <h3 className="asmt-card-title">{contest.title}</h3>
@@ -115,11 +106,11 @@ function ContestCard({ contest, index }) {
 
         <span className="asmt-card-foot">
           <span className={`asmt-contest-state is-${state}`}>
-            {(state === 'missed' || state === 'expired') && <Lock size={11} aria-hidden="true" />}
+            {(state === 'missed' || state === 'expired') && <Lock size={12} aria-hidden="true" />}
             {meta.label}
           </span>
           <span className="asmt-card-open">
-            {meta.action} <ArrowRight size={13} aria-hidden="true" />
+            {meta.action} <ArrowRight size={14} aria-hidden="true" />
           </span>
         </span>
       </Link>
@@ -174,6 +165,13 @@ export default function Assessment() {
     ...CHALLENGE_KINDS.code,
     ...CHALLENGE_KINDS.hardware,
   ]
+  // The contest tab is for signed-in readers only: an invite is matched
+  // against the account's address, and a signed-out reader has none.
+  const modes = [
+    { key: 'tests', icon: ClipboardCheck, label: 'Tests', count: TESTS.length },
+    { key: 'challenges', icon: Target, label: 'Challenges', count: allChallenges.length },
+    ...(user ? [{ key: 'contests', icon: ShieldCheck, label: 'Contests', count: liveCount > 0 ? liveCount : null }] : []),
+  ]
 
   return (
     <div className="asmt-page">
@@ -181,7 +179,7 @@ export default function Assessment() {
         <div className="asmt-masthead-top">
           <div>
             <p className="asmt-eyebrow">
-              <ClipboardCheck size={13} /> Assessment
+              Assessment
             </p>
             <h1 className="asmt-title-main">
               {mode === 'tests' ? 'Test your quantum knowledge for real'
@@ -198,61 +196,51 @@ export default function Assessment() {
           </p>
         </div>
 
-        <Segmented className="asmt-toggle">
-          <button
-            type="button"
-            className={`asmt-toggle-btn${mode === 'tests' ? ' is-active' : ''}`}
-            onClick={() => setMode('tests')}
-          >
-            <ClipboardCheck size={14} /> Tests
-          </button>
-          <button
-            type="button"
-            className={`asmt-toggle-btn${mode === 'challenges' ? ' is-active' : ''}`}
-            onClick={() => setMode('challenges')}
-          >
-            <Target size={14} /> Challenge
-          </button>
-          {user && (
+        <nav className="asmt-modes" aria-label="Kind of assessment">
+          {modes.map(({ key, icon: Icon, label, count }) => (
             <button
+              key={key}
               type="button"
-              className={`asmt-toggle-btn${mode === 'contests' ? ' is-active' : ''}`}
-              onClick={() => setMode('contests')}
+              className={`asmt-mode${mode === key ? ' is-active' : ''}`}
+              aria-pressed={mode === key}
+              onClick={() => setMode(key)}
             >
-              <ShieldCheck size={14} /> Contests{liveCount > 0 ? ` (${liveCount})` : ''}
+              <Icon size={15} aria-hidden="true" />
+              {label}
+              {count != null && <span className="asmt-mode-count">{count}</span>}
             </button>
-          )}
-        </Segmented>
+          ))}
+        </nav>
       </header>
 
       {mode === 'contests' ? (
         mine.loading ? (
-          <p className="asmt-standfirst">Loading your contests…</p>
+          <p className="asmt-note" aria-busy="true">Loading your contests…</p>
         ) : mine.error ? (
-          <p className="asmt-standfirst" role="alert">{mine.error}</p>
+          <p className="asmt-note is-error" role="alert">{mine.error}</p>
         ) : mine.contests.length === 0 ? (
-          <p className="asmt-standfirst">
+          <p className="asmt-note">
             No contest is open right now. The weekly contest appears here when it is scheduled, and any contest an organiser invites you to shows up as well.
           </p>
         ) : (
-          <Motion.ol className="asmt-grid" {...reveal} key="contests">
+          <ol className="asmt-grid" key="contests">
             {mine.contests.map((contest, i) => (
               <ContestCard key={contest.id} contest={contest} index={i} />
             ))}
-          </Motion.ol>
+          </ol>
         )
       ) : mode === 'tests' ? (
-        <Motion.ol className="asmt-grid" {...reveal} key="tests">
+        <ol className="asmt-grid" key="tests">
           {TESTS.map((test, i) => (
             <TestCard key={test.id} test={test} index={i} />
           ))}
-        </Motion.ol>
+        </ol>
       ) : (
-        <Motion.ol className="asmt-grid" {...reveal} key="challenges">
+        <ol className="asmt-grid" key="challenges">
           {allChallenges.map((challenge, i) => (
             <ChallengeCard key={`${challenge.kind}-${challenge.id}`} challenge={challenge} index={i} />
           ))}
-        </Motion.ol>
+        </ol>
       )}
     </div>
   )

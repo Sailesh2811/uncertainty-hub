@@ -37,6 +37,7 @@ export function describeExecuteError(err) {
   const detail = err?.response?.data?.detail
 
   if (status === 401) return 'Your session has expired. Sign in again to run code.'
+  if (status === 402) return detail || 'Your free runs today are used up. Buy credits or go Pro on the Pricing page.'
   if (status === 429) return detail || 'Rate limit reached. Wait a moment and try again.'
   if (status === 400) return detail || 'The server rejected that code.'
   return detail || `Server error (${status || 'unknown'})`
@@ -51,10 +52,15 @@ export function describeExecuteError(err) {
  * and reported on it (a Python traceback is a *successful* request), true means
  * the request itself did not complete, so `stderr` holds our sentence rather
  * than the interpreter's.
+ *
+ * `surface` tells the server which meter applies (backend/app/routes/execute.py):
+ * the Compiler and notebook count against the daily code-run allowance, a
+ * project's code track and an assessment's code question against the larger
+ * coursework-run allowance. Every run is metered; the surface only picks which.
  */
-export async function executeCode(code) {
+export async function executeCode(code, { surface = 'compiler' } = {}) {
   try {
-    const { data } = await axios.post('/api/execute', { code }, { headers: await authHeaders() })
+    const { data } = await axios.post('/api/execute', { code, surface }, { headers: await authHeaders() })
     const ok = Boolean(data?.success)
     return {
       ok,

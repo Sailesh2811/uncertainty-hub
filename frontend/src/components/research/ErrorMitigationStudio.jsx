@@ -1,264 +1,469 @@
-import { useMemo, useState } from 'react'
-import { SlidersHorizontal, TrendingUp, Layers, RefreshCw } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import {
-  idealMagnetization, twoQubitGateCount, noiseStrength, noisyExpectation,
-  measureNoisyPoints, zneLinear, zneExponential, shotSigma, pecEstimate, pecOverhead,
-} from '../../lib/research/errorMitigation.js'
+  ArrowLeft, ArrowRight, Check, ClipboardCopy, Compass, Cpu, Download, FlaskConical,
+  Gauge, History, Play, RotateCcw, Square, Target, Wand2,
+} from 'lucide-react'
+import { pecGamma, lightConeGates, KIM_GAINS } from '../../lib/research/errorMitigation.js'
+import {
+  THETAS, STEP_VALUES, QUBITS, ERRORS, LEARN, COHERENT, BUDGETS, METHODS, REPRO, PREDICTIONS,
+  createSweep, stepSweep, sweepProgress, estimate, scoreSweep, configLabel, sweepCSV, notebookSummary,
+} from '../../lib/research/mitigationBench.js'
 
-// Error-mitigation studio: recover the exact observable from a noisy device with
-//   * Zero-Noise Extrapolation (ZNE) — measure at amplified noise λ = 1,2,3…,
-//     extrapolate to λ = 0 (linear = biased for exp decay, exponential = unbiased);
-//   * Probabilistic Error Cancellation (PEC) — quasi-probability inversion that is
-//     unbiased but pays a sampling overhead γ² = e^{2Γ}.
-// The two together expose the central near-term trade-off: bias vs variance vs cost.
+// Mitigation bench. The question is whether zero-noise extrapolation and
+// probabilistic error cancellation recover the exact value of a noisy
+// Trotter circuit, at what cost, and what breaks them. Noise is simulated
+// inside the circuit, one trajectory at a time; the exact value is a
+// noiseless statevector, which is only possible because n <= 12.
 
-const HALF_PI = Math.PI / 2
-const LAMBDAS = [1, 1.5, 2, 2.5, 3]
+const STAGES = [
+  { id: 'device', label: 'Device' },
+  { id: 'sweep', label: 'Sweep' },
+  { id: 'results', label: 'Results' },
+]
+const ORDER = ['raw', 'zneLin', 'zneExp', 'pec']
+const SHAPES = { raw: 'circle', zneLin: 'diamond', zneExp: 'square', pec: 'triangle' }
+const OFFSET = { raw: -6, zneLin: -2, zneExp: 2, pec: 6 }
 
-export default function ErrorMitigationStudio() {
-  const [n, setN] = useState(10)
-  const [steps, setSteps] = useState(8)
-  const [thetaH, setThetaH] = useState(0.6)
-  const [errorRate, setErrorRate] = useState(0.006)
-  const [shots, setShots] = useState(8000)
-  const [seed, setSeed] = useState(1)
-
-  const R = useMemo(() => {
-    const thetaJ = HALF_PI
-    const ideal = idealMagnetization(n, steps, thetaJ, thetaH)
-    const gates = twoQubitGateCount(n, steps)
-    const gamma = noiseStrength(errorRate, gates)
-    const points = measureNoisyPoints(ideal, gamma, LAMBDAS, shots, seed)
-    const zLin = zneLinear(points)
-    const zExp = zneExponential(points)
-    const pec = pecEstimate(ideal, gamma, shots, seed + 7)
-    const unmitVal = noisyExpectation(ideal, gamma, 1)
-    return {
-      ideal, gates, gamma, points, zLin, zExp, pec,
-      unmit: { value: unmitVal, sigma: shotSigma(unmitVal, shots) },
-    }
-  }, [n, steps, thetaH, errorRate, shots, seed])
-
-  const overhead = pecOverhead(R.gamma)
-
-  return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        A noisy device reports <em>e^(−Γ)·⟨O⟩</em> instead of the true observable. Two mitigation
-        strategies undo this without any error correction. <strong>ZNE</strong> deliberately{' '}
-        <em>amplifies</em> the noise (λ = 1, 2, 3…), then extrapolates the trend back to zero noise.{' '}
-        <strong>PEC</strong> learns the noise channel and inverts it by sampling a signed
-        quasi-probability, unbiased, but at an exponential <em>sampling overhead</em> γ² = e^(2Γ).
-        Both are the tools behind "utility before fault tolerance."
-      </p>
-
-      {/* operating point */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><SlidersHorizontal size={13} style={{ verticalAlign: '-2px' }} /> Operating point</span>
-          <span className="vqe-bond-readout">{R.gates} gates · Γ = {R.gamma.toFixed(2)} · γ² = {overhead.toFixed(1)}</span>
-        </div>
-        <div className="rw-control-grid">
-          <div className="rw-control">
-            <span className="rw-control-label">Qubits n</span>
-            <div className="bell-gate-row">
-              {[6, 8, 10, 12].map((q) => (
-                <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} onClick={() => setN(q)}>{q}</button>
-              ))}
-            </div>
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Trotter steps = {steps}</span>
-            <input type="range" min="2" max="14" step="1" value={steps} onChange={(e) => setSteps(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Drive θ_h = {(thetaH / HALF_PI).toFixed(2)}·(π/2)</span>
-            <input type="range" min="0.1" max={HALF_PI - 0.05} step="0.02" value={thetaH} onChange={(e) => setThetaH(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Error / 2q gate = {(errorRate * 100).toFixed(2)}%</span>
-            <input type="range" min="0.001" max="0.02" step="0.0005" value={errorRate} onChange={(e) => setErrorRate(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Shots = {shots.toLocaleString()}</span>
-            <input type="range" min="1000" max="40000" step="1000" value={shots} onChange={(e) => setShots(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Measurement run</span>
-            <div className="qrng-control-btns">
-              <button type="button" className="qrng-btn-ghost" onClick={() => setSeed((s) => s + 1)}>
-                <RefreshCw size={14} /> Resample shots (#{seed})
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ZNE */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><TrendingUp size={13} style={{ verticalAlign: '-2px' }} /> Zero-noise extrapolation</span>
-          <span className="vqe-bond-readout">amplify noise λ, extrapolate to 0</span>
-        </div>
-        <ZNEChart R={R} />
-        <div className="qaoa-scoreboard" style={{ marginTop: 12 }}>
-          <div className="qaoa-stat is-good">
-            <span className="qaoa-stat-label">Exact ⟨M⟩</span>
-            <span className="qaoa-stat-value">{R.ideal.toFixed(3)}</span>
-            <span className="qaoa-stat-sub">target</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Unmitigated (λ=1)</span>
-            <span className="qaoa-stat-value">{R.unmit.value.toFixed(3)}</span>
-            <span className="qaoa-stat-sub">bias {(R.unmit.value - R.ideal).toFixed(3)}</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">ZNE linear</span>
-            <span className="qaoa-stat-value">{R.zLin.value.toFixed(3)}</span>
-            <span className="qaoa-stat-sub">bias {(R.zLin.value - R.ideal).toFixed(3)}</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">ZNE exponential</span>
-            <span className="qaoa-stat-value">{R.zExp.value.toFixed(3)}</span>
-            <span className="qaoa-stat-sub">bias {(R.zExp.value - R.ideal).toFixed(3)}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* PEC + comparison */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Layers size={13} style={{ verticalAlign: '-2px' }} /> Method comparison & PEC overhead</span>
-          <span className="vqe-bond-readout">PEC sampling overhead γ² = {overhead.toFixed(1)}×</span>
-        </div>
-        <ComparisonChart R={R} />
-        <div className="qaoa-scoreboard" style={{ marginTop: 12 }}>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">PEC estimate</span>
-            <span className="qaoa-stat-value">{R.pec.value.toFixed(3)}</span>
-            <span className="qaoa-stat-sub">unbiased mean</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">PEC error bar ±</span>
-            <span className="qaoa-stat-value">{R.pec.sigma.toFixed(3)}</span>
-            <span className="qaoa-stat-sub">√γ² larger than raw</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Shots for PEC parity</span>
-            <span className="qaoa-stat-value">{Math.round(overhead).toLocaleString()}×</span>
-            <span className="qaoa-stat-sub">to match raw variance</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Best mitigated bias</span>
-            <span className="qaoa-stat-value">{Math.min(Math.abs(R.zExp.value - R.ideal), Math.abs(R.pec.value - R.ideal)).toFixed(3)}</span>
-            <span className="qaoa-stat-sub">vs {Math.abs(R.unmit.value - R.ideal).toFixed(3)} raw</span>
-          </div>
-        </div>
-        <p className="rw-note">
-          <strong>The trade-off:</strong> ZNE is cheap (a few noise levels) but its extrapolation adds
-          variance and keeps a small model bias; PEC is unbiased but its cost γ² = e^(2Γ) explodes with
-          circuit volume. Push the error rate and depth up and watch the PEC overhead run away, that is
-          why utility-scale runs blend both and validate against classical baselines.
-        </p>
-      </div>
-    </div>
-  )
+function download(name, text, type) {
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    URL.revokeObjectURL(url)
+    return true
+  } catch {
+    return false
+  }
 }
 
-// --- ZNE extrapolation chart -------------------------------------------------
+function Marker({ kind, x, y, hollow }) {
+  const cls = `ftq-mark${hollow ? ' is-hollow' : ''}`
+  if (kind === 'square') return <rect className={cls} x={x - 3.5} y={y - 3.5} width="7" height="7" />
+  if (kind === 'triangle') return <path className={cls} d={`M${x} ${y - 4.5} L${x + 4.5} ${y + 3.5} L${x - 4.5} ${y + 3.5} Z`} />
+  if (kind === 'diamond') return <path className={cls} d={`M${x} ${y - 4.5} L${x + 4.5} ${y} L${x} ${y + 4.5} L${x - 4.5} ${y} Z`} />
+  return <circle className={cls} cx={x} cy={y} r="3.8" />
+}
 
-function ZNEChart({ R }) {
-  const W = 620, H = 260, padL = 48, padR = 16, padT = 16, padB = 42
-  const xMax = 3.3
-  const xOf = (lam) => padL + (lam / xMax) * (W - padL - padR)
-  const vals = [...R.points.map((p) => p.value), R.ideal, R.zLin.value, R.zExp.value]
-  const yMax = Math.max(0.05, ...vals) * 1.1
-  const yOf = (v) => padT + (1 - v / yMax) * (H - padT - padB)
+const xLabelOf = (axis, v) => (axis === 'theta' ? (Math.abs(v - Math.PI / 2) < 1e-9 ? 'π/2' : v.toFixed(1)) : String(v))
 
-  const linLine = `M${xOf(0)},${yOf(R.zLin.value)} L${xOf(3)},${yOf(R.zLin.value + R.zLin.slope * 3)}`
-  const expPts = []
-  for (let i = 0; i <= 30; i++) {
-    const lam = (i / 30) * 3
-    const v = R.zExp.value * Math.exp(-(R.zExp.rate || 0) * lam)
-    expPts.push(`${xOf(lam).toFixed(1)},${yOf(v).toFixed(1)}`)
-  }
-
+function MzChart({ points, config }) {
+  const W = 420, H = 250, padL = 40, padR = 14, padT = 12, padB = 34
+  const xs = config.values
+  const x0 = xs[0], x1 = xs[xs.length - 1]
+  const xOf = (v) => padL + 8 + ((v - x0) / (x1 - x0)) * (W - padL - padR - 16)
+  const vals = points.flatMap((p) => ORDER.map((m) => estimate(p, m)).filter(Boolean).flatMap((e) => [e.value - e.se, e.value + e.se]))
+  const lo = Math.min(-0.1, ...vals), hi = Math.max(1.05, ...vals)
+  const yMin = Math.max(-0.6, Math.floor(lo * 10) / 10), yMax = Math.min(1.6, Math.ceil(hi * 10) / 10)
+  const yOf = (v) => padT + (1 - (Math.min(yMax, Math.max(yMin, v)) - yMin) / (yMax - yMin)) * (H - padT - padB)
+  const grid = []
+  for (let g = Math.ceil(yMin * 4) / 4; g <= yMax + 1e-9; g += 0.25) grid.push(g)
+  const exact = points.length > 1 ? `M${points.map((p) => `${xOf(p.x).toFixed(1)},${yOf(p.exact).toFixed(1)}`).join(' L')}` : ''
   return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="ZNE extrapolation">
-        {[0, 0.25, 0.5, 0.75, 1].map((g) => (
+    <div className="jss-scroll">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Magnetization: exact, unmitigated, ZNE and PEC">
+        {grid.map((g) => (
           <g key={g}>
-            <line x1={padL} y1={yOf(g * yMax)} x2={W - padR} y2={yOf(g * yMax)} className="qpe-axis-line" opacity="0.3" />
-            <text x={padL - 8} y={yOf(g * yMax) + 4} textAnchor="end" className="vqe-axis">{(g * yMax).toFixed(2)}</text>
+            <line className="jss-grid" x1={padL} x2={W - padR} y1={yOf(g)} y2={yOf(g)} />
+            <text className="jss-axis" x={padL - 5} y={yOf(g) + 3} textAnchor="end">{g.toFixed(2)}</text>
           </g>
         ))}
-        {[0, 1, 2, 3].map((l) => <text key={l} x={xOf(l)} y={H - 22} textAnchor="middle" className="vqe-axis">{l}</text>)}
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
-        <text x={(W + padL) / 2} y={H - 6} textAnchor="middle" className="vqe-axis">noise scale factor λ</text>
-        <text x={16} y={H / 2} textAnchor="middle" className="vqe-axis" transform={`rotate(-90 16 ${H / 2})`}>⟨M⟩</text>
-
-        {/* ideal reference */}
-        <line x1={padL} y1={yOf(R.ideal)} x2={W - padR} y2={yOf(R.ideal)} className="em-ideal-line" />
-        <text x={W - padR - 4} y={yOf(R.ideal) - 5} textAnchor="end" className="vqe-axis">exact</text>
-
-        {/* extrapolation curves */}
-        <path d={linLine} className="em-fit-linear" />
-        <path d={'M' + expPts.join(' L')} className="em-fit-exp" />
-
-        {/* measured points */}
-        {R.points.map((p, i) => <circle key={i} cx={xOf(p.lambda)} cy={yOf(p.value)} r={4} className="em-point" />)}
-        {/* extrapolated estimates at λ=0 */}
-        <circle cx={xOf(0)} cy={yOf(R.zLin.value)} r={5} className="em-est-linear" />
-        <circle cx={xOf(0)} cy={yOf(R.zExp.value)} r={5} className="em-est-exp" />
+        {exact && <path className="ftq-line" d={exact} />}
+        {points.map((p) => (
+          <g key={p.x}>
+            {ORDER.map((m) => {
+              const e = estimate(p, m)
+              if (!e) return null
+              const x = xOf(p.x) + OFFSET[m]
+              return (
+                <g key={m}>
+                  <line className="ftq-errbar" x1={x} x2={x} y1={yOf(e.value - e.se)} y2={yOf(e.value + e.se)} />
+                  <Marker kind={SHAPES[m]} x={x} y={yOf(e.value)} hollow={m === 'raw'} />
+                </g>
+              )
+            })}
+            <title>{`${config.axis === 'theta' ? `θh ${p.x.toFixed(2)}` : `${p.x} steps`}: exact ${p.exact.toFixed(3)}; ${ORDER.map((m) => { const e = estimate(p, m); return `${METHODS[m].label} ${e ? `${e.value.toFixed(3)} ± ${e.se.toFixed(3)}` : 'no fit'}` }).join('; ')}; PEC γ ${p.gamma.toFixed(2)}`}</title>
+          </g>
+        ))}
+        <line className="jss-axis-line" x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} />
+        {xs.map((v) => <text key={v} className="jss-axis" x={xOf(v)} y={H - padB + 13} textAnchor="middle">{xLabelOf(config.axis, v)}</text>)}
+        <text className="jss-axis" x={(padL + W - padR) / 2} y={H - 4} textAnchor="middle">{config.axis === 'theta' ? 'drive angle θh' : 'Trotter steps'}</text>
       </svg>
-      <div className="qgan-legend">
-        <span className="qgan-legend-item"><span className="em-point-dot" /> measured at λ</span>
-        <span className="qgan-legend-item"><span className="em-legend-linear" /> linear fit → λ=0</span>
-        <span className="qgan-legend-item"><span className="em-legend-exp" /> exponential fit → λ=0</span>
-        <span className="qgan-legend-item"><span className="em-legend-ideal" /> exact</span>
-      </div>
+      <p className="jss-legend">
+        <span><svg width="18" height="10" aria-hidden="true"><line className="ftq-line" x1="0" x2="18" y1="5" y2="5" /></svg> exact</span>
+        {ORDER.map((m) => <span key={m}><svg width="12" height="10" aria-hidden="true"><Marker kind={SHAPES[m]} x={6} y={5} hollow={m === 'raw'} /></svg> {METHODS[m].label}</span>)}
+      </p>
     </div>
   )
 }
 
-// --- method comparison bars (with error bars) -------------------------------
+export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
+  const [stage, setStage] = useState('device')
+  const [n, setN] = useState(8)
+  const [steps, setSteps] = useState(5)
+  const [thetaH, setThetaH] = useState(0.6)
+  const [error, setError] = useState('kim')
+  const [learn, setLearn] = useState('exact')
+  const [eps, setEps] = useState(0)
+  const [axis, setAxis] = useState('theta')
+  const [budget, setBudget] = useState('quick')
+  const [seed, setSeed] = useState(1)
+  const [prediction, setPrediction] = useState(null)
 
-function ComparisonChart({ R }) {
-  const W = 620, H = 200, padL = 130, padR = 40, padT = 14, padB = 30
-  const rows = [
-    { label: 'Unmitigated', v: R.unmit.value, s: R.unmit.sigma, cls: 'em-bar-raw' },
-    { label: 'ZNE (linear)', v: R.zLin.value, s: R.unmit.sigma * 1.6, cls: 'em-bar-zne' },
-    { label: 'ZNE (exp)', v: R.zExp.value, s: R.unmit.sigma * 2.2, cls: 'em-bar-zne' },
-    { label: 'PEC', v: R.pec.value, s: R.pec.sigma, cls: 'em-bar-pec' },
-  ]
-  const yMax = Math.max(0.05, R.ideal, ...rows.map((r) => r.v + r.s)) * 1.1
-  const barW = (W - padL - padR) / rows.length - 18
-  const xOf = (i) => padL + i * ((W - padL - padR) / rows.length) + 9
-  const yOf = (v) => padT + (1 - v / yMax) * (H - padT - padB)
+  const [points, setPoints] = useState([])
+  const [runConfig, setRunConfig] = useState(null)
+  const [status, setStatus] = useState('idle')
+  const [progress, setProgress] = useState(0)
+  const [log, setLog] = useState([])
+  const [note, setNote] = useState('')
+  const sweepRef = useRef(null)
+  const timerRef = useRef(null)
+
+  const settings = { axis, n, steps, thetaH, error, learn, eps, budget, seed }
+  useEffect(() => () => clearTimeout(timerRef.current), [])
+
+  function halt() { clearTimeout(timerRef.current); sweepRef.current = null }
+  function clearCurrent() { halt(); setPoints([]); setRunConfig(null); setStatus('idle'); setProgress(0); setNote('') }
+  const change = (setter) => (v) => { setter(v); clearCurrent() }
+
+  function finish(sweep, partial) {
+    setLog((prev) => [{ id: prev.length ? prev[0].id + 1 : 1, at: new Date().toISOString(), config: sweep.config, points: [...sweep.points], partial }, ...prev].slice(0, 12))
+  }
+
+  function start(next = settings) {
+    halt()
+    const sweep = createSweep(next, { scale })
+    sweepRef.current = sweep
+    setRunConfig(sweep.config)
+    setPoints([])
+    setProgress(0)
+    setStatus('running')
+    setNote('')
+    const tick = () => {
+      if (sweepRef.current !== sweep) return
+      stepSweep(sweep, budgetMs)
+      setPoints([...sweep.points])
+      setProgress(sweepProgress(sweep))
+      if (sweep.done) { sweepRef.current = null; setStatus('done'); finish(sweep, false); return }
+      timerRef.current = setTimeout(tick, 0)
+    }
+    timerRef.current = setTimeout(tick, 0)
+  }
+
+  function stop() {
+    const sweep = sweepRef.current
+    if (!sweep) return
+    halt()
+    setStatus('partial')
+    finish(sweep, true)
+  }
+
+  function apply(next) {
+    setAxis(next.axis); setN(next.n); setSteps(next.steps); setThetaH(next.thetaH); setError(next.error)
+    setLearn(next.learn); setEps(next.eps); setBudget(next.budget)
+    if (next.seed !== undefined) setSeed(next.seed)
+  }
+  function runWith(patch) { const next = { ...settings, ...patch }; apply(next); start(next) }
+  function restore(entry) { halt(); apply(entry.config); setRunConfig(entry.config); setPoints(entry.points); setStatus('restored'); setProgress(1) }
+
+  const shown = runConfig || { ...settings, values: axis === 'theta' ? THETAS : STEP_VALUES, p2: ERRORS[error].p2, learnScale: LEARN[learn].scale, gains: KIM_GAINS, shots: BUDGETS[budget].shots }
+  const score = scoreSweep(points)
+  const mitigated = ['zneLin', 'zneExp', 'pec'].filter((m) => score[m]).sort((a, b) => score[a].absErr - score[b].absErr)
+  const best = mitigated[0] || null
+  const running = status === 'running'
+  const deepest = points.length ? points[points.length - 1] : null
+
+  function exportCSV() {
+    setNote(download(`mitigation_${shown.axis}_n${shown.n}_seed${shown.seed}.csv`, sweepCSV(shown, points), 'text/csv') ? 'CSV downloaded.' : 'This browser blocked the download.')
+  }
+  function exportJSON() {
+    const body = { studio: 'Mitigation bench', circuit: 'Trotterized TFIM on a ring, RZZ(-pi/2) then RX(theta_h)', noise: 'sparse Pauli-Lindblad after each RZZ layer, trajectories', config: shown, points, log }
+    setNote(download(`mitigation_sweep_seed${shown.seed}.json`, JSON.stringify(body, null, 2), 'application/json') ? 'JSON downloaded, with the run log.' : 'This browser blocked the download.')
+  }
+  async function copySummary() {
+    const text = notebookSummary(shown, points)
+    try { await navigator.clipboard.writeText(text); setNote('Summary copied. Paste it into the Notebook tab.') } catch { setNote(text) }
+  }
+
+  const did = (pred) => log.some((e) => !e.partial && pred(e.config))
+  const coach = (() => {
+    if (running) return { text: 'Running. Each point spends the same shots on every method; Stop keeps the points already finished.' }
+    if (!did((c) => c.axis === 'theta' && c.steps === 5 && c.learn === 'exact' && c.eps === 0 && c.error === 'kim')) {
+      return {
+        text: 'Calibrate on the experiment. Kim et al. swept the drive angle after five Trotter steps, amplified the learned noise to gains 1, 1.2 and 1.6, and extrapolated. Does that recover the exact curve here?',
+        cta: { label: 'Reproduce Kim et al., Fig. 3a', do: 'repro' },
+      }
+    }
+    if (!did((c) => c.learn !== 'exact')) {
+      return {
+        text: 'Both methods trust a learned noise model. Learn it 20% too low and run again on 8 qubits with more shots: which method shows the error, and by how much?',
+        cta: { label: 'Rerun with the model 20% low', do: 'learn' },
+        jump: 'device',
+      }
+    }
+    if (!did((c) => c.axis === 'steps' && c.error === 'high')) {
+      return {
+        text: 'How deep can mitigation go? Sweep Trotter steps at 2% per RZZ and watch the PEC error bars and γ² grow.',
+        cta: { label: 'Sweep 1 to 10 steps at 2%', do: 'deep' },
+      }
+    }
+    if (!did((c) => c.eps > 0)) {
+      return {
+        text: 'Twirling turns gate errors into Pauli errors. A coherent over-rotation that is not twirled is not in the model at all. Does mitigation still land on the exact curve?',
+        cta: { label: 'Add a 0.1 rad coherent error', do: 'coherent' },
+      }
+    }
+    return { text: `Every number here came from a ${shown.n}-qubit statevector a laptop holds easily. Kim et al.'s 127-qubit circuits were later simulated classically (Tindall et al.; Begušić and Chan). Open the Dynamics tab to see what sets the cost: the light cone, not the qubit count.` }
+  })()
+
+  function runCoach(cta) {
+    if (cta.do === 'repro') runWith({ ...REPRO })
+    else if (cta.do === 'learn') runWith({ ...REPRO, n: 8, learn: 'low', budget: 'deep' })
+    else if (cta.do === 'deep') runWith({ ...REPRO, n: 8, axis: 'steps', error: 'high', budget: 'careful' })
+    else if (cta.do === 'coherent') runWith({ ...REPRO, n: 8, eps: 0.1, budget: 'careful' })
+  }
+
+  const lamp = running ? { tone: 'busy', label: `Running ${Math.round(progress * 100)}%` }
+    : status === 'partial' ? { tone: 'warn', label: 'Stopped, partial' }
+      : status === 'done' ? { tone: 'ok', label: 'Sweep complete' }
+        : status === 'restored' ? { tone: 'idle', label: 'Restored from log' }
+          : { tone: 'idle', label: 'No data' }
+  const stageDone = { device: log.some((e) => e.config.learn !== 'exact' || e.config.eps > 0), sweep: log.some((e) => e.config.axis === 'steps'), results: note !== '' }
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+  const gammaNow = pecGamma(n, steps, ERRORS[error].p2, LEARN[learn].scale)
 
   return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Method comparison">
-        {/* ideal band */}
-        <line x1={padL - 6} y1={yOf(R.ideal)} x2={W - padR} y2={yOf(R.ideal)} className="em-ideal-line" />
-        <text x={padL - 10} y={yOf(R.ideal) + 4} textAnchor="end" className="vqe-axis">exact {R.ideal.toFixed(2)}</text>
-        {rows.map((r, i) => {
-          const x = xOf(i)
-          return (
-            <g key={r.label}>
-              <rect x={x} y={yOf(Math.max(0, r.v))} width={barW} height={Math.abs(yOf(0) - yOf(Math.max(0, r.v)))} rx={4} className={r.cls} />
-              {/* error bar */}
-              <line x1={x + barW / 2} y1={yOf(r.v - r.s)} x2={x + barW / 2} y2={yOf(r.v + r.s)} className="em-errbar" />
-              <line x1={x + barW / 2 - 5} y1={yOf(r.v + r.s)} x2={x + barW / 2 + 5} y2={yOf(r.v + r.s)} className="em-errbar" />
-              <line x1={x + barW / 2 - 5} y1={yOf(r.v - r.s)} x2={x + barW / 2 + 5} y2={yOf(r.v - r.s)} className="em-errbar" />
-              <text x={x + barW / 2} y={H - 16} textAnchor="middle" className="vqe-axis">{r.label}</text>
-              <text x={x + barW / 2} y={yOf(r.v + r.s) - 6} textAnchor="middle" className="vqe-axis">{r.v.toFixed(2)}</text>
-            </g>
-          )
-        })}
-        <line x1={padL - 6} y1={yOf(0)} x2={W - padR} y2={yOf(0)} className="qpe-axis-line" />
-      </svg>
+    <div className="qrng-lab ftq-lab">
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Gauge size={14} /> Mitigation bench</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> n = {shown.n}, {ERRORS[shown.error].label}{shown.learn !== 'exact' ? `, model ${LEARN[shown.learn].label.toLowerCase()}` : ''}{shown.eps ? `, coherent ε ${shown.eps}` : ''}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+          </span>
+        </header>
+
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span><strong>Question:</strong> do ZNE and PEC recover the exact value of a noisy Trotter circuit, at what shot cost, and what breaks them?</span>
+        </p>
+
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">Mean |error|, best mitigation</span>
+            <span className="qrng-readout-value">{best ? score[best].absErr.toFixed(3) : '·'}</span>
+            <span className="qrng-readout-meta">
+              {best ? ORDER.map((m) => score[m] && (
+                <span key={m} className="mc-meta-line">{METHODS[m].label}: {score[m].absErr.toFixed(3)} (σ {score[m].se.toFixed(3)}), {score[m].within}/{score[m].count} within 2σ</span>
+              )) : <span className="mc-meta-line">{running ? 'waiting for the first point' : 'run a sweep'}</span>}
+              {deepest && <span className="mc-meta-line">PEC γ² = {(deepest.gamma ** 2).toFixed(1)} at the last point</span>}
+              {prediction && (status === 'done' || status === 'partial') && <span className="mc-meta-line">your prediction: {prediction}</span>}
+            </span>
+          </div>
+          <div className="ftq-display">
+            <span className="qrng-screen-label">Magnetization Mz, 1σ bars</span>
+            <MzChart points={points} config={shown} />
+            <span className="qrng-screen-hint ftq-model-line">
+              Ring of {shown.n}, RZZ(−π/2) · Pauli-Lindblad noise {(shown.p2 * 100).toFixed(1)}% per RZZ, trajectories · ZNE gains {KIM_GAINS.join(', ')} by amplification · model × {shown.learnScale ?? LEARN[shown.learn].scale}{shown.eps ? ` · coherent ε ${shown.eps} rad` : ''} · {BUDGETS[shown.budget].blurb} · seed {shown.seed}
+            </span>
+          </div>
+        </div>
+
+        {running && <div className="ftq-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>}
+
+        <div className="qrng-transport">
+          <span className="ftq-transport-note">{axis === 'theta' ? `θh 0 to π/2 at ${steps} steps` : `1 to 10 steps at θh ${thetaH.toFixed(2)}`}</span>
+          <div className="qrng-control-btns">
+            {running
+              ? <button type="button" className="qrng-btn-primary" onClick={stop}><Square size={14} /> Stop</button>
+              : <button type="button" className="qrng-btn-primary" onClick={() => start()}><Play size={15} /> Run sweep</button>}
+            <button type="button" className="qrng-btn-ghost" onClick={() => runWith(REPRO)} disabled={running}><FlaskConical size={14} /> Reproduce paper</button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={clearCurrent} disabled={!points.length || running} aria-label="Clear results" title="Clear results"><RotateCcw size={14} /></button>
+          </div>
+        </div>
+      </div>
+
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text"><span className="qrng-coach-label">Worth asking</span>{coach.text}</p>
+        <div className="qrng-coach-actions">
+          {coach.cta && <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)} disabled={running}><Wand2 size={13} /> {coach.cta.label}</button>}
+          {coach.jump && coach.jump !== stage && <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} /></button>}
+        </div>
+      </div>
+
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Studio modules">
+          {STAGES.map((st, i) => (
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'device' && <span className="qrng-rail-note">n = {n}</span>}
+              {st.id === 'sweep' && <span className="qrng-rail-note">{axis === 'theta' ? 'θh' : 'steps'}</span>}
+              {st.id === 'results' && <span className="qrng-rail-note">{log.length} in log</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'device' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Cpu size={13} /> Circuit and noise</span>
+                <span className="qrng-stage-note">{steps} steps × {n} RZZ = {steps * n} two-qubit gates; one ⟨Z⟩ sees {lightConeGates(n, steps)} of them.</span>
+              </header>
+              <div className="ftq-sweep-grid">
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Qubits on the ring</span>
+                  <div className="bell-gate-row">
+                    {QUBITS.map((q) => <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} aria-pressed={n === q} onClick={() => change(setN)(q)}>{q}</button>)}
+                  </div>
+                </div>
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Error per RZZ</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(ERRORS).map(([id, e]) => <button key={id} type="button" className={`qaoa-pill${error === id ? ' is-on' : ''}`} aria-pressed={error === id} onClick={() => change(setError)(id)}>{e.label}</button>)}
+                  </div>
+                  <span className="ftq-field-note">Spread over the 15 two-qubit Paulis on the bond, after every RZZ layer.</span>
+                </div>
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Learned noise model</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(LEARN).map(([id, l]) => <button key={id} type="button" className={`qaoa-pill${learn === id ? ' is-on' : ''}`} aria-pressed={learn === id} onClick={() => change(setLearn)(id)}>{l.label}</button>)}
+                  </div>
+                  <span className="ftq-field-note">{LEARN[learn].blurb}</span>
+                </div>
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Coherent RZZ over-rotation (not twirled, not learned)</span>
+                  <div className="bell-gate-row">
+                    {COHERENT.map((v) => <button key={v} type="button" className={`qaoa-pill${eps === v ? ' is-on' : ''}`} aria-pressed={eps === v} onClick={() => change(setEps)(v)}>{v ? `${v} rad` : 'none'}</button>)}
+                  </div>
+                </div>
+              </div>
+              <p className="qrng-fault-hint">
+                PEC at this setting multiplies the shots needed by γ² = {(gammaNow ** 2).toFixed(1)}. The exact value comes from a noiseless statevector of {2 ** n} amplitudes,
+                which is why the bench stops at 12 qubits, and why nothing it shows is beyond classical computers.
+              </p>
+            </section>
+          )}
+
+          {stage === 'sweep' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">What to sweep</span>
+                <span className="qrng-stage-note">Each method gets the same shots at every point.</span>
+              </header>
+              <div className="ftq-sweep-grid">
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Axis</span>
+                  <div className="bell-gate-row">
+                    <button type="button" className={`qaoa-pill${axis === 'theta' ? ' is-on' : ''}`} aria-pressed={axis === 'theta'} onClick={() => change(setAxis)('theta')}>Drive angle θh</button>
+                    <button type="button" className={`qaoa-pill${axis === 'steps' ? ' is-on' : ''}`} aria-pressed={axis === 'steps'} onClick={() => change(setAxis)('steps')}>Trotter steps</button>
+                  </div>
+                </div>
+                {axis === 'theta' ? (
+                  <label className="ftq-field">
+                    <span className="ftq-field-label">Trotter steps {steps}</span>
+                    <input type="range" min="1" max="10" step="1" value={steps} onChange={(e) => change(setSteps)(Number(e.target.value))} />
+                  </label>
+                ) : (
+                  <label className="ftq-field">
+                    <span className="ftq-field-label">Drive angle θh {thetaH.toFixed(2)}</span>
+                    <input type="range" min="0" max={Math.PI / 2} step="0.05" value={thetaH} onChange={(e) => change(setThetaH)(Number(e.target.value))} />
+                  </label>
+                )}
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Shots per method per point</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(BUDGETS).map(([id, b]) => <button key={id} type="button" className={`qaoa-pill${budget === id ? ' is-on' : ''}`} aria-pressed={budget === id} onClick={() => change(setBudget)(id)} title={b.blurb}>{b.label}</button>)}
+                  </div>
+                  <span className="ftq-field-note">{BUDGETS[budget].blurb}, 4 shots per noise trajectory. A 12-qubit point at Careful takes a few seconds.</span>
+                </div>
+                <label className="ftq-field">
+                  <span className="ftq-field-label">Seed</span>
+                  <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>
+                </label>
+              </div>
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Before you run (optional)</span>
+                <span className="qrng-stage-note">Which method will land closest to the exact curve? Nothing is scored.</span>
+              </header>
+              <div className="bell-gate-row">
+                {PREDICTIONS.map((o) => <button key={o} type="button" className={`qaoa-pill${prediction === o ? ' is-on' : ''}`} onClick={() => setPrediction(prediction === o ? null : o)} aria-pressed={prediction === o}>{o}</button>)}
+              </div>
+            </section>
+          )}
+
+          {stage === 'results' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Gauge size={13} /> Points</span>
+                <span className="qrng-stage-note">Errors are one standard error; ZNE errors come from a parametric bootstrap of the fit.</span>
+              </header>
+              {points.length ? (
+                <div className="jss-scroll">
+                  <table className="mc-sweep ftq-table">
+                    <thead><tr><th>{shown.axis === 'theta' ? 'θh' : 'steps'}</th><th>exact</th><th>raw</th><th>ZNE lin</th><th>ZNE exp</th><th>PEC</th><th>γ²</th></tr></thead>
+                    <tbody>
+                      {points.map((p) => (
+                        <tr key={p.x}>
+                          <td>{xLabelOf(shown.axis, p.x)}</td>
+                          <td>{p.exact.toFixed(3)}</td>
+                          {ORDER.map((m) => { const e = estimate(p, m); return <td key={m}>{e ? <>{e.value.toFixed(3)}<small> ±{e.se.toFixed(3)}</small></> : 'no fit'}</td> })}
+                          <td>{(p.gamma ** 2).toFixed(1)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p className="qrng-empty">No sweep yet. Run one from the transport above.</p>}
+              <ul className="ftq-list">
+                <li className="ftq-muted">"No fit": an exponential cannot pass through values within 2σ of zero, so ZNE-exponential gives nothing there; Kim et al. faced the same where the signal vanishes.</li>
+                <li className="ftq-muted">The same shots go to every method, so error bars compare cost directly: ZNE splits its shots over three gains, PEC pays γ² in variance.</li>
+              </ul>
+              <div className="qrng-control-btns ftq-export">
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportCSV} disabled={!points.length}><Download size={13} /> CSV</button>
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
+              </div>
+              {note && <p className="ftq-note" role="status">{note}</p>}
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><History size={13} /> Run log</span>
+                <span className="qrng-stage-note">Kept until you leave the page.</span>
+              </header>
+              {log.length ? (
+                <ol className="ftq-log">
+                  {log.map((e) => {
+                    const s = scoreSweep(e.points)
+                    return (
+                      <li key={e.id}>
+                        <span className="ftq-log-main">
+                          <strong>#{e.id}</strong> {configLabel(e.config)}
+                          <span className="ftq-log-result">{s.raw ? ` raw ${s.raw.absErr.toFixed(3)}, ZNE exp ${s.zneExp ? s.zneExp.absErr.toFixed(3) : 'n/a'}, PEC ${s.pec.absErr.toFixed(3)}` : ' no points'}{e.partial ? ', partial' : ''}</span>
+                        </span>
+                        <button type="button" className="qrng-inline-fix" onClick={() => restore(e)} disabled={running}>Restore</button>
+                      </li>
+                    )
+                  })}
+                </ol>
+              ) : <p className="qrng-empty">Every completed or stopped sweep is logged here with its settings.</p>}
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx > 0 && setStage(STAGES[stageIdx - 1].id)} disabled={stageIdx === 0}>
+              <ArrowLeft size={13} /> {stageIdx > 0 ? STAGES[stageIdx - 1].label : 'Back'}
+            </button>
+            <span className="qrng-module-count">{stageIdx + 1} / {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx < STAGES.length - 1 && setStage(STAGES[stageIdx + 1].id)} disabled={stageIdx === STAGES.length - 1}>
+              {stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].label : 'Next'} <ArrowRight size={13} />
+            </button>
+          </footer>
+        </div>
+      </div>
     </div>
   )
 }

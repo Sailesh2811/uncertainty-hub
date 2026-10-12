@@ -120,3 +120,12 @@ def service_db() -> SyncPostgrestClient:
     inconvenient, write the policy instead.
     """
     return _client(SUPABASE_SERVICE_KEY, SUPABASE_SERVICE_KEY)
+
+
+def anon_db() -> SyncPostgrestClient:
+    """PostgREST as the anon role. RLS applies, and sees only public rows.
+
+    For a public route that reads a table everyone may read (the tool price
+    list on /api/billing), so it need not reach for service_db().
+    """
+    return _client(SUPABASE_ANON_KEY, SUPABASE_ANON_KEY)

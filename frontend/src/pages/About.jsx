@@ -7,7 +7,7 @@ import { ArrowRight } from 'lucide-react'
 import MathText from '../components/MathText.jsx'
 import SectionRail from '../components/SectionRail.jsx'
 import LazyMount from '../components/LazyMount.jsx'
-import HomeActions, { HeroReview } from '../components/HomeActions.jsx'
+import HomeActions from '../components/HomeActions.jsx'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { STAGES } from '../lib/cryostatStages'
 import './lesson.css'
@@ -21,6 +21,7 @@ const Cryostat3D = lazy(() => import('../components/Cryostat3D'))
 const QubitPlayground = lazy(() => import('../components/QubitPlayground'))
 import { BRAND_NAME } from '../lib/branding.js'
 import { TRACKS } from '../lib/lessons.js'
+import { COURSES } from '../lib/courses.js'
 
 /**
  * About — the landing page, told as a story in five sections.
@@ -209,7 +210,6 @@ export default function About() {
             Free to start. No account needed.
           </p>
           <HomeActions user={user} />
-          {user && <HeroReview />}
         </Motion.div>
 
         <Motion.div
@@ -240,11 +240,11 @@ export default function About() {
               <span className="lab-stat-label">Projects</span>
             </div>
             <div className="lab-stat">
-              <span className="lab-stat-n">5</span>
+              <span className="lab-stat-n">{TRACKS.length}</span>
               <span className="lab-stat-label">Tracks</span>
             </div>
             <div className="lab-stat">
-              <span className="lab-stat-n">6</span>
+              <span className="lab-stat-n">{COURSES.length}</span>
               <span className="lab-stat-label">Courses</span>
             </div>
           </div>

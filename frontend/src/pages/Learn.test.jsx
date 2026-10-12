@@ -3,9 +3,11 @@
  *
  * The course page — what it tells the reader to do. `curriculum.test.js` pins
  * the resume rule itself and `courses.test.js` pins the course table; this
- * pins that the page leads with the resume rule, that the open course follows
- * the reader's progress unless a link names one, and that each lesson row says
- * its own state and its own level.
+ * pins that the page leads with the resume rule, that the courses are cards
+ * which open a dialog of topics, that the card holding the next lesson is
+ * marked, and that each lesson row says its own state and its own level.
+ *
+ * The dialog is portalled to <body>, so its parts are queried on `document`.
  */
 
 import React from 'react'
@@ -49,7 +51,8 @@ const next = (c) => ({
   href: c.querySelector('.learn-next-actions a').getAttribute('href'),
 })
 
-const panelTitle = (c) => c.querySelector('.learn-panel-title').textContent
+const panelTitle = () => document.querySelector('[role="dialog"] .learn-panel-title')?.textContent ?? null
+const dialog = () => document.querySelector('[role="dialog"]')
 
 describe('Learn', () => {
   it('shows no count to a signed-in reader until the server has answered', () => {
@@ -116,44 +119,63 @@ describe('Learn', () => {
     expect(next(container).href).toBe('/projects')
   })
 
-  it('opens the course holding the next lesson, unless the link names one', async () => {
-    const upTo = COURSES[0].lessons
-    expect(panelTitle((await draw({ completed: upTo })).container)).toBe(COURSES[1].title)
-    cleanup()
-    expect(panelTitle((await draw({ url: '/learn?course=fourier' })).container)).toBe('Fourier, Phase and Shor')
+  it('opens no course until one is picked, and marks the one holding the next lesson', async () => {
+    const { container } = await draw({ completed: COURSES[0].lessons })
+    expect(dialog()).toBeNull()
+    const cards = [...container.querySelectorAll('.learn-course-card')]
+    expect(cards[1].className).toContain('is-current')
+    expect(cards.filter((c) => c.className.includes('is-current'))).toHaveLength(1)
+    expect(cards[0].className).toContain('is-complete')
+  })
+
+  it('opens the course a link names', async () => {
+    await draw({ url: '/learn?course=fourier' })
+    expect(panelTitle()).toBe('Fourier, Phase and Shor')
   })
 
   // /learn?level= was the old picker's URL and is still linked from outside.
   it('opens the first course teaching a level named by a stale link', async () => {
-    expect(panelTitle((await draw({ url: '/learn?level=research' })).container)).toBe(
-      'Multi-Qubit Systems and Protocols'
-    )
+    await draw({ url: '/learn?level=research' })
+    expect(panelTitle()).toBe('Multi-Qubit Systems and Protocols')
   })
 
-  it('switches course from the picker', async () => {
+  it('opens a course dialog from its card, and closes it on Escape', async () => {
     const { container } = await draw()
-    fireEvent.click(container.querySelectorAll('.learn-course-tab')[5])
-    expect(panelTitle(container)).toBe(COURSES[5].title)
+    fireEvent.click(container.querySelectorAll('.learn-course-card')[5])
+    expect(panelTitle()).toBe(COURSES[5].title)
+    expect(dialog().getAttribute('aria-modal')).toBe('true')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(dialog()).toBeNull()
   })
 
-  it('offers every course, and each one states its level span', async () => {
-    const { container } = await draw()
-    expect(container.querySelectorAll('.learn-course-tab')).toHaveLength(COURSES.length)
-    expect(container.querySelector('.learn-panel-num').textContent).toBe(
+  it('moves to the next course from inside the dialog', async () => {
+    await draw({ url: '/learn?course=foundations' })
+    const buttons = [...document.querySelectorAll('.learn-dialog-nav button')]
+    fireEvent.click(buttons[buttons.length - 1])
+    expect(panelTitle()).toBe(COURSES[1].title)
+  })
+
+  it('offers every course as a card, and each one states its level span', async () => {
+    const { container } = await draw({ url: '/learn?course=foundations' })
+    const cards = container.querySelectorAll('.learn-course-card')
+    expect(cards).toHaveLength(COURSES.length)
+    // One strip segment per lesson, so the card's infographic covers the course.
+    expect(cards[0].querySelectorAll('.learn-card-seg')).toHaveLength(COURSES[0].lessons.length)
+    expect(document.querySelector('.learn-panel-num').textContent).toBe(
       'Course 1 · 5 lessons · Level 1'
     )
     cleanup()
     // A subject course crosses levels, and the panel says so rather than
     // picking one difficulty.
-    const { container: fourier } = await draw({ url: '/learn?course=fourier' })
-    expect(fourier.querySelector('.learn-panel-num').textContent).toBe(
+    await draw({ url: '/learn?course=fourier' })
+    expect(document.querySelector('.learn-panel-num').textContent).toBe(
       'Course 4 · 3 lessons · Level 2 to 4'
     )
   })
 
   it('marks each lesson row as complete or up next', async () => {
-    const { container } = await draw({ completed: [COURSES[0].lessons[0]], user: null })
-    const rows = [...container.querySelectorAll('.learn-lesson')]
+    await draw({ completed: [COURSES[0].lessons[0]], user: null, url: '/learn?course=foundations' })
+    const rows = [...document.querySelectorAll('.learn-lesson')]
     expect(rows).toHaveLength(COURSES[0].lessons.length)
     expect(rows[0].className).toContain('is-done')
     expect(rows[1].className).toContain('is-next')
@@ -164,8 +186,8 @@ describe('Learn', () => {
     // lesson is gated on one side only.
     for (const course of COURSES) {
       cleanup()
-      const { container } = await draw({ url: `/learn?course=${course.key}`, user: null })
-      const rows = [...container.querySelectorAll('.learn-lesson')]
+      await draw({ url: `/learn?course=${course.key}`, user: null })
+      const rows = [...document.querySelectorAll('.learn-lesson')]
       expect(rows).toHaveLength(course.lessons.length)
       for (const row of rows) {
         expect(row.className).not.toContain('is-locked')
@@ -176,23 +198,23 @@ describe('Learn', () => {
   })
 
   it('badges each lesson with the level it is filed under', async () => {
-    const { container } = await draw({ url: '/learn?course=fourier' })
-    const badges = [...container.querySelectorAll('.learn-lesson-level')].map((b) => b.textContent)
+    await draw({ url: '/learn?course=fourier' })
+    const badges = [...document.querySelectorAll('.learn-lesson-level')].map((b) => b.textContent)
     // qft and phase_estimation are level 2, shors_algorithm is level 4.
     expect(badges).toEqual(['Level 2', 'Level 2', 'Level 4'])
   })
 
   it('ends a course on its capstone project', async () => {
-    const { container } = await draw()
-    const foot = container.querySelector('.learn-panel-foot a')
+    await draw({ url: '/learn?course=foundations' })
+    const foot = document.querySelector('.learn-panel-foot a')
     expect(foot.getAttribute('href')).toBe(`/projects/${COURSES[0].capstone}`)
   })
 
   it('resolves every lesson in every course to a real row', async () => {
     for (const course of COURSES) {
       cleanup()
-      const { container } = await draw({ url: `/learn?course=${course.key}` })
-      const rows = [...container.querySelectorAll('.learn-lesson-title')]
+      await draw({ url: `/learn?course=${course.key}` })
+      const rows = [...document.querySelectorAll('.learn-lesson-title')]
       expect(rows.length).toBe(course.lessons.length)
       courseLessons(course).forEach((lesson, i) => {
         expect(rows[i].textContent).toContain(lesson.label)
@@ -200,9 +222,17 @@ describe('Learn', () => {
     }
   })
 
+  it('draws a figure on every course card', async () => {
+    // Adding a course means drawing its figure in components/CourseArt.jsx.
+    const { container } = await draw()
+    for (const card of container.querySelectorAll('.learn-course-card')) {
+      expect(card.querySelector('svg.course-art')).toBeTruthy()
+    }
+  })
+
   it('has one h1 and no em dash in what it renders', async () => {
-    const { container } = await draw({ user: null })
-    expect(container.querySelectorAll('h1')).toHaveLength(1)
-    expect(container.textContent).not.toMatch(/—/)
+    await draw({ user: null, url: '/learn?course=foundations' })
+    expect(document.querySelectorAll('h1')).toHaveLength(1)
+    expect(document.body.textContent).not.toMatch(/[—–]/)
   })
 })

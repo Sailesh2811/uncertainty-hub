@@ -1,0 +1,148 @@
+import { useEffect } from 'react'
+import { Atom, ArrowRight, Orbit, Snowflake } from 'lucide-react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { HARDWARE_LABS, labForKey } from '../lib/hardwareLabs.js'
+import NotFound from './NotFound'
+import './Tools.css'
+import './Labs.css'
+
+/**
+ * Labs: the three 3D hardware models.
+ *
+ * Same bench furniture as Tools.jsx (it imports Tools.css), because a lab is
+ * a destination of the same kind: something you open and use, not a lesson
+ * you work through. The difference is in the links. Each lab is a separate
+ * page entry (see lib/hardwareLabs.js), so the cards are plain anchors and
+ * opening one is a full page load.
+ */
+
+const ICONS = { superconducting: Snowflake, 'trapped-ion': Orbit, 'neutral-atom': Atom }
+
+function LabCard({ lab, index }) {
+  const Icon = ICONS[lab.key]
+  return (
+    <li id={`lab-${lab.key}`}>
+      <a href={lab.path} className="bench-card" aria-label={`Open the ${lab.name.toLowerCase()} lab`}>
+        <span className="bench-card-top">
+          <span className="bench-icon" aria-hidden="true">
+            <Icon size={20} />
+          </span>
+          <span className="bench-topic">{lab.tag}</span>
+          <span className="bench-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        </span>
+
+        <h3 className="bench-title">{lab.name}</h3>
+        <p className="labs-scale">{lab.scale}</p>
+        <p className="bench-summary">{lab.summary}</p>
+        <p className="bench-detail">{lab.detail}</p>
+
+        <ul className="bench-does">
+          {lab.does.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+
+        <span className="bench-open">
+          Open in 3D
+          <ArrowRight size={14} aria-hidden="true" />
+        </span>
+      </a>
+    </li>
+  )
+}
+
+/**
+ * /labs/:lab inside the SPA. The host serves the lab's own page for that URL,
+ * so the router only sees it after an in-app navigation (or a dev server
+ * that fell back to the SPA). Hand over with a full load to the
+ * trailing-slash URL. If the SPA is somehow serving that one too, the lab
+ * page is missing from the deploy, and reloading would loop, so stop.
+ */
+export function LabHandoff() {
+  const { lab: key } = useParams()
+  const { pathname } = useLocation()
+  const lab = labForKey(key)
+  const canHandOff = Boolean(lab) && !pathname.endsWith('/')
+
+  useEffect(() => {
+    if (canHandOff) window.location.replace(lab.path)
+  }, [canHandOff, lab])
+
+  return canHandOff ? <div className="dash-loading" aria-busy="true" /> : <NotFound />
+}
+
+export default function Labs() {
+  return (
+    <div className="bench-page">
+      <header className="bench-masthead">
+        <div className="bench-masthead-top">
+          <div>
+            <p className="bench-eyebrow">Hardware Labs</p>
+            <h1 className="bench-title-main">Take a quantum computer apart</h1>
+          </div>
+          <p className="bench-standfirst">
+            A qubit is a physical object, and each kind of quantum computer is a
+            different machine built to keep that object isolated and under
+            control. These three labs are working 3D models of the leading
+            platforms. Rotate each machine, strip it down, and zoom from the
+            whole installation to the single atom or circuit that holds the
+            qubit. Then run the physics that makes it work.
+          </p>
+        </div>
+
+        <nav className="bench-contents" aria-label="Jump to a lab">
+          <span className="bench-contents-cap">Three machines</span>
+          {HARDWARE_LABS.map((lab, i) => (
+            <a key={lab.key} href={`#lab-${lab.key}`}>
+              {String(i + 1).padStart(2, '0')} · {lab.name}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      <ol className="bench-grid">
+        {HARDWARE_LABS.map((lab, i) => (
+          <LabCard key={lab.key} lab={lab} index={i} />
+        ))}
+      </ol>
+
+      <section className="bench-colophon">
+        <div className="bench-colophon-main">
+          <h2>How to use a lab</h2>
+          <p>
+            Start with the guided tour: it walks the machine from the room down
+            to the qubit and stops at each part that matters. After that, click
+            any part to read what it does and why it is built that way, or use
+            the scale ladder to jump between levels. Every number on screen says
+            whether it is typical, approximate or only illustrative, because
+            real machines differ between labs and generations. The models are
+            teaching models. Proportions are drawn so you can see the parts, and
+            the labs say where something is exaggerated.
+          </p>
+          <p>
+            The labs pair with the hardware track. Read{' '}
+            <Link to="/lesson/qubit_modalities">Kinds of Qubits</Link> to see how
+            the platforms compare, then open the machine it describes.
+          </p>
+        </div>
+        <aside className="bench-colophon-aside" aria-label="Inside each lab">
+          <p className="bench-index-cap">Inside each lab</p>
+          <ol className="bench-ladder">
+            {[
+              ['Explore', 'Orbit, strip down, click a part'],
+              ['Tour', 'The machine, room to qubit'],
+              ['Go deeper', 'The scale ladder'],
+              ['Learn', 'Short modules, tied to parts'],
+            ].map(([label, tag], i) => (
+              <li key={label}>
+                <span className="bench-ladder-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="bench-ladder-label">{label}</span>
+                <span className="bench-ladder-tag">{tag}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </section>
+    </div>
+  )
+}

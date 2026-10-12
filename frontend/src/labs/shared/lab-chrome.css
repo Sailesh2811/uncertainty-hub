@@ -1,0 +1,48 @@
+/* The site's type in the hardware labs: Sofia Sans for prose and controls,
+   the extra-condensed billing face for the masthead title, JetBrains Mono for
+   readouts. Only the weights the labs actually draw. */
+@import "@fontsource/sofia-sans/latin-400.css";
+@import "@fontsource/sofia-sans/latin-ext-400.css";
+@import "@fontsource/sofia-sans/greek-400.css";
+@import "@fontsource/sofia-sans/latin-600.css";
+@import "@fontsource/sofia-sans/greek-600.css";
+@import "@fontsource/sofia-sans/latin-700.css";
+@import "@fontsource/sofia-sans-extra-condensed/latin-800.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/greek-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+
+/* Sofia Sans sets smaller than the system UI faces the labs were tuned in,
+   so the 13px base gains a pixel to keep the dense panels readable. Each
+   lab's base.css loads after this file, hence `html body`. */
+html body {
+  font-size: 14px;
+}
+
+.masthead.lab-masthead {
+  gap: 4px;
+}
+
+.masthead.lab-masthead .lab-home {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-decoration: none;
+}
+.masthead.lab-masthead .lab-home:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Billed, like every title on the site: size carries the hierarchy, so no
+   tracking and no forced case. */
+.masthead.lab-masthead h1 {
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", "Arial Narrow", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}

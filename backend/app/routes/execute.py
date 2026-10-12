@@ -14,6 +14,8 @@ from pydantic import BaseModel
 from app.auth import get_authenticated_user
 from app.services.worker_pool import get_pool
 from app.services.rate_limit import RateLimiter, ConcurrencyLimiter
+from app.services import billing
+from starlette.concurrency import run_in_threadpool
 
 router = APIRouter()
 
@@ -53,8 +55,22 @@ TIMEOUT_SECONDS = 30
 TRUNCATION_MARKER = "\n\n... [OUTPUT TRUNCATED: exceeded 50KB limit]"
 
 
+# Every run is metered. The surface is the browser's word, so it only picks
+# which meter, never whether: a project's code track and an assessment's code
+# question count against coursework-run (0016), whose daily allowance is far
+# above what coursework uses; anything else, including a surface we do not
+# know, counts against code-run. A client that lies about the surface gains at
+# most the coursework allowance, then pays like everyone else.
+COURSEWORK_SURFACES = {"project", "assessment"}
+
+
+def meter_for(surface: str) -> str:
+    return billing.COURSEWORK_RUN if surface in COURSEWORK_SURFACES else billing.CODE_RUN
+
+
 class CodeRequest(BaseModel):
     code: str
+    surface: str = "compiler"
 
 
 class CodeResponse(BaseModel):
@@ -132,6 +148,12 @@ async def execute_code(request: Request, req: CodeRequest):
             detail=f"You already have {EXECUTE_MAX_CONCURRENT} runs in flight. Wait for one to finish.",
             headers={"Retry-After": "5"},
         )
+
+    try:
+        await run_in_threadpool(billing.meter, user, meter_for(req.surface))
+    except BaseException:
+        await _concurrency_limiter.release(limit_key)
+        raise
 
     plot_dir = tempfile.mkdtemp(prefix="qc_plot_")
     started_at = time.perf_counter()

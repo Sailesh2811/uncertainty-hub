@@ -53,7 +53,7 @@ export default function CodeBlock({ block, onChange }) {
       return
     }
     setRunning(true)
-    const result = await executeCode(block.code) // never throws
+    const result = await executeCode(block.code, { surface: 'notebook' }) // never throws
     onChange({
       lastResult: {
         status: result.ok ? 'ok' : 'error',

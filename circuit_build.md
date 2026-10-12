@@ -8,7 +8,7 @@
 > saved circuits synced to the account, and a 12-qubit ceiling.
 >
 > Kept as a record of the original intent. The behaviour that actually holds
-> today is written up in [`CLAUDE.md`](CLAUDE.md) under "Behavioral Contracts",
+> today is written up in [`claude.md`](claude.md) under "Behavioral Contracts",
 > and the code of record is `frontend/src/lib/quantum/circuitModel.js`.
 
 A drag-and-drop quantum circuit composer for an educational quantum computing platform. Students build circuits visually and get live state visualizations (Bloch sphere, Q-sphere, probability bar graph) plus exportable code in **Qiskit**, **Cirq**, and **PennyLane**.

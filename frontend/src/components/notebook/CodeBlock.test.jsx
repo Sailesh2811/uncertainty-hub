@@ -89,7 +89,7 @@ describe('signed in', () => {
     fireEvent.click(screen.getByRole('button', { name: /^run$/i }))
 
     await waitFor(() => expect(onChange).toHaveBeenCalled())
-    expect(executeCodeMock).toHaveBeenCalledWith('print(1)')
+    expect(executeCodeMock).toHaveBeenCalledWith('print(1)', { surface: 'notebook' })
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ lastResult: expect.objectContaining({ status: 'ok', output: 'ok' }) }),
     )

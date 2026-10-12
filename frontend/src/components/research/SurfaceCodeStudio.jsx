@@ -1,416 +1,781 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Play, Square, Dice5, Eraser, Download, Activity, Cpu } from 'lucide-react'
 import {
-  DISTANCES, singleShot, emptyErrors, monteCarloBatch,
+  Activity, ArrowLeft, ArrowRight, Check, ClipboardCopy, Compass, Cpu, Dice5, Download,
+  Eraser, FlaskConical, Grid3x3, History, Play, RotateCcw, Square, Target, Wand2,
+} from 'lucide-react'
+import {
+  DISTANCES, NOISE_MODELS, DECODERS, emptyErrors, sampleErrors, singleShot, wilson,
+  createSweep, stepSweep, sweepPoints, sweepProgress, seriesOf,
 } from '../../lib/research/surfaceCode.js'
+import {
+  PRECISIONS, RANGES, round3, gridFor, EXPECTED, PREDICTIONS, REPRO, pct,
+  crossingsOf, headline, lambdasOf, configLabel, sweepCSV, notebookSummary,
+} from '../../lib/research/thresholdBench.js'
 
-// Interactive surface-code (toric code) research instrument.
-//   * a live single-shot lattice: inject or sample X errors, see the syndrome,
-//     the MWPM/greedy matching, the correction, and whether a LOGICAL error slips
-//     through;
-//   * a Monte-Carlo threshold study that sweeps the physical error rate for every
-//     selected code distance and plots the logical error rate live, exposing the
-//     ~10% code-capacity threshold and sub-threshold error suppression.
+// Threshold bench for the toric code (code capacity). The numerics, models and
+// their limits are documented in lib/research/surfaceCode.js. Two ways in:
+//   Reproduce: one button sets the published setup (bit flips, MWPM, d = 3, 5,
+//     7 around 10%) and runs it, so the instrument is checked against the
+//     paper before it is trusted;
+//   Explore: any noise model, decoder, distances, range, precision and seed.
+// Every completed or stopped run goes into a log with its full settings, and
+// the current sweep exports as CSV or JSON.
 
-const NOISE_MODELS = [
-  { id: 'bitflip', label: 'Bit-flip (X)', sub: 'X errors · plaquette syndrome' },
-  { id: 'phaseflip', label: 'Phase-flip (Z)', sub: 'dual sector, same statistics' },
-  { id: 'depolarizing', label: 'Depolarizing', sub: 'X and Z sectors combined' },
+const STAGES = [
+  { id: 'lattice', label: 'Lattice' },
+  { id: 'sweep', label: 'Sweep' },
+  { id: 'results', label: 'Results' },
 ]
-const DECODERS = [
-  { id: 'mwpm', label: 'MWPM', sub: 'exact blossom matching' },
-  { id: 'greedy', label: 'Greedy', sub: 'nearest-defect (weaker)' },
-]
-const SWEEP_PS = [0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16]
-const TARGET_SHOTS = 1600
-const BATCH = 120
 
-export default function SurfaceCodeStudio() {
-  const [L, setL] = useState(5)
-  const [p, setP] = useState(0.06)
-  const [noise, setNoise] = useState('bitflip')
-  const [decoder, setDecoder] = useState('mwpm')
+const MARKERS = ['circle', 'square', 'triangle', 'diamond']
 
-  // --- single-shot lattice ---------------------------------------------------
-  const [errors, setErrors] = useState(() => emptyErrors(5))
-
-  useEffect(() => { setErrors(emptyErrors(L)) }, [L])
-
-  const shot = useMemo(() => {
-    // `errors` may still hold the previous distance's arrays for one render
-    // (the reset runs in an effect), so guard against a size mismatch.
-    const sized = errors.eH.length === L && errors.eH[0]?.length === L
-    return singleShot(L, p, decoder, sized ? cloneErrors(errors, L) : emptyErrors(L))
-  }, [L, p, decoder, errors])
-
-  function sample() {
-    const eH = Array.from({ length: L }, () => new Uint8Array(L))
-    const eV = Array.from({ length: L }, () => new Uint8Array(L))
-    for (let r = 0; r < L; r++) for (let c = 0; c < L; c++) {
-      if (Math.random() < p) eH[r][c] = 1
-      if (Math.random() < p) eV[r][c] = 1
-    }
-    setErrors({ eH, eV })
-  }
-  function clear() { setErrors(emptyErrors(L)) }
-  function toggleEdge(kind, r, c) {
-    setErrors((prev) => {
-      const eH = prev.eH.map((row) => Uint8Array.from(row))
-      const eV = prev.eV.map((row) => Uint8Array.from(row))
-      if (kind === 'H') eH[r][c] ^= 1
-      else eV[r][c] ^= 1
-      return { eH, eV }
-    })
-  }
-
-  // --- Monte-Carlo threshold study ------------------------------------------
-  const [studyDs, setStudyDs] = useState([3, 5, 7])
-  const [running, setRunning] = useState(false)
-  const [data, setData] = useState({}) // key `${d}|${p}` -> {fails, shots}
-  const runRef = useRef({ active: false })
-
-  function toggleStudyD(d) {
-    setStudyDs((prev) => prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d].sort((a, b) => a - b))
-  }
-
-  function stopStudy() { runRef.current.active = false; setRunning(false) }
-
-  function runStudy() {
-    if (running) return
-    setData({})
-    setRunning(true)
-    runRef.current.active = true
-    const jobs = []
-    for (const d of studyDs) for (const pp of SWEEP_PS) jobs.push([d, pp])
-    let ji = 0
-    const step = () => {
-      if (!runRef.current.active) return
-      if (ji >= jobs.length) { setRunning(false); return }
-      const [d, pp] = jobs[ji]
-      const key = `${d}|${pp}`
-      const fails = monteCarloBatch(d, pp, decoder, BATCH, noise)
-      setData((prev) => {
-        const cur = prev[key] || { fails: 0, shots: 0 }
-        const next = { fails: cur.fails + fails, shots: cur.shots + BATCH }
-        const merged = { ...prev, [key]: next }
-        if (next.shots >= TARGET_SHOTS) ji++
-        return merged
-      })
-      setTimeout(step, 0)
-    }
-    step()
-  }
-
-  useEffect(() => () => { runRef.current.active = false }, [])
-
-  function exportCSV() {
-    const rows = [['distance', 'physical_error_rate', 'logical_error_rate', 'shots']]
-    for (const d of studyDs) for (const pp of SWEEP_PS) {
-      const e = data[`${d}|${pp}`]
-      if (e && e.shots) rows.push([d, pp, (e.fails / e.shots).toFixed(5), e.shots])
-    }
-    const csv = rows.map((r) => r.join(',')).join('\n')
-    const blob = new Blob([csv], { type: 'text/csv' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = `surface_code_${decoder}_${noise}.csv`; a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  const nErr = countErrors(shot.eH, shot.eV, L)
-
-  return (
-    <div className="qrng-lab">
-      <p className="qrng-lab-intro">
-        A surface code protects one <strong>logical</strong> qubit inside a lattice of physical
-        qubits. Here the qubits sit on the edges of an <em>L×L</em> torus (code distance <em>d = L</em>);
-        stabilizer measurements flag <strong>defects</strong> wherever errors occur, a{' '}
-        <strong>decoder</strong> pairs them up, and a residual loop that wraps the torus is an
-        uncorrectable <strong>logical error</strong>. Inject errors by hand, or run the Monte-Carlo
-        study to watch the logical error rate cross the <strong>threshold</strong>.
-      </p>
-
-      {/* Experiment controls */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Cpu size={13} style={{ verticalAlign: '-2px' }} /> Experiment controls</span>
-          <span className="vqe-bond-readout">every change re-runs the experiment</span>
-        </div>
-
-        <div className="rw-control-grid">
-          <div className="rw-control">
-            <span className="rw-control-label">Code distance d</span>
-            <div className="bell-gate-row">
-              {DISTANCES.map((d) => (
-                <button key={d} type="button" className={`qaoa-pill${L === d ? ' is-on' : ''}`} onClick={() => setL(d)}>
-                  {d}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Physical error rate p = {(p * 100).toFixed(1)}%</span>
-            <input type="range" min="0.005" max="0.2" step="0.005" value={p}
-              onChange={(e) => setP(Number(e.target.value))} style={{ width: '100%' }} />
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Noise model</span>
-            <div className="bell-gate-row">
-              {NOISE_MODELS.map((m) => (
-                <button key={m.id} type="button" className={`bell-toggle${noise === m.id ? ' is-on' : ''}`} onClick={() => setNoise(m.id)}>
-                  <span className="bell-toggle-label">{m.label}</span>
-                  <span className="bell-toggle-sub">{m.sub}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="rw-control">
-            <span className="rw-control-label">Decoder</span>
-            <div className="bell-gate-row">
-              {DECODERS.map((m) => (
-                <button key={m.id} type="button" className={`bell-toggle${decoder === m.id ? ' is-on' : ''}`} onClick={() => setDecoder(m.id)}>
-                  <span className="bell-toggle-label">{m.label}</span>
-                  <span className="bell-toggle-sub">{m.sub}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Single-shot lattice */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title">Interactive lattice, inject errors, run a cycle, decode</span>
-          <span className="vqe-bond-readout">click an edge qubit to flip an error</span>
-        </div>
-
-        <LatticeView L={L} shot={shot} onToggle={toggleEdge} />
-
-        <div className="qgan-legend" style={{ marginTop: 8 }}>
-          <span className="qgan-legend-item"><span className="rw-swatch rw-swatch-err" /> X error</span>
-          <span className="qgan-legend-item"><span className="rw-swatch rw-swatch-corr" /> correction</span>
-          <span className="qgan-legend-item"><span className="rw-swatch rw-swatch-defect" /> syndrome defect</span>
-          <span className="qgan-legend-item"><span className="rw-swatch rw-swatch-match" /> matching</span>
-        </div>
-
-        <div className="qaoa-scoreboard" style={{ marginTop: 12 }}>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Physical errors</span>
-            <span className="qaoa-stat-value">{nErr}</span>
-            <span className="qaoa-stat-sub">on {2 * L * L} edge qubits</span>
-          </div>
-          <div className="qaoa-stat">
-            <span className="qaoa-stat-label">Syndrome defects</span>
-            <span className="qaoa-stat-value">{shot.defects.length}</span>
-            <span className="qaoa-stat-sub">flagged plaquettes</span>
-          </div>
-          <div className={`qaoa-stat${shot.fail ? '' : ' is-good'}`}>
-            <span className="qaoa-stat-label">Logical outcome</span>
-            <span className="qaoa-stat-value">{shot.fail ? 'ERROR' : 'Protected'}</span>
-            <span className="qaoa-stat-sub">{shot.fail ? `winds (${shot.a},${shot.b})` : 'trivial residual'}</span>
-          </div>
-        </div>
-
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          <button type="button" className="qrng-btn-primary" onClick={sample}><Dice5 size={16} /> Sample errors at p</button>
-          <button type="button" className="qrng-btn-ghost" onClick={clear}><Eraser size={14} /> Clear</button>
-        </div>
-      </div>
-
-      {/* Monte-Carlo threshold study */}
-      <div className="qrng-register">
-        <div className="qrng-register-head">
-          <span className="qrng-register-title"><Activity size={13} style={{ verticalAlign: '-2px' }} /> Threshold study (Monte Carlo)</span>
-          <span className="vqe-bond-readout">{decoder.toUpperCase()} · {noise}</span>
-        </div>
-
-        <div className="rw-control" style={{ marginBottom: 8 }}>
-          <span className="rw-control-label">Distances to compare</span>
-          <div className="bell-gate-row">
-            {DISTANCES.map((d) => (
-              <button key={d} type="button" className={`qaoa-pill${studyDs.includes(d) ? ' is-on' : ''}`} onClick={() => toggleStudyD(d)} disabled={running}>
-                d = {d}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <ThresholdChart data={data} studyDs={studyDs} />
-
-        <div className="qrng-control-btns" style={{ marginTop: 'var(--space-sm)' }}>
-          {running ? (
-            <button type="button" className="qrng-btn-primary" onClick={stopStudy}><Square size={15} /> Stop</button>
-          ) : (
-            <button type="button" className="qrng-btn-primary" onClick={runStudy} disabled={studyDs.length === 0}>
-              <Play size={16} /> Run Monte Carlo
-            </button>
-          )}
-          <button type="button" className="qrng-btn-ghost" onClick={exportCSV} disabled={Object.keys(data).length === 0}>
-            <Download size={14} /> Export CSV
-          </button>
-        </div>
-
-        <AnalysisTable data={data} studyDs={studyDs} />
-      </div>
-    </div>
-  )
-}
-
-// --- lattice visualization ---------------------------------------------------
+// --- lattice view ---------------------------------------------------------------
 
 function LatticeView({ L, shot, onToggle }) {
-  const u = Math.min(56, Math.floor(360 / L))
-  const pad = 22
+  const u = 34
+  const pad = 14
   const size = L * u + pad * 2
-  const cx = (c) => pad + c * u
-  const cy = (r) => pad + r * u
-
-  const corrH = shot.cH, corrV = shot.cV
-  const isDefect = new Set(shot.defects.map(([r, c]) => `${r}|${c}`))
-
+  const x = (c) => pad + c * u
+  const y = (r) => pad + r * u
+  const defect = new Set(shot.defects.map(([r, c]) => `${r}|${c}`))
+  const grownH = (r, c) => shot.grown && shot.grown[r * L + c] === 2
+  const grownV = (r, c) => shot.grown && shot.grown[L * L + r * L + c] === 2
+  const edgeClass = (err, corr, grown) => `rw-edge${err ? ' is-err' : ''}${corr ? ' is-corr' : ''}${grown && !err && !corr ? ' ftq-grown' : ''}`
   return (
-    <div className="vqe-chart" style={{ width: '100%', overflowX: 'auto' }}>
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label="Surface code lattice" style={{ maxWidth: '100%' }}>
-        {/* face cells + defects */}
-        {Array.from({ length: L }, (_, r) => Array.from({ length: L }, (_, c) => {
-          const def = isDefect.has(`${r}|${c}`)
-          return (
-            <g key={`f${r}-${c}`}>
-              <rect x={cx(c)} y={cy(r)} width={u} height={u} className="rw-face" />
-              {def && <circle cx={cx(c) + u / 2} cy={cy(r) + u / 2} r={Math.max(4, u * 0.16)} className="rw-defect" />}
-            </g>
-          )
-        }))}
-
-        {/* matching lines between paired defect faces */}
+    <div className="ftq-lattice-wrap">
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="ftq-lattice" role="img" aria-label={`Distance ${L} torus with ${shot.defects.length} defects`}>
+        {Array.from({ length: L }, (_, r) => Array.from({ length: L }, (_, c) => (
+          <g key={`f${r}-${c}`}>
+            <rect x={x(c)} y={y(r)} width={u} height={u} className="rw-face" />
+            {defect.has(`${r}|${c}`) && <circle cx={x(c) + u / 2} cy={y(r) + u / 2} r={5} className="rw-defect" />}
+          </g>
+        )))}
         {shot.pairs.map(([i, j], k) => {
           const [r1, c1] = shot.defects[i]
           const [r2, c2] = shot.defects[j]
-          return (
-            <line key={`m${k}`} x1={cx(c1) + u / 2} y1={cy(r1) + u / 2} x2={cx(c2) + u / 2} y2={cy(r2) + u / 2}
-              className="rw-match" />
-          )
+          return <line key={`m${k}`} x1={x(c1) + u / 2} y1={y(r1) + u / 2} x2={x(c2) + u / 2} y2={y(r2) + u / 2} className="rw-match" />
         })}
-
-        {/* horizontal edge qubits (top edge of each face row) */}
-        {Array.from({ length: L }, (_, r) => Array.from({ length: L }, (_, c) => {
-          const err = shot.eH[r][c], corr = corrH[r][c]
-          return (
-            <line key={`H${r}-${c}`} x1={cx(c)} y1={cy(r)} x2={cx(c + 1)} y2={cy(r)}
-              className={`rw-edge${err ? ' is-err' : ''}${corr ? ' is-corr' : ''}`}
-              onClick={() => onToggle('H', r, c)} />
-          )
-        }))}
-        {/* vertical edge qubits (left edge of each face col) */}
-        {Array.from({ length: L }, (_, r) => Array.from({ length: L }, (_, c) => {
-          const err = shot.eV[r][c], corr = corrV[r][c]
-          return (
-            <line key={`V${r}-${c}`} x1={cx(c)} y1={cy(r)} x2={cx(c)} y2={cy(r + 1)}
-              className={`rw-edge${err ? ' is-err' : ''}${corr ? ' is-corr' : ''}`}
-              onClick={() => onToggle('V', r, c)} />
-          )
-        }))}
+        {Array.from({ length: L }, (_, r) => Array.from({ length: L }, (_, c) => (
+          <g key={`e${r}-${c}`}>
+            <line x1={x(c)} y1={y(r)} x2={x(c + 1)} y2={y(r)} className={edgeClass(shot.eH[r][c], shot.cH[r][c], grownH(r, c))}
+              onClick={() => onToggle('eH', r, c)} role="button" tabIndex={-1} aria-label={`Horizontal qubit ${r},${c}`} />
+            <line x1={x(c)} y1={y(r)} x2={x(c)} y2={y(r + 1)} className={edgeClass(shot.eV[r][c], shot.cV[r][c], grownV(r, c))}
+              onClick={() => onToggle('eV', r, c)} role="button" tabIndex={-1} aria-label={`Vertical qubit ${r},${c}`} />
+          </g>
+        )))}
+        {/* the far edges repeat the first row and column: it is a torus */}
+        <line x1={x(0)} y1={y(L)} x2={x(L)} y2={y(L)} className="ftq-wrap-edge" />
+        <line x1={x(L)} y1={y(0)} x2={x(L)} y2={y(L)} className="ftq-wrap-edge" />
       </svg>
     </div>
   )
 }
 
-// --- threshold chart ---------------------------------------------------------
+// --- threshold chart (log scale) ---------------------------------------------------
 
-function ThresholdChart({ data, studyDs }) {
-  const W = 620, H = 300, padL = 52, padR = 16, padT = 18, padB = 42
-  const xOf = (p) => padL + (p - 0.01) / (0.19 - 0.01) * (W - padL - padR)
-  const yOf = (pl) => padT + (1 - pl) * (H - padT - padB) // linear 0..1
-  // Distance is ordered, so a sequential ramp encodes it: bigger d -> brighter,
-  // matching "more distance = better protected". Four distinct, on-theme cyans.
-  const colors = { 3: '#0E7490', 5: '#8FA6B8', 7: '#B4C6D4', 9: '#DDE5EB' }
+function Marker({ kind, x, y, hollow }) {
+  const cls = `ftq-mark${hollow ? ' is-hollow' : ''}`
+  if (kind === 'square') return <rect className={cls} x={x - 3.5} y={y - 3.5} width="7" height="7" />
+  if (kind === 'triangle') return <path className={cls} d={`M${x} ${y - 4.5} L${x + 4.5} ${y + 3.5} L${x - 4.5} ${y + 3.5} Z`} />
+  if (kind === 'diamond') return <path className={cls} d={`M${x} ${y - 5} L${x + 5} ${y} L${x} ${y + 5} L${x - 5} ${y} Z`} />
+  return <circle className={cls} cx={x} cy={y} r="3.8" />
+}
+
+function ThresholdChart({ points, distances, ps, cross, expected }) {
+  const W = 420, H = 250, padL = 46, padR = 40, padT = 12, padB = 34
+  const pMin = Math.min(...ps), pMax = Math.max(...ps)
+  const span = Math.max(pMax - pMin, 0.01)
+  const x0 = pMin - span * 0.05, x1 = pMax + span * 0.05
+  const lows = points.map((q) => wilson(q.fails, q.shots).lo).filter((v) => v > 0)
+  const uppers = points.filter((q) => q.fails === 0).map((q) => 3 / q.shots)
+  const floor = lows.length || uppers.length ? Math.min(...lows, ...uppers) : 1e-2
+  const decMin = Math.min(-1, Math.max(-6, Math.floor(Math.log10(floor))))
+  const xOf = (p) => padL + ((p - x0) / (x1 - x0)) * (W - padL - padR)
+  const yOf = (v) => padT + (1 - (Math.log10(Math.max(v, 10 ** decMin)) - decMin) / -decMin) * (H - padT - padB)
+  const decades = []
+  for (let k = decMin; k <= 0; k++) decades.push(k)
+  const ds = [...distances].sort((a, b) => a - b)
+  const ticks = ps.length > 6 ? ps.filter((_, i) => i % 2 === 0) : ps
+
+  // End-of-line labels, pushed apart where the curves meet.
+  const labelY = {}
+  const ends = ds.map((d) => {
+    const series = seriesOf(points, d)
+    if (!series.length) return null
+    const q = series[series.length - 1]
+    return { d, y: yOf(q.fails ? q.fails / q.shots : 3 / q.shots) + 3 }
+  }).filter(Boolean).sort((a, b) => a.y - b.y)
+  for (let i = 0; i < ends.length; i++) {
+    if (i > 0 && ends[i].y - ends[i - 1].y < 11) ends[i].y = ends[i - 1].y + 11
+    labelY[ends[i].d] = ends[i].y
+  }
 
   return (
-    <div className="vqe-chart" style={{ width: '100%' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Logical error rate versus physical error rate">
-        {[0, 0.25, 0.5, 0.75, 1].map((g) => (
-          <g key={g}>
-            <line x1={padL} y1={yOf(g)} x2={W - padR} y2={yOf(g)} className="qpe-axis-line" opacity="0.3" />
-            <text x={padL - 8} y={yOf(g) + 4} textAnchor="end" className="vqe-axis">{g.toFixed(2)}</text>
+    <div className="jss-scroll">
+      <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Logical error rate against physical error rate, log scale">
+        {decades.map((k) => (
+          <g key={k}>
+            <line className="jss-grid" x1={padL} x2={W - padR} y1={yOf(10 ** k)} y2={yOf(10 ** k)} />
+            <text className="jss-axis" x={padL - 5} y={yOf(10 ** k) + 3} textAnchor="end">{k === 0 ? '1' : `1e${k}`}</text>
           </g>
         ))}
-        {SWEEP_PS.map((pp) => (
-          <text key={pp} x={xOf(pp)} y={H - 24} textAnchor="middle" className="vqe-axis">{(pp * 100).toFixed(0)}</text>
-        ))}
-        {/* threshold guide: below ~10% larger d helps, above it larger d hurts */}
-        <line x1={xOf(0.10)} y1={padT} x2={xOf(0.10)} y2={H - padB}
-          stroke="#E4B5A4" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.55" />
-        <text x={xOf(0.10)} y={padT + 10} textAnchor="middle" className="vqe-axis" fill="#E4B5A4">≈ threshold</text>
-
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} className="qpe-axis-line" />
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="qpe-axis-line" />
-        <text x={(W + padL) / 2} y={H - 6} textAnchor="middle" className="vqe-axis">physical error rate p (%)</text>
-        <text x={16} y={H / 2} textAnchor="middle" className="vqe-axis" transform={`rotate(-90 16 ${H / 2})`}>logical error rate</text>
-
-        {studyDs.map((d) => {
-          const pts = SWEEP_PS
-            .map((pp) => ({ pp, e: data[`${d}|${pp}`] }))
-            .filter((x) => x.e && x.e.shots)
-            .map((x) => ({ x: xOf(x.pp), y: yOf(x.e.fails / x.e.shots) }))
-          if (pts.length === 0) return null
-          const path = 'M' + pts.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' L')
+        {expected && expected.p >= x0 && expected.p <= x1 && (
+          <g>
+            <line className="ftq-expected" x1={xOf(expected.p)} x2={xOf(expected.p)} y1={padT} y2={H - padB} />
+            <text className="jss-axis" x={xOf(expected.p) + 3} y={H - padB - 4}>expected</text>
+          </g>
+        )}
+        {cross && cross.p !== null && (
+          <g>
+            <rect className="ftq-cross-band" x={xOf(cross.p - cross.err)} y={padT} width={Math.max(1, xOf(cross.p + cross.err) - xOf(cross.p - cross.err))} height={H - padT - padB} />
+            <line className="ftq-cross" x1={xOf(cross.p)} x2={xOf(cross.p)} y1={padT} y2={H - padB} />
+            <text className="jss-axis ftq-cross-label" x={xOf(cross.p) + 3} y={padT + 9}>crossing</text>
+          </g>
+        )}
+        {ds.map((d, i) => {
+          const series = seriesOf(points, d)
+          if (!series.length) return null
+          const pts = series.map((q) => {
+            const w = wilson(q.fails, q.shots)
+            const zero = q.fails === 0
+            return { q, x: xOf(q.p), y: yOf(zero ? 3 / q.shots : w.rate), lo: yOf(w.lo), hi: yOf(w.hi), zero }
+          })
+          const line = pts.filter((t) => !t.zero)
+          const last = pts[pts.length - 1]
           return (
-            <g key={d}>
-              <path d={path} fill="none" stroke={colors[d]} strokeWidth="2" />
-              {pts.map((q, i) => <circle key={i} cx={q.x} cy={q.y} r={3} fill={colors[d]} />)}
+            <g key={d} className={`ftq-series ftq-d${i}`}>
+              {line.length > 1 && <path className="ftq-line" d={`M${line.map((t) => `${t.x.toFixed(1)},${t.y.toFixed(1)}`).join(' L')}`} />}
+              {pts.map((t) => (
+                <g key={t.q.p}>
+                  {t.zero
+                    ? <path className="ftq-errbar" d={`M${t.x} ${t.y + 4} V${t.y + 12} M${t.x - 3} ${t.y + 9} L${t.x} ${t.y + 12} L${t.x + 3} ${t.y + 9}`} fill="none" />
+                    : <line className="ftq-errbar" x1={t.x} x2={t.x} y1={t.lo} y2={t.hi} />}
+                  <Marker kind={MARKERS[i % 4]} x={t.x} y={t.y} hollow={t.zero} />
+                  <title>{`d = ${d}, p = ${pct(t.q.p)}: ${t.q.fails} failures in ${t.q.shots.toLocaleString()} shots${t.zero ? ' (upper bound 3/n shown)' : ''}`}</title>
+                </g>
+              ))}
+              <text className="ftq-series-label" x={last.x + 7} y={labelY[d]}>d={d}</text>
             </g>
           )
         })}
-      </svg>
-      <div className="qgan-legend">
-        {studyDs.map((d) => (
-          <span key={d} className="qgan-legend-item">
-            <span className="qgan-swatch" style={{ background: colors[d] }} /> d = {d}
-          </span>
+        <line className="jss-axis-line" x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} />
+        {ticks.map((p) => (
+          <text key={p} className="jss-axis" x={xOf(p)} y={H - padB + 13} textAnchor="middle">{(p * 100).toFixed(p * 100 % 1 ? 1 : 0)}</text>
         ))}
+        <text className="jss-axis" x={(padL + W - padR) / 2} y={H - 4} textAnchor="middle">physical error rate p (%)</text>
+        <text className="jss-axis" x={11} y={(padT + H - padB) / 2} textAnchor="middle" transform={`rotate(-90 11 ${(padT + H - padB) / 2})`}>logical error rate</text>
+      </svg>
+    </div>
+  )
+}
+
+function download(name, text, type) {
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    URL.revokeObjectURL(url)
+    return true
+  } catch {
+    return false
+  }
+}
+
+// --- the studio --------------------------------------------------------------------
+
+export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, budgetMs = 30 }) {
+  const [stage, setStage] = useState('lattice')
+
+  // Lattice (one X-sector error pattern, drawn).
+  const [L, setL] = useState(5)
+  const [latP, setLatP] = useState(0.06)
+  const [latDecoder, setLatDecoder] = useState('mwpm')
+  const [errors, setErrors] = useState(() => emptyErrors(5))
+  const [touched, setTouched] = useState(false)
+  const shot = useMemo(() => singleShot(L, errors, latDecoder), [L, errors, latDecoder])
+  const nErr = useMemo(() => errors.eH.reduce((a, row) => a + row.reduce((s, v) => s + v, 0), 0) + errors.eV.reduce((a, row) => a + row.reduce((s, v) => s + v, 0), 0), [errors])
+
+  function changeL(next) { setL(next); setErrors(emptyErrors(next)) }
+  function sampleLattice() { setErrors(sampleErrors(L, latP, rng)); setTouched(true) }
+  function toggleEdge(kind, r, c) {
+    setErrors((prev) => {
+      const next = { eH: prev.eH.map((row) => Uint8Array.from(row)), eV: prev.eV.map((row) => Uint8Array.from(row)) }
+      next[kind][r][c] ^= 1
+      return next
+    })
+    setTouched(true)
+  }
+
+  // Sweep settings.
+  const [model, setModel] = useState('bitflip')
+  const [decoder, setDecoder] = useState('mwpm')
+  const [distances, setDistances] = useState([3, 5, 7])
+  const [range, setRange] = useState('wide')
+  const [centre, setCentre] = useState(0.1)
+  const [precision, setPrecision] = useState('quick')
+  const [seed, setSeed] = useState(1)
+  const [prediction, setPrediction] = useState(null)
+
+  // Current run and the log.
+  const [points, setPoints] = useState([])
+  const [runConfig, setRunConfig] = useState(null)
+  const [status, setStatus] = useState('idle') // idle | running | done | partial | restored
+  const [progress, setProgress] = useState(0)
+  const [log, setLog] = useState([])
+  const [note, setNote] = useState('')
+  const sweepRef = useRef(null)
+  const timerRef = useRef(null)
+
+  const settings = { model, decoder, distances, range, centre, precision, seed }
+  const ps = gridFor(range, centre)
+
+  useEffect(() => () => clearTimeout(timerRef.current), [])
+
+  function haltTimer() {
+    clearTimeout(timerRef.current)
+    sweepRef.current = null
+  }
+
+  // A change to the device or the sweep throws the current result away; the
+  // log keeps what was run.
+  function clearCurrent() {
+    haltTimer()
+    setPoints([])
+    setRunConfig(null)
+    setStatus('idle')
+    setProgress(0)
+    setNote('')
+  }
+  function change(setter) {
+    return (v) => { setter(v); clearCurrent() }
+  }
+
+  function finish(sweep, partial) {
+    const pts = sweepPoints(sweep)
+    const cfg = sweep.config
+    const crossings = crossingsOf(pts, cfg.distances)
+    setLog((prev) => [{
+      id: prev.length ? prev[0].id + 1 : 1,
+      at: new Date().toISOString(),
+      config: cfg,
+      points: pts,
+      crossing: headline(crossings),
+      partial,
+    }, ...prev].slice(0, 12))
+  }
+
+  function start(next = settings) {
+    haltTimer()
+    const pre = PRECISIONS[next.precision]
+    const config = {
+      ...next,
+      distances: [...next.distances].sort((a, b) => a - b),
+      ps: gridFor(next.range, next.centre),
+      targetFails: Math.max(5, Math.round(pre.targetFails * shotScale)),
+      maxShots: Math.max(50, Math.round(pre.maxShots * shotScale)),
+    }
+    const sweep = createSweep(config)
+    sweepRef.current = sweep
+    setRunConfig(config)
+    setPoints([])
+    setProgress(0)
+    setStatus('running')
+    setNote('')
+    const tick = () => {
+      if (sweepRef.current !== sweep) return
+      stepSweep(sweep, budgetMs)
+      setPoints(sweepPoints(sweep))
+      setProgress(sweepProgress(sweep))
+      if (sweep.done) {
+        sweepRef.current = null
+        setStatus('done')
+        finish(sweep, false)
+        return
+      }
+      timerRef.current = setTimeout(tick, 0)
+    }
+    timerRef.current = setTimeout(tick, 0)
+  }
+
+  function stop() {
+    const sweep = sweepRef.current
+    if (!sweep) return
+    haltTimer()
+    setStatus('partial')
+    finish(sweep, true)
+  }
+
+  function apply(next) {
+    setModel(next.model); setDecoder(next.decoder); setDistances(next.distances)
+    setRange(next.range); setCentre(next.centre); setPrecision(next.precision)
+    if (next.seed !== undefined) setSeed(next.seed)
+  }
+
+  function runWith(patch) {
+    const next = { ...settings, ...patch }
+    apply(next)
+    start(next)
+  }
+
+  function restore(entry) {
+    haltTimer()
+    apply(entry.config)
+    setRunConfig(entry.config)
+    setPoints(entry.points)
+    setStatus('restored')
+    setProgress(1)
+  }
+
+  const shownConfig = runConfig || { ...settings, ps }
+  const crossings = crossingsOf(points, shownConfig.distances)
+  const cross = headline(crossings)
+  const lambdas = lambdasOf(points, shownConfig.distances)
+  const lam3 = lambdas.filter((l) => Math.abs(l.p - 0.03) < 1e-9).sort((a, b) => a.err / a.value - b.err / b.value)[0] || null
+  const expected = EXPECTED[`${shownConfig.decoder}|${shownConfig.model}`] || null
+  const missed = crossings.length && !cross ? crossings[crossings.length - 1] : null
+  const running = status === 'running'
+
+  function exportCSV() {
+    const ok = download(`toric_${shownConfig.model}_${shownConfig.decoder}_seed${shownConfig.seed}.csv`, sweepCSV(shownConfig, points), 'text/csv')
+    setNote(ok ? 'CSV downloaded.' : 'This browser blocked the download.')
+  }
+  function exportJSON() {
+    const body = {
+      studio: 'toric code threshold bench',
+      model: 'code capacity: errors on data qubits once, perfect syndrome extraction',
+      config: shownConfig,
+      points: points.map((q) => ({ ...q, ...wilson(q.fails, q.shots) })),
+      crossings,
+      lambdas,
+      log,
+    }
+    const ok = download(`toric_sweep_seed${shownConfig.seed}.json`, JSON.stringify(body, null, 2), 'application/json')
+    setNote(ok ? 'JSON downloaded, with the run log.' : 'This browser blocked the download.')
+  }
+  async function copySummary() {
+    const text = notebookSummary(shownConfig, points, crossings, lambdas)
+    try {
+      await navigator.clipboard.writeText(text)
+      setNote('Summary copied. Paste it into the Notebook tab.')
+    } catch {
+      setNote(text)
+    }
+  }
+
+  // --- coach: the next question worth asking, from the log and the state ---
+  const done = (pred) => log.some((e) => pred(e.config) && e.crossing)
+  const coach = (() => {
+    if (running) return { text: 'Running. Points appear as they finish; Stop keeps what is done, marked partial.' }
+    const sameAsSettings = runConfig && runConfig.range === range && runConfig.model === model && runConfig.decoder === decoder
+    if (!log.some((e) => e.config.model === 'bitflip' && e.config.decoder === 'mwpm' && e.crossing)) {
+      return {
+        text: 'Calibrate the instrument first. Does it reproduce the published MWPM threshold for bit flips, 10.3%? Only then is anything else it says worth believing.',
+        cta: { label: 'Reproduce the paper', do: 'repro' },
+      }
+    }
+    if (points.length && sameAsSettings && missed && missed.side === 'below' && range !== 'below') {
+      return {
+        text: `The bigger code is worse at every p from ${pct(missed.range[0], 0)} to ${pct(missed.range[1], 0)}, so this decoder's threshold, if it has one, is lower.`,
+        cta: { label: 'Sweep 1% to 5%', do: 'below' },
+        jump: 'results',
+      }
+    }
+    if (points.length && sameAsSettings && missed && missed.side === 'above' && range !== 'wide') {
+      return {
+        text: `The bigger code wins at every p up to ${pct(missed.range[1], 0)}: the crossing is further right.`,
+        cta: { label: 'Sweep 4% to 20%', do: 'wide' },
+      }
+    }
+    if (cross && sameAsSettings && cross.err > 0.006 && range !== 'zoom') {
+      const c = round3(Math.round(cross.p / 0.005) * 0.005)
+      return {
+        text: `The curves cross near ${pct(cross.p)}, but with a 2% grid the error is ±${pct(cross.err)}. Put the points where the action is.`,
+        cta: { label: `Zoom on ${pct(c)}`, do: 'zoom', centre: c },
+      }
+    }
+    if (!done((c) => c.decoder === 'uf')) {
+      return {
+        text: 'MWPM is exact, but its run time grows like the cube of the number of defects, too slow for a real-time decoder. Union-find is almost linear. Does the threshold survive the shortcut? Predict it in Sweep, then run.',
+        cta: { label: 'Run 4% to 20% with union-find', do: 'uf' },
+        jump: 'sweep',
+      }
+    }
+    if (!done((c) => c.decoder === 'greedy') && !log.some((e) => e.config.decoder === 'greedy')) {
+      return {
+        text: 'Now the naive decoder: pair the two closest defects, then the next two. It is the fastest of the three. What does that cost?',
+        cta: { label: 'Run 4% to 20% with greedy', do: 'greedy' },
+      }
+    }
+    if (!done((c) => c.model === 'depolarizing')) {
+      return {
+        text: 'Real qubits suffer X, Y and Z errors. Under depolarizing noise at rate p, does the threshold in p move up or down? Predict, then run.',
+        cta: { label: 'Run 4% to 20% with depolarizing noise', do: 'depol' },
+        jump: 'sweep',
+      }
+    }
+    if (!log.some((e) => e.config.range === 'below' && e.config.decoder === 'mwpm' && lambdasOf(e.points, e.config.distances).length)) {
+      return {
+        text: 'Below threshold, every two extra units of distance divide the logical error rate by a factor Λ. How big is Λ at 3%, and how does it change with p?',
+        cta: { label: 'Sweep 1% to 5%, bit flips, MWPM', do: 'lambda' },
+        jump: 'results',
+      }
+    }
+    return {
+      text: lam3
+        ? `At p = 3% you measured Λ = ${lam3.value.toFixed(1)}. Google's 2024 device reached Λ = 2.14 under real circuit noise. Open the Lattice surgery tab above to see what distance an algorithm needs at a given Λ.`
+        : 'Open the Lattice surgery tab above to see what distance an algorithm needs at a given Λ, and compare with the Λ you measure here.',
+    }
+  })()
+
+  function runCoach(cta) {
+    if (cta.do === 'repro') runWith(REPRO)
+    else if (cta.do === 'below') runWith({ range: 'below' })
+    else if (cta.do === 'wide') runWith({ range: 'wide' })
+    else if (cta.do === 'zoom') runWith({ range: 'zoom', centre: cta.centre })
+    else if (cta.do === 'uf') runWith({ model: 'bitflip', decoder: 'uf', range: 'wide' })
+    else if (cta.do === 'greedy') runWith({ model: 'bitflip', decoder: 'greedy', range: 'wide' })
+    else if (cta.do === 'depol') runWith({ model: 'depolarizing', decoder: 'mwpm', range: 'wide' })
+    else if (cta.do === 'lambda') runWith({ model: 'bitflip', decoder: 'mwpm', range: 'below', precision: 'careful' })
+  }
+
+  const lamp = running
+    ? { tone: 'busy', label: `Running ${pct(progress, 0)}` }
+    : status === 'partial' ? { tone: 'warn', label: 'Stopped, partial' }
+      : status === 'done' ? { tone: 'ok', label: 'Sweep complete' }
+        : status === 'restored' ? { tone: 'idle', label: 'Restored from log' }
+          : { tone: 'idle', label: 'No data' }
+
+  const stageDone = { lattice: touched, sweep: log.length > 0, results: note !== '' && !running }
+  const stageIdx = STAGES.findIndex((s) => s.id === stage)
+  const toggleD = (d) => change(setDistances)(distances.includes(d) ? distances.filter((x) => x !== d) : [...distances, d].sort((a, b) => a - b))
+
+  return (
+    <div className="qrng-lab ftq-lab">
+      <div className="qrng-console">
+        <header className="qrng-console-head">
+          <span className="qrng-console-name"><Activity size={14} /> Threshold bench</span>
+          <span className="qrng-lamps">
+            <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {NOISE_MODELS[shownConfig.model].label}, {DECODERS[shownConfig.decoder].label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+          </span>
+        </header>
+
+        <p className="qrng-mission">
+          <Target size={14} />
+          <span>
+            <strong>Question:</strong> below what physical error rate does a bigger code protect
+            better, and how fast does the protection grow below that point?
+          </span>
+        </p>
+
+        <div className="qrng-screen">
+          <div className="qrng-readout">
+            <span className="qrng-screen-label">Threshold estimate</span>
+            <span className="qrng-readout-value">{cross ? pct(cross.p) : '·'}</span>
+            <span className="qrng-readout-meta">
+              {cross && <span className="mc-meta-line">± {pct(cross.err, 1)}, where d = {cross.small} and {cross.big} cross</span>}
+              {!cross && missed && <span className="mc-meta-line">no crossing from {pct(missed.range[0], 0)} to {pct(missed.range[1], 0)}</span>}
+              {!cross && !missed && <span className="mc-meta-line">{running ? 'waiting for points' : 'run a sweep'}</span>}
+              {expected && <span className="mc-meta-line">expected {pct(expected.p)} ({expected.src})</span>}
+              {lam3 && <span className="mc-meta-line">Λ({lam3.small}→{lam3.big}) at 3%: {lam3.value.toFixed(2)} ± {lam3.err.toFixed(2)}</span>}
+              {prediction && (status === 'done' || status === 'partial') && <span className="mc-meta-line">your prediction: {prediction}</span>}
+            </span>
+          </div>
+          <div className="ftq-display">
+            <span className="qrng-screen-label">Logical error rate, log scale, 1σ Wilson bars</span>
+            <ThresholdChart points={points} distances={shownConfig.distances} ps={shownConfig.ps || ps} cross={cross} expected={expected} />
+            <span className="qrng-screen-hint ftq-model-line">
+              Code capacity (perfect syndrome) · {NOISE_MODELS[shownConfig.model].label} · {DECODERS[shownConfig.decoder].label} · {PRECISIONS[shownConfig.precision].blurb} · seed {shownConfig.seed}
+            </span>
+          </div>
+        </div>
+
+        {running && <div className="ftq-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>}
+
+        <div className="qrng-transport">
+          <span className="ftq-transport-note">{distances.length ? `${distances.length} distances × ${ps.length} values of p` : 'Pick at least two distances in Sweep'}</span>
+          <div className="qrng-control-btns">
+            {running ? (
+              <button type="button" className="qrng-btn-primary" onClick={stop}><Square size={14} /> Stop</button>
+            ) : (
+              <button type="button" className="qrng-btn-primary" onClick={() => start()} disabled={distances.length < 2}><Play size={15} /> Run sweep</button>
+            )}
+            <button type="button" className="qrng-btn-ghost" onClick={() => runWith(REPRO)} disabled={running}><FlaskConical size={14} /> Reproduce paper</button>
+            <button type="button" className="qrng-btn-ghost qrng-btn-icon" onClick={clearCurrent} disabled={!points.length || running} aria-label="Clear results" title="Clear results"><RotateCcw size={14} /></button>
+          </div>
+        </div>
+      </div>
+
+      <div className="qrng-coach">
+        <span className="qrng-coach-icon"><Compass size={15} /></span>
+        <p className="qrng-coach-text">
+          <span className="qrng-coach-label">Worth asking</span>
+          {coach.text}
+        </p>
+        <div className="qrng-coach-actions">
+          {coach.cta && (
+            <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={() => runCoach(coach.cta)}>
+              <Wand2 size={13} /> {coach.cta.label}
+            </button>
+          )}
+          {coach.jump && coach.jump !== stage && (
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setStage(coach.jump)}>
+              Open {STAGES.find((s) => s.id === coach.jump).label} <ArrowRight size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="qrng-modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Studio modules">
+          {STAGES.map((st, i) => (
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
+              onClick={() => setStage(st.id)}>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'lattice' && <span className="qrng-rail-note">d = {L}</span>}
+              {st.id === 'sweep' && <span className="qrng-rail-note">{DECODERS[decoder].label}</span>}
+              {st.id === 'results' && <span className="qrng-rail-note">{log.length} in log</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="qrng-module" role="tabpanel">
+          {stage === 'lattice' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Grid3x3 size={13} /> One cycle on a distance-{L} torus</span>
+                <span className="qrng-stage-note">Click an edge to put an X error on that qubit.</span>
+              </header>
+              <div className="ftq-lattice-row">
+                <LatticeView L={L} shot={shot} onToggle={toggleEdge} />
+                <div className="ftq-lattice-side">
+                  <div className="ftq-field">
+                    <span className="ftq-field-label">Distance</span>
+                    <div className="bell-gate-row">
+                      {DISTANCES.map((d) => (
+                        <button key={d} type="button" className={`qaoa-pill${L === d ? ' is-on' : ''}`} onClick={() => changeL(d)} aria-pressed={L === d}>{d}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="ftq-field">
+                    <span className="ftq-field-label">Decoder</span>
+                    <div className="bell-gate-row">
+                      {Object.entries(DECODERS).map(([id, dec]) => (
+                        <button key={id} type="button" className={`qaoa-pill${latDecoder === id ? ' is-on' : ''}`} onClick={() => setLatDecoder(id)} aria-pressed={latDecoder === id}>{dec.label}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <label className="ftq-field">
+                    <span className="ftq-field-label">Sample at p = {pct(latP)}</span>
+                    <input type="range" min="0.01" max="0.2" step="0.01" value={latP} onChange={(e) => setLatP(Number(e.target.value))} />
+                  </label>
+                  <div className="qrng-control-btns">
+                    <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={sampleLattice}><Dice5 size={14} /> Sample errors</button>
+                    <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setErrors(emptyErrors(L))} disabled={nErr === 0}><Eraser size={13} /> Clear</button>
+                  </div>
+                  <dl className="ftq-facts">
+                    <div><dt>X errors</dt><dd>{nErr} of {2 * L * L} qubits</dd></div>
+                    <div><dt>Defects</dt><dd>{shot.defects.length}</dd></div>
+                    <div className={shot.fail ? 'is-bad' : 'is-good'}><dt>Logical qubit</dt><dd>{shot.fail ? 'flipped' : 'protected'}</dd></div>
+                  </dl>
+                </div>
+              </div>
+              <p className="jss-legend ftq-legend">
+                <span><span className="rw-swatch rw-swatch-err" /> error</span>
+                <span><span className="rw-swatch rw-swatch-corr" /> correction</span>
+                <span><span className="rw-swatch rw-swatch-defect" /> defect</span>
+                {latDecoder !== 'uf' ? <span><span className="rw-swatch rw-swatch-match" /> pairing</span> : <span><span className="rw-swatch ftq-swatch-grown" /> grown cluster</span>}
+              </p>
+              <p className="qrng-fault-hint">
+                {shot.fail
+                  ? `Error plus correction winds round the torus (${shot.a ? 'one way' : ''}${shot.a && shot.b ? ' and ' : ''}${shot.b ? 'the other way' : ''}). That chain has no syndrome and acts on the logical qubit: the decoder picked the lightest explanation of the defects, and the real error was the heavier one.`
+                  : nErr
+                    ? 'Error plus correction closes into loops that do not wind the torus. Those are products of stabilisers, which do nothing to the logical qubit.'
+                    : `Try two errors in a row, then ${Math.ceil(L / 2)} in a row: a distance-${L} code corrects any ${(L - 1) / 2} errors, and fails on some patterns of ${Math.ceil(L / 2)}.`}
+                {' '}The torus has {2 * L * L} qubits; a planar rotated patch of the same distance has {L * L} data qubits. Only X errors are drawn: Z errors are decoded the same way on the dual lattice.
+              </p>
+            </section>
+          )}
+
+          {stage === 'sweep' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Cpu size={13} /> Noise model</span>
+                <span className="qrng-stage-note">Errors land once, on data qubits, and the syndrome is read perfectly.</span>
+              </header>
+              <div className="qrng-source-grid">
+                {Object.entries(NOISE_MODELS).map(([id, m]) => (
+                  <button key={id} type="button" className={`qrng-source${model === id ? ' is-on' : ''}`} onClick={() => change(setModel)(id)} aria-pressed={model === id}>
+                    <span className="qrng-source-title">{m.label}</span>
+                    <span className="qrng-source-blurb">{m.blurb}</span>
+                  </button>
+                ))}
+              </div>
+
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Decoder</span>
+                <span className="qrng-stage-note">One seed gives every decoder the same errors.</span>
+              </header>
+              <div className="qrng-source-grid">
+                {Object.entries(DECODERS).map(([id, dec]) => (
+                  <button key={id} type="button" className={`qrng-source${decoder === id ? ' is-on' : ''}`} onClick={() => change(setDecoder)(id)} aria-pressed={decoder === id}>
+                    <span className="qrng-source-title">{dec.label}</span>
+                    <span className="qrng-source-blurb">{dec.blurb}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="ftq-sweep-grid">
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Distances</span>
+                  <div className="bell-gate-row">
+                    {DISTANCES.map((d) => (
+                      <button key={d} type="button" className={`qaoa-pill${distances.includes(d) ? ' is-on' : ''}`} onClick={() => toggleD(d)} aria-pressed={distances.includes(d)}>d = {d}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Physical error rates</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(RANGES).map(([id, r]) => (
+                      <button key={id} type="button" className={`qaoa-pill${range === id ? ' is-on' : ''}`} onClick={() => change(setRange)(id)} aria-pressed={range === id} title={r.blurb}>
+                        {id === 'zoom' ? `${pct(centre)} ± 2%` : r.label}
+                      </button>
+                    ))}
+                  </div>
+                  {range === 'zoom' && (
+                    <input type="range" min="0.03" max="0.18" step="0.005" value={centre} onChange={(e) => change(setCentre)(Number(e.target.value))} aria-label="Zoom centre" />
+                  )}
+                </div>
+                <div className="ftq-field">
+                  <span className="ftq-field-label">Precision per point</span>
+                  <div className="bell-gate-row">
+                    {Object.entries(PRECISIONS).map(([id, pr]) => (
+                      <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} onClick={() => change(setPrecision)(id)} aria-pressed={precision === id} title={pr.blurb}>{pr.label}</button>
+                    ))}
+                  </div>
+                  <span className="ftq-field-note">{PRECISIONS[precision].blurb}. A point stops at whichever comes first, so rare failures get more shots.</span>
+                </div>
+                <label className="ftq-field">
+                  <span className="ftq-field-label">Seed</span>
+                  <span className="ftq-seed">
+                    <input type="number" min="1" max="999999" value={seed} onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} />
+                    <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => change(setSeed)(seed + 1)}>Next seed</button>
+                  </span>
+                </label>
+              </div>
+
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title">Before you run (optional)</span>
+                <span className="qrng-stage-note">Where will the two largest codes cross? Nothing is scored.</span>
+              </header>
+              <div className="bell-gate-row">
+                {PREDICTIONS.map((o) => (
+                  <button key={o} type="button" className={`qaoa-pill${prediction === o ? ' is-on' : ''}`} onClick={() => setPrediction(prediction === o ? null : o)} aria-pressed={prediction === o}>{o}</button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {stage === 'results' && (
+            <section className="qrng-stage">
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><Activity size={13} /> Points</span>
+                <span className="qrng-stage-note">Failures over shots, with the 1σ Wilson interval.</span>
+              </header>
+              {points.length ? (
+                <div className="jss-scroll">
+                  <table className="mc-sweep ftq-table">
+                    <thead><tr><th>p</th>{shownConfig.distances.map((d) => <th key={d}>d = {d}</th>)}</tr></thead>
+                    <tbody>
+                      {(shownConfig.ps || ps).map((p) => (
+                        <tr key={p}>
+                          <td>{pct(p)}</td>
+                          {shownConfig.distances.map((d) => {
+                            const q = points.find((x) => x.d === d && Math.abs(x.p - p) < 1e-12)
+                            if (!q) return <td key={d}>·</td>
+                            const w = wilson(q.fails, q.shots)
+                            return (
+                              <td key={d} title={`${((q.ms * 1000) / q.shots).toFixed(0)} µs per shot`}>
+                                {q.fails ? w.rate.toExponential(2) : `< ${(3 / q.shots).toExponential(1)}`}
+                                <small> {q.fails}/{q.shots.toLocaleString()}</small>
+                              </td>
+                            )
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p className="qrng-empty">No sweep yet. Run one from the transport above.</p>}
+
+              {crossings.length > 0 && (
+                <ul className="ftq-list">
+                  {crossings.map((c) => (
+                    <li key={`${c.small}-${c.big}`}>
+                      d = {c.small} and {c.big}: {c.p !== null
+                        ? `cross at ${pct(c.p, 2)} ± ${pct(c.err, 2)}`
+                        : c.side === 'above' ? 'the bigger code wins everywhere in range' : c.side === 'below' ? 'the bigger code loses everywhere in range' : 'no clean crossing'}
+                    </li>
+                  ))}
+                  <li className="ftq-muted">Small codes cross a little below the large-d threshold, so the largest pair is the one to quote.</li>
+                </ul>
+              )}
+
+              {lambdas.length > 0 && (
+                <ul className="ftq-list">
+                  {lambdas.map((l) => (
+                    <li key={`${l.p}-${l.small}`}>Λ({l.small}→{l.big}) at {pct(l.p)}: {l.value.toFixed(2)} ± {l.err.toFixed(2)}</li>
+                  ))}
+                  <li className="ftq-muted">Shown only where both codes have at least 10 failures. The leading-order model p_L ∝ (p/p_th)^((d+1)/2) predicts Λ ≈ p_th / p.</li>
+                </ul>
+              )}
+
+              <div className="qrng-control-btns ftq-export">
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportCSV} disabled={!points.length}><Download size={13} /> CSV</button>
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
+                <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
+              </div>
+              {note && <p className="ftq-note" role="status">{note}</p>}
+
+              <header className="qrng-stage-head">
+                <span className="qrng-register-title"><History size={13} /> Run log</span>
+                <span className="qrng-stage-note">Kept until you leave the page.</span>
+              </header>
+              {log.length ? (
+                <ol className="ftq-log">
+                  {log.map((e) => (
+                    <li key={e.id}>
+                      <span className="ftq-log-main">
+                        <strong>#{e.id}</strong> {configLabel(e.config)}
+                        <span className="ftq-log-result">
+                          {e.crossing ? ` crossing ${pct(e.crossing.p)} ± ${pct(e.crossing.err)}` : ' no crossing'}
+                          {e.partial ? ', partial' : ''}
+                        </span>
+                      </span>
+                      <button type="button" className="qrng-inline-fix" onClick={() => restore(e)} disabled={running}>Restore</button>
+                    </li>
+                  ))}
+                </ol>
+              ) : <p className="qrng-empty">Every completed or stopped sweep is logged here with its settings.</p>}
+            </section>
+          )}
+
+          <footer className="qrng-module-nav">
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx > 0 && setStage(STAGES[stageIdx - 1].id)} disabled={stageIdx === 0}>
+              <ArrowLeft size={13} /> {stageIdx > 0 ? STAGES[stageIdx - 1].label : 'Back'}
+            </button>
+            <span className="qrng-module-count">{stageIdx + 1} / {STAGES.length}</span>
+            <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => stageIdx < STAGES.length - 1 && setStage(STAGES[stageIdx + 1].id)} disabled={stageIdx === STAGES.length - 1}>
+              {stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1].label : 'Next'} <ArrowRight size={13} />
+            </button>
+          </footer>
+        </div>
       </div>
     </div>
   )
-}
-
-function AnalysisTable({ data, studyDs }) {
-  const has = Object.keys(data).length > 0
-  if (!has) {
-    return <p className="qrng-empty" style={{ marginTop: 10 }}>Run the study to populate logical-error-rate data. Below ~10% larger d should suppress errors; above it, larger d makes them worse, that crossing is the threshold.</p>
-  }
-  return (
-    <div className="vqe-chart" style={{ width: '100%', marginTop: 10, overflowX: 'auto' }}>
-      <table className="rw-table">
-        <thead>
-          <tr><th>p</th>{studyDs.map((d) => <th key={d}>d={d}</th>)}</tr>
-        </thead>
-        <tbody>
-          {SWEEP_PS.map((pp) => (
-            <tr key={pp}>
-              <td>{(pp * 100).toFixed(0)}%</td>
-              {studyDs.map((d) => {
-                const e = data[`${d}|${pp}`]
-                return <td key={d}>{e && e.shots ? (e.fails / e.shots).toFixed(3) : '·'}</td>
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-// --- helpers ----------------------------------------------------------------
-
-function cloneErrors(errors, L) {
-  return {
-    eH: errors.eH.map((row) => Uint8Array.from(row)),
-    eV: errors.eV.map((row) => Uint8Array.from(row)),
-  }
-}
-function countErrors(eH, eV, L) {
-  let n = 0
-  for (let r = 0; r < L; r++) for (let c = 0; c < L; c++) n += eH[r][c] + eV[r][c]
-  return n
 }

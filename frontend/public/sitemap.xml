@@ -4,6 +4,8 @@
   <url><loc>https://uncertainty.qauliumai.com/learn</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/tools</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/pricing</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/labs</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/sandbox</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/compiler</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/notebook</loc></url>
@@ -172,4 +174,7 @@
   <url><loc>https://uncertainty.qauliumai.com/projects/utility-scale-trotter-pec</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/provable-quantum-kernel-speedup</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/projects/pulse-level-drag-control</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/labs/superconducting/</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/labs/trapped-ion/</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/labs/neutral-atom/</loc></url>
 </urlset>
