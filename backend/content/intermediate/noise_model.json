@@ -3,28 +3,6 @@
   "title": "Quantum Noise Models",
   "level": "intermediate",
   "image": "/noise-model-hero.svg",
-  "examples": [
-    {
-      "title": "Bit flip on |0>",
-      "description": "Start in |0> and apply a bit-flip channel with error probability p.",
-      "steps": [
-        "With probability 1-p, the state stays |0>.",
-        "With probability p, the state flips to |1>."
-      ],
-      "result": "Z-basis probabilities become P(0) = 1-p and P(1) = p.",
-      "insight": "This looks very classical because the error changes the observed bit directly."
-    },
-    {
-      "title": "Phase flip on |+>",
-      "description": "Start in |+> = (|0> + |1>) / sqrt(2) and apply a phase-flip channel.",
-      "steps": [
-        "The Z basis still shows 50/50 because populations did not move.",
-        "The X basis changes because |+> can become |-> after a Z-like phase error."
-      ],
-      "result": "Interference is damaged even when the computational-basis histogram looks unchanged.",
-      "insight": "Phase noise is easy to underestimate if you only watch classical counts."
-    }
-  ],
   "applications": [
     "Choosing realistic hardware benchmarks",
     "Designing better pulse schedules",
@@ -58,7 +36,6 @@
       "Increase depolarizing strength and watch the state shrink toward the center."
     ]
   },
-
   "guided_experiments": [
     {
       "id": "nm_exp_1",

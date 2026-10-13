@@ -19,6 +19,22 @@ import inspect
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _no_live_payment_keys(monkeypatch):
+    """Start every test with billing off, whatever backend/.env holds.
+
+    app/db.py calls load_dotenv(), so a developer's real Razorpay keys reach
+    the test process and switch metering on inside routes whose tests fake
+    the database with no token. Tests that want billing on set the keys
+    themselves (test_billing.py), after this has run.
+    """
+    for name in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET",
+                 "RAZORPAY_PLAN_MONTHLY", "RAZORPAY_PLAN_YEARLY"):
+        monkeypatch.delenv(name, raising=False)
+
 
 def resolve(result):
     """Return a handler's result, running it first if it is a coroutine."""

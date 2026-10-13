@@ -1,4 +1,4 @@
-import { test } from "vitest";
+import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 import { makeLattice } from "../lattice";
 import {
@@ -22,6 +22,10 @@ import {
 } from "../manybody";
 import { createRng } from "../rng";
 import { TWO_PI } from "../constants";
+
+// Exact many-body dynamics take one to three seconds alone and several times
+// that while the whole suite shares the CPU, past the 5 s default.
+vi.setConfig({ testTimeout: 30_000 });
 
 const OMEGA = TWO_PI * 1e6;
 const near = (a: number, b: number, tol: number) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b} (tol ${tol})`);

@@ -33,8 +33,24 @@ const CHAPTERS = [
   { id: 'phase_estimation', source: './PhaseEstimationChapter.jsx' },
   { id: 'grovers_algorithm', source: './GroversChapter.jsx' },
   { id: 'vqe', source: './VqeChapter.jsx' },
+  { id: 'noise_model', source: './NoiseModelChapter.jsx' },
+  { id: 'quantum_error_correction', source: './QecChapter.jsx' },
+  { id: 'shors_algorithm', source: './ShorsChapter.jsx' },
   { id: 'hamiltonian_simulation', source: './HamiltonianSimulationChapter.jsx' },
+  { id: 'qaoa', source: './QaoaChapter.jsx' },
+  { id: 'quantum_walks', source: './QuantumWalksChapter.jsx' },
   { id: 'surface_code', source: './SurfaceCodeChapter.jsx' },
+  { id: 'variational_quantum_algorithms', source: './VariationalQuantumAlgorithmsChapter.jsx' },
+  { id: 'quantum_machine_learning', source: './QuantumMachineLearningChapter.jsx' },
+  { id: 'topological_quantum_computing', source: './TopologicalQuantumComputingChapter.jsx' },
+  { id: 'quantum_chemistry', source: './QuantumChemistryChapter.jsx' },
+  { id: 'fault_tolerant_quantum_computing', source: './FaultTolerantQuantumComputingChapter.jsx' },
+  { id: 'quantum_networking', source: './QuantumNetworkingChapter.jsx' },
+  { id: 'qubit_modalities', source: './QubitModalities.jsx' },
+  { id: 'superconducting_chip', source: './SuperconductingChip.jsx' },
+  { id: 'trapped_ions_and_atoms', source: './TrappedIonsAndAtoms.jsx' },
+  { id: 'diamond_and_spin_qubits', source: './DiamondAndSpinQubits.jsx' },
+  { id: 'cryogenics_and_control', source: './CryogenicsAndControl.jsx' },
 ]
 
 describe('chapter pagination', () => {
@@ -42,8 +58,9 @@ describe('chapter pagination', () => {
 
   it('is defined for the chapter-backed lessons only', () => {
     for (const chapter of CHAPTERS) expect(chapterPagesFor(chapter.id)).toBeTruthy()
-    // A lesson with no chapter, which must stay on the generated renderer.
-    expect(chapterPagesFor('noise_model')).toBeNull()
+    // Every lesson in the roster has a chapter now, so an id with none stands
+    // in for a lesson that must stay on the generated renderer.
+    expect(chapterPagesFor('no_such_lesson')).toBeNull()
   })
 
   it.each(CHAPTERS)('covers every part of $id exactly once, in source order', (chapter) => {

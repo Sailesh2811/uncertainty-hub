@@ -23,7 +23,9 @@ const coachButton = (name) => within(document.querySelector('.qrng-coach')).getB
 const hint = () => document.querySelector('.mit-display .qrng-screen-hint').textContent
 const mount = () => render(<ErrorMitigationLab rng={mulberry32(5)} />)
 
-describe('ErrorMitigationLab', () => {
+// The coach walk-through runs real noisy simulations; under the full suite's
+// CPU load it can pass the 5 s default.
+describe('ErrorMitigationLab', { timeout: 30_000 }, () => {
   it('opens on the noisy demo device with the raw value the code track prints', () => {
     const { container } = mount()
     expect(readout(container)).toBe(0.515)
