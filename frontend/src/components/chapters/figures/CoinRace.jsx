@@ -68,7 +68,7 @@ export default function CoinRace() {
     <div className="fig3-panel fig-race">
       <label className="fig3-slider">
         <span>
-          Step two, set to <b>{deg}°</b>
+          Middle step, set to <b>{deg}°</b>
         </span>
         <input
           type="range"
@@ -100,7 +100,7 @@ export default function CoinRace() {
           steps={['heads up', 'shake', `turn it ${deg}°`, 'shake']}
           p0={0.5}
           p1={0.5}
-          note="Turning a coin in its cup changes nothing about the odds, and neither does anything else you could do to it in step two. Both bars are stuck at 0.50 for every setting of the slider."
+          note="Turning a coin in its cup changes nothing about the odds, and neither does anything else you could do to it in the middle step. Both bars are stuck at 0.50 for every setting of the slider."
           tone="classical"
         />
 

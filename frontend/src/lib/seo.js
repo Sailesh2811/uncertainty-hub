@@ -32,12 +32,12 @@ export const DEFAULT_DESCRIPTION =
 export const LESSON_SEO = {
   // Track 1
   qubits_states: {
-    name: 'Qubits and States',
+    name: 'Qubits and Quantum States',
     title: 'What Is a Qubit? Qubits and Quantum States Explained',
     description: 'Learn what a qubit is, how a quantum state is written with amplitudes and phase, and how the Bloch sphere shows every state. Interactive beginner lesson.',
   },
   single_gates: {
-    name: 'Single-Qubit Gates',
+    name: 'Single Qubit Gates',
     title: 'Single-Qubit Quantum Gates: X, Y, Z, H, S and T',
     description: 'Understand single-qubit quantum gates (Pauli X, Y, Z, Hadamard, S, T) as turns on the Bloch sphere, with a live simulator you can drive yourself.',
   },
@@ -303,7 +303,7 @@ export const STATIC_SEO = {
   },
   '/learn': {
     title: `Quantum Computing Courses: ${LESSON_COUNT} Lessons, Beginner to Research`,
-    description: 'Six step-by-step quantum computing courses: foundations, entanglement protocols, oracles and search, the Fourier and Shor thread, variational algorithms, and error correction. Every lesson pairs theory and math with a simulation.',
+    description: 'Seven step-by-step quantum computing courses, from one qubit through protocols, algorithms, error correction and the hardware itself. Every lesson pairs theory and math with a simulation.',
   },
   '/projects': {
     title: 'Quantum Computing Projects with Guided Code',

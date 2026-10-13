@@ -63,9 +63,9 @@ export const LESSON_BLURBS = {
   // Level 1
   qubits_states: 'What a qubit is, how its state is written, and the Bloch sphere that pictures it.',
   single_gates: 'The gates that rotate one qubit, and what each one does to its state.',
-  superposition: 'How a qubit holds two outcomes at once, and why the phase between them matters.',
+  superposition: 'What a superposition is, why it is not a hidden coin, and how phase and interference use it.',
   measurement: 'What happens when you read a qubit, and how to predict the result.',
-  entanglement: 'Two qubits that share one state, so measuring one tells you about the other.',
+  entanglement: 'Two qubits that share one state, so neither has a state of its own.',
 
   // Level 2
   multi_qubit_system: 'How several qubits combine into one state, and why that state grows so fast.',

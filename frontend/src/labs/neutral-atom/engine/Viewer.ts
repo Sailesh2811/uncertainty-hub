@@ -33,6 +33,10 @@ export type Animator = { update: (delta: number) => boolean };
  * The loop, the visibility gating and the teardown discipline follow the
  * Anatomy reference closely; they were the strongest part of it.
  */
+const ORBIT_SPEED = 0.45;
+/** Slow enough to read over: about a sixth of a turn in a ten-second step. */
+const DRIFT_SPEED = 0.28;
+
 export class Viewer {
   readonly scheduler = new RenderScheduler();
   readonly registry = new PartRegistry();
@@ -69,6 +73,8 @@ export class Viewer {
 
   private selectedId: string | null = null;
   private selectedInstance: number | null = null;
+  /** A slow orbit during an auto-playing tour, allowed even with a selection. */
+  private driftWanted = false;
   private hoveredId: string | null = null;
   private hoverProbe: { x: number; y: number } | null = null;
   private pointerId: number | null = null;
@@ -134,7 +140,7 @@ export class Viewer {
     this.controls.screenSpacePanning = true;
     this.controls.minDistance = 0.4;
     this.controls.maxDistance = 40;
-    this.controls.autoRotateSpeed = 0.45;
+    this.controls.autoRotateSpeed = ORBIT_SPEED;
     this.controls.target.set(0, 0, 0);
 
     this.environment = new SceneEnvironment(this.scene, this.renderer);
@@ -217,11 +223,14 @@ export class Viewer {
     const delta = Math.min((now - this.lastFrameTime) / 1000, 0.05);
     this.lastFrameTime = now;
 
+    const drifting = this.driftWanted && ambientMotionAllowed() && now >= this.interactionUntil;
     this.controls.autoRotate =
-      this.autoRotateWanted &&
-      ambientMotionAllowed() &&
-      !this.selectedId &&
-      now >= this.interactionUntil;
+      drifting ||
+      (this.autoRotateWanted &&
+        ambientMotionAllowed() &&
+        !this.selectedId &&
+        now >= this.interactionUntil);
+    this.controls.autoRotateSpeed = drifting ? DRIFT_SPEED : ORBIT_SPEED;
 
     if (this.controls.update(delta)) this.scheduler.invalidate();
     if (this.hoverProbe) this.resolveHover();
@@ -422,6 +431,12 @@ export class Viewer {
       this.height,
       this.camera.fov,
     );
+    this.scheduler.invalidate();
+  }
+
+  /** Turns the tour's slow drift on or off. */
+  setDrift(enabled: boolean) {
+    this.driftWanted = enabled;
     this.scheduler.invalidate();
   }
 

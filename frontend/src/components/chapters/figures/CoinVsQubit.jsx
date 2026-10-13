@@ -143,8 +143,8 @@ export default function CoinVsQubit() {
       </p>
 
       <p className="fig-cvq-foot">
-        Every measurement figure in this chapter shows a fifty-fifty histogram,
-        and so would a hidden coin. Measurement alone cannot tell the two apart.
+        Any histogram in this chapter could also come from a hidden coin with
+        the right bias. Measurement alone cannot tell the two apart.
         The experiment that can is the one that <b>declines to measure first</b>{' '}
         and lets the routes meet instead.
       </p>

@@ -10,7 +10,7 @@ import { useState } from 'react'
  * explaining and the reader never has to take normalisation on faith.
  */
 export default function BornRule() {
-  const [theta, setTheta] = useState(53)
+  const [theta, setTheta] = useState(106)
 
   const rad = (theta * Math.PI) / 180
   const a = Math.cos(rad / 2)
@@ -105,8 +105,9 @@ export default function BornRule() {
       </svg>
 
       <p className="fig-born-caption">
-        The two squares tile a unit square between them, whatever the tilt.
-        That is all normalisation is: <b>{p0.toFixed(2)} + {p1.toFixed(2)} = 1.00</b>
+        The areas of the two squares add to the area of the square on the
+        hypotenuse, which is 1, whatever the tilt. That is all normalisation
+        is: <b>{p0.toFixed(2)} + {p1.toFixed(2)} = 1.00</b>
       </p>
     </div>
   )

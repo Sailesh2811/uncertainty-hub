@@ -61,7 +61,7 @@ export const STAGES: StageNode[] = [
       { title: "Imaging", roots: ["imaging-system"] },
       { title: "RF and coils", roots: ["rf-electronics", "coil-electronics"] },
       { title: "Control", roots: ["control-system", "control-computer"] },
-      { title: "Support", roots: ["optical-table"] },
+      { title: "Support", roots: ["optical-table", "cable-tray"] },
     ],
   },
   {

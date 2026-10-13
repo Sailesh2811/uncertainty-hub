@@ -36,12 +36,11 @@ export default function ProductTest() {
   const cross = crossTerm(psi)
   const p = probs4(psi)
 
-  // How close the best attempt gets, measured the way the reader is looking:
-  // the two amplitudes the target needs, against the two it forbids.
-  const miss = Math.max(
-    ...psi.map((z, i) => Math.abs(z.re - TARGET[i].re)),
-  )
-  const close = miss < 0.08
+  // The best attempt: the two amplitudes the target needs as large as a
+  // product allows. No product reaches 0.71 on both (alpha*delta tops out at
+  // a quarter), so "close" means near the 0.50 ceiling, where the hint can
+  // say why the middle two refuse to go to zero.
+  const close = Math.min(psi[0].re, psi[3].re) > 0.45
 
   return (
     <div className="fig5-panel fig-prod">
@@ -102,7 +101,7 @@ export default function ProductTest() {
 
       <p className={`fig5-verdict${close ? ' is-warn' : ''}`}>
         {close
-          ? 'Two of the four amplitudes are close now, and the other two are wrong. Every setting that fixes one pair breaks the other, because their product is fixed at zero.'
+          ? 'This is as close as a product state gets. The |00⟩ and |11⟩ amplitudes cannot both pass 0.50, and the middle two are not zero. Raising one pair always raises the other, because α × δ always equals β × γ.'
           : 'Try to make the |00⟩ and |11⟩ amplitudes 0.71 while the middle two stay at 0. Then check the number at the bottom and see why you cannot.'}
       </p>
     </div>

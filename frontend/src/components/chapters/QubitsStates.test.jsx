@@ -16,6 +16,8 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import QubitsStates from './QubitsStates.jsx'
 import { chapterPagesFor } from './chapterPages.js'
+import BornRule from './figures/BornRule.jsx'
+import MeasurementFigure from './figures/Measurement.jsx'
 
 window.matchMedia = window.matchMedia || ((q) => ({
   matches: false,
@@ -47,6 +49,22 @@ describe('QubitsStates', () => {
   it('numbers its figures', () => {
     render(<QubitsStates page={1} />)
     expect(screen.getAllByText(/Fig\. \d/).length).toBeGreaterThan(0)
+  })
+
+  // The part 05 worked example says Fig. 5 opens on its 3-4-5 triangle, and
+  // the part 09 figure prints the ket it samples from. Both used to disagree
+  // with the numbers beside them.
+  it('opens the Born rule figure on the worked example triangle', () => {
+    const { container, unmount } = render(<BornRule />)
+    expect(container.textContent).toContain('α = 0.60')
+    expect(container.textContent).toContain('β = 0.80')
+    unmount()
+  })
+
+  it('prints the measured ket from the angle it samples', () => {
+    const { container, unmount } = render(<MeasurementFigure />)
+    expect(container.textContent).toContain('0.80 |0⟩ + 0.60 |1⟩')
+    unmount()
   })
 
   it('keeps em dashes out of the lesson content too', () => {

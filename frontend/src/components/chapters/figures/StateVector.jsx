@@ -18,7 +18,7 @@ import { useState } from 'react'
 
 const PRESETS = [
   { label: '|0⟩', theta: 0 },
-  { label: '|+⟩', theta: 90 },
+  { label: 'Even split', theta: 90 },
   { label: '|1⟩', theta: 180 },
 ]
 
@@ -107,14 +107,15 @@ export default function StateVector() {
             <circle className="fig-sv-tip" cx={90 + 66 * beta} cy={90 - 66 * alpha} r="4.5" />
           </svg>
           <p className="fig-sv-note">
-            The arrow can point anywhere on the circle. It can never leave it,
-            and that is normalisation.
+            The arrow sits at θ/2, so |0⟩ and |1⟩ are a quarter turn apart.
+            It can point anywhere on the circle but never leave it, and that is
+            normalisation.
           </p>
         </div>
 
         {/* ── What you would actually see ── */}
         <div className="fig-sv-cell">
-          <p className="fig-sv-cell-label">What 1000 measurements give</p>
+          <p className="fig-sv-cell-label">Predicted probabilities</p>
           <div className="fig-sv-bars">
             <div className="fig-sv-bar-row">
               <span className="fig-sv-bar-key">0</span>
@@ -138,7 +139,7 @@ export default function StateVector() {
           </p>
           <p className="fig-sv-note">
             Watch the amplitude and its probability disagree. They are not the
-            same number and never were.
+            same number, and they match only when one is 0 and the other 1.
           </p>
         </div>
       </div>

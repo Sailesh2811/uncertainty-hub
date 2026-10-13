@@ -14,7 +14,7 @@ export const LAB_SYSTEMS_CONTENT: Record<string, ContentRecord> = {
     whatBreaks:
       "Any one subsystem failing stops a run, and the failures are mostly slow: a laser drifts, a lock drops out, the vacuum degrades or a camera warms up. The machine is as reliable as its most fragile subsystem and its recalibration schedule.",
     engineering:
-      "The layout follows the beam paths: lasers on a table to the left, the cell and the objective on a second table at the center, racks of electronics and the control computer to the right. Fibers connect the tables and cables connect the racks.",
+      "The layout follows the beam paths: lasers on a table to the left, the cell, the objective and the cameras on a second table to the right, three racks of electronics behind it and the control desk beside it. Fibers join the two tables, and the cables from the racks run along an overhead tray and drop to where they are needed.",
   },
 
   "glass-cell": {
@@ -57,7 +57,7 @@ export const LAB_SYSTEMS_CONTENT: Record<string, ContentRecord> = {
   "magnetic-coils": {
     tagline: "Anti-Helmholtz and shim coils that make the MOT field and the bias field.",
     summary:
-      "A pair of large coils with opposite currents makes the quadrupole field of the MOT, 12 G/cm along the axis by default. Three pairs of Helmholtz coils, one for each axis, make the uniform bias field of a few gauss that defines the quantization axis and cancel the Earth's field. They are driven by programmable current supplies that switch in milliseconds.",
+      "A pair of large coils with opposite currents makes the quadrupole field of the MOT, 12 G/cm along the axis by default. Three pairs of rectangular bias coils on a cage round the cell, one pair for each axis, make the uniform bias field of a few gauss that defines the quantization axis and cancel the Earth's field. They are driven by programmable current supplies that switch in milliseconds.",
     why: "The MOT needs a field that grows linearly from zero, so the Zeeman shift varies in space. Later the field must be zero or small and well defined, so the coils are switched and ramped through the sequence.",
     whatBreaks:
       "A coil current that does not turn off cleanly leaves eddy currents in the surrounding metal, and the cloud drifts for tens of milliseconds. Noise in the bias current is directly noise in the qubit frequency of the Zeeman-sensitive states.",
@@ -205,12 +205,24 @@ export const LAB_SYSTEMS_CONTENT: Record<string, ContentRecord> = {
   "optical-table": {
     tagline: "A stiff, damped breadboard that carries the optics and the cell.",
     summary:
-      "A honeycomb steel table on pneumatic isolators carries both the laser optics and the cell. The tapped hole grid every 25 mm lets every mount be bolted down, and the stiffness keeps the optics from moving relative to each other at frequencies above a few hertz.",
+      "A honeycomb steel table on pneumatic isolators carries the cell, the beam optics round it and a raised breadboard with the objective's dichroic and the cameras. The lasers are on a second table of their own. The tapped hole grid every 25 mm lets every mount be bolted down, and the stiffness keeps the optics from moving relative to each other at frequencies above a few hertz.",
     why: "A tweezer is a micrometer-scale focus, and a motion of a fraction of a micrometer of the objective relative to the cell moves the trap. The table keeps the relative motion small.",
     whatBreaks:
       "Acoustic and floor vibrations that excite a table resonance appear as noise in the tweezer position and in the Raman beam phase, and appear in the gate fidelity as a slow, unexplained loss.",
     engineering:
       "A 1.5 by 3 meter steel honeycomb table 200 mm thick on four pneumatic legs, in a room with air handling away from the beams, with beam enclosures against air currents.",
+  },
+
+  "cable-tray": {
+    tagline: "The ladder tray overhead that carries every cable from the racks to the tables.",
+    summary:
+      "The coil, RF, microwave, camera and network cables leave the racks through their roofs, run along a ladder tray above head height, and drop onto the tables where they are needed. Keeping them overhead keeps the floor clear and stops the cables from touching the tables, which would carry floor vibration past the air legs.",
+    why: "Each table floats on air legs to isolate the optics from the floor, and a cable pulled tight between a rack and a table is a mechanical short circuit around that isolation. Routing everything down from above, with slack, keeps the tables floating.",
+    whatBreaks:
+      "A cable that is pulled taut or rests against a table leg couples vibration into the optics, and the tweezers start to wander against the camera grid. The AOD drive run beside the coil leads can also pick up their switching transients, which appear as flicker in the tweezer depths.",
+    quantities: [
+      { label: "Tray height", value: "about 2", unit: "m", class: "approximate", note: "Above head height, below the ceiling services." },
+    ],
   },
 
   "vibration-isolation": {

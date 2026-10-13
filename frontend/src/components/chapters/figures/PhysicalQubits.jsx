@@ -38,8 +38,8 @@ export default function PhysicalQubits() {
             <line x1="34" y1="56" x2="166" y2="56" />
             <line x1="29" y1="39" x2="171" y2="39" />
           </g>
-          <text className="fig-hw-ket" x="156" y="117">|0⟩</text>
-          <text className="fig-hw-ket" x="166" y="85">|1⟩</text>
+          <text className="fig-hw-ket" x="156" y="117">0</text>
+          <text className="fig-hw-ket" x="166" y="85">1</text>
           <text className="fig-hw-aside" x="100" y="140">only the lowest two are used</text>
 
           {/* Occupation sloshing between the two used rungs. */}

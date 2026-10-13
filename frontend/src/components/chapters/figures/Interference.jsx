@@ -56,7 +56,7 @@ export default function Interference() {
     <div className="fig-int" ref={ref}>
       <label className="fig-int-slider">
         <span>
-          Phase between the two paths <b>{phaseDeg}°</b>
+          Offset between the two waves <b>{phaseDeg}°</b>
         </span>
         <input
           type="range"
@@ -65,7 +65,7 @@ export default function Interference() {
           step="1"
           value={phaseDeg}
           onChange={(e) => setPhaseDeg(Number(e.target.value))}
-          aria-label="Relative phase in degrees"
+          aria-label="Offset between the two waves in degrees"
         />
       </label>
 

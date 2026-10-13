@@ -24,7 +24,7 @@ const STATES = [
   { label: '|1⟩', psi: KET1 },
   { label: '|+⟩', psi: KETP },
   { label: '|−⟩', psi: KETM },
-  { label: '|i⟩', psi: [c(Math.SQRT1_2), c(0, Math.SQRT1_2)] },
+  { label: '|+i⟩', psi: [c(Math.SQRT1_2), c(0, Math.SQRT1_2)] },
 ]
 
 export default function RotateToZ() {
@@ -129,9 +129,9 @@ export default function RotateToZ() {
       </table>
 
       <p className="fig4-verdict">
-        Three rows, one readout. This is also why an H keeps appearing in front
-        of a measurement in this course: it is not a gate in the algorithm, it
-        is the question being changed.
+        Three rows, one readout. This is one reason an H keeps appearing in
+        front of a measurement in this course: here the H changes the question,
+        rather than doing a step of the computation.
       </p>
     </div>
   )

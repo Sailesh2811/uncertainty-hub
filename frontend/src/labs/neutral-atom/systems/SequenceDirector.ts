@@ -1,9 +1,9 @@
 import { exploration } from "./ExplorationStore";
-import { sequence as findSequence, type Sequence, type Step } from "../data/sequences";
+import { sequence as findSequence, type Sequence, type Step } from "@lab-na/data/sequences";
 import { graph } from "./graph";
 import type { MachineController } from "./MachineController";
 import type { StageId } from "@lab-na/data/schema";
-import { stageRoute } from "../data/stages";
+import { stageRoute } from "@lab-na/data/stages";
 
 /**
  * Plays a guided sequence.
@@ -25,7 +25,103 @@ export class SequenceDirector {
   /** Incremented on every navigation so a slow transition cannot land late. */
   private token = 0;
 
-  constructor(private controller: MachineController) {}
+  // Autoplay. The dwell clock runs only once a step has arrived (stage
+  // reached, camera landed), so a long descent never eats a step's reading
+  // time, and it pauses with its remaining time intact.
+  private playing = false;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private dwellStarted = 0;
+  private dwellRemaining = 0;
+
+  constructor(private controller: MachineController) {
+    // Grabbing the model is taking the wheel: the tour waits for you.
+    controller.viewer.controls.addEventListener("start", this.onUserGrab);
+  }
+
+  private onUserGrab = () => {
+    if (this.playing) this.pause();
+  };
+
+  get isPlaying() {
+    return this.playing;
+  }
+
+  /** Starts advancing on its own from the current step. */
+  play() {
+    if (!this.active) return;
+    if (this.index >= this.active.steps.length - 1 && !this.running && this.dwellRemaining <= 0) {
+      // At the end: play from the top.
+      this.playing = true;
+      exploration.set({ autoplay: true });
+      void this.goTo(0);
+      return;
+    }
+    this.playing = true;
+    exploration.set({ autoplay: true });
+    if (this.running) return; // apply() will start the dwell when it lands
+    if (this.dwellRemaining > 0) this.resumeDwell();
+    else this.beginDwell();
+  }
+
+  pause() {
+    this.playing = false;
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+      this.dwellRemaining = Math.max(0, this.dwellRemaining - (performance.now() - this.dwellStarted));
+    }
+    this.controller.viewer.setDrift(false);
+    exploration.set({ autoplay: false, dwelling: false });
+  }
+
+  toggle() {
+    if (this.playing) this.pause();
+    else this.play();
+  }
+
+  /** How long a step stays on screen: time to read it, plus the camera move. */
+  private dwellFor(step: Step): number {
+    if (step.dwellMs) return step.dwellMs;
+    const words = `${step.title} ${step.body}`.split(/\s+/).length;
+    return Math.min(17000, Math.max(7500, 2600 + words * 270));
+  }
+
+  private clearDwell() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.dwellRemaining = 0;
+    this.controller.viewer.setDrift(false);
+    exploration.set({ dwelling: false });
+  }
+
+  private beginDwell() {
+    const step = this.step;
+    if (!step || !this.playing) return;
+    const dwell = this.dwellFor(step);
+    this.dwellRemaining = dwell;
+    exploration.set({ dwellMs: dwell, dwellEpoch: exploration.get().dwellEpoch + 1 });
+    this.resumeDwell();
+  }
+
+  private resumeDwell() {
+    this.dwellStarted = performance.now();
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => void this.advance(), this.dwellRemaining);
+    this.controller.viewer.setDrift(true);
+    exploration.set({ dwelling: true });
+  }
+
+  private async advance() {
+    this.timer = null;
+    this.dwellRemaining = 0;
+    if (!this.active || !this.playing) return;
+    if (this.index >= this.active.steps.length - 1) {
+      // The end of the journey: stop, and leave the last step on screen.
+      this.pause();
+      return;
+    }
+    await this.next();
+  }
 
   get current(): Sequence | null {
     return this.active;
@@ -39,11 +135,14 @@ export class SequenceDirector {
     return { index: this.index, total: this.active?.steps.length ?? 0 };
   }
 
-  async start(id: string) {
+  async start(id: string, options: { autoplay?: boolean } = {}) {
     const found = findSequence(id);
     if (!found) return false;
+    this.clearDwell();
     this.active = found;
     this.index = 0;
+    this.playing = Boolean(options.autoplay);
+    exploration.set({ autoplay: this.playing });
     exploration.set({ sequenceId: found.id, sequenceStep: 0 });
     await this.apply();
     return true;
@@ -51,6 +150,8 @@ export class SequenceDirector {
 
   stop() {
     this.token += 1;
+    this.pause();
+    this.clearDwell();
     this.active = null;
     this.running = false;
     this.index = 0;
@@ -88,6 +189,7 @@ export class SequenceDirector {
     if (!step) return false;
     const token = ++this.token;
     this.running = true;
+    this.clearDwell();
     exploration.set({ sequenceStep: this.index });
 
     if (step.stage) {
@@ -109,15 +211,28 @@ export class SequenceDirector {
     if (step.component && graph.byId.has(step.component)) {
       // With a route on screen, select the component for its panel and its
       // highlight, but let the camera frame the journey rather than the part.
-      this.controller.select(step.component, { fly: !routeShown, duration: 1.5 });
+      // A step with a named view frames that instead.
+      this.controller.select(step.component, { fly: !routeShown && !step.view, duration: 1.5 });
       if (step.isolate?.length) this.controller.isolateOnly(step.isolate);
     } else {
       this.controller.clearSelection();
     }
-    if (routeShown) this.controller.frameSignal();
+    if (step.view && !routeShown) this.controller.flyToView(step.view);
+    else if (routeShown) this.controller.frameSignal();
 
     this.running = false;
+    // Let the camera land before the reading time starts.
+    if (this.playing) {
+      this.timer = setTimeout(() => {
+        if (token === this.token) this.beginDwell();
+      }, 1500);
+    }
     return true;
+  }
+
+  dispose() {
+    this.stop();
+    this.controller.viewer.controls.removeEventListener("start", this.onUserGrab);
   }
 
   /**

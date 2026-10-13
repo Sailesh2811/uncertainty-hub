@@ -130,13 +130,11 @@ export default function QubitLab({ simulation, lesson }) {
   function loadMission(index) {
     setMissionIndex(index)
     const mission = missions[index]
-    if (mission?.id === 'exp_2') applyPreset(PRESETS[1])
-    else if (mission?.id === 'exp_3') applyPreset(PRESETS[2])
-    else if (mission?.id === 'exp_4') {
-      setTheta(Math.PI / 3)
-      setPhi(Math.PI / 4)
-      setMeasurement(null)
-    } else applyPreset(PRESETS[0])
+    // Missions start from |0⟩ so the reader makes the move the steps ask for,
+    // rather than finding the answer already loaded. exp_4 is the exception:
+    // its steps say "keep θ at 90°", so it opens on the equator at φ = 0.
+    if (mission?.id === 'exp_4') applyPreset(PRESETS[2])
+    else applyPreset(PRESETS[0])
   }
 
   const empiricalProbs = measurement

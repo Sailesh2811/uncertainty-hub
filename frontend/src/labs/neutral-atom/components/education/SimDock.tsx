@@ -36,7 +36,9 @@ export function SimDock() {
   // centred in the space above it.
   const watch = useCallback((el: HTMLElement | null) => {
     if (!el) return;
-    const report = () => getController()?.viewer.setBottomInset(el.getBoundingClientRect().height + 28);
+    // Measured from the dock's top edge to the bottom of the window, so a
+    // tour caption under the dock counts too.
+    const report = () => getController()?.viewer.setBottomInset(window.innerHeight - el.getBoundingClientRect().top + 12);
     const ro = new ResizeObserver(report);
     ro.observe(el);
     report();

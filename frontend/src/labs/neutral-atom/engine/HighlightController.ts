@@ -1,12 +1,18 @@
 import * as THREE from "three";
 import type { RenderScheduler } from "./RenderScheduler";
-import type { PartRegistry } from "./PartRegistry";
+import { resolvePartId, type PartRegistry } from "./PartRegistry";
 
 type PartState = {
   /** Per-mesh clones, so changing one part never touches another. */
   materials: { mesh: THREE.Mesh; own: THREE.Material[]; shared: THREE.Material | THREE.Material[] }[];
   baseOpacity: number[];
   baseEmissive: THREE.Color[];
+  /**
+   * Per material, how strongly the emphasis tint applies. Emissive is added
+   * on top of the lit surface, so on a near-black housing a tint that merely
+   * warms a gold electrode paints the whole thing; dark materials get less.
+   */
+  emphasisScale: number[];
   dim: number;
   emphasis: number;
 };
@@ -70,11 +76,21 @@ export class HighlightController {
       materials: [],
       baseOpacity: [],
       baseEmissive: [],
+      emphasisScale: [],
       dim: 1,
       emphasis: 0,
     };
 
     for (const mesh of entry.meshes) {
+      // A part owns only the meshes it is the innermost tag of. Without this,
+      // dimming a parent (a rack, the laser table) also cloned and faded the
+      // meshes of the parts nested in it (an instrument, a laser head), and
+      // the child's own state then captured that faded clone as its base, so
+      // a selected child rendered as a ghost. Nested parts get their own state.
+      if (resolvePartId(mesh) !== id) continue;
+      // Meshes that drive their own visibility (the magnetic shield, shown
+      // only on request) are left to the controller.
+      if (mesh.userData.noHighlight) continue;
       const shared = mesh.material;
       const list = Array.isArray(shared) ? shared : [shared];
       const own = list.map((m) => m.clone());
@@ -86,6 +102,13 @@ export class HighlightController {
             ? material.emissive.clone()
             : new THREE.Color(0x000000),
         );
+        const standard = material as THREE.MeshStandardMaterial;
+        const colour = standard.color;
+        const luminance = colour ? 0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b : 0.5;
+        // A textured surface (a faceplate, a label) carries its colour in the
+        // map and leaves `color` white, so its luminance says nothing; those
+        // are mostly dark instrument fronts and get the dark-surface scale.
+        state.emphasisScale.push(standard.map ? 0.3 : THREE.MathUtils.clamp(0.25 + luminance * 2.2, 0.25, 1));
       }
       mesh.material = Array.isArray(shared) ? own : own[0]!;
     }
@@ -119,7 +142,10 @@ export class HighlightController {
 
     for (const id of [...this.emphasised]) this.setEmphasis(id, 0, duration);
     this.emphasised.clear();
-    for (const id of ids) {
+    // Emphasis covers the whole selected subtree, now that each part owns
+    // only its own meshes.
+    for (const id of keep) {
+      if (!ids.length) break;
       this.setEmphasis(id, 1, duration);
       this.emphasised.add(id);
     }
@@ -133,8 +159,10 @@ export class HighlightController {
       this.emphasised.delete(current);
     }
     if (id) {
-      this.setEmphasis(id, 0.7, duration);
-      this.emphasised.add(id);
+      for (const part of this.registry.subtreeIds(id)) {
+        this.setEmphasis(part, 0.7, duration);
+        this.emphasised.add(part);
+      }
     }
   }
 
@@ -162,8 +190,11 @@ export class HighlightController {
           // Restrained: on a light ground most of the "this one" signal comes
           // from the surrounding parts fading, so the emissive lift only has
           // to confirm the selection, not shout it.
-          material.emissive.copy(base).lerp(this.accent, state.emphasis * 0.34);
-          material.emissiveIntensity = 0.15 + state.emphasis * 0.5;
+          // Scaled down on dark materials: a tint over a whole black housing
+          // reads as paint, not as emphasis.
+          const scale = state.emphasisScale[index] ?? 1;
+          material.emissive.copy(base).lerp(this.accent, state.emphasis * 0.26 * scale);
+          material.emissiveIntensity = 0.08 + state.emphasis * 0.36 * scale;
         }
         index += 1;
       }
@@ -186,16 +217,22 @@ export class HighlightController {
       },
       onComplete: () => {
         if (to < 0.999) return;
-        // Restore fully opaque rendering so the part rejoins the opaque pass
-        // and stops paying for blending.
+        // Restore each material to its own resting state: opaque parts rejoin
+        // the opaque pass and stop paying for blending, and parts that are
+        // translucent by design (a shield, a resonator can) go back to their
+        // own opacity rather than turning solid.
+        let index = 0;
         for (const record of state.materials) {
-          record.mesh.renderOrder = 0;
+          const isBeam = record.own.some((m) => m.userData.beam);
+          record.mesh.renderOrder = isBeam ? 3 : 0;
           for (const material of record.own) {
-            material.opacity = 1;
+            const base = state.baseOpacity[index] ?? 1;
+            index += 1;
+            material.opacity = base;
             // Beams blend by design; they only ever fade, never turn opaque.
             if (material.userData.beam) continue;
-            material.transparent = false;
-            material.depthWrite = true;
+            material.transparent = base < 0.999;
+            material.depthWrite = base >= 0.999;
           }
         }
       },

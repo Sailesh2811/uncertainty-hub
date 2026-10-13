@@ -124,7 +124,7 @@ const NAMED = [
   { ket: '|1⟩', v: KET1 },
   { ket: '|+⟩', v: KETP },
   { ket: '|−⟩', v: KETM },
-  { ket: '|i⟩', v: [c(R2), c(0, R2)] },
+  { ket: '|+i⟩', v: [c(R2), c(0, R2)] },
   { ket: '|−i⟩', v: [c(R2), c(0, -R2)] },
 ]
 
@@ -169,7 +169,11 @@ export function ket(psi, places = 2) {
   if (Math.abs(b.im) < 0.005 && b.re < -0.005) {
     return `${fmt(psi[0], places)} |0⟩ − ${fmt(c(-b.re), places)} |1⟩`
   }
-  return `${fmt(psi[0], places)} |0⟩ + ${fmt(b, places)} |1⟩`
+  // A beta with both parts printed reads as three terms without brackets:
+  // 0.71 |0> + 0.50 + 0.50i |1>. Bracket it so the ket stays two terms.
+  const bs = fmt(b, places)
+  const both = Math.abs(b.re) >= 0.005 && Math.abs(b.im) >= 0.005
+  return `${fmt(psi[0], places)} |0⟩ + ${both ? `(${bs})` : bs} |1⟩`
 }
 
 export const probs = (psi) => [abs2(psi[0]), abs2(psi[1])]

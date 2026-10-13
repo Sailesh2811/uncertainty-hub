@@ -102,7 +102,7 @@ describe('the Born rule, in the overlap form the chapter teaches', () => {
     expect(distribution(BASES.z.vectors, KETP)[0]).toBeCloseTo(0.5, 9)
   })
 
-  it('conjugates the bra, so the Y basis can tell |i⟩ from |−i⟩', () => {
+  it('conjugates the bra, so the Y basis can tell |+i⟩ from |−i⟩', () => {
     const ketI = [c(Math.SQRT1_2), c(0, Math.SQRT1_2)]
     const ketMinusI = [c(Math.SQRT1_2), c(0, -Math.SQRT1_2)]
     expect(born(BASES.y.vectors[0], ketI)).toBeCloseTo(1, 9)
@@ -181,7 +181,7 @@ describe('collapse and repeatability, which is parts 02 and 05', () => {
 })
 
 describe('the no cloning contradiction in Fig. 8', () => {
-  /* The figure asserts two four-amplitude rows and says they differ on |01⟩
+  /* The figure asserts two four-amplitude rows and says they differ on every cell, most visibly |01⟩
      and |10⟩. Both rows are pinned here so the caption cannot drift from the
      numbers it describes. */
   const R2 = Math.SQRT1_2
@@ -193,7 +193,7 @@ describe('the no cloning contradiction in Fig. 8', () => {
     expect(forced[2]).toBe(0)
   })
 
-  it('disagrees with two genuine copies on exactly two amplitudes', () => {
+  it('disagrees with two genuine copies on every amplitude, most visibly |01⟩ and |10⟩', () => {
     const forced = [R2, 0, 0, R2]
     const wanted = [0.5, 0.5, 0.5, 0.5]
     const differing = forced.map((a, i) => Math.abs(a - wanted[i]) > 1e-9)

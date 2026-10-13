@@ -9,11 +9,11 @@ const SQRT1_2 = Math.SQRT1_2
 // Real-amplitude states are enough for this lesson: every preset here, and
 // every state either basis collapses to, has real amplitudes.
 const PREPARATIONS = [
-  { id: 'zero',   label: '|0⟩',            latex: '|0\\rangle',                             a0: 1,        a1: 0,        note: 'A definite Z-basis state.' },
-  { id: 'plus',   label: '|+⟩ (H on |0⟩)', latex: '(|0\\rangle + |1\\rangle)/\\sqrt{2}',    a0: SQRT1_2,  a1: SQRT1_2,  note: 'A definite X-basis state.' },
+  { id: 'zero',   label: '|0⟩',            latex: '|0\\rangle',                             a0: 1,        a1: 0,        note: 'A definite Z basis state.' },
+  { id: 'plus',   label: '|+⟩ (H on |0⟩)', latex: '(|0\\rangle + |1\\rangle)/\\sqrt{2}',    a0: SQRT1_2,  a1: SQRT1_2,  note: 'A definite X basis state.' },
   { id: 'minus',  label: '|−⟩ (H on |1⟩)', latex: '(|0\\rangle - |1\\rangle)/\\sqrt{2}',    a0: SQRT1_2,  a1: -SQRT1_2, note: 'Same Z statistics as |+⟩, opposite phase.' },
   { id: 'biased', label: '75 / 25',        latex: '\\sqrt{0.75}\\,|0\\rangle + \\sqrt{0.25}\\,|1\\rangle', a0: Math.sqrt(0.75), a1: Math.sqrt(0.25), note: 'Superposition does not have to be even.' },
-  { id: 'one',    label: '|1⟩',            latex: '|1\\rangle',                             a0: 0,        a1: 1,        note: 'The other definite Z-basis state.' },
+  { id: 'one',    label: '|1⟩',            latex: '|1\\rangle',                             a0: 0,        a1: 1,        note: 'The other definite Z basis state.' },
 ]
 
 // Hardware only ever measures in Z. Measuring in X means rotating the X axis
@@ -22,7 +22,7 @@ const PREPARATIONS = [
 const BASES = {
   Z: {
     id: 'Z',
-    name: 'Z-basis (computational)',
+    name: 'Z basis (computational)',
     outcomes: ['0', '1'],
     ketOf: outcome => `|${outcome}\\rangle`,
     rotation: null,
@@ -34,7 +34,7 @@ const BASES = {
   },
   X: {
     id: 'X',
-    name: 'X-basis (superposition)',
+    name: 'X basis (+/−)',
     outcomes: ['+', '−'],
     ketOf: outcome => (outcome === '+' ? '|+\\rangle' : '|-\\rangle'),
     rotation: 'H',
@@ -317,8 +317,8 @@ export default function MeasurementExplorer({ lesson }) {
           </div>
           <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--text-muted)', maxWidth: 320, lineHeight: 1.55 }}>
             {basis.rotation
-              ? 'Hardware can only read out in Z, so an X-basis measurement is an H that rotates the X axis onto Z, then a normal readout.'
-              : 'The computational basis needs no rotation, this is the readout the hardware performs natively.'}
+              ? 'Hardware can only read out in Z, so an X basis measurement is an H that rotates the X axis onto Z, then a normal readout.'
+              : 'The computational basis needs no rotation. This is the readout the hardware performs natively.'}
           </p>
         </div>
         <div>
@@ -334,7 +334,7 @@ export default function MeasurementExplorer({ lesson }) {
           </p>
           {isDeterministic && (
             <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--accent-strong)', fontWeight: 600 }}>
-              No randomness at all in this basis, the state is already a basis state here.
+              No randomness at all in this basis. The state is already one of its answers.
             </p>
           )}
         </div>
@@ -463,7 +463,7 @@ export default function MeasurementExplorer({ lesson }) {
       {total > 0 && (
         <div className="soft-panel p-4 md:p-5" style={{ animation: 'fadeSlideIn 0.3s ease' }}>
           <p style={{ margin: '0 0 12px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)' }}>
-            Measurement history ({total} shots in the {basis.id}-basis)
+            Measurement history ({total} shots in the {basis.id} basis)
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
@@ -511,7 +511,7 @@ export default function MeasurementExplorer({ lesson }) {
                 {(pFirst * 100).toFixed(0)} / {(pSecond * 100).toFixed(0)}
               </p>
               <p style={{ margin: '4px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
-                theoretical, {basis.id}-basis
+                theoretical, {basis.id} basis
               </p>
             </div>
           </div>
@@ -526,11 +526,11 @@ export default function MeasurementExplorer({ lesson }) {
                   {isDeterministic ? 'No randomness to average out:' : 'Law of large numbers:'}
                 </strong>{' '}
                 {isDeterministic
-                  ? `Every one of the ${total} shots returned the same outcome, because this state is a basis state of the ${basis.id}-basis. Switch basis above and the same qubit turns into a coin flip.`
+                  ? `Every one of the ${total} shots returned the same outcome, because this state is one of the answers of the ${basis.id} basis. Switch basis above and the same qubit turns into a coin flip.`
                   : `After ${total} shots the split is ${(freqFirst * 100).toFixed(1)}% / ${((1 - freqFirst) * 100).toFixed(1)}%, against a theoretical ${(pFirst * 100).toFixed(0)}% / ${(pSecond * 100).toFixed(0)}%.${
                       Math.abs(freqFirst - pFirst) < 0.05 && total >= 20
                         ? ' Already within five points of theory.'
-                        : ' Keep measuring, the gap shrinks as the shot count grows.'
+                        : ' Keep measuring. The gap shrinks as the shot count grows.'
                     }`}
               </p>
             </div>

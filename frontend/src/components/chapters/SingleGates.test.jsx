@@ -74,7 +74,7 @@ describe('gateMath', () => {
     expect(name(apply(GATES.H, KET1))).toBe('|−⟩')
   })
 
-  it('leaves |+⟩ alone under X, which is the chapter 3 claim', () => {
+  it('leaves |+⟩ alone under X, which is the part 03 claim', () => {
     expect(name(apply(GATES.X, KETP))).toBe('|+⟩')
   })
 
@@ -121,6 +121,11 @@ describe('gateMath', () => {
     expect(ket(KETP)).toBe('0.71 |0⟩ + 0.71 |1⟩')
     // And no ASCII hyphen anywhere a real minus sign belongs.
     expect(fmt(apply(GATES.Z, KET1)[1])).toBe('−1.00')
+  })
+
+  it('brackets a complex amplitude so the ket still reads as two terms', () => {
+    expect(ket(apply(GATES.T, KETP))).toBe('0.71 |0⟩ + (0.50 + 0.50i) |1⟩')
+    expect(ket(apply(GATES.S, KETP))).toBe('0.71 |0⟩ + 0.71i |1⟩')
   })
 
   it('places the basis states at the poles of the sphere', () => {

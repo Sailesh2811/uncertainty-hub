@@ -52,6 +52,7 @@ export default function Pricing() {
   if (!cat) return <div className="cr-page"><p className="cr-note">Loading prices…</p></div>
 
   const pro = mine?.pro
+  const hw = cat.hardware?.enabled
   const sub = mine?.subscription
   const signInLink = <Link to="/login?next=/pricing" className="cr-buy pr-signin">Sign in to buy</Link>
 
@@ -61,8 +62,8 @@ export default function Pricing() {
         <p className="section-eyebrow">Pricing</p>
         <h1 className="pr-title">Every lesson is free. The tools that run on our servers have a daily allowance.</h1>
         <p className="cr-lede">
-          The Circuit Sandbox runs in your browser and is free without limit. Code runs, tutor messages and
-          real hardware runs cost us money each time, so each has a free amount every day. Past that, pay as
+          The Circuit Sandbox runs in your browser and is free without limit. {hw ? 'Code runs, tutor messages and real hardware runs' : 'Code runs and tutor messages'}
+          {' '}cost us money each time, so each has a free amount every day. Past that, pay as
           you go with credits, or take Pro and stop counting.
         </p>
       </header>
@@ -86,12 +87,12 @@ export default function Pricing() {
                 {mine && <td className="cr-num">{mine.usage?.[m.tool] || 0}</td>}
               </tr>
             ))}
-            <tr>
+            {hw && <tr>
               <td><strong>Real hardware runs</strong><span className="pr-where">IBM quantum devices, from the sandbox</span></td>
               <td className="cr-num">{cat.hardware.free_per_day}</td>
               <td className="cr-num">{cat.hardware.cost ? `${cat.hardware.cost} credits each` : '·'}</td>
               {mine && <td className="cr-num">·</td>}
-            </tr>
+            </tr>}
           </tbody>
         </table>
       </section>
@@ -100,7 +101,7 @@ export default function Pricing() {
         <h2 className="cr-h2"><Sparkles size={16} aria-hidden="true" /> Pro</h2>
         <p className="cr-note pr-copy">
           Unlimited code runs and tutor messages, within the same fair-use limits per hour that keep the
-          servers shared, and {cat.hardware.free_per_day_pro} real hardware runs a day instead of {cat.hardware.free_per_day}.
+          servers shared{hw ? `, and ${cat.hardware.free_per_day_pro} real hardware runs a day instead of ${cat.hardware.free_per_day}` : ''}.
           Billed through Razorpay. Cancel any time and keep Pro until the end of what you paid for.
         </p>
         {pro ? (

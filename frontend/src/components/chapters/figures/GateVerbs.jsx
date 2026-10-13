@@ -19,7 +19,7 @@ import { GATES, KET0, KET1, apply, probs, ket, name } from './gateMath.js'
  */
 
 const BUTTONS = [
-  { key: 'X', label: 'X', hint: 'flip' },
+  { key: 'X', label: 'X', hint: 'swap' },
   { key: 'H', label: 'H', hint: 'mix' },
   { key: 'Z', label: 'Z', hint: 'sign' },
 ]

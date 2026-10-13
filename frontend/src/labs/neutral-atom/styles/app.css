@@ -157,8 +157,45 @@
   overflow: hidden;
 }
 .rail-head {
-  padding: 11px 13px 9px;
+  padding: 10px 10px 9px;
   border-bottom: 1px solid var(--line-faint);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rail-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3px;
+}
+.rail-search {
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-inset);
+  color: var(--text-primary);
+}
+.rail-search::placeholder {
+  color: var(--text-faint);
+}
+.rail-search:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+.rail-empty {
+  margin: 12px 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.explode-readout {
+  font-size: 10px;
+  color: var(--text-muted);
+  width: 30px;
 }
 .rail-body {
   overflow-y: auto;
@@ -236,7 +273,7 @@
 /* ---------------------------------------------------------------- panel */
 .panel {
   grid-column: 3;
-  grid-row: 1 / span 2;
+  grid-row: 2 / span 2;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -908,7 +945,7 @@
    machine has to stay visible, because every module points back into it. */
 .modules {
   grid-column: 3;
-  grid-row: 1 / span 3;
+  grid-row: 2 / span 2;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -1034,7 +1071,7 @@
 /* ------------------------------------------------------------------ stack */
 .stack {
   grid-column: 3;
-  grid-row: 1 / span 3;
+  grid-row: 2 / span 2;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -1469,6 +1506,494 @@ li[data-domain="atom"] { --dom: var(--cat-atom); }
   .app[data-rail="true"] .modules,
   .app[data-rail="true"] .stack,
   .app[data-rail="true"] .sequence {
+    display: none;
+  }
+}
+
+/* =========================================================== 2026-10 layout ===
+ * The masthead is compact so the parts list gets the height, the tour and
+ * help actions own the top right, and the side panels start below them so
+ * nothing collides. Everything still floats over the model.
+ * ======================================================================= */
+
+.masthead.lab-masthead p,
+.masthead.lab-masthead .rule {
+  display: none;
+}
+
+/* -------------------------------------------------------------- actions */
+.actions {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  display: flex;
+  gap: 6px;
+}
+.action-tour,
+.action-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  border-radius: var(--radius-lg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-panel);
+  transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.action-tour {
+  padding: 0 16px 0 14px;
+  background: var(--accent);
+  color: var(--bg-panel);
+  border: 1px solid var(--accent);
+}
+.action-tour:hover {
+  transform: translateY(-1px);
+}
+.action-tour[data-on="true"] {
+  background: var(--bg-panel);
+  color: var(--accent);
+}
+.action-help {
+  width: 38px;
+  justify-content: center;
+  padding: 0;
+  font-size: 15px;
+  letter-spacing: 0;
+  background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+  border: 1px solid var(--line);
+  color: var(--text-secondary);
+}
+.action-help:hover,
+.action-help[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+/* ------------------------------------------------------------ view menu */
+.view-menu {
+  position: relative;
+}
+.view-list {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: -4px;
+  width: 270px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  z-index: 7;
+}
+.view-list button {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 9px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: var(--radius);
+  text-align: start;
+  color: var(--text-secondary);
+}
+.view-list button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+.view-list button:disabled {
+  opacity: 0.4;
+}
+.view-list b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.view-list small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  line-height: 1.35;
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------ tour autoplay */
+.seq-progress {
+  height: 2px;
+  background: var(--line-faint);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: -2px;
+}
+.seq-progress[data-on="false"] {
+  visibility: hidden;
+}
+.seq-progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation-name: dwell;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes dwell {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.tool.play {
+  color: var(--accent);
+}
+.tool.play[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg-panel);
+  box-shadow: none;
+}
+.play-glyph {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+.sequence footer .seq-hint {
+  flex: 1;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------- intro card */
+/* The card takes the right-hand column, which is empty until something is
+   selected, so the machine itself is never behind it. */
+.intro {
+  background: none;
+  display: block;
+}
+.intro-card {
+  position: absolute;
+  top: 66px;
+  right: 14px;
+  width: var(--panel-w);
+  pointer-events: auto;
+  padding: 18px 22px 16px;
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.intro[data-hidden="true"] .intro-card {
+  pointer-events: none;
+  transform: translateY(12px);
+}
+.intro .intro-card h2 {
+  margin: 0;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.02;
+}
+.intro .intro-card p {
+  margin: 0;
+  max-width: none;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.intro-primary,
+.intro-secondary {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.intro-primary {
+  background: var(--accent);
+  color: var(--bg-panel);
+}
+.intro-primary:hover {
+  filter: brightness(1.08);
+}
+.intro-secondary {
+  border: 1px solid var(--line-strong);
+  color: var(--text-secondary);
+}
+.intro-secondary:hover {
+  border-color: var(--accent-line);
+  color: var(--text-primary);
+}
+.intro .intro-card .hint {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+/* ---------------------------------------------------------- help sheet */
+.help {
+  position: absolute;
+  top: 66px;
+  right: 14px;
+  z-index: 7;
+  width: min(720px, calc(100vw - 28px));
+  padding: 14px 18px 16px;
+  outline: none;
+}
+.help header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.help h2 {
+  margin: 0;
+  font-family: "Sofia Sans Extra Condensed", "Sofia Sans", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+.help-cols {
+  display: grid;
+  grid-template-columns: 1.15fr 1.25fr 0.8fr;
+  gap: 18px;
+}
+.help dl {
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.help dl > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+.help dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.help dd {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.help section:first-child dl > div {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+@media (max-width: 1040px) {
+  .actions {
+    grid-column: 2;
+  }
+  .panel,
+  .modules,
+  .stack,
+  .compare,
+  .glossary {
+    grid-row: 1 / span 3;
+  }
+  .help-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .actions {
+    top: 8px;
+    right: 8px;
+  }
+  .action-tour,
+  .action-help {
+    height: 30px;
+    font-size: 10px;
+  }
+  .action-tour {
+    padding: 0 11px;
+  }
+  .action-help {
+    width: 30px;
+  }
+  .masthead {
+    right: 160px;
+  }
+  .intro-card {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+  .intro .intro-card h2 {
+    font-size: 22px;
+  }
+  .intro .intro-card p {
+    font-size: 12px;
+  }
+  .help {
+    top: 46px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+  .help-cols {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .view-list {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: auto;
+    top: 100px;
+    width: auto;
+  }
+}
+
+/* --- tablet: one item per grid cell ------------------------------------- *
+ * The old tablet grid put the masthead and the mode bar in the same cell,
+ * and the toolbar in the scale ladder's, so each pair drew over the other.
+ * Five rows on the left column give everything its own place.             */
+@media (max-width: 1040px) and (min-width: 761px) {
+  .overlay {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  }
+  .masthead {
+    grid-row: 1;
+  }
+  .actions {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .modebar {
+    grid-row: 2;
+    margin-top: 0;
+  }
+  .rail {
+    grid-row: 3;
+    max-height: 100%;
+  }
+  .console {
+    grid-row: 3;
+  }
+  .ladder {
+    grid-row: 4;
+  }
+  .toolbar,
+  .sequence,
+  .breadcrumb {
+    grid-row: 5;
+  }
+  .toolbar {
+    margin-bottom: 0;
+  }
+  .breadcrumb {
+    display: none;
+  }
+  .panel,
+  .modules,
+  .stack,
+  .compare,
+  .glossary {
+    grid-row: 1 / span 5;
+  }
+  /* A running tour owns the bottom row; the toolbar takes the ladder's. */
+  .app[data-sequence="true"] .toolbar {
+    grid-row: 4;
+    justify-self: start;
+  }
+  .app[data-sequence="true"] .ladder {
+    display: none;
+  }
+}
+
+/* --- phone ---------------------------------------------------------------- */
+@media (max-width: 760px) {
+  /* Bottom sheets fill the space their inset gives them. The desktop rules
+     pin these to an edge of their grid area, and absolutely positioned grid
+     children still honour that, which left a band of empty page above the
+     tour caption and let its text run off the right edge. */
+  .panel,
+  .modules,
+  .stack,
+  .compare,
+  .glossary,
+  .rail,
+  .sequence {
+    align-self: stretch;
+    justify-self: stretch;
+  }
+  .sequence {
+    width: auto;
+  }
+  /* The back link keeps only its arrow; the title keeps the line. */
+  .masthead.lab-masthead .lab-home {
+    font-size: 0;
+  }
+  .masthead.lab-masthead .lab-home span {
+    font-size: 16px;
+  }
+  .masthead.lab-masthead h1 {
+    font-size: 20px;
+  }
+  .masthead.lab-masthead {
+    align-items: center;
+  }
+}
+
+/* The Tools menu: a dot that fills when the panel it opens is showing. */
+.menu-dot {
+  justify-self: center;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+}
+.menu-dot[data-on="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.view-list button[aria-pressed="true"] b {
+  color: var(--accent);
+}
+
+/* Tablet: the toolbar keeps to its column and scrolls sideways if it must;
+   the strip-down label gives way first. */
+@media (max-width: 1040px) and (min-width: 761px) {
+  .toolbar {
+    justify-self: start;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .explode-control .eyebrow {
     display: none;
   }
 }

@@ -43,7 +43,7 @@ export const COURSES = [
     short: 'Foundations',
     number: 1,
     title: 'Quantum Foundations',
-    subtitle: 'One qubit, and everything you can do to it',
+    subtitle: 'One qubit, everything you can do to it, then two',
     intro:
       'Start with a single qubit. Learn how its state is written, how gates move it, what superposition really means, what measuring costs you, and how two qubits come to share one state.',
     needs: 'Basic algebra. No physics needed.',

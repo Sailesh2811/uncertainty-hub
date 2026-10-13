@@ -148,6 +148,9 @@ export class StageManager {
     const home = module.home();
     this.perspective.position.copy(home.position);
     this.camera.setHome(home);
+    // Apply the whole pose, not just the position: the orbit target would
+    // otherwise stay at the origin until the first reset.
+    this.camera.flyTo({ position: home.position.clone(), target: home.target.clone() }, { duration: 0 });
     this.hooks.onStageChange(id);
     this.scheduler.invalidate();
   }
@@ -233,6 +236,8 @@ export class StageManager {
       this.finishDescend(outgoing, root, id, home);
       this.perspective.position.copy(home.position);
       this.camera.setHome(home);
+      // The whole pose, as on first mount: the target too, not just the position.
+      this.camera.flyTo({ position: home.position.clone(), target: home.target.clone() }, { duration: 0 });
       return true;
     }
 

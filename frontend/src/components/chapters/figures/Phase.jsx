@@ -87,7 +87,7 @@ export default function Phase() {
         <Dial
           title="Turning only one"
           tag="Relative phase"
-          note="The angle between the hands has changed. This is a different state, and the next lesson's interference will tell them apart."
+          note="The angle between the hands has changed. This is a different state, and a later gate can tell them apart."
           angleA={drift}
           angleB={drift + relRad}
         />

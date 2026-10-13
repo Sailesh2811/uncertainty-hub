@@ -44,7 +44,7 @@ const QUBITS_STATES_PAGES = [
     slug: 'writing-a-state',
     label: 'State vector',
     title: 'Writing a state down',
-    lede: 'Two numbers describe a qubit, and the fact that they may be negative is the whole story.',
+    lede: 'Two numbers describe a qubit. They are amplitudes, not probabilities, and because they can be negative they can cancel.',
     parts: [
       { id: 'part-vector', label: 'State vector' },
       { id: 'part-interference', label: 'Interference' },
@@ -54,7 +54,7 @@ const QUBITS_STATES_PAGES = [
     slug: 'probability-and-phase',
     label: 'Born rule',
     title: 'From amplitude to probability',
-    lede: 'What squaring buys you, what it throws away, and the phase that survives in the gap.',
+    lede: 'Squaring turns amplitudes into probabilities. It throws away the phase, which still changes what later gates do.',
     parts: [
       { id: 'part-born', label: 'Born rule' },
       { id: 'part-complex', label: 'Complex' },
@@ -97,7 +97,7 @@ const SINGLE_GATES_PAGES = [
   {
     slug: 'flip-and-sign',
     label: 'X and Z',
-    title: 'The flip that is not a flip, and the gate you cannot see',
+    title: 'The swap that looks like a flip, and the gate you cannot see',
     lede: 'Two gates, each taught on the input where it does the surprising thing rather than the obvious one.',
     parts: [
       { id: 'part-x', label: 'X' },
@@ -118,7 +118,7 @@ const SINGLE_GATES_PAGES = [
     slug: 'rotations',
     label: 'Rotations',
     title: 'Every gate, on one sphere',
-    lede: 'The picture that ties four unrelated matrices together, earned only now that the algebra is in hand.',
+    lede: 'The picture that ties three unrelated matrices together, shown only now that the algebra is in hand.',
     parts: [
       { id: 'part-rotation', label: 'Axis and angle' },
       { id: 'part-dials', label: 'S and T' },
@@ -161,7 +161,7 @@ const SUPERPOSITION_PAGES = [
   {
     slug: 'interference',
     label: 'Interference',
-    title: 'The mechanism that makes it pay',
+    title: 'Interference, which is what superposition is for',
     lede: 'Four routes, two sums, and the one formula worth memorising from this chapter.',
     parts: [
       { id: 'part-paths', label: 'Routes' },
@@ -289,7 +289,7 @@ const ENTANGLEMENT_PAGES = [
   {
     slug: 'what-it-buys',
     label: 'What it buys',
-    title: 'Entanglement as fuel',
+    title: 'Entanglement as a resource',
     lede: 'Two bits carried on one qubit, then the full table, the lab and the knowledge check.',
     parts: [
       { id: 'part-resource', label: 'A resource' },

@@ -135,7 +135,7 @@ export default function BiasDial() {
 
       <p className="fig3-verdict">
         {Math.abs(deg - 90) < 0.5
-          ? 'The even case, where the amplitude 0.707 and the probability 0.500 are close enough that reading one as the other costs nothing. Move the slider and the gap opens.'
+          ? 'The even case. The two amplitudes are equal, so the odds are 50/50 by symmetry, and reading 0.707 as a chance happens not to mislead you here. Move the slider and the gap opens.'
           : `The amplitude on 1 is ${beta.toFixed(3)} and the probability of 1 is ${p1.toFixed(3)}. They are different numbers, and the shot strip agrees with the second one.`}
       </p>
     </div>

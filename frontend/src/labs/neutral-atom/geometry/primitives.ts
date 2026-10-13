@@ -35,6 +35,59 @@ export function plate(options: {
   return new THREE.Mesh(geometry, material(options.material));
 }
 
+/**
+ * A straight member between two points: a box beam (frame extrusion, cable
+ * tray rail) or, with `round`, a rod or pipe.
+ */
+export function member(
+  from: THREE.Vector3,
+  to: THREE.Vector3,
+  options: { size: number; material: MaterialKey; round?: boolean; depth?: number },
+): THREE.Mesh {
+  const length = from.distanceTo(to);
+  const geometry = options.round
+    ? new THREE.CylinderGeometry(options.size / 2, options.size / 2, length, 14)
+    : new THREE.BoxGeometry(options.size, length, options.depth ?? options.size);
+  const mesh = new THREE.Mesh(geometry, material(options.material));
+  mesh.position.copy(from).lerp(to, 0.5);
+  mesh.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    to.clone().sub(from).normalize(),
+  );
+  return mesh;
+}
+
+/**
+ * A flexible hose along a curve, drawn with a corrugation so it reads as the
+ * braided stainless line it is rather than as a smooth pipe.
+ */
+export function hose(options: {
+  points: THREE.Vector3[];
+  radius: number;
+  material?: MaterialKey;
+  segments?: number;
+}): THREE.Mesh {
+  const { points, radius, segments = 64 } = options;
+  const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
+  const geometry = new THREE.TubeGeometry(curve, segments, radius, 10, false);
+  // Ripple the radius along the length: a cheap corrugation that catches light.
+  const position = geometry.attributes.position as THREE.BufferAttribute;
+  const ringSize = 11;
+  const point = new THREE.Vector3();
+  const centre = new THREE.Vector3();
+  for (let i = 0; i < position.count; i += 1) {
+    const ring = Math.floor(i / ringSize);
+    const t = ring / segments;
+    curve.getPointAt(Math.min(t, 1), centre);
+    point.fromBufferAttribute(position, i);
+    const ripple = 1 + 0.08 * Math.sin(ring * 2.2);
+    point.sub(centre).multiplyScalar(ripple).add(centre);
+    position.setXYZ(i, point.x, point.y, point.z);
+  }
+  geometry.computeVertexNormals();
+  return new THREE.Mesh(geometry, material(options.material ?? "braid"));
+}
+
 /** An open-ended cylindrical shell: a shield, a tube, a can. */
 export function shieldCan(options: {
   radius: number;

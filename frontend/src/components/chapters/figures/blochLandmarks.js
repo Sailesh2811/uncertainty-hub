@@ -30,7 +30,7 @@ export const LANDMARKS = [
   {
     id: 'equator',
     title: 'The equator is a coin flip',
-    body: 'Tilt to θ = 90° and the vector lies flat. Now both outcomes are equally likely, but the state is still one definite arrow, not a fifty fifty muddle. This one is |+⟩.',
+    body: 'Tilt to θ = 90° and the vector lies flat. Now both outcomes are equally likely, but the state is still one definite arrow, not a 50/50 muddle. This one is |+⟩.',
     theta: 90,
     phi: 0,
     ket: '|+⟩',
@@ -38,10 +38,10 @@ export const LANDMARKS = [
   {
     id: 'phase',
     title: 'Going round the equator is phase',
-    body: 'Keep θ at 90° and turn φ instead. The probabilities never move, because you are walking a contour line of the Born rule. Yet you pass through four states that behave completely differently under the same gate.',
+    body: 'Keep θ at 90° and turn φ instead. The probabilities never move, because θ, which sets them, stays fixed. Yet you pass through four different states, and later gates treat each of them differently.',
     theta: 90,
     phi: 90,
-    ket: '|i⟩',
+    ket: '|+i⟩',
   },
   {
     id: 'anywhere',

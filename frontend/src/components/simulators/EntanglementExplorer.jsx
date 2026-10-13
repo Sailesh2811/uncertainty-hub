@@ -14,7 +14,7 @@ import { simulate } from '../../lib/quantum/simulator.js'
 const PREPARATIONS = [
   {
     id: 'phi_plus',
-    label: 'Φ⁺ (Bell)',
+    label: 'Φ+ (Bell)',
     latex: '(|00\\rangle + |11\\rangle)/\\sqrt{2}',
     entangled: true,
     steps: [
@@ -25,13 +25,13 @@ const PREPARATIONS = [
   },
   {
     id: 'psi_plus',
-    label: 'Ψ⁺ (anti-correlated)',
+    label: 'Ψ+ (anti-correlated)',
     latex: '(|01\\rangle + |10\\rangle)/\\sqrt{2}',
     entangled: true,
     steps: [
       { gate: null, caption: 'Both qubits start at 0.' },
       { type: 'H', targets: [0], caption: 'H makes qubit A uncertain.' },
-      { type: 'CX', targets: [1], controls: [0], caption: 'CNOT entangles them into the Φ⁺ Bell state.' },
+      { type: 'CX', targets: [1], controls: [0], caption: 'CNOT entangles them into the Φ+ Bell state.' },
       { type: 'X', targets: [1], caption: 'One X flips B, turning perfect agreement into perfect disagreement.' },
     ],
   },
@@ -73,10 +73,10 @@ function basisGates(basisA, basisB, startColumn) {
   return gates
 }
 
-function QubitDisk({ label, blochLength, outcome, linked }) {
+function QubitDisk({ label, blochLength, outcome, linked, measured = true }) {
   // |r| = 1 means the qubit has a pure state of its own. |r| = 0 means it has
-  // none — all the information sits in the correlation, which is precisely the
-  // "Bloch Sphere Limitation" point in the lesson text.
+  // none — all the information sits in the correlation, which is chapter 5
+  // part 05 ("Each half has no state of its own").
   const isMixed = blochLength < 0.02
   return (
     <div style={{ display: 'grid', placeItems: 'center', gap: 6 }}>
@@ -94,7 +94,7 @@ function QubitDisk({ label, blochLength, outcome, linked }) {
         |r| = {blochLength.toFixed(2)}
       </span>
       <span style={{ fontSize: 10, color: 'var(--text-muted)', maxWidth: 96, textAlign: 'center', lineHeight: 1.35 }}>
-        {outcome !== null ? 'measured' : isMixed ? 'no state of its own' : 'has its own state'}
+        {outcome !== null ? (measured ? 'measured' : 'certain, not measured') : isMixed ? 'no state of its own' : 'has its own state'}
       </span>
     </div>
   )
@@ -256,7 +256,7 @@ export default function EntanglementExplorer({ lesson }) {
                 background: index <= step ? 'var(--accent)' : 'var(--surface-muted)',
                 color: index <= step ? 'var(--text-inverse)' : 'var(--text-muted)',
                 fontWeight: 800, fontSize: 12, fontFamily: 'var(--font-mono)',
-              }}>{item.type || '0'}</div>
+              }}>{item.type === 'CX' ? 'CNOT' : item.type || '0'}</div>
               <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-secondary)' }}>
                 {index === 0 ? 'start' : `step ${index}`}
               </span>
@@ -274,6 +274,7 @@ export default function EntanglementExplorer({ lesson }) {
             blochLength={lengthB}
             outcome={collapse ? (collapse.pB1 > 0.999 ? 1 : collapse.pB0 > 0.999 ? 0 : null) : null}
             linked={isEntangled}
+            measured={false}
           />
         </div>
 
@@ -285,7 +286,7 @@ export default function EntanglementExplorer({ lesson }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
           {step < lastStep && (
             <button type="button" className="btn-primary" onClick={advance}>
-              <Play size={14} /> Apply {prep.steps[step + 1].type}
+              <Play size={14} /> Apply {prep.steps[step + 1].type === 'CX' ? 'CNOT' : prep.steps[step + 1].type}
             </button>
           )}
           <button type="button" className="btn-secondary" onClick={reset}><RotateCcw size={14} /> Reset</button>
@@ -301,7 +302,7 @@ export default function EntanglementExplorer({ lesson }) {
               {prep.entangled ? 'Entangled.' : 'Separable.'}
             </strong>{' '}
             {prep.entangled
-              ? `Each qubit's Bloch vector has collapsed to length ${lengthA.toFixed(2)}, it sits at the dead centre of the sphere, which is why an entangled qubit cannot be drawn as a point on the surface. The state exists, but only for the pair.`
+              ? `Each qubit's Bloch vector has shrunk to length ${lengthA.toFixed(2)}. It sits at the centre of the sphere, which is why an entangled qubit cannot be drawn as a point on the surface. The state exists, but only for the pair.`
               : `Both Bloch vectors still have length ${lengthA.toFixed(2)}, so each qubit keeps a perfectly good state of its own. Random is not the same thing as entangled.`}
           </p>
         )}
@@ -390,8 +391,10 @@ export default function EntanglementExplorer({ lesson }) {
               </p>
               <p style={{ margin: '8px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
                 {collapse.pB0 > 0.999 || collapse.pB1 > 0.999
-                  ? 'B was a 50/50 coin a moment ago and is now certain, the correlation was already in the shared state, waiting. No signal travelled: you cannot steer which value A returns, so B’s owner sees nothing but noise until the two of you compare notes.'
-                  : 'B is still a 50/50 coin. Measuring A told you nothing about B, because this state was never entangled.'}
+                  ? 'B was a 50/50 coin a moment ago and is now certain. No signal travelled: you cannot steer which value A returns, so B’s owner sees nothing but noise until the two of you compare notes.'
+                  : prep.entangled
+                    ? 'B is still a 50/50 coin in its own basis. A and B were asked different questions, and for this pair those two answers are unrelated. Set both bases the same and try again.'
+                    : 'B is still a 50/50 coin. Measuring A told you nothing about B, because this state was never entangled.'}
               </p>
             </div>
           )}
@@ -405,12 +408,16 @@ export default function EntanglementExplorer({ lesson }) {
                   Agreement rate {(agreementRate * 100).toFixed(1)}%.
                 </strong>{' '}
                 {prep.id === 'phi_plus' && basisA === basisB
-                  ? 'The two results match every single time, in whichever basis you both pick, and they match in the X-basis too, which no pre-agreed classical list of answers can reproduce. Individually each column is still perfectly random.'
+                  ? 'The two results match every single time, in whichever basis you both pick. Individually each qubit is still perfectly random.'
                   : prep.id === 'phi_plus'
-                    ? 'With A and B read in different bases the perfect correlation is gone: mismatched questions give roughly 50/50. Correlation lives in the pair *and* the choice of basis.'
+                    ? 'With A and B read in different bases the perfect correlation is gone: mismatched questions give roughly 50/50. The correlation depends on the pair and on the questions asked.'
                     : prep.id === 'psi_plus'
-                      ? 'The results disagree every time. Perfect anti-correlation is just as non-classical as perfect agreement.'
-                      : 'All four outcomes appear at roughly 25%. Two independently random qubits produce no correlation at all, this is the control case.'}
+                      ? (basisA !== basisB
+                        ? 'With A and B read in different bases there is no pattern: roughly 50/50 agreement.'
+                        : basisA === 'Z'
+                          ? 'The results disagree every time. Perfect disagreement is just as entangled as perfect agreement.'
+                          : 'In X the results agree every time. Ψ+ disagrees in Z and agrees in X.')
+                      : 'All four outcomes appear at roughly 25%. Two independently random qubits produce no correlation at all. This is the control case.'}
               </p>
               {prediction && (
                 <p style={{ margin: '10px 0 0', fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>

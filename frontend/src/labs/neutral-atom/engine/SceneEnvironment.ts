@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { floorTiles } from "@lab-na/geometry/textures";
 
 /** The paper colour (--bg-void), shared by the renderer's clear colour and the fog. */
 export const GROUND = 0xf6f7fb;
@@ -123,11 +124,15 @@ export class SceneEnvironment {
     // A pale, almost matte floor a shade below the page, so the machine sits
     // ON something without the ground competing for attention. The contact
     // shadow does the work of anchoring it.
+    // Lab floor tiles, 600 mm square: one and a half scene units. The texture
+    // holds four by four tiles, and CircleGeometry's UVs span the diameter.
+    const tiles = floorTiles(Math.round((radius * 2) / 6));
     const material = new THREE.MeshStandardMaterial({
+      map: tiles,
       // A shade below the page, never above it. The floor is the largest
       // surface in frame, so if it renders brighter than the paper the canvas
       // reads as a lighter rectangle sitting on the page.
-      color: 0xdde2ec,
+      color: 0xe6e9f0,
       roughness: 0.94,
       metalness: 0.02,
       // Kept low deliberately: a floor that reflects the softbox turns into a
@@ -141,7 +146,7 @@ export class SceneEnvironment {
     this.add(floor);
 
     const shadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(radius * 0.42, radius * 0.42),
+      new THREE.PlaneGeometry(20, 20),
       new THREE.MeshBasicMaterial({
         map: this.contactShadowTexture(),
         transparent: true,

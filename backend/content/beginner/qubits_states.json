@@ -60,7 +60,7 @@
       "steps": [
         "Leave the qubit in its default |0⟩ state (θ = 0).",
         "Notice that the Bloch vector points straight up at the north pole.",
-        "Check that the state vector reads [1, 0]. All amplitude is on |0⟩.",
+        "Check that α reads 1.000 and β reads 0. All amplitude is on |0⟩.",
         "Measure 100 times and confirm you get 0 on every shot. At a pole, measurement is deterministic."
       ]
     },
@@ -69,19 +69,19 @@
       "title": "Flip to the Other Pole",
       "goal": "Confirm that |1⟩ is just as definite as |0⟩.",
       "predict": {
-        "question": "At θ = π, what does the state vector read?",
+        "question": "At θ = 180°, what do the amplitudes read?",
         "options": [
-          "[1, 0]",
-          "[0, 1]",
-          "[0.71, 0.71]"
+          "α = 1, β = 0",
+          "α = 0, β = 1",
+          "α = 0.707, β = 0.707"
         ],
-        "answer": "[0, 1]",
-        "explanation": "θ = π makes cos(θ/2) = 0 and sin(θ/2) = 1, so all amplitude moves to |1⟩."
+        "answer": "α = 0, β = 1",
+        "explanation": "θ = 180° makes cos(θ/2) = 0 and sin(θ/2) = 1, so all amplitude moves to |1⟩."
       },
       "steps": [
-        "Drag θ to π so the Bloch vector points straight down.",
-        "Check that the state vector now reads [0, 1].",
-        "Notice the θ/2 in the formula: θ = π makes cos(θ/2) = 0 and sin(θ/2) = 1.",
+        "Drag θ to 180° so the Bloch vector points straight down.",
+        "Check that α now reads 0 and β reads 1.000.",
+        "Notice the θ/2 in the formula: θ = 180° makes cos(θ/2) = 0 and sin(θ/2) = 1.",
         "Measure 100 times and confirm every shot returns 1."
       ]
     },
@@ -90,7 +90,7 @@
       "title": "Equal Superposition",
       "goal": "See the difference between random individual outcomes and a stable probability distribution.",
       "predict": {
-        "question": "At θ = π/2, how will 10 shots compare with 1000 shots?",
+        "question": "At θ = 90°, how will 10 shots compare with 1000 shots?",
         "options": [
           "Both read exactly 50/50",
           "10 shots can be far from 50/50, 1000 shots sit close to it",
@@ -100,8 +100,8 @@
         "explanation": "Each shot is one sample. The histogram approaches the probabilities only as the sample grows."
       },
       "steps": [
-        "Set θ to π/2 so the Bloch vector lies on the equator.",
-        "Confirm both amplitudes read about 0.7071. Squaring either one gives 0.5.",
+        "Set θ to 90° so the Bloch vector lies on the equator.",
+        "Confirm both amplitudes read about 0.707. Squaring either one gives 0.5.",
         "Measure 10 times, then 1000 times.",
         "Notice how the histogram gets closer to 50/50 only as the shot count grows. One shot is not a small measurement of the state. It is one sample."
       ]
@@ -121,10 +121,10 @@
         "explanation": "Relative phase turns the Bloch vector around the axis but leaves the size of each amplitude alone."
       },
       "steps": [
-        "Keep θ at π/2 so you stay on the equator.",
-        "Sweep φ from 0 all the way around to 2π.",
+        "Keep θ at 90° so you stay on the equator.",
+        "Sweep φ from 0° all the way around to 360°.",
         "Watch the Bloch vector turn while the probability bars stay locked at 50/50.",
-        "Stop at φ = 0 and again at φ = π. These are |+⟩ and |−⟩. They are different states, but measurement in the 0/1 basis gives 50/50 for both."
+        "Stop at φ = 0° and again at φ = 180°. These are |+⟩ and |−⟩. They are different states, but measurement in the 0/1 basis gives 50/50 for both."
       ]
     },
     {
@@ -134,11 +134,11 @@
       "predict": {
         "question": "To get P(0) = 0.75, roughly where does θ need to be?",
         "options": [
-          "Near π/3, about 60°",
-          "Near π/2, about 90°",
-          "Near 2π/3, about 120°"
+          "About 60°",
+          "About 90°",
+          "About 120°"
         ],
-        "answer": "Near π/3, about 60°",
+        "answer": "About 60°",
         "explanation": "cos²(θ/2) = 0.75 means cos(θ/2) = 0.866, so θ/2 = 30° and θ = 60°."
       },
       "steps": [
@@ -150,8 +150,8 @@
     },
     {
       "id": "exp_6",
-      "title": "Land on the Worked Example",
-      "goal": "Put the worked example on the sphere and confirm the numbers.",
+      "title": "Land on the Bloch Sphere Worked Example",
+      "goal": "Put the Bloch sphere worked example from part 08 on the sphere and confirm the numbers.",
       "predict": {
         "question": "At θ = 120°, φ = 90°, you then change only φ. What moves?",
         "options": [
@@ -163,8 +163,8 @@
         "explanation": "φ sets the relative phase. The 25/75 split comes from θ alone, so only the vector turns."
       },
       "steps": [
-        "Set θ to 120° (about 2.09 radians) and φ to 90° (about 1.57 radians).",
-        "Confirm the amplitudes read 0.5 and 0.866, and that the probability chart reads 25 / 75.",
+        "Set θ to 120° and φ to 90°.",
+        "Confirm the amplitudes read about 0.50 and about 0.87i, and that the probability chart reads 25 / 75.",
         "Now change φ only. The probabilities stay fixed, because φ changes relative phase, not amplitude size.",
         "Return φ to 90°, measure 1000 times, and compare the histogram with the predicted 25 / 75 split."
       ]
@@ -235,7 +235,7 @@
         "The second one is not normalized"
       ],
       "answer": "Same probabilities, but they are different states",
-      "explanation": "Both give 50/50 outcomes because squaring removes the minus sign. The relative phase still makes them different states: a Hadamard sends the first to |0⟩ and the second to |1⟩."
+      "explanation": "Both give 50/50 outcomes because squaring removes the minus sign. The relative phase still makes them different states: a Hadamard gate (next chapter) sends the first to |0⟩ and the second to |1⟩."
     },
     {
       "question": "What does a single measurement of one qubit give you?",
@@ -257,7 +257,7 @@
         "At the centre of the sphere"
       ],
       "answer": "On the equator",
-      "explanation": "Equal superposition means θ = π/2, which is the equator. The centre of the sphere is reserved for the maximally mixed state, which is not a pure state at all."
+      "explanation": "Equal superposition means θ = 90°, which is the equator. Every state in this chapter is a point on the surface, so the centre is not one of them."
     }
   ],
   "chapter": "Rendered by src/components/chapters/QubitsStates.jsx rather than from this file. The theory, worked examples, common mistakes and hero image that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

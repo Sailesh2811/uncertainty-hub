@@ -77,7 +77,7 @@ const RECORD = [
   { k: 'Assumes', v: 'Chapter 1. Amplitudes, the Born rule, phase, and the Bloch sphere.' },
   { k: 'Reading', v: 'Five short pages, about 30 minutes in total, plus the lab' },
   { k: 'Figures', v: '10, all of them live' },
-  { k: 'Practice', v: 'Four gates worked through by hand, one self check per part' },
+  { k: 'Practice', v: 'Four worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a six question check' },
 ]
 
@@ -104,7 +104,7 @@ export default function SingleGates({ page = 0 }) {
       {!isFirstPage && (
         <header className="chapter-page-open" id="chapter-page-open">
           <p className="chapter-page-open-eyebrow">
-            Single Qubit Gates · Part {pages.indexOf(current) + 1} of {pages.length}
+            Single Qubit Gates · Page {pages.indexOf(current) + 1} of {pages.length}
           </p>
           <h1 className="chapter-page-open-title">{current.title}</h1>
           <p className="chapter-page-open-lede">{current.lede}</p>
@@ -115,7 +115,7 @@ export default function SingleGates({ page = 0 }) {
       <ChapterCover
         eyebrow="Beginner · Chapter 2"
         title="Single Qubit Gates"
-        lede="Chapter 1 gave you a state and one thing to do with it, which was to destroy it by looking. A gate is the other thing you can do. It changes the amplitudes and it changes nothing else, it can always be undone, and every gate you will ever meet on one qubit is a turn of the same sphere. We will start from the multiplication and work up to the picture."
+        lede="Chapter 1 gave you a state and one thing to do with it: measure it, which destroys it. A gate is the other thing you can do. It changes the amplitudes and nothing else. It can always be undone. Every gate on one qubit is a turn of the same sphere. We start from the multiplication and work up to the picture."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -178,7 +178,7 @@ export default function SingleGates({ page = 0 }) {
         <RealWorld title="What a gate is made of">
           <p>
             On a superconducting chip a single qubit gate is a microwave pulse,
-            a few nanoseconds long, at the frequency the qubit responds to. Its
+            tens of nanoseconds long, at the frequency the qubit responds to. Its
             length and its shape decide which gate you got. On a trapped ion it
             is a laser pulse doing the same job. In both cases the gate is not
             a component the signal passes through. It is something done to the
@@ -188,8 +188,8 @@ export default function SingleGates({ page = 0 }) {
 
         <Takeaway>
           A gate changes the state and learns nothing. A measurement learns
-          something and destroys the state. Every algorithm in this course is a
-          long stretch of the first followed by a little of the second.
+          something and destroys the state. Most algorithms are a long stretch
+          of the first followed by a little of the second.
         </Takeaway>
         </Row>
 
@@ -205,7 +205,7 @@ export default function SingleGates({ page = 0 }) {
       <Part
         id="part-matrix"
         index={2}
-        eyebrow="The whole computation"
+        eyebrow="The arithmetic"
         title="Applying a gate is one multiplication"
         lede="Two rows, two columns, four products. Learn this before any gate has a name and the rest of the chapter is checkable."
       >
@@ -229,7 +229,7 @@ export default function SingleGates({ page = 0 }) {
             beginners never quite absorb. The new α depends on the old β. A
             gate does not act on the 0 part and the 1 part separately. It mixes
             them, and that mixing is where superposition comes from and where
-            interference will come from in Chapter 3.
+            interference will come from in chapter 3.
           </p>
         </Prose>
 
@@ -248,7 +248,7 @@ export default function SingleGates({ page = 0 }) {
           question={<MathText value="H|0\rangle \text{ where } H = \tfrac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}" display />}
           steps={[
             {
-              do: 'Write the input as a column. |0⟩ means α = 1 and β = 0.',
+              do: 'Write the input as a column. |0⟩ means α = 1 and β = 0. Every entry of H is 1/√2 or −1/√2, and 1/√2 is about 0.71.',
               why: 'Every state is two numbers. A basis state is the case where one of them is zero, not a different kind of object.',
             },
             {
@@ -260,11 +260,11 @@ export default function SingleGates({ page = 0 }) {
               why: 'Same again. The minus sign in H is sitting on a term that is multiplied by zero, so it never gets a chance to matter here.',
             },
             {
-              do: 'Check the total. 0.71² + 0.71² = 0.50 + 0.50 = 1.',
+              do: 'Check the total. (1/√2)² + (1/√2)² = ½ + ½ = 1.',
               why: 'Always do this. A gate that left the total at anything other than 1 would be arithmetic you got wrong, or a gate that is not allowed to exist.',
             },
           ]}
-          answer={<span>0.71 |0⟩ + 0.71 |1⟩, which is the state Chapter 1 called |+⟩.</span>}
+          answer={<span>0.71 |0⟩ + 0.71 |1⟩, which is the state chapter 1 called |+⟩.</span>}
         />
 
         <Worked
@@ -302,7 +302,7 @@ export default function SingleGates({ page = 0 }) {
 
         <SelfCheck
           question="A gate has 0 in the top right entry. What does that tell you about the new α?"
-          answer="That it does not depend on the old β at all. The top row is aα + 0β, so the new α is just a times the old α. Z is such a gate, and so is S, and that is why neither of them can move probability from one outcome to the other."
+          answer="That it does not depend on the old β at all. The top row is aα + 0β, so the new α is just a times the old α. Z is such a gate, and part 08 meets two more. That is why none of them can move probability from one outcome to the other."
         />
       </Part>
       )}
@@ -313,13 +313,13 @@ export default function SingleGates({ page = 0 }) {
         id="part-x"
         index={3}
         eyebrow="The one that looks classical"
-        title="X does not flip the qubit"
+        title="X swaps. It only looks like a flip"
         lede="It swaps two amplitudes. On |0⟩ that looks like a NOT gate, and the resemblance is a trap."
       >
         <Split>
         <Prose>
           <p>
-            The X gate has a 0 on each diagonal and a 1 in each corner. Run the
+            The X gate has 0s on the main diagonal and 1s on the other diagonal. Run the
             multiplication and the effect is easy to state: whatever was on top
             goes to the bottom, and whatever was on the bottom comes to the
             top.
@@ -400,12 +400,13 @@ export default function SingleGates({ page = 0 }) {
             A reasonable person concludes that Z does nothing. Chapter 1
             already warned about this, when it showed that the relative phase
             is real and invisible to a single measurement. Z is that warning
-            made into a gate, and the figure is where the warning gets cashed.
+            made into a gate, and the figure shows what the warning meant.
           </p>
           <p>
-            Put one H in front of the measurement and the two states separate
-            completely. One reads 0 on every shot and the other reads 1 on
-            every shot. The sign was there the whole time. The first
+            Start from |+⟩, and from Z|+⟩, which is |−⟩. Measured straight
+            away, both read 50/50. Put one H in front of the measurement and
+            the two separate completely. One reads 0 on every shot and the
+            other reads 1 on every shot. The sign was there the whole time. The first
             measurement was simply not the question that could see it.
           </p>
         </Prose>
@@ -453,13 +454,13 @@ export default function SingleGates({ page = 0 }) {
 
         <Takeaway>
           Two states with the same probabilities are not the same state. The
-          difference is a phase, it is invisible to measurement, and it is the
-          resource every quantum algorithm actually spends.
+          difference is a phase. It is invisible to a 0/1 measurement made
+          straight away, and a later gate can turn it into a certain answer.
         </Takeaway>
 
         <SelfCheck
           question="Z is applied twice in a row. What is the net effect?"
-          answer="Nothing. The |1⟩ amplitude is multiplied by −1 and then by −1 again, which returns it. Z squared is the identity, and the same holds for X and for Y. Every half turn, done twice, is a full turn."
+          answer="Nothing. The |1⟩ amplitude is multiplied by −1 and then by −1 again, which returns it. Z squared is the identity, and so is X squared."
         />
       </Part>
       )}
@@ -476,9 +477,9 @@ export default function SingleGates({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            The Hadamard gate has 0.71 in three of its entries and −0.71 in the
-            fourth. The number is one over the square root of two, and it is
-            there so the output is normalised.
+            The Hadamard gate has 1/√2 (about 0.71) in three of its entries and
+            −1/√2 in the fourth. The 1/√2 is there so the output is
+            normalised.
           </p>
           <MathText value="H = \tfrac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}" display />
           <p>
@@ -496,9 +497,9 @@ export default function SingleGates({ page = 0 }) {
           </p>
           <p>
             That is only possible because |+⟩ and |−⟩ are different states. If
-            superposition really were the qubit being undecided, both would be
-            the same muddle and H would have nothing to work from. The fact
-            that H can find its way home is proof that it does not.
+            superposition meant the qubit was simply undecided, the two would
+            be the same, and H could not send one to |0⟩ and the other to
+            |1⟩.
           </p>
         </Prose>
 
@@ -518,13 +519,13 @@ export default function SingleGates({ page = 0 }) {
             superposition anywhere and nothing for an algorithm to work with.
             One H on each qubit is the standard opening move, and on n qubits
             it produces an even superposition of all of the basis states at
-            once. Grover and Shor both begin this way, and the two qubit
-            chapters later in this course build on the same first line.
+            once. Grover and Shor both begin this way, as do most circuits in
+            the courses after this one.
           </p>
         </RealWorld>
 
         <Takeaway>
-          H is its own inverse. So are X, Y and Z. A gate being undoable is not
+          H is its own inverse. So are X and Z. A gate being undoable is not
           a special property of nice gates: part 09 shows every gate has it.
         </Takeaway>
         </Row>
@@ -573,7 +574,7 @@ export default function SingleGates({ page = 0 }) {
           id="order"
           label="Two orders, opposite certainties"
           wide
-          caption="Both lanes start at |0⟩ and both use one Z and two H gates. Step them forward together. H Z H turns out to be the X gate, so the left lane always reads 1. Z H H is just Z, so the right lane always reads 0."
+          caption="Both lanes start at |0⟩ and both use one Z and two H gates. Step them forward together. H, then Z, then H turns out to be the X gate, so the left lane always reads 1. Z, then H, then H is just Z, so the right lane always reads 0."
         >
           <OrderMatters />
         </Figure>
@@ -629,29 +630,36 @@ export default function SingleGates({ page = 0 }) {
         index={7}
         eyebrow="The picture, once you have earned it"
         title="Every single qubit gate is a turn of the sphere"
-        lede="Four unrelated tables of numbers become one dial with an axis and an angle."
+        lede="Three unrelated tables of numbers become one dial with an axis and an angle."
       >
         <Prose>
           <p>
-            You now have four gates and four grids of numbers, and nothing
-            connecting them. Here is the connection. Chapter 1 put every
-            possible state of a qubit on the surface of one sphere. A gate
-            moves a point on that surface to another point on it, and the only
-            way to do that while keeping every distance intact is a rotation.
+            You now have three gates, X, Z and H, and three grids of numbers,
+            with nothing connecting them. Here is the connection. Chapter 1 put
+            every possible state of a qubit on the surface of one sphere. A
+            gate moves every point on that surface to another point on it, and
+            keeps the distances between points the same. For a gate, a move
+            like that is always a rotation.
           </p>
           <p>
-            So every single qubit gate is a rotation of the Bloch sphere about
-            some axis, by some angle. The named gates are the round numbers.
+            The sphere has three axes. The z axis runs from |0⟩ at the top to
+            |1⟩ at the bottom. The x axis runs through |+⟩ and |−⟩, and the y
+            axis through |+i⟩ and |−i⟩. Every single qubit gate is a rotation
+            of the sphere about some axis n̂, by some angle γ. The named gates
+            are the round numbers.
           </p>
           <MathText
-            value="R_{\hat{n}}(\theta) = \cos(\theta/2)\,I - i\sin(\theta/2)\,(\hat{n}\cdot\vec{\sigma})"
+            value="R_{\hat{n}}(\gamma) = \cos(\gamma/2)\,I - i\sin(\gamma/2)\,(\hat{n}\cdot\vec{\sigma})"
             display
           />
           <p>
-            X is half a turn about the x axis. Z is half a turn about z. Y is
-            half a turn about y. H is half a turn about the diagonal sitting
-            between x and z, which is why it swaps the roles of those two axes
-            and why it converts a Z into an X, as part 06 showed.
+            Here I is the identity, and σ stands for the X, Y and Z matrices
+            taken together. X is half a turn about the x axis, up to an overall
+            phase, which chapter 1 showed no measurement can see. Z is half a
+            turn about z. A third named gate, Y, is half a turn about y. H is
+            half a turn about the diagonal between x and z, which is why it
+            swaps the roles of those two axes and turns a Z into an X, as part
+            06 showed.
           </p>
           <p>
             Two identities become obvious the moment you think this way. Any
@@ -666,7 +674,7 @@ export default function SingleGates({ page = 0 }) {
           id="rotate"
           label="Axis and angle"
           wide
-          caption="Pick an axis, drag the angle, and watch the named gates appear at the round settings. The faint arrow is where the state started. Turning about z moves the point around a horizontal circle and the probabilities never budge."
+          caption="Pick an axis, drag the angle, and watch X, Y, Z, S and T appear at the round settings. H is not on this dial, because its axis sits between x and z. The faint arrow is where the state started. Turning about z moves the point around a horizontal circle and the probabilities never budge."
         >
           <Suspense fallback={<div className="chapter-figure-loading">Loading the sphere</div>}>
             <RotationAxes />
@@ -678,16 +686,15 @@ export default function SingleGates({ page = 0 }) {
           <p>
             Classical logic has a finite catalogue of gates, because a bit has
             only two values and there are only four functions of one bit. A
-            qubit gate has a continuous angle. Hardware exposes this directly:
-            on most superconducting machines you do not request an X, you
-            request a rotation about x by whatever angle you like, and X is the
-            case where you asked for 180 degrees.
+            qubit gate has a continuous angle. Many machines accept a rotation
+            by any angle you like, and X is then the case where you asked for
+            180° about x.
           </p>
         </RealWorld>
 
         <Trap
           claim="The Bloch sphere shows the qubit spinning around, so a gate speeds it up or slows it down."
-          truth="Nothing is spinning. The sphere is a map of states, not a picture of an object. A gate moves the point from one place on the map to another, and the path between them is a bookkeeping convenience."
+          truth="Nothing is spinning. The sphere is a map of states, not a picture of an object. A gate moves the state from one point on the map to another. It does not set anything turning that keeps going afterwards."
         />
         </Row>
 
@@ -698,7 +705,7 @@ export default function SingleGates({ page = 0 }) {
         </Takeaway>
 
         <SelfCheck
-          question="A gate is a 90 degree rotation about the z axis. Without computing anything, what happens to P(0)?"
+          question="A gate is a 90° rotation about the z axis. Without computing anything, what happens to P(0)?"
           answer="Nothing. A z rotation keeps the point at the same height on the sphere, and the height is exactly what sets P(0). Only rotations about x or y, or about an axis with some x or y in it, can move a probability."
         />
       </Part>
@@ -735,9 +742,9 @@ export default function SingleGates({ page = 0 }) {
             T earns its place for a reason that only pays off much later. H and
             T together are enough to build any single qubit gate you want, to
             any accuracy you like, by stringing enough of them together. That
-            is why a hardware vendor who gives you H and T has given you
-            everything, and why T counts are the number quoted when people
-            discuss the cost of a fault tolerant algorithm.
+            is why H and T cover every single qubit gate, and why T counts are
+            the number quoted for the cost of a fault tolerant algorithm (one
+            that corrects its own errors as it runs).
           </p>
         </Prose>
 
@@ -751,16 +758,16 @@ export default function SingleGates({ page = 0 }) {
         </Split>
 
         <Row>
-        <Takeaway>
-          A gate can change the state a lot while changing the measurement not
-          at all. Phase gates are the pure case, and they are how interference
-          gets set up.
-        </Takeaway>
-
         <Trap
           claim="S and T are advanced, so a beginner can skip them."
           truth="They are the simplest gates in the chapter. Each one multiplies a single amplitude by a fixed number and leaves the other alone. What makes them feel hard is that their effect is invisible until a later gate looks for it."
         />
+
+        <Takeaway>
+          A gate can change the state a lot while changing the measurement not
+          at all. Z, S and T, the phase gates, are the pure case, and they are
+          how interference gets set up.
+        </Takeaway>
         </Row>
 
         <SelfCheck
@@ -814,7 +821,7 @@ export default function SingleGates({ page = 0 }) {
         <Figure
           id="unitary"
           label="A gate that is not allowed"
-          caption="At k = 1 this is the identity and everything is fine. Anywhere else the two probabilities stop adding to 1. At k = 0 a second thing breaks: |0⟩ and |+⟩ both come out as |0⟩, and the operation has destroyed the information that told them apart."
+          caption="At k = 1 this is the identity and everything is fine. Anywhere else the two probabilities stop adding to 1. At k = 0 a second thing breaks: |+⟩ and |−⟩ both come out as exactly 0.71 |0⟩, and the operation has destroyed the information that told them apart."
         >
           <Unitarity />
         </Figure>
@@ -826,9 +833,9 @@ export default function SingleGates({ page = 0 }) {
             An AND gate takes two bits and returns one. Given the output 0 you
             cannot say which of three inputs produced it, so the operation
             throws information away and cannot be run backwards. That is why
-            there is no direct quantum AND. Reversible versions exist, and the
-            two qubit chapters build one, but they work by keeping the inputs
-            around rather than by discarding them.
+            there is no direct quantum AND. Reversible versions exist, and later
+            courses use them, but they work by keeping the inputs around rather
+            than by discarding them.
           </p>
         </RealWorld>
 
@@ -839,8 +846,9 @@ export default function SingleGates({ page = 0 }) {
         </Row>
 
         <Takeaway>
-          Unitary means two things at once: probability still adds to 1, and
-          nothing was lost. Those are the same condition, written twice.
+          Unitary means probability still adds to 1, for every input. That one
+          condition also guarantees nothing is lost, so every gate can be
+          undone.
         </Takeaway>
 
         <SelfCheck
@@ -857,13 +865,20 @@ export default function SingleGates({ page = 0 }) {
         index={10}
         eyebrow="Before the lab"
         title="The gate table, and the four beliefs to leave behind"
-        lede="Everything in one frame, then the misreadings that survive a first pass and cost you the next three chapters."
+        lede="Everything in one frame, then the misreadings that most often survive a first read."
       >
+        <Prose>
+          <p>
+            Here is every gate in the chapter in one table. X, Y and Z are
+            called the Pauli gates.
+          </p>
+        </Prose>
+
         <Figure
           id="zoo"
           label="Every gate in the chapter"
           wide
-          caption="Pick a gate and read the |+⟩ row first. That is the row where X does nothing and Z does something, and a reader who checks it habitually will not fall for either of the first two traps below."
+          caption="Pick a gate and read the |+⟩ row first. That is the row where X does nothing and Z does something, and a reader who checks it habitually will not fall for the X and Z traps from parts 03 and 04."
         >
           <GateZoo />
         </Figure>
@@ -881,7 +896,7 @@ export default function SingleGates({ page = 0 }) {
 
         <Trap
           claim="A gate with no visible effect on the probabilities is a wasted gate."
-          truth="Those are the gates the interesting algorithms are made of. Z, S and T change only the phase, and phase is what interference reads. Chapter 3 will spend a gate like this and then collect on it."
+          truth="Those are the gates the interesting algorithms are made of. Z, S and T change only the phase, and phase is what interference reads. Chapter 3 uses gates like these to decide what a later H returns."
         />
 
         <Trap
@@ -891,13 +906,14 @@ export default function SingleGates({ page = 0 }) {
         </Row>
 
         <Takeaway>
-          Four gates, one multiplication, one rule. X swaps, Z signs, H mixes,
-          T turns a little, and unitarity says all of them can be walked back.
+          A handful of gates, one multiplication, one rule. X swaps, Z flips a
+          sign, H mixes, S and T turn the phase a little, and unitarity says
+          every one of them can be undone.
         </Takeaway>
 
         <SelfCheck
           question="Which gates in the table leave |+⟩ completely unchanged?"
-          answer="X and the identity. Everything else moves it. Z sends |+⟩ to |−⟩, and Y sends it to |−⟩ as well, apart from an overall factor that no measurement can detect. H sends it to |0⟩. S and T rotate it round the equator. The |+⟩ column is the fastest way to tell these gates apart."
+          answer="X and the identity. Everything else moves it. Z sends |+⟩ to |−⟩, and Y sends it to |−⟩ as well, apart from an overall factor that no measurement can detect. H sends it to |0⟩. S and T rotate it round the equator. The |+⟩ row is the fastest way to tell these gates apart."
         />
       </Part>
       )}
@@ -920,7 +936,7 @@ export default function SingleGates({ page = 0 }) {
           },
           {
             k: 'Interference',
-            v: 'You have seen phase change and seen it hide. Chapter 3 is where phases are made to cancel on purpose, which is the actual mechanism of quantum speedup.',
+            v: 'You have seen phase change and seen it hide. Chapter 3 is where phases are made to cancel on purpose, which is what most quantum algorithms rely on.',
           },
           {
             k: 'Noise',

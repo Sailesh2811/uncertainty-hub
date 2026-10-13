@@ -1,6 +1,6 @@
 {
   "id": "measurement",
-  "title": "Quantum Measurement",
+  "title": "Measurement",
   "level": "beginner",
   "simulation": {
     "initial_state": "|0⟩",
@@ -14,12 +14,7 @@
         "target": 0
       }
     ],
-    "expected_result": "0 or 1 with 50% probability each",
-    "try_this": [
-      "Run the circuit multiple times and observe distribution",
-      "Apply Z before measurement and compare results",
-      "Apply H twice and observe deterministic outcome"
-    ]
+    "expected_result": "0 or 1 with 50% probability each"
   },
   "guided_experiments": [
     {
@@ -34,7 +29,7 @@
           "Every shot |−⟩"
         ],
         "answer": "Every shot |+⟩",
-        "explanation": "|+⟩ is an X-basis state. Certainty belongs to the state and the basis together."
+        "explanation": "|+⟩ is one of the two X basis answers. Certainty belongs to the state and the basis together."
       },
       "steps": [
         "Prepare |+⟩ and leave the basis on Z. Run 1000 shots and confirm roughly 50/50.",
@@ -55,12 +50,12 @@
           "Neither, they are the same state"
         ],
         "answer": "X only",
-        "explanation": "Both are 50/50 in Z. The relative phase that separates them is visible only in X."
+        "explanation": "Both are 50/50 in Z. Of these two bases, only X sees the relative phase that separates them."
       },
       "steps": [
         "Prepare |+⟩, measure in Z, and record the split.",
         "Prepare |−⟩, measure in Z, and record the split. They are identical.",
-        "Now measure both in the X-basis instead.",
+        "Now measure both in the X basis instead.",
         "Confirm |+⟩ always gives + and |−⟩ always gives −: the phase was never lost, only invisible."
       ]
     },
@@ -76,12 +71,12 @@
           "Always +"
         ],
         "answer": "A coin flip",
-        "explanation": "Repeatability holds only in the basis you measured. The state is now a Z eigenstate, which is 50/50 in X."
+        "explanation": "Repeatability holds only in the basis you measured. The state is now |0⟩ or |1⟩, and either one is 50/50 in X."
       },
       "steps": [
-        "Prepare |+⟩ and measure once in the Z-basis.",
-        "Read the 'measure again' panel: the same basis is now certain.",
-        "Read the other column: the X-basis is back to a coin flip.",
+        "Prepare |+⟩ and measure once in the Z basis.",
+        "Read the 'Now measure the collapsed qubit again' panel: the same basis is now certain.",
+        "Read its other column: the X basis is back to a coin flip.",
         "Explain why measuring Z, then X, then Z again can return a different value than the first Z."
       ]
     },
@@ -97,13 +92,13 @@
           "1000 shots"
         ],
         "answer": "1000 shots",
-        "explanation": "Frequencies close in on probabilities as the sample grows. Small samples scatter."
+        "explanation": "Frequencies close in on probabilities as the sample grows, so 1000 shots usually lands closest. Small samples scatter."
       },
       "steps": [
-        "Prepare the 75/25 state and stay in the Z-basis.",
+        "Prepare the 75/25 state and stay in the Z basis.",
         "Predict the theoretical split before running anything.",
-        "Run 10 shots, then 100, then 1000.",
-        "Watch the observed frequency close in on 75/25 as the shot count grows."
+        "Run 10 shots and read the split. Press Reset, run 100, read it, press Reset, then run 1000.",
+        "Compare the three splits. The larger runs usually land closer to 75/25."
       ]
     },
     {
@@ -122,7 +117,7 @@
       },
       "steps": [
         "Prepare |0⟩, as definite as a qubit gets, and measure in Z. Every shot is 0.",
-        "Switch to the X-basis and run 1000 shots.",
+        "Switch to the X basis and run 1000 shots.",
         "Confirm the perfectly definite |0⟩ now behaves as a fair coin.",
         "Conclude that certainty belongs to a state and a basis together, never to a state alone."
       ]
@@ -152,7 +147,7 @@
       "explanation": "By the Born rule, the probability of each outcome is the squared magnitude of its amplitude, e.g. P(0) = |α|²."
     },
     {
-      "question": "You measure a qubit in the Z-basis and get 0. You immediately measure it again in the Z-basis. What do you get?",
+      "question": "You measure a qubit in the Z basis and get 0. You immediately measure it again in the Z basis. What do you get?",
       "options": [
         "0 again, with certainty",
         "0 or 1 with equal probability",
@@ -160,7 +155,7 @@
         "The qubit resets to its original state"
       ],
       "answer": "0 again, with certainty",
-      "explanation": "The first measurement collapsed the state to |0⟩, so repeating the identical measurement adds nothing new. This only holds within one basis. Measuring in the X-basis in between would randomize the Z result again."
+      "explanation": "The first measurement collapsed the state to |0⟩, so repeating the identical measurement adds nothing new. This only holds within one basis. Measuring in the X basis in between would make the Z result random again."
     },
     {
       "question": "A qubit is in the state 0.6|0⟩ − 0.8|1⟩. What is the probability of measuring 1?",
@@ -171,18 +166,18 @@
         "0.8"
       ],
       "answer": "0.64",
-      "explanation": "P(1) = |−0.8|² = 0.64. Squaring removes the minus sign, so this state has exactly the same measurement statistics as 0.6|0⟩ + 0.8|1⟩. The phase is real but invisible to a direct measurement."
+      "explanation": "P(1) = |−0.8|² = 0.64. Squaring removes the minus sign, so in the Z basis this state gives the same statistics as 0.6|0⟩ + 0.8|1⟩. The sign is still real: in the X basis the two states differ, 0.02 against 0.98 for the + answer. The tempting wrong move is to report the amplitude, −0.8, as if it were a probability."
     },
     {
-      "question": "The state |+⟩ = (|0⟩ + |1⟩)/√2 is measured in the X-basis. What is the outcome?",
+      "question": "The state |+⟩ = (|0⟩ + |1⟩)/√2 is measured in the X basis. What is the outcome?",
       "options": [
         "Completely random, 50/50",
         "Deterministic: |+⟩ every time",
         "Always |0⟩",
-        "Measurement in the X-basis is not possible"
+        "Measurement in the X basis is not possible"
       ],
       "answer": "Deterministic: |+⟩ every time",
-      "explanation": "|+⟩ is a basis state of the X-basis, so measuring it there is certain. The same state measured in the Z-basis is a 50/50 coin flip. Randomness is a property of the state and the basis together, never of the state alone."
+      "explanation": "|+⟩ is one of the two X basis answers, so measuring it there is certain. The same state measured in the Z basis is a 50/50 coin flip. Randomness is a property of the state and the basis together, never of the state alone."
     }
   ],
   "chapter": "Rendered by src/components/chapters/Measurement.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

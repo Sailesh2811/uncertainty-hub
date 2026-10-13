@@ -104,7 +104,7 @@ export default function Entanglement({ page = 0 }) {
       {!isFirstPage && (
         <header className="chapter-page-open" id="chapter-page-open">
           <p className="chapter-page-open-eyebrow">
-            Entanglement · Part {pages.indexOf(current) + 1} of {pages.length}
+            Entanglement · Page {pages.indexOf(current) + 1} of {pages.length}
           </p>
           <h1 className="chapter-page-open-title">{current.title}</h1>
           <p className="chapter-page-open-lede">{current.lede}</p>
@@ -137,7 +137,7 @@ export default function Entanglement({ page = 0 }) {
         index={1}
         eyebrow="A bigger state space"
         title="Two qubits are four amplitudes"
-        lede="Not two amplitudes each. Four, belonging to the pair, and that difference is the whole chapter."
+        lede="Not two amplitudes each. Four, and they belong to the pair rather than to either qubit."
       >
         <Split>
         <Prose>
@@ -166,8 +166,16 @@ export default function Entanglement({ page = 0 }) {
           <p>
             Sometimes those four numbers really are just two qubits side by
             side. |0⟩ for one and |1⟩ for the other gives a state with a single
-            non zero amplitude. Sometimes they are not, and part 02 is about
-            telling the difference.
+            non zero amplitude. Sometimes they are not. The standard example is
+            called Φ+ (say "phi plus"): amplitude 0.71 on |00⟩, 0.71 on |11⟩,
+            and 0 on the other two.
+          </p>
+          <MathText
+            value="\Phi^+ = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)"
+            display
+          />
+          <p>
+            Part 02 is about telling the two kinds apart.
           </p>
         </Prose>
 
@@ -181,16 +189,16 @@ export default function Entanglement({ page = 0 }) {
         </Split>
 
         <Row>
+        <Trap
+          claim="n qubits means n separate states to keep track of."
+          truth="It means 2ⁿ amplitudes for the register as a whole. Three qubits take eight, and ten take 1024. Chapter 3 measured that growth. The point here is that the amplitudes belong to the group, which is what makes entanglement possible at all."
+        />
+
         <Takeaway>
           Two qubits are described by one list of four numbers, not two lists of
           two. Whether that list can be taken apart again is the question this
           chapter answers.
         </Takeaway>
-
-        <Trap
-          claim="n qubits means n separate states to keep track of."
-          truth="It means 2ⁿ amplitudes for the register as a whole. Three qubits take eight, ten take 1024, and this is the growth chapter 3 measured. The point here is that those amplitudes belong to the group, which is what makes entanglement possible at all."
-        />
         </Row>
 
         <SelfCheck
@@ -249,7 +257,7 @@ export default function Entanglement({ page = 0 }) {
         <Figure
           id="product"
           label="Every product state, and the number that gives it away"
-          caption="The two dials build every state that is genuinely two qubits. Aim for the Φ+ column and watch what happens: fixing two of the amplitudes always breaks the other two. The number at the bottom explains why, and it stays at 0.00 at every setting of both dials."
+          caption="The two dials build every product state whose amplitudes are real and positive. Aim for the Φ+ column and watch what happens: fixing two of the amplitudes always breaks the other two. The number at the bottom explains why, and it stays at 0.00 at every setting of both dials."
         >
           <ProductTest />
         </Figure>
@@ -306,7 +314,7 @@ export default function Entanglement({ page = 0 }) {
         index={3}
         eyebrow="Where it comes from"
         title="One gate can entangle, and only because of linearity"
-        lede="Not because CNOT is mysterious. On basis states it is entirely classical. The superposition is what does the work."
+        lede="Not because CNOT is mysterious. On basis states it is entirely classical. The superposition on its control is what makes the difference."
       >
         <Prose>
           <p>
@@ -322,7 +330,7 @@ export default function Entanglement({ page = 0 }) {
           </p>
           <p>
             Apply it to |00⟩ and nothing happens, because the control is 0. The
-            pair is still |00⟩, still separable, still boring.
+            pair is still |00⟩, and still separable.
           </p>
           <p>
             Now put an H on the control first, so the control is 0 and 1 at
@@ -337,9 +345,20 @@ export default function Entanglement({ page = 0 }) {
           />
           <p>
             The result has α = δ = 0.71 and β = γ = 0, so the test from part 02
-            gives 0.5 and the pair is entangled. Nothing spooky was introduced.
-            A linear gate acted on a superposition, which is the same mechanism
-            that made interference work two chapters ago.
+            gives 0.5 and the pair is entangled. It is Φ+. Nothing spooky was
+            introduced. A linear gate acted on a superposition, which is the
+            same mechanism that made interference work two chapters ago.
+          </p>
+          <p>
+            You have met this state once already. The failed copier in chapter
+            4 produced exactly |00⟩ plus |11⟩, and promised that naming it was
+            this chapter&apos;s job.
+          </p>
+          <p>
+            The figure adds an entanglement meter under each lane. It reads
+            twice the size of αδ − βγ, ignoring the sign. A product state reads
+            0, and 1 is the most entangled two qubits can be. Φ+ gives 0.5 on
+            the test, so it reads 1.00 on the meter.
           </p>
         </Prose>
 
@@ -390,65 +409,68 @@ export default function Entanglement({ page = 0 }) {
         index={4}
         eyebrow="The four of them"
         title="The Bell states, and what tells them apart"
-        lede="Four maximally entangled states, built from the same two gates plus at most one more."
+        lede="Four states that each read 1.00 on the meter, built from the same two gates plus at most two more."
       >
         <Split>
         <Prose>
           <p>
-            The state you just built has a name, Φ+, and it has three siblings.
-            Together they are the Bell states, and they are the most entangled
-            two qubits can be.
+            Φ+, the state you just built, has three relatives. Together they
+            are the Bell states. Each reads 1.00 on the meter, so each is as
+            entangled as two qubits can be. The usual name for that is
+            maximally entangled.
           </p>
           <MathText
             value="|\Phi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle \pm |11\rangle), \qquad |\Psi^\pm\rangle = \tfrac{1}{\sqrt{2}}(|01\rangle \pm |10\rangle)"
             display
           />
           <p>
-            All four come from the same circuit. H on the first qubit, CNOT,
-            and then at most one extra gate on one qubit to pick which sibling
-            you get. That is worth remembering as a recipe rather than as four
-            separate formulas.
+            All four come from the same circuit: H on the first qubit, then
+            CNOT, then at most two extra single qubit gates (a Z, an X, or both)
+            to pick which one you get. Remember it as one recipe rather than as
+            four separate formulas.
           </p>
           <p>
-            Now the interesting part, and the one part 08 will need. Compare Φ+
-            with Ψ+. Asked the 0 or 1 question, Φ+ always gives matching answers
-            and Ψ+ always gives opposite ones. That is a difference you could
-            imagine explaining by the pair having agreed in advance.
+            Now compare Φ+ with Ψ+. Asked the 0 or 1 question, Φ+ always gives
+            matching answers and Ψ+ always gives opposite ones.
           </p>
           <p>
-            Now compare Φ+ with Φ−. Asked the 0 or 1 question they behave
+            Then compare Φ+ with Φ−. Asked the 0 or 1 question they behave
             identically: both always match. Asked the + or − question, Φ+ always
-            matches and Φ− always differs. Two states that agree perfectly about
-            one question and disagree perfectly about another are much harder to
-            explain with a list of answers written down in advance, and part 08
-            shows that it cannot be done at all.
+            matches and Φ− always differs. So the correlation you see depends on
+            which pair of questions you ask.
+          </p>
+          <p>
+            Be careful not to read too much into that yet. A list of answers
+            written down in advance, one answer per question, could fake this
+            particular pattern. Part 08 asks questions at angles in between,
+            and there no list can keep up.
           </p>
         </Prose>
 
         <Figure
           id="bell"
           label="Four states, one circuit"
-          caption="Pick a sibling and read the last node of the circuit: that is the only thing that changed. The two correlation rows are the useful part. Φ+ and Φ− are identical in the first row and opposite in the second, which is the pattern the Bell test in part 08 turns into a number."
+          caption="Pick a Bell state and read the last node of the circuit: that is the only thing that changed. The two correlation rows are the useful part. Φ+ and Φ− are identical in the first row and opposite in the second, so the correlation depends on the question asked. Part 08 builds its test on that."
         >
           <BellFour />
         </Figure>
         </Split>
 
         <Row>
-        <Takeaway>
-          One recipe, four states, all maximally entangled. Perfect disagreement
-          carries exactly as much entanglement as perfect agreement.
-        </Takeaway>
-
         <Trap
           claim="Φ+ is entangled because the answers match."
           truth="Ψ+ always gives opposite answers and is just as entangled. Matching is one particular correlation, not the definition. The meter in the figure reads 1.00 for all four."
         />
+
+        <Takeaway>
+          One recipe, four states, all maximally entangled. Perfect disagreement
+          carries exactly as much entanglement as perfect agreement.
+        </Takeaway>
         </Row>
 
         <SelfCheck
           question="Starting from Φ+, which single gate gives you Ψ+?"
-          answer="An X on either qubit. X on B sends |00⟩ to |01⟩ and |11⟩ to |10⟩, giving (|01⟩ + |10⟩)/√2. Note that one local gate, on one half, moved the pair between two different Bell states. Part 09 is built entirely on that."
+          answer="An X on either qubit. X on B sends |00⟩ to |01⟩ and |11⟩ to |10⟩, giving (|01⟩ + |10⟩)/√2. Note that one local gate, on one half, moved the pair between two different Bell states. Part 09 uses exactly that."
         />
       </Part>
       )}
@@ -458,7 +480,7 @@ export default function Entanglement({ page = 0 }) {
       <Part
         id="part-half"
         index={5}
-        eyebrow="The strangest true sentence in the chapter"
+        eyebrow="The parts of a pair"
         title="Each half has no state of its own"
         lede="You can know the pair exactly and have nothing to write down for either qubit. Here is that happening on a dial."
       >
@@ -490,8 +512,8 @@ export default function Entanglement({ page = 0 }) {
             The dial in the figure runs from a product state through to a Bell
             state continuously. As the entanglement meter rises, both arrows
             shorten, and they reach the centre exactly when the meter reaches 1.
-            The information does not go missing. It moves from the parts into
-            the relationship.
+            Nothing about the pair becomes unknown. What is known is now about
+            how the two qubits relate to each other, not about either one.
           </p>
         </Prose>
 
@@ -522,7 +544,7 @@ export default function Entanglement({ page = 0 }) {
               why: 'This is what a single superposed qubit could never do. |+⟩ is an even split in Z and a certainty in X. There is no basis in which half a Bell pair is certain.',
             },
             {
-              do: 'Chapter 1: the height on the sphere is set by P(0), and the sideways position by the + or − odds.',
+              do: 'Chapter 4: each coordinate of the arrow is set by the odds of one question, Z, X or Y.',
               why: 'All of them are a half, so every coordinate is zero, and the arrow has nowhere to point.',
             },
           ]}
@@ -595,7 +617,7 @@ export default function Entanglement({ page = 0 }) {
         <Figure
           id="partial"
           label="One press, two consequences"
-          caption="Both halves read an even split before the press. Afterwards the half you measured has an answer, the half you did not has a certainty, and the meter has dropped to zero. Preparing a fresh pair is the only way to get the entanglement back."
+          caption="Both halves read an even split before the press. Afterwards the half you measured has an answer, the half you did not has a certainty, and the meter has dropped to zero. The entanglement is spent. Running the preparation again makes a new entangled pair."
         >
           <PartialMeasure />
         </Figure>
@@ -627,7 +649,7 @@ export default function Entanglement({ page = 0 }) {
         index={7}
         eyebrow="Closing the obvious door"
         title="It is not a telephone"
-        lede="The correlation is real and it is instant. Neither of those facts lets you send anything, and here is why in numbers."
+        lede="The correlation shows up however far apart the qubits are, and still nothing travels between them. Here is why, in numbers."
       >
         <Split>
         <Prose>
@@ -651,15 +673,16 @@ export default function Entanglement({ page = 0 }) {
             you check it against every option Alice has.
           </p>
           <p>
-            So where is the correlation? In the comparison. Put Alice's list of
-            results next to Bob's and they match perfectly. Neither list on its
+            So where is the correlation? In the comparison. If both measure in
+            Z, put Alice's list of results next to Bob's and they match
+            perfectly. Neither list on its
             own carries any information at all, and getting them into the same
             place needs an ordinary message travelling at ordinary speed.
           </p>
           <p>
             That is the general shape of every use of entanglement in this
             course. The pair does something no classical resource could, and
-            cashing it in always requires a classical message as well.
+            using it always requires a classical message as well.
           </p>
         </Prose>
 
@@ -703,7 +726,7 @@ export default function Entanglement({ page = 0 }) {
       <Part
         id="part-game"
         index={8}
-        eyebrow="The claim that cannot be argued away"
+        eyebrow="The Bell test"
         title="The correlations are stronger than any prepared list"
         lede="The last defence of the classical picture is that the answers were fixed in advance. This is the experiment that closes it."
       >
@@ -722,7 +745,9 @@ export default function Entanglement({ page = 0 }) {
             Alice and Bob are separated and cannot communicate. Each is handed a
             random bit, x for Alice and y for Bob. Each must reply with a single
             bit. They win the round if their two answers differ exactly when
-            both questions were 1, and agree otherwise.
+            both questions were 1, and agree otherwise. This is called the CHSH
+            game, after Clauser, Horne, Shimony and Holt, who proposed the
+            experiment in 1969.
           </p>
           <p>
             Suppose they agreed on a plan in advance. With no communication,
@@ -738,10 +763,12 @@ export default function Entanglement({ page = 0 }) {
           </p>
           <MathText value="\cos^2(22.5^\circ) \approx 0.8536" display />
           <p>
-            That number is the same cos² that has appeared in every chapter of
-            this course, evaluated at the angle halfway between Alice's two
-            choices and Bob's. Beating 75% is not a matter of a better plan. It
-            means there was no list.
+            That number is the same cos² shape that chapters 1, 3 and 4 used.
+            The angle 22.5° is half of 45°: on the sphere, Alice&apos;s and
+            Bob&apos;s axes are set 45° apart, and chapter 1&apos;s θ/2 halves
+            that. The worked example below goes through it case by case.
+            Beating 75% is not a matter of a better plan. It means there was
+            no list.
           </p>
         </Prose>
 
@@ -749,10 +776,39 @@ export default function Entanglement({ page = 0 }) {
           id="game"
           label="Play it both ways"
           wide
-          caption="The classical strategy is the best of the sixteen, and it stops dead at three cases in four. The Bell pair passes that line and settles near 85%. Read the per case column to see how: the classical rule wins three cases outright and loses the fourth completely, while the pair wins about 85% of every case, and 85% four times beats 100% three times."
+          caption="The classical strategy is the best of the sixteen, and it stays at exactly three cases in four. The Bell pair crosses that line and settles near 85%. Read the per case column to see how: the classical rule wins three cases every time and loses the fourth every time, while the pair wins about 85% of the rounds in every case."
         >
           <BellGame />
         </Figure>
+
+        <Worked
+          title="Why 75%, and why about 85%"
+          question={<span>Find the best score a prepared list can reach, then the score of the Bell pair.</span>}
+          steps={[
+            {
+              do: 'A plan gives Alice a rule from x to her answer, and Bob a rule from y to his. Each rule turns one bit into one bit, so each player has 4 rules and there are 4 × 4 = 16 plans.',
+              why: 'With no communication, Alice cannot use y and Bob cannot use x. That is the whole limit.',
+            },
+            {
+              do: 'Take the plan "both always answer 0". They always agree, so they win the three cases that need agreement and lose x = 1, y = 1.',
+              why: 'Three cases out of four, so 75%.',
+            },
+            {
+              do: 'No plan wins all four. Agreeing in the first three cases means Alice\'s answer to 0 equals Bob\'s answer to 0 and to 1, and Alice\'s answer to 1 equals Bob\'s answer to 0.',
+              why: 'Chain those together and Alice\'s answer to 1 equals Bob\'s answer to 1, so the fourth case agrees, and it needed to differ. Every plan loses at least one case, so 75% is the ceiling.',
+            },
+            {
+              do: 'With a Bell pair, Alice measures along 0° or 90° on the sphere and Bob along 45° or −45°. For Φ+, two axes Δ apart agree with chance cos²(Δ/2).',
+              why: 'In the three agree cases the axes are 45° apart, so they win with chance cos²(22.5°). In the differ case they are 135° apart, so they differ with chance sin²(67.5°), which is the same number.',
+            },
+          ]}
+          answer={
+            <span>
+              The best plan wins 75%. The Bell pair wins cos²(22.5°) ≈ 0.854 in
+              every case, so about 85% overall.
+            </span>
+          }
+        />
 
         <Row>
         <RealWorld title="This has been done, carefully, for fifty years">
@@ -797,33 +853,28 @@ export default function Entanglement({ page = 0 }) {
         <Prose>
           <p>
             Everything so far has been about what entanglement is. This part is
-            about what it buys, and the example fits in the two qubits this
-            chapter already has.
+            a short preview of what it buys. The full protocol, superdense
+            coding, has its own lesson in Course 2.
           </p>
           <p>
             Alice and Bob share a Φ+ pair, made at any time in the past. Later,
-            Alice decides on two classical bits she wants to send. She applies
-            one gate to her own qubit: nothing for 00, X for 01, Z for 10, or
-            both for 11. Part 04 showed what that does, and it moves the pair
-            between the four Bell states.
+            Alice picks two classical bits to send. She applies one gate to her
+            own qubit: nothing for 00, X for 01, Z for 10, Z then X for 11.
+            Part 04&apos;s self check showed that an X on either qubit turns Φ+
+            into Ψ+, and the other choices reach the remaining two Bell states.
           </p>
           <p>
-            She sends Bob her single qubit. He now holds both halves, and the
-            four Bell states are perfectly distinguishable from one another, so
-            he reads out which one he has and recovers both bits with certainty.
+            She sends Bob her single qubit, so he now holds both halves. The
+            four Bell states are orthogonal, which means one measurement can
+            tell them apart with certainty. Bob reads which one he has and
+            recovers both bits.
           </p>
           <p>
-            One qubit crossed the room and two classical bits arrived. That is
-            superdense coding, and it does not break anything: the other qubit
-            crossed earlier, and the pair was consumed in the process. Two more
-            bits need a fresh pair.
-          </p>
-          <p>
-            That last sentence is the part worth carrying forward. Entanglement
-            behaves like fuel. It is made by a two qubit gate, it can be stored,
-            spending it does something no classical resource could, and once
-            spent it is gone. Teleportation, error correction and quantum key
-            distribution are all accounting problems in the same currency.
+            One qubit crossed the room and two bits arrived. The pair was used
+            up doing it, so two more bits need a fresh pair. That is what it
+            means to call entanglement a resource: it is made by a two qubit
+            gate, it can be stored, and it is gone once spent. Teleportation
+            and quantum key distribution spend it the same way.
           </p>
         </Prose>
 
@@ -837,16 +888,16 @@ export default function Entanglement({ page = 0 }) {
         </Figure>
 
         <Row>
+        <Trap
+          claim="Superdense coding sends two bits using nothing but one qubit."
+          truth="It uses one qubit and half of a pair that was distributed earlier. Count everything that crossed the room and it is two qubits for two bits. What is remarkable is that half of the cost can be paid in advance, before the message exists."
+        />
+
         <Takeaway>
           A shared pair plus one qubit carries two bits. The pair is spent doing
           it, which is what makes entanglement a resource rather than a
           property.
         </Takeaway>
-
-        <Trap
-          claim="Superdense coding sends two bits using nothing but one qubit."
-          truth="It uses one qubit and half of a pair that was distributed earlier. Count everything that crossed the room and it is two qubits for two bits. What is remarkable is that half of the cost can be paid in advance, before the message exists."
-        />
         </Row>
 
         <SelfCheck
@@ -877,7 +928,7 @@ export default function Entanglement({ page = 0 }) {
         <Row cols={2}>
         <Trap
           claim="Entangled qubits are just correlated, like a pair of gloves in two boxes."
-          truth="Gloves carry an answer written before they were boxed, and part 08 shows that no such writing can produce what a Bell pair produces. The gloves also only answer one question. A Bell pair is correlated in every basis at once."
+          truth="Gloves carry an answer written before they were boxed, and part 08 shows that no such writing can produce what a Bell pair produces. The gloves also only answer one question. A Bell pair is correlated in more than one basis at once."
         />
 
         <Trap
@@ -892,7 +943,7 @@ export default function Entanglement({ page = 0 }) {
 
         <Trap
           claim="Entangled qubits each have their own state, we just cannot see it."
-          truth="Each half is at the centre of its Bloch sphere, which is a different situation from a state we happen not to know. Part 08 rules out the hidden state reading directly rather than by preference."
+          truth="Each half is at the centre of its Bloch sphere, which is a different situation from a state we happen not to know. Part 08 rules out the hidden state reading with a measured score, not by argument."
         />
         </Row>
 
@@ -924,7 +975,7 @@ export default function Entanglement({ page = 0 }) {
         deferred={[
           {
             k: 'Teleportation',
-            v: 'Three qubits, and the protocol that moves a state Alice cannot even look at. It is the next track, and this chapter is the whole of what it needs.',
+            v: 'Three qubits, and the protocol that moves a state Alice cannot even look at. It is in Course 2, after lessons on multi qubit systems and superdense coding, and this chapter is the whole of what it needs.',
           },
           {
             k: 'More than two',
@@ -936,7 +987,7 @@ export default function Entanglement({ page = 0 }) {
           },
           {
             k: 'Decoherence',
-            v: 'A qubit entangling with its surroundings by accident is exactly what noise is. Chapter 4 called the environment an uninvited measurement, and this chapter is why that is the right description.',
+            v: 'A qubit entangling with its surroundings by accident is exactly what noise is. Chapter 4 described it as the environment measuring a qubit without telling you, and this chapter is why that is the right description.',
           },
         ]}
       />

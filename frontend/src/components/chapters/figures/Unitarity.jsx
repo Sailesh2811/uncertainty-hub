@@ -85,12 +85,12 @@ export default function Unitarity() {
           ? 'At k = 1 this is the identity, and it is the only setting of the dial that describes anything real. Every legal gate must satisfy the same condition at every input, and that is what U†U = I says.'
           : total < 1
             ? `The two outcomes account for only ${pct(total)}% of the runs. On the other ${pct(lost)}% the measurement would return neither 0 nor 1, and there is no such outcome to return.`
-            : `The two outcomes account for ${pct(total)}% of the runs, which is worse. A qubit cannot come out of a gate more certain than it went in, and probabilities can never add to more than 1.`}
+            : `The two outcomes account for ${pct(total)}% of the runs, which is worse. The probabilities would add to more than 1, which describes no experiment that could ever be run.`}
       </p>
 
       <p className={`fig-un-lossy${k < 0.02 ? ' is-lossy' : ''}`}>
         {k < 0.02
-          ? 'And at k = 0 there is a second failure. |0⟩ and |+⟩ now both come out as |0⟩, so no rule could ever tell you which one went in. The operation destroys information, exactly as a classical AND gate does, and that is the deeper reason it is banned.'
+          ? 'And at k = 0 there is a second failure. |+⟩ and |−⟩ now both come out as exactly 0.71 |0⟩, so no rule could ever tell you which one went in. The operation destroys information, exactly as a classical AND gate does, and that is the deeper reason it is banned.'
           : 'Drag all the way down to k = 0 for the second thing that goes wrong.'}
       </p>
     </div>

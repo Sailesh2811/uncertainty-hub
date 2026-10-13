@@ -17,7 +17,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import Superposition from './Superposition.jsx'
 import { chapterPagesFor } from './chapterPages.js'
-import { GATES, KET0, apply, pgate, probs } from './figures/gateMath.js'
+import { GATES, KET0, apply, c, pgate, probs } from './figures/gateMath.js'
 
 window.matchMedia = window.matchMedia || ((q) => ({
   matches: false,
@@ -93,10 +93,34 @@ describe('the interference sandwich the chapter is built on', () => {
   })
 
   it('leaves the probabilities alone when the phase gate acts on its own', () => {
-    // Part 06's whole point: invisible at step two, decisive at step four.
+    // Part 06's whole point: invisible right after the phase, decisive at the end.
     const midway = probs(apply(pgate(Math.PI / 3), apply(GATES.H, KET0)))
     expect(midway[0]).toBeCloseTo(0.5, 9)
     expect(midway[1]).toBeCloseTo(0.5, 9)
+  })
+})
+
+describe('the closing table in Fig. 10', () => {
+  /* The caption says three rows read 0.50 before the H, and that the H
+     settles |+> and |-> but leaves |+i> even. */
+  const R2 = Math.SQRT1_2
+  const rows = {
+    zero: KET0,
+    one: [c(0), c(1)],
+    plus: [c(R2), c(R2)],
+    minus: [c(R2), c(-R2)],
+    plusI: [c(R2), c(0, R2)],
+    biased: [c(Math.sqrt(0.8)), c(Math.sqrt(0.2))],
+  }
+  const even = (psi) => Math.abs(probs(psi)[0] - 0.5) < 1e-9
+
+  it('has exactly three even rows before the H', () => {
+    expect(Object.values(rows).filter(even)).toHaveLength(3)
+  })
+
+  it('leaves only |+i> even after the H', () => {
+    const after = Object.entries(rows).filter(([, psi]) => even(apply(GATES.H, psi)))
+    expect(after.map(([k]) => k)).toEqual(['zero', 'one', 'plusI'])
   })
 })
 

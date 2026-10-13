@@ -40,6 +40,9 @@ export default function CollapseStep() {
   const reset = () => setHistory([])
 
   const settled = history.length > 1
+  // |+> is already an answer of the X question, so in X even the first shot
+  // is certain and there is no randomness for the second press to remove.
+  const certainFromStart = distribution(basis.vectors, KETP).some((p) => p > 0.999)
 
   return (
     <div className="fig4-panel fig-col">
@@ -105,11 +108,13 @@ export default function CollapseStep() {
       )}
 
       <p className={`fig4-verdict${settled ? ' is-on' : ''}`}>
-        {settled
-          ? 'Every press after the first returns the same answer, and it will keep doing so forever. The first measurement did not read a value off the qubit. It replaced the qubit with one.'
-          : history.length === 1
-            ? 'One shot done. Press Measure again and watch what a second identical question is worth.'
-            : 'The state before is an even split in this basis. Press Measure and read all three panels at once.'}
+        {certainFromStart
+          ? '|+⟩ is already one of the two answers in this basis, so every press returns +, the first one included. Switch to Z to see a random first shot.'
+          : settled
+            ? 'Every press after the first returns the same answer, and it will keep doing so forever. The first measurement did not read a value off the qubit. It replaced the qubit with one.'
+            : history.length === 1
+              ? 'One shot done. Press Measure again and watch what a second identical question is worth.'
+              : 'The state before is an even split in this basis. Press Measure and read all three panels at once.'}
       </p>
     </div>
   )

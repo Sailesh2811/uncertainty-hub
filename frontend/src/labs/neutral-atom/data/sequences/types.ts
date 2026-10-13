@@ -16,6 +16,8 @@ export type Step = {
   component?: ComponentId;
   /** Stage to be in before this step runs; the director descends or ascends. */
   stage?: StageId;
+  /** A named lab view (`data/views.ts`) to frame instead of the component. */
+  view?: string;
   /** Parts to keep lit. Defaults to `component`. */
   isolate?: ComponentId[];
   /** Strip-down amount to animate to for this step. */

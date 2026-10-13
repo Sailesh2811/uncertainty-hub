@@ -282,6 +282,19 @@ describe('the Bell game, which is part 08', () => {
     expect(winRate(PHI_PLUS)).toBeCloseTo(Math.cos(22.5 * D) ** 2, 9)
   })
 
+  it('wins every one of the four cases at cos²(22.5°), as the worked example says', () => {
+    for (let x = 0; x < 2; x += 1) {
+      for (let y = 0; y < 2; y += 1) {
+        const j = jointProbs(PHI_PLUS, ALICE[x], BOB[y])
+        let win = 0
+        for (let i = 0; i < 4; i += 1) {
+          if ((((i >> 1) & 1) ^ (i & 1)) === (x & y)) win += j[i]
+        }
+        expect(win).toBeCloseTo(Math.cos(22.5 * D) ** 2, 9)
+      }
+    }
+  })
+
   it('gives 2√2 for the underlying correlation sum', () => {
     const S = correlation(PHI_PLUS, ALICE[0], BOB[0])
       + correlation(PHI_PLUS, ALICE[0], BOB[1])

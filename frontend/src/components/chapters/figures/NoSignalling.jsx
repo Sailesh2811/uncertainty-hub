@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GATES } from './gateMath.js'
-import { BELL, applyOn, axis, marginal, rng } from './twoQubitMath.js'
+import { BELL, applyOn, axis, correlation, marginal, rng } from './twoQubitMath.js'
 
 /**
  * Fig. — everything Alice can do, and the one thing Bob sees.
@@ -44,6 +44,16 @@ export default function NoSignalling() {
   // Measuring on Alice's side does not change it either: averaging over her
   // outcomes gives back the same two numbers, which is the theorem.
   const bob = marginal(psi, 'B', Z)
+
+  // The joint row does depend on Alice's choice: after X the records are
+  // opposite, after H or an X measurement they are unrelated. Alice's record
+  // is her own question's answer, so read the correlation in her basis.
+  const joint = correlation(psi, action.measures ?? Z, Z)
+  const jointText = joint > 0.99
+    ? 'Perfectly matched, every single pair'
+    : joint < -0.99
+      ? 'Perfectly opposite, every single pair'
+      : 'No pattern for this choice. Ask the matching question and it returns.'
 
   const next = rng(seed)
   let ones = 0
@@ -118,7 +128,7 @@ export default function NoSignalling() {
           </tr>
           <tr>
             <th scope="row">Both records, side by side</th>
-            <td className="is-key">Perfectly matched, every single pair</td>
+            <td className="is-key">{jointText}</td>
           </tr>
         </tbody>
       </table>

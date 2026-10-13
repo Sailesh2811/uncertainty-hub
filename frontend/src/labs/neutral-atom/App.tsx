@@ -22,8 +22,11 @@ import type { ExplorationMode } from "@lab-na/systems/ExplorationStore";
 import { exploration, useExploration } from "@lab-na/systems/ExplorationStore";
 import { describeContext } from "@lab-na/systems/TutorContext";
 import type { MachineController } from "@lab-na/systems/MachineController";
-import "@lab-na/styles/app.css";
+// After the shared masthead, whose stylesheet the lab's own rules override.
 import { LabMasthead } from "../shared/LabMasthead";
+import { HelpSheet } from "@lab-na/components/ui/HelpSheet";
+import { LAB_VIEWS } from "@lab-na/data/views";
+import "@lab-na/styles/app.css";
 import "@lab-na/styles/sims.css";
 
 registerAllWidgets();
@@ -34,6 +37,8 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [stackOpen, setStackOpen] = useState(false);
   const [railOpen, setRailOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const autoplay = useExploration((s) => s.autoplay);
   const selected = useExploration((s) => s.selected);
   const sequenceId = useExploration((s) => s.sequenceId);
   const compareOpen = useExploration((s) => s.compareOpen);
@@ -67,7 +72,8 @@ export function App() {
     const active = directorRef.current;
     if (!active) return;
     if (mode === "explore" || mode === "learn") active.stop();
-    else void active.start(mode);
+    // The guided tour plays itself by default; the others wait to be stepped.
+    else void active.start(mode, { autoplay: mode === "tour" });
     if (mode !== "learn") exploration.set({ moduleOpen: null });
   }, []);
 
@@ -96,15 +102,49 @@ export function App() {
     void controllerRef.current?.descendInto(id);
   }, []);
 
+  /** Starts the whole-lab tour, playing on its own. */
+  const startTour = useCallback(() => {
+    exploration.set({ mode: "tour", moduleOpen: null, compareOpen: false, glossary: null });
+    setStackOpen(false);
+    void directorRef.current?.start("tour", { autoplay: true });
+  }, []);
+
   // Escape always gets you out, from anywhere, including when focus is in a
-  // panel rather than on the canvas.
+  // panel rather than on the canvas. The digits fly to the named views, R
+  // resets, M toggles the magnetic shield, T starts the tour and ? opens the
+  // help.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && exploration.get().selected) clear();
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (target?.isContentEditable) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const active = controllerRef.current;
+      if (event.key === "Escape") {
+        if (helpOpen) setHelpOpen(false);
+        else if (exploration.get().selected) clear();
+        return;
+      }
+      if (event.key === "?") {
+        setHelpOpen((open) => !open);
+        return;
+      }
+      if (!active || exploration.get().transitioning || exploration.get().searchOpen) return;
+      const view = LAB_VIEWS.find((entry) => entry.key === event.key);
+      if (view) {
+        if (exploration.get().sequenceId) directorRef.current?.stop();
+        exploration.set({ mode: "explore" });
+        void active.goToView(view.id);
+        return;
+      }
+      const key = event.key.toLowerCase();
+      if (key === "r") active.resetView();
+      if (key === "m" && exploration.get().stage === "lab") active.setShield(!exploration.get().shield);
+      if (key === "t" && !exploration.get().sequenceId) startTour();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [clear]);
+  }, [clear, helpOpen, startTour]);
 
   return (
     <div className="app" data-sequence={Boolean(sequenceId)} data-rail={railOpen}>
@@ -119,6 +159,30 @@ export function App() {
         <LabMasthead title="Neutral atom" blurb="The neutral atom quantum computer, from the lab to a single atom." />
 
         <ModeBar onChange={handleMode} />
+
+        <div className="actions" role="group" aria-label="Tour and help">
+          <button
+            type="button"
+            className="action-tour"
+            data-on={Boolean(sequenceId) && autoplay}
+            onClick={() => {
+              if (sequenceId === "tour") director?.toggle();
+              else startTour();
+            }}
+          >
+            <span aria-hidden="true">{sequenceId === "tour" && autoplay ? "❚❚" : "▶"}</span>
+            {sequenceId === "tour" && autoplay ? "Pause tour" : sequenceId === "tour" ? "Resume tour" : "Auto tour"}
+          </button>
+          <button
+            type="button"
+            className="action-help"
+            aria-label="Controls and shortcuts"
+            aria-expanded={helpOpen}
+            onClick={() => setHelpOpen((open) => !open)}
+          >
+            ?
+          </button>
+        </div>
 
         <div id="component-list" style={{ display: "contents" }}>
           <ComponentRail onSelect={select} open={railOpen} onClose={() => setRailOpen(false)} />
@@ -159,7 +223,9 @@ export function App() {
 
       <SearchPalette controller={controller} />
 
-      <Intro dismissed={Boolean(selected) || Boolean(sequenceId)} />
+      <Intro dismissed={Boolean(selected) || Boolean(sequenceId) || loading} onTour={startTour} />
+
+      {helpOpen ? <HelpSheet onClose={() => setHelpOpen(false)} /> : null}
 
       {/* A textual equivalent of the current 3D view, for assistive tech. */}
       <p className="sr-only" role="status" aria-live="polite">
@@ -179,35 +245,58 @@ export function App() {
 }
 
 /**
- * The opening statement. It sits over the model rather than in front of it —
- * the machine is already visible and already interactive underneath, and the
- * text clears itself the moment the user engages.
+ * The opening card. It sits below the machine rather than over it: the model
+ * is already visible and already interactive, and the card offers the two
+ * ways in, a tour that plays itself or free exploration, then clears itself
+ * the moment the reader engages with either.
  */
-function Intro({ dismissed }: { dismissed: boolean }) {
+function Intro({ dismissed, onTour }: { dismissed: boolean; onTour: () => void }) {
   const [engaged, setEngaged] = useState(false);
 
   useEffect(() => {
     if (engaged) return;
+    const canvas = document.querySelector(".stage-mount canvas");
     const engage = () => setEngaged(true);
-    window.addEventListener("pointerdown", engage, { once: true });
-    window.addEventListener("wheel", engage, { once: true, passive: true });
-    window.addEventListener("keydown", engage, { once: true });
+    canvas?.addEventListener("pointerdown", engage, { once: true });
+    canvas?.addEventListener("wheel", engage, { once: true, passive: true });
     return () => {
-      window.removeEventListener("pointerdown", engage);
-      window.removeEventListener("wheel", engage);
-      window.removeEventListener("keydown", engage);
+      canvas?.removeEventListener("pointerdown", engage);
+      canvas?.removeEventListener("wheel", engage);
     };
-  }, [engaged]);
+  }, [engaged, dismissed]);
 
+  const hidden = engaged || dismissed;
   return (
-    <div className="intro" data-hidden={engaged || dismissed} aria-hidden={engaged || dismissed}>
-      <div className="intro-inner">
-        <h2>Qaulium AI Neutral-Atom Virtual Labs</h2>
+    <div className="intro" data-hidden={hidden} aria-hidden={hidden}>
+      <div className="intro-card surface">
+        <span className="eyebrow">Qaulium AI · Virtual hardware lab</span>
+        <h2>Walk round a neutral-atom quantum computer</h2>
         <p>
-          Explore a machine that computes with single atoms held by light: from the lasers and racks of the lab,
-          through the glass cell and the cloud of cold atoms, to an array of tweezers and one rubidium atom holding a qubit.
+          From the laser table and the electronics racks, through the glass cell and the cloud of cold atoms,
+          to an array of optical tweezers and one rubidium atom holding a qubit.
         </p>
-        <p className="hint">Drag to orbit · scroll to zoom · click any marker</p>
+        <div className="intro-actions">
+          <button
+            type="button"
+            className="intro-primary"
+            tabIndex={hidden ? -1 : 0}
+            onClick={() => {
+              setEngaged(true);
+              onTour();
+            }}
+          >
+            <span aria-hidden="true">▶</span> Take the guided tour
+          </button>
+          <button
+            type="button"
+            className="intro-secondary"
+            tabIndex={hidden ? -1 : 0}
+            onClick={() => setEngaged(true)}
+          >
+            Explore on my own
+          </button>
+        </div>
+        <p className="hint">Drag to orbit · scroll to zoom · click a marker · press ? for shortcuts</p>
       </div>
     </div>
   );

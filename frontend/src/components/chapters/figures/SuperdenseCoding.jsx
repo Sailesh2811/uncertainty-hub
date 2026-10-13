@@ -158,7 +158,7 @@ export default function SuperdenseCoding() {
         >
           Back
         </button>
-        <span className="fig5-counter">Step {step} of 3</span>
+        <span className="fig5-counter">Step {step + 1} of {STEPS.length}</span>
         <button
           type="button"
           className="fig5-btn is-primary"

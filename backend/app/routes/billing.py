@@ -34,6 +34,7 @@ from app.services import billing, razorpay
 from app.services.db_errors import run_query
 from app.routes.hardware import _price as hardware_price
 from app.services.hardware import FREE_PER_DAY as HARDWARE_FREE_PER_DAY
+from app.services.hardware import enabled as hardware_enabled
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -82,6 +83,8 @@ def catalogue():
         "plans": [{"key": p, "amount_paise": billing.PRO_DISPLAY[p]} for p in billing.plans_available()],
         "meters": meters,
         "hardware": {
+            # Off without IBM keys; the page then leaves hardware out entirely.
+            "enabled": hardware_enabled(),
             "free_per_day": HARDWARE_FREE_PER_DAY,
             "free_per_day_pro": billing.HARDWARE_FREE_PER_DAY_PRO,
             "cost": hardware_price() if billing.enabled() else None,

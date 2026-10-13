@@ -1,11 +1,14 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { exploration, useExploration } from "@lab-na/systems/ExplorationStore";
 import { openSim } from "@lab-na/components/education/SimDock";
 import type { MachineController } from "@lab-na/systems/MachineController";
+import { LAB_VIEWS } from "@lab-na/data/views";
 
 /**
- * View controls and the way into the simulations, comparison, glossary and
- * search. Deliberately few: the model is the interface, and a wall of buttons
- * competes with it.
+ * View controls. Deliberately few on the bar itself: the model is the
+ * interface, and a wall of buttons competes with it. The bar holds what
+ * changes what you can see; the simulations, comparison, glossary, search and
+ * system stack sit one click away under Tools.
  */
 export function Toolbar({
   controller,
@@ -25,6 +28,8 @@ export function Toolbar({
   const simOpen = useExploration((s) => s.simTab !== null);
   const compareOpen = useExploration((s) => s.compareOpen);
   const glossaryOpen = useExploration((s) => s.glossary !== null);
+  const shield = useExploration((s) => s.shield);
+  const stage = useExploration((s) => s.stage);
 
   if (!controller) return null;
 
@@ -32,19 +37,17 @@ export function Toolbar({
     <div className="toolbar surface" role="group" aria-label="View controls">
       {/* Only rendered on narrow viewports, where the component list shares
           the bottom sheet with the explanation panel. */}
-      <button
-        type="button"
-        className="tool mobile-only"
-        aria-pressed={railOpen}
-        onClick={onToggleRail}
-      >
+      <button type="button" className="tool mobile-only" aria-pressed={railOpen} onClick={onToggleRail}>
         Parts
       </button>
+
+      <ViewMenu controller={controller} />
 
       <button
         type="button"
         className="tool"
         aria-pressed={autoRotate}
+        title="Slowly orbit the model when nothing is selected"
         onClick={() => controller.setAutoRotate(!autoRotate)}
       >
         Orbit
@@ -66,41 +69,187 @@ export function Toolbar({
           aria-valuetext={`${Math.round(explode * 100)} percent separated`}
           onChange={(event) => controller.setExplode(Number(event.target.value))}
         />
-        <span className="num" style={{ fontSize: 10, color: "var(--text-muted)", width: 30 }}>
-          {Math.round(explode * 100)}%
-        </span>
+        <span className="num explode-readout">{Math.round(explode * 100)}%</span>
       </div>
 
-      <span className="tool-divider" aria-hidden="true" />
-
-      <button
-        type="button"
-        className="tool"
-        aria-pressed={simOpen}
-        title="Open the live simulations for this stage"
-        onClick={() => (simOpen ? exploration.set({ simTab: null }) : openSim())}
-      >
-        Simulate
-      </button>
-      <button type="button" className="tool" aria-pressed={compareOpen} onClick={() => exploration.set({ compareOpen: !compareOpen, glossary: null })}>
-        Compare
-      </button>
-      <button type="button" className="tool" aria-pressed={glossaryOpen} onClick={() => exploration.set({ glossary: glossaryOpen ? null : "", compareOpen: false })}>
-        Glossary
-      </button>
-      <button type="button" className="tool" title="Search (Ctrl K)" onClick={() => exploration.set({ searchOpen: true })}>
-        Search
-      </button>
+      {stage === "lab" ? (
+        <button
+          type="button"
+          className="tool"
+          aria-pressed={shield}
+          title="Show the mu-metal shield that encloses the cell in a running machine (M)"
+          onClick={() => controller.setShield(!shield)}
+        >
+          Shield
+        </button>
+      ) : null}
 
       <span className="tool-divider" aria-hidden="true" />
 
-      <button type="button" className="tool" aria-pressed={stackOpen} onClick={onToggleStack}>
-        Stack
-      </button>
+      <Menu label="Tools" active={simOpen || compareOpen || glossaryOpen || stackOpen}>
+        {(close) => (
+          <>
+            <MenuItem
+              title="Simulate"
+              hint="Live physics for this stage"
+              pressed={simOpen}
+              onClick={() => {
+                close();
+                if (simOpen) exploration.set({ simTab: null });
+                else openSim();
+              }}
+            />
+            <MenuItem
+              title="Compare"
+              hint="Neutral atoms against ions and superconducting qubits"
+              pressed={compareOpen}
+              onClick={() => {
+                close();
+                exploration.set({ compareOpen: !compareOpen, glossary: null });
+              }}
+            />
+            <MenuItem
+              title="Glossary"
+              hint="Every term, with where it lives in the machine"
+              pressed={glossaryOpen}
+              onClick={() => {
+                close();
+                exploration.set({ glossary: glossaryOpen ? null : "", compareOpen: false });
+              }}
+            />
+            <MenuItem
+              title="Search"
+              hint="Parts, terms and modules"
+              shortcut="Ctrl K"
+              onClick={() => {
+                close();
+                exploration.set({ searchOpen: true });
+              }}
+            />
+            <MenuItem
+              title="System stack"
+              hint="From the circuit down to the atom, layer by layer"
+              pressed={stackOpen}
+              onClick={() => {
+                close();
+                onToggleStack();
+              }}
+            />
+          </>
+        )}
+      </Menu>
 
-      <button type="button" className="tool" onClick={() => controller.resetView()}>
+      <button type="button" className="tool" title="Back to the starting view (R)" onClick={() => controller.resetView()}>
         Reset
       </button>
     </div>
+  );
+}
+
+/** A popover that opens upward from the toolbar and closes on outside click or Escape. */
+function Menu({
+  label,
+  active = false,
+  children,
+}: {
+  label: string;
+  active?: boolean;
+  children: (close: () => void) => ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="view-menu" ref={root}>
+      <button
+        type="button"
+        className="tool"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-pressed={active}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {label} <span aria-hidden="true">▴</span>
+      </button>
+      {open ? (
+        <div className="view-list surface" role="menu" aria-label={label}>
+          {children(() => setOpen(false))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function MenuItem({
+  title,
+  hint,
+  shortcut,
+  pressed,
+  disabled,
+  onClick,
+}: {
+  title: string;
+  hint: string;
+  shortcut?: string;
+  pressed?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" role="menuitem" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+      {shortcut ? <kbd>{shortcut}</kbd> : <span className="menu-dot" data-on={Boolean(pressed)} aria-hidden="true" />}
+      <span>
+        <b>{title}</b>
+        <small>{hint}</small>
+      </span>
+    </button>
+  );
+}
+
+/**
+ * Named viewpoints, as a menu that opens upward from the toolbar. The digit
+ * beside each is its keyboard shortcut.
+ */
+function ViewMenu({ controller }: { controller: MachineController }) {
+  const transitioning = useExploration((s) => s.transitioning);
+  return (
+    <Menu label="Views">
+      {(close) =>
+        LAB_VIEWS.map((view) => (
+          <button
+            key={view.id}
+            type="button"
+            role="menuitem"
+            disabled={transitioning}
+            onClick={() => {
+              close();
+              void controller.goToView(view.id);
+            }}
+          >
+            <kbd>{view.key}</kbd>
+            <span>
+              <b>{view.label}</b>
+              <small>{view.hint}</small>
+            </span>
+          </button>
+        ))
+      }
+    </Menu>
   );
 }

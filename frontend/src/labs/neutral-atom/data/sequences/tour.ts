@@ -1,26 +1,127 @@
 import type { Sequence } from "./types";
 
 /**
- * The guided tour: from a rubidium atom leaving a dispenser to a trapped,
- * cooled, sorted, initialized, entangled and measured qubit. Each step moves
- * the camera, lights the components and beams it is about, and opens the
- * computation that explains it.
+ * The guided tour: the whole lab, then down to a single atom and back.
+ *
+ * It walks the way a visitor would. First the room: the lasers that make the
+ * light, the controllers and the cavity that keep it on frequency, the
+ * modulators that switch it, the fibres that carry it to the cell, the cell
+ * and its coils, the tweezer optics, the objective and the cameras, then the
+ * racks. Then inside: the vacuum, the dispenser, the cloud, the tweezers, the
+ * qubit, the Rydberg gate and the readout, and back out to the desk where the
+ * answer arrives. It plays itself by default; every step can be taken by hand.
  */
 export const TOUR: Sequence = {
   id: "tour",
-  title: "From a rubidium atom to a measured qubit",
+  title: "Inside a neutral-atom quantum computer",
   shortTitle: "Guided tour",
-  subtitle: "Fourteen steps from a dispenser to an answer",
+  subtitle: "Twenty-six stops, from the lab to one atom and back",
   steps: [
     {
       id: "01",
       stage: "lab",
-      component: "glass-cell",
+      view: "overview",
+      explode: 0,
       title: "A lab built around one glass cell",
-      body: "Most of what you see is support equipment: lasers, modulators, electronics and computers. The qubits are hundreds of atoms in the cell at the center, in a patch less than a tenth of a millimeter across.",
+      body: "Most of what you see is support equipment: two optical tables, three racks of electronics and a desk. The qubits are a few hundred rubidium atoms in the small glass cell on the right-hand table, in a patch less than a tenth of a millimeter across.",
     },
     {
       id: "02",
+      stage: "lab",
+      component: "laser-cooling",
+      view: "lasers",
+      isolate: ["laser-cooling", "laser-d1", "laser-tweezer", "laser-rydberg-lower", "laser-rydberg-upper"],
+      title: "Light comes first",
+      body: "Each laser makes one color the atoms need: 780 nm to cool and image them, 795 nm for colder cooling, 850 nm for the tweezers that hold them, and 780 nm with 480 nm to lift them to a Rydberg state. Each runs along its own lane of optics to a fiber coupler at the right edge of the table.",
+    },
+    {
+      id: "03",
+      stage: "lab",
+      component: "laser-controllers",
+      title: "Holding each laser on its line",
+      body: "A controller on the shelf sets each laser's current and temperature and steers its grating. A drift of a few megahertz moves the light off the atomic line, so the controllers correct it continuously.",
+    },
+    {
+      id: "04",
+      stage: "lab",
+      component: "ule-cavity",
+      title: "A reference for the Rydberg light",
+      body: "A glass plate on every lane picks off a little light for the wavemeter on the shelf. The two Rydberg lasers need far more: they are locked to this ultrastable cavity in its own vacuum can, which holds them to about a kilohertz.",
+    },
+    {
+      id: "05",
+      stage: "lab",
+      component: "aom-bank",
+      title: "Switching light in nanoseconds",
+      body: "Acousto-optic modulators turn each beam on and off and shift its frequency, driven by RF from the shelf. An electro-optic modulator on the cooling lane adds the repump sideband 6.6 GHz away, so one laser does both jobs.",
+    },
+    {
+      id: "06",
+      stage: "lab",
+      component: "fiber-coupling",
+      title: "Into fiber, across to the cell",
+      body: "A pair of mirrors steers each beam into a fiber. The fibers cross the gap between the tables, so the two tables can float independently. A splitter box shares the cooling light between six collimators round the cell, one for each MOT beam.",
+    },
+    {
+      id: "07",
+      stage: "lab",
+      component: "glass-cell",
+      view: "cell",
+      title: "The glass cell",
+      body: "A fused silica box a few centimeters long, on a steel pumping cross: an ion pump below, a getter on the far arm, an ion gauge on top and the rubidium dispenser's current feedthrough at the front. Inside, the pressure is about 1e-11 mbar.",
+    },
+    {
+      id: "08",
+      stage: "lab",
+      component: "magnetic-coils",
+      title: "Coils on a cage",
+      body: "Water-cooled coils above and below the cell make the MOT's quadrupole field, and three pairs of rectangular coils set a small bias field and cancel the Earth's. Press Shield to see the mu-metal can that keeps the room's field noise out.",
+    },
+    {
+      id: "09",
+      stage: "lab",
+      component: "slm-unit",
+      view: "tweezers",
+      beams: ["tweezer-850"],
+      title: "One beam becomes hundreds of traps",
+      body: "The tweezer light arrives by fiber at the back of the table and reflects off a spatial light modulator. The phase pattern it shows becomes, at the objective's focus, a grid of hundreds of tightly focused spots.",
+    },
+    {
+      id: "10",
+      stage: "lab",
+      component: "aod-unit",
+      signalSegment: "aod-drive",
+      beams: ["tweezer-850"],
+      title: "Tweezers that move",
+      body: "Two crossed acousto-optic deflectors make a second set of tweezers, one per RF tone. Sweep a tone and its tweezer slides across the array, carrying an atom with it. The tones come from the waveform generator in the racks, along the overhead tray.",
+    },
+    {
+      id: "11",
+      stage: "lab",
+      component: "tweezer-objective",
+      view: "imaging",
+      beams: ["tweezer-850", "image-780"],
+      title: "One lens, two jobs",
+      body: "A periscope lifts the tweezer light to the breadboard, and a dichroic sends it down into the objective just above the cell. The same lens collects the atoms' 780 nm fluorescence, which the dichroic turns aside towards the cameras.",
+    },
+    {
+      id: "12",
+      stage: "lab",
+      component: "scmos-camera",
+      beams: ["image-780"],
+      title: "Reading the array as a picture",
+      body: "A 50:50 cube shares the light between an sCMOS camera, which reads the whole array in one exposure, and an EMCCD for very faint light. Each atom gives a few hundred photons in 20 milliseconds.",
+    },
+    {
+      id: "13",
+      stage: "lab",
+      component: "fpga-control",
+      view: "racks",
+      title: "A clock for every pulse",
+      body: "The FPGA sequencer in the right rack times every laser pulse, coil ramp and camera exposure to nanoseconds. The coil supplies stand in the left rack, and the deflector drivers and the 6.8 GHz microwave source in the middle one.",
+    },
+    {
+      id: "14",
       stage: "vacuum",
       component: "cell-body",
       sim: "pressure",
@@ -28,14 +129,14 @@ export const TOUR: Sequence = {
       body: "The cell holds about 1e-11 mbar. An atom in a tweezer is held by a trap a thousand times shallower than room temperature, so one fast gas molecule can knock it out. Move the pressure slider to see how the lifetime follows it.",
     },
     {
-      id: "03",
+      id: "15",
       stage: "vacuum",
       component: "alkali-dispenser",
       title: "A rubidium atom leaves the dispenser",
       body: "A few amperes heat a strip of rubidium chromate. Rubidium evaporates and fills the cell at about 1e-9 mbar for a few seconds. The atoms are neutral and fast, 240 m/s on average, and nothing holds them yet. The 2D MOT and Zeeman slower variants deliver colder atoms to the same place.",
     },
     {
-      id: "04",
+      id: "16",
       stage: "mot",
       component: "mot-beams",
       beams: ["cool-780", "repump-780"],
@@ -44,7 +145,7 @@ export const TOUR: Sequence = {
       body: "Six beams of 780 nm light, tuned below the atomic line, slow every atom that moves toward a beam. The magnetic quadrupole field makes the beam that points to the center the closest to resonance. Atoms slower than about 23 m/s are caught, and the cloud fills in a few seconds.",
     },
     {
-      id: "05",
+      id: "17",
       stage: "mot",
       component: "anti-helmholtz-coils",
       sim: "mot",
@@ -52,7 +153,7 @@ export const TOUR: Sequence = {
       body: "A pair of coils with opposite currents makes a field that is zero at the center and grows outward at 12 gauss per centimeter. The shift it gives to the atomic levels is why the cloud sits where it does. Change the gradient and the cloud changes size.",
     },
     {
-      id: "06",
+      id: "18",
       stage: "mot",
       component: "d1-beams",
       beams: ["d1-795", "repump-780"],
@@ -61,7 +162,7 @@ export const TOUR: Sequence = {
       body: "A MOT leaves the cloud at a few hundred microkelvin. The magnetic field is switched off and light on the D1 line makes gray molasses, which cools to about 10 microkelvin. The temperature plot shows the stages, MOT, compressed MOT and sub-Doppler, one after the other.",
     },
     {
-      id: "07",
+      id: "19",
       stage: "array",
       component: "tweezer-foci",
       beams: ["tweezer-850"],
@@ -70,7 +171,7 @@ export const TOUR: Sequence = {
       body: "A beam focused to a waist of 0.9 micrometers pulls atoms to its focus. At 850 nm and 2.7 milliwatts it is 1 mK deep, 21 MHz in frequency units, with a radial frequency of 109 kHz. The 850 nm light is invisible, and the scene draws it as a dashed orange line.",
     },
     {
-      id: "08",
+      id: "20",
       stage: "array",
       component: "trapped-atoms",
       sim: "loading",
@@ -78,7 +179,7 @@ export const TOUR: Sequence = {
       body: "Atoms land in the tweezers at random. If two arrive together they collide and both are lost, so a site ends with one atom or none, and the fill probability stays below one half. The panel loads an array many times and shows the statistics.",
     },
     {
-      id: "09",
+      id: "21",
       stage: "array",
       component: "target-region",
       beams: ["tweezer-850"],
@@ -88,7 +189,7 @@ export const TOUR: Sequence = {
       body: "A camera image finds the atoms. A planner assigns a spare atom to each empty site of the target block, and an AOD tweezer carries each one there. Each move loses an atom with a probability of about 0.2 percent. Try the three planners and watch the number of moves and the success probability.",
     },
     {
-      id: "10",
+      id: "22",
       stage: "atom",
       component: "pumping-transition",
       beams: ["pump-780"],
@@ -97,7 +198,7 @@ export const TOUR: Sequence = {
       body: "Pi-polarized light on F=2 to F'=2 pumps every atom into F=2, mF=0, the upper clock state. Now a microwave pulse rotates all atoms together. The Bloch sphere shows a Rabi oscillation, and the Ramsey and echo curves show how long the superposition lasts: about 6 milliseconds, and half a second with an echo.",
     },
     {
-      id: "11",
+      id: "23",
       stage: "atom",
       component: "rydberg-state",
       beams: ["ryd-780", "ryd-480"],
@@ -106,7 +207,7 @@ export const TOUR: Sequence = {
       body: "Two photons, 780 nm and 480 nm, lift the electron to the 70S level. Its orbit is 0.36 micrometers in radius, about 1300 times the ground state. Two atoms in this state interact at 210 MHz when 4 micrometers apart, and the blockade radius is 7.7 micrometers.",
     },
     {
-      id: "12",
+      id: "24",
       stage: "zones",
       component: "entangling-zone",
       beams: ["ryd-780", "ryd-480"],
@@ -115,7 +216,7 @@ export const TOUR: Sequence = {
       body: "Atoms are brought in pairs, 3 micrometers apart, into the entangling zone. One pulse, 0.3 microseconds long and shaped by a phase that varies in time, returns each pair with a conditional phase of pi: a CZ gate. The plots show the populations, the Bloch vector and the phase as the pulse runs.",
     },
     {
-      id: "13",
+      id: "25",
       stage: "zones",
       component: "readout-zone",
       beams: ["image-780"],
@@ -124,9 +225,10 @@ export const TOUR: Sequence = {
       body: "Atoms are moved to the readout zone and imaged. An atom that is present scatters about 300 detected photons in 20 milliseconds, and an empty site gives a few. The threshold turns the count into a bit. A push-out pulse first removes one state, so that presence or absence tells the qubit state.",
     },
     {
-      id: "14",
+      id: "26",
       stage: "lab",
       component: "control-computer",
+      view: "desk",
       signalSegment: "readout",
       sim: "circuit",
       title: "The answer is a histogram",

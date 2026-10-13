@@ -107,7 +107,7 @@ export default function QubitsStates({ page = 0 }) {
       {!isFirstPage && (
         <header className="chapter-page-open" id="chapter-page-open">
           <p className="chapter-page-open-eyebrow">
-            Qubits and Quantum States · Part {pages.indexOf(current) + 1} of {pages.length}
+            Qubits and Quantum States · Page {pages.indexOf(current) + 1} of {pages.length}
           </p>
           <h1 className="chapter-page-open-title">{current.title}</h1>
           <p className="chapter-page-open-lede">{current.lede}</p>
@@ -203,10 +203,11 @@ export default function QubitsStates({ page = 0 }) {
           answer={
             <>
               <p>
-                It is a <b>0</b>. There is no "in between" available as a
-                reading. The threshold sits around the middle of the range and
-                everything below it reads as 0, so 1.4 V and 0.2 V are the same
-                bit as far as any circuit downstream is concerned.
+                <b>Neither.</b> 1.4 V sits in the gap the figure marks as
+                having no legal value. Circuits are built so the wire only
+                passes through that gap on its way between the two bands and
+                never rests there. A wire stuck at 1.4 V is a fault, not a
+                third kind of bit.
               </p>
               <p>
                 The voltage really is smooth. The <em>bit</em> is not. That
@@ -228,7 +229,6 @@ export default function QubitsStates({ page = 0 }) {
         title="Three things that really are qubits"
         lede="A qubit is any physical system with two clean, well separated states that you can prepare, control and measure. The hardware can look very different, but the mathematics is the same."
       >
-        <Split lean>
         <Prose>
           <p>
             The systems below look nothing alike. One is a superconducting
@@ -250,21 +250,6 @@ export default function QubitsStates({ page = 0 }) {
           </p>
         </Prose>
 
-        <RealWorld title="You have already used two of these">
-          <p>
-            An MRI scanner tips the spins of hydrogen nuclei in your body with
-            a radio pulse and listens to them turn back. That is the same
-            physics as panel (b), running on roughly 10<sup>27</sup> spins at
-            once instead of one. Polarized sunglasses are a measurement device
-            for panel (c): they pass light polarized one way and block light
-            polarized across it. Hold two pairs at right angles and almost
-            nothing gets through. Keep those sunglasses in mind. In the
-            measurement part, filters like these show why a measurement can
-            prepare a new state, not only reveal an old one.
-          </p>
-        </RealWorld>
-        </Split>
-
         <Figure
           wide
           id="hardware"
@@ -273,6 +258,20 @@ export default function QubitsStates({ page = 0 }) {
         >
           <PhysicalQubits />
         </Figure>
+
+        <RealWorld title="You have already used two of these">
+          <p>
+            An MRI scanner tips the spins of hydrogen nuclei in your body with
+            a radio pulse and listens to them turn back. That is the same
+            physics as panel (b), with nuclear spins instead of an electron
+            spin, and roughly 10<sup>27</sup> of them at once instead of one. Polarized sunglasses are a measurement device
+            for panel (c): they pass light polarized one way and block light
+            polarized across it. Hold two pairs at right angles and almost
+            nothing gets through. Keep those sunglasses in mind. In the
+            measurement part, filters like these show why a measurement can
+            prepare a new state, not only reveal an old one.
+          </p>
+        </RealWorld>
 
         <Takeaway>
           A qubit is not one specific material. It is any system with two clean
@@ -284,9 +283,10 @@ export default function QubitsStates({ page = 0 }) {
           answer={
             <>
               <p>
-                Because the pulse that drives 0 to 1 is tuned to the gap
-                between them. If every gap is the same size, that pulse drives
-                1 to 2 just as well. Whatever you meant to put in |1⟩ leaks
+                Because the pulse that drives level 0 to level 1 is tuned to
+                the gap between them. If every gap is the same size, that pulse
+                drives 1 to 2 just as well. Whatever you meant to put in level 1
+                leaks
                 straight up the ladder and out of the two states you wanted to
                 use.
               </p>
@@ -338,13 +338,16 @@ export default function QubitsStates({ page = 0 }) {
           </p>
           <p>
             Two rules come with them. First, they cannot be anything you like.
-            The squares of their sizes have to add up to exactly 1, and we will
-            justify that in a moment. Second, and this is the most important
-            warning, <b>an amplitude is not a
-            probability</b>. The probability of measuring 0 is{' '}
-            <MathText value="|\alpha|^2" />, not α. The slider below opens at
-            θ = 64°, where α sits at 0.85 while P(0) reads 0.72. Nudge it and
-            watch the two numbers move at different rates.
+            The squares of their sizes have to add up to exactly 1, and part 05
+            explains why. Second, and this is the most important warning,{' '}
+            <b>an amplitude is not a probability</b>. The probability of
+            measuring 0 is <MathText value="|\alpha|^2" />, not α.
+          </p>
+          <p>
+            Fig. 3 sets the state with one angle, θ, the tilt of the state
+            from |0⟩ towards |1⟩. Part 08 gives θ its full meaning. The slider
+            opens at θ = 64°, where α sits at 0.85 while P(0) reads 0.72. Nudge
+            it and watch the two numbers move at different rates.
           </p>
         </Prose>
         </div>
@@ -352,7 +355,7 @@ export default function QubitsStates({ page = 0 }) {
         <Figure
           id="vector"
           label="One state, three views"
-          caption="The same state written as a sum, as a column of two numbers, and as an arrow of fixed length. Move the tilt and all three move together, including the probability bars. Those bars are the squares of the amplitudes, so they never match them."
+          caption="The same state written as a sum, as a column of two numbers, and as an arrow of fixed length. The arrow is drawn at θ/2, so |0⟩ and |1⟩ sit a quarter turn apart. Move the tilt and all three move together, including the probability bars. Those bars are the squares of the amplitudes, so they match the amplitudes only when one is 0 and the other is 1."
         >
           <StateVector />
         </Figure>
@@ -360,7 +363,7 @@ export default function QubitsStates({ page = 0 }) {
 
         <Trap
           claim="A qubit is 0 and 1 at the same time."
-          truth="A qubit is described by two amplitudes at the same time. That is not the same as storing two ordinary values. Amplitudes can add, cancel and interfere."
+          truth="A qubit is described by two amplitudes at the same time. That is not the same as storing two ordinary values."
         />
 
         <Takeaway>
@@ -394,7 +397,7 @@ export default function QubitsStates({ page = 0 }) {
         index={4}
         eyebrow="The reason for all of this"
         title="Amplitudes can be negative. Probabilities cannot."
-        lede="If you only remember one part of this chapter, make it this one. Everything a quantum computer can do that a classical one cannot comes from a single fact about minus signs."
+        lede="If you only remember one part of this chapter, make it this one. Interference, which every quantum algorithm relies on, comes from one fact about minus signs."
       >
         <Split lean>
         <Prose>
@@ -437,7 +440,7 @@ export default function QubitsStates({ page = 0 }) {
           wide
           id="interference"
           label="Two routes to the same place"
-          caption="Drag the phase. At 0° the two waves reinforce and four times as much arrives as from either path alone. At 180° they cancel exactly and nothing arrives at all. The ledger on the right squares each path first and then adds, which is the classical way to combine two chances, and it cannot produce the zero no matter what you do."
+          caption="Drag the offset between the waves. At 0° they reinforce and four times as much arrives as from either path alone, which the meter shows as 100%. At 180° they cancel exactly and nothing arrives at all. The 'Square first, then add' column combines the two paths the classical way, and it cannot produce the zero no matter what you do."
         >
           <Interference />
         </Figure>
@@ -448,7 +451,7 @@ export default function QubitsStates({ page = 0 }) {
         </Takeaway>
 
         <SelfCheck
-          question="An outcome can be reached by two routes, each of which on its own would give it a 25% chance. Classically the answer is somewhere near 50%. Quantum mechanically, what is the full range of answers?"
+          question="An outcome can be reached by two routes, each of which on its own would give it a 25% chance. Classically the answer is exactly 50%. Quantum mechanically, what is the full range of answers?"
           answer={
             <>
               <p>
@@ -505,13 +508,13 @@ export default function QubitsStates({ page = 0 }) {
             hypotenuse at length 1. Pythagoras then says{' '}
             <MathText value="|\alpha|^2 + |\beta|^2 = 1" /> whether you like it
             or not. The squares built on the two legs are the two
-            probabilities, and together they fill a unit square at every tilt.
+            probabilities, and their areas add to 1 at every tilt.
           </p>
           <p>
             One thing this rule does <em>not</em> say is what happens to the
             qubit afterwards. It gives the odds and stops there. The state you
             measured is destroyed in the process and replaced by whichever
-            answer came out. That is a separate rule, so it waits until Part 09.
+            answer came out. That is a separate rule, so it waits until part 09.
             Until then, read the Born
             rule as a prediction about the <em>readout</em>, not a description
             of the qubit.
@@ -529,8 +532,8 @@ export default function QubitsStates({ page = 0 }) {
         </Split>
 
         <Trap
-          claim="Normalisation is a bookkeeping step you apply after writing the state down."
-          truth="It is a rule the state was always under. A pair of amplitudes that breaks it is not a badly scaled qubit. It is not a description of anything."
+          claim="A pair of amplitudes whose squares do not total 1 is still a qubit state, just a badly scaled one."
+          truth="It describes no qubit at all. Rescaling it, as in the worked example below, finds the state it was meant to be. The rule was never optional."
         />
 
         <Worked
@@ -565,8 +568,8 @@ export default function QubitsStates({ page = 0 }) {
             <>
               <MathText value="|\psi\rangle = 0.6|0\rangle + 0.8|1\rangle" />,
               with P(0) = 36% and P(1) = 64%. The legs 3 and 4 with hypotenuse
-              5 are the triangle in the figure above, scaled down until the
-              hypotenuse is 1. That is all normalisation ever is.
+              5, scaled down until the hypotenuse is 1, are the triangle Fig. 5
+              opens on. That is all normalisation ever is.
             </>
           }
         />
@@ -602,10 +605,9 @@ export default function QubitsStates({ page = 0 }) {
         index={6}
         eyebrow="The one piece of new arithmetic"
         title="Numbers that carry a direction"
-        lede="So far, amplitudes have been ordinary numbers on a line. Real quantum states need amplitudes with both size and direction."
+        lede="So far, amplitudes have been ordinary numbers on a line. In general, quantum states need amplitudes with both size and direction."
       >
         <Split>
-        <div>
         <Prose>
           <p>
             On a number line there are exactly two directions, forwards and
@@ -635,12 +637,11 @@ export default function QubitsStates({ page = 0 }) {
             about phase.
           </p>
         </Prose>
-        </div>
 
         <Figure
           id="complex"
           label="Adding two arrows"
-          caption="Both amplitudes have length 1. Turn the second one and watch the sum run from 2, through √2 at right angles, to exactly 0 when they oppose. The squared length underneath is how much arrives compared with one path alone. It is the same quantity Fig. 4 charted, now with the arithmetic showing instead of the waves."
+          caption="Both amplitudes have length 1. Turn the second one and watch the sum run from 2, through √2 at right angles, to exactly 0 when they oppose. The squared length underneath is how much arrives compared with one path alone. Fig. 4 charted the same quantity with 4.00 shown as 100%, and here the arithmetic shows instead of the waves."
         >
           <ComplexAdd />
         </Figure>
@@ -653,14 +654,14 @@ export default function QubitsStates({ page = 0 }) {
             supplies that are out of step add to less than the sum of their
             sizes. Nobody calls this mysterious. The mathematics a quantum
             amplitude needs was already in daily industrial use in electrical
-            engineering for forty years before anyone wrote down a
+            engineering for about thirty years before anyone wrote down a
             wavefunction.
           </p>
         </RealWorld>
 
         <Trap
-          claim="Complex numbers are a convenience that could be avoided with enough effort."
-          truth="They are the smallest system that fits the physics. Amplitudes on a line give only two directions, which allows only full reinforcement or full cancellation. A plane of directions lets interference vary smoothly between those two extremes, and that smooth variation is what real experiments show."
+          claim="Complex numbers are an optional convenience."
+          truth="They are the simplest system that fits the experiments. Two routes of fixed size on a line can only fully reinforce or fully cancel. A plane of directions lets interference vary smoothly between those extremes, which is what real experiments show."
         />
 
         <Worked
@@ -763,8 +764,8 @@ export default function QubitsStates({ page = 0 }) {
         <RealWorld title="Wire one speaker backwards">
           <p>
             Swap the two wires on one speaker of a stereo pair and the bass
-            largely disappears from the middle of the room. Nothing got
-            quieter. The two cones now move in opposite directions, and where
+            largely disappears from the middle of the room. Each speaker plays
+            just as loudly as before. The two cones now move in opposite directions, and where
             the waves overlap they cancel. Swap <em>both</em> speakers and
             nothing at all happens, because only the difference between them
             was ever audible. That is exactly the difference between relative
@@ -799,8 +800,8 @@ export default function QubitsStates({ page = 0 }) {
                 Born rule squares it away.
               </p>
               <p>
-                They are still different states, and one Hadamard gate
-                separates them completely. |+⟩ becomes |0⟩ and |−⟩ becomes |1⟩,
+                They are still different states, and one gate, the Hadamard
+                (next chapter), separates them completely. |+⟩ becomes |0⟩ and |−⟩ becomes |1⟩,
                 each with certainty. That is what "interference turns phase
                 into something measurable" means in practice. You do not
                 measure the phase. You arrange for it to decide an outcome
@@ -839,8 +840,9 @@ export default function QubitsStates({ page = 0 }) {
 
         <Prose>
           <p>
-            θ is how far down from the north pole you are, and it sets the
-            balance of probabilities. φ is how far round, and it is the
+            e<sup>iφ</sup> is an arrow of length 1 turned by the angle φ, so it
+            turns β without changing its size. θ is how far down from the
+            north pole you are, and it sets the balance of probabilities. φ is how far round, and it is the
             relative phase from the last part. Scroll through the landmarks and
             watch what each angle does. In particular, notice that walking
             round the equator changes the state without moving either
@@ -866,7 +868,7 @@ export default function QubitsStates({ page = 0 }) {
           bleed
           id="bloch"
           label="A tour of the sphere"
-          caption="θ carries the probabilities and φ carries the relative phase. Every point on the surface is a possible pure single-qubit state. The classical values |0⟩ and |1⟩ are the two poles."
+          caption="θ carries the probabilities and φ carries the relative phase. Every point on the surface is a possible single-qubit state. The classical values |0⟩ and |1⟩ are the two poles."
         >
           <div className="chapter-stage-wrap">
             <ScrollStage
@@ -899,11 +901,11 @@ export default function QubitsStates({ page = 0 }) {
           steps={[
             {
               do: <>Halve the polar angle: θ/2 = <b>60°</b>.</>,
-              why: 'The half is the step everyone drops. On the sphere, |0⟩ and |1⟩ sit 180° apart at opposite poles, but in the amplitudes they are 90° apart: cos(θ/2) falls to zero exactly when sin(θ/2) reaches one. The factor of two is what lets a single amplitude formula cover the whole sphere.',
+              why: 'The half is the step people most often drop. On the sphere, |0⟩ and |1⟩ are opposite poles, 180° apart. In the amplitudes they are a quarter turn apart, as the arrow in Fig. 3 showed. Halving θ converts one picture into the other.',
             },
             {
               do: <>α = cos 60° = <b>0.5</b>.</>,
-              why: 'In this form the |0⟩ amplitude is always real and never negative. The whole phase is parked on the other one.',
+              why: 'In this form the |0⟩ amplitude is always real and never negative. All of the relative phase goes on β.',
             },
             {
               do: <>β = e<sup>i·90°</sup> · sin 60° = <b>0.866 i</b>.</>,
@@ -930,7 +932,7 @@ export default function QubitsStates({ page = 0 }) {
         </Takeaway>
 
         <SelfCheck
-          question="Where do all the states that give a perfect fifty fifty split live on the sphere, and how many of them are there?"
+          question="Where do all the states that give a perfect 50/50 split live on the sphere, and how many of them are there?"
           answer={
             <>
               <p>
@@ -994,9 +996,10 @@ export default function QubitsStates({ page = 0 }) {
             you no longer have an unstruck match. Crash testing a car tells you
             exactly what you wanted to know about that car and leaves you
             without the car. Quantum measurement is in that family, and it has
-            a consequence worth stating now because a later lesson is built on
-            it. Since you cannot look without disturbing, you also cannot copy.
-            That is the no cloning theorem, and it is what makes quantum
+            a related rule worth stating now because a later lesson is built
+            on it. The no cloning theorem says you cannot copy an unknown
+            state. If you could, you could measure the copies and learn the
+            state without disturbing it. That rule is what makes quantum
             cryptography possible and quantum error correction difficult.
           </p>
         </RealWorld>
@@ -1129,7 +1132,7 @@ export default function QubitsStates({ page = 0 }) {
         <Row cols={2}>
         <Trap
           claim="A qubit is a bit that is 0 and 1 at the same time, so n qubits store 2ⁿ numbers you can read."
-          truth="They hold 2ⁿ amplitudes and you may read out only n bits. The exponential is real and it is inside the machine. Getting anything out of it needs interference to concentrate the answer first."
+          truth="They hold 2ⁿ amplitudes and you may read out only n bits. Interference has to concentrate the answer into those n bits before you read them."
         />
         <Trap
           claim="Superposition means we do not know which value the qubit has."
@@ -1137,7 +1140,7 @@ export default function QubitsStates({ page = 0 }) {
         />
         <Trap
           claim="Measurement reveals the value that was there all along."
-          truth="For any state off the poles there is no such value. The outcome is produced at measurement, with odds set by the amplitudes. That is why the same preparation gives different answers on different runs, and why a third polarizer can let light through a pair that was passing none."
+          truth="For any state off the poles there is no such value. The outcome is produced at measurement, with odds set by the amplitudes. That is why the same preparation gives different answers on different runs."
         />
         <Trap
           claim="A qubit is basically a very small analogue signal."
@@ -1182,16 +1185,15 @@ export default function QubitsStates({ page = 0 }) {
           answer={
             <>
               <p>
-                Stage 3 above, or its optical twin, <b>the third polarizer</b>.
-                Adding a middle filter lets more light through. A model where
-                each photon carried one fixed polarization all along cannot
-                explain that.
+                <b>Stage 3 above.</b> Give a hidden value two routes to the
+                same outcome and that outcome can only become more likely. The
+                qubit's routes cancel, which needs something a hidden value
+                does not have: a phase.
               </p>
               <p>
-                Both cases have the same shape. Give a hidden value two routes
-                to the same outcome and it can only become more likely.
-                Cancelling needs something the hidden value does not have,
-                which is a phase.
+                The third polarizer is not enough on its own. A model where
+                each filter simply resets a photon's polarization explains it
+                too. What it shows is that a measurement prepares a state.
               </p>
             </>
           }
@@ -1208,7 +1210,7 @@ export default function QubitsStates({ page = 0 }) {
           'Turn amplitudes into probabilities, and normalise a pair that does not yet total one.',
           'Say what a relative phase is, why no probability reports it, and how interference makes it visible.',
           'Predict what a measurement returns, what it leaves behind, and why a second look tells you nothing.',
-          'Explain the third polarizer to someone who thinks measurement reveals a value.',
+          'Explain why a third polarizer shows that measurement prepares a state, and why interference rules out a hidden value.',
         ]}
         deferred={[
           {
@@ -1225,7 +1227,7 @@ export default function QubitsStates({ page = 0 }) {
           },
           {
             k: 'What goes wrong',
-            v: 'Real qubits lose their phase to the environment within microseconds. Decoherence and error correction are the whole reason this is an engineering problem and not a solved one.',
+            v: 'Real qubits lose their phase to the environment within microseconds to milliseconds, depending on the hardware. Decoherence and error correction are the whole reason this is an engineering problem and not a solved one.',
           },
         ]}
       >
@@ -1233,8 +1235,8 @@ export default function QubitsStates({ page = 0 }) {
           <p className="chapter-handoff-label">Now try it</p>
           <p>
             The lab below is the same physics with the controls in your hands.
-            Work the guided experiments in order. Each one names a figure above
-            and turns its claim into something you check rather than accept.
+            Work the guided experiments in order. Each one turns a claim from
+            the chapter into something you check rather than accept.
             Then the eight questions at the foot of the page will tell you
             whether it stuck.
           </p>

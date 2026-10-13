@@ -92,7 +92,7 @@ describe('Dashboard', () => {
     // scope, not the page.
     const resume = document.querySelector('.record-resume')
     expect(within(resume).getByText('Start here')).toBeTruthy()
-    expect(within(resume).getByText('Qubits and States')).toBeTruthy()
+    expect(within(resume).getByText('Qubits and Quantum States')).toBeTruthy()
     expect(within(resume).getByRole('link').getAttribute('href'))
       .toBe('/lesson/qubits_states')
   })

@@ -122,7 +122,7 @@ export default function BellFour() {
         All four sit at 1.00 on the meter, so all four are as entangled as two
         qubits can be. Compare Φ+ with Φ−: the two rows above show they answer
         the first question identically and the second question in opposite ways.
-        Nothing written on the qubits in advance could arrange that.
+        Which pair of questions you ask decides the correlation you see.
       </p>
     </div>
   )

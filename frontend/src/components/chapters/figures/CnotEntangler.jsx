@@ -28,7 +28,7 @@ const LANES = [
     id: 'plain',
     title: 'Nothing, then CNOT on |00⟩',
     steps: ['I', 'CNOT'],
-    note: 'The control is 0, so the target is left alone. This is the classical case and it entangles nothing.',
+    note: 'I means "do nothing"; it keeps both lanes two steps long. The control is 0, so the target is left alone. This is the classical case and it entangles nothing.',
   },
   {
     id: 'super',

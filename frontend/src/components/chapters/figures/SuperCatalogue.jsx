@@ -6,9 +6,9 @@ import { GATES, KET0, KET1, KETP, KETM, c, apply, probs, name, fmt, carg } from 
  *
  * A closing table earns its place only if it can be read two ways, and the
  * toggle is what gives it the second one. Left as it is, the table says what
- * each state would return if measured now, and four of the six rows say the
- * same thing: fifty fifty. Press the button and those four rows separate
- * completely, because H asks a different question and the phases the first
+ * each state would return if measured now, and three of the six rows say the
+ * same thing: fifty fifty. Press the button and |+> and |-> separate
+ * completely (|+i> needs a Y question, so it stays even), because H asks a different question and the phases the first
  * reading threw away decide the answer.
  *
  * That is the chapter in one control. The column that all looks the same is
@@ -23,7 +23,7 @@ const ROWS = [
   { label: '|1⟩', psi: KET1 },
   { label: '|+⟩', psi: KETP },
   { label: '|−⟩', psi: KETM },
-  { label: '|i⟩', psi: [c(R2), c(0, R2)] },
+  { label: '|+i⟩', psi: [c(R2), c(0, R2)] },
   { label: 'biased', psi: [c(Math.sqrt(0.8)), c(Math.sqrt(0.2))] },
 ]
 
@@ -74,7 +74,7 @@ export default function SuperCatalogue() {
               <tr key={row.label} className={even ? 'is-even' : ''}>
                 <th scope="row">
                   {row.label}
-                  {withH && <em>{name(out) ? ` → ${name(out)}` : ' → mixed'}</em>}
+                  {withH && <em>{name(out) ? ` → ${name(out)}` : ' → unnamed state'}</em>}
                 </th>
                 <td>{fmt(row.psi[0])}</td>
                 <td>{fmt(row.psi[1])}</td>
@@ -89,8 +89,8 @@ export default function SuperCatalogue() {
 
       <p className="fig3-verdict">
         {withH
-          ? 'The phase column is now doing the work. |+⟩ and |−⟩ had the same probabilities a moment ago and now read a certain 0 and a certain 1, decided entirely by the 0° or 180° sitting between them.'
-          : 'Four rows read 0.50 and 0.50, and by this measurement alone those four states are interchangeable. The phase column is the only thing telling them apart. Now apply an H.'}
+          ? 'The phase column now decides the answer. |+⟩ and |−⟩ had the same probabilities a moment ago and now read a certain 0 and a certain 1, set by the 0° or 180° between their amplitudes. |+i⟩ still reads 0.50: a 90° phase needs a different question.'
+          : 'Three rows read 0.50 and 0.50, and by this measurement alone those three states are interchangeable. The phase column is the only thing telling them apart. Now apply an H.'}
       </p>
     </div>
   )

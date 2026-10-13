@@ -113,7 +113,7 @@ export default function EntangleTable() {
 
       <p className="fig5-verdict">
         {showTest
-          ? 'One number decides it. Zero means the pair really is two qubits, and anything else means it is not. The four Bell states sit at the far end of the scale.'
+          ? 'One number decides it. Zero means the pair really is two qubits, and any other value, positive or negative, means it is not. The Entangled column is twice its size, so the four Bell states read 1.00, the most two qubits can have.'
           : 'Compare |++⟩ with Φ+. Both give fifty fifty on each qubit, so nothing about one qubit alone can tell them apart. The last two columns can, and so can the |r| column.'}
       </p>
     </div>

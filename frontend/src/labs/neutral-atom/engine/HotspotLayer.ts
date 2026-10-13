@@ -56,6 +56,15 @@ const VIEW_LIFT = 0.22;
 const PULSE_SECONDS = 3.6;
 
 export class HotspotLayer {
+  private readonly followQuat = new THREE.Quaternion();
+  /**
+   * Room scale: the markers stand on top of their parts and never fade for
+   * facing away. The facing fade suits a single assembly, where a marker on
+   * the far side is genuinely behind it; in a room, a part left of centre is
+   * not "behind" anything, and a marker at a part's centre is inside it.
+   */
+  private room = false;
+  private readonly offsetScratch = new THREE.Vector3();
   private markers: Marker[] = [];
   private group = new THREE.Group();
   private haloTexture: THREE.Texture;
@@ -124,7 +133,13 @@ export class HotspotLayer {
       const localAnchor = new THREE.Vector3();
       if (spec.anchor.kind === "object") {
         follow = resolve(spec.anchor.partId) ?? null;
-        if (spec.anchor.offset) localAnchor.copy(spec.anchor.offset);
+        // Builders often place geometry in world coordinates under a group
+        // left at the origin, so the group's own position says nothing about
+        // where the part is. Anchor to the centre of the part's geometry,
+        // stored relative to the group so the marker still travels with it
+        // in the strip-down view.
+        if (follow) localAnchor.copy(this.partCentre(follow, this.room));
+        if (spec.anchor.offset) localAnchor.add(spec.anchor.offset);
       } else {
         localAnchor.copy(spec.anchor.position);
       }
@@ -135,11 +150,45 @@ export class HotspotLayer {
     this.applyScale();
   }
 
+  /**
+   * The centre of a part's bounding box, in the part's own orientation and
+   * relative to its origin. Cables and fibres are leads to other parts, not
+   * the part, so tube geometry is left out of the box.
+   */
+  private partCentre(object: THREE.Object3D, onTop = false): THREE.Vector3 {
+    object.updateWorldMatrix(true, true);
+    const box = new THREE.Box3();
+    const meshBox = new THREE.Box3();
+    object.traverse((node) => {
+      const mesh = node as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.geometry || mesh.userData.beam) return;
+      if (mesh.geometry.type === "TubeGeometry") return;
+      // An instanced mesh's own box is one instance at its origin.
+      if ((mesh as THREE.InstancedMesh).isInstancedMesh) return;
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      meshBox.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld);
+      box.union(meshBox);
+    });
+    if (box.isEmpty()) return new THREE.Vector3();
+    const origin = new THREE.Vector3();
+    object.getWorldPosition(origin);
+    const inverse = new THREE.Quaternion();
+    object.getWorldQuaternion(inverse).invert();
+    const centre = box.getCenter(new THREE.Vector3());
+    if (onTop) centre.y = box.max.y + 0.08;
+    return centre.sub(origin).applyQuaternion(inverse);
+  }
+
   /** Keeps markers at a constant on-screen size regardless of zoom. */
   setPixelSize(pixels: number, viewportHeight: number, fovDegrees: number) {
     const fov = THREE.MathUtils.degToRad(fovDegrees);
     this.pixelScale = 2 * (pixels / Math.max(viewportHeight, 1)) * Math.tan(fov / 2);
     this.applyScale();
+  }
+
+  /** Switches between room-scale and assembly-scale marker placement. */
+  setRoomScale(room: boolean) {
+    this.room = room;
   }
 
   setVisible(visible: boolean) {
@@ -191,7 +240,12 @@ export class HotspotLayer {
     for (const marker of this.markers) {
       if (marker.follow) {
         marker.follow.getWorldPosition(this.world);
-        this.world.add(marker.localAnchor);
+        // The offset is authored in the part's own orientation, so a marker
+        // on a rack's front panel stays on the front panel however the rack
+        // is turned. Rotation only: a stage mid match-cut is scaled, and its
+        // markers should not swing out with the scale.
+        marker.follow.getWorldQuaternion(this.followQuat);
+        this.world.add(this.offsetScratch.copy(marker.localAnchor).applyQuaternion(this.followQuat));
       } else {
         this.world.copy(marker.localAnchor);
       }
@@ -209,7 +263,7 @@ export class HotspotLayer {
       const radius = this.outward.length();
       this.toCamera.copy(this.cameraWorld).sub(marker.ring.position).normalize();
       const facing = radius > 1e-4 ? this.outward.divideScalar(radius).dot(this.toCamera) : 1;
-      const target = THREE.MathUtils.smoothstep(facing, -0.35, 0.15);
+      const target = this.room ? 1 : THREE.MathUtils.smoothstep(facing, -0.35, 0.15);
 
       const active = marker.spec.id === selectedId || marker.spec.id === hoveredId;
       const emphasisTarget = active ? 1 : 0;

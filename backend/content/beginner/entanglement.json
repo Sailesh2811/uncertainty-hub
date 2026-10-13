@@ -1,6 +1,6 @@
 {
   "id": "entanglement",
-  "title": "Quantum Entanglement",
+  "title": "Entanglement",
   "level": "beginner",
   "simulation": {
     "initial_state": "|00⟩",
@@ -36,7 +36,7 @@
         "Choose the separable preparation (H on both qubits) and step through it.",
         "Note that both qubits are perfectly random, yet |r| stays at 1.00 for each.",
         "Measure 200 pairs and confirm all four outcomes appear at about 25%.",
-        "Now build Φ⁺ and compare: same per-qubit randomness, completely different correlations."
+        "Now build Φ+ and compare: same per-qubit randomness, completely different correlations."
       ]
     },
     {
@@ -44,7 +44,7 @@
       "title": "Where the State Goes",
       "goal": "Watch each qubit lose its individual description.",
       "predict": {
-        "question": "After the CNOT completes Φ⁺, what does |r| read for each qubit?",
+        "question": "After the CNOT completes Φ+, what does |r| read for each qubit?",
         "options": [
           "1.00",
           "0.00",
@@ -54,7 +54,7 @@
         "explanation": "An entangled qubit has no Bloch vector of its own. Its point is the centre of the sphere."
       },
       "steps": [
-        "Start Φ⁺ and read |r| for both qubits after the H: still 1.00 for B.",
+        "Start Φ+ and read |r| for both qubits after the H: both still 1.00.",
         "Apply the CNOT and read |r| again: both drop to 0.00.",
         "Recall that |r| = 0 is the centre of the Bloch sphere, not a point on its surface.",
         "Explain why an entangled qubit cannot be drawn as its own Bloch vector."
@@ -72,10 +72,10 @@
           "Slightly biased"
         ],
         "answer": "100/0, fixed by A's result",
-        "explanation": "In Φ⁺ the outcomes always match, so A's result decides B's without anything touching B."
+        "explanation": "In Φ+ the outcomes always match, so A's result decides B's without anything touching B."
       },
       "steps": [
-        "Build the full Φ⁺ state and note that B reads 50/50.",
+        "Build the full Φ+ state and set both bases to Z. On the joint chart, 00 and 11 each have half the probability, so B on its own is 50/50.",
         "Press 'Measure qubit A only'.",
         "Read B's distribution now: it is 100/0, fixed by A's outcome alone.",
         "Ask what B's owner would observe if they had not yet heard A's result."
@@ -84,7 +84,7 @@
     {
       "id": "ent_exp_4",
       "title": "Correlation Survives a Change of Question",
-      "goal": "Find the effect that no pre-agreed classical list can reproduce.",
+      "goal": "See the correlation change when the pair of questions changes.",
       "predict": {
         "question": "Both in Z gives 100% agreement. With A in Z and B in X, what is the agreement?",
         "options": [
@@ -93,21 +93,21 @@
           "0%"
         ],
         "answer": "About 50%",
-        "explanation": "The correlation depends on the pair of questions asked. No fixed list of answers can do that."
+        "explanation": "The correlation depends on the pair of questions asked. Part 08 of the chapter shows why that matters."
       },
       "steps": [
-        "With Φ⁺ prepared, set both bases to Z and run 200 pairs. Agreement is 100%.",
+        "With Φ+ prepared, set both bases to Z and run 200 pairs. Agreement is 100%.",
         "Set both bases to X and run again. Agreement is still 100%.",
         "Now set A to Z and B to X and run once more.",
-        "Observe agreement collapse to about 50%, and note that the correlation depends on the pair of questions, not on hidden values."
+        "Observe agreement fall to about 50%, and note that the correlation depends on the pair of questions asked."
       ]
     },
     {
       "id": "ent_exp_5",
-      "title": "Anti-Correlation Is Just as Strange",
+      "title": "Anti-Correlation Is Just as Entangled",
       "goal": "Confirm the effect is about strength, not about matching.",
       "predict": {
-        "question": "In Ψ⁺, what do 200 measured pairs show?",
+        "question": "In Ψ+, what do 200 measured pairs show?",
         "options": [
           "Always agree",
           "Always disagree",
@@ -117,9 +117,9 @@
         "explanation": "Perfect anti-correlation. Disagreeing every time is exactly as entangled as agreeing every time."
       },
       "steps": [
-        "Build the Ψ⁺ preparation and step through all four gates.",
+        "Set both bases to Z, then build the Ψ+ preparation and step through all three gates.",
         "Predict the joint outcomes before measuring.",
-        "Run 200 pairs and confirm the two qubits disagree every time.",
+        "Run 200 pairs and confirm the two qubits disagree every time in Z.",
         "Note that perfect disagreement carries exactly as much entanglement as perfect agreement."
       ]
     }
@@ -128,13 +128,13 @@
     {
       "question": "What is entanglement?",
       "options": [
-        "Independent qubits",
-        "Linked quantum states",
-        "Random noise",
-        "Measurement process"
+        "Two qubits that are each random",
+        "One shared state that cannot be split into two single qubit states",
+        "Two qubits that send signals to each other",
+        "A measurement that disturbs a qubit"
       ],
-      "answer": "Linked quantum states",
-      "explanation": "Entangled qubits share a single joint state that cannot be factored into independent descriptions of each qubit."
+      "answer": "One shared state that cannot be split into two single qubit states",
+      "explanation": "Entangled means the four amplitudes do not factor into one state for each qubit, so αδ − βγ is not zero. Being random is not enough: |++⟩ is completely random and not entangled. And nothing is signalled between the qubits."
     },
     {
       "question": "Which gates create entanglement in this lesson?",
@@ -148,7 +148,7 @@
       "explanation": "A Hadamard puts the control qubit into superposition, then a CNOT links the two qubits into a Bell state."
     },
     {
-      "question": "What results can you get from a Bell state measurement?",
+      "question": "Φ+ is measured with the 0 or 1 question on both qubits. What results can you get?",
       "options": [
         "00 or 11",
         "01 or 10",
@@ -156,7 +156,7 @@
         "Random unrelated values"
       ],
       "answer": "00 or 11",
-      "explanation": "In |Φ+⟩ the qubits are perfectly correlated, so you only ever see 00 or 11, never 01 or 10."
+      "explanation": "Φ+ = (|00⟩ + |11⟩)/√2 has amplitude only on 00 and 11, so you see each half the time and never 01 or 10. The tempting answer \"random unrelated values\" is what each qubit looks like on its own, not what the pair does."
     },
     {
       "question": "Why can entanglement not be used to send information faster than light?",
@@ -172,13 +172,13 @@
     {
       "question": "Which circuit on |00⟩ leaves the two qubits NOT entangled?",
       "options": [
-        "H on qubit 0, then CNOT(0 → 1)",
-        "CNOT(0 → 1) on its own",
-        "H on qubit 0, then CNOT(0 → 1), then Z on qubit 1",
-        "H on qubit 0, then CNOT(0 → 1), then X on qubit 1"
+        "H on A, then CNOT from A to B",
+        "CNOT from A to B on its own",
+        "H on A, then CNOT from A to B, then Z on B",
+        "H on A, then CNOT from A to B, then X on B"
       ],
-      "answer": "CNOT(0 → 1) on its own",
-      "explanation": "CNOT on |00⟩ leaves |00⟩, which factors as |0⟩ ⊗ |0⟩ and is therefore separable. The control must already be in superposition for CNOT to entangle. The other three all produce Bell states (|Φ+⟩, |Φ−⟩ and |Ψ+⟩ respectively)."
+      "answer": "CNOT from A to B on its own",
+      "explanation": "CNOT on |00⟩ leaves |00⟩, which factors as |0⟩ ⊗ |0⟩ and is therefore separable. The control must already be in superposition for CNOT to entangle. The other three all produce Bell states (Φ+, Φ− and Ψ+ respectively)."
     }
   ],
   "chapter": "Rendered by src/components/chapters/Entanglement.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

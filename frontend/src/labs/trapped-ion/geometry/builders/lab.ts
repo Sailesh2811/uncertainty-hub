@@ -59,7 +59,19 @@ import {
  * to replace the laser head in the part registry, so selecting the laser
  * selected a line of light.
  */
+let fibreParts: THREE.Group | null = null;
+
+/** The one group tagged "fiber-coupling": couplers on the laser table, collimators and fibres on the chamber table. */
+function fiberGroup(): THREE.Group {
+  if (!fibreParts) {
+    fibreParts = new THREE.Group();
+    tagPart(fibreParts, "fiber-coupling", true);
+  }
+  return fibreParts;
+}
+
 export function buildLab(): THREE.Group {
+  fibreParts = null;
   const root = new THREE.Group();
   tagPart(root, "ion-computer", false);
   root.add(buildLaserTable());
@@ -346,8 +358,7 @@ function buildLaneOptics(lock: THREE.Group): THREE.Object3D {
   tagPart(eom, "eom-unit", true);
   const aod = new THREE.Group();
   tagPart(aod, "aod-unit", true);
-  const couplers = new THREE.Group();
-  tagPart(couplers, "fiber-coupling", true);
+  const couplers = fiberGroup();
   const xDir = v(1, 0, 0);
 
   for (const lane of LANES) {
@@ -826,8 +837,10 @@ function buildShield(): THREE.Object3D {
 function buildChamberOptics(): THREE.Object3D {
   const g = new THREE.Group();
   g.name = "chamber-optics";
-  const fibres = new THREE.Group();
-  tagPart(fibres, "fiber-coupling", true);
+  // The collimators and fibres join the couplers' group: one id is tagged on
+  // one object, or the registry keeps only the last and selecting the part
+  // lights half of it.
+  const fibres = fiberGroup();
 
   // Fibre collimators for the cooling, repump and loading light.
   for (const lane of LANES) {
@@ -859,7 +872,6 @@ function buildChamberOptics(): THREE.Object3D {
   for (const lane of LANES) {
     fibres.add(cable({ points: fibrePath(lane), radius: 0.008, material: "fibre", segments: 90 }));
   }
-  g.add(fibres);
   return g;
 }
 

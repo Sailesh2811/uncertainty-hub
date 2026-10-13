@@ -15,7 +15,7 @@ export const LAB_OPTICS_CONTENT: Record<string, ContentRecord> = {
     whatBreaks:
       "A drifting laser or a misaligned beam shows up first as a falling MOT atom number or a loss of Rydberg fidelity, and the usual repair is a re-lock or a realignment before any experiment can run. The atoms are fine; the light that talks to them is not.",
     engineering:
-      "The table is a vibration-isolated breadboard with tapped holes every 25 mm. Lasers are on one side and the cell on a second table, joined by optical fibers, so that the heat and noise of the sources stay away from the cell. Free-space paths on the table carry beams through AOMs and EOMs to fiber couplers, and a few high-power beams, the tweezer and the Rydberg lasers, run in free space to the cell because they would damage a fiber.",
+      "The table is a vibration-isolated breadboard with tapped holes every 25 mm. Lasers are on one side and the cell on a second table, joined by optical fibers, so that the heat and noise of the sources stay away from the cell. Free-space paths on the table carry beams through AOMs and EOMs to fiber couplers. The tweezer and Rydberg beams carry the most power, so they go through large-mode-area photonic-crystal fibers; machines that need more power than a fiber can take put those lasers on the experiment table and send them in free space.",
     quantities: [
       { label: "Wavelengths in the default machine", value: "420 to 1064", unit: "nm", class: "typical", note: "780, 795, 480 and 850 nm for rubidium, plus 420 and 1013 nm in the alternative ladder", source: "Steck, Rubidium 87 D Line Data (2019)" },
       { label: "Distinct laser sources", value: "5 to 8", class: "architecture-dependent", note: "Cooling and repump, D1, tweezer, two Rydberg lasers and a reference" },
@@ -123,6 +123,21 @@ export const LAB_OPTICS_CONTENT: Record<string, ContentRecord> = {
     ],
   },
 
+  "laser-controllers": {
+    tagline: "One controller per laser, on the shelf over the table: the current, temperature and lock for each head.",
+    summary:
+      "Each laser head on the table is driven from a controller on the shelf above it. The controller sets the diode current and the temperature, moves the grating with a piezo, and closes the feedback loop that holds the laser on its reference. The heads stay on the table, where the light is, and the electronics stay off it, where their heat and fans cannot move the beams.",
+    why: "A diode laser's frequency moves with its current and temperature by many megahertz per milliamp and per millikelvin, so both must be held steady and corrected continuously for the light to stay on the atomic line.",
+    whatBreaks:
+      "A controller that loses its lock lets its laser drift off resonance. The symptom depends on which laser it was: a cooling laser off resonance and the MOT stops loading, and a Rydberg laser that drifts moves the two-photon resonance, so the gate is no longer a full rotation.",
+    engineering:
+      "A typical controller supplies a low-noise current of tens to a few hundred milliamps, regulates the diode temperature to about a millikelvin, and drives the grating piezo over tens of volts. The lock signal comes from the wavemeter for coarse tuning or from the ultrastable cavity for the Rydberg lasers, and the controller feeds the error back to the piezo for slow corrections and to the current for fast ones.",
+    quantities: [
+      { label: "Temperature stability", value: "about 1", unit: "mK", class: "typical" },
+      { label: "Diode current", value: "tens to hundreds", unit: "mA", class: "typical" },
+    ],
+  },
+
   "ule-cavity": {
     tagline: "A rigid glass cavity that holds a laser frequency steady to a kilohertz.",
     summary:
@@ -185,7 +200,7 @@ export const LAB_OPTICS_CONTENT: Record<string, ContentRecord> = {
       "Optical fibers connect the laser table to the cell table. They clean the spatial mode of each beam, so pointing changes on the table do not move the beam at the atoms, and they remove the need to keep the sources next to the cell. Polarization-maintaining fibers keep the light linearly polarized.",
     why: "A pointing error of a fraction of a milliradian on the laser table becomes a millimeter at the cell, and a fiber converts the pointing noise into a small power change that a servo can remove.",
     whatBreaks:
-      "Mechanical or thermal motion of a fiber changes its phase and polarization, and a drifting polarization turns into power fluctuations after the polarizer. Fibers cannot carry the watt-level tweezer and Rydberg beams without damage, so those travel in free space.",
+      "Mechanical or thermal motion of a fiber changes its phase and polarization, and a drifting polarization turns into power fluctuations after the polarizer. Watt-level infrared and blue light are hard on a fiber, so the tweezer and Rydberg beams use large-mode-area fibers, and the largest machines send them in free space instead.",
     quantities: [
       { label: "Fiber transmission with coupling", value: "70 to 90", unit: "percent", class: "typical" },
       { label: "Power handled by a single-mode fiber", value: "up to a few", unit: "W", class: "architecture-dependent", note: "Limited by Brillouin scattering and damage" },
@@ -195,7 +210,7 @@ export const LAB_OPTICS_CONTENT: Record<string, ContentRecord> = {
   "beam-optics": {
     tagline: "Mirrors, dichroics and lenses that steer and combine the beams.",
     summary:
-      "Every free-space beam passes through mirrors on kinematic mounts, lenses that set its size, waveplates and polarizers that set its polarization, and dichroic mirrors that combine the tweezer light with the fluorescence on the same objective. A dichroic reflects 850 nm and transmits 780 nm.",
+      "Every free-space beam passes through mirrors on kinematic mounts, lenses that set its size, waveplates and polarizers that set its polarization, and dichroic mirrors that combine the tweezer light with the fluorescence on the same objective. Here the dichroic over the objective passes the 850 nm tweezer light straight down and reflects the 780 nm fluorescence sideways to the cameras.",
     why: "The same objective focuses the tweezers and collects the fluorescence, and the two beams are at different wavelengths, so a dichroic separates them. Telescopes make the tweezer beam fill the objective.",
     whatBreaks:
       "A thermally drifting mount moves a beam by micrometers, and a one-micrometer shift of a tweezer relative to the imaging grid appears as an array that no longer lines up with the camera sites.",

@@ -42,6 +42,16 @@ export type ExplorationState = {
   cryoLayer: boolean;
   /** Which loading path is drawn in the vacuum stage: the dispenser alone, a 2D MOT, or a Zeeman slower. */
   loadPath: LoadPath;
+  /** Whether the mu-metal shield round the cell is drawn in the lab. */
+  shield: boolean;
+  /** True while a sequence is advancing on its own. */
+  autoplay: boolean;
+  /** Bumped each time a step's reading time starts, to restart the progress bar. */
+  dwellEpoch: number;
+  /** How long the current step stays on screen when auto-playing. */
+  dwellMs: number;
+  /** True while the reading clock is running (not paused, not travelling). */
+  dwelling: boolean;
   /** Transition hovered in the level diagram, lit as a beam in the scene. */
   hoveredTransition: string | null;
   /** The simulation tab open in the dock, or null when the dock is closed. */
@@ -67,6 +77,11 @@ const initial: ExplorationState = {
   arrayMode: "slm",
   cryoLayer: false,
   loadPath: "dispenser",
+  shield: false,
+  autoplay: false,
+  dwellEpoch: 0,
+  dwellMs: 0,
+  dwelling: false,
   hoveredTransition: null,
   simTab: null,
   compareOpen: false,

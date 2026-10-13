@@ -104,7 +104,7 @@ export default function Superposition({ page = 0 }) {
       {!isFirstPage && (
         <header className="chapter-page-open" id="chapter-page-open">
           <p className="chapter-page-open-eyebrow">
-            Superposition · Part {pages.indexOf(current) + 1} of {pages.length}
+            Superposition · Page {pages.indexOf(current) + 1} of {pages.length}
           </p>
           <h1 className="chapter-page-open-title">{current.title}</h1>
           <p className="chapter-page-open-lede">{current.lede}</p>
@@ -115,7 +115,7 @@ export default function Superposition({ page = 0 }) {
       <ChapterCover
         eyebrow="Beginner · Chapter 3"
         title="Superposition"
-        lede="You have been making superpositions since the first Hadamard in chapter 2. This chapter names the thing, takes away the wrong pictures of it that almost everybody arrives with, and then shows what it is actually for. The short version is that superposition on its own is worth nothing, and interference is what turns it into an answer."
+        lede="You have been making superpositions since the first Hadamard in chapter 2. This chapter names the thing, takes away the wrong pictures of it that almost everybody arrives with, and then shows what it is for. The short version: measured on its own, a superposition gives one random outcome. Interference is what turns it into an answer."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -160,8 +160,9 @@ export default function Superposition({ page = 0 }) {
             no point are there two of anything.
           </p>
           <p>
-            The basis states are in the list for a reason. |0⟩ has amplitudes 1
-            and 0. It is described in exactly the same way as every other
+            |0⟩ and |1⟩ themselves, called the basis states because they are the
+            two answers the usual measurement can give, are in the list for a
+            reason. |0⟩ has amplitudes 1 and 0. It is described in exactly the same way as every other
             state, and the only special thing about it is that one of its two
             numbers happens to be zero. Superposition is not a mode a qubit
             gets switched into. It is the ordinary case, and the certain states
@@ -204,7 +205,7 @@ export default function Superposition({ page = 0 }) {
         index={2}
         eyebrow="The case nobody shows you"
         title="A superposition does not have to be an even split"
-        lede="Almost every example uses |+⟩, where the amplitude and the probability are both about a half. That is the one place the most common mistake in this lesson is free."
+        lede="Almost every example uses |+⟩. Its two amplitudes are equal, so its odds are 50/50 by symmetry, and mixing up an amplitude with a probability still gives the right answer there. An uneven state shows the mistake."
       >
         <Split>
         <Prose>
@@ -222,13 +223,16 @@ export default function Superposition({ page = 0 }) {
           <p>
             Now the trap. The amplitude on |1⟩ here is √0.2, which is about
             0.45. The probability of getting 1 is 0.2. Those are different
-            numbers, and a reader who has only ever seen |+⟩ has never had to
-            notice, because at |+⟩ the amplitude is 0.71 and the probability is
-            0.50 and both round to "about half" in the mind.
+            numbers. A reader who has only ever seen |+⟩ never had to notice,
+            because there the two amplitudes are equal and the odds come out
+            even whichever number you use.
           </p>
           <p>
-            Move the slider in the figure and watch the two columns come apart.
-            Then read the shot strip underneath. The strip agrees with the
+            The slider in Fig. 2 sets θ, the tilt from chapter 1, with α =
+            cos(θ/2) and β = sin(θ/2). So |+⟩ sits at θ = 90°. Fig. 1 draws the
+            amplitudes themselves, which is why its |+⟩ arrow points at 45°, half
+            of θ. Move the slider and watch the two columns come apart. Then read
+            the shot strip underneath. The strip agrees with the
             probability column every time, and it never agrees with the
             amplitude column.
           </p>
@@ -237,7 +241,7 @@ export default function Superposition({ page = 0 }) {
         <Figure
           id="bias"
           label="The dial between the outcomes"
-          caption="At the default the amplitude on 0 is 0.894 and the probability of 0 is 0.800. Anyone reading the first number as a chance predicts 89 zeros in 100 and gets 80. The even split, where that mistake costs nothing, is one single point on the slider."
+          caption="At the default the amplitude on 0 is 0.894 and the probability of 0 is 0.800. Anyone reading the first number as a chance predicts 89 zeros in 100 and gets 80. At θ = 90° the two amplitudes are equal, so even the wrong reading predicts 50/50 there. Between that point and the ends, it predicts the wrong count."
         >
           <BiasDial />
         </Figure>
@@ -250,7 +254,7 @@ export default function Superposition({ page = 0 }) {
           steps={[
             {
               do: 'Write the amplitudes as decimals. √0.8 = 0.894 and √0.2 = 0.447.',
-              why: 'These are the numbers in the state. Neither of them is a probability, and neither of them is close to one.',
+              why: 'These are the numbers in the state. Neither of them is a probability.',
             },
             {
               do: 'Square each one. 0.894² = 0.80 and 0.447² = 0.20.',
@@ -277,7 +281,7 @@ export default function Superposition({ page = 0 }) {
 
         <SelfCheck
           question="A state has α = 0.6. What is β, and what is P(1)?"
-          answer="P(0) is 0.36, so P(1) must be 0.64 for them to add to 1, and β is the square root of that, which is 0.8. Note the direction of travel: you go from an amplitude to a probability by squaring, and back the other way by taking a square root."
+          answer="P(0) is 0.36, so P(1) must be 0.64 for them to add to 1. The size of β is the square root of that, |β| = 0.8. Its sign or phase is not fixed by P(1): β could be 0.8 or −0.8, and part 05 shows why that difference matters. You go from an amplitude to a probability by squaring, and back only as far as the size by taking a square root."
         />
       </Part>
       )}
@@ -293,8 +297,9 @@ export default function Superposition({ page = 0 }) {
       >
         <Prose>
           <p>
-            Here is the reasonable version of the objection. A fair coin under a
-            cup is already heads or tails. You do not know which, so you say
+            Chapter 1 ended on this comparison. This part turns it into an
+            experiment you can sweep. A fair coin under a cup is already heads
+            or tails. You do not know which, so you say
             "fifty fifty", and that is a statement about your ignorance rather
             than about the coin. Perhaps a qubit is the same, and all the talk
             of amplitudes is a complicated way of admitting we cannot see
@@ -322,9 +327,8 @@ export default function Superposition({ page = 0 }) {
           <p>
             The qubit does have room, because an amplitude carries a sign and a
             phase as well as a size. The middle step writes there. The third
-            step reads it back. And at two settings of the slider the qubit
-            comes out certain, from a process that was an even split in the
-            middle.
+            step reads it back. At 0° and at 180° the qubit comes out certain,
+            from a process that was an even split in the middle.
           </p>
         </Prose>
 
@@ -332,7 +336,7 @@ export default function Superposition({ page = 0 }) {
           id="race"
           label="The same three steps, on a coin and on a qubit"
           wide
-          caption="Sweep the slider. The coin row never moves off 0.50, and there is nothing you could do to a coin in step two that would move it. The qubit row sweeps the full range and hits certainty at 0° and at 180°. Randomness a later step can remove was never randomness."
+          caption="Sweep the slider, which sets the middle step. The coin row never moves off 0.50, and there is nothing you could do to a coin in the middle step that would move it. The qubit row sweeps the full range and hits certainty at 0° and at 180°. Randomness a later step can remove was never randomness."
         >
           <CoinRace />
         </Figure>
@@ -380,8 +384,8 @@ export default function Superposition({ page = 0 }) {
         <Prose>
           <p>
             Box A prepares |+⟩ every time it runs. Box B flips a coin you never
-            see and prepares |0⟩ or |1⟩ to match. Box B really is the hidden
-            value story: after it runs, the qubit has a definite value, and the
+            see and prepares |0⟩ or |1⟩ to match. A source like box B is called
+            a mixture. It really is the hidden value story: after it runs, the qubit has a definite value, and the
             only thing missing is your knowledge of it.
           </p>
           <p>
@@ -446,41 +450,38 @@ export default function Superposition({ page = 0 }) {
         index={5}
         eyebrow="What superposition is actually for"
         title="Two routes to the same answer, added up"
-        lede="Superposition on its own buys nothing. This part is the thing it is the raw material for."
+        lede="A superposition measured straight away gives one random outcome. Interference is what turns it into a chosen one, and it can be counted route by route."
       >
         <Prose>
           <p>
             Say it plainly first. A superposition, measured, gives you one
-            outcome chosen at random. That is not useful. If the whole story
-            were "hold many possibilities at once", a quantum computer would be
-            an expensive random number generator.
+            outcome chosen at random. If the whole story were "hold many
+            possibilities at once", a quantum computer would be an expensive
+            random number generator.
           </p>
           <p>
-            The useful part is interference. Here is what the word means. When
-            a circuit can reach the same final outcome by more than one route,
-            the amplitude of that outcome is the sum of the amplitudes of those
-            routes. Amplitudes carry signs, so that sum can be larger than
-            either route on its own, or smaller, or exactly zero.
+            The useful part is interference, which chapter 1 showed with two
+            waves. In a circuit it works like this. When the same final outcome
+            can be reached by more than one route, its amplitude is the sum of
+            the routes' amplitudes. Those carry signs, so the sum can be larger
+            than either route, smaller, or exactly zero: constructive
+            interference when they add up, destructive when they cancel.
           </p>
           <p>
-            Two words for the two cases. Constructive interference is when the
-            routes add up. Destructive interference is when they cancel. There
-            is nothing more to the vocabulary than that.
-          </p>
-          <p>
-            The circuit in the figure is H, then a phase gate P(φ), then H. It
-            is the smallest circuit where a route sum can happen, and it has
-            exactly four routes. Each route has an amplitude you get by
-            multiplying the three numbers it passes through, and every one of
-            those numbers is written on the table.
-          </p>
-          <p>
-            The phase gate is the one from chapter 2, generalised. It leaves the
-            |0⟩ amplitude alone and multiplies the |1⟩ amplitude by a number of
-            size 1 at angle φ. Z is the case φ = 180°, S is φ = 90°, and T is
-            φ = 45°.
+            The circuit uses a phase gate, written P(φ). Here P names a gate,
+            not a probability. It is chapter 2's phase gates in general form: it
+            leaves the |0⟩ amplitude alone and multiplies the |1⟩ amplitude by a
+            number of size 1 at angle φ. Z is the case φ = 180°, S is φ = 90°,
+            and T is φ = 45°.
           </p>
           <MathText value="P(\varphi) = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\varphi} \end{pmatrix}" display />
+          <p>
+            The circuit in the figure is H, then P(φ), then H. It is the
+            smallest circuit where a route sum can happen, and it has exactly
+            four routes. Each route has an amplitude you get by multiplying the
+            three numbers it passes through, and every one of those numbers is
+            written on the table.
+          </p>
         </Prose>
 
         <Figure
@@ -511,7 +512,7 @@ export default function Superposition({ page = 0 }) {
             },
             {
               do: 'Now the two routes to 1, which are +0.5 and −0.5.',
-              why: 'H sends |1⟩ to |0⟩ − |1⟩, and that minus sign lands on this route. The two cancel, so P(1) = 0. That is destructive interference.',
+              why: 'H sends |1⟩ to (|0⟩ − |1⟩)/√2, and that minus sign lands on this route. The two cancel, so P(1) = 0. That is destructive interference.',
             },
           ]}
           answer={
@@ -525,8 +526,8 @@ export default function Superposition({ page = 0 }) {
 
         <Takeaway>
           Superposition is the raw material and interference is the mechanism.
-          Every quantum algorithm is a scheme for making the wrong answers
-          cancel before you look.
+          A useful quantum algorithm arranges for the wrong answers to cancel
+          before you look.
         </Takeaway>
         </Row>
 
@@ -548,7 +549,7 @@ export default function Superposition({ page = 0 }) {
       >
         <Prose>
           <p>
-            Do the route sum for a general φ and the answer collapses to one
+            Do the route sum for a general φ and the answer reduces to one
             line. This is the formula worth remembering from this chapter.
           </p>
           <MathText value="P(0) = \cos^2(\varphi/2), \qquad P(1) = \sin^2(\varphi/2)" display />
@@ -561,14 +562,15 @@ export default function Superposition({ page = 0 }) {
             Now recall where that phase came from. It was applied in the middle
             of the circuit, by a gate that changed no probability at all. A
             measurement taken immediately after it would have read fifty fifty
-            for every setting. So a quantity that was strictly invisible at step
-            two decides with certainty what you get at step four.
+            for every setting. So a quantity that was invisible right after the
+            phase gate decides with certainty what you get at the end.
           </p>
           <p>
             The tick marks on the axis are chapter 2's gates. Nothing at 0°, T
-            at 45°, S at 90°, Z at 180°. Those gates were introduced as matrices
-            that do nothing you can see, and this curve is where they collect.
-            Choosing a phase gate is choosing a point on this curve.
+            at 45°, S at 90°, Z at 180° and S† at 270°. Those gates were
+            introduced as matrices that change no probability you can see, and
+            this curve is where their effect shows. Choosing a phase gate is
+            choosing a point on this curve.
           </p>
           <p>
             The flat line at 0.5 is the classical version of the same
@@ -582,7 +584,7 @@ export default function Superposition({ page = 0 }) {
           id="curve"
           label="P(0) against the phase"
           wide
-          caption="Drag along the curve. P(0) reaches both 1 and 0, so this circuit can be made certain in either direction. The straight line is what any classical version gives, at every setting. The gates marked underneath are chapter 2's, each one picking out a single point."
+          caption="Move the slider, or pick a gate. P(0) reaches both 1 and 0, so this circuit can be made certain in either direction. The straight line is what any classical version gives, at every setting. The gates marked underneath are chapter 2's, each one picking out a single point."
         >
           <PhaseCurve />
         </Figure>
@@ -590,28 +592,29 @@ export default function Superposition({ page = 0 }) {
         <Row>
         <RealWorld title="This is how atomic clocks work">
           <p>
-            An atom is put into an even superposition, left alone for a while so
-            that its two amplitudes drift apart in phase, and then recombined.
-            The final probability follows a curve like this one, and reading it
-            backwards gives the phase, which gives the elapsed time. The best
-            clocks in the world are route sums.
+            An atom is put into an even superposition and left alone for a
+            while. Its two amplitudes drift apart in phase at a rate fixed by
+            the atom, while the clock's own oscillator sets the phase it
+            expects. Recombining them gives a probability on a curve like this
+            one. Reading it back tells the clock how far its oscillator has
+            drifted from the atom, so the clock can correct it.
           </p>
         </RealWorld>
 
         <Trap
           claim="A gate that does not change the probabilities is a wasted gate."
-          truth="Those are the gates that do the work. Z, S and T change only the phase, and this curve is that phase being read back. A circuit with no phase gates in it has nothing to interfere."
+          truth="Z, S and T change only the phase, and this curve is that phase being read back by the second H. Phase gates are how you choose what interferes, and so where on this curve the answer lands."
         />
         </Row>
 
         <Takeaway>
-          Invisible at step two, decisive at step four. That sentence is why
-          phase is worth the trouble of learning.
+          Invisible right after the phase gate, decisive at the end. That is
+          why phase is worth the trouble of learning.
         </Takeaway>
 
         <SelfCheck
           question="You want the circuit to return 0 and 1 equally often. What φ do you choose?"
-          answer="90°, or 270°. You need cos²(φ/2) = 0.5, so cos(φ/2) = 0.71 and φ/2 = 45°. That is the S gate, and it is the setting where the two routes land at right angles, so neither pair cancels and neither reinforces."
+          answer="90°, or 270°. You need cos²(φ/2) = 0.5, so cos(φ/2) = 0.71 and φ/2 = 45°. That is the S gate (or S† at 270°), and it is the setting where the two routes land at right angles, so neither pair cancels and neither reinforces."
         />
       </Part>
       )}
@@ -639,8 +642,8 @@ export default function Superposition({ page = 0 }) {
           <p>
             The growth is real, and it is why simulating a quantum computer on a
             classical one is hard. Ten qubits is 1024 amplitudes. Fifty qubits
-            is more than a thousand trillion. No classical machine stores that
-            list.
+            is more than a thousand trillion, which only the very largest
+            supercomputers could hold. Each extra qubit doubles it.
           </p>
           <p>
             Now the other number. Measure the register and you get one n bit
@@ -660,22 +663,22 @@ export default function Superposition({ page = 0 }) {
         <Figure
           id="register"
           label="Amplitudes held against answers returned"
-          caption="Move the slider and the amplitude count doubles with each qubit while the row underneath it stays at 1. Press Measure and every bar but one goes out. Preparing the state again does not bring them back: it builds a fresh state that will collapse just as completely."
+          caption="Move the slider and the amplitude count doubles with each qubit, while the 'Outcomes one measurement returns' count stays at 1. Press Measure and every bar but one goes out. Preparing the state again does not bring them back: it builds a fresh state that will collapse just as completely."
         >
           <RegisterScale />
         </Figure>
         </Split>
 
         <Row>
-        <Takeaway>
-          A register holds 2ⁿ amplitudes and a measurement returns one outcome.
-          Any claim that skips the second half of that sentence is wrong.
-        </Takeaway>
-
         <Trap
           claim="Adding a qubit doubles how much work the machine can do."
           truth="It doubles the number of amplitudes in the description. What the machine can deliver depends on whether an algorithm exists that can steer those amplitudes, which is why only some problems have quantum speedups and most do not."
         />
+
+        <Takeaway>
+          A register holds 2ⁿ amplitudes and a measurement returns one outcome.
+          Any claim that skips the second half of that sentence is wrong.
+        </Takeaway>
         </Row>
 
         <SelfCheck
@@ -715,12 +718,13 @@ export default function Superposition({ page = 0 }) {
             what all eight amplitudes bought you.
           </p>
           <p>
-            The second button runs one round of steering, and it is worth
-            watching in two stages. First the amplitude on the marked answer has
-            its sign flipped, which changes no probability whatsoever. Then
-            every amplitude is reflected about the average, which turns that
-            invisible sign flip into a large visible difference. The marked
-            answer goes from 12.5% to 78%.
+            The second button runs one round of steering, made of two
+            operations. First the amplitude on the marked answer has its sign
+            flipped. On its own that changes no probability, because squaring
+            removes the sign. Then every amplitude is reflected about the
+            average, which turns that sign flip into a large visible
+            difference. The figure shows the result of both together: the
+            marked answer goes from 12.5% to 78%.
           </p>
           <p>
             That is the same mechanism as part 05, applied to eight outcomes
@@ -735,7 +739,7 @@ export default function Superposition({ page = 0 }) {
           id="cancel"
           label="Guessing, and then not guessing"
           wide
-          caption="Eight answers, one of them marked. The even superposition finds it 12.5% of the time. One round of steering, made of a sign flip that changes nothing measurable and a reflection that turns it into everything, takes it to 78%. Watch the seven wrong bars shrink."
+          caption="Eight answers, one of them marked. The even superposition finds it 12.5% of the time. One round of steering takes it to 78%: a sign flip that changes nothing measurable, then a reflection about the average that makes the flip visible. Watch the seven wrong bars shrink."
         >
           <CancelFirst />
         </Figure>
@@ -743,7 +747,7 @@ export default function Superposition({ page = 0 }) {
         <Row>
         <Trap
           claim="Superposition is what makes quantum computers fast."
-          truth="Superposition is free, and on its own it is worthless. Interference is what makes some quantum algorithms fast, and it is hard to arrange. That is why the list of problems with a real quantum speedup is short rather than endless."
+          truth="Superposition is easy to make. Interference is what makes some quantum algorithms fast, and it is hard to arrange. That is why the list of problems with a real quantum speedup is short rather than endless."
         />
 
         <Takeaway>
@@ -754,7 +758,7 @@ export default function Superposition({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="In the figure, which of the two operations changes the measurement statistics?"
+          question="A round of steering is a sign flip, then a reflection about the average. Which of the two changes the measurement statistics?"
           answer="Only the reflection. The sign flip on the marked amplitude leaves every probability exactly where it was, because squaring destroys the sign. It is the same trick as the phase gate in part 05: write something invisible, then use a later step to read it back as a difference you can see."
         />
       </Part>
@@ -796,8 +800,8 @@ export default function Superposition({ page = 0 }) {
             + and −.
           </p>
           <p>
-            This also explains a pattern you have seen three times already.
-            Every figure in this chapter that needed to reveal a phase did it by
+            This also explains a pattern from earlier in this chapter. Every
+            figure in this chapter that needed to reveal a phase did it by
             putting an H in front of a measurement. That H was not decoration.
             It was how you change the question.
           </p>
@@ -843,24 +847,19 @@ export default function Superposition({ page = 0 }) {
         id="part-traps"
         index={10}
         eyebrow="Before the lab"
-        title="Everything in one table, and four beliefs to leave behind"
+        title="Everything in one table, and three beliefs to leave behind"
         lede="The states this chapter used, side by side, and then the misreadings that survive a first pass."
       >
         <Figure
           id="catalogue"
           label="The chapter in one table"
           wide
-          caption="Read the P(0) column first. Four rows say 0.50, and by that measurement alone those four states are interchangeable. The relative phase column is the only thing separating them. Then press the second button and watch that column decide every answer."
+          caption="Read the P(0) column first. Three rows say 0.50, and by that measurement alone those three states are interchangeable. The relative phase column is the only thing separating them. Then press the second button and watch that column decide the |+⟩ and |−⟩ rows. |+i⟩, the state with a 90° relative phase, still reads 0.50: it needs a different question again."
         >
           <SuperCatalogue />
         </Figure>
 
-        <Row cols={2}>
-        <Trap
-          claim="A superposition is 0 and 1 at the same time."
-          truth="It is one state with two amplitudes. There are no two stored values, and a measurement returns one outcome. Say 'both outcomes have a non zero amplitude' instead, which is the same length and is true."
-        />
-
+        <Row cols={3}>
         <Trap
           claim="Amplitudes are a technical detail and only the probabilities matter."
           truth="|+⟩ and |−⟩ have identical probabilities and behave completely differently. The probabilities are what one particular measurement can see. The amplitudes are what the next gate acts on."

@@ -19,6 +19,7 @@ const THETA = 74 // ≈ 63% / 37%, lopsided enough that convergence is visible
 export default function Measurement() {
   const rad = (THETA * Math.PI) / 180
   const alpha = Math.cos(rad / 2)
+  const beta = Math.sin(rad / 2)
   const p0 = alpha * alpha
 
   const [tally, setTally] = useState({ 0: 0, 1: 0 })
@@ -54,7 +55,7 @@ export default function Measurement() {
           </p>
           <p className="fig-meas-ket">
             {collapsed === null
-              ? <>0.79 |0⟩ + 0.61 |1⟩</>
+              ? <>{alpha.toFixed(2)} |0⟩ + {beta.toFixed(2)} |1⟩</>
               : <>|{collapsed}⟩</>}
           </p>
           <p className="fig-meas-qubit-note">

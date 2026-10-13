@@ -22,13 +22,13 @@ import { useState } from 'react'
 const STEPS = [
   {
     label: 'Define it on |0⟩',
-    line: 'A copier must send |0⟩ and a blank second qubit to two zeros. Nothing controversial: this is just a CNOT.',
+    line: 'A copier must send |0⟩ and a second qubit in |0⟩ to two zeros. Nothing controversial: this is just a CNOT.',
     input: '|0⟩ |0⟩',
     out: [1, 0, 0, 0],
   },
   {
     label: 'Define it on |1⟩',
-    line: 'And |1⟩ with a blank must become two ones. Still nothing controversial, and still just a CNOT.',
+    line: 'And |1⟩ with a second qubit in |0⟩ must become two ones. Still nothing controversial, and still just a CNOT.',
     input: '|1⟩ |0⟩',
     out: [0, 0, 0, 1],
   },

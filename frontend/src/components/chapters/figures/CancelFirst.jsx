@@ -10,10 +10,9 @@ import { useState } from 'react'
  * changes the counter.
  *
  * The second mode runs one round of the standard trick: flip the sign of the
- * marked amplitude, then reflect every amplitude about the average. Signs are
- * shown throughout, because the flip is invisible in the probabilities and the
- * reader has to see that the step which does the work is the one that changes
- * nothing measurable.
+ * marked amplitude, then reflect every amplitude about the average. Only the
+ * result of both is drawn; the flipped-but-not-reflected state (one negative
+ * bar, same probabilities) is described in the prose, not shown here.
  *
  * The numbers are the real ones for a single Grover step on three qubits, so a
  * reader who meets that algorithm later will recognise this figure rather than

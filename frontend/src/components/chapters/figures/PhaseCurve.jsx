@@ -113,9 +113,9 @@ export default function PhaseCurve() {
 
       <p className="fig3-verdict">
         The curve touches 1 and 0, so this circuit can be made certain. The flat
-        line never leaves 0.5, so the classical version never can. Everything a
-        quantum algorithm does is a larger version of choosing where on a curve
-        like this each answer should land.
+        line never leaves 0.5, so the classical version never can. Larger
+        quantum algorithms make the same kind of choice: where on a curve like
+        this each answer should land.
       </p>
     </div>
   )

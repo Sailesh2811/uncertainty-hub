@@ -10,7 +10,7 @@ import { rng } from './measureMath.js'
  * a few thousand times, and the answer is a histogram.
  *
  * The band is the honest part. An estimate from N shots is wrong by roughly
- * 1/(2 sqrt N), so ten shots on a 0.75 state can easily read 0.5 and a reader
+ * 1/(2 sqrt N), so ten shots on a 0.75 state can easily read 0.6 and a reader
  * who saw that without the band would think the theory had failed. Four times
  * the shots for half the error is also the reason shot counts in real papers
  * are in the thousands rather than the tens.
@@ -101,7 +101,7 @@ export default function ShotNoise() {
       <p className={`fig4-verdict${shown === STEPS.length ? ' is-on' : ''}`}>
         {shown === STEPS.length
           ? 'Two hundred and fifty six times the shots bought sixteen times the accuracy. That square root is why a real experiment quotes thousands of shots and why cutting the error in half costs four times the machine time.'
-          : 'Press the button and watch the band shrink. The dot moves too, but the band is the claim: the estimate is only ever good to about one over the square root of the shot count.'}
+          : 'Press the button and watch the band shrink. The dot moves too, but the band is the claim: the estimate is only ever good to about one over twice the square root of the shot count.'}
       </p>
     </div>
   )

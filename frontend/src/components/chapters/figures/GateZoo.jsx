@@ -65,7 +65,7 @@ const ZOO = [
     U: GATES.I,
     title: 'Identity',
     motion: 'No turn at all',
-    line: 'Listed because it is a gate, and because a stretch of idle time on real hardware is one, whether you asked for it or not.',
+    line: 'Listed because it is a gate, and because a stretch of idle time on real hardware is meant to be one, whether you asked for it or not. Noise makes it only nearly one.',
   },
 ]
 

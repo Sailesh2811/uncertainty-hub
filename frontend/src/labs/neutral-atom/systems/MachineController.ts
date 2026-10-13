@@ -19,6 +19,8 @@ import type { ZonedEvent } from "@lab-na/physics/schedule";
 import { prefersReducedMotion } from "@lab-na/systems/motion";
 import { SPECIES } from "@lab-na/data/atoms";
 import type { AtomId } from "@lab-na/config/defaults";
+import { FLOOR_Y } from "@lab-na/geometry/specs/lab.spec";
+import { LAB_VIEWS } from "@lab-na/data/views";
 import { graph, component } from "./graph";
 import { describeContext } from "./TutorContext";
 import type { ComponentId, StageId } from "@lab-na/data/schema";
@@ -174,7 +176,7 @@ export class MachineController {
     }
 
     await this.stages.mountRoot("lab");
-    this.viewer.environment.addFloor(-2.45, 40);
+    this.viewer.environment.addFloor(FLOOR_Y, 120);
   }
 
   /**
@@ -269,14 +271,67 @@ export class MachineController {
     this.explode.setRules(this.explodeRulesFor(stage));
     exploration.set({ stage, selected: null, hovered: null, explode: 0, hoveredTransition: null });
     this.viewer.select(null, null);
-    this.refreshHotspots();
     this.setEnvironmentForStage(stage);
+    this.refreshHotspots();
     // Routes are anchored to parts that no longer exist after a stage swap.
     this.signal.clear();
     const root = this.stages.rootObject;
     if (root) this.beams.attach(root);
     this.applyLive();
+    if (stage === "lab") this.applyShield();
     this.viewer.scheduler.invalidate();
+  }
+
+  /**
+   * Shows or hides the mu-metal shield round the cell. A real one hides
+   * the cell completely, so the lab draws it only when asked.
+   */
+  setShield(on: boolean) {
+    exploration.set({ shield: on });
+    this.applyShield();
+  }
+
+  private applyShield() {
+    const object = this.viewer.registry.object("magnetic-shield");
+    if (!object) return;
+    object.visible = exploration.get().shield;
+    this.refreshHotspots();
+    this.viewer.scheduler.invalidate();
+  }
+
+  /** Moves the camera to a named lab view without touching the selection. */
+  flyToView(id: string, duration = 1.5): boolean {
+    const view = LAB_VIEWS.find((entry) => entry.id === id);
+    if (!view || this.stages.current !== "lab") return false;
+    this.camera.flyTo(
+      {
+        position: new THREE.Vector3(...view.pose.position),
+        target: new THREE.Vector3(...view.pose.target),
+      },
+      { duration },
+    );
+    return true;
+  }
+
+  /**
+   * Flies to a named view of the lab, climbing out of a deeper stage first.
+   */
+  async goToView(id: string): Promise<boolean> {
+    const view = LAB_VIEWS.find((entry) => entry.id === id);
+    if (!view) return false;
+    if (this.stages.current !== "lab") {
+      const ok = await this.descendToStage("lab");
+      if (!ok && this.stages.current !== "lab") return false;
+    }
+    this.clearSelection();
+    this.camera.flyTo(
+      {
+        position: new THREE.Vector3(...view.pose.position),
+        target: new THREE.Vector3(...view.pose.target),
+      },
+      { duration: 1.4 },
+    );
+    return true;
   }
 
   /**
@@ -469,6 +524,8 @@ export class MachineController {
   private setEnvironmentForStage(stage: StageId) {
     const roomScale = stageNode(stage)?.scaleKind !== "micro";
     this.viewer.environment.setPreset(roomScale ? "room" : "micro");
+    // In a room a marker stands on top of its part and never fades for facing away.
+    this.viewer.hotspots.setRoomScale(roomScale);
   }
 
   /** Lights the beams of these lasers in the current stage and dims the rest. */
@@ -591,6 +648,7 @@ export class MachineController {
 
     // Selecting a variant layer is asking to see it.
     if (id === "cryogenic-cell" && !exploration.get().cryoLayer) this.setCryoLayer(true);
+    if (id === "magnetic-shield" && !exploration.get().shield) this.setShield(true);
     if (id === "two-d-mot" && exploration.get().loadPath !== "2dmot") this.setLoadPath("2dmot");
     if (id === "zeeman-slower" && exploration.get().loadPath !== "zeeman") this.setLoadPath("zeeman");
 

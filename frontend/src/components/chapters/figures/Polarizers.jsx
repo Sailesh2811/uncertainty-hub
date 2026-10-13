@@ -146,9 +146,9 @@ export default function Polarizers() {
           </>
         ) : (
           <>
-            Crossed filters pass <b>nothing</b>. Nothing that survived the first
-            has any horizontal component left for the last one to pass, so put
-            a filter in between and watch what happens.
+            Crossed filters pass <b>nothing</b>. Light leaving the first filter
+            is horizontal, with no vertical component for the last one to pass.
+            Put a filter in between and watch what happens.
           </>
         )}
       </p>

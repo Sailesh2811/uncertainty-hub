@@ -469,7 +469,7 @@
 .compare,
 .glossary {
   grid-column: 3;
-  grid-row: 1 / span 2;
+  grid-row: 2 / span 2;
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -632,4 +632,11 @@
   .bloch-row {
     grid-template-columns: 1fr;
   }
+}
+
+/* During a tour the toolbar moves up into the dock's row, above the caption;
+   the dock stands on it rather than under it. */
+.app[data-sequence="true"] .dock {
+  margin-bottom: 58px;
+  max-height: calc(54% - 58px);
 }

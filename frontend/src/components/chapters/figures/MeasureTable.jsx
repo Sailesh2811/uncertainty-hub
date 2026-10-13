@@ -21,7 +21,7 @@ const STATES = [
   { label: '|1⟩', psi: KET1 },
   { label: '|+⟩', psi: KETP },
   { label: '|−⟩', psi: KETM },
-  { label: '|i⟩', psi: [c(Math.SQRT1_2), c(0, Math.SQRT1_2)] },
+  { label: '|+i⟩', psi: [c(Math.SQRT1_2), c(0, Math.SQRT1_2)] },
   { label: '|−i⟩', psi: [c(Math.SQRT1_2), c(0, -Math.SQRT1_2)] },
 ]
 
@@ -86,7 +86,7 @@ export default function MeasureTable() {
 
       <p className="fig4-verdict">
         {showAfter
-          ? 'A measurement that was certain leaves the state alone. Every other measurement replaces it with the answer, which is why the middle column of a Z, X, Z chain is not a peek but a rewrite.'
+          ? 'A measurement that was certain leaves the state alone. Every other measurement replaces it with the answer, which is why the middle measurement of a Z, X, Z chain is not a peek but a rewrite.'
           : 'Two certain cells in each column and one in each row. No row is certain everywhere, so there is no state that answers every question, and no question that every state can answer.'}
       </p>
     </div>
