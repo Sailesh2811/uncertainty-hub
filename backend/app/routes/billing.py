@@ -30,7 +30,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.auth import get_authenticated_user
 from app.db import anon_db, service_db, user_db
-from app.services import billing, razorpay
+from app.services import billing, entitlements, razorpay
 from app.services.db_errors import run_query
 from app.routes.hardware import _price as hardware_price
 from app.services.hardware import FREE_PER_DAY as HARDWARE_FREE_PER_DAY
@@ -73,15 +73,26 @@ def _upstream(action: str):
 
 @router.get("/billing")
 def catalogue():
-    meters = []
+    meters, unlocks = [], []
     if billing.enabled():
-        meters = run_query(anon_db().table("tool_meters").select("tool, free_per_day, cost"), "load the tool prices").data
+        meters = run_query(
+            anon_db().table("tool_meters").select("tool, free_per_day, free_per_day_pro, cost"), "load the tool prices"
+        ).data
+        unlocks = run_query(anon_db().table("content_prices").select("kind, cost"), "load the unlock prices").data
     return {
         "enabled": billing.enabled(),
         "key_id": razorpay.key_id() if billing.enabled() else None,
         "packs": [{"key": k, "credits": c, "amount_paise": a} for k, (c, a) in billing.PACKS.items()],
         "plans": [{"key": p, "amount_paise": billing.PRO_DISPLAY[p]} for p in billing.plans_available()],
         "meters": meters,
+        # What credits unlock one at a time, and what is free (0017).
+        "unlocks": unlocks,
+        "free": {
+            "lessons": len(entitlements.FREE_LESSONS),
+            "projects": len(entitlements.FREE_PROJECTS),
+            "notes": 5,
+            "notes_pro": 10,
+        },
         "hardware": {
             # Off without IBM keys; the page then leaves hardware out entirely.
             "enabled": hardware_enabled(),

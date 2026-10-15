@@ -1017,12 +1017,13 @@ begin
   select balance into bal from public.credit_balance;
   assert bal = 20, format('alice should start billing with 20 credits, saw %s', bal);
 
-  for i in 1..20 loop
+  -- 0017: the Compiler gives a free account 10 runs a day.
+  for i in 1..10 loop
     v := public.use_tool('code-run');
     assert v->>'source' = 'free', format('run %s should be free, saw %s', i, v);
   end loop;
   v := public.use_tool('code-run');
-  assert v->>'source' = 'credits' and (v->>'balance')::int = 19, format('run 21 should cost 1 credit, saw %s', v);
+  assert v->>'source' = 'credits' and (v->>'balance')::int = 19, format('run 11 should cost 1 credit, saw %s', v);
 
   begin
     for i in 1..100 loop perform public.use_tool('code-run'); end loop;
@@ -1039,7 +1040,7 @@ begin
   end;
 
   select used into n from public.tool_usage where tool = 'code-run';
-  assert n = 21, format('alice used 21 code runs, saw %s', n);
+  assert n = 11, format('alice used 11 code runs, saw %s', n);
 
   -- 0016: coursework has its own meter, so a run that claims to be coursework
   -- is counted, not free, and does not touch the code-run allowance.
@@ -1087,6 +1088,16 @@ begin
   end loop;
   select balance into after_bal from public.credit_balance;
   assert after_bal = before_bal, 'Pro must not spend credits';
+  -- 0017: Pro's Compiler allowance is 25 a day, then credits like anyone.
+  for i in 1..25 loop
+    v := public.use_tool('code-run');
+    assert v->>'source' = 'pro', format('Pro code run %s should be free, saw %s', i, v);
+  end loop;
+  begin
+    v := public.use_tool('code-run');
+    assert v->>'source' = 'credits', format('Pro code run 26 should cost credits, saw %s', v);
+  exception when raise_exception then null;  -- bob may have none to spend
+  end;
   select count(*) into n from public.credit_orders;
   assert n = 0, 'bob must not see alice''s orders';
   raise notice 'ok  billing: Pro is unmetered and orders are private';
@@ -1108,6 +1119,105 @@ set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 do $$ begin
   assert not public.is_pro(), 'a halted subscription (payments failing) is not Pro';
   raise notice 'ok  billing: cancelled keeps the paid period, halted does not';
+end $$;
+commit;
+
+-- ── entitlements (0017) ────────────────────────────────────────────────────
+-- unlock_content() charges once per item and writes the unlock in the same
+-- transaction; nobody writes content_unlocks or review_days directly; the
+-- notebook holds 5 live notes free, 10 with Pro, plus bought slots.
+insert into public.credit_ledger (user_id, amount, reason, ref_id)
+values ('11111111-1111-1111-1111-111111111111', 5000, 'purchase', 'order-test-0017');
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare v jsonb; bal int; n int; cap int; live int;
+begin
+  select balance into bal from public.credit_balance;
+  v := public.unlock_content('course', 'foundations');
+  assert v->>'item' = 'foundations' and (v->>'balance')::int = bal - 3000, format('course unlock, saw %s', v);
+  begin
+    perform public.unlock_content('course', 'foundations');
+    assert false, 'a course must not be bought twice';
+  exception when unique_violation then null;
+  end;
+  begin
+    perform public.unlock_content('lab', 'superconducting');
+    perform public.unlock_content('project', 'hhl-linear-systems');
+    assert false, 'the wallet cannot cover a lab and a project after a course';
+  exception when raise_exception then null;
+  end;
+  select count(*) into n from public.content_unlocks;
+  assert n = 1, format('the refused batch must leave only the course, saw %s', n);
+  begin
+    perform public.unlock_content('badge', 'x');
+    assert false, 'an unknown kind must be refused';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.unlock_content('project', 'Not A Slug');
+    assert false, 'an item of the wrong shape must be refused';
+  exception when invalid_parameter_value then null;
+  end;
+
+  v := public.unlock_content('note-slot', 'slot-99');
+  assert v->>'item' = 'slot-1', format('a note slot is numbered by the database, saw %s', v);
+  begin
+    insert into public.content_unlocks (user_id, kind, item, credits_spent)
+    values ('11111111-1111-1111-1111-111111111111', 'lab', 'neutral-atom', 1);
+    assert false, 'a user must not write their own unlock';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.review_days (user_id, day, answered, correct)
+    values ('11111111-1111-1111-1111-111111111111', current_date, 5, 5);
+    assert false, 'a user must not count their own review answers';
+  exception when insufficient_privilege then null;
+  end;
+
+  cap := public.note_allowance();
+  assert cap = 6, format('a free account with one slot holds 6 notes, saw %s', cap);
+  select count(*) into live from public.notebook_notes where deleted_at is null;
+  for i in (live + 1)..cap loop
+    insert into public.notebook_notes (id, user_id, title)
+    values ('cap_' || i, '11111111-1111-1111-1111-111111111111', 'n');
+  end loop;
+  begin
+    insert into public.notebook_notes (id, user_id, title)
+    values ('cap_over', '11111111-1111-1111-1111-111111111111', 'n');
+    assert false, 'a note past the allowance must be refused';
+  exception when program_limit_exceeded then null;
+  end;
+  -- Saving a note already held is not a new note.
+  insert into public.notebook_notes (id, user_id, title)
+  values ('cap_' || cap, '11111111-1111-1111-1111-111111111111', 'edited')
+  on conflict (id) do update set title = excluded.title;
+  -- Delete one, and its place is free; undeleting it past the cap is refused.
+  update public.notebook_notes set deleted_at = now() where id = 'cap_' || cap;
+  insert into public.notebook_notes (id, user_id, title)
+  values ('cap_new', '11111111-1111-1111-1111-111111111111', 'n');
+  begin
+    update public.notebook_notes set deleted_at = null where id = 'cap_' || cap;
+    assert false, 'an undelete past the allowance must be refused';
+  exception when program_limit_exceeded then null;
+  end;
+  raise notice 'ok  entitlements: unlocks are atomic and once; notes hold to the allowance';
+end $$;
+commit;
+
+update public.subscriptions set status = 'active' where razorpay_subscription_id = 'sub_T1';
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$
+declare n int;
+begin
+  assert public.note_allowance() = 10, 'Pro holds 10 notes';
+  select count(*) into n from public.content_unlocks;
+  assert n = 0, 'bob must not see alice''s unlocks';
+  raise notice 'ok  entitlements: Pro holds 10 notes, and unlocks are private';
 end $$;
 commit;
 

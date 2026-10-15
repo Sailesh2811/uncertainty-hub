@@ -124,16 +124,63 @@ def test_today_skips_rows_not_yet_due(_auth):
     assert (BEGINNER, 0) not in {(q["lesson_id"], q["q_index"]) for q in out["questions"]}
 
 
+def _by_name(rows_by_table, log):
+    """A fake client whose tables answer from a dict, recording (table, kind, payload)."""
+    class T(Q):
+        def __init__(self, name):
+            super().__init__(rows_by_table.get(name, []), log)
+            self.name = name
+
+        def update(self, patch_):
+            self.log.append((self.name, "update", patch_)); return self
+
+        def upsert(self, rows, **k):
+            self.log.append((self.name, "upsert", rows)); return self
+
+    return SimpleNamespace(table=T)
+
+
+def _answer(option, user_tables, svc_tables, log):
+    svc = _by_name(svc_tables, log)
+    with patch_db("review", tables=_by_name(user_tables, log).table),          patch("app.routes.review.service_db", return_value=svc):
+        return resolve(answer(AUTHED, AnswerRequest(lesson_id=BEGINNER, q_index=0, option=option)))
+
+
 @patch("app.routes.review.get_authenticated_user", return_value=OWNER)
 def test_answer_grades_server_side_and_reschedules(_auth):
     log = []
     q = review_questions(BEGINNER)[0]
     row = {"lesson_id": BEGINNER, "q_index": 0, "due_at": NOW.isoformat(), **FRESH, "interval_days": 1}
-    with patch_db("review", tables=_tables([], [row], log)):
-        out = resolve(answer(AUTHED, AnswerRequest(lesson_id=BEGINNER, q_index=0, option=q["answer"])))
+    # Something else is still due, so no reward yet.
+    out = _answer(q["answer"], {"review_items": [row]}, {}, log)
     assert out["correct"] and out["answer"] == q["answer"] and out["interval_days"] == 1
-    kind, patch_ = log[-1]
-    assert kind == "update" and patch_["streak"] == 1
+    assert out["reward"] is None
+    updates = [p for t, k, p in log if t == "review_items" and k == "update"]
+    assert updates and updates[0]["streak"] == 1
+    counted = [p for t, k, p in log if t == "review_days" and k == "upsert"]
+    assert counted == [{"user_id": OWNER.id, "day": counted[0]["day"], "answered": 1, "correct": 1}]
+    assert not [1 for t, *_ in log if t == "credit_ledger"]
+
+
+@patch("app.routes.review.get_authenticated_user", return_value=OWNER)
+def test_clearing_the_queue_pays_the_day_once_from_the_server_count(_auth):
+    log = []
+    q = review_questions(BEGINNER)[0]
+    row = {"lesson_id": BEGINNER, "q_index": 0, "due_at": NOW.isoformat(), **FRESH, "interval_days": 1}
+    # Fifth answer of the day, four right before it: the limit is reached.
+    user = {"review_items": [row], "review_days": [{"answered": 4, "correct": 4, "rewarded": None}]}
+    out = _answer(q["answer"], user, {"credit_ledger": [{"id": 1}]}, log)
+    assert out["reward"] == 100
+    paid = [p for t, k, p in log if t == "credit_ledger"]
+    assert paid[0]["amount"] == 100 and paid[0]["reason"] == "review_reward"
+    assert paid[0]["ref_id"].startswith("review-")
+
+    # Already rewarded today: counted, never paid again.
+    log.clear()
+    user["review_days"] = [{"answered": 5, "correct": 5, "rewarded": 100}]
+    out = _answer(q["answer"], user, {"credit_ledger": [{"id": 1}]}, log)
+    assert out["reward"] is None
+    assert not [1 for t, *_ in log if t == "credit_ledger"]
 
 
 @patch("app.routes.review.get_authenticated_user", return_value=OWNER)

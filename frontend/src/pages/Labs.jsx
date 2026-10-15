@@ -1,7 +1,11 @@
 import { useEffect } from 'react'
-import { Atom, ArrowRight, Orbit, Snowflake } from 'lucide-react'
+import { Atom, ArrowRight, Lock, Orbit, Snowflake } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { HARDWARE_LABS, labForKey } from '../lib/hardwareLabs.js'
+import { opensLab, useEntitlements } from '../lib/entitlements.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
+import { markLabHop } from '../labs/shared/labGate.ts'
+import Paywall from '../components/Paywall.jsx'
 import NotFound from './NotFound'
 import './Tools.css'
 import './Labs.css'
@@ -18,11 +22,19 @@ import './Labs.css'
 
 const ICONS = { superconducting: Snowflake, 'trapped-ion': Orbit, 'neutral-atom': Atom }
 
-function LabCard({ lab, index }) {
+function LabCard({ lab, index, locked, price }) {
   const Icon = ICONS[lab.key]
+  // A locked lab goes to /labs/<key> in the SPA, where LabHandoff draws the
+  // unlock card; an open one is a plain link to its own page.
+  const Card = locked ? Link : 'a'
+  const target = locked ? { to: `/labs/${lab.key}` } : { href: lab.path }
   return (
     <li id={`lab-${lab.key}`}>
-      <a href={lab.path} className="bench-card" aria-label={`Open the ${lab.name.toLowerCase()} lab`}>
+      <Card
+        {...target}
+        className="bench-card"
+        aria-label={`${locked ? 'Unlock' : 'Open'} the ${lab.name.toLowerCase()} lab${locked ? ', part of Pro' : ''}`}
+      >
         <span className="bench-card-top">
           <span className="bench-icon" aria-hidden="true">
             <Icon size={20} />
@@ -43,10 +55,12 @@ function LabCard({ lab, index }) {
         </ul>
 
         <span className="bench-open">
-          Open in 3D
+          {locked
+            ? <><Lock size={13} aria-hidden="true" /> {price ? `Pro or ${price.toLocaleString('en-IN')} credits` : 'Pro'}</>
+            : 'Open in 3D'}
           <ArrowRight size={14} aria-hidden="true" />
         </span>
-      </a>
+      </Card>
     </li>
   )
 }
@@ -63,15 +77,36 @@ export function LabHandoff() {
   const { pathname } = useLocation()
   const lab = labForKey(key)
   const canHandOff = Boolean(lab) && !pathname.endsWith('/')
+  // The labs are Pro, or bought one at a time (0017). The lab page checks
+  // again before it boots; this is where a locked reader gets the unlock card.
+  const user = useSessionUser()
+  const { ent, error } = useEntitlements(user)
+  const opens = lab ? opensLab(ent, lab.key) : null
+  const go = canHandOff && (opens === true || (opens === null && error))
 
   useEffect(() => {
-    if (canHandOff) window.location.replace(lab.path)
-  }, [canHandOff, lab])
+    if (!go) return
+    markLabHop(lab.key)
+    window.location.replace(lab.path)
+  }, [go, lab])
 
-  return canHandOff ? <div className="dash-loading" aria-busy="true" /> : <NotFound />
+  if (!canHandOff) return <NotFound />
+  if (opens === false) {
+    return (
+      <Paywall
+        kind="lab"
+        item={lab.key}
+        title={`The ${lab.name.toLowerCase()} lab is part of Pro`}
+        itemLabel={`the ${lab.name.toLowerCase()} lab`}
+      />
+    )
+  }
+  return <div className="dash-loading" aria-busy="true" />
 }
 
 export default function Labs() {
+  const user = useSessionUser()
+  const { ent } = useEntitlements(user)
   return (
     <div className="bench-page">
       <header className="bench-masthead">
@@ -102,7 +137,7 @@ export default function Labs() {
 
       <ol className="bench-grid">
         {HARDWARE_LABS.map((lab, i) => (
-          <LabCard key={lab.key} lab={lab} index={i} />
+          <LabCard key={lab.key} lab={lab} index={i} locked={opensLab(ent, lab.key) === false} price={ent?.prices?.lab} />
         ))}
       </ol>
 

@@ -37,6 +37,7 @@
 //      pick for them.
 
 import { getSupabase, getUser } from '../auth.js'
+import { announceNoteLimit, atNoteLimit } from './noteAllowance.js'
 import { saveVersion } from './versions.js'
 
 const STORE_KEY = 'qcb.notebook.notes'
@@ -701,6 +702,12 @@ export function createNote({
   templateType,
   attachedTo = null,
 } = {}) {
+  // The plan's note allowance (0017). At the limit nothing is made: the
+  // caller gets null and NoteLimitDialog offers Pro or a note for credits.
+  if (atNoteLimit(Object.keys(readStore()).length)) {
+    announceNoteLimit()
+    return null
+  }
   const now = Date.now()
   const note = {
     id: newId('note'),

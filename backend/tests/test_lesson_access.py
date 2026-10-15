@@ -1,42 +1,25 @@
 """
-The free tier, and the route that enforces it.
+Who may read a lesson, and the route that enforces it.
 
-Every lesson is free right now (`ALL_LESSONS_FREE`), so the first job here is
-proving the course really is open: a lesson still gated on this side is refused
-at the route with a 403 while the UI, reading its own mirror, draws no sign-in
-card and shows the generic "is the backend running" banner instead.
-
-The second job is keeping the machinery honest so the tier can come back. The
-per-track table is still tested, and the route is still tested against a gated
-lesson with the flag patched off, because that path has no other coverage while
-the course is open.
+Since the paid tier (0017) every lesson needs an account, and past the first
+two of the curriculum it needs Pro or its course bought with credits. The
+rules live in services/entitlements.py; this suite drives them through the
+lesson route, because the route is what a reader actually hits.
 
 The two ways this can be wrong are asymmetric. Gating a lesson that should be
 free costs a signup that never happens; ungating one that should be paid gives
 the course away. Neither shows up as an error in the UI, so the roster is
 checked against the real content tree rather than a fixture.
-
-The ordering assertion is the one with history: the free list used to be the
-first N ids of each folder in file-name order, which is not teaching order.
-Alphabetically the beginner track starts at `entanglement`, so a count of three
-handed out the last two lessons of the track and gated the first two.
 """
 
 import pytest
 from fastapi import HTTPException
 
 import app.routes.lessons as lessons_route
-
 from app.routes.lessons import get_lesson
-from app.services import access as access_service
-from app.services.access import (
-    ALL_LESSONS_FREE,
-    FREE_LESSONS,
-    TRACK_ORDER,
-    get_all_free_lessons,
-    get_free_count,
-    is_lesson_free,
-)
+from app.services import entitlements
+from app.services.access import TRACK_ORDER
+from app.services.entitlements import COURSE_OF, FREE_LESSONS, Entitlements
 from app.services.lesson_content import LEVELS, _lesson_paths
 
 
@@ -45,93 +28,82 @@ class DummyRequest:
         self.headers = headers or {}
 
 
+SIGNED_IN = object()
+
+
+@pytest.fixture
+def signed_in(monkeypatch):
+    monkeypatch.setattr(lessons_route, "get_authenticated_user", lambda request: SIGNED_IN)
+
+
+def _plan(monkeypatch, ent):
+    monkeypatch.setattr(entitlements, "paywall_active", lambda: True)
+    monkeypatch.setattr(entitlements, "load", lambda user: ent)
+
+
 def test_roster_matches_the_content_tree():
     index = _lesson_paths()
-
     for level in LEVELS:
         on_disk = {lid for lid, (lvl, _) in index.items() if lvl == level}
         assert set(TRACK_ORDER[level]) == on_disk, f"{level} roster has drifted"
 
 
-def test_free_lessons_are_the_first_of_each_track_in_curriculum_order():
-    for track, ids in TRACK_ORDER.items():
-        count = get_free_count(track)
-        assert [lid for lid in ids if is_lesson_free(lid)] == ids[:count]
+def test_the_free_lessons_open_the_curriculum():
+    assert FREE_LESSONS == ("qubits_states", "single_gates")
+    assert TRACK_ORDER["beginner"][:2] == list(FREE_LESSONS)
 
 
-def test_every_lesson_is_free_while_the_tier_is_off():
-    assert ALL_LESSONS_FREE is True
-
-    free = get_all_free_lessons()
-    every_id = [lid for ids in TRACK_ORDER.values() for lid in ids]
-
-    assert free == every_id
-    assert all(is_lesson_free(lid) for lid in every_id)
+def test_every_lesson_belongs_to_a_course():
+    every_id = {lid for ids in TRACK_ORDER.values() for lid in ids}
+    assert set(COURSE_OF) == every_id
 
 
-def test_the_stored_tier_is_still_a_minority_of_the_course():
-    """The table under the flag, so turning it back on is one line.
-
-    FREE_LESSONS is not consulted while ALL_LESSONS_FREE is True, which is
-    exactly why it needs checking here: an unexercised table drifts, and the
-    drift only surfaces the day the tier comes back.
-    """
-    total = sum(len(ids) for ids in TRACK_ORDER.values())
-
-    assert 0 < sum(FREE_LESSONS.values()) < total / 2
-    assert set(FREE_LESSONS) == set(TRACK_ORDER)
-    for track, count in FREE_LESSONS.items():
-        assert 0 < count <= len(TRACK_ORDER[track])
+def test_a_signed_out_reader_is_refused_even_a_free_lesson():
+    with pytest.raises(HTTPException) as excinfo:
+        get_lesson(DummyRequest(), "qubits_states")
+    assert excinfo.value.status_code == 401
 
 
-def test_an_unknown_id_is_gated_rather_than_free():
-    assert is_lesson_free("not_a_lesson") is False
-    assert is_lesson_free(None) is False
-
-
-def test_a_signed_out_reader_gets_a_free_lesson():
-    lesson = get_lesson(DummyRequest(), "qubits_states")
-    assert lesson
-
-
-def test_a_signed_out_reader_gets_every_lesson_while_the_tier_is_off():
+def test_everything_opens_while_billing_is_off(signed_in):
     for ids in TRACK_ORDER.values():
         for lesson_id in ids:
             assert get_lesson(DummyRequest(), lesson_id)["id"] == lesson_id
 
 
-def test_a_signed_out_reader_is_refused_a_gated_lesson(monkeypatch):
-    """The gate itself, with the tier patched back on.
+def test_a_free_account_reads_the_free_two(signed_in, monkeypatch):
+    _plan(monkeypatch, Entitlements())
+    for lesson_id in FREE_LESSONS:
+        assert get_lesson(DummyRequest(), lesson_id)["id"] == lesson_id
 
-    Nothing is gated today, so without this the route's only refusal path
-    would go uncovered until the day it is needed again.
-    """
-    monkeypatch.setattr(access_service, "ALL_LESSONS_FREE", False)
-    monkeypatch.setattr(
-        lessons_route, "is_lesson_free", lambda lid: lid != "grovers_algorithm"
-    )
 
+def test_a_free_account_is_refused_the_third_lesson_with_its_course(signed_in, monkeypatch):
+    _plan(monkeypatch, Entitlements())
     with pytest.raises(HTTPException) as excinfo:
-        get_lesson(DummyRequest(), "grovers_algorithm")
+        get_lesson(DummyRequest(), "superposition")
+    assert excinfo.value.status_code == 402
+    assert excinfo.value.detail["code"] == "locked"
+    assert excinfo.value.detail["kind"] == "course"
+    assert excinfo.value.detail["item"] == "foundations"
 
-    assert excinfo.value.status_code == 403
+
+def test_an_unknown_lesson_is_a_404_not_a_paywall(signed_in, monkeypatch):
+    _plan(monkeypatch, Entitlements())
+    with pytest.raises(HTTPException) as excinfo:
+        get_lesson(DummyRequest(), "not_a_lesson")
+    assert excinfo.value.status_code == 404
 
 
-def test_a_signed_in_reader_gets_a_gated_lesson(monkeypatch):
-    """The path that broke in the browser.
+def test_a_bought_course_opens_its_lessons_and_no_others(signed_in, monkeypatch):
+    ent = Entitlements()
+    ent.unlocks["course"].add("search")
+    _plan(monkeypatch, ent)
+    assert get_lesson(DummyRequest(), "grovers_algorithm")["id"] == "grovers_algorithm"
+    with pytest.raises(HTTPException) as excinfo:
+        get_lesson(DummyRequest(), "qft")
+    assert excinfo.value.status_code == 402
 
-    The gate reads the caller off the Authorization header, and there is no
-    global axios interceptor on the frontend: every authenticated call has to
-    pass the header itself. Lesson.jsx did not, so a signed-in reader opening
-    lesson three of a track was refused here and shown the generic "is the
-    backend running" banner, since the client-side mirror had already decided
-    they had access and so drew no sign-in card.
-    """
-    monkeypatch.setattr(lessons_route, "get_optional_user", lambda request: object())
 
-    lesson = get_lesson(
-        DummyRequest({"Authorization": "Bearer valid-token"}),
-        "quantum_teleportation",
-    )
-
-    assert lesson["id"] == "quantum_teleportation"
+def test_pro_and_admin_open_everything(signed_in, monkeypatch):
+    for ent in (Entitlements(pro=True), Entitlements(admin=True)):
+        _plan(monkeypatch, ent)
+        assert get_lesson(DummyRequest(), "surface_code")["id"] == "surface_code"

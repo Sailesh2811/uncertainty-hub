@@ -191,3 +191,11 @@
   line-height: 1.6;
   color: var(--r-ink-2);
 }
+
+/* Credits paid when the day's queue clears (0017). */
+.review-reward {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--success);
+}

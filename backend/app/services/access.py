@@ -1,23 +1,15 @@
 """
-Authoritative access control for lesson content.
+The lesson roster in teaching order, and the old signed-out free tier.
 
-The server decides this, not the client: `lib/access.js` mirrors the same table
-so the UI can draw a padlock, but a client that lies about it must still be
-refused at the route.
+**Superseded by the paid tier (0017).** Every lesson now needs an account,
+and what a signed-in account may open is `services/entitlements.py`: the
+first two lessons free, the rest with Pro or their course bought. The lesson
+route asks that module, not this one.
 
-**Every lesson is currently free.** `ALL_LESSONS_FREE` below is the switch, and
-it is deliberately a flag over the table rather than an edit to the table: the
-per-track counts are still here, still tested, and turning the free tier back
-on is one line rather than a reconstruction of which lessons used to be free.
-The route, the mirror and the /access endpoint all keep working either way,
-because they ask this module rather than assuming an answer.
-
-When the tier is on, the free lessons are the first N of each track *in
-curriculum order*, which is why the roster below is written out by hand.
-Deriving it from the content folder would order by file name, and file name
-order is not teaching order: alphabetically the beginner track starts at
-`entanglement`, so a count of three would hand out the last two lessons of the
-track and gate the first two.
+What stays here is `TRACK_ORDER`, the per-track roster in curriculum order
+(file name order is not teaching order), which tests hold against the content
+tree, and the signed-out tables behind `/api/lessons/access`, kept so the
+endpoint answers as it did for any old client.
 """
 
 # Lesson ids per track, in the order they are taught. Mirrors the TRACKS

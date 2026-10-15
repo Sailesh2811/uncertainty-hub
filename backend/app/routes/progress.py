@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 from app.db import user_db
 from app.auth import get_authenticated_user
 from app.services.db_errors import run_query
+from app.services.entitlements import require_lesson
 from app.services.lesson_index import completes_by_exploring, lesson_level
 
 router = APIRouter()
@@ -87,6 +88,9 @@ def mark_explored(request: Request, req: ExploredRequest):
             status_code=409,
             detail="This lesson is completed by passing its knowledge check.",
         )
+    # A lesson the caller cannot open cannot be completed either, or a locked
+    # course could be finished (and certified) without being bought.
+    require_lesson(user, req.lesson_id)
 
     _record_completion(user_db(user), user.id, req.lesson_id, "explored")
     return {"status": "ok", "completed": True, "source": "explored"}
@@ -113,6 +117,7 @@ def submit_quiz(request: Request, req: QuizScoreRequest):
 
     if lesson_level(req.lesson_id) is None:
         raise HTTPException(status_code=404, detail="Lesson not found")
+    require_lesson(user, req.lesson_id)
 
     db = user_db(user)
 

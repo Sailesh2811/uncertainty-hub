@@ -19,7 +19,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.auth import get_authenticated_user
-from app.db import user_db
+from app.db import service_db, user_db
 from app.services.db_errors import run_query
 from app.services.review import (
     DAILY_COUNT,
@@ -27,6 +27,7 @@ from app.services.review import (
     public_question,
     reschedule,
     review_questions,
+    reward_for,
 )
 
 router = APIRouter()
@@ -78,14 +79,7 @@ def today(request: Request):
     items.sort(key=lambda r: r["due_at"])
 
     due = [r for r in items if datetime.fromisoformat(r["due_at"]) <= now]
-    # The 'daily-ten' perk (0012) doubles the day's queue. Read off the ledger
-    # rather than a flag, because the ledger is the only record of the unlock.
-    unlocked = run_query(
-        db.table("credit_ledger").select("ref_id").eq("user_id", user.id)
-        .eq("reason", "unlock").eq("ref_id", "daily-ten").limit(1),
-        "check your perks",
-    ).data
-    limit = DAILY_COUNT * 2 if unlocked else DAILY_COUNT
+    limit = _daily_limit(db, user.id)
     questions = []
     for r in due:
         qs = review_questions(r["lesson_id"])
@@ -95,13 +89,92 @@ def today(request: Request):
             break
 
     upcoming = [r["due_at"] for r in items if datetime.fromisoformat(r["due_at"]) > now]
+    day = _review_day(db, user.id, now)
     return {
         "questions": questions,
         "due": len(due),
         "total": len(items),
         "next_due_at": upcoming[0] if upcoming else None,
         "limit": limit,
+        "today": {
+            "answered": day.get("answered", 0),
+            "correct": day.get("correct", 0),
+            "rewarded": day.get("rewarded"),
+            "max_reward": reward_for(limit, limit, limit),
+        },
     }
+
+
+def _daily_limit(db, user_id):
+    """Five a day, or ten with the 'daily-ten' perk (0012). Read off the
+    ledger rather than a flag, because the ledger is the only record of it."""
+    unlocked = run_query(
+        db.table("credit_ledger").select("ref_id").eq("user_id", user_id)
+        .eq("reason", "unlock").eq("ref_id", "daily-ten").limit(1),
+        "check your perks",
+    ).data
+    return DAILY_COUNT * 2 if unlocked else DAILY_COUNT
+
+
+def _review_day(db, user_id, now):
+    rows = run_query(
+        db.table("review_days").select("answered, correct, rewarded")
+        .eq("user_id", user_id).eq("day", now.date().isoformat()),
+        "load today's review",
+    ).data
+    return rows[0] if rows else {}
+
+
+def _count_and_reward(db, user_id, correct, now):
+    """Count one graded answer for today and, once the day's queue is clear,
+    pay the reward (0017).
+
+    Written as service_role: review_days and the ledger have no write policy,
+    because review_items is the user's to write and must never be what pays.
+    The ledger's unique (user, reason, ref) key makes the day pay once even
+    if two answers race here.
+    """
+    day = now.date().isoformat()
+    svc = service_db()
+    current = _review_day(db, user_id, now)
+    answered = current.get("answered", 0) + 1
+    right = current.get("correct", 0) + (1 if correct else 0)
+    run_query(
+        svc.table("review_days").upsert(
+            {"user_id": user_id, "day": day, "answered": answered, "correct": right},
+            on_conflict="user_id,day",
+        ),
+        "count your answer",
+    )
+    if current.get("rewarded"):
+        return None
+
+    limit = _daily_limit(db, user_id)
+    still_due = run_query(
+        db.table("review_items").select("lesson_id").eq("user_id", user_id)
+        .lte("due_at", now.isoformat()).limit(1),
+        "check what is still due",
+    ).data
+    if answered < limit and still_due:
+        return None
+
+    credits = reward_for(answered, right, limit)
+    paid = run_query(
+        svc.table("credit_ledger").upsert(
+            {"user_id": user_id, "amount": credits, "reason": "review_reward",
+             "ref_id": f"review-{now.strftime('%Y%m%d')}"},
+            on_conflict="user_id,reason,ref_id", ignore_duplicates=True,
+        ),
+        "pay your review reward",
+    ).data
+    if not paid:
+        return None
+    run_query(
+        svc.table("review_days").update({"rewarded": credits})
+        .eq("user_id", user_id).eq("day", day),
+        "record your review reward",
+    )
+    return credits
 
 
 @router.post("/review/answer")
@@ -136,8 +209,10 @@ def answer(request: Request, req: AnswerRequest):
         .eq("q_index", req.q_index),
         "save your answer",
     )
+    reward = _count_and_reward(db, user.id, correct, datetime.now(timezone.utc))
     return {
         "correct": correct,
+        "reward": reward,
         "answer": question["answer"],
         "explanation": question.get("explanation", ""),
         "next_due_at": patch["due_at"],

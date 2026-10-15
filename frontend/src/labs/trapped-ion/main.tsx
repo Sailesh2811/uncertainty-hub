@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { gateLab } from "../shared/labGate";
 import { applyLaserTokens } from "./data/lasers";
 import "./styles/base.css";
 
@@ -10,8 +11,12 @@ applyLaserTokens();
 const container = document.getElementById("root");
 if (!container) throw new Error("#root missing from index.html");
 
-createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Pro, or bought with credits (0017): the lab boots only once the API says so.
+void gateLab("trapped-ion", container).then((open) => {
+  if (!open) return;
+  createRoot(container).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});

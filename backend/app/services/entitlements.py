@@ -1,0 +1,145 @@
+"""
+What a signed-in account may open: the paid tier (migration 0017).
+
+Free, for every signed-in account:
+  lessons    the first two of the curriculum (FREE_LESSONS)
+  projects   the first two of each stage, and the first research studio
+  notebook   5 live notes (note_allowance() in the database)
+  compiler   10 runs a day (tool_meters, enforced by use_tool())
+
+Pro opens every lesson, project and 3D lab, holds 10 notes and gives 25
+Compiler runs a day. Without Pro, credits unlock one piece at a time, at the
+prices in content_prices: a course (every lesson in it) 3000, a project 1000,
+a 3D hardware lab 1500, one more notebook note 150.
+
+**Off until billing is.** With no Razorpay keys nothing can be bought, so
+`paywall_active()` is False and everything opens to any signed-in account,
+the same rule `billing.meter()` follows: a paywall with no way through it only
+locks people out.
+
+The rosters here are the server's copy of the frontend's: `COURSES` comes from
+course_certificates (held equal to lib/courses.js by certificate.test.js), the
+projects from project_index (held equal to Projects.jsx by check:roster), and
+`LABS` mirrors lib/hardwareLabs.js (held equal by entitlements.test.js).
+lib/entitlements.js mirrors the free lists below so the UI draws a padlock on
+the first paint; the routes are what refuse.
+
+Admins open everything, so the portal can review any lesson.
+"""
+
+from dataclasses import dataclass, field
+from typing import Optional
+
+from fastapi import HTTPException
+
+from app.db import user_db
+from app.services import billing
+from app.services.course_certificates import COURSES
+from app.services.db_errors import run_query
+from app.services.project_index import PROJECT_SLUGS
+
+# The first two lessons of the curriculum, in teaching order: the opening of
+# the Foundations course.
+FREE_LESSONS = ("qubits_states", "single_gates")
+
+# The project roster in its four stages of six, as the Projects page lays it
+# out, and how many of each stage are free.
+PROJECT_STAGES = (
+    ("beginner", PROJECT_SLUGS[0:6], 2),
+    ("intermediate", PROJECT_SLUGS[6:12], 2),
+    ("advanced", PROJECT_SLUGS[12:18], 2),
+    ("research", PROJECT_SLUGS[18:24], 1),
+)
+FREE_PROJECTS = tuple(slug for _, slugs, n in PROJECT_STAGES for slug in slugs[:n])
+
+# The 3D hardware labs (lib/hardwareLabs.js), keyed as their URLs are.
+LABS = ("superconducting", "trapped-ion", "neutral-atom")
+
+COURSE_OF = {lesson: key for key, _, lessons in COURSES for lesson in lessons}
+COURSE_KEYS = tuple(key for key, _, _ in COURSES)
+
+
+def paywall_active() -> bool:
+    return billing.enabled()
+
+
+@dataclass
+class Entitlements:
+    pro: bool = False
+    admin: bool = False
+    open_all: bool = False
+    unlocks: dict = field(default_factory=lambda: {"course": set(), "project": set(), "lab": set()})
+    note_slots: int = 0
+
+    @property
+    def everything(self) -> bool:
+        return self.open_all or self.pro or self.admin
+
+    def lesson(self, lesson_id: str) -> bool:
+        if self.everything or lesson_id in FREE_LESSONS:
+            return True
+        course = COURSE_OF.get(lesson_id)
+        return course is not None and course in self.unlocks["course"]
+
+    def project(self, slug: str) -> bool:
+        return self.everything or slug in FREE_PROJECTS or slug in self.unlocks["project"]
+
+    def lab(self, key: str) -> bool:
+        return self.everything or key in self.unlocks["lab"]
+
+
+def load(user) -> Entitlements:
+    """The caller's entitlements, read through RLS as the caller."""
+    if not paywall_active():
+        return Entitlements(open_all=True)
+    db = user_db(user)
+    pro = bool(run_query(db.rpc("is_pro", {}), "check your plan").data)
+    admin = bool(run_query(db.rpc("is_admin", {}), "check your role").data)
+    rows = run_query(
+        db.table("content_unlocks").select("kind, item").eq("user_id", user.id),
+        "load your unlocks",
+    ).data
+    ent = Entitlements(pro=pro, admin=admin)
+    for r in rows:
+        if r["kind"] == "note-slot":
+            ent.note_slots += 1
+        elif r["kind"] in ent.unlocks:
+            ent.unlocks[r["kind"]].add(r["item"])
+    return ent
+
+
+def locked(kind: str, item: str, what: str) -> HTTPException:
+    """The refusal a gated route raises: 402, with what would open it.
+
+    `detail` is an object rather than a sentence so the page can draw the
+    unlock card (Go Pro, or this many credits) without a second request.
+    """
+    return HTTPException(status_code=402, detail={
+        "code": "locked",
+        "message": f"{what} is part of Pro. Go Pro, or unlock it with credits.",
+        "kind": kind,
+        "item": item,
+    })
+
+
+def require_lesson(user, lesson_id: str, ent: Optional[Entitlements] = None) -> None:
+    ent = ent or load(user)
+    if not ent.lesson(lesson_id):
+        raise locked("course", COURSE_OF.get(lesson_id, ""), "This lesson")
+
+
+def require_project(user, slug: str) -> None:
+    if not load(user).project(slug):
+        raise locked("project", slug, "This project")
+
+
+def valid_item(kind: str, item: Optional[str]) -> bool:
+    if kind == "course":
+        return item in COURSE_KEYS
+    if kind == "project":
+        return item in PROJECT_SLUGS and item not in FREE_PROJECTS
+    if kind == "lab":
+        return item in LABS
+    if kind == "note-slot":
+        return True
+    return False

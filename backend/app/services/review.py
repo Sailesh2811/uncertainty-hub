@@ -21,6 +21,19 @@ from app.services.lesson_index import completes_by_exploring
 INTERVALS = (1, 3, 7, 14, 30, 60)
 DAILY_COUNT = 5
 
+# The day's reward for clearing the queue (0017): 15 credits for each question
+# answered and 5 more for each one right, counted up to the day's limit. A
+# full Daily Five pays 75 to 100, a full Daily Ten 150 to 200, and a day with
+# fewer questions due pays for the ones there were.
+REWARD_PER_ANSWER = 15
+REWARD_PER_CORRECT = 5
+
+
+def reward_for(answered, correct, limit):
+    answered = min(answered, limit)
+    correct = min(correct, answered)
+    return REWARD_PER_ANSWER * answered + REWARD_PER_CORRECT * correct
+
 
 def review_questions(lesson_id):
     """The gradable questions of a lesson, or [] for a lesson with no quiz."""

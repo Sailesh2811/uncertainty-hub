@@ -9,8 +9,9 @@ file from disk on each request — see the note in that module.
 from fastapi import APIRouter, HTTPException, Request
 
 from app.services.lesson_content import load_lesson, lesson_summaries
-from app.auth import get_optional_user
-from app.services.access import is_lesson_free, get_all_free_lessons
+from app.auth import get_authenticated_user
+from app.services.access import get_all_free_lessons
+from app.services.entitlements import require_lesson
 
 router = APIRouter()
 
@@ -33,15 +34,14 @@ def get_lesson(request: Request, lesson_name: str, level: str = None):
     # content tree (CLAUDE.md: "a lesson's canonical id is its content file
     # name"), and the id -> path index resolves it in one lookup.
 
-    # Access gating: only authenticated users or free lessons are allowed.
-    user = get_optional_user(request)
-    if not user and not is_lesson_free(lesson_name):
-        raise HTTPException(
-            status_code=403,
-            detail="This lesson requires an account. Please sign in to continue."
-        )
-
+    # Every lesson needs an account (401 from get_authenticated_user); past
+    # the first two, it needs Pro or its course unlocked (402, see
+    # services/entitlements.py). An unknown id is a 404, checked first so a
+    # missing lesson does not read as a paywall.
+    user = get_authenticated_user(request)
     try:
-        return load_lesson(lesson_name)
+        lesson = load_lesson(lesson_name)
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Lesson not found")
+    require_lesson(user, lesson_name)
+    return lesson

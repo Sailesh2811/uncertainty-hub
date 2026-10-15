@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, Lock } from 'lucide-react'
 import { KetIcon, CnotIcon, PlaquetteIcon, FrontierIcon } from '../components/LevelIcons.jsx'
 import { COURSES } from '../lib/courses.js'
 import { getProjectProgress } from '../lib/engagement.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
+import { opensProject, useEntitlements } from '../lib/entitlements.js'
 import './Projects.css'
 
 /**
@@ -385,7 +386,7 @@ function useProjectState(signedIn) {
   return signedIn ? rows : {}
 }
 
-function Practical({ project, level, index, row }) {
+function Practical({ project, level, index, row, locked }) {
   const paper = paperOf(project)
   const capstone = CAPSTONE_OF[project.slug]
   const done = row?.status === 'completed'
@@ -404,6 +405,8 @@ function Practical({ project, level, index, row }) {
           <span className="practical-topic">{project.tag}</span>
           {done ? (
             <span className="practical-state is-done"><Check size={12} aria-hidden="true" /> Complete</span>
+          ) : locked ? (
+            <span className="practical-state"><Lock size={12} aria-hidden="true" /> Pro</span>
           ) : started ? (
             <span className="practical-state">In progress{steps ? ` · ${steps} ${steps === 1 ? 'step' : 'steps'}` : ''}</span>
           ) : null}
@@ -412,6 +415,7 @@ function Practical({ project, level, index, row }) {
         <h3 className="practical-title">
           {project.title}
           {done && <span className="practicals-sr"> (complete)</span>}
+          {locked && !done && <span className="practicals-sr"> (part of Pro)</span>}
         </h3>
         <p className="practical-summary">{opener(project.description)}</p>
 
@@ -438,7 +442,7 @@ function Practical({ project, level, index, row }) {
   )
 }
 
-function Part({ level, rows }) {
+function Part({ level, rows, ent }) {
   const Icon = level.icon
   const done = level.projects.filter((p) => rows[p.slug]?.status === 'completed').length
   const signedIn = Object.keys(rows).length > 0
@@ -479,6 +483,7 @@ function Part({ level, rows }) {
             level={level.level}
             index={i}
             row={rows[project.slug]}
+            locked={opensProject(ent, project.slug) === false}
           />
         ))}
       </ol>
@@ -489,6 +494,7 @@ function Part({ level, rows }) {
 export default function Projects() {
   const user = useSessionUser()
   const rows = useProjectState(Boolean(user?.id))
+  const { ent } = useEntitlements(user)
 
   return (
     <div className="practicals-page">
@@ -520,7 +526,7 @@ export default function Projects() {
       {/* ── The schedule ── */}
       <div className="practicals-parts">
         {LEVELS.map((level) => (
-          <Part key={level.key} level={level} rows={rows} />
+          <Part key={level.key} level={level} rows={rows} ent={ent} />
         ))}
       </div>
 

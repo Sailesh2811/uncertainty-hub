@@ -27,6 +27,7 @@ import ReportView from '../components/notebook/ReportView.jsx'
 import { buildReport, reportToMarkdown } from '../lib/notebook/report.js'
 import { getShare, publishShare, revokeShare, shareUrl } from '../lib/notebook/sharing.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
+import { useEntitlements } from '../lib/entitlements.js'
 import ToastHost from '../components/notebook/ui/ToastHost.jsx'
 import { toast, toastSuccess, toastError } from '../components/notebook/ui/toast.js'
 import { useConfirm } from '../components/notebook/ui/useConfirm.jsx'
@@ -232,7 +233,10 @@ export default function NotebookNote() {
   const [reportMode, setReportMode] = useState(false)
   const [share, setShare] = useState(null) // { slug } once published
   const [sharing, setSharing] = useState(false)
-  const signedIn = Boolean(useSessionUser())
+  const sessionUser = useSessionUser()
+  const signedIn = Boolean(sessionUser)
+  // Loads the plan's note allowance into the store (0017).
+  useEntitlements(sessionUser)
   // Open by default only where the rail sits beside the text. Narrower than that
   // it overlays the note, so it should be opt-in via the toggle.
   const [showOutline, setShowOutline] = useState(
@@ -635,7 +639,7 @@ export default function NotebookNote() {
       tags: [...(noteRef.current?.tags || [])],
     })
     setHistoryOpen(false)
-    navigate(`/notebook/${copy.id}`)
+    if (copy) navigate(`/notebook/${copy.id}`)
   }
 
   async function handleShare() {
@@ -754,11 +758,13 @@ export default function NotebookNote() {
       { key: 'help', section: 'This note', title: 'Keyboard shortcuts', hint: '?', Icon: Keyboard, run: () => setHelpOpen(true) },
       { key: 'delete', section: 'This note', title: 'Delete note', Icon: Trash2, run: handleDeleteNote },
     ]
+    // createNote returns null at the plan's note limit (0017).
+    const openNew = (created) => { if (created) navigate(`/notebook/${created.id}`) }
     const create = [
-      { key: 'new-blank', section: 'Create', title: 'New blank note', Icon: Plus, run: () => navigate(`/notebook/${createNote({ folder: note.folder }).id}`) },
+      { key: 'new-blank', section: 'Create', title: 'New blank note', Icon: Plus, run: () => openNew(createNote({ folder: note.folder })) },
       ...TEMPLATES.map((t) => ({
         key: `new-${t.id}`, section: 'Create', title: `New: ${t.label}`, hint: t.description, Icon: Plus,
-        run: () => navigate(`/notebook/${createNote({ ...t.build(), templateType: t.id }).id}`),
+        run: () => openNew(createNote({ ...t.build(), templateType: t.id })),
       })),
     ]
     // No slice — the palette filters the full list and caps only what it renders.
