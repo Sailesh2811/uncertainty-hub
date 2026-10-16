@@ -15,6 +15,8 @@
 // people most likely to be reading a lesson for the first time.
 
 import { useMemo } from 'react'
+import { useEntitlements } from '../../lib/entitlements.js'
+import { useSessionUser } from '../../lib/useSessionUser.js'
 import { Link, useNavigate } from 'react-router-dom'
 import { NotebookPen, Plus, FileText } from 'lucide-react'
 import { createNote } from '../../lib/notebook/notebookStore.js'
@@ -40,6 +42,8 @@ function relativeTime(ts) {
  */
 export default function AttachedNotes({ kind, id, project, code, framework }) {
   const navigate = useNavigate()
+  // Loads the plan's note allowance into the store (0017).
+  useEntitlements(useSessionUser())
 
   // Plain derivation, no state: the store is localStorage, so there is nothing
   // to subscribe to. Creating a note navigates away, and coming back is a fresh
@@ -50,7 +54,7 @@ export default function AttachedNotes({ kind, id, project, code, framework }) {
   function handleCreate() {
     const seed = projectNoteSeed(project, { code, framework })
     const note = createNote(seed)
-    navigate(`/notebook/${note.id}`)
+    if (note) navigate(`/notebook/${note.id}`)
   }
 
   return (

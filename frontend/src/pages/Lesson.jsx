@@ -12,7 +12,8 @@ import { trackStyle } from '../lib/theme.js'
 import ExploredSentinel from '../components/ExploredSentinel'
 import { authHeaders } from '../lib/auth.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
-import { canAccessLesson } from '../lib/access.js'
+import { courseOfLesson, lockOf } from '../lib/entitlements.js'
+import Paywall from '../components/Paywall.jsx'
 import Section from '../components/Section'
 import { hasChapter } from '../components/chapters/chapterRegistry.js'
 import ChapterOutlet from '../components/chapters/ChapterOutlet.jsx'
@@ -125,7 +126,11 @@ export default function Lesson() {
   const [error, setError] = useState(null)
 
   const user = useSessionUser()
-  const hasAccess = canAccessLesson(id, user)
+  // The route sits under RequireAuth, so a reader here is signed in; what is
+  // left to decide is the paywall, and the server decides it (402 below).
+  const hasAccess = Boolean(user)
+  const [lock, setLock] = useState(null)
+  const [reload, setReload] = useState(0)
 
   // Draggable split between the theory column (left) and the lab column (right).
   // Stored as the left column's fraction of the row width.
@@ -227,6 +232,7 @@ export default function Lesson() {
     /* eslint-disable react-hooks/set-state-in-effect */
     setError(null)
     setData(null)
+    setLock(null)
     /* eslint-enable react-hooks/set-state-in-effect */
     // The token is not optional here. /api/lessons/:id gates non-free lessons
     // server-side, and there is no global axios interceptor in this app — every
@@ -247,6 +253,8 @@ export default function Lesson() {
       })
       .catch((err) => {
         if (cancelled) return
+        const locked = lockOf(err)
+        if (locked) { setLock(locked); return }
         console.warn('[Lesson] fetch failed:', err)
         setError(
           err?.response?.status === 403
@@ -255,7 +263,7 @@ export default function Lesson() {
         )
       })
     return () => { cancelled = true }
-  }, [id, hasAccess])
+  }, [id, hasAccess, reload])
 
   // Opening a lesson no longer completes it. Tracks 1-3 complete on a passing
   // knowledge check (QuizSection posts the score and the server decides);
@@ -279,6 +287,20 @@ export default function Lesson() {
           </button>
         </div>
       </div>
+    )
+  }
+
+  // Past the first two lessons, a lesson is Pro or its course bought (0017).
+  if (lock) {
+    const course = courseOfLesson(id)
+    return (
+      <Paywall
+        kind="course"
+        item={lock.item || course?.key}
+        title="This lesson is part of Pro"
+        itemLabel={course ? `the whole ${course.title} course` : undefined}
+        onUnlocked={() => setReload((n) => n + 1)}
+      />
     )
   }
 

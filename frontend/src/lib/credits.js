@@ -32,4 +32,6 @@ export const REASONS = {
   unlock: 'Unlocked',
   purchase: 'Bought',
   tool_use: 'Used',
+  content_unlock: 'Unlocked',
+  review_reward: 'Daily review',
 }

@@ -18,10 +18,13 @@ import { isLessonFree } from './access.js'
  */
 
 /** Every lesson the reader can open, in curriculum order, level tagged. */
-export function reachableLessons({ signedIn }) {
+export function reachableLessons({ signedIn, canOpen }) {
+  // `canOpen` is the paywall's answer for a signed-in reader (0017); without
+  // one, signed in means everything, as it did before the paid tier.
+  const opens = canOpen ?? ((id) => signedIn || isLessonFree(id))
   return TRACKS.flatMap((track) =>
     track.lessons
-      .filter((lesson) => signedIn || isLessonFree(lesson.id))
+      .filter((lesson) => opens(lesson.id))
       .map((lesson) => ({ ...lesson, track }))
   )
 }
@@ -34,8 +37,8 @@ export function reachableLessons({ signedIn }) {
  * from `done`. It is null once everything reachable is read — `lockedAhead`
  * then says whether that is the whole course or only the free tier.
  */
-export function curriculumProgress(completed, { signedIn }) {
-  const reachable = reachableLessons({ signedIn })
+export function curriculumProgress(completed, { signedIn, canOpen }) {
+  const reachable = reachableLessons({ signedIn, canOpen })
   const total = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
   return {
     done: reachable.filter((l) => completed.has(l.id)).length,

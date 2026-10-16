@@ -205,6 +205,7 @@ export default function NoteDocument({ noteId, initialContent, onChange, autoFoc
       })
       if (!ok) return
       const created = createNote({ title })
+      if (!created) return
       const editor = editorRef.current
       if (editor && typeof nodePos === 'number') {
         editor

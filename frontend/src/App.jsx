@@ -99,59 +99,54 @@ export default function App() {
                 index lives at /learn, and /about is kept as a permanent
                 redirect so existing links and bookmarks still resolve. */}
             <Route index element={<About />} />
-            <Route path="learn" element={<Learn />} />
             <Route path="about" element={<Navigate to="/" replace />} />
-            {/* Account surfaces: nothing here renders without a verified
-                session, so the guard sits on the route rather than inside
-                each page. Learning routes stay open — lib/access.js gates
-                those by lesson count, not by a session. */}
+            {/* Public: a price is something to read before signing up. Buying
+                needs an account, which the page asks for at the button. */}
+            <Route path="pricing" element={<Pricing />} />
+            {/* A note its author published is meant to be read by anyone with
+                the link, so it stays outside the sign-in wall. Before the
+                guarded notebook/:id, or "shared" would be read as a note id. */}
+            <Route path="notebook/shared/:slug" element={<SharedNote />} />
+
+            {/* Everything else needs an account (2026-10). The overview,
+                pricing and a shared note are what a signed-out visitor sees;
+                every other path goes to /login and back with ?next=. What a
+                signed-in free account may open past that is the paywall's
+                question (lib/entitlements.js, app/services/entitlements.py). */}
             <Route element={<RequireAuth />}>
+              <Route path="learn" element={<Learn />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="settings" element={<Settings />} />
               <Route path="certificate" element={<Certificate />} />
               <Route path="certificate/:course" element={<CourseCertificate />} />
               <Route path="credits" element={<Credits />} />
-            </Route>
-            <Route path="track/:level" element={<Navigate to="/learn" replace />} />
-            <Route path="lesson/:id" element={<Lesson />} />
-            {/* A long-form chapter is read a page at a time, and each page has
-                its own address so it can be linked, bookmarked and paged back
-                to. The segment is optional: /lesson/:id still opens page one.
-                See components/chapters/chapterPages.js. */}
-            <Route path="lesson/:id/:part" element={<Lesson />} />
-            {/* The workbench. The three tools are their own destination rather
-                than a shelf on the lesson sidebar — see lib/tools.js. Their
-                individual paths are unchanged, so every link the lessons,
-                notebook and project workspaces already carry still resolves. */}
-            {/* Public: a price is something to read before signing up. Buying
-                needs an account, which the page asks for at the button. */}
-            <Route path="pricing" element={<Pricing />} />
-            <Route path="tools" element={<Tools />} />
-            <Route path="compiler" element={<Compiler />} />
-            <Route path="sandbox" element={<CircuitSandbox />} />
-            <Route path="notebook" element={<Notebook />} />
-            {/* Before :id, or "shared" would be read as a note id. */}
-            <Route path="notebook/shared/:slug" element={<SharedNote />} />
-            <Route path="notebook/:id" element={<NotebookNote />} />
-            <Route path="projects" element={<Projects />} />
-            <Route path="projects/:slug" element={<ProjectWorkspace />} />
-            {/* The 3D hardware labs are their own page entries (see
-                lib/hardwareLabs.js); /labs/:lab only hands over to them. */}
-            <Route path="labs" element={<Labs />} />
-            <Route path="labs/:lab" element={<LabHandoff />} />
-            {/* The assessment platform: a grid of tests plus a grid of
-                single-question challenges (see pages/Assessment.jsx), each
-                opening into its own runner. Challenge routes carry :kind
-                because circuit/code/hardware challenge ids are not unique
-                against each other — see lib/assessment/challenges.js. */}
-            <Route path="assessment" element={<Assessment />} />
-            <Route path="assessment/test/:testId" element={<TestRunner />} />
-            <Route path="assessment/challenge/:kind/:challengeId" element={<ChallengeRunner />} />
-            {/* A contest needs a session: the invite is matched against the
-                account's address, and the server keys the attempt by uid.
-                Signed out, RequireAuth sends the reader to /login and back
-                here with ?next=, so an emailed contest link just works. */}
-            <Route element={<RequireAuth />}>
+              <Route path="track/:level" element={<Navigate to="/learn" replace />} />
+              <Route path="lesson/:id" element={<Lesson />} />
+              {/* A long-form chapter is read a page at a time, and each page
+                  has its own address so it can be linked, bookmarked and paged
+                  back to. The segment is optional: /lesson/:id still opens
+                  page one. See components/chapters/chapterPages.js. */}
+              <Route path="lesson/:id/:part" element={<Lesson />} />
+              {/* The workbench. The three tools are their own destination
+                  rather than a shelf on the lesson sidebar, see lib/tools.js. */}
+              <Route path="tools" element={<Tools />} />
+              <Route path="compiler" element={<Compiler />} />
+              <Route path="sandbox" element={<CircuitSandbox />} />
+              <Route path="notebook" element={<Notebook />} />
+              <Route path="notebook/:id" element={<NotebookNote />} />
+              <Route path="projects" element={<Projects />} />
+              <Route path="projects/:slug" element={<ProjectWorkspace />} />
+              {/* The 3D hardware labs are their own page entries (see
+                  lib/hardwareLabs.js); /labs/:lab only hands over to them,
+                  and each lab page checks its own entitlement before boot. */}
+              <Route path="labs" element={<Labs />} />
+              <Route path="labs/:lab" element={<LabHandoff />} />
+              {/* The assessment platform: open to every signed-in account for
+                  now. Challenge routes carry :kind because circuit/code/
+                  hardware challenge ids are not unique against each other. */}
+              <Route path="assessment" element={<Assessment />} />
+              <Route path="assessment/test/:testId" element={<TestRunner />} />
+              <Route path="assessment/challenge/:kind/:challengeId" element={<ChallengeRunner />} />
               <Route path="assessment/contest/:slug" element={<ContestRunner />} />
             </Route>
             <Route path="*" element={<NotFound />} />

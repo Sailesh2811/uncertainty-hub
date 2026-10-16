@@ -31,6 +31,7 @@ from app.auth import get_authenticated_user
 from app.db import user_db
 from app.services.db_errors import run_query
 from app.services import billing, guardrails
+from app.services import entitlements
 from app.services.lesson_content import load_lesson
 from app.services.rate_limit import RateLimiter
 from app.services.tutor import (
@@ -152,6 +153,10 @@ async def tutor(request: Request, req: TutorRequest):
             lesson = await run_in_threadpool(load_lesson, req.lesson_id)
         except (FileNotFoundError, OSError, ValueError):
             raise HTTPException(status_code=404, detail="No such lesson.")
+        # A lesson the reader has not opened (0017) is not handed to the
+        # model: the tutor falls back to the site map, as it does off a lesson.
+        if not anonymous and not await run_in_threadpool(lambda: entitlements.load(user).lesson(req.lesson_id)):
+            lesson = None
 
     if anonymous:
         completed, scores, review = [], [], []

@@ -12,8 +12,10 @@ import { startSmoothScroll } from '../lib/smoothScroll.js'
 // appears only after /api/tutor/status answers, so nothing waits on it.
 const TutorDock = lazy(() => import('./TutorDock'))
 const ReviewDialog = lazy(() => import('./ReviewDialog'))
+const NoteLimitDialog = lazy(() => import('./NoteLimitDialog'))
 import { resetDueCount } from '../lib/reviewDue.js'
 import { closeReview, isReviewOpen, openReview, subscribeReview } from '../lib/reviewDialog.js'
+import { NOTE_LIMIT_EVENT } from '../lib/notebook/noteAllowance.js'
 
 const MOBILE_BREAKPOINT = 768
 
@@ -159,6 +161,14 @@ export default function Layout() {
   // review used to have on the home page; an old link to it still opens it.
   const [reviewOpen, setReviewOpen] = useState(isReviewOpen)
   useEffect(() => subscribeReview(setReviewOpen), [])
+  // The notebook's note limit (0017): the store announces it, this draws it.
+  const [noteLimitOpen, setNoteLimitOpen] = useState(false)
+  useEffect(() => {
+    const open = () => setNoteLimitOpen(true)
+    window.addEventListener(NOTE_LIMIT_EVENT, open)
+    return () => window.removeEventListener(NOTE_LIMIT_EVENT, open)
+  }, [])
+  const closeNoteLimit = useCallback(() => setNoteLimitOpen(false), [])
   useEffect(() => { closeReview() }, [location.pathname])
   useEffect(() => {
     if (location.hash !== '#review') return
@@ -267,6 +277,11 @@ export default function Layout() {
               {user && reviewOpen && (
                 <Suspense fallback={null}>
                   <ReviewDialog />
+                </Suspense>
+              )}
+              {user && noteLimitOpen && (
+                <Suspense fallback={null}>
+                  <NoteLimitDialog onClose={closeNoteLimit} />
                 </Suspense>
               )}
             </div>

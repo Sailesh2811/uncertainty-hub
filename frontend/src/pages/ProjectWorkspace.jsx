@@ -11,6 +11,9 @@ import { PROJECT_LABS } from '../components/projects/labRegistry.js'
 import GuidedCodeTrack from '../components/projects/GuidedCodeTrack.jsx'
 import AttachedNotes from '../components/notebook/AttachedNotes.jsx'
 import ResearchWorkspace from './ResearchWorkspace.jsx'
+import Paywall from '../components/Paywall.jsx'
+import { opensProject, useEntitlements } from '../lib/entitlements.js'
+import { useSessionUser } from '../lib/useSessionUser.js'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
 // The not-found fallback below is styled as part of the practicals page.
 import '../components/notebook/notebook.css'
@@ -60,6 +63,24 @@ function BriefSkeleton() {
 
 export default function ProjectWorkspace() {
   const { slug } = useParams()
+  const user = useSessionUser()
+  // Past the free ones (two a stage, one research studio), a project is Pro or
+  // bought with credits (0017). The brief ships in the bundle, so this is the
+  // page's gate; the server's is that a locked project's progress is refused.
+  const { ent, error } = useEntitlements(user)
+  const opens = opensProject(ent, slug)
+  if (opens === null && !error) return <BriefSkeleton />
+  if (opens === false) {
+    return (
+      <Paywall
+        kind="project"
+        item={slug}
+        title="This project is part of Pro"
+        itemLabel="this project"
+      />
+    )
+  }
+
   const research = getResearchWorkspace(slug)
   if (research) return <ResearchWorkspace data={research} />
   return <ProjectWorkspaceInner key={slug} slug={slug} />

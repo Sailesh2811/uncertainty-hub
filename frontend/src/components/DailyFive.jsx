@@ -36,6 +36,8 @@ export default function DailyFive({ gated = false, started = true, onQueue, onFi
   const [picked, setPicked] = useState(null)
   const [result, setResult] = useState(null)
   const [right, setRight] = useState(0)
+  // Credits paid when the day's queue clears (0017), from the server's reply.
+  const [reward, setReward] = useState(null)
 
   useEffect(() => {
     let alive = true
@@ -84,8 +86,9 @@ export default function DailyFive({ gated = false, started = true, onQueue, onFi
     )
   }
 
-  const { questions, total, next_due_at } = queue
+  const { questions, total, next_due_at, today } = queue
   const q = questions[i]
+  const earned = reward ?? today?.rewarded ?? null
 
   if (total === 0) {
     return gated ? null : (
@@ -107,6 +110,7 @@ export default function DailyFive({ gated = false, started = true, onQueue, onFi
             : 'Nothing due today.'}
           {due ? ` The next question comes back ${due}.` : ''}
         </p>
+        {earned ? <p className="review-reward">You earned {earned} credits today.</p> : null}
       </div>
     )
   }
@@ -120,6 +124,7 @@ export default function DailyFive({ gated = false, started = true, onQueue, onFi
       const r = await answerReview(q.lesson_id, q.q_index, option)
       setResult(r)
       if (r.correct) setRight(n => n + 1)
+      if (r.reward) setReward(r.reward)
       setDueCount(questions.length - (i + 1))
     } catch (err) {
       setError(apiMessage(err))
@@ -181,6 +186,9 @@ export default function DailyFive({ gated = false, started = true, onQueue, onFi
               : `Not quite. This one comes back ${whenDue(result.next_due_at)}.`}
           </p>
           {result.explanation && <div className="review-explain">{text(result.explanation)}</div>}
+          {result.reward ? (
+            <p className="review-reward">Today's review is clear: {result.reward} credits added to your balance.</p>
+          ) : null}
           <button type="button" className="review-btn is-primary" onClick={next} autoFocus>
             {i + 1 < questions.length ? 'Next question' : 'Finish'} <ArrowRight size={18} aria-hidden="true" />
           </button>

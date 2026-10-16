@@ -33,6 +33,7 @@ from pydantic import BaseModel, Field
 from app.auth import get_authenticated_user
 from app.db import user_db
 from app.services.db_errors import require_rows, run_query
+from app.services.entitlements import require_project
 from app.services.project_index import project_exists
 
 router = APIRouter()
@@ -105,6 +106,9 @@ def save_project_progress(request: Request, slug: str, req: ProjectProgressReque
     """Create or update the user's state for one project."""
     user = get_authenticated_user(request)
     _require_known_project(slug)
+    # Saving is refused on a project the caller has not opened (Pro, free, or
+    # bought); reading one's own old row stays allowed.
+    require_project(user, slug)
 
     row: Dict[str, Any] = {"user_id": user.id, "project_slug": slug}
 

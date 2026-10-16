@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Hammer, Lock, X } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
-import { canAccessLesson } from '../lib/access.js'
+import { opensLesson, useEntitlements } from '../lib/entitlements.js'
 import { curriculumProgress } from '../lib/curriculum.js'
 import { PASS_MARK } from '../lib/progress.js'
 import { useCompleted } from '../lib/useCompleted.js'
@@ -83,9 +83,13 @@ export default function Learn() {
   const [params, setParams] = useSearchParams()
   const cardRefs = useRef({})
 
-  const progress = curriculumProgress(completed, { signedIn: Boolean(user) })
-  // The one gate (lib/access.js): signed in, or a free lesson, or the dev unlock.
-  const isReachable = (id) => canAccessLesson(id, user)
+  // The page is behind sign-in; what a lesson needs past that is the
+  // paywall's (0017). Until the plan has loaded nothing is drawn locked, since
+  // the lesson route is what refuses and a padlock that vanishes a moment
+  // later on a Pro account is the worse flash.
+  const { ent } = useEntitlements(user)
+  const isReachable = (id) => opensLesson(ent, id) !== false
+  const progress = curriculumProgress(completed, { signedIn: Boolean(user), canOpen: isReachable })
 
   const asked = params.get('course')
   const legacy = params.get('level')
@@ -232,10 +236,10 @@ function NextStep({ progress, user, known, completed }) {
     to = lessonHref(next.track, next.id)
   } else if (lockedAhead > 0) {
     cap = 'Free lessons complete'
-    title = 'Sign in to keep going'
-    blurb = `You have completed every free lesson. Sign in to unlock the other ${lockedAhead} and save your progress.`
-    action = 'Sign in'
-    to = '/login'
+    title = 'Go Pro to keep going'
+    blurb = `You have completed every lesson you have open. Go Pro, or unlock a course with credits, to open the other ${lockedAhead}.`
+    action = 'See plans'
+    to = '/pricing'
   } else {
     cap = 'Course complete'
     title = 'You finished all the lessons'
@@ -567,14 +571,14 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
               return (
                 <li key={lesson.id}>
                   <Link
-                    to={locked ? '/login' : lessonHref(lesson.track, lesson.id)}
+                    to={lessonHref(lesson.track, lesson.id)}
                     className={`learn-lesson ${state}`}
                     // The track colour rides on the row rather than the panel: a
                     // course spans levels, so the hue has to change down the list.
                     style={{ '--_track-color': lesson.track.color, '--_track-rgb': lesson.track.rgb }}
                     aria-label={
                       locked
-                        ? `${lesson.label}, sign in to unlock`
+                        ? `${lesson.label}, part of Pro`
                         : `${lesson.label}, level ${level.part}${done ? ', complete' : next ? ', up next' : ''}`
                     }
                   >
@@ -593,7 +597,7 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
                       <span className="learn-lesson-blurb">{LESSON_BLURBS[lesson.id]}</span>
                     </span>
                     <span className="learn-lesson-state">
-                      {done ? 'Complete' : locked ? 'Sign in' : next ? 'Up next' : ''}
+                      {done ? 'Complete' : locked ? 'Pro' : next ? 'Up next' : ''}
                       <ArrowRight size={13} aria-hidden="true" />
                     </span>
                   </Link>

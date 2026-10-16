@@ -16,6 +16,7 @@ import { purgeExpiredTombstones } from '../lib/notebook/retention.js'
 import { attachmentTargets } from '../lib/notebook/attachments.js'
 import { useSyncStatus } from '../lib/notebook/useSyncStatus.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
+import { useEntitlements } from '../lib/entitlements.js'
 import { TEMPLATES, templateBlockTypes } from '../lib/notebook/templates.js'
 import { tagColor } from '../lib/notebook/noteUtils.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
@@ -133,7 +134,10 @@ export default function Notebook() {
   const [searchParams] = useSearchParams()
   const [confirm, confirmEl] = useConfirm()
   const [notes, setNotes] = useState(() => listNotes())
-  const signedIn = Boolean(useSessionUser())
+  const sessionUser = useSessionUser()
+  const signedIn = Boolean(sessionUser)
+  // Loads the plan's note allowance into the store (0017).
+  useEntitlements(sessionUser)
   const [query, setQuery] = useState(() => searchParams.get('search') || '')
   // One object rather than four pieces of state: the count on the Filters
   // button, the removable chips and the clear-all action all have to agree
@@ -328,12 +332,12 @@ export default function Notebook() {
       folder: filters.folder === 'all' ? seed.folder : filters.folder,
       templateType: templateId,
     })
-    navigate(`/notebook/${note.id}`)
+    if (note) navigate(`/notebook/${note.id}`)
   }
 
   function handleBlankNote() {
     const note = createNote({ folder: filters.folder === 'all' ? DEFAULT_FOLDER : filters.folder })
-    navigate(`/notebook/${note.id}`)
+    if (note) navigate(`/notebook/${note.id}`)
   }
 
   function togglePin(note) {

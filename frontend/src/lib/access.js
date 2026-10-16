@@ -1,17 +1,11 @@
 /**
- * Content access control.
+ * Signed-out content access, from before the paid tier.
  *
- * **Every lesson is currently free.** `ALL_LESSONS_FREE` is the switch, and it
- * is a flag over the table rather than an edit to it: the per-track counts are
- * still here and still tested, so restoring the free tier is one line on this
- * side and one line in `app/services/access.py`. Both sides have to move
- * together, since the server is the one that enforces it.
- *
- * The server is the authority (`app/services/access.py` refuses a gated lesson
- * at the route). This table is the mirror the UI draws padlocks from, and it is
- * built synchronously from the roster so the first paint is already correct:
- * a set that starts empty and fills in after a fetch renders every lesson as
- * locked for the moment before it lands, and forever if the fetch fails.
+ * **Superseded (2026-10, migration 0017).** Every route past the overview and
+ * pricing now sits behind RequireAuth, and what a signed-in account may open
+ * is lib/entitlements.js (padlocks) and app/services/entitlements.py (the
+ * refusal). This module keeps the signed-out table and canAccessCompiler for
+ * the tool rail; nothing gates a lesson on it any more.
  */
 
 import { TRACKS } from './lessons.js'

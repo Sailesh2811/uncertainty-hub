@@ -1,0 +1,80 @@
+/* The lock card drawn over a course, project or 3D lab the reader has not
+   opened (components/Paywall.jsx). */
+.paywall {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: var(--space-xl) var(--space-md);
+}
+
+.paywall-compact {
+  min-height: 0;
+  padding: var(--space-md) 0;
+}
+
+.paywall-card {
+  max-width: 440px;
+  padding: var(--space-xl);
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+
+.paywall-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-md);
+  border-radius: 50%;
+  background: var(--cta-dim);
+  color: var(--cta);
+}
+
+.paywall-compact .paywall-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.paywall-title {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-bill);
+  font-size: var(--text-xl);
+  color: var(--text-primary);
+}
+
+.paywall-copy {
+  margin: 0 0 var(--space-lg);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--text-secondary);
+}
+
+.paywall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: center;
+}
+
+.paywall-actions .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.paywall-balance {
+  margin: var(--space-md) 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.paywall-error {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
