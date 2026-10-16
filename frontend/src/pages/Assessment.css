@@ -11,8 +11,8 @@
 ═══════════════════════════════════════════════════════════ */
 
 .asmt-page {
-  --am-pad: clamp(1.25rem, 3.5vw, 3rem);
-  --am-max: 92rem;
+  --am-pad: clamp(1.25rem, 2.5vw, 2.25rem);
+  --am-max: 104rem;
   --am-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
   --am-hair-strong: var(--border-strong);
   --am-radius: 4px;

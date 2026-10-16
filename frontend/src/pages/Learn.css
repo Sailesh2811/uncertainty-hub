@@ -8,8 +8,8 @@
    tokens are declared on both roots. */
 .learn-page,
 .learn-dialog-scrim {
-  --ln-pad: clamp(1.25rem, 3.5vw, 3rem);
-  --ln-max: 88rem;
+  --ln-pad: clamp(1.25rem, 2.5vw, 2.25rem);
+  --ln-max: 104rem;
   --ln-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
   --ln-radius: 6px;
 }

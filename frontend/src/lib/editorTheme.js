@@ -1,4 +1,5 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import { subscribeMode } from './themeMode.js'
 
 /**
  * Monaco theming.
@@ -67,12 +68,14 @@ export function applyMonacoTheme(monaco) {
   // role in that palette clears 4.5:1 on white, which is the bar a code editor
   // has to clear too, so there is no reason to keep a second set of hex codes
   // here. The exception is strings: --syn-string is a teal that sits too close
-  // to --syn-class to tell apart at 13px, and brick red is what a developer's
-  // muscle memory expects a string literal to be in a light editor.
+  // to --syn-class to tell apart at 13px, and brick red (dark+'s brown-red in
+  // dark mode) is what a developer's muscle memory expects a string literal
+  // to be.
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
   const keyword = token(css, '--syn-keyword')
   const cls = token(css, '--syn-class')
   const fn = token(css, '--syn-function')
-  const string = '#A31515'
+  const string = isDark ? '#CE9178' : '#A31515'
   const number = token(css, '--syn-number')
   const comment = token(css, '--syn-comment')
   const operator = token(css, '--syn-operator')
@@ -99,10 +102,13 @@ export function applyMonacoTheme(monaco) {
 function defineQualiumTheme(monaco, t) {
   const { keyword, cls, fn, string, number, comment, operator, bg, fg, accent, muted, border, css } = t
 
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
   monaco.editor.defineTheme(QUALIUM_THEME, {
-    // Inheriting from the built-in light theme means any token type not listed
-    // below still lands somewhere sane instead of rendering as plain text.
-    base: 'vs',
+    // Inheriting from the built-in theme that matches the current mode means
+    // any token type not listed below still lands somewhere sane. On a dark
+    // app surface, inheriting from `vs` (light) would leave fallback tokens
+    // dark on a dark fill and unreadable.
+    base: isDark ? 'vs-dark' : 'vs',
     inherit: true,
     rules: [
       { token: '', foreground: bare(fg) },
@@ -153,14 +159,22 @@ function defineQualiumTheme(monaco, t) {
  *   <Editor beforeMount={beforeMount} theme={theme} … />
  *
  * `beforeMount` registers the theme before the editor's first paint, so there
- * is no flash of the stock palette. There is one palette and it cannot change
- * at runtime, so registering once per editor is all this needs; it used to
- * carry an effect that re-registered on every theme flip.
+ * is no flash of the stock palette. Dark mode was added back in, so this now
+ * re-registers whenever `qcb-theme` flips: Monaco otherwise keeps the colours
+ * it was handed at mount time and the editor stays stuck in the old palette
+ * while the rest of the page has moved.
  */
 export function useMonacoTheme() {
+  const monacoRef = useRef(null)
+
   const beforeMount = useCallback(monaco => {
+    monacoRef.current = monaco
     applyMonacoTheme(monaco)
   }, [])
+
+  useEffect(() => subscribeMode(() => {
+    if (monacoRef.current) applyMonacoTheme(monacoRef.current)
+  }), [])
 
   return { beforeMount, theme: QUALIUM_THEME }
 }

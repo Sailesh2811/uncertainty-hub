@@ -18,8 +18,8 @@
 ═══════════════════════════════════════════════════════════ */
 
 .bench-page {
-  --bn-pad: clamp(1.25rem, 3.5vw, 3rem);
-  --bn-max: 92rem;
+  --bn-pad: clamp(1.25rem, 2.5vw, 2.25rem);
+  --bn-max: 104rem;
   --bn-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
   --bn-hair-strong: var(--border-strong);
   --bn-radius: 4px;

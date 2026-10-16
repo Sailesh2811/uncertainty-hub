@@ -47,13 +47,15 @@ const reveal = {
 }
 
 // The left-gutter rail: one rule per section, in reading order.
+// The closing "Begin" band at the foot of the page is intentionally not in
+// the rail — it is a short end cap, too shallow to count as a section, and
+// its indicator used to sit permanently active with nothing to scroll into.
 const RAIL = [
   { id: 'lab-cover', label: 'Start' },
   { id: 'lab-cryostat', label: 'The machine' },
   { id: 'lab-tools', label: 'The tools' },
   { id: 'lab-demo', label: 'A qubit' },
   { id: 'lab-execution', label: 'Real code' },
-  { id: 'lab-start', label: 'Begin' },
 ]
 
 const TOTAL_LESSONS = TRACKS.reduce((n, t) => n + t.lessons.length, 0)

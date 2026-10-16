@@ -51,10 +51,10 @@ export default function NotebookCircuitView({ circuit }) {
           return (
             <g key={`w${q}`}>
               <line x1={LEFT_PAD - 18} y1={y} x2={svgW - RIGHT_PAD + 8} y2={y} stroke="var(--diagram-wire, #3f3f46)" strokeWidth="1.5" />
-              <text x={LEFT_PAD - 26} y={y + 4} textAnchor="end" fontFamily="monospace" fontSize="12" fontWeight="600" fill="var(--text-secondary)">
+              <text x={LEFT_PAD - 26} y={y + 4} textAnchor="end" fontFamily="'JetBrains Mono', Consolas, monospace" fontSize="12" fontWeight="600" fill="var(--text-secondary)">
                 {inits[q] || '|0>'}
               </text>
-              <text x={LEFT_PAD - 26} y={y + 17} textAnchor="end" fontFamily="monospace" fontSize="9" fill="var(--text-muted)">
+              <text x={LEFT_PAD - 26} y={y + 17} textAnchor="end" fontFamily="'JetBrains Mono', Consolas, monospace" fontSize="9" fill="var(--text-muted)">
                 q{q}
               </text>
             </g>
@@ -147,11 +147,11 @@ export default function NotebookCircuitView({ circuit }) {
               {connector}
               {controlDots}
               <rect x={x - 18} y={ty - 18} width="36" height="36" rx="8" fill={`${stroke}22`} stroke={stroke} strokeWidth="2" />
-              <text x={x} y={sub ? ty - 1 : ty + 5} textAnchor="middle" fontFamily="monospace" fontSize={label.length > 1 ? '12' : '15'} fontWeight="700" fill={stroke}>
+              <text x={x} y={sub ? ty - 1 : ty + 5} textAnchor="middle" fontFamily="'JetBrains Mono', Consolas, monospace" fontSize={label.length > 1 ? '12' : '15'} fontWeight="700" fill={stroke}>
                 {label}
               </text>
               {sub && (
-                <text x={x} y={ty + 12} textAnchor="middle" fontFamily="monospace" fontSize="8" fill={stroke}>
+                <text x={x} y={ty + 12} textAnchor="middle" fontFamily="'JetBrains Mono', Consolas, monospace" fontSize="8" fill={stroke}>
                   {sub}
                 </text>
               )}
