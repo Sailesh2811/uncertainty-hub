@@ -1811,6 +1811,113 @@
   .cs-modal-head, .cs-modal-body, .cs-modal-foot { padding-left: 14px; padding-right: 14px; }
 }
 
+/* ══════════════════ Templates modal ══════════════════
+   The Templates picker used to be a dropdown that unfurled under its toolbar
+   button and ran off the composer edge once the roster grew. It is now a
+   centred modal, so this adds the layout the generic .cs-modal-* styles do
+   not cover: a wider panel, a group heading per level, and a grid of
+   example tiles. */
+
+.cs-templates-modal {
+  width: min(820px, 100%);
+}
+
+.cs-templates-body {
+  gap: 20px;
+}
+
+.cs-templates-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-templates-level {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cs-templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+
+.cs-templates-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid var(--cs-hair);
+  border-radius: var(--cs-radius);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+
+.cs-templates-card:hover {
+  border-color: var(--cs-accent);
+  background: var(--surface-soft);
+  transform: translateY(-1px);
+}
+
+.cs-templates-card:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: 2px;
+}
+
+.cs-templates-card-title {
+  font-family: var(--font-bill, var(--font-sans));
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--text-primary);
+}
+
+.cs-templates-card-blurb {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Generic icon-only button (used in the modal header). Square, no fill,
+   hover tints the surface so the shape stays discoverable without borrowing
+   the primary action's weight. */
+.cs-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--cs-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.cs-icon-btn:hover {
+  background: var(--surface-soft);
+  color: var(--text-primary);
+}
+
+.cs-icon-btn:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: 2px;
+}
+
 /* ══════════════════ Hardware Run launcher ══════════════════
    A promoted toolbar button. The button carries a live badge whenever an
    IBM job is queued or running, so navigation away and back is safe. The

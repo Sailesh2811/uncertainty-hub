@@ -20,10 +20,12 @@
   --ch-accent-rgb: var(--_track-rgb, var(--accent-rgb));
 
   /* Wider than the old 74rem and, more importantly, actually filled: the
-     parts below lay out in two columns rather than one centred measure. */
-  max-width: 80rem;
+     parts below lay out in two columns rather than one centred measure.
+     Bumped to 92rem alongside the global page spec so chapters utilise the
+     width available on 1600+ monitors; inner prose still caps at --measure. */
+  max-width: 92rem;
   margin: 0 auto;
-  padding: 0 clamp(1rem, 2.5vw, 2rem) 1.5rem;
+  padding: 0 clamp(1rem, 2vw, 1.75rem) 1.5rem;
   color: var(--text-primary);
 }
 
@@ -583,9 +585,9 @@
    lesson components, so this only has to undo the narrow-rail sizing they
    inherit from the two-column layout. */
 .chapter-tail {
-  max-width: 80rem;
+  max-width: 92rem;
   margin: 0 auto;
-  padding: 0 clamp(1rem, 2.5vw, 2rem);
+  padding: 0 clamp(1rem, 2vw, 1.75rem);
 }
 
 .chapter-tail .lesson-rail {
@@ -2190,9 +2192,9 @@
 }
 
 .lesson-bar-row {
-  max-width: 80rem;
+  max-width: 92rem;
   margin: 0 auto;
-  padding: 10px clamp(1rem, 2.5vw, 2rem) 8px;
+  padding: 10px clamp(1rem, 2vw, 1.75rem) 8px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -136,9 +136,10 @@
      stop being invented per-component; step names describe rank, not size. */
   --text-2xs: 0.6875rem;   /* 11px — eyebrows, figure numbers, dense data */
   --text-xs:  0.75rem;     /* 12px — captions, table data, meta */
-  --text-sm:  0.875rem;    /* 14px — secondary UI, help text */
+  --text-sm:  0.9375rem;   /* 15px — secondary UI, help text (was 14px, nudged
+                              for readability on wider monitors) */
   --text-base: 1rem;       /* 16px — UI default */
-  --text-read: 1.0625rem;  /* 17px — lesson prose. A step above UI text: the
+  --text-read: 1.125rem;   /* 18px — lesson prose. A step above UI text: the
                               reading column is long-form and wants the size
                               even now that it is the same face as the chrome */
   --text-lg:  1.25rem;     /* 20px — sub-headings */
@@ -413,9 +414,9 @@
   --card-radius: 12px;
   --card-gap: var(--space-lg);
   --section-gap: var(--space-xl);
-  --page-padding-x: clamp(24px, 6vw, 80px);
+  --page-padding-x: clamp(24px, 4vw, 48px);
   --page-padding-y: 40px;
-  --page-max-width: 1400px;
+  --page-max-width: 1680px;
 
   /* ── Bloch sphere & visualisation ──
      Lit from the top-left, elevation climbing toward white like every other
@@ -514,6 +515,260 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* ═══════════════════════════════════════════════════════════
+   DARK PALETTE — the Lineup, inverted
+   Applied through [data-theme="dark"] on <html>, set by the bootstrap in
+   index.html before React mounts and flipped by the toggle in the top bar
+   (components/ThemeToggle.jsx, lib/themeMode.js). This block is a layer of
+   overrides on the one above: it only touches surface, text, border and
+   accent tokens. Component rules below never need to know which mode is on
+   because they reference the same token names.
+
+   Reasoning: the elevation ladder inverts. In light, the card is the
+   brightest surface and the page floor is a shade down from it; in dark, the
+   card is the brightest *dark* surface and the floor sits a shade below it.
+   The accent moves one step up the ramp (from royal to electric) so a link
+   still clears 4.5:1 against the card, and the catch-light is tiny, because
+   on a dark surface a strong highlight reads as plastic.
+═══════════════════════════════════════════════════════════ */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ── Surfaces ──────────────────────────────────────────────
+     Navy-black floor with the cards lifted into visible navy. The floor
+     is deep: blue channel still outruns red/green ~4×, so it is navy-black
+     rather than mono black, but the overall luminance is low enough that
+     the lifted cards (#10142E) read as a clear step up. The pattern is the
+     same as light: card is the brightest step, floor is a step below, and
+     insets step down from the card. */
+  --bg-primary: #040714;     /* page floor — deep navy-black, blue tinted */
+  --bg-secondary: #080C1F;   /* recessed bands, table stripes */
+  --bg-card: #10142E;        /* cards, panels, rails — top of the ladder */
+  --surface-soft: #0A0E24;   /* inset panel on a card */
+  --surface-muted: #040714;  /* deepest inset = floor */
+  --border: #1D2448;
+  --border-strong: #2C355E;
+  --border-hover: #44538C;
+  --rule: #141935;
+
+  /* Circuit studio surfaces: the canvas is the recessed shell under a card,
+     the code editor is the card itself. */
+  --surface-canvas: #060819;
+  --surface-code: #0A0D22;
+  --surface-code-text: #E7EAF2;
+  --surface-overlay: #121736;
+
+  /* ── Ink ─────────────────────────────────────────────────── */
+  --text-primary: #E8EBF4;
+  --text-secondary: #B8BFD6;
+  --text-muted: #8E96B4;      /* 4.6:1 on --bg-card, clears AA */
+  --text-inverse: #0B0F2A;    /* on light / accent fills */
+  --on-accent: #FFFFFF;
+
+  /* ── Accent & CTA ────────────────────────────────────────── */
+  /* Royal on dark falls below 4.5:1, so the ramp shifts up one step: the
+     dark-mode accent is the former --accent-electric, now clearing 7:1 on
+     --bg-card. "strong" still means more emphatic; here that means lighter,
+     because against a dark surface a lighter blue reads as louder. */
+  --accent: #6477FF;
+  --accent-strong: #8291FF;
+  --accent-electric: #94A3FF;
+  --accent-dim: rgba(100, 119, 255, 0.16);
+  --accent-rgb: 100, 119, 255;
+
+  --cta: #6477FF;
+  --cta-strong: #8291FF;
+  --cta-dim: rgba(100, 119, 255, 0.16);
+  --cta-rgb: 100, 119, 255;
+
+  /* ── Semantic colours ────────────────────────────────────── */
+  --success: #4FD3A4;
+  --success-soft: rgba(79, 211, 164, 0.12);
+  --success-border: rgba(79, 211, 164, 0.34);
+  --success-rgb: 79, 211, 164;
+
+  --warning: #F0B45A;
+  --warning-soft: rgba(240, 180, 90, 0.14);
+  --warning-border: rgba(240, 180, 90, 0.34);
+
+  --danger: #F27078;
+  --danger-soft: rgba(242, 112, 120, 0.14);
+  --danger-border: rgba(242, 112, 120, 0.36);
+  --danger-rgb: 242, 112, 120;
+
+  --signal: #3BC5E0;
+  --signal-soft: rgba(59, 197, 224, 0.14);
+  --signal-border: rgba(59, 197, 224, 0.36);
+  --signal-rgb: 59, 197, 224;
+
+  /* ── Tracks & sections (lifted so navy still separates from the page) ── */
+  --track-beginner: #8EA6D8;
+  --track-beginner-rgb: 142, 166, 216;
+  --track-intermediate: #6B8DCC;
+  --track-intermediate-rgb: 107, 141, 204;
+  --track-hardware: #5C7BBE;
+  --track-hardware-rgb: 92, 123, 190;
+  --track-advanced: #4F6BAA;
+  --track-advanced-rgb: 79, 107, 170;
+  --track-research: #3F5790;
+  --track-research-rgb: 63, 87, 144;
+
+  --section-theory: #8EA6D8;
+  --section-theory-rgb: 142, 166, 216;
+  --section-simulation: #6B8DCC;
+  --section-simulation-rgb: 107, 141, 204;
+  --section-quiz: #4F6BAA;
+  --section-quiz-rgb: 79, 107, 170;
+  --section-research: #3F5790;
+  --section-research-rgb: 63, 87, 144;
+
+  /* ── Data viz (lifted versions of the light ramp) ──────── */
+  --viz-1: #6477FF;
+  --viz-2: #3BC5E0;
+  --viz-3: #8EA6D8;
+  --viz-4: #F0B45A;
+  --viz-5: #B19BE8;
+  --viz-6: #96A1BC;
+
+  /* Hero gradient reads as "night sky over electric water". */
+  --hero-gradient: linear-gradient(135deg, #060916 0%, #1F2BC2 56%, #4A5BFF 100%);
+
+  /* ── Shell chrome ─────────────────────────────────────────
+     Chrome matches the card step so the topbar and sidebar read as the sheet
+     the content sits on, with the content floor one step darker beneath. */
+  --sidebar-width: 280px;
+  --topbar-bg: #10142E;
+  --sidebar-bg: #10142E;
+  --sidebar-footer-bg: #040714;
+  --content-bg: #040714;
+
+  --soft-hover: #16193A;
+  --scrollbar-thumb: #2A3356;
+  --selection: rgba(100, 119, 255, 0.30);
+
+  /* ── Ink primitives ─────────────────────────────────────── */
+  /* A shadow on a dark surface is darker ink, not more opacity: the eye
+     reads an inky well under a card the same way a soft shadow reads on
+     paper. Highlight is a near-nothing wash because catch-lights on dark
+     surfaces read as plastic. */
+  --shadow-ink-rgb: 0, 0, 0;
+  --highlight: rgba(255, 255, 255, 0.04);
+  --scrim: rgba(0, 0, 0, 0.62);
+  --grid-dot: rgba(142, 166, 216, 0.06);
+
+  --glass-bg: rgba(14, 19, 42, 0.78);
+  --glass-border: rgba(142, 166, 216, 0.12);
+
+  --lattice-dot: rgba(142, 166, 216, 0.07);
+  --tint-rgb: 142, 166, 216;
+  --particle-core: #94A3FF;
+  /* Highlighter: 22% yellow over the dark card reads as muted gold, so the
+     marked text keeps the primary ink rather than switching to a dark fill
+     (dark ink on a dim gold wash is unreadable). */
+  --mark-bg: rgba(250, 204, 21, 0.22);
+  --mark-text: #FBF4D4;
+  --ambient-wash-a: 0.14;
+  --ambient-wash-b: 0.09;
+  --orb-opacity: 0.22;
+  --beam-blend: screen;        /* on dark, additive is correct */
+  --beam-opacity: 0.55;
+  --motif-opacity: 0.12;
+  --motif-opacity-ambient: 0.07;
+  --motif-glow: none;
+  --card-motif-opacity: 0.10;
+  --card-motif-opacity-hover: 0.18;
+
+  /* ── Syntax highlighting ────────────────────────────────── */
+  /* Same roles, lifted into the pastel ramp that keeps 4.5:1 on the editor's
+     dark fill. */
+  --syn-keyword: #94A3FF;
+  --syn-class: #3BC5E0;
+  --syn-function: #C8B5F0;
+  --syn-string: #4FD3A4;
+  --syn-number: #F0B45A;
+  --syn-comment: #7A8299;
+  --syn-operator: #B8BFD6;
+
+  /* ── Figure viewports (shallow deep-well on dark) ──────── */
+  --viewport-top: #10142E;
+  --viewport-bottom: #040714;
+  --viewport-vignette: rgba(2, 4, 12, 0.55);
+  --viewport-pool: rgba(100, 119, 255, 0.12);
+
+  /* ── Billing / sheet (used across chapter nav + headers) ── */
+  /* The reading sheet is the card, the ink is the primary text, and the bill
+     band keeps its royal fill so "what next" still reads as the headliner. */
+  --sheet: #10142E;
+  --sheet-rule: #1D2448;
+  --bill-night: #E8EBF4;       /* inverted controls on the card use this */
+
+  /* ── Bloch sphere surfaces ──────────────────────────────── */
+  --bloch-panel-bg: #10142E;
+  --bloch-sphere-start: #171C3E;
+  --bloch-sphere-mid: #10142E;
+  --bloch-sphere-end: #040714;
+  --bloch-glow: rgba(100, 119, 255, 0.22);
+  --bloch-ring: rgba(100, 119, 255, 0.52);
+  --bloch-circle-z: rgba(59, 197, 224, 0.48);
+  --bloch-circle-x: rgba(100, 119, 255, 0.32);
+  --bloch-circle-y: rgba(142, 166, 216, 0.32);
+  --bloch-axis-x: rgba(100, 119, 255, 0.68);
+  --bloch-axis-y: rgba(142, 166, 216, 0.58);
+  --bloch-axis-z: rgba(59, 197, 224, 0.76);
+  --bloch-axis-label: #E8EBF4;
+  --bloch-point-stroke: #0A0E1F;
+  --bloch-highlight: rgba(142, 166, 216, 0.14);
+
+  /* ── Gate shells ───────────────────────────────────────────
+     Hue still names the role; only the shell and label luminance flip so
+     a gate reads against the dark circuit canvas. */
+  --gate-h-fill: rgba(100, 119, 255, 0.18);
+  --gate-h-shell: #10142E;
+  --gate-h-stroke: #94A3FF;
+  --gate-h-label: #C7D1FF;
+  --gate-x-fill: rgba(142, 166, 216, 0.14);
+  --gate-x-shell: #10142E;
+  --gate-x-stroke: #8EA6D8;
+  --gate-x-label: #C5D4F0;
+  --gate-y-fill: rgba(142, 166, 216, 0.14);
+  --gate-y-shell: #10142E;
+  --gate-y-stroke: #8EA6D8;
+  --gate-y-label: #C5D4F0;
+  --gate-z-fill: rgba(107, 141, 204, 0.16);
+  --gate-z-shell: #10142E;
+  --gate-z-stroke: #6B8DCC;
+  --gate-z-label: #B0C2E6;
+  --gate-cnot-fill: rgba(150, 161, 188, 0.14);
+  --gate-cnot-shell: #10142E;
+  --gate-cnot-stroke: #96A1BC;
+  --gate-cnot-label: #D6DCEC;
+  --gate-measure-fill: rgba(59, 197, 224, 0.20);
+  --gate-measure-shell: #10142E;
+  --gate-measure-stroke: #3BC5E0;
+  --gate-measure-label: #9CE4F3;
+
+  /* ── Circuit diagram ───────────────────────────────────── */
+  --diagram-canvas-bg: #060819;
+  --diagram-wire: rgba(200, 212, 240, 0.44);
+  --diagram-label: #E8EBF4;
+  --diagram-subtle: #96A1BC;
+  --diagram-endcap: rgba(200, 212, 240, 0.55);
+  --diagram-default-fill: rgba(100, 119, 255, 0.14);
+  --diagram-default-shell: #10142E;
+  --diagram-default-stroke: #94A3FF;
+  --diagram-default-label: #C7D1FF;
+}
+
+/* The floating topbar used on the signed-out landing hardcoded a 92%-white
+   fill, so it stayed bright even after a mode flip. Match the sheet in both
+   modes and use a dark fallback behind the backdrop blur so devices without
+   the filter still read as the right surface. */
+:root[data-theme="dark"] .app-topbar--floating {
+  background: rgba(16, 20, 46, 0.88);
+  border-bottom: 1px solid var(--tb-rule);
+}
+
 /* The compiler owns its full viewport: no page padding, and it paints on the
    same paper as everything else (it used to pin color-scheme: dark). */
 .app-shell-content-scroll:has(.compiler-page) {
@@ -554,6 +809,13 @@ body {
   min-height: 100vh;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  /* Soft handoff on light/dark flip so the page doesn't snap mid-read. The
+     transition stays off for anyone who has asked for reduced motion. */
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
 }
 
 
@@ -650,6 +912,14 @@ body {
   border-bottom: 1px solid var(--tb-rule);
   z-index: 100;
   height: var(--topbar-h);
+  /* The topbar's background/colour come from tokens that flip on the dark
+     switch; without a transition the bar snaps a frame before body finishes
+     its own 220 ms cross-fade. */
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-topbar { transition: none; }
 }
 
 @media (min-width: 768px) {
@@ -855,6 +1125,34 @@ body {
   font-size: 1.25rem;
 }
 
+/* Light/dark toggle. Same square footprint as the hamburger: no border, no
+   fill, just the sun/moon icon in the bar's ink. The icon itself tells the
+   reader which mode a click will take them to. */
+.app-topbar-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tb-ink);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.app-topbar-theme:hover {
+  background: var(--tb-ink);
+  color: var(--tb-ground);
+}
+
+.app-topbar-theme:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .app-topbar-sign-in {
   padding: 7px 16px 6px;
   border: 1.5px solid var(--tb-ink);
@@ -906,6 +1204,7 @@ body {
   overflow: hidden;
   /* forces grid child to respect row height */
   min-height: 0;
+  transition: background 0.22s ease, border-color 0.22s ease;
   /* flex/grid min-height fix */
 }
 

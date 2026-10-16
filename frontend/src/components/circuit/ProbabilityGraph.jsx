@@ -79,7 +79,7 @@ export default function ProbabilityGraph({
           {ticks.map((t, i) => (
             <g key={i}>
               <line x1={M.left} y1={yOf(t)} x2={M.left + plotW} y2={yOf(t)} stroke="var(--border)" strokeWidth="1" opacity={i === 0 ? 0.8 : 0.35} />
-              <text x={M.left - 8} y={yOf(t) + 3} textAnchor="end" fontSize="11" fill="var(--text-muted)" fontFamily="monospace">
+              <text x={M.left - 8} y={yOf(t) + 3} textAnchor="end" fontSize="11" fill="var(--text-muted)" fontFamily="'JetBrains Mono', Consolas, monospace">
                 {(t * 100).toFixed(0)}
               </text>
             </g>
@@ -144,7 +144,7 @@ export default function ProbabilityGraph({
                   y={M.top + PLOT_H + 14}
                   textAnchor={rotate ? 'end' : 'middle'}
                   fontSize="11"
-                  fontFamily="monospace"
+                  fontFamily="'JetBrains Mono', Consolas, monospace"
                   fill="var(--text-muted)"
                   transform={rotate ? `rotate(-45 ${M.left + i * SLOT + SLOT / 2} ${M.top + PLOT_H + 14})` : undefined}
                 >

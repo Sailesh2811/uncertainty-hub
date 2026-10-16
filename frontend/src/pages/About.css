@@ -17,8 +17,8 @@
 ═══════════════════════════════════════════════════════════ */
 
 .about-lab {
-  --lab-pad: clamp(1.25rem, 3.5vw, 3rem);
-  --lab-max: 96rem;
+  --lab-pad: clamp(1.25rem, 2.5vw, 2.25rem);
+  --lab-max: 104rem;
   --lab-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
   --lab-hair-strong: var(--border-strong);
   --lab-radius: 4px;
@@ -213,13 +213,19 @@
    the cue lands just above the fold rather than pushing a sliver of
    the hero into view. */
 /* ── Cover: two-column hero ────────────────────────────── */
+/* The home page's hero sits beneath the floating topbar (position:fixed over
+   this content column), so the hero's own top padding has to include the bar
+   height or the first line of the title is tucked right under the bar. The
+   extra breathing room on top is the first thing a visitor sees — it reads
+   as "this page starts here" rather than "the chrome ends and content
+   immediately begins". */
 .about-lab .lab-cover {
   position: relative;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   gap: clamp(2rem, 4vw, 4rem);
   align-items: start;
-  padding: clamp(2rem, 5vh, 3.5rem) 0 clamp(1.5rem, 3vh, 2rem);
+  padding: calc(var(--topbar-h) + clamp(2.5rem, 6vh, 4.5rem)) 0 clamp(1.5rem, 3vh, 2rem);
 }
 
 .about-lab .lab-cover-left {
@@ -377,16 +383,26 @@
 
 /* No frame: the machine sits directly on the page. Nothing to clip against,
    so let the light pool bleed past the stage bounds. */
+/* .cryo-frame is a pure layout wrapper: the figure's border lives on the
+   .cryo-viewport below so it aligns to the 3D scene rather than enclosing
+   the caption as well. */
 .about-lab .cryo-frame { overflow: visible; }
 
-/* Unframed, the viewport is not a lit room any more — no vignette and no
-   panel gradient, or it reads as a card again. What stays is a cold pool of
-   light behind the stack so the machine has something to sit in, plus the
-   floor grid below for ground and scale. */
+/* The viewport frames the machine itself: hairline border, card ground,
+   rounded corners that clip the cold pool of light and the floor grid so
+   the figure keeps a clean edge against the page floor in both themes. The
+   HUD and scale ticks are positioned inside this box, so moving the border
+   here is also what lets the ticks sit flush against the frame edge rather
+   than floating in dead space. */
 .about-lab .cryo-viewport {
   position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--lab-radius);
   background:
-    radial-gradient(ellipse 60% 50% at 50% 40%, rgba(var(--accent-rgb), 0.10), transparent 70%);
+    radial-gradient(ellipse 60% 50% at 50% 40%, rgba(var(--accent-rgb), 0.10), transparent 70%),
+    var(--bg-card);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Grid only belongs on the floor. Fading it out above the midline stops it
@@ -888,6 +904,47 @@
 .about-lab .lab-close .lab-btn--outline:hover {
   border-color: #fff;
   background: rgba(255, 255, 255, 0.1);
+}
+
+/* ── Closing band in dark mode ────────────────────────────────────────
+   The footer uses --bill-night as a solid dark band on the light page,
+   which flips to near-white in dark mode and leaves the whole band glowing
+   above an otherwise black page. Keep it a dark band in dark mode too,
+   lifted a step above the floor so it still reads as the end cap, and keep
+   its text and buttons in the right ink for a dark fill. */
+:root[data-theme="dark"] .about-lab .lab-close {
+  background: #0C112A;
+  border: 1px solid var(--border-strong);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close-title {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close-body {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close .lab-btn {
+  background: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close .lab-btn:hover {
+  background: var(--accent-strong);
+  color: var(--text-inverse);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline {
+  color: var(--text-primary);
+  border-color: rgba(232, 235, 244, 0.35);
+  background: transparent;
+}
+
+:root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline:hover {
+  border-color: var(--text-primary);
+  background: rgba(232, 235, 244, 0.08);
 }
 
 /* ── Responsive ─────────────────────────────────────────── */

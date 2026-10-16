@@ -17,11 +17,6 @@ import { closeReview, isReviewOpen, openReview, subscribeReview } from '../lib/r
 
 const MOBILE_BREAKPOINT = 768
 
-// How far down the landing page the reader has to scroll before the top bar
-// slides in. Roughly one thumb-flick: far enough that the first screen stays
-// uncluttered, short enough that the bar is never hard to get back.
-const TOPBAR_REVEAL_AT = 120
-
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(
     () => window.innerWidth < MOBILE_BREAKPOINT
@@ -126,30 +121,12 @@ export default function Layout() {
   const isHome = location.pathname === '/' && !user
   const scrollRef = useRef(null)
   const contentRef = useRef(null)
-  const [scrolledPast, setScrolledPast] = useState(false)
-  // Off the landing page the bar is always docked and always visible; the
-  // scroll position only decides anything on '/'.
-  const topbarVisible = !isHome || scrolledPast
-
-  useEffect(() => {
-    if (!isHome) return undefined
-    const el = scrollRef.current
-    if (!el) return undefined
-
-    let frame = 0
-    const read = () => setScrolledPast(el.scrollTop > TOPBAR_REVEAL_AT)
-    const onScroll = () => {
-      if (frame) return
-      frame = requestAnimationFrame(() => { frame = 0; read() })
-    }
-
-    read()
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      el.removeEventListener('scroll', onScroll)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [isHome])
+  // The floating topbar on the signed-out landing used to hide until the
+  // reader scrolled past the hero, then slide down. That handoff left new
+  // visitors without the brand, the nav or the theme toggle on first paint,
+  // so the bar now stays visible on every page (still visually floating on
+  // '/'; just no longer scroll-gated).
+  const topbarVisible = true
 
   // Premium easing on the shell scroller. Mounted once for the life of the
   // shell: the scroller element is stable across routes, so re-creating it per

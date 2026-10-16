@@ -5,6 +5,7 @@ import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 import { TABS, activeTab } from '../lib/nav.js'
 import { getDueCount, loadDueCount, subscribeDueCount } from '../lib/reviewDue.js'
 import { openReview } from '../lib/reviewDialog.js'
+import ThemeToggle from './ThemeToggle.jsx'
 
 /**
  * Reviews due, as the one number in the bar. Hidden until it is known and
@@ -171,6 +172,7 @@ export default function Header({
 
         <div className="app-topbar-actions">
           <DueCount userId={user?.id} />
+          <ThemeToggle />
 
           {user ? (
             <UserMenu user={user} isAdmin={isAdmin} onSignOut={onSignOut} />

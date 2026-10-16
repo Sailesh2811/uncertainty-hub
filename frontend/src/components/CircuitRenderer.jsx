@@ -143,7 +143,7 @@ export default function CircuitRenderer({
                 y={y + 4}
                 textAnchor="end"
                 fontSize="14"
-                fontFamily="monospace"
+                fontFamily="'JetBrains Mono', Consolas, monospace"
                 fontWeight="600"
                 fill="var(--diagram-label)"
                 opacity="0.92"
@@ -155,7 +155,7 @@ export default function CircuitRenderer({
                 y={y + 20}
                 textAnchor="end"
                 fontSize="10"
-                fontFamily="monospace"
+                fontFamily="'JetBrains Mono', Consolas, monospace"
                 fill="var(--diagram-subtle)"
               >
                 q{qi}
@@ -196,7 +196,7 @@ export default function CircuitRenderer({
                 <circle cx={cx} cy={targetY} r="22" fill="none" stroke={c.stroke} strokeWidth="3" />
                 <line x1={cx - 22} y1={targetY} x2={cx + 22} y2={targetY} stroke={c.stroke} strokeWidth="2.5" />
                 <line x1={cx} y1={targetY - 22} x2={cx} y2={targetY + 22} stroke={c.stroke} strokeWidth="2.5" />
-                <text x={cx} y={targetY + 42} textAnchor="middle" fontSize="12" fill={c.stroke} fontFamily="monospace" fontWeight="600">
+                <text x={cx} y={targetY + 42} textAnchor="middle" fontSize="12" fill={c.stroke} fontFamily="'JetBrains Mono', Consolas, monospace" fontWeight="600">
                   CNOT
                 </text>
               </g>
@@ -210,7 +210,7 @@ export default function CircuitRenderer({
                 <line x1={cx} y1={controlY} x2={cx} y2={targetY} stroke={c.stroke} strokeWidth="3" opacity="0.65" />
                 <circle cx={cx} cy={controlY} r="10" fill={c.fill} stroke={c.stroke} strokeWidth="2.5" />
                 <circle cx={cx} cy={targetY} r="10" fill={c.fill} stroke={c.stroke} strokeWidth="2.5" />
-                <text x={cx} y={targetY + 32} textAnchor="middle" fontSize="12" fill={c.stroke} fontFamily="monospace" fontWeight="600">
+                <text x={cx} y={targetY + 32} textAnchor="middle" fontSize="12" fill={c.stroke} fontFamily="'JetBrains Mono', Consolas, monospace" fontWeight="600">
                   CZ
                 </text>
               </g>
@@ -247,7 +247,7 @@ export default function CircuitRenderer({
                   textAnchor="middle"
                   fontSize={displayLabel.length > 2 ? '14' : '18'}
                   fontWeight="700"
-                  fontFamily="monospace"
+                  fontFamily="'JetBrains Mono', Consolas, monospace"
                   fill={c.label}
                 >
                   {displayLabel}
@@ -280,7 +280,7 @@ export default function CircuitRenderer({
                   textAnchor="middle"
                   fontSize="16"
                   fontWeight="700"
-                  fontFamily="monospace"
+                  fontFamily="'JetBrains Mono', Consolas, monospace"
                   fill={c.label}
                 >
                   {displayLabel}
@@ -309,7 +309,7 @@ export default function CircuitRenderer({
                   strokeWidth="2.5"
                 />
                 <line x1={cx} y1={targetY + 10} x2={cx + 13} y2={targetY - 6} stroke={c.stroke} strokeWidth="2.5" />
-                <text x={cx} y={targetY + 40} textAnchor="middle" fontSize="12" fill={c.stroke} fontFamily="monospace" fontWeight="600">
+                <text x={cx} y={targetY + 40} textAnchor="middle" fontSize="12" fill={c.stroke} fontFamily="'JetBrains Mono', Consolas, monospace" fontWeight="600">
                   M
                 </text>
               </g>
@@ -334,7 +334,7 @@ export default function CircuitRenderer({
                 textAnchor="middle"
                 fontSize="20"
                 fontWeight="bold"
-                fontFamily="monospace"
+                fontFamily="'JetBrains Mono', Consolas, monospace"
                 fill={c.label}
               >
                 {displayLabel}
