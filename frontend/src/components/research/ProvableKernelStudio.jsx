@@ -129,23 +129,23 @@ export default function ProvableKernelStudio() {
             <div className="ftq-sweep-grid">
               <div className="ftq-field">
                 <span className="ftq-field-label">Prime p</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Prime p">
                   {PRIMES.map((v) => <button key={v} type="button" className={`qaoa-pill${p === v ? ' is-on' : ''}`} aria-pressed={p === v} onClick={() => change(setP)(v)}>{v}</button>)}
                 </div>
               </div>
               <label className="ftq-field">
                 <span className="ftq-field-label">Training points {nTrain}</span>
-                <input type="range" min="4" max="128" step="4" value={nTrain} onChange={(e) => change(setNTrain)(Number(e.target.value))} />
+                <input type="range" min="4" max="128" step="4" value={nTrain} onChange={(e) => change(setNTrain)(Number(e.target.value))} aria-valuetext={`${nTrain} training points`} />
               </label>
               <div className="ftq-field">
                 <span className="ftq-field-label">Shots per kernel entry</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Shots per kernel entry">
                   {SHOTS.map((v) => <button key={v} type="button" className={`qaoa-pill${shots === v ? ' is-on' : ''}`} aria-pressed={shots === v} onClick={() => change(setShots)(v)}>{shotLabel(v)}</button>)}
                 </div>
               </div>
               <div className="ftq-field">
                 <span className="ftq-field-label">Estimator</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Estimator">
                   {Object.entries(ESTIMATORS).map(([id, e]) => <button key={id} type="button" className={`qaoa-pill${estimator === id ? ' is-on' : ''}`} aria-pressed={estimator === id} onClick={() => change(setEstimator)(id)}>{e.label}</button>)}
                 </div>
                 <span className="ftq-field-note">{ESTIMATORS[estimator].blurb}</span>

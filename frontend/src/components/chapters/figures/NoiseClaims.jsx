@@ -15,25 +15,28 @@ export default function NoiseClaims() {
 
   return (
     <div className="fig-nm-claims">
-      <ul className="fig-nm-claims-list" role="listbox" aria-label="Claim">
+      {/* A list of toggle buttons rather than a listbox: a listbox's options
+          must be its direct children and take arrow keys, not Tab, which a
+          list of plain buttons already does correctly. */}
+      <ul className="fig-nm-claims-list" aria-label="Claims about noise">
         {CLAIMS.map((c) => (
           <li key={c.id}>
             <button
               type="button"
-              role="option"
-              aria-selected={c.id === pick}
+              aria-pressed={c.id === pick}
               className={`fig-nm-claim${c.id === pick ? ' is-on' : ''}${
                 c.holds ? ' is-holds' : ' is-fails'
               }`}
               onClick={() => setPick(c.id)}
             >
-              <span className="fig-nm-claim-mark">{c.holds ? '✓' : '✕'}</span>
+              <span className="fig-nm-claim-mark" aria-hidden="true">{c.holds ? '✓' : '✕'}</span>
+              <span className="sr-only">{c.holds ? 'Holds: ' : 'Fails: '}</span>
               <span className="fig-nm-claim-text">{c.text}</span>
             </button>
           </li>
         ))}
       </ul>
-      <p className="fig-nm-claim-why">
+      <p className="fig-nm-claim-why" aria-live="polite">
         <b>{row.holds ? 'It holds.' : 'It does not.'}</b> {row.why}
       </p>
     </div>

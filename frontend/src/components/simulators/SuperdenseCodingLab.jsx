@@ -6,6 +6,7 @@ import ProbabilityChart from '../ProbabilityChart'
 import { runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
 import { stateLatex } from '../../lib/quantum/stateLatex.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // Superdense coding, with the message as the control the reader actually turns.
 //
@@ -89,6 +90,13 @@ export default function SuperdenseCodingLab({ lesson }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* Above the lab, so the message picker sits directly over the states
+          it changes. */}
+      <GuidedExperiments
+        experiments={lesson?.guided_experiments}
+        footnote="Watch the shared pair: it is identical for every message until Alice acts."
+      />
+
       <div className="soft-panel p-4">
         <div className="section-heading" style={{ marginBottom: 14 }}>
           <p className="section-eyebrow">Superdense Coding</p>
@@ -123,12 +131,10 @@ export default function SuperdenseCodingLab({ lesson }) {
             )
           })}
         </div>
+        <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+          Try: send each of the four messages and check that stage 1 never changes while Bob always reads the bits Alice chose.
+        </p>
       </div>
-
-      <GuidedExperiments
-        experiments={lesson?.guided_experiments}
-        footnote="Watch the shared pair: it is identical for every message until Alice acts."
-      />
 
       <div className="lab-grid">
         <Stage
@@ -173,14 +179,10 @@ export default function SuperdenseCodingLab({ lesson }) {
           <p className="section-eyebrow" style={{ margin: 0 }}>Bob&rsquo;s readout</p>
           <button
             type="button"
+            className="btn-secondary btn-sm"
             onClick={() => setRunSeed(seed => seed + 1)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '6px 12px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 600,
-              border: '1px solid var(--border)', background: 'var(--surface-soft)', color: 'var(--text-secondary)',
-            }}
           >
-            <RefreshCw size={12} />
+            <RefreshCw size={12} aria-hidden="true" />
             Re-sample {SHOTS} shots
           </button>
         </div>
@@ -196,6 +198,9 @@ export default function SuperdenseCodingLab({ lesson }) {
             ? `Bob read ${readBits} on every shot, exactly the two bits Alice chose, from one travelling qubit.`
             : `Bob read ${readBits || '·'}, which does not match ${bits}.`}
         </p>
+        <SettledReadout
+          text={`Message ${bits}, Alice applies ${message.gateLabel}. Sample ${runSeed + 1}: Bob read ${readBits || 'nothing'}${correct ? ` on all ${SHOTS} shots, a match` : `, which does not match ${bits}`}.`}
+        />
       </div>
     </div>
   )

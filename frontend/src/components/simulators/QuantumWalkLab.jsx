@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import RichMathText from '../RichMathText.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // Discrete-time quantum walk on a line with a Hadamard coin.
 // State: complex amplitudes over (position, coin ∈ {0,1}).
@@ -11,6 +12,7 @@ const cscale = (a, s) => cx(a.re * s, a.im * s)
 const cabs2 = (a) => a.re * a.re + a.im * a.im
 
 const MAX = 40 // half-width of the line
+const DEFAULT_STEPS = 25
 
 function simulate(steps) {
   // amp[coin][pos], pos index 0..2*MAX, center = MAX
@@ -56,7 +58,7 @@ function classical(steps) {
 }
 
 export default function QuantumWalkLab({ lesson }) {
-  const [steps, setSteps] = useState(25)
+  const [steps, setSteps] = useState(DEFAULT_STEPS)
 
   const q = simulate(steps)
   const c = classical(steps)
@@ -67,6 +69,10 @@ export default function QuantumWalkLab({ lesson }) {
     view.push({ pos: p - MAX, q: q[p], c: c[p] })
   }
   const maxP = Math.max(...view.map(v => Math.max(v.q, v.c)), 1e-9)
+  // The tallest bar of each walk, read off the same distributions the chart
+  // draws, so the spoken summary and the picture agree.
+  const quantumPeak = view.reduce((best, v) => (v.q > best.q ? v : best), view[0])
+  const classicalPeak = view.reduce((best, v) => (v.c > best.c ? v : best), view[0])
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -80,12 +86,27 @@ export default function QuantumWalkLab({ lesson }) {
       </div>
 
       <div className="soft-panel p-4 md:p-5">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: set 10 steps, then 40, and compare how far the tallest bars of each walk sit from the start.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => setSteps(DEFAULT_STEPS)}
+            disabled={steps === DEFAULT_STEPS}
+          >
+            Reset
+          </button>
+        </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
           <span className="section-eyebrow">Steps</span>
           <span className="font-mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{steps}</span>
         </div>
         <input type="range" min={1} max={MAX} step={1} value={steps}
-          onChange={e => setSteps(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          onChange={e => setSteps(Number(e.target.value))}
+          aria-label="Walk steps" aria-valuetext={`${steps} steps`}
+          style={{ width: '100%', accentColor: 'var(--accent)' }} />
       </div>
 
       <div className="soft-panel p-4 md:p-5">
@@ -94,7 +115,7 @@ export default function QuantumWalkLab({ lesson }) {
             <span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--accent)' }} /> Quantum walk
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
-            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'rgba(148,163,184,0.6)' }} /> Classical walk
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: 'color-mix(in srgb, var(--text-muted) 60%, transparent)' }} /> Classical walk
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 1, height: 200 }}>
@@ -103,7 +124,7 @@ export default function QuantumWalkLab({ lesson }) {
               {/* classical (behind) */}
               <div style={{
                 position: 'absolute', bottom: 0, left: '15%', right: '15%',
-                height: `${(v.c / maxP) * 100}%`, background: 'rgba(148,163,184,0.45)', borderRadius: '2px 2px 0 0',
+                height: `${(v.c / maxP) * 100}%`, background: 'color-mix(in srgb, var(--text-muted) 45%, transparent)', borderRadius: '2px 2px 0 0',
               }} />
               {/* quantum (front) */}
               <div style={{
@@ -117,6 +138,9 @@ export default function QuantumWalkLab({ lesson }) {
         <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>
           position relative to start (−{steps} … +{steps})
         </p>
+        <SettledReadout
+          text={`After ${steps} steps: the quantum walk's tallest bar is at position ${quantumPeak.pos} with probability ${(quantumPeak.q * 100).toFixed(1)} percent; the classical walk's is at position ${classicalPeak.pos} with ${(classicalPeak.c * 100).toFixed(1)} percent.`}
+        />
       </div>
     </div>
   )

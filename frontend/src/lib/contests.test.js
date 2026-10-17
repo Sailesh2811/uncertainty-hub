@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  clockTone, formatClock, formatDuration, isAnswered, parseEmailList,
+  clockAnnouncement, clockTone, formatClock, formatDuration, isAnswered, parseEmailList,
   participantState, resultsOut, secondsLeft, slugify, toWire,
 } from './contests.js'
 
@@ -113,5 +113,25 @@ describe('resultsOut', () => {
   })
   it('never opens an invite contest by the clock alone', () => {
     expect(resultsOut({ visibility: 'invite', ends_at: '2026-09-20T11:00:00Z' }, now)).toBe(false)
+  })
+})
+
+describe('clockAnnouncement', () => {
+  it('speaks only when a threshold is crossed', () => {
+    expect(clockAnnouncement(601, 600)).toBe('10 minutes left.')
+    expect(clockAnnouncement(600, 599)).toBeNull()
+    expect(clockAnnouncement(301, 300)).toBe('5 minutes left.')
+    expect(clockAnnouncement(61, 60)).toBe('1 minute left.')
+    expect(clockAnnouncement(31, 30)).toBe('30 seconds left.')
+    expect(clockAnnouncement(500, 499)).toBeNull()
+  })
+
+  it('names the nearest threshold when a jump crosses several', () => {
+    expect(clockAnnouncement(700, 45)).toBe('1 minute left.')
+  })
+
+  it('says nothing when time goes up or is unknown', () => {
+    expect(clockAnnouncement(30, 60)).toBeNull()
+    expect(clockAnnouncement(undefined, 30)).toBeNull()
   })
 })

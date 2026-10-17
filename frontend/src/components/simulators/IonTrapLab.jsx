@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 import { axialModes, bestThreshold, chainScaleUm, equilibrium, secularMHz, stabilityQ } from '../chapters/figures/trapMath.js'
 
 // Run a trapped ion processor from its three knobs: the trap, the chain, the
@@ -11,22 +12,31 @@ import { axialModes, bestThreshold, chainScaleUm, equilibrium, secularMHz, stabi
 const YB = 171
 const fmtT = (us) => (us >= 1000 ? `${(us / 1000).toFixed(2)} ms` : `${us.toFixed(0)} µs`)
 
+// The unit as a screen reader should say it: "µm" is read letter by letter.
+const SPOKEN_UNIT = { V: 'volts', MHz: 'megahertz', 'µm': 'micrometres', 'µs': 'microseconds' }
+
 function Row({ label, value, set, min, max, step, unit }) {
   return (
     <label style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
       <span style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, color: 'var(--text-primary)' }}><span>{label}</span><span className="font-mono" style={{ color: 'var(--text-secondary)' }}>{value} {unit}</span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} aria-label={label} style={{ width: '100%', accentColor: 'var(--accent)' }} />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} aria-label={label} aria-valuetext={`${value} ${SPOKEN_UNIT[unit] ?? unit}`.trim()} style={{ width: '100%', accentColor: 'var(--accent)' }} />
     </label>
   )
 }
 
+const DEFAULTS = { v0: 200, rf: 25, r0: 150, n: 8, depth: 20, windowUs: 150 }
+
 export default function IonTrapLab({ lesson }) {
-  const [v0, setV0] = useState(200)
-  const [rf, setRf] = useState(25)
-  const [r0, setR0] = useState(150)
-  const [n, setN] = useState(8)
-  const [depth, setDepth] = useState(20)
-  const [windowUs, setWindowUs] = useState(150)
+  const [v0, setV0] = useState(DEFAULTS.v0)
+  const [rf, setRf] = useState(DEFAULTS.rf)
+  const [r0, setR0] = useState(DEFAULTS.r0)
+  const [n, setN] = useState(DEFAULTS.n)
+  const [depth, setDepth] = useState(DEFAULTS.depth)
+  const [windowUs, setWindowUs] = useState(DEFAULTS.windowUs)
+  const isDefault = v0 === DEFAULTS.v0 && rf === DEFAULTS.rf && r0 === DEFAULTS.r0 && n === DEFAULTS.n && depth === DEFAULTS.depth && windowUs === DEFAULTS.windowUs
+  const reset = () => {
+    setV0(DEFAULTS.v0); setRf(DEFAULTS.rf); setR0(DEFAULTS.r0); setN(DEFAULTS.n); setDepth(DEFAULTS.depth); setWindowUs(DEFAULTS.windowUs)
+  }
 
   const q = stabilityQ(v0, rf, r0, YB)
   const stable = q < 0.908
@@ -54,6 +64,12 @@ export default function IonTrapLab({ lesson }) {
 
       <div className="lab-grid">
         <div className="soft-panel p-4" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)' }}>
+              Try: lower the electrode distance to 100 µm until the ions are lost, then raise the RF frequency to trap them again.
+            </p>
+            <button type="button" className="btn-secondary btn-sm" onClick={reset} disabled={isDefault}>Reset</button>
+          </div>
           <p className="section-eyebrow" style={{ margin: 0 }}>1 · The trap</p>
           <Row label="RF amplitude" value={v0} set={setV0} min={50} max={400} step={10} unit="V" />
           <Row label="RF frequency" value={rf} set={setRf} min={10} max={40} step={1} unit="MHz" />
@@ -69,6 +85,11 @@ export default function IonTrapLab({ lesson }) {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <SettledReadout
+            text={stable
+              ? `Trapped, q ${q.toFixed(2)}. Gate time ${fmtT(gateUs)}, readout error ${error < 1e-4 ? 'under 0.01 percent' : `${(error * 100).toFixed(2)} percent`}, one shot ${fmtT(shotUs)}.`
+              : `Unstable, q ${q.toFixed(2)}: the ions are lost.`}
+          />
           {[
             ['Ion spacing', `${spacing.toFixed(1)} µm`, 'set by the Coulomb repulsion against a 1 MHz axial well'],
             ['Closest mode gap', `${(minGap * 1000).toFixed(0)} kHz`, `${n} ions give ${n} axial modes under a fixed ceiling`],

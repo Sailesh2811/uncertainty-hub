@@ -18,6 +18,7 @@
 
 import axios from 'axios'
 import { authHeaders } from './auth.js'
+import { friendlyError } from './apiError.js'
 
 /** Shown where a signed-out user would otherwise be offered a Run button. */
 export const SIGNED_OUT_RUN_MESSAGE = 'Sign in to run code, execution happens on the server.'
@@ -31,7 +32,9 @@ export const SIGNED_OUT_RUN_MESSAGE = 'Sign in to run code, execution happens on
  * that does not exist.
  */
 export function describeExecuteError(err) {
-  if (err?.code === 'ERR_NETWORK') return 'Cannot connect to the server. Is the backend running?'
+  if (err?.code === 'ERR_NETWORK') {
+    return 'Could not reach the server, so your code did not run. Check your connection and try again.'
+  }
 
   const status = err?.response?.status
   const detail = err?.response?.data?.detail
@@ -40,7 +43,15 @@ export function describeExecuteError(err) {
   if (status === 402) return detail || 'Your free runs today are used up. Buy credits or go Pro on the Pricing page.'
   if (status === 429) return detail || 'Rate limit reached. Wait a moment and try again.'
   if (status === 400) return detail || 'The server rejected that code.'
-  return detail || `Server error (${status || 'unknown'})`
+  // Anything else is plumbing ("Request failed with status code 503"), which
+  // says nothing a reader can act on: keep the server's own sentence when it
+  // sent one, otherwise say what happened to the run.
+  return friendlyError(
+    err,
+    status
+      ? `The server could not run your code just now (error ${status}). Try again in a moment.`
+      : 'The run did not reach the server. Try again in a moment.',
+  )
 }
 
 /**

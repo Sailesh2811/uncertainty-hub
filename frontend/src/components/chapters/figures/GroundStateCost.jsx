@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the number VQE is after, and what it costs to get it the honest way.
@@ -63,6 +64,7 @@ export default function GroundStateCost() {
           max="60"
           value={n}
           onChange={(e) => setN(Number(e.target.value))}
+          aria-valuetext={`n ${n} spin orbitals`}
         />
       </label>
 
@@ -84,6 +86,7 @@ export default function GroundStateCost() {
           <dd>doubles all of the above</dd>
         </div>
       </dl>
+      <SettledReadout text={`${n} orbitals: matrix dimension ${dimension.toLocaleString('en-US')}, one state vector takes ${humanBytes(bytes)}.`} />
 
       <p className={`fig12-verdict${n >= 45 ? ' is-warn' : ' is-on'}`}>{landmark.what}</p>
 
@@ -93,8 +96,10 @@ export default function GroundStateCost() {
         </thead>
         <tbody>
           {MOLECULES.map((m) => (
-            <tr key={m.name} className={n === m.n ? 'is-current' : ''} onClick={() => setN(m.n)}>
-              <th scope="row">{m.name}</th>
+            <tr key={m.name} className={n === m.n ? 'is-current' : ''}>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={n === m.n} onClick={() => setN(m.n)}>{m.name}</button>
+              </th>
               <td className="is-key">{m.n}</td>
               <td>{m.note}</td>
             </tr>

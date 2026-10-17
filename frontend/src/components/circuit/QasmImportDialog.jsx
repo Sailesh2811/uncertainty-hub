@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { X, ClipboardPaste, AlertTriangle, Info } from 'lucide-react'
 import { circuitFromQASM, looksLikeQASM } from '../../lib/quantum/qasmImport.js'
+import { useDialog } from '../../lib/useDialog.js'
 
 const EXAMPLE = `OPENQASM 2.0;
 include "qelib1.inc";
@@ -70,24 +72,35 @@ export default function QasmImportDialog({ open, onClose, onLoad }) {
     onLoad(preview.circuit, preview.warnings)
   }, [preview, onLoad])
 
-  // Ctrl/Cmd + Enter loads, Escape closes. Keeps the flow one-handed.
+  // Ctrl/Cmd + Enter loads. Escape, the focus trap and focus return are
+  // useDialog's, through a stable close so a parent re-render does not
+  // re-run it and pull focus back to the textarea.
   useEffect(() => {
     if (!open) return undefined
     const onKey = (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose() }
-      else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); handleLoad() }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); handleLoad() }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose, handleLoad])
+  }, [open, handleLoad])
+
+  const panelRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { onCloseRef.current = onClose }, [onClose])
+  const stableClose = useCallback(() => onCloseRef.current?.(), [])
+  useDialog(panelRef, { open, onClose: stableClose })
 
   if (!open) return null
 
   const canLoad = preview?.ok && preview.circuit.gates.length > 0
 
-  return (
+  // Portalled: .sandbox-page is a size container, so a fixed backdrop
+  // rendered inside it was placed against the page, not the viewport.
+  return createPortal(
     <div className="cs-modal-backdrop" onMouseDown={onClose}>
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className="cs-modal"
         role="dialog"
         aria-modal="true"
@@ -209,6 +222,7 @@ export default function QasmImportDialog({ open, onClose, onLoad }) {
           </div>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

@@ -1,9 +1,10 @@
 /* =============================================================== tokens ===
- * Retuned for the Quantum Codebook's single light palette (the Lineup): cool
- * paper ground, night-ink text and a cobalt interface accent. The original
- * app's argument still holds: metal reads as plated metal only against a
- * bright ground, so the page stays light. The laser, temperature and category
- * colours are untouched, because each of those hues encodes physics.
+ * Retuned for the Quantum Codebook's palette (the Lineup): cool paper ground,
+ * night-ink text and a cobalt interface accent, with the site's dark mode at
+ * the end of this file. Metal reads as plated metal only when it has a bright
+ * environment to reflect, so the scene's softbox stays bright in both modes.
+ * Laser and category colours keep their hues, because each encodes physics;
+ * dark mode only lifts the categories until they read on navy.
  * ========================================================================= */
 
 :root {
@@ -30,7 +31,9 @@
   --text-primary: #0b0f2a;
   --text-secondary: #3a4163;
   --text-muted: #565d7e;
-  --text-faint: #8a90ab;
+  /* Faint is still small text, so it clears 4.5:1 on the panel (the old
+     #8a90ab sat at 3.1:1). */
+  --text-faint: #656b8a;
 
     /* -- laser and field colours ---------------------------------------- */
   /* Published at start from `data/lasers.ts` as --laser-<id>, so a panel chip and
@@ -45,7 +48,25 @@
   --accent-line: rgba(42, 60, 240, 0.4);
   --signal: #b02f7d;
   --readout: #0e7490;
-  --warn: #b8681f;
+  --warn: #9a5a17;
+
+  /* -- provenance and depth tags ----------------------------------------- */
+  /* The small "computed", "typical", "physics" labels. They were pale hues
+     tuned for the original dark UI and read at about 2:1 on paper. */
+  --tag-computed: #1a7a5c;
+  --tag-typical: #2f6a9e;
+  --tag-approximate: #5b6b7e;
+  --tag-illustrative: #6b4fb0;
+  --tag-physics: #2f5fa8;
+  --tag-maths: #6b4fb0;
+  --tag-engineering: #1f7a5c;
+
+  /* Behind the search palette. */
+  --scrim: rgba(11, 15, 42, 0.18);
+
+  /* How much of a laser's own colour its ink on a panel keeps (the rest is
+     the text colour). All of it on paper; see the dark block. */
+  --laser-mix: 100%;
 
   /* -- category colours (component graph), mirrored in data/categories.ts -- */
   --cat-vacuum: #2f6f9f;
@@ -84,8 +105,78 @@
   --dur-slow: 480ms;
 
   /* The renderer's clear colour, kept here so the canvas and the page cannot
-     drift apart. Read by SceneEnvironment. */
+     drift apart. Read through shared/labTheme.ts by the Viewer and
+     SceneEnvironment, with the floor tint (multiplied into the tile map). */
   --scene-ground: #f6f7fb;
+  --scene-floor: #e6e9f0;
+}
+
+/* ============================================================ dark mode ===
+ * The site's dark palette (index.css), chosen by the same `qcb-theme` key.
+ * The scene keeps its bright softbox environment, because a metal has no
+ * colour of its own and reflects whatever surrounds it; only the ground the
+ * canvas clears to, the fog and the floor go dark. Category hues keep their
+ * order and are lifted until they read on navy. Laser colours are published
+ * from data/lasers.ts and are not themed: they are the wavelength.
+ * ========================================================================= */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-void: #080c1f;
+  --bg-base: #0a0e24;
+  --bg-panel: #10142e;
+  --bg-raised: #161b3a;
+  --bg-inset: #0a0e24;
+
+  --line-faint: rgba(232, 235, 244, 0.08);
+  --line: rgba(232, 235, 244, 0.16);
+  --line-strong: rgba(232, 235, 244, 0.32);
+
+  --hover: rgba(100, 119, 255, 0.1);
+  --hover-strong: rgba(100, 119, 255, 0.18);
+
+  --text-primary: #e8ebf4;
+  --text-secondary: #b8bfd6;
+  --text-muted: #959dba;
+  --text-faint: #8e96b4;
+
+  --accent: #8291ff;
+  --accent-dim: rgba(100, 119, 255, 0.16);
+  --accent-line: rgba(130, 145, 255, 0.5);
+  --signal: #e879b9;
+  --readout: #3bc5e0;
+  --warn: #f0b45a;
+
+  --cat-vacuum: #6fa8d6;
+  --cat-trap: #d9a440;
+  --cat-ion: #b98ae8;
+  --cat-laser: #8d88f0;
+  --cat-rf: #eb9455;
+  --cat-control: #e879b9;
+  --cat-detection: #4fc9a0;
+  --cat-classical: #c8b46a;
+  --cat-support: #b3a898;
+  --cat-interconnect: #8fb0cb;
+
+  --tag-computed: #4fc9a0;
+  --tag-typical: #8fb4e0;
+  --tag-approximate: #a9b4c4;
+  --tag-illustrative: #b9a6ee;
+  --tag-physics: #8fb4e0;
+  --tag-maths: #b9a6ee;
+  --tag-engineering: #8ccdb2;
+
+  --scrim: rgba(0, 0, 0, 0.45);
+  /* The UV and infrared lines are dark hues; on navy their labels need the
+     text colour mixed in to clear 4.5:1. The hue still names the line. */
+  --laser-mix: 55%;
+
+  --shadow-panel: 0 14px 40px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-raised: 0 3px 14px rgba(0, 0, 0, 0.4);
+
+  /* A floor a step above the ground, so dark racks keep a silhouette. */
+  --scene-ground: #121838;
+  --scene-floor: #59628e;
 }
 
 /* Reduced motion is handled in the 3D layer too — see src/systems/motion.ts.

@@ -40,9 +40,10 @@ export default function ShorTable() {
             <tr
               key={row.id}
               className={i === open ? 'is-current' : ''}
-              onClick={() => setOpen(i === open ? null : i)}
             >
-              <th scope="row">{row.text}</th>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i === open ? null : i)}>{row.text}</button>
+              </th>
               <td className={row.holds ? 'is-key' : 'is-neg'}>{row.holds ? 'Yes' : 'No'}</td>
             </tr>
           ))}

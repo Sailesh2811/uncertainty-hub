@@ -5,6 +5,7 @@ import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
 import { groverTimeline, iterationOutline, optimalIterations, successCurve } from '../../lib/quantum/grover.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // Amplitude amplification with the register size, the marked item and the
 // half-step all in the reader's hands.
@@ -212,15 +213,16 @@ function StepControls({ timeline, step, onStep }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <button type="button" className="cs-btn" onClick={() => onStep(0)} disabled={step === 0} title="Back to the start"><RotateCcw size={13} /></button>
-        <button type="button" className="cs-btn" onClick={() => onStep(Math.max(0, step - 1))} disabled={step === 0} aria-label="Previous half-step"><ChevronLeft size={14} /></button>
+        <button type="button" className="cs-btn" onClick={() => onStep(0)} disabled={step === 0} title="Back to the start" aria-label="Back to the start"><RotateCcw size={13} aria-hidden="true" /></button>
+        <button type="button" className="cs-btn" onClick={() => onStep(Math.max(0, step - 1))} disabled={step === 0} aria-label="Previous half-step"><ChevronLeft size={14} aria-hidden="true" /></button>
         <input
           type="range" min={0} max={last} step={1} value={step}
           onChange={e => onStep(Number(e.target.value))}
           aria-label="Algorithm step"
+          aria-valuetext={`Step ${step + 1} of ${last + 1}: ${current.kind === 'superposition' ? 'Hadamard on every qubit' : current.kind === 'oracle' ? `oracle ${current.iteration}` : `diffusion ${current.iteration}`}`}
           style={{ flex: 1, minWidth: 140, accentColor: 'var(--accent)' }}
         />
-        <button type="button" className="cs-btn" onClick={() => onStep(Math.min(last, step + 1))} disabled={step === last} aria-label="Next half-step"><ChevronRight size={14} /></button>
+        <button type="button" className="cs-btn" onClick={() => onStep(Math.min(last, step + 1))} disabled={step === last} aria-label="Next half-step"><ChevronRight size={14} aria-hidden="true" /></button>
       </div>
 
       {/* Every half-step as a chip, so the reader can see the O·D·O·D rhythm
@@ -231,9 +233,9 @@ function StepControls({ timeline, step, onStep }) {
             key={i}
             type="button"
             onClick={() => onStep(i)}
-            aria-pressed={i === step}
+            aria-current={i === step ? 'step' : undefined}
             style={{
-              padding: '3px 8px', borderRadius: 999, cursor: 'pointer', fontSize: 10.5, fontWeight: 700,
+              minHeight: 24, minWidth: 28, padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: 10.5, fontWeight: 700,
               fontFamily: 'var(--font-mono)', letterSpacing: '0.04em',
               border: `1px solid ${i === step ? tone : 'var(--border)'}`,
               background: i === step ? 'color-mix(in srgb, currentColor 10%, transparent)' : 'var(--surface-soft)',
@@ -241,6 +243,9 @@ function StepControls({ timeline, step, onStep }) {
             }}
           >
             {s.kind === 'superposition' ? 'H⊗n' : s.kind === 'oracle' ? `O${s.iteration}` : `D${s.iteration}`}
+            <span className="sr-only">
+              {s.kind === 'superposition' ? ', Hadamard on every qubit' : s.kind === 'oracle' ? `, oracle ${s.iteration}` : `, diffusion ${s.iteration}`}
+            </span>
           </button>
         ))}
       </div>
@@ -255,10 +260,14 @@ function StepControls({ timeline, step, onStep }) {
 
 // ── Main ──────────────────────────────────────────────────────
 
+const DEFAULT_N = 2
+const DEFAULT_TARGET = 3
+const DEFAULT_STEP = 2
+
 export default function GroverExplorer({ lesson }) {
-  const [n, setN] = useState(2)
-  const [target, setTarget] = useState(3)
-  const [step, setStep] = useState(2)
+  const [n, setN] = useState(DEFAULT_N)
+  const [target, setTarget] = useState(DEFAULT_TARGET)
+  const [step, setStep] = useState(DEFAULT_STEP)
 
   const N = 2 ** n
   const best = optimalIterations(n)
@@ -303,10 +312,23 @@ export default function GroverExplorer({ lesson }) {
 
       {/* ── Controls ── */}
       <div className="soft-panel p-4 md:p-5" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: pick N=16, then step forward and watch the hit probability peak after {optimalIterations(4)} iterations and fall after that.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => { setN(DEFAULT_N); setTarget(DEFAULT_TARGET); setStep(DEFAULT_STEP) }}
+            disabled={n === DEFAULT_N && target === DEFAULT_TARGET && step === DEFAULT_STEP}
+          >
+            Reset
+          </button>
+        </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'flex-start' }}>
           <div>
-            <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Search space</span>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <span className="section-eyebrow" id="grover-search-space" style={{ display: 'block', marginBottom: 8 }}>Search space</span>
+            <div role="group" aria-labelledby="grover-search-space" style={{ display: 'flex', gap: 6 }}>
               {[2, 3, 4].map(value => (
                 <button key={value} type="button" onClick={() => changeQubits(value)} aria-pressed={n === value} style={pill(n === value)}>
                   N={2 ** value}
@@ -337,6 +359,10 @@ export default function GroverExplorer({ lesson }) {
           </span>
         </div>
         <AmplitudeChart step={current} target={safeTarget} n={n} />
+        <SettledReadout
+          text={`${current.title}. After ${completed} ${completed === 1 ? 'iteration' : 'iterations'}, the marked item ${stateLabel(safeTarget, n)} is at ${(hit * 100).toFixed(1)} percent. Optimal is ${best}.`}
+          delay={300}
+        />
       </div>
 
       {/* ── The two facts the old lab could not show ── */}

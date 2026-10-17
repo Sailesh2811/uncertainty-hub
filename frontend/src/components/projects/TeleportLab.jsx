@@ -6,6 +6,7 @@ import {
 import {
   blochVector, sourceState, teleportBranches, sampleBranch, runTeleports,
 } from '../../lib/quantum/teleportation.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the Quantum Teleportation project.
 //
@@ -391,6 +392,7 @@ export default function TeleportLab() {
             <span>Runs <strong>{shots.toLocaleString()}</strong></span>
             <input
               type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots}
+              aria-valuetext={`${shots.toLocaleString()} runs`}
               onChange={(e) => setShots(Number(e.target.value))}
             />
           </label>
@@ -436,25 +438,27 @@ export default function TeleportLab() {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'state' && <span className="qrng-rail-note">θ {fmtDeg(theta)}, φ {fmtDeg(phi)}</span>}
               {st.id === 'teleport' && batch && <span className="qrng-rail-note">{pct(matchRate)}</span>}
             </button>
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'state' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -489,6 +493,7 @@ export default function TeleportLab() {
                   </span>
                   <input
                     type="range" min="0" max="180" step="1" value={theta}
+                    aria-valuetext={`theta ${theta} degrees`}
                     onChange={(e) => setState(Number(e.target.value), phi)}
                   />
                 </label>
@@ -499,6 +504,7 @@ export default function TeleportLab() {
                   </span>
                   <input
                     type="range" min="-180" max="180" step="1" value={phi}
+                    aria-valuetext={`phi ${phi} degrees`}
                     onChange={(e) => setState(theta, Number(e.target.value))}
                   />
                 </label>

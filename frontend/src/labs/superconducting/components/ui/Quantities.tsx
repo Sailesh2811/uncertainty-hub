@@ -30,7 +30,8 @@ export function Quantities({ items }: { items: Quantity[] }) {
               {item.class === "architecture-dependent" ? "arch-dep" : item.class}
             </span>
           </dd>
-          {item.note ? <p className="note">{item.note}</p> : null}
+          {/* A dd, not a p: a dl's groups may hold only dt and dd. */}
+          {item.note ? <dd className="note">{item.note}</dd> : null}
         </div>
       ))}
     </dl>

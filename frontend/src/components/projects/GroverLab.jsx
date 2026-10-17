@@ -8,6 +8,7 @@ import {
   DATABASE, N_QUBITS, toBits, hitProbability, expectedClassicalQueries,
   expectedGroverQueries, race, sampleCounts, oracleFlips,
 } from '../../lib/quantum/groverSearch.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the Grover's Search project.
 //
@@ -238,7 +239,7 @@ export default function GroverLab() {
               <div className="qrng-hist-head">
                 <span className="qrng-screen-label">Amplitude of each item</span>
               </div>
-              <div className="grover-plot" role="img" aria-label={`Amplitudes after ${phaseLabel.toLowerCase()}`}>
+              <div className="grover-plot" role="img" aria-label={`Amplitudes, ${phaseLabel.toLowerCase()}`}>
                 <span className="grover-zero" />
                 <span className="grover-mean" style={{ top: `${50 - current.mean * 50}%` }}>
                   <span>mean {current.mean.toFixed(3)}</span>
@@ -330,6 +331,7 @@ export default function GroverLab() {
                 <span>Shots <strong>{shots.toLocaleString()}</strong></span>
                 <input
                   type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots}
+                  aria-valuetext={`${shots.toLocaleString()} shots`}
                   onChange={(e) => { setShots(Number(e.target.value)); setCounts(null) }}
                 />
               </label>
@@ -362,6 +364,7 @@ export default function GroverLab() {
                 <span>Qubits <strong>{raceN}</strong> <span className="qrng-shots-sub">· N = {(2 ** raceN).toLocaleString()} items</span></span>
                 <input
                   type="range" min={RACE_MIN} max={RACE_MAX} step={1} value={raceN}
+                  aria-valuetext={`${raceN} qubits, ${(2 ** raceN).toLocaleString()} items`}
                   onChange={(e) => setRaceN(Number(e.target.value))}
                 />
               </label>
@@ -404,25 +407,27 @@ export default function GroverLab() {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'amplify' && <span className="qrng-rail-note">k = {done}</span>}
               {st.id === 'race' && sizes.length > 0 && <span className="qrng-rail-note">{sizes.length} size{sizes.length === 1 ? '' : 's'}</span>}
             </button>
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'amplify' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -522,7 +527,7 @@ export default function GroverLab() {
               </ul>
 
               {sizes.length > 0 ? (
-                <div className="grover-table-wrap">
+                <div className="grover-table-wrap" tabIndex={0} role="region" aria-label="Race results table, scrolls sideways">
                   <table className="grover-table">
                     <thead>
                       <tr>

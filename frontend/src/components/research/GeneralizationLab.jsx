@@ -45,7 +45,7 @@ function AccuracyChart({ points, config }) {
   const xOf = (i) => padL + 14 + (i / Math.max(1, xs.length - 1)) * (W - padL - padR - 28)
   const yOf = (v) => padT + (1 - (v - 0.3) / 0.72) * (H - padT - padB)
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Test accuracy chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Test accuracy of three learners">
         {[0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map((g) => (
           <g key={g}>
@@ -160,7 +160,8 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
           <span className="qrng-console-name"><TrendingUp size={14} /> Generalization lab</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {AXES[shown.axis].label}</span>
-            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className="sr-only" role="status">{running ? 'Running the sweep' : lamp.label}</span>
           </span>
         </header>
         <p className="qrng-mission">
@@ -213,14 +214,14 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
             <div className="ftq-sweep-grid">
               <div className="ftq-field">
                 <span className="ftq-field-label">Axis</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Axis">
                   {Object.entries(AXES).map(([id, a]) => <button key={id} type="button" className={`qaoa-pill${axis === id ? ' is-on' : ''}`} aria-pressed={axis === id} onClick={() => change(setAxis)(id)}>{a.label}</button>)}
                 </div>
               </div>
               {axis !== 'prime' && (
                 <div className="ftq-field">
                   <span className="ftq-field-label">Prime p</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Prime p">
                     {PRIMES.map((v) => <button key={v} type="button" className={`qaoa-pill${p === v ? ' is-on' : ''}`} aria-pressed={p === v} onClick={() => change(setP)(v)}>{v}</button>)}
                   </div>
                 </div>
@@ -228,26 +229,26 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
               {axis !== 'train' && (
                 <label className="ftq-field">
                   <span className="ftq-field-label">Training points {nTrain}</span>
-                  <input type="range" min="4" max="128" step="4" value={nTrain} onChange={(e) => change(setNTrain)(Number(e.target.value))} />
+                  <input type="range" min="4" max="128" step="4" value={nTrain} onChange={(e) => change(setNTrain)(Number(e.target.value))} aria-valuetext={`${nTrain} training points`} />
                 </label>
               )}
               {axis !== 'shots' && (
                 <div className="ftq-field">
                   <span className="ftq-field-label">Shots per entry</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Shots per entry">
                     {[0, 1024, 64, 16].map((v) => <button key={v} type="button" className={`qaoa-pill${shots === v ? ' is-on' : ''}`} aria-pressed={shots === v} onClick={() => change(setShots)(v)}>{shotLabel(v)}</button>)}
                   </div>
                 </div>
               )}
               <div className="ftq-field">
                 <span className="ftq-field-label">Estimator</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Estimator">
                   {Object.entries(ESTIMATORS).map(([id, e]) => <button key={id} type="button" className={`qaoa-pill${estimator === id ? ' is-on' : ''}`} aria-pressed={estimator === id} onClick={() => change(setEstimator)(id)}>{e.label}</button>)}
                 </div>
               </div>
               <div className="ftq-field">
                 <span className="ftq-field-label">Trials per point</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Trials per point">
                   {Object.entries(TRIALS).map(([id, t]) => <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} aria-pressed={precision === id} onClick={() => change(setPrecision)(id)}>{t.label}</button>)}
                   <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>
                 </div>
@@ -255,7 +256,7 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
             </div>
 
             {points.length > 0 && (
-              <div className="jss-scroll">
+              <div className="jss-scroll" tabIndex={0} role="region" aria-label="Sweep points table">
                 <table className="mc-sweep ftq-table">
                   <thead><tr><th>{AXES[shown.axis].label}</th>{ORDER.map((k) => <th key={k}>{LEARNERS[k].label}</th>)}<th>test</th></tr></thead>
                   <tbody>
@@ -275,7 +276,7 @@ export default function GeneralizationLab({ budgetMs = 30 }) {
               <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
               <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
             </div>
-            {note && <p className="ftq-note" role="status">{note}</p>}
+            <p className={note ? 'ftq-note' : 'sr-only'} role="status">{note}</p>
             <header className="qrng-stage-head">
               <span className="qrng-register-title"><History size={13} /> Run log</span>
               <span className="qrng-stage-note">Kept until you leave the page.</span>

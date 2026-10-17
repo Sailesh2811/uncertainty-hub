@@ -38,6 +38,7 @@ export default function EncodeSpread() {
           step="0.01"
           value={theta}
           onChange={(e) => setTheta(Number(e.target.value))}
+          aria-valuetext={`theta ${((theta * 180) / Math.PI).toFixed(0)} degrees, Bloch length per qubit ${lengths[0].toFixed(3)}`}
         />
       </label>
 

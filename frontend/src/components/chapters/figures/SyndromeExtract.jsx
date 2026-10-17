@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DATA_QUBITS, SYNDROME_TABLE, branchOf } from './qec.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the diagnosis, run on the engine rather than tabulated.
@@ -47,6 +48,7 @@ export default function SyndromeExtract() {
             key={e.id}
             type="button"
             className={`fig12-chip${e.id === errorId ? ' is-active' : ''}`}
+            aria-pressed={e.id === errorId}
             onClick={() => setErrorId(e.id)}
           >
             {e.label}
@@ -95,6 +97,7 @@ export default function SyndromeExtract() {
           step="0.01"
           value={theta}
           onChange={(e) => setTheta(Number(e.target.value))}
+          aria-valuetext={`theta ${((theta * 180) / Math.PI).toFixed(0)} degrees`}
         />
       </label>
 
@@ -126,6 +129,7 @@ export default function SyndromeExtract() {
           <dd className={repaired ? 'is-key' : 'is-bad'}>{branch.fidelity.toFixed(4)}</dd>
         </div>
       </dl>
+      <SettledReadout text={`${error.label}: syndrome ${branch.syndrome}, ${branch.accused === null ? 'no qubit' : `q${branch.accused}`} accused, fidelity after correction ${branch.fidelity.toFixed(4)}.`} />
 
       <p className={`fig12-verdict${repaired ? ' is-on' : ' is-warn'}`}>
         {silent

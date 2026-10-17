@@ -24,7 +24,7 @@ function DynamicsChart({ exact, noisy, steps }) {
   for (let g = yMin; g <= yMax + 1e-9; g += 0.25) grid.push(g)
   const ticks = Array.from({ length: steps + 1 }, (_, t) => t).filter((t) => steps <= 10 || t % 2 === 0)
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Magnetization chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Mz against Trotter step, exact and noisy">
         {grid.map((g) => (
           <g key={g}>
@@ -60,7 +60,7 @@ function TrotterSchematic({ n }) {
   const y = (q) => top + q * gap
   const xZZ = pad + 30, xRX = pad + 110
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Trotter step circuit">
       <svg viewBox={`0 0 ${W} ${H}`} className="em-schematic" role="img" aria-label={`One Trotter step on a ring of ${n}: RZZ on every bond, then RX on every qubit`}>
         {Array.from({ length: shown }, (_, q) => (
           <g key={q}>
@@ -219,31 +219,31 @@ export default function TrotterIsingLab({ budgetMs = 30 }) {
             <div className="ftq-sweep-grid">
               <div className="ftq-field">
                 <span className="ftq-field-label">Qubits</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Qubits">
                   {QUBITS.map((q) => <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} aria-pressed={n === q} onClick={() => change(setN)(q)}>{q}</button>)}
                 </div>
               </div>
               <label className="ftq-field">
                 <span className="ftq-field-label">Trotter steps {steps}</span>
-                <input type="range" min="1" max={MAX_STEPS} step="1" value={steps} onChange={(e) => change(setSteps)(Number(e.target.value))} />
+                <input type="range" min="1" max={MAX_STEPS} step="1" value={steps} onChange={(e) => change(setSteps)(Number(e.target.value))} aria-valuetext={`${steps} Trotter steps`} />
               </label>
               <label className="ftq-field">
                 <span className="ftq-field-label">Drive angle θh {thetaH.toFixed(2)} (Clifford at 0 and π/2)</span>
-                <input type="range" min="0" max={Math.PI / 2} step="0.05" value={thetaH} onChange={(e) => change(setThetaH)(Number(e.target.value))} />
+                <input type="range" min="0" max={Math.PI / 2} step="0.05" value={thetaH} onChange={(e) => change(setThetaH)(Number(e.target.value))} aria-valuetext={`theta h ${thetaH.toFixed(2)} radians`} />
               </label>
               <label className="ftq-field">
                 <span className="ftq-field-label">Error per RZZ {(p2 * 100).toFixed(1)}%</span>
-                <input type="range" min="0" max="0.03" step="0.0025" value={p2} onChange={(e) => change(setP2)(Number(e.target.value))} />
+                <input type="range" min="0" max="0.03" step="0.0025" value={p2} onChange={(e) => change(setP2)(Number(e.target.value))} aria-valuetext={`${(p2 * 100).toFixed(1)} percent error per RZZ`} />
               </label>
               <div className="ftq-field">
                 <span className="ftq-field-label">Coherent over-rotation</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Coherent over-rotation">
                   {[0, 0.05, 0.1].map((v) => <button key={v} type="button" className={`qaoa-pill${eps === v ? ' is-on' : ''}`} aria-pressed={eps === v} onClick={() => change(setEps)(v)}>{v ? `${v} rad` : 'none'}</button>)}
                 </div>
               </div>
               <div className="ftq-field">
                 <span className="ftq-field-label">Precision, seed</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Precision, seed">
                   {Object.keys(TRAJ).map((k) => <button key={k} type="button" className={`qaoa-pill${precision === k ? ' is-on' : ''}`} aria-pressed={precision === k} onClick={() => change(setPrecision)(k)}>{k === 'quick' ? 'Quick' : 'Careful'}</button>)}
                   <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" onChange={(e) => change(setSeed)(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>
                 </div>

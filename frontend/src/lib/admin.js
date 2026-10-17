@@ -18,9 +18,14 @@
 
 import axios from 'axios'
 import { authHeaders } from './auth.js'
+import { friendlyError } from './apiError.js'
 
+// The server's own `detail` sentence is kept; axios's transport text
+// ("Network Error", "Request failed with status code 502") is not shown to
+// anyone. It is logged instead, because it is still what a developer needs.
 function apiMessage(err, fallback) {
-  return err?.response?.data?.detail || err?.message || fallback
+  if (!err?.response?.data?.detail && err?.message) console.warn('[admin api]', err.message)
+  return friendlyError(err, fallback)
 }
 
 async function get(path, params, fallback) {

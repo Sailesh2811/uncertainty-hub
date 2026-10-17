@@ -42,7 +42,7 @@ export default function Paywall({ kind, item, title, itemLabel, onUnlocked, comp
   return (
     <div className={`paywall${compact ? ' paywall-compact' : ''}`} role="region" aria-label="Locked">
       <div className="paywall-card">
-        <span className="paywall-icon" aria-hidden="true"><Lock size={compact ? 20 : 28} /></span>
+        <span className="paywall-icon" aria-hidden="true"><Lock size={20} /></span>
         <h2 className="paywall-title">{title ?? 'This is part of Pro'}</h2>
         <p className="paywall-copy">
           {kind === 'note-slot' ? (
@@ -58,7 +58,13 @@ export default function Paywall({ kind, item, title, itemLabel, onUnlocked, comp
         <div className="paywall-actions">
           <Link className="btn-cta" to="/pricing">Go Pro</Link>
           {price != null && (
-            <button type="button" className="btn-secondary" onClick={unlock} disabled={busy || short}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={unlock}
+              disabled={busy || short}
+              aria-describedby={short ? 'paywall-balance' : undefined}
+            >
               {busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : null}
               Unlock for {price.toLocaleString('en-IN')} credits
             </button>
@@ -66,7 +72,7 @@ export default function Paywall({ kind, item, title, itemLabel, onUnlocked, comp
         </div>
 
         {ent && price != null && (
-          <p className="paywall-balance">
+          <p className="paywall-balance" id="paywall-balance">
             You have {balance.toLocaleString('en-IN')} credits.
             {short && <> <Link to="/pricing">Buy credits</Link> or earn them in the Daily Five.</>}
           </p>

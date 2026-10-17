@@ -10,6 +10,7 @@ import {
   flatten, bitsToValue, bitsToHex, chunk, chiSquareUniform, minEntropyMCV,
   idealP1, rollDice, shotsForBits, makeQrngCircuit, fmtP,
 } from '../../lib/quantum/qrng.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the Quantum Random Number Generator project.
 //
@@ -168,6 +169,8 @@ export default function QRNGLab() {
     setCopied(false)
 
     if (count === 1) { setRevealed(1); return }
+    // Reduced motion: the finished run, without the counter ticking over.
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setRevealed(count); return }
 
     setRevealed(0)
     // The clock comes from the frame callback's own timestamp rather than from
@@ -435,6 +438,13 @@ export default function QRNGLab() {
   const status = animating
     ? { tone: 'busy', label: 'Measuring' }
     : run ? { tone: 'ok', label: 'Ready' } : { tone: 'idle', label: 'Idle' }
+  // What a screen reader hears when a run lands: the result, not "Ready".
+  // Silent while the reveal ticks over, so it never speaks per frame.
+  const announcement = animating
+    ? 'Measuring.'
+    : live
+      ? `${visible.length.toLocaleString()} shots measured. Chi-squared p value ${fmtP(live.chi.p)}.${grade ? ` Grade: ${grade.label}.` : ''}`
+      : ''
   const sourceLabel = SOURCES.find(s => s.id === source)?.label
 
   return (
@@ -449,9 +459,10 @@ export default function QRNGLab() {
             <span className={`qrng-lamp is-${physical ? 'ok' : 'warn'}`} title={`Source: ${sourceLabel}`}>
               <span className="qrng-lamp-dot" /> {sourceLabel}
             </span>
-            <span className={`qrng-lamp is-${status.tone}`} role="status">
+            <span className={`qrng-lamp is-${status.tone}`}>
               <span className="qrng-lamp-dot" /> {status.label}
             </span>
+            <span className="sr-only" role="status">{announcement}</span>
             {grade && (
               <span className={`qrng-grade-pill is-${grade.tone}`}>
                 <Award size={13} /> {grade.label}
@@ -504,7 +515,7 @@ export default function QRNGLab() {
               {expected > 0 && (
                 <div
                   className="qrng-hist-expected"
-                  style={{ bottom: `${Math.min(100, (expected / maxCount) * 100)}%` }}
+                  style={{ bottom: `calc(17px + (100% - 17px) * ${Math.min(1, expected / maxCount)})` }}
                   title={`Even split: ${expected.toFixed(1)} shots per value`}
                 />
               )}
@@ -548,6 +559,7 @@ export default function QRNGLab() {
             </span>
             <input
               type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots}
+              aria-valuetext={`${shots.toLocaleString()} shots, ${(shots * activeCount).toLocaleString()} raw bits`}
               onChange={e => setShots(Number(e.target.value))}
             />
           </label>
@@ -597,7 +609,7 @@ export default function QRNGLab() {
 
       {/* ── Modules: one open at a time. The tabs double as progress. ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => {
             const state = stageState[st.id]
             const reachable = canOpen(st.id)
@@ -607,20 +619,22 @@ export default function QRNGLab() {
                 type="button"
                 role="tab"
                 aria-selected={stage === st.id}
+                tabIndex={stage === st.id ? 0 : -1}
                 className={`qrng-rail-step${state.done ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
                 onClick={() => setStage(st.id)}
                 disabled={!reachable}
                 title={reachable ? `${i + 1}. ${st.label}` : `${st.label} opens once there are certified bits`}
               >
-                <span className="qrng-rail-num">{state.done ? <Check size={11} /> : i + 1}</span>
+                <span className="qrng-rail-num">{state.done ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
                 <span className="qrng-rail-label">{st.label}</span>
                 {state.note && <span className="qrng-rail-note">{state.note}</span>}
+                {state.done && <span className="sr-only"> (complete)</span>}
               </button>
             )
           })}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={labelOf(stage)}>
           {stage === 'source' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -727,6 +741,7 @@ export default function QRNGLab() {
                     </span>
                     <input
                       type="range" min={DEG_MIN} max={DEG_MAX} step={1} value={thetaDeg}
+                      aria-valuetext={`${thetaDeg} degrees${calibrated ? ', a perfect H' : ', drifted'}`}
                       onChange={e => rebuild(() => setThetaDeg(Number(e.target.value)))}
                     />
                     <span className="qrng-fault-hint">
@@ -752,6 +767,7 @@ export default function QRNGLab() {
                     </span>
                     <input
                       type="range" min={0} max={0.5} step={0.02} value={relax}
+                      aria-valuetext={`${(relax * 100).toFixed(0)} percent of true 1s read as 0`}
                       onChange={e => rebuild(() => setRelax(Number(e.target.value)))}
                     />
                     <span className="qrng-fault-hint">

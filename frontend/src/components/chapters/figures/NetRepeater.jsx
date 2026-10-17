@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { repeaterLadder, SWAP_OPTIONS, FIBRE_C } from './quantumNetworking.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - cutting the link into segments, and the optimum that appears.
@@ -72,6 +73,7 @@ export default function NetRepeater() {
           step={50}
           value={km}
           onChange={(e) => setKm(Number(e.target.value))}
+          aria-valuetext={`${km} kilometres`}
         />
       </label>
 
@@ -110,6 +112,9 @@ export default function NetRepeater() {
           <dd>{sci(gain)} times</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`At ${km} km: one link gives ${interval(direct.rate)}. Best chain is ${best.segments} segments, ${interval(best.rate)}, ${sci(gain)} times better.`}
+      />
 
       <p className={`fig12-verdict${swap.p === 1 ? ' is-on' : ' is-warn'}`}>
         {swap.p === 1

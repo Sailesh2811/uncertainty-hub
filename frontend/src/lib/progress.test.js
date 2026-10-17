@@ -245,14 +245,17 @@ describe('getQuizScoresDB', () => {
     await expect(getQuizScoresDB()).resolves.toEqual([{ lesson_id: 'qubits_states', score: 4 }])
   })
 
-  it('returns an empty list on failure — and warns, because the dashboard cannot tell', async () => {
-    // Known limitation, documented at the call site: [] here is
-    // indistinguishable from "this user has taken no quizzes". Separating the
-    // two needs an error state in the UI; the warning is what makes the
-    // difference visible in the meantime.
+  it('returns an empty list when the API answered with none', async () => {
+    axios.get.mockResolvedValue({ data: { scores: [] } })
+    await expect(getQuizScoresDB()).resolves.toEqual([])
+  })
+
+  it('returns null on failure, not [], and warns', async () => {
+    // [] would read as "this user has taken no quizzes". Null is the
+    // dashboard's cue to say the scores could not be loaded instead.
     axios.get.mockRejectedValue(new Error('Network Error'))
 
-    await expect(getQuizScoresDB()).resolves.toEqual([])
+    await expect(getQuizScoresDB()).resolves.toBeNull()
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining('quiz score fetch'),
       expect.anything(),

@@ -95,6 +95,7 @@ export default function PhaseCurve() {
           step="1"
           value={deg}
           onChange={(e) => setDeg(Number(e.target.value))}
+          aria-valuetext={`phi ${deg} degrees, P(0) ${p0.toFixed(3)}, P(1) ${p1.toFixed(3)}`}
         />
       </label>
 

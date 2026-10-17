@@ -5,6 +5,12 @@ import MathText from '../MathText.jsx'
 import { stateLatex } from '../../lib/quantum/stateLatex.js'
 import { fidelity, normalizeGlobalPhase, sourceState, teleportOnce, teleportOps } from '../../lib/quantum/teleportation.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+
+// A generic state on purpose: |+i> is an eigenstate of XZ, so with it as the
+// default the correction would appear to do nothing on half the outcomes.
+const DEFAULT_THETA = 1.25
+const DEFAULT_PHI = 1.05
 
 // Teleportation, run the way the lesson describes it.
 //
@@ -52,10 +58,8 @@ function StateRow({ label, pair, tone = 'normal', note }) {
 }
 
 export default function TeleportationLab({ lesson }) {
-  // A generic state on purpose: |+i> is an eigenstate of XZ, so with it as the
-  // default the correction would appear to do nothing on half the outcomes.
-  const [theta, setTheta] = useState(1.25)
-  const [phi, setPhi] = useState(1.05)
+  const [theta, setTheta] = useState(DEFAULT_THETA)
+  const [phi, setPhi] = useState(DEFAULT_PHI)
   const [runSeed, setRunSeed] = useState(0)
 
   const source = useMemo(() => sourceState(theta, phi), [theta, phi])
@@ -74,6 +78,13 @@ export default function TeleportationLab({ lesson }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* The experiments sit above the lab rather than between the state
+          controls and the measurement they change. */}
+      <GuidedExperiments
+        experiments={lesson?.guided_experiments}
+        footnote="Re-run a few times: the two bits change every time, the final state never does."
+      />
+
       <div className="soft-panel p-4">
         <div className="section-heading" style={{ marginBottom: 14 }}>
           <p className="section-eyebrow">Teleportation</p>
@@ -124,16 +135,28 @@ export default function TeleportationLab({ lesson }) {
               step={0.01}
               value={control.value}
               onChange={event => control.set(Number(event.target.value))}
+              // The visible label is KaTeX only, which gives Chrome no name.
+              aria-label={control.id === 'theta' ? 'θ theta' : 'φ phi'}
+              aria-valuetext={`${control.id} ${degrees(control.value)} degrees`}
               style={{ width: '100%', accentColor: 'var(--accent)' }}
             />
           </div>
         ))}
-      </div>
 
-      <GuidedExperiments
-        experiments={lesson?.guided_experiments}
-        footnote="Re-run a few times: the two bits change every time, the final state never does."
-      />
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginTop: 6 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: pick any state, press Run again several times, and check that the fidelity after correction stays 1.000.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => { setTheta(DEFAULT_THETA); setPhi(DEFAULT_PHI) }}
+            disabled={theta === DEFAULT_THETA && phi === DEFAULT_PHI}
+          >
+            Reset
+          </button>
+        </div>
+      </div>
 
       {/* ── Alice's outcome and the correction it selects ── */}
       <div className="soft-panel p-4">
@@ -141,17 +164,18 @@ export default function TeleportationLab({ lesson }) {
           <p className="section-eyebrow" style={{ margin: 0 }}>Alice&rsquo;s Bell measurement</p>
           <button
             type="button"
+            className="btn-secondary btn-sm"
             onClick={() => setRunSeed(seed => seed + 1)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '6px 12px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 600,
-              border: '1px solid var(--border)', background: 'var(--surface-soft)', color: 'var(--text-secondary)',
-            }}
           >
-            <RefreshCw size={12} />
+            <RefreshCw size={12} aria-hidden="true" />
             Run again
           </button>
         </div>
+        {/* The run number is in the sentence, so a re-run that happens to
+            give the same two bits is still a change and still announced. */}
+        <SettledReadout
+          text={`Run ${runSeed + 1}: Alice measured ${shot.m0}${shot.m1}, Bob applies ${correction}. Fidelity before correction ${rawFidelity.toFixed(3)}, after ${finalFidelity.toFixed(3)}.`}
+        />
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
           <span style={{

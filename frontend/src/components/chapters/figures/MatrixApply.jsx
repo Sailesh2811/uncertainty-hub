@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GATES, apply, probs, fmt, ket, name, c } from './gateMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the multiplication, with every product written out.
@@ -58,7 +59,8 @@ export default function MatrixApply() {
             step="1"
             value={theta}
             onChange={(e) => setTheta(Number(e.target.value))}
-            aria-label="Input state angle in degrees"
+            aria-label="Input state, tilted to theta"
+            aria-valuetext={`theta ${theta} degrees`}
           />
         </label>
       </div>
@@ -104,6 +106,7 @@ export default function MatrixApply() {
         <b>{(p0 + p1).toFixed(2)}</b>. Drag the slider as far as you like and
         pick any of the four gates above. That total never moves.
       </p>
+      <SettledReadout text={`${gate} on theta ${theta} degrees: P(0) ${p0.toFixed(2)}, P(1) ${p1.toFixed(2)}, total ${(p0 + p1).toFixed(2)}.`} />
     </div>
   )
 }

@@ -397,6 +397,9 @@
   --shadow-glow: 0 0 0 1px rgba(var(--accent-rgb), 0.28), 0 8px 26px rgba(var(--accent-rgb), 0.16);
 
   --card-shadow: var(--shadow-md);
+  /* The groove behind a progress bar or meter. Use this, not
+     --surface-muted, so it stays visible on the dark floor too. */
+  --meter-track: var(--surface-muted);
   --lesson-code-bg: #F4F6FA;
   --lesson-code-text: #10203A;
 
@@ -564,7 +567,17 @@
   --text-secondary: #B8BFD6;
   --text-muted: #8E96B4;      /* 4.6:1 on --bg-card, clears AA */
   --text-inverse: #0B0F2A;    /* on light / accent fills */
-  --on-accent: #FFFFFF;
+  /* Ink on an accent fill. White on the dark-mode accent (#6477FF) is only
+     3.7:1, so every filled button failed AA in dark; night ink is 5.1:1. */
+  --on-accent: #0B0F2A;
+
+  /* Lesson code blocks had no dark values and stayed paper-white in dark. */
+  --lesson-code-bg: var(--surface-code);
+  --lesson-code-text: var(--surface-code-text);
+
+  /* A meter or progress groove drawn on the page floor. --surface-muted is
+     the floor colour in dark, so a track painted with it vanished. */
+  --meter-track: #1D2448;
 
   /* ── Accent & CTA ────────────────────────────────────────── */
   /* Royal on dark falls below 4.5:1, so the ramp shifts up one step: the
@@ -818,7 +831,6 @@ body {
   body { transition: none; }
 }
 
-
 #root {
   width: 100%;
   height: 100%;
@@ -935,7 +947,7 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transform: translateY(0);
@@ -1000,6 +1012,7 @@ body {
   color: inherit;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
   white-space: nowrap;
 }
 
@@ -1132,8 +1145,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: none;
   border-radius: 4px;
@@ -1250,8 +1263,7 @@ body {
   gap: var(--space-xs);
 }
 
-.app-sidebar-link,
-.app-sidebar-lesson-link {
+.app-sidebar-link {
   display: flex;
   align-items: center;
   gap: var(--space-md);
@@ -1263,116 +1275,23 @@ body {
   transition: background 0.2s, color 0.2s;
 }
 
-.app-sidebar-link:hover,
-.app-sidebar-lesson-link:hover {
+.app-sidebar-link:hover {
   background: var(--soft-hover);
   color: var(--text-primary);
 }
 
-.app-sidebar-link.is-active,
-.app-sidebar-lesson-link.is-active {
+.app-sidebar-link.is-active {
   background: var(--accent-dim);
   color: var(--accent);
   font-weight: 700;
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-.app-sidebar-lesson-index {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  opacity: 0.7;
-  min-width: 20px;
-}
-
-.app-sidebar-section-toggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-sm) var(--space-md);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--text-primary);
-  font-weight: 600;
-  /* A notch down from 0.95rem: track names are phrases now, not single words,
-     and this column is narrow. */
-  font-size: 0.9rem;
-  text-align: left;
-  gap: var(--space-sm);
-}
-
-.app-sidebar-section-toggle-copy {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  /* Both min-width:0 rules are load-bearing. A flex item defaults to
-     min-width:auto, which refuses to shrink below its content — so a two-word
-     track name would push the chevron and the progress count out of the
-     sidebar instead of wrapping. */
-  min-width: 0;
-}
-
-.app-sidebar-section-toggle-copy > span {
-  min-width: 0;
-  line-height: 1.3;
-  text-wrap: pretty;
-}
-
-.app-sidebar-toggle-right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-shrink: 0;
-}
-
-.app-sidebar-progress-count {
-  font-size: 10px;
-  font-weight: 700;
-  font-family: var(--font-mono);
-  color: var(--accent);
-  background: var(--accent-dim);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.app-sidebar-chevron {
-  flex-shrink: 0;
-  opacity: 0.5;
-}
-
 .app-sidebar-check {
   color: var(--accent);
 }
 
-.app-sidebar-lesson-link.is-visited .app-sidebar-lesson-index {
-  color: var(--accent);
-  opacity: 1;
-}
-
 /* ── Sidebar Track Colors ── */
-.app-sidebar-section[data-track="beginner"] .app-sidebar-section-toggle-copy {
-  color: var(--track-beginner);
-}
-
-.app-sidebar-section[data-track="intermediate"] .app-sidebar-section-toggle-copy {
-  color: var(--track-intermediate);
-}
-
-.app-sidebar-section[data-track="advance"] .app-sidebar-section-toggle-copy {
-  color: var(--track-advanced);
-}
-
-.app-sidebar-section[data-track="research"] .app-sidebar-section-toggle-copy {
-  color: var(--track-research);
-}
-
-.app-sidebar-section[data-track] .app-sidebar-lesson-link.is-active {
-  box-shadow: inset 3px 0 0 var(--_track-color, var(--accent));
-  background: rgba(var(--_track-color-rgb, var(--accent-rgb)), 0.08);
-  color: var(--_track-color, var(--accent));
-}
 
 .app-sidebar-section[data-track="beginner"] {
   --_track-color: var(--track-beginner);
@@ -1394,24 +1313,12 @@ body {
   --_track-color-rgb: var(--track-research-rgb);
 }
 
-.app-sidebar-footer {
-  padding: var(--space-lg);
-  border-top: 2px solid var(--accent);
-  background: var(--sidebar-footer-bg);
-}
-
 .app-sidebar-footer-title {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--accent);
   margin-bottom: 4px;
-}
-
-.app-sidebar-footer-copy {
-  font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.4;
 }
 
 /* ══════════════════ MOBILE SIDEBAR OVERLAY ══════════════════ */
@@ -1437,6 +1344,11 @@ body {
   overflow: hidden;
   animation: slideInLeft 0.25s ease-out;
   box-shadow: 4px 0 24px rgba(var(--shadow-ink-rgb), 0.15);
+  overflow-y: auto;
+}
+
+.mobile-sidebar:focus {
+  outline: none;
 }
 
 @keyframes slideInLeft {
@@ -1461,29 +1373,34 @@ body {
   flex-shrink: 0;
 }
 
+/* The same names as the desktop bar, in the same billing face, and the same
+   rule for the current one: inverted, ground on ink. */
 .mobile-nav-link {
+  display: flex;
+  align-items: center;
   text-align: left;
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid transparent;
-  border-radius: var(--card-radius);
+  border-radius: 4px;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  font-weight: 500;
+  color: var(--bill-night);
+  font-family: var(--font-bill);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
   cursor: pointer;
-  transition: background 0.18s, color 0.18s, border-color 0.18s;
+  transition: background 0.15s, color 0.15s;
 }
 
 .mobile-nav-link:hover {
-  background: var(--soft-hover);
-  color: var(--text-primary);
+  background: var(--accent-dim);
+  color: var(--accent);
 }
 
 .mobile-nav-link.is-active {
-  color: var(--accent);
-  font-weight: 700;
-  background: rgba(var(--accent-rgb), 0.1);
-  border-color: rgba(var(--accent-rgb), 0.25);
+  background: var(--bill-night);
+  color: var(--sheet);
 }
 
 .mobile-nav-link {
@@ -1497,13 +1414,13 @@ body {
   min-height: 44px;
   background: var(--cta);
   border: none;
-  border-radius: 3px;
-  color: var(--text-inverse);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
+  border-radius: 4px;
+  color: var(--on-accent);
+  font-family: var(--font-bill);
+  font-size: 1.125rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
+  letter-spacing: 0.02em;
   cursor: pointer;
 }
 
@@ -1579,7 +1496,6 @@ body {
   border-radius: 4px;
   padding: var(--space-lg);
   margin-bottom: var(--space-lg);
-  box-shadow: var(--shadow-sm);
 }
 
 @media (min-width: 768px) {
@@ -1598,16 +1514,6 @@ body {
   display: flex;
   align-items: flex-start;
   gap: var(--space-md);
-}
-
-.section-intro-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .section-intro-content {
@@ -1710,49 +1616,6 @@ body {
   border: 1px solid var(--border);
 }
 
-.badge--accent {
-  background: var(--accent-dim);
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-.badge--success {
-  background: var(--success-soft);
-  color: var(--success);
-  border-color: var(--success-border);
-}
-
-.badge--danger {
-  background: var(--danger-soft);
-  color: var(--danger);
-  border-color: var(--danger-border);
-}
-
-.soft-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 4px;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  background: var(--surface-soft);
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
-}
-
-/* ══════════════════ PAGE LAYOUTS ══════════════════ */
-.page-container {
-  max-width: var(--page-max-width);
-  margin: 0 auto;
-  padding: var(--space-lg) 0;
-}
-
-@media (min-width: 768px) {
-  .page-container {
-    padding: var(--page-padding-y) var(--space-lg);
-  }
-}
-
 /* Remove the side gutters on lesson pages so the columns use the full width. */
 @media (min-width: 768px) {
   .app-shell-content-scroll:has(.lesson-container) {
@@ -1838,71 +1701,7 @@ body {
   flex-shrink: 0;
 }
 
-/* ── Page Footer ── */
-.page-footer {
-  margin-top: var(--space-xl);
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--rule);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-}
-
-@media (min-width: 768px) {
-  .page-footer {
-    margin-top: var(--space-2xl);
-    padding-top: var(--space-xl);
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-
 /* ── About Page Pillars ── */
-.pillars-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg);
-}
-
-@media (min-width: 768px) {
-  .pillars-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.pillar-card {
-  margin-bottom: 0;
-  height: 100%;
-  transition: border-color 0.2s;
-}
-
-.pillar-card:hover {
-  border-color: var(--accent);
-}
-
-.pillar-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  margin-bottom: var(--space-lg);
-}
-
-.pillar-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.1);
-  border: 1px solid rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--_pillar-color, var(--accent));
-}
-
-.pillar-card:hover {
-  border-color: var(--_pillar-color, var(--accent));
-}
 
 .pillar-title {
   font-size: 1.25rem;
@@ -1910,31 +1709,7 @@ body {
   color: var(--text-primary);
 }
 
-.pillar-description {
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
 /* ── CTA Section ── */
-.cta-section {
-  text-align: center;
-  padding: var(--space-2xl) var(--space-xl);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface-soft);
-  position: relative;
-  overflow: hidden;
-}
-
-.cta-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--hero-gradient);
-}
 
 .cta-title {
   font-size: clamp(1.5rem, 3vw, 1.875rem);
@@ -1943,169 +1718,195 @@ body {
   margin-bottom: var(--space-lg);
 }
 
-.cta-description {
-  font-size: 1.125rem;
-  color: var(--text-secondary);
-  max-width: 640px;
-  margin: 0 auto var(--space-xl);
-}
+/* ══════════════════ BUTTONS ══════════════════
+   One button language for the whole app (it used to be three: a gradient
+   .btn-primary, a pill .btn-cta and a rounded .btn-secondary, each with a
+   hover lift). The Lineup rules: a primary action earns emphasis by fill
+   weight, never by a second hue, a glow or a lift; corners are the 4px
+   academic radius; hover goes darker, never lighter.
 
-/* ══════════════════ RIGHT SIDEBAR (TOC) ══════════════════ */
-.app-shell-right-sidebar {
-  width: 140px;
-  flex-shrink: 0;
-  display: none;
-  /* acts as a spacer — actual TOC is fixed to viewport */
-}
+     .btn-primary / .btn-cta   filled cobalt, the one main action per view
+     .btn-secondary            outlined, the alternatives beside it
+     .btn-quiet                text only, for tertiary actions
+     .btn-danger               outlined in the error colour, for destructive
+     .btn-sm / .btn-lg         size steps
 
-@media (min-width: 1024px) {
-  .app-shell-right-sidebar {
-    display: block;
-  }
-}
-
-.toc-sticky-container {
-  position: fixed;
-  top: 102px;
-  width: 136px;
-  padding-left: var(--space-sm);
-  border-left: 1px solid var(--border);
-}
-
-.toc-label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--text-primary);
-  margin-bottom: var(--space-md);
-}
-
-.toc-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.toc-link {
-  font-size: 13px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: color 0.2s;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-}
-
-.toc-link:hover {
-  color: var(--accent);
-}
-
-/* ══════════════════ CHATBOT BUTTON ══════════════════ */
-.chatbot-trigger {
-  position: fixed;
-  bottom: var(--space-lg);
-  right: var(--space-lg);
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: white;
-  display: flex;
+   Text on the fill is --on-accent, which is white in light and night ink in
+   dark, so both clear 4.5:1. */
+.btn-primary,
+.btn-cta,
+.btn-secondary,
+.btn-quiet,
+.btn-danger {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.3);
-  cursor: pointer;
-  z-index: 1000;
-  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
-  border: none;
-}
-
-.chatbot-trigger:hover {
-  background: var(--accent-strong);
-}
-
-.chatbot-trigger:hover {
-  transform: scale(1.05) translateY(-2px);
-}
-
-/* ══════════════════ BUTTONS ══════════════════ */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
   gap: var(--space-sm);
-  background: var(--hero-gradient);
-  background-size: 200% 200%;
-  color: white;
-  padding: 12px var(--space-lg);
-  font-size: 0.875rem;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
   font-weight: 600;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+  line-height: 1.2;
   text-decoration: none;
-  transition: background-position 0.4s, box-shadow 0.3s, transform 0.2s;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.btn-primary:hover {
-  background-position: 100% 100%;
-  box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.3);
-  transform: translateY(-1px);
-}
-
+.btn-primary,
 .btn-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
   background: var(--cta);
-  color: white;
-  padding: 12px var(--space-lg);
-  font-size: 0.875rem;
-  font-weight: 600;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background 0.2s, box-shadow 0.3s, transform 0.2s;
+  border-color: var(--cta);
+  color: var(--on-accent);
 }
 
+.btn-primary:hover,
 .btn-cta:hover {
   background: var(--cta-strong);
-  box-shadow: 0 4px 16px rgba(var(--cta-rgb), 0.35);
-  transform: translateY(-1px);
+  border-color: var(--cta-strong);
+  color: var(--on-accent);
 }
 
-/* The quiet sibling of .btn-cta: same metrics, no fill. Used in five places
-   and never defined, so those buttons rendered as bare text with no padding
-   and no edge — the "Run 10 / 100 / 1000 shots" row in the measurement lab
-   read as a sentence rather than as three controls. */
 .btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  background: var(--surface-soft);
+  background: var(--bg-card);
+  border-color: var(--border-strong);
   color: var(--text-primary);
-  padding: 10px var(--space-md);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  cursor: pointer;
-  text-decoration: none;
-  transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
 
 .btn-secondary:hover {
   background: var(--soft-hover);
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
+  border-color: var(--accent);
+  color: var(--text-primary);
 }
 
-.btn-secondary:disabled {
-  opacity: 0.55;
-  cursor: default;
+.btn-quiet {
+  padding-inline: 8px;
+  background: transparent;
+  color: var(--accent);
+}
+
+.btn-quiet:hover {
+  background: var(--accent-dim);
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.btn-primary:active,
+.btn-cta:active,
+.btn-secondary:active,
+.btn-quiet:active,
+.btn-danger:active {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled,
+.btn-cta:disabled,
+.btn-secondary:disabled,
+.btn-quiet:disabled,
+.btn-danger:disabled,
+.btn-primary[aria-disabled="true"],
+.btn-cta[aria-disabled="true"],
+.btn-secondary[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
   transform: none;
+}
+
+.btn-sm {
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: var(--text-xs);
+}
+
+.btn-lg {
+  min-height: 48px;
+  padding: 12px 22px;
+  font-size: var(--text-base);
+}
+
+.route-fallback {
+  max-width: 48rem;
+  padding: var(--space-xl) 0;
+}
+
+/* The render-error page (ErrorFallback.jsx). */
+.error-fallback {
+  max-width: 36rem;
+  margin: 15vh auto 0;
+  padding: 0 var(--space-lg);
+  color: var(--text-primary);
+}
+
+.error-fallback h1 {
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  margin-bottom: var(--space-md);
+}
+
+.error-fallback p {
+  color: var(--text-secondary);
+  line-height: var(--leading-body);
+  margin-bottom: var(--space-lg);
+}
+
+.error-fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Shared state messages (components/ui/StatusMessage.jsx): loading, empty
+   and error read as one family on every page. */
+.status-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-md) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.status-message p {
+  margin: 0;
+  max-width: 60ch;
+}
+
+.status-message-title {
+  display: block;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.status-message.is-error {
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.status-message.is-error .status-message-title {
+  color: var(--danger);
+}
+
+.status-message-icon {
+  flex-shrink: 0;
 }
 
 /* ══════════════════ UTILITIES ══════════════════ */
@@ -2230,11 +2031,6 @@ textarea,
   height: 16px;
 }
 
-.error-banner-icon {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
 /* ── Error States ── */
 .error-banner {
   display: flex;
@@ -2253,13 +2049,75 @@ textarea,
   margin: 0;
 }
 
-/* ══════════════════ FOCUS & ACCESSIBILITY ══════════════════ */
+/* ══════════════════ FOCUS & ACCESSIBILITY ══════════════════
+   One visible focus ring for everything a keyboard can land on, not only
+   buttons and links: fields, summaries, tabbable widgets and the ARIA roles
+   the labs use. :where() keeps it at zero specificity so a component can
+   restyle the ring, but a component may not remove it without a
+   replacement that is at least as visible. */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]),
+  [role="button"], [role="tab"], [role="radio"], [role="checkbox"], [role="switch"],
+  [role="slider"], [role="option"], [role="menuitem"], [role="link"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 button:focus-visible,
 a:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Skip link: first thing a keyboard reaches, invisible until focused. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1100;
+  padding: 10px 16px;
+  background: var(--bill-night);
+  color: var(--sheet);
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reduced motion, once for the whole app: loops stop, moves become cuts.
+   Components still own their own reduced-motion design (a stepped
+   simulation, say); this is the floor under all of them. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ══════════════════ CARD HOVER DEPTH ══════════════════ */
@@ -2272,22 +2130,11 @@ a:focus-visible,
   border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
 }
 
-.pillar-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.12);
-}
-
 .soft-panel {
   transition: box-shadow 0.2s;
 }
 
 /* ══════════════════ ABOUT PAGE ══════════════════ */
-.about-hero-graphic {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
 
 .about-mission-body {
   font-size: 1.05rem;
@@ -2311,54 +2158,12 @@ a:focus-visible,
   margin-bottom: var(--space-sm);
 }
 
-.about-mission-callout {
-  padding: var(--space-lg);
-  margin-top: var(--space-xl);
-}
-
-.about-mission-callout p {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-  line-height: 1.5;
-}
-
-.about-pillars-heading {
-  font-size: clamp(1.5rem, 3vw, 1.875rem);
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: var(--space-2xl);
-}
-
-.about-section {
-  margin-bottom: var(--space-3xl);
-}
-
-/* ── Page hero description with no gap ── */
-.page-hero-description+.page-hero-description {
-  margin-top: 0;
-}
-
 /* ══════════════════ HOME PAGE FOOTER ══════════════════ */
 .page-footer-title {
   font-size: clamp(1.5rem, 3vw, 1.875rem);
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: var(--space-md);
-}
-
-.page-footer-logo {
-  height: 40px;
-  opacity: 0.3;
-  filter: grayscale(1);
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .page-footer-logo {
-    display: block;
-  }
 }
 
 /* Animated, anime.js-driven lesson hero (QubitHero and friends). */
@@ -2389,23 +2194,6 @@ a:focus-visible,
 }
 
 /* ══════════════════ 404 PAGE ══════════════════ */
-.not-found-page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--space-3xl) var(--space-lg);
-  min-height: 60vh;
-  animation: fadeInUp 0.6s ease-out both;
-}
-
-.not-found-icon {
-  color: var(--accent);
-  opacity: 0.3;
-  margin-bottom: var(--space-lg);
-  animation: atom-pulse 2.5s ease-in-out infinite;
-}
 
 .not-found-code {
   font-family: var(--font-display);
@@ -2425,16 +2213,7 @@ a:focus-visible,
   margin-bottom: var(--space-md);
 }
 
-.not-found-description {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  max-width: 420px;
-  line-height: 1.6;
-  margin-bottom: var(--space-xl);
-}
-
 /* Sidebar locked state */
-.app-sidebar-lesson-link.is-locked,
 .app-sidebar-link.is-locked {
   opacity: 0.5;
   cursor: pointer;
@@ -2444,15 +2223,6 @@ a:focus-visible,
   text-align: left;
   font-family: var(--font-sans);
   font-size: 0.9rem;
-}
-
-.app-sidebar-lesson-link.is-locked:hover {
-  opacity: 0.7;
-  background: var(--soft-hover);
-}
-
-.app-sidebar-lock {
-  color: var(--text-muted);
 }
 
 /* ── Reader card in the masthead ──
@@ -2474,12 +2244,24 @@ a:focus-visible,
   cursor: pointer;
 }
 
+/* Below 1024px the name is hidden visually but kept as the button's
+   accessible name (display: none would leave it nameless). */
 .app-topbar-user-copy {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 @media (min-width: 1024px) {
   .app-topbar-user-copy {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
     display: block;
   }
 }
@@ -2541,10 +2323,6 @@ a:focus-visible,
   border-bottom: 2px solid var(--bill-night);
 }
 
-.app-topbar-dropdown-label {
-  display: none;
-}
-
 .app-topbar-dropdown-name {
   font-family: var(--font-bill);
   font-size: 1.375rem;
@@ -2560,9 +2338,19 @@ a:focus-visible,
   overflow-wrap: anywhere;
 }
 
+.app-topbar-dropdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .app-topbar-dropdown-item {
   display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
+  min-height: 44px;
+  text-decoration: none;
   padding: 10px 16px;
   border: none;
   background: transparent;
@@ -2608,29 +2396,6 @@ a:focus-visible,
   }
 }
 
-.pillars-grid>* {
-  animation: fadeInUp 0.45s ease-out both;
-}
-
-.pillars-grid>*:nth-child(1) {
-  animation-delay: 0.1s;
-}
-
-.pillars-grid>*:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.pillars-grid>*:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-.pillars-grid>*:nth-child(4) {
-  animation-delay: 0.4s;
-}
-
-.cta-section {
-  animation: fadeInUp 0.5s ease-out 0.4s both;
-}
 @keyframes compiler-scan {
   0% { transform: translateX(-110%); }
   100% { transform: translateX(320%); }
@@ -2753,18 +2518,14 @@ h6,
 .quiz-question-text,
 .workflow-step-title,
 .lesson-pager-title,
-.about-pillars-heading,
 .page-footer-title {
   font-family: var(--font-display);
 }
 
 .app-topbar-tab,
-.app-sidebar-section-toggle,
 .app-sidebar-link,
-.app-sidebar-lesson-link,
 .btn-primary,
-.btn-cta,
-.course-card-cta {
+.btn-cta {
   font-family: var(--font-display);
 }
 
@@ -2923,99 +2684,11 @@ h6,
   color: var(--text-muted);
 }
 
-/* ══════════════════ SETTINGS ══════════════════ */
-.settings {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: var(--space-xl);
-}
-.settings-title { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin: 0; }
-.settings-subtitle { color: var(--text-muted); font-size: 0.9rem; margin: 4px 0 var(--space-xl); }
-
-.settings-card {
-  padding: var(--space-xl);
-  margin-bottom: var(--space-lg);
-}
-.settings-card-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: var(--space-lg);
-  color: var(--accent);
-}
-.settings-card-head h2 {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.settings-textarea { resize: vertical; min-height: 76px; font-family: inherit; line-height: 1.5; }
-.settings-hint { font-size: 0.75rem; color: var(--text-muted); }
-.settings-input:disabled, .auth-input:disabled { opacity: 0.6; cursor: not-allowed; }
-
-.settings-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  margin-top: var(--space-sm);
-}
-.settings-saved {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--success);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
+/* Settings rules live in pages/Settings.css. This one stays global because
+   the auth pages share the input. */
+.auth-input:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* ═══════════════════ ABOUT PAGE — enhanced ═══════════════════ */
-.about-page {
-  overflow-x: clip;
-}
-
-.about-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  margin-bottom: var(--space-md);
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-}
-
-.about-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-md);
-  margin-top: var(--space-xl);
-}
-
-.about-hero-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-  transition: color 0.2s, gap 0.2s;
-}
-
-.about-hero-secondary:hover {
-  color: var(--accent);
-  gap: 10px;
-}
-
-.about-hero-graphic {
-  position: relative;
-}
 
 .about-hero-glow {
   position: absolute;
@@ -3034,107 +2707,7 @@ h6,
   50% { opacity: 0.8; transform: scale(1.04); }
 }
 
-.about-hero-graphic .qc3d-container {
-  position: relative;
-  z-index: 1;
-  margin: 0 auto;
-  animation: about-float 7s ease-in-out infinite;
-}
-
-@keyframes about-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
-}
-
-.about-hero-caption {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: var(--space-sm);
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-
-/* ── Stats band ── */
-.about-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-md);
-  margin: 0 0 var(--space-3xl);
-  padding: var(--space-xl);
-  border-radius: 18px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  position: relative;
-  overflow: hidden;
-}
-
-.about-stats::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 40%, color-mix(in srgb, var(--cta) 8%, transparent));
-  pointer-events: none;
-}
-
-.about-stat {
-  position: relative;
-  text-align: center;
-}
-
-.about-stat-value {
-  display: block;
-  font-size: clamp(2rem, 4.5vw, 3rem);
-  font-weight: 800;
-  line-height: 1;
-  /* This was a gradient from --accent to --cta, which are now the same blue:
-     a gradient between one colour and itself, paid for with a transparent
-     text fill that no selection highlight or forced-colours mode can read. */
-  color: var(--accent);
-}
-
-.about-stat-label {
-  display: block;
-  margin-top: 8px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-@media (max-width: 720px) {
-  .about-stats { grid-template-columns: repeat(2, 1fr); gap: var(--space-lg); }
-}
-
-/* ── Section heading icon ── */
-.about-heading-icon {
-  vertical-align: -4px;
-  margin-right: 8px;
-  color: var(--accent);
-}
-
 /* ── Feature cards (3D tilt) ── */
-.about-features-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg);
-}
-
-@media (max-width: 960px) { .about-features-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 600px) { .about-features-grid { grid-template-columns: minmax(0, 1fr); } }
-
-.about-feature {
-  position: relative;
-  padding: var(--space-xl);
-  border-radius: 16px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  transform-style: preserve-3d;
-  overflow: hidden;
-  will-change: transform;
-}
 
 .about-feature-glow {
   position: absolute;
@@ -3149,41 +2722,12 @@ h6,
   pointer-events: none;
 }
 
-.about-feature:hover {
-  border-color: color-mix(in srgb, var(--_pillar-color, var(--accent)) 55%, transparent);
-  box-shadow: 0 18px 40px rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.18);
-}
-
-.about-feature:hover .about-feature-glow { opacity: 1; }
-
-.about-feature-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 13px;
-  margin-bottom: var(--space-md);
-  color: var(--_pillar-color, var(--accent));
-  background: rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.12);
-  border: 1px solid rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.28);
-  transform: translateZ(40px);
-}
-
 .about-feature-title {
   font-size: 1.08rem;
   font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 8px;
   transform: translateZ(24px);
-}
-
-.about-feature-desc {
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  margin: 0;
-  transform: translateZ(14px);
 }
 
 /* ── Interactive qubit panel ── */
@@ -3222,36 +2766,7 @@ h6,
   white-space: nowrap;
 }
 
-.about-qubit-stage { display: flex; justify-content: center; }
-
 /* ── Tracks roadmap ── */
-.about-tracks {
-  display: flex;
-  flex-direction: column;
-}
-
-.about-track {
-  display: grid;
-  grid-template-columns: 28px 1fr;
-  gap: var(--space-md);
-}
-
-.about-track-rail {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.about-track-dot {
-  width: 16px;
-  height: 16px;
-  margin-top: 4px;
-  border-radius: 50%;
-  background: var(--_tk);
-  box-shadow: 0 0 0 4px rgba(var(--_tk-rgb), 0.18);
-  flex-shrink: 0;
-}
 
 .about-track-line {
   flex: 1;
@@ -3264,91 +2779,10 @@ h6,
   padding-bottom: var(--space-xl);
 }
 
-.about-track-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-}
-
-.about-track-label {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.about-track-count {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
-  color: var(--_tk);
-  background: rgba(var(--_tk-rgb), 0.12);
-  border: 1px solid rgba(var(--_tk-rgb), 0.3);
-}
-
-.about-track-blurb {
-  margin: 6px 0 0;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  line-height: 1.55;
-}
-
-/* ── Tech badges ── */
-.about-tech {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
-.about-tech-badge {
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  font-family: var(--font-mono);
-  color: var(--text-secondary);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  transition: all 0.18s ease;
-}
-
-.about-tech-badge:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.14);
-}
-
 /* ── CTA ── */
-.about-cta {
-  position: relative;
-  overflow: hidden;
-}
-
-.about-cta-shine {
-  position: absolute;
-  top: -60%;
-  left: -20%;
-  width: 60%;
-  height: 220%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
-  transform: rotate(8deg);
-  animation: about-shine 6s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes about-shine {
-  0% { left: -40%; }
-  60%, 100% { left: 120%; }
-}
-
-.about-cta-actions { justify-content: center; }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-hero-glow,
-  .about-hero-graphic .qc3d-container,
-  .about-cta-shine {
+  .about-hero-glow {
     animation: none;
   }
 }
@@ -3415,191 +2849,15 @@ h6,
 .code-string { color: var(--syn-string); }
 .code-comment { color: var(--syn-comment); }
 
-
 /* ═══════════════════ ABOUT PAGE — polish pass ═══════════════════ */
-/* Section headings get a trailing accent rule for stronger rhythm. */
-.about-pillars-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-.about-pillars-heading::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--accent) 38%, transparent), transparent);
-}
 
-/* Pillar cards: subtle top accent + a gentle lift, matching the feature cards. */
-.pillar-card {
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.2s, transform 0.25s ease, box-shadow 0.25s ease;
-}
-.pillar-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(90deg,
-    var(--_pillar-color, var(--accent)),
-    color-mix(in srgb, var(--_pillar-color, var(--accent)) 10%, transparent));
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.pillar-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 36px rgba(var(--_pillar-rgb, var(--accent-rgb)), 0.16);
-}
-.pillar-card:hover::before { opacity: 1; }
-/* backwards fill (not both) so the retained final transform doesn't block :hover */
-.pillars-grid > * { animation-fill-mode: backwards; }
-
-/* Stats band: thin dividers between figures on wide screens. */
-@media (min-width: 721px) {
-  .about-stat + .about-stat::before {
-    content: '';
-    position: absolute;
-    left: calc(var(--space-md) * -0.5);
-    top: 50%;
-    transform: translateY(-50%);
-    width: 1px;
-    height: 46px;
-    background: var(--border);
-  }
-}
-
-/* Mission callout: lead it with an accent bar. */
-.about-mission-callout {
-  border-left: 3px solid var(--accent);
-}
-
-/* Tech badges animate in as a group (backwards fill keeps hover-lift working). */
-.about-tech-badge { animation: fadeInUp 0.4s ease-out backwards; }
-.about-tech > .about-tech-badge:nth-child(1) { animation-delay: 0.04s; }
-.about-tech > .about-tech-badge:nth-child(2) { animation-delay: 0.08s; }
-.about-tech > .about-tech-badge:nth-child(3) { animation-delay: 0.12s; }
-.about-tech > .about-tech-badge:nth-child(4) { animation-delay: 0.16s; }
-.about-tech > .about-tech-badge:nth-child(5) { animation-delay: 0.20s; }
-.about-tech > .about-tech-badge:nth-child(6) { animation-delay: 0.24s; }
-.about-tech > .about-tech-badge:nth-child(7) { animation-delay: 0.28s; }
-.about-tech > .about-tech-badge:nth-child(8) { animation-delay: 0.32s; }
-.about-tech > .about-tech-badge:nth-child(9) { animation-delay: 0.36s; }
-.about-tech > .about-tech-badge:nth-child(10) { animation-delay: 0.40s; }
-
-
-/* ═══════════════════ ABOUT PAGE — quantum-optics backdrop ═══════════════════ */
-.about-page { position: relative; }
-
-/* Content sits above the decorative backdrop layer. */
-.about-page > *:not(.about-backdrop) { position: relative; z-index: 1; }
-
-.about-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  border-radius: inherit;
-}
-
-/* Soft luminous wash lifts the page off its floor (airier, "lighter" feel).
-   Accent top-left, pink bottom-right — the two-accent pair, at ambient
-   strength. Alpha is tokenised because the same wash needs to be slightly
-   quieter on paper than on deep space to read as equally subtle. */
-.about-backdrop::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(115% 60% at 50% -5%, rgba(var(--accent-rgb), var(--ambient-wash-a)), transparent 60%),
-    radial-gradient(90% 50% at 100% 100%, rgba(var(--danger-rgb), var(--ambient-wash-b)), transparent 60%);
-}
-
-/* Optical-lattice dot field across the whole page. */
-.about-backdrop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(var(--lattice-dot) 1px, transparent 1.4px);
-  background-size: 26px 26px;
-  /* #000 here is a mask *alpha*, not a colour: opaque vs transparent. It is
-     theme-independent and must stay literal. */
-  mask-image: radial-gradient(120% 80% at 50% 0%, #000 30%, transparent 85%);
-  -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 30%, transparent 85%);
-}
-
-.about-particles {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.9;
-}
-
-/* Drifting light sources (photonics). */
-.about-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(64px);
-  opacity: var(--orb-opacity);
-  animation: about-orb-drift 20s ease-in-out infinite;
-}
 /* The --teal / --orange / --violet suffixes are historical: they name the
    positions, not the hues, and have done since the palette collapsed onto two
    accents. They now read accent / pink / neutral in whichever theme is on. */
-.about-orb--teal {
-  width: 460px; height: 460px; top: -90px; left: -120px;
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.5), transparent 66%);
-}
-.about-orb--orange {
-  width: 400px; height: 400px; top: 38%; right: -150px;
-  background: radial-gradient(circle, rgba(var(--danger-rgb), 0.42), transparent 66%);
-  animation-delay: -7s;
-}
-.about-orb--violet {
-  width: 540px; height: 540px; bottom: -180px; left: 28%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--viz-3) 34%, transparent), transparent 66%);
-  animation-delay: -13s;
-}
-
-@keyframes about-orb-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(46px, -34px) scale(1.08); }
-  66% { transform: translate(-32px, 24px) scale(0.95); }
-}
 
 /* Angled photonics light beams. */
 /* screen on dark (beams add light), multiply on paper (screen washes them out
    to nothing against a bright floor) — carried by --beam-blend. */
-.about-beams {
-  position: absolute;
-  inset: -25% -12%;
-  mix-blend-mode: var(--beam-blend);
-  opacity: var(--beam-opacity);
-  background:
-    linear-gradient(115deg, transparent 45%, rgba(var(--success-rgb), 0.07) 48.5%, transparent 52%),
-    linear-gradient(115deg, transparent 61%, rgba(var(--danger-rgb), 0.05) 64.5%, transparent 68%),
-    linear-gradient(115deg, transparent 29%, color-mix(in srgb, var(--viz-3) 5%, transparent) 32.5%, transparent 36%);
-  animation: about-beams-shift 24s ease-in-out infinite alternate;
-}
-@keyframes about-beams-shift {
-  from { transform: translateX(-3%); }
-  to   { transform: translateX(3%); }
-}
-
-/* Diffraction / interference fringes, top-right. */
-.about-fringes {
-  position: absolute;
-  inset: 0;
-  opacity: 0.6;
-  background-image: repeating-radial-gradient(circle at 84% 10%,
-    rgba(var(--accent-rgb), 0.055) 0, rgba(var(--accent-rgb), 0.055) 1px,
-    transparent 1px, transparent 13px);
-  mask-image: radial-gradient(60% 45% at 84% 10%, #000, transparent 75%);
-  -webkit-mask-image: radial-gradient(60% 45% at 84% 10%, #000, transparent 75%);
-}
 
 /* ── Floating quantum illustrations (circuits, Bloch spheres, photonic chips,
    interferometers, waveforms, atoms). Line-art SVG scattered down the empty
@@ -3658,118 +2916,18 @@ h6,
   .qmotifs--ambient .qmotif { opacity: 0.05; }
 }
 
-/* ── Card watermarks: a faint quantum motif bleeding out of a card corner,
-   acting as a subtle "background image" that picks up the card's accent hue. ── */
-.card-motif {
-  position: absolute;
-  right: -20px;
-  bottom: -24px;
-  width: 120px;
-  color: var(--_pillar-color, var(--accent));
-  opacity: var(--card-motif-opacity);
-  pointer-events: none;
-  transform: rotate(-8deg);
-  transition: opacity 0.3s ease, transform 0.45s ease;
-}
-.card-motif svg { width: 100%; height: auto; display: block; }
-
-.about-feature:hover .card-motif,
-.pillar-card:hover .card-motif {
-  opacity: var(--card-motif-opacity-hover);
-  transform: rotate(-2deg) scale(1.06);
-}
-
-/* Corner variant — top-right, used on the learning-path card. */
-.card-motif--corner {
-  right: 22px;
-  bottom: auto;
-  top: 24px;
-  width: 148px;
-  color: var(--section-quiz);
-  transform: rotate(6deg);
-}
-
-/* Positional variants for scattering a couple of faint motifs per card. */
-.card-motif--tl { top: -18px; left: -22px; right: auto; bottom: auto; transform: rotate(8deg); }
-.card-motif--tr { top: -16px; right: -20px; left: auto; bottom: auto; transform: rotate(-8deg); }
-.card-motif--bl { bottom: -22px; left: -20px; right: auto; top: auto; transform: rotate(-6deg); }
-.card-motif--br { bottom: -22px; right: -20px; left: auto; top: auto; transform: rotate(8deg); }
-
 /* Cards that carry corner watermarks need to clip them. */
-.about-mission-card,
 .about-qubit { position: relative; overflow: hidden; }
 
 /* ── Mission: text + a "bridging" visual side by side ── */
-.about-mission-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: var(--space-2xl);
-  align-items: center;
-  margin-top: var(--space-lg);
-}
-.about-mission-layout .about-mission-body { max-width: none; }
-.about-mission-visual { display: flex; justify-content: center; }
 
-@media (max-width: 820px) {
-  .about-mission-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .about-mission-visual { order: -1; max-width: 300px; margin: 0 auto; }
-}
 @keyframes mvis-shuttle {
   0%, 100% { transform: translateX(0); }
   50% { transform: translateX(116px); }
 }
 
-/* Learning-path card wrapping the track roadmap. */
-.about-tracks-card {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-}
-.about-tracks-layout {
-  display: grid;
-  width: 100%;
-  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
-  gap: var(--space-2xl);
-  align-items: center;
-  margin-top: var(--space-xl);
-}
-.about-tracks-layout .about-tracks { margin-top: 0; }
 /* Swapped: roadmap on the left, visual on the right. */
-.about-tracks-layout--swapped { grid-template-columns: minmax(0, 1fr) minmax(0, 280px); }
-.about-tracks-main {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  min-width: 0;
-}
-.about-tracks {
-  display: grid;
-  gap: var(--space-lg);
-  min-width: 0;
-}
-.about-track {
-  display: grid;
-  grid-template-columns: 28px 1fr;
-  gap: var(--space-md);
-  min-width: 0;
-}
 .about-track-body { min-width: 0; }
-.about-track-head { min-width: 0; }
-
-/* Visual fills the left column top-to-bottom, vertically centred. */
-.about-tracks-visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-}
-.about-tracks-visual .lpath { max-width: 300px; width: 100%; }
-
-@media (max-width: 760px) {
-  .about-tracks-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
-  .about-tracks-visual { order: -1; max-width: 240px; margin: 0 auto; padding: 0; }
-  .about-tracks-main { justify-content: flex-start; }
-}
 
 /* ── Animated learning-path visual ── */
 .lpath {
@@ -3779,11 +2937,6 @@ h6,
   overflow: visible;
 }
 
-.lpath-track {
-  stroke: color-mix(in srgb, var(--text-muted) 45%, transparent);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
 .lpath-flow {
   stroke: var(--section-quiz);
   stroke-width: 2.4;
@@ -3794,15 +2947,6 @@ h6,
 }
 @keyframes lpath-flow { to { stroke-dashoffset: -34; } }
 
-.lpath-ring {
-  stroke: currentColor;
-  stroke-width: 1.6;
-  opacity: 0.55;
-}
-.lpath-core {
-  fill: currentColor;
-  filter: drop-shadow(0 0 6px currentColor);
-}
 .lpath-halo {
   fill: none;
   stroke: currentColor;
@@ -3823,24 +2967,6 @@ h6,
   animation: lpath-orbit 4.5s linear infinite;
 }
 @keyframes lpath-orbit { to { transform: rotate(360deg); } }
-.lpath-orbit-ring {
-  stroke-width: 1.2;
-  opacity: 0.4;
-  stroke-dasharray: 2 4;
-}
-
-.lpath-photon {
-  fill: var(--particle-core);
-  filter: drop-shadow(0 0 7px var(--section-quiz));
-  offset-rotate: 0deg;
-  animation: lpath-travel 7s cubic-bezier(0.55, 0, 0.45, 1) infinite;
-}
-@keyframes lpath-travel {
-  0% { offset-distance: 0%; opacity: 0; }
-  8% { opacity: 1; }
-  92% { opacity: 1; }
-  100% { offset-distance: 100%; opacity: 0; }
-}
 
 .lpath-spark {
   fill: var(--accent);
@@ -3854,33 +2980,10 @@ h6,
 .lpath-spark { transform-box: fill-box; transform-origin: center; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lpath-flow, .lpath-halo, .lpath-orbit, .lpath-photon, .lpath-spark {
+  .lpath-flow, .lpath-halo, .lpath-orbit, .lpath-spark {
     animation: none;
   }
-  .lpath-photon { offset-distance: 60%; opacity: 1; }
 }
-
-/* Airier translucent panels so the colourful backdrop reads through them.
-   --glass-bg / --glass-border carry the white-on-paper values, so these rules
-   are written once rather than duplicated per theme. */
-.about-page .soft-panel,
-.about-page .about-feature,
-.about-page .about-stats,
-.about-page .visualizer-pane,
-.about-page .pillar-card,
-.about-page .about-tracks-card,
-.about-page .about-tech-badge {
-  background: var(--glass-bg);
-  backdrop-filter: blur(11px) saturate(1.12);
-  -webkit-backdrop-filter: blur(11px) saturate(1.12);
-  border-color: var(--glass-border);
-  box-shadow: var(--card-shadow);
-}
-.about-page .code-editor-mockup { backdrop-filter: none; -webkit-backdrop-filter: none; }
-
-/* Equal-height feature cards inside their motion wrappers. */
-.about-feature-wrap { height: 100%; }
-.about-page .about-feature { height: 100%; }
 
 /* ── Dilution fridge: nudge up so it sits at the top of its glow halo ── */
 .about-hero-glow {
@@ -3888,23 +2991,8 @@ h6,
   filter: blur(46px);
   opacity: 0.85;
 }
-.about-hero-graphic .qc3d-container { margin: -26px auto 0; }
 
 /* Brighter, bigger idle float for the fridge. */
-@keyframes about-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about-orb,
-  .about-beams { animation: none; }
-}
-@keyframes rw-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--_level-color, var(--track-research)) 55%, transparent); }
-  70% { box-shadow: 0 0 0 7px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
 
 @keyframes nb-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes nb-pop { from { opacity: 0; transform: translateY(-6px) scale(0.99); } to { opacity: 1; transform: none; } }
@@ -3977,7 +3065,6 @@ h6,
 .section-rail-bar.is-active .section-rail-rule {
   width: 2.75rem;
   background: var(--accent-strong);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .section-rail-label {

@@ -7,6 +7,7 @@ import {
   DISTANCES, NOISE_MODELS, DECODERS, emptyErrors, sampleErrors, singleShot, wilson,
   createSweep, stepSweep, sweepPoints, sweepProgress, seriesOf,
 } from '../../lib/research/surfaceCode.js'
+import { railKeyDown } from '../projects/labRail.js'
 import {
   PRECISIONS, RANGES, round3, gridFor, EXPECTED, PREDICTIONS, REPRO, pct,
   crossingsOf, headline, lambdasOf, configLabel, sweepCSV, notebookSummary,
@@ -42,8 +43,8 @@ function LatticeView({ L, shot, onToggle }) {
   const grownV = (r, c) => shot.grown && shot.grown[L * L + r * L + c] === 2
   const edgeClass = (err, corr, grown) => `rw-edge${err ? ' is-err' : ''}${corr ? ' is-corr' : ''}${grown && !err && !corr ? ' ftq-grown' : ''}`
   return (
-    <div className="ftq-lattice-wrap">
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="ftq-lattice" role="img" aria-label={`Distance ${L} torus with ${shot.defects.length} defects`}>
+    <div className="ftq-lattice-wrap" tabIndex={0} role="region" aria-label="Lattice">
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="ftq-lattice" role="img" aria-label={`Distance ${L} torus with ${shot.defects.length} defects`} focusable="false">
         {Array.from({ length: L }, (_, r) => Array.from({ length: L }, (_, c) => (
           <g key={`f${r}-${c}`}>
             <rect x={x(c)} y={y(r)} width={u} height={u} className="rw-face" />
@@ -56,11 +57,13 @@ function LatticeView({ L, shot, onToggle }) {
           return <line key={`m${k}`} x1={x(c1) + u / 2} y1={y(r1) + u / 2} x2={x(c2) + u / 2} y2={y(r2) + u / 2} className="rw-match" />
         })}
         {Array.from({ length: L }, (_, r) => Array.from({ length: L }, (_, c) => (
-          <g key={`e${r}-${c}`}>
+          <g key={`e${r}-${c}`} aria-hidden="true">
+            {/* Pointer shortcut only; the "Flip one qubit" picker beside the
+                lattice is the keyboard and screen-reader path. */}
             <line x1={x(c)} y1={y(r)} x2={x(c + 1)} y2={y(r)} className={edgeClass(shot.eH[r][c], shot.cH[r][c], grownH(r, c))}
-              onClick={() => onToggle('eH', r, c)} role="button" tabIndex={-1} aria-label={`Horizontal qubit ${r},${c}`} />
+              onClick={() => onToggle('eH', r, c)} />
             <line x1={x(c)} y1={y(r)} x2={x(c)} y2={y(r + 1)} className={edgeClass(shot.eV[r][c], shot.cV[r][c], grownV(r, c))}
-              onClick={() => onToggle('eV', r, c)} role="button" tabIndex={-1} aria-label={`Vertical qubit ${r},${c}`} />
+              onClick={() => onToggle('eV', r, c)} />
           </g>
         )))}
         {/* the far edges repeat the first row and column: it is a torus */}
@@ -68,6 +71,46 @@ function LatticeView({ L, shot, onToggle }) {
         <line x1={x(L)} y1={y(0)} x2={x(L)} y2={y(L)} className="ftq-wrap-edge" />
       </svg>
     </div>
+  )
+}
+
+// Keyboard path to the same edge toggles the lattice takes by click.
+function FlipPicker({ L, errors, onToggle }) {
+  const [kind, setKind] = useState('eH')
+  const [row, setRow] = useState(0)
+  const [col, setCol] = useState(0)
+  const r = Math.min(row, L - 1)
+  const c = Math.min(col, L - 1)
+  const on = Boolean(errors[kind]?.[r]?.[c])
+  const idx = Array.from({ length: L }, (_, i) => i)
+  return (
+    <fieldset className="ftq-field ftq-flip">
+      <legend className="ftq-field-label">Flip one qubit</legend>
+      <div className="ftq-flip-row">
+        <label>
+          <span>Edge</span>
+          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option value="eH">Horizontal</option>
+            <option value="eV">Vertical</option>
+          </select>
+        </label>
+        <label>
+          <span>Row</span>
+          <select value={r} onChange={(e) => setRow(Number(e.target.value))}>
+            {idx.map((i) => <option key={i} value={i}>{i}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>Column</span>
+          <select value={c} onChange={(e) => setCol(Number(e.target.value))}>
+            {idx.map((i) => <option key={i} value={i}>{i}</option>)}
+          </select>
+        </label>
+      </div>
+      <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => onToggle(kind, r, c)}>
+        {on ? 'Remove the X error' : 'Put an X error here'}
+      </button>
+    </fieldset>
   )
 }
 
@@ -111,7 +154,7 @@ function ThresholdChart({ points, distances, ps, cross, expected }) {
   }
 
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Threshold chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Logical error rate against physical error rate, log scale">
         {decades.map((k) => (
           <g key={k}>
@@ -458,7 +501,8 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
           <span className="qrng-console-name"><Activity size={14} /> Threshold bench</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {NOISE_MODELS[shownConfig.model].label}, {DECODERS[shownConfig.decoder].label}</span>
-            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className="sr-only" role="status">{running ? 'Running the sweep' : lamp.label}</span>
           </span>
         </header>
 
@@ -529,13 +573,14 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Studio modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Studio modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
-            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id} tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'lattice' && <span className="qrng-rail-note">d = {L}</span>}
               {st.id === 'sweep' && <span className="qrng-rail-note">{DECODERS[decoder].label}</span>}
               {st.id === 'results' && <span className="qrng-rail-note">{log.length} in log</span>}
@@ -543,19 +588,19 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES[stageIdx]?.label}>
           {stage === 'lattice' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Grid3x3 size={13} /> One cycle on a distance-{L} torus</span>
-                <span className="qrng-stage-note">Click an edge to put an X error on that qubit.</span>
+                <span className="qrng-stage-note">Click an edge, or use Flip one qubit, to put an X error on that qubit.</span>
               </header>
               <div className="ftq-lattice-row">
                 <LatticeView L={L} shot={shot} onToggle={toggleEdge} />
                 <div className="ftq-lattice-side">
                   <div className="ftq-field">
                     <span className="ftq-field-label">Distance</span>
-                    <div className="bell-gate-row">
+                    <div className="bell-gate-row" role="group" aria-label="Distance">
                       {DISTANCES.map((d) => (
                         <button key={d} type="button" className={`qaoa-pill${L === d ? ' is-on' : ''}`} onClick={() => changeL(d)} aria-pressed={L === d}>{d}</button>
                       ))}
@@ -563,7 +608,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                   </div>
                   <div className="ftq-field">
                     <span className="ftq-field-label">Decoder</span>
-                    <div className="bell-gate-row">
+                    <div className="bell-gate-row" role="group" aria-label="Decoder">
                       {Object.entries(DECODERS).map(([id, dec]) => (
                         <button key={id} type="button" className={`qaoa-pill${latDecoder === id ? ' is-on' : ''}`} onClick={() => setLatDecoder(id)} aria-pressed={latDecoder === id}>{dec.label}</button>
                       ))}
@@ -571,12 +616,16 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                   </div>
                   <label className="ftq-field">
                     <span className="ftq-field-label">Sample at p = {pct(latP)}</span>
-                    <input type="range" min="0.01" max="0.2" step="0.01" value={latP} onChange={(e) => setLatP(Number(e.target.value))} />
+                    <input type="range" min="0.01" max="0.2" step="0.01" value={latP} onChange={(e) => setLatP(Number(e.target.value))} aria-valuetext={`p = ${pct(latP)} per qubit`} />
                   </label>
+                  <FlipPicker L={L} errors={errors} onToggle={toggleEdge} />
                   <div className="qrng-control-btns">
                     <button type="button" className="qrng-btn-primary qrng-btn-sm" onClick={sampleLattice}><Dice5 size={14} /> Sample errors</button>
                     <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setErrors(emptyErrors(L))} disabled={nErr === 0}><Eraser size={13} /> Clear</button>
                   </div>
+                  <p className="sr-only" role="status">
+                    {nErr} X errors, {shot.defects.length} defects, logical qubit {shot.fail ? 'flipped' : 'protected'}.
+                  </p>
                   <dl className="ftq-facts">
                     <div><dt>X errors</dt><dd>{nErr} of {2 * L * L} qubits</dd></div>
                     <div><dt>Defects</dt><dd>{shot.defects.length}</dd></div>
@@ -632,7 +681,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
                   <span className="ftq-field-label">Distances</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Distances">
                     {DISTANCES.map((d) => (
                       <button key={d} type="button" className={`qaoa-pill${distances.includes(d) ? ' is-on' : ''}`} onClick={() => toggleD(d)} aria-pressed={distances.includes(d)}>d = {d}</button>
                     ))}
@@ -640,7 +689,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Physical error rates</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Physical error rates">
                     {Object.entries(RANGES).map(([id, r]) => (
                       <button key={id} type="button" className={`qaoa-pill${range === id ? ' is-on' : ''}`} onClick={() => change(setRange)(id)} aria-pressed={range === id} title={r.blurb}>
                         {id === 'zoom' ? `${pct(centre)} ± 2%` : r.label}
@@ -648,12 +697,12 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                     ))}
                   </div>
                   {range === 'zoom' && (
-                    <input type="range" min="0.03" max="0.18" step="0.005" value={centre} onChange={(e) => change(setCentre)(Number(e.target.value))} aria-label="Zoom centre" />
+                    <input type="range" min="0.03" max="0.18" step="0.005" value={centre} onChange={(e) => change(setCentre)(Number(e.target.value))} aria-label="Zoom centre" aria-valuetext={`${pct(centre)} physical error rate`} />
                   )}
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Precision per point</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Precision per point">
                     {Object.entries(PRECISIONS).map(([id, pr]) => (
                       <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} onClick={() => change(setPrecision)(id)} aria-pressed={precision === id} title={pr.blurb}>{pr.label}</button>
                     ))}
@@ -688,7 +737,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                 <span className="qrng-stage-note">Failures over shots, with the 1σ Wilson interval.</span>
               </header>
               {points.length ? (
-                <div className="jss-scroll">
+                <div className="jss-scroll" tabIndex={0} role="region" aria-label="Sweep points table">
                   <table className="mc-sweep ftq-table">
                     <thead><tr><th>p</th>{shownConfig.distances.map((d) => <th key={d}>d = {d}</th>)}</tr></thead>
                     <tbody>
@@ -740,7 +789,7 @@ export default function SurfaceCodeStudio({ rng = Math.random, shotScale = 1, bu
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
               </div>
-              {note && <p className="ftq-note" role="status">{note}</p>}
+              <p className={note ? 'ftq-note' : 'sr-only'} role="status">{note}</p>
 
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><History size={13} /> Run log</span>

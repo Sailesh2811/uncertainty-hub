@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { axisBasis, born } from './measureMath.js'
 import { c } from './gateMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the measurement axis is a dial, and the answer is cos² of half the
@@ -101,6 +102,7 @@ export default function AxisDial() {
               step="1"
               value={stateDeg}
               onChange={(e) => setStateDeg(Number(e.target.value))}
+              aria-valuetext={`State at ${stateDeg} degrees from 0`}
             />
           </label>
 
@@ -113,6 +115,7 @@ export default function AxisDial() {
               step="1"
               value={axisDeg}
               onChange={(e) => setAxisDeg(Number(e.target.value))}
+              aria-valuetext={`Axis at ${axisDeg} degrees`}
             />
           </label>
 
@@ -150,6 +153,7 @@ export default function AxisDial() {
               <dd className="is-key">{pPlus.toFixed(3)}</dd>
             </div>
           </dl>
+          <SettledReadout text={`Angle between them ${gap} degrees, P plus ${pPlus.toFixed(2)}, P minus ${(1 - pPlus).toFixed(2)}`} />
 
           <div className="fig4-bars">
             {[pPlus, 1 - pPlus].map((p, i) => (

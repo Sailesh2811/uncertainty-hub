@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { blockadeRadiusUm, rydbergShiftMHz } from './trapMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Two atoms that ignore each other until one is made enormous.
@@ -36,17 +37,18 @@ export default function RydbergBlockade() {
       <div className="lab-grid" data-min="narrow">
         <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Separation r</span><span className="font-mono">{r.toFixed(1)} µm</span></span>
-          <input type="range" min={2} max={14} step={0.1} value={r} onChange={(e) => setR(Number(e.target.value))} aria-label="Atom separation" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={2} max={14} step={0.1} value={r} onChange={(e) => setR(Number(e.target.value))} aria-label="Atom separation" aria-valuetext={`r ${r.toFixed(1)} micrometres`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
         <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Laser Rabi frequency Ω</span><span className="font-mono">{rabi} MHz</span></span>
-          <input type="range" min={0.5} max={20} step={0.5} value={rabi} onChange={(e) => setRabi(Number(e.target.value))} aria-label="Rabi frequency" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={0.5} max={20} step={0.5} value={rabi} onChange={(e) => setRabi(Number(e.target.value))} aria-label="Rabi frequency" aria-valuetext={`Omega ${rabi} megahertz`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div className="value-card"><span className="value-label">Shift on the neighbour, C6 / r⁶</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{shift >= 1000 ? `${(shift / 1000).toFixed(1)} GHz` : shift >= 1 ? `${shift.toFixed(1)} MHz` : `${(shift * 1000).toFixed(0)} kHz`}</p></div>
         <div className="value-card"><span className="value-label">Verdict</span><p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: blocked ? 'var(--accent-strong)' : 'var(--gate-z-stroke)' }}>{blocked ? 'Shift beats Ω: the second atom is blockaded' : 'Ω beats the shift: both can be excited'}</p></div>
       </div>
+      <SettledReadout text={blocked ? 'Shift beats Omega: the second atom is blockaded.' : 'Omega beats the shift: both atoms can be excited.'} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
         The r⁶ makes the blockade a switch rather than a dial: halve the distance and the shift grows 64 times. A CZ gate is the two atoms inside the radius, driven for one Rabi cycle, picking up a phase because one of the four states could not be excited.
       </p>

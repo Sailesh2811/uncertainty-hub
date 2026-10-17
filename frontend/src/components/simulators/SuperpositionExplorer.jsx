@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import MathText from '../MathText.jsx'
 import { magnitudeLatex } from '../../lib/quantum/stateLatex.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // Interference sandwich: |0> --H-- P(phi) --H-- measure.
 // Stage 2 is 50/50 for every phi; stage 3 is cos^2(phi/2). That contrast is
@@ -161,7 +162,8 @@ export default function SuperpositionExplorer({ lesson }) {
           <p className="section-subtitle" style={{ marginTop: 4 }}>Invisible at stage 2. Decisive at stage 3.</p>
         </div>
 
-        <div className="lab-strip" style={{ marginBottom: 16 }}>
+        {/* Focusable because it scrolls sideways on a phone (WCAG 2.1.1). */}
+        <div className="lab-strip" style={{ marginBottom: 16 }} tabIndex={0} role="group" aria-label="The circuit, stage by stage">
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 'max-content' }}>
             {circuit.map((box, index) => (
               <span key={index} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -191,6 +193,7 @@ export default function SuperpositionExplorer({ lesson }) {
           step={0.01}
           value={phi}
           onChange={event => setPhi(Number(event.target.value))}
+          aria-valuetext={`phi ${degrees} degrees`}
           style={{ width: '100%', accentColor: 'var(--accent)' }}
         />
 
@@ -214,6 +217,12 @@ export default function SuperpositionExplorer({ lesson }) {
             )
           })}
         </div>
+        <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+          Try: press Z and watch stage 2 stay 50/50 while stage 3 goes to P(1) = 1. Press I to return to the start.
+        </p>
+        <SettledReadout
+          text={`Phi ${degrees} degrees: after the second H, P(0) ${p0.toFixed(3)}, P(1) ${p1.toFixed(3)}, ${verdict.replace(/\|(\d)⟩/g, 'ket $1')}.`}
+        />
       </div>
 
       {/* ── Stages ── */}
@@ -258,7 +267,7 @@ export default function SuperpositionExplorer({ lesson }) {
                       {(value * 100).toFixed(0)}%
                     </span>
                   </div>
-                  <div style={{ height: 6, borderRadius: 999, background: 'var(--surface-muted)', overflow: 'hidden' }}>
+                  <div style={{ height: 6, borderRadius: 999, background: 'var(--meter-track)', overflow: 'hidden' }}>
                     <div style={{
                       width: `${value * 100}%`, height: '100%', borderRadius: 999,
                       background: row.accent, opacity: 0.75, transition: 'width 0.3s ease',

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { finiteDifference, gradient, mulberry32, noisyGradients, parameterShift } from './vqe.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — two ways to get a slope, and what shot noise does to each.
@@ -59,6 +60,7 @@ export default function ParameterShift() {
           step="0.01"
           value={theta}
           onChange={(e) => setTheta(Number(e.target.value))}
+          aria-valuetext={`theta ${theta.toFixed(2)} radians, true slope ${exact.toFixed(4)}`}
         />
       </label>
 
@@ -97,6 +99,7 @@ export default function ParameterShift() {
           max={SHOT_STEPS.length - 1}
           value={shotIndex}
           onChange={(e) => setShotIndex(Number(e.target.value))}
+          aria-valuetext={`${shots.toLocaleString('en-US')} shots per circuit`}
         />
       </label>
 
@@ -108,6 +111,7 @@ export default function ParameterShift() {
           max={H_STEPS.length - 1}
           value={hIndex}
           onChange={(e) => setHIndex(Number(e.target.value))}
+          aria-valuetext={`h ${h}`}
         />
       </label>
 
@@ -138,6 +142,9 @@ export default function ParameterShift() {
           <dd>two energies, so four circuits</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`Typical error: parameter shift ${shiftError.toFixed(4)}, finite difference ${diffError.toFixed(4)}, ${(diffError / Math.max(shiftError, 1e-9)).toFixed(1)} times worse.`}
+      />
 
       <p className={`fig12-verdict${diffError > shiftError ? ' is-warn' : ' is-on'}`}>
         {diffError > shiftError

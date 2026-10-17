@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Activity, GitCommit, RotateCcw, Settings2, ShieldCheck, SlidersHorizontal, Zap } from 'lucide-react'
 import MathText from '../MathText'
 import { braidGate, nameOf } from '../chapters/figures/topological.js'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 const MAX_SEQUENCE_LENGTH = 8
 
@@ -97,11 +98,15 @@ const PRESET_BRAIDS = [
   { id: 'long_braid', title: 'Long Braid', steps: ['sigma1', 'sigma2', 'sigma3', 'sigma2'] },
 ]
 
+// Four strands, four chart series. Tokens rather than hexes so each strand
+// keeps its contrast in dark mode; the legend below names them A1 to A4, so
+// the colour is never the only way to tell them apart. --viz-2 is skipped:
+// it is the cyan family, which means "measured" on this site.
 const ANYON_COLORS = [
-  '#B4C6D4',
-  '#9CB57F',
-  '#A8A49C',
-  '#CE8C79',
+  'var(--viz-1)',
+  'var(--viz-4)',
+  'var(--viz-5)',
+  'var(--viz-6)',
 ]
 
 function clamp(value, min, max) {
@@ -123,7 +128,7 @@ function LabCard({ icon: Icon, eyebrow, title, tone = 'default', action, childre
       <div className="vqa-lab-card-header">
         <div className="vqa-lab-card-heading">
           <div className="vqa-lab-card-icon">
-            <Icon size={18} />
+            <Icon size={18} aria-hidden="true" />
           </div>
           <div>
             {eyebrow && <p className="vqa-lab-card-eyebrow">{eyebrow}</p>}
@@ -358,6 +363,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
                 <select
                   value={platformId}
                   onChange={event => setPlatformId(event.target.value)}
+                  aria-label="Experimental platform"
                   className="vqa-lab-select"
                 >
                   {platforms.map(platform => (
@@ -371,6 +377,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
                 <select
                   value={anyonFamily}
                   onChange={event => setAnyonFamily(event.target.value)}
+                  aria-label="Exchange statistics"
                   className="vqa-lab-select"
                 >
                   <option value="non_abelian">Non-Abelian Anyons</option>
@@ -413,6 +420,8 @@ export default function TopologicalSimulator({ lesson, simulation }) {
                   max="60"
                   value={noiseLevel}
                   onChange={event => setNoiseLevel(Number(event.target.value))}
+                  aria-label="Local noise"
+                  aria-valuetext={`${noiseLevel} percent`}
                   className="vqa-lab-range"
                 />
               </div>
@@ -425,6 +434,8 @@ export default function TopologicalSimulator({ lesson, simulation }) {
                   max="100"
                   value={pathPrecision}
                   onChange={event => setPathPrecision(Number(event.target.value))}
+                  aria-label="Path precision"
+                  aria-valuetext={`${pathPrecision} percent`}
                   className="vqa-lab-range"
                 />
               </div>
@@ -465,7 +476,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
             tone="params"
             action={(
               <button className="vqa-lab-button" type="button" onClick={() => setBraidSequence([])}>
-                <RotateCcw size={14} />
+                <RotateCcw size={14} aria-hidden="true" />
                 Clear Sequence
               </button>
             )}
@@ -473,6 +484,9 @@ export default function TopologicalSimulator({ lesson, simulation }) {
             <p className="vqa-lab-card-copy">
               Apply adjacent braid generators manually, or load a preset pattern to compare commuting and non-commuting
               exchange behavior. The lab keeps the most recent {MAX_SEQUENCE_LENGTH} exchanges visible.
+            </p>
+            <p className="vqa-lab-card-copy" style={{ color: 'var(--text-primary)' }}>
+              Try: apply two different generators, read the logical sector, then clear and apply them in the opposite order.
             </p>
 
             <div className="tqc-braid-toolbar">
@@ -531,7 +545,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
                 viewBox={`0 0 ${stageWidth} ${stageHeight}`}
                 className="tqc-worldline-stage"
                 role="img"
-                aria-label="Topological braid world-line diagram"
+                aria-label={`Braid world lines of anyons A1 to A4 over ${braidSequence.length} ${braidSequence.length === 1 ? 'exchange' : 'exchanges'}. Final order, slot 1 to 4: ${currentOrder.map(id => `A${id + 1}`).join(', ')}.`}
               >
                 {slotXs.map((slotX, index) => (
                   <g key={`slot-${index}`}>
@@ -540,10 +554,10 @@ export default function TopologicalSimulator({ lesson, simulation }) {
                       y1={topPad - 12}
                       x2={slotX}
                       y2={stageHeight - topPad + 8}
-                      stroke="rgba(148, 163, 184, 0.18)"
+                      stroke="var(--border)"
                       strokeDasharray="5 6"
                     />
-                    <text x={slotX} y={16} textAnchor="middle" fill="rgba(148, 163, 184, 0.78)" fontSize="11">
+                    <text x={slotX} y={16} textAnchor="middle" fill="var(--text-muted)" fontSize="11">
                       S{index + 1}
                     </text>
                   </g>
@@ -607,7 +621,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
             tone={snapshotTone}
             action={(
               <button className="vqa-lab-button" type="button" onClick={resetLab}>
-                <RotateCcw size={14} />
+                <RotateCcw size={14} aria-hidden="true" />
                 Reset Lab
               </button>
             )}
@@ -632,6 +646,9 @@ export default function TopologicalSimulator({ lesson, simulation }) {
             </div>
 
             <p className="vqa-lab-card-copy">{logicalSnapshot.note}</p>
+            <SettledReadout
+              text={`${braidSequence.length === 0 ? 'No exchanges' : `Sequence ${braidSequence.join(', ')}`}. Logical sector ${logicalSnapshot.gate}, encoded state ${logicalSnapshot.state}. Local fidelity ${formatPercent(localFidelity)}, topological fidelity ${formatPercent(topologicalFidelity)}: ${protectionLabel}.`}
+            />
 
             <div className="tqc-snapshot-callout">
               <span className="tqc-snapshot-kicker">Interpretation</span>

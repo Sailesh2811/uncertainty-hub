@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpenCheck, CheckCircle2 } from 'lucide-react'
+import { AlertCircle, BookOpenCheck, CheckCircle2 } from 'lucide-react'
 import { markCompletedLocal, markLessonExplored } from '../lib/progress.js'
 import { getUser } from '../lib/auth.js'
 
@@ -28,6 +28,17 @@ const DWELL_MS = 3000
 export default function ExploredSentinel({ lessonId, onCompleted }) {
   const ref = useRef(null)
   const [done, setDone] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [retrying, setRetrying] = useState(false)
+
+  function retry() {
+    setRetrying(true)
+    markLessonExplored(lessonId).then((ok) => {
+      setRetrying(false)
+      setFailed(!ok)
+      if (ok) onCompleted?.(lessonId)
+    })
+  }
   // Survives re-renders so a completion is never sent twice for one visit.
   const sent = useRef(false)
 
@@ -51,8 +62,11 @@ export default function ExploredSentinel({ lessonId, onCompleted }) {
       // lesson as done on this device.
       markCompletedLocal(lessonId, 'explored')
       if (getUser()) {
-        markLessonExplored(lessonId).then(() => {
-          if (!cancelled) onCompleted?.(lessonId)
+        markLessonExplored(lessonId).then((ok) => {
+          if (cancelled) return
+          // A failed save must not read as a completion on the account.
+          if (!ok) { setFailed(true); return }
+          onCompleted?.(lessonId)
         })
       } else {
         onCompleted?.(lessonId)
@@ -79,10 +93,24 @@ export default function ExploredSentinel({ lessonId, onCompleted }) {
   }, [lessonId, onCompleted])
 
   return (
-    <div ref={ref} className={`lesson-explored${done ? ' is-done' : ''}`} aria-live="polite">
-      {done ? (
+    <div ref={ref} className={`lesson-explored${done && !failed ? ' is-done' : ''}${failed ? ' is-failed' : ''}`} aria-live="polite">
+      {done && failed ? (
         <>
-          <CheckCircle2 size={18} className="lesson-explored-icon" />
+          <AlertCircle size={18} className="lesson-explored-icon" aria-hidden="true" />
+          <div>
+            <p className="lesson-explored-title">Not saved yet</p>
+            <p className="lesson-explored-note">
+              You reached the end, but saving to your account failed, so this
+              lesson is not marked complete yet.
+            </p>
+            <button type="button" className="btn-secondary btn-sm lesson-explored-retry" onClick={retry} disabled={retrying}>
+              {retrying ? 'Saving' : 'Save again'}
+            </button>
+          </div>
+        </>
+      ) : done ? (
+        <>
+          <CheckCircle2 size={18} className="lesson-explored-icon" aria-hidden="true" />
           <div>
             <p className="lesson-explored-title">Lesson complete</p>
             <p className="lesson-explored-note">
@@ -92,12 +120,12 @@ export default function ExploredSentinel({ lessonId, onCompleted }) {
         </>
       ) : (
         <>
-          <BookOpenCheck size={18} className="lesson-explored-icon" />
+          <BookOpenCheck size={18} className="lesson-explored-icon" aria-hidden="true" />
           <div>
             <p className="lesson-explored-title">End of the lesson</p>
             <p className="lesson-explored-note">
-              This one has open questions rather than a quiz, stay here a moment
-              and it will be marked complete.
+              Research lessons have open questions instead of a quiz. Keep this
+              note on screen for a few seconds and the lesson is marked complete.
             </p>
           </div>
         </>

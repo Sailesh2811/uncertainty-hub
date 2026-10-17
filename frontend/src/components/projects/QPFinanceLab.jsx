@@ -6,6 +6,7 @@ import {
   MARKET, marketOf, stats, bruteForce, greedy, minimalPenalty, weight, ising,
   qaoaProbs, tune, circuitCost, noisyProbs, xyPairs,
 } from '../../lib/quantum/portfolio.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the portfolio optimisation project (intermediate).
 //
@@ -221,6 +222,9 @@ export default function QPFinanceLab() {
           <div className="qrng-readout">
             <span className="qrng-screen-label">Chance of the optimum</span>
             <span className="qrng-readout-value">{run ? pct(run.pOpt, 1) : '--'}</span>
+            <span className="sr-only" aria-live="polite">
+              {run ? `Run finished: chance of the optimum ${pct(run.pOpt, 1)}, a random feasible guess ${pct(random, 1)}.` : ''}
+            </span>
             <span className="qrng-readout-meta">
               <span className="pfo-meta-line">random feasible guess {pct(random, 1)}</span>
               {run && (
@@ -241,7 +245,7 @@ export default function QPFinanceLab() {
           <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
             <span className="pfo-inline-label">Depth p</span>
             {[1, 2, 3].map((d) => (
-              <button key={d} type="button" className={p === d ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+              <button key={d} type="button" aria-pressed={p === d} aria-label={`Depth p ${d}`} className={p === d ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
                 onClick={() => changeP(d)}>{d}</button>
             ))}
           </div>
@@ -278,13 +282,15 @@ export default function QPFinanceLab() {
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'market' && <span className="qrng-rail-note">{bf.feasibleCount} baskets on budget</span>}
               {st.id === 'solver' && <span className="qrng-rail-note">{MIXERS.find((m) => m.id === mixer).note}</span>}
               {st.id === 'hardware' && <span className="qrng-rail-note">{cost.cx} CNOTs</span>}
@@ -292,7 +298,7 @@ export default function QPFinanceLab() {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'market' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -322,18 +328,21 @@ export default function QPFinanceLab() {
                 <label className="qrng-shots">
                   <span>Risk aversion q <strong>{q.toFixed(1)}</strong></span>
                   <input type="range" min="0" max="6" step="0.5" value={q}
-                    onChange={(e) => changeQ(Number(e.target.value))} aria-label="Risk aversion" />
+                    onChange={(e) => changeQ(Number(e.target.value))} aria-label="Risk aversion q"
+                    aria-valuetext={`q ${q.toFixed(1)}`} />
                 </label>
                 <label className="qrng-shots">
                   <span>Budget B <strong>{B}</strong> of {n}</span>
                   <input type="range" min="1" max={n - 1} step="1" value={B}
-                    onChange={(e) => changeB(Number(e.target.value))} aria-label="Budget" />
+                    onChange={(e) => changeB(Number(e.target.value))} aria-label="Budget B"
+                    aria-valuetext={`${B} of ${n} assets`} />
                 </label>
                 <label className="qrng-shots">
                   <span>Penalty λ <strong>{lam}</strong></span>
                   <input type="range" min="0" max={LAMBDAS.length - 1} step="1"
                     value={Math.max(0, LAMBDAS.indexOf(lam))}
-                    onChange={(e) => changeLam(LAMBDAS[Number(e.target.value)])} aria-label="Penalty" />
+                    onChange={(e) => changeLam(LAMBDAS[Number(e.target.value)])} aria-label="Penalty λ"
+                    aria-valuetext={`lambda ${lam}`} />
                 </label>
               </div>
               <table className="lab-facts">
@@ -370,7 +379,7 @@ export default function QPFinanceLab() {
               </p>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
                 {MIXERS.map((m) => (
-                  <button key={m.id} type="button" className={mixer === m.id ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                  <button key={m.id} type="button" aria-pressed={mixer === m.id} className={mixer === m.id ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
                     onClick={() => changeMixer(m.id)}>{m.label}</button>
                 ))}
               </div>
@@ -416,7 +425,8 @@ export default function QPFinanceLab() {
                     <span>Error per CNOT <strong>{p2 ? `${(p2 * 100).toFixed(1)}%` : 'none'}</strong></span>
                     <input type="range" min="0" max={ERRORS.length - 1} step="1"
                       value={Math.max(0, ERRORS.indexOf(p2))}
-                      onChange={(e) => changeP2(ERRORS[Number(e.target.value)])} aria-label="Error per CNOT" />
+                      onChange={(e) => changeP2(ERRORS[Number(e.target.value)])} aria-label="Error per CNOT"
+                      aria-valuetext={p2 ? `${(p2 * 100).toFixed(1)} percent per CNOT` : 'no error'} />
                   </label>
                   <table className="lab-facts">
                     <tbody>

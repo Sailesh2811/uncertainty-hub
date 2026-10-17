@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { TARGETS, coprimes, multiplicativeOrder, orbit } from './shor.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the function whose period is the answer.
@@ -63,6 +64,7 @@ export default function ModularOrbit() {
           max="12"
           value={wrap}
           onChange={(e) => setWrap(Number(e.target.value))}
+          aria-valuetext={`Row length ${wrap}`}
         />
       </label>
 
@@ -100,6 +102,7 @@ export default function ModularOrbit() {
           <dd className={aligned ? 'is-key' : 'is-bad'}>{aligned ? 'yes' : 'no'}</dd>
         </div>
       </dl>
+      <SettledReadout text={aligned ? `Row length ${wrap} matches the period: columns constant.` : `Row length ${wrap} does not match the period: columns shear.`} />
 
       <p className={`fig12-verdict${aligned ? ' is-on' : ' is-warn'}`}>
         {aligned

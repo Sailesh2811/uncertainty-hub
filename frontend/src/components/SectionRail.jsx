@@ -58,9 +58,16 @@ export default function SectionRail({ items, scrollRoot }) {
           key={item.id}
           type="button"
           className={`section-rail-bar${i <= active ? ' is-passed' : ''}${i === active ? ' is-active' : ''}`}
-          aria-current={i === active ? 'true' : undefined}
+          aria-current={i === active ? 'location' : undefined}
           onClick={() => {
-            document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            const target = document.getElementById(item.id)
+            if (!target) return
+            const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+            target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+            // Move focus with the view, so the next Tab continues from the
+            // section the reader jumped to rather than from the rail.
+            if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+            target.focus({ preventScroll: true })
           }}
         >
           <span className="section-rail-rule" aria-hidden="true" />

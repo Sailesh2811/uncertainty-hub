@@ -98,9 +98,10 @@ export default function EntanglementSwap() {
               <tr
                 key={`${br.a}${br.b}`}
                 className={outcome === `${br.a}${br.b}` ? 'is-current' : ''}
-                onClick={() => setOutcome(`${br.a}${br.b}`)}
               >
-                <th scope="row">{br.a}{br.b}</th>
+                <th scope="row">
+                  <button type="button" className="chapter-row-pick" aria-pressed={outcome === `${br.a}${br.b}`} onClick={() => setOutcome(`${br.a}${br.b}`)}>{br.a}{br.b}</button>
+                </th>
                 <td>{br.p.toFixed(2)}</td>
                 <td className="is-key">{br.conc.toFixed(3)}</td>
               </tr>

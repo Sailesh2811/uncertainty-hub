@@ -5,6 +5,7 @@ import RichMathText from '../RichMathText.jsx'
 import { runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
 import { bestEstimate, qpeOps } from '../../lib/quantum/phaseEstimation.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // Quantum phase estimation. U has eigenphase φ (U|u⟩ = e^{2πiφ}|u⟩); n counting
 // qubits read φ back to n bits.
@@ -16,6 +17,8 @@ import GuidedExperiments from './GuidedExperiments.jsx'
 // cannot drift apart.
 
 const CHART_H = 150
+const DEFAULT_PHI = 0.3
+const DEFAULT_N = 3
 
 /** Probability per counting-register outcome, tracing out the eigenstate qubit. */
 function countingMarginal(amplitudes, n) {
@@ -76,8 +79,8 @@ function Distribution({ probs, n, peakK }) {
 }
 
 export default function PhaseEstimationLab({ lesson }) {
-  const [phi, setPhi] = useState(0.3)
-  const [n, setN] = useState(3)
+  const [phi, setPhi] = useState(DEFAULT_PHI)
+  const [n, setN] = useState(DEFAULT_N)
   const N = 2 ** n
 
   const circuit = useMemo(() => qpeOps(phi, n, { measure: false }), [phi, n])
@@ -110,6 +113,19 @@ export default function PhaseEstimationLab({ lesson }) {
       />
 
       <div className="soft-panel p-4 md:p-5">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: with 3 counting qubits set φ to 0.375 (a peak of 100 percent), then move it to 0.390 and watch the peak spread.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => { setPhi(DEFAULT_PHI); setN(DEFAULT_N) }}
+            disabled={phi === DEFAULT_PHI && n === DEFAULT_N}
+          >
+            Reset
+          </button>
+        </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'flex-end' }}>
           <div style={{ flex: 1, minWidth: 200 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8, gap: 8 }}>
@@ -119,6 +135,8 @@ export default function PhaseEstimationLab({ lesson }) {
             <input
               type="range" min={0} max={0.999} step={0.001} value={phi}
               onChange={event => setPhi(Number(event.target.value))}
+              aria-label="True phase phi, in turns"
+              aria-valuetext={`phi ${phi.toFixed(3)} of a turn`}
               style={{ width: '100%', accentColor: 'var(--accent)' }}
             />
           </div>
@@ -153,6 +171,9 @@ export default function PhaseEstimationLab({ lesson }) {
           Simulated, then traced over the eigenstate qubit. Bar labels are percentages.
         </p>
         <Distribution probs={probs} n={n} peakK={peak.k} />
+        <SettledReadout
+          text={`phi ${phi.toFixed(3)} with ${n} counting qubits: most likely readout ${peak.k} of ${N}, which is ${(peak.k / N).toFixed(3)}, with probability ${(peak.p * 100).toFixed(1)} percent.`}
+        />
       </div>
 
       <div className="section-grid" data-columns="3">

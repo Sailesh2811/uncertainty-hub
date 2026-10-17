@@ -46,8 +46,9 @@ export default function ToolsSidebar({ onNavigate, onRequireAuth, isCollapsed = 
               }
               onClick={onNavigate}
               title="All tools"
+              aria-label="All tools"
             >
-              <LayoutGrid size={18} />
+              <LayoutGrid size={18} aria-hidden="true" />
             </NavLink>
 
             {TOOLS.map((tool) => {
@@ -67,10 +68,11 @@ export default function ToolsSidebar({ onNavigate, onRequireAuth, isCollapsed = 
                   }
                   onClick={handleClick(tool)}
                   title={locked ? `${tool.name} (sign in required)` : tool.name}
+                  aria-label={locked ? `${tool.name}, sign in required` : tool.name}
                 >
                   {locked
-                    ? <Lock size={14} style={{ color: 'var(--text-muted)' }} />
-                    : <Icon size={18} style={{ color: 'var(--accent)' }} />}
+                    ? <Lock size={14} aria-hidden="true" style={{ color: 'var(--text-muted)' }} />
+                    : <Icon size={18} aria-hidden="true" style={{ color: 'var(--accent)' }} />}
                 </NavLink>
               )
             })}
@@ -81,10 +83,9 @@ export default function ToolsSidebar({ onNavigate, onRequireAuth, isCollapsed = 
   }
 
   return (
-    <div className="app-sidebar-shell">
+    <nav className="app-sidebar-shell" aria-label="Workbench">
       <div className="app-sidebar-scroll" style={{ padding: 'var(--space-lg)' }}>
         <section className="app-sidebar-section">
-          <p className="app-sidebar-section-label">Navigation</p>
           <div className="app-sidebar-link-stack">
             <NavLink
               to="/tools"
@@ -92,7 +93,7 @@ export default function ToolsSidebar({ onNavigate, onRequireAuth, isCollapsed = 
               className={({ isActive }) => `app-sidebar-link${isActive ? ' is-active' : ''}`}
               onClick={onNavigate}
             >
-              <LayoutGrid size={18} style={{ flexShrink: 0 }} />
+              <LayoutGrid size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
               <span>All tools</span>
             </NavLink>
           </div>
@@ -116,15 +117,16 @@ export default function ToolsSidebar({ onNavigate, onRequireAuth, isCollapsed = 
                   onClick={handleClick(tool)}
                 >
                   {locked
-                    ? <Lock size={14} style={{ flexShrink: 0, color: 'var(--text-muted)' }} />
-                    : <Icon size={18} style={{ flexShrink: 0, color: 'var(--accent)' }} />}
+                    ? <Lock size={14} aria-hidden="true" style={{ flexShrink: 0, color: 'var(--text-muted)' }} />
+                    : <Icon size={18} aria-hidden="true" style={{ flexShrink: 0, color: 'var(--accent)' }} />}
                   <span>{tool.name}</span>
+                  {locked && <span className="sr-only"> (sign in required)</span>}
                 </NavLink>
               )
             })}
           </div>
         </section>
       </div>
-    </div>
+    </nav>
   )
 }

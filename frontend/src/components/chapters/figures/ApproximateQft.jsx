@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { circuitOf, run } from './registerMath.js'
+import SettledReadout from './SettledReadout'
 import {
   prepareSteps, approximateSteps, approximateCount, analyticQft, fidelity, qftProgram,
   rotationOrder,
@@ -58,6 +59,7 @@ export default function ApproximateQft() {
             setN(next)
             setCutoff((c) => Math.min(c, next))
           }}
+          aria-valuetext={`n ${n} qubits`}
         />
       </label>
 
@@ -71,6 +73,7 @@ export default function ApproximateQft() {
           max={n}
           value={cut}
           onChange={(e) => setCutoff(Number(e.target.value))}
+          aria-valuetext={`Keep down to R${cut}, smallest angle ${finestKept} degrees`}
         />
       </label>
 
@@ -92,6 +95,7 @@ export default function ApproximateQft() {
           <dd className={worst > 0.99 ? 'is-key' : 'is-bad'}>{worst.toFixed(6)}</dd>
         </div>
       </dl>
+      <SettledReadout text={`Gates kept ${counts.kept} of ${counts.total}, worst fidelity ${worst.toFixed(6)}`} />
 
       <div className="fig-qft-drops">
         {dropped.length === 0 ? (

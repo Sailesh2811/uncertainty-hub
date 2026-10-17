@@ -1,5 +1,8 @@
-import { useEffect, useState, useCallback, useRef, startTransition, lazy, Suspense } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useState, useCallback, useRef, startTransition, lazy, Suspense } from 'react'
+import { createPortal } from 'react-dom'
+import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { getLenis } from '../lib/smoothScroll.js'
+import { useDialog } from '../lib/useDialog.js'
 import ToolsSidebar from './ToolsSidebar'
 import Header from './Header'
 import { TABS, activeTab } from '../lib/nav.js'
@@ -32,6 +35,106 @@ function useIsMobile() {
   }, [])
 
   return isMobile
+}
+
+/**
+ * The page scrolls inside <main>, not the window, so the browser's own scroll
+ * restoration never runs: a new page used to open at whatever depth the last
+ * one was left at. A forward navigation starts at the top; Back and Forward
+ * return to where that entry was left. Positions are keyed by history entry.
+ */
+const scrollPositions = new Map()
+
+function scrollShellTo(scroller, y) {
+  const lenis = getLenis()
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
+  else if (scroller) scroller.scrollTop = y
+}
+
+function useScrollReset(scrollRef) {
+  const location = useLocation()
+  const navType = useNavigationType()
+  const lastKey = useRef(location.key)
+  const lastPath = useRef(location.pathname)
+
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current
+    if (!scroller) return
+    // Remember where the entry we are leaving was left.
+    scrollPositions.set(lastKey.current, scroller.scrollTop)
+    const samePath = lastPath.current === location.pathname
+    lastKey.current = location.key
+    lastPath.current = location.pathname
+    // A query or hash change on the same page (a tab, a filter) keeps its place.
+    if (samePath) return
+    if (navType === 'POP' && scrollPositions.has(location.key)) {
+      const y = scrollPositions.get(location.key)
+      requestAnimationFrame(() => scrollShellTo(scroller, y))
+    } else {
+      scrollShellTo(scroller, 0)
+    }
+  }, [location.key, location.pathname, navType, scrollRef])
+}
+
+/**
+ * Say which page loaded. A screen reader does not notice a client-side route
+ * change, so without this a reader who follows a link hears nothing at all.
+ * RouteMeta sets document.title first; the title is read a frame later.
+ */
+function RouteAnnouncer() {
+  const location = useLocation()
+  const [message, setMessage] = useState('')
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) { first.current = false; return undefined }
+    const id = setTimeout(() => {
+      setMessage(document.title.split('|')[0].trim() || 'Page loaded')
+    }, 150)
+    return () => clearTimeout(id)
+  }, [location.pathname])
+  return <p className="sr-only" aria-live="polite" aria-atomic="true">{message}</p>
+}
+
+function MobileMenu({ user, showSidebar, onClose, onSignIn, children }) {
+  const panel = useRef(null)
+  const location = useLocation()
+  useDialog(panel, { onClose })
+  const current = activeTab(location.pathname)
+  return createPortal(
+    <>
+      <div className="mobile-sidebar-backdrop" onClick={onClose} aria-hidden="true" />
+      <aside
+        ref={panel}
+        id="mobile-menu"
+        className="mobile-sidebar"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        tabIndex={-1}
+      >
+        <nav className="mobile-nav" aria-label="Main">
+          {TABS.map(tab => (
+            <Link
+              key={tab.path}
+              to={tab.path}
+              className={`mobile-nav-link${current === tab ? ' is-active' : ''}`}
+              aria-current={current === tab ? 'page' : undefined}
+              onClick={onClose}
+            >
+              {tab.label}
+            </Link>
+          ))}
+          {!user && (
+            <button type="button" className="mobile-nav-sign-in" onClick={onSignIn}>
+              Sign in
+            </button>
+          )}
+        </nav>
+        {showSidebar && children}
+      </aside>
+    </>,
+    document.body,
+  )
 }
 
 export default function Layout() {
@@ -123,6 +226,7 @@ export default function Layout() {
   const isHome = location.pathname === '/' && !user
   const scrollRef = useRef(null)
   const contentRef = useRef(null)
+  useScrollReset(scrollRef)
   // The floating topbar on the signed-out landing used to hide until the
   // reader scrolled past the hero, then slide down. That handoff left new
   // visitors without the brand, the nav or the theme toggle on first paint,
@@ -185,6 +289,7 @@ export default function Layout() {
   }
 
   const toggleSidebar = useCallback(() => setSidebarOpen(prev => !prev), [])
+  const closeSidebar = useCallback(() => setSidebarOpen(false), [])
 
   // Close sidebar on route change or when switching to desktop
   useEffect(() => {
@@ -201,9 +306,10 @@ export default function Layout() {
 
   return (
     <div className="app-shell-frame">
-      <div 
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <RouteAnnouncer />
+      <div
         className={`app-shell-grid${isMobile ? ' is-mobile' : ''}${!showSidebar ? ' no-sidebar' : ''}${isHome ? ' has-floating-topbar' : ''}`}
-        style={{ '--sidebar-width': '280px' }}
       >
         <Header
           isSidebarOpen={sidebarOpen}
@@ -231,49 +337,44 @@ export default function Layout() {
             the surfaces that have one. Gated on showSidebar this would be a
             hamburger that does nothing on every page but the tools. */}
         {isMobile && sidebarOpen && (
-          <>
-            <div className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
-            <aside className="mobile-sidebar">
-              <nav className="mobile-nav">
-                {TABS.map(tab => (
-                  <button
-                    key={tab.path}
-                    className={`mobile-nav-link${activeTab(location.pathname) === tab ? ' is-active' : ''}`}
-                    onClick={() => { setSidebarOpen(false); navigate(tab.path) }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-                {!user && (
-                  <button
-                    className="mobile-nav-sign-in"
-                    onClick={() => { setSidebarOpen(false); navigate('/login') }}
-                  >
-                    Sign in
-                  </button>
-                )}
-              </nav>
-
-              {showSidebar && (
-                <ToolsSidebar
-                  isCollapsed={false}
-                  onNavigate={() => setSidebarOpen(false)}
-                  onRequireAuth={() => { setSidebarOpen(false); navigate('/login') }}
-                />
-              )}
-            </aside>
-          </>
+          <MobileMenu
+            user={user}
+            showSidebar={showSidebar}
+            onClose={closeSidebar}
+            onSignIn={() => { setSidebarOpen(false); navigate('/login') }}
+          >
+            <ToolsSidebar
+              isCollapsed={false}
+              onNavigate={closeSidebar}
+              onRequireAuth={() => { setSidebarOpen(false); navigate('/login') }}
+            />
+          </MobileMenu>
         )}
 
         <section className="app-shell-content">
-          <main className="app-shell-content-scroll" ref={scrollRef}>
+          <main className="app-shell-content-scroll" ref={scrollRef} id="main-content" tabIndex={-1}>
             <div className="app-shell-content-inner" ref={contentRef}>
               {/* Sindhu, on every page. Inside a lesson she gets that lesson;
                   elsewhere the server hands her the site map instead. */}
               <Suspense fallback={null}>
                 <TutorDock lessonId={location.pathname.match(/^\/lesson\/([a-z0-9_]+)/)?.[1] || null} />
               </Suspense>
-              <Outlet />
+              {/* A boundary here, not only at the app root: without it a lazy
+                  page suspending replaced the whole shell, so the header and
+                  menu blinked out on every navigation to an unvisited page. */}
+              <Suspense
+                fallback={
+                  <div className="route-fallback" role="status" aria-busy="true">
+                    <span className="sr-only">Loading the page</span>
+                    <div className="skeleton-line skeleton-title-short" />
+                    <div className="skeleton-line skeleton-text" />
+                    <div className="skeleton-line skeleton-text" />
+                    <div className="skeleton-line skeleton-text-mid" />
+                  </div>
+                }
+              >
+                <Outlet />
+              </Suspense>
               {user && reviewOpen && (
                 <Suspense fallback={null}>
                   <ReviewDialog />

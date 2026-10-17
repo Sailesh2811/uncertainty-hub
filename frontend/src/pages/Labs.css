@@ -9,3 +9,37 @@
   color: var(--accent-strong);
   margin: -0.35rem 0 0;
 }
+
+/* A lab card is a block with one link in it, the title. The link's ::after
+   covers the card, so the whole card is still the target while the link's
+   accessible name is just the lab's name. */
+.labs-card {
+  position: relative;
+}
+
+.labs-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.labs-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* The ring is drawn round the card, where the target is, instead of round
+   the title text. */
+.labs-card-link:focus-visible {
+  outline: none;
+}
+.labs-card-link:focus-visible::after {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -3px;
+}
+
+/* The rank numbers are decoration, but large text still has to clear 3:1
+   against the sheet in both themes; the hairline colour sat at 1.65:1. */
+.labs-page .bench-num {
+  color: var(--text-muted);
+}

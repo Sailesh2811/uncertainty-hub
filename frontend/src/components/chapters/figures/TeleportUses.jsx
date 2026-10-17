@@ -84,9 +84,10 @@ export default function TeleportUses() {
             <tr
               key={u.id}
               className={u.id === pick ? 'is-current' : ''}
-              onClick={() => setPick(u.id)}
             >
-              <th scope="row">{u.label}</th>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={u.id === pick} onClick={() => setPick(u.id)}>{u.label}</button>
+              </th>
               <td>{u.where}</td>
               <td className="is-key">{u.spends}</td>
               <td>{u.buys}</td>

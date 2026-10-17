@@ -3,6 +3,7 @@ import BlochSphere from '../BlochSphere'
 import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 const INPUT_STATES = {
   '|0>': {
@@ -145,10 +146,15 @@ function ProbabilityPair({ label, positiveLabel, negativeLabel, values, tone = '
   )
 }
 
+const DEFAULT_STATE = '|+>'
+const DEFAULT_NOISE = 'phase_flip'
+const DEFAULT_STRENGTH = 0.25
+
 export default function NoiseModelExplorer({ lesson }) {
-  const [selectedState, setSelectedState] = useState('|+>')
-  const [selectedNoise, setSelectedNoise] = useState('phase_flip')
-  const [strength, setStrength] = useState(0.25)
+  const [selectedState, setSelectedState] = useState(DEFAULT_STATE)
+  const [selectedNoise, setSelectedNoise] = useState(DEFAULT_NOISE)
+  const [strength, setStrength] = useState(DEFAULT_STRENGTH)
+  const isDefault = selectedState === DEFAULT_STATE && selectedNoise === DEFAULT_NOISE && strength === DEFAULT_STRENGTH
 
   const beforeVector = INPUT_STATES[selectedState].vector
   const noise = NOISE_TYPES[selectedNoise]
@@ -206,10 +212,24 @@ export default function NoiseModelExplorer({ lesson }) {
         footnote="Read both bases every time, the Z histogram alone will not tell you what happened."
       />
 
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+          Try: keep |+&gt; and Phase flip, set the error probability to 0.50, and compare the Z bars with the X bars.
+        </p>
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          onClick={() => { setSelectedState(DEFAULT_STATE); setSelectedNoise(DEFAULT_NOISE); setStrength(DEFAULT_STRENGTH) }}
+          disabled={isDefault}
+        >
+          Reset
+        </button>
+      </div>
+
       <div className="section-grid" data-columns="2">
         <div className="soft-panel p-4 md:p-5">
-          <p className="section-eyebrow" style={{ marginBottom: 8 }}>State Picker</p>
-          <div className="flex flex-wrap gap-2 mb-4">
+          <p className="section-eyebrow" id="noise-state-picker" style={{ marginBottom: 8 }}>State Picker</p>
+          <div className="flex flex-wrap gap-2 mb-4" role="group" aria-labelledby="noise-state-picker">
             {Object.values(INPUT_STATES).map(state => {
               const active = state.label === selectedState
               return (
@@ -217,8 +237,11 @@ export default function NoiseModelExplorer({ lesson }) {
                   key={state.label}
                   type="button"
                   onClick={() => setSelectedState(state.label)}
+                  aria-pressed={active}
+                  // KaTeX output exposes no name to every reader; say the ket in words.
+                  aria-label={`Start in ${state.label.replace('>', '⟩')}`}
                   style={{
-                    borderRadius: 999,
+                    borderRadius: 4,
                     border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
                     background: active ? 'rgba(var(--accent-rgb), 0.1)' : 'var(--surface-soft)',
                     color: active ? 'var(--accent-strong)' : 'var(--text-secondary)',
@@ -239,8 +262,8 @@ export default function NoiseModelExplorer({ lesson }) {
         </div>
 
         <div className="soft-panel p-4 md:p-5">
-          <p className="section-eyebrow" style={{ marginBottom: 8 }}>Channel Picker</p>
-          <div className="flex flex-wrap gap-2 mb-4">
+          <p className="section-eyebrow" id="noise-channel-picker" style={{ marginBottom: 8 }}>Channel Picker</p>
+          <div className="flex flex-wrap gap-2 mb-4" role="group" aria-labelledby="noise-channel-picker">
             {Object.entries(NOISE_TYPES).map(([key, config]) => {
               const active = key === selectedNoise
               return (
@@ -248,6 +271,7 @@ export default function NoiseModelExplorer({ lesson }) {
                   key={key}
                   type="button"
                   onClick={() => setSelectedNoise(key)}
+                  aria-pressed={active}
                   style={{
                     borderRadius: 999,
                     border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
@@ -277,7 +301,8 @@ export default function NoiseModelExplorer({ lesson }) {
               step="0.01"
               value={strength}
               onChange={event => setStrength(Number(event.target.value))}
-              style={{ width: '100%' }}
+              aria-valuetext={`error probability ${strength.toFixed(2)}`}
+              style={{ width: '100%', accentColor: 'var(--accent)' }}
             />
           </label>
           <p style={{ margin: '12px 0 0', color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
@@ -290,6 +315,9 @@ export default function NoiseModelExplorer({ lesson }) {
           detail readout, so the usual two-column floor put four ~116px columns
           in one rail and wrapped every label to a word per line. This pair
           needs real width before it may sit side by side. */}
+      <SettledReadout
+        text={`${noise.label} at ${strength.toFixed(2)} on ${selectedState}: Bloch length ${lengthBefore.toFixed(2)} to ${lengthAfter.toFixed(2)}. Z basis P(0) ${(afterZ.positive * 100).toFixed(1)} percent, X basis P(+) ${(afterX.positive * 100).toFixed(1)} percent.`}
+      />
       <div className="noise-sphere-pair">
         <div className="soft-panel p-4 md:p-5">
           <p className="section-eyebrow" style={{ marginBottom: 8 }}>3D Bloch Sphere</p>

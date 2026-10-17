@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { combineT1, dielectricT1Us, purcellT1Us } from './scMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Where a transmon's lifetime goes.
@@ -14,6 +15,8 @@ import { combineT1, dielectricT1Us, purcellT1Us } from './scMath.js'
  * work has looked like.
  */
 const fmt = (us) => (us >= 1000 ? `${(us / 1000).toFixed(1)} ms` : `${us.toFixed(0)} µs`)
+/** The same number as fmt, with the unit in words for a screen reader. */
+const spoken = (us) => (us >= 1000 ? `${(us / 1000).toFixed(1)} milliseconds` : `${us.toFixed(0)} microseconds`)
 
 export default function T1Budget() {
   const [logQ, setLogQ] = useState(6.3)   // internal Q, 10^logQ
@@ -55,16 +58,17 @@ export default function T1Budget() {
       <div className="lab-grid" data-min="narrow">
         <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
           Materials quality Q
-          <input type="range" min={5} max={7.3} step={0.05} value={logQ} onChange={(e) => setLogQ(Number(e.target.value))} aria-label="Internal quality factor" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={5} max={7.3} step={0.05} value={logQ} onChange={(e) => setLogQ(Number(e.target.value))} aria-label="Internal quality factor" aria-valuetext={rows[0].note} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
         <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
           Quasiparticle floor {fmt(qp)}
-          <input type="range" min={100} max={3000} step={50} value={qp} onChange={(e) => setQp(Number(e.target.value))} aria-label="Quasiparticle limited lifetime" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={100} max={3000} step={50} value={qp} onChange={(e) => setQp(Number(e.target.value))} aria-label="Quasiparticle limited lifetime" aria-valuetext={spoken(qp)} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
           <input type="checkbox" checked={filter} onChange={(e) => setFilter(e.target.checked)} /> Purcell filter fitted
         </label>
       </div>
+      <SettledReadout text={`T1 ${spoken(total)}. Dielectric ${spoken(diel)}, Purcell ${spoken(purcell)}, quasiparticles ${spoken(qp)}.`} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
         The red bar is the channel that owns the lifetime. Rates add, so T1 is always below the shortest bar. Q of a few million and a filter is where 2024 devices sit, at 100 to 300 µs; the tantalum and sapphire work pushing Q past ten million is what moves the first bar, and then quasiparticles become the wall.
       </p>

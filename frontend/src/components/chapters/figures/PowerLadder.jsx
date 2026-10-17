@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { kickedPhases, binaryDigits, bestEstimate, isExact } from './qpe.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — why the powers are powers of two.
@@ -63,6 +64,7 @@ export default function PowerLadder() {
           max="5"
           value={n}
           onChange={(e) => setN(Number(e.target.value))}
+          aria-valuetext={`n ${n} counting qubits`}
         />
       </label>
 
@@ -77,6 +79,7 @@ export default function PowerLadder() {
           step="0.001"
           value={phi}
           onChange={(e) => setPhi(Number(e.target.value))}
+          aria-valuetext={`phi ${phi.toFixed(3)}`}
         />
       </label>
 
@@ -133,6 +136,9 @@ export default function PowerLadder() {
           <dd>{2 ** n - 1}</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`Register reads ${readout}, which is ${estimate.k} over ${2 ** n}, error ${estimate.error.toFixed(4)}.`}
+      />
 
       <p className={`fig11-verdict${exact ? ' is-on' : ' is-warn'}`}>
         {exact

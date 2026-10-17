@@ -32,7 +32,7 @@ async function draw({ user = null, rows = [] } = {}) {
   return view
 }
 
-const card = (c, slug) => c.querySelector(`a[href="/projects/${slug}"]`)
+const card = (c, slug) => c.querySelector(`a.practical-card[href="/projects/${slug}"]`)
 
 describe('Projects', () => {
   beforeEach(() => cleanup())
@@ -86,6 +86,29 @@ describe('Projects', () => {
     expect(started.className).toContain('is-started')
     expect(started.querySelector('.practical-state').textContent).toBe('In progress · 3 steps')
     expect(container.querySelector('#level-beginner .practicals-part-number').textContent).toContain('1 complete')
+  })
+
+  it('bills one next project: the one in progress, else the first not finished', async () => {
+    let { container } = await draw({
+      user: { id: 'u1' },
+      rows: [
+        { project_slug: 'quantum-teleportation-protocol', status: 'in_progress', completed_steps: ['guide-0'] },
+        { project_slug: 'quantum-random-number-generator', status: 'completed', completed_steps: [] },
+      ],
+    })
+    let go = container.querySelectorAll('.practicals-next-go')
+    expect(go).toHaveLength(1)
+    expect(go[0].getAttribute('href')).toBe('/projects/quantum-teleportation-protocol')
+    expect(go[0].textContent).toContain('Continue')
+
+    cleanup()
+    ;({ container } = await draw({
+      user: { id: 'u1' },
+      rows: [{ project_slug: 'quantum-random-number-generator', status: 'completed', completed_steps: [] }],
+    }))
+    go = container.querySelector('.practicals-next-go')
+    expect(go.getAttribute('href')).toBe('/projects/bell-state-entanglement-chsh')
+    expect(go.textContent).toContain('Start')
   })
 
   it('renders no em or en dash', async () => {

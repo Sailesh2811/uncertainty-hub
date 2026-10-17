@@ -24,6 +24,7 @@ import ProbabilityChart from '../ProbabilityChart'
 import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 import HardwareWeather from '../HardwareWeather.jsx'
 import HardwareRun from '../HardwareRun.jsx'
 import { armDrag, consumeClickSuppression } from '../circuit/dragBus.js'
@@ -198,8 +199,8 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
             lands on are one motion, so they are one surface. ── */}
       <div className="soft-panel p-4">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <span className="section-eyebrow" style={{ margin: '0 6px 0 0' }}>Qubits</span>
+          <div role="group" aria-labelledby="mq-qubits-label" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <span className="section-eyebrow" id="mq-qubits-label" style={{ margin: '0 6px 0 0' }}>Qubits</span>
             {[1, 2, 3].map(n => (
               <button
                 key={n}
@@ -221,16 +222,16 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
             <span className="font-mono" style={{
               fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 999, letterSpacing: '0.08em',
               border: '1px solid var(--border)',
-              background: full ? 'var(--accent)' : 'var(--surface-muted)',
-              color: full ? 'var(--text-inverse)' : 'var(--text-muted)',
-            }}>{circuit.gates.length}/{MAX_GATES}</span>
+              background: full ? 'var(--cta)' : 'var(--surface-muted)',
+              color: full ? 'var(--on-accent)' : 'var(--text-muted)',
+            }}><span className="sr-only">Gates used: </span>{circuit.gates.length}/{MAX_GATES}</span>
             {circuit.gates.length > 0 && (
               <button
                 type="button"
                 className="cs-btn"
                 onClick={() => { setCircuit(emptyCircuit(numQubits)); setSelectedId(null) }}
                 title="Remove every gate"
-              ><Trash2 size={13} /> Clear</button>
+              ><Trash2 size={13} aria-hidden="true" /> Clear</button>
             )}
           </div>
         </div>
@@ -281,6 +282,16 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
         </div>
       )}
 
+      <SettledReadout
+        text={circuit.gates.length === 0
+          ? `Empty circuit on ${numQubits} ${numQubits === 1 ? 'qubit' : 'qubits'}.`
+          : `${circuit.gates.length} ${circuit.gates.length === 1 ? 'gate' : 'gates'}. Probabilities: ${Object.entries(sim.probs || {})
+            .filter(([, p]) => p > 1e-9)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([state, p]) => `${state} ${(p * 100).toFixed(1)} percent`)
+            .join(', ')}.`}
+      />
+
       {/* ── Register, live ── */}
       {circuit.gates.length > 0 && (
         <div className="lab-grid">
@@ -311,7 +322,7 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
               </p>
               {(hasMeasure || noisy) && (
                 <button type="button" className="cs-btn" onClick={() => setShotTick(t => t + 1)} title="Draw a fresh sample">
-                  <Dices size={13} /> Re-sample
+                  <Dices size={13} aria-hidden="true" /> Re-sample
                 </button>
               )}
             </div>

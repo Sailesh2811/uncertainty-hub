@@ -12,37 +12,8 @@ import { isQuantumFormulaLike, normalizeQuantumText } from '../../lib/quantumTex
 import { canSimulateLocally, runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
 import { amplitudeLatex, stateEquationLatex } from '../../lib/quantum/stateLatex.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
-
-const actionButtonBase = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 6,
-  fontSize: 14,
-  borderRadius: 12,
-  padding: '10px 14px',
-  transition: 'all 0.18s ease',
-}
-
-function primaryButtonStyle(disabled) {
-  return {
-    ...actionButtonBase,
-    background: disabled ? 'rgba(var(--accent-rgb), 0.72)' : 'var(--accent)',
-    border: '1px solid var(--accent)',
-    color: 'var(--text-inverse)',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-  }
-}
-
-function secondaryButtonStyle() {
-  return {
-    ...actionButtonBase,
-    background: 'var(--surface-soft)',
-    border: '1px solid var(--border)',
-    color: 'var(--text-secondary)',
-    cursor: 'pointer',
-  }
-}
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+import { friendlyError } from '../../lib/apiError.js'
 
 function isFormulaLike(value) {
   return isQuantumFormulaLike(normalizeQuantumText(value))
@@ -226,7 +197,7 @@ export default function StandardCircuitSimulation({ simulation, theory, lesson }
         setRemoteRan(true)
       })
     } catch (requestError) {
-      setError(requestError?.response?.data?.detail || 'Simulation failed. Is the backend running?')
+      setError(friendlyError(requestError, 'The simulation could not run. Try again in a moment.'))
       setLoading(false)
     }
   }
@@ -313,10 +284,9 @@ export default function StandardCircuitSimulation({ simulation, theory, lesson }
             <button
               type="button"
               onClick={reset}
-              className="w-full sm:w-auto"
-              style={secondaryButtonStyle()}
+              className="btn-secondary btn-sm w-full sm:w-auto"
             >
-              <RotateCcw size={14} />
+              <RotateCcw size={14} aria-hidden="true" />
               Reset
             </button>
           )}
@@ -325,10 +295,9 @@ export default function StandardCircuitSimulation({ simulation, theory, lesson }
               type="button"
               onClick={runSim}
               disabled={!canRun}
-              className="w-full sm:w-auto"
-              style={primaryButtonStyle(!canRun)}
+              className="btn-primary btn-sm w-full sm:w-auto"
             >
-              {loading || isAnimating ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
+              {loading || isAnimating ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
               {!hasOps
                 ? 'Build circuit first'
                 : loading
@@ -376,6 +345,19 @@ export default function StandardCircuitSimulation({ simulation, theory, lesson }
             Gates before M prepare this state. M samples one outcome from it.
           </p>
         )}
+        <SettledReadout
+          text={!hasOps
+            ? 'No gates placed.'
+            : `Gates ${ops.map(op => op.gate).join(', ')}. ${ran && Object.keys(probabilities).length > 0
+              ? `${resultTitle}: ${Object.entries(probabilities)
+                .filter(([, p]) => p > 0.0005)
+                .sort(([, a], [, b]) => b - a)
+                .slice(0, 8)
+                .map(([label, p]) => `${label} ${(p * 100).toFixed(1)} percent`)
+                .join(', ')}.`
+              : ''}`}
+          delay={600}
+        />
       </div>
 
       {/* The composer brings its own panels. Wrapping it in another one nested a
@@ -432,6 +414,7 @@ export default function StandardCircuitSimulation({ simulation, theory, lesson }
 
       {error && (
         <div
+          role="alert"
           className="flex items-start gap-2 p-3 rounded-2xl text-sm"
           style={{
             background: 'var(--danger-soft)',

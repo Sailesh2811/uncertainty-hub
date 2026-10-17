@@ -3,6 +3,7 @@ import {
   successProbability, bracketProbability, qubitsFor,
   NEAREST_BOUND, BRACKET_BOUND,
 } from './qpe.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the guarantee, drawn rather than quoted.
@@ -66,6 +67,7 @@ export default function LeakProfile() {
           max="6"
           value={n}
           onChange={(e) => setN(Number(e.target.value))}
+          aria-valuetext={`n ${n} counting qubits`}
         />
       </label>
 
@@ -141,8 +143,10 @@ export default function LeakProfile() {
           max="30"
           value={eps * 100}
           onChange={(e) => setEps(Number(e.target.value) / 100)}
+          aria-valuetext={`${(eps * 100).toFixed(0)} percent failure allowed`}
         />
       </label>
+      <SettledReadout text={`${(eps * 100).toFixed(0)} percent failure allowed: use ${needed} counting qubits for ${bits} good bits.`} />
 
       <p className="fig11-note">
         To get <b>{bits}</b> good bits of phi with failure probability at most{' '}

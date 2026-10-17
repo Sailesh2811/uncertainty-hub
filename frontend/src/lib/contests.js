@@ -23,9 +23,12 @@
 
 import axios from 'axios'
 import { authHeaders } from './auth.js'
+import { friendlyError } from './apiError.js'
 
+// The server's `detail` is kept; axios's transport text is logged, not shown.
 function apiMessage(err, fallback) {
-  return err?.response?.data?.detail || err?.message || fallback
+  if (!err?.response?.data?.detail && err?.message) console.warn('[contests api]', err.message)
+  return friendlyError(err, fallback)
 }
 
 async function call(method, path, body, fallback, params) {
@@ -220,6 +223,27 @@ export function clockTone(seconds) {
   if (seconds <= 60) return 'critical'
   if (seconds <= 300) return 'warning'
   return 'calm'
+}
+
+/** The points at which a screen reader is told the time, in seconds left. */
+export const CLOCK_ANNOUNCE_AT = [600, 300, 60, 30]
+
+/**
+ * What to announce when the clock moves from `prev` to `next` seconds left:
+ * a sentence when it crosses one of CLOCK_ANNOUNCE_AT, otherwise null. The
+ * visible clock changes every second; speaking it every second would make a
+ * screen reader unusable for the whole contest.
+ */
+export function clockAnnouncement(prev, next) {
+  if (!Number.isFinite(prev) || !Number.isFinite(next) || next >= prev) return null
+  const crossed = CLOCK_ANNOUNCE_AT.filter(t => prev > t && next <= t)
+  if (crossed.length === 0) return null
+  const t = Math.min(...crossed)
+  if (t >= 60) {
+    const m = t / 60
+    return `${m} ${m === 1 ? 'minute' : 'minutes'} left.`
+  }
+  return `${t} seconds left.`
 }
 
 /**

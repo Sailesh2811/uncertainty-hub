@@ -6,6 +6,9 @@ import { generateAnsatz, getExpectedParamCount } from './vqa/ansatzGenerator'
 import { computeCost, theoreticalMinimum } from './vqa/costFunction'
 import { optimizerStep } from './vqa/optimizer'
 import VisualizationPanel from './vqa/VisualizationPanel'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+
+const DEFAULTS = { numQubits: 2, depth: 2, hamiltonian: 'Z0+Z1', learningRate: 0.2, maxIterations: 30 }
 
 function MetricCard({ label, value, tone = 'default' }) {
   return (
@@ -24,7 +27,7 @@ function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
       <div className="vqa-lab-card-header">
         <div className="vqa-lab-card-heading">
           <div className="vqa-lab-card-icon">
-            <IconComponent size={18} />
+            <IconComponent size={18} aria-hidden="true" />
           </div>
           <div>
             {eyebrow && <p className="vqa-lab-card-eyebrow">{eyebrow}</p>}
@@ -50,15 +53,15 @@ const workflowSteps = [
 ]
 
 export default function VQASimulator() {
-  const [numQubits, setNumQubits] = useState(2)
-  const [depth, setDepth] = useState(2)
+  const [numQubits, setNumQubits] = useState(DEFAULTS.numQubits)
+  const [depth, setDepth] = useState(DEFAULTS.depth)
   const [ansatzLayerArray, setAnsatzLayerArray] = useState([])
   const expectedParamCount = getExpectedParamCount(numQubits, depth)
   const [params, setParams] = useState(Array(expectedParamCount).fill(0))
 
-  const [hamiltonian, setHamiltonian] = useState('Z0+Z1')
-  const [learningRate, setLearningRate] = useState(0.2)
-  const [maxIterations, setMaxIterations] = useState(30)
+  const [hamiltonian, setHamiltonian] = useState(DEFAULTS.hamiltonian)
+  const [learningRate, setLearningRate] = useState(DEFAULTS.learningRate)
+  const [maxIterations, setMaxIterations] = useState(DEFAULTS.maxIterations)
   const [iteration, setIteration] = useState(0)
   const [isOptimizing, setIsOptimizing] = useState(false)
   const [loopStatus, setLoopStatus] = useState('idle')
@@ -158,11 +161,27 @@ export default function VQASimulator() {
     }
   }
 
+  // Reset to defaults: the architecture, the optimizer settings and the
+  // angles all go back to what the lab opened with.
   const resetVQA = () => {
     stopOptimization()
     clearRunState()
-    setParams(Array(getExpectedParamCount(numQubits, depth)).fill(0))
+    setNumQubits(DEFAULTS.numQubits)
+    setDepth(DEFAULTS.depth)
+    setHamiltonian(DEFAULTS.hamiltonian)
+    setLearningRate(DEFAULTS.learningRate)
+    setMaxIterations(DEFAULTS.maxIterations)
+    setParams(Array(getExpectedParamCount(DEFAULTS.numQubits, DEFAULTS.depth)).fill(0))
   }
+
+  const atDefaults =
+    numQubits === DEFAULTS.numQubits &&
+    depth === DEFAULTS.depth &&
+    hamiltonian === DEFAULTS.hamiltonian &&
+    learningRate === DEFAULTS.learningRate &&
+    maxIterations === DEFAULTS.maxIterations &&
+    iteration === 0 &&
+    params.every(p => p === 0)
 
   const currentCost = costHistory[costHistory.length - 1]
   const statusTone =
@@ -241,6 +260,8 @@ export default function VQASimulator() {
                   max="4"
                   value={numQubits}
                   onChange={event => setNumQubits(Number(event.target.value))}
+                  aria-label="Qubits"
+                  aria-valuetext={`${numQubits} ${numQubits === 1 ? 'qubit' : 'qubits'}`}
                   className="vqa-lab-range"
                   disabled={isOptimizing}
                 />
@@ -254,6 +275,8 @@ export default function VQASimulator() {
                   max="5"
                   value={depth}
                   onChange={event => setDepth(Number(event.target.value))}
+                  aria-label="Layers"
+                  aria-valuetext={`${depth} ${depth === 1 ? 'layer' : 'layers'}`}
                   className="vqa-lab-range"
                   disabled={isOptimizing}
                 />
@@ -272,6 +295,7 @@ export default function VQASimulator() {
                     setHamiltonian(event.target.value)
                   }}
                   disabled={isOptimizing}
+                  aria-label="Observable (Hamiltonian)"
                   className="vqa-lab-select"
                 >
                   <option value="Z0">Local Z0</option>
@@ -291,6 +315,8 @@ export default function VQASimulator() {
                   step="0.01"
                   value={learningRate}
                   onChange={event => setLearningRate(Number(event.target.value))}
+                  aria-label="Learning rate alpha"
+                  aria-valuetext={`alpha ${learningRate.toFixed(2)}`}
                   className="vqa-lab-range"
                   disabled={isOptimizing}
                 />
@@ -305,6 +331,8 @@ export default function VQASimulator() {
                   step="10"
                   value={maxIterations}
                   onChange={event => setMaxIterations(Number(event.target.value))}
+                  aria-label="Max iterations"
+                  aria-valuetext={`${maxIterations} iterations`}
                   className="vqa-lab-range"
                   disabled={isOptimizing}
                 />
@@ -324,7 +352,7 @@ export default function VQASimulator() {
                 className="vqa-lab-button"
                 type="button"
               >
-                <Shuffle size={14} />
+                <Shuffle size={14} aria-hidden="true" />
                 Randomize
               </button>
             )}
@@ -354,9 +382,9 @@ export default function VQASimulator() {
             tone={statusTone}
             action={(
               <div className="vqa-lab-actions">
-                {iteration > 0 && !isOptimizing && (
-                  <button onClick={resetVQA} className="vqa-lab-button" type="button">
-                    <RotateCcw size={14} />
+                {!isOptimizing && (
+                  <button onClick={resetVQA} className="vqa-lab-button" type="button" disabled={atDefaults}>
+                    <RotateCcw size={14} aria-hidden="true" />
                     Reset
                   </button>
                 )}
@@ -366,7 +394,7 @@ export default function VQASimulator() {
                   data-running={isOptimizing ? 'true' : 'false'}
                   type="button"
                 >
-                  {isOptimizing ? <RotateCcw size={14} /> : <Play size={14} />}
+                  {isOptimizing ? <RotateCcw size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
                   {isOptimizing ? 'Stop Loop' : 'Run Optimizer'}
                 </button>
               </div>
@@ -386,6 +414,14 @@ export default function VQASimulator() {
                 <strong className="vqa-lab-status-value">{costHistory.length}</strong>
               </div>
             </div>
+            <p className="vqa-lab-card-copy">
+              Try: press Run Optimizer on Z0 + Z1 and read the final cost against the theoretical minimum, then raise the
+              learning rate and run again.
+            </p>
+            <SettledReadout
+              text={`${statusLabel}. ${costHistory.length > 0 ? `Cost ${formatCost(currentCost)} after ${iteration} ${iteration === 1 ? 'iteration' : 'iterations'}.` : ''}`}
+              delay={700}
+            />
             <p className="vqa-lab-card-copy">
               The optimizer estimates gradients from repeated circuit evaluations, then updates the parameter vector before
               the next quantum pass.

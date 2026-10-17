@@ -53,11 +53,26 @@ export default function CircuitSandbox() {
   // user (Optimize, Arrange, template load). Cleared by the next edit.
   const [notice, setNotice] = useState(null)
 
-  // Debounced so dragging an angle slider does not write on every tick.
+  // Debounced so dragging an angle slider does not write on every tick, and
+  // flushed on the way out (route change, tab close) so an edit made in the
+  // last 300 ms before leaving is not the one edit that is lost.
+  const draftRef = useRef(null)
   useEffect(() => {
+    draftRef.current = { circuit, past, future }
     const t = setTimeout(() => saveDraft(circuit, past, future), 300)
     return () => clearTimeout(t)
   }, [circuit, past, future])
+  useEffect(() => {
+    const flush = () => {
+      const d = draftRef.current
+      if (d) saveDraft(d.circuit, d.past, d.future)
+    }
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [])
 
   const commit = useCallback((next) => {
     setPast(p => [...p.slice(-49), circuit])
@@ -234,8 +249,10 @@ export default function CircuitSandbox() {
   }, [circuit, commit])
 
   const handleClear = useCallback(() => {
+    const n = circuit.gates.length
     commit({ ...circuit, gates: [] })
     setSelectedId(null)
+    setNotice(`Cleared ${n} gate${n === 1 ? '' : 's'}. Ctrl+Z brings them back.`)
   }, [circuit, commit])
 
   // Clear the canvas to the width a challenge asks for. Destructive, so it goes
@@ -326,77 +343,91 @@ export default function CircuitSandbox() {
 
             {/* One control row. Everything that acts on the circuit sits on the
                 same line as everything else that acts on it. */}
-            <div className="cs-toolbar">
-              <div className="cs-stepper">
-                <span className="cs-stepper-label">Qubits</span>
+            <p className="cs-small-screen-note">
+              Editing a circuit works best on a wider screen. Here you can load a
+              template, read the results and step through a saved circuit.
+            </p>
+
+            <div className="cs-toolbar" role="group" aria-label="Circuit actions">
+              <div className="cs-stepper" role="group" aria-label="Number of qubits">
+                <span className="cs-stepper-label" aria-hidden="true">Qubits</span>
                 <button
+                  type="button"
                   onClick={() => changeQubits(-1)}
                   disabled={circuit.numQubits <= MIN_QUBITS}
                   title="Remove a qubit wire"
                   aria-label="Remove a qubit wire"
                 >
-                  <Minus size={13} />
+                  <Minus size={16} aria-hidden="true" />
                 </button>
-                <span className="cs-stepper-value">{circuit.numQubits}</span>
+                <span className="cs-stepper-value" aria-live="polite" aria-label={`${circuit.numQubits} qubits`}>{circuit.numQubits}</span>
                 <button
+                  type="button"
                   onClick={() => changeQubits(1)}
                   disabled={circuit.numQubits >= MAX_QUBITS}
                   title="Add a qubit wire"
                   aria-label="Add a qubit wire"
                 >
-                  <Plus size={13} />
+                  <Plus size={16} aria-hidden="true" />
                 </button>
               </div>
 
-              <span className="cs-toolbar-rule" />
+              <span className="cs-toolbar-rule" aria-hidden="true" />
 
               <div className="cs-group">
                 <button
+                  type="button"
                   className="cs-btn is-icon"
                   onClick={undo}
                   disabled={!past.length}
                   aria-label="Undo"
+                  aria-keyshortcuts="Control+Z"
                   title={`Undo (Ctrl+Z), ${past.length} step${past.length === 1 ? '' : 's'}`}
                 >
-                  <Undo2 size={13} />
+                  <Undo2 size={16} aria-hidden="true" />
                 </button>
                 <button
+                  type="button"
                   className="cs-btn is-icon"
                   onClick={redo}
                   disabled={!future.length}
                   aria-label="Redo"
+                  aria-keyshortcuts="Control+Y"
                   title={`Redo (Ctrl+Y), ${future.length} step${future.length === 1 ? '' : 's'}`}
                 >
-                  <Redo2 size={13} />
+                  <Redo2 size={16} aria-hidden="true" />
                 </button>
               </div>
 
               <div className="cs-group">
                 <button
-                  className="cs-btn is-icon"
+                  type="button"
+                  className="cs-btn"
                   onClick={handleAutoArrange}
-                  aria-label="Arrange"
-                  title="Arrange: pack gates tightly"
+                  disabled={!circuit.gates.length}
+                  title="Pack gates into as few steps as they allow"
                 >
-                  <Wand2 size={13} />
+                  <Wand2 size={16} aria-hidden="true" /> Arrange
                 </button>
                 <button
-                  className="cs-btn is-icon"
+                  type="button"
+                  className="cs-btn"
                   onClick={handleOptimize}
-                  aria-label="Optimize"
-                  title="Optimize: cancel inverse pairs and merge rotations"
+                  disabled={!circuit.gates.length}
+                  title="Cancel inverse pairs and merge rotations"
                 >
-                  <Zap size={13} />
+                  <Zap size={16} aria-hidden="true" /> Optimize
                 </button>
               </div>
 
               {hasMeasurements && (
                 <button
+                  type="button"
                   className="cs-btn"
                   onClick={() => setShotTick(t => t + 1)}
                   title="Measurement is random, draw a fresh shot"
                 >
-                  <Dices size={13} /> Re-roll
+                  <Dices size={16} aria-hidden="true" /> Re-roll
                 </button>
               )}
 
@@ -405,13 +436,13 @@ export default function CircuitSandbox() {
               <HardwareRunLauncher circuit={circuit} />
 
               <button
-                className="cs-btn is-icon is-danger"
+                type="button"
+                className="cs-btn is-danger"
                 onClick={handleClear}
                 disabled={!circuit.gates.length}
-                aria-label="Clear circuit"
-                title="Remove every gate"
+                title="Remove every gate. Ctrl+Z brings them back."
               >
-                <Trash2 size={13} />
+                <Trash2 size={16} aria-hidden="true" /> Clear
               </button>
             </div>
 
@@ -446,22 +477,25 @@ export default function CircuitSandbox() {
               />
             )}
 
-            {notice && (
-              <div className="cs-notes">
+            {/* The live region is always mounted so a notice that appears is
+                announced; a region created together with its text is not. */}
+            <div className="cs-notes" role="status" aria-live="polite">
+              {notice && (
                 <div className="cs-note is-info">
-                  <Sparkle size={14} />
+                  <Sparkle size={14} aria-hidden="true" />
                   <span>{notice}</span>
                   <button
+                    type="button"
                     className="cs-note-dismiss"
                     onClick={() => setNotice(null)}
-                    aria-label="Dismiss"
+                    aria-label="Dismiss this notice"
                     title="Dismiss"
                   >
-                    <X size={12} />
+                    <X size={14} aria-hidden="true" />
                   </button>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
             <ValidationPanel circuit={circuit} sim={sim} />
 

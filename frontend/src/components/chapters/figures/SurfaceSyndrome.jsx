@@ -43,7 +43,7 @@ export default function SurfaceSyndrome() {
       <svg
         className="fig-surf-lattice-svg"
         viewBox="0 0 240 240"
-        role="img"
+        role="group"
         aria-label="A lattice with planted errors and the ancillas whose reading flipped"
       >
         {STABILISERS.map((s) => (
@@ -59,7 +59,16 @@ export default function SurfaceSyndrome() {
         {DATA_QUBITS.map((dq) => {
           const err = errors.find((e) => e.qubit === dq.id)
           return (
-            <g key={dq.id} onClick={() => toggleQubit(dq.id)} style={{ cursor: 'pointer' }}>
+            <g
+              key={dq.id}
+              onClick={() => toggleQubit(dq.id)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleQubit(dq.id) } }}
+              role="button"
+              tabIndex={0}
+              aria-pressed={Boolean(err)}
+              aria-label={`Data qubit ${dq.id}${err ? `, ${err.pauli} error planted` : ''}`}
+              style={{ cursor: 'pointer' }}
+            >
               <circle cx={dq.x} cy={dq.y} r="11" className={`fig-surf-data${err ? ' is-error' : ''}`} />
               <text x={dq.x} y={dq.y + 4} className="fig-surf-data-label">{err ? err.pauli : dq.id}</text>
             </g>

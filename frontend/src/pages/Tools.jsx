@@ -20,14 +20,16 @@ import './Tools.css'
  */
 
 function Bench({ tool, index, locked, onLocked }) {
-  const Icon = tool.icon
+  // The whole card is the control, so its name and description point at the
+  // title and the one-line summary rather than reading every paragraph (an
+  // aria-label used to replace all of it with "Open Compiler").
+  const titleId = `tool-title-${tool.key}`
+  const summaryId = `tool-summary-${tool.key}`
 
+  // Spans, not blocks: a <button> may hold only phrasing content.
   const body = (
     <>
       <span className="bench-card-top">
-        <span className="bench-icon" aria-hidden="true">
-          <Icon size={20} />
-        </span>
         <span className="bench-topic">{tool.tag}</span>
         {locked && (
           <span className="bench-lock">
@@ -37,19 +39,19 @@ function Bench({ tool, index, locked, onLocked }) {
         <span className="bench-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
       </span>
 
-      <h3 className="bench-title">{tool.name}</h3>
-      <p className="bench-summary">{tool.summary}</p>
-      <p className="bench-detail">{tool.detail}</p>
+      <span id={titleId} className="bench-title" role="heading" aria-level={2}>{tool.name}</span>
+      <span id={summaryId} className="bench-summary">{tool.summary}</span>
+      <span className="bench-detail">{tool.detail}</span>
 
-      <ul className="bench-does">
+      <span className="bench-does">
         {tool.does.map((item) => (
-          <li key={item}>{item}</li>
+          <span key={item} className="bench-does-item">{item}</span>
         ))}
-      </ul>
+      </span>
 
-      <span className="bench-open">
+      <span className="bench-open" aria-hidden="true">
         {locked ? 'Sign in to open' : `Open ${tool.name}`}
-        <ArrowRight size={14} aria-hidden="true" />
+        <ArrowRight size={14} />
       </span>
     </>
   )
@@ -61,12 +63,13 @@ function Bench({ tool, index, locked, onLocked }) {
           type="button"
           className="bench-card is-locked"
           onClick={onLocked}
-          aria-label={`${tool.name}, sign in required`}
+          aria-labelledby={titleId}
+          aria-describedby={summaryId}
         >
           {body}
         </button>
       ) : (
-        <Link to={tool.path} className="bench-card" aria-label={`Open ${tool.name}`}>
+        <Link to={tool.path} className="bench-card" aria-labelledby={titleId} aria-describedby={summaryId}>
           {body}
         </Link>
       )}
@@ -83,16 +86,15 @@ export default function Tools() {
       {/* ── Masthead ── */}
       <header className="bench-masthead">
         <div className="bench-masthead-top">
-          <div>
-            <p className="bench-eyebrow">Tools</p>
-            <h1 className="bench-title-main">Simulate, write and run quantum code</h1>
-          </div>
+          <h1 className="bench-title-main">Simulate, write and run quantum code</h1>
           <p className="bench-standfirst">
             Lessons explain an idea. These three tools let you test it yourself.
             Build a circuit and watch the quantum state respond, write up what you
             found with the circuit still live on the page, or switch to real Python
             when a diagram is not enough. Nothing here is graded, so experiment
-            freely. Code that runs on our servers has a free daily allowance;
+            freely. The sandbox runs in your browser and costs nothing. Code that
+            runs on our servers (the compiler and notebook code blocks) has a free
+            daily allowance, and each tool shows how many runs you have left;
             see <Link to="/pricing">Pricing</Link> for what comes after it.
           </p>
         </div>

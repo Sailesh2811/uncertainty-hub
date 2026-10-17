@@ -83,9 +83,10 @@ export default function FtResources() {
             <tr
               key={row.id}
               className={i === open ? 'is-current' : ''}
-              onClick={() => setOpen(i === open ? null : i)}
             >
-              <th scope="row">{row.name}</th>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i === open ? null : i)}>{row.name}</button>
+              </th>
               <td>{row.logicalQubits.toLocaleString('en-US')}</td>
               <td className="is-key">{row.distance ?? 'n/a'}</td>
               <td>{bigCount(row.qubits)}</td>

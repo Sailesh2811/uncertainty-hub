@@ -9,6 +9,7 @@ import {
   countingProbabilities, periodFindingState, noisyProbabilities, successFrom,
   circuitCost, ladder, expectedAttempts, TARGETS,
 } from '../../lib/quantum/shor.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the Shor factoring project (intermediate).
 //
@@ -69,7 +70,7 @@ function LadderCircuit({ N, a, n, rows }) {
   const cx = (i) => headW + colW * i + colW / 2
 
   return (
-    <div className="shor-circuit">
+    <div className="shor-circuit" tabIndex={0} role="region" aria-label="Order finding circuit, scrolls sideways">
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img"
         aria-label={`Order finding circuit for ${N} with base ${a}`}>
         {Array.from({ length: n }, (_, q) => (
@@ -364,6 +365,11 @@ export default function ShorLab() {
             <span className="qrng-readout-value">
               {found ? `${found.factors[0]} × ${found.factors[1]}` : '--'}
             </span>
+            <span className="sr-only" aria-live="polite">
+              {found
+                ? `Factors of ${N} found: ${found.factors[0]} times ${found.factors[1]}, after ${log.length} shot${log.length === 1 ? '' : 's'}.`
+                : log.length ? `${log.length} shot${log.length === 1 ? '' : 's'} taken, no factors yet.` : ''}
+            </span>
             <span className="qrng-readout-meta">
               <span className="shor-meta-line">{log.length} shot{log.length === 1 ? '' : 's'} taken</span>
               <span className="shor-meta-line">
@@ -382,7 +388,8 @@ export default function ShorLab() {
           <label className="qrng-shots">
             <span>Counting qubits <strong>{n}</strong> (2<sup>{n}</sup> = {(2 ** n).toLocaleString()} outcomes)</span>
             <input type="range" min={COUNT_MIN} max={COUNT_MAX} step="1" value={n}
-              onChange={(e) => changeCounting(Number(e.target.value))} aria-label="Counting qubits" />
+              onChange={(e) => changeCounting(Number(e.target.value))} aria-label="Counting qubits"
+              aria-valuetext={`${n} counting qubits, ${(2 ** n).toLocaleString()} outcomes`} />
           </label>
           <div className="qrng-control-btns">
             <button type="button" className="qrng-btn-primary" onClick={() => runShot()} disabled={!coprime}>
@@ -422,13 +429,15 @@ export default function ShorLab() {
       )}
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'target' && <span className="qrng-rail-note">{census.filter((c) => c.ok).length} of {census.length} bases work</span>}
               {st.id === 'finding' && <span className="qrng-rail-note">{usable ? `${pct(cleanRate.period)} per shot` : 'no period'}</span>}
               {st.id === 'hardware' && <span className="qrng-rail-note">{cost.cx.toLocaleString()} two-qubit gates</span>}
@@ -436,7 +445,7 @@ export default function ShorLab() {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'target' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -450,7 +459,7 @@ export default function ShorLab() {
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
                 <span className="shor-inline-label">N =</span>
                 {TARGETS.map((t) => (
-                  <button key={t} type="button" className={N === t ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                  <button key={t} type="button" aria-pressed={N === t} aria-label={`N = ${t}`} className={N === t ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
                     onClick={() => changeN(t)}>{t}</button>
                 ))}
                 <button type="button" className="qrng-btn-ghost"
@@ -461,7 +470,7 @@ export default function ShorLab() {
 
               <div className="shor-census">
                 {census.map((c) => (
-                  <button key={c.base} type="button"
+                  <button key={c.base} type="button" aria-pressed={c.base === a}
                     className={`shor-base${c.ok ? ' is-ok' : ' is-dud'}${c.base === a ? ' is-active' : ''}`}
                     onClick={() => pick(c.base)}>
                     <span className="shor-base-a">a = {c.base}</span>
@@ -632,7 +641,8 @@ export default function ShorLab() {
                     <input type="range" min="0" max={ERROR_STEPS.length - 1} step="1"
                       value={ERROR_STEPS.indexOf(p2) < 0 ? 0 : ERROR_STEPS.indexOf(p2)}
                       onChange={(e) => changeError(ERROR_STEPS[Number(e.target.value)])}
-                      aria-label="Error per two-qubit gate" />
+                      aria-label="Error per two-qubit gate"
+                      aria-valuetext={p2 === 0 ? 'no error' : `${(p2 * 100).toFixed(2)} percent per two-qubit gate`} />
                   </label>
                   <table className="lab-facts">
                     <tbody>

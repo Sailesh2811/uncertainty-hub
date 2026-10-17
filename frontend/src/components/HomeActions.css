@@ -27,8 +27,8 @@
   gap: 10px;
   max-width: 100%;
   padding: 12px 20px 11px;
-  border: 2px solid var(--accent);
-  background: var(--accent);
+  border: 2px solid var(--cta);
+  background: var(--cta);
   color: var(--on-accent);
   font-family: var(--font-bill);
   font-size: 1.5rem;
@@ -40,8 +40,9 @@
 }
 
 .home-btn:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+  background: var(--cta-strong);
+  border-color: var(--cta-strong);
+  color: var(--on-accent);
 }
 
 .home-btn:active {

@@ -47,7 +47,7 @@ export default function QwClassicalSpread() {
 
       <label className="fig12-slider">
         <span>Steps taken = <b>{steps}</b></span>
-        <input type="range" min="1" max="60" value={steps} onChange={(e) => setSteps(Number(e.target.value))} />
+        <input type="range" min="1" max="60" value={steps} onChange={(e) => setSteps(Number(e.target.value))} aria-valuetext={`${steps} steps, standard deviation ${std.toFixed(2)}`} />
       </label>
 
       <dl className="fig12-readout">

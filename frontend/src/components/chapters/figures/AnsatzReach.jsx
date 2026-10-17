@@ -100,6 +100,7 @@ export default function AnsatzReach() {
           step="0.01"
           value={theta}
           onChange={(e) => setTheta(Number(e.target.value))}
+          aria-valuetext={`theta ${theta.toFixed(2)} radians, energy ${here.toFixed(4)}`}
         />
       </label>
 

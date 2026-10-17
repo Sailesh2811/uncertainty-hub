@@ -20,7 +20,21 @@ import type { MachineController } from "@lab-sc/systems/MachineController";
 import { LabMasthead } from "../shared/LabMasthead";
 import { HelpSheet } from "@lab-sc/components/ui/HelpSheet";
 import { MACHINE_VIEWS } from "@lab-sc/data/views";
+import { stageChain } from "@lab-sc/data/stages";
+import { sequence as findSequence } from "@lab-sc/data/sequences";
+import { prefersReducedMotion } from "@lab-sc/systems/motion";
 import "@lab-sc/styles/app.css";
+
+/**
+ * One sentence about what the canvas shows: the rung of the scale ladder and
+ * the selection. It describes the canvas (aria-describedby) and is what the
+ * status region says when nothing is being narrated.
+ */
+function sceneSummary(stage: StageId): string {
+  const here = stageChain(stage).at(-1);
+  const scale = here ? `Scale: ${here.label}, ${here.subject}. ` : "";
+  return `${scale}${describeContext()}`;
+}
 
 export function App() {
   const [controller, setController] = useState<MachineController | null>(null);
@@ -34,6 +48,7 @@ export function App() {
   const sequenceId = useExploration((s) => s.sequenceId);
   const mode = useExploration((s) => s.mode);
   const stage = useExploration((s) => s.stage);
+  const sequenceStep = useExploration((s) => s.sequenceStep);
   const controllerRef = useRef<MachineController | null>(null);
   const directorRef = useRef<SequenceDirector | null>(null);
 
@@ -54,8 +69,9 @@ export function App() {
   const handleMode = useCallback((mode: ExplorationMode) => {
     const active = directorRef.current;
     if (!active) return;
-    // The guided tour plays itself by default; the others wait to be stepped.
-    if (mode === "tour") void active.start("tour", { autoplay: true });
+    // The guided tour plays itself by default, unless the reader asked for
+    // reduced motion; the others wait to be stepped.
+    if (mode === "tour") void active.start("tour", { autoplay: !prefersReducedMotion() });
     else if (mode === "signal") void active.start("signal");
     else if (mode === "helium") void active.start("helium");
     else if (mode === "deeper") void active.start("deeper");
@@ -87,12 +103,21 @@ export function App() {
     void controllerRef.current?.descendInto(id);
   }, []);
 
-  /** Starts the whole-machine tour, playing on its own. */
+  /** Starts the whole-machine tour, playing on its own. With reduced motion
+   *  it waits on the first step for Next or Auto play instead. */
   const startTour = useCallback(() => {
     exploration.set({ mode: "tour", moduleOpen: null });
     setStackOpen(false);
-    void directorRef.current?.start("tour", { autoplay: true });
+    void directorRef.current?.start("tour", { autoplay: !prefersReducedMotion() });
   }, []);
+
+  const activeSequence = findSequence(sequenceId);
+  const activeStep = activeSequence?.steps[sequenceStep];
+  const scene = sceneSummary(stage);
+  const announcement =
+    activeSequence && activeStep
+      ? `${activeSequence.title}, step ${sequenceStep + 1} of ${activeSequence.steps.length}: ${activeStep.title}.`
+      : scene;
 
   // Escape always gets you out, from anywhere, including when focus is in a
   // panel rather than on the canvas. The digits fly to the named views, R
@@ -154,7 +179,7 @@ export function App() {
             }}
           >
             <span aria-hidden="true">{sequenceId === "tour" && autoplay ? "❚❚" : "▶"}</span>
-            {sequenceId === "tour" && autoplay ? "Pause tour" : sequenceId === "tour" ? "Resume tour" : "Auto tour"}
+            {sequenceId === "tour" && autoplay ? "Pause tour" : sequenceId === "tour" ? "Play tour" : "Auto tour"}
           </button>
           <button
             type="button"
@@ -215,9 +240,15 @@ export function App() {
 
       {helpOpen ? <HelpSheet onClose={() => setHelpOpen(false)} /> : null}
 
-      {/* A textual equivalent of the current 3D view, for assistive tech. */}
+      {/* A textual equivalent of the current 3D view, for assistive tech:
+          the canvas's description, and a polite status that says the tour
+          step while one runs and the scale and selection otherwise. Both
+          exist from the first render, and change only on a real change. */}
+      <p id="lab-scene-description" className="sr-only">
+        {scene}
+      </p>
       <p className="sr-only" role="status" aria-live="polite">
-        {describeContext()}
+        {announcement}
       </p>
 
       <div className="loading" data-done={!loading}>
@@ -288,6 +319,10 @@ function Intro({ dismissed, onTour }: { dismissed: boolean; onTour: () => void }
           </button>
         </div>
         <p className="hint">Drag to orbit · scroll to zoom · click a marker · press ? for shortcuts</p>
+        <p className="intro-small-screen">
+          This lab works best on a larger screen. On a phone, pick a part from Parts and move
+          between Views in the toolbar.
+        </p>
       </div>
     </div>
   );

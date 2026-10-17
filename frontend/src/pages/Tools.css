@@ -275,7 +275,16 @@
   gap: 0.4rem;
 }
 
-.bench-does li {
+/* Tools renders the card's parts as spans (a <button> may hold only phrasing
+   content); Labs renders h3/p/li. Both get the same blocks. */
+.bench-title,
+.bench-summary,
+.bench-detail {
+  display: block;
+}
+
+.bench-does li,
+.bench-does-item {
   padding: 0.3rem 0.55rem;
   border-radius: var(--bn-radius);
   background: var(--surface-soft);
@@ -285,7 +294,8 @@
   color: var(--text-secondary);
 }
 
-.bench-card:hover .bench-does li { background: var(--sheet); }
+.bench-card:hover .bench-does li,
+.bench-card:hover .bench-does-item { background: var(--sheet); }
 
 /* The action: an outlined bill that inverts when the card is hovered, so the
    whole card reads as the button it is. */

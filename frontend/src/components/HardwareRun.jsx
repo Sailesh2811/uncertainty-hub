@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Cpu, Loader2, Clock, AlertTriangle, Coins } from 'lucide-react'
 import { useSessionUser } from '../lib/useSessionUser.js'
+import { friendlyError } from '../lib/apiError.js'
 import { CODEGEN } from '../lib/quantum/codegen.js'
 import { sampleShots } from '../lib/quantum/simulator.js'
 import { hardwareStatus, listHardwareJobs, submitHardwareJob, toProbabilities, topLabels } from '../lib/hardware.js'
@@ -17,16 +18,16 @@ function Compare({ job }) {
   const real = toProbabilities(job.counts)
   const labels = topLabels(predicted, real)
   return (
-    <div className="hw-compare" role="img" aria-label="Predicted against measured outcome probabilities">
-      <div className="hw-legend"><span className="hw-key is-pred" /> Predicted for {job.device} <span className="hw-key is-real" /> Measured on {job.device}</div>
+    <div className="hw-compare" role="group" aria-label="Predicted against measured outcome probabilities">
+      <div className="hw-legend" aria-hidden="true"><span className="hw-key is-pred" /> Predicted for {job.device} <span className="hw-key is-real" /> Measured on {job.device}</div>
       {labels.map(l => (
         <div key={l} className="hw-row">
           <span className="hw-label">|{l}⟩</span>
-          <div className="hw-bars">
+          <div className="hw-bars" aria-hidden="true">
             <div className="hw-bar is-pred" style={{ width: `${(predicted[l] || 0) * 100}%` }} />
             <div className="hw-bar is-real" style={{ width: `${(real[l] || 0) * 100}%` }} />
           </div>
-          <span className="hw-num">{((predicted[l] || 0) * 100).toFixed(1)}% / {((real[l] || 0) * 100).toFixed(1)}%</span>
+          <span className="hw-num"><span className="sr-only">predicted </span>{((predicted[l] || 0) * 100).toFixed(1)}% / {((real[l] || 0) * 100).toFixed(1)}%<span className="sr-only"> measured</span></span>
         </div>
       ))}
       <p className="hw-foot">{job.shots} shots. The gap between the bars is the part of the noise the calibration did not predict.</p>
@@ -42,7 +43,9 @@ export default function HardwareRun({ circuit, deviceNoise }) {
   const [error, setError] = useState(null)
   const timer = useRef(null)
 
-  useEffect(() => { hardwareStatus().then(setStatus) }, [])
+  // A status that fails to load hides the panel, the same as a server
+  // without IBM keys: the run cannot be offered either way.
+  useEffect(() => { hardwareStatus().then(setStatus).catch(() => setStatus(null)) }, [])
 
   useEffect(() => {
     if (!status?.enabled || !user) return undefined
@@ -70,7 +73,7 @@ export default function HardwareRun({ circuit, deviceNoise }) {
       const job = await submitHardwareJob({ device, qasm, predicted })
       setJobs(prev => [job, ...prev])
     } catch (e) {
-      setError(e?.response?.data?.detail || e.message)
+      setError(friendlyError(e, 'The run was not submitted. Try again in a moment.'))
     } finally {
       setBusy(false)
     }
@@ -79,7 +82,7 @@ export default function HardwareRun({ circuit, deviceNoise }) {
   return (
     <div className="hw-run">
       <div className="hw-head">
-        <span className="hw-title"><Cpu size={14} /> Real hardware</span>
+        <span className="hw-title"><Cpu size={14} aria-hidden="true" /> Real hardware</span>
         <span className="hw-sub">{status.monthly_left} runs left this month for everyone</span>
       </div>
       {!device
@@ -89,10 +92,10 @@ export default function HardwareRun({ circuit, deviceNoise }) {
           : open
             ? <p className="hw-note"><Clock size={13} /> Your run on {open.device} is {open.status}. IBM's queue can take minutes or hours; this page checks every {POLL_MS / 1000} s and the result is kept for you.</p>
             : (
-              <button type="button" className="hw-go" disabled={busy} onClick={go}>
-                {busy ? <Loader2 size={14} className="spin" /> : <Cpu size={14} />}
+              <button type="button" className="btn-primary btn-sm hw-go" disabled={busy} aria-busy={busy} onClick={go}>
+                {busy ? <Loader2 size={14} className="spin" aria-hidden="true" /> : <Cpu size={14} aria-hidden="true" />}
                 Run on {device}, {status.shots} shots
-                {willCost > 0 && <span className="hw-cost"><Coins size={12} /> {willCost} credits</span>}
+                {willCost > 0 && <span className="hw-cost"><Coins size={12} aria-hidden="true" /> {willCost} credits</span>}
                 {willCost === 0 && <span className="hw-cost">free today</span>}
               </button>
             )}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { exploration, useExploration } from "@lab-na/systems/ExplorationStore";
 import { openSim } from "@lab-na/components/education/SimDock";
 import type { MachineController } from "@lab-na/systems/MachineController";
@@ -158,38 +158,69 @@ function Menu({
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const list = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    // A menu takes focus on its first item, so the arrows work at once.
+    list.current?.querySelector<HTMLButtonElement>("button")?.focus();
     const onDown = (event: PointerEvent) => {
       if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
     window.addEventListener("pointerdown", onDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("pointerdown", onDown);
   }, [open]);
 
+  /** Closes the menu and hands focus back to its button. */
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus();
+  };
+
+  // Arrows and Home/End move through the items, Escape closes and returns
+  // focus to the button, Tab closes and moves on (ARIA menu pattern).
+  const onMenuKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(list.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    let next = -1;
+    if (event.key === "ArrowDown") next = (at + 1) % items.length;
+    else if (event.key === "ArrowUp") next = (at - 1 + items.length) % items.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = items.length - 1;
+    else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    } else if (event.key === "Tab") {
+      setOpen(false);
+      return;
+    }
+    if (next >= 0) {
+      event.preventDefault();
+      items[next]?.focus();
+    }
+  };
+
+  // The button says whether the menu is open (aria-expanded); whether one of
+  // its panels is showing is drawn, not announced, since that panel is.
   return (
     <div className="view-menu" ref={root}>
       <button
         type="button"
         className="tool"
+        ref={trigger}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-pressed={active}
+        data-active={active}
         onClick={() => setOpen((value) => !value)}
       >
         {label} <span aria-hidden="true">▴</span>
       </button>
       {open ? (
-        <div className="view-list surface" role="menu" aria-label={label}>
-          {children(() => setOpen(false))}
+        <div className="view-list surface" role="menu" aria-label={label} ref={list} onKeyDown={onMenuKey}>
+          {children(close)}
         </div>
       ) : null}
     </div>
@@ -212,7 +243,16 @@ function MenuItem({
   onClick: () => void;
 }) {
   return (
-    <button type="button" role="menuitem" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      role={pressed === undefined ? "menuitem" : "menuitemcheckbox"}
+      aria-checked={pressed}
+      aria-disabled={disabled || undefined}
+      tabIndex={-1}
+      onClick={() => {
+        if (!disabled) onClick();
+      }}
+    >
       {shortcut ? <kbd>{shortcut}</kbd> : <span className="menu-dot" data-on={Boolean(pressed)} aria-hidden="true" />}
       <span>
         <b>{title}</b>
@@ -236,8 +276,10 @@ function ViewMenu({ controller }: { controller: MachineController }) {
             key={view.id}
             type="button"
             role="menuitem"
-            disabled={transitioning}
+            tabIndex={-1}
+            aria-disabled={transitioning || undefined}
             onClick={() => {
+              if (transitioning) return;
               close();
               void controller.goToView(view.id);
             }}

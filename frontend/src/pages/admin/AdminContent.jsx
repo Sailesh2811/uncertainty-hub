@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ExternalLink, Trash2 } from 'lucide-react'
+import { ExternalLink, Unlink } from 'lucide-react'
 import { AdminPageHeader } from '../../components/AdminLayout.jsx'
 import {
   AdminCard,
@@ -10,7 +10,9 @@ import {
   AdminTable,
   StatRow,
   StatTile,
+  TimeAgo,
 } from '../../components/admin/AdminPrimitives.jsx'
+import { useConfirm } from '../../components/admin/useConfirm.jsx'
 import { useAdminResource } from '../../lib/useAdminResource.js'
 import {
   count,
@@ -18,7 +20,6 @@ import {
   fetchProjectReport,
   fetchShares,
   revokeShare,
-  timeAgo,
 } from '../../lib/admin.js'
 
 const PAGE_SIZE = 50
@@ -53,14 +54,16 @@ export default function AdminContent() {
 
   const [busySlug, setBusySlug] = useState(null)
   const [actionError, setActionError] = useState(null)
+  const [confirmDialog, confirm] = useConfirm()
 
   async function handleRevoke(share) {
-    const confirmed = window.confirm(
-      `Revoke the share link for "${share.title}"?\n\n`
-      + 'The public URL stops working immediately. The author keeps the note itself: '
-      + 'this unpublishes it, it does not delete anything they wrote.',
-    )
-    if (!confirmed) return
+    const confirmed = await confirm({
+      title: `Revoke the share link for "${share.title || 'Untitled note'}"?`,
+      body: 'The public URL stops working immediately. The author keeps the note itself: this unpublishes it, it does not delete anything they wrote.',
+      confirmLabel: 'Revoke link',
+      tone: 'danger',
+    })
+    if (confirmed === null) return
 
     setActionError(null)
     setBusySlug(share.slug)
@@ -87,6 +90,7 @@ export default function AdminContent() {
 
   return (
     <>
+      {confirmDialog}
       <AdminPageHeader
         title="Content"
         blurb="Moderate what learners have published, and audit the deployed catalogue."
@@ -143,7 +147,7 @@ export default function AdminContent() {
                   <th>Author</th>
                   <th className="admin-col-right">Published</th>
                   <th className="admin-col-right">Updated</th>
-                  <th />
+                  <th><span className="sr-only">Actions</span></th>
                 </tr>
               }
             >
@@ -169,15 +173,17 @@ export default function AdminContent() {
                       {String(share.user_id).slice(0, 8)}
                     </Link>
                   </td>
-                  <td className="admin-col-right admin-dim">{timeAgo(share.created_at)}</td>
-                  <td className="admin-col-right admin-dim">{timeAgo(share.updated_at)}</td>
+                  <td className="admin-col-right admin-dim"><TimeAgo iso={share.created_at} /></td>
+                  <td className="admin-col-right admin-dim"><TimeAgo iso={share.updated_at} /></td>
                   <td className="admin-col-right">
                     <button
+                      type="button"
                       className="admin-button admin-button--danger admin-button--small"
                       disabled={busySlug !== null}
                       onClick={() => handleRevoke(share)}
+                      aria-label={`Revoke share link for "${share.title || 'Untitled note'}"`}
                     >
-                      <Trash2 size={14} aria-hidden="true" />
+                      <Unlink size={14} aria-hidden="true" />
                       {busySlug === share.slug ? 'Revoking…' : 'Revoke'}
                     </button>
                   </td>

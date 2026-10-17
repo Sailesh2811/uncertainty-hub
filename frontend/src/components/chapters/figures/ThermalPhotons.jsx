@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { excitedPopulation, nbar } from './cryoMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Why 15 millikelvin and not 4 kelvin.
@@ -40,13 +41,16 @@ export default function ThermalPhotons() {
       </svg>
       <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
         <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Qubit frequency</span><span className="font-mono">{f.toFixed(1)} GHz · hf/k = {(0.048 * f).toFixed(2)} K</span></span>
-        <input type="range" min={1} max={10} step={0.1} value={f} onChange={(e) => setF(Number(e.target.value))} aria-label="Qubit frequency" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+        <input type="range" min={1} max={10} step={0.1} value={f} onChange={(e) => setF(Number(e.target.value))} aria-label="Qubit frequency" aria-valuetext={`${f.toFixed(1)} gigahertz, h f over k ${(0.048 * f).toFixed(2)} kelvin`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
       </label>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
         {MARKS.map((m) => { const n = nbar(f, m.t); const p = excitedPopulation(f, m.t); return (
           <div key={m.t} className="value-card" style={{ padding: '8px 10px' }}><span className="value-label">{m.t >= 1 ? `${m.t} K` : `${m.t * 1000} mK`}</span><p className="font-mono" style={{ margin: 0, fontSize: 12, fontWeight: 700, color: p > 0.01 ? 'var(--danger)' : 'var(--accent-strong)' }}>{n >= 0.01 ? n.toFixed(2) : n.toExponential(0)}</p><p style={{ margin: '2px 0 0', fontSize: 10, color: 'var(--text-muted)' }}>{p > 1e-3 ? `${(p * 100).toFixed(p > 0.1 ? 0 : 1)}% excited` : 'ground state'}</p></div>
         ) })}
       </div>
+      <SettledReadout
+        text={`Thermal photons at ${f.toFixed(1)} gigahertz: ${MARKS.map((m) => { const n = nbar(f, m.t); return `${m.l} ${n >= 0.01 ? n.toFixed(2) : n.toExponential(0)}` }).join(', ')}.`}
+      />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
         At 4 K the environment holds sixteen photons at the qubit's frequency and the qubit is nearly as likely to be excited as not. At 100 mK it is one photon in eleven and the qubit starts 8 percent wrong. At 15 mK the chance is one in ten million. Nothing about the qubit changed; only what surrounds it.
       </p>

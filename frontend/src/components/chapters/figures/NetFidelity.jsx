@@ -6,6 +6,7 @@ import {
   CLASSICAL_TELEPORT_BOUND,
   SEGMENT_OPTIONS,
 } from './quantumNetworking.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - what swapping costs in quality, and what buying it back costs in
@@ -47,6 +48,7 @@ export default function NetFidelity() {
           step={0.001}
           value={f0}
           onChange={(e) => setF0(Number(e.target.value))}
+          aria-valuetext={`F0 ${f0.toFixed(3)}`}
         />
       </label>
 
@@ -78,6 +80,7 @@ export default function NetFidelity() {
           <dd>{CLASSICAL_TELEPORT_BOUND.toFixed(3)}</dd>
         </div>
       </dl>
+      <SettledReadout text={`F0 ${f0.toFixed(3)}, ${segments} segments: fidelity on arrival ${arrived.toFixed(4)}, ${repairable ? 'repairable' : 'below the purification threshold'}.`} />
 
       <table className="fig12-table fig-net-purify-table">
         <thead>

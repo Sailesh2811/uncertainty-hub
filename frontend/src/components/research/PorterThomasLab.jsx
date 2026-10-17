@@ -4,6 +4,7 @@ import {
   Play, Shuffle, Square, Target, Wand2,
 } from 'lucide-react'
 import { porterThomasHistogram, distributionMetrics } from '../../lib/research/rcsXeb.js'
+import { railKeyDown } from '../projects/labRail.js'
 import {
   SCRAMBLE_DEPTHS, SCRAMBLE_REPRO, TOL, zHaar, s2Haar, createScrambleSweep, stepScrambleSweep,
   fitExcess, fitVelocity, scrambleCSV, oneCircuit,
@@ -43,7 +44,7 @@ function Histogram({ hist }) {
   const bw = (W - padL - padR) / hist.centers.length
   const curve = Array.from({ length: 61 }, (_, i) => i / 10).map((y, i) => `${i ? 'L' : 'M'}${xOf(y).toFixed(1)},${yOf(Math.exp(-y)).toFixed(1)}`).join(' ')
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Porter-Thomas histogram">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Histogram of 2^n p against the Porter-Thomas density e^-y">
         {[0, 0.5, 1].map((g) => <line key={g} className="jss-grid" x1={padL} x2={W - padR} y1={yOf(g * top)} y2={yOf(g * top)} />)}
         {hist.centers.map((c, b) => {
@@ -87,7 +88,7 @@ function ExcessChart({ rows, ns }) {
     labelY[ends[i].n] = ends[i].y
   }
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Collision excess chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Excess collision Z minus its Haar value against depth, log scale">
         {decades.map((k) => (
           <g key={k}>
@@ -132,7 +133,7 @@ function EntanglementChart({ rows, ns }) {
   const xOf = (d) => padL + (d / dMax) * (W - padL - padR)
   const yOf = (s) => padT + (1 - s / sMax) * (H - padT - padB)
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Entanglement chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Entanglement across the middle of the chain against depth">
         {[0, Math.round(sMax / 2), Math.round(sMax)].map((s) => (
           <g key={s}>
@@ -284,7 +285,8 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
           <span className="qrng-console-name"><BarChart3 size={14} /> Scrambling lab</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {inSweep ? `n = ${shownNs.join(', ')}` : `n = ${n}, depth ${depth}`}</span>
-            <span className={`qrng-lamp is-${running ? 'busy' : status === 'partial' ? 'warn' : rows.length ? 'ok' : 'idle'}`} role="status"><span className="qrng-lamp-dot" /> {running ? `Running ${Math.round(progress * 100)}%` : status === 'partial' ? 'Stopped, partial' : rows.length ? 'Sweep complete' : 'No sweep'}</span>
+            <span className={`qrng-lamp is-${running ? 'busy' : status === 'partial' ? 'warn' : rows.length ? 'ok' : 'idle'}`}><span className="qrng-lamp-dot" /> {running ? `Running ${Math.round(progress * 100)}%` : status === 'partial' ? 'Stopped, partial' : rows.length ? 'Sweep complete' : 'No sweep'}</span>
+            <span className="sr-only" role="status">{running ? 'Running the sweep' : status === 'partial' ? 'Stopped, partial' : rows.length ? 'Sweep complete' : 'No sweep'}</span>
           </span>
         </header>
 
@@ -358,30 +360,31 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Scrambling lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Scrambling lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
-            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id} tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
             </button>
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES[stageIdx]?.label}>
           {stage === 'one' && (
             <section className="qrng-stage">
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
                   <span className="ftq-field-label">Qubits n</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Qubits n">
                     {QUBITS.map((q) => <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} onClick={() => setN(q)} aria-pressed={n === q}>{q}</button>)}
                   </div>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Depth (cycles)</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Depth in cycles">
                     {ONE_DEPTHS.map((d) => <button key={d} type="button" className={`qaoa-pill${depth === d ? ' is-on' : ''}`} onClick={() => showDepth(d)} aria-pressed={depth === d}>{d}</button>)}
                   </div>
                 </div>
@@ -400,13 +403,13 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
                   <span className="ftq-field-label">Sizes</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Sizes">
                     {QUBITS.map((q) => <button key={q} type="button" className={`qaoa-pill${ns.includes(q) ? ' is-on' : ''}`} onClick={() => toggleN(q)} aria-pressed={ns.includes(q)} disabled={running}>n = {q}</button>)}
                   </div>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Circuits per point</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Circuits per point">
                     {INSTANCES.map((k) => <button key={k} type="button" className={`qaoa-pill${instances === k ? ' is-on' : ''}`} onClick={() => { setInstances(k); clearSweep() }} aria-pressed={instances === k} disabled={running}>{k}</button>)}
                   </div>
                   <span className="ftq-field-note">Depths {SCRAMBLE_DEPTHS.join(', ')}. Z and S₂ are averaged over the circuits; bars are standard errors.</span>
@@ -426,7 +429,7 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
           {stage === 'results' && (
             <section className="qrng-stage">
               {fits.length ? (
-                <div className="jss-scroll">
+                <div className="jss-scroll" tabIndex={0} role="region" aria-label="Scrambling fits table">
                   <table className="mc-sweep ftq-table">
                     <thead><tr><th>n</th><th>λ per cycle</th><th>A</th><th>A / n</th><th>depth to 5%</th><th>S₂ growth</th></tr></thead>
                     <tbody>
@@ -457,7 +460,7 @@ export default function PorterThomasLab({ budgetMs = 30 }) {
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!fits.length}><ClipboardCopy size={13} /> Copy for notebook</button>
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={clearSweep} disabled={!rows.length || running}>Clear</button>
               </div>
-              {note && <p className="ftq-note" role="status">{note}</p>}
+              <p className={note ? 'ftq-note' : 'sr-only'} role="status">{note}</p>
             </section>
           )}
 

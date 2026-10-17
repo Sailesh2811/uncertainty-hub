@@ -81,7 +81,9 @@
 .learn-contents-cap { color: var(--text-muted); }
 
 .learn-contents button {
-  padding: 0 0 2px;
+  /* 24px tall at least (WCAG 2.5.8): the type is small, the target is not. */
+  min-height: 24px;
+  padding: 4px 0 2px;
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
@@ -103,62 +105,8 @@
   outline-offset: 3px;
 }
 
-.learn-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* ── Buttons ──────────────────────────────────────────────── */
-
-.learn-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-bill);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-radius: var(--ln-radius);
-  padding: 0.6rem 1.1rem;
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.18s;
-}
-
-.learn-btn svg { transition: transform 0.15s; }
-.learn-btn:hover svg { transform: translateX(3px); }
-
-.learn-btn--primary {
-  color: var(--text-inverse);
-  background: var(--bill-night);
-}
-
-.learn-btn--primary:hover {
-  background: var(--accent-strong);
-}
-
-.learn-btn--quiet {
-  color: var(--text-secondary);
-  background: transparent;
-  border-color: var(--ln-hair);
-}
-
-.learn-btn--quiet:hover {
-  border-color: var(--accent);
-  color: var(--accent-strong);
-  background: var(--accent-dim);
-}
-
-.learn-btn:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 3px;
-}
+/* Buttons are the shared .btn-primary / .btn-secondary / .btn-quiet from
+   index.css; the page-local .learn-btn variants were removed. */
 
 /* ── Next step ────────────────────────────────────────────── */
 
@@ -257,22 +205,6 @@
   margin-right: 0.2rem;
 }
 
-.learn-meter {
-  display: block;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--ln-hair);
-  overflow: hidden;
-}
-
-.learn-meter-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent-strong);
-  transition: width 0.5s ease;
-}
-
 .learn-all-strip {
   display: flex;
   gap: 6px;
@@ -286,6 +218,31 @@
 }
 
 .learn-all-strip .learn-card-seg { height: 10px; }
+
+/* What the strip's three states mean, since "not yet" and "locked" must
+   not be told apart by tint alone. */
+.learn-strip-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.learn-strip-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.learn-card-seg.learn-key-seg {
+  --_track-color: var(--track-intermediate);
+  flex: none;
+  width: 0.9rem;
+  height: 8px;
+}
 
 .learn-next-note {
   font-size: var(--text-2xs);
@@ -614,6 +571,22 @@
 
 .learn-card-seg.is-done { background: var(--_track-color); }
 
+/* Locked: a hatch over the groove, so it differs from "not yet" by pattern
+   as well as tone. */
+.learn-card-seg.is-locked {
+  background:
+    repeating-linear-gradient(135deg, var(--text-muted) 0 1px, transparent 1px 4px),
+    var(--meter-track);
+  opacity: 0.7;
+}
+
+.learn-card-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-secondary);
+}
+
 .learn-card-bar {
   display: flex;
   align-items: baseline;
@@ -760,7 +733,7 @@
   display: grid;
   place-items: center;
   padding: clamp(0.5rem, 3vw, 2rem);
-  background: rgba(var(--shadow-ink-rgb), 0.45);
+  background: var(--scrim);
   animation: learn-scrim-in 0.18s ease both;
 }
 
@@ -822,7 +795,31 @@
 .learn-dialog-progress .learn-all-course { flex: 1; }
 .learn-dialog-progress .learn-card-seg { height: 8px; }
 
-.learn-dialog-go { margin-top: 0.85rem; }
+/* A "Continue: <lesson name>" label is long; let it wrap on a phone rather
+   than run out of the sheet (the shared button is nowrap). */
+.learn-dialog-go {
+  margin-top: 0.85rem;
+  white-space: normal;
+  text-align: left;
+}
+
+.learn-dialog-locked {
+  margin: 0.75rem 0 0;
+  max-width: 40rem;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.learn-dialog-locked svg { vertical-align: -2px; margin-right: 0.35rem; }
+.learn-dialog-locked a { color: var(--accent); text-underline-offset: 3px; }
+
+.learn-dialog-nav .btn-quiet {
+  white-space: normal;
+  text-align: left;
+}
+
+.learn-dialog-nav .learn-dialog-next { text-align: right; }
 
 .learn-dialog-close {
   position: absolute;
@@ -1096,16 +1093,18 @@
   text-decoration-color: var(--text-muted);
 }
 
+/* Up next: the link colour, not the level hue, since the level hues are
+   for borders and swatches and miss 4.5:1 as small text. */
 .learn-lesson.is-next {
-  background: rgba(var(--_track-rgb), 0.05);
+  background: var(--accent-dim);
 }
 
 .learn-lesson.is-next .learn-lesson-mark {
-  color: var(--_track-color);
-  border-color: var(--_track-color);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
-.learn-lesson.is-next .learn-lesson-state { color: var(--_track-color); }
+.learn-lesson.is-next .learn-lesson-state { color: var(--accent); font-weight: 600; }
 
 .learn-lesson.is-locked .learn-lesson-title,
 .learn-lesson.is-locked .learn-lesson-mark { color: var(--text-muted); }
@@ -1155,11 +1154,8 @@
 /* ── Reduced motion ───────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .learn-btn,
-  .learn-btn svg,
   .learn-course-card,
-  .learn-lesson-state svg,
-  .learn-meter-fill {
+  .learn-lesson-state svg {
     transition: none;
   }
   .learn-dialog-scrim,

@@ -48,13 +48,13 @@
           "Move together, no preference",
           "Stay fixed"
         ],
-        "answer": "Move together, no preference",
-        "explanation": "The mixer has no phase pattern to work with, so it cannot single out 01 and 10."
+        "answer": "Stay fixed",
+        "explanation": "The mixer is an X rotation on each qubit, and the equal superposition it starts from is unchanged by an X rotation. With no phase pattern from the cost layer, there is nothing for it to turn into probability, so every bar stays at 25 percent."
       },
       "steps": [
         "Set gamma back to 0.",
         "Move beta across its whole range and watch the four bars.",
-        "Notice the bars move together rather than favoring 01 and 10 specifically.",
+        "Notice every bar stays at 25 percent, wherever beta sits.",
         "Say what is missing that would let the mixer prefer the cut states."
       ]
     },
@@ -63,7 +63,7 @@
       "title": "Finding The Best Angles By Hand",
       "goal": "Locate the point where cut probability is highest.",
       "predict": {
-        "question": "\u03b3 near three quarters, \u03b2 near one eighth of its range. Where does the probability go?",
+        "question": "\u03b3 near three quarters, \u03b2 near one quarter of its range. Where does the probability go?",
         "options": [
           "Almost all onto the cut states",
           "Spread evenly",
@@ -74,7 +74,7 @@
       },
       "steps": [
         "Move gamma near three quarters of the way across its range.",
-        "Move beta near one eighth of the way across its range.",
+        "Move beta near one quarter of the way across its range.",
         "Watch the good cut states climb toward essentially all of the probability.",
         "Record the cut weight percentage you reach."
       ]

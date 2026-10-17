@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useId, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Loader2, CheckCircle2, Check, Lock, AlertCircle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Loader2, CheckCircle2, Check, Lock, AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { getSupabase, updatePassword, signOut, AuthError } from '../lib/auth.js'
 import {
   RULES, validatePassword, strengthScore, STRENGTH_LABELS, MAX_LENGTH,
@@ -9,13 +9,16 @@ import { BRAND_NAME } from '../lib/branding.js'
 import './auth.css'
 
 export default function ResetPassword() {
-  const navigate = useNavigate()
   // 'checking' → still parsing the link; 'ready' → recovery session confirmed;
   // 'invalid' → no recovery grant, so the form must not be offered.
   const [phase, setPhase] = useState('checking')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  // Which field the error is about ('new-pass' | 'confirm-pass'), so only that
+  // one is marked invalid and receives focus. Null for a server refusal.
+  const [errorField, setErrorField] = useState(null)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
 
@@ -82,22 +85,32 @@ export default function ResetPassword() {
     return () => { cancelled = true; subscription?.unsubscribe() }
   }, [])
 
-  // Redirect after the success message has had time to be read.
+  // There used to be a 2.2 second redirect to /login after success. A timed
+  // move is too fast to read for some readers (WCAG 2.2.1), so the success
+  // state now carries the sign-in link and the reader leaves when ready.
+
+  // Focus the field an error names, once the fieldset is enabled again.
   useEffect(() => {
-    if (!done) return
-    const t = setTimeout(() => navigate('/login', { replace: true }), 2200)
-    return () => clearTimeout(t)
-  }, [done, navigate])
+    if (errorField && !busy) document.getElementById(errorField)?.focus()
+  }, [errorField, busy])
 
   const pwCheck = useMemo(() => validatePassword(password), [password])
   const score = useMemo(() => strengthScore(password), [password])
+
+  function fail(message, field = null) {
+    setError(message)
+    setErrorField(field)
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (busy) return
     setError('')
-    if (!pwCheck.ok) return setError(pwCheck.error)
-    if (password !== confirm) return setError('Passwords do not match')
+    setErrorField(null)
+    if (!pwCheck.ok) return fail(pwCheck.error, 'new-pass')
+    if (password !== confirm) {
+      return fail('The two passwords do not match. Type the same password in both fields.', 'confirm-pass')
+    }
 
     setBusy(true)
     try {
@@ -109,15 +122,17 @@ export default function ResetPassword() {
       if (alive.current) setDone(true)
     } catch (err) {
       if (!alive.current) return
-      setError(
-        err.reason === AuthError.SAME_PASSWORD
-          ? 'Choose a password you have not used before'
-          : err.reason === AuthError.WEAK_PASSWORD
-            ? 'That password does not meet the security requirements'
-            : err.reason === AuthError.RATE_LIMITED
-              ? 'Too many attempts. Wait a minute and try again.'
-              : 'Could not update password. Request a fresh reset link and try again.',
-      )
+      if (err.reason === AuthError.SAME_PASSWORD) {
+        fail('That is your current password. Choose one you have not used before.', 'new-pass')
+      } else if (err.reason === AuthError.WEAK_PASSWORD) {
+        fail('That password was refused as too easy to guess. Choose a longer or less common one.', 'new-pass')
+      } else if (err.reason === AuthError.RATE_LIMITED) {
+        fail('Too many attempts. Wait a minute and try again.')
+      } else if (err.reason === AuthError.NETWORK || err.reason === AuthError.TIMEOUT) {
+        fail('Cannot reach the server. Check your connection and try again.')
+      } else {
+        fail('We could not update your password. Request a fresh reset link and try again.')
+      }
     } finally {
       if (alive.current) setBusy(false)
     }
@@ -127,10 +142,10 @@ export default function ResetPassword() {
     <div className="auth-page">
       <div className="auth-shell auth-shell--solo">
         <main className="auth-card">
-          <span className="auth-mobile-mark auth-mobile-mark--always">
+          <Link to="/" className="auth-mobile-mark auth-mobile-mark--always">
             <span className="auth-brand-glyph" aria-hidden="true">Q</span>
             <span>{BRAND_NAME}</span>
-          </span>
+          </Link>
 
           <header className="auth-head">
             <h1 className="auth-title">Set a new password</h1>
@@ -139,22 +154,33 @@ export default function ResetPassword() {
 
           {done ? (
             <div className="auth-success" role="status">
-              <CheckCircle2 size={40} />
-              <p>Password updated. You've been signed out everywhere, sign in with your new password.</p>
+              <CheckCircle2 size={40} aria-hidden="true" />
+              <p>
+                Password updated. For safety you have been signed out on every device.
+                Sign in with your new password.
+              </p>
+              <Link to="/login" className="btn-primary btn-lg auth-submit">Sign in</Link>
             </div>
           ) : phase === 'checking' ? (
             <div className="auth-card--checking" aria-busy="true">
               <Loader2 size={22} className="spin" aria-hidden="true" />
-              <p className="auth-subtitle">Verifying your reset link…</p>
+              <p className="auth-subtitle" role="status">Verifying your reset link…</p>
             </div>
           ) : phase === 'invalid' ? (
-            <p className="auth-subtitle">
-              This reset link is invalid or has expired. Open the most recent link from your
-              email, or{' '}
-              <button type="button" className="auth-link" onClick={() => navigate('/login')}>
-                request a new one
-              </button>.
-            </p>
+            <div className="auth-invalid" role="alert">
+              <p className="auth-error">
+                <AlertCircle size={15} aria-hidden="true" />
+                <span>
+                  This reset link is invalid or has expired, or it was opened in a different
+                  browser from the one that asked for it.
+                </span>
+              </p>
+              <p className="auth-subtitle">
+                Open the most recent link from your email, or ask for a new one from the
+                sign-in page: choose Forgot password.
+              </p>
+              <Link to="/login" className="btn-primary btn-lg auth-submit">Go to sign in</Link>
+            </div>
           ) : (
             <form onSubmit={handleSubmit} className="auth-form" noValidate>
               <fieldset className="auth-fieldset" disabled={busy}>
@@ -163,13 +189,24 @@ export default function ResetPassword() {
                   <div className="auth-input-wrap">
                     <Lock size={16} className="auth-input-icon" aria-hidden="true" />
                     <input
-                      id="new-pass" type="password" className="auth-input"
+                      id="new-pass" type={showPassword ? 'text' : 'password'}
+                      className="auth-input auth-input--password"
                       placeholder="Choose a strong password"
                       value={password} onChange={e => setPassword(e.target.value)}
                       autoComplete="new-password" maxLength={MAX_LENGTH} autoFocus
-                      aria-invalid={Boolean(error) || undefined}
-                      aria-describedby={rulesId}
+                      aria-invalid={errorField === 'new-pass' || undefined}
+                      aria-describedby={[errorField === 'new-pass' && errorId, rulesId].filter(Boolean).join(' ')}
                     />
+                    <button
+                      type="button"
+                      className="auth-input-toggle"
+                      onClick={() => setShowPassword(v => !v)}
+                      aria-label="Show passwords"
+                      aria-pressed={showPassword}
+                      aria-controls="new-pass confirm-pass"
+                    >
+                      {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                    </button>
                   </div>
 
                   <div className="auth-pw-help" id={rulesId}>
@@ -186,6 +223,9 @@ export default function ResetPassword() {
                         <li key={rule.id} className={`auth-pw-rule${pwCheck.met.has(rule.id) ? ' is-met' : ''}`}>
                           <Check size={12} aria-hidden="true" />
                           <span>{rule.label}</span>
+                          <span className="sr-only">
+                            {pwCheck.met.has(rule.id) ? ' (met)' : ' (not met yet)'}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -197,11 +237,12 @@ export default function ResetPassword() {
                   <div className="auth-input-wrap">
                     <Lock size={16} className="auth-input-icon" aria-hidden="true" />
                     <input
-                      id="confirm-pass" type="password" className="auth-input"
+                      id="confirm-pass" type={showPassword ? 'text' : 'password'} className="auth-input"
                       placeholder="Re-enter your password"
                       value={confirm} onChange={e => setConfirm(e.target.value)}
                       autoComplete="new-password" maxLength={MAX_LENGTH}
-                      aria-describedby={error ? errorId : undefined}
+                      aria-invalid={errorField === 'confirm-pass' || undefined}
+                      aria-describedby={errorField === 'confirm-pass' ? errorId : undefined}
                     />
                   </div>
                 </div>
@@ -209,12 +250,18 @@ export default function ResetPassword() {
 
               {error && (
                 <p className="auth-error" role="alert" id={errorId}>
-                  <AlertCircle size={15} /> <span>{error}</span>
+                  <AlertCircle size={15} aria-hidden="true" /> <span>{error}</span>
                 </p>
               )}
 
-              <button type="submit" className="btn-cta auth-submit" disabled={busy} aria-busy={busy}>
-                {busy && <Loader2 size={16} className="spin" />} Update password
+              <button
+                type="submit"
+                className="btn-cta auth-submit"
+                disabled={busy}
+                aria-busy={busy}
+                aria-describedby={error && !errorField ? errorId : undefined}
+              >
+                {busy && <Loader2 size={16} className="spin" aria-hidden="true" />} Update password
               </button>
             </form>
           )}

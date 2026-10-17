@@ -9,9 +9,10 @@ import {
   AdminLoading,
   AdminTable,
   Pill,
+  TimeAgo,
 } from '../../components/admin/AdminPrimitives.jsx'
 import { useAdminResource } from '../../lib/useAdminResource.js'
-import { count, fetchUsers, initialsOf, timeAgo } from '../../lib/admin.js'
+import { count, fetchUsers, initialsOf } from '../../lib/admin.js'
 
 const PAGE_SIZE = 50
 const SEARCH_DEBOUNCE_MS = 250
@@ -186,7 +187,7 @@ export default function AdminUsers() {
                   <td className="admin-col-right">{count(user.projects_completed)}</td>
                   <td className="admin-col-right">{count(user.xp)}</td>
                   <td className="admin-col-right">{count(user.current_streak)}</td>
-                  <td className="admin-col-right admin-dim">{timeAgo(user.created_at)}</td>
+                  <td className="admin-col-right admin-dim"><TimeAgo iso={user.created_at} /></td>
                 </tr>
               ))}
             </AdminTable>

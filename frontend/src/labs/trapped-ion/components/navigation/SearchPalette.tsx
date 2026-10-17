@@ -51,8 +51,15 @@ function PaletteDialog({ controller }: { controller: MachineController | null })
   const results = useMemo(() => search(query), [query]);
 
   useEffect(() => {
+    // Focus moves into the palette, and back to whatever opened it when it
+    // closes, unless the choice itself moved focus somewhere new.
+    const opener = document.activeElement as HTMLElement | null;
     const t = window.setTimeout(() => input.current?.focus(), 30);
-    return () => window.clearTimeout(t);
+    return () => {
+      window.clearTimeout(t);
+      const now = document.activeElement;
+      if ((!now || now === document.body) && opener && opener.isConnected) opener.focus();
+    };
   }, []);
 
   const choose = (e: SearchEntry) => {
@@ -71,11 +78,18 @@ function PaletteDialog({ controller }: { controller: MachineController | null })
 
   return (
     <div className="palette-wrap" onMouseDown={(e) => e.target === e.currentTarget && exploration.set({ searchOpen: false })}>
-      <div className="palette surface" role="dialog" aria-label="Search">
+      <div className="palette surface" role="dialog" aria-modal="true" aria-label="Search">
+        {/* A combobox: focus stays in the field, the arrows move the active
+            option, and the field tells a screen reader which one it is. */}
         <input
           ref={input}
           className="search-input"
           type="search"
+          role="combobox"
+          aria-expanded={results.length > 0}
+          aria-controls="palette-results"
+          aria-autocomplete="list"
+          aria-activedescendant={results[active] ? `palette-option-${active}` : undefined}
           placeholder="Search parts, terms, modules, simulations"
           aria-label="Search"
           value={query}
@@ -91,20 +105,30 @@ function PaletteDialog({ controller }: { controller: MachineController | null })
               e.preventDefault();
               setActive((a) => Math.max(a - 1, 0));
             } else if (e.key === "Enter" && results[active]) choose(results[active]!);
+            else if (e.key === "Tab") e.preventDefault(); // the field is the dialog's one stop
           }}
         />
-        <ul role="listbox">
+        <ul role="listbox" id="palette-results" aria-label="Results">
           {results.map((r, i) => (
-            <li key={`${r.kind}-${r.id}`} role="option" aria-selected={i === active}>
-              <button type="button" data-active={i === active} onMouseEnter={() => setActive(i)} onClick={() => choose(r)}>
-                <span className="kind">{KIND_LABEL[r.kind]}</span>
-                <b>{r.title}</b>
-                <small>{r.detail}</small>
-              </button>
+            <li
+              key={`${r.kind}-${r.id}`}
+              id={`palette-option-${i}`}
+              className="palette-option"
+              role="option"
+              aria-selected={i === active}
+              data-active={i === active}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => choose(r)}
+            >
+              <span className="kind">{KIND_LABEL[r.kind]}</span>
+              <b>{r.title}</b>
+              <small>{r.detail}</small>
             </li>
           ))}
-          {query && results.length === 0 ? <li className="none">Nothing matches "{query}".</li> : null}
         </ul>
+        <p className="none" role="status">
+          {query && results.length === 0 ? `Nothing matches "${query}".` : ""}
+        </p>
         <p className="hint">Enter to go, arrows to move, Escape to close.</p>
       </div>
     </div>

@@ -10,8 +10,10 @@
 // Deliberately quiet: `synced` is the resting state for a signed-in user and
 // should not draw the eye. Only `conflict` and `error` are coloured.
 
+import { useState } from 'react'
 import { Cloud, CloudOff, CloudUpload, RefreshCw, TriangleAlert, HardDrive } from 'lucide-react'
 import { useSyncStatus } from '../../lib/notebook/useSyncStatus.js'
+import { syncWithRemote } from '../../lib/notebook/notebookStore.js'
 
 // One row per state so the label, icon and tone can't drift apart.
 // One row per state so the label, icon and tone can't drift apart.
@@ -70,6 +72,7 @@ export default function SyncStatus({ compact = false }) {
   const status = useSyncStatus()
   const view = PRESENTATION[status.state] || PRESENTATION.synced
   const { Icon } = view
+  const [retrying, setRetrying] = useState(false)
 
   // Surface the queue depth only when there's something to report — the label
   // alone reads as a stuck state, "Waiting to sync · 3" reads as work in
@@ -77,17 +80,39 @@ export default function SyncStatus({ compact = false }) {
   const outstanding = (status.pending || 0) + (status.pendingDeletes || 0)
   const label = status.state === 'pending' && outstanding > 1 ? `${view.label} · ${outstanding}` : view.label
 
+  // Only the states that need the reader are announced. The pill flips
+  // between "Waiting to sync" and "Saved to cloud" on every pause in typing,
+  // and a live region on it read that out all session long.
+  const announce = status.state === 'error'
+    ? 'Sync failed. Your changes are saved on this device.'
+    : status.state === 'conflict'
+      ? 'This notebook was edited on two devices at once. Both versions were kept.'
+      : ''
+
+  async function retry() {
+    setRetrying(true)
+    try { await syncWithRemote() } finally { setRetrying(false) }
+  }
+
   return (
-    <span
-      className={`nb-sync-pill nb-sync-${view.tone}${compact ? ' is-compact' : ''}`}
-      title={view.title}
-      role="status"
-      aria-live="polite"
-    >
-      <Icon size={13} className={status.state === 'syncing' ? 'nb-sync-spin' : undefined} aria-hidden="true" />
-      {/* Compact mode drops the text, so the state has to reach a screen
-          reader some other way — the icon alone is aria-hidden. */}
-      {compact ? <span className="sr-only">{`Sync status: ${label}`}</span> : <span className="nb-sync-label">{label}</span>}
+    <span className="nb-sync-wrap">
+      <span
+        className={`nb-sync-pill nb-sync-${view.tone}${compact ? ' is-compact' : ''}`}
+        title={view.title}
+      >
+        <Icon size={13} className={status.state === 'syncing' ? 'nb-sync-spin' : undefined} aria-hidden="true" />
+        {/* Compact mode drops the text, so the state has to reach a screen
+            reader some other way — the icon alone is aria-hidden. */}
+        {compact ? <span className="sr-only">{`Sync status: ${label}`}</span> : <span className="nb-sync-label">{label}</span>}
+      </span>
+      {/* A failed sync says so in words and offers the retry, rather than
+          leaving the explanation in a tooltip. */}
+      {status.state === 'error' && !compact && (
+        <button type="button" className="nb-sync-retry" onClick={retry} disabled={retrying}>
+          {retrying ? 'Retrying' : 'Retry sync'}
+        </button>
+      )}
+      <span className="sr-only" role="status">{announce}</span>
     </span>
   )
 }

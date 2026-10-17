@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { fmtTime, t1Us, t2DecoupledUs, t2StarUs } from './nvMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Where diamond coherence comes from, and where it is spent.
@@ -42,17 +43,18 @@ export default function SpinBath() {
       <div className="lab-grid" data-min="narrow">
         <label style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>¹³C in the crystal</span><span className="font-mono">{c13 >= 1 ? c13.toFixed(1) : c13.toFixed(3)} %</span></span>
-          <input type="range" min={-3} max={Math.log10(1.1)} step={0.05} value={Math.log10(c13)} onChange={(e) => setC13(10 ** Number(e.target.value))} aria-label="Carbon 13 fraction" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={-3} max={Math.log10(1.1)} step={0.05} value={Math.log10(c13)} onChange={(e) => setC13(10 ** Number(e.target.value))} aria-label="Carbon 13 fraction" aria-valuetext={`${c13 >= 1 ? c13.toFixed(1) : c13.toFixed(3)} percent carbon 13`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
         <label style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Decoupling pulses</span><span className="font-mono">{n}</span></span>
-          <input type="range" min={0} max={14} step={1} value={logN} onChange={(e) => setLogN(Number(e.target.value))} aria-label="Number of decoupling pulses" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={0} max={14} step={1} value={logN} onChange={(e) => setLogN(Number(e.target.value))} aria-label="Number of decoupling pulses" aria-valuetext={`${n} ${n === 1 ? 'pulse' : 'pulses'}`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
         <label style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Temperature</span><span className="font-mono">{temp} K</span></span>
-          <input type="range" min={4} max={400} step={1} value={temp} onChange={(e) => setTemp(Number(e.target.value))} aria-label="Temperature" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={4} max={400} step={1} value={temp} onChange={(e) => setTemp(Number(e.target.value))} aria-label="Temperature" aria-valuetext={`${temp} kelvin`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
       </div>
+      <SettledReadout text={`T2 star ${fmtTime(t2s)}, T2 ${fmtTime(t2)}, T1 ${fmtTime(t1)}.`} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
         Natural carbon is 1.1 % ¹³C, each one a small magnet jittering the defect: T2* of a couple of microseconds. Grow the diamond from ¹²C and it grows a hundredfold. Echo pulses recover more, and at room temperature the wall is T1 at a few milliseconds. Cool to liquid helium and T1 is hours, which is how a second of coherence was measured in 2018. Models fit to published devices, good to a factor of two.
       </p>

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { CODES, FAMILIES, NOISE, DECODERS, codeFor, syndromeOf, decodeSector, judge, mulberry32 } from '../../lib/research/qldpc.js'
 import { wilson } from '../../lib/research/surfaceCode.js'
+import { railKeyDown } from '../projects/labRail.js'
 import {
   PRECISIONS, RANGES, LAMBDAS, REPRO, PREDICTIONS, pct, createSweep, stepSweep, sweepProgress, sweepPoints,
   seriesOf, crossingsOf, headline, lightestOf, expectedFor, configLabel, sweepCSV, notebookSummary,
@@ -66,7 +67,7 @@ function SweepChart({ points, codes, ps, cross, expected }) {
     labelY[ends[i].key] = ends[i].y
   }
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Block error chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Block error rate against physical error rate, log scale">
         {decades.map((k) => (
           <g key={k}>
@@ -135,7 +136,7 @@ function LatticeView({ code, err, syndrome, correction, onToggle }) {
     const cx = offset + j * cell + cell / 2
     const cy = 20 + i * cell + cell / 2
     return (
-      <g key={`q${q}`} className="sc-qubit-g" onClick={() => onToggle(q)}>
+      <g key={`q${q}`} className="sc-qubit-g" onClick={() => onToggle(q)} aria-hidden="true">
         <title>{`qubit ${q}${err[q] ? ', Z error' : ''}${correction && correction[q] ? ', in the correction' : ''}`}</title>
         <circle cx={cx} cy={cy} r={cell * 0.42} className="qldpc-hit" />
         {correction && correction[q] === 1 && <circle cx={cx} cy={cy} r={cell * 0.44} className="sc-correction-ring" />}
@@ -144,7 +145,7 @@ function LatticeView({ code, err, syndrome, correction, onToggle }) {
     )
   }))
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Code layout">
       <svg viewBox={`0 0 ${W} ${H}`} width={W} className="qldpc-lattice" role="img" aria-label={`${code.label}: left qubits, X checks, right qubits`}>
         <text x={gridW / 2} y={11} textAnchor="middle" className="jss-axis">left qubits</text>
         <text x={gridW + gap + gridW / 2} y={11} textAnchor="middle" className="jss-axis">X checks</text>
@@ -168,6 +169,7 @@ function CodeBench({ codeKey, setCodeKey }) {
   const [dec, setDec] = useState('osdcs')
   const [result, setResult] = useState(null)
   const [draw, setDraw] = useState(1)
+  const [pick, setPick] = useState(0)
   const e = useMemo(() => (err.length === code.n ? err : new Uint8Array(code.n)), [err, code])
   const syndrome = useMemo(() => syndromeOf(code.z, e), [code, e])
   const lit = syndrome.reduce((a, v) => a + v, 0)
@@ -189,7 +191,7 @@ function CodeBench({ codeKey, setCodeKey }) {
         <span className="qrng-register-title"><Cpu size={13} /> Code</span>
         <span className="qrng-stage-note">n = {code.n} data qubits, k = {code.k} logical, d = {code.d} ({code.dSource}), checks of weight {code.checkWeight}.</span>
       </header>
-      <div className="bell-gate-row">
+      <div className="bell-gate-row" role="group" aria-label="Code">
         {Object.keys(CODES).map((k) => (
           <button key={k} type="button" className={`qaoa-pill${codeKey === k ? ' is-on' : ''}`} aria-pressed={codeKey === k} onClick={() => { setCodeKey(k); setErr(new Uint8Array(codeFor(k).n)); setResult(null) }}>{CODES[k].short}</button>
         ))}
@@ -199,12 +201,23 @@ function CodeBench({ codeKey, setCodeKey }) {
         <span className="qrng-stage-note">{weight} error{weight === 1 ? '' : 's'}, {lit} of {code.lm} X checks lit.</span>
       </header>
       <LatticeView code={code} err={e} syndrome={syndrome} correction={result ? result.ehat : null} onToggle={toggle} />
+      {/* Keyboard path to the same toggle a click on a qubit makes. */}
+      <div className="ftq-seed qldpc-pick">
+        <label>
+          <span className="ftq-field-label">Qubit (0 to {code.n - 1})</span>{' '}
+          <input type="number" min="0" max={code.n - 1} value={pick} onChange={(ev) => setPick(Math.max(0, Math.min(code.n - 1, Math.floor(Number(ev.target.value) || 0))))} />
+        </label>
+        <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => toggle(Math.min(pick, code.n - 1))}>
+          {e[Math.min(pick, code.n - 1)] ? 'Remove its Z error' : 'Put a Z error on it'}
+        </button>
+      </div>
+      <p className="sr-only" role="status">{weight} error{weight === 1 ? '' : 's'}, {lit} of {code.lm} X checks lit.</p>
       <p className="jss-legend">
         <span><span className="rw-swatch rw-swatch-err" /> Z error</span>
         <span><span className="rw-swatch rw-swatch-corr" /> correction</span>
         <span><span className="qldpc-swatch-check" /> lit check</span>
       </p>
-      <div className="bell-gate-row">
+      <div className="bell-gate-row" role="group" aria-label="Decoder">
         {['bp', 'osd0', 'osdcs'].map((d) => <button key={d} type="button" className={`qaoa-pill${dec === d ? ' is-on' : ''}`} aria-pressed={dec === d} onClick={() => { setDec(d); setResult(null) }}>{DECODERS[d].label}</button>)}
       </div>
       <div className="qrng-control-btns">
@@ -212,9 +225,10 @@ function CodeBench({ codeKey, setCodeKey }) {
         <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={random}><Dice5 size={13} /> Random errors, p = 5%</button>
         <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => setE(new Uint8Array(code.n))} disabled={weight === 0}><Eraser size={13} /> Clear</button>
       </div>
+      <div role="status">
       {result && (
         <div className={`sc-verdict${result.fail ? ' is-fail' : ' is-pass'}`}>
-          {result.fail ? <Skull size={16} /> : <ShieldCheck size={16} />}
+          {result.fail ? <Skull size={16} aria-hidden="true" /> : <ShieldCheck size={16} aria-hidden="true" />}
           <span>
             {result.fail
               ? (result.logical
@@ -224,6 +238,7 @@ function CodeBench({ codeKey, setCodeKey }) {
           </span>
         </div>
       )}
+      </div>
       <p className="qrng-fault-hint">
         A correction does not have to equal the error: any correction that differs from it by a stabiliser is right. That freedom
         (degeneracy) is what confuses BP, which tries to find the error itself.
@@ -384,7 +399,8 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
           <span className="qrng-console-name"><Gauge size={14} /> qLDPC decoder bench</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {FAMILIES[shown.family].label}, {DECODERS[shown.decoder].label}</span>
-            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className="sr-only" role="status">{running ? 'Running the sweep' : lamp.label}</span>
           </span>
         </header>
 
@@ -439,13 +455,14 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Studio modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Studio modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
-            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id} tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'code' && <span className="qrng-rail-note">{CODES[codeKey].short}</span>}
               {st.id === 'sweep' && <span className="qrng-rail-note">{DECODERS[decoder].label}</span>}
               {st.id === 'results' && <span className="qrng-rail-note">{log.length} in log</span>}
@@ -453,7 +470,7 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES[stageIdx]?.label}>
           {stage === 'code' && <CodeBench codeKey={codeKey} setCodeKey={setCodeKey} />}
 
           {stage === 'sweep' && (
@@ -465,14 +482,14 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
                   <span className="ftq-field-label">Codes</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Codes">
                     {Object.entries(FAMILIES).map(([id, f]) => <button key={id} type="button" className={`qaoa-pill${family === id ? ' is-on' : ''}`} aria-pressed={family === id} onClick={() => pickFamily(id)}>{f.label}</button>)}
                   </div>
                   <span className="ftq-field-note">{FAMILIES[family].blurb}</span>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Decoder</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Decoder">
                     {Object.entries(DECODERS).map(([id, d]) => (
                       <button key={id} type="button" className={`qaoa-pill${decoder === id ? ' is-on' : ''}`} aria-pressed={decoder === id} disabled={id === 'mwpm' && family !== 'toric'} onClick={() => change(setDecoder)(id)} title={d.blurb}>{d.label}</button>
                     ))}
@@ -482,7 +499,7 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
                 {decoder === 'osdcs' && (
                   <div className="ftq-field">
                     <span className="ftq-field-label">Search depth λ</span>
-                    <div className="bell-gate-row">
+                    <div className="bell-gate-row" role="group" aria-label="Search depth lambda">
                       {LAMBDAS.map((v) => <button key={v} type="button" className={`qaoa-pill${lambda === v ? ' is-on' : ''}`} aria-pressed={lambda === v} onClick={() => change(setLambda)(v)}>{v}</button>)}
                     </div>
                     <span className="ftq-field-note">Pairs among the first λ unreliable columns: {(lambda * (lambda - 1)) / 2} extra candidates per OSD call.</span>
@@ -490,20 +507,20 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
                 )}
                 <div className="ftq-field">
                   <span className="ftq-field-label">Noise</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Noise">
                     {Object.entries(NOISE).map(([id, nm]) => <button key={id} type="button" className={`qaoa-pill${model === id ? ' is-on' : ''}`} aria-pressed={model === id} onClick={() => change(setModel)(id)} title={nm.blurb}>{nm.label}</button>)}
                   </div>
                   <span className="ftq-field-note">{NOISE[model].blurb}</span>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Physical error rate</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Physical error rate">
                     {Object.entries(RANGES).map(([id, r]) => <button key={id} type="button" className={`qaoa-pill${range === id ? ' is-on' : ''}`} aria-pressed={range === id} onClick={() => change(setRange)(id)}>{r.label}</button>)}
                   </div>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Precision per point</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Precision per point">
                     {Object.entries(PRECISIONS).map(([id, pr]) => <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} aria-pressed={precision === id} onClick={() => change(setPrecision)(id)} title={pr.blurb}>{pr.label}</button>)}
                   </div>
                   <span className="ftq-field-note">{PRECISIONS[precision].blurb}. A toric L = 9 shot near threshold takes about 2 ms.</span>
@@ -532,7 +549,7 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
                 <span className="qrng-stage-note">A shot fails if any of the k logical qubits is hit.</span>
               </header>
               {points.length ? (
-                <div className="jss-scroll">
+                <div className="jss-scroll" tabIndex={0} role="region" aria-label="Sweep points table">
                   <table className="mc-sweep ftq-table">
                     <thead><tr><th>code</th><th>p</th><th>block error</th><th>shots</th><th>BP conv.</th><th>lightest</th><th>µs/shot</th></tr></thead>
                     <tbody>
@@ -563,7 +580,7 @@ export default function QLDPCStudio({ budgetMs = 30, scale = 1 }) {
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
               </div>
-              {note && <p className="ftq-note" role="status">{note}</p>}
+              <p className={note ? 'ftq-note' : 'sr-only'} role="status">{note}</p>
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><History size={13} /> Run log</span>
                 <span className="qrng-stage-note">Kept until you leave the page.</span>

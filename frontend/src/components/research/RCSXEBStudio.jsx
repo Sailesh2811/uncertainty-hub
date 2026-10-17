@@ -4,6 +4,7 @@ import {
   Gauge, History, Play, RotateCcw, Square, Target, Wand2,
 } from 'lucide-react'
 import { buildCircuit, entanglingPairs } from '../../lib/research/rcsXeb.js'
+import { railKeyDown } from '../projects/labRail.js'
 import {
   NOISE_PRESETS, MODELS, XEB_PRECISIONS, XEB_REPRO, SHOTS_PER_TRAJECTORY, INSTANCES, pct,
   errorsFor, createXebSweep, stepXebSweep, xebProgress, ratioOf, xebCSV, xebSummary, SYCAMORE_LINE,
@@ -46,7 +47,7 @@ function CircuitDiagram({ n, depth }) {
   const x = (layer) => left + 12 + layer * u
   const layers = Array.from({ length: shown }, (_, l) => l)
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Brickwork circuit">
       <svg viewBox={`0 0 ${W} ${H}`} className="rcs-circuit" role="img" aria-label={`Brickwork circuit, ${n} qubits, first ${shown} of ${depth} cycles`}>
         {Array.from({ length: n }, (_, q) => (
           <g key={q}>
@@ -95,7 +96,7 @@ function XebChart({ points, config }) {
     return pts.length > 1 ? `M${pts.map((p) => `${xOf(p.x).toFixed(1)},${yOf(p[key]).toFixed(1)}`).join(' L')}` : ''
   }
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="XEB chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="XEB, true fidelity, digital model and spoofer against the swept variable">
         {decades.map((k) => (
           <g key={k}>
@@ -272,7 +273,8 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
           <span className="qrng-console-name"><Gauge size={14} /> XEB bench</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {NOISE_PRESETS[shown.preset].label}, {shown.model === 'white' ? 'white noise' : 'Pauli errors'}</span>
-            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className="sr-only" role="status">{running ? 'Running the sweep' : lamp.label}</span>
           </span>
         </header>
 
@@ -332,13 +334,14 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Studio modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Studio modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
-            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id} tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'device' && <span className="qrng-rail-note">{NOISE_PRESETS[preset].label}</span>}
               {st.id === 'sweep' && <span className="qrng-rail-note">{axis === 'depth' ? 'depth' : 'qubits'}</span>}
               {st.id === 'results' && <span className="qrng-rail-note">{log.length} in log</span>}
@@ -346,7 +349,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES[stageIdx]?.label}>
           {stage === 'device' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -363,7 +366,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
                   {[['e1', 'Single-qubit gate', 0.02, 0.0005], ['e2', 'CZ', 0.05, 0.001], ['er', 'Readout', 0.08, 0.002]].map(([k, label, max, step]) => (
                     <label key={k} className="ftq-field">
                       <span className="ftq-field-label">{label} error {pct(custom[k], 2)}</span>
-                      <input type="range" min="0" max={max} step={step} value={custom[k]} onChange={(e) => change(setCustom)({ ...custom, [k]: Number(e.target.value) })} />
+                      <input type="range" min="0" max={max} step={step} value={custom[k]} onChange={(e) => change(setCustom)({ ...custom, [k]: Number(e.target.value) })} aria-valuetext={`${pct(custom[k], 2)} ${label} error`} />
                     </label>
                   ))}
                 </div>
@@ -405,7 +408,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
                   <span className="ftq-field-label">Axis</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Axis">
                     <button type="button" className={`qaoa-pill${axis === 'depth' ? ' is-on' : ''}`} onClick={() => change(setAxis)('depth')} aria-pressed={axis === 'depth'}>Depth 2 to 24</button>
                     <button type="button" className={`qaoa-pill${axis === 'qubits' ? ' is-on' : ''}`} onClick={() => change(setAxis)('qubits')} aria-pressed={axis === 'qubits'}>Qubits 4 to 12</button>
                   </div>
@@ -413,19 +416,19 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
                 {axis === 'depth' ? (
                   <div className="ftq-field">
                     <span className="ftq-field-label">Qubits n</span>
-                    <div className="bell-gate-row">
+                    <div className="bell-gate-row" role="group" aria-label="Qubits n">
                       {[4, 6, 8, 10, 12].map((q) => <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} onClick={() => change(setN)(q)} aria-pressed={n === q}>{q}</button>)}
                     </div>
                   </div>
                 ) : (
                   <label className="ftq-field">
                     <span className="ftq-field-label">Depth {depth} cycles</span>
-                    <input type="range" min="2" max="24" step="2" value={depth} onChange={(e) => change(setDepth)(Number(e.target.value))} />
+                    <input type="range" min="2" max="24" step="2" value={depth} onChange={(e) => change(setDepth)(Number(e.target.value))} aria-valuetext={`depth ${depth} cycles`} />
                   </label>
                 )}
                 <div className="ftq-field">
                   <span className="ftq-field-label">Precision per point</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Precision per point">
                     {Object.entries(XEB_PRECISIONS).map(([id, pr]) => <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} onClick={() => change(setPrecision)(id)} aria-pressed={precision === id} title={pr.blurb}>{pr.label}</button>)}
                   </div>
                   <span className="ftq-field-note">{XEB_PRECISIONS[precision].blurb}, over {INSTANCES} circuits. A 12-qubit point takes a few seconds.</span>
@@ -455,7 +458,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
                 <span className="qrng-stage-note">{SHOTS_PER_TRAJECTORY} shots a trajectory; errors are over trajectories.</span>
               </header>
               {points.length ? (
-                <div className="jss-scroll">
+                <div className="jss-scroll" tabIndex={0} role="region" aria-label="Sweep points table">
                   <table className="mc-sweep ftq-table">
                     <thead><tr><th>{shown.axis === 'depth' ? 'depth' : 'n'}</th><th>XEB</th><th>true F</th><th>model</th><th>XEB/F</th><th>spoofer</th></tr></thead>
                     <tbody>
@@ -485,7 +488,7 @@ export default function RCSXEBStudio({ scale = 1, budgetMs = 30 }) {
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
               </div>
-              {note && <p className="ftq-note" role="status">{note}</p>}
+              <p className={note ? 'ftq-note' : 'sr-only'} role="status">{note}</p>
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><History size={13} /> Run log</span>
                 <span className="qrng-stage-note">Kept until you leave the page.</span>

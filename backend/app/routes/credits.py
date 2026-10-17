@@ -32,7 +32,13 @@ def _state(db, user_id):
         .eq("user_id", user_id).order("created_at", desc=True).limit(50),
         "load your credit history",
     ).data
-    owned = {r["ref_id"] for r in ledger if r["reason"] == "unlock"}
+    # Owned perks get their own query: the history above is capped, and metered
+    # runs push an old unlock out of it, after which the perk read as unowned.
+    owned = {r["ref_id"] for r in run_query(
+        db.table("credit_ledger").select("ref_id")
+        .eq("user_id", user_id).eq("reason", "unlock"),
+        "load your perks",
+    ).data}
     balance = run_query(
         db.table("credit_balance").select("balance").eq("user_id", user_id), "load your balance"
     ).data

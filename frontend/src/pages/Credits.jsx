@@ -1,32 +1,83 @@
-// /credits: what you have earned in contests and what it buys. The server owns
-// every number here; this page only asks and draws.
-import { useEffect, useState } from 'react'
+// /credits: the balance, how credits are earned, what they buy, and the
+// history. The server owns every number here; this page only asks and draws.
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Coins, Check, Lock, Trophy } from 'lucide-react'
+import { Check, Lock } from 'lucide-react'
 import { getCredits, unlockPerk, PERKS, REASONS } from '../lib/credits.js'
+import { getEntitlements } from '../lib/entitlements.js'
+import { openReview } from '../lib/reviewDialog.js'
+import { friendlyError } from '../lib/apiError.js'
+import { COURSES } from '../lib/courses.js'
+import { labForKey } from '../lib/hardwareLabs.js'
+import { PROJECT_SEO } from '../lib/seo.js'
+import StatusMessage from '../components/ui/StatusMessage.jsx'
 import './Credits.css'
 
-// What a ledger row's ref names, in words. Refs are written by the server:
-// a perk key, a hardware job uuid, `order-<n>` for a purchase, and
-// `<tool>-<yyyymmdd>-<n>` for a metered use (0015).
-function ledgerLabel(row) {
-  if (PERKS[row.ref_id]) return PERKS[row.ref_id].title
-  if (row.ref_id.length === 36) return 'Real hardware run'
-  if (row.reason === 'purchase') return 'Credit pack'
-  if (row.reason === 'tool_use') return row.ref_id.startsWith('tutor-') ? 'Tutor message' : 'Code run'
-  return row.ref_id
+// What a content unlock's ref names: `<kind>-<item>` (0017).
+function contentLabel(ref) {
+  if (ref.startsWith('note-slot-')) return 'Notebook note slot'
+  if (ref.startsWith('course-')) {
+    const c = COURSES.find(x => x.key === ref.slice(7))
+    return c ? `Course ${c.number}: ${c.title}` : 'A course'
+  }
+  if (ref.startsWith('project-')) return PROJECT_SEO[ref.slice(8)]?.title || 'A project'
+  if (ref.startsWith('lab-')) {
+    const lab = labForKey(ref.slice(4))
+    return lab ? `${lab.name} 3D lab` : 'A 3D lab'
+  }
+  return 'Content'
 }
+
+// What a ledger row's ref names, in words. Refs are written by the server:
+// a perk key, a hardware job uuid, `order-<n>` for a purchase,
+// `<tool>-<yyyymmdd>-<n>` for a metered use (0015), `<kind>-<item>` for a
+// content unlock and `review-<yyyymmdd>` for a daily review reward (0017).
+function ledgerLabel(row) {
+  const ref = String(row.ref_id || '')
+  if (PERKS[ref]) return PERKS[ref].title
+  if (row.reason === 'content_unlock') return contentLabel(ref)
+  if (row.reason === 'review_reward') {
+    const m = /^review-(\d{4})(\d{2})(\d{2})$/.exec(ref)
+    return m
+      ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+      : 'Daily Five'
+  }
+  if (ref.length === 36) return 'Real hardware run'
+  if (row.reason === 'purchase') return 'Credit pack'
+  if (row.reason === 'tool_use') return ref.startsWith('tutor-') ? 'Tutor message' : 'Code run'
+  return ref
+}
+
+const UNLOCK_ROWS = [
+  { kind: 'course', title: 'A course', copy: 'Every lesson in one course, for good.', to: '/learn', cta: 'Browse courses' },
+  { kind: 'project', title: 'A project', copy: 'One guided project and its workspace.', to: '/projects', cta: 'Browse projects' },
+  { kind: 'lab', title: 'A 3D hardware lab', copy: 'One of the walk-through hardware models.', to: '/labs', cta: 'Browse labs' },
+  { kind: 'note-slot', title: 'A notebook note slot', copy: 'Room for one more live note in the notebook.', to: '/notebook', cta: 'Open the notebook' },
+]
 
 export default function Credits() {
   const [state, setState] = useState(null)
+  const [loadError, setLoadError] = useState(null)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(null)
   const [notice, setNotice] = useState(null)
+  const [ent, setEnt] = useState(null)
+  const [entFailed, setEntFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let alive = true
-    getCredits().then(s => { if (alive) setState(s) }).catch(e => { if (alive) setError(e?.response?.data?.detail || e.message) })
+    getCredits()
+      .then(s => { if (alive) { setState(s); setLoadError(null) } })
+      .catch(e => { if (alive) setLoadError(friendlyError(e, 'Your credits did not load. Your balance is safe; try again.')) })
+    getEntitlements()
+      .then(e => { if (alive) { setEnt(e); setEntFailed(false) } })
+      .catch(() => { if (alive) setEntFailed(true) })
     return () => { alive = false }
+  }, [attempt])
+
+  const retry = useCallback(() => {
+    setLoadError(null); setState(null); setEntFailed(false); setAttempt(n => n + 1)
   }, [])
 
   async function buy(key) {
@@ -36,59 +87,86 @@ export default function Credits() {
       setState(await getCredits())
       setNotice(`${PERKS[key]?.title || key} unlocked.`)
     } catch (e) {
-      setError(e?.response?.data?.detail || e.message)
+      setError(friendlyError(e, 'That did not unlock, and no credits were spent. Try again.'))
     } finally {
       setBusy(null)
     }
   }
 
-  if (error && !state) return <div className="cr-page"><p className="cr-note" role="alert">Could not load your credits: {error}</p></div>
-  if (!state) return <div className="cr-page"><p className="cr-note">Loading your credits…</p></div>
+  if (loadError && !state) {
+    return (
+      <div className="cr-page">
+        <h1 className="cr-h1">Credits</h1>
+        <StatusMessage kind="error" onRetry={retry}>{loadError}</StatusMessage>
+      </div>
+    )
+  }
+  if (!state) {
+    return (
+      <div className="cr-page">
+        <h1 className="cr-h1">Credits</h1>
+        <StatusMessage kind="loading">Loading your credits.</StatusMessage>
+      </div>
+    )
+  }
 
   const perks = state.perks.filter(p => PERKS[p.key])
+  // Buying and content unlocks exist only while billing is on (0015, 0017).
+  const billingOn = Boolean(ent?.paywall)
+  const prices = ent?.prices || {}
+  const unlockRows = UNLOCK_ROWS.filter(r => Number.isFinite(prices[r.kind]))
 
   return (
     <div className="cr-page">
       <header className="cr-head">
-        <p className="section-eyebrow">Credits</p>
-        <div className="cr-balance">
-          <Coins size={28} aria-hidden="true" />
-          <span className="cr-balance-num">{state.balance}</span>
-          <span className="cr-balance-cap">credits</span>
-        </div>
-        <p className="cr-lede">
-          Credits are won in contests or bought on the Pricing page. First place earns 100, second and third 60, the rest of the top ten 30,
-          and anyone who finishes with half or more right earns 10. Spend them here. Credits have no cash value
-          and cannot be given to another account.
+        <h1 className="cr-h1">Credits</h1>
+        <p className="cr-balance">
+          <span className="cr-balance-num">{state.balance.toLocaleString()}</span>
+          <span className="cr-balance-cap">{state.balance === 1 ? 'credit' : 'credits'} to spend</span>
         </p>
-        <Link to="/assessment" className="cr-link"><Trophy size={14} /> Open the contests</Link>
-        {' '}<Link to="/pricing" className="cr-link"><Coins size={14} /> Buy credits or go Pro</Link>
+        <p className="cr-lede">
+          Clearing your daily review pays once a day: 15 credits for each question answered and 5 more
+          for each one right, so a full Daily Five earns 75 to 100. Weekly contests pay too: first place 100, second and third 60, the rest of the top ten 30,
+          and anyone who finishes with half or more right 10. Credits have no cash value and cannot
+          be given to another account.
+        </p>
+        <div className="cr-links">
+          <button type="button" className="btn-secondary btn-sm" onClick={openReview} aria-haspopup="dialog">
+            Start today's review
+          </button>
+          <Link to="/assessment" className="btn-quiet btn-sm">Open the contests</Link>
+          {billingOn && <Link to="/pricing" className="btn-quiet btn-sm">Buy credits or go Pro</Link>}
+        </div>
       </header>
 
-      {notice && <p className="cr-notice" role="status"><Check size={14} /> {notice}</p>}
+      {notice && <p className="cr-notice" role="status"><Check size={14} aria-hidden="true" /> {notice}</p>}
       {error && <p className="cr-error" role="alert">{error}</p>}
 
-      <section aria-label="Perks">
-        <h2 className="cr-h2">What credits buy</h2>
-        <ul className="cr-perks">
+      <section aria-labelledby="cr-perks-title">
+        <h2 id="cr-perks-title" className="cr-section-title">Perks</h2>
+        <ul className="cr-rows">
           {perks.map(p => {
             const meta = PERKS[p.key]
             const can = !p.owned && state.balance >= p.cost
+            const short = p.cost - state.balance
             return (
-              <li key={p.key} className={`cr-perk ${p.owned ? 'is-owned' : ''}`}>
-                <div className="cr-perk-body">
-                  <span className="cr-perk-title">{meta.title}</span>
-                  <span className="cr-perk-copy">{meta.copy}</span>
+              <li key={p.key} className={`cr-row ${p.owned ? 'is-owned' : ''}`}>
+                <div className="cr-row-body">
+                  <span className="cr-row-title">{meta.title}</span>
+                  <span className="cr-row-copy">{meta.copy}</span>
                 </div>
-                <div className="cr-perk-side">
-                  <span className="cr-perk-cost">{p.cost} credits</span>
+                <div className="cr-row-side">
+                  <span className="cr-row-cost">{p.cost.toLocaleString()} credits</span>
                   {p.owned
-                    ? <span className="cr-perk-owned"><Check size={14} /> Yours</span>
-                    : (
-                      <button type="button" className="cr-buy" disabled={!can || busy === p.key} onClick={() => buy(p.key)}>
-                        {can ? (busy === p.key ? 'Unlocking…' : 'Unlock') : <><Lock size={13} /> Need {p.cost - state.balance} more</>}
-                      </button>
-                    )}
+                    ? <span className="cr-row-owned"><Check size={14} aria-hidden="true" /> Yours</span>
+                    : can
+                      ? (
+                        <button type="button" className="btn-primary btn-sm" disabled={busy === p.key} onClick={() => buy(p.key)}>
+                          {busy === p.key ? 'Unlocking' : 'Unlock'}
+                          <span className="sr-only"> {meta.title}</span>
+                        </button>
+                      )
+                      : <span className="cr-row-short"><Lock size={13} aria-hidden="true" /> {short.toLocaleString()} more needed</span>}
                 </div>
               </li>
             )
@@ -96,19 +174,51 @@ export default function Credits() {
         </ul>
       </section>
 
-      <section aria-label="History">
-        <h2 className="cr-h2">History</h2>
+      {entFailed && (
+        <section aria-labelledby="cr-content-title">
+          <h2 id="cr-content-title" className="cr-section-title">Unlock content</h2>
+          <StatusMessage kind="error" onRetry={retry}>Content prices did not load. Try again.</StatusMessage>
+        </section>
+      )}
+      {!entFailed && unlockRows.length > 0 && !ent?.all_access && (
+        <section aria-labelledby="cr-content-title">
+          <h2 id="cr-content-title" className="cr-section-title">Unlock content</h2>
+          <p className="cr-section-lede">Without Pro, credits open content one piece at a time. You unlock it from the locked page itself.</p>
+          <ul className="cr-rows">
+            {unlockRows.map(r => (
+              <li key={r.kind} className="cr-row">
+                <div className="cr-row-body">
+                  <span className="cr-row-title">{r.title}</span>
+                  <span className="cr-row-copy">{r.copy}</span>
+                </div>
+                <div className="cr-row-side">
+                  <span className="cr-row-cost">{prices[r.kind].toLocaleString()} credits</span>
+                  <Link to={r.to} className="cr-row-link">{r.cta}</Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="cr-history-title">
+        <h2 id="cr-history-title" className="cr-section-title">History</h2>
         {state.ledger.length === 0
-          ? <p className="cr-note">Nothing yet. Place in a weekly contest and it appears here.</p>
+          ? (
+            <StatusMessage kind="empty" title="Nothing yet">
+              Clear today's review or place in a weekly contest, and the credits appear here.
+            </StatusMessage>
+          )
           : (
             <table className="cr-ledger">
-              <thead><tr><th>When</th><th>What</th><th className="cr-num">Credits</th></tr></thead>
+              <caption className="cr-caption">Your most recent movements, up to 50.</caption>
+              <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col" className="cr-num">Credits</th></tr></thead>
               <tbody>
                 {state.ledger.map((row, i) => (
-                  <tr key={i}>
+                  <tr key={`${row.created_at}-${row.ref_id}-${i}`}>
                     <td>{new Date(row.created_at).toLocaleDateString()}</td>
                     <td>{REASONS[row.reason] || row.reason}: {ledgerLabel(row)}</td>
-                    <td className={`cr-num ${row.amount > 0 ? 'is-plus' : 'is-minus'}`}>{row.amount > 0 ? '+' : ''}{row.amount}</td>
+                    <td className={`cr-num ${row.amount > 0 ? 'is-plus' : 'is-minus'}`}>{row.amount > 0 ? '+' : ''}{row.amount.toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>

@@ -5,6 +5,7 @@ import ProbabilityChart from '../ProbabilityChart'
 import MathText from '../MathText'
 import RichMathText from '../RichMathText.jsx'
 import PredictPrompt from './PredictPrompt.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // Preset single-qubit states expressed in Bloch angles (theta, phi).
 // |psi> = cos(theta/2)|0> + e^{i phi} sin(theta/2)|1>
@@ -49,7 +50,7 @@ function AmpCard({ symbol, basis, value, prob, accent }) {
         <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>amplitude for <MathText value={basis} /></span>
       </div>
       <p className="font-mono" style={{ margin: '8px 0 0', fontSize: 19, fontWeight: 700, color: 'var(--text-primary)' }}>{value}</p>
-      <div style={{ marginTop: 10, height: 8, borderRadius: 999, background: 'var(--surface-muted)', overflow: 'hidden' }}>
+      <div style={{ marginTop: 10, height: 8, borderRadius: 999, background: 'var(--meter-track)', overflow: 'hidden' }}>
         <div style={{ width: `${Math.min(prob * 100, 100)}%`, height: '100%', background: accent, borderRadius: 999, transition: 'width 0.3s' }} />
       </div>
       <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-secondary)' }}>P = {(prob * 100).toFixed(1)}%</p>
@@ -161,52 +162,44 @@ export default function QubitLab({ simulation, lesson }) {
       </RichMathText>
 
       {missions.length > 0 && (
-        <div className="soft-panel p-4 md:p-5">
-          <p className="section-eyebrow" style={{ marginBottom: 8 }}>Guided experiments</p>
-          {/* A grid, not wrapped flex. The titles differ in length, so flex-wrap
-              left a ragged 2 / 1 / 1 stack with each row a different width.
-              Equal columns keep it a tidy block at any rail width. */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-            gap: 8, marginBottom: 14,
-          }}>
+        // The same panel as GuidedExperiments.jsx, kept here because choosing
+        // a mission also loads its θ/φ preset. It shares that panel's classes
+        // (guided.css, imported through PredictPrompt) so the two cannot drift.
+        <section className="guided" aria-label="Guided experiments">
+          <h3 className="guided-title">Guided experiments</h3>
+          <ol className="guided-list" aria-label="Choose an experiment">
             {missions.map((mission, index) => {
               const on = missionIndex === index
               return (
-                <button
-                  key={mission.id || mission.title}
-                  type="button"
-                  onClick={() => loadMission(index)}
-                  aria-pressed={on}
-                  style={{
-                    padding: '9px 12px', borderRadius: 10, cursor: 'pointer',
-                    fontWeight: 600, fontSize: 13, textAlign: 'left', lineHeight: 1.35,
-                    border: `1px solid ${on ? 'var(--accent)' : 'var(--border)'}`,
-                    background: on ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
-                    color: on ? 'var(--accent-strong)' : 'var(--text-secondary)',
-                    transition: 'border-color .15s ease, color .15s ease, background .15s ease',
-                  }}
-                >
-                  <span style={{
-                    fontFamily: 'var(--font-mono)', fontSize: 11, opacity: 0.7, marginRight: 6,
-                  }}>{String(index + 1).padStart(2, '0')}</span>
-                  {mission.title}
-                </button>
+                <li key={mission.id || mission.title}>
+                  <button
+                    type="button"
+                    className="guided-pick"
+                    onClick={() => loadMission(index)}
+                    aria-current={on ? 'step' : undefined}
+                  >
+                    <span className="guided-pick-num" aria-hidden="true">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    {mission.title}
+                  </button>
+                </li>
               )
             })}
-          </div>
-          <h3 style={{ margin: 0, fontSize: 17, color: 'var(--text-primary)' }}>{missions[missionIndex]?.goal}</h3>
+          </ol>
+          {missions[missionIndex]?.goal && (
+            <RichMathText as="p" className="guided-goal" value={missions[missionIndex].goal} />
+          )}
           <PredictPrompt key={missions[missionIndex]?.id || missionIndex} predict={missions[missionIndex]?.predict} />
           {missions[missionIndex]?.steps?.length > 0 && (
-            <ol style={{ margin: '10px 0 0', paddingLeft: 20, color: 'var(--text-secondary)', lineHeight: 1.75, fontSize: 13 }}>
-              {missions[missionIndex].steps.map(step => <li key={step}>{step}</li>)}
+            <ol className="guided-steps" aria-label="Steps">
+              {missions[missionIndex].steps.map(step => <RichMathText as="li" key={step} value={step} />)}
             </ol>
           )}
-          <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+          <p className="guided-foot">
             Change the state below, predict the outcome, then measure to check.
           </p>
-        </div>
+        </section>
       )}
 
       {/* ── Controls on the left, readouts on the right ──
@@ -227,8 +220,12 @@ export default function QubitLab({ simulation, lesson }) {
               key={preset.id}
               type="button"
               onClick={() => applyPreset(preset)}
+              aria-pressed={isActive}
+              // KaTeX output carries no name axe or every reader can see, so
+              // the preset is named in words as well.
+              aria-label={`Preset ${preset.label}`}
               style={{
-                padding: '9px 16px', borderRadius: 12, cursor: 'pointer',
+                padding: '9px 16px', borderRadius: 4, cursor: 'pointer',
                 fontWeight: 700, fontSize: 14, fontFamily: 'var(--font-mono)',
                 border: `2px solid ${isActive ? 'var(--accent)' : 'var(--border)'}`,
                 background: isActive ? 'rgba(var(--accent-rgb),0.12)' : 'var(--surface-soft)',
@@ -281,6 +278,9 @@ export default function QubitLab({ simulation, lesson }) {
               step={0.01}
               value={theta}
               onChange={e => { setTheta(Number(e.target.value)); setMeasurement(null) }}
+              // The label's θ is KaTeX, which Chrome leaves out of the name.
+              aria-label="θ theta (polar angle)"
+              aria-valuetext={`theta ${(theta * 180 / Math.PI).toFixed(0)} degrees`}
               style={{ width: '100%', accentColor: 'var(--accent)' }}
             />
             <RichMathText as="p" style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
@@ -305,6 +305,8 @@ export default function QubitLab({ simulation, lesson }) {
               step={0.01}
               value={phi}
               onChange={e => { setPhi(Number(e.target.value)); setMeasurement(null) }}
+              aria-label="φ phi (phase angle)"
+              aria-valuetext={`phi ${(phi * 180 / Math.PI).toFixed(0)} degrees`}
               style={{ width: '100%', accentColor: 'var(--accent)' }}
             />
             <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
@@ -312,18 +314,22 @@ export default function QubitLab({ simulation, lesson }) {
             </p>
           </div>
 
+          <RichMathText as="p" style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: set θ to 90°, then turn φ. P(0) and P(1) stay at 50% while the vector circles the equator.
+          </RichMathText>
+
           <button
             type="button"
+            className="btn-secondary btn-sm"
             onClick={reset}
-            style={{
-              alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '8px 14px', borderRadius: 10, cursor: 'pointer',
-              border: '1px solid var(--border)', background: 'var(--surface-soft)',
-              color: 'var(--text-primary)', fontSize: 13, fontWeight: 600,
-            }}
+            aria-label="Reset to |0⟩"
+            style={{ alignSelf: 'flex-start' }}
           >
-            <RotateCcw size={14} /> Reset to <MathText value="|0⟩" />
+            <RotateCcw size={14} aria-hidden="true" /> Reset to <MathText value="|0⟩" />
           </button>
+          <SettledReadout
+            text={`theta ${(theta * 180 / Math.PI).toFixed(0)} degrees, phi ${(phi * 180 / Math.PI).toFixed(0)} degrees: P(0) ${(p0 * 100).toFixed(1)} percent, P(1) ${(p1 * 100).toFixed(1)} percent. Bloch vector x ${fmt(blochX)}, y ${fmt(blochY)}, z ${fmt(blochZ)}.`}
+          />
         </div>
       </div>
 
@@ -340,43 +346,39 @@ export default function QubitLab({ simulation, lesson }) {
           />
 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 16 }}>
-            <div style={{ display: 'inline-flex', gap: 6 }}>
+            <div role="group" aria-label="Shots per run" style={{ display: 'inline-flex', gap: 6 }}>
               {shotOptions.map(option => (
                 <button
                   key={option}
                   type="button"
                   onClick={() => setShots(option)}
+                  aria-pressed={shots === option}
                   style={{
-                    padding: '6px 12px', borderRadius: 8, cursor: 'pointer',
+                    minHeight: 32, padding: '6px 12px', borderRadius: 4, cursor: 'pointer',
                     fontSize: 13, fontWeight: 600, fontFamily: 'var(--font-mono)',
-                    border: `1px solid ${shots === option ? 'var(--accent)' : 'var(--border)'}`,
-                    background: shots === option ? 'rgba(var(--accent-rgb),0.12)' : 'var(--surface-soft)',
-                    color: shots === option ? 'var(--accent-strong)' : 'var(--text-secondary)',
+                    border: `1px solid ${shots === option ? 'var(--bill-night)' : 'var(--border-strong)'}`,
+                    background: shots === option ? 'var(--bill-night)' : 'var(--bg-card)',
+                    color: shots === option ? 'var(--sheet)' : 'var(--text-secondary)',
                   }}
                 >
                   {option}
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={runMeasurement}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6,
-                padding: '8px 16px', borderRadius: 10, cursor: 'pointer',
-                border: '1px solid var(--accent)', background: 'var(--accent)',
-                color: 'var(--text-inverse)', fontSize: 13, fontWeight: 700,
-              }}
-            >
-              <Play size={14} /> Measure {shots}×
+            <button type="button" className="btn-primary btn-sm" onClick={runMeasurement}>
+              <Play size={14} aria-hidden="true" /> Measure {shots} times
             </button>
           </div>
-          {measurement && (
-            <p style={{ margin: '12px 0 0', fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
-              Results approach the theoretical {(p0 * 100).toFixed(0)}% / {(p1 * 100).toFixed(0)}% split
-              as shots increase.
-            </p>
-          )}
+          {/* Announced: the counts are otherwise only a chart. */}
+          <p role="status" style={{ margin: measurement ? '12px 0 0' : 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+            {measurement && (
+              <>
+                {measurement.counts['0']} zeros and {measurement.counts['1']} ones in {measurement.shots} shots.
+                Results approach the theoretical {(p0 * 100).toFixed(0)}% / {(p1 * 100).toFixed(0)}% split
+                as shots increase.
+              </>
+            )}
+          </p>
         </div>
 
       </div>

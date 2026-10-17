@@ -24,11 +24,11 @@ export const CODE_CHALLENGES = [
   {
     id: 'entangled-correlation',
     name: 'Prove the correlation',
-    level: 'Entanglement',
+    level: 'Intermediate',
     brief:
-      'Build a Bell pair and print the two basis states it actually has non-zero '
-      + 'probability on, comma-separated and sorted, the states a Bell pair '
-      + 'is a superposition of, not the four it could in principle produce.',
+      'Build a Bell pair. Print the basis states it has non-zero probability on, '
+      + 'sorted and comma-separated: the two it is a superposition of, not all four '
+      + 'a pair of qubits could produce.',
     starterCode:
       'from qiskit import QuantumCircuit\n'
       + 'from qiskit.quantum_info import Statevector\n\n'

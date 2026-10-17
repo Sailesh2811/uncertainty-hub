@@ -71,6 +71,7 @@ export default function QaoaPhaseKick() {
           step="0.01"
           value={gamma}
           onChange={(e) => setGamma(Number(e.target.value))}
+          aria-valuetext={`gamma ${gamma.toFixed(2)} radians, ${states.map((s) => `P(${s.label}) ${(s.prob * 100).toFixed(1)} percent`).join(', ')}`}
         />
       </label>
 

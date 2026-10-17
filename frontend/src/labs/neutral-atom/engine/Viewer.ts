@@ -3,7 +3,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RenderScheduler } from "./RenderScheduler";
 import { PartRegistry } from "./PartRegistry";
 import { HotspotLayer, type HotspotSpec } from "./HotspotLayer";
-import { SceneEnvironment, GROUND } from "./SceneEnvironment";
+import { SceneEnvironment } from "./SceneEnvironment";
+import { onLabThemeChange, sceneColors } from "../../shared/labTheme";
 import { ambientMotionAllowed } from "@lab-na/systems/motion";
 import { quality } from "@lab-na/systems/quality";
 
@@ -52,6 +53,7 @@ export class Viewer {
   private lastFrameTime = performance.now();
   private frame = 0;
   private disposed = false;
+  private stopTheme: () => void = () => {};
 
   private resizeObserver: ResizeObserver;
   private intersectionObserver: IntersectionObserver;
@@ -115,15 +117,18 @@ export class Viewer {
     // Slightly under 1: the environment is already bright, and over-exposing
     // it flattens the metals into white shapes.
     this.renderer.toneMappingExposure = 0.95;
-    this.renderer.setClearColor(GROUND, 1);
+    this.renderer.setClearColor(sceneColors().ground, 1);
     // Real shadow maps would render the whole assembly a second time each
     // frame; a baked contact shadow reads the same at this scale.
     this.renderer.shadowMap.enabled = false;
     this.renderer.localClippingEnabled = true;
 
     const canvas = this.renderer.domElement;
-    canvas.setAttribute("aria-label", "Interactive 3D model of a trapped-ion quantum computer");
+    canvas.setAttribute("aria-label", "Interactive 3D model of a neutral atom quantum computer");
     canvas.setAttribute("role", "application");
+    // The App keeps a sentence about the current view and selection in this
+    // element, so the canvas is described by what it shows, not only named.
+    canvas.setAttribute("aria-describedby", "lab-scene-description");
     canvas.tabIndex = 0;
     canvas.style.display = "block";
     canvas.style.width = "100%";
@@ -157,6 +162,13 @@ export class Viewer {
       { rootMargin: "120px" },
     );
     this.intersectionObserver.observe(container);
+
+    // Light or dark: the clear colour, fog and floor follow the page.
+    this.stopTheme = onLabThemeChange(() => {
+      this.renderer.setClearColor(sceneColors().ground, 1);
+      this.environment.applyTheme();
+      this.scheduler.invalidate();
+    });
 
     document.addEventListener("visibilitychange", this.onVisibilityChange);
     this.controls.addEventListener("start", this.onControlStart);
@@ -523,6 +535,7 @@ export class Viewer {
     if (this.disposed) return;
     this.disposed = true;
     cancelAnimationFrame(this.frame);
+    this.stopTheme();
 
     this.controls.removeEventListener("start", this.onControlStart);
     this.controls.dispose();

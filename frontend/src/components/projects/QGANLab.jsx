@@ -9,6 +9,7 @@ import {
   payoffScaled, expectedPayoff, twoQubitA, twoQubitQ, scheduleFor, oracleCalls, fidelityAt, mlae,
   estimatorSweep, naiveBias,
 } from '../../lib/quantum/qgan.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the qGAN project (advanced).
 //
@@ -70,7 +71,7 @@ function GeneratorCircuit({ layers }) {
   const W = xM + 26
   const H = y(2) + 22
   return (
-    <div className="gan-circuit">
+    <div className="gan-circuit" tabIndex={0} role="region" aria-label="Generator circuit, scrolls sideways">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img" aria-label={`Generator: ${layers + 1} layers of RY on three qubits with a ring of CZ gates between them, then measurement`}>
         {[0, 1, 2].map((q) => (
           <g key={q}>
@@ -250,6 +251,11 @@ export default function QGANLab({ rng = Math.random }) {
   function start() {
     if (runningRef.current) return
     if (epochRef.current >= MAX_EPOCHS) init()
+    // Reduced motion: no frame-by-frame playback, cut straight to the trained state.
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      advance(MAX_EPOCHS - epochRef.current)
+      return
+    }
     runningRef.current = true
     setRunning(true)
     rafRef.current = requestAnimationFrame(frame)
@@ -373,6 +379,10 @@ export default function QGANLab({ rng = Math.random }) {
           <div className="qrng-readout">
             <span className="qrng-screen-label">Distance to target (TV)</span>
             <span className="qrng-readout-value">{f3(tv)}</span>
+            {/* Announced only between runs, so training does not read out every frame. */}
+            <span className="sr-only" aria-live="polite">
+              {!running && epoch > 0 ? `Epoch ${epoch} of ${MAX_EPOCHS}, distance to target ${f3(tv)}` : ''}
+            </span>
             <span className="qrng-readout-meta">
               <span className="gan-meta-line">epoch {epoch} of {MAX_EPOCHS}</span>
               <span className="gan-meta-line">D from {f2(dLo)} to {f2(dHi)}</span>
@@ -381,7 +391,7 @@ export default function QGANLab({ rng = Math.random }) {
           </div>
           <div className="gan-display">
             <span className="qrng-screen-label">Probability per price bin</span>
-            <div className="gan-scroll"><DistributionChart pr={pr} pg={pg} D={D} /></div>
+            <div className="gan-scroll" tabIndex={0} role="region" aria-label="Price distribution chart, scrolls sideways"><DistributionChart pr={pr} pg={pg} D={D} /></div>
             <span className="qrng-screen-hint">
               Outlined bars are the target, filled bars the generator. The dotted line is the
               discriminator&apos;s score D(x) on its own 0 to 1 scale: above ½ it calls that bin real.
@@ -427,18 +437,20 @@ export default function QGANLab({ rng = Math.random }) {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'generator' && <span className="qrng-rail-note">{P} angles</span>}
               {st.id === 'training' && <span className="qrng-rail-note">{shotLabel(shots)}</span>}
               {st.id === 'pricing' && <span className="qrng-rail-note">K = {strike}</span>}
@@ -446,7 +458,7 @@ export default function QGANLab({ rng = Math.random }) {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'generator' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -506,7 +518,7 @@ export default function QGANLab({ rng = Math.random }) {
                   ))}
                 </span>
               </header>
-              <div className="gan-scroll"><TVChart hist={snap.hist} /></div>
+              <div className="gan-scroll" tabIndex={0} role="region" aria-label="Training distance chart, scrolls sideways"><TVChart hist={snap.hist} /></div>
 
               <table className="lab-facts">
                 <tbody>
@@ -552,7 +564,7 @@ export default function QGANLab({ rng = Math.random }) {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>CNOT error <strong>{pct(eps)}</strong></span>
-                  <input type="range" min="0" max="0.01" step="0.0005" value={eps} onChange={(e) => changeEps(Number(e.target.value))} />
+                  <input type="range" min="0" max="0.01" step="0.0005" value={eps} aria-valuetext={`${pct(eps)} error per CNOT`} onChange={(e) => changeEps(Number(e.target.value))} />
                 </label>
               </div>
               <div className="bell-angle-actions">
@@ -573,7 +585,7 @@ export default function QGANLab({ rng = Math.random }) {
               </table>
 
               {price && (
-                <div className="gan-scroll">
+                <div className="gan-scroll" tabIndex={0} role="region" aria-label="Pricing error table, scrolls sideways">
                 <table className="mc-sweep gan-sweep">
                   <thead>
                     <tr><th>Grover powers</th><th>oracle calls</th><th>amplitude estimation</th><th>sampling</th></tr>

@@ -1,16 +1,52 @@
-.pr-title { margin: 0.25rem 0 0.75rem; font-family: var(--font-bill); font-size: var(--bill-3, clamp(1.8rem, 4vw, 2.6rem)); line-height: 1.05; color: var(--text-primary); max-width: 24ch; }
-.pr-off { margin-top: 1rem; padding: 0.6rem 0.9rem; border: 1px dashed var(--border); border-radius: var(--card-radius); }
+/* /pricing. Builds on Credits.css (shared with /credits); everything here is
+   scoped to .pr-* so the credits page is untouched. Buttons are the shared
+   .btn-primary / .btn-secondary / .btn-danger from index.css. */
+
+.pr-title { margin: 0.25rem 0 0.75rem; font-family: var(--font-bill); font-size: var(--bill-3); font-weight: 800; line-height: 1.05; color: var(--text-primary); max-width: 24ch; text-wrap: balance; }
+.pr-off { margin-top: 1rem; padding: 0.6rem 0.9rem; border: 1px dashed var(--border-strong); border-radius: 4px; }
 .pr-copy { max-width: 62ch; line-height: 1.65; margin-bottom: 0.9rem; }
-.cr-h2 svg { vertical-align: -2px; margin-right: 0.3rem; color: var(--accent); }
-.pr-where { display: block; font-size: var(--text-2xs); color: var(--text-muted); }
-.pr-meters td strong { color: var(--text-primary); font-weight: 600; }
-.pr-price { font-family: var(--font-bill); font-size: var(--text-xl, 1.5rem); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.pr-where { display: block; font-size: var(--text-xs); color: var(--text-muted); }
+.pr-meters td strong,
+.pr-meters th strong { color: var(--text-primary); font-weight: 600; }
+.pr-price { font-family: var(--font-bill); font-size: var(--text-xl); font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .pr-plans, .pr-packs { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .pr-signin { text-decoration: none; }
-.pr-cancel { padding: 0.45rem 0.9rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); font-weight: 600; font-size: var(--text-sm); cursor: pointer; }
-.pr-cancel:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+/* Three packs share a row, so each card is narrow: stack price over button
+   rather than wrapping "1,000 credits" onto two lines. */
+.pr-packs .cr-perk { flex-wrap: wrap; }
+.pr-packs .cr-perk-title { white-space: nowrap; }
+
+/* Row headers are <th scope="row"> so a screen reader names each cell by its
+   row; Credits.css sets every th as a small mono column label, which is
+   right for the head row and wrong for these. */
+.pr-meters tbody th {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+/* A comparison wider than the screen scrolls inside its own box rather
+   than dropping a column or pushing the page sideways. Focusable so a
+   keyboard reader can scroll it too. */
+.pr-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* The confirm sits in the shared dialog frame (ReviewDialog.css). */
+.pr-dialog { width: min(30rem, 100%); }
+.pr-dialog-body { margin: 0 0 1.25rem; max-width: 60ch; color: var(--text-secondary); line-height: 1.6; }
+.pr-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; }
 
 @media (max-width: 560px) {
-  .pr-meters th:nth-child(3), .pr-meters td:nth-child(3) { display: none; }
-  .cr-perk { flex-wrap: wrap; }
+  /* Keep every column; tighten the cells so three columns fit at 360px. */
+  .pr-meters th, .pr-meters td { padding: 0.5rem 0.4rem; }
+  .pr-page .cr-perk { flex-wrap: wrap; }
+  .pr-page .cr-perk-side { width: 100%; align-items: stretch; }
+  .pr-page .cr-perk-side > .btn-primary,
+  .pr-page .cr-perk-side > .btn-secondary { width: 100%; }
 }

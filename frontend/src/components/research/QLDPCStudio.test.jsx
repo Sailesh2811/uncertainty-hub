@@ -19,7 +19,8 @@ const click = async (el) => { await act(async () => { fireEvent.click(el) }) }
 const openModule = (name) => click(screen.getByRole('tab', { name: new RegExp(name) }))
 const coachText = () => document.querySelector('.qrng-coach-text').textContent
 const coachButton = (name) => within(document.querySelector('.qrng-coach')).getByRole('button', { name: new RegExp(`^${name}`) })
-const lamp = () => screen.getByRole('status').textContent
+// The first status region is the console's announcement of the lamp.
+const lamp = () => screen.getAllByRole('status')[0].textContent
 const readout = () => document.querySelector('.qrng-readout-value').textContent
 const meta = () => document.querySelector('.qrng-readout-meta').textContent
 const finished = (re = /Sweep complete/) => waitFor(() => expect(lamp()).toMatch(re), { timeout: 50000 })

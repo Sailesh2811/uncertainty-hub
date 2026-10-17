@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { angleOf, bestIterations, successAfter, optimalIterations, classicalAverage } from './grover.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the success curve, which is where the square root is visible.
@@ -55,6 +56,7 @@ export default function RotationCount() {
             setN(next)
             setK(bestIterations(next, 1))
           }}
+          aria-valuetext={`N ${N.toLocaleString('en-US')} candidates`}
         />
       </label>
 
@@ -66,6 +68,7 @@ export default function RotationCount() {
           max={maxK}
           value={shownK}
           onChange={(e) => setK(Number(e.target.value))}
+          aria-valuetext={`k ${shownK} ${shownK === 1 ? 'iteration' : 'iterations'}`}
         />
       </label>
 
@@ -103,6 +106,7 @@ export default function RotationCount() {
           <dd>{Math.round(classicalAverage(N)).toLocaleString('en-US')} queries</dd>
         </div>
       </dl>
+      <SettledReadout text={`Chance of success at k ${shownK}: ${(successAfter(n, shownK, 1) * 100).toFixed(1)} percent. Best k is ${best}.`} />
 
       <p className={`fig12-verdict${shownK === best ? ' is-on' : shownK > best ? ' is-warn' : ''}`}>
         {shownK === best && 'This is the top of the curve. One more iteration would cost a query and lower the chance of success.'}

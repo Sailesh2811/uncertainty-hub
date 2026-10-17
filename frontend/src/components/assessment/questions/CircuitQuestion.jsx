@@ -16,7 +16,10 @@ import CircuitCanvas from '../../circuit/CircuitCanvas.jsx'
  * the same "watch the score move as you place gates" pattern the Sandbox's
  * own ChallengePanel uses (lib/quantum/challenges.js).
  */
-export default function CircuitQuestion({ item, answer, onAnswer }) {
+export default function CircuitQuestion({ item, answer, onAnswer: commit, readOnly = false }) {
+  // After submit the circuit is a record, not a draft: every edit path below
+  // goes through this, so locking it here locks them all.
+  const onAnswer = useCallback((next) => { if (!readOnly) commit(next) }, [readOnly, commit])
   const circuit = answer || emptyCircuit(item.numQubits)
   const [selectedId, setSelectedId] = useState(null)
   const sim = useMemo(() => simulate(circuit), [circuit])
@@ -58,17 +61,21 @@ export default function CircuitQuestion({ item, answer, onAnswer }) {
       {/* The split is a child of the container, not the container itself:
           @container cannot restyle the element that establishes it. */}
       <div className="qr-circuit-split">
-        <div className="qr-circuit-palette">
-          <p className="qr-circuit-palette-label">Gates</p>
-          <GatePalette numQubits={circuit.numQubits} onAppend={appendGate} />
-        </div>
+        {!readOnly && (
+          <div className="qr-circuit-palette">
+            <p className="qr-circuit-palette-label">Gates</p>
+            <GatePalette numQubits={circuit.numQubits} onAppend={appendGate} />
+          </div>
+        )}
 
         <div className="qr-circuit-canvas">
           {/* Every other question type that is not self-evident opens with one
               of these (explain, order, match, numeric). This was the one type
               with no instruction at all, and the least obvious to operate. */}
           <p className="qr-instruction">
-            Drag a gate onto a wire, or click it to add it at the end. Drag a placed gate to move it, and press Delete to remove it.
+            {readOnly
+              ? 'Your submitted circuit. It is locked; choose Try again to start a new attempt.'
+              : 'Drag a gate onto a wire, or click it to add it at the end. Select a placed gate and use the arrow keys to move it between wires and steps. Press Delete to remove it.'}
           </p>
           <CircuitCanvas
             circuit={circuit}

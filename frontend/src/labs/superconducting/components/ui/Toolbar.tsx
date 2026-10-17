@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useExploration } from "@lab-sc/systems/ExplorationStore";
 import type { MachineController } from "@lab-sc/systems/MachineController";
 import { MACHINE_VIEWS } from "@lab-sc/data/views";
@@ -105,29 +105,53 @@ export function Toolbar({
 function ViewMenu({ controller }: { controller: MachineController }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const list = useRef<HTMLDivElement | null>(null);
   const transitioning = useExploration((s) => s.transitioning);
 
   useEffect(() => {
     if (!open) return;
+    // A menu takes focus on its first item, so the arrows work at once.
+    list.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
     const onDown = (event: PointerEvent) => {
       if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
     window.addEventListener("pointerdown", onDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("pointerdown", onDown);
   }, [open]);
+
+  // Arrows and Home/End move through the views, Escape closes and hands
+  // focus back to the button, Tab closes and moves on (ARIA menu pattern).
+  const onMenuKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(list.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    let next = -1;
+    if (event.key === "ArrowDown") next = (at + 1) % items.length;
+    else if (event.key === "ArrowUp") next = (at - 1 + items.length) % items.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = items.length - 1;
+    else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      trigger.current?.focus();
+      return;
+    } else if (event.key === "Tab") {
+      setOpen(false);
+      return;
+    }
+    if (next >= 0) {
+      event.preventDefault();
+      items[next]?.focus();
+    }
+  };
 
   return (
     <div className="view-menu" ref={root}>
       <button
         type="button"
         className="tool"
+        ref={trigger}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
@@ -135,15 +159,18 @@ function ViewMenu({ controller }: { controller: MachineController }) {
         Views <span aria-hidden="true">▴</span>
       </button>
       {open ? (
-        <div className="view-list surface" role="menu" aria-label="Camera views">
+        <div className="view-list surface" role="menu" aria-label="Camera views" ref={list} onKeyDown={onMenuKey}>
           {MACHINE_VIEWS.map((view) => (
             <button
               key={view.id}
               type="button"
               role="menuitem"
-              disabled={transitioning}
+              tabIndex={-1}
+              aria-disabled={transitioning || undefined}
               onClick={() => {
+                if (transitioning) return;
                 setOpen(false);
+                trigger.current?.focus();
                 void controller.goToView(view.id);
               }}
             >

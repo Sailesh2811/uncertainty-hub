@@ -59,6 +59,7 @@ export default function CloneFidelity() {
           step="0.01"
           value={theta}
           onChange={(e) => setTheta(Number(e.target.value))}
+          aria-valuetext={`theta ${((theta * 180) / Math.PI).toFixed(0)} degrees, overlap ${fidelity.toFixed(4)}`}
         />
       </label>
 

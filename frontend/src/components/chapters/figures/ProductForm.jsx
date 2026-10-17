@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { circuitOf, run, labelOf } from './registerMath.js'
 import { qftOfBasis, turnsOnQubit, phaseDegrees } from './fourier.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the identity the whole circuit rests on: the output is not entangled.
@@ -60,6 +61,7 @@ export default function ProductForm() {
             setN(next)
             setX((v) => Math.min(v, 2 ** next - 1))
           }}
+          aria-valuetext={`n ${n} qubits`}
         />
       </label>
 
@@ -71,6 +73,7 @@ export default function ProductForm() {
           max={size - 1}
           value={value}
           onChange={(e) => setX(Number(e.target.value))}
+          aria-valuetext={`x ${value}, ket ${labelOf(value, n)}`}
         />
       </label>
 
@@ -96,6 +99,9 @@ export default function ProductForm() {
           ))}
         </tbody>
       </table>
+      <SettledReadout
+        text={`x ${value}: wire phases ${wires.map((w) => `q${w.q} ${Math.round(w.deg)} degrees`).join(', ')}. ${allPure ? 'Every Bloch length is 1.' : 'A wire is shorter than 1.'}`}
+      />
 
       <p className="fig10-label">
         A Bloch length of 1 means the qubit has a state of its own. Chapter 5

@@ -118,10 +118,10 @@ describe('getActivityDays', () => {
     })
   })
 
-  it('returns an empty list rather than taking the dashboard down', async () => {
+  it('returns null on failure, so a failed read never passes for no activity', async () => {
     axios.get.mockRejectedValue(new Error('Network Error'))
 
-    await expect(getActivityDays()).resolves.toEqual([])
+    await expect(getActivityDays()).resolves.toBeNull()
     expect(warnSpy).toHaveBeenCalled()
   })
 })

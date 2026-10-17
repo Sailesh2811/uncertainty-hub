@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { gradeItem, gradeTest, gradeChallenge } from './grading.js'
+import { gradeItem, gradeTest, gradeChallenge, passCount } from './grading.js'
 import { emptyCircuit, placeNewGate, updateGate } from '../../lib/quantum/circuitModel.js'
 
 const mcqItem = {
@@ -224,5 +224,22 @@ describe('gradeChallenge', () => {
   it('code: pass/fail only, 1 or 0', () => {
     expect(gradeChallenge(codeItem, { hasRun: true, correct: true }).score).toBe(1)
     expect(gradeChallenge(codeItem, { hasRun: true, correct: false }).score).toBe(0)
+  })
+
+  it('carries the item grade so a submitted run can freeze it', () => {
+    expect(gradeChallenge(codeItem, { hasRun: true, correct: true }).grades).toHaveLength(1)
+  })
+})
+
+describe('passCount', () => {
+  it('is the smallest score that reaches the 70% mark', () => {
+    expect(passCount(5)).toBe(4)
+    expect(passCount(10)).toBe(7)
+    expect(passCount(4)).toBe(3)
+    for (const total of [1, 3, 6, 7, 9, 12]) {
+      expect(gradeTest(Array.from({ length: total }, (_, i) => ({ ...mcqItem, id: `q${i}` })),
+        Object.fromEntries(Array.from({ length: passCount(total) }, (_, i) => [`q${i}`, mcqItem.correctOptionId]))).passed)
+        .toBe(true)
+    }
   })
 })

@@ -7,6 +7,7 @@ import { trainingStep, classifierAccuracy } from './qml/classifier'
 import SpectrumChart from './qml/SpectrumChart'
 import PredictionCurve from './qml/PredictionCurve'
 import KernelHeatmap from './qml/KernelHeatmap'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // Every number in this lab is computed against this project's own
 // client-side statevector engine (qml/fourier.js, qml/kernel.js,
@@ -46,6 +47,10 @@ function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
 }
 
 const CURVE_SAMPLES = 48
+const DEFAULT_LAYERS = 2
+const DEFAULT_GAMMA = 1
+const DEFAULT_RATE = 0.4
+const DEFAULT_EPOCHS = 60
 const { xs: DATASET_XS, labels: DATASET_LABELS } = toyDataset()
 const CLASS_SIZE = DATASET_XS.length / 2
 
@@ -58,8 +63,8 @@ function curveOf(weights, layers) {
 
 export default function QMLSimulator() {
   // ── Part 1: data re-uploading, the raw encoding with no training ──
-  const [layers, setLayers] = useState(2)
-  const [previewWeights, setPreviewWeights] = useState(() => randomWeights(2))
+  const [layers, setLayers] = useState(DEFAULT_LAYERS)
+  const [previewWeights, setPreviewWeights] = useState(() => randomWeights(DEFAULT_LAYERS))
 
   useEffect(() => {
     setPreviewWeights(randomWeights(layers))
@@ -72,7 +77,7 @@ export default function QMLSimulator() {
   const previewCurve = useMemo(() => curveOf(previewWeights, layers), [previewWeights, layers])
 
   // ── Part 2: an actual quantum kernel against a classical one ──
-  const [gamma, setGamma] = useState(1)
+  const [gamma, setGamma] = useState(DEFAULT_GAMMA)
 
   const gram = useMemo(() => {
     const quantum = gramMatrix((a, b) => quantumKernel(a, b), DATASET_XS)
@@ -88,9 +93,9 @@ export default function QMLSimulator() {
   }, [gamma])
 
   // ── Part 3: train a real variational classifier on the toy dataset ──
-  const [learningRate, setLearningRate] = useState(0.4)
-  const [maxEpochs, setMaxEpochs] = useState(60)
-  const [trainWeights, setTrainWeights] = useState(() => randomWeights(2))
+  const [learningRate, setLearningRate] = useState(DEFAULT_RATE)
+  const [maxEpochs, setMaxEpochs] = useState(DEFAULT_EPOCHS)
+  const [trainWeights, setTrainWeights] = useState(() => randomWeights(DEFAULT_LAYERS))
   const [epoch, setEpoch] = useState(0)
   const [lossHistory, setLossHistory] = useState([])
   const [accuracyHistory, setAccuracyHistory] = useState([])
@@ -159,6 +164,26 @@ export default function QMLSimulator() {
         </p>
       </div>
 
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+          Try: set L to 1, press Train, then set L to 4 and train again; compare the accuracy.
+        </p>
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          onClick={() => {
+            setGamma(DEFAULT_GAMMA)
+            setLearningRate(DEFAULT_RATE)
+            setMaxEpochs(DEFAULT_EPOCHS)
+            if (layers === DEFAULT_LAYERS) resetTraining(DEFAULT_LAYERS)
+            else setLayers(DEFAULT_LAYERS)
+          }}
+          disabled={running}
+        >
+          Reset
+        </button>
+      </div>
+
       <div className="vqa-lab-metrics">
         <MetricCard label="Re-upload layers" value={layers} tone="quantum" />
         <MetricCard label="Trainable angles" value={paramCount(layers)} tone="params" />
@@ -188,6 +213,8 @@ export default function QMLSimulator() {
                 max="6"
                 value={layers}
                 onChange={(event) => setLayers(Number(event.target.value))}
+                aria-label="Re-upload layers L"
+                aria-valuetext={`${layers} ${layers === 1 ? 'layer' : 'layers'}`}
                 className="vqa-lab-range"
               />
             </div>
@@ -214,6 +241,8 @@ export default function QMLSimulator() {
                 step="0.1"
                 value={gamma}
                 onChange={(event) => setGamma(Number(event.target.value))}
+                aria-label="Classical RBF width gamma"
+                aria-valuetext={`gamma ${gamma.toFixed(2)}`}
                 className="vqa-lab-range"
               />
             </div>
@@ -237,14 +266,17 @@ export default function QMLSimulator() {
             </div>
             <dl className="vqa-lab-status-grid">
               <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Quantum alignment</span>
-                <strong className="vqa-lab-status-value">{gram.quantumAlignment.toFixed(3)}</strong>
+                <dt className="vqa-lab-status-label">Quantum alignment</dt>
+                <dd className="vqa-lab-status-value" style={{ margin: 0 }}>{gram.quantumAlignment.toFixed(3)}</dd>
               </div>
               <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Classical alignment</span>
-                <strong className="vqa-lab-status-value">{gram.classicalAlignment.toFixed(3)}</strong>
+                <dt className="vqa-lab-status-label">Classical alignment</dt>
+                <dd className="vqa-lab-status-value" style={{ margin: 0 }}>{gram.classicalAlignment.toFixed(3)}</dd>
               </div>
             </dl>
+            <SettledReadout
+              text={`gamma ${gamma.toFixed(2)}: quantum alignment ${gram.quantumAlignment.toFixed(3)}, classical alignment ${gram.classicalAlignment.toFixed(3)}.`}
+            />
             <p className="vqa-lab-card-copy">
               {gram.classicalAlignment > gram.quantumAlignment
                 ? 'On this ordinary dataset, the classical kernel currently aligns with the labels at least as well as the quantum one. That is the honest result this chapter\'s own figure reports too.'
@@ -293,6 +325,11 @@ export default function QMLSimulator() {
                 <strong className="vqa-lab-status-value font-mono">{(currentAccuracy * 100).toFixed(1)}%</strong>
               </div>
             </div>
+            {/* Training ticks every 60 ms, faster than the readout settles, so
+                this speaks once when a run stops or finishes, not per epoch. */}
+            <SettledReadout
+              text={running ? '' : epoch === 0 ? `${layers} ${layers === 1 ? 'layer' : 'layers'}, untrained.` : `Epoch ${epoch} of ${maxEpochs}: loss ${currentLoss !== undefined ? currentLoss.toFixed(4) : 'none'}, accuracy ${(currentAccuracy * 100).toFixed(1)} percent.`}
+            />
             <p className="vqa-lab-card-copy">
               This classifier is the same re-uploading circuit from Step 1, now trained by
               gradient descent to read out <MathText value="\text{sign}(\langle Z\rangle(x))" /> matching each
@@ -314,6 +351,8 @@ export default function QMLSimulator() {
                 step="0.05"
                 value={learningRate}
                 onChange={(event) => setLearningRate(Number(event.target.value))}
+                aria-label="Learning rate eta"
+                aria-valuetext={`eta ${learningRate.toFixed(2)}`}
                 className="vqa-lab-range"
                 disabled={running}
               />
@@ -327,6 +366,8 @@ export default function QMLSimulator() {
                 step="10"
                 value={maxEpochs}
                 onChange={(event) => setMaxEpochs(Number(event.target.value))}
+                aria-label="Training epochs"
+                aria-valuetext={`${maxEpochs} epochs`}
                 className="vqa-lab-range"
                 disabled={running}
               />

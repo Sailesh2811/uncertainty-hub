@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { PATH_SIZE, pathEvolver, ctqwProbabilities } from './quantumWalks.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — a walk with no coin at all.
@@ -49,13 +50,14 @@ export default function QwContinuous() {
 
       <label className="fig12-slider">
         <span>t = <b>{t.toFixed(2)}</b></span>
-        <input type="range" min="0" max="8" step="0.05" value={t} onChange={(e) => setT(Number(e.target.value))} />
+        <input type="range" min="0" max="8" step="0.05" value={t} onChange={(e) => setT(Number(e.target.value))} aria-valuetext={`t ${t.toFixed(2)}`} />
       </label>
 
       <dl className="fig12-readout">
         <div><dt>Probability still at node {mid}</dt><dd className="is-key">{probs[mid].toFixed(3)}</dd></div>
         <div><dt>Total probability</dt><dd>{probs.reduce((s, p) => s + p, 0).toFixed(3)}</dd></div>
       </dl>
+      <SettledReadout text={`t ${t.toFixed(2)}: probability still at node ${mid} is ${probs[mid].toFixed(3)}.`} />
 
       <p className="fig12-note">
         At t = 0 the walker sits entirely on node {mid}. Drag t up and watch

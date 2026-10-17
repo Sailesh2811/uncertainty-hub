@@ -18,6 +18,11 @@
   --ch-radius: 4px;
   --ch-accent: var(--_track-color, var(--accent));
   --ch-accent-rgb: var(--_track-rgb, var(--accent-rgb));
+  /* The track colour as TEXT. --track-beginner is tuned for borders and
+     icons (3.8:1 on paper in light, research is 2.6:1 on the dark floor),
+     so text in the track colour is mixed 40% toward the ink: it keeps the
+     hue and clears 4.5:1 for every track in both themes (5.8:1 at worst). */
+  --ch-accent-text: color-mix(in srgb, var(--ch-accent) 60%, var(--text-primary));
 
   /* Wider than the old 74rem and, more importantly, actually filled: the
      parts below lay out in two columns rather than one centred measure.
@@ -63,7 +68,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0 0 1rem;
 }
 
@@ -142,7 +147,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0 0 0.6rem;
 }
 
@@ -181,6 +186,15 @@
   border-bottom: 1px solid var(--ch-hair);
 }
 
+/* The lesson bar sticks to the top of the scroller, so a part reached by a
+   rail link, or a control reached by Tab, would otherwise land underneath it
+   (WCAG 2.4.11). The margin is the bar's height with room to spare. */
+.chapter-part,
+.chapter-exit,
+.chapter :is(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-top: 5.5rem;
+}
+
 .chapter-part-head {
   display: flex;
   align-items: baseline;
@@ -193,7 +207,9 @@
   font-family: var(--font-mono);
   font-size: var(--text-xl);
   font-weight: 500;
-  color: color-mix(in srgb, var(--ch-accent) 55%, transparent);
+  /* Was the accent at 55% opacity, 1.9:1 on paper. The billed number is a
+     label a reader uses to navigate, so it is text and takes the text mix. */
+  color: var(--ch-accent-text);
   line-height: 1;
 }
 
@@ -329,7 +345,7 @@
   letter-spacing: var(--tracking-eyebrow);
 }
 
-.chapter-figure-bar span { color: var(--ch-accent); }
+.chapter-figure-bar span { color: var(--ch-accent-text); }
 .chapter-figure-bar b { color: var(--text-secondary); font-weight: 400; }
 
 .chapter-figure-body {
@@ -360,7 +376,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* ── Asides ───────────────────────────────────────────────── */
@@ -430,7 +446,9 @@
    it rather than leaving blank card below both rows. */
 .chapter-trap-truth { flex: 1; }
 
-.chapter-trap p span {
+/* Only the label column. The text beside it is wrapped in its own span
+   (.chapter-trap-text) so a claim made of several nodes stays one cell. */
+.chapter-trap p > span:first-child {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
@@ -443,14 +461,15 @@
   border-bottom: 1px solid var(--ch-hair);
 }
 
-.chapter-trap-claim span { color: var(--danger); }
+.chapter-trap-claim > span:first-child { color: var(--danger); }
+.chapter-trap-text { min-width: 0; }
 
 .chapter-trap-truth {
   background: var(--bg-card);
   color: var(--text-primary);
 }
 
-.chapter-trap-truth span { color: var(--success); }
+.chapter-trap-truth > span:first-child { color: var(--success); }
 
 .chapter-takeaway {
   display: grid;
@@ -476,7 +495,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* ── Scroll stage ─────────────────────────────────────────── */
@@ -510,16 +529,18 @@
   padding: 0;
 }
 
+/* The active step is marked by its rule and its heading colour, not by
+   fading the others: 45% opacity took secondary text well under 4.5:1, so
+   every step but one was unreadable to anyone reading ahead. */
 .chapter-stage-step {
   padding: 1.25rem 0 1.25rem 1.1rem;
   border-left: 2px solid var(--border);
-  opacity: 0.45;
-  transition: opacity 0.35s ease, border-color 0.35s ease;
+  transition: border-color 0.2s ease;
 }
 
 .chapter-stage-step.is-active {
-  opacity: 1;
-  border-left-color: var(--ch-accent);
+  border-left: 4px solid var(--ch-accent);
+  padding-left: calc(1.1rem - 2px);
 }
 
 @media (min-width: 860px) {
@@ -533,7 +554,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .chapter-stage-step h3 {
@@ -569,7 +590,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0 0 0.6rem;
 }
 
@@ -600,7 +621,62 @@
    THE FIGURES
 ═══════════════════════════════════════════════════════════ */
 
+/* A selectable table row. The rows used to carry the click handler on the
+   <tr> itself, which no keyboard can reach, so the reason behind each claim
+   was mouse-only. The row header now holds a real button (aria-pressed), and
+   its ::after stretches over the whole row so a click anywhere on the row
+   still selects it. */
+.chapter-row-pick {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.chapter-row-pick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.chapter-figure tr:has(> th > .chapter-row-pick) {
+  position: relative;
+  cursor: pointer;
+}
+
+.chapter-figure tr:has(> th > .chapter-row-pick:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Clickable marks inside a drawing (data qubits on a lattice) are
+   role="button" groups. An outline on an SVG group is drawn inconsistently,
+   so the focused mark also takes a heavy accent stroke. */
+.chapter-figure svg [role='button'] { cursor: pointer; }
+.chapter-figure svg [role='button']:focus-visible { outline: none; }
+.chapter-figure svg [role='button']:focus-visible > circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
 .chapter-figure svg { display: block; width: 100%; height: auto; }
+
+/* The rule above stretches a drawing to its frame, which is how a 300 unit
+   chart came to be drawn 1313px wide (every 11px label at 48px) and a 30
+   unit phase dial at 605px. A figure SVG that carries no class of its own,
+   and so no max-width rule further down, is held to a reading-sized frame
+   and centred. Figures that need more width give their SVG a class and a
+   max-width of their own, as the rule for this file asks. Zero specificity
+   (:where), so any figure's own `.fig-x svg { max-width }` still wins. */
+:where(.chapter-figure svg:not([class])) {
+  max-width: min(100%, 34rem);
+  margin-inline: auto;
+}
 
 /* Shared control styling — every figure that takes input uses these, so a
    slider looks the same whether it is tilting a state or turning a phase. */
@@ -628,7 +704,7 @@
 .fig-sv-slider b,
 .fig-int-slider b,
 .fig-born-slider b,
-.fig-phase-slider b { color: var(--ch-accent); }
+.fig-phase-slider b { color: var(--ch-accent-text); }
 
 /* ── Fig. classical bit ── */
 
@@ -703,7 +779,7 @@
 .fig-bit-switch-value {
   font-family: var(--font-mono);
   font-size: var(--text-xl);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* Capped for the same reason as `.fig-born-svg`: `.chapter-figure svg`
@@ -790,7 +866,7 @@
   height: 18px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--ch-accent) 15%, transparent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig-hw-well { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
@@ -852,7 +928,7 @@
 .fig-sv-preset.is-active,
 .fig-sv-preset:hover {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig-sv-grid {
@@ -894,7 +970,7 @@
   margin: 0;
 }
 
-.fig-sv-ket b { color: var(--ch-accent); }
+.fig-sv-ket b { color: var(--ch-accent-text); }
 
 .fig-sv-vector {
   display: flex;
@@ -921,7 +997,7 @@
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.35rem 0.5rem;
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   font-size: var(--text-sm);
 }
 
@@ -1064,7 +1140,7 @@
   margin: 0;
 }
 
-.fig-int-sum b { color: var(--ch-accent); }
+.fig-int-sum b { color: var(--ch-accent-text); }
 .fig-int-col.is-classical .fig-int-sum b { color: var(--text-muted); }
 
 .fig-int-meter {
@@ -1153,7 +1229,7 @@
   text-align: center;
 }
 
-.fig-born-caption b { color: var(--ch-accent); }
+.fig-born-caption b { color: var(--ch-accent-text); }
 
 /* ── Fig. phase ── */
 
@@ -1209,7 +1285,7 @@
   padding: 0.2rem 0.5rem;
   border-radius: 2px;
   background: color-mix(in srgb, var(--ch-accent) 12%, transparent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-transform: uppercase;
@@ -1225,7 +1301,7 @@
 }
 
 .fig-phase-slider { display: block; margin-bottom: 0.9rem; }
-.fig-phase-slider em { color: var(--ch-accent); font-style: normal; }
+.fig-phase-slider em { color: var(--ch-accent-text); font-style: normal; }
 
 .fig-phase-foot {
   font-family: var(--font-serif);
@@ -1237,7 +1313,7 @@
   border-top: 1px solid var(--border);
 }
 
-.fig-phase-foot b { color: var(--ch-accent); font-family: var(--font-mono); }
+.fig-phase-foot b { color: var(--ch-accent-text); font-family: var(--font-mono); }
 
 /* ── Fig. complex addition ── */
 
@@ -1262,7 +1338,7 @@
 }
 
 .fig-cx-slider b,
-.fig-pol-slider b { color: var(--ch-accent); }
+.fig-pol-slider b { color: var(--ch-accent-text); }
 
 .fig-cx-plane { max-width: 22rem; margin: 0.75rem auto 0; }
 
@@ -1327,7 +1403,7 @@
 
 .fig-cx-legend .is-a { color: var(--viz-1); }
 .fig-cx-legend .is-b { color: var(--viz-2); }
-.fig-cx-legend .is-sum { color: var(--ch-accent); }
+.fig-cx-legend .is-sum { color: var(--ch-accent-text); }
 
 .fig-cx-readout {
   display: grid;
@@ -1353,7 +1429,7 @@
   color: var(--text-primary);
 }
 
-.fig-cx-readout dd.is-lead { color: var(--ch-accent); font-weight: 700; }
+.fig-cx-readout dd.is-lead { color: var(--ch-accent-text); font-weight: 700; }
 
 .fig-cx-readout dd em {
   display: block;
@@ -1374,7 +1450,7 @@
 }
 
 .fig-cx-foot b,
-.fig-pol-foot b { color: var(--ch-accent); font-family: var(--font-mono); }
+.fig-pol-foot b { color: var(--ch-accent-text); font-family: var(--font-mono); }
 
 /* ── Fig. polarizers ── */
 
@@ -1401,8 +1477,8 @@
   transition: border-color 0.18s ease, color 0.18s ease;
 }
 
-.fig-pol-toggle:hover { border-color: var(--ch-accent); color: var(--ch-accent); }
-.fig-pol-toggle.is-on { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-pol-toggle:hover { border-color: var(--ch-accent); color: var(--ch-accent-text); }
+.fig-pol-toggle.is-on { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 
 .fig-pol-slider.is-disabled { opacity: 0.4; }
 
@@ -1503,7 +1579,6 @@
 .fig-bloch svg { max-width: 23rem; width: 100%; margin: 0 auto; display: block; }
 
 .fig-bloch-globe {
-  fill: radial-gradient(circle, transparent, transparent);
   fill: color-mix(in srgb, var(--ch-accent) 6%, transparent);
   stroke: var(--border-strong);
   stroke-width: 1.25;
@@ -1550,7 +1625,7 @@
   color: var(--text-primary);
 }
 
-.fig-bloch-readout dd.is-ket { color: var(--ch-accent); }
+.fig-bloch-readout dd.is-ket { color: var(--ch-accent-text); }
 
 /* ── Fig. measurement ── */
 
@@ -1585,7 +1660,7 @@
 .fig-meas-ket {
   font-family: var(--font-mono);
   font-size: var(--text-lg);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0 0 0.5rem;
 }
 
@@ -1614,7 +1689,7 @@
   transition: border-color 0.18s ease, color 0.18s ease;
 }
 
-.fig-meas-btn:hover:not(:disabled) { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-meas-btn:hover:not(:disabled) { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 .fig-meas-btn:disabled { opacity: 0.45; cursor: default; }
 
 .fig-meas-btn.is-primary {
@@ -1645,7 +1720,7 @@
   color: var(--text-muted);
 }
 
-.fig-meas-tally-head b { color: var(--ch-accent); }
+.fig-meas-tally-head b { color: var(--ch-accent-text); }
 
 /* The prediction mark the bar grows toward. */
 .fig-meas-target {
@@ -1704,7 +1779,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0 0 0.4rem;
 }
 
@@ -1752,7 +1827,7 @@
   border-radius: 3px;
   border: 1px solid color-mix(in srgb, var(--ch-accent) 45%, transparent);
   background: color-mix(in srgb, var(--ch-accent) 12%, transparent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   font-weight: 600;
@@ -1804,6 +1879,19 @@
 
 .chapter-worked-answer-body { min-width: 0; }
 
+/* Below a phone width the 5.5rem label column of a Trap, a Takeaway and a
+   worked answer takes a third of the line and leaves the text four words
+   wide; the label sits above its text instead. Placed after all three base
+   rules, so it wins by order at equal specificity. */
+@media (max-width: 479px) {
+  .chapter-trap p,
+  .chapter-takeaway,
+  .chapter-worked-answer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+}
+
 /* ── Self-checks ──────────────────────────────────────────── */
 
 .chapter-check {
@@ -1825,7 +1913,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0 0 0.4rem;
 }
 
@@ -1837,31 +1925,9 @@
   margin: 0 0 0.7rem;
 }
 
-.chapter-check-toggle {
-  appearance: none;
-  border: 1px solid var(--border-strong);
-  border-radius: 3px;
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  padding: 0.45rem 0.8rem;
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
-.chapter-check-toggle:hover {
-  color: var(--ch-accent);
-  border-color: var(--ch-accent);
-  background: var(--soft-hover);
-}
-
-.chapter-check-toggle:focus-visible {
-  outline: 2px solid var(--ch-accent);
-  outline-offset: 2px;
-}
+/* The toggle is the shared secondary button (.btn-secondary .btn-sm in
+   index.css); it used to be an 11px uppercase mono chip of its own, which
+   read as a label rather than as something to press. */
 
 /* The animated wrapper owns the height, so its own padding would fight the
    collapse; the inner body carries the spacing instead. */
@@ -1889,13 +1955,17 @@
   border-top: 1px solid var(--border-strong);
 }
 
+/* A heading now (h2), billed like a part title one step down: it closes the
+   chapter and belongs in the headings list, where an 11px mono label did
+   not. */
 .chapter-exit-label {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
-  margin: 0 0 0.5rem;
+  font-family: var(--font-bill);
+  font-size: var(--bill-4);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: var(--bill-tracking);
+  color: var(--bill-night);
+  margin: 0 0 0.6rem;
 }
 
 .chapter-exit-lede {
@@ -1964,17 +2034,25 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin-bottom: 0.2rem;
 }
 
-.chapter-exit-deferred dd {
+.chapter-exit-deferred dd,
+.chapter-exit-deferred-plain li {
   margin: 0;
   font-family: var(--font-serif);
   font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--text-secondary);
 }
+
+.chapter-exit-deferred-plain {
+  list-style: none;
+  padding: 0;
+}
+
+.chapter-exit-deferred + .chapter-exit-deferred-plain { margin-top: 0.7rem; }
 
 /* ── Fig. — ignorance versus superposition ────────────────── */
 
@@ -2191,6 +2269,19 @@
   border-bottom: 2px solid var(--bill-night);
 }
 
+/* Sticky positions respect the scroller's own top padding, so the bar stops
+   8px short of the scroller's edge and prose scrolled past showed through
+   that strip above it. This fills the strip with the bar's ground. */
+.lesson-bar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 16px;
+  background: var(--sheet);
+}
+
 .lesson-bar-row {
   max-width: 92rem;
   margin: 0 auto;
@@ -2307,7 +2398,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0 0 0.9rem;
 }
 
@@ -2443,7 +2534,7 @@
   border-radius: 999px;
   font-size: var(--text-2xs);
   font-style: normal;
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* ── Shared: the sentence a figure ends on ── */
@@ -2476,7 +2567,7 @@
 .fig-om-verdict.is-done,
 .fig-pd-verdict.is-home,
 .fig-un-verdict.is-legal {
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* ── Shared: the small square button every gate figure uses ── */
@@ -2524,7 +2615,7 @@
 .fig-ra-start.is-active,
 .fig-zoo-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig-verbs-undo:disabled,
@@ -2558,9 +2649,9 @@
 
 .fig-mx-slider b,
 .fig-ra-slider b,
-.fig-un-slider b { color: var(--ch-accent); }
+.fig-un-slider b { color: var(--ch-accent-text); }
 
-.fig-ra-slider em { font-style: normal; color: var(--ch-accent); }
+.fig-ra-slider em { font-style: normal; color: var(--ch-accent-text); }
 
 /* ── Shared: a 2 by 2 matrix drawn as a grid ── */
 
@@ -2576,7 +2667,7 @@
   border-radius: 3px;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   text-align: center;
 }
 
@@ -2737,7 +2828,7 @@
   min-width: 3.4rem;
 }
 
-.fig-mx-col.is-out { color: var(--ch-accent); border-color: var(--ch-accent); }
+.fig-mx-col.is-out { color: var(--ch-accent-text); border-color: var(--ch-accent); }
 
 .fig-mx-eq { font-family: var(--font-mono); color: var(--text-muted); }
 
@@ -2773,7 +2864,7 @@
   color: var(--text-secondary);
 }
 
-.fig-mx-row-work b { color: var(--ch-accent); }
+.fig-mx-row-work b { color: var(--ch-accent-text); }
 .fig-mx-out { margin-top: 0.85rem; }
 
 /* ── Fig. X on three inputs ── */
@@ -2817,7 +2908,7 @@
   border-radius: 50%;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* ── Fig. the gate that hides ── */
@@ -2882,7 +2973,7 @@
 
 .fig-hb-count b,
 .fig-pd-count b,
-.fig-om-counter b { color: var(--ch-accent); }
+.fig-om-counter b { color: var(--ch-accent-text); }
 
 /* ── Fig. order matters ── */
 
@@ -2902,7 +2993,7 @@
   gap: 0.6rem;
 }
 
-.fig-om-node.is-done { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-om-node.is-done { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 
 .fig-om-node.is-current {
   background: color-mix(in srgb, var(--ch-accent) 14%, transparent);
@@ -2914,7 +3005,7 @@
   margin: 0;
 }
 
-.fig-om-lane-note.is-certain { color: var(--ch-accent); }
+.fig-om-lane-note.is-certain { color: var(--ch-accent-text); }
 
 .fig-om-controls {
   display: flex;
@@ -2928,7 +3019,7 @@
 
 .fig-om-step.is-primary:not(:disabled) {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* ── Fig. axis and angle ── */
@@ -2998,7 +3089,7 @@
   color: var(--text-primary);
 }
 
-.fig-ra-readout dd.is-ket { color: var(--ch-accent); }
+.fig-ra-readout dd.is-ket { color: var(--ch-accent-text); }
 .fig-ra-note { margin-top: 0; }
 
 /* ── Fig. the T ladder ── */
@@ -3026,7 +3117,7 @@
   margin: 0.4rem 0 0;
 }
 
-.fig-pd-angle b { color: var(--ch-accent); }
+.fig-pd-angle b { color: var(--ch-accent-text); }
 
 .fig-pd-panel { display: flex; flex-direction: column; gap: 0.6rem; }
 .fig-pd-actions { display: flex; gap: 0.4rem; }
@@ -3058,7 +3149,7 @@
   margin: 0 0 0.85rem;
 }
 
-.fig-un-lead b { color: var(--ch-accent); }
+.fig-un-lead b { color: var(--ch-accent-text); }
 
 .fig-un-matrix {
   display: flex;
@@ -3180,7 +3271,7 @@
 }
 
 .fig-zoo-table tbody th { color: var(--text-primary); }
-.fig-zoo-table tbody td:first-of-type { color: var(--ch-accent); }
+.fig-zoo-table tbody td:first-of-type { color: var(--ch-accent-text); }
 .fig-zoo-table tr.is-same td { color: var(--text-muted); }
 
 .fig-zoo-line {
@@ -3295,7 +3386,7 @@
 .fig3-btn:not(:disabled):hover,
 .fig3-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig3-btn:disabled {
@@ -3320,7 +3411,7 @@
   color: var(--text-muted);
 }
 
-.fig3-slider b { color: var(--ch-accent); }
+.fig3-slider b { color: var(--ch-accent-text); }
 
 /* ── Shared: a labelled readout, and a small table ── */
 
@@ -3345,7 +3436,7 @@
   color: var(--text-primary);
 }
 
-.fig3-readout dd.is-key { color: var(--ch-accent); }
+.fig3-readout dd.is-key { color: var(--ch-accent-text); }
 
 .fig3-table {
   width: 100%;
@@ -3371,7 +3462,7 @@
 }
 
 .fig3-table tbody th { color: var(--text-primary); font-weight: 500; }
-.fig3-table td.is-key { color: var(--ch-accent); }
+.fig3-table td.is-key { color: var(--ch-accent-text); }
 
 /* ── Shared: axes inside an SVG, and the closing sentence ── */
 
@@ -3396,7 +3487,7 @@
   margin: 0;
 }
 
-.fig3-verdict.is-on { color: var(--ch-accent); }
+.fig3-verdict.is-on { color: var(--ch-accent-text); }
 
 .fig3-flag {
   font-family: var(--font-mono);
@@ -3405,7 +3496,7 @@
   margin: 0;
 }
 
-.fig3-flag.is-on { color: var(--ch-accent); }
+.fig3-flag.is-on { color: var(--ch-accent-text); }
 
 /* ── Fig. one arrow, whatever you pick ── */
 
@@ -3461,7 +3552,7 @@
   margin: 0;
 }
 
-.fig-ost-count b { color: var(--ch-accent); }
+.fig-ost-count b { color: var(--ch-accent-text); }
 
 /* ── Fig. the dial between the outcomes ── */
 
@@ -3506,7 +3597,7 @@
   margin: 0;
 }
 
-.fig-bias-count b { color: var(--ch-accent); }
+.fig-bias-count b { color: var(--ch-accent-text); }
 
 /* ── Fig. the coin and the qubit ── */
 
@@ -3629,7 +3720,7 @@
   text-align: center;
 }
 
-.fig-path-adder-read b { color: var(--ch-accent); }
+.fig-path-adder-read b { color: var(--ch-accent-text); }
 
 .fig-path-ring {
   fill: none;
@@ -3789,18 +3880,18 @@
 }
 
 .fig-cancel-col.is-marked .fig-cancel-amp,
-.fig-cancel-col.is-marked .fig-cancel-label { color: var(--ch-accent); }
+.fig-cancel-col.is-marked .fig-cancel-label { color: var(--ch-accent-text); }
 
 /* ── Fig. two different questions ── */
 
-.fig-basis-table tr.is-spread td.is-key { color: var(--ch-accent); }
+.fig-basis-table tr.is-spread td.is-key { color: var(--ch-accent-text); }
 .fig-basis-table tr:not(.is-spread) td.is-key { color: var(--text-muted); }
 
 /* ── Fig. the chapter in one table ── */
 
 .fig-cat-table tbody th em {
   font-style: normal;
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig-cat-table tr.is-even td.is-key { color: var(--text-muted); }
@@ -3898,10 +3989,10 @@
 .fig4-btn:not(:disabled):hover,
 .fig4-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
-.fig4-btn.is-primary { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig4-btn.is-primary { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 
 .fig4-btn:disabled {
   opacity: 0.4;
@@ -3925,7 +4016,7 @@
 }
 
 .fig4-slider b,
-.fig4-label b { color: var(--ch-accent); }
+.fig4-label b { color: var(--ch-accent-text); }
 
 /* ── Shared: readouts and tables ──
    No text-transform on either, for the reason chapter 3 gives:
@@ -3952,7 +4043,7 @@
   color: var(--text-primary);
 }
 
-.fig4-readout dd.is-key { color: var(--ch-accent); }
+.fig4-readout dd.is-key { color: var(--ch-accent-text); }
 
 .fig4-table {
   width: 100%;
@@ -3976,8 +4067,8 @@
 }
 
 .fig4-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
-.fig4-table td.is-key { color: var(--ch-accent); }
-.fig4-table tr.is-certain th[scope='row'] { color: var(--ch-accent); }
+.fig4-table td.is-key { color: var(--ch-accent-text); }
+.fig4-table tr.is-certain th[scope='row'] { color: var(--ch-accent-text); }
 
 /* ── Shared: SVG axes, notes, verdicts, legends ── */
 
@@ -4004,8 +4095,8 @@
   opacity: 0.75;
 }
 
-.fig4-verdict.is-on { color: var(--ch-accent); }
-.fig4-note.is-good { color: var(--ch-accent); }
+.fig4-verdict.is-on { color: var(--ch-accent-text); }
+.fig4-note.is-good { color: var(--ch-accent-text); }
 .fig4-note.is-bad { color: var(--danger); }
 
 .fig4-legend {
@@ -4077,7 +4168,7 @@
 .fig-col-out {
   font-family: var(--font-mono);
   font-size: var(--text-xl);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0;
 }
 
@@ -4098,7 +4189,7 @@
   border-radius: 3px;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   text-align: center;
 }
 
@@ -4150,7 +4241,7 @@
 }
 
 .fig-rot-node.is-gate,
-.fig-rew-node.is-gate { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-rew-node.is-gate { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 
 .fig-rot-node.is-meas,
 .fig-rew-node.is-meas { border-color: var(--signal); color: var(--signal); }
@@ -4218,7 +4309,7 @@
 }
 
 .fig-rep-node b { color: var(--text-primary); font-weight: 500; }
-.fig-rep-node em { font-style: normal; color: var(--ch-accent); min-height: 1em; }
+.fig-rep-node em { font-style: normal; color: var(--ch-accent-text); min-height: 1em; }
 .fig-rep-node.is-start { color: var(--text-muted); }
 
 /* ── Fig. the estimate closing in ── */
@@ -4243,7 +4334,7 @@
   color: var(--text-muted);
 }
 
-.fig-shot-val { text-align: right; color: var(--ch-accent); }
+.fig-shot-val { text-align: right; color: var(--ch-accent-text); }
 
 .fig-shot-track {
   position: relative;
@@ -4351,7 +4442,7 @@
 .fig-tom-val {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   text-align: right;
 }
 
@@ -4422,7 +4513,7 @@
   background: color-mix(in srgb, var(--ch-accent) 12%, transparent);
 }
 
-.fig-clone-cell.is-off b { color: var(--ch-accent); }
+.fig-clone-cell.is-off b { color: var(--ch-accent-text); }
 .fig-clone-row.is-wanted .fig-clone-cell.is-off { background: color-mix(in srgb, var(--danger) 14%, transparent); }
 .fig-clone-row.is-wanted .fig-clone-cell.is-off b { color: var(--danger); }
 
@@ -4475,7 +4566,7 @@
   color: var(--text-muted);
 }
 
-.fig5-amp-val { color: var(--ch-accent); }
+.fig5-amp-val { color: var(--ch-accent-text); }
 
 .fig5-amp-bar {
   display: flex;
@@ -4515,7 +4606,7 @@
   color: var(--text-muted);
 }
 
-.fig5-meter-val { text-align: right; color: var(--ch-accent); }
+.fig5-meter-val { text-align: right; color: var(--ch-accent-text); }
 
 .fig5-meter-track {
   position: relative;
@@ -4605,10 +4696,10 @@
 .fig5-btn:not(:disabled):hover,
 .fig5-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
-.fig5-btn.is-primary { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig5-btn.is-primary { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 
 .fig5-btn:disabled,
 .fig5-chip:disabled {
@@ -4641,7 +4732,7 @@
 
 .fig5-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
 .fig5-slider b,
-.fig5-label b { color: var(--ch-accent); }
+.fig5-label b { color: var(--ch-accent-text); }
 
 /* ── Shared: circuit tracks ── */
 
@@ -4665,8 +4756,8 @@
 }
 
 .fig5-node.is-start { color: var(--text-muted); }
-.fig5-node.is-done { border-color: var(--ch-accent); color: var(--ch-accent); }
-.fig5-node.is-extra { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig5-node.is-done { border-color: var(--ch-accent); color: var(--ch-accent-text); }
+.fig5-node.is-extra { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 .fig5-node.is-none { opacity: 0.5; }
 
 /* ── Shared: readouts, tables, notes, SVG axes ── */
@@ -4692,7 +4783,7 @@
   color: var(--text-primary);
 }
 
-.fig5-readout dd.is-key { color: var(--ch-accent); }
+.fig5-readout dd.is-key { color: var(--ch-accent-text); }
 
 .fig5-table {
   width: 100%;
@@ -4715,11 +4806,11 @@
 }
 
 .fig5-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
-.fig5-table td.is-key { color: var(--ch-accent); }
+.fig5-table td.is-key { color: var(--ch-accent-text); }
 .fig5-table td.is-off { color: var(--danger); }
 .fig5-table tr.is-dead td,
 .fig5-table tr.is-dead th { color: var(--text-muted); opacity: 0.6; }
-.fig5-table tr.is-entangled th[scope='row'] { color: var(--ch-accent); }
+.fig5-table tr.is-entangled th[scope='row'] { color: var(--ch-accent-text); }
 
 .fig5-ring { fill: none; stroke: var(--ch-hair); stroke-width: 1; }
 .fig5-axis { stroke: var(--border-strong); stroke-width: 1; }
@@ -4739,9 +4830,9 @@
   margin: 0;
 }
 
-.fig5-verdict.is-on { color: var(--ch-accent); }
+.fig5-verdict.is-on { color: var(--ch-accent-text); }
 .fig5-verdict.is-warn { color: var(--danger); }
-.fig5-note b { color: var(--ch-accent); }
+.fig5-note b { color: var(--ch-accent-text); }
 
 /* ── Fig. four amplitudes, and whether they split ── */
 
@@ -4758,7 +4849,7 @@
   margin: 0;
 }
 
-.fig-four-parts b { color: var(--ch-accent); }
+.fig-four-parts b { color: var(--ch-accent-text); }
 .fig-four-parts.is-no { color: var(--danger); font-size: var(--text-2xs); }
 
 /* ── Fig. the product test ── */
@@ -4787,7 +4878,7 @@
 }
 
 .fig-prod-sum b { color: var(--text-primary); font-weight: 500; }
-.fig-prod-sum b.is-result { color: var(--ch-accent); font-size: var(--text-read); }
+.fig-prod-sum b.is-result { color: var(--ch-accent-text); font-size: var(--text-read); }
 
 /* ── Fig. the same gate, twice ── */
 
@@ -4812,7 +4903,7 @@
 .fig-cn-state {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0;
 }
 
@@ -4850,7 +4941,7 @@
   text-align: center;
 }
 
-.fig-half-len b { color: var(--ch-accent); }
+.fig-half-len b { color: var(--ch-accent-text); }
 .fig-half-len.is-flat b { color: var(--danger); }
 
 .fig-half-len em {
@@ -4957,12 +5048,12 @@
 
 .fig-game-bound.is-quantum em { right: auto; left: 0.35rem; }
 
-.fig-game-bound.is-quantum em { color: var(--ch-accent); }
+.fig-game-bound.is-quantum em { color: var(--ch-accent-text); }
 
 .fig-game-score {
   font-family: var(--font-mono);
   font-size: var(--text-read);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   text-align: right;
 }
 
@@ -4987,7 +5078,7 @@
 }
 
 .fig-sd-step.is-done { color: var(--text-secondary); }
-.fig-sd-step.is-current { color: var(--ch-accent); }
+.fig-sd-step.is-current { color: var(--ch-accent-text); }
 
 .fig-sd-num {
   flex: none;
@@ -5033,7 +5124,7 @@
   margin: 0;
 }
 
-.fig-sd-state b { color: var(--ch-accent); font-size: var(--text-sm); }
+.fig-sd-state b { color: var(--ch-accent-text); font-size: var(--text-sm); }
 
 /* ── Fig. the closing table ── */
 
@@ -5079,10 +5170,10 @@
 .fig6-btn:not(:disabled):hover,
 .fig6-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
-.fig6-btn.is-primary { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig6-btn.is-primary { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 
 .fig6-btn:disabled {
   opacity: 0.4;
@@ -5114,7 +5205,7 @@
 
 .fig6-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
 .fig6-slider b,
-.fig6-label b { color: var(--ch-accent); }
+.fig6-label b { color: var(--ch-accent-text); }
 
 /* ── Shared: readouts, tables, notes ── */
 
@@ -5139,7 +5230,7 @@
   color: var(--text-primary);
 }
 
-.fig6-readout dd.is-key { color: var(--ch-accent); }
+.fig6-readout dd.is-key { color: var(--ch-accent-text); }
 
 .fig6-table {
   width: 100%;
@@ -5162,7 +5253,7 @@
 }
 
 .fig6-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
-.fig6-table td.is-key { color: var(--ch-accent); }
+.fig6-table td.is-key { color: var(--ch-accent-text); }
 .fig6-table td.is-neg { color: var(--danger); }
 
 .fig6-note,
@@ -5173,8 +5264,8 @@
   margin: 0;
 }
 
-.fig6-verdict.is-on { color: var(--ch-accent); }
-.fig6-note b { color: var(--ch-accent); }
+.fig6-verdict.is-on { color: var(--ch-accent-text); }
+.fig6-note b { color: var(--ch-accent-text); }
 
 .fig6-flag {
   font-family: var(--font-mono);
@@ -5183,7 +5274,7 @@
   color: var(--text-muted);
 }
 
-.fig6-flag.is-on { color: var(--ch-accent); }
+.fig6-flag.is-on { color: var(--ch-accent-text); }
 .fig6-flag.is-off { color: var(--danger); }
 
 /* ── Shared: circuit tracks ── */
@@ -5209,7 +5300,7 @@
 
 .fig6-node.is-start { color: var(--text-muted); }
 .fig6-node.is-done,
-.fig6-node.is-gate { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig6-node.is-gate { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 .fig6-node.is-two.is-done { border-width: 2px; }
 .fig6-node.is-none { opacity: 0.5; }
 
@@ -5249,7 +5340,7 @@
 }
 
 .fig-reg6-bit.is-one { border-color: var(--ch-accent); }
-.fig-reg6-bit.is-one b { color: var(--ch-accent); }
+.fig-reg6-bit.is-one b { color: var(--ch-accent-text); }
 
 .fig-reg6-strip {
   display: flex;
@@ -5323,7 +5414,7 @@
 }
 
 .fig-wire-table tbody th { color: var(--text-muted); }
-.fig-wire-hot { color: var(--ch-accent); font-weight: 600; }
+.fig-wire-hot { color: var(--ch-accent-text); font-weight: 600; }
 
 
 /* ── Fig. control symmetry ── */
@@ -5453,7 +5544,7 @@
   color: var(--text-muted);
 }
 
-.fig-prof-val { text-align: right; color: var(--ch-accent); }
+.fig-prof-val { text-align: right; color: var(--ch-accent-text); }
 
 .fig-prof-track {
   position: relative;
@@ -5527,8 +5618,8 @@
 }
 
 .fig-ghz-branch-left { color: var(--text-secondary); }
-.fig-ghz-branch-conc b { color: var(--ch-accent); }
-.fig-ghz-branch.is-alive .fig-ghz-branch-conc b { color: var(--ch-accent); }
+.fig-ghz-branch-conc b { color: var(--ch-accent-text); }
+.fig-ghz-branch.is-alive .fig-ghz-branch-conc b { color: var(--ch-accent-text); }
 
 /* ── Fig. the Toffoli decomposition ── */
 
@@ -5555,15 +5646,15 @@
   opacity: 0.6;
 }
 
-.fig-toff-gate.is-done { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-toff-gate.is-done { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 .fig-toff-gate.is-two { border-style: dashed; }
 .fig-toff-gate.is-two.is-done { border-style: solid; border-width: 2px; }
 
-.fig-toff-table tr.is-flip th[scope='row'] { color: var(--ch-accent); }
+.fig-toff-table tr.is-flip th[scope='row'] { color: var(--ch-accent-text); }
 
 /* ── Fig. the gate table ── */
 
-.fig-zoo6-table tr.is-moved td:nth-child(3) { color: var(--ch-accent); }
+.fig-zoo6-table tr.is-moved td:nth-child(3) { color: var(--ch-accent-text); }
 
 /* ═══════════════════════════════════════════════════════════
    CHAPTER 7 FIGURES — superdense coding
@@ -5651,7 +5742,7 @@
   border-left-width: 3px;
 }
 
-.fig-tl-step.is-current b { color: var(--ch-accent); }
+.fig-tl-step.is-current b { color: var(--ch-accent-text); }
 
 .fig-tl-holds {
   display: grid;
@@ -5701,7 +5792,7 @@
 /* ── Fig. one gate, four destinations ── */
 
 .fig-enc-table tr.is-current th[scope='row'],
-.fig-enc-table tr.is-current td { color: var(--ch-accent); }
+.fig-enc-table tr.is-current td { color: var(--ch-accent-text); }
 
 .fig-enc-local {
   display: flex;
@@ -5759,8 +5850,8 @@
   cursor: pointer;
 }
 
-.fig-dec-stage.is-done { color: var(--ch-accent); }
-.fig-dec-stage.is-current { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-dec-stage.is-done { color: var(--ch-accent-text); }
+.fig-dec-stage.is-current { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 
 .fig-dec-amps { max-width: 26rem; }
 
@@ -5789,7 +5880,7 @@
   color: var(--text-muted);
 }
 
-.fig-dec-wire.is-settled b { color: var(--ch-accent); }
+.fig-dec-wire.is-settled b { color: var(--ch-accent-text); }
 
 .fig-dec-wire em {
   font-style: normal;
@@ -5838,7 +5929,7 @@
 
 .fig-full-count-val { text-align: right; }
 .fig-full-count.is-target .fig-full-count-key,
-.fig-full-count.is-target .fig-full-count-val { color: var(--ch-accent); }
+.fig-full-count.is-target .fig-full-count-val { color: var(--ch-accent-text); }
 
 .fig-full-count-track {
   position: relative;
@@ -5858,7 +5949,7 @@
 /* ── Fig. the control experiment ── */
 
 .fig-need-table td { text-align: center; font-variant-numeric: tabular-nums; }
-.fig-need-table td.is-key { color: var(--ch-accent); font-weight: 600; }
+.fig-need-table td.is-key { color: var(--ch-accent-text); font-weight: 600; }
 
 /* ── Fig. the travelling qubit ── */
 
@@ -5913,7 +6004,7 @@
   color: var(--text-muted);
 }
 
-.fig-cap-val { text-align: right; color: var(--ch-accent); }
+.fig-cap-val { text-align: right; color: var(--ch-accent-text); }
 .fig-cap-val.is-impossible { color: var(--danger); }
 .fig-cap-row.is-current .fig-cap-name { color: var(--text-primary); }
 
@@ -5983,7 +6074,7 @@
 .fig-dual-title {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   margin: 0 0 0.15rem;
 }
 
@@ -5996,7 +6087,7 @@
 
 .fig-dual-table td { width: 33%; }
 .fig-dual-table td.is-dim { opacity: 0.4; }
-.fig-dual-table tr.is-same td { color: var(--ch-accent); }
+.fig-dual-table tr.is-same td { color: var(--ch-accent-text); }
 
 /* ── Fig. the closing table ── */
 
@@ -6055,10 +6146,10 @@
 .fig8-btn:not(:disabled):hover,
 .fig8-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
-.fig8-chip.is-done { color: var(--ch-accent); }
+.fig8-chip.is-done { color: var(--ch-accent-text); }
 
 .fig8-slider input {
   width: 100%;
@@ -6078,7 +6169,7 @@
 
 .fig8-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
 .fig8-slider b,
-.fig8-label b { color: var(--ch-accent); }
+.fig8-label b { color: var(--ch-accent-text); }
 
 .fig8-readout {
   display: grid;
@@ -6101,7 +6192,7 @@
   color: var(--text-primary);
 }
 
-.fig8-readout dd.is-key { color: var(--ch-accent); }
+.fig8-readout dd.is-key { color: var(--ch-accent-text); }
 .fig8-readout dd.is-bad { color: var(--danger); }
 
 .fig8-table {
@@ -6125,10 +6216,10 @@
 }
 
 .fig8-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
-.fig8-table td.is-key { color: var(--ch-accent); }
+.fig8-table td.is-key { color: var(--ch-accent-text); }
 .fig8-table tbody tr { cursor: pointer; }
 .fig8-table tr.is-current th[scope='row'],
-.fig8-table tr.is-current td { color: var(--ch-accent); }
+.fig8-table tr.is-current td { color: var(--ch-accent-text); }
 .fig8-table tr.is-off td.is-key { color: var(--danger); }
 
 .fig8-axis { stroke: var(--border-strong); stroke-width: 1; }
@@ -6151,9 +6242,9 @@
   margin: 0;
 }
 
-.fig8-verdict.is-on { color: var(--ch-accent); }
+.fig8-verdict.is-on { color: var(--ch-accent-text); }
 .fig8-verdict.is-warn { color: var(--danger); }
-.fig8-note b { color: var(--ch-accent); }
+.fig8-note b { color: var(--ch-accent-text); }
 
 /* ── Shared: Bloch bars ──
    The chapter's workhorse. Four figures compare two states, and three signed
@@ -6453,10 +6544,10 @@
 .fig9-btn:not(:disabled):hover,
 .fig9-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
-.fig9-chip.is-done { color: var(--ch-accent); }
+.fig9-chip.is-done { color: var(--ch-accent-text); }
 
 .fig9-slider input {
   width: 100%;
@@ -6476,7 +6567,7 @@
 
 .fig9-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
 .fig9-slider b,
-.fig9-label b { color: var(--ch-accent); }
+.fig9-label b { color: var(--ch-accent-text); }
 
 .fig9-readout {
   display: grid;
@@ -6499,7 +6590,7 @@
   color: var(--text-primary);
 }
 
-.fig9-readout dd.is-key { color: var(--ch-accent); }
+.fig9-readout dd.is-key { color: var(--ch-accent-text); }
 .fig9-readout dd.is-bad { color: var(--danger); }
 
 .fig9-table {
@@ -6523,10 +6614,10 @@
 }
 
 .fig9-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
-.fig9-table td.is-key { color: var(--ch-accent); }
+.fig9-table td.is-key { color: var(--ch-accent-text); }
 .fig9-table tbody tr { cursor: pointer; }
 .fig9-table tr.is-current th[scope='row'],
-.fig9-table tr.is-current td { color: var(--ch-accent); }
+.fig9-table tr.is-current td { color: var(--ch-accent-text); }
 .fig9-table tr.is-off td.is-key { color: var(--danger); }
 
 .fig9-axis { stroke: var(--border-strong); stroke-width: 1; }
@@ -6549,9 +6640,9 @@
   margin: 0;
 }
 
-.fig9-verdict.is-on { color: var(--ch-accent); }
+.fig9-verdict.is-on { color: var(--ch-accent-text); }
 .fig9-verdict.is-warn { color: var(--danger); }
-.fig9-note b { color: var(--ch-accent); }
+.fig9-note b { color: var(--ch-accent-text); }
 
 /* ── Fig. the black box and its truth table ── */
 
@@ -6591,7 +6682,7 @@
   border-radius: 4px;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig-dj-truth { max-width: 22rem; }
@@ -6621,7 +6712,7 @@
   color: var(--text-secondary);
 }
 
-.fig-dj-answer.is-one { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-dj-answer.is-one { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 .fig-dj-answer.is-empty { border-style: dashed; color: var(--text-muted); }
 
 /* ── Fig. the oracle as a gate ── */
@@ -6728,7 +6819,7 @@
 }
 
 .fig-dj-term.is-added { opacity: 1; border-color: var(--border); color: var(--text-secondary); }
-.fig-dj-term.is-added.is-neg { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-dj-term.is-added.is-neg { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 .fig-dj-term-x { letter-spacing: 0.05em; }
 .fig-dj-term-s { font-size: 0.55rem; }
 
@@ -6779,7 +6870,7 @@
   overflow: hidden;
 }
 
-.fig-dj-prob-col.is-zero .fig-dj-prob-tick { color: var(--ch-accent); }
+.fig-dj-prob-col.is-zero .fig-dj-prob-tick { color: var(--ch-accent-text); }
 
 /* ── Fig. the circuit stepper ── */
 
@@ -6824,7 +6915,7 @@
   color: var(--text-muted);
 }
 
-.fig-dj-cell.is-on { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-dj-cell.is-on { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 .fig-dj-cell.is-oracle { border-style: dashed; }
 .fig-dj-cell.is-empty { border-color: transparent; }
 
@@ -6916,10 +7007,10 @@
 .fig10-btn:not(:disabled):hover,
 .fig10-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
-.fig10-chip.is-done { color: var(--ch-accent); }
+.fig10-chip.is-done { color: var(--ch-accent-text); }
 
 .fig10-slider input {
   width: 100%;
@@ -6939,7 +7030,7 @@
 
 .fig10-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
 .fig10-slider b,
-.fig10-label b { color: var(--ch-accent); }
+.fig10-label b { color: var(--ch-accent-text); }
 
 .fig10-readout {
   display: grid;
@@ -6962,7 +7053,7 @@
   color: var(--text-primary);
 }
 
-.fig10-readout dd.is-key { color: var(--ch-accent); }
+.fig10-readout dd.is-key { color: var(--ch-accent-text); }
 .fig10-readout dd.is-bad { color: var(--danger); }
 
 .fig10-table {
@@ -6986,10 +7077,10 @@
 }
 
 .fig10-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
-.fig10-table td.is-key { color: var(--ch-accent); }
+.fig10-table td.is-key { color: var(--ch-accent-text); }
 .fig10-table tbody tr { cursor: pointer; }
 .fig10-table tr.is-current th[scope='row'],
-.fig10-table tr.is-current td { color: var(--ch-accent); }
+.fig10-table tr.is-current td { color: var(--ch-accent-text); }
 .fig10-table tr.is-off td.is-key { color: var(--danger); }
 
 .fig10-axis { stroke: var(--border-strong); stroke-width: 1; }
@@ -7012,9 +7103,9 @@
   margin: 0;
 }
 
-.fig10-verdict.is-on { color: var(--ch-accent); }
+.fig10-verdict.is-on { color: var(--ch-accent-text); }
 .fig10-verdict.is-warn { color: var(--danger); }
-.fig10-note b { color: var(--ch-accent); }
+.fig10-note b { color: var(--ch-accent-text); }
 
 /* ── Shared: the phase dial, used by three figures ── */
 
@@ -7049,7 +7140,7 @@
   white-space: nowrap;
 }
 
-.fig-qft-dial.is-active .fig-qft-dial-deg { color: var(--ch-accent); }
+.fig-qft-dial.is-active .fig-qft-dial-deg { color: var(--ch-accent-text); }
 .fig-qft-dial-ring { fill: none; stroke: var(--ch-hair); stroke-width: 1; }
 .fig-qft-dial-hand { stroke: var(--ch-accent); stroke-width: 2.5; stroke-linecap: round; }
 .fig-qft-dial-pin { fill: var(--text-primary); }
@@ -7072,7 +7163,7 @@
   color: var(--text-muted);
 }
 
-.fig-qft-grid-head.is-on { color: var(--ch-accent); }
+.fig-qft-grid-head.is-on { color: var(--ch-accent-text); }
 
 .fig-qft-cell {
   aspect-ratio: 1;
@@ -7125,14 +7216,16 @@
 
 .fig-qft-frac-digits {
   letter-spacing: 0.12em;
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   min-width: 4.5rem;
 }
 
 .fig-qft-frac-digits .is-point { color: var(--text-muted); }
 
 .fig-qft-frac-turns { color: var(--text-secondary); min-width: 5.5rem; }
-.fig-qft-frac-dial { width: 26px; height: 26px; flex-shrink: 0; }
+/* `svg.` for weight: `.chapter-figure svg { width: 100% }` outranks a bare
+   class, and drew these 26px dials at 600px. */
+.chapter-figure svg.fig-qft-frac-dial { width: 26px; height: 26px; flex-shrink: 0; }
 .fig-qft-frac-note { color: var(--text-muted); margin-left: auto; }
 
 /* ── Fig. the circuit stepper ── */
@@ -7190,7 +7283,7 @@
   color: var(--danger);
 }
 
-.fig-qft-door-cost.is-key { color: var(--ch-accent); }
+.fig-qft-door-cost.is-key { color: var(--ch-accent-text); }
 
 .fig-qft-door-why {
   font-size: var(--text-2xs);
@@ -7313,7 +7406,7 @@
 .fig11-btn:not(:disabled):hover,
 .fig11-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig11-slider input {
@@ -7334,7 +7427,7 @@
 
 .fig11-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
 .fig11-slider b,
-.fig11-label b { color: var(--ch-accent); }
+.fig11-label b { color: var(--ch-accent-text); }
 
 .fig11-readout {
   display: grid;
@@ -7357,7 +7450,7 @@
   color: var(--text-primary);
 }
 
-.fig11-readout dd.is-key { color: var(--ch-accent); }
+.fig11-readout dd.is-key { color: var(--ch-accent-text); }
 .fig11-readout dd.is-bad { color: var(--danger); }
 
 .fig11-table {
@@ -7381,10 +7474,10 @@
 }
 
 .fig11-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
-.fig11-table td.is-key { color: var(--ch-accent); }
+.fig11-table td.is-key { color: var(--ch-accent-text); }
 .fig11-table td.is-neg { color: var(--danger); }
 .fig11-table tr.is-current th[scope="row"],
-.fig11-table tr.is-current td { color: var(--ch-accent); }
+.fig11-table tr.is-current td { color: var(--ch-accent-text); }
 
 .fig11-axis { stroke: var(--border-strong); stroke-width: 1; }
 .fig11-axis.is-faint { stroke: var(--ch-hair); }
@@ -7406,9 +7499,9 @@
   margin: 0;
 }
 
-.fig11-verdict.is-on { color: var(--ch-accent); }
+.fig11-verdict.is-on { color: var(--ch-accent-text); }
 .fig11-verdict.is-warn { color: var(--danger); }
-.fig11-note b { color: var(--ch-accent); }
+.fig11-note b { color: var(--ch-accent-text); }
 
 /* ── Shared: the phase dial, drawn as in chapter 10 ── */
 
@@ -7419,7 +7512,7 @@
   margin: 0 auto;
 }
 
-.fig-qpe-mini-dial { width: 26px; height: 26px; flex-shrink: 0; }
+.chapter-figure svg.fig-qpe-mini-dial { width: 26px; height: 26px; flex-shrink: 0; }
 .fig-qpe-dial-pair { display: inline-flex; gap: 0.35rem; align-items: center; }
 .fig-qpe-dial-ring { fill: none; stroke: var(--ch-hair); stroke-width: 1; }
 .fig-qpe-dial-axis { stroke: var(--ch-hair); stroke-width: 0.5; }
@@ -7647,11 +7740,11 @@
 .fig12-btn:not(:disabled):hover,
 .fig12-chip.is-active {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig12-btn:disabled { opacity: 0.45; cursor: default; }
-.fig12-chip.is-done { color: var(--ch-accent); }
+.fig12-chip.is-done { color: var(--ch-accent-text); }
 
 .fig12-slider input {
   width: 100%;
@@ -7671,7 +7764,7 @@
 
 .fig12-label.is-inline { display: inline; margin: 0 0.3rem 0 0; }
 .fig12-slider b,
-.fig12-label b { color: var(--ch-accent); }
+.fig12-label b { color: var(--ch-accent-text); }
 
 .fig12-readout {
   display: grid;
@@ -7694,7 +7787,7 @@
   color: var(--text-primary);
 }
 
-.fig12-readout dd.is-key { color: var(--ch-accent); }
+.fig12-readout dd.is-key { color: var(--ch-accent-text); }
 .fig12-readout dd.is-bad { color: var(--danger); }
 
 .fig12-table {
@@ -7718,11 +7811,11 @@
 }
 
 .fig12-table tbody th { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
-.fig12-table td.is-key { color: var(--ch-accent); }
+.fig12-table td.is-key { color: var(--ch-accent-text); }
 .fig12-table td.is-neg { color: var(--danger); }
 .fig12-table tbody tr { cursor: pointer; }
 .fig12-table tr.is-current th[scope='row'],
-.fig12-table tr.is-current td { color: var(--ch-accent); }
+.fig12-table tr.is-current td { color: var(--ch-accent-text); }
 
 .fig12-axis { stroke: var(--border-strong); stroke-width: 1; }
 .fig12-axis.is-faint { stroke: var(--ch-hair); }
@@ -7741,9 +7834,9 @@
   margin: 0;
 }
 
-.fig12-verdict.is-on { color: var(--ch-accent); }
+.fig12-verdict.is-on { color: var(--ch-accent-text); }
 .fig12-verdict.is-warn { color: var(--danger); }
-.fig12-note b { color: var(--ch-accent); }
+.fig12-note b { color: var(--ch-accent-text); }
 
 /* ── Shared: the signed amplitude chart ──
    `svg.` rather than `.` on its own: .chapter-figure svg sets
@@ -7794,7 +7887,7 @@ svg.fig-grv-amps {
   text-align: center;
 }
 
-.fig-grv-ticks .is-key { color: var(--ch-accent); }
+.fig-grv-ticks .is-key { color: var(--ch-accent-text); }
 
 /* ── Fig. unstructured search, played by hand ── */
 
@@ -7817,7 +7910,7 @@ svg.fig-grv-amps {
 
 .fig-grv-cell:not(:disabled):hover { border-color: var(--ch-accent); }
 .fig-grv-cell.is-miss { color: var(--text-muted); opacity: 0.5; }
-.fig-grv-cell.is-hit { border-color: var(--ch-accent); color: var(--ch-accent); }
+.fig-grv-cell.is-hit { border-color: var(--ch-accent); color: var(--ch-accent-text); }
 .fig-grv-cell:disabled { cursor: default; }
 
 /* ── Fig. the reflection about the mean ── */
@@ -7856,7 +7949,7 @@ svg.fig-grv-amps {
   color: var(--text-primary);
 }
 
-.fig-grv-sum.is-marked .fig-grv-sum-math { color: var(--ch-accent); }
+.fig-grv-sum.is-marked .fig-grv-sum-math { color: var(--ch-accent-text); }
 
 .fig-grv-sum-note {
   font-size: var(--text-2xs);
@@ -7946,7 +8039,7 @@ svg.fig-grv-amps {
 
 .fig-vqe-energy-dot {
   fill: var(--ch-accent);
-  stroke: var(--surface);
+  stroke: var(--bg-card);
   stroke-width: 2;
 }
 
@@ -8033,7 +8126,7 @@ svg.fig-grv-amps {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* One wire, drawn in HTML rather than SVG: it is a row of
@@ -8056,13 +8149,13 @@ svg.fig-grv-amps {
   border: 1px solid var(--border);
   border-radius: 2px;
   padding: 0.15rem 0.3rem;
-  background: var(--surface);
+  background: var(--bg-card);
   white-space: nowrap;
 }
 
 .fig-vqe-gate.is-basis {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig-vqe-meter {
@@ -8136,7 +8229,7 @@ svg.fig-grv-amps {
   color: var(--text-muted);
 }
 
-.fig-vqe-loop-node.is-quantum .fig-vqe-loop-side { color: var(--ch-accent); }
+.fig-vqe-loop-node.is-quantum .fig-vqe-loop-side { color: var(--ch-accent-text); }
 
 .fig-vqe-loop-detail {
   display: flex;
@@ -8230,7 +8323,7 @@ svg.fig-grv-amps {
   border-right: 1px dashed var(--border-strong);
 }
 
-.fig-qec-bar-val { color: var(--ch-accent); text-align: right; }
+.fig-qec-bar-val { color: var(--ch-accent-text); text-align: right; }
 .fig-qec-bar-name { color: var(--text-muted); font-size: 0.55rem; }
 
 /* ── Fig. what linearity forces, next to a copy ── */
@@ -8279,7 +8372,7 @@ svg.fig-grv-amps {
   color: var(--danger);
 }
 
-.fig-qec-bit { color: var(--ch-accent); }
+.fig-qec-bit { color: var(--ch-accent-text); }
 
 .fig-qec-table th[scope='row'] { white-space: nowrap; }
 .fig-qec-branch-table td { text-align: right; }
@@ -8323,7 +8416,7 @@ svg.fig-grv-amps {
   border: 1px solid var(--border);
   border-radius: 2px;
   padding: 0.2rem 0;
-  background: var(--surface);
+  background: var(--bg-card);
   font-family: var(--font-mono);
   font-size: 0.55rem;
   color: var(--text-secondary);
@@ -8342,7 +8435,7 @@ svg.fig-grv-amps {
   color: var(--text-muted);
 }
 
-.fig-qec-block-check.is-on { color: var(--ch-accent); }
+.fig-qec-block-check.is-on { color: var(--ch-accent-text); }
 
 .fig-qec-outer {
   display: flex;
@@ -8353,7 +8446,7 @@ svg.fig-grv-amps {
   color: var(--text-muted);
 }
 
-.fig-qec-outer-check.is-on { color: var(--ch-accent); }
+.fig-qec-outer-check.is-on { color: var(--ch-accent-text); }
 
 /* ── Fig. five codes ── */
 
@@ -8386,7 +8479,7 @@ svg.fig-grv-amps {
 .fig-qec-stabs code {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* The error grid is n rows by three columns and gets tall, not
@@ -8498,7 +8591,7 @@ svg.fig-grv-amps {
   text-align: right;
 }
 
-.fig-shor-chain li.is-ok .fig-shor-chain-value { color: var(--ch-accent); }
+.fig-shor-chain li.is-ok .fig-shor-chain-value { color: var(--ch-accent-text); }
 .fig-shor-chain li.is-stop .fig-shor-chain-value { color: var(--danger); }
 
 .fig-shor-chain-note {
@@ -8535,7 +8628,7 @@ svg.fig-grv-amps {
    the one value that carries hue. */
 .fig-shor-cell.is-one {
   border-color: var(--ch-accent);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 /* ── Fig. the comb left by one measurement ── */
@@ -8605,7 +8698,7 @@ svg.fig-grv-amps {
 .fig-shor-stage.is-on { opacity: 1; }
 
 .fig-shor-box {
-  fill: var(--surface);
+  fill: var(--bg-card);
   stroke: var(--ch-accent);
   stroke-width: 1;
 }
@@ -8802,7 +8895,7 @@ svg.fig-grv-amps {
 
 .fig-qaoa-picked {
   fill: var(--danger);
-  stroke: var(--surface);
+  stroke: var(--bg-card);
   stroke-width: 1.5;
 }
 
@@ -8820,7 +8913,7 @@ svg.fig-grv-amps {
 
 .fig-qaoa-depth-dot {
   fill: var(--ch-accent);
-  stroke: var(--surface);
+  stroke: var(--bg-card);
   stroke-width: 1.5;
 }
 
@@ -8899,7 +8992,7 @@ svg.fig-grv-amps {
 
 .fig-qw-peak-dot {
   fill: var(--ch-accent);
-  stroke: var(--surface);
+  stroke: var(--bg-card);
   stroke-width: 1.5;
 }
 
@@ -8938,7 +9031,7 @@ svg.fig-grv-amps {
   align-items: center;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
 }
 
 .fig-qw-slot-empty {
@@ -8971,32 +9064,39 @@ svg.fig-grv-amps {
 }
 
 .fig-surf-data {
-  fill: var(--surface);
+  fill: var(--bg-card);
   stroke: var(--border-strong);
   stroke-width: 1.5;
 }
 
-.fig-surf-data.is-selected,
+/* Selected is the accent; only a planted error takes --danger, which on
+   this site means something went wrong and nothing else. */
+.fig-surf-data.is-selected {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--accent) 12%, var(--bg-card));
+}
+
 .fig-surf-data.is-error {
   stroke: var(--danger);
-  fill: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  fill: color-mix(in srgb, var(--danger) 12%, var(--bg-card));
 }
 
 .fig-surf-data.is-x,
 .fig-surf-data.is-logical-x {
   stroke: var(--text-muted);
-  fill: color-mix(in srgb, var(--text-muted) 16%, var(--surface));
+  fill: color-mix(in srgb, var(--text-muted) 16%, var(--bg-card));
 }
 
 .fig-surf-data.is-z,
 .fig-surf-data.is-logical-z {
   stroke: var(--ch-accent);
-  fill: color-mix(in srgb, var(--ch-accent) 18%, var(--surface));
+  fill: color-mix(in srgb, var(--ch-accent) 18%, var(--bg-card));
 }
 
 .fig-surf-data.is-both {
   stroke: var(--danger);
-  fill: color-mix(in srgb, var(--danger) 16%, var(--surface));
+  fill: color-mix(in srgb, var(--danger) 16%, var(--bg-card));
 }
 
 .fig-surf-data-label {
@@ -9572,7 +9672,7 @@ svg.fig-grv-amps {
 .fig-nm-chip.is-on {
   background: var(--ch-accent);
   border-color: var(--ch-accent);
-  color: var(--surface);
+  color: var(--on-accent);
 }
 
 .fig-nm-slider {
@@ -9590,7 +9690,7 @@ svg.fig-grv-amps {
 }
 
 .fig-nm-slider b {
-  color: var(--ch-accent);
+  color: var(--ch-accent-text);
   min-width: 2.5rem;
   text-align: right;
 }
@@ -9733,7 +9833,7 @@ svg.fig-grv-amps {
   border: 1px solid var(--border);
   border-radius: var(--ch-radius);
   background: var(--surface-soft);
-  font-family: var(--font-body);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   color: var(--text-secondary);
   text-align: left;
@@ -9763,7 +9863,7 @@ svg.fig-grv-amps {
   border-left: 2px solid var(--ch-accent);
   background: var(--surface-soft);
   border-radius: 0 var(--ch-radius) var(--ch-radius) 0;
-  font-family: var(--font-body);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   color: var(--text-secondary);
   line-height: 1.55;
@@ -9772,3 +9872,10 @@ svg.fig-grv-amps {
 .fig-nm-claim-why b { color: var(--text-primary); font-weight: 500; }
 
 .chapter-figure svg.fig-nm-bloch { max-width: 20rem; margin: 0 auto; }
+
+/* Drawn sizes for three figures that had none and were stretched to the
+   column: about one and a half times their viewBox, so a 9 to 10 unit label
+   lands near 14px rather than near 30px. */
+.fig-nm-zoo svg { max-width: 22rem; margin-inline: auto; }
+.fig-nm-panel svg { max-width: 24rem; margin-inline: auto; }
+.fig-qaoa-phase svg { max-width: 17rem; margin-inline: auto; }

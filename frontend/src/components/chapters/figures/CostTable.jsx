@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { KEY_SIZES, costRow } from './shor.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - where the work actually goes, and what a machine to do it looks like.
@@ -68,6 +69,7 @@ export default function CostTable() {
           step="100"
           value={perLogical}
           onChange={(e) => setPerLogical(Number(e.target.value))}
+          aria-valuetext={`${perLogical} physical qubits per logical qubit`}
         />
       </label>
 
@@ -79,6 +81,7 @@ export default function CostTable() {
           max="7"
           value={rate}
           onChange={(e) => setRate(Number(e.target.value))}
+          aria-valuetext={`10 to the ${rate} Toffoli gates per second`}
         />
       </label>
 
@@ -100,6 +103,7 @@ export default function CostTable() {
           <dd>under one percent</dd>
         </div>
       </dl>
+      <SettledReadout text={`2048 bit key: ${fmt(costRow(2048, { physicalPerLogical: perLogical }).physicalQubits)} physical qubits, run time ${costRow(2048, { toffoliPerSecond: 10 ** rate }).hours.toFixed(1)} hours`} />
 
       <p className="fig12-verdict is-warn">
         Drag either slider and the answer moves by an order of magnitude. That

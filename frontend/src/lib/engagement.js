@@ -40,14 +40,18 @@ export async function getStats() {
   }
 }
 
-/** The badge keys this user holds, newest first. */
+/**
+ * The badge keys this user holds, newest first, or null when they could not
+ * be read. Null, not [], because an empty list would draw "0 earned" for an
+ * account that holds badges.
+ */
 export async function getAchievements() {
   try {
     const res = await axios.get('/api/achievements', { headers: await authHeaders() })
     return res.data?.achievements || []
   } catch (err) {
     warn('loading achievements', err)
-    return []
+    return null
   }
 }
 
@@ -72,15 +76,27 @@ export async function syncAchievements() {
   }
 }
 
-/** Every project the user has opened, newest first. No editor buffers. */
-export async function getProjectProgress() {
+/**
+ * Every project the user has opened, newest first, or null when the list
+ * could not be read. No editor buffers. For callers that state a count (the
+ * dashboard), where "0 done" over a failed read would be a false fact.
+ */
+export async function loadProjectProgress() {
   try {
     const res = await axios.get('/api/projects/progress', { headers: await authHeaders() })
     return res.data?.projects || []
   } catch (err) {
     warn('loading project progress', err)
-    return []
+    return null
   }
+}
+
+/**
+ * The same list, with a failure read as empty. For callers that only decorate
+ * (the project cards draw no state without a row), where absence is honest.
+ */
+export async function getProjectProgress() {
+  return (await loadProjectProgress()) ?? []
 }
 
 /* ── Rank ──────────────────────────────────────────────────────────────────

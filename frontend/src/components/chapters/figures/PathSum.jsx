@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the four routes through H, P(φ), H, and the two sums at the end.
@@ -88,6 +89,7 @@ export default function PathSum() {
           step="1"
           value={deg}
           onChange={(e) => setDeg(Number(e.target.value))}
+          aria-valuetext={`phi ${deg} degrees`}
         />
       </label>
 
@@ -149,6 +151,7 @@ export default function PathSum() {
           </div>
         ))}
       </div>
+      <SettledReadout text={`phi ${deg} degrees: P(0) ${p0.toFixed(2)}, P(1) ${p1.toFixed(2)}.`} />
 
       <p className={`fig3-verdict${p0 < 0.001 || p1 < 0.001 ? ' is-on' : ''}`}>
         {p1 < 0.001

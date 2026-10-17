@@ -52,6 +52,7 @@ export default function PhaseWheel() {
             setN(next)
             setX((v) => Math.min(v, 2 ** next - 1))
           }}
+          aria-valuetext={`n ${n} qubits, N ${size} basis states`}
         />
       </label>
 
@@ -63,6 +64,7 @@ export default function PhaseWheel() {
           max={size - 1}
           value={value}
           onChange={(e) => setX(Number(e.target.value))}
+          aria-valuetext={`x ${value}, ket ${labelOf(value, n)}, ${value} turns across the register`}
         />
       </label>
 

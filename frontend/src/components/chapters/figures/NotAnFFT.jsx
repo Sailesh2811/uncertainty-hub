@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { shotsToRead } from './fourier.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the two doors that stop the QFT being a fast FFT.
@@ -60,7 +61,14 @@ export default function NotAnFFT() {
     <div className="fig10-panel fig-qft-notfft">
       <label className="fig10-slider">
         <span>Register size n = <b>{n}</b>, so the vector has <b>{human(size)}</b> entries</span>
-        <input type="range" min="4" max="30" value={n} onChange={(e) => setN(Number(e.target.value))} />
+        <input
+          type="range"
+          min="4"
+          max="30"
+          value={n}
+          onChange={(e) => setN(Number(e.target.value))}
+          aria-valuetext={`n ${n} qubits, ${human(size)} entries`}
+        />
       </label>
 
       <div className="fig10-chips" role="group" aria-label="Precision wanted">
@@ -110,6 +118,9 @@ export default function NotAnFFT() {
           </span>
         </li>
       </ol>
+      <SettledReadout
+        text={`n ${n}: about ${human(loading)} gates to load, ${gates.toLocaleString()} gates for the transform, about ${human(shots)} shots to read out ${eps.label}.`}
+      />
 
       <p className="fig10-verdict is-warn">
         The transform is fast and it is sandwiched between two steps that are

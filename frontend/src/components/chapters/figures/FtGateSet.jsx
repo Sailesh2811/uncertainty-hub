@@ -38,9 +38,10 @@ export default function FtGateSet() {
             <tr
               key={code.id}
               className={i === open ? 'is-current' : ''}
-              onClick={() => setOpen(i === open ? null : i)}
             >
-              <th scope="row">{code.name}</th>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i === open ? null : i)}>{code.name}</button>
+              </th>
               {TRANSVERSAL_GATES.map((g) => (
                 <td key={g} className={code.transversal[g] ? 'is-key' : 'is-neg'}>
                   {code.transversal[g] ? 'yes' : 'no'}

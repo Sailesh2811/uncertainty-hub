@@ -8,6 +8,7 @@ import {
   minimalLogical, thresholdSweep, lambdaOf, lambdaAt, logicalErrorRate, trialsFor,
   DISTANCES, DEVICES, effectiveRate,
 } from '../../lib/quantum/surfaceCode.js'
+import { railKeyDown } from './labRail.js'
 
 // Instrument for the surface-code project (advanced).
 //
@@ -140,6 +141,7 @@ function Lattice({ code, syndrome, errors, decoded, residual, logicalPath, onQub
         return (
           <g
             key={`q${q}`} className="scl-qubit-g" role="button" tabIndex={0}
+            aria-pressed={hasErr}
             aria-label={`Data qubit row ${r} column ${c}${hasErr ? ', X error' : ''}`}
             onClick={() => onQubit(q)}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onQubit(q) } }}
@@ -412,7 +414,7 @@ export default function SurfaceCodeLab() {
               logicalPath={showLogical ? shortest.qubits : null}
               onQubit={toggleQubit}
             />
-            <span className="qrng-screen-hint">
+            <span className="qrng-screen-hint" aria-live="polite">
               {decoded
                 ? `Correction chains run from each lit stabilizer to its partner or off the side it leaves by. Correction weight ${decoded.correction.size}, residual weight ${residual.size}.`
                 : 'Click a data qubit to flip it. Lit stabilizers are the only thing the decoder ever sees.'}
@@ -462,15 +464,17 @@ export default function SurfaceCodeLab() {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'lattice' && <span className="qrng-rail-note">{errors.size} errors, {litCount} lit</span>}
               {st.id === 'threshold' && <span className="qrng-rail-note">{sweep ? `crossing ${sweep.crossing ? pct(sweep.crossing, 0) : 'outside range'}` : 'not run'}</span>}
               {st.id === 'hardware' && <span className="qrng-rail-note">{deviceRun ? deviceRun.dev.label : 'pick a device'}</span>}
@@ -478,7 +482,7 @@ export default function SurfaceCodeLab() {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'lattice' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">

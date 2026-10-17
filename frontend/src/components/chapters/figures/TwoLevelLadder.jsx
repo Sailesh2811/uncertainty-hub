@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { anharmonicity, f01, plasma } from './transmonMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Why a harmonic oscillator cannot be a qubit, and what fixes it.
@@ -59,10 +60,11 @@ export default function TwoLevelLadder() {
           <span>Charging energy E<sub>C</sub></span>
           <span className="font-mono" style={{ color: 'var(--text-secondary)' }}>{(ec * 1000).toFixed(0)} MHz</span>
         </label>
-        <input type="range" min={0.05} max={0.6} step={0.01} value={ec} onChange={(e) => setEc(Number(e.target.value))} aria-label="Charging energy" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+        <input type="range" min={0.05} max={0.6} step={0.01} value={ec} onChange={(e) => setEc(Number(e.target.value))} aria-label="Charging energy" aria-valuetext={`EC ${(ec * 1000).toFixed(0)} megahertz`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
           Left: every rung {harmonic.toFixed(2)} GHz apart, so a 0→1 pulse also drives 1→2. Right: 0→1 is {base.toFixed(2)} GHz but 1→2 is {(base + alpha).toFixed(2)} GHz, a gap of {(alpha * 1000).toFixed(0)} MHz. A pulse can now pick one rung.
         </p>
+        <SettledReadout text={`0 to 1 is ${base.toFixed(2)} gigahertz, 1 to 2 is ${(base + alpha).toFixed(2)} gigahertz, a gap of ${(alpha * 1000).toFixed(0)} megahertz.`} />
       </div>
     </div>
   )

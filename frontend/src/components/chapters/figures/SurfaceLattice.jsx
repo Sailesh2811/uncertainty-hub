@@ -26,7 +26,7 @@ export default function SurfaceLattice() {
       <svg
         className="fig-surf-lattice-svg"
         viewBox={`0 0 ${W} ${H}`}
-        role="img"
+        role="group"
         aria-label="A 3 by 3 grid of data qubits with ancilla checks on the plaquettes between them and on the boundary"
       >
         {STABILISERS.map((s) => (
@@ -60,7 +60,19 @@ export default function SurfaceLattice() {
         ))}
 
         {DATA_QUBITS.map((dq) => (
-          <g key={dq.id} onClick={() => setQubit(dq.id)} style={{ cursor: 'pointer' }}>
+          // A button inside the drawing, so Tab reaches each data qubit and
+          // Enter or Space selects it; the svg is a group, not an image, so
+          // these are exposed.
+          <g
+            key={dq.id}
+            onClick={() => setQubit(dq.id)}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setQubit(dq.id) } }}
+            role="button"
+            tabIndex={0}
+            aria-pressed={dq.id === qubit}
+            aria-label={`Data qubit q${dq.id}`}
+            style={{ cursor: 'pointer' }}
+          >
             <circle cx={dq.x} cy={dq.y} r="11" className={`fig-surf-data${dq.id === qubit ? ' is-selected' : ''}`} />
             <text x={dq.x} y={dq.y + 4} className="fig-surf-data-label">{dq.id}</text>
           </g>

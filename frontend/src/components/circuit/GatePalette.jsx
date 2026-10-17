@@ -73,9 +73,14 @@ export default function GatePalette({ numQubits, onAppend }) {
               return (
                 <button
                   key={type}
+                  type="button"
                   disabled={disabled}
                   className="cs-gate"
                   style={{ '--_g': accent }}
+                  // The tile shows only its symbol; the name says what it is
+                  // and what a click does. It keeps the visible symbol first,
+                  // so a voice user can still say "click H".
+                  aria-label={`${label}, ${def.label}. Add at the end of the circuit${disabled ? `. Needs ${def.controls + def.targets} qubits` : ''}`}
                   title={`${def.label}, drag to a wire, or click to append`}
                   onPointerDown={e => {
                     if (disabled) return
@@ -92,6 +97,11 @@ export default function GatePalette({ numQubits, onAppend }) {
                   }}
                   onMouseEnter={e => setHover({ type, anchor: e.currentTarget.getBoundingClientRect() })}
                   onMouseLeave={() => setHover(h => (h?.type === type ? null : h))}
+                  // The catalogue card is reachable by keyboard too, not
+                  // only by hover.
+                  onFocus={e => setHover({ type, anchor: e.currentTarget.getBoundingClientRect() })}
+                  onBlur={() => setHover(h => (h?.type === type ? null : h))}
+                  onKeyDown={e => { if (e.key === 'Escape') setHover(null) }}
                 >
                   <span className={label.length > 2 ? 'cs-gate-sub' : undefined}>{label}</span>
                 </button>

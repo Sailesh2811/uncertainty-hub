@@ -48,8 +48,10 @@ export default function SearchScaling() {
           {ROWS.map((r, i) => {
             const s = scalingRow(r.bits)
             return (
-              <tr key={r.bits} className={i === open ? 'is-current' : ''} onClick={() => setOpen(i)}>
-                <th scope="row">2^{r.bits}, {r.what}</th>
+              <tr key={r.bits} className={i === open ? 'is-current' : ''}>
+                <th scope="row">
+                  <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i)}>2^{r.bits}, {r.what}</button>
+                </th>
                 <td>{humanCount(s.classical)}</td>
                 <td className="is-key">{humanCount(s.quantum)}</td>
               </tr>

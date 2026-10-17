@@ -417,16 +417,30 @@ export default function NotebookNote() {
     const idx = outline.indexOf(item)
     const el = (idx >= 0 && headings[idx]) || headings.find((h) => h.textContent.trim() === item.text)
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // Below 1280px the outline floats over the text; once it has done its
+    // job it gets out of the way instead of covering the heading it found.
+    if (typeof window !== 'undefined' && window.innerWidth < 1280) setShowOutline(false)
   }, [outline])
 
-  // Close the actions menu on an outside click.
+  // Close the actions menu on an outside click, or on Escape with focus put
+  // back on the button that opened it.
+  const menuBtnRef = useRef(null)
   useEffect(() => {
     if (!menuOpen) return
     function onDown(e) {
       if (!e.target.closest?.('.nb-more-menu')) setMenuOpen(false)
     }
+    function onKey(e) {
+      if (e.key !== 'Escape') return
+      setMenuOpen(false)
+      menuBtnRef.current?.focus()
+    }
     document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [menuOpen])
 
   // Redirect if the note doesn't exist — but only after the remote check
@@ -483,6 +497,16 @@ export default function NotebookNote() {
     },
     [id, persist],
   )
+
+  // Closing or reloading the tab inside the autosave window is the other way
+  // to lose the last edit: React cleanups do not run on unload, pagehide does.
+  useEffect(() => {
+    const flush = () => {
+      if (dirtyRef.current && noteRef.current) persist(noteRef.current)
+    }
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [persist])
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -818,7 +842,9 @@ export default function NotebookNote() {
           <ArrowLeft size={15} /> All notes
         </Link>
         <div className="nb-note-topbar-right">
-          <span className={`nb-saved-hint nb-saved-${saveState}`}>{saveLabel}</span>
+          {/* Announced only when a save fails; "Saving" / "Saved" on every
+              pause in typing would be noise. */}
+          <span className={`nb-saved-hint nb-saved-${saveState}`} role={saveState === 'error' ? 'alert' : undefined}>{saveLabel}</span>
           {/* Two separate facts, kept visually separate: the left label is this
               browser's write, the pill is the server's acknowledgement. */}
           <SyncStatus />
@@ -881,19 +907,23 @@ export default function NotebookNote() {
           </button>
           <div className="nb-more-menu">
             <button
+              ref={menuBtnRef}
+              type="button"
               className={`nb-icon-btn${menuOpen ? ' is-open' : ''}`}
               onClick={() => setMenuOpen((o) => !o)}
               title="Note actions"
               aria-label="Note actions"
+              aria-expanded={menuOpen}
+              aria-controls="nb-note-actions"
             >
-              <MoreHorizontal size={18} />
+              <MoreHorizontal size={18} aria-hidden="true" />
             </button>
             {menuOpen && (
               /* Grouped and gated rather than one flat list of eleven rows.
                  The groups say what kind of action each row is; the gating is
                  what stops the menu offering to export, print or publish a note
                  that has nothing in it yet. */
-              <div className="nb-more-pop">
+              <div id="nb-note-actions" className="nb-more-pop">
                 <span className="nb-more-label">This note</span>
                 <button onClick={() => { togglePin(); setMenuOpen(false) }}>
                   <Star size={15} /> {note.pinned ? 'Unpin note' : 'Pin note'}
@@ -972,6 +1002,9 @@ export default function NotebookNote() {
         </div>
       </div>
 
+      {/* The title is an input, so the page's one h1 is a hidden mirror of
+          it: a screen reader's heading list still names the note. */}
+      <h1 className="sr-only">{note.title || 'Untitled note'}</h1>
       <input
         className="nb-note-title"
         value={note.title}
@@ -979,6 +1012,7 @@ export default function NotebookNote() {
           titleEditedRef.current = true
           patchNote({ title: e.target.value })
         }}
+        aria-label="Note title"
         placeholder="Untitled note"
       />
 
@@ -1023,8 +1057,9 @@ export default function NotebookNote() {
 
         <div className="nb-note-organizer nb-note-organizer-slim">
           <div className="nb-folder-editor">
-            <Folder size={13} />
+            <Folder size={13} aria-hidden="true" />
             <input
+              aria-label="Folder"
               list="nb-folder-options"
               value={folderDraft}
               onChange={(e) => setFolderDraft(e.target.value)}
@@ -1054,6 +1089,7 @@ export default function NotebookNote() {
             <span className="nb-tag-input-wrap">
               <input
                 className="nb-tag-input"
+                aria-label="Add a tag, then press Enter"
                 list="nb-tag-options"
                 value={tagDraft}
                 onChange={(e) => setTagDraft(e.target.value)}

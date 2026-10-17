@@ -295,7 +295,7 @@ def get_contest(request: Request, contest_id: str):
     sessions = run_query(
         user_db(user)
         .table("contest_sessions")
-        .select("user_id, status, started_at, expires_at, submitted_at, score, total, passed")
+        .select("user_id, status, started_at, expires_at, submitted_at, score, total, passed, points")
         .eq("contest_id", contest_id),
         "load the attempts",
     )
@@ -324,18 +324,15 @@ def get_contest(request: Request, contest_id: str):
         (p.get("email") or "").lower(): uid for uid, p in names.items() if p.get("email")
     }
 
-    roster = []
-    for invite in invites.data or []:
-        uid = invite.get("user_id") or uid_by_email.get(invite["email"])
-        invite = {**invite, "user_id": uid}
+    def entry(email, uid, invited_at):
         session = by_user.get(uid) if uid else None
         profile = names.get(uid) or {}
         rank_row = ranked.get(uid) or {}
-        roster.append({
-            "email": invite["email"],
-            "user_id": invite.get("user_id"),
+        return {
+            "email": email,
+            "user_id": uid,
             "name": profile.get("full_name"),
-            "invited_at": invite["invited_at"],
+            "invited_at": invited_at,
             # "timed out" is not a stored status: it is an attempt still marked
             # active whose clock has run out and whose owner never came back.
             # Release grades these; until then the operator should see them
@@ -350,15 +347,30 @@ def get_contest(request: Request, contest_id: str):
             "score": session.get("score") if session else None,
             "total": session.get("total") if session else None,
             "passed": session.get("passed") if session else None,
+            "points": session.get("points") if session else None,
             "rank": rank_row.get("rank"),
             "seconds_taken": rank_row.get("seconds_taken"),
-        })
+        }
 
-    # An attempt with no invite row behind it should be impossible -- the policy
-    # requires an invite to start -- so if one appears it is surfaced rather
-    # than silently dropped, the same way the lesson report surfaces orphans.
-    invited_uids = {row["user_id"] for row in roster if row.get("user_id")}
-    orphans = [uid for uid in by_user if uid not in invited_uids]
+    # A public contest has no invite list: anyone signed in may enter (0011),
+    # so the roster is whoever started. Building it from invites showed the
+    # weekly contest as nobody invited and every attempt as an orphan.
+    if contest.get("visibility") == "public":
+        roster = sorted(
+            (entry((names.get(uid) or {}).get("email"), uid, None) for uid in by_user if uid),
+            key=lambda r: (r["rank"] is None, r["rank"] or 0, (r["email"] or "").lower()),
+        )
+        orphans = []
+    else:
+        roster = [
+            entry(invite["email"], invite.get("user_id") or uid_by_email.get(invite["email"]), invite["invited_at"])
+            for invite in invites.data or []
+        ]
+        # An attempt with no invite row behind it should be impossible -- the
+        # policy requires an invite to start -- so if one appears it is surfaced
+        # rather than silently dropped, as the lesson report surfaces orphans.
+        invited_uids = {row["user_id"] for row in roster if row.get("user_id")}
+        orphans = [uid for uid in by_user if uid not in invited_uids]
 
     return {
         "contest": {**contest, "phase": rules.contest_phase(contest)},

@@ -86,10 +86,23 @@ describe('ContestRunner', () => {
   })
 
   it('refuses entry with a plain sentence when the server says not invited', async () => {
-    api.fetchContest.mockRejectedValue(new Error('No contest here, or you are not on its list.'))
+    api.fetchContest.mockRejectedValue(Object.assign(
+      new Error('No contest here, or you are not on its list.'), { status: 404 },
+    ))
     mount()
     expect(await screen.findByText(/not open to you/i)).toBeTruthy()
     expect(screen.getByText(/not on its list/i)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /try again/i })).toBeNull()
+  })
+
+  it('tells a network failure apart from a refusal, and offers a retry', async () => {
+    api.fetchContest.mockRejectedValueOnce(new Error('You are offline. Reconnect and try again.'))
+    api.fetchContest.mockResolvedValueOnce({ ...CONTEST, session: { status: 'none' } })
+    mount()
+    expect(await screen.findByText(/could not load the contest/i)).toBeTruthy()
+    expect(screen.queryByText(/not open to you/i)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }))
+    expect(await screen.findByRole('button', { name: /start the contest/i })).toBeTruthy()
   })
 
   it('renders every question type from a stripped paper without an answer key', async () => {
@@ -107,10 +120,12 @@ describe('ContestRunner', () => {
     expect(await screen.findByRole('timer')).toBeTruthy()
     expect(screen.getByText('Alpha')).toBeTruthy()
 
-    fireEvent.click(screen.getByText('Q2'))
+    // jsdom drops the space inside the sr-only "Question " span; a browser
+    // reads "Question 2, Code (not answered)".
+    fireEvent.click(screen.getByRole('button', { name: /^question\s*2,/i }))
     expect(await screen.findByTestId('editor')).toBeTruthy()
 
-    fireEvent.click(screen.getByText('Q3'))
+    fireEvent.click(screen.getByRole('button', { name: /^question\s*3,/i }))
     expect(await screen.findByTestId('circuit-question')).toBeTruthy()
     expect(screen.getByTestId('vizdock')).toBeTruthy()
   })

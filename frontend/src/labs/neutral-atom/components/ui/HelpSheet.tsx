@@ -27,16 +27,32 @@ const KEYS: [string, string][] = [
  */
 export function HelpSheet({ onClose }: { onClose: () => void }) {
   const sheet = useRef<HTMLDivElement | null>(null);
+  // The parent passes a new closure each render; reading it through a ref
+  // keeps the effect below to one run, so a re-render behind the open sheet
+  // cannot pull focus back into it.
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
-    sheet.current?.focus();
+    const opener = document.activeElement as HTMLElement | null;
+    const node = sheet.current;
+    node?.focus();
     const onDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement;
-      if (sheet.current && !sheet.current.contains(target) && !target.closest(".action-help")) onClose();
+      if (node && !node.contains(target) && !target.closest(".action-help")) close.current();
     };
     window.addEventListener("pointerdown", onDown);
-    return () => window.removeEventListener("pointerdown", onDown);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      // Focus goes back where it came from (the ? button, usually), unless
+      // the reader has already moved it somewhere else.
+      const now = document.activeElement;
+      const lost = !now || now === document.body || (node?.contains(now) ?? false);
+      if (lost && opener && opener.isConnected) opener.focus();
+    };
+  }, []);
 
   return (
     <div

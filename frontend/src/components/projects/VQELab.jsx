@@ -7,6 +7,7 @@ import {
   h2Terms, energyAt, optimalTheta, parameterShift, paulis, noiseFactor, noisyEnergy,
   energyStderr, descend, spsa, dissociation, CHEMICAL_ACCURACY,
 } from '../../lib/quantum/h2Vqe.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the VQE H2 project (intermediate).
 //
@@ -68,7 +69,7 @@ function EnergyCircuits({ theta }) {
     </g>
   )
   return (
-    <div className="h2-circuits">
+    <div className="h2-circuits" tabIndex={0} role="region" aria-label="Measurement circuits, scrolls sideways">
       <svg viewBox="0 0 330 92" role="img" aria-label="Two circuits: one measures Z, one applies a Hadamard and measures X">
         {row(24, `⟨Z⟩ = ${paulis(theta).z.toFixed(3)}`, false)}
         {row(68, `⟨X⟩ = ${paulis(theta).x.toFixed(3)}`, true)}
@@ -291,6 +292,11 @@ export default function VQELab() {
           <div className="qrng-readout">
             <span className="qrng-screen-label">Energy ⟨H⟩</span>
             <span className="qrng-readout-value h2-energy">{fmt(shownEnergy)}</span>
+            <span className="sr-only" aria-live="polite">
+              {sampledRun || descentRun
+                ? `${sampledRun ? 'Sampled run' : 'Gradient descent'} finished: ${fmt(shownEnergy)} Hartree, ${mHa(error)} mHa above exact.`
+                : ''}
+            </span>
             <span className="qrng-readout-meta">
               <span className="h2-meta-line">Hartree, at θ = {theta.toFixed(3)}</span>
               <span className="h2-meta-line">{mHa(error)} mHa above exact {fmt(terms.exact)}</span>
@@ -321,7 +327,7 @@ export default function VQELab() {
             <>
               <label className="qrng-shots">
                 <span>Shots per energy <strong>{shots.toLocaleString()}</strong></span>
-                <input type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots} onChange={(e) => { setShots(Number(e.target.value)); setSampledRun(null) }} />
+                <input type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots} aria-valuetext={`${shots.toLocaleString()} shots per energy`} onChange={(e) => { setShots(Number(e.target.value)); setSampledRun(null) }} />
               </label>
               <div className="qrng-control-btns">
                 <button type="button" className="qrng-btn-primary" onClick={runSampled}>
@@ -336,7 +342,7 @@ export default function VQELab() {
             <>
               <label className="qrng-shots">
                 <span>Ansatz angle θ <strong>{theta.toFixed(3)}</strong></span>
-                <input type="range" min={-Math.PI.toFixed(3)} max={Math.PI.toFixed(3)} step="0.002" value={theta} onChange={(e) => changeTheta(Number(e.target.value))} />
+                <input type="range" min={-Math.PI.toFixed(3)} max={Math.PI.toFixed(3)} step="0.002" value={theta} aria-valuetext={`theta ${theta.toFixed(3)} radians`} onChange={(e) => changeTheta(Number(e.target.value))} />
               </label>
               <div className="qrng-control-btns">
                 <button type="button" className="qrng-btn-primary" onClick={runDescent}>
@@ -351,7 +357,7 @@ export default function VQELab() {
             <>
               <label className="qrng-shots">
                 <span>Bond length R <strong>{R.toFixed(3)} Å</strong></span>
-                <input type="range" min={R_MIN} max={R_MAX} step="0.005" value={R} onChange={(e) => changeBond(Number(e.target.value))} />
+                <input type="range" min={R_MIN} max={R_MAX} step="0.005" value={R} aria-valuetext={`${R.toFixed(3)} ångström bond length`} onChange={(e) => changeBond(Number(e.target.value))} />
               </label>
               <div className="qrng-control-btns">
                 <button type="button" className="qrng-btn-primary" onClick={() => changeBond(R_EQ)} disabled={Math.abs(R - R_EQ) < 1e-9}>
@@ -387,18 +393,20 @@ export default function VQELab() {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'molecule' && <span className="qrng-rail-note">{R.toFixed(2)} Å</span>}
               {st.id === 'ansatz' && <span className="qrng-rail-note">θ {theta.toFixed(2)}</span>}
               {st.id === 'shots' && <span className="qrng-rail-note">{isIdeal ? 'exact' : `F ${f.toFixed(2)}`}</span>}
@@ -406,7 +414,7 @@ export default function VQELab() {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'molecule' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -552,11 +560,11 @@ export default function VQELab() {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span><SlidersHorizontal size={13} /> Depolarising error <strong>{(device.depolarizing * 100).toFixed(1)}%</strong></span>
-                  <input type="range" min="0" max="0.2" step="0.005" value={device.depolarizing} onChange={(e) => changeDevice({ depolarizing: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.2" step="0.005" value={device.depolarizing} aria-valuetext={`${(device.depolarizing * 100).toFixed(1)} percent depolarising error`} onChange={(e) => changeDevice({ depolarizing: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
                   <span><SlidersHorizontal size={13} /> Readout error <strong>{(device.readout * 100).toFixed(1)}%</strong></span>
-                  <input type="range" min="0" max="0.1" step="0.005" value={device.readout} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.1" step="0.005" value={device.readout} aria-valuetext={`${(device.readout * 100).toFixed(1)} percent readout error`} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
                 </label>
               </div>
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { dispersiveShift, purcellT1Us } from './scMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Reading a qubit without touching it: the dispersive shift.
@@ -48,11 +49,11 @@ export default function ReadoutCoupling() {
       <div className="lab-grid" data-min="narrow">
         <div>
           <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}><span>Coupling g</span><span className="font-mono" style={{ color: 'var(--text-secondary)' }}>{g} MHz</span></label>
-          <input type="range" min={20} max={150} step={5} value={g} onChange={(e) => setG(Number(e.target.value))} aria-label="Coupling g" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={20} max={150} step={5} value={g} onChange={(e) => setG(Number(e.target.value))} aria-label="Coupling g" aria-valuetext={`g ${g} megahertz`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </div>
         <div>
           <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}><span>Detuning Δ = fr − fq</span><span className="font-mono" style={{ color: 'var(--text-secondary)' }}>{delta} MHz</span></label>
-          <input type="range" min={500} max={3000} step={50} value={delta} onChange={(e) => setDelta(Number(e.target.value))} aria-label="Detuning" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={500} max={3000} step={50} value={delta} onChange={(e) => setDelta(Number(e.target.value))} aria-label="Detuning" aria-valuetext={`Delta ${delta} megahertz`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </div>
       </div>
 
@@ -61,6 +62,7 @@ export default function ReadoutCoupling() {
           <div key={k} className="value-card"><span className="value-label">{k}</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{v}</p></div>
         ))}
       </div>
+      <SettledReadout text={`Dispersive shift chi ${chi.toFixed(2)} megahertz. ${verdict}`} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>{verdict} Push g up or Δ down and both χ and the Purcell loss grow together; the filter is how designers take the readout without paying the lifetime.</p>
     </div>
   )

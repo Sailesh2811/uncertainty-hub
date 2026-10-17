@@ -25,7 +25,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from app.auth import get_authenticated_user
+from app.auth import get_authenticated_user, get_optional_user
 from app.db import service_db, user_db
 from app.routes.devices import list_devices
 from app.services import billing
@@ -59,13 +59,21 @@ def _price() -> int:
     return rows[0]["cost"] if rows else 0
 
 
+def _free_per_day(user) -> int:
+    # Pro gets a few more free runs a day; still a handful, since the IBM
+    # minutes are one account's, shared by the whole site.
+    return billing.HARDWARE_FREE_PER_DAY_PRO if user and billing.is_pro(user) else hw.FREE_PER_DAY
+
+
 @router.get("/hardware/status")
-def status():
+def status(request: Request):
     if not hw.enabled():
         return {"enabled": False}
+    # The allowance is the caller's: a Pro reader was told 1 a day and warned
+    # of a charge the run route would not make.
     return {
         "enabled": True,
-        "free_per_day": hw.FREE_PER_DAY,
+        "free_per_day": _free_per_day(get_optional_user(request)),
         "extra_cost": _price(),
         "monthly_left": max(0, hw.MONTHLY_CAP - _month_used()),
         "max_qubits": hw.MAX_QUBITS,
@@ -135,10 +143,7 @@ async def run(request: Request, req: RunRequest):
     mine = await run_in_threadpool(_mine, user)
     if any(r["status"] in OPEN for r in mine):
         raise HTTPException(status_code=409, detail="You already have a run waiting in the queue. Let it finish first.")
-    # Pro gets a few more free runs a day; still a handful, since the IBM
-    # minutes are one account's, shared by the whole site.
-    pro = await run_in_threadpool(billing.is_pro, user)
-    free = billing.HARDWARE_FREE_PER_DAY_PRO if pro else hw.FREE_PER_DAY
+    free = await run_in_threadpool(_free_per_day, user)
     charge = hw.runs_today(mine) >= free
     price = await run_in_threadpool(_price) if charge else 0
     if charge:

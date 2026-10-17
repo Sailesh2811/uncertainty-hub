@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { fmtTesla, fmtTime, protonFieldTesla, timeToDetect } from './nvMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Can one defect see one proton?
@@ -31,17 +32,18 @@ export default function ProtonSensing() {
       <div className="lab-grid" data-min="narrow">
         <label style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Depth of the NV</span><span className="font-mono">{d} nm</span></span>
-          <input type="range" min={2} max={50} step={1} value={d} onChange={(e) => setD(Number(e.target.value))} aria-label="NV depth" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={2} max={50} step={1} value={d} onChange={(e) => setD(Number(e.target.value))} aria-label="Depth of the NV" aria-valuetext={`${d} nanometres`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
         <label style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Sensor sensitivity</span><span className="font-mono">{etaNt} nT/√Hz</span></span>
-          <input type="range" min={10} max={2000} step={10} value={etaNt} onChange={(e) => setEtaNt(Number(e.target.value))} aria-label="Sensitivity" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={10} max={2000} step={10} value={etaNt} onChange={(e) => setEtaNt(Number(e.target.value))} aria-label="Sensor sensitivity" aria-valuetext={`${etaNt} nanotesla per root hertz`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div className="value-card"><span className="value-label">Field from one proton at {d} nm</span><p className="font-mono" style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>{fmtTesla(B)}</p><p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>μ0 μp / 4π d³, falling as the cube</p></div>
         <div className="value-card"><span className="value-label">Averaging to see it at 3σ</span><p className="font-mono" style={{ margin: 0, fontSize: 15, fontWeight: 800, color: t < 3600 ? 'var(--accent-strong)' : 'var(--danger)' }}>{fmtTime(t * 1e6)}</p><p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>(3η / B)², so the sixth power of the depth</p></div>
       </div>
+      <SettledReadout text={`Field from one proton at ${d} nm: ${fmtTesla(B)}. Averaging to see it at 3 sigma: ${fmtTime(t * 1e6)}.`} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
         At 5 nm and a few hundred nT/√Hz a single proton is an hour or two of averaging, and a few minutes with a better lens or a shallower defect: this is how nuclear magnetic resonance of single molecules was first attempted. At 50 nm the same proton is a million times harder, which is why shallow defects, made by implanting nitrogen at low energy, are the whole game in NV sensing.
       </p>

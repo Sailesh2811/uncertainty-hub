@@ -61,8 +61,11 @@ export async function getActivityDays(days = 365) {
     })
     return res.data.days || []
   } catch (err) {
+    // null, not []: an empty list means "no days yet", and the dashboard
+    // must not tell a reader with a long streak that they have none because
+    // the request failed.
     warn('activity fetch', err)
-    return []
+    return null
   }
 }
 

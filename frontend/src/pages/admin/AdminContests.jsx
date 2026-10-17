@@ -3,10 +3,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Plus, RotateCw } from 'lucide-react'
 import { AdminPageHeader } from '../../components/AdminLayout.jsx'
 import {
-  AdminCard, AdminEmpty, AdminError, AdminLoading, AdminTable, Pill,
+  AdminCard, AdminEmpty, AdminError, AdminLoading, AdminTable, Pill, TimeAgo,
 } from '../../components/admin/AdminPrimitives.jsx'
 import { useAdminResource } from '../../lib/useAdminResource.js'
-import { count, timeAgo } from '../../lib/admin.js'
+import { count } from '../../lib/admin.js'
 import {
   CONTEST_PHASE_META, createContest, fetchAdminContests, fetchAssessmentTests, slugify,
 } from '../../lib/contests.js'
@@ -21,6 +21,10 @@ import {
  * finished the rules" publish a half-written contest.
  */
 
+const LOCAL_ZONE = (() => {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'browser time zone' } catch { return 'browser time zone' }
+})()
+
 export default function AdminContests() {
   const list = useAdminResource(fetchAdminContests)
   const [showForm, setShowForm] = useState(false)
@@ -29,12 +33,12 @@ export default function AdminContests() {
     <>
       <AdminPageHeader
         title="Contests"
-        blurb="Timed, invite-only tests. The server grades every answer, so the key never reaches a participant's browser."
+        blurb="Timed tests, by invitation or open to everyone signed in. The server grades every answer, so the key never reaches a participant's browser."
       >
         <button className="admin-button admin-button--quiet" onClick={list.reload} disabled={list.loading}>
           <RotateCw size={14} aria-hidden="true" /> Refresh
         </button>
-        <button className="admin-button" onClick={() => setShowForm(v => !v)}>
+        <button type="button" className="admin-button" onClick={() => setShowForm(v => !v)} aria-expanded={showForm}>
           <Plus size={14} aria-hidden="true" /> New contest
         </button>
       </AdminPageHeader>
@@ -47,13 +51,14 @@ export default function AdminContests() {
         ) : list.error ? (
           <AdminError message={list.error} onRetry={list.reload} />
         ) : list.data.contests.length === 0 ? (
-          <AdminEmpty>No contests yet. Create one, invite people by email, then press Start.</AdminEmpty>
+          <AdminEmpty>No contests yet. Create one, then invite people by email or make it public, and press Start or give it an opening time.</AdminEmpty>
         ) : (
           <AdminTable
             head={(
               <tr>
                 <th>Contest</th>
                 <th>State</th>
+                <th>Who</th>
                 <th className="admin-col-right">Invited</th>
                 <th className="admin-col-right">Started</th>
                 <th className="admin-col-right">Submitted</th>
@@ -74,11 +79,12 @@ export default function AdminContests() {
                     <Pill tone={phase.tone}>{phase.label}</Pill>
                     {contest.results_released_at && <span className="admin-dim admin-block">Results out</span>}
                   </td>
-                  <td className="admin-col-right">{count(contest.invited)}</td>
+                  <td>{contest.visibility === 'public' ? 'Everyone' : 'By invitation'}</td>
+                  <td className="admin-col-right">{contest.visibility === 'public' ? '·' : count(contest.invited)}</td>
                   <td className="admin-col-right">{count(contest.started)}</td>
                   <td className="admin-col-right">{count(contest.submitted)}</td>
                   <td>{contest.duration_minutes} min</td>
-                  <td className="admin-dim">{timeAgo(contest.created_at)}</td>
+                  <td className="admin-dim"><TimeAgo iso={contest.created_at} /></td>
                 </tr>
               )
             })}
@@ -157,7 +163,10 @@ function CreateContestForm({ onCancel }) {
           <span>Link name</span>
           <input className="admin-input admin-mono" required maxLength={80} pattern="[a-z0-9][a-z0-9_\-]*"
             value={form.slug} onChange={e => set('slug', e.target.value.toLowerCase())} />
-          <small>Participants open <span className="admin-mono">/assessment/contest/{form.slug || '…'}</span></small>
+          <small>
+            Lowercase letters, numbers, hyphens and underscores. Participants open{' '}
+            <span className="admin-mono">/assessment/contest/{form.slug || '…'}</span>
+          </small>
         </label>
 
         <label className="admin-field admin-field--wide">
@@ -219,15 +228,17 @@ function CreateContestForm({ onCancel }) {
         </label>
 
         <label className="admin-field">
-          <span>Opens at (leave empty to start by hand)</span>
+          <span>Opens at <em>(leave empty to start by hand)</em></span>
           <input className="admin-input" type="datetime-local" value={form.starts_at}
             onChange={e => set('starts_at', e.target.value)} />
+          <small>Your local time ({LOCAL_ZONE}).</small>
         </label>
 
         <label className="admin-field">
           <span>Window length (minutes)</span>
           <input className="admin-input" type="number" min={1} max={10080} disabled={!form.starts_at}
             value={form.window_minutes} onChange={e => set('window_minutes', e.target.value)} />
+          <small>{form.starts_at ? 'How long the door stays open after it opens.' : 'Only for a scheduled contest: set an opening time first.'}</small>
         </label>
 
         {error && <div className="admin-state admin-state--error admin-field--wide" role="alert">{error}</div>}

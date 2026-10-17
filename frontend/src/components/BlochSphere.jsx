@@ -298,17 +298,18 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note, show
             onClick={resetView}
             aria-label="Reset view"
             title="Reset view"
-            className="absolute top-0 right-0 z-10 inline-flex items-center justify-center rounded-full transition-colors"
+            className="absolute top-0 right-0 z-10 inline-flex items-center justify-center transition-colors"
             style={{
               width: 30,
               height: 30,
-              border: '1px solid var(--border)',
-              background: 'var(--surface-soft, rgba(255,255,255,0.06))',
+              borderRadius: 4,
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-card)',
               color: 'var(--text-secondary)',
               cursor: 'pointer',
             }}
           >
-            <RotateCcw size={13} />
+            <RotateCcw size={13} aria-hidden="true" />
           </button>
         ) : (
           <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
@@ -318,24 +319,8 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note, show
                 Drag to rotate, or use the arrow keys while focused.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={resetView}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '8px 12px',
-                borderRadius: 999,
-                border: '1px solid var(--border)',
-                background: 'rgba(255, 255, 255, 0.55)',
-                color: 'var(--text-primary)',
-                cursor: 'pointer',
-                fontSize: 13,
-                fontWeight: 600,
-              }}
-            >
-              <RotateCcw size={14} />
+            <button type="button" onClick={resetView} className="btn-secondary btn-sm">
+              <RotateCcw size={14} aria-hidden="true" />
               Reset view
             </button>
           </div>
@@ -351,12 +336,17 @@ export default function BlochSphere({ state, sourceLabel, stateLabel, note, show
               height: 'auto',
               display: 'block',
               cursor: isDragging ? 'grabbing' : 'grab',
-              touchAction: 'none',
-              outline: 'none',
+              // pan-y: a vertical swipe on a phone scrolls the page instead
+              // of being trapped by the sphere; a horizontal drag still turns
+              // it, and the arrow keys rotate it on every axis.
+              touchAction: 'pan-y',
             }}
           tabIndex={0}
           role="img"
-          aria-label="Interactive 3D Bloch sphere"
+          // The picture's conclusion in words: where the state points. The
+          // view angle is not described, since rotating the camera does not
+          // change the state.
+          aria-label={`Bloch sphere${normalizedStateLabel ? ` for ${normalizedStateLabel}` : ''}: Bloch vector x ${formatNumber(vector.x)}, y ${formatNumber(vector.y)}, z ${formatNumber(vector.z)}. Arrow keys rotate the view, Home resets it.`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}

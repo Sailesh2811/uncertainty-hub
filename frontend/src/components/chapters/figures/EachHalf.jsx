@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { c } from './gateMath.js'
 import { reducedBloch, blochLength, concurrence, probs4, KETS } from './twoQubitMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — turn the entanglement up and watch both arrows shrink to nothing.
@@ -70,7 +71,7 @@ export default function EachHalf() {
     <div className="fig5-panel fig-half">
       <label className="fig5-slider">
         <span>Dial, at <b>{deg}°</b></span>
-        <input type="range" min="0" max="90" step="1" value={deg} onChange={(e) => setDeg(Number(e.target.value))} />
+        <input type="range" min="0" max="90" step="1" value={deg} onChange={(e) => setDeg(Number(e.target.value))} aria-valuetext={`${deg} degrees`} />
       </label>
 
       <div className="fig5-chips">
@@ -104,6 +105,7 @@ export default function EachHalf() {
         <Sphere label="A" r={rA} len={lA} />
         <Sphere label="B" r={rB} len={lB} />
       </div>
+      <SettledReadout text={`Entangled ${cn.toFixed(2)}. Length of A ${lA.toFixed(2)}, length of B ${lB.toFixed(2)}`} />
 
       <dl className="fig5-readout">
         <div>

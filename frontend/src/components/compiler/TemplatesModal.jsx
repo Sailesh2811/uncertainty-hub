@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, ArrowRight, Sparkles } from 'lucide-react'
+import { X, ArrowRight } from 'lucide-react'
 import { TEMPLATES, TEMPLATE_TAGS, SDK_OPTIONS } from '../../lib/compilerTemplates.js'
+import { useDialog } from '../../lib/useDialog.js'
 
 /**
  * Full-screen picker for compiler starter programs.
@@ -20,41 +21,47 @@ function TemplatesModalInner({ currentSdk, onSelect, onClose }) {
   // needed and no state syncs from props inside an effect.
   const [sdk, setSdk] = useState(currentSdk || 'all')
   const [tag, setTag] = useState('all')
-
-  useEffect(() => {
-    function onKey(e) {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const panelRef = useRef(null)
+  // Focus in, Escape, inert page behind, focus back to the Examples button.
+  useDialog(panelRef, { onClose })
 
   const items = useMemo(() => {
     return TEMPLATES.filter((t) => (sdk === 'all' || t.sdk === sdk) && (tag === 'all' || t.tag === tag))
   }, [sdk, tag])
 
   return createPortal(
-    <div className="compiler-modal-scrim" role="dialog" aria-modal="true" aria-label="Starter programs" onClick={onClose}>
-      <div className="compiler-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="compiler-modal-scrim" onClick={onClose}>
+      <div
+        ref={panelRef}
+        className="compiler-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="compiler-templates-title"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <header className="compiler-modal-head">
           <div>
-            <h2 className="compiler-modal-title">
-              <Sparkles size={16} /> Starter programs
-            </h2>
+            <h2 id="compiler-templates-title" className="compiler-modal-title">Starter programs</h2>
             <p className="compiler-modal-sub">
               Pick a program to open in the editor. Each one runs as is, and you can take it apart from there.
+              The program in the editor now is kept for one step, so you can bring it back.
             </p>
           </div>
-          <button className="compiler-modal-close" onClick={onClose} aria-label="Close">
-            <X size={18} />
+          <button type="button" className="compiler-modal-close" onClick={onClose} aria-label="Close starter programs">
+            <X size={18} aria-hidden="true" />
           </button>
         </header>
 
         <div className="compiler-modal-filters">
-          <div className="compiler-filter-group" role="tablist" aria-label="SDK">
+          {/* Single choice in each row: toggle buttons with aria-pressed, in
+              a labelled group. They filter a list; they are not tabs. */}
+          <div className="compiler-filter-group" role="group" aria-labelledby="compiler-filter-sdk">
+            <p id="compiler-filter-sdk" className="compiler-filter-legend">SDK</p>
             <button
               type="button"
               className={`compiler-filter-chip${sdk === 'all' ? ' is-active' : ''}`}
+              aria-pressed={sdk === 'all'}
               onClick={() => setSdk('all')}
             >
               All SDKs
@@ -64,16 +71,19 @@ function TemplatesModalInner({ currentSdk, onSelect, onClose }) {
                 key={s.id}
                 type="button"
                 className={`compiler-filter-chip${sdk === s.id ? ' is-active' : ''}`}
+                aria-pressed={sdk === s.id}
                 onClick={() => setSdk(s.id)}
               >
                 {s.label}
               </button>
             ))}
           </div>
-          <div className="compiler-filter-group" role="tablist" aria-label="Topic">
+          <div className="compiler-filter-group" role="group" aria-labelledby="compiler-filter-topic">
+            <p id="compiler-filter-topic" className="compiler-filter-legend">Topic</p>
             <button
               type="button"
               className={`compiler-filter-chip${tag === 'all' ? ' is-active' : ''}`}
+              aria-pressed={tag === 'all'}
               onClick={() => setTag('all')}
             >
               All topics
@@ -83,6 +93,7 @@ function TemplatesModalInner({ currentSdk, onSelect, onClose }) {
                 key={t.id}
                 type="button"
                 className={`compiler-filter-chip${tag === t.id ? ' is-active' : ''}`}
+                aria-pressed={tag === t.id}
                 onClick={() => setTag(t.id)}
               >
                 {t.label}
@@ -91,9 +102,10 @@ function TemplatesModalInner({ currentSdk, onSelect, onClose }) {
           </div>
         </div>
 
+        <p className="sr-only" role="status">{items.length} program{items.length === 1 ? '' : 's'} shown</p>
         <div className="compiler-modal-grid">
           {items.length === 0 && (
-            <p className="compiler-modal-empty">No program matches that combination. Reset a filter to see more.</p>
+            <p className="compiler-modal-empty">No program matches that combination. Set one of the filters back to All to see more.</p>
           )}
           {items.map((t) => {
             const sdkLabel = SDK_OPTIONS.find((s) => s.id === t.sdk)?.label || t.sdk
@@ -105,17 +117,17 @@ function TemplatesModalInner({ currentSdk, onSelect, onClose }) {
                 className="compiler-modal-card"
                 onClick={() => onSelect(t)}
               >
-                <div className="compiler-modal-card-head">
+                <span className="compiler-modal-card-head">
                   <span className="compiler-modal-card-title">{t.label}</span>
                   <span className="compiler-modal-card-sdk">{sdkLabel}</span>
-                </div>
-                <p className="compiler-modal-card-body">{t.description}</p>
-                <div className="compiler-modal-card-foot">
+                </span>
+                <span className="compiler-modal-card-body">{t.description}</span>
+                <span className="compiler-modal-card-foot">
                   <span className="compiler-modal-card-meta">{lines} lines</span>
-                  <span className="compiler-modal-card-cta">
-                    Load <ArrowRight size={12} />
+                  <span className="compiler-modal-card-cta" aria-hidden="true">
+                    Open <ArrowRight size={12} />
                   </span>
-                </div>
+                </span>
               </button>
             )
           })}

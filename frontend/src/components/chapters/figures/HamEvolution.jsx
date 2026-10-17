@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { OMEGA, exactState, pOne } from './hamiltonianSim.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the target: what U(t) = e^{-iHt} actually does to |0>.
@@ -44,7 +45,7 @@ export default function HamEvolution() {
 
       <label className="fig12-slider">
         <span>t = <b>{t.toFixed(2)}</b></span>
-        <input type="range" min="0" max={T_MAX.toFixed(3)} step="0.01" value={t} onChange={(e) => setT(Number(e.target.value))} />
+        <input type="range" min="0" max={T_MAX.toFixed(3)} step="0.01" value={t} onChange={(e) => setT(Number(e.target.value))} aria-valuetext={`t ${t.toFixed(2)}`} />
       </label>
 
       <dl className="fig12-readout">
@@ -65,6 +66,7 @@ export default function HamEvolution() {
           <dd>sqrt(2) = {OMEGA.toFixed(4)}</dd>
         </div>
       </dl>
+      <SettledReadout text={`t ${t.toFixed(2)}: P(1) ${p1.toFixed(4)}.`} />
 
       <p className="fig12-note">
         omega is not a free parameter. H = X + Z squares to 2I, so its two

@@ -6,6 +6,7 @@ import {
   TEXTBOOK_T, maxOffDiagonal, hhl, lamHat, clockSweep, cnotCount, noisyOutcomes, zError, sampleRun,
   shotsNeeded, QISKIT_LINE_CX, QISKIT_MCRY_CX,
 } from '../../lib/quantum/hhl.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the HHL project (advanced).
 //
@@ -126,7 +127,7 @@ function HHLCircuit({ n, rule }) {
   const H = y(rows - 1) + 20
   const read = (r) => (r === 0 ? 'Z' : r === rows - 1 ? '= 1' : '= 0')
   return (
-    <div className="hhl-circuit">
+    <div className="hhl-circuit" tabIndex={0} role="region" aria-label="HHL circuit, scrolls sideways">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img" aria-label={`HHL circuit with ${n} clock qubits: prepare b, phase estimation, a uniformly controlled RY on the ancilla, the inverse phase estimation, then measure`}>
         {labels.map((l, r) => (
           <g key={r}>
@@ -404,7 +405,7 @@ export default function HHLLab({ rng = Math.random }) {
           </div>
           <div className="hhl-display">
             <span className="qrng-screen-label">Clock after phase estimation</span>
-            <div className="hhl-scroll"><ClockChart run={run} top={top} /></div>
+            <div className="hhl-scroll" tabIndex={0} role="region" aria-label="Clock readout chart, scrolls sideways"><ClockChart run={run} top={top} /></div>
             <span className="qrng-screen-hint">
               Bars: the chance the clock reads each value. Dots: how far the ancilla turns there,
               C/λ(y) as the amplitude of |1⟩. Dashed lines: the true eigenvalues.
@@ -454,18 +455,20 @@ export default function HHLLab({ rng = Math.random }) {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'system' && <span className="qrng-rail-note">κ = {f2(run.kappa)}</span>}
               {st.id === 'clock' && <span className="qrng-rail-note">n = {n}, C = {f2(C)}</span>}
               {st.id === 'hardware' && <span className="qrng-rail-note">{cnotCount(n)} CNOTs</span>}
@@ -473,7 +476,7 @@ export default function HHLLab({ rng = Math.random }) {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'system' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -502,19 +505,19 @@ export default function HHLLab({ rng = Math.random }) {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>A₀₀ = a <strong>{f2(sys.a)}</strong></span>
-                  <input type="range" min="0.2" max="2" step="0.01" value={sys.a} onChange={(e) => changeSys({ a: Number(e.target.value) })} />
+                  <input type="range" min="0.2" max="2" step="0.01" value={sys.a} aria-valuetext={`a = ${f2(sys.a)}`} onChange={(e) => changeSys({ a: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
                   <span>A₀₁ = A₁₀ = c <strong>{f2(cEff)}</strong></span>
-                  <input type="range" min={-cMax} max={cMax} step="0.01" value={cEff} onChange={(e) => changeSys({ c: Number(e.target.value) })} />
+                  <input type="range" min={-cMax} max={cMax} step="0.01" value={cEff} aria-valuetext={`c = ${f2(cEff)}`} onChange={(e) => changeSys({ c: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
                   <span>A₁₁ = d <strong>{f2(sys.d)}</strong></span>
-                  <input type="range" min="0.2" max="2" step="0.01" value={sys.d} onChange={(e) => changeSys({ d: Number(e.target.value) })} />
+                  <input type="range" min="0.2" max="2" step="0.01" value={sys.d} aria-valuetext={`d = ${f2(sys.d)}`} onChange={(e) => changeSys({ d: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
                   <span>direction of b <strong>{sys.beta}°</strong></span>
-                  <input type="range" min="0" max="179" step="1" value={sys.beta} onChange={(e) => changeSys({ beta: Number(e.target.value) })} />
+                  <input type="range" min="0" max="179" step="1" value={sys.beta} aria-valuetext={`${sys.beta} degrees`} onChange={(e) => changeSys({ beta: Number(e.target.value) })} />
                 </label>
               </div>
 
@@ -551,11 +554,11 @@ export default function HHLLab({ rng = Math.random }) {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>clock covers 0 to Λ = 2π/t <strong>{f2(top)}</strong></span>
-                  <input type="range" min="0.5" max="5" step="0.01" value={top} onChange={(e) => changeTop(Number(e.target.value))} />
+                  <input type="range" min="0.5" max="5" step="0.01" value={top} aria-valuetext={`clock range 0 to ${f2(top)}`} onChange={(e) => changeTop(Number(e.target.value))} />
                 </label>
                 <label className="qrng-shots">
                   <span>rotation constant C <strong>{f2(C)}</strong></span>
-                  <input type="range" min="0.02" max="1.5" step="0.01" value={C} onChange={(e) => changeC(Number(e.target.value))} />
+                  <input type="range" min="0.02" max="1.5" step="0.01" value={C} aria-valuetext={`C = ${f2(C)}`} onChange={(e) => changeC(Number(e.target.value))} />
                 </label>
               </div>
               <header className="qrng-stage-head">
@@ -601,7 +604,7 @@ export default function HHLLab({ rng = Math.random }) {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>CNOT error <strong>{pct(eps)}</strong></span>
-                  <input type="range" min="0" max="0.02" step="0.001" value={eps} onChange={(e) => changeEps(Number(e.target.value))} />
+                  <input type="range" min="0" max="0.02" step="0.001" value={eps} aria-valuetext={`${pct(eps)} error per CNOT`} onChange={(e) => changeEps(Number(e.target.value))} />
                 </label>
               </div>
 
@@ -615,7 +618,7 @@ export default function HHLLab({ rng = Math.random }) {
                 </tbody>
               </table>
 
-              <div className="hhl-scroll">
+              <div className="hhl-scroll" tabIndex={0} role="region" aria-label="Error budget table, scrolls sideways">
                 <table className="mc-sweep hhl-sweep">
                   <thead>
                     <tr><th>clock qubits</th><th>CNOTs</th><th>fidelity, ideal</th><th>bias</th><th>shot noise</th><th>expected error</th></tr>

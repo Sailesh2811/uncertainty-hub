@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { BookOpen, X } from 'lucide-react'
+import { useDialog } from '../../lib/useDialog.js'
 import { TEMPLATES, TEMPLATE_LEVELS } from '../../lib/quantum/templates.js'
 import RichMathText from '../RichMathText.jsx'
 
@@ -16,17 +17,18 @@ import RichMathText from '../RichMathText.jsx'
  */
 export default function TemplatesMenu({ onLoad }) {
   const [open, setOpen] = useState(false)
+  // Escape, focus in, inert page behind, focus back to the Templates button.
+  const panelRef = useRef(null)
+  const close = useCallback(() => setOpen(false), [])
+  useDialog(panelRef, { open, onClose: close })
 
   useEffect(() => {
     if (!open) return undefined
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
-    window.addEventListener('keydown', onKey)
     // Lock body scroll while the modal is open so the sandbox underneath
     // does not scroll under the backdrop.
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      window.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
     }
   }, [open])
@@ -42,7 +44,7 @@ export default function TemplatesMenu({ onLoad }) {
       onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false) }}
       role="presentation"
     >
-      <div className="cs-modal cs-templates-modal" role="dialog" aria-modal="true" aria-labelledby="templates-title">
+      <div ref={panelRef} tabIndex={-1} className="cs-modal cs-templates-modal" role="dialog" aria-modal="true" aria-labelledby="templates-title">
         <div className="cs-modal-head">
           <div>
             <h2 className="cs-modal-title" id="templates-title">Templates</h2>
@@ -76,7 +78,7 @@ export default function TemplatesMenu({ onLoad }) {
                       onClick={() => pick(t)}
                     >
                       <span className="cs-templates-card-title">{t.label}</span>
-                      <RichMathText as="p" value={t.blurb} className="cs-templates-card-blurb" />
+                      <RichMathText as="span" value={t.blurb} className="cs-templates-card-blurb" />
                     </button>
                   ))}
                 </div>
@@ -98,7 +100,7 @@ export default function TemplatesMenu({ onLoad }) {
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <BookOpen size={13} /> Templates
+        <BookOpen size={16} aria-hidden="true" /> Templates
       </button>
       {modal}
     </>

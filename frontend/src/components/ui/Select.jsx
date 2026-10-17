@@ -7,7 +7,7 @@ export default function Select({ value, onChange, options, className = '', ...re
     <select
       value={value}
       onChange={e => onChange(Number.isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value))}
-      className={`text-xs rounded-lg border border-border bg-[var(--surface-overlay)] text-text-primary px-2 py-1.5 cursor-pointer focus:border-accent focus-visible:outline-none ${className}`}
+      className={`text-sm min-h-8 rounded border border-border-strong bg-[var(--surface-overlay)] text-text-primary px-2 py-1.5 cursor-pointer focus:border-accent ${className}`}
       {...rest}
     >
       {options.map(o => (

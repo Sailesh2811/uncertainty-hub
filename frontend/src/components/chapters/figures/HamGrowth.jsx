@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { stateBytes, humanBytes, QUBIT_LANDMARKS, SYSTEMS } from './hamiltonianSim.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the state vector, and what tracking it in time costs.
@@ -22,11 +23,11 @@ export default function HamGrowth() {
     <div className="fig12-panel">
       <label className="fig12-slider">
         <span>Qubits n = <b>{n}</b></span>
-        <input type="range" min="2" max="50" value={n} onChange={(e) => setN(Number(e.target.value))} />
+        <input type="range" min="2" max="50" value={n} onChange={(e) => setN(Number(e.target.value))} aria-valuetext={`n ${n} qubits`} />
       </label>
       <label className="fig12-slider">
         <span>Trotter steps in the run = <b>{steps}</b></span>
-        <input type="range" min="1" max="200" value={steps} onChange={(e) => setSteps(Number(e.target.value))} />
+        <input type="range" min="1" max="200" value={steps} onChange={(e) => setSteps(Number(e.target.value))} aria-valuetext={`${steps} Trotter ${steps === 1 ? 'step' : 'steps'}`} />
       </label>
 
       <dl className="fig12-readout">
@@ -47,6 +48,7 @@ export default function HamGrowth() {
           <dd>doubles every row above</dd>
         </div>
       </dl>
+      <SettledReadout text={`${n} qubits: dimension ${dimension.toLocaleString('en-US')}, one dense copy takes ${humanBytes(bytes)}.`} />
 
       <p className={`fig12-verdict${n >= 40 ? ' is-warn' : ' is-on'}`}>{landmark.what}</p>
 
@@ -54,8 +56,10 @@ export default function HamGrowth() {
         <thead><tr><th>System</th><th>Qubits</th><th>Where it sits</th></tr></thead>
         <tbody>
           {SYSTEMS.map((s) => (
-            <tr key={s.name} className={n === s.n ? 'is-current' : ''} onClick={() => setN(s.n)}>
-              <th scope="row">{s.name}</th>
+            <tr key={s.name} className={n === s.n ? 'is-current' : ''}>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={n === s.n} onClick={() => setN(s.n)}>{s.name}</button>
+              </th>
               <td className="is-key">{s.n}</td>
               <td>{s.note}</td>
             </tr>

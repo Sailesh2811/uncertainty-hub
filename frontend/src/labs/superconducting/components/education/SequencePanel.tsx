@@ -109,7 +109,7 @@ export function SequencePanel({ director }: { director: SequenceDirector | null 
           {String(stepIndex + 1).padStart(2, "0")} <i>/ {String(total).padStart(2, "0")}</i>
         </span>
         <div>
-          <h3>{step.title}</h3>
+          <h2>{step.title}</h2>
           <p className="prose">{step.body}</p>
         </div>
       </div>
@@ -135,7 +135,7 @@ export function SequencePanel({ director }: { director: SequenceDirector | null 
         <button
           type="button"
           className="tool play"
-          aria-pressed={autoplay}
+          data-on={autoplay}
           onClick={() => director.toggle()}
           title={autoplay ? "Pause the tour (Space)" : "Play the tour automatically (Space)"}
         >
@@ -144,7 +144,9 @@ export function SequencePanel({ director }: { director: SequenceDirector | null 
           </span>
           {autoplay ? "Pause" : last ? "Replay" : "Auto play"}
         </button>
-        <span className="seq-hint" aria-live="polite">
+        {/* Not a live region: "Travelling", "Arriving" would be spoken on
+            every move. The step itself is announced by the App's status. */}
+        <span className="seq-hint">
           {status}
         </span>
         <button

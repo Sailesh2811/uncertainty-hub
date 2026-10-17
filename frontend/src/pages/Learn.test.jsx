@@ -111,7 +111,7 @@ describe('Learn', () => {
     // can be opened. The page must not send a reader to /login for content.
     const { container } = await draw({ completed: [COURSES[0].lessons[0]], user: null })
     expect(next(container).href).toBe(`/lesson/${COURSES[0].lessons[1]}`)
-    expect(container.textContent).toContain('free to read')
+    expect(container.textContent).toContain('Sign in to save your progress')
   })
 
   it('sends a reader who finished everything to the projects', async () => {

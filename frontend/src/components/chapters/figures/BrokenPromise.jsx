@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { labelOf } from './registerMath.js'
 import { oraclesFor, outcome, onesCount, classify } from './deutsch.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — what the algorithm does when the promise is broken.
@@ -68,6 +69,7 @@ export default function BrokenPromise() {
             setN(next)
             if (!oraclesFor(next).some((o) => o.id === pick)) setPick('neither')
           }}
+          aria-valuetext={`n ${n} input bits`}
         />
       </label>
 
@@ -100,6 +102,7 @@ export default function BrokenPromise() {
           <dd className={kind === 'neither' ? 'is-bad' : 'is-key'}>{kind === 'neither' ? `${says}, sometimes` : says}</dd>
         </div>
       </dl>
+      <SettledReadout text={`${ones} of ${size} inputs give 1, f is ${kind}, chance of all zeros ${(p0 * 100).toFixed(1)}%`} />
 
       <p className={`fig9-verdict${kind === 'neither' ? ' is-warn' : ' is-on'}`}>
         {kind === 'neither'

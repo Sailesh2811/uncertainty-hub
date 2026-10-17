@@ -3,13 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Copy, Megaphone, Play, RotateCw, Square, Trash2, UserPlus, X } from 'lucide-react'
 import { AdminPageHeader } from '../../components/AdminLayout.jsx'
 import {
-  AdminCard, AdminEmpty, AdminError, AdminLoading, AdminTable, Pill, StatRow, StatTile,
+  AdminCard, AdminEmpty, AdminError, AdminLoading, AdminTable, Pill, StatRow, StatTile, TimeAgo,
 } from '../../components/admin/AdminPrimitives.jsx'
+import { useConfirm } from '../../components/admin/useConfirm.jsx'
 import { useAdminResource } from '../../lib/useAdminResource.js'
 import { count, percent, rate, timeAgo } from '../../lib/admin.js'
 import {
   CONTEST_PHASE_META, deleteContest, endContestNow, fetchAdminContest, formatClock, formatDuration,
-  inviteToContest, parseEmailList, releaseContestResults, removeContestInvite, startContestNow,
+  inviteToContest, parseEmailList, releaseContestResults, removeContestInvite, resultsOut, startContestNow,
 } from '../../lib/contests.js'
 
 /**
@@ -30,7 +31,7 @@ const LIVE_REFRESH_MS = 15_000
 const STATUS_TONE = {
   submitted: 'success',
   active: 'accent',
-  'timed out': 'danger',
+  'timed out': 'warning',
   'not started': 'neutral',
 }
 
@@ -40,6 +41,7 @@ export default function AdminContestDetail() {
   const detail = useAdminResource(() => fetchAdminContest(contestId), [contestId])
   const [actionError, setActionError] = useState(null)
   const [acting, setActing] = useState(false)
+  const [confirmDialog, confirm] = useConfirm()
 
   const contest = detail.data?.contest
   const phase = contest?.phase
@@ -51,8 +53,13 @@ export default function AdminContestDetail() {
     return () => clearInterval(id)
   }, [phase, reload])
 
-  async function act(fn, { confirmText, after } = {}) {
-    if (confirmText && !window.confirm(confirmText)) return
+  // `confirmation` is the ConfirmDialog's options: a title, the consequence
+  // in a sentence, and the verb on the button.
+  async function act(fn, { confirmation, after } = {}) {
+    if (confirmation) {
+      const ok = await confirm(confirmation)
+      if (ok === null) return
+    }
     setActing(true)
     setActionError(null)
     try {
@@ -71,10 +78,12 @@ export default function AdminContestDetail() {
 
   const participants = detail.data.participants
   const meta = CONTEST_PHASE_META[phase] || CONTEST_PHASE_META.draft
+  const isPublic = contest.visibility === 'public'
 
   return (
     <>
-      <Link to="/admin/contests" className="admin-link admin-back"><ArrowLeft size={14} /> All contests</Link>
+      {confirmDialog}
+      <Link to="/admin/contests" className="admin-link admin-back"><ArrowLeft size={14} aria-hidden="true" /> All contests</Link>
       <AdminPageHeader
         title={contest.title}
         blurb={contest.description || `Draws from the "${contest.test_id}" test.`}
@@ -87,21 +96,29 @@ export default function AdminContestDetail() {
 
       {actionError && <div className="admin-state admin-state--error" role="alert">{actionError}</div>}
 
-      <ContestNumbers contest={contest} participants={participants} />
+      <ContestNumbers contest={contest} participants={participants} isPublic={isPublic} />
 
       <LifecycleCard contest={contest} participants={participants} acting={acting} act={act}
-        onDeleted={() => navigate('/admin/contests')} />
+        isPublic={isPublic} onDeleted={() => navigate('/admin/contests')} />
 
-      <InviteCard contest={contest} participants={participants} acting={acting} act={act} />
+      {isPublic ? (
+        <AdminCard title="Who can take it">
+          <p className="admin-footnote">
+            Public: no invites needed. Anyone signed in can enter while the window is open.
+          </p>
+        </AdminCard>
+      ) : (
+        <InviteCard contest={contest} participants={participants} acting={acting} act={act} />
+      )}
 
-      <ResultsCard contest={contest} participants={participants} orphans={detail.data.orphan_sessions} />
+      <ResultsCard contest={contest} participants={participants} orphans={detail.data.orphan_sessions} isPublic={isPublic} />
     </>
   )
 }
 
 // ── headline numbers ───────────────────────────────────────────────────────
 
-function ContestNumbers({ contest, participants }) {
+function ContestNumbers({ contest, participants, isPublic }) {
   const started = participants.filter(p => p.status !== 'not started').length
   const submitted = participants.filter(p => p.status === 'submitted')
   const graded = submitted.filter(p => p.score !== null && p.total)
@@ -112,30 +129,41 @@ function ContestNumbers({ contest, participants }) {
 
   return (
     <StatRow>
-      <StatTile label="Invited" value={count(participants.length)} hint="Addresses on the list." />
+      {isPublic
+        ? <StatTile label="Entrants" value={count(participants.length)} hint="Accounts that entered." />
+        : <StatTile label="Invited" value={count(participants.length)} hint="Addresses on the list." />}
       <StatTile label="Started" value={count(started)} hint="Pressed Start at least once." />
       <StatTile label="Submitted" value={count(submitted.length)}
         hint="Locked and graded by the server, including anyone graded out when time ran out." />
       <StatTile label="Pass rate" value={percent(rate(passed, graded.length))}
         hint={`At the ${Math.round(contest.pass_mark * 100)}% pass mark, among graded attempts.`}
         tone={graded.length ? 'success' : 'neutral'} />
-      <StatTile label="Mean score" value={percent(meanScore)} hint="Average of score / questions given." />
+      <StatTile label="Mean score" value={percent(meanScore)} hint="Average share of questions answered correctly." />
     </StatRow>
   )
 }
 
 // ── the one button that matters now ────────────────────────────────────────
 
-function LifecycleCard({ contest, participants, acting, act, onDeleted }) {
+function LifecycleCard({ contest, participants, acting, act, onDeleted, isPublic }) {
   const [windowMinutes, setWindowMinutes] = useState(() => Math.max(contest.duration_minutes + 15, 30))
   const link = `${window.location.origin}/assessment/contest/${contest.slug}`
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState('')
+  const [now] = useState(() => Date.now())
+  const opensLater = contest.started_at && new Date(contest.started_at).getTime() > now
+  // Only an invite contest needs somebody on the list before it can start;
+  // the server skips that check for a public one.
+  const needsInvites = !isPublic && participants.length === 0
 
   function copyLink() {
-    navigator.clipboard?.writeText(link).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    }).catch(() => null)
+    if (!navigator.clipboard) {
+      setCopied('Copy is not available here. Select the link and copy it by hand.')
+      return
+    }
+    navigator.clipboard.writeText(link).then(() => {
+      setCopied('Link copied.')
+      setTimeout(() => setCopied(''), 2000)
+    }).catch(() => setCopied('Could not copy. Select the link and copy it by hand.'))
   }
 
   return (
@@ -145,16 +173,32 @@ function LifecycleCard({ contest, participants, acting, act, onDeleted }) {
         <div><dt>Questions</dt><dd>{contest.question_count ?? 'All'}</dd></div>
         <div><dt>Order</dt><dd>{contest.shuffle ? 'Shuffled per person' : 'Fixed'}</dd></div>
         <div><dt>Pass mark</dt><dd>{Math.round(contest.pass_mark * 100)}%</dd></div>
-        {contest.started_at && <div><dt>Opened</dt><dd>{new Date(contest.started_at).toLocaleString()}</dd></div>}
+        <div><dt>Who</dt><dd>{isPublic ? 'Everyone signed in' : 'By invitation'}</dd></div>
+        {contest.started_at && (
+          <div><dt>{opensLater ? 'Opens' : 'Opened'}</dt><dd>{new Date(contest.started_at).toLocaleString()}</dd></div>
+        )}
         {contest.ends_at && <div><dt>Closes</dt><dd>{new Date(contest.ends_at).toLocaleString()}</dd></div>}
       </dl>
 
       <p className="admin-footnote">
         Link for participants: <span className="admin-mono">{link}</span>{' '}
         <button type="button" className="admin-button admin-button--quiet admin-button--small" onClick={copyLink}>
-          <Copy size={12} aria-hidden="true" /> {copied ? 'Copied' : 'Copy'}
-        </button>
+          <Copy size={12} aria-hidden="true" /> Copy link
+        </button>{' '}
+        <span role="status">{copied}</span>
       </p>
+
+      {contest.phase === 'scheduled' && (
+        <div className="admin-lifecycle">
+          <p className="admin-lifecycle-scheduled">
+            Scheduled. Opens {contest.started_at ? new Date(contest.started_at).toLocaleString() : 'at its start time'}
+            {contest.ends_at && `, closes ${new Date(contest.ends_at).toLocaleString()}`}.
+            {' '}{isPublic
+              ? 'Anyone signed in can enter during that window.'
+              : `The ${participants.length} invited ${participants.length === 1 ? 'address' : 'addresses'} can enter during that window.`}
+          </p>
+        </div>
+      )}
 
       {contest.phase === 'draft' && (
         <div className="admin-lifecycle">
@@ -168,34 +212,55 @@ function LifecycleCard({ contest, participants, acting, act, onDeleted }) {
             </small>
           </label>
           <div className="admin-form-actions">
-            <button className="admin-button admin-button--danger" disabled={acting}
+            <button type="button" className="admin-button admin-button--danger" disabled={acting}
               onClick={() => act(() => deleteContest(contest.id), {
-                confirmText: `Delete the draft "${contest.title}"? Its invite list goes with it.`,
+                confirmation: {
+                  title: `Delete the draft "${contest.title}"?`,
+                  body: isPublic ? 'The draft is removed. This cannot be undone.' : 'Its invite list goes with it. This cannot be undone.',
+                  confirmLabel: 'Delete draft',
+                  tone: 'danger',
+                },
                 after: onDeleted,
               })}>
               <Trash2 size={14} aria-hidden="true" /> Delete draft
             </button>
-            <button className="admin-button" disabled={acting || participants.length === 0}
-              title={participants.length === 0 ? 'Invite somebody first.' : undefined}
+            <button type="button" className="admin-button" disabled={acting || needsInvites}
+              aria-describedby={needsInvites ? 'admin-start-needs' : undefined}
               onClick={() => act(() => startContestNow(contest.id, Number(windowMinutes)), {
-                confirmText: `Start "${contest.title}" now?\n\n${participants.length} invited people can enter for the next ${windowMinutes} minutes. The rules cannot be edited after this.`,
+                confirmation: {
+                  title: `Start "${contest.title}" now?`,
+                  body: isPublic
+                    ? `Anyone signed in can enter for the next ${windowMinutes} minutes. The rules cannot be edited after this.`
+                    : `${participants.length} invited ${participants.length === 1 ? 'person' : 'people'} can enter for the next ${windowMinutes} minutes. The rules cannot be edited after this.`,
+                  confirmLabel: 'Start contest',
+                },
               })}>
               <Play size={14} aria-hidden="true" /> Start contest now
             </button>
           </div>
+          {needsInvites && (
+            <p className="admin-footnote" id="admin-start-needs">Invite somebody first: an invite contest cannot start with an empty list.</p>
+          )}
         </div>
       )}
 
       {contest.phase === 'open' && (
         <div className="admin-lifecycle">
           <p className="admin-lifecycle-live">
-            Live. Closes in <LiveCountdown until={contest.ends_at} />. Only the {participants.length} invited
-            addresses can get in.
+            Live. Closes in <LiveCountdown until={contest.ends_at} />.{' '}
+            {isPublic
+              ? 'Anyone signed in can enter until then.'
+              : `Only the ${participants.length} invited ${participants.length === 1 ? 'address' : 'addresses'} can get in.`}
           </p>
           <div className="admin-form-actions">
-            <button className="admin-button admin-button--danger" disabled={acting}
+            <button type="button" className="admin-button admin-button--danger" disabled={acting}
               onClick={() => act(() => endContestNow(contest.id), {
-                confirmText: 'End the contest now?\n\nNobody else can start, and anyone still answering is stopped. Their last saved answers are graded.',
+                confirmation: {
+                  title: 'End the contest now?',
+                  body: 'Nobody else can start, and anyone still answering is stopped. Their last saved answers are graded.',
+                  confirmLabel: 'End now',
+                  tone: 'danger',
+                },
               })}>
               <Square size={14} aria-hidden="true" /> End now
             </button>
@@ -206,13 +271,18 @@ function LifecycleCard({ contest, participants, acting, act, onDeleted }) {
       {contest.phase === 'closed' && !contest.results_released_at && (
         <div className="admin-lifecycle">
           <p className="admin-footnote">
-            Closed. Scores are sealed until you release them. Releasing also grades anyone who walked away
-            before submitting, on their last saved answers.
+            {isPublic
+              ? 'Closed. A public contest unseals on its own when its window closes, so participants can already see results. Releasing also grades anyone who walked away before submitting, on their last saved answers.'
+              : 'Closed. Scores are sealed until you release them. Releasing also grades anyone who walked away before submitting, on their last saved answers.'}
           </p>
           <div className="admin-form-actions">
-            <button className="admin-button" disabled={acting}
+            <button type="button" className="admin-button" disabled={acting}
               onClick={() => act(() => releaseContestResults(contest.id), {
-                confirmText: 'Release results? Every participant will see their score and the leaderboard.',
+                confirmation: {
+                  title: 'Release results?',
+                  body: 'Every participant will see their score and the leaderboard. Anyone who walked away is graded on their last saved answers first.',
+                  confirmLabel: 'Release results',
+                },
               })}>
               <Megaphone size={14} aria-hidden="true" /> Release results
             </button>
@@ -260,7 +330,7 @@ function InviteCard({ contest, participants, acting, act }) {
             </small>
           </label>
           <div className="admin-form-actions">
-            <button className="admin-button" disabled={acting || emails.length === 0}
+            <button type="button" className="admin-button" disabled={acting || emails.length === 0}
               onClick={() => act(() => inviteToContest(contest.id, emails), {
                 after: result => { setReport(result); setText('') },
               })}>
@@ -288,10 +358,10 @@ function InviteCard({ contest, participants, acting, act }) {
               <span className="admin-mono">{p.email}</span>
               {p.name && <span className="admin-dim"> {p.name}</span>}
               {!locked && p.status === 'not started' && (
-                <button type="button" className="admin-invite-remove" aria-label={`Remove ${p.email}`}
+                <button type="button" className="admin-invite-remove" aria-label={`Remove ${p.email} from the invite list`}
                   disabled={acting}
                   onClick={() => act(() => removeContestInvite(contest.id, p.email))}>
-                  <X size={12} />
+                  <X size={14} aria-hidden="true" />
                 </button>
               )}
             </li>
@@ -304,7 +374,7 @@ function InviteCard({ contest, participants, acting, act }) {
 
 // ── results ────────────────────────────────────────────────────────────────
 
-function ResultsCard({ contest, participants, orphans }) {
+function ResultsCard({ contest, participants, orphans, isPublic }) {
   const rows = useMemo(() => [...participants].sort((a, b) => {
     // Ranked rows first in rank order, then everyone who has not finished, by
     // address. The operator scanning this wants the podium and the stragglers,
@@ -312,19 +382,20 @@ function ResultsCard({ contest, participants, orphans }) {
     if (a.rank && b.rank) return a.rank - b.rank
     if (a.rank) return -1
     if (b.rank) return 1
-    return a.email.localeCompare(b.email)
+    return (a.email || '').localeCompare(b.email || '')
   }), [participants])
 
   if (contest.phase === 'draft') return null
 
   return (
-    <AdminCard title="Attempts" aside={contest.results_released_at ? 'Released' : 'Sealed from participants'}>
+    <AdminCard title="Attempts" aside={resultsOut(contest) ? 'Visible to participants' : 'Sealed from participants'}>
       <AdminTable
         head={(
           <tr>
             <th>Rank</th>
             <th>Participant</th>
             <th>Status</th>
+            <th className="admin-col-right">Points</th>
             <th className="admin-col-right">Score</th>
             <th>Time taken</th>
             <th>Submitted</th>
@@ -332,31 +403,39 @@ function ResultsCard({ contest, participants, orphans }) {
         )}
       >
         {rows.map(p => (
-          <tr key={p.email} className={p.status === 'not started' ? 'admin-row-quiet' : ''}>
+          <tr key={p.email || p.user_id} className={p.status === 'not started' ? 'admin-row-quiet' : ''}>
             <td className="admin-mono">{p.rank ?? '·'}</td>
             <td>
               {p.name || <span className="admin-mono">{p.email}</span>}
               {p.name && <span className="admin-dim admin-mono admin-block">{p.email}</span>}
             </td>
             <td><Pill tone={STATUS_TONE[p.status] || 'neutral'}>{p.status}</Pill></td>
+            <td className="admin-col-right admin-mono">{p.points ?? '·'}</td>
             <td className="admin-col-right">
               {p.score !== null && p.score !== undefined ? `${p.score}/${p.total}` : '·'}
               {p.passed && <span className="admin-dim admin-block">passed</span>}
             </td>
             <td>{formatDuration(p.seconds_taken)}</td>
-            <td className="admin-dim">{p.submitted_at ? timeAgo(p.submitted_at) : '·'}</td>
+            <td className="admin-dim"><TimeAgo iso={p.submitted_at} /></td>
           </tr>
         ))}
       </AdminTable>
+      {rows.length === 0 && (
+        <AdminEmpty>
+          {isPublic
+            ? 'Nobody has entered yet.'
+            : 'Nobody is invited yet.'}
+        </AdminEmpty>
+      )}
       <p className="admin-footnote">
-        Scores are computed by the server from each participant&apos;s raw answers. Ties on score are broken
-        by time taken. &quot;Timed out&quot; means the clock ran out and the participant never came back; releasing
-        results grades those on their last saved answers.
+        Scores are computed by the server from each participant&apos;s raw answers. Ranked by points, then
+        score, then time taken. Points: 100 per correct answer plus up to 50 for speed.
+        &quot;Timed out&quot; means the clock ran out and the participant never came back; releasing results
+        grades those on their last saved answers.
       </p>
       {orphans?.length > 0 && (
         <p className="admin-footnote admin-warn">
-          {orphans.length} attempt{orphans.length === 1 ? '' : 's'} belong to accounts no longer on the invite list.
-          Their scores still count.
+          {`${orphans.length} attempt${orphans.length === 1 ? '' : 's'} belong to accounts no longer on the invite list. Their scores still count.`}
         </p>
       )}
     </AdminCard>

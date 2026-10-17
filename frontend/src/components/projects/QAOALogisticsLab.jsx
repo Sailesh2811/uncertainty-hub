@@ -9,6 +9,7 @@ import {
   scheduleLabel, analyse, OBJECTIVES, MIXERS, MACHINES,
 } from '../../lib/quantum/scheduling.js'
 import { circuitFidelity, TOPOLOGIES } from '../../lib/quantum/qaoa.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the scheduling project (advanced).
 //
@@ -99,7 +100,7 @@ function LayerCircuit({ n, mixer, fields, couplings, p }) {
   )
   const jobs = n / 2
   return (
-    <div className="mc-circuit">
+    <div className="mc-circuit" tabIndex={0} role="region" aria-label="QAOA layer circuit, scrolls sideways">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img" aria-label={`One layer on ${n} qubits: ${couplings.length} ZZ blocks and the ${mixer === 'xy' ? 'XY' : 'X'} mixer, repeated ${p} times`}>
         {Array.from({ length: n }, (_, q) => (
           <g key={q}>
@@ -160,7 +161,7 @@ function SweepChart({ rows, lambdaMax, critical, current, randomLegal, onPick })
   const path = (key) => rows.map((r, k) => `${k ? 'L' : 'M'} ${px(r.lambda).toFixed(1)} ${py(r[key]).toFixed(1)}`).join(' ')
   return (
     <div className="jss-scroll">
-      <svg viewBox={`0 0 ${W} ${H}`} className="jss-chart" role="img" aria-label="Chance of a legal and of an optimal schedule against the penalty weight">
+      <svg viewBox={`0 0 ${W} ${H}`} className="jss-chart" role="group" aria-label="Chance of a legal and of an optimal schedule against the penalty weight. Pick a point to use its weight.">
         {[0, 0.25, 0.5, 0.75, 1].map((v) => (
           <g key={v}>
             <line className="jss-grid" x1={L} x2={W - R} y1={py(v)} y2={py(v)} />
@@ -179,7 +180,7 @@ function SweepChart({ rows, lambdaMax, critical, current, randomLegal, onPick })
         <path className="jss-line-legal" d={path('legal')} />
         <path className="jss-line-opt" d={path('opt')} />
         {rows.map((r) => (
-          <g key={r.lambda} className="jss-pick" onClick={() => onPick(r)} role="button" tabIndex={0} aria-label={`λ = ${r.lambda}: legal ${pct(r.legal)}, optimal ${pct(r.opt)}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(r) } }}>
+          <g key={r.lambda} className="jss-pick" onClick={() => onPick(r)} role="button" tabIndex={0} aria-pressed={r.lambda === current} aria-label={`λ = ${r.lambda}: legal ${pct(r.legal)}, optimal ${pct(r.opt)}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(r) } }}>
             <rect className="jss-dot-legal" x={px(r.lambda) - 3} y={py(r.legal) - 3} width="6" height="6" />
             <circle className="jss-dot-opt" cx={px(r.lambda)} cy={py(r.opt)} r="3.5" />
           </g>
@@ -522,7 +523,7 @@ export default function QAOALogisticsLab({ rng = Math.random }) {
         <div className="qrng-transport">
           <label className="qrng-shots">
             <span>Shots <strong>{shots.toLocaleString()}</strong></span>
-            <input type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots} onChange={(e) => setShots(Number(e.target.value))} />
+            <input type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots} aria-valuetext={`${shots.toLocaleString()} shots`} onChange={(e) => setShots(Number(e.target.value))} />
           </label>
           <div className="qrng-control-btns">
             <button type="button" className="qrng-btn-primary" onClick={() => runShots()}>
@@ -559,18 +560,20 @@ export default function QAOALogisticsLab({ rng = Math.random }) {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'encoding' && <span className="qrng-rail-note">{n} qubits</span>}
               {st.id === 'penalty' && <span className="qrng-rail-note">{mixer === 'xy' ? 'not used' : `λ = ${lambda}`}</span>}
               {st.id === 'circuit' && <span className="qrng-rail-note">{mixer === 'xy' ? 'XY' : 'X'}, p = {p}</span>}
@@ -579,7 +582,7 @@ export default function QAOALogisticsLab({ rng = Math.random }) {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'encoding' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -630,7 +633,7 @@ export default function QAOALogisticsLab({ rng = Math.random }) {
                 <span className="qrng-register-title">QUBO at λ = {lambda}</span>
                 <span className="qrng-stage-note">Diagonal: a<sub>v</sub>. Above it: b<sub>uv</sub>. Darker is larger; negative numbers are outlined.</span>
               </header>
-              <div className="jss-scroll">
+              <div className="jss-scroll" tabIndex={0} role="region" aria-label="QUBO matrix, scrolls sideways">
                 <table className="jss-qubo">
                   <thead>
                     <tr><th />{Array.from({ length: n }, (_, v) => <th key={v}>J{(v >> 1) + 1}{MACHINES[v & 1]}</th>)}</tr>
@@ -670,7 +673,7 @@ export default function QAOALogisticsLab({ rng = Math.random }) {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>λ <strong>{lambda}</strong> (λ* = {fmtLambda(crit.lambda)})</span>
-                  <input type="range" min="0" max={lambdaMax} step="1" value={Math.min(lambda, lambdaMax)} onChange={(e) => changeLambda(Number(e.target.value))} disabled={mixer === 'xy'} />
+                  <input type="range" min="0" max={lambdaMax} step="1" value={Math.min(lambda, lambdaMax)} aria-valuetext={`penalty weight ${lambda}, critical weight ${fmtLambda(crit.lambda)}`} onChange={(e) => changeLambda(Number(e.target.value))} disabled={mixer === 'xy'} />
                 </label>
               </div>
               <table className="lab-facts">
@@ -789,11 +792,11 @@ export default function QAOALogisticsLab({ rng = Math.random }) {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>CNOT error <strong>{pct(device.eps2)}</strong></span>
-                  <input type="range" min="0" max="0.03" step="0.001" value={device.eps2} onChange={(e) => changeDevice({ eps2: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.03" step="0.001" value={device.eps2} aria-valuetext={`${pct(device.eps2)} error per CNOT`} onChange={(e) => changeDevice({ eps2: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
                   <span>Readout error <strong>{pct(device.readout)}</strong></span>
-                  <input type="range" min="0" max="0.05" step="0.005" value={device.readout} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.05" step="0.005" value={device.readout} aria-valuetext={`${pct(device.readout)} readout error`} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
                 </label>
               </div>
 
@@ -813,7 +816,7 @@ export default function QAOALogisticsLab({ rng = Math.random }) {
               </div>
 
               {compare && (
-                <div className="jss-scroll">
+                <div className="jss-scroll" tabIndex={0} role="region" aria-label="Comparison table, scrolls sideways">
                   <table className="mc-sweep jss-compare">
                     <thead>
                       <tr><th>mixer</th><th>p</th><th>CNOTs</th><th>F</th><th>legal</th><th>optimal</th><th>of legal</th><th /></tr>

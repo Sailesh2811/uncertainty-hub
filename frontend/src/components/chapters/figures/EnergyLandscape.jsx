@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GROUND, GROUND_ANGLE, descend, energy, gradient } from './vqe.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the landscape, and the walk down it.
@@ -113,6 +114,7 @@ export default function EnergyLandscape() {
           step="0.01"
           value={theta}
           onChange={(e) => { clearTimeout(timer.current); setRunning(false); setTrail([]); setTheta(Number(e.target.value)) }}
+          aria-valuetext={`theta ${theta.toFixed(3)} radians`}
         />
       </label>
 
@@ -147,6 +149,7 @@ export default function EnergyLandscape() {
           <dd>{trail.length ? trail.length - 1 : 0}</dd>
         </div>
       </dl>
+      <SettledReadout text={`Energy ${here.toFixed(4)}, slope ${slope.toFixed(4)}, above the ground energy by ${gap.toFixed(4)}`} />
 
       <p className={`fig12-verdict${gap < 1e-3 ? ' is-on' : ''}`}>
         {gap < 1e-3

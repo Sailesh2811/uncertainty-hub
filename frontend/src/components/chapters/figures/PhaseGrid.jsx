@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { countingProbs, bestEstimate, isExact, successProbability, binaryDigits } from './qpe.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the grid the register can hold, and what happens between its lines.
@@ -44,6 +45,7 @@ export default function PhaseGrid() {
           max="5"
           value={n}
           onChange={(e) => setN(Number(e.target.value))}
+          aria-valuetext={`n ${n} counting qubits, ${size} values`}
         />
       </label>
 
@@ -58,6 +60,7 @@ export default function PhaseGrid() {
           step="0.001"
           value={phi}
           onChange={(e) => setPhi(Number(e.target.value))}
+          aria-valuetext={`phi ${phi.toFixed(3)}`}
         />
       </label>
 
@@ -117,6 +120,9 @@ export default function PhaseGrid() {
           <dd>{estimate.error.toFixed(4)}</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`Nearest value ${estimate.k} over ${size}, which is ${estimate.value.toFixed(4)}. Chance of reading it ${(success * 100).toFixed(1)} percent.`}
+      />
 
       <p className={`fig11-verdict${exact ? ' is-on' : ' is-warn'}`}>
         {exact

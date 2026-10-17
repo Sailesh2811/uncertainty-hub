@@ -66,9 +66,10 @@ export default function DeutschTable() {
             <tr
               key={row.step}
               className={i === open ? 'is-current' : ''}
-              onClick={() => setOpen(i === open ? null : i)}
             >
-              <th scope="row">{row.step}</th>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i === open ? null : i)}>{row.step}</button>
+              </th>
               <td>{row.does}</td>
             </tr>
           ))}

@@ -5,6 +5,7 @@ import RichMathText from '../RichMathText.jsx'
 import { runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
 import { prepareBasisState, qftGateCount, qftOps } from '../../lib/quantum/qft.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // QFT of a computational basis state |x⟩ on n qubits:
 //   QFT|x⟩ = (1/√N) Σ_k e^{2πi·x·k/N} |k⟩
@@ -15,10 +16,18 @@ import GuidedExperiments from './GuidedExperiments.jsx'
 // rotation + swap circuit rather than from that formula, so the circuit shown
 // and the phases shown cannot drift apart.
 
+const DEFAULT_N = 3
+const DEFAULT_X = 1
+
+/** The amplitude's phase in whole degrees, 0 to 359, as each dial prints it. */
+function phaseDegrees(amplitude) {
+  const degrees = Math.round((Math.atan2(amplitude.imag, amplitude.real) * 180) / Math.PI)
+  return degrees < 0 ? degrees + 360 : degrees
+}
+
 function PhaseCell({ label, amplitude, magnitude }) {
   const angle = Math.atan2(amplitude.imag, amplitude.real)
-  let degrees = Math.round((angle * 180) / Math.PI)
-  if (degrees < 0) degrees += 360
+  const degrees = phaseDegrees(amplitude)
 
   const ax = Math.cos(angle - Math.PI / 2) * 13
   const ay = Math.sin(angle - Math.PI / 2) * 13
@@ -50,9 +59,9 @@ function PhaseCell({ label, amplitude, magnitude }) {
 }
 
 export default function QftLab({ lesson }) {
-  const [n, setN] = useState(3)
+  const [n, setN] = useState(DEFAULT_N)
   const N = 2 ** n
-  const [xRaw, setXraw] = useState(1)
+  const [xRaw, setXraw] = useState(DEFAULT_X)
   const x = Math.min(Math.max(0, xRaw), N - 1)
 
   function setX(value) { setXraw(Math.max(0, Math.min(value, N - 1))) }
@@ -101,6 +110,19 @@ export default function QftLab({ lesson }) {
       />
 
       <div className="soft-panel p-4 md:p-5">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: set x to 2, then count how many full turns the output arrows make across the register.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => { setN(DEFAULT_N); setXraw(DEFAULT_X) }}
+            disabled={n === DEFAULT_N && x === DEFAULT_X}
+          >
+            Reset
+          </button>
+        </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'center' }}>
           <div>
             <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Qubits</span>
@@ -132,10 +154,39 @@ export default function QftLab({ lesson }) {
             <input
               type="range" min={0} max={N - 1} step={1} value={x}
               onChange={event => setX(Number(event.target.value))}
+              aria-label="Input x"
+              aria-valuetext={`x ${x}, binary ${x.toString(2).padStart(n, '0')}`}
               style={{ width: '100%', accentColor: 'var(--accent)' }}
             />
           </div>
         </div>
+      </div>
+
+      {/* ── Output phases ──
+          Directly under the controls that change them; the circuit that
+          produces them follows. The grid wraps instead of holding a fixed
+          eight columns of fixed-width cells, which used to overflow the panel
+          and put a horizontal scrollbar across the whole lab whenever the rail
+          was dragged narrow. */}
+      <div className="soft-panel p-4 md:p-5">
+        <p className="section-eyebrow" style={{ marginBottom: 6 }}>
+          Output <MathText raw value="\mathrm{QFT}\ket{x}" />, phase per basis state
+        </p>
+        <p style={{ margin: '0 0 14px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+          Every magnitude equals <MathText raw value={`\\tfrac{1}{\\sqrt{${N}}} \\approx ${magnitude.toFixed(3)}`} />. Only the angles differ.
+        </p>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 62px), 1fr))',
+          gap: 8,
+        }}>
+          {outputs.map(output => (
+            <PhaseCell key={output.label} label={output.label} amplitude={output.amplitude} magnitude={output.magnitude} />
+          ))}
+        </div>
+        <SettledReadout
+          text={`x ${x} on ${n} qubits: output phases ${outputs.map(output => phaseDegrees(output.amplitude)).join(', ')} degrees, every magnitude ${magnitude.toFixed(3)}.`}
+        />
       </div>
 
       {/* ── The circuit that produces it ── */}
@@ -173,28 +224,6 @@ export default function QftLab({ lesson }) {
               <MathText raw value="N\log N" />
             </p>
           </div>
-        </div>
-      </div>
-
-      {/* ── Output phases ──
-          The grid wraps instead of holding a fixed eight columns of fixed-width
-          cells, which used to overflow the panel and put a horizontal scrollbar
-          across the whole lab whenever the rail was dragged narrow. */}
-      <div className="soft-panel p-4 md:p-5">
-        <p className="section-eyebrow" style={{ marginBottom: 6 }}>
-          Output <MathText raw value="\mathrm{QFT}\ket{x}" />, phase per basis state
-        </p>
-        <p style={{ margin: '0 0 14px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
-          Every magnitude equals <MathText raw value={`\\tfrac{1}{\\sqrt{${N}}} \\approx ${magnitude.toFixed(3)}`} />. Only the angles differ.
-        </p>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 62px), 1fr))',
-          gap: 8,
-        }}>
-          {outputs.map(output => (
-            <PhaseCell key={output.label} label={output.label} amplitude={output.amplitude} magnitude={output.magnitude} />
-          ))}
         </div>
       </div>
     </div>

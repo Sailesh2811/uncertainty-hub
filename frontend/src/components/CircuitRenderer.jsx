@@ -111,6 +111,12 @@ export default function CircuitRenderer({
     <div
       style={{ overflowX: fitToWidth ? 'hidden' : 'auto', borderRadius: '12px' }}
       className="pb-2"
+      // A wide circuit scrolls sideways inside this box, so the box takes
+      // focus: without it a keyboard user cannot reach the right-hand gates
+      // (WCAG 2.1.1, axe scrollable-region-focusable).
+      tabIndex={fitToWidth ? undefined : 0}
+      role="group"
+      aria-label={`Circuit diagram, ${numQubits} ${numQubits === 1 ? 'qubit' : 'qubits'}, ${numSteps} ${numSteps === 1 ? 'step' : 'steps'}`}
     >
       <svg
         viewBox={`0 0 ${svgW} ${svgH}`}

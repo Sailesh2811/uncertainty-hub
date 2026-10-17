@@ -7,6 +7,7 @@ import {
   idealDistribution, nearestBin, successWithin, circuitCost, noisyCounts,
   phaseOf, CHEMICAL_ACCURACY,
 } from '../../lib/quantum/qpeChemistry.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the phase estimation project (intermediate).
 //
@@ -72,7 +73,7 @@ function QpeCircuit({ n, theta, compressed }) {
   const power = (j) => (2 ** j).toLocaleString()
 
   return (
-    <div className="qpc-circuit">
+    <div className="qpc-circuit" tabIndex={0} role="region" aria-label="Phase estimation circuit, scrolls sideways">
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Phase estimation circuit">
         {Array.from({ length: n }, (_, q) => (
           <g key={q}>
@@ -311,6 +312,9 @@ export default function QPELab() {
           <div className="qrng-readout">
             <span className="qrng-screen-label">Energy from the run</span>
             <span className="qrng-readout-value">{run ? fixed(run.energy, 4) : '--'}</span>
+            <span className="sr-only" aria-live="polite">
+              {run ? `Run finished: ${fixed(run.energy, 4)} Hartree, off by ${mha(Math.abs(run.error))}.` : ''}
+            </span>
             <span className="qrng-readout-meta">
               <span className="qpc-meta-line">Ha, most common of {run ? run.shots.toLocaleString() : SHOTS.toLocaleString()} shots</span>
               <span className="qpc-meta-line">exact {fixed(mol.E0)} Ha</span>
@@ -331,7 +335,8 @@ export default function QPELab() {
           <label className="qrng-shots">
             <span>Counting qubits <strong>{n}</strong> (bins {mha(binWidth(tau, n))} wide)</span>
             <input type="range" min={N_MIN} max={N_MAX} step="1" value={n}
-              onChange={(e) => changeN(Number(e.target.value))} aria-label="Counting qubits" />
+              onChange={(e) => changeN(Number(e.target.value))} aria-label="Counting qubits"
+              aria-valuetext={`${n} counting qubits, bins ${mha(binWidth(tau, n))} wide`} />
           </label>
           <div className="qrng-control-btns">
             <button type="button" className="qrng-btn-primary" onClick={() => shoot()}>
@@ -366,13 +371,15 @@ export default function QPELab() {
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'molecule' && <span className="qrng-rail-note">{R.toFixed(2)} Å</span>}
               {st.id === 'precision' && <span className="qrng-rail-note">{bits} bits for 1.6 mHa</span>}
               {st.id === 'hardware' && <span className="qrng-rail-note">{cost.cx.toLocaleString()} CNOTs</span>}
@@ -380,7 +387,7 @@ export default function QPELab() {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'molecule' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -395,12 +402,13 @@ export default function QPELab() {
               <label className="qrng-shots">
                 <span>Bond length <strong>{R.toFixed(2)} Å</strong></span>
                 <input type="range" min="0.3" max="2.5" step="0.01" value={R}
-                  onChange={(e) => changeR(Number(e.target.value))} aria-label="Bond length" />
+                  onChange={(e) => changeR(Number(e.target.value))} aria-label="Bond length"
+                  aria-valuetext={`${R.toFixed(2)} ångström`} />
               </label>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
-                <button type="button" className={prep === 'hf' ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                <button type="button" aria-pressed={prep === 'hf'} className={prep === 'hf' ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
                   onClick={() => changePrep('hf')}>Hartree-Fock input</button>
-                <button type="button" className={prep === 'ground' ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                <button type="button" aria-pressed={prep === 'ground'} className={prep === 'ground' ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
                   onClick={() => changePrep('ground')}>Exact ground state input</button>
               </div>
               <div className="qpc-two">
@@ -445,7 +453,7 @@ export default function QPELab() {
               <QpeCircuit n={n} theta={theta} compressed={compressed} />
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
                 {WINDOWS.map((w) => (
-                  <button key={w.id} type="button" className={windowId === w.id ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                  <button key={w.id} type="button" aria-pressed={windowId === w.id} className={windowId === w.id ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
                     onClick={() => changeWindow(w.id)}>{w.label}</button>
                 ))}
               </div>
@@ -480,9 +488,9 @@ export default function QPELab() {
                 bit of precision doubles the depth.
               </p>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
-                <button type="button" className={compressed ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                <button type="button" aria-pressed={compressed} className={compressed ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
                   onClick={() => changeCompressed(true)}>U to the power computed classically</button>
-                <button type="button" className={!compressed ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
+                <button type="button" aria-pressed={!compressed} className={!compressed ? 'qrng-btn-primary' : 'qrng-btn-ghost'}
                   onClick={() => changeCompressed(false)}>U repeated, as a real molecule needs</button>
               </div>
               <div className="qpc-two">
@@ -504,12 +512,14 @@ export default function QPELab() {
                     <span>Error per CNOT <strong>{p2 ? `${(p2 * 100).toFixed(1)}%` : 'none'}</strong></span>
                     <input type="range" min="0" max={ERRORS.length - 1} step="1"
                       value={Math.max(0, ERRORS.indexOf(p2))}
-                      onChange={(e) => changeP2(ERRORS[Number(e.target.value)])} aria-label="Error per CNOT" />
+                      onChange={(e) => changeP2(ERRORS[Number(e.target.value)])} aria-label="Error per CNOT"
+                      aria-valuetext={p2 ? `${(p2 * 100).toFixed(1)} percent per CNOT` : 'no error'} />
                   </label>
                   <label className="qrng-shots">
                     <span>Readout error <strong>{readout ? `${(readout * 100).toFixed(0)}%` : 'none'}</strong></span>
                     <input type="range" min="0" max="0.05" step="0.01" value={readout}
-                      onChange={(e) => changeReadout(Number(e.target.value))} aria-label="Readout error" />
+                      onChange={(e) => changeReadout(Number(e.target.value))} aria-label="Readout error"
+                      aria-valuetext={readout ? `${(readout * 100).toFixed(0)} percent readout error` : 'no readout error'} />
                   </label>
                   <table className="lab-facts">
                     <tbody>

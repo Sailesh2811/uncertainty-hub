@@ -1,4 +1,5 @@
 import { createElement, useCallback, useEffect, useRef } from 'react'
+import { useDialog } from '../lib/useDialog.js'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Hammer, Lock, X } from 'lucide-react'
@@ -102,8 +103,10 @@ export default function Learn() {
 
   const openCourse = (key) => setParams({ course: key }, { replace: true })
   const closeCourse = useCallback(() => {
-    // Focus goes back to the card that opened the dialog, so a keyboard
+    // Focus goes back to the card for the course that was open, so a keyboard
     // reader lands where they left off rather than at the top of the page.
+    // useDialog returns focus to the opener first; this runs a frame later
+    // and wins when the reader moved to another course inside the dialog.
     const key = openKey
     setParams({}, { replace: true })
     if (key) requestAnimationFrame(() => cardRefs.current[key]?.focus())
@@ -135,7 +138,7 @@ export default function Learn() {
         </nav>
       </header>
 
-      <NextStep progress={progress} user={user} known={progressKnown} completed={completed} />
+      <NextStep progress={progress} user={user} known={progressKnown} completed={completed} isReachable={isReachable} />
 
       <section className="learn-courses" aria-labelledby="learn-courses-title">
         <div className="learn-courses-head">
@@ -177,8 +180,10 @@ export default function Learn() {
           <li>
             <span className="learn-step-num" aria-hidden="true">3</span>
             <strong>Pass the check.</strong>{' '}
-            Score {PASS_PERCENT}% to complete the lesson. Research lessons have no quiz
-            and complete when you read to the end.
+            Score {PASS_PERCENT}% or more to complete the lesson. Research lessons have no quiz
+            and complete when you read to the end. A completed lesson&apos;s questions come
+            back in your daily review, and count as mastered once you answer them right
+            on two separate days.
           </li>
         </ol>
       </section>
@@ -207,7 +212,7 @@ export default function Learn() {
  * signed-out reader who has used up the free lessons is sent to sign in, and
  * someone who has finished everything is sent to build.
  */
-function NextStep({ progress, user, known, completed }) {
+function NextStep({ progress, user, known, completed, isReachable }) {
   if (!known) {
     return (
       <section className="learn-next" aria-busy="true" aria-label="Loading your progress">
@@ -219,6 +224,9 @@ function NextStep({ progress, user, known, completed }) {
     )
   }
   const { done, reachable, total, lockedAhead, next } = progress
+  // The strip draws every lesson; a locked one gets a hatch so "not done"
+  // and "not open" do not look the same.
+  const isLocked = (id) => !isReachable(id)
 
   let cap, title, blurb, meta, action, to
   if (next) {
@@ -235,10 +243,10 @@ function NextStep({ progress, user, known, completed }) {
     action = done === 0 ? 'Start the first lesson' : 'Continue learning'
     to = lessonHref(next.track, next.id)
   } else if (lockedAhead > 0) {
-    cap = 'Free lessons complete'
-    title = 'Go Pro to keep going'
+    cap = 'Open lessons complete'
+    title = 'Unlock the next course'
     blurb = `You have completed every lesson you have open. Go Pro, or unlock a course with credits, to open the other ${lockedAhead}.`
-    action = 'See plans'
+    action = 'See plans and prices'
     to = '/pricing'
   } else {
     cap = 'Course complete'
@@ -256,11 +264,11 @@ function NextStep({ progress, user, known, completed }) {
         {meta && <p className="learn-next-meta">{meta}</p>}
         {blurb && <p className="learn-next-blurb">{blurb}</p>}
         <div className="learn-next-actions">
-          <Link to={to} className="learn-btn learn-btn--primary">
-            {action} <ArrowRight size={15} aria-hidden="true" />
+          <Link to={to} className="btn-primary btn-lg">
+            {action} <ArrowRight size={16} aria-hidden="true" />
           </Link>
           {!user && next && (
-            <Link to="/login" className="learn-btn learn-btn--quiet">Sign in to save progress</Link>
+            <Link to="/login" className="btn-secondary btn-lg">Sign in to save progress</Link>
           )}
         </div>
       </div>
@@ -268,7 +276,7 @@ function NextStep({ progress, user, known, completed }) {
       <div className="learn-next-progress">
         <p className="learn-next-cap">Your progress</p>
         <p className="learn-next-count">
-          <strong>{done}</strong> of {reachable} lessons complete
+          <strong>{done}</strong> of {reachable} {lockedAhead > 0 ? 'open ' : ''}lessons complete
         </p>
         {/* The whole curriculum as one strip: a segment per lesson in course
             order, grouped by course, coloured by level, solid once done. The
@@ -286,18 +294,25 @@ function NextStep({ progress, user, known, completed }) {
               {courseLessons(c).map((l) => (
                 <span
                   key={l.id}
-                  className={`learn-card-seg${completed.has(l.id) ? ' is-done' : ''}`}
+                  className={`learn-card-seg${completed.has(l.id) ? ' is-done' : isLocked(l.id) ? ' is-locked' : ''}`}
                   style={{ '--_track-color': l.track?.color }}
                 />
               ))}
             </span>
           ))}
         </span>
+        <p className="learn-strip-key" aria-hidden="true">
+          <span><span className="learn-card-seg is-done learn-key-seg" /> Complete</span>
+          <span><span className="learn-card-seg learn-key-seg" /> Not yet</span>
+          {lockedAhead > 0 && <span><span className="learn-card-seg is-locked learn-key-seg" /> Locked</span>}
+        </p>
 
         <p className="learn-next-note">
-          {user
-            ? 'Saved to your account, on every device.'
-            : `All ${total} lessons are free to read. Sign in to save your progress.`}
+          {!user
+            ? `Sign in to save your progress across all ${total} lessons.`
+            : lockedAhead > 0
+              ? `${lockedAhead} more ${lockedAhead === 1 ? 'lesson opens' : 'lessons open'} with Pro or a course unlock. Progress is saved to your account.`
+              : 'Saved to your account, on every device.'}
         </p>
       </div>
     </section>
@@ -345,6 +360,8 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
   const state = finished ? ' is-complete' : current ? ' is-current' : ''
   const more = lessons.length - TOPICS_ON_CARD
   const nextIndex = next ? course.lessons.indexOf(next.id) : -1
+  const locked = stats.total - stats.reachable
+  const lockedNote = locked === 0 ? '' : locked === stats.total ? 'Locked' : `${locked} locked`
 
   return (
     <button
@@ -355,7 +372,7 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
       aria-haspopup="dialog"
       aria-label={`Course ${course.number}: ${course.title}. ${stats.total} lessons, ${spanLabel(course)}.${
         known ? ` ${stats.done} of ${stats.total} complete.` : ''
-      } Show topics`}
+      }${lockedNote ? ` ${lockedNote}.` : ''} Show topics`}
     >
       <span className="learn-card-figure">
         <span className="learn-card-art">
@@ -374,7 +391,7 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
           <span className="learn-card-titles">
             <span className="learn-card-title">
               {course.title}
-              {finished && <span className="learn-sr"> (complete)</span>}
+              {finished && <span className="sr-only"> (complete)</span>}
             </span>
             <span className="learn-card-sub">{course.subtitle}</span>
           </span>
@@ -391,6 +408,7 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
               }`}
             >
               {l.label}
+              {completed.has(l.id) && <span className="sr-only"> (complete)</span>}
             </span>
           ))}
           {more > 0 && <span className="learn-card-more">and {more} more</span>}
@@ -400,7 +418,7 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
           {lessons.map((l) => (
             <span
               key={l.id}
-              className={`learn-card-seg${completed.has(l.id) ? ' is-done' : ''}`}
+              className={`learn-card-seg${completed.has(l.id) ? ' is-done' : !isReachable(l.id) ? ' is-locked' : ''}`}
               style={{ '--_track-color': l.track?.color }}
             />
           ))}
@@ -420,6 +438,12 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
         <span className="learn-card-bar">
           <span>{stats.total} lessons · {spanLabel(course)}</span>
           <span className="learn-card-count">
+            {lockedNote && (
+              <span className="learn-card-locked">
+                <Lock size={11} aria-hidden="true" /> {lockedNote}
+                {known && ' · '}
+              </span>
+            )}
             {!known ? ' ' : finished ? `Complete · ${stats.done}/${stats.total}` : `${stats.done}/${stats.total}`}
           </span>
         </span>
@@ -432,8 +456,6 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
    ONE COURSE, IN A DIALOG
 ═══════════════════════════════════════════════════════════════════════ */
 
-const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
 /**
  * The course opened over the page. It is a real modal: the page behind stops
  * scrolling, Escape and the scrim close it, Tab stays inside, and focus starts
@@ -442,7 +464,6 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
  */
 function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
   const panelRef = useRef(null)
-  const closeRef = useRef(null)
   const lessons = courseLessons(course)
   const position = COURSES.indexOf(course)
   const previous = COURSES[position - 1]
@@ -452,39 +473,22 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
   const upNext = upNextLesson?.id
   const titleId = `learn-course-${course.key}-title`
 
+  // Focus in (the close button, marked data-autofocus), Escape, the page
+  // behind made inert, focus returned on close: the shared dialog behaviour.
+  useDialog(panelRef, { onClose })
+
   useEffect(() => {
     const { overflow } = document.body.style
     document.body.style.overflow = 'hidden'
-    closeRef.current?.focus()
     return () => { document.body.style.overflow = overflow }
   }, [])
 
-  useEffect(() => {
-    function onKey(e) {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-        return
-      }
-      if (e.key !== 'Tab' || !panelRef.current) return
-      const items = [...panelRef.current.querySelectorAll(FOCUSABLE)]
-      if (items.length === 0) return
-      const first = items[0]
-      const last = items[items.length - 1]
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-
+  const lockedCount = stats.total - stats.reachable
+  const lockedLeft = lessons.some((l) => !completed.has(l.id) && !isReachable(l.id))
   let action
-  if (stats.done === 0 && upNextLesson) {
+  if (!upNextLesson && lockedLeft) {
+    action = { label: 'Unlock this course', to: '/pricing' }
+  } else if (stats.done === 0 && upNextLesson) {
     action = { label: 'Start the course', to: lessonHref(upNextLesson.track, upNextLesson.id) }
   } else if (upNextLesson) {
     action = { label: `Continue: ${upNextLesson.label}`, to: lessonHref(upNextLesson.track, upNextLesson.id) }
@@ -497,6 +501,7 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
       <div
         ref={panelRef}
         className="learn-dialog learn-panel"
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -523,25 +528,33 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
                 {lessons.map((l) => (
                   <span
                     key={l.id}
-                    className={`learn-card-seg${completed.has(l.id) ? ' is-done' : ''}`}
+                    className={`learn-card-seg${completed.has(l.id) ? ' is-done' : !isReachable(l.id) ? ' is-locked' : ''}`}
                     style={{ '--_track-color': l.track?.color }}
                   />
                 ))}
               </span>
               <span>{stats.done} of {stats.total} complete</span>
             </div>
-            <Link to={action.to} className="learn-btn learn-btn--primary learn-dialog-go">
-              {action.label} <ArrowRight size={15} aria-hidden="true" />
+            {lockedCount > 0 && (
+              <p className="learn-dialog-locked">
+                <Lock size={13} aria-hidden="true" />
+                {lockedCount === stats.total ? 'This course is' : `${lockedCount} of its lessons are`} locked.
+                Go Pro to open every course, or unlock this one with credits.
+                {action.to !== '/pricing' && <> <Link to="/pricing">See plans and prices</Link></>}
+              </p>
+            )}
+            <Link to={action.to} className="btn-primary learn-dialog-go">
+              {action.label} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
           <button
-            ref={closeRef}
             type="button"
             className="learn-dialog-close"
             onClick={onClose}
             aria-label="Close course"
+            data-autofocus
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </header>
 
@@ -578,7 +591,7 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
                     style={{ '--_track-color': lesson.track.color, '--_track-rgb': lesson.track.rgb }}
                     aria-label={
                       locked
-                        ? `${lesson.label}, part of Pro`
+                        ? `${lesson.label}, level ${level.part}, locked`
                         : `${lesson.label}, level ${level.part}${done ? ', complete' : next ? ', up next' : ''}`
                     }
                   >
@@ -597,7 +610,7 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
                       <span className="learn-lesson-blurb">{LESSON_BLURBS[lesson.id]}</span>
                     </span>
                     <span className="learn-lesson-state">
-                      {done ? 'Complete' : locked ? 'Pro' : next ? 'Up next' : ''}
+                      {done ? 'Complete' : locked ? 'Locked' : next ? 'Up next' : ''}
                       <ArrowRight size={13} aria-hidden="true" />
                     </span>
                   </Link>
@@ -613,7 +626,7 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
               </span>
               {course.capstoneTitle}
             </p>
-            <Link to={`/projects/${course.capstone}`} className="learn-btn learn-btn--quiet">
+            <Link to={`/projects/${course.capstone}`} className="btn-secondary">
               Open the project <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
@@ -621,12 +634,12 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
 
         <nav className="learn-dialog-nav" aria-label="Other courses">
           {previous ? (
-            <button type="button" className="learn-btn learn-btn--quiet" onClick={() => onSwitch(previous.key)}>
+            <button type="button" className="btn-quiet" onClick={() => onSwitch(previous.key)}>
               <ArrowLeft size={14} aria-hidden="true" /> Course {previous.number}
             </button>
           ) : <span />}
           {following && (
-            <button type="button" className="learn-btn learn-btn--quiet" onClick={() => onSwitch(following.key)}>
+            <button type="button" className="btn-quiet learn-dialog-next" onClick={() => onSwitch(following.key)}>
               Course {following.number}: {following.title} <ArrowRight size={14} aria-hidden="true" />
             </button>
           )}

@@ -47,18 +47,23 @@ export default function SurfaceCodeLab() {
 
       <div className="soft-panel p-4 md:p-5">
         <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <svg viewBox="0 0 280 280" style={{ width: '100%', maxWidth: 360 }}>
+          {/* The data qubits are buttons inside the drawing: Tab reaches each
+              one, Enter or Space flips it, and its name says where it is and
+              whether it carries an error. A lit stabilizer is a measured
+              syndrome, so it takes --signal (measured state); an injected
+              error is a fault, so it takes --danger. */}
+          <svg viewBox="0 0 280 280" style={{ width: '100%', maxWidth: 360 }} role="group" aria-label="Distance 3 surface code patch">
             {/* plaquettes */}
             {syndromes.map(p => (
-              <g key={p.id}>
+              <g key={p.id} aria-hidden="true">
                 <rect
                   x={OX + p.c * GAP - 30} y={OY + p.r * GAP - 30} width="60" height="60" rx="8"
-                  fill={p.lit ? 'rgba(236, 72, 153,0.22)' : 'rgba(148,163,184,0.08)'}
-                  stroke={p.lit ? '#A85C46' : 'var(--border)'} strokeWidth={p.lit ? '2.5' : '1.2'}
+                  fill={p.lit ? 'var(--signal-soft)' : 'color-mix(in srgb, var(--text-muted) 8%, transparent)'}
+                  stroke={p.lit ? 'var(--signal)' : 'var(--border)'} strokeWidth={p.lit ? '2.5' : '1.2'}
                 />
                 {p.lit && (
                   <text x={OX + p.c * GAP} y={OY + p.r * GAP + 5} textAnchor="middle"
-                    fill="#A85C46" fontFamily="var(--font-mono)" fontSize="14" fontWeight="700">!</text>
+                    fill="var(--signal)" fontFamily="var(--font-mono)" fontSize="14" fontWeight="700">!</text>
                 )}
               </g>
             ))}
@@ -66,14 +71,29 @@ export default function SurfaceCodeLab() {
             {DATA.map(d => {
               const isErr = !!errors[d.id]
               return (
-                <g key={d.id} style={{ cursor: 'pointer' }} onClick={() => toggle(d.id)}>
+                <g
+                  key={d.id}
+                  className="surface-lab-qubit"
+                  style={{ cursor: 'pointer' }}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isErr}
+                  aria-label={`Data qubit, row ${d.r + 1}, column ${d.c + 1}: ${isErr ? 'X error' : 'no error'}`}
+                  onClick={() => toggle(d.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      toggle(d.id)
+                    }
+                  }}
+                >
                   <circle
                     cx={OX + d.c * GAP} cy={OY + d.r * GAP} r="16"
-                    fill={isErr ? 'rgba(239,68,68,0.18)' : 'var(--surface-soft)'}
-                    stroke={isErr ? '#CE8C79' : 'var(--accent)'} strokeWidth="2.5"
+                    fill={isErr ? 'var(--danger-soft)' : 'var(--surface-soft)'}
+                    stroke={isErr ? 'var(--danger)' : 'var(--accent)'} strokeWidth="2.5"
                   />
                   <text x={OX + d.c * GAP} y={OY + d.r * GAP + 5} textAnchor="middle"
-                    fill={isErr ? '#9D174D' : 'var(--text-secondary)'} fontFamily="var(--font-mono)" fontSize="13" fontWeight="700">
+                    fill={isErr ? 'var(--danger)' : 'var(--text-secondary)'} fontFamily="var(--font-mono)" fontSize="13" fontWeight="700">
                     {isErr ? 'X' : '·'}
                   </text>
                 </g>
@@ -83,26 +103,20 @@ export default function SurfaceCodeLab() {
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
-          <button type="button" onClick={reset}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '8px 14px', borderRadius: 10, cursor: 'pointer',
-              border: '1px solid var(--border)', background: 'var(--surface-soft)',
-              color: 'var(--text-primary)', fontSize: 13, fontWeight: 600,
-            }}>
-            <RotateCcw size={14} /> Clear errors
+          <button type="button" onClick={reset} className="btn-secondary btn-sm">
+            <RotateCcw size={14} aria-hidden="true" /> Clear errors
           </button>
         </div>
       </div>
 
-      <div className="section-grid" data-columns="2">
+      <div className="section-grid" data-columns="2" role="status">
         <div className="value-card" style={{ textAlign: 'center' }}>
           <span className="value-label">Injected errors</span>
-          <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: errorCount ? '#9D174D' : 'var(--text-primary)' }}>{errorCount}</p>
+          <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: errorCount ? 'var(--danger)' : 'var(--text-primary)' }}>{errorCount}</p>
         </div>
         <div className="value-card" style={{ textAlign: 'center' }}>
           <span className="value-label">Triggered stabilizers</span>
-          <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: litCount ? '#A85C46' : 'var(--accent-strong)' }}>{litCount}</p>
+          <p className="font-mono" style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: litCount ? 'var(--signal)' : 'var(--accent-strong)' }}>{litCount}</p>
         </div>
       </div>
     </div>

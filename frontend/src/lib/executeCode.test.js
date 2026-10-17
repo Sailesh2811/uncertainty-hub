@@ -149,7 +149,7 @@ describe('executeCode', () => {
 
 describe('describeExecuteError', () => {
   it('names a dead backend instead of blaming the code', () => {
-    expect(describeExecuteError({ code: 'ERR_NETWORK', surface: 'compiler' })).toMatch(/Is the backend running/)
+    expect(describeExecuteError({ code: 'ERR_NETWORK', surface: 'compiler' })).toMatch(/Could not reach the server/)
   })
 
   it('passes the server’s own sentence through for 429 and 400', () => {
@@ -164,8 +164,8 @@ describe('describeExecuteError', () => {
     // proxy that doesn't — an empty error box is the one outcome to avoid.
     expect(describeExecuteError(httpError(429))).toMatch(/Rate limit reached/)
     expect(describeExecuteError(httpError(400))).toMatch(/rejected that code/)
-    expect(describeExecuteError(httpError(503))).toBe('Server error (503)')
-    expect(describeExecuteError({})).toBe('Server error (unknown)')
+    expect(describeExecuteError(httpError(503))).toMatch(/could not run your code just now \(error 503\)/)
+    expect(describeExecuteError({})).toMatch(/did not reach the server/)
   })
 })
 

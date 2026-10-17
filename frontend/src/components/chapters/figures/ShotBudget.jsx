@@ -57,6 +57,7 @@ export default function ShotBudget() {
           max={SHOT_STEPS.length - 1}
           value={index}
           onChange={(e) => setIndex(Number(e.target.value))}
+          aria-valuetext={`${shots.toLocaleString('en-US')} shots per term`}
         />
       </label>
 

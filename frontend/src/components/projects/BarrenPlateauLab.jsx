@@ -8,6 +8,7 @@ import {
   haarVariance, depthOneVariance, smallAngleLimit, czCount, lightCone, shotsNeeded, noiseFactor,
   measureWithShots, normalSignChance, formatDuration,
 } from '../../lib/quantum/plateau.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the barren-plateau project (research).
 //
@@ -166,7 +167,7 @@ function AnsatzCircuit({ circ }) {
   const W = xM + 24
   const H = y(n - 1) + 18
   return (
-    <div className="bp-circuit">
+    <div className="bp-circuit" tabIndex={0} role="region" aria-label="Ansatz circuit, scrolls sideways">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img" aria-label={`Ansatz on ${n} qubits: RY of pi over 4 on every qubit, then ${layers} layers of random-axis rotations and a CZ ladder, then measurement`}>
         {Array.from({ length: n }, (_, q) => (
           <g key={q}>
@@ -379,7 +380,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
           </div>
           <div className="bp-display">
             <span className="qrng-screen-label">{COST_NAME[which] === 'global' ? 'Global' : 'Local'} cost of {CURVES} random circuits</span>
-            <div className="bp-scroll"><LandscapeChart circuits={curves} which={which} /></div>
+            <div className="bp-scroll" tabIndex={0} role="region" aria-label="Cost landscape chart, scrolls sideways"><LandscapeChart circuits={curves} which={which} /></div>
             <span className="qrng-screen-hint">
               As one angle turns, the cost traces exactly A + B cos t + C sin t, so three runs fix the
               whole curve. The dot is where the circuit was drawn; the slope there is the gradient.
@@ -391,11 +392,11 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
           <div className="lab-sliders">
             <label className="qrng-shots">
               <span>qubits n <strong>{n}</strong></span>
-              <input type="range" min={N_MIN} max={N_MAX} step="1" value={n} onChange={(e) => changeN(Number(e.target.value))} aria-label="qubits" />
+              <input type="range" min={N_MIN} max={N_MAX} step="1" value={n} onChange={(e) => changeN(Number(e.target.value))} aria-label="qubits" aria-valuetext={`${n} qubits`} />
             </label>
             <label className="qrng-shots">
               <span>layers L <strong>{layers}</strong></span>
-              <input type="range" min="1" max={L_MAX} step="1" value={layers} onChange={(e) => changeLayers(Number(e.target.value))} aria-label="layers" />
+              <input type="range" min="1" max={L_MAX} step="1" value={layers} onChange={(e) => changeLayers(Number(e.target.value))} aria-label="layers" aria-valuetext={`${layers} layer${layers > 1 ? 's' : ''}`} />
             </label>
           </div>
           <div className="qrng-control-btns">
@@ -431,18 +432,20 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'circuit' && <span className="qrng-rail-note">{init === 'small' ? 'small start' : 'random start'}</span>}
               {st.id === 'sweeps' && <span className="qrng-rail-note">{[sweepN && 'n', sweepL && 'L'].filter(Boolean).join(' and ') || 'none run'}</span>}
               {st.id === 'hardware' && <span className="qrng-rail-note">{shots.toLocaleString()} shots</span>}
@@ -450,7 +453,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'circuit' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -519,7 +522,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
                     <span className="qrng-register-title">Against qubits, L = {sweepN.layers}</span>
                     <span className="qrng-stage-note">halvings per qubit: global {f2(halvG)}, local {f2(halvL)}</span>
                   </header>
-                  <div className="bp-scroll"><SweepChart rows={sweepN.rows} kind="qubits" n={n} /></div>
+                  <div className="bp-scroll" tabIndex={0} role="region" aria-label="Variance against qubits chart, scrolls sideways"><SweepChart rows={sweepN.rows} kind="qubits" n={n} /></div>
                 </>
               ) : <p className="qrng-empty">No sweep across qubits yet.</p>}
 
@@ -529,8 +532,8 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
                     <span className="qrng-register-title">Against depth, n = {sweepL.n}</span>
                     <span className="qrng-stage-note">2-design value {sci(haarVariance(sweepL.n))}</span>
                   </header>
-                  <div className="bp-scroll"><SweepChart rows={sweepL.rows} kind="depth" n={sweepL.n} /></div>
-                  <div className="bp-scroll">
+                  <div className="bp-scroll" tabIndex={0} role="region" aria-label="Variance against layers chart, scrolls sideways"><SweepChart rows={sweepL.rows} kind="depth" n={sweepL.n} /></div>
+                  <div className="bp-scroll" tabIndex={0} role="region" aria-label="Variance against layers table, scrolls sideways">
                     <table className="mc-sweep bp-sweep">
                       <thead><tr><th>layers</th><th>global Var</th><th>local Var</th><th>local sees</th></tr></thead>
                       <tbody>
@@ -572,7 +575,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>CZ error <strong>{pct(eps, 1)}</strong></span>
-                  <input type="range" min="0" max="0.02" step="0.001" value={eps} onChange={(e) => changeEps(Number(e.target.value))} aria-label="CZ error" />
+                  <input type="range" min="0" max="0.02" step="0.001" value={eps} onChange={(e) => changeEps(Number(e.target.value))} aria-label="CZ error" aria-valuetext={`${pct(eps, 1)} error per CZ`} />
                 </label>
               </div>
               <div className="bell-angle-actions">
@@ -590,7 +593,7 @@ export default function BarrenPlateauLab({ rng = Math.random }) {
                 </tbody>
               </table>
 
-              <div className="bp-scroll">
+              <div className="bp-scroll" tabIndex={0} role="region" aria-label="Shot cost table, scrolls sideways">
                 <table className="mc-sweep bp-sweep">
                   <thead>
                     <tr><th>qubits</th><th>2-design Var</th><th>shots, ideal</th><th>shots at L = {layers}, ε = {pct(eps, 1)}</th><th>time per gradient</th></tr>

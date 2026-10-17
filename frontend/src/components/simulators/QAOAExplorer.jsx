@@ -2,8 +2,15 @@ import axios from 'axios'
 import { Loader2 } from 'lucide-react'
 import { useDeferredValue, useEffect, useState } from 'react'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 const BITSTRINGS = ['00', '01', '10', '11']
+// With CX . RZ(2 gamma) . CX = exp(-i gamma ZZ) and RX(2 beta), one edge's cut
+// share is 1/2 - 1/2 sin(4 beta) sin(2 gamma): the peak is gamma 3pi/4, beta pi/8.
+// The old 0.8 / 0.35 sat on the minimum (0.8 percent cut). This start already
+// favours the cut (about 82 percent) and leaves the peak for the reader to find.
+const DEFAULT_GAMMA = 2.0
+const DEFAULT_BETA = 0.25
 
 function buildQaoaOperations(gamma, beta) {
   return [
@@ -31,7 +38,7 @@ function SplitMeter({ leftLabel, rightLabel, leftValue, rightValue }) {
           height: 14,
           borderRadius: 999,
           overflow: 'hidden',
-          background: 'var(--surface-muted)',
+          background: 'var(--meter-track)',
           display: 'flex',
         }}
       >
@@ -51,8 +58,8 @@ function SplitMeter({ leftLabel, rightLabel, leftValue, rightValue }) {
 }
 
 export default function QAOAExplorer({ lesson } = {}) {
-  const [gamma, setGamma] = useState(0.8)
-  const [beta, setBeta] = useState(0.35)
+  const [gamma, setGamma] = useState(DEFAULT_GAMMA)
+  const [beta, setBeta] = useState(DEFAULT_BETA)
   const [probabilities, setProbabilities] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -140,7 +147,20 @@ export default function QAOAExplorer({ lesson } = {}) {
 
       <div className="section-grid" data-columns="2">
         <div className="soft-panel p-4 md:p-5">
-          <p className="section-eyebrow" style={{ marginBottom: 8 }}>Parameters</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-2" style={{ marginBottom: 8 }}>
+            <p className="section-eyebrow" style={{ margin: 0 }}>Parameters</p>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => { setGamma(DEFAULT_GAMMA); setBeta(DEFAULT_BETA) }}
+              disabled={gamma === DEFAULT_GAMMA && beta === DEFAULT_BETA}
+            >
+              Reset
+            </button>
+          </div>
+          <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: set beta to 0.40, then sweep gamma from 0 to 3.14 and find where the good cut share peaks.
+          </p>
           <div className="space-y-4">
             <label style={{ display: 'block' }}>
               <div className="flex items-center justify-between gap-3 mb-2">
@@ -156,7 +176,8 @@ export default function QAOAExplorer({ lesson } = {}) {
                 step="0.01"
                 value={gamma}
                 onChange={event => setGamma(Number(event.target.value))}
-                style={{ width: '100%' }}
+                aria-valuetext={`gamma ${gamma.toFixed(2)} radians`}
+                style={{ width: '100%', accentColor: 'var(--accent)' }}
               />
             </label>
 
@@ -174,7 +195,8 @@ export default function QAOAExplorer({ lesson } = {}) {
                 step="0.01"
                 value={beta}
                 onChange={event => setBeta(Number(event.target.value))}
-                style={{ width: '100%' }}
+                aria-valuetext={`beta ${beta.toFixed(2)} radians`}
+                style={{ width: '100%', accentColor: 'var(--accent)' }}
               />
             </label>
 
@@ -183,6 +205,10 @@ export default function QAOAExplorer({ lesson } = {}) {
               rightLabel="Uncut states"
               leftValue={cutProbability}
               rightValue={uncutProbability}
+            />
+            <SettledReadout
+              text={loading || error ? '' : `gamma ${gamma.toFixed(2)}, beta ${beta.toFixed(2)}: good cut states ${(cutProbability * 100).toFixed(1)} percent, most likely bitstring ${bestState}.`}
+              delay={700}
             />
           </div>
         </div>
@@ -248,6 +274,7 @@ export default function QAOAExplorer({ lesson } = {}) {
 
         {error && (
           <div
+            role="alert"
             style={{
               padding: '12px 14px',
               borderRadius: 14,
@@ -309,7 +336,7 @@ export default function QAOAExplorer({ lesson } = {}) {
                       width: '100%',
                       height: 10,
                       borderRadius: 999,
-                      background: 'var(--surface-muted)',
+                      background: 'var(--meter-track)',
                       overflow: 'hidden',
                     }}
                   >

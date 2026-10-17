@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { animate } from 'animejs'
 import { Check } from 'lucide-react'
 import VizDock from '../../circuit/VizDock.jsx'
-import { targetKet } from '../../../lib/quantum/challenges.js'
+import { targetKet, PASS_FIDELITY } from '../../../lib/quantum/challenges.js'
 import { prefersReducedMotion } from '../prefersReducedMotion.js'
 
 /**
@@ -64,17 +64,21 @@ export default function LiveVizPanel({ item, circuit, sim, grade }) {
           Target <span>{targetKet({ target: item.target })}</span>
         </p>
         <div className={`cs-fidelity ${tone}`}>
-          <div className="cs-fidelity-track">
+          <div className="cs-fidelity-track" aria-hidden="true">
             <div className="cs-fidelity-fill" style={{ width: `${Math.max(0, pct)}%` }} />
           </div>
-          <span ref={valueRef} className="cs-fidelity-value" />
+          <span className="sr-only">Fidelity {pct.toFixed(1)}%</span>
+          <span ref={valueRef} className="cs-fidelity-value" aria-hidden="true" />
         </div>
-        {grade?.correct && (
-          <div className="cs-note is-ok">
-            <Check size={14} />
-            <span>Target reached.</span>
-          </div>
-        )}
+        <p className="qr-fidelity-pass">Pass at {Math.round(PASS_FIDELITY * 1000) / 10}% fidelity</p>
+        <div role="status">
+          {grade?.correct && (
+            <div className="cs-note is-ok">
+              <Check size={14} aria-hidden="true" />
+              <span>Target reached.</span>
+            </div>
+          )}
+        </div>
       </div>
       <VizDock circuit={circuit} sim={sim} />
     </div>

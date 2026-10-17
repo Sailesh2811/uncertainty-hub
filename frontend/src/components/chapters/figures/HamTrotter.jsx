@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { exactState, trotter1State, pOne } from './hamiltonianSim.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — splitting the same gap into steps closes it.
@@ -57,11 +58,11 @@ export default function HamTrotter() {
 
       <label className="fig12-slider">
         <span>Trotter steps m = <b>{m}</b></span>
-        <input type="range" min="1" max="40" value={m} onChange={(e) => setM(Number(e.target.value))} />
+        <input type="range" min="1" max="40" value={m} onChange={(e) => setM(Number(e.target.value))} aria-valuetext={`m ${m} Trotter ${m === 1 ? 'step' : 'steps'}`} />
       </label>
       <label className="fig12-slider">
         <span>Read the gap at t = <b>{t.toFixed(2)}</b></span>
-        <input type="range" min="0" max={T_MAX.toFixed(3)} step="0.01" value={t} onChange={(e) => setT(Number(e.target.value))} />
+        <input type="range" min="0" max={T_MAX.toFixed(3)} step="0.01" value={t} onChange={(e) => setT(Number(e.target.value))} aria-valuetext={`t ${t.toFixed(2)}`} />
       </label>
 
       <dl className="fig12-readout">
@@ -82,6 +83,7 @@ export default function HamTrotter() {
           <dd>{2 * m}, two per step</dd>
         </div>
       </dl>
+      <SettledReadout text={`m ${m}, t ${t.toFixed(2)}: exact P(1) ${exactP.toFixed(4)}, Trotter P(1) ${approxP.toFixed(4)}, gap ${Math.abs(exactP - approxP).toFixed(4)}.`} />
 
       <p className="fig12-note">
         Raise m and the solid curve pulls onto the dashed one everywhere at

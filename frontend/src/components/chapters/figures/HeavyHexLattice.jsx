@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { countCollisions, heavyHex, squareLattice } from './scMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Why IBM's chips are heavy hex.
@@ -56,9 +57,10 @@ export default function HeavyHexLattice() {
         <button type="button" className="cs-btn" onClick={() => setSeed((s) => s + 1)}>Re-roll the fab</button>
         <label style={{ flex: 1, minWidth: 180, fontSize: 12, color: 'var(--text-secondary)' }}>
           Frequency scatter ±{spread} MHz
-          <input type="range" min={50} max={400} step={10} value={spread} onChange={(e) => setSpread(Number(e.target.value))} aria-label="Fabrication frequency scatter" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={50} max={400} step={10} value={spread} onChange={(e) => setSpread(Number(e.target.value))} aria-label="Frequency scatter" aria-valuetext={`plus or minus ${spread} megahertz`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
       </div>
+      <SettledReadout text={`Scatter plus or minus ${spread} megahertz: square lattice ${countCollisions(freqs, sq.edges)} collisions, heavy hex ${countCollisions(freqs, hex.edges)} collisions.`} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
         Red edges are pairs whose frequencies land within 40 MHz of each other or of the 250 MHz anharmonicity. Each re-roll is a new wafer with the same scatter. The square lattice has more edges, so it has more chances to collide; that is the whole argument, and it is why IBM gave up a quarter of its connectivity.
       </p>

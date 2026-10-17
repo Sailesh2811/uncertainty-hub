@@ -26,8 +26,9 @@ class ContentErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="lesson-error">
-          This section could not be displayed due to a formatting error.
+        <div className="lesson-error" role="alert">
+          This part of the lesson could not be shown because of a formatting
+          problem on our side. The rest of the page still works.
         </div>
       )
     }
@@ -59,7 +60,7 @@ function GateSequence({ operations = [] }) {
   if (!Array.isArray(operations) || operations.length === 0) return null
 
   return (
-    <div className="lesson-operation-row">
+    <ol className="lesson-operation-row" aria-label="Gate sequence">
       {operations.map((operation, index) => {
         const targets = Array.isArray(operation.targets)
           ? operation.targets.map(target => `q${target}`).join(', ')
@@ -74,12 +75,12 @@ function GateSequence({ operations = [] }) {
           : `${operation.gate}${targets ? ` ${targets}` : ''}`
 
         return (
-          <span key={`${label}-${index}`} className="lesson-operation-pill">
+          <li key={`${label}-${index}`} className="lesson-operation-pill">
             {label}
-          </span>
+          </li>
         )
       })}
-    </div>
+    </ol>
   )
 }
 
@@ -90,7 +91,7 @@ function Timeline({ items = [] }) {
     <div className="lesson-timeline">
       {items.map((item, index) => (
         <div className="lesson-timeline-item" key={`${item.year}-${index}`}>
-          <div className="lesson-timeline-rail">
+          <div className="lesson-timeline-rail" aria-hidden="true">
             <span className="lesson-timeline-dot" />
             {index < items.length - 1 && <span className="lesson-timeline-line" />}
           </div>
@@ -145,7 +146,9 @@ const mdxComponents = {
   th: mathAwareElement('th'),
   strong: mathAwareElement('strong'),
   em: mathAwareElement('em'),
-  h1: mathAwareElement('h1'),
+  // The page owns the only h1 (the lesson title), so a stray `#` in content
+  // renders one level down instead of adding a second.
+  h1: mathAwareElement('h2'),
   h2: mathAwareElement('h2'),
   h3: mathAwareElement('h3'),
   h4: mathAwareElement('h4'),
@@ -198,11 +201,14 @@ export default function LessonContentRenderer({ source }) {
       } catch (compileError) {
         if (!active) return
 
+        // The compiler's message names MDX internals; it goes to the console
+        // for whoever fixes the content, and the reader gets a sentence.
+        console.warn('[LessonContentRenderer] compile failed:', compileError)
         startTransition(() => {
           setCompiledState({
             key: value,
             Content: null,
-            error: compileError instanceof Error ? compileError.message : 'Could not render lesson content.',
+            error: 'This lesson text could not be shown because of a formatting problem on our side. The lab and the knowledge check below still work.',
           })
         })
       }
@@ -231,7 +237,7 @@ export default function LessonContentRenderer({ source }) {
 
   if (error) {
     return (
-      <div className="lesson-error">
+      <div className="lesson-error" role="alert">
         {error}
       </div>
     )
@@ -245,6 +251,10 @@ export default function LessonContentRenderer({ source }) {
     <div className="lesson-prose">
       <ContentErrorBoundary key={value}>
         <MDXProvider components={mdxComponents}>
+          {/* Not created during render: Content is the compiled module's
+              default export, held in a module-level cache keyed by source,
+              so it is the same component for the same lesson every render. */}
+          {/* eslint-disable-next-line react-hooks/static-components */}
           <Content />
         </MDXProvider>
       </ContentErrorBoundary>

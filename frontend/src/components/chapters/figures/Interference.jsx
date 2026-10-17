@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useReducedMotion, useVisibleClock } from '../useChapterMotion.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — why amplitudes are not probabilities.
@@ -66,6 +67,7 @@ export default function Interference() {
           value={phaseDeg}
           onChange={(e) => setPhaseDeg(Number(e.target.value))}
           aria-label="Offset between the two waves in degrees"
+          aria-valuetext={`${phaseDeg} degrees`}
         />
       </label>
 
@@ -101,6 +103,8 @@ export default function Interference() {
           )}
         </g>
       </svg>
+
+      <SettledReadout text={`Offset ${phaseDeg} degrees: amplitudes add, then square gives ${pct(quantum)}; squaring first gives ${pct(classical)}.`} />
 
       <div className="fig-int-ledger">
         <div className="fig-int-col">

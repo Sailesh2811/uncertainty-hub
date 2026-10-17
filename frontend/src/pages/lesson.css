@@ -51,7 +51,19 @@
   gap: var(--space-sm);
 }
 
-.quiz-label-muted {
+.quiz-header-note {
+  flex: 1 1 16rem;
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--text-secondary);
+}
+
+.quiz-empty {
+  margin: 0;
+  padding: var(--space-sm) 0;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
@@ -59,19 +71,79 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.quiz-option-icon {
+/* "Question 2 of 6", then the verdict in words once submitted. */
+.quiz-question-num {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.quiz-verdict {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-xs);
+  font-weight: 600;
 }
+
+.quiz-verdict.is-right { color: var(--success); }
+.quiz-verdict.is-off { color: var(--danger); }
 
 .quiz-submit-wrapper {
   margin-top: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  align-items: stretch;
+  align-items: flex-start;
+}
+
+.quiz-submit-wrapper .quiz-submit-meter { align-self: stretch; }
+
+.quiz-submit-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.quiz-result-body { min-width: 0; }
+
+.quiz-result-banner:focus { outline: none; }
+.quiz-result-banner:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.quiz-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.quiz-result-actions:empty { display: none; }
+
+/* A link-styled button: it opens the review popup rather than navigating. */
+.quiz-inline-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 /* How close the reader is to being able to submit. The button already says
@@ -80,7 +152,7 @@
   display: block;
   height: 4px;
   border-radius: 2px;
-  background: var(--surface-muted);
+  background: var(--meter-track);
   overflow: hidden;
 }
 
@@ -89,7 +161,8 @@
   height: 100%;
   background: var(--accent);
   border-radius: 2px;
-  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ── The progress ring ──
@@ -116,7 +189,7 @@
 
 .quiz-ring-track {
   fill: none;
-  stroke: var(--surface-muted);
+  stroke: var(--meter-track);
   stroke-width: 5;
 }
 
@@ -157,25 +230,6 @@
   color: var(--text-muted);
 }
 
-/* The strip of question chips is a jump list, so the chips have to look and
-   behave like the controls they now are. */
-.quiz-jump {
-  cursor: pointer;
-  border: 1px solid transparent;
-  font: inherit;
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-
-.quiz-jump:hover { transform: translateY(-1px); border-color: var(--accent); }
-.quiz-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.quiz-progress-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
-}
-
 .quiz-result-banner {
   display: flex;
   align-items: flex-start;
@@ -210,11 +264,22 @@
 .quiz-question.is-right { border-left: 3px solid var(--success); }
 .quiz-question.is-off { border-left: 3px solid var(--danger); }
 
-.quiz-explanation { overflow: hidden; }
+/* On a phone the knowledge check sits inside the section sheet inside the
+   chapter tail; three full gutters left the options a third of the screen. */
+@media (max-width: 560px) {
+  .lesson-container .section-shell { padding: var(--space-md); }
+  .lesson-container .lesson-open-questions { padding: var(--space-md) var(--space-sm); }
+  /* Raised specificity: these come before the base option rules below. */
+  .quiz-questions-stack .quiz-question { padding: var(--space-md) var(--space-sm); }
+  .quiz-question .quiz-option { padding: var(--space-sm) var(--space-md); }
+  .quiz-question .quiz-option.is-selected,
+  .quiz-question .quiz-option.is-correct,
+  .quiz-question .quiz-option.is-wrong { padding: calc(var(--space-sm) - 1px) calc(var(--space-md) - 1px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .quiz-ring-fill,
-  .quiz-submit-meter > span,
-  .quiz-jump {
+  .quiz-submit-meter > span {
     transition: none;
   }
 }
@@ -232,10 +297,12 @@
 }
 
 .quiz-question-text {
+  margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 /* auto-fit rather than a viewport media query. The quiz renders inside the
@@ -255,43 +322,77 @@
   }
 }
 
+/* Each option is a <label> around a visually hidden native radio, so the
+   whole box is the hit target and the radio supplies the semantics and the
+   arrow-key behaviour. The focus ring is drawn on the label. */
 .quiz-option {
+  display: block;
   width: 100%;
+  min-width: 0;
   text-align: left;
   padding: var(--space-md);
-  border-radius: var(--card-radius);
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
   color: var(--text-secondary);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.quiz-option:hover:not(:disabled) {
-  border-color: var(--border-hover);
+.quiz-option:hover:not(:has(input:disabled)) {
+  border-color: var(--accent);
 }
 
-.quiz-option:disabled {
+.quiz-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.quiz-option:has(input:disabled) {
   cursor: default;
 }
 
 .quiz-option.is-selected {
-  background: rgba(var(--accent-rgb), 0.1);
+  background: var(--accent-dim);
   border-color: var(--accent);
-  color: var(--accent-strong);
+  border-width: 2px;
+  padding: calc(var(--space-md) - 1px);
 }
 
 .quiz-option.is-correct {
   background: var(--success-soft);
   border-color: var(--success);
-  color: var(--success);
+  border-width: 2px;
+  padding: calc(var(--space-md) - 1px);
 }
 
 .quiz-option.is-wrong {
   background: var(--danger-soft);
   border-color: var(--danger);
-  color: var(--danger);
+  border-width: 2px;
+  padding: calc(var(--space-md) - 1px);
 }
+
+/* After submit, the options nobody picked and that are not the answer step
+   back, so the two that matter (yours, and the right one) carry the eye. */
+.quiz-question.is-off .quiz-option:not(.is-correct):not(.is-picked),
+.quiz-question.is-right .quiz-option:not(.is-correct) {
+  opacity: 0.7;
+}
+
+/* The verdict in words, beside the option it belongs to. */
+.quiz-option-tag {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.quiz-option.is-correct .quiz-option-tag { color: var(--success); }
+.quiz-option.is-wrong .quiz-option-tag { color: var(--danger); }
 
 .quiz-option-inner {
   display: flex;
@@ -336,16 +437,20 @@
 
 .quiz-option-text {
   flex: 1;
+  min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
+  gap: var(--space-xs) var(--space-md);
 }
 
 .quiz-option-label {
-  font-size: 0.875rem;
+  min-width: 0;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .quiz-explanation {
@@ -363,8 +468,9 @@
 
 .quiz-explanation p {
   margin: 0;
+  max-width: var(--measure);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.65;
 }
 
@@ -372,54 +478,51 @@
   margin-top: var(--space-sm);
 }
 
-.quiz-submit {
-  padding: var(--space-sm) var(--space-lg);
-  border-radius: var(--card-radius);
-  font-size: 0.875rem;
-  font-weight: 600;
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--text-muted);
-  cursor: not-allowed;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.quiz-submit.is-ready {
-  background: var(--cta);
-  border-color: var(--cta);
-  color: white;
-  cursor: pointer;
-  border-radius: 999px;
-}
-
-.quiz-submit.is-ready:hover {
-  background: var(--cta-strong);
-  box-shadow: 0 4px 12px rgba(var(--cta-rgb), 0.3);
-}
-
-.quiz-retry {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-size: 0.875rem;
-  padding: 6px 12px;
-  border-radius: var(--card-radius);
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.quiz-retry:hover {
-  background: var(--soft-hover);
-}
-
 /* ── Lesson Page ── */
 .lesson-container {
   max-width: none;
   margin: 0;
   padding: var(--space-md) var(--space-sm);
+}
+
+/* Section running heads ("Lab", "Knowledge check") are labels, not
+   categories, so they take the muted ink rather than a per-section hue. */
+.lesson-container .section-intro-label {
+  color: var(--text-muted);
+  margin: 0 0 6px;
+}
+
+.lesson-container .section-intro-title {
+  margin: 0;
+}
+
+.lesson-status {
+  margin: var(--space-lg) auto;
+  max-width: 48rem;
+}
+
+.lesson-open-questions {
+  padding: var(--space-lg);
+}
+
+.lesson-sim-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* Display maths from the generated renderer ($$ ... $$ through rehype-katex)
+   is not wrapped by MathText, so it needs its own scroll box: a long
+   equation scrolls inside the column instead of widening the page at 390px. */
+.lesson-prose .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+.lesson-prose .katex-display > .katex {
+  white-space: nowrap;
 }
 @media (min-width: 768px) {
   .lesson-container {
@@ -554,9 +657,16 @@
   }
 
   .lesson-resizer:hover .lesson-resizer-grip,
-  .lesson-resizer:active .lesson-resizer-grip {
+  .lesson-resizer:active .lesson-resizer-grip,
+  .lesson-resizer:focus-visible .lesson-resizer-grip {
     background: var(--accent);
     height: 72px;
+  }
+
+  .lesson-resizer:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 4px;
   }
 }
 @media (max-width: 1023px) {
@@ -650,13 +760,15 @@
   align-items: center;
   gap: var(--space-sm);
   padding: 0 0 6px;
-  border-bottom: 1px solid rgba(var(--_track-rgb, var(--accent-rgb)), 0.4);
+  border-bottom: 1px solid var(--rule);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   font-weight: 500;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--_track-color, var(--accent));
+  font-variant-numeric: tabular-nums;
+  /* Track hues are for borders and icons; as small text they miss 4.5:1. */
+  color: var(--text-secondary);
   margin-bottom: var(--space-md);
 }
 
@@ -876,6 +988,9 @@
   border-radius: 4px;
   background: var(--bg-card);
   color: var(--text-secondary);
+  text-decoration: none;
+  min-height: 44px;
+  min-width: 0;
   cursor: pointer;
   text-align: left;
   transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
@@ -1212,7 +1327,6 @@
   justify-content: center;
   min-height: 60vh;
   padding: var(--space-xl);
-  animation: fadeInUp 0.5s ease-out both;
 }
 
 .lesson-locked-card {
@@ -1251,29 +1365,7 @@
   margin-bottom: var(--space-xl);
 }
 
-.lesson-sections>* {
-  animation: fadeInUp 0.45s ease-out both;
-}
-
-.lesson-sections>*:nth-child(1) {
-  animation-delay: 0.05s;
-}
-
-.lesson-sections>*:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.lesson-sections>*:nth-child(3) {
-  animation-delay: 0.25s;
-}
-
-.lesson-sections>*:nth-child(4) {
-  animation-delay: 0.35s;
-}
-
-.lesson-sections>*:nth-child(5) {
-  animation-delay: 0.45s;
-}
+/* Reading surfaces are static: the sections no longer fade in one by one. */
 
 /* ══════════════════ LESSON PROSE (WARM THEME) ══════════════════ */
 .lesson-prose h2 {
@@ -1418,8 +1510,8 @@
 }
 
 .lesson-callout[data-tone="warning"] {
-  border-left: 3px solid var(--cta);
-  background: var(--cta-dim);
+  border-left: 3px solid var(--warning);
+  background: var(--warning-soft);
 }
 
 .lesson-callout[data-tone="tip"] {
@@ -1454,15 +1546,18 @@
   flex-wrap: wrap;
   gap: var(--space-sm);
   margin: var(--space-md) 0;
+  padding: 0;
+  list-style: none;
 }
 
 .lesson-operation-pill {
   display: inline-flex;
   align-items: center;
+  margin: 0;
   padding: 4px 10px;
   background: var(--accent-dim);
   border: 1px solid rgba(var(--accent-rgb), 0.2);
-  border-radius: 999px;
+  border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 600;
@@ -1807,14 +1902,14 @@
 }
 
 .vqa-lab-button-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: white;
+  border-color: var(--cta);
+  background: var(--cta);
+  color: var(--on-accent);
 }
 
 .vqa-lab-button-primary:hover:not(:disabled) {
-  background: var(--accent-strong);
-  color: white;
+  background: var(--cta-strong);
+  color: var(--on-accent);
 }
 
 .vqa-lab-button-primary[data-running="true"] {
@@ -2125,8 +2220,8 @@
 
 .qml-kernel-cell[data-diagonal="true"] {
   border-color: rgba(var(--cta-rgb), 0.55);
-  background: linear-gradient(180deg, rgba(var(--cta-rgb), 0.72), rgba(var(--accent-rgb), 0.46));
-  color: white;
+  background: var(--cta);
+  color: var(--on-accent);
 }
 
 .qml-trace-legend {
@@ -2321,10 +2416,12 @@
   color: var(--success);
 }
 
+/* The card colour as ink: white on the light theme's dark red, navy on the
+   dark theme's light red, so the residual error label reads in both. */
 .ftqc-cell[data-residual="true"] {
   border-color: var(--danger);
   background: var(--danger);
-  color: white;
+  color: var(--bg-card);
 }
 
 .ftqc-legend {
@@ -2914,8 +3011,12 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  outline: none;
   border-radius: 16px;
+}
+
+.bloch-stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .bloch-stage:active { cursor: grabbing; }
@@ -3077,6 +3178,13 @@
 }
 .lesson-explored-icon { flex-shrink: 0; margin-top: 2px; color: var(--text-muted); }
 .lesson-explored.is-done .lesson-explored-icon { color: var(--success); }
+.lesson-explored.is-failed {
+  border-style: solid;
+  border-color: var(--warning-border);
+  background: var(--warning-soft);
+}
+.lesson-explored.is-failed .lesson-explored-icon { color: var(--warning); }
+.lesson-explored-retry { margin-top: var(--space-sm); }
 .lesson-explored-title {
   margin: 0;
   font-size: 0.86rem;
@@ -3090,99 +3198,3 @@
   color: var(--text-muted);
 }
 
-/* ── Predict-then-check prompt (guided experiments) ─────────────────────── */
-.predict-prompt {
-  margin: 12px 0 0;
-  padding: var(--space-md);
-  border-radius: var(--card-radius);
-  border: 1px dashed var(--border-hover);
-  background: var(--surface-soft);
-}
-
-.predict-prompt-cap {
-  margin: 0 0 4px;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.predict-prompt-q {
-  margin: 0 0 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.predict-prompt-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.predict-prompt-option {
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.predict-prompt-option:hover:not(:disabled) { border-color: var(--border-hover); }
-.predict-prompt-option:disabled { cursor: default; }
-
-.predict-prompt-option.is-selected {
-  background: rgba(var(--accent-rgb), 0.1);
-  border-color: var(--accent);
-  color: var(--accent-strong);
-}
-
-.predict-prompt-option.is-correct {
-  background: var(--success-soft);
-  border-color: var(--success);
-  color: var(--success);
-}
-
-.predict-prompt-option.is-wrong {
-  background: var(--danger-soft);
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.predict-prompt-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.predict-prompt-check {
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.predict-prompt-check:hover { background: var(--accent-strong); }
-
-.predict-prompt-verdict {
-  margin-top: 10px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-
-.predict-prompt-verdict.is-correct strong { color: var(--success); }
-.predict-prompt-verdict.is-wrong strong { color: var(--danger); }

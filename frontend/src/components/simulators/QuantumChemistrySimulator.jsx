@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Activity, Atom, FlaskConical, GitBranch, Settings2, SlidersHorizontal } from 'lucide-react'
 import MathText from '../MathText'
-import { CHEMICAL_ACCURACY, h2Molecule, h2QubitHamiltonian } from '../chapters/figures/quantumChemistry.js'
+import { CHEMICAL_ACCURACY, h2Molecule, h2QubitHamiltonian, shotsForAccuracy } from '../chapters/figures/quantumChemistry.js'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 const DEFAULT_MOLECULES = [
   { name: 'H2', title: 'Hydrogen Molecule', importance: 'Smallest VQE chemistry benchmark.', qubits: 4, electrons: 2, equilibrium: 0.74, depth: 8 },
@@ -52,6 +53,19 @@ const DEFAULT_ALGORITHMS = [
     circuitFactor: 1.05,
   },
 ]
+
+const DEFAULT_DISTANCE = 0.74
+// Shot counts on a ladder rather than a linear slider: chemical accuracy for
+// H2 sits near a million shots, and a linear range that reaches it would leave
+// the first few thousand, where most real runs live, as one pixel.
+const SHOT_LADDER = [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7]
+const DEFAULT_SHOTS = 5000
+const DEFAULT_NOISE = 12
+
+/** A multiple of chemical accuracy: one decimal while it is small enough to matter. */
+function formatMultiple(value) {
+  return value < 10 ? value.toFixed(1) : value.toFixed(0)
+}
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max)
@@ -168,14 +182,19 @@ function EnergyCurve({ distance, energy, molecule }) {
 
   return (
     <div className="vqa-chart-frame">
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" role="img" aria-label="Potential energy surface">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full h-auto"
+        role="img"
+        aria-label={`Potential energy surface. At a bond distance of ${distance.toFixed(2)} angstrom the energy is ${energy.toFixed(3)}.`}
+      >
         <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="var(--rule)" />
         <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="var(--rule)" />
-        <line x1={padding} y1={getY(-0.174)} x2={width - padding} y2={getY(-0.174)} stroke="rgba(45, 212, 191, 0.28)" strokeDasharray="5 6" />
-        <path d={path} fill="none" stroke="rgba(56, 189, 248, 0.92)" strokeWidth="3" strokeLinecap="round" />
+        <line x1={padding} y1={getY(-0.174)} x2={width - padding} y2={getY(-0.174)} stroke="var(--text-muted)" strokeOpacity="0.5" strokeDasharray="5 6" />
+        <path d={path} fill="none" stroke="var(--viz-1)" strokeWidth="3" strokeLinecap="round" />
         <circle cx={getX(distance)} cy={getY(energy)} r="5" fill="var(--success)" />
-        <text x={padding} y={18} fill="rgba(148, 163, 184, 0.86)" fontSize="11">Energy</text>
-        <text x={width - padding} y={height - 8} textAnchor="end" fill="rgba(148, 163, 184, 0.86)" fontSize="11">Bond distance</text>
+        <text x={padding} y={18} fill="var(--text-muted)" fontSize="11">Energy</text>
+        <text x={width - padding} y={height - 8} textAnchor="end" fill="var(--text-muted)" fontSize="11">Bond distance</text>
       </svg>
     </div>
   )
@@ -197,9 +216,9 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
   const [moleculeName, setMoleculeName] = useState(molecules[0]?.name || 'H2')
   const [mappingId, setMappingId] = useState(mappings[0]?.id || 'jordan_wigner')
   const [algorithmId, setAlgorithmId] = useState(algorithms[0]?.id || 'vqe')
-  const [distance, setDistance] = useState(0.74)
-  const [shots, setShots] = useState(4000)
-  const [noise, setNoise] = useState(12)
+  const [distance, setDistance] = useState(DEFAULT_DISTANCE)
+  const [shots, setShots] = useState(DEFAULT_SHOTS)
+  const [noise, setNoise] = useState(DEFAULT_NOISE)
 
   const selectedMolecule = molecules.find(molecule => molecule.name === moleculeName) || molecules[0]
   const selectedMapping = mappings.find(mapping => mapping.id === mappingId) || mappings[0]
@@ -209,10 +228,16 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
   const idealEnergy = potentialEnergy(selectedMolecule, distance)
   const algorithmFactor = selectedAlgorithm?.circuitFactor || (algorithmId === 'quantum_phase_estimation' ? 1.35 : algorithmId === 'ucc' ? 1.05 : 0.7)
   const noisePenalty = (noise / 100) * 0.045 * algorithmFactor
-  // The sampling error really does fall as one over the square root of the
-  // shot count, which is the whole reason the budget in the chapter is what
-  // it is, so the slider moves it that way rather than linearly.
-  const shotPenalty = 0.018 / Math.sqrt(shots / 1000)
+  // The sampling error is the chapter's own budget read backwards: one
+  // standard error is the coefficients' one-norm over the square root of the
+  // shot count (shotsForAccuracy inverted). It used to be a made-up 18 mHa at
+  // a thousand shots, which no slider setting could bring to chemical
+  // accuracy. The one-norm is H2's, computed at this bond length; the larger
+  // molecules have no Hamiltonian here, so they borrow H2's, which makes their
+  // sampling error a lower bound, and the panel says so.
+  const oneNorm = h2QubitHamiltonian((isComputed(selectedMolecule) ? distance : DEFAULT_DISTANCE) / BOHR).oneNorm
+  const shotPenalty = oneNorm / Math.sqrt(shots)
+  const shotsNeeded = shotsForAccuracy(oneNorm)
   const measuredEnergy = idealEnergy + noisePenalty + shotPenalty
   // How far off chemical accuracy the run is. Reported as a multiple rather
   // than as a percentage of nothing in particular: 1.6 millihartree is the
@@ -243,13 +268,33 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
         </p>
       </div>
 
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+          Try: set Device Noise to 0, then raise Measurement Shots until the error falls inside chemical accuracy, and note how many shots that took.
+        </p>
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          onClick={() => {
+            setMoleculeName(molecules[0]?.name || 'H2')
+            setMappingId(mappings[0]?.id || 'jordan_wigner')
+            setAlgorithmId(algorithms[0]?.id || 'vqe')
+            setDistance(molecules[0]?.equilibrium || DEFAULT_DISTANCE)
+            setShots(DEFAULT_SHOTS)
+            setNoise(DEFAULT_NOISE)
+          }}
+        >
+          Reset
+        </button>
+      </div>
+
       <div className="vqa-lab-metrics">
         <MetricCard label="Molecule" value={selectedMolecule?.name || 'H2'} tone="quantum" />
         <MetricCard label="Qubits" value={selectedMolecule?.qubits || 4} tone="params" />
         <MetricCard label="Pauli Terms" value={estimatedPauliTerms} tone="optimizer" />
         <MetricCard
           label="Error vs chemical accuracy"
-          value={withinChemicalAccuracy ? 'within 1.6 mHa' : `${accuracyMultiple.toFixed(0)}x too large`}
+          value={withinChemicalAccuracy ? 'within 1.6 mHa' : `${formatMultiple(accuracyMultiple)}x too large`}
           tone={withinChemicalAccuracy ? 'success' : 'warning'}
         />
       </div>
@@ -262,6 +307,7 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
               <select
                 value={moleculeName}
                 className="vqa-lab-select"
+                aria-label="Benchmark Molecule"
                 onChange={event => {
                   const next = molecules.find(molecule => molecule.name === event.target.value)
                   setMoleculeName(event.target.value)
@@ -285,6 +331,8 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
                 step="0.02"
                 value={distance}
                 className="vqa-lab-range"
+                aria-label="Bond distance"
+                aria-valuetext={`${distance.toFixed(2)} angstrom`}
                 onChange={event => setDistance(Number(event.target.value))}
               />
             </div>
@@ -299,7 +347,7 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
           <LabCard icon={GitBranch} eyebrow="Qubit Encoding" title="Map Fermions To Pauli Operators" tone="params">
             <div className="vqa-lab-field">
               <label className="vqa-lab-field-label">Fermion-to-Qubit Mapping</label>
-              <select value={mappingId} className="vqa-lab-select" onChange={event => setMappingId(event.target.value)}>
+              <select value={mappingId} className="vqa-lab-select" aria-label="Fermion-to-Qubit Mapping" onChange={event => setMappingId(event.target.value)}>
                 {mappings.map(mapping => (
                   <option key={mapping.id} value={mapping.id}>{mapping.title}</option>
                 ))}
@@ -325,7 +373,7 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
           <LabCard icon={Settings2} eyebrow="Algorithm Setup" title="Select The Energy Estimator" tone="optimizer">
             <div className="vqa-lab-field">
               <label className="vqa-lab-field-label">Chemistry Algorithm</label>
-              <select value={algorithmId} className="vqa-lab-select" onChange={event => setAlgorithmId(event.target.value)}>
+              <select value={algorithmId} className="vqa-lab-select" aria-label="Chemistry Algorithm" onChange={event => setAlgorithmId(event.target.value)}>
                 {algorithms.map(algorithm => (
                   <option key={algorithm.id} value={algorithm.id}>{algorithm.title}</option>
                 ))}
@@ -353,6 +401,9 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
               </div>
             </div>
             <EnergyCurve distance={distance} energy={measuredEnergy} molecule={selectedMolecule} />
+            <SettledReadout
+              text={`${selectedMolecule?.name || 'H2'} at ${distance.toFixed(2)} angstrom, ${shots.toLocaleString()} shots, ${noise} percent noise: measured energy ${measuredEnergy.toFixed(5)} hartree, ideal ${idealEnergy.toFixed(5)}, ${withinChemicalAccuracy ? 'within chemical accuracy' : `error ${formatMultiple(accuracyMultiple)} times chemical accuracy`}.`}
+            />
             <p className="vqa-lab-card-copy">
               {isComputed(selectedMolecule)
                 ? 'This curve is computed, not drawn: it is the exact minimal-basis energy of H2 at each bond length, the same calculation the chapter runs.'
@@ -363,15 +414,17 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
           <LabCard icon={SlidersHorizontal} eyebrow="Hardware Reality" title="Sampling And Noise Controls">
             <div className="vqa-lab-field">
               <label className="vqa-lab-field-label">Measurement Shots: {shots.toLocaleString()}</label>
-              <input type="range" min="1000" max="20000" step="1000" value={shots} className="vqa-lab-range" onChange={event => setShots(Number(event.target.value))} />
+              <input type="range" min="0" max={SHOT_LADDER.length - 1} step="1" value={Math.max(0, SHOT_LADDER.indexOf(shots))} className="vqa-lab-range" aria-label="Measurement shots" aria-valuetext={`${shots.toLocaleString()} shots`} onChange={event => setShots(SHOT_LADDER[Number(event.target.value)])} />
             </div>
             <div className="vqa-lab-field">
               <label className="vqa-lab-field-label">Device Noise: {noise}%</label>
-              <input type="range" min="0" max="40" step="1" value={noise} className="vqa-lab-range" onChange={event => setNoise(Number(event.target.value))} />
+              <input type="range" min="0" max="40" step="1" value={noise} className="vqa-lab-range" aria-label="Device noise" aria-valuetext={`${noise} percent`} onChange={event => setNoise(Number(event.target.value))} />
             </div>
             <p className="vqa-lab-card-copy">
-              Higher shot counts reduce statistical uncertainty, while noise pushes the estimated energy away from the
-              variational target.
+              Sampling error falls as one over the square root of the shot count: {(shotPenalty * 1000).toFixed(2)} mHa
+              here. Reaching chemical accuracy from sampling alone takes about {Math.round(shotsNeeded).toLocaleString()} shots
+              {isComputed(selectedMolecule) ? '' : " (using H2's coefficients, so a lower bound for this molecule)"}, before
+              the optimizer repeats it at every step. Noise pushes the estimate away from the variational target.
             </p>
           </LabCard>
 

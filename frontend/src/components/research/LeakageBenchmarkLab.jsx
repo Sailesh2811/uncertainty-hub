@@ -5,6 +5,7 @@ import {
   rbPulse, createRB, stepRB, rbProgress, summariseRB,
 } from '../../lib/research/pulseControl.js'
 import { PULSES, T1_VALUES, T2_RATIO, SEQUENCES, REPRO, fmt, pauliProb, tradeoffCSV, rbCSV, rbSummaryText } from '../../lib/research/pulseBench.js'
+import { railKeyDown } from '../projects/labRail.js'
 
 // Two measurements of the same pulses. The trade-off: total error against
 // gate time, the simulated coherent error of each pulse plus first-order
@@ -42,7 +43,7 @@ function TradeoffChart({ rows }) {
     { label: 'decoherence alone', cls: 'pulse-decoh-line', f: (r) => r.decoherence },
   ]
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Gate time trade-off chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Total error against gate time for three pulses">
         {[-6, -5, -4, -3, -2, -1].map((k) => (
           <g key={k}>
@@ -72,7 +73,7 @@ function RBChart({ summary }) {
   const fit = summary.fit
   const curve = fit ? Array.from({ length: 60 }, (_, i) => 2 ** (m0 + ((m1 - m0) * i) / 59)) : []
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Survival chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Survival probability against sequence length">
         {[0.5, 0.75, 1].filter((g) => g >= lo).map((g) => (
           <g key={g}>
@@ -195,7 +196,8 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
           <span className="qrng-console-name"><Gauge size={14} /> Benchmark lab</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> Δ/2π {mhz} MHz, T1 {t1us} µs</span>
-            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className="sr-only" role="status">{running ? (stage === 'rb' ? 'Benchmarking' : 'Sweeping gate times') : lamp.label}</span>
           </span>
         </header>
         <p className="qrng-mission">
@@ -261,15 +263,15 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
-            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id} className={`qrng-rail-step${stage === st.id ? ' is-active' : ''}`} onClick={() => setStage(st.id)}>
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id} tabIndex={stage === st.id ? 0 : -1} className={`qrng-rail-step${stage === st.id ? ' is-active' : ''}`} onClick={() => setStage(st.id)}>
               <span className="qrng-rail-num">{i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
             </button>
           ))}
         </nav>
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           <section className="qrng-stage">
             <header className="qrng-stage-head">
               <span className="qrng-register-title"><Timer size={13} /> Device</span>
@@ -278,13 +280,13 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
             <div className="ftq-sweep-grid">
               <div className="ftq-field">
                 <span className="ftq-field-label">Anharmonicity Δ/2π (MHz)</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Anharmonicity in MHz">
                   {ANHARM_PRESETS.map((a) => <button key={a.mhz} type="button" className={`qaoa-pill${mhz === a.mhz ? ' is-on' : ''}`} aria-pressed={mhz === a.mhz} disabled={running} onClick={() => change(setMhz)(a.mhz)}>{a.mhz}</button>)}
                 </div>
               </div>
               <div className="ftq-field">
                 <span className="ftq-field-label">T1 (µs), T2 = {T2_RATIO} T1</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="T1 in microseconds">
                   {T1_VALUES.map((v) => <button key={v} type="button" className={`qaoa-pill${t1us === v ? ' is-on' : ''}`} aria-pressed={t1us === v} disabled={running} onClick={() => change(setT1us)(v)}>{v}</button>)}
                 </div>
               </div>
@@ -292,17 +294,17 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
                 <>
                   <div className="ftq-field">
                     <span className="ftq-field-label">Pulse</span>
-                    <div className="bell-gate-row">
+                    <div className="bell-gate-row" role="group" aria-label="Pulse">
                       {KINDS.map((k) => <button key={k} type="button" className={`qaoa-pill${kind === k ? ' is-on' : ''}`} aria-pressed={kind === k} disabled={running} onClick={() => setKind(k)} title={PULSES[k].blurb}>{PULSES[k].label}</button>)}
                     </div>
                   </div>
                   <label className="ftq-field">
                     <span className="ftq-field-label">X90 gate time {tg} ns</span>
-                    <input type="range" min="4" max="40" step="1" value={tg} disabled={running} onChange={(e) => setTg(Number(e.target.value))} />
+                    <input type="range" min="4" max="40" step="1" value={tg} disabled={running} onChange={(e) => setTg(Number(e.target.value))} aria-valuetext={`${tg} nanoseconds`} />
                   </label>
                   <div className="ftq-field">
                     <span className="ftq-field-label">Sequences per length, seed</span>
-                    <div className="bell-gate-row">
+                    <div className="bell-gate-row" role="group" aria-label="Sequences per length, seed">
                       {Object.entries(SEQUENCES).map(([id, x]) => <button key={id} type="button" className={`qaoa-pill${precision === id ? ' is-on' : ''}`} aria-pressed={precision === id} disabled={running} onClick={() => setPrecision(id)}>{x.label} ({x.n})</button>)}
                       <span className="ftq-seed"><input type="number" min="1" value={seed} aria-label="Seed" disabled={running} onChange={(e) => setSeed(Math.max(1, Math.floor(Number(e.target.value) || 1)))} /></span>
                     </div>
@@ -311,7 +313,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
               )}
             </div>
             {stage === 'tradeoff' && rows.length > 0 && (
-              <div className="jss-scroll">
+              <div className="jss-scroll" tabIndex={0} role="region" aria-label="Gate time sweep table">
                 <table className="mc-sweep ftq-table">
                   <thead><tr><th>ns</th><th>Gaussian</th><th>DRAG −1/2</th><th>best β</th><th>calibrated</th><th>leak (cal.)</th><th>decoherence</th></tr></thead>
                   <tbody>
@@ -321,7 +323,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
               </div>
             )}
             {stage === 'rb' && s && s.points.length > 0 && (
-              <div className="jss-scroll">
+              <div className="jss-scroll" tabIndex={0} role="region" aria-label="Benchmark survival table">
                 <table className="mc-sweep ftq-table">
                   <thead><tr><th>m</th><th>survival</th><th>leaked</th></tr></thead>
                   <tbody>{s.points.map((x) => <tr key={x.m}><td>{x.m}</td><td>{x.survival.toFixed(4)}<small> ±{x.se.toFixed(4)}</small></td><td>{fmt(x.leak)}</td></tr>)}</tbody>
@@ -332,7 +334,7 @@ export default function LeakageBenchmarkLab({ budgetMs = 30, sequencesOverride }
               <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportCSV} disabled={stage === 'tradeoff' ? !rows.length : !s}><Download size={13} /> CSV</button>
               {stage === 'rb' && <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!fit}><ClipboardCopy size={13} /> Copy for notebook</button>}
             </div>
-            {note && <p className="ftq-note" role="status">{note}</p>}
+            <p className={note ? 'ftq-note' : 'sr-only'} role="status">{note}</p>
             <p className="qrng-fault-hint">
               Decoherence enters the benchmark as a Pauli channel after each pulse, with probability 1.5 times the first-order infidelity: a twirled
               stand-in for T1 and T2, not a simulation of them. Each Clifford is two X90 pulses with free virtual-Z rotations, so a Clifford costs two

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { circuitOf, run, labelOf, bitOf } from './registerMath.js'
 import { oraclesFor, stepsFor, classify } from './deutsch.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the whole algorithm, end to end, and what the register says.
@@ -56,6 +57,7 @@ export default function VerdictReadout() {
             key={o.id}
             type="button"
             className={`fig9-chip${o.id === oracle.id ? ' is-active' : ''}`}
+            aria-pressed={o.id === oracle.id}
             onClick={() => setPick(o.id)}
           >
             {o.label}
@@ -75,6 +77,7 @@ export default function VerdictReadout() {
             setN(next)
             if (!oraclesFor(next).some((o) => o.id === pick && o.steps)) setPick('balanced_first')
           }}
+          aria-valuetext={`n ${n} input ${n === 1 ? 'bit' : 'bits'}`}
         />
       </label>
 
@@ -112,6 +115,7 @@ export default function VerdictReadout() {
           <dd className="is-key">{allZero ? 'constant' : 'balanced'}</dd>
         </div>
       </dl>
+      <SettledReadout text={`${oracle.label}: register reads ${labelOf(best, n)} with probability ${(probs[best] * 100).toFixed(1)} percent. Verdict ${allZero ? 'constant' : 'balanced'}.`} />
 
       <p className={`fig9-verdict${allZero === (kind === 'constant') ? ' is-on' : ' is-warn'}`}>
         {allZero

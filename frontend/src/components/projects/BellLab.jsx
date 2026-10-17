@@ -8,6 +8,7 @@ import {
   buildState, probabilities, concurrence, bellStateOf, exactS, bestAngles,
   sampleCounts, sampleOnce, playChsh, winRateFromS,
 } from '../../lib/quantum/bell.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the Bell State / CHSH project.
 //
@@ -209,6 +210,12 @@ export default function BellLab() {
     ? { tone: 'ok', label: info.bell ? `Bell state ${info.bell.name}` : 'Entangled' }
     : { tone: 'idle', label: 'Separable' }
 
+  // The result of the last action, for a screen reader. It exists from the
+  // first render (empty) so the first result is announced too.
+  const announcement = stage === 'chsh'
+    ? (game ? `S = ${fmtSigned(game.S, 3)}, plus or minus ${game.sigma.toFixed(3)}. Won ${pct(game.winRate)} of ${game.rounds.toLocaleString()} rounds.` : '')
+    : (total ? `${total.toLocaleString()} shots: 00 ${counts[0]}, 01 ${counts[1]}, 10 ${counts[2]}, 11 ${counts[3]}. Outcomes agree in ${pct(measuredAgree)}.` : '')
+
   // S on a 0…4 scale with the two limits marked.
   const meterPos = (v) => `${Math.min(100, Math.max(0, (Math.abs(v) / 4) * 100))}%`
 
@@ -222,6 +229,7 @@ export default function BellLab() {
             <span className={`qrng-lamp is-${stateLamp.tone}`} role="status">
               <span className="qrng-lamp-dot" /> {stateLamp.label}
             </span>
+            <span className="sr-only" role="status">{announcement}</span>
             {game && (
               <span className={`qrng-lamp is-${beatClassical ? 'ok' : 'idle'}`}>
                 <span className="qrng-lamp-dot" /> S = {fmtSigned(game.S, 2)}
@@ -338,6 +346,7 @@ export default function BellLab() {
                 <span>Shots <strong>{shots.toLocaleString()}</strong></span>
                 <input
                   type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots}
+                  aria-valuetext={`${shots.toLocaleString()} shots`}
                   onChange={(e) => setShots(Number(e.target.value))}
                 />
               </label>
@@ -363,6 +372,7 @@ export default function BellLab() {
                 <span>Rounds <strong>{rounds.toLocaleString()}</strong></span>
                 <input
                   type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={rounds}
+                  aria-valuetext={`${rounds.toLocaleString()} rounds`}
                   onChange={(e) => setRounds(Number(e.target.value))}
                 />
               </label>
@@ -407,25 +417,27 @@ export default function BellLab() {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'pair' && <span className="qrng-rail-note">{info.bell ? info.bell.name : entangled ? 'entangled' : 'separable'}</span>}
               {st.id === 'chsh' && game && <span className="qrng-rail-note">S {fmtSigned(game.S, 2)}</span>}
             </button>
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'pair' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -534,6 +546,7 @@ export default function BellLab() {
                         </span>
                         <input
                           type="range" min={ANGLE_MIN} max={ANGLE_MAX} step={0.5} value={angles[f.key]}
+                          aria-valuetext={`${angles[f.key]} degrees`}
                           onChange={(e) => { const v = Number(e.target.value); changeGame(() => setAngles((p) => ({ ...p, [f.key]: v }))) }}
                         />
                       </label>

@@ -8,6 +8,7 @@ import {
   runProbs, applyReadout, zzOf, idealZZ, noisyZZ, readoutFactor, sampleZZ, fitZNE,
   zneSigma, runZNE, quasi1, quasi2, gamma1, gamma2, gammaTotal, pecModelOf, pecExact, runPEC, summarisePEC,
 } from '../../lib/quantum/mitigation.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the ZNE + PEC project (advanced).
 //
@@ -60,7 +61,7 @@ function LayerCircuit({ layers }) {
   const y0 = 26
   const y1 = 66
   return (
-    <div className="mit-circuit">
+    <div className="mit-circuit" tabIndex={0} role="region" aria-label="Circuit diagram, scrolls sideways">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${layers} layers of RY(π/12) on q0 then CNOT from q0 to q1, then measure both`}>
         <text className="mit-circuit-label" x="4" y={y0 + 4}>q0</text>
         <text className="mit-circuit-label" x="4" y={y1 + 4}>q1</text>
@@ -466,8 +467,8 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
           </div>
           <div className="mit-display">
             <span className="qrng-screen-label">Where each method lands</span>
-            <div className="mit-scroll"><EstimateStrip ideal={ideal} rows={stripRows} /></div>
-            <span className="qrng-screen-hint">
+            <div className="mit-scroll" tabIndex={0} role="region" aria-label="Estimate strip, scrolls sideways"><EstimateStrip ideal={ideal} rows={stripRows} /></div>
+            <span className="qrng-screen-hint" aria-live="polite">
               {run
                 ? <>Raw {f3(run.raw.value)} ± {f3(run.raw.sigma)}, ZNE ({fitLabel}) {f3(zneRun.value)} ± {f3(zneRun.sigma)}, PEC {f3(pecRun.value)} ± {f3(pecRun.sigma)}. The vertical line is the ideal; ticks show where each method lands with unlimited shots.</>
                 : 'The vertical line is the ideal. Ticks show where each method lands with unlimited shots. Run to add this run’s estimates with ±1σ bars.'}
@@ -478,7 +479,7 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
         <div className="qrng-transport">
           <label className="qrng-shots">
             <span>Shots per method <strong>{budget.toLocaleString()}</strong></span>
-            <input type="range" min={BUDGET_MIN} max={BUDGET_MAX} step={BUDGET_STEP} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
+            <input type="range" min={BUDGET_MIN} max={BUDGET_MAX} step={BUDGET_STEP} value={budget} aria-valuetext={`${budget.toLocaleString()} shots per method`} onChange={(e) => setBudget(Number(e.target.value))} />
           </label>
           <div className="qrng-control-btns">
             <button type="button" className="qrng-btn-primary" onClick={runAll}>
@@ -513,18 +514,20 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'device' && <span className="qrng-rail-note">{n1 + n2} gates</span>}
               {st.id === 'zne' && <span className="qrng-rail-note">λ = {scales.join(', ')}, {fitLabel}</span>}
               {st.id === 'pec' && <span className="qrng-rail-note">γ² = {(gamma ** 2).toFixed(2)}</span>}
@@ -532,14 +535,14 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'device' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">The circuit</span>
                 <span className="qaoa-stepper">
                   <button type="button" onClick={() => changeLayers(layers - 1)} disabled={layers <= MIN_LAYERS} aria-label="Remove a layer"><Minus size={13} /></button>
-                  <span>{layers} layers</span>
+                  <span aria-live="polite">{layers} layers</span>
                   <button type="button" onClick={() => changeLayers(layers + 1)} disabled={layers >= MAX_LAYERS} aria-label="Add a layer"><Plus size={13} /></button>
                 </span>
               </header>
@@ -563,19 +566,19 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>RY error p₁ <strong>{pct(device.p1, 2)}</strong></span>
-                  <input type="range" min="0" max="0.02" step="0.0005" value={device.p1} onChange={(e) => changeDevice({ p1: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.02" step="0.0005" value={device.p1} aria-valuetext={`${pct(device.p1, 2)} error per RY gate`} onChange={(e) => changeDevice({ p1: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
                   <span>CNOT error p₂ <strong>{pct(device.p2, 1)}</strong></span>
-                  <input type="range" min="0" max="0.08" step="0.001" value={device.p2} onChange={(e) => changeDevice({ p2: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.08" step="0.001" value={device.p2} aria-valuetext={`${pct(device.p2, 1)} error per CNOT`} onChange={(e) => changeDevice({ p2: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
                   <span>Readout error r <strong>{pct(device.readout, 1)}</strong></span>
-                  <input type="range" min="0" max="0.08" step="0.005" value={device.readout} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.08" step="0.005" value={device.readout} aria-valuetext={`${pct(device.readout, 1)} readout error`} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
                   <span>T1 relaxation per gate <strong>{pct(device.t1, 1)}</strong></span>
-                  <input type="range" min="0" max="0.04" step="0.002" value={device.t1} onChange={(e) => changeDevice({ t1: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.04" step="0.002" value={device.t1} aria-valuetext={`${pct(device.t1, 1)} relaxation per gate`} onChange={(e) => changeDevice({ t1: Number(e.target.value) })} />
                 </label>
               </div>
               <div className="bell-angle-actions">
@@ -628,7 +631,7 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
                 </span>
               </header>
 
-              <div className="mit-scroll">
+              <div className="mit-scroll" tabIndex={0} role="region" aria-label="Extrapolation plot, scrolls sideways">
               <ZNEPlot
                 scales={scales}
                 exactPts={exactPts}
@@ -710,12 +713,12 @@ export default function ErrorMitigationLab({ rng = Math.random }) {
               </table>
 
               <span className="qrng-screen-label">PEC shot cost against circuit size, this device (log scale)</span>
-              <div className="mit-scroll"><CostPlot model={pecModel} n2Now={n2} /></div>
+              <div className="mit-scroll" tabIndex={0} role="region" aria-label="PEC shot cost plot, scrolls sideways"><CostPlot model={pecModel} n2Now={n2} /></div>
 
               {pecRun && (
                 <>
                   <span className="qrng-screen-label">Running PEC estimate</span>
-                  <div className="mit-scroll"><TracePlot trace={pecRun.trace} ideal={ideal} exact={pecMean} /></div>
+                  <div className="mit-scroll" tabIndex={0} role="region" aria-label="Running PEC estimate plot, scrolls sideways"><TracePlot trace={pecRun.trace} ideal={ideal} exact={pecMean} /></div>
                 </>
               )}
 

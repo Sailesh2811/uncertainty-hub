@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { applyChannel, length, NAMED_STATES } from './noise.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the Bloch length under depolarizing and amplitude damping.
@@ -62,6 +63,7 @@ export default function DepolShrink() {
           value={p}
           onChange={(e) => setP(Number(e.target.value))}
           aria-label="Error probability"
+          aria-valuetext={`p ${p.toFixed(2)}`}
         />
         <b>{p.toFixed(2)}</b>
       </label>
@@ -111,6 +113,11 @@ export default function DepolShrink() {
           )
         })}
       </div>
+      <SettledReadout
+        text={rows
+          .map((row) => `${row.label.replace('⟩', '')}: length ${length(applyChannel(row.channel, p, NAMED_STATES[row.state])).toFixed(2)}`)
+          .join('. ')}
+      />
 
       <p className="fig-nm-note">
         Depolarizing shrinks the state toward the centre and its curve is the

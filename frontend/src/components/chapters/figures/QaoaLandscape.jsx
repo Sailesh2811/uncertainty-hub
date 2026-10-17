@@ -37,9 +37,28 @@ export default function QaoaLandscape() {
 
   const shown = selected ?? { ...TRIANGLE_BEST }
 
+  // The keyboard path for a surface that is otherwise only clickable: focus
+  // it and the arrow keys walk the read point one grid cell at a time
+  // (left/right is gamma, up/down is beta), starting from the marked peak.
+  const onKeyDown = (event) => {
+    const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 0], ArrowDown: [-1, 0] }[event.key]
+    if (!step) return
+    event.preventDefault()
+    const from = selected ?? TRIANGLE_BEST
+    const bi = Math.min(RES - 1, Math.max(0, from.bi + step[0]))
+    const gi = Math.min(RES - 1, Math.max(0, from.gi + step[1]))
+    pick(bi, gi)
+  }
+
   return (
     <div className="fig12-panel fig-qaoa-landscape">
-      <svg viewBox={`0 0 ${W + 30} ${H + 20}`} role="img" aria-label="The expected cut on the triangle graph, over every beta and gamma, with the best point marked">
+      <svg
+        viewBox={`0 0 ${W + 30} ${H + 20}`}
+        role="img"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        aria-label="The expected cut on the triangle graph, over every beta and gamma, with the best point marked. Arrow keys move the read point."
+      >
         <g transform="translate(26,0)">
           {grid.map((row, bi) => row.map((v, gi) => {
             const t = v / best
@@ -72,11 +91,11 @@ export default function QaoaLandscape() {
       </svg>
 
       <p className="fig12-label">
-        Click the surface to read a point. The marked peak is where the grid
-        search lands.
+        Click the surface to read a point, or focus it and use the arrow keys.
+        The marked peak is where the grid search lands.
       </p>
 
-      <dl className="fig12-readout">
+      <dl className="fig12-readout" aria-live="polite">
         <div><dt>beta</dt><dd>{shown.beta.toFixed(3)}</dd></div>
         <div><dt>gamma</dt><dd>{shown.gamma.toFixed(3)}</dd></div>
         <div><dt>Expected cut</dt><dd className="is-key">{shown.value.toFixed(3)} of {best}</dd></div>

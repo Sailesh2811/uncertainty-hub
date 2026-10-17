@@ -131,9 +131,9 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <circle cx={C} cy={C} r={R} fill="rgba(45,212,191,0.04)" stroke="rgba(45,212,191,0.25)" strokeWidth="1.2" />
+        <circle cx={C} cy={C} r={R} fill="var(--bloch-highlight)" stroke="var(--bloch-ring)" strokeWidth="1.2" />
         {rings.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke="rgba(148,163,184,0.18)" strokeWidth="0.8" />
+          <path key={i} d={d} fill="none" stroke="var(--diagram-wire)" strokeOpacity="0.5" strokeWidth="0.8" />
         ))}
         {/* connecting lines */}
         {projected.map(pt => (
@@ -151,7 +151,7 @@ export default function QSphere({ amplitudes = {}, numQubits = 1 }) {
           >
             <circle
               cx={pt.p.x} cy={pt.p.y} r={5 + Math.sqrt(pt.prob) * 16}
-              fill={pt.color} stroke={hover?.label === pt.label ? 'var(--text-primary)' : '#131316'}
+              fill={pt.color} stroke={hover?.label === pt.label ? 'var(--text-primary)' : 'var(--bg-card)'}
               strokeWidth={hover?.label === pt.label ? 2 : 1.2}
             />
           </g>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { RING6, RING6_DEPTH_CURVE, sampleSequence, maxCut } from './qaoa.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — what the run actually hands back.
@@ -58,7 +59,7 @@ export default function QaoaSampling() {
 
       <label className="fig12-slider">
         <span>Samples drawn = <b>{shots}</b></span>
-        <input type="range" min="1" max="40" value={shots} onChange={(e) => setShots(Number(e.target.value))} />
+        <input type="range" min="1" max="40" value={shots} onChange={(e) => setShots(Number(e.target.value))} aria-valuetext={`${shots} samples`} />
       </label>
 
       <dl className="fig12-readout">
@@ -66,6 +67,9 @@ export default function QaoaSampling() {
         <div><dt>First sample to reach the optimum</dt><dd>{firstHit ? `shot ${firstHit.shot}` : 'not yet'}</dd></div>
         <div><dt>Latest bitstring drawn</dt><dd>{shown[shown.length - 1].label}</dd></div>
       </dl>
+      <SettledReadout
+        text={`After ${shots} samples, best cut seen ${shown[shown.length - 1].best} of ${best}. Optimum first reached ${firstHit ? `at shot ${firstHit.shot}` : 'not yet'}.`}
+      />
 
       <p className="fig12-verdict is-on">
         The expected cut at these angles is only 4.5 of 6, yet the true

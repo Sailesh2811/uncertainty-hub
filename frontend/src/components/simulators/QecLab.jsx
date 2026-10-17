@@ -7,6 +7,11 @@ import { runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
 import { stateLatex } from '../../lib/quantum/stateLatex.js'
 import { DATA_QUBITS, encodeOps, errorOps, fullCircuit, runCode } from '../../lib/quantum/bitFlipCode.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+
+const DEFAULT_THETA = 1.1
+const DEFAULT_ERROR = 'bit'
+const DEFAULT_QUBIT = 1
 
 // The three-qubit bit-flip code, protecting a state the reader chooses.
 //
@@ -50,9 +55,9 @@ function Chip({ active, onClick, children, mono = true }) {
 }
 
 export default function QecLab({ lesson }) {
-  const [theta, setTheta] = useState(1.1)
-  const [errorType, setErrorType] = useState('bit')
-  const [errorQubit, setErrorQubit] = useState(1)
+  const [theta, setTheta] = useState(DEFAULT_THETA)
+  const [errorType, setErrorType] = useState(DEFAULT_ERROR)
+  const [errorQubit, setErrorQubit] = useState(DEFAULT_QUBIT)
 
   const activeQubit = errorType === 'none' ? null : errorQubit
 
@@ -95,6 +100,19 @@ export default function QecLab({ lesson }) {
 
       {/* ── Controls ── */}
       <div className="soft-panel p-4 md:p-5">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: pick |+⟩, then switch between Bit flip and Phase flip and compare the fidelity after correction.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => { setTheta(DEFAULT_THETA); setErrorType(DEFAULT_ERROR); setErrorQubit(DEFAULT_QUBIT) }}
+            disabled={theta === DEFAULT_THETA && errorType === DEFAULT_ERROR && errorQubit === DEFAULT_QUBIT}
+          >
+            Reset
+          </button>
+        </div>
         <p className="section-eyebrow" style={{ marginBottom: 8 }}>Logical state to protect</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
           {PRESETS.map(preset => (
@@ -107,6 +125,8 @@ export default function QecLab({ lesson }) {
         <input
           type="range" min={0} max={Math.PI} step={0.01} value={theta}
           onChange={event => setTheta(Number(event.target.value))}
+          aria-label="Logical state angle theta"
+          aria-valuetext={`theta ${degrees} degrees`}
           style={{ width: '100%', accentColor: 'var(--accent)' }}
         />
 
@@ -188,14 +208,17 @@ export default function QecLab({ lesson }) {
 
         <div className="soft-panel p-4">
           <p className="section-eyebrow" style={{ marginBottom: 12 }}>After correction</p>
+          <SettledReadout
+            text={`theta ${degrees} degrees, ${ERROR_TYPES.find(entry => entry.id === errorType)?.label}${activeQubit === null ? '' : ` on q${activeQubit}`}: syndrome ${result.s1}${result.s2}, fidelity after correction ${result.fidelity.toFixed(4)}, ${recovered ? 'recovered' : 'damaged'}.`}
+          />
           <div style={{
             display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 12,
             background: recovered ? 'rgba(var(--accent-rgb),0.08)' : 'var(--danger-soft)',
             border: `1px solid ${recovered ? 'rgba(var(--accent-rgb),0.3)' : 'var(--danger-border)'}`,
           }}>
             {recovered
-              ? <ShieldCheck size={24} color="var(--accent-strong)" />
-              : <ShieldAlert size={24} color="var(--danger)" />}
+              ? <ShieldCheck size={24} color="var(--accent-strong)" aria-hidden="true" />
+              : <ShieldAlert size={24} color="var(--danger)" aria-hidden="true" />}
             <div>
               <p className="font-mono" style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>
                 fidelity {result.fidelity.toFixed(4)}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { bestThreshold, poisson } from './trapMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Reading an ion is counting photons.
@@ -41,13 +42,14 @@ export default function FluorescenceReadout() {
       </div>
       <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
         <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Detection window</span><span className="font-mono">{windowUs} µs</span></span>
-        <input type="range" min={20} max={1000} step={10} value={windowUs} onChange={(e) => setWindowUs(Number(e.target.value))} aria-label="Detection window" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+        <input type="range" min={20} max={1000} step={10} value={windowUs} onChange={(e) => setWindowUs(Number(e.target.value))} aria-label="Detection window" aria-valuetext={`${windowUs} microseconds`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
       </label>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
         <div className="value-card"><span className="value-label">Bright state</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--accent-strong)' }}>{bright.toFixed(1)} photons</p></div>
         <div className="value-card"><span className="value-label">Dark state</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-secondary)' }}>{dark.toFixed(2)} photons</p></div>
         <div className="value-card"><span className="value-label">Readout error</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, color: error < 1e-3 ? 'var(--accent-strong)' : 'var(--danger)' }}>{error < 1e-4 ? '<0.01%' : `${(error * 100).toFixed(2)}%`}</p></div>
       </div>
+      <SettledReadout text={`Window ${windowUs} microseconds: readout error ${error < 1e-4 ? 'below 0.01' : (error * 100).toFixed(2)} percent.`} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
         Grey is the dark state, blue the bright. The dashed line is the best count threshold. At 200 µs the error is already below a tenth of a percent; a transmon's readout is ten times faster and ten times worse, which is the trade in one figure.
       </p>

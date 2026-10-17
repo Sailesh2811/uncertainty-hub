@@ -1,7 +1,8 @@
-// /certificate: the course certificate, or the three things still between the
-// reader and it. The server decides (GET /api/certificate); this page only
-// draws the answer. Printing hides everything but the certificate sheet.
-import { useEffect, useState } from 'react'
+// /certificate: the course certificates, then the programme certificate or
+// the requirements still between the reader and it. The server decides
+// (GET /api/certificate, /api/certificate/courses); this page only draws the
+// answer. Printing hides everything but the certificate sheet.
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Award, BookOpen, CheckCircle, Circle, FlaskConical, Printer, RefreshCw } from 'lucide-react'
 import { getProfile } from '../lib/auth.js'
@@ -10,18 +11,27 @@ import { useAuthUser } from '../lib/authContext.js'
 import { getCertificate, getCourseCertificates } from '../lib/certificate.js'
 import { LESSON_TITLES } from '../lib/lessons.js'
 import { CHALLENGE_KINDS } from '../lib/assessment/challenges.js'
+import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
+import { friendlyError } from '../lib/apiError.js'
+import StatusMessage from '../components/ui/StatusMessage.jsx'
 import './Certificate.css'
 
 const ALL_CHALLENGES = Object.values(CHALLENGE_KINDS).flat()
 const challengeName = id => ALL_CHALLENGES.find(c => c.id === id)?.name || id
 const challengePath = id => { const c = ALL_CHALLENGES.find(x => x.id === id); return c ? `/assessment/challenge/${c.kind}/${c.id}` : '/assessment' }
 
+const COUNT_WORDS = ['No', 'One', 'Two', 'Three']
+
 function Requirement({ icon: Icon, ok, title, detail, children }) {
   return (
     <li className={`cert-req ${ok ? 'is-ok' : ''}`}>
-      <span className="cert-req-mark">{ok ? <CheckCircle size={18} /> : <Circle size={18} />}</span>
+      <span className="cert-req-mark" aria-hidden="true">{ok ? <CheckCircle size={18} /> : <Circle size={18} />}</span>
       <div className="cert-req-body">
-        <span className="cert-req-title"><Icon size={14} /> {title}</span>
+        <h3 className="cert-req-title">
+          <Icon size={14} aria-hidden="true" />
+          <span className="sr-only">{ok ? 'Met: ' : 'Not met yet: '}</span>
+          {title}
+        </h3>
         <span className="cert-req-detail">{detail}</span>
         {!ok && children}
       </div>
@@ -35,63 +45,94 @@ export default function Certificate() {
   const [name, setName] = useState('')
   const [error, setError] = useState(null)
   const [courses, setCourses] = useState(null)
+  const [coursesError, setCoursesError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+  const [courseAttempt, setCourseAttempt] = useState(0)
 
   useEffect(() => {
     let alive = true
-    getCourseCertificates().then(r => { if (alive) setCourses(r.courses) }).catch(() => { if (alive) setCourses([]) })
+    getCourseCertificates()
+      .then(r => { if (alive) { setCourses(r.courses || []); setCoursesError(null) } })
+      .catch(err => { if (alive) setCoursesError(friendlyError(err, 'Your course certificates did not load. Try again.')) })
     return () => { alive = false }
-  }, [])
+  }, [courseAttempt])
 
   useEffect(() => {
     let alive = true
     Promise.all([getCertificate(), getProfile().catch(() => null)])
-      .then(([r, p]) => { if (!alive) return; setReport(r); setName(p?.full_name || user?.name || '') })
-      .catch(err => { if (alive) setError(err?.response?.data?.detail || err.message) })
+      .then(([r, p]) => { if (!alive) return; setReport(r); setError(null); setName(p?.full_name || user?.name || '') })
+      .catch(err => { if (alive) setError(friendlyError(err, 'Your certificate record did not load. Try again.')) })
     return () => { alive = false }
-  }, [user])
+  }, [user, attempt])
 
-  if (error) return <div className="cert-page"><p className="cert-note">Could not load your certificate: {error}</p></div>
-  if (!report) return <div className="cert-page"><p className="cert-note">Checking your record…</p></div>
-
-  const { lessons, mastery, practice } = report
-  const pct = Math.round(mastery.fraction * 100)
+  const retryCourses = useCallback(() => { setCoursesError(null); setCourses(null); setCourseAttempt(n => n + 1) }, [])
+  const retryReport = useCallback(() => { setError(null); setReport(null); setAttempt(n => n + 1) }, [])
 
   return (
     <div className="cert-page">
-      <section aria-label="Course certificates" className="cc-section">
-        <p className="section-eyebrow">Course certificates</p>
-        <h2 className="cert-h2">One for each course you finish</h2>
-        {courses === null ? <p className="cert-note">Checking your courses…</p> : (
+      <h1 className="cert-h1">Certificates</h1>
+
+      <section aria-labelledby="cc-title" className="cc-section">
+        <h2 id="cc-title" className="cert-h2">Course certificates</h2>
+        <p className="cert-lede">One for each course you finish.</p>
+        {coursesError && <StatusMessage kind="error" onRetry={retryCourses}>{coursesError}</StatusMessage>}
+        {!coursesError && courses === null && <StatusMessage kind="loading">Checking your courses.</StatusMessage>}
+        {!coursesError && courses !== null && (
           <ul className="cc-list">
             {courses.map(c => (
-              <li key={c.key}>
-                <Link to={`/certificate/${c.key}`} className={`cc-item ${c.eligible ? 'is-earned' : ''}`}>
-                  <span className="cc-item-num">Course {c.number}</span>
-                  <span className="cc-item-title">{c.title}</span>
-                  <span className="cc-bar" aria-hidden="true"><span style={{ transform: `scaleX(${c.done / c.total})` }} /></span>
-                  <span className="cc-item-state">{c.eligible ? <><Award size={13} /> Earned. View certificate</> : `${c.done} of ${c.total} lessons`}</span>
+              <li key={c.key} className={`cc-item ${c.eligible ? 'is-earned' : ''}`}>
+                <span className="cc-item-num">{c.number}</span>
+                <Link to={`/certificate/${c.key}`} className="cc-item-title">
+                  {c.title}
+                  {c.eligible && <span className="sr-only"> (earned)</span>}
                 </Link>
+                <span className="cc-bar" aria-hidden="true"><span style={{ transform: `scaleX(${c.total ? c.done / c.total : 0})` }} /></span>
+                <span className="cc-item-state">
+                  {c.eligible
+                    ? <><Award size={14} aria-hidden="true" /> Earned</>
+                    : `${c.done} of ${c.total} lessons`}
+                </span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <header className="cert-head">
-        <p className="section-eyebrow">Programme certificate</p>
-        <h1 className="cert-h1">{report.eligible ? 'Earned.' : 'Three things stand between you and it.'}</h1>
-        <p className="cert-lede">
-          The certificate is not for finishing the course. It is for still knowing it: every knowledge check passed,
-          the daily review showing you remember it days later, and every challenge in Assessment solved.
-        </p>
-      </header>
+      <section aria-labelledby="programme-title" className="cert-programme">
+        <h2 id="programme-title" className="cert-h2">Programme certificate</h2>
+        {error && <StatusMessage kind="error" onRetry={retryReport}>{error}</StatusMessage>}
+        {!error && !report && <StatusMessage kind="loading">Checking your record.</StatusMessage>}
+        {!error && report && <Programme report={report} name={name} />}
+      </section>
+    </div>
+  )
+}
+
+function Programme({ report, name }) {
+  const { lessons, mastery, practice } = report
+  const pct = Math.round(mastery.fraction * 100)
+  const unmet = [lessons.ok, mastery.ok, practice.ok].filter(ok => !ok).length
+
+  return (
+    <>
+      <p className="cert-status">
+        {report.eligible
+          ? 'Earned.'
+          : `${COUNT_WORDS[unmet] || unmet} ${unmet === 1 ? 'requirement' : 'requirements'} left.`}
+      </p>
+      <p className="cert-lede">
+        This certificate is not for finishing the course. It is for still knowing it: every knowledge check passed,
+        the daily review showing you remember it days later, and every challenge in Assessment solved.
+      </p>
 
       <ol className="cert-reqs">
         <Requirement icon={BookOpen} ok={lessons.ok} title="Every knowledge check passed"
           detail={`${lessons.done} of ${lessons.total} lessons complete`}>
           <ul className="cert-missing">
             {lessons.missing.slice(0, 6).map(id => <li key={id}><Link to={`/lesson/${id}`}>{LESSON_TITLES[id] || id}</Link></li>)}
-            {lessons.missing.length > 6 && <li>and {lessons.missing.length - 6} more</li>}
+            {lessons.missing.length > 6 && (
+              <li><Link to="/learn">and {lessons.missing.length - 6} more on the Learn page</Link></li>
+            )}
           </ul>
         </Requirement>
         <Requirement icon={RefreshCw} ok={mastery.ok} title="Remembered days later"
@@ -111,17 +152,19 @@ export default function Certificate() {
       {report.eligible && (
         <>
           <div className="cert-actions">
-            <button type="button" className="cert-print" onClick={() => window.print()}><Printer size={15} /> Print or save as PDF</button>
+            <button type="button" className="btn-primary" onClick={() => window.print()}>
+              <Printer size={15} aria-hidden="true" /> Print or save as PDF
+            </button>
           </div>
-          <section className="cert-sheet" aria-label="Certificate">
+          <section className="cert-sheet" aria-label="Programme certificate sheet">
             <div className="cert-sheet-inner">
-              <Award className="cert-seal" size={56} />
-              <p className="cert-sheet-cap">Quantum Codebook</p>
-              <h2 className="cert-sheet-title">Certificate of Mastery</h2>
+              <Award className="cert-seal" size={56} aria-hidden="true" />
+              <p className="cert-sheet-cap">{BRAND_NAME} · {PRODUCT_NAME}</p>
+              <p className="cert-sheet-title">Certificate of Mastery</p>
               <p className="cert-sheet-line">This certifies that</p>
               <p className="cert-sheet-name">{name || 'the holder of this record'}</p>
               <p className="cert-sheet-line">
-                completed all {lessons.total} lessons of the Quantum Codebook course from qubits to quantum hardware,
+                completed all {lessons.total} required lessons of {PRODUCT_NAME}, from qubits to error correction,
                 passed every knowledge check, solved every challenge, and kept {pct}% of the material in
                 spaced review on separate days.
               </p>
@@ -133,6 +176,6 @@ export default function Certificate() {
           </section>
         </>
       )}
-    </div>
+    </>
   )
 }

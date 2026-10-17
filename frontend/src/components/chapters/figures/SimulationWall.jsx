@@ -45,7 +45,7 @@ export default function SimulationWall() {
     <div className="fig6-panel fig-wall">
       <label className="fig6-slider">
         <span>Qubits, n = <b>{n}</b></span>
-        <input type="range" min="1" max={MAX_N} step="1" value={n} onChange={(e) => setN(Number(e.target.value))} />
+        <input type="range" min="1" max={MAX_N} step="1" value={n} onChange={(e) => setN(Number(e.target.value))} aria-valuetext={`n ${n} ${n === 1 ? 'qubit' : 'qubits'}, ${humanBytes(bytes)} of memory`} />
       </label>
 
       <div className="fig6-chips">
@@ -54,6 +54,7 @@ export default function SimulationWall() {
             key={v}
             type="button"
             className={`fig6-chip${n === v ? ' is-active' : ''}`}
+            aria-pressed={n === v}
             onClick={() => setN(v)}
           >
             {v}

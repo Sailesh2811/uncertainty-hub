@@ -162,17 +162,21 @@ export async function submitQuizDB(lessonId, score, total) {
   }
 }
 
-/** Get quiz scores from database */
+/**
+ * Get quiz scores from database.
+ *
+ * Resolves to the list (possibly empty) when the API answered, and to null
+ * when it did not. The two used to be the same [], so the dashboard could not
+ * tell "no quizzes taken" from "could not ask"; null is what lets it say
+ * "could not load" instead of hiding the section as if it were empty. Still
+ * never rejects, and still warns, the rest of this module's policy.
+ */
 export async function getQuizScoresDB() {
   try {
     const res = await axios.get('/api/quiz', { headers: await authHeaders() })
-    return res.data.scores
+    return res.data?.scores || []
   } catch (err) {
-    // Note this returns the same [] as a user who has genuinely taken no
-    // quizzes, so the dashboard cannot tell the two apart. Distinguishing them
-    // needs an error state in the UI; the warning is what makes the difference
-    // visible in the meantime.
     warn('quiz score fetch', err)
-    return []
+    return null
   }
 }

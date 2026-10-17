@@ -65,9 +65,9 @@ export default function MathText({
   const html = useMemo(() => {
     if (!latex) return ''
 
-        try {
-          return katex.renderToString(latex, {
-            displayMode: block,
+    try {
+      return katex.renderToString(latex, {
+        displayMode: block,
         throwOnError: false,
         strict: false,
         trust: true,
@@ -76,7 +76,7 @@ export default function MathText({
     } catch {
       return ''
     }
-      }, [latex, block])
+  }, [latex, block])
 
   if (!latex) return null
 

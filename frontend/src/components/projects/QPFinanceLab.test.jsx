@@ -52,7 +52,7 @@ describe('QPFinanceLab', () => {
   it('catches a penalty too weak to enforce the budget, and fixes it', async () => {
     const { container } = render(<QPFinanceLab />)
     await openModule('Market')
-    fireEvent.change(screen.getByRole('slider', { name: 'Penalty' }), { target: { value: '0' } })
+    fireEvent.change(screen.getByRole('slider', { name: 'Penalty λ' }), { target: { value: '0' } })
     expect(lamps(container)).toMatch(/penalty λ = 0\.01/)
     expect(coach().textContent).toMatch(/too weak/)
     expect(within(document.querySelector('.qrng-transport')).getByRole('button', { name: /Tune QAOA/ }).disabled).toBe(true)
@@ -66,7 +66,7 @@ describe('QPFinanceLab', () => {
     await click(coachButton('Tune QAOA'))
     expect(readout(container)).not.toBe('--')
     await openModule('Market')
-    fireEvent.change(screen.getByRole('slider', { name: 'Risk aversion' }), { target: { value: '4' } })
+    fireEvent.change(screen.getByRole('slider', { name: 'Risk aversion q' }), { target: { value: '4' } })
     expect(readout(container)).toBe('--')
     await click(coachButton('Tune QAOA'))
     await click(screen.getByRole('button', { name: /^BOND/ }))

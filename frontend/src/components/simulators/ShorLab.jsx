@@ -12,6 +12,7 @@ import {
   TARGETS,
 } from '../../lib/quantum/shor.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // Shor's algorithm, with the quantum part actually present.
 //
@@ -34,9 +35,18 @@ const COUNTING_OPTIONS = [5, 6, 7, 8, 9]
 function Distribution({ probs, peaks, last }) {
   const max = Math.max(...probs, 1e-12)
   const dense = probs.length > 64
+  // With 512 outcomes, a 1px bar plus a 1px gap is 1023px: on a phone the
+  // chart pushed the whole page sideways. Past 128 bars the gaps go, and the
+  // chart scrolls inside its own box if it still does not fit.
+  const gap = probs.length > 128 ? 0 : dense ? 1 : 2
 
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', gap: dense ? 1 : 2, height: CHART_H }}>
+    <div
+      role="img"
+      aria-label={`Distribution over ${probs.length} outcomes. Peaks at ${peaks.join(', ')}${last != null ? `; last shot read ${last}` : ''}.`}
+      style={{ overflowX: 'auto' }}
+    >
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap, height: CHART_H }}>
       {probs.map((p, k) => {
         const isPeak = peaks.includes(k)
         const isLast = k === last
@@ -48,16 +58,18 @@ function Distribution({ probs, peaks, last }) {
               flex: 1,
               minWidth: 1,
               height: `${Math.max((p / max) * 100, 0.6)}%`,
+              // The last shot is a measured outcome, so it takes --signal.
               background: isLast
-                ? 'var(--accent-strong)'
-                : isPeak ? 'var(--accent)' : 'var(--surface-muted)',
-              border: isLast ? '1px solid var(--accent-strong)' : 'none',
+                ? 'var(--signal)'
+                : isPeak ? 'var(--accent)' : 'var(--meter-track)',
+              border: isLast ? '1px solid var(--signal)' : 'none',
               borderRadius: '2px 2px 0 0',
               transition: 'height 0.25s ease',
             }}
           />
         )
       })}
+    </div>
     </div>
   )
 }
@@ -80,13 +92,14 @@ function Stat({ label, value, tone }) {
   )
 }
 
-function Choice({ options, value, onPick, format = (v) => v }) {
+function Choice({ label, options, value, onPick, format = (v) => v }) {
   return (
-    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+    <div role="group" aria-label={label} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {options.map((option) => (
         <button
           key={option}
           type="button"
+          aria-pressed={option === value}
           onClick={() => onPick(option)}
           style={{
             padding: '5px 12px',
@@ -115,9 +128,11 @@ const REASON_TEXT = {
 }
 
 export default function ShorLab({ lesson, simulation }) {
-  const [N, setN] = useState(simulation?.N ?? 21)
-  const [a, setA] = useState(simulation?.a ?? 2)
-  const [n, setN_] = useState(simulation?.counting ?? 9)
+  // The lesson JSON may name its own starting point; Reset returns to it.
+  const defaults = { N: simulation?.N ?? 21, a: simulation?.a ?? 2, n: simulation?.counting ?? 9 }
+  const [N, setN] = useState(defaults.N)
+  const [a, setA] = useState(defaults.a)
+  const [n, setN_] = useState(defaults.n)
   const [after, setAfter] = useState(true)
   const [log, setLog] = useState([])
 
@@ -176,6 +191,7 @@ export default function ShorLab({ lesson, simulation }) {
           <div>
             <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Number N</span>
             <Choice
+              label="Number N"
               options={TARGETS}
               value={N}
               onPick={(value) => { setN(value); setA(coprimes(value)[0]); setLog([]) }}
@@ -183,16 +199,30 @@ export default function ShorLab({ lesson, simulation }) {
           </div>
           <div>
             <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Base a</span>
-            <Choice options={bases} value={base} onPick={(value) => { setA(value); setLog([]) }} />
+            <Choice label="Base a" options={bases} value={base} onPick={(value) => { setA(value); setLog([]) }} />
           </div>
           <div>
             <span className="section-eyebrow" style={{ display: 'block', marginBottom: 8 }}>Counting qubits</span>
             <Choice
+              label="Counting qubits"
               options={COUNTING_OPTIONS}
               value={n}
               onPick={(value) => { setN_(value); setLog([]) }}
             />
           </div>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginTop: 14 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: with N = 21, take twenty shots at base 2, then switch to base 4, where the success rate per shot is 0%.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => { setN(defaults.N); setA(defaults.a); setN_(defaults.n); setAfter(true); setLog([]) }}
+            disabled={N === defaults.N && base === defaults.a && n === defaults.n && after && !log.length}
+          >
+            Reset
+          </button>
         </div>
       </div>
 
@@ -202,6 +232,7 @@ export default function ShorLab({ lesson, simulation }) {
             {after ? 'Counting register after the inverse QFT' : 'Counting register before the transform'}
           </span>
           <Choice
+            label="Show the counting register"
             options={['before', 'after']}
             value={after ? 'after' : 'before'}
             onPick={(value) => setAfter(value === 'after')}
@@ -220,11 +251,18 @@ export default function ShorLab({ lesson, simulation }) {
       <div className="soft-panel p-4 md:p-5">
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
           <button type="button" className="btn-primary" onClick={() => shoot(1)}>Take one shot</button>
-          <button type="button" className="btn-ghost" onClick={() => shoot(20)}>Take twenty shots</button>
-          <button type="button" className="btn-ghost" onClick={() => setLog([])} disabled={!log.length}>
+          <button type="button" className="btn-secondary" onClick={() => shoot(20)}>Take twenty shots</button>
+          <button type="button" className="btn-quiet" onClick={() => setLog([])} disabled={!log.length}>
             Clear
           </button>
         </div>
+        <SettledReadout
+          text={log.length === 0
+            ? ''
+            : `${log.length} ${log.length === 1 ? 'shot' : 'shots'} shown, ${wins} successful. Last shot k ${log[0].k}: ${log[0].factors
+              ? `${N} = ${log[0].factors[0]} times ${log[0].factors[1]}.`
+              : REASON_TEXT[log[0].reason]}`}
+        />
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, marginBottom: 14 }}>
           <Stat label="True order r" value={order} tone="good" />

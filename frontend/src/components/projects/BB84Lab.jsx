@@ -6,6 +6,7 @@ import {
 import {
   ABORT_QBER, checkKey, ketOf, predictedQber, runBB84, secretFraction, sendQubit,
 } from '../../lib/quantum/bb84.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the BB84 Quantum Key Distribution project.
 //
@@ -61,7 +62,7 @@ function QubitCircuit({ rec }) {
   )
   const eve = rec.eve
   return (
-    <div className="bb84-circuit">
+    <div className="bb84-circuit" tabIndex={0} role="region" aria-label="Circuit for this qubit, scrolls sideways">
       <svg viewBox="0 0 560 96" role="img" aria-label={`Circuit for this qubit: Alice ${rec.aBit} in ${rec.aBasis}, ${eve ? `Eve measures in ${eve.basis}, ` : ''}Bob measures in ${rec.bBasis}`}>
         <line className="bb84-wire" x1="20" y1={y} x2="540" y2={y} />
         <rect className={`bb84-zone${eve ? ' is-eve' : ''}`} x="200" y="6" width="180" height="76" rx="8" />
@@ -275,6 +276,7 @@ export default function BB84Lab() {
             <span>Qubits <strong>{n.toLocaleString()}</strong></span>
             <input
               type="range" min={N_MIN} max={N_MAX} step={N_STEP} value={n}
+              aria-valuetext={`${n.toLocaleString()} qubits`}
               onChange={(e) => setN(Number(e.target.value))}
             />
           </label>
@@ -320,18 +322,20 @@ export default function BB84Lab() {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'stream' && records.length > 0 && <span className="qrng-rail-note">{records.length.toLocaleString()} sent</span>}
               {st.id === 'eve' && <span className="qrng-rail-note">{intercept > 0 ? `Eve ${pct(intercept, 0)}` : 'no Eve'}</span>}
               {st.id === 'check' && decided && <span className="qrng-rail-note">{check.abort ? 'abort' : 'kept'}</span>}
@@ -339,7 +343,7 @@ export default function BB84Lab() {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'stream' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -351,7 +355,7 @@ export default function BB84Lab() {
 
               {records.length ? (
                 <>
-                  <div className="bb84-table-wrap">
+                  <div className="bb84-table-wrap" tabIndex={0} role="region" aria-label="Qubit ledger, scrolls sideways">
                     <table className="bb84-table">
                       <thead>
                         <tr>
@@ -426,6 +430,7 @@ export default function BB84Lab() {
                   </span>
                   <input
                     type="range" min="0" max="1" step="0.05" value={intercept}
+                    aria-valuetext={`${pct(intercept, 0)} of the qubits`}
                     onChange={(e) => { const v = Number(e.target.value); changeLink(() => setIntercept(v)) }}
                   />
                 </label>
@@ -436,6 +441,7 @@ export default function BB84Lab() {
                   </span>
                   <input
                     type="range" min="0" max="0.15" step="0.01" value={noise}
+                    aria-valuetext={`${pct(noise, 0)} chance a bit flips`}
                     onChange={(e) => { const v = Number(e.target.value); changeLink(() => setNoise(v)) }}
                   />
                 </label>
@@ -481,6 +487,7 @@ export default function BB84Lab() {
                 </span>
                 <input
                   type="range" min="0" max="0.6" step="0.05" value={sampleFrac}
+                  aria-valuetext={`${pct(sampleFrac, 0)} of the sifted key`}
                   onChange={(e) => setSampleFrac(Number(e.target.value))}
                 />
               </label>

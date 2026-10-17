@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { EDGE, probabilities } from './qaoa.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the mixer, turning phase into probability.
@@ -46,11 +47,11 @@ export default function QaoaMixerBars() {
 
       <label className="fig12-slider">
         <span>gamma = <b>{gamma.toFixed(2)}</b> rad</span>
-        <input type="range" min="0" max={(2 * Math.PI).toFixed(2)} step="0.01" value={gamma} onChange={(e) => setGamma(Number(e.target.value))} />
+        <input type="range" min="0" max={(2 * Math.PI).toFixed(2)} step="0.01" value={gamma} onChange={(e) => setGamma(Number(e.target.value))} aria-valuetext={`gamma ${gamma.toFixed(2)} radians`} />
       </label>
       <label className="fig12-slider">
         <span>beta = <b>{beta.toFixed(2)}</b> rad</span>
-        <input type="range" min="0" max={(Math.PI / 2).toFixed(2)} step="0.01" value={beta} onChange={(e) => setBeta(Number(e.target.value))} />
+        <input type="range" min="0" max={(Math.PI / 2).toFixed(2)} step="0.01" value={beta} onChange={(e) => setBeta(Number(e.target.value))} aria-valuetext={`beta ${beta.toFixed(2)} radians`} />
       </label>
 
       <p className={`fig12-verdict${cutMass > 0.5 ? ' is-on' : ''}`}>
@@ -58,6 +59,7 @@ export default function QaoaMixerBars() {
         probability. Set beta near pi/8 and gamma near 3pi/4 to watch it climb
         to essentially 100%, one layer's whole answer to a one-edge graph.
       </p>
+      <SettledReadout text={`The two cut states hold ${(cutMass * 100).toFixed(1)} percent of the probability.`} />
 
       <p className="fig12-note">
         Set beta to 0 and gamma alone changes nothing, matching the last

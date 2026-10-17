@@ -5,10 +5,10 @@ import { Children } from 'react'
 export default function Segmented({ className = '', children }) {
   const items = Children.toArray(children)
   return (
-    <div className={`flex h-11 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-xl border border-border bg-surface-soft p-1 ${className}`}>
+    <div role="group" className={`flex h-11 shrink-0 items-center gap-0.5 whitespace-nowrap rounded border border-border bg-surface-soft p-1 ${className}`}>
       {items.map((child, i) => (
         <div key={i} className="flex items-center">
-          {i > 0 && <span className="w-px h-5 bg-border/70 mx-0.5" />}
+          {i > 0 && <span className="w-px h-5 bg-border/70 mx-0.5" aria-hidden="true" />}
           {child}
         </div>
       ))}

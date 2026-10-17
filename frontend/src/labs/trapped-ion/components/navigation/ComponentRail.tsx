@@ -96,6 +96,10 @@ export function ComponentRail({
         })}
         {shown === 0 && needle ? <p className="rail-empty">No part matches “{query}”.</p> : null}
       </div>
+      {/* The filter's result, spoken once typing settles on a count. */}
+      <p className="sr-only" role="status">
+        {needle ? (shown === 1 ? "1 part matches." : `${shown} parts match.`) : ""}
+      </p>
     </aside>
   );
 }

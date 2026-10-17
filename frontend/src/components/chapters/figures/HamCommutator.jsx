@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { COMMUTATOR_NORM, exactState, trotter1State, pOne } from './hamiltonianSim.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — why the naive product is not the true evolution.
@@ -53,7 +54,7 @@ export default function HamCommutator() {
 
       <label className="fig12-slider">
         <span>t = <b>{t.toFixed(2)}</b></span>
-        <input type="range" min="0" max={T_MAX.toFixed(3)} step="0.01" value={t} onChange={(e) => setT(Number(e.target.value))} />
+        <input type="range" min="0" max={T_MAX.toFixed(3)} step="0.01" value={t} onChange={(e) => setT(Number(e.target.value))} aria-valuetext={`t ${t.toFixed(2)}`} />
       </label>
 
       <dl className="fig12-readout">
@@ -74,6 +75,7 @@ export default function HamCommutator() {
           <dd>{COMMUTATOR_NORM} (it is -2iY, not zero)</dd>
         </div>
       </dl>
+      <SettledReadout text={`t ${t.toFixed(2)}: exact P(1) ${exactP.toFixed(4)}, naive P(1) ${naiveP.toFixed(4)}, gap ${gap.toFixed(4)}.`} />
 
       <p className="fig12-verdict is-warn">
         The two curves touch only at t = 0. Past that, the solid line is the

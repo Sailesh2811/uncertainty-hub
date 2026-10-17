@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — three polarizers, and the one you can buy for a few pounds.
@@ -64,6 +65,7 @@ export default function Polarizers() {
             onChange={(e) => setMiddleAngle(Number(e.target.value))}
             disabled={!middleOn}
             aria-label="Angle of the middle polarizer in degrees"
+            aria-valuetext={`${middleAngle} degrees`}
           />
         </label>
       </div>
@@ -136,6 +138,9 @@ export default function Polarizers() {
           </li>
         ))}
       </ol>
+      <SettledReadout
+        text={`${middleOn ? `Middle filter at ${middleAngle} degrees` : 'No middle filter'}: ${pct(intensity)} of the light gets through.`}
+      />
 
       <p className="fig-pol-foot">
         {middleOn && middleAngle > 2 && middleAngle < 88 ? (

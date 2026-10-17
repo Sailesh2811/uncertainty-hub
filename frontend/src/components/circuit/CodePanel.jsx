@@ -19,20 +19,22 @@ function highlight(code) {
     .replace(/>/g, '&gt;')
 
   return s.replace(TOKEN_RE, (m, comment, str, kw, name, num) => {
+    // The app's syntax palette, so the export reads in both themes (these
+    // were fixed light-on-dark hex, unreadable on the light code surface).
     if (comment)
-      return `<span style="color:#78716c;font-style:italic">${comment}</span>`
+      return `<span style="color:var(--syn-comment);font-style:italic">${comment}</span>`
 
     if (str)
-      return `<span style="color:#EFCFC3">${str}</span>`
+      return `<span style="color:var(--syn-string)">${str}</span>`
 
     if (kw)
-      return `<span style="color:#f43f5e;font-weight:bold">${kw}</span>`
+      return `<span style="color:var(--syn-keyword);font-weight:600">${kw}</span>`
 
     if (name)
-      return `<span style="color:#B4C6D4;font-weight:bold">${name}</span>`
+      return `<span style="color:var(--syn-function);font-weight:600">${name}</span>`
 
     if (num)
-      return `<span style="color:#9CB57F">${num}</span>`
+      return `<span style="color:var(--syn-number)">${num}</span>`
 
     return m
   })

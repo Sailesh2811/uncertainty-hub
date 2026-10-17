@@ -30,7 +30,9 @@ export default function RuntimeInfo() {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false)
     }
     function onKey(e) {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      ref.current?.querySelector('button')?.focus()
     }
     document.addEventListener('mousedown', onDoc)
     document.addEventListener('keydown', onKey)
@@ -46,16 +48,18 @@ export default function RuntimeInfo() {
         type="button"
         className="compiler-info-btn"
         onClick={() => setOpen((v) => !v)}
-        aria-haspopup="dialog"
+        aria-controls="compiler-runtime-info"
         aria-expanded={open}
         aria-label="Runtime information"
         title="Runtime information"
       >
-        <Info size={14} />
+        <Info size={16} aria-hidden="true" />
       </button>
 
+      {/* A disclosure, not a dialog: it holds reading, nothing to decide, and
+          it does not take focus or trap it. */}
       {open && (
-        <div className="compiler-info-panel" role="dialog" aria-label="Runtime information">
+        <div id="compiler-runtime-info" className="compiler-info-panel" role="region" aria-label="Runtime information">
           <h3 className="compiler-info-title">Runtime</h3>
           <p className="compiler-info-line">
             Programs run on our servers, in an isolated Python process, one at a time per account.

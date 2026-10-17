@@ -8,23 +8,43 @@ import './HomeActions.css'
  * a new visitor is told to start, a returning one is handed their place back.
  * While a signed-in reader's progress is still loading the button holds its
  * space rather than showing "Start" and then changing its mind.
+ *
+ * A lesson the plan does not open is never billed as "Resume" (useResume
+ * skips it). Once everything open is done, the button names the unlock and
+ * the secondary link goes to the prices. It still leads to the lesson,
+ * because the lesson page is where the unlock card with the real price lives
+ * (Paywall.jsx).
  */
 export default function HomeActions({ user, align = 'start' }) {
-  const next = useResume(user?.id)
+  const next = useResume(user)
 
   if (next.kind === 'loading') {
     return (
-      <div className={`home-actions home-actions--${align}`} aria-busy="true">
-        <span className="home-btn is-loading" aria-label="Loading your place">Resume</span>
+      <div className={`home-actions home-actions--${align}`} role="status" aria-busy="true">
+        <span className="home-btn is-loading" aria-hidden="true">Resume</span>
+        <span className="sr-only">Loading your place in the course.</span>
       </div>
     )
   }
 
   let primary
   let detail = null
-  if (next.kind === 'start') {
+  // Signed out, /learn is behind the sign-in wall; the prices are not.
+  let secondary = user
+    ? { to: '/learn', label: 'See all courses' }
+    : { to: '/pricing', label: 'See what is free' }
+  if (next.kind === 'locked') {
+    const courseTitle = next.course?.title
+    primary = { to: next.lesson.path, label: `Unlock ${next.lesson.label}` }
+    detail = courseTitle
+      ? `You have finished every lesson your plan opens. The next one is in ${courseTitle}, which opens with Pro or a one-time course unlock.`
+      : 'You have finished every lesson your plan opens. The next one opens with Pro or a one-time course unlock.'
+    secondary = { to: '/pricing', label: 'See plans' }
+  } else if (next.kind === 'start') {
     primary = { to: next.lesson.path, label: 'Start learning' }
-    detail = `First lesson: ${next.lesson.label}. Free, no account needed.`
+    detail = user
+      ? `First lesson: ${next.lesson.label}. Free on every plan.`
+      : `First lesson: ${next.lesson.label}. Free with an account.`
   } else if (next.kind === 'resume') {
     primary = { to: next.lesson.path, label: `Resume ${next.lesson.label}` }
     detail = [
@@ -42,8 +62,8 @@ export default function HomeActions({ user, align = 'start' }) {
         <Link to={primary.to} className="home-btn">
           {primary.label} <ArrowRight size={18} aria-hidden="true" />
         </Link>
-        <Link to="/learn" className="home-link">
-          See all courses <ArrowRight size={14} aria-hidden="true" />
+        <Link to={secondary.to} className="home-link">
+          {secondary.label} <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>
       {detail && <p className="home-detail">{detail}</p>}

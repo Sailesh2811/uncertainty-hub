@@ -4,6 +4,7 @@ import {
   prepare, BELL_MEAS, BRANCHES, partialPair, blochOf, blochOfAmps, correct,
   fidelityOf, CLASSICAL_FIDELITY,
 } from './teleport.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the number an experiment has to beat, and what a real link scores.
@@ -97,6 +98,7 @@ export default function FidelityBenchmark() {
           step="3"
           value={deg}
           onChange={(e) => setDeg(Number(e.target.value))}
+          aria-valuetext={`${deg} degrees`}
         />
       </label>
 
@@ -141,6 +143,7 @@ export default function FidelityBenchmark() {
           <dd>{CLASSICAL_FIDELITY.toFixed(3)}</dd>
         </div>
       </dl>
+      <SettledReadout text={`Entanglement ${point.c.toFixed(3)}, average fidelity ${point.f.toFixed(3)}, ${beatsClassical ? 'above' : 'at or below'} the classical ${CLASSICAL_FIDELITY.toFixed(3)}`} />
 
       <p className={`fig8-verdict${beatsClassical ? ' is-on' : ' is-warn'}`}>
         {beatsClassical

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { circuitOf, run, allStates } from './registerMath.js'
 import { concurrence } from './twoQubitMath.js'
 import { DECODE, MESSAGES, readWires, partialPair, successFor } from './superdense.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — an imperfect pair, and the price of it.
@@ -62,7 +63,7 @@ export default function PairQuality() {
     <div className="fig6-panel fig-qual">
       <label className="fig6-slider">
         <span>Pair quality, at <b>{deg}°</b> of the preparation</span>
-        <input type="range" min="0" max="45" step="1" value={deg} onChange={(e) => setDeg(Number(e.target.value))} />
+        <input type="range" min="0" max="45" step="1" value={deg} onChange={(e) => setDeg(Number(e.target.value))} aria-valuetext={`${deg} degrees`} />
       </label>
 
       <div className="fig6-chips">
@@ -109,6 +110,9 @@ export default function PairQuality() {
           <dd>{(predicted * 100).toFixed(1)}%</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`Concurrence ${conc.toFixed(3)}, chance Bob reads the message ${(measured * 100).toFixed(1)} percent.`}
+      />
 
       <p className={`fig6-verdict${conc > 0.99 ? ' is-on' : ''}`}>
         {conc > 0.99

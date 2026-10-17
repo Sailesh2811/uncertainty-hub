@@ -87,12 +87,21 @@ export function gradeItem(item, answer) {
   }
 }
 
+/** The fraction of a practice test that passes it. Shown to the learner. */
+export const TEST_PASS_MARK = 0.7
+
+/** How many correct answers a test of `total` questions needs to pass. */
+export function passCount(total) {
+  // A tiny epsilon so 0.7 * 10 = 7.000000000000001 does not round up to 8.
+  return Math.ceil(total * TEST_PASS_MARK - 1e-9)
+}
+
 /** Score every item and roll it up into one test result. */
 export function gradeTest(items, answers) {
   const grades = items.map(item => gradeItem(item, answers[item.id]))
   const score = grades.filter(g => g.correct).length
   const total = items.length
-  return { grades, score, total, passed: total > 0 && score / total >= 0.7 }
+  return { grades, score, total, passed: total > 0 && score / total >= TEST_PASS_MARK }
 }
 
 /**
@@ -101,13 +110,22 @@ export function gradeTest(items, answers) {
  */
 export function gradeChallenge(item, answer) {
   const grade = gradeItem(item, answer)
+  const grades = [grade]
   if (item.type === 'circuit') {
     const fidelity = grade.detail?.fidelity ?? 0
-    return { score: Math.max(0, Math.min(1, fidelity)), passed: fidelity >= PASS_FIDELITY }
+    return { grades, score: Math.max(0, Math.min(1, fidelity)), passed: fidelity >= PASS_FIDELITY }
   }
   if (item.type === 'hardware') {
-    return { score: grade.detail?.score ?? 0, passed: grade.correct }
+    return { grades, score: grade.detail?.score ?? 0, passed: grade.correct }
   }
   // code: pass/fail only, same as a knowledge check with one question.
-  return { score: grade.correct ? 1 : 0, passed: grade.correct }
+  return { grades, score: grade.correct ? 1 : 0, passed: grade.correct }
+}
+
+/** The pass condition of a one-question challenge, as a sentence. */
+export function challengePassRule(item) {
+  if (item.type === 'circuit') return `Passes at ${Math.round(PASS_FIDELITY * 1000) / 10}% fidelity to the target state.`
+  if (item.type === 'hardware') return 'Passes when every slot holds the right component.'
+  if (item.type === 'code') return 'Passes when your program prints the expected output.'
+  return 'Passes when your answer is correct.'
 }

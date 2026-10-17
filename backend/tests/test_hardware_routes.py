@@ -72,6 +72,7 @@ def enabled(monkeypatch):
     monkeypatch.setenv("IBM_SERVICE_CRN", "crn")
     monkeypatch.setattr(routes, "list_devices", lambda: DEVICES)
     monkeypatch.setattr(routes, "get_authenticated_user", lambda _r: OWNER)
+    monkeypatch.setattr(routes, "get_optional_user", lambda _r: OWNER)
 
 
 def submit_ok(*_a, **_k):
@@ -80,14 +81,29 @@ def submit_ok(*_a, **_k):
 
 def test_status_says_disabled_without_keys(monkeypatch):
     monkeypatch.delenv("IBM_QUANTUM_TOKEN")
-    assert status() == {"enabled": False}
+    assert status(None) == {"enabled": False}
 
 
 def test_status_reports_the_allowance():
     u, s, _ = dbs(month=20)
     with u, s:
-        out = status()
+        out = status(None)
     assert out["enabled"] and out["monthly_left"] == hw.MONTHLY_CAP - 20 and out["extra_cost"] == 40
+    assert out["free_per_day"] == hw.FREE_PER_DAY
+
+
+def test_status_reports_the_pro_allowance_to_a_pro_reader():
+    u, s, _ = dbs()
+    with u, s, patch.object(routes.billing, "is_pro", return_value=True):
+        out = status(None)
+    assert out["free_per_day"] == routes.billing.HARDWARE_FREE_PER_DAY_PRO
+
+
+def test_status_for_a_signed_out_caller_is_the_basic_allowance(monkeypatch):
+    monkeypatch.setattr(routes, "get_optional_user", lambda _r: None)
+    u, s, _ = dbs()
+    with u, s, patch.object(routes.billing, "is_pro", side_effect=AssertionError("no user, no plan check")):
+        assert status(None)["free_per_day"] == hw.FREE_PER_DAY
 
 
 def _refused(req, code, **kw):

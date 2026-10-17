@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { applyChannel, NAMED_STATES, probZero } from './noise.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the phase flip on |+>, read in two bases.
@@ -51,7 +52,8 @@ export default function HiddenPhase() {
           step="0.01"
           value={p}
           onChange={(e) => setP(Number(e.target.value))}
-          aria-label="Phase flip probability"
+          aria-label="Phase-flip probability"
+          aria-valuetext={`p ${p.toFixed(2)}`}
         />
         <b>{p.toFixed(2)}</b>
       </label>
@@ -60,6 +62,7 @@ export default function HiddenPhase() {
         <Bars label="Z basis (0 vs 1)" p0={pZ} />
         <Bars label="X basis (+ vs −)" p0={pX} />
       </div>
+      <SettledReadout text={`p ${p.toFixed(2)}: Z basis P(0) ${pZ.toFixed(2)}, X basis P(+) ${pX.toFixed(2)}.`} />
 
       <p className="fig-nm-note">
         Z basis: P(0) stays at <b>{pZ.toFixed(2)}</b> at every p. X basis: P(+)

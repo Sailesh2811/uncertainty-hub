@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { icFromArea, rnFromIc } from './scMath.js'
 import { ejFromIc } from './transmonMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — The junction is made by evaporating twice through one stencil.
@@ -69,12 +70,13 @@ export default function JunctionFab() {
         <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}>
           <span>Junction side</span><span className="font-mono" style={{ color: 'var(--text-secondary)' }}>{side} nm</span>
         </label>
-        <input type="range" min={80} max={300} step={5} value={side} onChange={(e) => setSide(Number(e.target.value))} aria-label="Junction side length" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+        <input type="range" min={80} max={300} step={5} value={side} onChange={(e) => setSide(Number(e.target.value))} aria-label="Junction side length" aria-valuetext={`${side} nanometres`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
           {[['Area', `${(side * side / 1e6).toFixed(3)} µm²`], ['Ic', `${ic.toFixed(1)} nA`], ['Rn at room temp', `${rn.toFixed(1)} kΩ`], ['EJ', `${ej.toFixed(1)} GHz`]].map(([k, v]) => (
             <div key={k} className="value-card"><span className="value-label">{k}</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{v}</p></div>
           ))}
         </div>
+        <SettledReadout text={`Side ${side} nanometres: Ic ${ic.toFixed(1)} nanoamps, Rn ${rn.toFixed(1)} kilohms, EJ ${ej.toFixed(1)} gigahertz.`} />
         <p style={{ margin: '8px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
           Ic scales with area at about 1 µA per µm². Ic × Rn is fixed by aluminium's gap at 0.28 mV, so a probe of the room temperature resistance tells the fab what EJ it made before anything is cooled.
         </p>

@@ -5,6 +5,7 @@ import {
   levelsNeeded,
   CONCAT_THRESHOLD,
 } from './faultTolerance.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the threshold theorem, as a ladder you can climb.
@@ -27,6 +28,11 @@ function sci(value) {
   const exponent = Math.floor(Math.log10(value))
   const mantissa = value / 10 ** exponent
   return `${mantissa.toFixed(1)} x 10^${exponent}`
+}
+
+/** The same label read aloud: "x 10^-5" is spoken as "caret". */
+function spoken(value) {
+  return sci(value).replace(' x 10^', ' times 10 to the ')
 }
 
 export default function FtConcatenation() {
@@ -52,6 +58,7 @@ export default function FtConcatenation() {
           step={0.05}
           value={logP}
           onChange={(e) => setLogP(Number(e.target.value))}
+          aria-valuetext={`p ${spoken(p)}`}
         />
       </label>
 
@@ -92,6 +99,11 @@ export default function FtConcatenation() {
           </dd>
         </div>
       </dl>
+      <SettledReadout
+        text={needed === null
+          ? `p ${spoken(p)}: at or above threshold, no number of levels reaches the target.`
+          : `p ${spoken(p)}: ${needed} levels, ${concatQubits(needed).toLocaleString('en-US')} physical qubits per logical qubit.`}
+      />
 
       <p className={`fig12-verdict${below ? ' is-on' : ' is-warn'}`}>
         {below

@@ -49,9 +49,13 @@ const AdminContent = lazy(() => import('./pages/admin/AdminContent'))
 const AdminContests = lazy(() => import('./pages/admin/AdminContests'))
 const AdminContestDetail = lazy(() => import('./pages/admin/AdminContestDetail'))
 
+// The page-shaped placeholder shown while a route's code downloads: a title
+// bar and three lines of text, where the page's own title and copy will land.
 function RouteFallback() {
   return (
-    <div className="soft-panel" aria-busy="true" aria-label="Loading" style={{ margin: '2rem' }}>
+    <div className="route-fallback" role="status" aria-busy="true">
+      <span className="sr-only">Loading the page</span>
+      <div className="skeleton-line skeleton-title-short" />
       <div className="skeleton-line skeleton-text" />
       <div className="skeleton-line skeleton-text" />
       <div className="skeleton-line skeleton-text-mid" />

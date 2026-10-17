@@ -3,6 +3,7 @@ import {
   CHANNELS, CHANNEL_SHORT, NAMED_STATES,
   applyChannel, length, nameOf,
 } from './noise.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the four channels, drawn on the Bloch sphere.
@@ -84,7 +85,8 @@ export default function NoiseZoo() {
             step="0.01"
             value={p}
             onChange={(e) => setP(Number(e.target.value))}
-            aria-label="Error probability"
+            aria-label="Error probability p"
+            aria-valuetext={`p ${p.toFixed(2)}`}
           />
           <b>{p.toFixed(2)}</b>
         </label>
@@ -125,6 +127,9 @@ export default function NoiseZoo() {
           Nearest known state: <b>{named ?? 'a mixture'}</b>
         </span>
       </p>
+      <SettledReadout
+        text={`p ${p.toFixed(2)}: Bloch length after ${l1.toFixed(2)}, nearest known state ${named ?? 'a mixture'}.`}
+      />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { applyChannel, NAMED_STATES, probZero } from './noise.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the mirror image of the previous figure.
@@ -49,6 +50,7 @@ export default function BitFlipMirror() {
           value={p}
           onChange={(e) => setP(Number(e.target.value))}
           aria-label="Bit flip probability"
+          aria-valuetext={`p ${p.toFixed(2)}`}
         />
         <b>{p.toFixed(2)}</b>
       </label>
@@ -57,6 +59,7 @@ export default function BitFlipMirror() {
         <Bars label="Z basis (0 vs 1)" p0={pZ} />
         <Bars label="X basis (+ vs −)" p0={pX} />
       </div>
+      <SettledReadout text={`Z basis P(0) ${pZ.toFixed(2)}, X basis P(plus) ${pX.toFixed(2)}`} />
 
       <p className="fig-nm-note">
         Now it is the Z basis that moves: P(0) falls from 1 toward 0.5. The X

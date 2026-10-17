@@ -7,26 +7,19 @@
 // Escape and the scrim close it, focus moves into it on open and back to
 // whatever opened it on close, and the panel opts out of Lenis so a long
 // question scrolls inside the popup instead of moving the page behind it.
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import DailyFive from './DailyFive'
 import { closeReview } from '../lib/reviewDialog.js'
+import { useDialog } from '../lib/useDialog.js'
 import './ReviewDialog.css'
 
 export default function ReviewDialog() {
   const panel = useRef(null)
-
-  useEffect(() => {
-    const opener = document.activeElement
-    panel.current?.focus()
-    const onKey = (e) => { if (e.key === 'Escape') closeReview() }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
-    }
-  }, [])
+  // Focus in, Escape out, the page behind inert so Tab stays in the popup,
+  // and focus back to whatever opened it.
+  useDialog(panel, { onClose: closeReview })
 
   return createPortal(
     <div className="review-dialog-scrim" onClick={closeReview}>

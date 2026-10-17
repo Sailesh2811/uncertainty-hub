@@ -46,9 +46,10 @@ export default function ChemScaling() {
             <tr
               key={row.id}
               className={i === open ? 'is-current' : ''}
-              onClick={() => setOpen(i === open ? null : i)}
             >
-              <th scope="row">{row.name}</th>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i === open ? null : i)}>{row.name}</button>
+              </th>
               <td className="is-key">{row.spinOrbitals}</td>
               <td>{big(row.integrals)}</td>
               <td className={row.determinants > 1e9 ? 'is-neg' : ''}>{big(row.determinants)}</td>

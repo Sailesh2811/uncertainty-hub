@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DISTANCE_OPTIONS, patchStats } from './surfaceCode.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — dragging the patch bigger, and what that buys and costs.
@@ -28,6 +29,7 @@ export default function SurfaceDistance() {
           max={DISTANCE_OPTIONS.length - 1}
           value={i}
           onChange={(e) => setI(Number(e.target.value))}
+          aria-valuetext={`d ${d}`}
         />
       </label>
 
@@ -59,6 +61,7 @@ export default function SurfaceDistance() {
           <dd className="is-key">{stats.corrects}</dd>
         </div>
       </dl>
+      <SettledReadout text={`Distance ${d}: ${stats.total} physical qubits per logical qubit, ${stats.corrects} ${stats.corrects === 1 ? 'error' : 'errors'} guaranteed corrected.`} />
 
       {prev && (
         <p className="fig12-verdict is-on">

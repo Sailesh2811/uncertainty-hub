@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { EIGENVALUES, GROUND, GROUND_ANGLE, energy, energyFromOverlaps, overlaps } from './vqe.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the variational principle, as an average rather than as an inequality.
@@ -50,6 +51,7 @@ export default function EnergySpectrum() {
           step="0.01"
           value={theta}
           onChange={(e) => setTheta(Number(e.target.value))}
+          aria-valuetext={`theta ${theta.toFixed(2)} radians`}
         />
       </label>
 
@@ -126,6 +128,7 @@ export default function EnergySpectrum() {
           <dd className={atGround ? 'is-key' : ''}>{(fromOverlaps - GROUND).toFixed(4)}</dd>
         </div>
       </dl>
+      <SettledReadout text={`${(p0 * 100).toFixed(1)} percent ground, ${(p1 * 100).toFixed(1)} percent excited. Energy ${fromOverlaps.toFixed(4)}, above the ground energy by ${(fromOverlaps - GROUND).toFixed(4)}`} />
 
       <p className={`fig12-verdict${atGround ? ' is-on' : ''}`}>
         {atGround

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, useEffect, Suspense } from 'rea
 import { Canvas, useFrame, useThree, extend } from '@react-three/fiber'
 import { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/controls/OrbitControls.js'
 import * as THREE from 'three'
+import { subscribeMode } from '../lib/themeMode.js'
 
 
 /**
@@ -108,6 +109,13 @@ function readPalette() {
 }
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)) }
+
+/** The state in words, for the screen-reader live region. */
+function targetSummary({ theta, phi }) {
+  const p0 = Math.round(Math.cos(theta / 2) ** 2 * 100)
+  const deg = Math.round(((((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) * 180) / Math.PI) % 360
+  return `Probability of 0 is ${p0} percent, probability of 1 is ${100 - p0} percent, phase ${deg} degrees.`
+}
 
 const PRESETS = [
   { label: '|0⟩', theta: EPS, phi: 0 },
@@ -563,9 +571,12 @@ export default function QubitPlayground() {
   const [reduced, setReduced] = useState(false)
   const [touch, setTouch] = useState(false)
 
-  // Read once: there is one palette and it cannot change at runtime. This used
-  // to re-read on every theme flip.
-  const palette = useMemo(() => readPalette(), [])
+  // Read from the tokens, and read again when the theme flips: there are two
+  // palettes again (dark mode, kept by the owner), and a sphere read once in
+  // light keeps a paper-coloured body on the dark card after a toggle.
+  const [themeTick, setThemeTick] = useState(0)
+  useEffect(() => subscribeMode(() => setThemeTick((n) => n + 1)), [])
+  const palette = useMemo(() => readPalette(), [themeTick]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const stageRef = useRef(null)
   const controlsApi = useRef(null)
@@ -751,13 +762,26 @@ export default function QubitPlayground() {
           </div>
         </div>
 
-        <div className="bloch-presets">
+        <div className="bloch-presets" role="group" aria-label="Preset states">
           {PRESETS.map((p) => (
-            <button key={p.label} type="button" className="bloch-preset" onClick={() => setTarget({ theta: p.theta, phi: p.phi })}>
+            <button
+              key={p.label}
+              type="button"
+              className="bloch-preset"
+              aria-label={`Set the state to ${p.label}`}
+              onClick={() => setTarget({ theta: p.theta, phi: p.phi })}
+            >
               {p.label}
             </button>
           ))}
         </div>
+
+        {/* The readout above follows the animated arrow and changes every
+            frame, so it is not a live region. This one follows the target,
+            which changes once per key press, drag step or preset. */}
+        <p className="sr-only" aria-live="polite">
+          {targetSummary(target)}
+        </p>
       </div>
     </div>
   )

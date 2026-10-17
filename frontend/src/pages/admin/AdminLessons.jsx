@@ -11,6 +11,7 @@ import {
   RateBar,
   StatRow,
   StatTile,
+  TimeAgo,
 } from '../../components/admin/AdminPrimitives.jsx'
 import { useAdminResource } from '../../lib/useAdminResource.js'
 import {
@@ -20,12 +21,12 @@ import {
   idToTitle,
   percent,
   rate,
-  timeAgo,
 } from '../../lib/admin.js'
 
 const LEVEL_NAMES = {
   beginner: 'Beginner',
   intermediate: 'Intermediate',
+  hardware: 'Hardware',
   advance: 'Advanced',
   research: 'Research',
 }
@@ -136,13 +137,14 @@ export default function AdminLessons() {
 function LessonRows({ lessons, isResearch }) {
   return (
     <AdminTable
+      className="admin-table--fixed"
       head={
         <tr>
           <th>Lesson</th>
           <th className="admin-col-right">Completions</th>
           <th>{isResearch ? 'How it completes' : 'Quiz pass rate'}</th>
-          <th className="admin-col-right">{isResearch ? '' : 'Attempts'}</th>
-          <th className="admin-col-right">Avg score</th>
+          <th className="admin-col-right">{isResearch ? <span className="sr-only">Attempts</span> : 'Attempts'}</th>
+          <th className="admin-col-right" title="Mean questions right per attempt. Quizzes differ in length.">Avg correct</th>
           <th className="admin-col-right">Last</th>
         </tr>
       }
@@ -177,7 +179,9 @@ function LessonRows({ lessons, isResearch }) {
                 ? '·'
                 : Number(lesson.avg_score).toFixed(2)}
             </td>
-            <td className="admin-col-right admin-dim">{timeAgo(lesson.last_completed_at)}</td>
+            <td className="admin-col-right admin-dim">
+              {lesson.completions ? <TimeAgo iso={lesson.last_completed_at} /> : 'No completions yet'}
+            </td>
           </tr>
         )
       })}

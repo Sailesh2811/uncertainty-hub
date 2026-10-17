@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Compass, Cpu, Dice5, GitMerge, Calculator, Rows3, Target, Wand2 } from 'lucide-react'
 import { logicalCNOTfromState, branchTable, idealCNOT, fidelity, randomState } from '../../lib/research/latticeSurgery.js'
 import { surgeryCost, distanceFor, WILLOW_EPS3, patchQubits } from '../../lib/research/surfaceCode.js'
+import { railKeyDown } from '../projects/labRail.js'
 
 // Lattice-surgery bench. Two questions, one module each:
 //   Protocol / Branches: is the merge-and-split sequence really a CNOT? It is
@@ -79,7 +80,7 @@ function SurgeryCircuit({ result, correct }) {
   const m = result ? [result.m1, result.m2, result.m3] : null
   const tag = (i) => (m ? ` = ${m[i]}` : '')
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Lattice surgery circuit">
       <svg viewBox={`0 0 ${W} ${Hh}`} className="ftq-circuit" role="img" aria-label="Lattice surgery CNOT circuit">
         {[['control', yC], ['ancilla', yA], ['target', yT]].map(([name, y]) => (
           <g key={name}>
@@ -125,7 +126,7 @@ function FailureChart({ eps3, lambda, cnots, d }) {
   const yOf = (v) => padT + (1 - (Math.log10(Math.max(v, 10 ** dec)) - dec) / -dec) * (Hh - padT - padB)
   const path = ds.map((k, i) => `${i ? 'L' : 'M'}${xOf(k).toFixed(1)},${yOf(vals[i]).toFixed(1)}`).join(' ')
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Failure against distance chart">
       <svg viewBox={`0 0 ${W} ${Hh}`} className="ftq-chart" role="img" aria-label="Chance the algorithm fails against code distance">
         {[0, -3, -6, -9, -12].map((k) => (
           <g key={k}>
@@ -331,18 +332,19 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lattice surgery modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lattice surgery modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
-            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id} tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => open(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
             </button>
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES[stageIdx]?.label}>
           {stage === 'protocol' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -377,7 +379,7 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
                 <span className="qrng-register-title"><Rows3 size={13} /> Every outcome branch for {input.label}</span>
                 <span className="qrng-stage-note">Fidelity with the ideal CNOT output.</span>
               </header>
-              <div className="jss-scroll">
+              <div className="jss-scroll" tabIndex={0} role="region" aria-label="Measurement outcomes table">
                 <table className="mc-sweep">
                   <thead><tr><th>m₁ m₂ m₃</th><th>probability</th><th>with corrections</th><th>without</th></tr></thead>
                   <tbody>
@@ -415,7 +417,7 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
                   <span className="ftq-field-label">CNOTs in the algorithm</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="CNOTs in the algorithm">
                     {CNOT_COUNTS.map((n) => (
                       <button key={n} type="button" className={`qaoa-pill${cnots === n ? ' is-on' : ''}`} onClick={() => setCnots(n)} aria-pressed={cnots === n}>{big(n)}</button>
                     ))}
@@ -423,7 +425,7 @@ export default function LatticeSurgeryPanel({ rng = Math.random }) {
                 </div>
                 <label className="ftq-field">
                   <span className="ftq-field-label">Code distance d = {d} ({patchQubits(d).toLocaleString()} qubits a patch)</span>
-                  <input type="range" min="3" max="51" step="2" value={d} onChange={(e) => setD(Number(e.target.value))} />
+                  <input type="range" min="3" max="51" step="2" value={d} onChange={(e) => setD(Number(e.target.value))} aria-valuetext={`distance ${d}, ${patchQubits(d).toLocaleString()} qubits a patch`} />
                 </label>
               </div>
               <table className="lab-facts">

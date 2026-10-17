@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   TARGETS, coprimes, distribution, expectedPeaks, modpow, multiplicativeOrder, periodFromOutcome,
 } from './shor.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the classical step that turns an integer into a period.
@@ -91,6 +92,7 @@ export default function ContinuedFraction() {
           max={size - 1}
           value={outcome}
           onChange={(e) => setK(Number(e.target.value))}
+          aria-valuetext={`k ${outcome}, k over 2 to the n ${(outcome / size).toFixed(5)}`}
         />
       </label>
 
@@ -138,6 +140,7 @@ export default function ContinuedFraction() {
           <dd>{(probs[outcome] * 100).toFixed(2)} percent</dd>
         </div>
       </dl>
+      <SettledReadout text={`Measured k ${outcome}. Period returned ${r ?? 'none'}, true order ${order}. ${correct ? 'Correct' : 'Not the order'}`} />
 
       <p className={`fig12-verdict${correct ? ' is-on' : ' is-warn'}`}>
         {correct && `The expansion of ${outcome} over ${size} reaches ${from.p} over ${from.q}, and a^${from.q} = 1, so r = ${r}. The check is exact even though the measurement was not.`}

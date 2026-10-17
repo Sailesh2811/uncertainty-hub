@@ -150,15 +150,18 @@ export default function ActivityCalendar({
             {monthLabels.map((label, i) => <span key={i}>{label}</span>)}
           </div>
 
+          {/* One tab stop with a live readout. `group`, not `application`:
+              the latter switched off a screen reader's reading keys for the
+              whole widget. The readout follows a click or a key, not the
+              mouse passing over, which re-announced on every square. */}
           <div
             className="yr-grid"
-            role="application"
+            role="group"
             tabIndex={0}
             aria-label="Study calendar, last 26 weeks. Arrow keys move between days."
             aria-describedby="yr-readout"
             onKeyDown={onKeyDown}
             onClick={pick}
-            onMouseOver={pick}
           >
             {weeks.map(week => week.map(iso => {
               const done = completedByDay.get(iso)?.length || 0

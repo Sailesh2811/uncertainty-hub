@@ -1,20 +1,32 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ClipboardCheck, Target, CircuitBoard, Code2, Cpu, ArrowRight, ShieldCheck, Lock } from 'lucide-react'
 import { TESTS } from '../lib/assessment/tests.js'
 import { CHALLENGE_KINDS } from '../lib/assessment/challenges.js'
+import {
+  fetchAssessmentAttempts, fetchChallengeAttempts, summariseChallengeAttempts, summariseTestAttempts,
+} from '../lib/assessment/attempts.js'
 import { fetchMyContests, participantState } from '../lib/contests.js'
-import { getUser, onAuthChange } from '../lib/auth.js'
+import { passCount } from '../components/assessment/grading.js'
+import { useAuthUser } from '../lib/authContext.js'
+import StatusMessage from '../components/ui/StatusMessage.jsx'
 import './Assessment.css'
 
 /**
  * Assessment — the fourth destination, beside the syllabus, the practicals and
- * the bench. A grid of curated tests, one topic each, plus a "Challenge" grid
- * of single-question runs (circuit, code, or a hardware-stack build). Same
- * furniture as Tools.css (billed rank numbers, an outlined action that
- * inverts on hover) so the destinations read as one publication. Nothing
- * fades in on scroll: the grid is static, the Lineup rule for reading
- * surfaces, and a reveal that never fired used to leave this page empty.
+ * the bench. Three kinds of evidence, one per mode: practice tests (several
+ * questions on one topic), challenges (one problem each, scored as you work)
+ * and contests (timed, graded by the server).
+ *
+ * User: a learner who has read some lessons. Task: pick the right practice
+ * for where they are. Outcome: they start it, knowing what passing means and
+ * what they have already passed.
+ *
+ * The mode lives in `?mode=` so it survives a reload or Back, and a link can
+ * open the challenges list directly. Each card says where the reader stands
+ * on it (passed and struck, best so far, or not attempted), read from the
+ * attempts the server already keeps. A failure to read them is shown, not
+ * hidden: "not attempted" and "we could not ask" must not look the same.
  */
 
 const CHALLENGE_KIND_META = {
@@ -23,56 +35,94 @@ const CHALLENGE_KIND_META = {
   hardware: { icon: Cpu, label: 'Hardware' },
 }
 
-function TestCard({ test, index }) {
+const MODES = ['tests', 'challenges', 'contests']
+
+const ALL_CHALLENGES = [
+  ...CHALLENGE_KINDS.circuit,
+  ...CHALLENGE_KINDS.code,
+  ...CHALLENGE_KINDS.hardware,
+]
+
+/** Where the reader stands on one item, as a word and whether it is done. */
+function TestStanding({ record, total, loaded }) {
+  if (!loaded) return null
+  if (!record) return <span className="asmt-standing">Not attempted</span>
+  if (record.passed) return <span className="asmt-standing is-passed">Passed</span>
   return (
-    <li>
-      <Link to={`/assessment/test/${test.id}`} className="asmt-card" aria-label={`Take ${test.title}`}>
-        <span className="asmt-card-top">
-          <span className="asmt-tag">{test.level}</span>
-          <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-        </span>
+    <span className="asmt-standing">
+      Best {record.best} of {record.total ?? total}. Pass is {passCount(record.total ?? total)}.
+    </span>
+  )
+}
 
-        <h3 className="asmt-card-title">{test.title}</h3>
-        <p className="asmt-card-summary">{test.summary}</p>
+function ChallengeStanding({ record, loaded }) {
+  if (!loaded) return null
+  if (!record) return <span className="asmt-standing">Not attempted</span>
+  if (record.passed) return <span className="asmt-standing is-passed">Passed</span>
+  return <span className="asmt-standing">Best {Math.round(record.best * 100)}%</span>
+}
 
-        <span className="asmt-card-foot">
-          <span>{test.questions.length} question{test.questions.length === 1 ? '' : 's'}</span>
-          <span className="asmt-card-open">
-            Start <ArrowRight size={14} aria-hidden="true" />
-          </span>
-        </span>
+function CardTitle({ to, done, children }) {
+  return (
+    <h3 className={`asmt-card-title${done ? ' is-done' : ''}`}>
+      <Link to={to} className="asmt-card-link">
+        {children}
+        {done && <span className="sr-only"> (passed)</span>}
       </Link>
+    </h3>
+  )
+}
+
+function TestCard({ test, index, record, loaded }) {
+  return (
+    <li className="asmt-card">
+      <span className="asmt-card-top">
+        <span className="asmt-tag">{test.level}</span>
+        <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+      </span>
+
+      <CardTitle to={`/assessment/test/${test.id}`} done={record?.passed}>{test.title}</CardTitle>
+      <p className="asmt-card-summary">{test.summary}</p>
+
+      <span className="asmt-card-foot">
+        <span className="asmt-card-meta">
+          <span>{test.questions.length} question{test.questions.length === 1 ? '' : 's'}</span>
+          <TestStanding record={record} total={test.questions.length} loaded={loaded} />
+        </span>
+        <span className="asmt-card-open" aria-hidden="true">
+          {record ? 'Retake' : 'Start'} <ArrowRight size={14} />
+        </span>
+      </span>
     </li>
   )
 }
 
-function ChallengeCard({ challenge, index }) {
+function ChallengeCard({ challenge, index, record, loaded }) {
   const meta = CHALLENGE_KIND_META[challenge.kind]
   const Icon = meta.icon
   return (
-    <li>
-      <Link
-        to={`/assessment/challenge/${challenge.kind}/${challenge.id}`}
-        className="asmt-card"
-        aria-label={`Try ${challenge.name}`}
-      >
-        <span className="asmt-card-top">
-          <span className="asmt-tag asmt-tag--kind">
-            <Icon size={13} aria-hidden="true" /> {meta.label}
-          </span>
-          <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+    <li className="asmt-card">
+      <span className="asmt-card-top">
+        <span className="asmt-tag asmt-tag--kind">
+          <Icon size={14} aria-hidden="true" /> {meta.label}
         </span>
+        <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+      </span>
 
-        <h3 className="asmt-card-title">{challenge.name}</h3>
-        <p className="asmt-card-summary">{challenge.brief}</p>
+      <CardTitle to={`/assessment/challenge/${challenge.kind}/${challenge.id}`} done={record?.passed}>
+        {challenge.name}
+      </CardTitle>
+      <p className="asmt-card-summary">{challenge.brief}</p>
 
-        <span className="asmt-card-foot">
+      <span className="asmt-card-foot">
+        <span className="asmt-card-meta">
           <span>{challenge.level}</span>
-          <span className="asmt-card-open">
-            Try it <ArrowRight size={14} aria-hidden="true" />
-          </span>
+          <ChallengeStanding record={record} loaded={loaded} />
         </span>
-      </Link>
+        <span className="asmt-card-open" aria-hidden="true">
+          {record ? 'Try again' : 'Try it'} <ArrowRight size={14} />
+        </span>
+      </span>
     </li>
   )
 }
@@ -92,56 +142,40 @@ function ContestCard({ contest, index }) {
   const state = participantState(contest)
   const meta = CONTEST_STATE[state] || CONTEST_STATE.upcoming
   return (
-    <li>
-      <Link to={`/assessment/contest/${contest.slug}`} className="asmt-card" aria-label={`${meta.action} ${contest.title}`}>
-        <span className="asmt-card-top">
-          <span className="asmt-tag asmt-tag--kind"><ShieldCheck size={13} aria-hidden="true" /> {contest.visibility === 'public' ? 'Weekly, open to all' : 'Invited'}</span>
-          <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+    <li className="asmt-card">
+      <span className="asmt-card-top">
+        <span className="asmt-tag asmt-tag--kind">
+          <ShieldCheck size={14} aria-hidden="true" /> {contest.visibility === 'public' ? 'Weekly, open to all' : 'Invited'}
         </span>
+        <span className="asmt-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+      </span>
 
-        <h3 className="asmt-card-title">{contest.title}</h3>
-        <p className="asmt-card-summary">
-          {contest.description || `${contest.duration_minutes} minutes, one attempt, graded by the server. 100 points a correct answer, up to 50 more for speed.`}
-        </p>
+      <CardTitle to={`/assessment/contest/${contest.slug}`}>{contest.title}</CardTitle>
+      <p className="asmt-card-summary">
+        {contest.description || `${contest.duration_minutes} minutes, one attempt, graded by the server. 100 points a correct answer, up to 50 more for speed.`}
+      </p>
 
-        <span className="asmt-card-foot">
-          <span className={`asmt-contest-state is-${state}`}>
-            {(state === 'missed' || state === 'expired') && <Lock size={12} aria-hidden="true" />}
-            {meta.label}
-          </span>
-          <span className="asmt-card-open">
-            {meta.action} <ArrowRight size={14} aria-hidden="true" />
-          </span>
+      <span className="asmt-card-foot">
+        <span className={`asmt-contest-state is-${state}`}>
+          {(state === 'missed' || state === 'expired') && <Lock size={13} aria-hidden="true" />}
+          {meta.label}
         </span>
-      </Link>
+        <span className="asmt-card-open" aria-hidden="true">
+          {meta.action} <ArrowRight size={14} />
+        </span>
+      </span>
     </li>
   )
 }
 
 /**
- * The reader's invited contests. Fetched only when signed in, because an
- * invite is matched against the account's address and a signed-out reader has
- * none. A failure is shown, not hidden: "you have no contests" and "we could
- * not ask" must not look the same to someone who was told to expect one.
+ * The reader's contests (invited ones and the public weekly one). A failure
+ * is shown, not hidden: "you have no contests" and "we could not ask" must
+ * not look the same to someone who was told to expect one.
  */
-function useSignedInUser() {
-  // Assessment is a public route, outside RequireAuth, so the verified-user
-  // context is empty here. The same arrangement Layout uses: the cached user
-  // for the first paint, then whatever the auth subscription says.
-  const [user, setUser] = useState(getUser)
-  useEffect(() => {
-    const subscription = onAuthChange(setUser)
-    return () => subscription?.unsubscribe?.()
-  }, [])
-  return user
-}
-
-function useMyContests(user) {
-  const [state, setState] = useState({ contests: [], loading: false, error: null })
-  // Keyed by uid, not by the user object: a token refresh hands back a new
-  // object for the same person, and refetching the list on every refresh
-  // would be a request an hour for nothing.
-  const uid = user?.id
+function useMyContests(uid) {
+  const [state, setState] = useState({ contests: [], loading: true, error: null })
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!uid) return undefined
     let alive = true
@@ -151,96 +185,153 @@ function useMyContests(user) {
       .then(data => { if (alive) setState({ contests: data.contests || [], loading: false, error: null }) })
       .catch(err => { if (alive) setState({ contests: [], loading: false, error: err.message }) })
     return () => { alive = false }
-  }, [uid])
-  return uid ? state : { contests: [], loading: false, error: null }
+  }, [uid, attempt])
+  const retry = useCallback(() => setAttempt(n => n + 1), [])
+  return uid ? { ...state, retry } : { contests: [], loading: false, error: null, retry }
+}
+
+/** The reader's own results, reduced to one record per test and challenge. */
+function useMyResults(uid) {
+  const [state, setState] = useState({ tests: {}, challenges: {}, loaded: false, error: null })
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!uid) return undefined
+    let alive = true
+    Promise.all([fetchAssessmentAttempts(), fetchChallengeAttempts()])
+      .then(([tests, challenges]) => {
+        if (!alive) return
+        setState({
+          tests: summariseTestAttempts(tests),
+          challenges: summariseChallengeAttempts(challenges),
+          loaded: true,
+          error: null,
+        })
+      })
+      .catch(err => { if (alive) setState({ tests: {}, challenges: {}, loaded: false, error: err.message }) })
+    return () => { alive = false }
+  }, [uid, attempt])
+  const retry = useCallback(() => setAttempt(n => n + 1), [])
+  return { ...state, retry }
+}
+
+const COPY = {
+  tests: {
+    lead: 'Test what you know.',
+    body: 'Each test is a few questions on one topic: multiple choice, a circuit to build or a program to finish. The panel beside each question shows what your answer actually does. Practice tests are graded in your browser and give instant feedback. Retake them any time; your best result is kept.',
+  },
+  challenges: {
+    lead: 'One problem each, scored as you work.',
+    body: 'Build a circuit that hits a fidelity target, finish a program so it prints the right output, or assemble the hardware of a quantum computer. Each challenge passes at a target. ',
+  },
+  contests: {
+    lead: 'Timed tests with a leaderboard.',
+    body: 'The weekly contest is open to everyone signed in; others are by invitation. One attempt, the clock does not stop, the server marks every answer, and faster correct answers earn more points.',
+  },
 }
 
 export default function Assessment() {
-  const [mode, setMode] = useState('tests')
-  const user = useSignedInUser()
-  const mine = useMyContests(user)
+  const [params] = useSearchParams()
+  const requested = params.get('mode')
+  const mode = MODES.includes(requested) ? requested : 'tests'
+  const user = useAuthUser()
+  const uid = user?.id
+  const mine = useMyContests(uid)
+  const results = useMyResults(uid)
   const liveCount = mine.contests.filter(c => ['open', 'running'].includes(participantState(c))).length
-  const allChallenges = [
-    ...CHALLENGE_KINDS.circuit,
-    ...CHALLENGE_KINDS.code,
-    ...CHALLENGE_KINDS.hardware,
-  ]
-  // The contest tab is for signed-in readers only: an invite is matched
-  // against the account's address, and a signed-out reader has none.
+
   const modes = [
-    { key: 'tests', icon: ClipboardCheck, label: 'Tests', count: TESTS.length },
-    { key: 'challenges', icon: Target, label: 'Challenges', count: allChallenges.length },
-    ...(user ? [{ key: 'contests', icon: ShieldCheck, label: 'Contests', count: liveCount > 0 ? liveCount : null }] : []),
+    { key: 'tests', icon: ClipboardCheck, label: 'Tests', count: `${TESTS.length}` },
+    { key: 'challenges', icon: Target, label: 'Challenges', count: `${ALL_CHALLENGES.length}` },
+    { key: 'contests', icon: ShieldCheck, label: 'Contests', count: liveCount > 0 ? `${liveCount} live` : null },
   ]
+  const copy = COPY[mode]
 
   return (
     <div className="asmt-page">
       <header className="asmt-masthead">
         <div className="asmt-masthead-top">
-          <div>
-            <p className="asmt-eyebrow">
-              Assessment
-            </p>
-            <h1 className="asmt-title-main">
-              {mode === 'tests' ? 'Test your quantum knowledge for real'
-                : mode === 'challenges' ? 'Quantum challenges, no partial credit'
-                : 'Your quantum contests'}
-            </h1>
-          </div>
+          <h1 className="asmt-title-main">Assessment</h1>
           <p className="asmt-standfirst">
-            {mode === 'contests'
-              ? 'A contest is a timed test with a leaderboard. The weekly contest is open to everyone signed in; others are by invitation. One attempt, the clock does not stop, the server marks every answer, and faster correct answers earn more points.'
-              : mode === 'tests'
-              ? 'Reading a lesson is one thing. Using it is another. Each test is a few questions on one topic: multiple choice, a circuit to build or a program to finish. When you answer, the panel beside it shows what your answer actually does.'
-              : 'A challenge is a single problem. Build a circuit that hits a fidelity target, finish a program so it prints the right output, or assemble the hardware stack of a quantum computer. Your score updates live as you work.'}
+            <strong className="asmt-standfirst-lead">{copy.lead}</strong>{' '}
+            {copy.body}
+            {mode === 'challenges' && (
+              <>
+                Passing all {ALL_CHALLENGES.length} is one of the three requirements for your{' '}
+                <Link to="/certificate">programme certificate</Link>.
+              </>
+            )}
           </p>
         </div>
 
         <nav className="asmt-modes" aria-label="Kind of assessment">
-          {modes.map(({ key, icon: Icon, label, count }) => (
-            <button
-              key={key}
-              type="button"
-              className={`asmt-mode${mode === key ? ' is-active' : ''}`}
-              aria-pressed={mode === key}
-              onClick={() => setMode(key)}
-            >
-              <Icon size={15} aria-hidden="true" />
-              {label}
-              {count != null && <span className="asmt-mode-count">{count}</span>}
-            </button>
-          ))}
+          <ul>
+            {modes.map(({ key, icon: Icon, label, count }) => (
+              <li key={key}>
+                <Link
+                  to={key === 'tests' ? '/assessment' : `/assessment?mode=${key}`}
+                  className={`asmt-mode${mode === key ? ' is-active' : ''}`}
+                  aria-current={mode === key ? 'page' : undefined}
+                  replace
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
+                  {count != null && <span className="asmt-mode-count">{count}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
       </header>
 
+      {mode !== 'contests' && results.error && (
+        <StatusMessage kind="error" onRetry={results.retry} className="asmt-status">
+          Your results could not be loaded, so passed and best scores are not shown. {results.error}
+        </StatusMessage>
+      )}
+
       {mode === 'contests' ? (
         mine.loading ? (
-          <p className="asmt-note" aria-busy="true">Loading your contests…</p>
+          <StatusMessage kind="loading" className="asmt-status">Loading your contests.</StatusMessage>
         ) : mine.error ? (
-          <p className="asmt-note is-error" role="alert">{mine.error}</p>
+          <StatusMessage kind="error" onRetry={mine.retry} className="asmt-status">{mine.error}</StatusMessage>
         ) : mine.contests.length === 0 ? (
-          <p className="asmt-note">
-            No contest is open right now. The weekly contest appears here when it is scheduled, and any contest an organiser invites you to shows up as well.
-          </p>
+          <StatusMessage kind="empty" title="No contest is open right now." className="asmt-status">
+            {' '}The weekly contest appears here when it is scheduled, and any contest an organiser invites you to shows up as well.
+          </StatusMessage>
         ) : (
-          <ol className="asmt-grid" key="contests">
-            {mine.contests.map((contest, i) => (
-              <ContestCard key={contest.id} contest={contest} index={i} />
-            ))}
-          </ol>
+          <section aria-labelledby="asmt-list-title">
+            <h2 id="asmt-list-title" className="sr-only">Contests</h2>
+            <ol className="asmt-grid">
+              {mine.contests.map((contest, i) => (
+                <ContestCard key={contest.id} contest={contest} index={i} />
+              ))}
+            </ol>
+          </section>
         )
       ) : mode === 'tests' ? (
-        <ol className="asmt-grid" key="tests">
-          {TESTS.map((test, i) => (
-            <TestCard key={test.id} test={test} index={i} />
-          ))}
-        </ol>
+        <section aria-labelledby="asmt-list-title">
+          <h2 id="asmt-list-title" className="sr-only">Tests</h2>
+          <ol className="asmt-grid">
+            {TESTS.map((test, i) => (
+              <TestCard key={test.id} test={test} index={i} record={results.tests[test.id]} loaded={results.loaded} />
+            ))}
+          </ol>
+        </section>
       ) : (
-        <ol className="asmt-grid" key="challenges">
-          {allChallenges.map((challenge, i) => (
-            <ChallengeCard key={`${challenge.kind}-${challenge.id}`} challenge={challenge} index={i} />
-          ))}
-        </ol>
+        <section aria-labelledby="asmt-list-title">
+          <h2 id="asmt-list-title" className="sr-only">Challenges</h2>
+          <ol className="asmt-grid">
+            {ALL_CHALLENGES.map((challenge, i) => (
+              <ChallengeCard
+                key={`${challenge.kind}-${challenge.id}`}
+                challenge={challenge}
+                index={i}
+                record={results.challenges[`${challenge.kind}:${challenge.id}`]}
+                loaded={results.loaded}
+              />
+            ))}
+          </ol>
+        </section>
       )}
     </div>
   )

@@ -48,6 +48,7 @@ export default function ErrorDiscretised() {
           step="0.01"
           value={eps}
           onChange={(e) => setEps(Number(e.target.value))}
+          aria-valuetext={`epsilon ${degrees.toFixed(1)} degrees, syndrome fires ${((rows.find((r) => r.accused !== null)?.prob ?? 0) * 100).toFixed(2)} percent of the time`}
         />
       </label>
 

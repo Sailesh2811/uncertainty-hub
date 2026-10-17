@@ -8,6 +8,7 @@ import {
   kickback, probabilities, sampleOnce, sampleCounts, mysteryOracle, classicalPlan,
   classicalVerdict, randomGuessError, constantTable, linearTable,
 } from '../../lib/quantum/oracles.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the Deutsch–Jozsa / Bernstein–Vazirani project.
 //
@@ -375,7 +376,7 @@ export default function OracleLab() {
             <>
               <label className="qrng-shots">
                 <span>Input qubits <strong>{n}</strong> <span className="qrng-shots-sub">· {N} inputs</span></span>
-                <input type="range" min={MIN_INPUTS} max={MAX_INPUTS} step={1} value={n} onChange={(e) => changeN(Number(e.target.value))} />
+                <input type="range" min={MIN_INPUTS} max={MAX_INPUTS} step={1} value={n} aria-valuetext={`${n} input qubits, ${N} inputs`} onChange={(e) => changeN(Number(e.target.value))} />
               </label>
               <div className="qrng-control-btns">
                 <button type="button" className="qrng-btn-ghost" onClick={pickBalanced}><Shuffle size={15} /> Random balanced</button>
@@ -441,25 +442,27 @@ export default function OracleLab() {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'query' && shotBits && <span className="qrng-rail-note">{shotBits}</span>}
               {st.id === 'classical' && asked > 0 && <span className="qrng-rail-note">{asked} asked</span>}
             </button>
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'oracle' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -487,9 +490,10 @@ export default function OracleLab() {
                     className={`oracle-cell is-seen${!hidden && table[x] ? ' is-one' : ''}`}
                     onClick={() => toggleCell(x)}
                     disabled={hidden}
-                    aria-label={`f(${toBits(x, n)}) = ${cellValue(x)}`}
                   >
+                    <span className="sr-only">f(</span>
                     <span className="oracle-cell-x">{toBits(x, n)}</span>
+                    <span className="sr-only">) =</span>{' '}
                     <span className="oracle-cell-f">{cellValue(x)}</span>
                   </button>
                 ))}
@@ -568,7 +572,7 @@ export default function OracleLab() {
                   <span className="qrng-source-blurb">Bernstein-Vazirani. Always {n} queries, one per bit; quantum needs 1.</span>
                 </button>
               </div>
-              <div className="grover-table-wrap">
+              <div className="grover-table-wrap" tabIndex={0} role="region" aria-label="Queries needed by input size, scrolls sideways">
                 <table className="grover-table">
                   <thead>
                     <tr><th scope="col">Inputs n</th><th scope="col">Constant, certain</th><th scope="col">Guess, {guessK} random</th><th scope="col">Find s</th><th scope="col">Quantum</th></tr>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { c, abs2 } from './gateMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — what a gate that was not unitary would actually do.
@@ -45,7 +46,7 @@ export default function Unitarity() {
       </p>
 
       <div className="fig-un-matrix">
-        <span className="fig-un-grid" aria-label="The illegal gate as a matrix">
+        <span className="fig-un-grid" role="img" aria-label="The illegal gate as a matrix">
           <b>1</b><b>0</b>
           <b>0</b><b>{k.toFixed(2)}</b>
         </span>
@@ -64,6 +65,7 @@ export default function Unitarity() {
           value={k}
           onChange={(e) => setK(Number(e.target.value))}
           aria-label="Scaling factor k"
+          aria-valuetext={`k ${k.toFixed(2)}`}
         />
       </label>
 
@@ -79,6 +81,7 @@ export default function Unitarity() {
           P(0) + P(1) = {p0.toFixed(2)} + {p1.toFixed(2)} = <b>{total.toFixed(2)}</b>
         </p>
       </div>
+      <SettledReadout text={`P(0) plus P(1) is ${total.toFixed(2)}. ${legal ? 'Legal: this is the identity.' : 'Not a legal gate.'}`} />
 
       <p className={`fig-un-verdict${legal ? ' is-legal' : ''}`}>
         {legal

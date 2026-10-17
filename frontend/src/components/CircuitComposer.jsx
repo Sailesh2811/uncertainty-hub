@@ -205,7 +205,9 @@ function DragGhost({ type, x, y }) {
         transform: 'translate(-50%, -50%) scale(1.08)',
         pointerEvents: 'none',
         zIndex: 9999,
-        boxShadow: '0 10px 24px rgba(0, 0, 0, 0.28)',
+        // A floating thing takes the floating shadow token (navy-tinted, with
+        // its own dark value) rather than a black literal.
+        boxShadow: 'var(--shadow-lg)',
       }}
     >
       {meta.glyph}

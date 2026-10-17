@@ -9,6 +9,7 @@ import {
   noisyKernel, correctKernel, sampleKernel, minEigenvalue, concentration, mulberry32,
   DATASETS, split, asVector, TAU,
 } from '../../lib/quantum/quantumKernel.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the quantum-kernel SVM project (intermediate).
 //
@@ -87,7 +88,7 @@ function OverlapCircuit({ reps, entangle }) {
   }
   const xAt = (k) => x0 + col * k + col / 2
   return (
-    <div className="qk-circuit">
+    <div className="qk-circuit" tabIndex={0} role="region" aria-label="Overlap circuit, scrolls sideways">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img"
         aria-label={`Overlap circuit: the feature map for x, then the feature map for y inverted, on two qubits, then a measurement`}>
         {[0, 1].map((q) => (
@@ -161,7 +162,7 @@ function DecisionPlane({ train, test, field, wrong, probe, onPlane, trainable })
   return (
     <div className="qk-plane">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" className="qk-plane-svg"
-        aria-label="Decision regions of the trained classifier; click to add, erase or probe a point"
+        aria-label="Decision regions of the trained classifier. Click to use the chosen tool, or type a point in the Data module."
         onClick={onClick}>
         <rect x={pad} y={pad} width={span} height={span} className="qk-plane-bg" />
         {trainable && field.map((c) => (
@@ -250,6 +251,7 @@ export default function QKernelLab() {
   const [device, setDevice] = useState(IDEAL)
   const [mitigate, setMitigate] = useState(false)
   const [probe, setProbe] = useState(null)
+  const [place, setPlace] = useState({ x: '1.50', y: '1.50' })
   const [run, setRun] = useState(null)
   const [log, setLog] = useState([])
   const [stage, setStage] = useState('data')
@@ -522,6 +524,9 @@ export default function QKernelLab() {
           <div className="qrng-readout">
             <span className="qrng-screen-label">Test accuracy</span>
             <span className="qrng-readout-value">{shown ? pct(shown.testAcc) : '--'}</span>
+            <span className="sr-only" aria-live="polite">
+              {shown ? `Test accuracy ${pct(shown.testAcc)}, train ${pct(shown.trainAcc)} on ${train.length} points.` : ''}
+            </span>
             <span className="qrng-readout-meta">
               <span className="qk-meta-line">train {shown ? pct(shown.trainAcc) : '--'} on {train.length} points</span>
               <span className="qk-meta-line">alignment {shown ? shown.align.toFixed(3) : '--'}</span>
@@ -535,7 +540,7 @@ export default function QKernelLab() {
               wrong={shown ? shown.wrong : new Set()}
               probe={probe} onPlane={handlePlane} trainable={trainable}
             />
-            <span className="qrng-screen-hint">
+            <span className="qrng-screen-hint" aria-live="polite">
               {probe
                 ? <>Probed ({probe.x.toFixed(2)}, {probe.y.toFixed(2)}): the score Σ αᵢ k(x, xᵢ) is <strong>{probe.v.toFixed(3)}</strong>, so the model says <strong>class {probe.v >= 0 ? 'A' : 'B'}</strong>. Every training point votes, weighted by how much its feature state overlaps this one.</>
                 : run
@@ -549,6 +554,7 @@ export default function QKernelLab() {
           <label className="qrng-shots">
             <span>Shots per kernel entry <strong>{shots.toLocaleString()}</strong></span>
             <input type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots}
+              aria-valuetext={`${shots.toLocaleString()} shots per kernel entry`}
               onChange={(e) => changeShots(Number(e.target.value))} aria-label="Shots per kernel entry" />
           </label>
           <div className="qrng-control-btns">
@@ -586,13 +592,15 @@ export default function QKernelLab() {
       )}
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'data' && <span className="qrng-rail-note">{points.length} points</span>}
               {st.id === 'map' && <span className="qrng-rail-note">{exact ? `alignment ${exact.align.toFixed(2)}` : 'no model'}</span>}
               {st.id === 'hardware' && <span className="qrng-rail-note">{cost.pairs.toLocaleString()} circuits</span>}
@@ -600,22 +608,44 @@ export default function QKernelLab() {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'data' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
                 <span className="qrng-register-title">The dataset</span>
-                <span className="qrng-stage-note">Pick a tool, then click the plane in the console above.</span>
+                <span className="qrng-stage-note">Pick a tool, then click the plane in the console above, or type a point below.</span>
               </header>
-              <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
-                <button type="button" className={tool === 'a' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('a')}><Plus size={13} /> Add class A</button>
-                <button type="button" className={tool === 'b' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('b')}><Minus size={13} /> Add class B</button>
-                <button type="button" className={tool === 'erase' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('erase')}><Eraser size={13} /> Erase</button>
-                <button type="button" className={tool === 'probe' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('probe')}><Crosshair size={13} /> Probe</button>
+              <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }} role="group" aria-label="Plane tool">
+                <button type="button" aria-pressed={tool === 'a'} className={tool === 'a' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('a')}><Plus size={13} aria-hidden="true" /> Add class A</button>
+                <button type="button" aria-pressed={tool === 'b'} className={tool === 'b' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('b')}><Minus size={13} aria-hidden="true" /> Add class B</button>
+                <button type="button" aria-pressed={tool === 'erase'} className={tool === 'erase' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('erase')}><Eraser size={13} aria-hidden="true" /> Erase</button>
+                <button type="button" aria-pressed={tool === 'probe'} className={tool === 'probe' ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setTool('probe')}><Crosshair size={13} aria-hidden="true" /> Probe</button>
               </div>
+              {/* The keyboard path to the plane: the same tool, at typed coordinates. */}
+              <form
+                className="qrng-control-btns"
+                style={{ flexWrap: 'wrap', marginTop: 'var(--space-xs)' }}
+                aria-label="Use the tool at a point"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  const x = Number(place.x), y = Number(place.y)
+                  if (Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= TAU && y >= 0 && y <= TAU) handlePlane(x, y)
+                }}
+              >
+                <label className="ftq-seed">x
+                  <input type="number" min="0" max={TAU.toFixed(2)} step="0.01" value={place.x} onChange={(e) => setPlace((p) => ({ ...p, x: e.target.value }))} />
+                </label>
+                <label className="ftq-seed">y
+                  <input type="number" min="0" max={TAU.toFixed(2)} step="0.01" value={place.y} onChange={(e) => setPlace((p) => ({ ...p, y: e.target.value }))} />
+                </label>
+                <button type="submit" className="qrng-btn-ghost qrng-btn-sm">
+                  {tool === 'a' ? 'Place class A here' : tool === 'b' ? 'Place class B here' : tool === 'erase' ? 'Erase the nearest point' : 'Probe this point'}
+                </button>
+                <span className="qrng-stage-note">0 to 2π, the same axes as the plane.</span>
+              </form>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap', marginTop: 'var(--space-xs)' }}>
                 {Object.entries(DATASETS).map(([id, ds]) => (
-                  <button key={id} type="button" className={datasetName === id ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => loadPreset(id)}>
+                  <button key={id} type="button" aria-pressed={datasetName === id} className={datasetName === id ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => loadPreset(id)}>
                     <Shuffle size={13} /> {ds.label}
                   </button>
                 ))}
@@ -626,11 +656,11 @@ export default function QKernelLab() {
               <div className="lab-sliders">
                 <label className="qaoa-slider">
                   <span>Held out for testing <strong>{pct(testFrac)}</strong></span>
-                  <input type="range" min="0.1" max="0.5" step="0.1" value={testFrac} onChange={fresh((e) => setTestFrac(Number(e.target.value)))} aria-label="Held out for testing" />
+                  <input type="range" min="0.1" max="0.5" step="0.1" value={testFrac} onChange={fresh((e) => setTestFrac(Number(e.target.value)))} aria-label="Held out for testing" aria-valuetext={`${pct(testFrac)} of points held out`} />
                 </label>
                 <label className="qaoa-slider">
                   <span>Regularisation λ <strong>{lambda.toFixed(3)}</strong></span>
-                  <input type="range" min="0.001" max="0.2" step="0.001" value={lambda} onChange={fresh((e) => setLambda(Number(e.target.value)))} aria-label="Regularisation" />
+                  <input type="range" min="0.001" max="0.2" step="0.001" value={lambda} onChange={fresh((e) => setLambda(Number(e.target.value)))} aria-label="Regularisation λ" aria-valuetext={`lambda ${lambda.toFixed(3)}`} />
                 </label>
               </div>
               <table className="lab-facts">
@@ -659,7 +689,7 @@ export default function QKernelLab() {
               </header>
               <div className="qrng-control-btns" style={{ flexWrap: 'wrap' }}>
                 {KERNEL_LIST.map((k) => (
-                  <button key={k.id} type="button" className={kernelId === k.id ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setKernel(k.id)}>
+                  <button key={k.id} type="button" aria-pressed={kernelId === k.id} className={kernelId === k.id ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => setKernel(k.id)}>
                     {k.label}
                   </button>
                 ))}
@@ -679,13 +709,13 @@ export default function QKernelLab() {
                 {quantumDevice && (
                   <label className="qaoa-slider">
                     <span>Feature-map repetitions <strong>{reps}</strong></span>
-                    <input type="range" min="1" max="4" step="1" value={reps} onChange={(e) => changeReps(Number(e.target.value))} aria-label="Feature-map repetitions" />
+                    <input type="range" min="1" max="4" step="1" value={reps} onChange={(e) => changeReps(Number(e.target.value))} aria-label="Feature-map repetitions" aria-valuetext={`${reps} ${reps === 1 ? 'repetition' : 'repetitions'}`} />
                   </label>
                 )}
                 {kernelId === 'rbf' && (
                   <label className="qaoa-slider">
                     <span>RBF width γ <strong>{gamma.toFixed(2)}</strong></span>
-                    <input type="range" min="0.05" max="2" step="0.05" value={gamma} onChange={fresh((e) => setGamma(Number(e.target.value)))} aria-label="RBF width" />
+                    <input type="range" min="0.05" max="2" step="0.05" value={gamma} onChange={fresh((e) => setGamma(Number(e.target.value)))} aria-label="RBF width γ" aria-valuetext={`gamma ${gamma.toFixed(2)}`} />
                   </label>
                 )}
               </div>
@@ -724,15 +754,15 @@ export default function QKernelLab() {
               <div className="lab-sliders">
                 <label className="qaoa-slider">
                   <span>CX error rate <strong>{pct(device.eps2, 1)}</strong></span>
-                  <input type="range" min="0" max="0.04" step="0.002" value={device.eps2} onChange={(e) => changeDevice({ eps2: Number(e.target.value) })} aria-label="CX error rate" />
+                  <input type="range" min="0" max="0.04" step="0.002" value={device.eps2} onChange={(e) => changeDevice({ eps2: Number(e.target.value) })} aria-label="CX error rate" aria-valuetext={`${pct(device.eps2, 1)} CX error`} />
                 </label>
                 <label className="qaoa-slider">
                   <span>Readout error <strong>{pct(device.readout, 1)}</strong></span>
-                  <input type="range" min="0" max="0.08" step="0.005" value={device.readout} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} aria-label="Readout error" />
+                  <input type="range" min="0" max="0.08" step="0.005" value={device.readout} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} aria-label="Readout error" aria-valuetext={`${pct(device.readout, 1)} readout error`} />
                 </label>
               </div>
               <div className="qrng-control-btns">
-                <button type="button" className={mitigate ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => changeMitigate(!mitigate)} disabled={!quantumDevice}>
+                <button type="button" aria-pressed={mitigate} className={mitigate ? 'qrng-btn-primary qrng-btn-sm' : 'qrng-btn-ghost qrng-btn-sm'} onClick={() => changeMitigate(!mitigate)} disabled={!quantumDevice}>
                   <FlaskConical size={13} /> Undo the squashing
                 </button>
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={() => changeDevice(IDEAL)} disabled={ideal}>

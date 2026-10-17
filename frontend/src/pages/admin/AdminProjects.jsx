@@ -9,6 +9,7 @@ import {
   RateBar,
   StatRow,
   StatTile,
+  TimeAgo,
 } from '../../components/admin/AdminPrimitives.jsx'
 import { useAdminResource } from '../../lib/useAdminResource.js'
 import {
@@ -17,7 +18,6 @@ import {
   percent,
   rate,
   slugToTitle,
-  timeAgo,
 } from '../../lib/admin.js'
 
 /**
@@ -140,7 +140,9 @@ export default function AdminProjects() {
                         ? '·'
                         : Number(project.avg_steps_done).toFixed(1)}
                     </td>
-                    <td className="admin-col-right admin-dim">{timeAgo(project.last_activity_at)}</td>
+                    <td className="admin-col-right admin-dim">
+                      {project.learners ? <TimeAgo iso={project.last_activity_at} /> : 'Not opened yet'}
+                    </td>
                   </tr>
                 )
               })}

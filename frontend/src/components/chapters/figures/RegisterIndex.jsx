@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { labelOf, bitOf } from './registerMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the register is a number, written in binary.
@@ -44,6 +45,7 @@ export default function RegisterIndex() {
             setN(v)
             setIndex((i) => Math.min(i, 2 ** v - 1))
           }}
+          aria-valuetext={`n ${n} ${n === 1 ? 'qubit' : 'qubits'}, ${size.toLocaleString()} amplitudes`}
         />
       </label>
 
@@ -83,6 +85,7 @@ export default function RegisterIndex() {
           <dd>{size - 1}</dd>
         </div>
       </dl>
+      <SettledReadout text={`State ket ${label} is amplitude number ${safe} of ${size.toLocaleString()}.`} />
 
       <label className="fig6-slider">
         <span>Or set the number directly: <b>{safe}</b></span>
@@ -93,6 +96,7 @@ export default function RegisterIndex() {
           step="1"
           value={safe}
           onChange={(e) => setIndex(Number(e.target.value))}
+          aria-valuetext={`number ${safe}, state ket ${label}`}
         />
       </label>
 

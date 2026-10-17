@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { GripVertical } from 'lucide-react'
+import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
 import AssessmentText from '../AssessmentText.jsx'
+import { normalizeQuantumText } from '../../../lib/quantumText.js'
 
 /**
- * Puzzle: drag shuffled steps into the correct sequence. Dragging is the
- * primary interaction; every item is also focusable and responds to
- * ArrowUp/ArrowDown to move itself one place, so a keyboard user (or anyone
- * on a touchscreen too small for a comfortable drag) can reorder without a
- * pointer drag at all.
+ * Puzzle: put shuffled steps into the correct sequence.
+ *
+ * Every step carries visible Move up / Move down buttons: they are the path
+ * for touch (mobile browsers do not fire HTML5 drag from a finger) and for the
+ * keyboard, and each move is announced. Dragging a step stays as a mouse
+ * shortcut for the same thing.
  *
  * `item.steps` is authored already shuffled (the puzzle's starting point);
  * `item.correctOrder` is the list of step ids in the right sequence, checked
@@ -21,56 +23,84 @@ export default function OrderQuestion({ item, answer, onAnswer, submitted }) {
   const byId = Object.fromEntries(item.steps.map(s => [s.id, s]))
   const [dragIndex, setDragIndex] = useState(null)
   const [overIndex, setOverIndex] = useState(null)
+  const [announcement, setAnnouncement] = useState('')
+
+  function commit(next, movedId) {
+    onAnswer(next)
+    const to = next.indexOf(movedId)
+    setAnnouncement(`${normalizeQuantumText(byId[movedId]?.text || 'Step')} moved to position ${to + 1} of ${next.length}.`)
+  }
 
   function move(i, dir) {
+    if (submitted) return
     const j = i + dir
     if (j < 0 || j >= order.length) return
     const next = [...order]
     ;[next[i], next[j]] = [next[j], next[i]]
-    onAnswer(next)
+    commit(next, order[i])
   }
 
   function reorder(from, to) {
-    if (from === to || from === null) return
+    if (submitted || from === to || from === null) return
     const next = [...order]
     const [moved] = next.splice(from, 1)
     next.splice(to, 0, moved)
-    onAnswer(next)
-  }
-
-  function handleKeyDown(e, i) {
-    if (submitted) return
-    if (e.key === 'ArrowUp') { e.preventDefault(); move(i, -1) }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); move(i, 1) }
+    commit(next, moved)
   }
 
   return (
     <div className="qr-order-question">
       <p className="qr-instruction">
-        Drag these steps into the correct order, or focus one and press the arrow keys.
+        Put these steps in the correct order with the Move up and Move down buttons. You can also drag a step.
       </p>
+      <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
       <ol className="qr-order-list">
         {order.map((id, i) => {
-          const correct = submitted && item.correctOrder[i] === id
-          const wrong = submitted && item.correctOrder[i] !== id
+          const correct = submitted && item.correctOrder?.[i] === id
+          const wrong = submitted && item.correctOrder && item.correctOrder[i] !== id
+          const shouldBe = wrong ? item.correctOrder.indexOf(id) + 1 : null
           return (
             <li
               key={id}
               className={`qr-order-item${correct ? ' is-correct' : ''}${wrong ? ' is-wrong' : ''}${dragIndex === i ? ' is-dragging' : ''}${overIndex === i ? ' is-dragover' : ''}`}
               draggable={!submitted}
               onDragStart={() => setDragIndex(i)}
-              onDragOver={e => { e.preventDefault(); setOverIndex(i) }}
+              onDragOver={e => { if (!submitted) { e.preventDefault(); setOverIndex(i) } }}
               onDragLeave={() => setOverIndex(current => (current === i ? null : current))}
               onDrop={e => { e.preventDefault(); reorder(dragIndex, i); setDragIndex(null); setOverIndex(null) }}
               onDragEnd={() => { setDragIndex(null); setOverIndex(null) }}
-              tabIndex={submitted ? -1 : 0}
-              onKeyDown={e => handleKeyDown(e, i)}
-              role="option"
-              aria-roledescription="Reorderable step, use arrow keys to move"
             >
-              <GripVertical size={14} className="qr-order-grip" aria-hidden="true" />
-              <span className="qr-order-num">{i + 1}</span>
+              {!submitted && <GripVertical size={14} className="qr-order-grip" aria-hidden="true" />}
+              <span className="qr-order-num" aria-hidden="true">{i + 1}</span>
+              <span className="sr-only">Step {i + 1}: </span>
               <AssessmentText as="span" className="qr-order-text" value={byId[id].text} />
+              {submitted && (
+                <span className={`qr-order-verdict${correct ? ' is-correct' : ' is-wrong'}`}>
+                  {correct ? 'In place' : `Should be step ${shouldBe}`}
+                </span>
+              )}
+              {!submitted && (
+                <span className="qr-order-moves">
+                  <button
+                    type="button"
+                    className="qr-order-move"
+                    onClick={() => move(i, -1)}
+                    disabled={i === 0}
+                    aria-label={`Move step ${i + 1} up`}
+                  >
+                    <ArrowUp size={16} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="qr-order-move"
+                    onClick={() => move(i, 1)}
+                    disabled={i === order.length - 1}
+                    aria-label={`Move step ${i + 1} down`}
+                  >
+                    <ArrowDown size={16} aria-hidden="true" />
+                  </button>
+                </span>
+              )}
             </li>
           )
         })}

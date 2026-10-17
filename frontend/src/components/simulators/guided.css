@@ -1,0 +1,236 @@
+/* Guided experiments and the predict-then-check prompt.
+
+   Imported by GuidedExperiments.jsx and PredictPrompt.jsx (and so by every
+   lab that mounts them, QubitLab included), which keeps these rules with the
+   components rather than in the lesson page's stylesheet. Tokens only: both
+   themes come from the same names. */
+
+/* ── The panel ─────────────────────────────────────────────── */
+
+.guided {
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface-soft);
+}
+
+@media (min-width: 768px) {
+  .guided { padding: var(--space-md) var(--space-lg) var(--space-lg); }
+}
+
+.guided-title {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 800;
+  letter-spacing: var(--bill-tracking);
+  color: var(--text-primary);
+}
+
+.guided-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+
+.guided-pick {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.guided-pick:hover { border-color: var(--accent); color: var(--text-primary); }
+
+/* Active is inverted, the house rule for a chosen item. */
+.guided-pick[aria-current='step'] {
+  background: var(--bill-night);
+  border-color: var(--bill-night);
+  color: var(--sheet);
+}
+
+.guided-pick-num {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.guided-goal {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--text-primary);
+}
+
+.guided-steps {
+  margin: var(--space-sm) 0 0;
+  padding-left: 20px;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.guided-foot {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* ── Predict, then check ───────────────────────────────────── */
+
+.prediction {
+  min-width: 0;
+  margin: var(--space-md) 0 0;
+  padding: var(--space-md);
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-card);
+}
+
+/* Floated so the legend sits inside the box instead of on its border line;
+   it stays the fieldset's name either way. */
+.prediction-legend {
+  float: left;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.prediction-legend + * { clear: both; }
+
+.prediction-cap {
+  display: block;
+  margin: 0 0 4px;
+  font-family: var(--font-bill);
+  font-size: var(--bill-7);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.prediction-q {
+  display: block;
+  margin: 0 0 10px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  color: var(--text-primary);
+}
+
+.prediction-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.prediction-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 40px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.prediction-option input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* The radio is visually inside the label, so the focus ring goes on the
+   label where the eye already is. */
+.prediction-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.prediction-option:hover:not(:has(input:disabled)) { border-color: var(--accent); }
+.prediction-option:has(input:disabled) { cursor: default; }
+
+.prediction-option.is-selected {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: var(--accent-dim);
+}
+
+.prediction-option.is-correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--text-primary);
+}
+
+.prediction-option.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--text-primary);
+}
+
+.prediction-option-text { min-width: 0; }
+
+.prediction-tag {
+  flex: none;
+  font-family: var(--font-bill);
+  font-size: var(--bill-8);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.prediction-option.is-correct .prediction-tag { color: var(--success); }
+.prediction-option.is-wrong .prediction-tag { color: var(--danger); }
+
+.prediction-status {
+  margin-top: 10px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* Collapsed while empty, but never display:none: a live region has to be in
+   the accessibility tree before its text arrives or nothing is announced. */
+.prediction-status:empty { margin-top: 0; }
+
+.prediction-verdict {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Focus lands here by script after Check so a screen reader continues from
+   the verdict. It is not a control, so it draws no ring. */
+.prediction-verdict:focus { outline: none; }
+
+.prediction-verdict.is-correct strong { color: var(--success); }
+.prediction-verdict.is-wrong strong { color: var(--danger); }
+
+.prediction-check { margin-top: 10px; }

@@ -50,7 +50,7 @@ export default function NotebookCircuitView({ circuit }) {
           const y = rowY(q)
           return (
             <g key={`w${q}`}>
-              <line x1={LEFT_PAD - 18} y1={y} x2={svgW - RIGHT_PAD + 8} y2={y} stroke="var(--diagram-wire, #3f3f46)" strokeWidth="1.5" />
+              <line x1={LEFT_PAD - 18} y1={y} x2={svgW - RIGHT_PAD + 8} y2={y} stroke="var(--diagram-wire)" strokeWidth="1.5" />
               <text x={LEFT_PAD - 26} y={y + 4} textAnchor="end" fontFamily="'JetBrains Mono', Consolas, monospace" fontSize="12" fontWeight="600" fill="var(--text-secondary)">
                 {inits[q] || '|0>'}
               </text>
@@ -89,7 +89,7 @@ export default function NotebookCircuitView({ circuit }) {
               <g key={g.id}>
                 {connector}
                 {controlDots}
-                <circle cx={x} cy={ty} r="15" fill="var(--bg-card, #151C2C)" stroke={stroke} strokeWidth="2.5" />
+                <circle cx={x} cy={ty} r="15" fill="var(--bg-card)" stroke={stroke} strokeWidth="2.5" />
                 <line x1={x - 15} y1={ty} x2={x + 15} y2={ty} stroke={stroke} strokeWidth="2.5" />
                 <line x1={x} y1={ty - 15} x2={x} y2={ty + 15} stroke={stroke} strokeWidth="2.5" />
               </g>
@@ -130,7 +130,7 @@ export default function NotebookCircuitView({ circuit }) {
             const ty = rowY(targets[0])
             return (
               <g key={g.id}>
-                <rect x={x - 18} y={ty - 18} width="36" height="36" rx="8" fill={`${stroke}22`} stroke={stroke} strokeWidth="2" />
+                <rect x={x - 18} y={ty - 18} width="36" height="36" rx="8" fill={`color-mix(in srgb, ${stroke} 13%, transparent)`} stroke={stroke} strokeWidth="2" />
                 <path d={`M ${x - 10} ${ty + 6} A 10 10 0 0 1 ${x + 10} ${ty + 6}`} fill="none" stroke={stroke} strokeWidth="2" />
                 <line x1={x} y1={ty + 6} x2={x + 8} y2={ty - 6} stroke={stroke} strokeWidth="2" />
               </g>
@@ -146,7 +146,9 @@ export default function NotebookCircuitView({ circuit }) {
             <g key={g.id}>
               {connector}
               {controlDots}
-              <rect x={x - 18} y={ty - 18} width="36" height="36" rx="8" fill={`${stroke}22`} stroke={stroke} strokeWidth="2" />
+              {/* The accent is a var(), so a hex alpha suffix ("var(--x)22")
+                  is invalid and the box filled black. color-mix tints it. */}
+              <rect x={x - 18} y={ty - 18} width="36" height="36" rx="8" fill={`color-mix(in srgb, ${stroke} 13%, transparent)`} stroke={stroke} strokeWidth="2" />
               <text x={x} y={sub ? ty - 1 : ty + 5} textAnchor="middle" fontFamily="'JetBrains Mono', Consolas, monospace" fontSize={label.length > 1 ? '12' : '15'} fontWeight="700" fill={stroke}>
                 {label}
               </text>

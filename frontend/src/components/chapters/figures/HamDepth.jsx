@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { circuitDepth } from './hamiltonianSim.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — what a Trotter run actually costs in gates.
@@ -32,7 +33,7 @@ export default function HamDepth() {
     <div className="fig12-panel">
       <label className="fig12-slider">
         <span>Trotter steps = <b>{steps}</b></span>
-        <input type="range" min="1" max="200" value={steps} onChange={(e) => setSteps(Number(e.target.value))} />
+        <input type="range" min="1" max="200" value={steps} onChange={(e) => setSteps(Number(e.target.value))} aria-valuetext={`${steps} Trotter ${steps === 1 ? 'step' : 'steps'}`} />
       </label>
 
       <div className="fig12-chips" role="group" aria-label="Product formula order">
@@ -44,8 +45,10 @@ export default function HamDepth() {
         <thead><tr><th>System</th><th>Terms</th><th>Gate count at these settings</th></tr></thead>
         <tbody>
           {TERM_COUNTS.map((r, i) => (
-            <tr key={r.terms} className={i === row ? 'is-current' : ''} onClick={() => setRow(i)}>
-              <th scope="row">{r.what}</th>
+            <tr key={r.terms} className={i === row ? 'is-current' : ''}>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={i === row} onClick={() => setRow(i)}>{r.what}</button>
+              </th>
               <td>{r.terms.toLocaleString('en-US')}</td>
               <td className="is-key">{circuitDepth(steps, r.terms, order).toLocaleString('en-US')}</td>
             </tr>
@@ -63,6 +66,7 @@ export default function HamDepth() {
           <dd className={depth > 5000 ? 'is-bad' : 'is-key'}>{depth.toLocaleString('en-US')}</dd>
         </div>
       </dl>
+      <SettledReadout text={`Depth for the selected system: ${depth.toLocaleString('en-US')} gates.`} />
 
       <p className="fig12-note">
         Every gate in this count is on the critical path: nothing here can run

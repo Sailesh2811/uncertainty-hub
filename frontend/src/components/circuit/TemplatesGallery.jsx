@@ -118,7 +118,7 @@ function MiniCircuit({ circuit }) {
                     width={10}
                     height={8}
                     rx={1}
-                    fill="var(--surface-overlay, #fff)"
+                    fill="var(--surface-overlay)"
                     stroke={color}
                     strokeWidth={0.9}
                   />

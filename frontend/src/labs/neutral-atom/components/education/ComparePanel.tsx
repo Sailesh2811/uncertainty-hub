@@ -45,7 +45,8 @@ export function ComparePanel() {
         All three are real routes to quantum computers, with different strengths. Numbers are typical of published devices, not
         of any product.
       </p>
-      <div className="compare-body">
+      {/* Scrolls on its own, so it takes focus and the arrows can scroll it. */}
+      <div className="compare-body" tabIndex={0} role="region" aria-label="Comparison">
         <div className="compare-live">
           <span className="eyebrow">Your circuit in the composer, on each platform</span>
           <Quantities

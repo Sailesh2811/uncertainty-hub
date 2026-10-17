@@ -88,11 +88,11 @@ const TITLES = {
 function messageFor(reason, mode) {
   switch (reason) {
     case AuthError.INVALID_CREDENTIALS:
-      return 'Incorrect email or password'
+      return 'That email and password do not match an account. Check both, or reset your password.'
     case AuthError.EMAIL_NOT_CONFIRMED:
-      return 'Please confirm your email before signing in'
+      return 'Confirm your email before signing in. The link is in the message we sent you.'
     case AuthError.WEAK_PASSWORD:
-      return 'That password does not meet the security requirements'
+      return 'That password was refused as too easy to guess. Choose a longer or less common one.'
     case AuthError.RATE_LIMITED:
       return 'Too many attempts. Wait a minute and try again.'
     case AuthError.NETWORK:
@@ -104,9 +104,11 @@ function messageFor(reason, mode) {
     case AuthError.OAUTH_FAILED:
       return 'Google sign-in could not be completed. Try again, or use your email and password.'
     case AuthError.CONFIG:
-      return 'Accounts are unavailable in this build. Lessons and the sandbox still work.'
+      return 'Sign-in is not set up in this build, so accounts cannot be used here.'
     default:
-      return mode === 'signup' ? 'Could not create account' : 'Could not sign in'
+      return mode === 'signup'
+        ? 'We could not create your account. Try again in a moment.'
+        : 'We could not sign you in. Try again in a moment.'
   }
 }
 
@@ -194,6 +196,14 @@ export default function Login() {
     emailRef.current?.focus()
     setFocusEmail(false)
   }, [focusEmail])
+
+  // Put the caret in the field an error names, so the fix is one keystroke
+  // away and a screen reader lands on the field the alert describes. The
+  // field ids are the errorField names. Runs after the render that re-enables
+  // the fieldset, which a focus() inside fail() would have hit disabled.
+  useEffect(() => {
+    if (errorField && !busy) document.getElementById(errorField)?.focus()
+  }, [errorField, busy])
 
   // Tick the resend cooldown down to zero.
   useEffect(() => {
@@ -310,7 +320,7 @@ export default function Login() {
     setCanResend(false)
 
     const mail = email.trim()
-    if (!EMAIL_RE.test(mail)) return fail('Enter a valid email address', 'email')
+    if (!EMAIL_RE.test(mail)) return fail('Enter an email address in the form name@example.com.', 'email')
 
     if (mode === 'forgot') {
       setBusy(true)
@@ -332,11 +342,11 @@ export default function Login() {
     }
 
     if (mode === 'signup') {
-      if (!fullName.trim()) return fail('Please enter your name', 'name')
+      if (!fullName.trim()) return fail('Enter your name. It is printed on your certificates.', 'name')
       if (!pwCheck.ok) return fail(pwCheck.error, 'password')
-      if (password !== confirm) return fail('Passwords do not match', 'confirm')
+      if (password !== confirm) return fail('The two passwords do not match. Type the same password in both fields.', 'confirm')
     } else if (!password) {
-      return fail('Enter your password', 'password')
+      return fail('Enter your password.', 'password')
     }
 
     setBusy(true)
@@ -377,9 +387,10 @@ export default function Login() {
   async function handleResend() {
     if (resendIn > 0) return
     const mail = email.trim()
-    if (!EMAIL_RE.test(mail)) return fail('Enter your email address first', 'email')
+    if (!EMAIL_RE.test(mail)) return fail('Enter your email address first, then resend.', 'email')
     setBusy(true)
     setError('')
+    setErrorField(null)
     try {
       await resendConfirmation(mail)
       if (alive.current) {
@@ -423,8 +434,13 @@ export default function Login() {
     }
   }
 
+  // Sent here by the sign-in wall (RequireAuth adds ?next= or router state):
+  // say why, and that the page asked for is where they will land.
+  const cameForPage = Boolean(new URLSearchParams(location.search).get('next') || location.state?.from)
   const subtitles = {
-    signin: 'Pick up where you left off.',
+    signin: cameForPage
+      ? 'That page needs an account. Sign in and we will take you straight back to it.'
+      : 'Pick up where you left off.',
     signup: `Save your progress, code, and notes across ${PRODUCT_NAME}.`,
     forgot: "Enter your email and we'll send you a reset link.",
   }
@@ -441,8 +457,9 @@ export default function Login() {
       <div className="auth-page">
         <div className="auth-shell auth-shell--solo">
           <main className="auth-card auth-card--checking" aria-busy="true">
+            <h1 className="sr-only">Sign in</h1>
             <Loader2 size={22} className="spin" aria-hidden="true" />
-            <p className="auth-subtitle">Checking your session…</p>
+            <p className="auth-subtitle" role="status">Checking your session…</p>
           </main>
         </div>
       </div>
@@ -459,11 +476,12 @@ export default function Login() {
             <span>{BRAND_NAME}</span>
           </Link>
 
+          {/* Not a heading: the rail sits before <main> in the reading order,
+              and an h2 here came ahead of the page's only h1. */}
           <div className="auth-brand-body">
-            <p className="auth-brand-eyebrow">{PRODUCT_NAME}</p>
-            <h2 className="auth-brand-headline">{TAGLINE}</h2>
+            <p className="auth-brand-headline">{TAGLINE}</p>
             <p className="auth-brand-copy">
-              An account keeps your lessons, circuits, and experiments in sync , 
+              An account keeps your lessons, circuits and experiments in sync,
               from your first qubit to fault-tolerant codes.
             </p>
           </div>
@@ -471,7 +489,7 @@ export default function Login() {
           <ul className="auth-perks">
             {PERKS.map(({ icon: Icon, title, copy }) => (
               <li key={title} className="auth-perk">
-                <span className="auth-perk-icon"><Icon size={16} /></span>
+                <Icon size={18} className="auth-perk-icon" aria-hidden="true" />
                 <div>
                   <p className="auth-perk-title">{title}</p>
                   <p className="auth-perk-copy">{copy}</p>
@@ -537,7 +555,7 @@ export default function Login() {
                   disabled={locked}
                   aria-busy={googleBusy}
                 >
-                  {googleBusy ? <Loader2 size={18} className="spin" /> : <GoogleIcon />}
+                  {googleBusy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <GoogleIcon />}
                   {googleBusy ? 'Redirecting…' : 'Continue with Google'}
                 </button>
                 <div className="auth-divider"><span>or use your email</span></div>
@@ -570,7 +588,10 @@ export default function Login() {
                       ref={emailRef}
                       id="email" type="email" className="auth-input" placeholder="you@example.com"
                       value={email} onChange={e => setEmail(e.target.value)}
-                      autoComplete="email" inputMode="email" maxLength={254}
+                      // "username" on sign in is what password managers pair
+                      // with current-password to fill the saved login.
+                      autoComplete={mode === 'signin' ? 'username' : 'email'}
+                      inputMode="email" maxLength={254} spellCheck={false}
                       autoFocus={mode !== 'signup'}
                       aria-invalid={errorField === 'email' || undefined}
                       aria-describedby={errorField === 'email' ? errorId : undefined}
@@ -600,19 +621,23 @@ export default function Login() {
                         autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                         maxLength={MAX_LENGTH}
                         aria-invalid={errorField === 'password' || undefined}
-                        aria-describedby={
-                          mode === 'signup' ? rulesId
-                            : errorField === 'password' ? errorId : undefined
-                        }
+                        aria-describedby={[
+                          errorField === 'password' && errorId,
+                          mode === 'signup' && rulesId,
+                        ].filter(Boolean).join(' ') || undefined}
                       />
+                      {/* A toggle button keeps one name and reports its state
+                          through aria-pressed; changing the name as well made
+                          a screen reader say "Hide password, pressed". */}
                       <button
                         type="button"
                         className="auth-input-toggle"
                         onClick={() => setShowPassword(v => !v)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-label={mode === 'signup' ? 'Show passwords' : 'Show password'}
                         aria-pressed={showPassword}
+                        aria-controls={mode === 'signup' ? 'password confirm' : 'password'}
                       >
-                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                       </button>
                     </div>
 
@@ -634,6 +659,9 @@ export default function Login() {
                             >
                               <Check size={12} aria-hidden="true" />
                               <span>{rule.label}</span>
+                              <span className="sr-only">
+                                {pwCheck.met.has(rule.id) ? ' (met)' : ' (not met yet)'}
+                              </span>
                             </li>
                           ))}
                         </ul>
@@ -674,12 +702,12 @@ export default function Login() {
 
               {error && (
                 <p className="auth-error" role="alert" id={errorId}>
-                  <AlertCircle size={15} /> <span>{error}</span>
+                  <AlertCircle size={15} aria-hidden="true" /> <span>{error}</span>
                 </p>
               )}
               {notice && (
                 <p className="auth-notice" role="status" id={noticeId}>
-                  <CheckCircle2 size={15} /> <span>{notice}</span>
+                  <CheckCircle2 size={15} aria-hidden="true" /> <span>{notice}</span>
                 </p>
               )}
               {canResend && (
@@ -702,7 +730,7 @@ export default function Login() {
                 aria-busy={busy}
                 aria-describedby={describedBy}
               >
-                {busy && <Loader2 size={16} className="spin" />}
+                {busy && <Loader2 size={16} className="spin" aria-hidden="true" />}
                 {mode === 'signin' && 'Sign in'}
                 {mode === 'signup' && 'Create account'}
                 {mode === 'forgot' && 'Send reset link'}
@@ -713,10 +741,12 @@ export default function Login() {
           <div className="auth-foot">
             {mode === 'forgot' ? (
               <button type="button" className="auth-link" onClick={() => switchMode('signin')}>
-                <ArrowLeft size={14} /> Back to sign in
+                <ArrowLeft size={14} aria-hidden="true" /> Back to sign in
               </button>
             ) : (
-              <Link to="/" className="auth-home-link">← Back to {BRAND_NAME}</Link>
+              <Link to="/" className="auth-home-link">
+                <ArrowLeft size={14} aria-hidden="true" /> Back to {BRAND_NAME}
+              </Link>
             )}
           </div>
         </main>

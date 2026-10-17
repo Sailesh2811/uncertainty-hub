@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { design, fmtFreq } from './transmonMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — The one ratio that turns a charge qubit into a transmon.
@@ -27,7 +28,7 @@ export default function TransmonDial() {
         <span>E<sub>J</sub> / E<sub>C</sub></span>
         <span className="font-mono" style={{ color: tone }}>{ratio} · {d.regime.label}</span>
       </label>
-      <input type="range" min={1} max={120} step={1} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} aria-label="E_J over E_C" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+      <input type="range" min={1} max={120} step={1} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} aria-label="EJ over EC" aria-valuetext={`EJ over EC ${ratio}, ${d.regime.label}`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
         {[
@@ -55,6 +56,7 @@ export default function TransmonDial() {
         </div>
         <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>{d.regime.note}</p>
       </div>
+      <SettledReadout text={`f01 ${d.f01.toFixed(2)} gigahertz, anharmonicity ${(d.alpha * 1000).toFixed(0)} megahertz, charge dispersion ${fmtFreq(d.dispersion)}.`} />
     </div>
   )
 }

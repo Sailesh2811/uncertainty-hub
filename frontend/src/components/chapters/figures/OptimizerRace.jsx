@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { gradientDescent, patternSearch } from './vqaSurvey.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — two families of classical optimizer, spending circuit evaluations
@@ -70,6 +71,7 @@ export default function OptimizerRace() {
           max={SHOT_STEPS.length - 1}
           value={shotIndex}
           onChange={(e) => setShotIndex(Number(e.target.value))}
+          aria-valuetext={shots === 0 ? 'No shots, exact' : `${shots.toLocaleString('en-US')} shots`}
         />
       </label>
 
@@ -115,6 +117,9 @@ export default function OptimizerRace() {
           <dd>4 (gradient), 5 (pattern)</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`Evaluations to cost below 0.05: gradient descent ${gdEvals ?? 'not reached'}, pattern search ${psEvals ?? 'not reached'}.`}
+      />
 
       <p className={`fig12-verdict${shots > 0 && shots < 100 ? ' is-warn' : ' is-on'}`}>
         {shots === 0

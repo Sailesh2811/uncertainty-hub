@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react'
+import { Component, lazy, Suspense } from 'react'
+import StatusMessage from './ui/StatusMessage.jsx'
 
 // Simulators are code-split so visiting a single lesson only downloads the lab
 // that lesson actually uses, instead of pulling every simulator (Shor, QML,
@@ -150,21 +151,56 @@ const TOPIC_LABS = {
 
 function SimulationFallback() {
   return (
-    <div className="soft-panel" aria-busy="true" aria-label="Loading simulator">
-      <div className="skeleton-line skeleton-text" />
-      <div className="skeleton-line skeleton-text" />
-      <div className="skeleton-line skeleton-text-mid" />
+    <div className="soft-panel lesson-sim-loading" role="status" aria-busy="true">
+      <span className="sr-only">Loading the lab.</span>
+      <div className="skeleton-line skeleton-text" aria-hidden="true" />
+      <div className="skeleton-line skeleton-text" aria-hidden="true" />
+      <div className="skeleton-line skeleton-text-mid" aria-hidden="true" />
     </div>
   )
+}
+
+/**
+ * A lab chunk that fails to download (a deploy replaced it, the network
+ * dropped) throws from React.lazy. Without a boundary that takes the whole
+ * lesson page down with it; with one, only the lab says it failed, and the
+ * reading and the knowledge check stay usable.
+ */
+class LabBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { failed: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch(error) {
+    console.warn('[SimulationSection] lab failed:', error)
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <StatusMessage kind="error" title="The lab did not load. " onRetry={() => window.location.reload()}>
+          Reload the page to try again. The reading and the knowledge check still work.
+        </StatusMessage>
+      )
+    }
+    return this.props.children
+  }
 }
 
 export default function SimulationSection({ topic, simulation, theory, lesson }) {
   if (!simulation) return null
 
   return (
-    <Suspense fallback={<SimulationFallback />}>
-      {renderSimulator({ topic, simulation, theory, lesson })}
-    </Suspense>
+    <LabBoundary key={topic}>
+      <Suspense fallback={<SimulationFallback />}>
+        {renderSimulator({ topic, simulation, theory, lesson })}
+      </Suspense>
+    </LabBoundary>
   )
 }
 
@@ -201,7 +237,7 @@ function renderSimulator({ topic, simulation, theory, lesson }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="lesson-sim-stack">
       <TopicComponent lesson={lesson} simulation={simulation} />
       <StandardCircuitSimulation key={`${topic}-standard`} simulation={simulation} theory={theory} lesson={lesson} />
     </div>

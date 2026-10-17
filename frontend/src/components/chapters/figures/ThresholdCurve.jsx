@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import {
   CHANNELS, bareError, breakEven, channelById, concatCost, concatenate, helps, logicalError,
 } from './qec.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - whether encoding actually helps, which depends on the noise.
@@ -66,6 +67,7 @@ export default function ThresholdCurve() {
             key={c.id}
             type="button"
             className={`fig12-chip${c.id === channel ? ' is-active' : ''}`}
+            aria-pressed={c.id === channel}
             onClick={() => setChannel(c.id)}
           >
             {c.label}
@@ -103,6 +105,7 @@ export default function ThresholdCurve() {
           step="0.01"
           value={Math.log10(p)}
           onChange={(e) => setP(10 ** Number(e.target.value))}
+          aria-valuetext={`p ${(p * 100).toFixed(2)} percent`}
         />
       </label>
 
@@ -128,6 +131,9 @@ export default function ThresholdCurve() {
           </dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`${info.label}: do nothing ${bareError(p).toExponential(2)}, encoded ${logical.toExponential(2)}, encoding is ${winning ? `${(bareError(p) / logical).toFixed(1)} times better` : `${(logical / bareError(p)).toFixed(1)} times worse`}.`}
+      />
 
       <p className={`fig12-verdict${winning ? ' is-on' : ' is-warn'}`}>{info.note}</p>
 

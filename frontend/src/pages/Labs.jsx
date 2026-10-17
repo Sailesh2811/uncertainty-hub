@@ -22,28 +22,41 @@ import './Labs.css'
 
 const ICONS = { superconducting: Snowflake, 'trapped-ion': Orbit, 'neutral-atom': Atom }
 
+/** Both ways in, said plainly: Pro, or this lab bought with credits. */
+const lockText = (price) => (price ? `Pro or ${price.toLocaleString('en-IN')} credits` : 'part of Pro')
+
 function LabCard({ lab, index, locked, price }) {
   const Icon = ICONS[lab.key]
   // A locked lab goes to /labs/<key> in the SPA, where LabHandoff draws the
   // unlock card; an open one is a plain link to its own page.
   const Card = locked ? Link : 'a'
   const target = locked ? { to: `/labs/${lab.key}` } : { href: lab.path }
+  const actionId = `lab-action-${lab.key}`
+  // The link is the title, so a screen reader's links list reads the lab's
+  // name, and its ::after stretches over the card so the whole card is still
+  // the target. The action line ("Open in 3D" or the unlock price) is its
+  // description, which is how the locked state reaches a screen reader.
   return (
     <li id={`lab-${lab.key}`}>
-      <Card
-        {...target}
-        className="bench-card"
-        aria-label={`${locked ? 'Unlock' : 'Open'} the ${lab.name.toLowerCase()} lab${locked ? ', part of Pro' : ''}`}
-      >
+      <div className={`bench-card labs-card${locked ? ' is-locked' : ''}`}>
         <span className="bench-card-top">
           <span className="bench-icon" aria-hidden="true">
             <Icon size={20} />
           </span>
           <span className="bench-topic">{lab.tag}</span>
+          {locked && (
+            <span className="bench-lock">
+              <Lock size={13} aria-hidden="true" /> Locked
+            </span>
+          )}
           <span className="bench-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         </span>
 
-        <h3 className="bench-title">{lab.name}</h3>
+        <h2 className="bench-title">
+          <Card {...target} className="labs-card-link" aria-describedby={actionId}>
+            {lab.name}
+          </Card>
+        </h2>
         <p className="labs-scale">{lab.scale}</p>
         <p className="bench-summary">{lab.summary}</p>
         <p className="bench-detail">{lab.detail}</p>
@@ -54,13 +67,11 @@ function LabCard({ lab, index, locked, price }) {
           ))}
         </ul>
 
-        <span className="bench-open">
-          {locked
-            ? <><Lock size={13} aria-hidden="true" /> {price ? `Pro or ${price.toLocaleString('en-IN')} credits` : 'Pro'}</>
-            : 'Open in 3D'}
+        <span className="bench-open" id={actionId}>
+          {locked ? `Unlock: ${lockText(price)}` : 'Open in 3D'}
           <ArrowRight size={14} aria-hidden="true" />
         </span>
-      </Card>
+      </div>
     </li>
   )
 }
@@ -101,27 +112,30 @@ export function LabHandoff() {
       />
     )
   }
-  return <div className="dash-loading" aria-busy="true" />
+  return (
+    <div className="dash-loading" role="status" aria-busy="true">
+      <span className="sr-only">Opening the {lab.name.toLowerCase()} lab.</span>
+    </div>
+  )
 }
 
 export default function Labs() {
   const user = useSessionUser()
   const { ent } = useEntitlements(user)
   return (
-    <div className="bench-page">
+    <div className="bench-page labs-page">
       <header className="bench-masthead">
         <div className="bench-masthead-top">
-          <div>
-            <p className="bench-eyebrow">Hardware Labs</p>
-            <h1 className="bench-title-main">Take a quantum computer apart</h1>
-          </div>
+          <h1 className="bench-title-main">Take a quantum computer apart</h1>
           <p className="bench-standfirst">
             A qubit is a physical object, and each kind of quantum computer is a
             different machine built to keep that object isolated and under
             control. These three labs are working 3D models of the leading
             platforms. Rotate each machine, strip it down, and zoom from the
             whole installation to the single atom or circuit that holds the
-            qubit. Then run the physics that makes it work.
+            qubit. Then run the physics that makes it work. Each lab opens as
+            its own full-screen page and needs a browser with WebGL; it works
+            best on a laptop or desktop.
           </p>
         </div>
 

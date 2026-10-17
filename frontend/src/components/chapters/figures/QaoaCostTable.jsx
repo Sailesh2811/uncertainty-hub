@@ -60,8 +60,10 @@ export default function QaoaCostTable() {
           </thead>
           <tbody>
             {ROWS.map((r, i) => (
-              <tr key={r.label} className={i === index ? 'is-current' : ''} onClick={() => setIndex(i)}>
-                <th scope="row">{r.label}</th>
+              <tr key={r.label} className={i === index ? 'is-current' : ''}>
+                <th scope="row">
+                  <button type="button" className="chapter-row-pick" aria-pressed={i === index} onClick={() => setIndex(i)}>{r.label}</button>
+                </th>
                 <td className={r.cut === BEST ? 'is-key' : ''}>{r.cut}</td>
               </tr>
             ))}

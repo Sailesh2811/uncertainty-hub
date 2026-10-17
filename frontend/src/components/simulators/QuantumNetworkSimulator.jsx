@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Zap,
 } from 'lucide-react'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 const channelProfiles = {
   fiber: {
@@ -39,6 +40,11 @@ const workflowSteps = [
   { key: 'measured', label: 'Signal', detail: 'Send classical correction bits' },
   { key: 'teleported', label: 'Recover', detail: 'Reconstruct the quantum state' },
 ]
+
+const DEFAULT_CHANNEL = 'fiber'
+const DEFAULT_DISTANCE = 120
+const DEFAULT_REPEATERS = 2
+const DEFAULT_MEMORY = 80
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value))
@@ -82,10 +88,10 @@ function formatRate(rate) {
 }
 
 export default function QuantumNetworkSimulator({ lesson }) {
-  const [channelId, setChannelId] = useState('fiber')
-  const [distance, setDistance] = useState(120)
-  const [repeaters, setRepeaters] = useState(2)
-  const [memoryTime, setMemoryTime] = useState(80)
+  const [channelId, setChannelId] = useState(DEFAULT_CHANNEL)
+  const [distance, setDistance] = useState(DEFAULT_DISTANCE)
+  const [repeaters, setRepeaters] = useState(DEFAULT_REPEATERS)
+  const [memoryTime, setMemoryTime] = useState(DEFAULT_MEMORY)
   const [stage, setStage] = useState('idle')
 
   const profile = channelProfiles[channelId]
@@ -163,7 +169,30 @@ export default function QuantumNetworkSimulator({ lesson }) {
 
       <div className="vqa-lab-grid">
         <div className="vqa-lab-stack">
-          <LabCard icon={SlidersHorizontal} eyebrow="Step 1 - Link Budget" title="Network Configuration" tone="quantum">
+          <LabCard
+            icon={SlidersHorizontal}
+            eyebrow="Step 1 - Link Budget"
+            title="Network Configuration"
+            tone="quantum"
+            action={(
+              <button
+                type="button"
+                className="btn-secondary btn-sm"
+                onClick={() => {
+                  setChannelId(DEFAULT_CHANNEL)
+                  setDistance(DEFAULT_DISTANCE)
+                  setRepeaters(DEFAULT_REPEATERS)
+                  setMemoryTime(DEFAULT_MEMORY)
+                  resetExperiment()
+                }}
+              >
+                Reset
+              </button>
+            )}
+          >
+            <p className="vqa-lab-card-copy" style={{ marginTop: 0 }}>
+              Try: set the distance to 800 km with 0 repeaters, then add repeaters one at a time and watch the entangled rate.
+            </p>
             <div className="vqa-lab-field">
               <label className="vqa-lab-field-label">Quantum channel</label>
               <select
@@ -173,6 +202,7 @@ export default function QuantumNetworkSimulator({ lesson }) {
                   resetExperiment()
                 }}
                 className="vqa-lab-select"
+                aria-label="Quantum channel"
               >
                 <option value="fiber">Optical fiber</option>
                 <option value="freeSpace">Free-space optical</option>
@@ -192,6 +222,8 @@ export default function QuantumNetworkSimulator({ lesson }) {
                   setDistance(Number(event.target.value))
                   resetExperiment()
                 }}
+                aria-label="Total distance"
+                aria-valuetext={`${distance} kilometres`}
                 className="vqa-lab-range"
               />
             </div>
@@ -207,6 +239,8 @@ export default function QuantumNetworkSimulator({ lesson }) {
                   setRepeaters(Number(event.target.value))
                   resetExperiment()
                 }}
+                aria-label="Quantum repeaters"
+                aria-valuetext={`${repeaters} ${repeaters === 1 ? 'repeater' : 'repeaters'}`}
                 className="vqa-lab-range"
               />
             </div>
@@ -223,6 +257,8 @@ export default function QuantumNetworkSimulator({ lesson }) {
                   setMemoryTime(Number(event.target.value))
                   resetExperiment()
                 }}
+                aria-label="Memory coherence window"
+                aria-valuetext={`${memoryTime} milliseconds`}
                 className="vqa-lab-range"
               />
             </div>
@@ -270,7 +306,7 @@ export default function QuantumNetworkSimulator({ lesson }) {
               <div className="vqa-lab-actions">
                 <button onClick={resetExperiment} className="vqa-lab-button" type="button">
                   <RotateCcw size={14} />
-                  Reset
+                  Restart run
                 </button>
                 <button onClick={() => setStage('entangled')} className="vqa-lab-button" type="button">
                   <Zap size={14} />
@@ -335,6 +371,9 @@ export default function QuantumNetworkSimulator({ lesson }) {
                 <strong className="vqa-lab-status-value font-mono">{stage === 'teleported' ? '|psi> at Bob' : '|psi> at Alice'}</strong>
               </div>
             </div>
+            <SettledReadout
+              text={`${statusLabel}. ${profile.label}, ${distance} km, ${repeaters} ${repeaters === 1 ? 'repeater' : 'repeaters'}: fidelity ${(fidelity * 100).toFixed(1)} percent, QBER ${(qber * 100).toFixed(2)} percent, entangled rate ${formatRate(entanglementRate)}.`}
+            />
           </LabCard>
 
           <LabCard icon={KeyRound} eyebrow="Step 4 - Protocol Stack" title="Teleportation Checklist" tone={stage === 'teleported' ? 'success' : 'default'}>

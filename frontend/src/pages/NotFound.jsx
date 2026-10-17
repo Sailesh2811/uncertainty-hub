@@ -1,97 +1,59 @@
-import { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, Sparkles } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
+import { useSessionUser } from '../lib/useSessionUser.js'
 import './NotFound.css'
 
+/**
+ * The 404 page: say what happened, name the address that missed, and offer
+ * the places a reader most likely meant.
+ *
+ * It used to run a full-screen canvas of falling glyphs on a
+ * requestAnimationFrame loop for as long as the page was open, half of them
+ * in the error colour. Nothing loops on a reading surface, and the loop gave
+ * a reader who had already lost their way something else to look at instead
+ * of the way back.
+ */
 export default function NotFound() {
-  const canvasRef = useRef(null)
+  const { pathname } = useLocation()
+  const user = useSessionUser()
 
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-
-    const ctx = canvas.getContext('2d')
-    let animationId
-
-    const resizeCanvas = () => {
-      if (canvas && canvas.parentElement) {
-        canvas.width = canvas.parentElement.clientWidth || window.innerWidth
-        canvas.height = canvas.parentElement.clientHeight || window.innerHeight
-      }
-    }
-    resizeCanvas()
-    window.addEventListener('resize', resizeCanvas)
-
-    // Quantum-themed characters for the rain, styled with the live theme
-    // tokens (not hardcoded hex) so it repaints correctly in both themes.
-    const chars = ['0', '1', '|0⟩', '|1⟩', '|+⟩', '|−⟩', 'Ψ', 'Φ', 'H', 'X', 'Z']
-    const fontSize = 15
-    const columns = Math.floor(canvas.width / fontSize) + 1
-    const drops = Array(columns).fill(0)
-    const speeds = Array(columns).fill(0).map(() => 1 + Math.random() * 2)
-
-    const rootStyle = getComputedStyle(document.documentElement)
-    const bgRgb = rootStyle.getPropertyValue('--tint-rgb').trim() || '15, 23, 42'
-    const accentRgb = rootStyle.getPropertyValue('--accent-rgb').trim() || '37, 99, 235'
-    const dangerRgb = rootStyle.getPropertyValue('--danger-rgb').trim() || '190, 24, 93'
-
-    const draw = () => {
-      // Fade trails toward the page background colour, not a hardcoded black,
-      // so the effect reads correctly in both light and dark theme.
-      ctx.fillStyle = `rgba(${bgRgb}, 0.16)`
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-      for (let i = 0; i < drops.length; i++) {
-        const text = chars[Math.floor(Math.random() * chars.length)]
-
-        const isAccent = Math.random() > 0.35
-        ctx.fillStyle = isAccent ? `rgba(${accentRgb}, 0.85)` : `rgba(${dangerRgb}, 0.85)`
-        ctx.font = `bold ${fontSize}px monospace`
-
-        const x = i * fontSize
-        const y = drops[i] * fontSize
-
-        ctx.fillText(text, x, y)
-
-        if (y > canvas.height && Math.random() > 0.975) {
-          drops[i] = 0
-          speeds[i] = 1 + Math.random() * 2
-        }
-
-        drops[i] += speeds[i]
-      }
-
-      animationId = requestAnimationFrame(draw)
-    }
-
-    draw()
-
-    return () => {
-      window.removeEventListener('resize', resizeCanvas)
-      cancelAnimationFrame(animationId)
-    }
-  }, [])
+  // Signed out, most of the site is behind the sign-in wall, so the useful
+  // next steps are the ones a visitor can open.
+  const links = user
+    ? [
+        { to: '/learn', label: 'Courses and lessons', note: 'Pick up the next lesson' },
+        { to: '/projects', label: 'Projects', note: 'Guided builds, beginner to research' },
+        { to: '/tools', label: 'Tools', note: 'Sandbox, compiler and notebook' },
+        { to: '/dashboard', label: 'Your dashboard', note: 'Progress and review' },
+      ]
+    : [
+        { to: '/pricing', label: 'What is free', note: 'Plans and what each one opens' },
+        { to: '/login', label: 'Sign in', note: 'Or create a free account' },
+      ]
 
   return (
     <div className="not-found">
-      <canvas ref={canvasRef} className="not-found-canvas" />
-
-      <div className="not-found-card">
-        <div className="not-found-icon">
-          <Sparkles size={36} className="animate-pulse" />
-        </div>
-
-        <h1 className="not-found-code">404</h1>
-        <h2 className="not-found-title">This page collapsed into nothing</h2>
+      <div className="not-found-sheet">
+        <p className="not-found-code" aria-hidden="true">404</p>
+        <h1 className="not-found-title">This page collapsed into nothing</h1>
         <p className="not-found-copy">
-          The page you were looking for does not exist, or it has moved. You
-          measured, and this is the outcome. Luckily, you can always start again.
+          There is no page at <code className="not-found-path">{pathname}</code>. It may have
+          moved, or the link may be mistyped. You measured, and this is the outcome.
         </p>
 
-        <Link to="/" className="not-found-link">
-          <ArrowLeft size={16} />
-          Back to the start
+        <Link to="/" className="btn-primary btn-lg not-found-home">
+          Go to the home page <ArrowRight size={16} aria-hidden="true" />
         </Link>
+
+        <h2 className="not-found-subhead">Or go straight to</h2>
+        <ul className="not-found-links">
+          {links.map((l) => (
+            <li key={l.to}>
+              <Link to={l.to} className="not-found-link">{l.label}</Link>
+              <span className="not-found-note">{l.note}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   )

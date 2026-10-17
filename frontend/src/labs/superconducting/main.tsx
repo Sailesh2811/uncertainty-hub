@@ -2,7 +2,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { gateLab } from "../shared/labGate";
+import { applyLabTheme } from "../shared/labTheme";
 import "./styles/base.css";
+
+// The site's light or dark choice, on <html> before anything paints.
+applyLabTheme();
 
 const container = document.getElementById("root");
 if (!container) throw new Error("#root missing from index.html");

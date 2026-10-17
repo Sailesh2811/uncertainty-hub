@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { D_GHZ, GAMMA_MHZ_PER_MT, odmrDips } from './nvMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — A defect with a spin, and the two transitions a magnet splits.
@@ -39,9 +40,10 @@ export default function NvLevels() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <label style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, color: 'var(--text-primary)' }}><span>Field along the NV axis</span><span className="font-mono" style={{ color: 'var(--text-secondary)' }}>{b.toFixed(1)} mT</span></span>
-          <input type="range" min={0} max={10} step={0.1} value={b} onChange={(e) => setB(Number(e.target.value))} aria-label="Magnetic field" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <input type="range" min={0} max={10} step={0.1} value={b} onChange={(e) => setB(Number(e.target.value))} aria-label="Field along the NV axis" aria-valuetext={`B ${b.toFixed(1)} millitesla`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
         </label>
         <div className="value-card"><span className="value-label">Splitting of the ±1 pair</span><p className="font-mono" style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>{(2 * GAMMA_MHZ_PER_MT * b).toFixed(0)} MHz</p><p style={{ margin: '2px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>2γB, with γ = 28 MHz per mT. Read the splitting and you have read the field.</p></div>
+        <SettledReadout text={`B ${b.toFixed(1)} mT: splitting of the plus and minus 1 pair ${(2 * GAMMA_MHZ_PER_MT * b).toFixed(0)} MHz.`} />
         <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>A fridge magnet is about 5 mT; the Earth's field is 0.05 mT and moves the lines by 1.4 MHz, which an NV resolves easily. Nothing here needs cooling.</p>
       </div>
     </div>

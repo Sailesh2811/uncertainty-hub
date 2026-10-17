@@ -35,15 +35,6 @@
   padding: clamp(1.75rem, 4vw, 3.25rem) 0 0;
 }
 
-.practicals-eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--text-muted);
-  margin: 0 0 1.1rem;
-}
-
 /* Title and standfirst side by side, so the masthead occupies the same width
    the schedule below it does. */
 .practicals-masthead-top {
@@ -114,13 +105,90 @@
   border-bottom-color: var(--accent);
 }
 
-.practicals-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
+.practicals-contents a:focus-visible {
+  color: var(--accent-strong);
+}
+
+/* ── What next ────────────────────────────────────────────
+   The one primary action: the project in progress, else the first open one
+   not yet finished. A "what next" band takes the cobalt ground, as the next
+   lesson does on /learn. */
+
+.practicals-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem 2rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 2.5vw, 1.75rem);
+  background: var(--bill-ground);
+  color: var(--bill-ink);
+  border-radius: var(--pr-radius);
+}
+
+@media (min-width: 760px) {
+  .practicals-next {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .practicals-next-go { grid-column: 2; grid-row: 1 / span 3; }
+}
+
+.practicals-next-cap {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--bill-ink-2);
+}
+
+.practicals-next-name {
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 700;
+  line-height: var(--bill-leading);
+  text-wrap: balance;
+}
+
+.practicals-next-meta {
+  margin: 0.2rem 0 0;
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--bill-ink-2);
+}
+
+.practicals-next-go {
+  justify-self: start;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  padding: 0.6rem 1.1rem;
+  border: 2px solid var(--bill-ink);
+  border-radius: 4px;
+  font-weight: 700;
+  color: var(--bill-ground);
+  background: var(--bill-ink);
+  text-decoration: none;
   white-space: nowrap;
+}
+
+@media (min-width: 760px) {
+  .practicals-next-go { margin-top: 0; }
+}
+
+.practicals-next-go:hover {
+  color: var(--bill-ink);
+  background: transparent;
+}
+
+.practicals-next-go:focus-visible {
+  outline: 2px solid var(--bill-ink);
+  outline-offset: 3px;
 }
 
 /* ── Levels ───────────────────────────────────────────────
@@ -153,22 +221,7 @@
   }
 }
 
-.practicals-part-name {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-}
-
-.practicals-part-icon {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--pr-radius);
-  color: var(--bg-card);
-  background: var(--_part-color);
-}
+.practicals-part-name { min-width: 0; }
 
 .practicals-part-number {
   margin: 0 0 0.3rem;
@@ -254,7 +307,6 @@
 
 .practical-card:hover {
   border-color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
 }
 
 .practical-card:focus-visible {
@@ -264,8 +316,9 @@
 
 .practical-card-top {
   display: flex;
+  flex-wrap: wrap; /* a long state ("Pro or 1,000 credits") drops a line at 320px */
   align-items: baseline;
-  gap: 0.6rem;
+  gap: 0.3rem 0.6rem;
   padding: 0.95rem 1.1rem 0;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -293,6 +346,11 @@
 }
 
 .practical-state.is-done { color: var(--success); }
+
+/* Locked: said in words (the price), and the title steps back a shade. The
+   card still opens, onto the unlock card, so it is not dimmed as disabled. */
+.practical-state.is-locked { color: var(--text-secondary); }
+.practical-card.is-locked .practical-title { color: var(--text-secondary); }
 
 .practical-title {
   margin: 0.55rem 1.1rem 0;
@@ -468,28 +526,7 @@
   margin: 0 0 1.6rem;
 }
 
-.practicals-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--accent);
-  text-decoration: none;
-  padding: 0.55rem 1rem;
-  border: 1px solid rgba(var(--accent-rgb), 0.35);
-  border-radius: 3px;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-}
-
-.practicals-back:hover {
-  background: rgba(var(--accent-rgb), 0.1);
-  border-color: var(--accent);
-  color: var(--accent-strong);
-}
+.practicals-notfound .status-message { margin-top: 1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .practical-card,
@@ -498,6 +535,5 @@
     transition: none;
   }
 
-  .practical-card:hover { transform: none; }
   .practical-card:hover .practical-open svg { transform: none; }
 }

@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { AlertCircle, BookOpen, Cpu, HelpCircle, Atom, ArrowRight, ArrowLeft, ChevronLeft, Lock } from 'lucide-react'
+import { ArrowRight, ArrowLeft, ChevronLeft, Lock } from 'lucide-react'
 import TheorySection from '../components/TheorySection'
+import StatusMessage from '../components/ui/StatusMessage.jsx'
+import { friendlyError } from '../lib/apiError.js'
+import { PASS_MARK } from '../lib/progress.js'
+import { COURSES, courseFor, courseLessons } from '../lib/courses.js'
+import { LEVELS } from '../lib/learningPath.js'
 import SimulationSection from '../components/SimulationSection'
 import QuizSection from '../components/QuizSection'
 import { resolveHeaderState } from '../lib/headerState.js'
@@ -41,13 +46,11 @@ function WorkflowDiagram({ workflow }) {
   return (
     <Section.Shell>
       <Section.Intro
-        icon={ArrowRight}
-        label="Visual Summary"
+        label="Summary"
         title={workflow.title || 'Workflow'}
         subtitle={isCyclic
-          ? 'A compact illustration of the iterative loop this lesson follows, each pass feeds the next.'
-          : 'A compact, step-by-step illustration of the workflow described in this lesson.'}
-        accentColor="var(--accent)"
+          ? 'The loop this lesson follows. Each pass feeds the next.'
+          : 'The steps this lesson describes, in order.'}
       />
       <div className="workflow-scroll">
         <div className="workflow-steps">
@@ -61,7 +64,7 @@ function WorkflowDiagram({ workflow }) {
                 <RichMathText as="p" value={step.description} className="workflow-step-description" />
               </div>
               {index < steps.length - 1 && (
-                <ArrowRight size={20} className="workflow-step-arrow" />
+                <ArrowRight size={20} className="workflow-step-arrow" aria-hidden="true" />
               )}
             </div>
           ))}
@@ -72,6 +75,45 @@ function WorkflowDiagram({ workflow }) {
 }
 
 const FALLBACK_INTRO = 'Read the lesson, inspect the circuit, and review the core ideas step by step.'
+const PASS_PERCENT = Math.round(PASS_MARK * 100)
+
+const lessonHref = (lesson) => `${lesson.track.linkPrefix}${lesson.id}${lesson.track.suffix || ''}`
+
+/**
+ * The lessons either side of this one, in course order.
+ *
+ * The lesson bar and the knowledge check both place a lesson in its course
+ * ("Lesson 2 of 5", "Next in Quantum Foundations"), so the pager follows the
+ * same order. It used to follow the level a lesson is filed under, which sent
+ * a reader finishing qft to grovers_algorithm while the bar above said the
+ * course went on to phase_estimation. At either end of a course it steps into
+ * the neighbouring course; past the last course it returns to /learn.
+ */
+function courseNeighbours(id) {
+  const course = courseFor(id)
+  if (!course) return null
+  const lessons = courseLessons(course).filter((l) => l.track)
+  const i = lessons.findIndex((l) => l.id === id)
+  const at = COURSES.indexOf(course)
+  let prev = null
+  let next = null
+  if (i > 0) {
+    prev = { path: lessonHref(lessons[i - 1]), label: lessons[i - 1].label, eyebrow: 'Previous lesson' }
+  } else if (at > 0) {
+    const before = courseLessons(COURSES[at - 1]).filter((l) => l.track)
+    const last = before[before.length - 1]
+    if (last) prev = { path: lessonHref(last), label: last.label, eyebrow: `End of course ${COURSES[at - 1].number}` }
+  }
+  if (i >= 0 && i < lessons.length - 1) {
+    next = { path: lessonHref(lessons[i + 1]), label: lessons[i + 1].label, eyebrow: 'Next lesson' }
+  } else if (COURSES[at + 1]) {
+    const following = COURSES[at + 1]
+    const first = courseLessons(following).find((l) => l.track)
+    if (first) next = { path: lessonHref(first), label: first.label, eyebrow: `Start course ${following.number}` }
+  }
+  if (!next) next = { path: '/learn', label: 'All courses', eyebrow: 'Course complete' }
+  return { course, index: i, prev, next }
+}
 
 function extractIntroText(value) {
   if (!value) return ''
@@ -139,6 +181,21 @@ export default function Lesson() {
   // Mirrors leftFrac so a drag can start from the current value without
   // making startResize depend on the state it is about to stop reading.
   const leftFracRef = useRef(leftFrac)
+
+  // The keyboard path for the same handle (WCAG 2.5.7): arrows move it by
+  // two percent, Page Up/Down by ten, Home and End to the limits.
+  const onResizerKey = (e) => {
+    const steps = { ArrowLeft: -0.02, ArrowRight: 0.02, PageDown: -0.1, PageUp: 0.1 }
+    let next = null
+    if (e.key in steps) next = leftFracRef.current + steps[e.key]
+    else if (e.key === 'Home') next = 0.32
+    else if (e.key === 'End') next = 0.72
+    if (next === null) return
+    e.preventDefault()
+    next = Math.min(0.72, Math.max(0.32, next))
+    leftFracRef.current = next
+    setLeftFrac(next)
+  }
 
   const startResize = (e) => {
     e.preventDefault()
@@ -246,7 +303,7 @@ export default function Lesson() {
       .then(res => {
         if (cancelled) return
         if (!res.data || typeof res.data !== 'object' || !res.data.title) {
-          setError('Lesson data is missing or malformed.')
+          setError('This lesson arrived incomplete. Try again in a moment.')
           return
         }
         setData(res.data)
@@ -257,9 +314,9 @@ export default function Lesson() {
         if (locked) { setLock(locked); return }
         console.warn('[Lesson] fetch failed:', err)
         setError(
-          err?.response?.status === 403
-            ? 'This lesson requires an account. Please sign in to continue.'
-            : 'Could not load lesson. Make sure the backend is running.'
+          err?.response?.status === 404
+            ? 'This lesson could not be found. It may have moved; pick it again from Learn.'
+            : friendlyError(err, 'This lesson did not load. Check your connection and try again.')
         )
       })
     return () => { cancelled = true }
@@ -275,14 +332,14 @@ export default function Lesson() {
     return (
       <div className="lesson-locked-gate">
         <div className="lesson-locked-card">
-          <div className="lesson-locked-icon">
+          <div className="lesson-locked-icon" aria-hidden="true">
             <Lock size={32} />
           </div>
-          <h2 className="lesson-locked-title">Sign in to unlock this lesson</h2>
+          <h1 className="lesson-locked-title">Sign in to read this lesson</h1>
           <p className="lesson-locked-description">
-            This lesson requires a free account. Sign in to access all lessons, quizzes, and the quantum compiler.
+            Lessons need an account so your progress and knowledge checks are saved.
           </p>
-          <button className="btn-cta" onClick={() => navigate('/login', { state: { from: location.pathname } })}>
+          <button type="button" className="btn-primary" onClick={() => navigate('/login', { state: { from: location.pathname } })}>
             Sign in to continue
           </button>
         </div>
@@ -335,11 +392,11 @@ export default function Lesson() {
   const summary = extractIntro(data)
   const showSummary = !introRepeatsBody(data, summary)
   const simTitle = data?.simulation?.section_title
-    || (data?.simulation?.type === 'state_visualization' ? 'State Visualizer' : 'Quantum Simulator')
+    || (data?.simulation?.type === 'state_visualization' ? 'State visualizer' : 'Try it in the lab')
   const simSubtitle = data?.simulation?.section_subtitle
     || (data?.simulation?.type === 'state_visualization'
-      ? 'Interact with predefined states to observe their properties and components.'
-      : 'Run the interactive circuit to inspect amplitudes or measurement results.')
+      ? 'Pick a state and read off its amplitudes and probabilities.'
+      : 'Change the circuit and watch the amplitudes and measurement results respond.')
 
   // The right column holds the interactive lab plus any knowledge check.
   // A chapter-backed lesson is laid out as a long read: the argument runs
@@ -359,30 +416,43 @@ export default function Lesson() {
   const prevChapterPage = chapterPages && pageIndex > 0 ? chapterPages[pageIndex - 1] : null
   const nextChapterPage = chapterPages && !isLastChapterPage ? chapterPages[pageIndex + 1] : null
 
+  // Between lessons the pager follows the course; without a course (an id
+  // missing from lib/courses.js) it falls back to the level's order.
+  const around = courseNeighbours(id)
+  const lessonPrev = around
+    ? around.prev
+    : headerState.prevPath
+      ? { path: headerState.prevPath, label: headerState.prevLabel, eyebrow: 'Previous lesson' }
+      : null
+  const lessonNext = around
+    ? around.next
+    : { path: headerState.nextPath, label: headerState.nextLabel, eyebrow: 'Next' }
+
   const prevTarget = prevChapterPage
     ? { path: chapterPagePath(id, prevChapterPage), label: prevChapterPage.title, eyebrow: 'Previous page' }
-    : headerState.prevPath
-      ? { path: headerState.prevPath, label: headerState.prevLabel, eyebrow: 'Previous' }
-      : null
+    : lessonPrev
 
   const nextTarget = nextChapterPage
     ? { path: chapterPagePath(id, nextChapterPage), label: nextChapterPage.title, eyebrow: 'Next page' }
-    : { path: headerState.nextPath, label: headerState.nextLabel, eyebrow: 'Next' }
+    : lessonNext
+
+  const levelPart = lessonCtx ? LEVELS[lessonCtx.track.key]?.part : null
+  const position = [
+    around ? `Lesson ${around.index + 1} of ${around.course.lessons.length}` : null,
+    levelPart ? `Level ${levelPart}` : null,
+    isResearch ? 'Research' : null,
+  ].filter(Boolean).join(' · ')
 
   const pageHeader = (
     <Section.Shell className="lesson-page-header" data-section="header">
-      {/* The way out. With the track rail gone, the pager's prev/next is the
-          only other exit from a lesson — and neither of them answers "where am
-          I in this?", which is the question the map is for. */}
+      {/* Where this lesson sits: the way back to its course, then its place
+          in that course and its level, as one running head. */}
       <div className="lesson-page-crumbs">
-        <Link to="/learn" className="lesson-page-back">
+        <Link to={around ? `/learn?course=${around.course.key}` : '/learn'} className="lesson-page-back">
           <ChevronLeft size={13} aria-hidden="true" />
-          {lessonCtx ? lessonCtx.track.topic : 'The maps'}
+          {around ? around.course.title : 'All courses'}
         </Link>
-        <span className="lesson-page-badge">
-          <Atom size={14} />
-          {isResearch ? 'Research Track' : 'Quantum Lesson'}
-        </span>
+        {position && <span className="lesson-page-badge">{position}</span>}
       </div>
       <h1 className="lesson-page-title">{data?.title}</h1>
       {showSummary && <RichMathText as="p" value={summary} className="lesson-page-summary" />}
@@ -400,10 +470,8 @@ export default function Lesson() {
       <div id="theory">
         <Section.Shell data-section="theory">
           <Section.Intro
-            icon={BookOpen}
-            label="Lesson Content"
-            title="Theory and Intuition"
-            accentColor="var(--section-theory)"
+            label="Read"
+            title="Theory and intuition"
           />
           <TheorySection lesson={data} />
         </Section.Shell>
@@ -421,11 +489,9 @@ export default function Lesson() {
         <div id="simulation">
           <Section.Shell data-section="simulation">
             <Section.Intro
-              icon={Cpu}
-              label="Interactive Lab"
+              label="Lab"
               title={simTitle}
               subtitle={simSubtitle}
-              accentColor="var(--section-simulation)"
             />
             <SimulationSection topic={id} simulation={data?.simulation} theory={data?.theory} lesson={data} />
           </Section.Shell>
@@ -436,11 +502,10 @@ export default function Lesson() {
         <div id="quiz">
           <Section.Shell data-section="quiz">
             <Section.Intro
-              icon={HelpCircle}
-              label="Knowledge Check"
-              title="Quiz and Recap"
-              subtitle="Answer the questions below to confirm you understand the lesson before moving on."
-              accentColor="var(--section-quiz)"
+              label="Knowledge check"
+              title="Check what you learned"
+              headingId="quiz-title"
+              subtitle={`Answer all ${data.quiz.length} questions, then submit. Score ${PASS_PERCENT}% or more to complete this lesson. You can retry as often as you like.`}
             />
             <QuizSection quiz={data?.quiz} lessonId={id} />
           </Section.Shell>
@@ -451,17 +516,15 @@ export default function Lesson() {
         <div id="open-questions">
           <Section.Shell data-section="research">
             <Section.Intro
-              icon={HelpCircle}
-              label="Thought Experiment"
-              title="Open Questions"
-              subtitle="Contemplate these unanswered questions and active research directions."
-              accentColor="var(--section-research)"
+              label="Investigate"
+              title="Open questions"
+              subtitle="Research lessons have no quiz. These are questions the field has not settled yet; read to the end of the page to complete the lesson."
             />
-            <div className="soft-panel about-mission-callout">
-              <ul className="open-questions-list">
+            <div className="soft-panel lesson-open-questions">
+              <ol className="open-questions-list">
                 {openQuestions.map((item, idx) => (
                   <li key={typeof item === 'string' ? item.slice(0, 40) : (item.question?.slice(0, 40) || idx)} className="open-question-item">
-                    <span className="open-question-index">
+                    <span className="open-question-index" aria-hidden="true">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <div>
@@ -476,7 +539,7 @@ export default function Lesson() {
                     </div>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           </Section.Shell>
         </div>
@@ -509,10 +572,12 @@ export default function Lesson() {
       )}
 
       {error && !isChapter && (
-        <div className="error-banner">
-          <AlertCircle size={20} className="error-banner-icon" />
-          <p>{error}</p>
-        </div>
+        <>
+          <h1 className="sr-only">{lessonCtx?.lesson.label || 'Lesson'}</h1>
+          <StatusMessage kind="error" className="lesson-status" onRetry={() => setReload((n) => n + 1)}>
+            {error}
+          </StatusMessage>
+        </>
       )}
 
       {(data || isChapter) && (
@@ -526,7 +591,11 @@ export default function Lesson() {
               <ChapterOutlet
                 lessonId={id}
                 page={pageIndex}
-                fallback={<div className="chapter-loading" aria-busy="true" />}
+                fallback={(
+                  <div className="chapter-loading" aria-busy="true">
+                    <StatusMessage kind="loading" className="lesson-status">Loading the chapter.</StatusMessage>
+                  </div>
+                )}
               />
             </>
           ) : hasRightColumn ? (
@@ -539,10 +608,16 @@ export default function Lesson() {
               <div
                 className="lesson-resizer"
                 role="separator"
+                tabIndex={0}
                 aria-orientation="vertical"
-                aria-label="Resize columns"
+                aria-label="Resize the reading and lab columns"
+                aria-valuemin={32}
+                aria-valuemax={72}
+                aria-valuenow={Math.round(leftFrac * 100)}
+                aria-valuetext={`Reading column ${Math.round(leftFrac * 100)} percent of the width`}
                 onMouseDown={startResize}
                 onTouchStart={startResize}
+                onKeyDown={onResizerKey}
               >
                 <span className="lesson-resizer-grip" />
               </div>
@@ -560,12 +635,18 @@ export default function Lesson() {
                 /* Down here rather than above the chapter: the reading
                    loaded, so a banner over it would say the lesson failed
                    when only the lab and the check did. */
-                <div className="error-banner">
-                  <AlertCircle size={20} className="error-banner-icon" />
-                  <p>{error}</p>
-                </div>
+                <StatusMessage
+                  kind="error"
+                  title="The lab and knowledge check did not load. "
+                  className="lesson-status"
+                  onRetry={() => setReload((n) => n + 1)}
+                >
+                  {error}
+                </StatusMessage>
               ) : (
-                <div className="chapter-loading" aria-busy="true" />
+                <StatusMessage kind="loading" className="lesson-status">
+                  Loading the lab and the knowledge check.
+                </StatusMessage>
               )}
             </div>
           )}
@@ -581,32 +662,24 @@ export default function Lesson() {
               uninterrupted gesture. */}
           <nav className="lesson-pager" aria-label="Lesson navigation">
             {prevTarget ? (
-              <button
-                type="button"
-                onClick={() => navigate(prevTarget.path)}
-                className="lesson-pager-link is-prev"
-              >
-                <ArrowLeft size={16} className="lesson-pager-arrow" />
+              <Link to={prevTarget.path} className="lesson-pager-link is-prev" rel="prev">
+                <ArrowLeft size={16} className="lesson-pager-arrow" aria-hidden="true" />
                 <span className="lesson-pager-label">
                   <span className="lesson-pager-eyebrow">{prevTarget.eyebrow}</span>
-                  <span className="lesson-pager-title">{prevTarget.label}</span>
+                  <span className="lesson-pager-title" title={prevTarget.label}>{prevTarget.label}</span>
                 </span>
-              </button>
+              </Link>
             ) : (
               <span className="lesson-pager-spacer" />
             )}
 
-            <button
-              type="button"
-              onClick={() => navigate(nextTarget.path)}
-              className="lesson-pager-link is-next"
-            >
+            <Link to={nextTarget.path} className="lesson-pager-link is-next" rel="next">
               <span className="lesson-pager-label">
                 <span className="lesson-pager-eyebrow">{nextTarget.eyebrow}</span>
-                <span className="lesson-pager-title">{nextTarget.label}</span>
+                <span className="lesson-pager-title" title={nextTarget.label}>{nextTarget.label}</span>
               </span>
-              <ArrowRight size={16} className="lesson-pager-arrow" />
-            </button>
+              <ArrowRight size={16} className="lesson-pager-arrow" aria-hidden="true" />
+            </Link>
           </nav>
         </div>
       )}

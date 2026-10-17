@@ -3,6 +3,7 @@ import { Play, RotateCcw, Link2, Unlink } from 'lucide-react'
 import MathText from '../MathText.jsx'
 import ProbabilityChart from '../ProbabilityChart.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 import { simulate } from '../../lib/quantum/simulator.js'
 
 // The old lab was a three-slide walkthrough: the states were hardcoded strings
@@ -242,6 +243,9 @@ export default function EntanglementExplorer({ lesson }) {
         <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--text-muted)' }}>
           The separable option is the control experiment: both qubits random, but not entangled.
         </p>
+        <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+          Try: apply every gate, press Measure qubit A only, then pick the separable option and do the same.
+        </p>
       </div>
 
       {/* ── Step through the circuit ── */}
@@ -253,8 +257,8 @@ export default function EntanglementExplorer({ lesson }) {
             <div key={index} style={{ flex: 1, textAlign: 'center', opacity: index <= step ? 1 : 0.35 }}>
               <div style={{
                 width: 28, height: 28, borderRadius: 999, margin: '0 auto 6px', display: 'grid', placeItems: 'center',
-                background: index <= step ? 'var(--accent)' : 'var(--surface-muted)',
-                color: index <= step ? 'var(--text-inverse)' : 'var(--text-muted)',
+                background: index <= step ? 'var(--cta)' : 'var(--surface-muted)',
+                color: index <= step ? 'var(--on-accent)' : 'var(--text-muted)',
                 fontWeight: 800, fontSize: 12, fontFamily: 'var(--font-mono)',
               }}>{item.type === 'CX' ? 'CNOT' : item.type || '0'}</div>
               <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-secondary)' }}>
@@ -267,7 +271,7 @@ export default function EntanglementExplorer({ lesson }) {
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20, minHeight: 110 }}>
           <QubitDisk label="Qubit A" blochLength={lengthA} outcome={collapse ? collapse.outcomeA : null} linked={isEntangled} />
           <div style={{ color: isEntangled ? 'var(--accent)' : 'var(--border)', transition: 'color .25s' }}>
-            {isEntangled ? <Link2 size={38} /> : <Unlink size={26} />}
+            {isEntangled ? <Link2 size={38} aria-hidden="true" /> : <Unlink size={26} aria-hidden="true" />}
           </div>
           <QubitDisk
             label="Qubit B"
@@ -286,11 +290,15 @@ export default function EntanglementExplorer({ lesson }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
           {step < lastStep && (
             <button type="button" className="btn-primary" onClick={advance}>
-              <Play size={14} /> Apply {prep.steps[step + 1].type === 'CX' ? 'CNOT' : prep.steps[step + 1].type}
+              <Play size={14} aria-hidden="true" /> Apply {prep.steps[step + 1].type === 'CX' ? 'CNOT' : prep.steps[step + 1].type}
             </button>
           )}
-          <button type="button" className="btn-secondary" onClick={reset}><RotateCcw size={14} /> Reset</button>
+          <button type="button" className="btn-secondary" onClick={reset}><RotateCcw size={14} aria-hidden="true" /> Reset</button>
         </div>
+        <SettledReadout
+          text={`${prep.label}, ${step === 0 ? 'start' : `step ${step} of ${lastStep}`}. ${prep.steps[step].caption}${isComplete ? ` ${prep.entangled ? 'Entangled' : 'Separable'}: each Bloch vector has length ${lengthA.toFixed(2)}.` : ''}`}
+          delay={250}
+        />
 
         {isComplete && (
           <p style={{
@@ -357,6 +365,7 @@ export default function EntanglementExplorer({ lesson }) {
                   key={choice}
                   type="button"
                   onClick={() => setPrediction(choice)}
+                  aria-pressed={prediction === choice}
                   style={{
                     padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600,
                     border: `1px solid ${prediction === choice ? 'var(--accent)' : 'var(--border)'}`,
@@ -370,12 +379,20 @@ export default function EntanglementExplorer({ lesson }) {
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             <button type="button" className="btn-primary" onClick={measureAOnly}>
-              <Play size={14} /> Measure qubit A only
+              <Play size={14} aria-hidden="true" /> Measure qubit A only
             </button>
             <button type="button" className="btn-secondary" onClick={() => runShots(200)}>
               Measure both, 200 pairs
             </button>
           </div>
+          <SettledReadout
+            text={collapse
+              ? `A returned ${collapse.outcomeA}. B is now P(0) ${(collapse.pB0 * 100).toFixed(0)} percent, P(1) ${(collapse.pB1 * 100).toFixed(0)} percent.`
+              : shotRun
+                ? `${shotRun.shots} pairs measured in bases ${basisA} and ${basisB}: agreement rate ${(agreementRate * 100).toFixed(1)} percent.`
+                : ''}
+            delay={150}
+          />
 
           {/* Single-qubit collapse result */}
           {collapse && (

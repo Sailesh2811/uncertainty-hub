@@ -287,75 +287,95 @@
   padding: 0;
 }
 
-/* ── Controls: squared, hairline, mono. One button shape everywhere.
-      Height dropped from 30 → 26 px. ── */
+/* ── Controls. The studio's buttons are the shared .btn-secondary at the
+      .btn-sm step (32px, 4px corners, Sofia Sans at 12px semibold), written
+      out here because .cs-btn is also mounted by the lesson simulator and
+      the contest circuit question. They were 26px of 11px uppercase mono,
+      below a comfortable target and hard to read. Mono stays for measured
+      values only. ── */
 .cs-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 9px;
-  border: 1px solid var(--cs-hair-strong);
-  border-radius: var(--cs-radius);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-card);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
 .cs-btn:hover:not(:disabled) {
-  color: var(--cs-accent);
-  border-color: color-mix(in srgb, var(--cs-accent) 45%, var(--cs-hair-strong));
-  background: color-mix(in srgb, var(--cs-accent) 6%, transparent);
+  background: var(--soft-hover);
+  border-color: var(--accent);
+  color: var(--text-primary);
 }
 
+/* Focus is the global :focus-visible ring; the border joins it. */
 .cs-btn:focus-visible {
-  outline: none;
-  border-color: var(--cs-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cs-accent) 28%, transparent);
+  border-color: var(--accent);
 }
 
 .cs-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.45;
   cursor: not-allowed;
+}
+
+.cs-btn.is-danger {
+  color: var(--danger);
+  border-color: var(--danger-border);
 }
 
 .cs-btn.is-danger:hover:not(:disabled) {
   color: var(--danger);
-  border-color: color-mix(in srgb, var(--danger) 50%, var(--cs-hair-strong));
-  background: color-mix(in srgb, var(--danger) 7%, transparent);
+  border-color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .cs-btn.is-icon {
-  width: 26px;
+  width: 32px;
   padding: 0;
 }
 
+/* Pressed / chosen: inverted, the Lineup's mark for "active". */
 .cs-btn.is-active {
-  color: var(--cs-accent);
-  border-color: color-mix(in srgb, var(--cs-accent) 45%, var(--cs-hair-strong));
-  background: color-mix(in srgb, var(--cs-accent) 9%, transparent);
+  color: var(--bg-card);
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+}
+
+.cs-btn.is-active:hover:not(:disabled) {
+  color: var(--bg-card);
+  background: var(--text-secondary);
+  border-color: var(--text-secondary);
 }
 
 /* Grouped buttons share a single outline. */
 .cs-group {
   display: inline-flex;
-  border: 1px solid var(--cs-hair-strong);
-  border-radius: var(--cs-radius);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
   overflow: hidden;
 }
 
 .cs-group .cs-btn {
+  min-height: 29px;
   border: none;
   border-left: 1px solid var(--cs-hair);
   border-radius: 0;
+}
+
+/* Inside a clipped group the outer ring would be cut off; draw it inside. */
+.cs-group .cs-btn:focus-visible {
+  outline-offset: -3px;
 }
 
 .cs-group .cs-btn:first-child { border-left: none; }
@@ -711,25 +731,24 @@
 .cs-stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--cs-hair-strong);
-  border-radius: var(--cs-radius);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
   overflow: hidden;
 }
 
 .cs-stepper-label {
   padding: 0 8px;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .cs-stepper-value {
-  min-width: 22px;
+  min-width: 28px;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -742,8 +761,8 @@
 }
 
 .cs-stepper button {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 29px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -759,7 +778,8 @@
   background: color-mix(in srgb, var(--cs-accent) 8%, transparent);
 }
 
-.cs-stepper button:disabled { opacity: 0.3; cursor: not-allowed; }
+.cs-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+.cs-stepper button:focus-visible { outline-offset: -3px; }
 
 /* ── Tabs: an underlined index, not a pill rack ── */
 .cs-tabs {
@@ -773,17 +793,16 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 32px;
   padding: 5px 10px 7px;
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
   white-space: nowrap;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
@@ -1089,11 +1108,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: none;
-  border-radius: 2px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -1208,7 +1227,8 @@
 }
 
 .cs-gate-wrap:hover .cs-gate-remove,
-.cs-gate-remove.is-shown { opacity: 1; }
+.cs-gate-remove.is-shown,
+.cs-gate-remove:focus-visible { opacity: 1; }
 
 .cs-gate-remove:hover { background: color-mix(in srgb, var(--danger) 18%, var(--surface-canvas)); }
 
@@ -1235,21 +1255,20 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .cs-field select {
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--cs-hair-strong);
-  border-radius: var(--cs-radius);
-  background: var(--bg-secondary);
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-card);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   color: var(--text-primary);
   cursor: pointer;
 }
@@ -1264,6 +1283,23 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
+}
+
+/* Shown only where the studio is phone-narrow: dragging gates onto 56px
+   wires needs room, so the page says what works here instead of letting a
+   reader discover it. */
+.cs-small-screen-note {
+  display: none;
+  margin: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--cs-hair);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+}
+
+@container cs (max-width: 600px) {
+  .cs-small-screen-note { display: block; }
 }
 
 .cs-note {
@@ -1618,17 +1654,14 @@
    to read as the affirmative one at a glance. Kept scoped to .cs-btn so it
    does not leak into general chrome, which uses hairline buttons only. */
 .cs-btn.is-primary {
-  color: #fff;
-  background: var(--bill-ground);
-  border-color: var(--bill-ground);
+  color: var(--on-accent);
+  background: var(--cta);
+  border-color: var(--cta);
 }
 .cs-btn.is-primary:hover:not(:disabled) {
-  color: #fff;
-  background: var(--bill-ground-deep, var(--bill-ground));
-  border-color: var(--bill-ground-deep, var(--bill-ground));
-}
-.cs-btn.is-primary:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bill-ground) 40%, transparent);
+  color: var(--on-accent);
+  background: var(--cta-strong);
+  border-color: var(--cta-strong);
 }
 
 /* ══════════════════ Modal (Paste QASM, and future modals) ══════════════════
@@ -1646,9 +1679,19 @@
   align-items: flex-start;
   justify-content: center;
   padding: 6vh 20px 20px;
-  background: rgba(var(--shadow-ink-rgb), 0.42);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
   animation: cs-modal-fade 120ms ease-out;
+}
+
+/* Modals and the gate card are portalled to <body>, outside .sandbox-page,
+   so the studio's local tokens are restated where they land. */
+.cs-modal-backdrop,
+.cs-gatecard {
+  --cs-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
+  --cs-hair-strong: var(--border-strong);
+  --cs-radius: 4px;
+  --cs-accent: var(--accent-strong);
 }
 
 .cs-modal {
@@ -1718,8 +1761,8 @@
   padding: 12px 14px;
   border: 1px solid var(--cs-hair-strong);
   border-radius: var(--cs-radius);
-  background: var(--surface-code, #0e1120);
-  color: var(--surface-code-text, #e6e8f4);
+  background: var(--surface-code);
+  color: var(--surface-code-text);
   font-family: var(--font-mono);
   font-size: 0.82rem;
   line-height: 1.55;
@@ -1728,13 +1771,11 @@
 }
 
 .cs-modal-textarea::placeholder {
-  color: color-mix(in srgb, var(--surface-code-text, #e6e8f4) 45%, transparent);
+  color: color-mix(in srgb, var(--surface-code-text) 60%, transparent);
 }
 
 .cs-modal-textarea:focus {
-  outline: none;
   border-color: var(--cs-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cs-accent) 26%, transparent);
 }
 
 .cs-modal-preview {
@@ -1746,7 +1787,7 @@
 .cs-modal-warnings {
   border: 1px solid var(--cs-hair);
   border-radius: var(--cs-radius);
-  background: color-mix(in srgb, var(--warning, #b45309) 5%, transparent);
+  background: var(--warning-soft);
 }
 
 .cs-modal-warnings > summary {
@@ -1763,7 +1804,7 @@
   user-select: none;
 }
 .cs-modal-warnings > summary:hover { color: var(--text-primary); }
-.cs-modal-warnings > summary svg { color: var(--warning, #b45309); }
+.cs-modal-warnings > summary svg { color: var(--warning); }
 
 .cs-modal-warnings ul {
   margin: 0;
@@ -1882,6 +1923,7 @@
 }
 
 .cs-templates-card-blurb {
+  display: block;
   margin: 0;
   font-family: var(--font-serif);
   font-size: 0.82rem;
@@ -1934,27 +1976,31 @@
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
+/* Job state on the launcher: a word in a hairline box, the colour repeating
+   what the word says. Outlined rather than filled, so the text sits on the
+   card in both themes instead of white on a fill that goes pale in dark. */
 .hw-launch-badge {
   display: inline-flex;
   align-items: center;
-  height: 18px;
-  padding: 0 7px;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  min-height: 20px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #fff;
-  background: var(--text-muted);
+  color: var(--text-secondary);
+  background: transparent;
 }
 
 .hw-launch-badge.is-live {
-  background: var(--warning, #b45309);
+  color: var(--warning);
 }
 
 .hw-launch-badge.is-done {
-  background: var(--success, #15803d);
+  color: var(--success);
 }
 
 .hw-modal {
@@ -2034,7 +2080,7 @@
 }
 
 .hw-history-row.is-failed { border-color: color-mix(in srgb, var(--danger) 40%, var(--cs-hair)); }
-.hw-history-row.is-done   { border-color: color-mix(in srgb, var(--success, #15803d) 35%, var(--cs-hair)); }
+.hw-history-row.is-done   { border-color: color-mix(in srgb, var(--success) 35%, var(--cs-hair)); }
 
 @container cs (max-width: 560px) {
   .hw-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2116,14 +2162,10 @@
 
 .cs-gallery-card:hover {
   border-color: var(--cs-accent);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(var(--shadow-ink-rgb), 0.18);
 }
 
 .cs-gallery-card:focus-visible {
-  outline: none;
   border-color: var(--cs-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cs-accent) 30%, transparent);
 }
 
 .cs-gallery-preview {

@@ -1,8 +1,6 @@
 import * as THREE from "three";
 import { floorTiles } from "@lab-ti/geometry/textures";
-
-/** The paper colour (--bg-void), shared by the renderer's clear colour and the fog. */
-export const GROUND = 0xf6f7fb;
+import { sceneColors } from "../../shared/labTheme";
 
 /**
  * Lighting and environment: a bright studio, not a dark hall.
@@ -23,7 +21,10 @@ export class SceneEnvironment {
   readonly group = new THREE.Group();
   private environmentMap: THREE.Texture;
   private floorTexture: THREE.Texture | null = null;
+  private floorMaterial: THREE.MeshStandardMaterial | null = null;
   private disposables: { dispose(): void }[] = [];
+  /** The page colour (--scene-ground), shared by the clear colour and the fog. */
+  private ground = sceneColors().ground;
 
   constructor(
     private scene: THREE.Scene,
@@ -38,7 +39,18 @@ export class SceneEnvironment {
     scene.environmentIntensity = 1.0;
     // Aerial perspective toward the paper colour, so distant racks recede
     // into the page rather than ending at a hard edge.
-    scene.fog = new THREE.FogExp2(GROUND, 0.016);
+    scene.fog = new THREE.FogExp2(this.ground, 0.016);
+  }
+
+  /**
+   * Light or dark: re-reads the ground and floor tokens. The softbox the
+   * metals reflect is left alone on purpose (see bakeEnvironment).
+   */
+  applyTheme() {
+    const { ground, floor } = sceneColors();
+    this.ground = ground;
+    if (this.scene.fog) (this.scene.fog as THREE.FogExp2).color.setHex(ground);
+    this.floorMaterial?.color.setHex(floor);
   }
 
   private buildLights() {
@@ -132,13 +144,14 @@ export class SceneEnvironment {
       // A shade below the page, never above it. The floor is the largest
       // surface in frame, so if it renders brighter than the paper the canvas
       // reads as a lighter rectangle sitting on the page.
-      color: 0xe6e9f0,
+      color: sceneColors().floor,
       roughness: 0.94,
       metalness: 0.02,
       // Kept low deliberately: a floor that reflects the softbox turns into a
       // second light source and greys out the paper it is meant to be part of.
       envMapIntensity: 0.28,
     });
+    this.floorMaterial = material;
     const floor = new THREE.Mesh(geometry, material);
     floor.name = "floor";
     floor.position.y = y;
@@ -224,7 +237,7 @@ export class SceneEnvironment {
     // raising the lights does nothing for a mirror-finish electrode: all of
     // its colour comes from the environment, which is brightened instead.
     this.scene.environmentIntensity = room ? 1.0 : 1.3;
-    this.scene.fog = room ? new THREE.FogExp2(GROUND, 0.016) : null;
+    this.scene.fog = room ? new THREE.FogExp2(this.ground, 0.016) : null;
     for (const name of ["floor", "contact-shadow"]) {
       const object = this.group.getObjectByName(name);
       if (object) object.visible = room;

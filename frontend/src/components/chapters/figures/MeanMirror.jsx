@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import AmplitudeBars from './AmplitudeBars.jsx'
 import { amplitudeSteps, meanOf } from './grover.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — reflect about the mean, with the arithmetic printed next to it.
@@ -45,6 +46,7 @@ export default function MeanMirror() {
           max="5"
           value={n}
           onChange={(e) => setN(Number(e.target.value))}
+          aria-valuetext={`N ${N} candidates`}
         />
       </label>
 
@@ -76,6 +78,7 @@ export default function MeanMirror() {
         The horizontal line is the mean of the amplitudes before the reflection,
         which is <b>{mean.toFixed(3)}</b>.
       </p>
+      <SettledReadout text={`N ${N}: mean ${mean.toFixed(3)}. The marked amplitude goes from ${before[target].toFixed(3)} to ${(2 * mean - before[target]).toFixed(3)}.`} />
 
       <ul className="fig-grv-sums">
         <li className="fig-grv-sum is-marked">

@@ -3,27 +3,18 @@
 // lib/notebook/noteAllowance.js announces the limit, so it costs nothing
 // until someone reaches it. Buying a note slot raises the allowance by one
 // and closes the popup; the reader then presses New note again.
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import Paywall from './Paywall.jsx'
 import { getNoteAllowance } from '../lib/notebook/noteAllowance.js'
+import { useDialog } from '../lib/useDialog.js'
 import './ReviewDialog.css'
 
 export default function NoteLimitDialog({ onClose }) {
   const panel = useRef(null)
   const allowance = getNoteAllowance()
-
-  useEffect(() => {
-    const opener = document.activeElement
-    panel.current?.focus()
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
-    }
-  }, [onClose])
+  useDialog(panel, { onClose })
 
   return createPortal(
     <div className="review-dialog-scrim" onClick={onClose}>

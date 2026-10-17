@@ -53,8 +53,9 @@ export const LEVELS = {
   },
 }
 
+// Grouped by the level each lesson is filed under (see LEVELS above).
 export const LESSON_BLURBS = {
-  // Level 3
+  // Level 3 (hardware)
   qubit_modalities: 'What physically holds a qubit, why a transmon is two numbers, and the trade every platform makes.',
   superconducting_chip: 'The junction, the readout resonator, the heavy hex lattice, and where a transmon lifetime goes.',
   trapped_ions_and_atoms: 'The Paul trap, photon counting readout, gates through shared motion, and the Rydberg blockade.',
@@ -74,19 +75,19 @@ export const LESSON_BLURBS = {
   deutsch_jozsa: 'Your first quantum speedup: answer a question with a single query.',
   qft: 'The quantum version of the Fourier transform, used inside many algorithms.',
   phase_estimation: 'Measure a hidden phase precisely. The engine behind Shor and chemistry.',
-  grovers_algorithm: 'Search an unsorted list quadratically faster than any classical method.',
+  grovers_algorithm: 'Search an unsorted list with quadratically fewer queries than any classical method.',
   vqe: 'Find a molecule\'s lowest energy with a short circuit and a classical optimiser.',
   noise_model: 'How real hardware makes mistakes: decoherence, gate errors and readout errors.',
   quantum_error_correction: 'Spread one qubit over several so errors can be found and fixed.',
 
-  // Level 3
+  // Level 4 (advance)
   shors_algorithm: 'Factor large numbers fast, and why that threatens today\'s encryption.',
   hamiltonian_simulation: 'Simulate how a physical system changes over time on a quantum computer.',
   qaoa: 'Tackle optimisation problems by alternating two simple circuits and tuning them.',
-  quantum_walks: 'The quantum version of a random walk, which spreads much faster.',
+  quantum_walks: 'The quantum version of a random walk, which spreads quadratically faster.',
   surface_code: 'The leading error correcting code, and the error rate it needs to work.',
 
-  // Level 4
+  // Level 5 (research)
   variational_quantum_algorithms: 'Hybrid quantum and classical algorithms, and why they can be hard to train.',
   quantum_machine_learning: 'Quantum models for learning from data, and where they really help.',
   topological_quantum_computing: 'Qubits protected by their shape, built by braiding exotic particles.',

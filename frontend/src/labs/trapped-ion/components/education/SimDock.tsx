@@ -53,9 +53,36 @@ export function SimDock() {
   return (
     <section className="dock surface" aria-label="Simulations" ref={watch}>
       <header className="dock-head">
-        <div className="dock-tabs" role="tablist" aria-label="Simulation">
+        {/* Tabs follow the ARIA pattern: one tab stop, arrows and Home/End
+            move between them and select as they go. */}
+        <div
+          className="dock-tabs"
+          role="tablist"
+          aria-label="Simulation"
+          onKeyDown={(e) => {
+            const at = tabs.findIndex((t) => t.id === active.id);
+            let next = -1;
+            if (e.key === "ArrowRight") next = (at + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") next = (at - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") next = 0;
+            else if (e.key === "End") next = tabs.length - 1;
+            if (next < 0) return;
+            e.preventDefault();
+            exploration.set({ simTab: tabs[next]!.id });
+            requestAnimationFrame(() => document.getElementById(`sim-tab-${tabs[next]!.id}`)?.focus());
+          }}
+        >
           {tabs.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={t.id === active.id} onClick={() => exploration.set({ simTab: t.id })}>
+            <button
+              key={t.id}
+              id={`sim-tab-${t.id}`}
+              type="button"
+              role="tab"
+              aria-selected={t.id === active.id}
+              aria-controls="sim-tabpanel"
+              tabIndex={t.id === active.id ? 0 : -1}
+              onClick={() => exploration.set({ simTab: t.id })}
+            >
               {t.label}
             </button>
           ))}
@@ -65,7 +92,7 @@ export function SimDock() {
         </button>
       </header>
       <p className="dock-blurb">{active.blurb}</p>
-      <div className="dock-body" role="tabpanel">
+      <div className="dock-body" role="tabpanel" id="sim-tabpanel" aria-labelledby={`sim-tab-${active.id}`}>
         <Suspense fallback={<p className="hint">Loading the simulation...</p>}>
           <Panel />
         </Suspense>

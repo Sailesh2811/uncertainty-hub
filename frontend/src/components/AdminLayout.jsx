@@ -1,9 +1,10 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import { ADMIN_MODULES } from '../lib/adminNav.js'
 import { useAdminStatus } from '../lib/adminContext.js'
 import { useAuthUser } from '../lib/authContext.js'
 import { BRAND_NAME } from '../lib/branding.js'
+import ThemeToggle from './ThemeToggle.jsx'
 import '../pages/admin/admin.css'
 
 /**
@@ -17,15 +18,16 @@ import '../pages/admin/admin.css'
  * button and make every admin screen look like a lesson.
  *
  * The rail keeps a permanent way back to the app, because this is the one
- * place in the product with no top tabs to escape through.
+ * place in the product with no top tabs to escape through. Being outside
+ * Layout, it brings its own skip link and its own theme toggle.
  */
 export default function AdminLayout() {
   const status = useAdminStatus()
   const user = useAuthUser()
-  const navigate = useNavigate()
 
   return (
     <div className="admin-shell">
+      <a className="skip-link" href="#admin-main">Skip to content</a>
       <aside className="admin-rail">
         <div className="admin-rail-head">
           <span className="admin-rail-badge" aria-hidden="true">
@@ -55,10 +57,13 @@ export default function AdminLayout() {
         </nav>
 
         <div className="admin-rail-foot">
-          <button className="admin-rail-back" onClick={() => navigate('/')}>
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>Back to the app</span>
-          </button>
+          <div className="admin-rail-row">
+            <Link className="admin-rail-back" to="/">
+              <ArrowLeft size={15} aria-hidden="true" />
+              <span>Back to the app</span>
+            </Link>
+            <ThemeToggle />
+          </div>
           <p className="admin-rail-who">
             Signed in as <strong>{user?.name || user?.email || 'administrator'}</strong>
             <span className="admin-role-chip">{status?.role || 'admin'}</span>
@@ -66,7 +71,7 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      <main className="admin-main">
+      <main className="admin-main" id="admin-main" tabIndex={-1}>
         <Outlet />
       </main>
     </div>

@@ -46,7 +46,8 @@ export default function BornRule() {
           step="1"
           value={theta}
           onChange={(e) => setTheta(Number(e.target.value))}
-          aria-label="State angle theta in degrees"
+          aria-label="Tilt the state, theta"
+          aria-valuetext={`theta ${theta} degrees, alpha squared ${p0.toFixed(2)}, beta squared ${p1.toFixed(2)}`}
         />
       </label>
 

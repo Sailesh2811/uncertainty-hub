@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the gate you asked for, and the gates the machine has to run instead.
@@ -119,11 +120,11 @@ export default function Routing() {
         <div className="fig-route-controls">
           <label className="fig6-slider">
             <span>Control qubit: <b>q{a}</b></span>
-            <input type="range" min="0" max={N - 1} step="1" value={a} onChange={(e) => setA(Number(e.target.value))} />
+            <input type="range" min="0" max={N - 1} step="1" value={a} onChange={(e) => setA(Number(e.target.value))} aria-valuetext={`qubit q${a}`} />
           </label>
           <label className="fig6-slider">
             <span>Target qubit: <b>q{b}</b></span>
-            <input type="range" min="0" max={N - 1} step="1" value={b} onChange={(e) => setB(Number(e.target.value))} />
+            <input type="range" min="0" max={N - 1} step="1" value={b} onChange={(e) => setB(Number(e.target.value))} aria-valuetext={`qubit q${b}`} />
           </label>
 
           <dl className="fig6-readout">
@@ -140,6 +141,11 @@ export default function Routing() {
               <dd className="is-key">{a === b ? '0' : twoQubitGates}</dd>
             </div>
           </dl>
+          <SettledReadout
+            text={a === b
+              ? 'Same qubit picked twice.'
+              : `q${a} to q${b}: ${swaps} ${swaps === 1 ? 'SWAP' : 'SWAPs'} each way, ${twoQubitGates} two qubit gates run.`}
+          />
         </div>
       </div>
 

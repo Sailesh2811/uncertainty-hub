@@ -39,6 +39,7 @@ export default function RegisterScale() {
           step="1"
           value={n}
           onChange={(e) => { setN(Number(e.target.value)); setShot(null) }}
+          aria-valuetext={`n ${n} ${n === 1 ? 'qubit' : 'qubits'}, ${size.toLocaleString()} amplitudes`}
         />
       </label>
 
@@ -88,7 +89,7 @@ export default function RegisterScale() {
         </button>
       </div>
 
-      <p className={`fig3-verdict${shot === null ? '' : ' is-on'}`}>
+      <p className={`fig3-verdict${shot === null ? '' : ' is-on'}`} aria-live="polite">
         {shot === null
           ? `An even superposition over ${size.toLocaleString()} basis states. Every bar is the same height, because every outcome is equally likely.`
           : `One outcome came back, and the other ${(size - 1).toLocaleString()} amplitudes are gone. Preparing the state again does not recover them: it builds a fresh state that will collapse just as completely.`}

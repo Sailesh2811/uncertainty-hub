@@ -37,11 +37,11 @@ export default function BeforeTheBits() {
       <div className="fig-btb-dials">
         <label className="fig8-slider">
           <span>The state Alice is sending, θ = <b>{theta}°</b></span>
-          <input type="range" min="0" max="180" step="1" value={theta} onChange={(e) => setTheta(Number(e.target.value))} />
+          <input type="range" min="0" max="180" step="1" value={theta} onChange={(e) => setTheta(Number(e.target.value))} aria-valuetext={`theta ${theta} degrees, Bob's arrow length ${len.toFixed(3)}`} />
         </label>
         <label className="fig8-slider">
           <span>and φ = <b>{phi}°</b></span>
-          <input type="range" min="0" max="360" step="1" value={phi} onChange={(e) => setPhi(Number(e.target.value))} />
+          <input type="range" min="0" max="360" step="1" value={phi} onChange={(e) => setPhi(Number(e.target.value))} aria-label={`The state Alice is sending, and φ = ${phi}°`} aria-valuetext={`phi ${phi} degrees, Bob's arrow length ${len.toFixed(3)}`} />
         </label>
       </div>
 

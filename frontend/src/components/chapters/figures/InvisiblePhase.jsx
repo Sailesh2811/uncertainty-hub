@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { circuitOf, run } from './registerMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the phase is there, and looking straight at it shows nothing.
@@ -68,8 +69,11 @@ export default function InvisiblePhase() {
           max="8"
           value={power}
           onChange={(e) => setPower(Number(e.target.value))}
+          aria-valuetext={`${power} ${power === 1 ? 'application' : 'applications'} of U`}
         />
       </label>
+
+      <SettledReadout text={`${power} applications of U: eigenvector reads 1 with ${(aloneProb * 100).toFixed(1)} percent; control reads 1 with ${(controlOne * 100).toFixed(1)} percent.`} />
 
       <div className="fig-qpe-two">
         <div className="fig-qpe-side">

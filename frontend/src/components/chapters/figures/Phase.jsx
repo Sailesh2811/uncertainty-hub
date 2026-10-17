@@ -106,6 +106,7 @@ export default function Phase() {
           value={rel}
           onChange={(e) => setRel(Number(e.target.value))}
           aria-label="Relative phase in degrees"
+          aria-valuetext={`${rel} degrees${rel === 0 ? ', the state ket plus' : rel === 180 ? ', the state ket minus' : ''}`}
         />
       </label>
 

@@ -15,6 +15,7 @@ import { toastSuccess, toastError } from './ui/toast.js'
 import { useMonacoTheme } from '../../lib/editorTheme.js'
 import { executeCode, SIGNED_OUT_RUN_MESSAGE } from '../../lib/executeCode.js'
 import { useSessionUser } from '../../lib/useSessionUser.js'
+import { useRunAllowance } from '../compiler/useRunAllowance.js'
 
 // Rough editor height: grow with the code, clamped so a long script scrolls
 // internally instead of pushing the whole note down.
@@ -35,7 +36,11 @@ const toSdk = (fw) => (fw === 'python' ? 'qiskit' : fw)
 
 export default function CodeBlock({ block, onChange }) {
   const navigate = useNavigate()
-  const signedIn = Boolean(useSessionUser())
+  const sessionUser = useSessionUser()
+  const signedIn = Boolean(sessionUser)
+  // Notebook runs draw on the same daily code-run meter as the Compiler.
+  const { allowance, refresh: refreshAllowance } = useRunAllowance(sessionUser)
+  const [announcement, setAnnouncement] = useState('')
   const [running, setRunning] = useState(false)
   const [copied, setCopied] = useState(false)
   const [fwOpen, setFwOpen] = useState(false)
@@ -53,7 +58,16 @@ export default function CodeBlock({ block, onChange }) {
       return
     }
     setRunning(true)
+    setAnnouncement('')
     const result = await executeCode(block.code, { surface: 'notebook' }) // never throws
+    setAnnouncement(
+      result.failed
+        ? `The run did not start. ${result.stderr}`
+        : result.ok
+          ? 'Run finished. The output is below the code.'
+          : 'Run stopped with an error. The error is below the code.',
+    )
+    refreshAllowance()
     onChange({
       lastResult: {
         status: result.ok ? 'ok' : 'error',
@@ -65,7 +79,7 @@ export default function CodeBlock({ block, onChange }) {
       },
     })
     setRunning(false)
-  }, [block.code, running, signedIn, onChange])
+  }, [block.code, running, signedIn, onChange, refreshAllowance])
 
   // Keep a stable ref so the Monaco Ctrl+Enter command always runs the latest.
   useEffect(() => {
@@ -110,15 +124,32 @@ export default function CodeBlock({ block, onChange }) {
   return (
     <div className="nb-code">
       <div className="nb-code-toolbar">
-        <div className="nb-fw-wrap">
-          <button className="nb-fw-btn" onClick={() => setFwOpen((o) => !o)} aria-haspopup="menu" aria-expanded={fwOpen}>
-            {fwLabel} <ChevronDown size={13} />
+        <div
+          className="nb-fw-wrap"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && fwOpen) {
+              e.stopPropagation()
+              setFwOpen(false)
+              e.currentTarget.querySelector('button')?.focus()
+            }
+          }}
+        >
+          <button
+            type="button"
+            className="nb-fw-btn"
+            onClick={() => setFwOpen((o) => !o)}
+            aria-expanded={fwOpen}
+            aria-label={`Framework: ${fwLabel}`}
+          >
+            {fwLabel} <ChevronDown size={13} aria-hidden="true" />
           </button>
           {fwOpen && (
-            <div className="nb-fw-menu" role="menu" onMouseLeave={() => setFwOpen(false)}>
+            <div className="nb-fw-menu" role="group" aria-label="Framework" onMouseLeave={() => setFwOpen(false)}>
               {FRAMEWORKS.map((f) => (
                 <button
                   key={f.id}
+                  type="button"
+                  aria-pressed={f.id === block.framework}
                   className={`nb-fw-item${f.id === block.framework ? ' is-active' : ''}`}
                   onClick={() => {
                     onChange({ framework: f.id })
@@ -135,9 +166,17 @@ export default function CodeBlock({ block, onChange }) {
         {/* Signed out, the button is replaced rather than disabled: a greyed
             "Run" explains nothing, and the useful next step is the sign-in. */}
         {signedIn ? (
-          <button className="nb-run-btn" onClick={run} disabled={running} aria-busy={running}>
-            {running ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
-            {running ? 'Running…' : 'Run'}
+          <button
+            type="button"
+            className="nb-run-btn"
+            onClick={run}
+            disabled={running}
+            aria-busy={running}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            title="Run (Ctrl+Enter in the editor)"
+          >
+            {running ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+            {running ? 'Running' : 'Run'}
           </button>
         ) : (
           <button
@@ -149,18 +188,23 @@ export default function CodeBlock({ block, onChange }) {
           </button>
         )}
 
+        {signedIn && allowance && (
+          <span className={`nb-code-allowance is-${allowance.tone}`}>{allowance.text}</span>
+        )}
+
         <div className="nb-code-toolbar-spacer" />
 
-        <button className="nb-code-icon-btn" onClick={importFromCompiler} title="Import code from the Compiler">
-          <Download size={13} /> Import
+        <button type="button" className="nb-code-icon-btn" onClick={importFromCompiler} title="Replace this code with the Compiler's current program">
+          <Download size={13} aria-hidden="true" /> Import
         </button>
-        <button className="nb-code-icon-btn" onClick={openInCompiler} title="Open this code in the Compiler">
-          <ExternalLink size={13} /> Compiler
+        <button type="button" className="nb-code-icon-btn" onClick={openInCompiler} title="Open this code in the Compiler">
+          <ExternalLink size={13} aria-hidden="true" /> Compiler
         </button>
-        <button className="nb-code-icon-btn" onClick={copy} title="Copy code" aria-label="Copy code">
-          {copied ? <Check size={13} /> : <Copy size={13} />}
+        <button type="button" className="nb-code-icon-btn" onClick={copy} title="Copy code" aria-label="Copy code">
+          {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
         </button>
       </div>
+      <span className="sr-only" role="status">{announcement}</span>
 
       <div className="nb-code-editor-monaco" style={{ height: editorHeight(block.code) }}>
         <Editor
@@ -174,6 +218,7 @@ export default function CodeBlock({ block, onChange }) {
           theme={monacoTheme}
           loading={<div className="nb-block-loading">Loading editor…</div>}
           options={{
+            ariaLabel: `${fwLabel} code block. Ctrl+Enter runs it. Press Ctrl+M, then Tab, to move focus out of the editor.`,
             fontSize: 13.5,
             fontFamily: "'JetBrains Mono', Consolas, monospace",
             minimap: { enabled: false },

@@ -319,9 +319,11 @@ export default function CircuitCanvas({
           >
             <span className="cs-wire-label" style={{ width: 18 }}>q{r}</span>
             <button
+              type="button"
               className="cs-init"
               onClick={e => { e.stopPropagation(); onCycleInit(r) }}
               title="Click to cycle the initial state of this qubit"
+              aria-label={`${circuit.inits[r]}, initial state of qubit ${r}. Activate to change it`}
             >
               {circuit.inits[r]}
             </button>
@@ -471,12 +473,14 @@ export default function CircuitCanvas({
 
               {/* Delete affordance (hover or selected) */}
               <button
+                type="button"
                 onClick={e => { e.stopPropagation(); onDeleteGate(gate.id) }}
                 className={`cs-gate-remove${selected ? ' is-shown' : ''}`}
                 style={{ pointerEvents: 'auto', zIndex: 10 }}
                 title="Remove gate (Del)"
+                aria-label={`Remove ${GATE_DEFS[gate.type]?.label || gate.type} at step ${gate.column + 1}`}
               >
-                <X size={11} strokeWidth={2.5} />
+                <X size={11} strokeWidth={2.5} aria-hidden="true" />
               </button>
             </div>
           )

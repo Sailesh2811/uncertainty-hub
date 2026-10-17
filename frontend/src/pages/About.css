@@ -98,37 +98,9 @@
   color: var(--text-primary);
 }
 
-/* ── Actions ────────────────────────────────────────────── */
-
-.about-lab .lab-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.about-lab .lab-actions--center { justify-content: center; }
-
-.about-lab .lab-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-inverse);
-  background: var(--accent-strong);
-  border-radius: var(--lab-radius);
-  padding: 0.72rem 1.3rem;
-  text-decoration: none;
-  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.about-lab .lab-btn:hover {
-  background: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px -8px rgba(var(--accent-rgb), 0.6);
-}
+/* ── Links ──────────────────────────────────────────────── */
+/* The page's buttons are the shared .btn-* family and HomeActions; the
+   page-local .lab-btn (white fill, hover lift and glow) is gone. */
 
 .about-lab .lab-link {
   display: inline-flex;
@@ -149,7 +121,6 @@
   border-bottom-color: var(--accent-strong);
 }
 
-.about-lab .lab-btn:focus-visible,
 .about-lab .lab-link:focus-visible {
   outline: 2px solid var(--accent-strong);
   outline-offset: 3px;
@@ -317,15 +288,19 @@
 .about-lab .lab-stats {
   display: flex;
   gap: 0;
+  margin: 0;
   border: 1px solid var(--lab-hair-strong);
   border-radius: var(--lab-radius);
   overflow: hidden;
 }
 
+/* <dt> comes first in the markup so the number is read with its name;
+   column-reverse keeps the number on top. */
 .about-lab .lab-stat {
   flex: 1;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
   align-items: center;
   gap: 0.15rem;
   padding: 0.9rem 1rem;
@@ -336,6 +311,7 @@
 .about-lab .lab-stat:last-child { border-right: none; }
 
 .about-lab .lab-stat-n {
+  margin: 0;
   font-family: var(--font-bill);
   font-size: clamp(1.6rem, 2.5vw, 2rem);
   font-weight: 800;
@@ -386,7 +362,7 @@
 /* .cryo-frame is a pure layout wrapper: the figure's border lives on the
    .cryo-viewport below so it aligns to the 3D scene rather than enclosing
    the caption as well. */
-.about-lab .cryo-frame { overflow: visible; }
+.about-lab .cryo-frame { overflow: visible; margin: 0; }
 
 /* The viewport frames the machine itself: hairline border, card ground,
    rounded corners that clip the cold pool of light and the floor grid so
@@ -402,7 +378,6 @@
   background:
     radial-gradient(ellipse 60% 50% at 50% 40%, rgba(var(--accent-rgb), 0.10), transparent 70%),
     var(--bg-card);
-  box-shadow: var(--shadow-sm);
 }
 
 /* Grid only belongs on the floor. Fading it out above the midline stops it
@@ -461,7 +436,7 @@
   /* --border-soft has never existed; both of these resolved to nothing, so the
      grid lost its outline and its 1px gap fill. */
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: 4px;
   background: var(--border);
   backdrop-filter: blur(8px);
 }
@@ -483,8 +458,10 @@
   background: color-mix(in srgb, var(--accent) 16%, var(--surface-canvas));
 }
 
+/* The zoom group clips its children (overflow: hidden), so the ring is drawn
+   inside the button, at the global ring's 2px weight. */
 .about-lab .cryo-zoom button:focus-visible {
-  outline: 1px solid var(--accent-strong);
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
@@ -573,9 +550,11 @@
   gap: 0.5rem;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
+  /* Full opacity: --text-muted is the quietest ink that still clears AA,
+     and fading it further took the scale below 2:1. The active stage is
+     marked by colour and by the longer tick. */
   color: var(--text-muted);
-  opacity: 0.4;
-  transition: opacity 0.35s ease, color 0.35s ease;
+  transition: color 0.35s ease;
   font-variant-numeric: tabular-nums;
 }
 
@@ -587,7 +566,7 @@
   transition: width 0.35s ease;
 }
 
-.about-lab .cryo-tick.is-active { opacity: 1; color: var(--accent-strong); }
+.about-lab .cryo-tick.is-active { color: var(--accent-strong); }
 .about-lab .cryo-tick.is-active i { width: 22px; }
 
 /* Fig. 1 has no frame, so its caption cannot keep the footer treatment the
@@ -616,12 +595,13 @@
   border-radius: var(--lab-radius);
   background: var(--bg-card);
   padding: 1rem 1.25rem;
-  opacity: 0.5;
-  transition: opacity 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+  transition: border-color 0.4s ease, background 0.4s ease;
 }
 
+/* The entry being read is marked by its rule and ground, not by fading the
+   others: at half opacity their body text fell to about 2.5:1, below AA,
+   and this log is the text equivalent of the 3D figure. */
 .about-lab .cryo-entry.is-active {
-  opacity: 1;
   border-left-color: var(--accent);
   background: var(--surface-soft);
 }
@@ -790,8 +770,6 @@
 
 .about-lab .term { overflow: hidden; }
 
-.about-lab .term-tabs { display: flex; gap: 0.35rem; }
-
 .about-lab .term-tab {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -848,9 +826,13 @@
 
 /* ── Closing ────────────────────────────────────────────── */
 
+/* The end cap: a ruled band on the floor, set in tokens, so it reads the
+   same way in both themes. It used to be a --bill-night fill with white
+   literals, which inverted to a glowing near-white slab in dark mode and
+   needed a block of per-theme overrides with a raw hex to put it back. */
 .about-lab .lab-close {
-  background: var(--bill-night);
-  border-radius: var(--lab-radius);
+  border-top: 2px solid var(--text-primary);
+  border-bottom: 1px solid var(--lab-hair-strong);
   padding: clamp(2.5rem, 5vh, 3.5rem) clamp(1.5rem, 4vw, 3rem);
 }
 
@@ -861,11 +843,12 @@
 }
 
 .about-lab .lab-close-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 3.4vw, var(--text-3xl));
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--text-inverse);
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 800;
+  line-height: var(--bill-leading);
+  text-transform: uppercase;
+  color: var(--text-primary);
   margin: 0 0 0.75rem;
 }
 
@@ -873,78 +856,8 @@
   font-family: var(--font-serif);
   font-size: var(--text-read);
   line-height: var(--leading-read);
-  color: rgba(255, 255, 255, 0.7);
-  margin: 0 auto 1.5rem;
-}
-
-.about-lab .lab-close .lab-btn {
-  background: #fff;
-  color: var(--bill-night);
-}
-
-.about-lab .lab-close .lab-btn:hover {
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.3);
-}
-
-.about-lab .lab-close .lab-btn--outline {
-  background: transparent;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  font-family: var(--font-bill);
-  font-size: var(--text-sm);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.65rem 1.4rem;
-  border-radius: 6px;
-  text-decoration: none;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.about-lab .lab-close .lab-btn--outline:hover {
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* ── Closing band in dark mode ────────────────────────────────────────
-   The footer uses --bill-night as a solid dark band on the light page,
-   which flips to near-white in dark mode and leaves the whole band glowing
-   above an otherwise black page. Keep it a dark band in dark mode too,
-   lifted a step above the floor so it still reads as the end cap, and keep
-   its text and buttons in the right ink for a dark fill. */
-:root[data-theme="dark"] .about-lab .lab-close {
-  background: #0C112A;
-  border: 1px solid var(--border-strong);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close-title {
-  color: var(--text-primary);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close-body {
   color: var(--text-secondary);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close .lab-btn {
-  background: var(--text-primary);
-  color: var(--text-inverse);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close .lab-btn:hover {
-  background: var(--accent-strong);
-  color: var(--text-inverse);
-  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
-}
-
-:root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline {
-  color: var(--text-primary);
-  border-color: rgba(232, 235, 244, 0.35);
-  background: transparent;
-}
-
-:root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline:hover {
-  border-color: var(--text-primary);
-  background: rgba(232, 235, 244, 0.08);
+  margin: 0 auto 1.5rem;
 }
 
 /* ── Responsive ─────────────────────────────────────────── */

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, Lock } from 'lucide-react'
-import { KetIcon, CnotIcon, PlaquetteIcon, FrontierIcon } from '../components/LevelIcons.jsx'
 import { COURSES } from '../lib/courses.js'
 import { getProjectProgress } from '../lib/engagement.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
@@ -32,8 +31,6 @@ const LEVELS = [
     key: 'beginner',
     label: 'Beginner',
     level: 1,
-    icon: KetIcon,
-    color: 'var(--track-beginner)',
     scope:
       'The phenomena themselves, one circuit at a time: superposition harvested as randomness, entanglement tested against a bound it should not be able to beat, and the oracle algorithms that first showed interference doing real work.',
     assumes: 'Basic Python. No quantum background.',
@@ -104,8 +101,6 @@ const LEVELS = [
     key: 'intermediate',
     label: 'Intermediate',
     level: 2,
-    icon: CnotIcon,
-    color: 'var(--track-intermediate)',
     scope:
       'Variational methods and the classical problems they are aimed at, chemistry, routing, portfolios, classification, alongside the two algorithms, factoring and phase estimation, that fault-tolerant hardware is being built to run.',
     assumes: 'Gates and circuits, and working knowledge of Qiskit or PennyLane.',
@@ -179,8 +174,6 @@ const LEVELS = [
     key: 'advanced',
     label: 'Advanced',
     level: 3,
-    icon: PlaquetteIcon,
-    color: 'var(--track-advanced)',
     scope:
       'What it takes to get a number you can trust out of imperfect hardware: surface-code decoding, two mitigation pipelines measured against ideal baselines, and the trainability limits that decide whether a variational model scales at all.',
     assumes: 'A VQE or QAOA you built yourself, and comfort reading papers.',
@@ -254,8 +247,6 @@ const LEVELS = [
     key: 'researcher',
     label: 'Researcher',
     level: 4,
-    icon: FrontierIcon,
-    color: 'var(--track-research)',
     scope:
       'Reproductions at the edge of the literature. Each pairs a recent result with a studio you can run, and each has at least one place where the published answer is still open.',
     assumes: 'Graduate-level, and the ability to work from a methods section.',
@@ -374,19 +365,67 @@ function paperOf(project) {
  * lesson progress.
  */
 function useProjectState(signedIn) {
-  const [rows, setRows] = useState({})
+  const [state, setState] = useState({ rows: {}, order: [], loaded: false })
   useEffect(() => {
     if (!signedIn) return undefined
     let alive = true
     getProjectProgress().then((list) => {
-      if (alive) setRows(Object.fromEntries(list.map((r) => [r.project_slug, r])))
+      // The API orders rows by updated_at, newest first; `order` keeps that,
+      // so "continue" means the project touched last.
+      if (alive) {
+        setState({
+          rows: Object.fromEntries(list.map((r) => [r.project_slug, r])),
+          order: list.map((r) => r.project_slug),
+          loaded: true,
+        })
+      }
     })
     return () => { alive = false }
   }, [signedIn])
-  return signedIn ? rows : {}
+  return signedIn ? state : { rows: {}, order: [], loaded: !signedIn }
 }
 
-function Practical({ project, level, index, row, locked }) {
+const ALL_PROJECTS = LEVELS.flatMap((level) => level.projects.map((p) => ({ ...p, level })))
+
+/**
+ * The one project to bill at the top: the one in progress that was touched
+ * last, else the first one in the schedule that is neither finished nor
+ * locked. Null while the reader's rows are loading (so the band does not
+ * flash "Start" and then change its mind) and when everything open is done.
+ */
+function nextProject({ rows, order, loaded }, ent) {
+  if (!loaded) return null
+  const inProgress = order.find((slug) => rows[slug] && rows[slug].status !== 'completed')
+  if (inProgress) {
+    const project = ALL_PROJECTS.find((p) => p.slug === inProgress)
+    if (project) return { project, verb: 'Continue' }
+  }
+  const fresh = ALL_PROJECTS.find(
+    (p) => rows[p.slug]?.status !== 'completed' && opensProject(ent, p.slug) !== false,
+  )
+  return fresh ? { project: fresh, verb: 'Start' } : null
+}
+
+function NextProject({ next }) {
+  if (!next) return null
+  const { project, verb } = next
+  return (
+    <section className="practicals-next" aria-labelledby="practicals-next-title">
+      <p className="practicals-next-cap" id="practicals-next-title">
+        {verb === 'Continue' ? 'Pick up where you left off' : 'Start here'}
+      </p>
+      <p className="practicals-next-name">{project.title}</p>
+      <p className="practicals-next-meta">
+        Level {project.level.level}, {project.level.label}. {opener(project.description)}
+      </p>
+      <Link to={`/projects/${project.slug}`} className="practicals-next-go">
+        {verb} the project <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+    </section>
+  )
+}
+
+function Practical({ project, level, index, row, locked, price }) {
   const paper = paperOf(project)
   const capstone = CAPSTONE_OF[project.slug]
   const done = row?.status === 'completed'
@@ -398,7 +437,7 @@ function Practical({ project, level, index, row, locked }) {
     <li>
       <Link
         to={`/projects/${project.slug}`}
-        className={`practical-card${done ? ' is-done' : started ? ' is-started' : ''}`}
+        className={`practical-card${done ? ' is-done' : started ? ' is-started' : locked ? ' is-locked' : ''}`}
       >
         <span className="practical-card-top">
           <span className="practical-num">{number}</span>
@@ -406,7 +445,10 @@ function Practical({ project, level, index, row, locked }) {
           {done ? (
             <span className="practical-state is-done"><Check size={12} aria-hidden="true" /> Complete</span>
           ) : locked ? (
-            <span className="practical-state"><Lock size={12} aria-hidden="true" /> Pro</span>
+            // Honest about both ways in: Pro, or this one bought with credits.
+            <span className="practical-state is-locked">
+              <Lock size={12} aria-hidden="true" /> {price ? `Pro or ${price.toLocaleString('en-IN')} credits` : 'Pro'}
+            </span>
           ) : started ? (
             <span className="practical-state">In progress{steps ? ` · ${steps} ${steps === 1 ? 'step' : 'steps'}` : ''}</span>
           ) : null}
@@ -414,8 +456,8 @@ function Practical({ project, level, index, row, locked }) {
 
         <h3 className="practical-title">
           {project.title}
-          {done && <span className="practicals-sr"> (complete)</span>}
-          {locked && !done && <span className="practicals-sr"> (part of Pro)</span>}
+          {done && <span className="sr-only"> (complete)</span>}
+          {locked && !done && <span className="sr-only"> (locked)</span>}
         </h3>
         <p className="practical-summary">{opener(project.description)}</p>
 
@@ -434,7 +476,7 @@ function Practical({ project, level, index, row, locked }) {
             {capstone ? `Capstone of Course ${capstone.number}` : paper ? `arXiv ${paper.arxiv}` : ' '}
           </span>
           <span className="practical-open">
-            {done ? 'Revisit' : started ? 'Continue' : 'Open'} <ArrowRight size={13} aria-hidden="true" />
+            {done ? 'Revisit' : started ? 'Continue' : locked ? 'Unlock' : 'Open'} <ArrowRight size={13} aria-hidden="true" />
           </span>
         </span>
       </Link>
@@ -443,7 +485,6 @@ function Practical({ project, level, index, row, locked }) {
 }
 
 function Part({ level, rows, ent }) {
-  const Icon = level.icon
   const done = level.projects.filter((p) => rows[p.slug]?.status === 'completed').length
   const signedIn = Object.keys(rows).length > 0
 
@@ -451,21 +492,16 @@ function Part({ level, rows, ent }) {
     <section
       id={`level-${level.key}`}
       className="practicals-part"
-      style={{ '--_part-color': level.color }}
       aria-labelledby={`level-${level.key}-title`}
     >
+      {/* Level is a word, not a hue or an icon tile. */}
       <header className="practicals-part-head">
         <div className="practicals-part-name">
-          <span className="practicals-part-icon" aria-hidden="true">
-            <Icon size={22} />
-          </span>
-          <div>
-            <p className="practicals-part-number">
-              Level {level.level} · {level.projects.length} projects
-              {signedIn && ` · ${done} complete`}
-            </p>
-            <h2 id={`level-${level.key}-title`} className="practicals-part-title">{level.label}</h2>
-          </div>
+          <p className="practicals-part-number">
+            Level {level.level} · {level.projects.length} projects
+            {signedIn && ` · ${done} complete`}
+          </p>
+          <h2 id={`level-${level.key}-title`} className="practicals-part-title">{level.label}</h2>
         </div>
         <div className="practicals-part-intro">
           <p className="practicals-scope">{level.scope}</p>
@@ -484,6 +520,7 @@ function Part({ level, rows, ent }) {
             index={i}
             row={rows[project.slug]}
             locked={opensProject(ent, project.slug) === false}
+            price={ent?.prices?.project}
           />
         ))}
       </ol>
@@ -493,18 +530,17 @@ function Part({ level, rows, ent }) {
 
 export default function Projects() {
   const user = useSessionUser()
-  const rows = useProjectState(Boolean(user?.id))
+  const progress = useProjectState(Boolean(user?.id))
+  const { rows } = progress
   const { ent } = useEntitlements(user)
+  const next = nextProject(progress, ent)
 
   return (
     <div className="practicals-page">
       {/* ── Masthead ── */}
       <header className="practicals-masthead">
         <div className="practicals-masthead-top">
-          <div>
-            <p className="practicals-eyebrow">Projects</p>
-            <h1 className="practicals-title">Build quantum projects from real papers</h1>
-          </div>
+          <h1 className="practicals-title">Build quantum projects from real papers</h1>
           <p className="practicals-standfirst">
             {TOTAL_PROJECTS} guided quantum projects in four levels, in step with the
             lessons. Each one opens a workspace with the circuit, step-by-step code,
@@ -522,6 +558,9 @@ export default function Projects() {
           ))}
         </nav>
       </header>
+
+      {/* ── What next: the one primary action on the page ── */}
+      <NextProject next={next} />
 
       {/* ── The schedule ── */}
       <div className="practicals-parts">

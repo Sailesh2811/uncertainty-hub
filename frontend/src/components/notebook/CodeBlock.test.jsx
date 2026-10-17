@@ -47,6 +47,10 @@ vi.mock('../../lib/editorTheme.js', () => ({
 }))
 vi.mock('../../lib/notebook/notebookStore.js', () => ({ readCompilerDraft: () => null }))
 vi.mock('./ui/toast.js', () => ({ toastSuccess: vi.fn(), toastError: vi.fn() }))
+// The allowance line reads /api/billing; keep the suite off the network.
+vi.mock('../compiler/useRunAllowance.js', () => ({
+  useRunAllowance: () => ({ allowance: null, refresh: () => {} }),
+}))
 
 const executeCodeMock = vi.fn()
 vi.mock('../../lib/executeCode.js', () => ({

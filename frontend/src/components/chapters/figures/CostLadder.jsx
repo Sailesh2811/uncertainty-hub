@@ -47,6 +47,7 @@ export default function CostLadder() {
           max="12"
           value={n}
           onChange={(e) => setN(Number(e.target.value))}
+          aria-valuetext={`n ${n} counting qubits, ${applications.toLocaleString()} applications of U, ${gates} readout gates`}
         />
       </label>
 

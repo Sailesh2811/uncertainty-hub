@@ -90,4 +90,14 @@ describe('QKernelLab', () => {
     await openModule('Data')
     expect(screen.getByRole('button', { name: /Add class A/ })).toBeTruthy()
   })
+
+  it('reaches the plane from the keyboard: the chosen tool at typed coordinates', async () => {
+    const { container } = render(<QKernelLab />)
+    await click(screen.getByRole('button', { name: /Probe/, pressed: false }))
+    expect(screen.getByRole('button', { name: /Probe/, pressed: true })).toBeTruthy()
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'x' }), { target: { value: '3' } })
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'y' }), { target: { value: '2' } })
+    await click(screen.getByRole('button', { name: 'Probe this point' }))
+    expect(container.textContent).toMatch(/Probed \(3\.00, 2\.00\)/)
+  })
 })

@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { AlertTriangle, Loader2, RotateCw } from 'lucide-react'
+import { timeAgo } from '../../lib/admin.js'
 
 /**
  * The pieces every admin screen is built from.
@@ -18,7 +20,7 @@ import { AlertTriangle, Loader2, RotateCw } from 'lucide-react'
 /** The spinner every screen shows while its first fetch is in flight. */
 export function AdminLoading({ label = 'Loading' }) {
   return (
-    <div className="admin-state" aria-busy="true">
+    <div className="admin-state" role="status" aria-busy="true">
       <Loader2 size={20} className="spin" aria-hidden="true" />
       <span>{label}…</span>
     </div>
@@ -59,14 +61,27 @@ export function AdminEmpty({ children }) {
  * and an operator who has to guess will guess wrong in the direction that
  * flatters the platform.
  */
-export function StatTile({ label, value, hint, tone = 'neutral' }) {
+export function StatTile({ label, value, hint, tone = 'neutral', to, toLabel }) {
   return (
     <div className={`admin-stat admin-stat--${tone}`}>
       <p className="admin-stat-label">{label}</p>
       <p className="admin-stat-value">{value}</p>
       {hint && <p className="admin-stat-hint">{hint}</p>}
+      {to && <Link className="admin-link admin-stat-link" to={to}>{toLabel || 'See the list'}</Link>}
     </div>
   )
+}
+
+/**
+ * A relative time ("3 days ago") that keeps the absolute one: as the
+ * machine-readable dateTime and as a tooltip, so an operator can tell which
+ * Tuesday "3 days ago" was.
+ */
+export function TimeAgo({ iso, fallback = '·' }) {
+  if (!iso) return fallback
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return fallback
+  return <time dateTime={date.toISOString()} title={date.toLocaleString()}>{timeAgo(iso)}</time>
 }
 
 /** A row of stat tiles that wraps rather than scrolling. */
@@ -84,7 +99,8 @@ export function StatRow({ children }) {
 export function RateBar({ value, label }) {
   const known = value !== null && value !== undefined && Number.isFinite(value)
   return (
-    <span className="admin-ratebar" title={label} aria-label={label}>
+    // Decoration: the percentage is always printed beside it.
+    <span className="admin-ratebar" title={label} aria-hidden="true">
       <span className="admin-ratebar-track">
         {known && (
           <span
@@ -121,10 +137,11 @@ export function AdminCard({ title, aside, children, className = '' }) {
  * numeric columns will not fit a phone, and the alternative to scrolling it is
  * the whole layout scrolling sideways, which moves the rail off screen.
  */
-export function AdminTable({ head, children }) {
+export function AdminTable({ head, children, className = '', caption }) {
   return (
     <div className="admin-table-wrap">
-      <table className="admin-table">
+      <table className={`admin-table ${className}`.trim()}>
+        {caption && <caption className="sr-only">{caption}</caption>}
         <thead>{head}</thead>
         <tbody>{children}</tbody>
       </table>

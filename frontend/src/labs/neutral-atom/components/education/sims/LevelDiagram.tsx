@@ -20,6 +20,11 @@ const H = 270;
 
 const ROW: Record<Level["column"], number> = { S: 236, P: 178, metastable: 128, intermediate: 100, rydberg: 44, virtual: 150 };
 
+/** A laser's colour as ink on the panel. In light mode it is the wavelength
+ *  colour exactly (`--laser-mix` is 100%); in dark mode it is mixed toward
+ *  the text colour until a violet or deep red line still reads on navy. */
+const ink = (color: string) => `color-mix(in srgb, ${color} var(--laser-mix, 100%), var(--text-primary))`;
+
 function dash(l: Laser) {
   return l.style === "hatch" ? "1.5 2.5" : l.style === "dashed" ? "6 3" : l.style === "ribbon" ? "1 2" : undefined;
 }
@@ -132,13 +137,13 @@ export function LevelDiagram({ compact = false }: { compact?: boolean }) {
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setPinned(pinned === t.id ? null : t.id)}
             >
               <line x1={x1} y1={a.y} x2={x2} y2={c.y} stroke="transparent" strokeWidth={12} />
-              <line x1={x1} y1={a.y} x2={x2} y2={c.y} stroke={l.color} strokeWidth={on ? 3 : 1.8} strokeDasharray={dash(l)} markerEnd={`url(#ah-${t.laser})`} />
+              <line x1={x1} y1={a.y} x2={x2} y2={c.y} style={{ stroke: ink(l.color) }} strokeWidth={on ? 3 : 1.8} strokeDasharray={dash(l)} markerEnd={`url(#ah-${t.laser})`} />
               <defs>
                 <marker id={`ah-${t.laser}`} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0,0 L8,4 L0,8 Z" fill={l.color} />
+                  <path d="M0,0 L8,4 L0,8 Z" style={{ fill: ink(l.color) }} />
                 </marker>
               </defs>
-              <text className="tr-label" x={(x1 + x2) / 2 + (same ? 4 : 5)} y={(a.y + c.y) / 2 + 3} fill={l.color}>
+              <text className="tr-label" x={(x1 + x2) / 2 + (same ? 4 : 5)} y={(a.y + c.y) / 2 + 3} style={{ fill: ink(l.color) }}>
                 {spectrumLabel(l)}
               </text>
             </g>
@@ -148,7 +153,7 @@ export function LevelDiagram({ compact = false }: { compact?: boolean }) {
       <figcaption>
         {active ? (
           <div className="tr-card">
-            <b style={{ color: laser(active.laser).color }}>{laser(active.laser).label}</b>
+            <b style={{ color: ink(laser(active.laser).color) }}>{laser(active.laser).label}</b>
             <span className="num">{active.linewidthText ?? (active.linewidthMhz !== undefined ? `Linewidth ${active.linewidthMhz} MHz` : "")}</span>
             <p>{active.purpose}</p>
             <small>{styleNote(laser(active.laser))}</small>

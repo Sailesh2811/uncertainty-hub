@@ -3,7 +3,11 @@
  */
 import MathText from './MathText.jsx'
 
-const STATE_COLORS = ['#8FA6B8', '#8FA6B8', '#CE8C79', '#6E8698', '#6E8698', '#A85C46']
+// One colour for every bar. The old palette cycled six literal hexes by rank,
+// so the colour meant nothing (the first bar was always slate whichever state
+// it was), several labels sat under 3:1 on a white card, and none of them
+// changed in dark mode. Rank is already carried by order and length.
+const BAR = 'var(--viz-1)'
 
 export default function ProbabilityChart({ probabilities = {}, counts = {}, shots = 100 }) {
   const entries = Object.entries(probabilities).sort((a, b) => b[1] - a[1])
@@ -18,42 +22,43 @@ export default function ProbabilityChart({ probabilities = {}, counts = {}, shot
 
   return (
     <div className="space-y-3">
-      {entries.map(([state, prob], i) => {
+      {entries.map(([state, prob]) => {
         const pct = (prob * 100).toFixed(1)
-        const color = STATE_COLORS[i % STATE_COLORS.length]
         const count = counts[state] ?? (shots > 0 ? Math.round(prob * shots) : null)
 
         return (
           <div key={state}>
             <div className="flex items-center justify-between mb-1.5">
               <span
-                className="font-mono text-sm font-bold px-2 py-0.5 rounded"
-                style={{ background: 'var(--surface-soft)', color, border: '1px solid var(--border)' }}
+                className="font-mono text-sm font-bold px-2 py-0.5"
+                style={{ background: 'var(--surface-soft)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: 4 }}
               >
                 <MathText value={`|${state}⟩`} />
               </span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3" style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {count !== null && (
                   <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
                     {count} shots
                   </span>
                 )}
-                <span className="text-sm font-bold" style={{ color }}>
+                <span className="text-sm font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
                   {pct}%
                 </span>
               </div>
             </div>
 
             <div
-              className="h-2.5 rounded-full overflow-hidden"
-              style={{ background: 'var(--surface-muted)' }}
+              className="h-2.5 overflow-hidden"
+              style={{ background: 'var(--meter-track)', borderRadius: 2 }}
+              aria-hidden="true"
             >
               <div
                 key={`${state}-${pct}`}
-                className="h-full rounded-full"
+                className="h-full"
                 style={{
                   width: `${pct}%`,
-                  background: color,
+                  borderRadius: 2,
+                  background: BAR,
                   transformOrigin: 'left',
                   animation: 'probability-grow 0.7s cubic-bezier(0.16,1,0.3,1)',
                 }}

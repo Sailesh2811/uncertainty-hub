@@ -70,9 +70,10 @@ export default function FourBranches() {
             <tr
               key={r.bits}
               className={picked === r.bits ? 'is-current' : ''}
-              onClick={() => setPicked(picked === r.bits ? null : r.bits)}
             >
-              <th scope="row">q0={r.q0}, q1={r.q1}</th>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={picked === r.bits} onClick={() => setPicked(picked === r.bits ? null : r.bits)}>q0={r.q0}, q1={r.q1}</button>
+              </th>
               <td>{r.p.toFixed(2)}</td>
               <td>
                 ({r.got.x.toFixed(2)}, {r.got.y.toFixed(2)}, {r.got.z.toFixed(2)})

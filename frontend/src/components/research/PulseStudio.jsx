@@ -16,7 +16,7 @@ function Chart({ series, xMax, yMin, yMax, yTicks, xLabel, markers = [], log = f
   const xOf = (x) => padL + ((x - xMin) / (xMax - xMin || 1)) * (W - padL - padR)
   const yOf = (y) => padT + (1 - (Math.min(yMax, Math.max(yMin, y)) - yMin) / (yMax - yMin)) * (H - padT - padB)
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label={label}>
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label={label}>
         {yTicks.map((t) => (
           <g key={t.v}>
@@ -158,21 +158,21 @@ export default function PulseStudio({ budgetMs = 30 }) {
             <div className="ftq-sweep-grid">
               <div className="ftq-field">
                 <span className="ftq-field-label">Anharmonicity Δ/2π (MHz)</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Anharmonicity in MHz">
                   {ANHARM_PRESETS.map((a) => <button key={a.mhz} type="button" className={`qaoa-pill${mhz === a.mhz ? ' is-on' : ''}`} aria-pressed={mhz === a.mhz} title={a.note} onClick={() => setMhz(a.mhz)}>{a.mhz}</button>)}
                 </div>
               </div>
               <label className="ftq-field">
                 <span className="ftq-field-label">Gate time {tg} ns</span>
-                <input type="range" min="4" max="60" step="1" value={tg} onChange={(e) => setTg(Number(e.target.value))} />
+                <input type="range" min="4" max="60" step="1" value={tg} onChange={(e) => setTg(Number(e.target.value))} aria-valuetext={`${tg} nanoseconds`} />
               </label>
               <label className="ftq-field">
                 <span className="ftq-field-label">DRAG coefficient β {beta.toFixed(2)}</span>
-                <input type="range" min="-1.5" max="1" step="0.01" value={beta} onChange={(e) => setBeta(Number(e.target.value))} />
+                <input type="range" min="-1.5" max="1" step="0.01" value={beta} onChange={(e) => setBeta(Number(e.target.value))} aria-valuetext={`beta ${beta.toFixed(2)}`} />
               </label>
               <div className="ftq-field">
                 <span className="ftq-field-label">Gate, and shortcuts</span>
-                <div className="bell-gate-row">
+                <div className="bell-gate-row" role="group" aria-label="Gate, and shortcuts">
                   <button type="button" className={`qaoa-pill${target === 'x180' ? ' is-on' : ''}`} aria-pressed={target === 'x180'} onClick={() => setTarget('x180')}>X (π)</button>
                   <button type="button" className={`qaoa-pill${target === 'x90' ? ' is-on' : ''}`} aria-pressed={target === 'x90'} onClick={() => setTarget('x90')}>X (π/2)</button>
                   <button type="button" className="qaoa-pill" onClick={() => setBeta(0)}>β = 0</button>

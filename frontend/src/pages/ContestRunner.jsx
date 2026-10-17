@@ -1,26 +1,31 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import {
   AlertTriangle, ArrowLeft, Check, ChevronLeft, ChevronRight, Circle, Clock, Flag,
-  Loader2, Lock, ShieldCheck, Trophy,
+  Loader2, Lock, RotateCw, Trophy, WifiOff,
 } from 'lucide-react'
 import { simulate } from '../lib/quantum/simulator.js'
 import { emptyCircuit } from '../lib/quantum/circuitModel.js'
 import {
-  clockTone, fetchContest, fetchLeaderboard, formatClock, formatDuration, isAnswered, resultsOut,
-  participantState, resumeContest, saveContestAnswers, secondsLeft, startContest, submitContest,
+  clockAnnouncement, clockTone, fetchContest, fetchLeaderboard, formatClock, formatDuration, isAnswered,
+  resultsOut, participantState, resumeContest, saveContestAnswers, secondsLeft, startContest, submitContest,
 } from '../lib/contests.js'
+import { useDialog } from '../lib/useDialog.js'
 import McqQuestion from '../components/assessment/questions/McqQuestion.jsx'
 import CircuitQuestion from '../components/assessment/questions/CircuitQuestion.jsx'
 import CodeQuestion from '../components/assessment/questions/CodeQuestion.jsx'
 import CodeTracePanel from '../components/assessment/panels/CodeTracePanel.jsx'
+import AssessmentText from '../components/assessment/AssessmentText.jsx'
+import { useLeaveGuard } from '../components/assessment/useLeaveGuard.js'
 import VizDock from '../components/circuit/VizDock.jsx'
 import '../components/assessment/Runner.css'
 import '../components/circuit/circuit.css'
 import './ContestRunner.css'
 
 /**
- * /assessment/contest/:slug — one invited, timed, server-graded contest.
+ * /assessment/contest/:slug — one timed, server-graded contest, by invitation
+ * or open to everyone signed in (the weekly one).
  *
  * It reuses the practice runner's question components (the mcq list, the
  * circuit composer, the code editor) and none of its grading. That split is the
@@ -46,15 +51,21 @@ const TYPE_LABEL = { mcq: 'Multiple choice', circuit: 'Circuit', code: 'Code' }
 // gate dropped, short enough that a closed tab loses at most a few seconds.
 const AUTOSAVE_MS = 2000
 
+// While a contest the organiser opens by hand is not open yet, look again on
+// this interval rather than asking the participant to refresh.
+const UPCOMING_POLL_MS = 30_000
+
 function monotonicNow() {
   return typeof performance !== 'undefined' ? performance.now() : Date.now()
 }
+
+const when = d => new Date(d).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })
 
 export default function ContestRunner() {
   const { slug } = useParams()
   const [contest, setContest] = useState(null)
   const [paper, setPaper] = useState(null) // { questions, answers, anchor }
-  const [error, setError] = useState(null)
+  const [error, setError] = useState(null) // { message, status }
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -81,7 +92,7 @@ export default function ContestRunner() {
         setContest(await fetchContest(slug))
       }
     } catch (err) {
-      setError(err.message)
+      setError({ message: err.message, status: err.status })
     }
   }, [slug])
 
@@ -95,7 +106,7 @@ export default function ContestRunner() {
       setContest(prev => ({ ...prev, ...session.contest, session: session.session }))
       setPaper(toPaper(session))
     } catch (err) {
-      setError(err.message)
+      setError({ message: err.message, status: err.status })
     } finally {
       setBusy(false)
     }
@@ -110,13 +121,29 @@ export default function ContestRunner() {
   }
 
   if (error && !contest) {
+    // A refusal and a failure to ask are different things, and must not look
+    // the same: an offline participant told "not open to you" will believe it.
+    const refused = error.status === 403 || error.status === 404
     return (
       <div className="qr-shell">
         <div className="ct-card ct-card--center" role="alert">
-          <Lock size={22} aria-hidden="true" />
-          <h1 className="ct-card-title">This contest is not open to you</h1>
-          <p className="ct-card-copy">{error}</p>
-          <Link to="/assessment" className="cs-btn"><ArrowLeft size={14} /> Back to Assessment</Link>
+          {refused ? <Lock size={22} aria-hidden="true" /> : <WifiOff size={22} aria-hidden="true" />}
+          <h1 className="ct-card-title">
+            {refused ? 'This contest is not open to you' : 'Could not load the contest'}
+          </h1>
+          <p className="ct-card-copy">
+            {refused ? error.message : `${error.message} Check your connection and try again.`}
+          </p>
+          <div className="ct-card-actions">
+            {!refused && (
+              <button type="button" className="btn-primary" onClick={load}>
+                <RotateCw size={15} aria-hidden="true" /> Try again
+              </button>
+            )}
+            <Link to="/assessment?mode=contests" className={refused ? 'btn-primary' : 'btn-secondary'}>
+              <ArrowLeft size={15} aria-hidden="true" /> Back to Assessment
+            </Link>
+          </div>
         </div>
       </div>
     )
@@ -125,9 +152,9 @@ export default function ContestRunner() {
   if (!contest) {
     return (
       <div className="qr-shell">
-        <div className="ct-card ct-card--center" aria-busy="true">
+        <div className="ct-card ct-card--center" role="status" aria-busy="true">
           <Loader2 size={20} className="spin" aria-hidden="true" />
-          <p className="ct-card-copy">Loading the contest…</p>
+          <p className="ct-card-copy">Loading the contest.</p>
         </div>
       </div>
     )
@@ -137,7 +164,16 @@ export default function ContestRunner() {
     return <ContestPaper slug={slug} contest={contest} paper={paper} onFinished={finished} />
   }
 
-  return <ContestBriefing contest={contest} onStart={begin} busy={busy} error={error} slug={slug} />
+  return (
+    <ContestBriefing
+      contest={contest}
+      onStart={begin}
+      busy={busy}
+      error={error?.message}
+      slug={slug}
+      onRefresh={load}
+    />
+  )
 }
 
 function toPaper(session) {
@@ -150,20 +186,28 @@ function toPaper(session) {
 
 // ── briefing and finished states ───────────────────────────────────────────
 
-function ContestBriefing({ contest, onStart, busy, error, slug }) {
+function ContestBriefing({ contest, onStart, busy, error, slug, onRefresh }) {
   const state = participantState(contest)
   const released = resultsOut(contest)
   const session = contest.session || {}
   const isPublic = contest.visibility === 'public'
   const startsAt = contest.started_at ? new Date(contest.started_at) : null
+  const waitingOnOrganiser = state === 'upcoming' && !(startsAt && contest.phase === 'scheduled')
+
+  // Not open yet and no published time: look again every 30 seconds, quietly.
+  useEffect(() => {
+    if (!waitingOnOrganiser) return undefined
+    const id = setInterval(onRefresh, UPCOMING_POLL_MS)
+    return () => clearInterval(id)
+  }, [waitingOnOrganiser, onRefresh])
 
   return (
     <div className="qr-shell">
-      <Link to="/assessment" className="ct-back"><ArrowLeft size={14} /> Assessment</Link>
+      <Link to="/assessment?mode=contests" className="qr-back"><ArrowLeft size={14} aria-hidden="true" /> Assessment</Link>
 
       <header className="ct-brief-head">
-        <p className="ct-eyebrow"><ShieldCheck size={13} aria-hidden="true" /> {isPublic ? 'Weekly contest, open to everyone' : 'Invited contest'}</p>
         <h1 className="qr-title">{contest.title}</h1>
+        <p className="ct-kind">{isPublic ? 'Weekly contest, open to everyone signed in.' : 'Contest by invitation.'}</p>
         {contest.description && <p className="ct-brief-copy">{contest.description}</p>}
       </header>
 
@@ -174,19 +218,19 @@ function ContestBriefing({ contest, onStart, busy, error, slug }) {
         <div><dt>Attempts</dt><dd>One</dd></div>
       </dl>
 
-      <section className="ct-card ct-scoring">
-        <h2 className="ct-card-title"><Trophy size={16} aria-hidden="true" /> How points work</h2>
+      <section className="ct-card ct-scoring" aria-labelledby="ct-points-title">
+        <h2 className="ct-card-title" id="ct-points-title"><Trophy size={16} aria-hidden="true" /> How points work</h2>
         <ul className="ct-list">
           <li><strong>100 points</strong> for every correct answer. A wrong or blank answer scores nothing; there is no penalty.</li>
           <li><strong>Up to 50 bonus points</strong> per correct answer for speed. The bonus falls steadily to zero over your allowed time, so finishing in half your time keeps half the bonus.</li>
           <li><strong>Code must be computed.</strong> A program that prints the expected text instead of working it out earns 50 points and no bonus. The server checks the approach, not just the output.</li>
-          <li>Ties are broken by score, then by time taken.</li>
+          <li>Ties on points are broken by score, then by time taken.</li>
         </ul>
       </section>
 
       {state === 'open' && (
-        <section className="ct-card">
-          <h2 className="ct-card-title">Before you start</h2>
+        <section className="ct-card" aria-labelledby="ct-before-title">
+          <h2 className="ct-card-title" id="ct-before-title">Before you start</h2>
           <ul className="ct-list">
             <li>Your clock starts when you press Start and does not pause. Closing the tab does not stop it.</li>
             <li>You get one attempt. Pressing Start again later resumes the same attempt.</li>
@@ -194,36 +238,38 @@ function ContestBriefing({ contest, onStart, busy, error, slug }) {
             <li>When the clock reaches zero, your saved answers are submitted for you.</li>
             <li>The server grades your answers. {isPublic ? 'Scores and the leaderboard appear the moment the contest closes.' : 'You will not see a score until the organiser releases results.'}</li>
             {contest.ends_at && (
-              <li>The contest closes at {new Date(contest.ends_at).toLocaleTimeString()}. If you start late, you get the time left until then.</li>
+              <li>The contest closes {when(contest.ends_at)}. If you start late, you get the time left until then.</li>
             )}
           </ul>
-          {error && <p className="ct-error" role="alert"><AlertTriangle size={14} /> {error}</p>}
-          <button type="button" className="qr-submit is-ready ct-start" onClick={onStart} disabled={busy}>
-            {busy ? <Loader2 size={14} className="spin" /> : <Clock size={14} />} Start the contest
+          {error && <p className="ct-error" role="alert"><AlertTriangle size={15} aria-hidden="true" /> {error}</p>}
+          <button type="button" className="btn-primary btn-lg ct-start" onClick={onStart} disabled={busy}>
+            {busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Clock size={16} aria-hidden="true" />} Start the contest
           </button>
         </section>
       )}
 
       {state === 'upcoming' && (
-        <section className="ct-card">
-          <h2 className="ct-card-title"><Clock size={16} aria-hidden="true" /> Not open yet</h2>
+        <section className="ct-card" aria-labelledby="ct-upcoming-title">
+          <h2 className="ct-card-title" id="ct-upcoming-title"><Clock size={16} aria-hidden="true" /> Not open yet</h2>
           {startsAt && contest.phase === 'scheduled' ? (
             <OpensIn contest={contest} startsAt={startsAt} />
           ) : (
-            <p className="ct-card-copy">The organiser has not started this contest. This page will let you in once they do. Refresh to check.</p>
+            <p className="ct-card-copy">
+              The organiser has not started this contest. This page checks every 30 seconds and lets you in once they do.
+            </p>
           )}
         </section>
       )}
 
       {state === 'missed' && (
-        <section className="ct-card">
-          <h2 className="ct-card-title"><Lock size={16} aria-hidden="true" /> This contest has closed</h2>
+        <section className="ct-card" aria-labelledby="ct-missed-title">
+          <h2 className="ct-card-title" id="ct-missed-title"><Lock size={16} aria-hidden="true" /> This contest has closed</h2>
           <p className="ct-card-copy">You did not start an attempt before it closed.</p>
         </section>
       )}
 
       {(state === 'submitted' || state === 'expired') && (
-        <FinishedCard contest={contest} session={session} released={released} slug={slug} />
+        <FinishedCard contest={contest} session={session} released={released} slug={slug} expired={state === 'expired'} />
       )}
     </div>
   )
@@ -232,7 +278,6 @@ function ContestBriefing({ contest, onStart, busy, error, slug }) {
 /** The scheduled-contest notice. Its own component so the clock is read once, in state, not during render. */
 function OpensIn({ contest, startsAt }) {
   const [anchor] = useState(() => ({ seconds: Math.max(0, Math.floor((startsAt.getTime() - Date.now()) / 1000)), at: monotonicNow() }))
-  const when = d => new Date(d).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })
   return (
     <>
       <p className="ct-card-copy">
@@ -244,22 +289,31 @@ function OpensIn({ contest, startsAt }) {
   )
 }
 
-function FinishedCard({ contest, session, released, slug }) {
+function FinishedCard({ contest, session, released, slug, expired }) {
   const [board, setBoard] = useState(null)
   const [boardError, setBoardError] = useState(null)
+  const [boardTry, setBoardTry] = useState(0)
 
   useEffect(() => {
     if (!released) return
-    fetchLeaderboard(slug).then(setBoard).catch(err => setBoardError(err.message))
-  }, [released, slug])
+    let alive = true
+    fetchLeaderboard(slug)
+      .then(data => { if (alive) { setBoard(data); setBoardError(null) } })
+      .catch(err => { if (alive) setBoardError(err.message) })
+    return () => { alive = false }
+  }, [released, slug, boardTry])
 
   const me = board?.entries?.find(e => e.is_you)
+  const passMark = Math.round((contest.pass_mark ?? 0.7) * 100)
 
   return (
-    <section className="ct-card">
-      <h2 className="ct-card-title">
-        <Check size={16} aria-hidden="true" /> Your answers are in
+    <section className="ct-card" aria-labelledby="ct-finished-title">
+      <h2 className="ct-card-title" id="ct-finished-title">
+        <Check size={16} aria-hidden="true" /> {expired ? 'Time ran out' : 'Your answers are in'}
       </h2>
+      {expired && (
+        <p className="ct-card-copy">Your last saved answers were submitted for you.</p>
+      )}
       {!released ? (
         <p className="ct-card-copy">
           Your attempt is submitted and locked. {contest.visibility === 'public'
@@ -268,30 +322,48 @@ function FinishedCard({ contest, session, released, slug }) {
         </p>
       ) : (
         <>
-          <div className={`qr-result-banner ${session.passed ? 'is-pass' : 'is-fail'}`}>
-            <Trophy size={18} color={session.passed ? 'var(--success)' : 'var(--warning)'} />
-            <div>
+          <div className={`qr-result-banner ${session.passed ? 'is-pass' : 'is-fail'}`} role="status">
+            {session.passed
+              ? <Trophy size={20} className="qr-result-icon is-pass" aria-hidden="true" />
+              : <Circle size={20} className="qr-result-icon is-fail" aria-hidden="true" />}
+            <div className="qr-result-text">
               <p className="qr-result-title">
-                {me?.points ?? session.points ?? '·'} points, {session.score ?? '·'}/{session.total ?? '·'} correct{session.passed ? ', passed' : ''}
+                {me?.points ?? session.points ?? '·'} points, {session.score ?? '·'} of {session.total ?? '·'} correct.
+                {' '}{session.passed ? 'Passed.' : 'Not passed.'}
               </p>
+              {!session.passed && <p className="qr-result-sub">The pass mark is {passMark}%.</p>}
               {me && (
                 <p className="qr-result-sub">
-                  Rank {me.rank} of {board.entries.length}, in {formatDuration(me.seconds_taken)}
+                  Rank {me.rank} of {board.entries.length}, in {formatDuration(me.seconds_taken)}.
                 </p>
               )}
             </div>
           </div>
-          {boardError && <p className="ct-error">{boardError}</p>}
+          {boardError && (
+            <p className="ct-error" role="alert">
+              <AlertTriangle size={15} aria-hidden="true" /> {boardError}
+              <button type="button" className="btn-quiet btn-sm" onClick={() => setBoardTry(n => n + 1)}>Try again</button>
+            </p>
+          )}
           {board && (
             <div className="ct-board-wrap">
               <table className="ct-board">
-                <thead><tr><th>Rank</th><th>Points</th><th>Score</th><th>Time</th><th /></tr></thead>
+                <caption className="sr-only">Leaderboard</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Rank</th>
+                    <th scope="col">Points</th>
+                    <th scope="col">Score</th>
+                    <th scope="col">Time</th>
+                    <th scope="col"><span className="sr-only">You</span></th>
+                  </tr>
+                </thead>
                 <tbody>
                   {board.entries.map((entry, i) => (
                     <tr key={i} className={entry.is_you ? 'is-you' : ''}>
                       <td>{entry.rank}</td>
                       <td><strong>{entry.points ?? '·'}</strong></td>
-                      <td>{entry.score ?? '·'}/{entry.total ?? '·'}</td>
+                      <td>{entry.score ?? '·'} of {entry.total ?? '·'}</td>
                       <td>{formatDuration(entry.seconds_taken)}</td>
                       <td>{entry.is_you ? 'You' : ''}</td>
                     </tr>
@@ -302,7 +374,6 @@ function FinishedCard({ contest, session, released, slug }) {
           )}
         </>
       )}
-      <p className="ct-foot">{contest.title}</p>
     </section>
   )
 }
@@ -319,6 +390,8 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
   const [tabLeaves, setTabLeaves] = useState(0)
+  const headingRef = useRef(null)
+  const moved = useRef(false)
 
   const answersRef = useRef(answers)
   const dirty = useRef(false)
@@ -334,15 +407,15 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
   const answeredCount = answeredFlags.filter(Boolean).length
 
   // ── autosave ─────────────────────────────────────────────────────────────
-  const flush = useCallback(async () => {
-    if (!dirty.current || submittedRef.current) return
+  const flush = useCallback(async ({ force = false } = {}) => {
+    if ((!dirty.current && !force) || submittedRef.current) return
     dirty.current = false
     setSaveState(s => ({ ...s, status: 'saving' }))
     try {
       await saveContestAnswers(slug, answersRef.current)
       setSaveState({ status: 'saved', at: new Date(), error: null })
     } catch (err) {
-      // Put the flag back: the next change, or the submit, tries again.
+      // Put the flag back: the next change, Save now, or the submit, tries again.
       dirty.current = true
       setSaveState({ status: 'error', at: null, error: err.message })
     }
@@ -354,6 +427,12 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
     const id = setTimeout(flush, AUTOSAVE_MS)
     return () => clearTimeout(id)
   }, [answers, flush])
+
+  // Leaving the paper by an in-app link unmounts it, and the pending
+  // autosave timer with it. Send what is on screen on the way out.
+  const flushRef = useRef(flush)
+  useEffect(() => { flushRef.current = flush })
+  useEffect(() => () => { if (dirty.current && !submittedRef.current) flushRef.current() }, [])
 
   const setAnswer = useCallback((value) => {
     dirty.current = true
@@ -391,16 +470,13 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
   const onExpire = useCallback(() => submit({ auto: true }), [submit])
 
   // ── leaving the page ─────────────────────────────────────────────────────
-  useEffect(() => {
-    const warn = (event) => {
-      if (submittedRef.current) return
-      flush()
-      event.preventDefault()
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [flush])
+  // Tab close or reload: the browser asks. An in-app link: we ask, and flush
+  // the draft if they go anyway. The clock keeps running either way.
+  useLeaveGuard(
+    !submitting,
+    'Leave the contest? Your clock keeps running while you are away. Your answers are saved and you can come back to them.',
+    () => flushRef.current(),
+  )
 
   // A switch away is counted and shown, not punished. The page cannot tell a
   // participant looking something up from one whose phone rang, and anything
@@ -416,6 +492,17 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [flush])
+
+  const goto = (i) => {
+    moved.current = true
+    setIndex(Math.max(0, Math.min(questions.length - 1, i)))
+  }
+
+  useEffect(() => {
+    if (!moved.current) return
+    moved.current = false
+    headingRef.current?.focus()
+  }, [index])
 
   const toggleFlag = () => setFlagged(prev => {
     const next = new Set(prev)
@@ -435,100 +522,127 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
   if (!question) {
     return (
       <div className="qr-shell">
-        <div className="ct-card ct-card--center">
+        <div className="ct-card ct-card--center" role="alert">
           <p className="ct-card-copy">This contest has no questions. Tell the organiser.</p>
         </div>
       </div>
     )
   }
 
+  const promptId = `ct-prompt-${question.id}`
+
   return (
     <div className="qr-shell ct-paper">
       <div className="ct-clockbar">
         <div className="ct-clockbar-title">
           <strong>{contest.title}</strong>
-          <span>{answeredCount} of {questions.length} answered</span>
+          <span className="ct-clockbar-count">{answeredCount} of {questions.length} answered</span>
         </div>
         <div className="ct-progress" aria-hidden="true">
-          <span style={{ width: `${(answeredCount / questions.length) * 100}%` }} />
+          <span style={{ transform: `scaleX(${questions.length ? answeredCount / questions.length : 0})` }} />
         </div>
-        <SaveIndicator state={saveState} />
+        <SaveIndicator state={saveState} onRetry={() => flush({ force: true })} />
         <Countdown anchor={paper.anchor} onExpire={onExpire} />
-        <button type="button" className="qr-submit is-ready" onClick={() => setConfirming(true)} disabled={submitting}>
+        <button type="button" className="btn-primary" onClick={() => setConfirming(true)} disabled={submitting}>
           Submit
         </button>
       </div>
 
       {tabLeaves > 0 && (
         <p className="ct-warning" role="status">
-          <AlertTriangle size={14} aria-hidden="true" />
+          <AlertTriangle size={15} aria-hidden="true" />
           You left this tab {tabLeaves} time{tabLeaves === 1 ? '' : 's'}. The clock keeps running while you are away.
         </p>
       )}
-      {submitError && <p className="ct-error" role="alert"><AlertTriangle size={14} /> {submitError}</p>}
+      {submitError && <p className="ct-error" role="alert"><AlertTriangle size={15} aria-hidden="true" /> {submitError}</p>}
 
       <div className="qr-layout has-sidebar">
-        <aside className="cs-panel qr-sidebar">
+        <nav className="cs-panel qr-sidebar" aria-label="Questions">
           <div className="cs-panel-head">
             <div className="cs-panel-heading">
               <h2 className="cs-panel-title">Questions</h2>
-              <p className="cs-panel-sub">{answeredCount} answered · {flagged.size} flagged</p>
+              <p className="cs-panel-sub qr-sidebar-count">{answeredCount} answered, {flagged.size} flagged</p>
             </div>
           </div>
-          <div className="cs-panel-body qr-sidebar-list">
+          <ol className="cs-panel-body qr-sidebar-list">
             {questions.map((q, i) => (
-              <button
-                key={q.id}
-                type="button"
-                className={`qr-sidebar-item${i === index ? ' is-active' : ''}${answeredFlags[i] ? ' is-answered' : ''}`}
-                onClick={() => setIndex(i)}
-              >
-                <span className="qr-sidebar-item-icon">
-                  {answeredFlags[i] ? <Check size={13} /> : <Circle size={13} />}
-                </span>
-                <span className="qr-sidebar-item-body">
-                  <span className="qr-sidebar-item-num">Q{i + 1}</span>
-                  <span className="qr-sidebar-item-type">{TYPE_LABEL[q.type] || q.type}</span>
-                </span>
-                {flagged.has(q.id) && <Flag size={12} className="ct-flag-mark" aria-label="Flagged" />}
-              </button>
+              <li key={q.id}>
+                <button
+                  type="button"
+                  className={`qr-sidebar-item${i === index ? ' is-active' : ''}${answeredFlags[i] ? ' is-answered' : ''}`}
+                  onClick={() => goto(i)}
+                  aria-current={i === index ? 'step' : undefined}
+                >
+                  <span className="qr-sidebar-item-icon" aria-hidden="true">
+                    {answeredFlags[i] ? <Check size={14} /> : <Circle size={12} />}
+                  </span>
+                  <span className="qr-sidebar-item-body">
+                    <span className="qr-sidebar-item-num">
+                      <span className="qr-sidebar-item-q" aria-hidden="true">Q</span>
+                      <span className="sr-only">Question </span>{i + 1}
+                    </span>
+                    <span className="sr-only">, </span>
+                    <span className="qr-sidebar-item-type">{TYPE_LABEL[q.type] || q.type}</span>
+                    <span className="sr-only">
+                      {' '}({answeredFlags[i] ? 'answered' : 'not answered'}{flagged.has(q.id) ? ', flagged' : ''})
+                    </span>
+                  </span>
+                  {flagged.has(q.id) && <Flag size={13} className="ct-flag-mark" aria-hidden="true" />}
+                </button>
+              </li>
             ))}
-          </div>
-        </aside>
+          </ol>
+        </nav>
 
-        <section className={`cs-panel qr-main${question.type === 'mcq' ? ' qr-main-full' : ''}`}>
+        <section
+          className={`cs-panel qr-main${question.type === 'mcq' ? ' qr-main-full' : ''}`}
+          aria-labelledby="ct-question-heading"
+        >
           <div className="cs-panel-head">
             <div className="cs-panel-heading">
-              <h2 className="cs-panel-title">Question {index + 1}</h2>
-              <p className="cs-panel-sub">{question.prompt}</p>
+              <h2 className="cs-panel-title qr-question-label" id="ct-question-heading" ref={headingRef} tabIndex={-1}>
+                Question {index + 1} of {questions.length}
+                <span className="qr-question-type"> · {TYPE_LABEL[question.type] || question.type}</span>
+              </h2>
             </div>
             <button
               type="button"
-              className={`cs-btn ct-flag-btn${flagged.has(question.id) ? ' is-on' : ''}`}
+              className={`btn-secondary btn-sm ct-flag-btn${flagged.has(question.id) ? ' is-on' : ''}`}
               onClick={toggleFlag}
               aria-pressed={flagged.has(question.id)}
             >
-              <Flag size={13} /> {flagged.has(question.id) ? 'Flagged' : 'Flag for review'}
+              <Flag size={14} aria-hidden="true" /> Flag for review
             </button>
           </div>
           <div className={`cs-panel-body${question.type === 'circuit' ? ' is-flush' : ''}`}>
-            {question.type === 'mcq' && (
-              <McqQuestion key={question.id} item={question} answer={answer} onAnswer={setAnswer} onPreview={noop} />
-            )}
-            {question.type === 'circuit' && (
-              <CircuitQuestion key={question.id} item={question} answer={answer} onAnswer={setAnswer} />
-            )}
-            {question.type === 'code' && (
-              <CodeQuestion key={question.id} item={question} answer={answer} onAnswer={setAnswer} />
-            )}
+            <div className="qr-question">
+              <AssessmentText as="p" id={promptId} className="qr-prompt" value={question.prompt} />
+              {question.type === 'mcq' && (
+                <McqQuestion
+                  key={question.id}
+                  item={question}
+                  answer={answer}
+                  onAnswer={setAnswer}
+                  onPreview={noop}
+                  labelledBy={promptId}
+                  name={`ct-${question.id}`}
+                />
+              )}
+              {question.type === 'circuit' && (
+                <CircuitQuestion key={question.id} item={question} answer={answer} onAnswer={setAnswer} />
+              )}
+              {question.type === 'code' && (
+                <CodeQuestion key={question.id} item={question} answer={answer} onAnswer={setAnswer} />
+              )}
+            </div>
           </div>
         </section>
 
         {question.type !== 'mcq' && (
-          <section className="cs-panel qr-viz">
+          <section className="cs-panel qr-viz" aria-labelledby="ct-viz-heading">
             <div className="cs-panel-head">
               <div className="cs-panel-heading">
-                <h2 className="cs-panel-title">{question.type === 'circuit' ? 'Your state' : 'Your output'}</h2>
+                <h2 className="cs-panel-title" id="ct-viz-heading">{question.type === 'circuit' ? 'Your state' : 'Your output'}</h2>
                 <p className="cs-panel-sub">
                   {question.type === 'circuit'
                     ? 'What your circuit produces. The server scores it at submit.'
@@ -545,49 +659,80 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
       </div>
 
       <div className="qr-toolbar">
-        <button type="button" className="cs-btn is-icon" onClick={() => setIndex(i => Math.max(0, i - 1))} disabled={index === 0} aria-label="Previous question">
-          <ChevronLeft size={14} />
+        <button type="button" className="btn-secondary" onClick={() => goto(index - 1)} disabled={index === 0}>
+          <ChevronLeft size={16} aria-hidden="true" /> Previous
         </button>
         {!isLast ? (
-          <button type="button" className="cs-btn" onClick={() => setIndex(i => Math.min(questions.length - 1, i + 1))}>
-            Next <ChevronRight size={14} />
+          <button type="button" className="btn-secondary" onClick={() => goto(index + 1)}>
+            Next <ChevronRight size={16} aria-hidden="true" />
           </button>
         ) : (
-          <button type="button" className="qr-submit is-ready" onClick={() => setConfirming(true)} disabled={submitting}>
-            Review and submit
-          </button>
+          <div className="qr-submit-group">
+            <button type="button" className="btn-primary qr-submit" onClick={() => setConfirming(true)} disabled={submitting}>
+              Review and submit
+            </button>
+          </div>
         )}
       </div>
 
-      {confirming && (
-        <div className="ct-modal-scrim" role="presentation" onClick={() => !submitting && setConfirming(false)}>
-          <div
-            className="ct-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ct-confirm-title"
-            onClick={e => e.stopPropagation()}
-          >
-            <h2 id="ct-confirm-title" className="ct-card-title">Submit your answers?</h2>
-            <p className="ct-card-copy">
-              You cannot change anything after this. Time left: <Countdown anchor={paper.anchor} bare />.
-            </p>
-            <ul className="ct-list">
-              <li>{answeredCount} of {questions.length} questions answered.</li>
-              {unanswered > 0 && <li className="is-warn">{unanswered} unanswered. These count as wrong.</li>}
-              {flagged.size > 0 && <li className="is-warn">{flagged.size} flagged for review.</li>}
-            </ul>
-            <div className="ct-modal-actions">
-              <button type="button" className="cs-btn" onClick={() => setConfirming(false)} disabled={submitting}>
-                Keep working
-              </button>
-              <button type="button" className="qr-submit is-ready" onClick={() => submit()} disabled={submitting}>
-                {submitting ? <Loader2 size={14} className="spin" /> : <Lock size={14} />} Submit and lock
-              </button>
-            </div>
-          </div>
-        </div>
+      {confirming && createPortal(
+        <ConfirmSubmit
+          anchor={paper.anchor}
+          answeredCount={answeredCount}
+          total={questions.length}
+          unanswered={unanswered}
+          flaggedCount={flagged.size}
+          submitting={submitting}
+          onCancel={() => setConfirming(false)}
+          onSubmit={() => submit()}
+        />,
+        document.body,
       )}
+    </div>
+  )
+}
+
+function ConfirmSubmit({ anchor, answeredCount, total, unanswered, flaggedCount, submitting, onCancel, onSubmit }) {
+  const panelRef = useRef(null)
+  // Escape closes, except while the submission is in flight: closing then
+  // would hide the only place its outcome is shown.
+  const submittingRef = useRef(submitting)
+  useEffect(() => { submittingRef.current = submitting })
+  const cancelRef = useRef(onCancel)
+  useEffect(() => { cancelRef.current = onCancel })
+  const close = useCallback(() => { if (!submittingRef.current) cancelRef.current() }, [])
+  useDialog(panelRef, { onClose: close })
+
+  return (
+    <div className="ct-modal-scrim" role="presentation" onClick={close}>
+      <div
+        ref={panelRef}
+        className="ct-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ct-confirm-title"
+        aria-describedby="ct-confirm-copy"
+        tabIndex={-1}
+        onClick={e => e.stopPropagation()}
+      >
+        <h2 id="ct-confirm-title" className="ct-card-title">Submit your answers?</h2>
+        <p className="ct-card-copy" id="ct-confirm-copy">
+          You cannot change anything after this. Time left: <Countdown anchor={anchor} bare />.
+        </p>
+        <ul className="ct-list">
+          <li>{answeredCount} of {total} questions answered.</li>
+          {unanswered > 0 && <li className="is-warn">{unanswered} unanswered. These count as wrong.</li>}
+          {flaggedCount > 0 && <li className="is-warn">{flaggedCount} flagged for review.</li>}
+        </ul>
+        <div className="ct-modal-actions">
+          <button type="button" className="btn-secondary" onClick={close} disabled={submitting} data-autofocus>
+            Keep working
+          </button>
+          <button type="button" className="btn-primary" onClick={onSubmit} disabled={submitting}>
+            {submitting ? <Loader2 size={15} className="spin" aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />} Submit and lock
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -601,17 +746,30 @@ function noop() {}
  *
  * `onExpire` fires once, the first tick that reads zero. `bare` is the inline
  * form the confirm dialog uses, which must not fire it a second time.
+ *
+ * The visible clock is never a live region. A separate, visually hidden
+ * status line speaks only at 10, 5 and 1 minutes and 30 seconds left.
  */
 function Countdown({ anchor, onExpire, bare = false }) {
   const [left, setLeft] = useState(() => secondsLeft(anchor, monotonicNow()))
+  const [spoken, setSpoken] = useState('')
   const fired = useRef(false)
+  const last = useRef(left)
 
   useEffect(() => {
-    const tick = () => setLeft(secondsLeft(anchor, monotonicNow()))
+    const tick = () => {
+      const next = secondsLeft(anchor, monotonicNow())
+      if (!bare) {
+        const say = clockAnnouncement(last.current, next)
+        if (say) setSpoken(say)
+      }
+      last.current = next
+      setLeft(next)
+    }
     tick()
     const id = setInterval(tick, 500)
     return () => clearInterval(id)
-  }, [anchor])
+  }, [anchor, bare])
 
   useEffect(() => {
     if (left > 0 || fired.current || !onExpire) return
@@ -619,20 +777,32 @@ function Countdown({ anchor, onExpire, bare = false }) {
     onExpire()
   }, [left, onExpire])
 
-  if (bare) return <strong>{formatClock(left)}</strong>
+  if (bare) return <strong className="ct-clock-inline">{formatClock(left)}</strong>
 
   const tone = clockTone(left)
   return (
-    <div className={`ct-clock is-${tone}`} role="timer" aria-live={tone === 'calm' ? 'off' : 'polite'}>
-      <Clock size={15} aria-hidden="true" />
-      <span className="ct-clock-value">{formatClock(left)}</span>
-    </div>
+    <>
+      <div className={`ct-clock is-${tone}`} role="timer" aria-live="off" aria-label={`Time left ${formatClock(left)}`}>
+        <Clock size={16} aria-hidden="true" />
+        <span className="ct-clock-value" aria-hidden="true">{formatClock(left)}</span>
+      </div>
+      <span className="sr-only" role="status">{spoken}</span>
+    </>
   )
 }
 
-function SaveIndicator({ state }) {
-  if (state.status === 'saving') return <span className="ct-save">Saving…</span>
-  if (state.status === 'error') return <span className="ct-save is-error" title={state.error}>Not saved</span>
-  if (state.status === 'saved') return <span className="ct-save is-ok">Saved {state.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+function SaveIndicator({ state, onRetry }) {
+  if (state.status === 'saving') return <span className="ct-save">Saving</span>
+  if (state.status === 'error') {
+    return (
+      <span className="ct-save is-error" role="alert">
+        <span>Not saved. {state.error}</span>
+        <button type="button" className="btn-quiet btn-sm ct-save-retry" onClick={onRetry}>Save now</button>
+      </span>
+    )
+  }
+  if (state.status === 'saved') {
+    return <span className="ct-save is-ok">Saved {state.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+  }
   return <span className="ct-save" />
 }

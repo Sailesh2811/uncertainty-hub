@@ -8,6 +8,7 @@ import {
   SOURCE_RATE,
   DARK_RATE,
 } from './quantumNetworking.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - what a fibre does to a single photon, over distance.
@@ -99,6 +100,7 @@ export default function NetLoss() {
           step={10}
           value={km}
           onChange={(e) => setKm(Number(e.target.value))}
+          aria-valuetext={`${km} kilometres`}
         />
       </label>
 
@@ -141,6 +143,9 @@ export default function NetLoss() {
           <dd>{wait(secondsPerPhoton(km, channel.db))}</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`At ${km} km: fraction surviving ${sci(rates.eta)}, ${sci(rates.signal)} photons per second, one photon every ${wait(secondsPerPhoton(km, channel.db))}. ${rates.usable ? 'Above' : 'Below'} the dark count rate.`}
+      />
 
       <p className={`fig12-verdict${rates.usable ? ' is-on' : ' is-warn'}`}>
         {rates.usable

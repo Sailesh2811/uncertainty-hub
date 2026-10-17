@@ -6,6 +6,7 @@ import {
 } from '../../lib/research/qldpc.js'
 import { wilson } from '../../lib/research/surfaceCode.js'
 import { pct, LAMBDAS } from '../../lib/research/qldpcBench.js'
+import { railKeyDown } from '../projects/labRail.js'
 
 // What a bivariate-bicycle block costs. Two questions: how many physical
 // qubits per logical qubit, counted the same way on both sides, and how much
@@ -23,7 +24,7 @@ function Bars({ rows }) {
   const W = 420, H = 30 + rows.length * 40, padL = 132, padR = 92
   const max = Math.max(...rows.map((r) => r.v))
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Qubit count chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Physical qubits for the same logical qubits">
         {rows.map((r, i) => {
           const y = 14 + i * 40
@@ -116,7 +117,8 @@ export default function OverheadLab({ budgetMs = 30 }) {
           <span className="qrng-console-name"><Scale size={14} /> Overhead lab</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> {code.label}</span>
-            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className="sr-only" role="status">{running ? 'Decoding' : lamp.label}</span>
           </span>
         </header>
         <p className="qrng-mission">
@@ -166,17 +168,18 @@ export default function OverheadLab({ budgetMs = 30 }) {
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
-            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id} tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${(st.id === 'decode' && cmp?.finished) || (st.id === 'count' && dSurface !== code.d) ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{(st.id === 'decode' && cmp?.finished) ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{(st.id === 'decode' && cmp?.finished) ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {st.id === 'decode' && cmp?.finished && <span className="sr-only"> (complete)</span>}
             </button>
           ))}
         </nav>
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES[stageIdx]?.label}>
           <section className="qrng-stage">
             <header className="qrng-stage-head">
               <span className="qrng-register-title"><Layers size={13} /> Code</span>
@@ -192,15 +195,15 @@ export default function OverheadLab({ budgetMs = 30 }) {
               <div className="ftq-sweep-grid">
                 <label className="ftq-field">
                   <span className="ftq-field-label">Surface-code distance {dSurface}</span>
-                  <input type="range" min="3" max="25" step="1" value={dSurface} onChange={(e) => setDSurface(Number(e.target.value))} />
+                  <input type="range" min="3" max="25" step="1" value={dSurface} onChange={(e) => setDSurface(Number(e.target.value))} aria-valuetext={`distance ${dSurface}`} />
                   <span className="ftq-field-note">Matched distance is {code.d}. Matching the logical error rate needs a circuit-level study; the paper's answer for the gross code is about 3,000 qubits.</span>
                 </label>
                 <label className="ftq-field">
                   <span className="ftq-field-label">Hardware budget {budget.toLocaleString()} qubits</span>
-                  <input type="range" min="200" max="10000" step="100" value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
+                  <input type="range" min="200" max="10000" step="100" value={budget} onChange={(e) => setBudget(Number(e.target.value))} aria-valuetext={`${budget.toLocaleString()} qubits`} />
                 </label>
               </div>
-              <div className="jss-scroll">
+              <div className="jss-scroll" tabIndex={0} role="region" aria-label="Qubit budget table">
                 <table className="mc-sweep ftq-table">
                   <thead><tr><th></th><th>units</th><th>logical qubits</th><th>qubits used</th></tr></thead>
                   <tbody>
@@ -225,23 +228,23 @@ export default function OverheadLab({ budgetMs = 30 }) {
               <div className="ftq-sweep-grid">
                 <label className="ftq-field">
                   <span className="ftq-field-label">Physical error rate {pct(p, 1)}</span>
-                  <input type="range" min="0.01" max="0.1" step="0.005" value={p} disabled={running} onChange={(e) => change(setP)(Number(e.target.value))} />
+                  <input type="range" min="0.01" max="0.1" step="0.005" value={p} disabled={running} onChange={(e) => change(setP)(Number(e.target.value))} aria-valuetext={`${pct(p, 1)} physical error rate`} />
                 </label>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Noise</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Noise">
                     {Object.entries(NOISE).map(([id, nm]) => <button key={id} type="button" className={`qaoa-pill${model === id ? ' is-on' : ''}`} aria-pressed={model === id} disabled={running} onClick={() => change(setModel)(id)}>{nm.label}</button>)}
                   </div>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">OSD-CS depth λ</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="OSD-CS depth lambda">
                     {LAMBDAS.map((v) => <button key={v} type="button" className={`qaoa-pill${lambda === v ? ' is-on' : ''}`} aria-pressed={lambda === v} disabled={running} onClick={() => change(setLambda)(v)}>{v}</button>)}
                   </div>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Shots</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Shots">
                     {SHOTS.map((v) => <button key={v} type="button" className={`qaoa-pill${shots === v ? ' is-on' : ''}`} aria-pressed={shots === v} disabled={running} onClick={() => change(setShots)(v)}>{v.toLocaleString()}</button>)}
                   </div>
                 </div>
@@ -251,7 +254,7 @@ export default function OverheadLab({ budgetMs = 30 }) {
                 </label>
               </div>
               {rows.length ? (
-                <div className="jss-scroll">
+                <div className="jss-scroll" tabIndex={0} role="region" aria-label="Decoder comparison table">
                   <table className="mc-sweep ftq-table qldpc-cost">
                     <thead><tr><th>decoder</th><th>block error</th><th>failures</th><th>µs per shot</th></tr></thead>
                     <tbody>

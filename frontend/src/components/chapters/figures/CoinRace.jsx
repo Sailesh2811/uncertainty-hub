@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GATES, KET0, apply, pgate, probs } from './gateMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the same three steps, run on a coin and on a qubit.
@@ -77,6 +78,7 @@ export default function CoinRace() {
           step="1"
           value={deg}
           onChange={(e) => setDeg(Number(e.target.value))}
+          aria-valuetext={`phi ${deg} degrees`}
         />
       </label>
 
@@ -118,6 +120,7 @@ export default function CoinRace() {
           tone="quantum"
         />
       </div>
+      <SettledReadout text={`Coin P(0) 0.50, P(1) 0.50. Qubit P(0) ${q0.toFixed(2)}, P(1) ${q1.toFixed(2)}`} />
 
       <p className={`fig3-verdict${certain ? ' is-on' : ''}`}>
         {certain

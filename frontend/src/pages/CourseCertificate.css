@@ -7,19 +7,41 @@
 @import "@fontsource/sofia-sans/latin-800.css";
 
 .cc-page { max-width: 1180px; }
-.cc-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
-.cc-back { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent-strong); font-weight: 600; text-decoration: none; font-size: var(--text-sm); }
-.cc-frame { border-radius: 6px; box-shadow: 0 18px 50px -24px rgba(22, 7, 43, 0.55); overflow: hidden; }
+.cc-toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); flex-wrap: wrap; }
+.cc-back { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 24px; margin-bottom: var(--space-md); color: var(--accent); font-weight: 600; text-decoration: none; font-size: var(--text-sm); }
+.cc-toolbar .cc-back { margin-bottom: 0; }
+.cc-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cc-h1 { font-size: var(--bill-3); margin-bottom: var(--space-md); }
+
+/* The sheet is paper; on the floor it needs a rule, not a tinted shadow
+   (an aubergine shadow vanished on the dark floor). */
+.cc-frame { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .cc-sheet { display: block; width: 100%; height: auto; }
-.cc-tip { margin: 0.9rem 0 0; font-size: var(--text-sm); color: var(--text-muted); }
-.cc-missing { margin-top: 1rem; }
+.cc-tip { margin: var(--space-md) 0 0; font-size: var(--text-sm); color: var(--text-muted); }
+
+.cc-progress { display: grid; gap: var(--space-xs); max-width: 22rem; margin: 0 0 var(--space-lg); }
+.cc-progress-text { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.cc-progress .cc-bar { max-width: none; }
+
+.cc-missing-title {
+  margin: var(--space-xl) 0 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-6);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+.cc-missing { margin-top: var(--space-sm); }
+
+.cc-noname { display: grid; justify-items: start; gap: var(--space-md); }
 
 @page { size: A4 landscape; margin: 0; }
 
 @media print {
   body * { visibility: hidden !important; }
   .cc-frame, .cc-frame * { visibility: visible !important; }
-  .cc-frame { position: fixed; inset: 0; box-shadow: none; border-radius: 0; }
+  .cc-frame { position: fixed; inset: 0; border: 0; border-radius: 0; }
   .cc-sheet { width: 297mm; height: 210mm; }
   .cc-sheet, .cc-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

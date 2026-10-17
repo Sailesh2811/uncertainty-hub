@@ -409,8 +409,11 @@
   font-size: 11px;
   margin-inline-start: 3px;
 }
-.quantity .note {
+.quantities .quantity dd.note {
+  display: block;
   grid-column: 1 / -1;
+  margin: 0;
+  text-align: start;
   font-size: 10.5px;
   color: var(--text-faint);
   line-height: 1.5;
@@ -430,20 +433,20 @@
   vertical-align: 1.5px;
 }
 .vclass.typical {
-  color: #7fb0d8;
-  border-color: rgba(127, 176, 216, 0.35);
+  color: var(--tag-typical);
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 .vclass.approximate {
-  color: #8fa0b4;
-  border-color: rgba(143, 160, 180, 0.3);
+  color: var(--tag-approximate);
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 .vclass.architecture-dependent {
   color: var(--warn);
-  border-color: rgba(242, 161, 92, 0.35);
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 .vclass.illustrative {
-  color: #b39ae0;
-  border-color: rgba(179, 154, 224, 0.35);
+  color: var(--tag-illustrative);
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
 .conceptual-note {
@@ -598,9 +601,9 @@
   z-index: 6;
   background: radial-gradient(
     ellipse 58% 34% at 50% 34%,
-    rgba(250, 245, 236, 0.94),
-    rgba(250, 245, 236, 0.7) 55%,
-    rgba(250, 245, 236, 0) 76%
+    color-mix(in srgb, var(--bg-void) 94%, transparent),
+    color-mix(in srgb, var(--bg-void) 70%, transparent) 55%,
+    transparent 76%
   );
   transition: opacity var(--dur-slow) var(--ease-out);
 }
@@ -872,7 +875,7 @@
   font-style: normal;
   color: var(--text-faint);
 }
-.seq-body h3 {
+.seq-body h2 {
   margin: 0 0 5px;
   font-size: 14px;
   font-weight: 500;
@@ -1032,16 +1035,16 @@
   border-color: var(--line);
 }
 .lvl.physics {
-  color: #8fa9d8;
-  border-color: rgba(143, 169, 216, 0.35);
+  color: var(--tag-physics);
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 .lvl.mathematics {
-  color: #b39ae0;
-  border-color: rgba(179, 154, 224, 0.35);
+  color: var(--tag-maths);
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 .lvl.engineering {
-  color: #7fbfa8;
-  border-color: rgba(127, 191, 168, 0.35);
+  color: var(--tag-engineering);
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
 /* ----------------------------------------------------------- energy levels */
@@ -1285,7 +1288,7 @@
   white-space: normal;
   text-align: start;
 }
-.console .quantity .note {
+.console .quantities .quantity dd.note {
   display: none;
 }
 .console .conceptual-note {
@@ -1410,7 +1413,7 @@ li[data-domain="quantum"] { --dom: var(--cat-quantum); }
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--readout);
-  border: 1px solid rgba(127, 227, 192, 0.3);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
   border-radius: 2px;
   padding: 0 4px;
 }
@@ -1843,11 +1846,12 @@ li[data-domain="quantum"] { --dom: var(--cat-quantum); }
   text-align: start;
   color: var(--text-secondary);
 }
-.view-list button:hover:not(:disabled) {
+.view-list button:hover:not([aria-disabled="true"]),
+.view-list button:focus-visible {
   background: var(--hover);
   color: var(--text-primary);
 }
-.view-list button:disabled {
+.view-list button[aria-disabled="true"] {
   opacity: 0.4;
 }
 .view-list b {
@@ -1904,7 +1908,7 @@ kbd {
 .tool.play {
   color: var(--accent);
 }
-.tool.play[aria-pressed="true"] {
+.tool.play[data-on="true"] {
   background: var(--accent);
   color: var(--bg-panel);
   box-shadow: none;

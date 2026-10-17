@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { analyticQft, phaseDegrees } from './fourier.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the transform as a matrix, so the word Fourier stops being a label.
@@ -54,6 +55,7 @@ export default function DftMatrix() {
             setN(next)
             setPick({ k: Math.min(pick.k, 2 ** next - 1), x: Math.min(pick.x, 2 ** next - 1) })
           }}
+          aria-valuetext={`n ${n} qubits, matrix ${size} by ${size}`}
         />
       </label>
 
@@ -106,6 +108,7 @@ export default function DftMatrix() {
           <dd>{(1 / Math.sqrt(size)).toFixed(4)}, like every other entry</dd>
         </div>
       </dl>
+      <SettledReadout text={`Entry k ${pick.k}, x ${pick.x}: ${Math.round(chosenDeg)} degrees, ${turns.toFixed(3)} of a turn`} />
 
       <p className="fig10-verdict is-on">
         Row 0 is flat and every other row winds. Row k makes exactly k turns

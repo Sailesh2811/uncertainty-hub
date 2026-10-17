@@ -1,5 +1,6 @@
 import { useMemo, lazy, Suspense } from 'react'
 import { buildLessonTheorySource } from '../lib/lessonContent.js'
+import StatusMessage from './ui/StatusMessage.jsx'
 
 // The renderer pulls in the runtime MDX compiler (@mdx-js/mdx + remark/rehype),
 // which is heavy; code-split it so the lesson shell paints before it arrives.
@@ -16,7 +17,7 @@ export default function TheorySection({ lesson, theory, examples }) {
   if (!source) return null
 
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<StatusMessage kind="loading">Loading the lesson text.</StatusMessage>}>
       <LessonContentRenderer source={source} />
     </Suspense>
   )

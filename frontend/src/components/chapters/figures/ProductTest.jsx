@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { c } from './gateMath.js'
 import { KETS, BELL, tensor, crossTerm, fmt4, probs4 } from './twoQubitMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — build any product state you like and watch one number stay at zero.
@@ -47,11 +48,11 @@ export default function ProductTest() {
       <div className="fig-prod-dials">
         <label className="fig5-slider">
           <span>Qubit A, tilted <b>{a}°</b></span>
-          <input type="range" min="0" max="180" step="1" value={a} onChange={(e) => setA(Number(e.target.value))} />
+          <input type="range" min="0" max="180" step="1" value={a} onChange={(e) => setA(Number(e.target.value))} aria-valuetext={`${a} degrees`} />
         </label>
         <label className="fig5-slider">
           <span>Qubit B, tilted <b>{b}°</b></span>
-          <input type="range" min="0" max="180" step="1" value={b} onChange={(e) => setB(Number(e.target.value))} />
+          <input type="range" min="0" max="180" step="1" value={b} onChange={(e) => setB(Number(e.target.value))} aria-valuetext={`${b} degrees`} />
         </label>
       </div>
 
@@ -92,6 +93,9 @@ export default function ProductTest() {
           <span>=</span>
           <b className="is-result">{fmt4(cross)}</b>
         </p>
+        <SettledReadout
+          text={`Probabilities ${KETS.map((k, i) => `${k} ${p[i].toFixed(2)}`).join(', ')}. Alpha delta minus beta gamma is ${fmt4(cross)}.`}
+        />
         <p className="fig5-note">
           Φ+ needs this to be <b>0.50</b>. A product state always gives exactly
           0, at every setting of both dials, which is what "cannot be factored"

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { errorAt } from './hamiltonianSim.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the error, measured rather than quoted, on a log-log grid.
@@ -47,7 +48,7 @@ export default function HamErrorScale() {
 
       <label className="fig12-slider">
         <span>m = <b>{m}</b></span>
-        <input type="range" min="1" max="128" value={m} onChange={(e) => setM(Number(e.target.value))} />
+        <input type="range" min="1" max="128" value={m} onChange={(e) => setM(Number(e.target.value))} aria-valuetext={`m ${m} Trotter steps`} />
       </label>
 
       <dl className="fig12-readout">
@@ -68,6 +69,7 @@ export default function HamErrorScale() {
           <dd>{2 * m} gates</dd>
         </div>
       </dl>
+      <SettledReadout text={`m ${m}: error ${here.toExponential(3)}, depth ${2 * m} gates.`} />
 
       <p className="fig12-note">
         Doubling m roughly halves this error, and also doubles the gate count.

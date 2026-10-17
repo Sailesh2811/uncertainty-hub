@@ -38,7 +38,8 @@ export default function Scorecard() {
   const ink = (r) => (r === 1 || r === 2 ? 'var(--text-inverse)' : 'var(--text-secondary)')
 
   return (
-    <div style={{ overflowX: 'auto' }}>
+    // Focusable because the table scrolls sideways on a phone (WCAG 2.1.1).
+    <div style={{ overflowX: 'auto' }} tabIndex={0} role="group" aria-label="Platform scorecard, scrolls sideways">
       <table style={{ borderCollapse: 'separate', borderSpacing: 4, width: '100%', fontSize: 12 }}>
         <thead>
           <tr>

@@ -55,7 +55,7 @@ export default function QwInterference() {
 
       <label className="fig12-slider">
         <span>Steps taken = <b>{steps}</b></span>
-        <input type="range" min="10" max="120" step="2" value={steps} onChange={(e) => setSteps(Number(e.target.value))} />
+        <input type="range" min="10" max="120" step="2" value={steps} onChange={(e) => setSteps(Number(e.target.value))} aria-valuetext={`${steps} steps`} />
       </label>
 
       <p className="fig12-note">

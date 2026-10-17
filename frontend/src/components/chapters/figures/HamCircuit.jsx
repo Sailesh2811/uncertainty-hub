@@ -48,7 +48,7 @@ export default function HamCircuit() {
 
       <label className="fig12-slider">
         <span>theta = <b>{theta.toFixed(2)}</b></span>
-        <input type="range" min="0" max={(Math.PI).toFixed(3)} step="0.01" value={theta} onChange={(e) => setTheta(Number(e.target.value))} />
+        <input type="range" min="0" max={(Math.PI).toFixed(3)} step="0.01" value={theta} onChange={(e) => setTheta(Number(e.target.value))} aria-valuetext={`theta ${theta.toFixed(2)} radians`} />
       </label>
 
       <p className="fig12-note">{STAGES[stage].desc}</p>

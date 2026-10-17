@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { turnsOnQubit, binaryFraction } from './fourier.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — where each wire's rotation comes from, digit by digit.
@@ -52,6 +53,7 @@ export default function BinaryFraction() {
             setN(next)
             setX((v) => Math.min(v, 2 ** next - 1))
           }}
+          aria-valuetext={`n ${n} qubits`}
         />
       </label>
 
@@ -65,6 +67,7 @@ export default function BinaryFraction() {
           max={size - 1}
           value={value}
           onChange={(e) => setX(Number(e.target.value))}
+          aria-valuetext={`x ${value}, binary ${bits.split('').join(' ')}`}
         />
       </label>
 
@@ -99,6 +102,7 @@ export default function BinaryFraction() {
           </li>
         ))}
       </ul>
+      <SettledReadout text={rows.map((row) => `q${row.wire} ${row.turns.toFixed(4)} turns`).join(', ')} />
 
       <p className="fig10-label">
         Read a row as a binary fraction: 0.1 is a half turn, 0.01 is a quarter,

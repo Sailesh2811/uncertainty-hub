@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { circuitOf, run, labelOf } from './registerMath.js'
 import { oraclesFor, signPattern, classify } from './deutsch.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the state after one query, which is where the whole table has gone.
@@ -61,6 +62,7 @@ export default function SignedRegister() {
             key={o.id}
             type="button"
             className={`fig9-chip${o.id === oracle.id ? ' is-active' : ''}`}
+            aria-pressed={o.id === oracle.id}
             onClick={() => setPick(o.id)}
           >
             {o.label}
@@ -80,6 +82,7 @@ export default function SignedRegister() {
             setN(next)
             if (!oraclesFor(next).some((o) => o.id === pick && o.steps)) setPick('balanced_first')
           }}
+          aria-valuetext={`n ${n} input ${n === 1 ? 'bit' : 'bits'}, ${size} terms`}
         />
       </label>
 
@@ -116,6 +119,7 @@ export default function SignedRegister() {
           <dd>{signs.every((s, i) => s === expected[i]) ? 'yes' : 'no'}</dd>
         </div>
       </dl>
+      <SettledReadout text={`${oracle.label}: ${minuses} of ${size} signs are minus.`} />
 
       <p className="fig9-verdict is-on">
         {kind === 'constant'

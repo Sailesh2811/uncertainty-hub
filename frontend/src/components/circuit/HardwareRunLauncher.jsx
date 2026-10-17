@@ -10,10 +10,13 @@
 // Only the sandbox mounts it; VizDock keeps its own copy for contests and
 // assessment surfaces where a modal launcher would be out of place.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Cpu, X, Loader2, Clock, AlertTriangle, Coins, Check, Info,
 } from 'lucide-react'
 import { useSessionUser } from '../../lib/useSessionUser.js'
+import { useDialog } from '../../lib/useDialog.js'
+import { friendlyError } from '../../lib/apiError.js'
 import { CODEGEN } from '../../lib/quantum/codegen.js'
 import { sampleShots } from '../../lib/quantum/simulator.js'
 import {
@@ -84,13 +87,10 @@ export default function HardwareRunLauncher({ circuit }) {
     // running -> done, so the last poll after completion picks up the counts.
   }, [status?.enabled, user, openJobDep])
 
-  // Esc closes; keeps the launcher one-handed like the paste dialog.
-  useEffect(() => {
-    if (!open) return undefined
-    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false) } }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  // Focus in, Escape, inert page behind, focus back to the launcher button.
+  const panelRef = useRef(null)
+  const close = useCallback(() => setOpen(false), [])
+  useDialog(panelRef, { open, onClose: close })
 
   const device = deviceNoise?.device || null
   const enabled = !!status?.enabled && !!user
@@ -99,7 +99,24 @@ export default function HardwareRunLauncher({ circuit }) {
     j => j.created_at?.slice(0, 10) === new Date().toISOString().slice(0, 10),
   ).length
   const willCost = status && usedToday >= status.free_per_day ? status.extra_cost : 0
+  const freeLeft = status ? Math.max(0, status.free_per_day - usedToday) : 0
   const lastCompleted = jobs.find(j => j.status === 'done' || j.status === 'failed')
+
+  // A run lands minutes or hours after it is sent, usually while the reader
+  // is doing something else, so its arrival is announced, not only drawn.
+  const [landed, setLanded] = useState('')
+  const watchedRef = useRef(null)
+  useEffect(() => {
+    if (openJob) { watchedRef.current = openJob.id; return }
+    if (!watchedRef.current) return
+    const job = jobs.find(j => j.id === watchedRef.current)
+    if (job && (job.status === 'done' || job.status === 'failed')) {
+      watchedRef.current = null
+      setLanded(job.status === 'done'
+        ? `Your hardware run on ${job.device} finished. Open Real hardware to compare it with the prediction.`
+        : `Your hardware run on ${job.device} failed. Open Real hardware for the reason.`)
+    }
+  }, [openJob, jobs])
 
   const submit = useCallback(async () => {
     if (!device || tooBig || busy || openJob) return
@@ -112,7 +129,7 @@ export default function HardwareRunLauncher({ circuit }) {
       const job = await submitHardwareJob({ device, qasm, predicted })
       setJobs(prev => [job, ...prev])
     } catch (e) {
-      setError(e?.response?.data?.detail || e.message)
+      setError(friendlyError(e, 'The run was not submitted. Try again in a moment.'))
     } finally {
       setBusy(false)
     }
@@ -134,18 +151,24 @@ export default function HardwareRunLauncher({ circuit }) {
           ? `Your run on ${openJob.device} is ${openJob.status}. Click to check on it.`
           : 'Submit this circuit to a real IBM quantum computer'}
       >
-        {openJob ? <Loader2 size={13} className="spin" /> : <Cpu size={13} />}
+        {openJob ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Cpu size={16} aria-hidden="true" />}
         Real hardware
         {badge && <span className={`hw-launch-badge ${badge.cls}`}>{badge.text}</span>}
       </button>
+      <span className="sr-only" role="status">{landed}</span>
 
-      {open && (
+      {/* Portalled: .sandbox-page is a size container, which makes it the
+          containing block for position:fixed, so a modal rendered in place
+          was positioned against the page instead of the viewport. */}
+      {open && createPortal(
         <div className="cs-modal-backdrop" onMouseDown={() => setOpen(false)}>
           <div
+            ref={panelRef}
             className="cs-modal hw-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="hw-run-title"
+            tabIndex={-1}
             onMouseDown={e => e.stopPropagation()}
           >
             <header className="cs-modal-head">
@@ -163,10 +186,10 @@ export default function HardwareRunLauncher({ circuit }) {
                 type="button"
                 className="cs-btn is-icon"
                 onClick={() => setOpen(false)}
-                aria-label="Close"
+                aria-label="Close the hardware run dialog"
                 title="Close (Esc)"
               >
-                <X size={14} />
+                <X size={16} aria-hidden="true" />
               </button>
             </header>
 
@@ -230,28 +253,34 @@ export default function HardwareRunLauncher({ circuit }) {
                     <span>Pick a device above first, that is where the job will run.</span>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    className="cs-btn is-primary hw-submit"
-                    disabled={busy || tooBig}
-                    onClick={submit}
-                  >
-                    {busy ? <Loader2 size={14} className="spin" /> : <Cpu size={14} />}
-                    Run on {device}, {status.shots} shots
-                    <span className="hw-cost">
+                  <>
+                    <button
+                      type="button"
+                      className="cs-btn is-primary hw-submit"
+                      disabled={busy || tooBig}
+                      aria-busy={busy}
+                      onClick={submit}
+                    >
+                      {busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Cpu size={16} aria-hidden="true" />}
+                      {busy ? `Submitting to ${device}` : `Run on ${device}, ${status.shots} shots`}
+                    </button>
+                    {/* The price, said before the click, in words. */}
+                    <p className="hw-cost-line">
                       {willCost > 0
-                        ? <><Coins size={12} /> {willCost} credits</>
-                        : 'free today'}
-                    </span>
-                  </button>
+                        ? <><Coins size={14} aria-hidden="true" /> Your free run today is used. This run costs {willCost} credits.</>
+                        : `Free: ${freeLeft} of ${status.free_per_day} free run${status.free_per_day === 1 ? '' : 's'} left today.`}
+                    </p>
+                  </>
                 )}
 
-                {error && (
-                  <div className="cs-note is-error">
-                    <AlertTriangle size={14} />
-                    <span>{error}</span>
-                  </div>
-                )}
+                <div role="alert">
+                  {error && (
+                    <div className="cs-note is-error">
+                      <AlertTriangle size={14} aria-hidden="true" />
+                      <span>{error}</span>
+                    </div>
+                  )}
+                </div>
               </section>
 
               {jobs.length > 0 && (
@@ -294,7 +323,8 @@ export default function HardwareRunLauncher({ circuit }) {
               </div>
             </footer>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   )

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AXES, PAULIS, rotationWeights } from './qec.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - every error there is, written on four bars.
@@ -55,6 +56,7 @@ export default function ErrorZoo() {
           step="0.01"
           value={eps}
           onChange={(e) => setEps(Number(e.target.value))}
+          aria-valuetext={`epsilon ${degrees.toFixed(0)} degrees`}
         />
       </label>
 
@@ -76,6 +78,7 @@ export default function ErrorZoo() {
           )
         })}
       </ul>
+      <SettledReadout text={`Weights: ${PAULIS.map((p) => `${p.label} ${weights[p.id] < 0.0005 ? '0' : weights[p.id].toFixed(4)}`).join(', ')}`} />
 
       <dl className="fig12-readout">
         <div>

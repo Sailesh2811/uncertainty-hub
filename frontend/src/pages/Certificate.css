@@ -6,84 +6,90 @@
 
 .cert-note { color: var(--text-secondary); }
 
+/* Headings in the billing face, hierarchy by size (the Lineup). */
 .cert-h1 {
-  margin: 0.25rem 0 0.75rem;
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin: 0 0 var(--space-xl);
+  font-family: var(--font-bill);
+  font-size: var(--bill-2);
+  font-weight: 800;
+  line-height: var(--bill-leading);
+  letter-spacing: var(--bill-tracking);
+  color: var(--text-primary);
+}
+
+.cert-h2 {
+  margin: 0;
+  padding-top: var(--space-sm);
+  border-top: 2px solid var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: var(--bill-4);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.cert-status {
+  margin: var(--space-sm) 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
   font-weight: 700;
   color: var(--text-primary);
-  letter-spacing: -0.01em;
 }
 
 .cert-lede {
-  margin: 0;
-  max-width: 62ch;
+  margin: var(--space-xs) 0 var(--space-md);
+  max-width: var(--measure);
   color: var(--text-secondary);
-  line-height: 1.7;
+  line-height: var(--leading-body);
 }
 
+/* Requirement rows are ruled, not carded; success colour is on the mark only. */
 .cert-reqs {
   list-style: none;
-  margin: 2rem 0 0;
+  margin: var(--space-lg) 0 0;
   padding: 0;
-  display: grid;
-  gap: 0.75rem;
+  border-top: 1px solid var(--sheet-rule);
 }
 
 .cert-req {
   display: flex;
-  gap: 0.9rem;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--border);
-  border-radius: var(--card-radius);
-  background: var(--bg-card);
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--sheet-rule);
 }
-
-.cert-req.is-ok { border-color: var(--success-border); background: var(--success-soft); }
 
 .cert-req-mark { color: var(--text-muted); display: inline-flex; padding-top: 2px; }
 .cert-req.is-ok .cert-req-mark { color: var(--success); }
 
-.cert-req-body { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.cert-req-body { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
 
 .cert-req-title {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-sm);
+  margin: 0;
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.cert-req-detail { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+.cert-req-detail { font-size: var(--text-sm); color: var(--text-secondary); line-height: var(--leading-body); }
 
 .cert-missing {
-  margin: 0.35rem 0 0;
+  margin: var(--space-xs) 0 0;
   padding-left: 1.1rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
-  line-height: 1.7;
+  line-height: var(--leading-body);
 }
 
-.cert-missing a, .cert-hint a { color: var(--accent-strong); }
-.cert-hint-button { padding: 0; border: 0; background: none; font: inherit; color: var(--accent-strong); text-decoration: underline; cursor: pointer; }
-.cert-hint { margin: 0.35rem 0 0; font-size: 0.85rem; }
+.cert-missing a, .cert-hint a { color: var(--accent); }
+.cert-hint-button { min-height: 24px; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.cert-hint { margin: var(--space-xs) 0 0; font-size: var(--text-sm); }
 
-.cert-actions { display: flex; justify-content: flex-end; margin: 2rem 0 0.75rem; }
+.cert-programme { margin-top: var(--space-2xl); }
 
-.cert-print {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: 8px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.cert-print:hover { background: var(--accent-strong); }
+.cert-actions { display: flex; justify-content: flex-end; margin: var(--space-xl) 0 var(--space-md); }
 
 /* The sheet is drawn in fixed light colours on purpose: it is a document that
    leaves the app on paper, so it must not follow the theme. */
@@ -145,20 +151,74 @@
   color: #5a6478;
 }
 
-/* Course list on /certificate */
-.cc-section { margin: 0 0 2.75rem; }
-.cert-h2 { margin: 0.3rem 0 1rem; font-family: var(--font-bill); font-size: var(--bill-5, 1.6rem); line-height: 1.05; color: var(--text-primary); }
-.cc-item-state svg { vertical-align: -2px; }
-.cc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.cc-item { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--bg-card); color: var(--text-primary); text-decoration: none; }
-.cc-item:hover { border-color: var(--accent); }
-.cc-item.is-earned { border-color: var(--accent); }
-.cc-item-num { font-family: var(--font-mono); font-size: var(--text-2xs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--text-muted); }
-.cc-item-title { font-family: var(--font-bill); font-size: var(--text-lg); font-weight: 700; line-height: 1.1; }
-.cc-item-state { font-size: var(--text-sm); color: var(--text-secondary); }
-.cc-item.is-earned .cc-item-state { color: var(--accent-strong); font-weight: 600; }
-.cc-bar { height: 3px; background: var(--surface-muted); border-radius: 2px; overflow: hidden; }
+/* Course list on /certificate: a ruled list like the dashboard's courses,
+   number, billed title (the link), a thin meter and the state in words. */
+.cc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--sheet-rule);
+}
+
+.cc-item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "num title state"
+    "num bar bar";
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--sheet-rule);
+}
+
+.cc-item-num {
+  grid-area: num;
+  align-self: start;
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.cc-item-title {
+  grid-area: title;
+  min-width: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.cc-item-title:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.cc-item-state {
+  grid-area: state;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-item.is-earned .cc-item-state { color: var(--success); font-weight: 600; }
+.cc-item.is-earned .cc-item-num { color: var(--accent); }
+
+.cc-bar { grid-area: bar; max-width: 22rem; height: 3px; background: var(--meter-track); overflow: hidden; }
 .cc-bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+
+@media (min-width: 44rem) {
+  .cc-item {
+    grid-template-columns: 2rem minmax(0, 1fr) 10rem 9rem;
+    grid-template-areas: "num title bar state";
+  }
+  .cc-item-num { align-self: center; }
+  .cc-item-state { justify-content: flex-end; }
+}
 
 @media print {
   body * { visibility: hidden !important; }

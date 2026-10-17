@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GROUND_ANGLE, energy, termBreakdown } from './vqe.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — one Hamiltonian, two circuits, and a sum done on the classical side.
@@ -49,6 +50,7 @@ export default function PauliTerms() {
           step="0.01"
           value={theta}
           onChange={(e) => setTheta(Number(e.target.value))}
+          aria-valuetext={`theta ${theta.toFixed(2)} radians`}
         />
       </label>
 
@@ -81,6 +83,7 @@ export default function PauliTerms() {
         Added up on the classical side: {terms.map((t) => t.contribution.toFixed(4)).join(' + ')}
         {' = '}<b>{total.toFixed(4)}</b>. The device never held this number.
       </p>
+      <SettledReadout text={`theta ${theta.toFixed(2)} radians: energy ${total.toFixed(4)}.`} />
 
       <table className="fig12-table fig-vqe-terms-table">
         <thead>
@@ -88,8 +91,10 @@ export default function PauliTerms() {
         </thead>
         <tbody>
           {TERM_COUNTS.map((r, i) => (
-            <tr key={r.terms} className={i === row ? 'is-current' : ''} onClick={() => setRow(i)}>
-              <th scope="row">{r.what}</th>
+            <tr key={r.terms} className={i === row ? 'is-current' : ''}>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={i === row} onClick={() => setRow(i)}>{r.what}</button>
+              </th>
               <td>{r.terms.toLocaleString('en-US')}</td>
               <td className="is-key">{r.terms.toLocaleString('en-US')}</td>
             </tr>

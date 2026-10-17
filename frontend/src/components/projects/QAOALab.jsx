@@ -7,6 +7,7 @@ import {
   maxCut, qaoaProbs, landscape, p1Formula, optimiseDepths, routingCost, singleQubitCount,
   circuitFidelity, noisyExpectedCut, sampleShots, TOPOLOGIES, GAMMA_RANGE, BETA_RANGE,
 } from '../../lib/quantum/qaoa.js'
+import { railKeyDown } from './labRail.js'
 
 // Interactive instrument for the QAOA Max-Cut project (intermediate).
 //
@@ -80,7 +81,7 @@ function GraphView({ n, edges, assignment, selected, onNode }) {
             className={`mc-node${side ? ' is-one' : ''}${selected === k ? ' is-selected' : ''}`}
             role="button"
             tabIndex={0}
-            aria-label={`Node ${k}${selected === k ? ', selected' : ''}`}
+            aria-label={`Node ${k}${assignment !== null ? `, group ${side}` : ''}${selected === k ? ', selected' : ''}`}
             onClick={() => onNode(k)}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNode(k) } }}
           >
@@ -107,7 +108,7 @@ function LayerCircuit({ n, edges, p }) {
   const xRX = x0 + col * (edges.length + 1) + 10
   const xM = x0 + col * (edges.length + 2) + 10
   return (
-    <div className="mc-circuit">
+    <div className="mc-circuit" tabIndex={0} role="region" aria-label="QAOA layer circuit, scrolls sideways">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: `${W}px` }} role="img" aria-label={`One QAOA layer on ${n} qubits with ${edges.length} ZZ blocks, repeated ${p} times`}>
         {Array.from({ length: n }, (_, q) => (
           <g key={q}>
@@ -331,6 +332,8 @@ export default function QAOALab() {
   const span = Math.max(1e-9, land.best.value - land.min)
   const lx = (g) => (g / GAMMA_RANGE) * LW
   const ly = (b) => LH - (b / BETA_RANGE) * LH
+  const landG = ((angles.gammas[0] % GAMMA_RANGE) + GAMMA_RANGE) % GAMMA_RANGE
+  const landB = ((angles.betas[0] % BETA_RANGE) + BETA_RANGE) % BETA_RANGE
   function clickLandscape(e) {
     const r = e.currentTarget.getBoundingClientRect()
     const g = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width)) * GAMMA_RANGE
@@ -406,7 +409,7 @@ export default function QAOALab() {
         <div className="qrng-transport">
           <label className="qrng-shots">
             <span>Shots <strong>{shots.toLocaleString()}</strong></span>
-            <input type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots} onChange={(e) => setShots(Number(e.target.value))} />
+            <input type="range" min={SHOT_MIN} max={SHOT_MAX} step={SHOT_STEP} value={shots} aria-valuetext={`${shots.toLocaleString()} shots`} onChange={(e) => setShots(Number(e.target.value))} />
           </label>
           <div className="qrng-control-btns">
             <button type="button" className="qrng-btn-primary" onClick={() => runShots()} disabled={!nE}>
@@ -443,18 +446,20 @@ export default function QAOALab() {
 
       {/* ── Modules ── */}
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Lab modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Lab modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
             <button
               key={st.id}
               type="button"
               role="tab"
               aria-selected={stage === st.id}
+              tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}
             >
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'graph' && <span className="qrng-rail-note">{n} nodes, {nE} edges</span>}
               {st.id === 'landscape' && <span className="qrng-rail-note">peak {land.best.value.toFixed(2)}</span>}
               {st.id === 'hardware' && <span className="qrng-rail-note">{route.cx} CNOTs</span>}
@@ -462,7 +467,7 @@ export default function QAOALab() {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES.find((s) => s.id === stage)?.label}>
           {stage === 'graph' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -509,7 +514,7 @@ export default function QAOALab() {
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><Mountain size={13} /> p = 1 landscape</span>
                 <span className="qrng-stage-note">
-                  ⟨C⟩ from the exact p = 1 formula. Stronger colour is a bigger cut; the ring marks the peak. Click to set γ and β{p > 1 ? ' (this sets p back to 1)' : ''}.
+                  ⟨C⟩ from the exact p = 1 formula. Stronger colour is a bigger cut; the ring marks the peak. Click the map, or use the two sliders under it, to set γ and β{p > 1 ? ' (this sets p back to 1)' : ''}.
                 </span>
               </header>
 
@@ -528,6 +533,26 @@ export default function QAOALab() {
                   {p === 1 && <circle className="mc-land-here" cx={lx(((angles.gammas[0] % GAMMA_RANGE) + GAMMA_RANGE) % GAMMA_RANGE)} cy={ly(((angles.betas[0] % BETA_RANGE) + BETA_RANGE) % BETA_RANGE)} r="5" />}
                 </svg>
                 <span className="mc-axis-x">γ from 0 to π →</span>
+              </div>
+
+              {/* The keyboard path to the same choice as a click on the map. */}
+              <div className="lab-sliders">
+                <label className="qrng-shots">
+                  <span>γ on the map <strong>{landG.toFixed(3)}</strong></span>
+                  <input
+                    type="range" min="0" max={GAMMA_RANGE * 0.999} step={GAMMA_RANGE / 100} value={landG}
+                    aria-valuetext={`gamma ${landG.toFixed(3)} radians`}
+                    onChange={(e) => changeAngles({ gammas: [Number(e.target.value)], betas: [landB] })}
+                  />
+                </label>
+                <label className="qrng-shots">
+                  <span>β on the map <strong>{landB.toFixed(3)}</strong></span>
+                  <input
+                    type="range" min="0" max={BETA_RANGE * 0.999} step={BETA_RANGE / 100} value={landB}
+                    aria-valuetext={`beta ${landB.toFixed(3)} radians`}
+                    onChange={(e) => changeAngles({ gammas: [landG], betas: [Number(e.target.value)] })}
+                  />
+                </label>
               </div>
 
               <table className="lab-facts">
@@ -589,11 +614,11 @@ export default function QAOALab() {
               <div className="lab-sliders">
                 <label className="qrng-shots">
                   <span>CNOT error <strong>{pct(device.eps2)}</strong></span>
-                  <input type="range" min="0" max="0.05" step="0.001" value={device.eps2} onChange={(e) => changeDevice({ eps2: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.05" step="0.001" value={device.eps2} aria-valuetext={`${pct(device.eps2)} CNOT error`} onChange={(e) => changeDevice({ eps2: Number(e.target.value) })} />
                 </label>
                 <label className="qrng-shots">
                   <span>Readout error <strong>{pct(device.readout)}</strong></span>
-                  <input type="range" min="0" max="0.05" step="0.005" value={device.readout} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
+                  <input type="range" min="0" max="0.05" step="0.005" value={device.readout} aria-valuetext={`${pct(device.readout)} readout error`} onChange={(e) => changeDevice({ readout: Number(e.target.value) })} />
                 </label>
               </div>
 

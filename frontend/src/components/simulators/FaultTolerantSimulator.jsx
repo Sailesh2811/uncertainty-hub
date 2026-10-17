@@ -9,6 +9,7 @@ import {
   SlidersHorizontal,
   Zap,
 } from 'lucide-react'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 const thresholdByCode = {
   surface: 1,
@@ -46,7 +47,7 @@ function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
       <div className="vqa-lab-card-header">
         <div className="vqa-lab-card-heading">
           <div className="vqa-lab-card-icon">
-            <IconComponent size={18} />
+            <IconComponent size={18} aria-hidden="true" />
           </div>
           <div>
             {eyebrow && <p className="vqa-lab-card-eyebrow">{eyebrow}</p>}
@@ -221,7 +222,7 @@ export default function FaultTolerantSimulator({ lesson }) {
         <MetricCard label="Logical Error Est." value={formatPercent(logicalRate)} tone={belowThreshold ? 'success' : 'warning'} />
       </div>
 
-      <div className="vqa-process-rail" aria-label="FTQC workflow">
+      <div className="vqa-process-rail" role="group" aria-label="FTQC workflow">
         {workflowSteps.map((step, index) => (
           <div
             key={step.label}
@@ -240,8 +241,9 @@ export default function FaultTolerantSimulator({ lesson }) {
         <div className="vqa-lab-stack">
           <LabCard icon={SlidersHorizontal} eyebrow="Step 1 - Architecture" title="Protection Settings" tone="quantum">
             <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Quantum error correction code</label>
+              <label className="vqa-lab-field-label" htmlFor="ftqc-code-family">Quantum error correction code</label>
               <select
+                id="ftqc-code-family"
                 value={codeFamily}
                 onChange={event => {
                   setCodeFamily(event.target.value)
@@ -264,6 +266,8 @@ export default function FaultTolerantSimulator({ lesson }) {
                 step="2"
                 value={distance}
                 onChange={event => changeDistance(Number(event.target.value))}
+                aria-label="Code distance"
+                aria-valuetext={`distance ${distance}`}
                 className="vqa-lab-range"
               />
             </div>
@@ -277,6 +281,8 @@ export default function FaultTolerantSimulator({ lesson }) {
                 step="0.05"
                 value={noiseLevel}
                 onChange={event => setNoiseLevel(Number(event.target.value))}
+                aria-label="Physical error rate"
+                aria-valuetext={`${noiseLevel.toFixed(2)} percent`}
                 className="vqa-lab-range"
               />
             </div>
@@ -326,11 +332,11 @@ export default function FaultTolerantSimulator({ lesson }) {
             action={(
               <div className="vqa-lab-actions">
                 <button onClick={() => resetPatch()} className="vqa-lab-button" type="button">
-                  <RotateCcw size={14} />
+                  <RotateCcw size={14} aria-hidden="true" />
                   Reset
                 </button>
                 <button onClick={injectErrors} className="vqa-lab-button" type="button">
-                  <BugPlay size={14} />
+                  <BugPlay size={14} aria-hidden="true" />
                   Inject Noise
                 </button>
                 <button
@@ -339,12 +345,18 @@ export default function FaultTolerantSimulator({ lesson }) {
                   className="vqa-lab-button vqa-lab-button-primary"
                   type="button"
                 >
-                  <LocateFixed size={14} />
+                  <LocateFixed size={14} aria-hidden="true" />
                   Run Decoder
                 </button>
               </div>
             )}
           >
+            <p className="vqa-lab-card-copy" style={{ marginTop: 0 }}>
+              Try: press Inject Noise, then Run Decoder; or click {correctionCapacity + 1} qubits by hand to give the decoder one fault more than it can correct.
+            </p>
+            <SettledReadout
+              text={`${statusLabel}. ${syndromeCount} ${syndromeCount === 1 ? 'syndrome' : 'syndromes'}, ${residualCount} residual. Logical error estimate ${formatPercent(logicalRate)} at distance ${distance}, ${belowThreshold ? 'below' : 'above'} threshold.`}
+            />
             <div className="vqa-lab-status-grid">
               <div className="vqa-lab-status-tile">
                 <span className="vqa-lab-status-label">Patch State</span>
@@ -363,7 +375,8 @@ export default function FaultTolerantSimulator({ lesson }) {
             <div
               className="ftqc-patch"
               style={{ '--ftqc-distance': distance }}
-              aria-label="Interactive fault-tolerant code patch"
+              role="group"
+              aria-label="Code patch: click a qubit to toggle an error on it"
             >
               {patch.map(cell => (
                 <button
@@ -377,6 +390,8 @@ export default function FaultTolerantSimulator({ lesson }) {
                   data-residual={cell.residual}
                   data-logical={cell.logicalPath}
                   onClick={() => toggleCell(cell.id)}
+                  aria-pressed={cell.error}
+                  aria-label={`Qubit row ${cell.row + 1}, column ${cell.col + 1}, ${cell.parity.toUpperCase()} stabilizer${cell.residual ? ', uncorrected fault' : cell.error ? ', error' : cell.corrected ? ', recovered' : ''}`}
                   title={`q(${cell.row},${cell.col})`}
                 >
                   {cell.residual ? 'L!' : cell.error ? 'E' : cell.corrected ? 'R' : cell.parity.toUpperCase()}

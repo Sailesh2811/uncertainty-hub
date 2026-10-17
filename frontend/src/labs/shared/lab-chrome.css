@@ -23,7 +23,14 @@ html body {
   gap: 4px;
 }
 
+/* The way back to the site. Tall enough to be a 24px target (WCAG 2.5.8),
+   and its focus ring is the lab's own :focus-visible from base.css. */
 .masthead.lab-masthead .lab-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  min-height: 24px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -34,6 +41,59 @@ html body {
 .masthead.lab-masthead .lab-home:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* The back link and the theme toggle share the top line. */
+.masthead.lab-masthead .lab-masthead-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Light and dark. A 28px square: clears the 24px target minimum and keeps
+   the compact masthead to one line on a phone. */
+.lab-theme {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+}
+.lab-theme:hover {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+/* Said plainly on a phone, on the opening card: the model is usable at this
+   width, but the labs were built for a larger screen. */
+.intro .intro-card .intro-small-screen {
+  display: none;
+}
+@media (max-width: 760px) {
+  .intro .intro-card .intro-small-screen {
+    display: block;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+}
+
+/* Phone: the masthead is one row (arrow, title, toggle), so the top line
+   dissolves into it and the toggle moves to the end. */
+@media (max-width: 760px) {
+  .masthead.lab-masthead .lab-masthead-top {
+    display: contents;
+  }
+  .masthead.lab-masthead .lab-theme {
+    order: 3;
+    margin-left: auto;
+  }
 }
 
 /* Billed, like every title on the site: size carries the hierarchy, so no

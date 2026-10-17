@@ -24,7 +24,8 @@ const click = async (el) => { await act(async () => { fireEvent.click(el) }) }
 const openModule = (name) => click(screen.getByRole('tab', { name: new RegExp(name) }))
 const coachText = () => document.querySelector('.qrng-coach-text').textContent
 const coachButton = (name) => within(document.querySelector('.qrng-coach')).getByRole('button', { name: new RegExp(`^${name}`) })
-const lamp = () => screen.getByRole('status').textContent
+// The first status region is the console's announcement of the lamp.
+const lamp = () => screen.getAllByRole('status')[0].textContent
 const readout = () => document.querySelector('.qrng-readout-value').textContent
 const meta = () => document.querySelector('.qrng-readout-meta').textContent
 const mount = (props = {}) => render(<SurfaceCodeStudio rng={mulberry32(5)} shotScale={0.02} budgetMs={200} {...props} />)
@@ -103,8 +104,12 @@ describe('SurfaceCodeStudio', () => {
     mount()
     const facts = () => document.querySelector('.ftq-facts').textContent
     expect(facts()).toMatch(/0 of 50 qubits/)
-    await click(screen.getByLabelText('Horizontal qubit 2,2'))
+    // The keyboard path: pick the edge, then flip it.
+    await act(async () => { fireEvent.change(screen.getByLabelText('Row'), { target: { value: '2' } }) })
+    await act(async () => { fireEvent.change(screen.getByLabelText('Column'), { target: { value: '2' } }) })
+    await click(screen.getByRole('button', { name: 'Put an X error here' }))
     expect(facts()).toMatch(/1 of 50 qubits/)
+    expect(screen.getByRole('button', { name: 'Remove the X error' })).toBeTruthy()
     expect(facts()).toMatch(/Defects2/)
     expect(facts()).toMatch(/protected/)
     await click(screen.getByRole('button', { name: '3' }))

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   TARGETS, coprimes, distribution, expectedPeaks, multiplicativeOrder, preTransform,
 } from './shor.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the transform turning a spacing into a position.
@@ -71,6 +72,7 @@ export default function PeakSpacing() {
           max="8"
           value={n}
           onChange={(e) => setN_(Number(e.target.value))}
+          aria-valuetext={`n ${n} counting qubits, outcomes below ${size}`}
         />
       </label>
 
@@ -124,6 +126,9 @@ export default function PeakSpacing() {
           <dd>{(peak * 100).toFixed(1)} percent</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`n ${n}: spacing ${(size / r).toFixed(2)}, largest single outcome ${(peak * 100).toFixed(1)} percent.`}
+      />
 
       <p className={`fig12-verdict${after ? (clean ? ' is-on' : ' is-warn') : ' is-warn'}`}>
         {!after && 'Flat. The period is in the register and no measurement of it can see the period, because probability does not depend on the spacing at this point.'}

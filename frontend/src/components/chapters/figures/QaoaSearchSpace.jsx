@@ -42,6 +42,7 @@ export default function QaoaSearchSpace() {
           max={TABLE[TABLE.length - 1].n}
           value={n}
           onChange={(e) => setN(Number(e.target.value))}
+          aria-valuetext={`n ${n} nodes, ${row.space.toLocaleString('en-US')} candidate bitstrings`}
         />
       </label>
 

@@ -44,6 +44,7 @@ export default function ClassicalQueries() {
           max="8"
           value={n}
           onChange={(e) => { setN(Number(e.target.value)); setSeen(0) }}
+          aria-valuetext={`n ${n} input bits, ${size} inputs, classical worst case ${worst.toLocaleString()} queries`}
         />
       </label>
 

@@ -62,6 +62,7 @@ export default function OracleBox() {
             if (!oraclesFor(next).some((o) => o.id === pick)) setPick('balanced_first')
             setOpen(false)
           }}
+          aria-valuetext={`n ${n} bits, ${size} possible inputs`}
         />
       </label>
 

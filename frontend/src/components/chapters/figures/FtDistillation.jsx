@@ -5,6 +5,7 @@ import {
   DISTILL_INPUTS,
   DISTILL_FIXED_POINT,
 } from './faultTolerance.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - fifteen noisy states in, one clean state out.
@@ -32,6 +33,11 @@ function sci(value) {
   return `${mantissa.toFixed(1)} x 10^${exponent}`
 }
 
+/** The same label read aloud: "x 10^-5" is spoken as "caret". */
+function spoken(value) {
+  return sci(value).replace(' x 10^', ' times 10 to the ')
+}
+
 export default function FtDistillation() {
   const [logP, setLogP] = useState(-3)
   const p = 10 ** logP
@@ -53,6 +59,7 @@ export default function FtDistillation() {
           step={0.05}
           value={logP}
           onChange={(e) => setLogP(Number(e.target.value))}
+          aria-valuetext={`p ${spoken(p)}`}
         />
       </label>
 
@@ -93,6 +100,11 @@ export default function FtDistillation() {
           <dd className={works ? '' : 'is-bad'}>{DISTILL_FIXED_POINT.toFixed(3)}</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={rounds === null
+          ? `p ${spoken(p)}: no number of rounds reaches the target.`
+          : `p ${spoken(p)}: ${rounds} ${rounds === 1 ? 'round' : 'rounds'} to reach the target.`}
+      />
 
       <p className={`fig12-verdict${works ? ' is-on' : ' is-warn'}`}>
         {works

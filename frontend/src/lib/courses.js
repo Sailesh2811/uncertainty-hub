@@ -108,7 +108,7 @@ export const COURSES = [
     title: 'Fourier, Phase and Shor',
     subtitle: 'One thread, followed to the end',
     intro:
-      'The single most important line in quantum computing. Build the Fourier transform, use it to measure a hidden phase, then watch the two combine into the algorithm that factors numbers and breaks RSA.',
+      'One idea runs through this course. Build the quantum Fourier transform, use it to measure a hidden phase, then see the two combine into Shor\'s algorithm, which factors numbers fast enough to break RSA once a large fault tolerant machine exists.',
     needs: 'Course 3, and comfort with phase from Course 1.',
     after: 'You understand the engine inside Shor, phase estimation and quantum chemistry.',
     figure: 'The Fourier basis, and the phase it lets you read off a dial.',

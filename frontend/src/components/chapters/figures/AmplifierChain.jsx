@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { addedNoisePhotons, readoutError, readoutSnr } from './cryoMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Reading a few photons through fifty kelvin of noise.
@@ -33,6 +34,7 @@ export default function AmplifierChain() {
   }
   const snr = readoutSnr(nProbe, kappa, tau, eta, nAdd)
   const err = readoutError(snr)
+  const errText = err < 1e-4 ? '<0.01%' : `${(err * 100).toFixed(err < 0.01 ? 2 : 1)}%`
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -51,14 +53,15 @@ export default function AmplifierChain() {
       </div>
       <div className="lab-grid" data-min="narrow">
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: 'var(--text-secondary)' }}><input type="checkbox" checked={paramp} onChange={(e) => setParamp(e.target.checked)} /> Parametric amplifier at the mixing chamber</label>
-        <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}><span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Integration time τ</span><span className="font-mono">{tau.toFixed(1)} µs</span></span><input type="range" min={0.2} max={5} step={0.1} value={tau} onChange={(e) => setTau(Number(e.target.value))} aria-label="Integration time" style={{ width: '100%', accentColor: 'var(--accent)' }} /></label>
-        <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}><span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Probe photons n̄</span><span className="font-mono">{nProbe}</span></span><input type="range" min={1} max={20} step={1} value={nProbe} onChange={(e) => setNProbe(Number(e.target.value))} aria-label="Probe photon number" style={{ width: '100%', accentColor: 'var(--accent)' }} /></label>
+        <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}><span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Integration time τ</span><span className="font-mono">{tau.toFixed(1)} µs</span></span><input type="range" min={0.2} max={5} step={0.1} value={tau} onChange={(e) => setTau(Number(e.target.value))} aria-label="Integration time tau" aria-valuetext={`tau ${tau.toFixed(1)} microseconds`} style={{ width: '100%', accentColor: 'var(--accent)' }} /></label>
+        <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}><span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Probe photons n̄</span><span className="font-mono">{nProbe}</span></span><input type="range" min={1} max={20} step={1} value={nProbe} onChange={(e) => setNProbe(Number(e.target.value))} aria-label="Probe photon number" aria-valuetext={`${nProbe} probe photons`} style={{ width: '100%', accentColor: 'var(--accent)' }} /></label>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
         <div className="value-card"><span className="value-label">Noise referred to the chip</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 800, color: 'var(--text-primary)' }}>{nAdd.toFixed(2)} photons</p></div>
         <div className="value-card"><span className="value-label">Signal to noise</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 800, color: 'var(--text-primary)' }}>{snr.toFixed(2)}</p></div>
-        <div className="value-card"><span className="value-label">Readout error</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 800, color: err < 0.02 ? 'var(--accent-strong)' : 'var(--danger)' }}>{err < 1e-4 ? '<0.01%' : `${(err * 100).toFixed(err < 0.01 ? 2 : 1)}%`}</p></div>
+        <div className="value-card"><span className="value-label">Readout error</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 800, color: err < 0.02 ? 'var(--accent-strong)' : 'var(--danger)' }}>{errText}</p></div>
       </div>
+      <SettledReadout text={`Noise ${nAdd.toFixed(2)} photons, signal to noise ${snr.toFixed(2)}, readout error ${errText.replace('<', 'below ')}`} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
         Whatever the first amplifier adds is carried by every stage after it; whatever the later stages add is divided by the gain before them. Fitting the half photon parametric amplifier in front of the six photon HEMT is the difference between a readout you can use in a microsecond and one you cannot. More probe photons help too, until they start flipping the qubit they are meant to read.
       </p>

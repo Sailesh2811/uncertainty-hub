@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { secularMHz, stabilityQ } from './trapMath.js'
+import SettledReadout from './SettledReadout'
+import { useReducedMotion } from '../useChapterMotion.js'
 
 /**
  * Fig. — You cannot hold a charge still with static fields, so shake it.
@@ -17,7 +19,16 @@ export default function TrapPotential() {
   const [rf, setRf] = useState(20)
   const [r0, setR0] = useState(200)
   const [t, setT] = useState(0)
-  useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 60); return () => clearInterval(id) }, [])
+  // The loop runs until paused, and never under reduced motion; there the
+  // button flips the saddle half a period at a time instead (WCAG 2.2.2).
+  const reduced = useReducedMotion()
+  const [paused, setPaused] = useState(false)
+  const running = !reduced && !paused
+  useEffect(() => {
+    if (!running) return undefined
+    const id = setInterval(() => setT((x) => x + 1), 60)
+    return () => clearInterval(id)
+  }, [running])
   const q = stabilityQ(v0, rf, r0)
   const stable = q < 0.908
   const fsec = secularMHz(q, rf)
@@ -32,7 +43,7 @@ export default function TrapPotential() {
   }).join(' ')
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 14, alignItems: 'start' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 14, alignItems: 'start' }}>
       <div>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Saddle potential flipping at radio frequency" style={{ width: '100%', display: 'block' }}>
           <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="var(--border)" />
@@ -45,18 +56,28 @@ export default function TrapPotential() {
         <p style={{ margin: '4px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
           One direction is a hill while the other is a valley, then they swap {rf} million times a second. The ion never sits in a static well; it sits in the average of a saddle that flips faster than it can fall.
         </p>
+        {reduced ? (
+          <button type="button" className="btn-secondary btn-sm" style={{ marginTop: 8 }} onClick={() => setT((x) => (Math.round(x / 12) + 1) * 12)}>
+            Flip the saddle
+          </button>
+        ) : (
+          <button type="button" className="btn-secondary btn-sm" style={{ marginTop: 8 }} onClick={() => setPaused((p) => !p)}>
+            {paused ? 'Play' : 'Pause'}
+          </button>
+        )}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {[['RF amplitude V0', v0, setV0, 50, 400, 10, 'V'], ['RF frequency', rf, setRf, 10, 40, 1, 'MHz'], ['Electrode distance r0', r0, setR0, 100, 500, 10, 'µm']].map(([label, val, set, min, max, step, unit]) => (
+        {[['RF amplitude V0', v0, setV0, 50, 400, 10, 'V', 'volts'], ['RF frequency', rf, setRf, 10, 40, 1, 'MHz', 'megahertz'], ['Electrode distance r0', r0, setR0, 100, 500, 10, 'µm', 'micrometres']].map(([label, val, set, min, max, step, unit, spokenUnit]) => (
           <label key={label} style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
             <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{label}</span><span className="font-mono">{val} {unit}</span></span>
-            <input type="range" min={min} max={max} step={step} value={val} onChange={(e) => set(Number(e.target.value))} aria-label={label} style={{ width: '100%', accentColor: 'var(--accent)' }} />
+            <input type="range" min={min} max={max} step={step} value={val} onChange={(e) => set(Number(e.target.value))} aria-label={label} aria-valuetext={`${val} ${spokenUnit}`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
           </label>
         ))}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <div className="value-card"><span className="value-label">Stability q</span><p className="font-mono" style={{ margin: 0, fontSize: 15, fontWeight: 800, color: stable ? 'var(--accent-strong)' : 'var(--danger)' }}>{q.toFixed(2)}</p><p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>{stable ? 'below 0.91: trapped' : 'above 0.91: the ion is flung out'}</p></div>
           <div className="value-card"><span className="value-label">Secular frequency</span><p className="font-mono" style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>{fsec.toFixed(2)} MHz</p><p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>how stiffly the average well holds a Yb ion</p></div>
         </div>
+        <SettledReadout text={`Stability q ${q.toFixed(2)}, ${stable ? 'below 0.91: trapped' : 'above 0.91: the ion is flung out'}. Secular frequency ${fsec.toFixed(2)} megahertz.`} />
       </div>
     </div>
   )

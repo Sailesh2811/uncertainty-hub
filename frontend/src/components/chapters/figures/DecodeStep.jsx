@@ -58,6 +58,7 @@ export default function DecodeStep() {
           max={size - 1}
           value={k}
           onChange={(e) => { setK(Number(e.target.value)); setDecoded(false) }}
+          aria-valuetext={`k ${k}, phi ${phi.toFixed(3)}, register should read ${k.toString(2).padStart(n, '0').split('').join(' ')}`}
         />
       </label>
 

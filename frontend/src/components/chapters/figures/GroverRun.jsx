@@ -45,6 +45,7 @@ export default function GroverRun() {
           max="5"
           value={n}
           onChange={(e) => { setN(Number(e.target.value)); setStep(0) }}
+          aria-valuetext={`N ${N} candidates`}
         />
       </label>
 
@@ -58,6 +59,7 @@ export default function GroverRun() {
           max={timeline.length - 1}
           value={Math.min(step, timeline.length - 1)}
           onChange={(e) => setStep(Number(e.target.value))}
+          aria-valuetext={`Step ${Math.min(step, timeline.length - 1) + 1} of ${timeline.length}: ${at.title}`}
         />
       </label>
 

@@ -5,6 +5,7 @@ import {
   correctableWeight,
   CODE_DISTANCE,
 } from './faultTolerance.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - one fault, and how many qubits it ends up on.
@@ -101,6 +102,7 @@ export default function FtFaultSpread() {
           step={1}
           value={after}
           onChange={(e) => setAfter(Number(e.target.value))}
+          aria-valuetext={after < 0 ? 'Fault before any gate runs' : `Fault after gate ${after + 1} of ${circuit.gates.length}`}
         />
       </label>
 
@@ -166,6 +168,9 @@ export default function FtFaultSpread() {
           <dd>{tolerated}</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={`${out.dataWeight} data ${out.dataWeight === 1 ? 'qubit' : 'qubits'} left in error; the code corrects ${tolerated}. ${survives ? 'Correctable.' : 'Not correctable.'}`}
+      />
 
       <p className={`fig12-verdict${survives ? ' is-on' : ' is-warn'}`}>
         {survives

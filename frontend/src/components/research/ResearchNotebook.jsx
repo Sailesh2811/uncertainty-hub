@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NotebookPen, RotateCcw, Check } from 'lucide-react'
 
 // A persistent lab notebook. Entries are free text, saved to localStorage per
@@ -20,17 +20,31 @@ export default function ResearchNotebook({ slug }) {
   const [entries, setEntries] = useState(() => {
     try { return JSON.parse(localStorage.getItem(storageKey)) || {} } catch { return {} }
   })
-  const [savedAt, setSavedAt] = useState(null)
+  // 'idle' before the first edit, then 'saved', or 'failed' when the browser
+  // refused (storage full or blocked). It used to keep saying "edits save
+  // automatically" after a refused write, which is a failure passing for
+  // success.
+  const [status, setStatus] = useState('idle')
+  const latest = useRef(entries)
 
   useEffect(() => {
+    latest.current = entries
     const t = setTimeout(() => {
       try {
         localStorage.setItem(storageKey, JSON.stringify(entries))
-        setSavedAt(Date.now())
-      } catch { /* ignore quota */ }
+        setStatus('saved')
+      } catch {
+        setStatus('failed')
+      }
     }, 500)
     return () => clearTimeout(t)
   }, [entries, storageKey])
+
+  // Leaving within the half second after a keystroke used to drop it: the
+  // cleanup cancelled the pending save. Write the last state on the way out.
+  useEffect(() => () => {
+    try { localStorage.setItem(storageKey, JSON.stringify(latest.current)) } catch { /* reported above */ }
+  }, [storageKey])
 
   function reset() {
     if (!window.confirm('Clear all notebook entries for this workspace?')) return
@@ -40,12 +54,20 @@ export default function ResearchNotebook({ slug }) {
   return (
     <div className="rw-notebook">
       <div className="rw-notebook-head">
-        <span><NotebookPen size={15} style={{ verticalAlign: '-2px' }} /> Lab notebook, autosaved to this browser</span>
+        <span><NotebookPen size={15} style={{ verticalAlign: '-2px' }} aria-hidden="true" /> Lab notebook, kept in this browser</span>
         <span className="rw-notebook-status">
-          {savedAt ? <><Check size={13} /> saved</> : 'edits save automatically'}
-          <button type="button" className="rw-notebook-reset" onClick={reset}><RotateCcw size={12} /> clear</button>
+          <span role="status">
+            {status === 'saved' && <><Check size={13} aria-hidden="true" /> Saved</>}
+            {status === 'idle' && 'Edits save as you type'}
+          </span>
+          <button type="button" className="rw-notebook-reset" onClick={reset}><RotateCcw size={12} aria-hidden="true" /> Clear</button>
         </span>
       </div>
+      {status === 'failed' && (
+        <p className="rw-notebook-failed" role="alert">
+          This browser did not save your notebook (storage is full or blocked). Copy your entries somewhere safe before you leave.
+        </p>
+      )}
       <div className="rw-notebook-grid">
         {SECTIONS.map((s) => (
           <label key={s.id} className="rw-notebook-field">

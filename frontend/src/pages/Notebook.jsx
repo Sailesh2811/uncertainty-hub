@@ -1,5 +1,7 @@
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { useDialog } from '../lib/useDialog.js'
 import {
   Notebook as NotebookIcon, Plus, Search, Type, Code2, Cpu, X,
   Star, Folder, Copy, Clock3, FileText, Filter, Command, Download, Upload, AlertTriangle,
@@ -91,16 +93,27 @@ function blockCounts(note) {
 }
 
 function TemplatePicker({ onPick, onClose }) {
-  return (
+  // A real dialog: focus in, Escape, inert page behind, focus back to "New note".
+  const panelRef = useRef(null)
+  useDialog(panelRef, { onClose })
+  return createPortal(
     <div className="nb-modal-backdrop" onClick={onClose}>
-      <div className="nb-modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={panelRef}
+        className="nb-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="nb-template-title"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="nb-modal-head">
           <div>
-            <h2>New note</h2>
+            <h2 id="nb-template-title">New note</h2>
             <p className="nb-modal-sub">Start fast with a structure you can edit immediately.</p>
           </div>
-          <button onClick={onClose} aria-label="Close">
-            <X size={18} />
+          <button type="button" onClick={onClose} aria-label="Close new note picker">
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
         <div className="nb-template-grid">
@@ -115,7 +128,7 @@ function TemplatePicker({ onPick, onClose }) {
                     const chip = BLOCK_CHIP[type]
                     return (
                       <span key={type} className="nb-template-chip">
-                        <chip.Icon size={11} /> {chip.label}
+                        <chip.Icon size={11} aria-hidden="true" /> {chip.label}
                       </span>
                     )
                   })}
@@ -125,7 +138,8 @@ function TemplatePicker({ onPick, onClose }) {
           })}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -224,13 +238,25 @@ export default function Notebook() {
     return () => { cancelled = true }
   }, [])
 
+  const moreBtnRef = useRef(null)
+  const closePicker = useCallback(() => setPicking(false), [])
   useEffect(() => {
     if (!moreOpen) return
     function onDown(e) {
       if (!e.target.closest?.('.nb-more-menu')) setMoreOpen(false)
     }
+    // Escape closes the menu and puts focus back on its button.
+    function onKey(e) {
+      if (e.key !== 'Escape') return
+      setMoreOpen(false)
+      moreBtnRef.current?.focus()
+    }
     document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [moreOpen])
 
   // A filter can outlive its folder (last note in it deleted or moved), and with
@@ -397,54 +423,58 @@ export default function Notebook() {
     <div className="nb-dash">
       <div className="nb-dash-header nb-dash-header-pro">
         <div>
-          <span className="nb-eyebrow">
-            <NotebookIcon size={13} /> Research Notebook
-          </span>
-          <h1 className="nb-dash-title">Your quantum notes</h1>
+          <h1 className="nb-dash-title">Research Notebook</h1>
           <p className="nb-dash-sub">
             Write down what you learn, with equations, runnable code and live circuits on the same page. Keep it all tidy with folders and pins.
           </p>
         </div>
         <div className="nb-header-actions">
-          <button className="nb-new-btn nb-new-btn-secondary" onClick={() => setCmdOpen(true)} title="Command palette (Ctrl+K)">
-            <Command size={16} /> Search
+          <button
+            type="button"
+            className="nb-new-btn nb-new-btn-secondary"
+            onClick={() => setCmdOpen(true)}
+            aria-keyshortcuts="Control+K Meta+K"
+          >
+            <Command size={16} aria-hidden="true" /> Search <kbd className="nb-kbd-hint">Ctrl K</kbd>
           </button>
           {recentNote && (
-            <button className="nb-new-btn nb-new-btn-secondary" onClick={() => navigate(`/notebook/${recentNote.id}`)}>
-              <Clock3 size={16} /> Continue latest
+            <button type="button" className="nb-new-btn nb-new-btn-secondary" onClick={() => navigate(`/notebook/${recentNote.id}`)}>
+              <Clock3 size={16} aria-hidden="true" /> Continue latest
             </button>
           )}
           <div className="nb-more-menu nb-dash-more-menu">
             <button
+              ref={moreBtnRef}
+              type="button"
               className={`nb-icon-btn${moreOpen ? ' is-open' : ''}`}
               onClick={() => setMoreOpen((o) => !o)}
               title="More actions"
               aria-label="More actions"
-              aria-haspopup="menu"
               aria-expanded={moreOpen}
+              aria-controls="nb-dash-more"
             >
-              <MoreHorizontal size={18} />
+              <MoreHorizontal size={18} aria-hidden="true" />
             </button>
             {moreOpen && (
-              <div className="nb-more-pop">
-                <button onClick={() => { handleBlankNote() }}>
-                  <Plus size={15} /> Blank note
+              <div id="nb-dash-more" className="nb-more-pop">
+                <button type="button" onClick={() => { handleBlankNote() }}>
+                  <Plus size={15} aria-hidden="true" /> Blank note
                 </button>
                 <div className="nb-more-sep" />
-                <button onClick={() => { exportBackup(); setMoreOpen(false) }}>
-                  <Download size={15} /> Export backup
+                <button type="button" onClick={() => { exportBackup(); setMoreOpen(false) }}>
+                  <Download size={15} aria-hidden="true" /> Export backup
                 </button>
-                <button onClick={() => { importRef.current?.click(); setMoreOpen(false) }}>
-                  <Upload size={15} /> Import backup
+                <button type="button" onClick={() => { importRef.current?.click(); setMoreOpen(false) }}>
+                  <Upload size={15} aria-hidden="true" /> Import backup
                 </button>
               </div>
             )}
           </div>
           <SyncStatus />
-          <button className="nb-new-btn" onClick={() => setPicking(true)}>
-            <Plus size={16} /> New note
+          <button type="button" className="nb-new-btn" onClick={() => setPicking(true)} aria-haspopup="dialog">
+            <Plus size={16} aria-hidden="true" /> New note
           </button>
-          <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
+          <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup} aria-label="Import a notebook backup file" />
         </div>
       </div>
 
@@ -492,9 +522,9 @@ export default function Notebook() {
           <span>
             Local storage is {Math.round(storage.ratio * 100)}% full.
             {storage.level === 'critical' && ' New images can’t be embedded until you free some space.'}
-            {' '}Notes are saved in this browser , 
-            <button className="nb-storage-warn-action" onClick={exportBackup}>export a backup</button>
-            to avoid losing them.
+            {' '}Notes are saved in this browser, so{' '}
+            <button type="button" className="nb-storage-warn-action" onClick={exportBackup}>export a backup</button>
+            {' '}to avoid losing them.
           </span>
         </div>
       )}
@@ -529,19 +559,24 @@ export default function Notebook() {
           first-run panel is one more thing to read past before writing. */}
       {notes.length > 0 && (
       <div className="nb-controls">
-        <div className="nb-search">
-          <Search size={15} />
+        <div className="nb-search" role="search">
+          <Search size={15} aria-hidden="true" />
           <input
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search notes"
             placeholder="Search titles, folders, tags, note text, code, and math…"
           />
           {query && (
-            <button onClick={() => setQuery('')} aria-label="Clear search">
-              <X size={14} />
+            <button type="button" onClick={() => setQuery('')} aria-label="Clear search">
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
+        <p className="sr-only" role="status">
+          {query || activeCount > 0 ? `${visible.length} of ${notes.length} notes shown` : ''}
+        </p>
         {/* One button where three rows of chips used to be. It is only offered
             when something can be filtered: on a fresh notebook every section
             inside would be empty. */}
@@ -564,17 +599,21 @@ export default function Notebook() {
             className={`nb-view-btn${viewMode === 'grid' ? ' is-active' : ''}`}
             onClick={() => setViewMode('grid')}
             aria-pressed={viewMode === 'grid'}
+            aria-label="Grid view"
             title="Grid view"
+            type="button"
           >
-            <LayoutGrid size={13} />
+            <LayoutGrid size={14} aria-hidden="true" />
           </button>
           <button
+            type="button"
             className={`nb-view-btn${viewMode === 'list' ? ' is-active' : ''}`}
             onClick={() => setViewMode('list')}
             aria-pressed={viewMode === 'list'}
+            aria-label="List view"
             title="List view"
           >
-            <Rows3 size={13} />
+            <Rows3 size={14} aria-hidden="true" />
           </button>
         </div>
         {/* A collapsed panel must not be able to hide a filter that is on, so
@@ -621,7 +660,7 @@ export default function Notebook() {
           <div className="nb-guide-examples">
             <code>{'$\\ket{\\psi}$'}</code>
             <code>[[Measurement]]</code>
-            <code>$$ |\\alpha|^2 + |\\beta|^2 = 1 $$</code>
+            <code>{'$$ |\\alpha|^2 + |\\beta|^2 = 1 $$'}</code>
             <code>Ctrl+Shift+P PDF</code>
           </div>
           <button className="nb-guide-dismiss" onClick={dismissGuide} title="Dismiss" aria-label="Dismiss power tools guide">
@@ -701,9 +740,12 @@ export default function Notebook() {
                 </h3>
                 <p className="nb-card-snippet">{highlightMatch(snippet(note), query) || 'Empty note, open it and start writing.'}</p>
                 <div className="nb-card-badges">
-                  {counts.text > 0 && <span className="nb-badge"><Type size={11} /> {counts.text}</span>}
-                  {counts.code > 0 && <span className="nb-badge"><Code2 size={11} /> {counts.code}</span>}
-                  {counts.circuit > 0 && <span className="nb-badge"><Cpu size={11} /> {counts.circuit}</span>}
+                  {/* The icon says the block kind to the eye; the hidden word
+                      says it to a screen reader, which hears the number alone
+                      otherwise. */}
+                  {counts.text > 0 && <span className="nb-badge"><Type size={11} aria-hidden="true" /> {counts.text}<span className="sr-only"> text blocks</span></span>}
+                  {counts.code > 0 && <span className="nb-badge"><Code2 size={11} aria-hidden="true" /> {counts.code}<span className="sr-only"> code blocks</span></span>}
+                  {counts.circuit > 0 && <span className="nb-badge"><Cpu size={11} aria-hidden="true" /> {counts.circuit}<span className="sr-only"> circuits</span></span>}
                 </div>
                 {note.tags?.length > 0 && (
                   <div className="nb-card-tags">
@@ -721,7 +763,7 @@ export default function Notebook() {
         </div>
       )}
 
-      {picking && <TemplatePicker onPick={handlePick} onClose={() => setPicking(false)} />}
+      {picking && <TemplatePicker onPick={handlePick} onClose={closePicker} />}
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={commandItems} />
       {confirmEl}
       <ToastHost />

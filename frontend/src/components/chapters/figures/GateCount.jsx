@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { qftGateCount, fftCost } from './fourier.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the cost, and the comparison that has to be made carefully.
@@ -37,7 +38,7 @@ export default function GateCount() {
     <div className="fig10-panel fig-qft-cost">
       <label className="fig10-slider">
         <span>Qubits n = <b>{n}</b>, so N = <b>{(2 ** n).toLocaleString()}</b></span>
-        <input type="range" min="2" max="20" value={n} onChange={(e) => setN(Number(e.target.value))} />
+        <input type="range" min="2" max="20" value={n} onChange={(e) => setN(Number(e.target.value))} aria-valuetext={`n ${n} qubits, N ${(2 ** n).toLocaleString()}`} />
       </label>
 
       <dl className="fig10-readout">
@@ -58,6 +59,7 @@ export default function GateCount() {
           <dd className="is-key">{counts.total}</dd>
         </div>
       </dl>
+      <SettledReadout text={`${n} qubits: ${counts.total} gates in total, ${counts.rotations} of them controlled rotations.`} />
 
       <table className="fig10-table fig-qft-cost-table">
         <thead>

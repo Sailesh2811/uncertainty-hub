@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 // Aliased to a capitalized name: the project's no-unused-vars only tracks
 // capitalized identifiers as JSX components.
-import { motion as Motion } from 'framer-motion'
+import { motion as Motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import MathText from '../components/MathText.jsx'
 import SectionRail from '../components/SectionRail.jsx'
@@ -22,6 +22,7 @@ const QubitPlayground = lazy(() => import('../components/QubitPlayground'))
 import { BRAND_NAME } from '../lib/branding.js'
 import { TRACKS } from '../lib/lessons.js'
 import { COURSES } from '../lib/courses.js'
+import { PROJECT_SEO } from '../lib/seo.js'
 
 /**
  * About — the landing page, told as a story in five sections.
@@ -39,12 +40,11 @@ import { COURSES } from '../lib/courses.js'
  * The static metadata for crawlers that do not run JS lives in index.html.
  */
 
-const reveal = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-70px' },
-  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
-}
+// The sections below the hero used to fade in on scroll. They no longer do:
+// reading surfaces are static, framer-motion ignores the reduced-motion
+// safety net in index.css, and a section held at opacity 0 until it scrolls
+// into view is blank in print, in a screenshot and for a reader who jumps to
+// it from the rail.
 
 // The left-gutter rail: one rule per section, in reading order.
 // The closing "Begin" band at the foot of the page is intentionally not in
@@ -59,6 +59,8 @@ const RAIL = [
 ]
 
 const TOTAL_LESSONS = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
+// Counted from the roster rather than typed, so the claim cannot drift.
+const TOTAL_PROJECTS = Object.keys(PROJECT_SEO).length
 
 const APPARATUS = [
   {
@@ -82,7 +84,7 @@ const APPARATUS = [
   {
     panel: 'd',
     title: 'Quantum projects',
-    body: 'Twenty-four guided builds, from a random-number generator to surface-code error correction.',
+    body: `${TOTAL_PROJECTS} guided builds, from a random-number generator to surface-code error correction.`,
     figure: 'Flask',
   },
   {
@@ -93,8 +95,8 @@ const APPARATUS = [
   },
   {
     panel: 'f',
-    title: 'Four learning tracks',
-    body: 'Beginner to research, in order. Read, lab, pass the check, review later.',
+    title: 'Beginner to research',
+    body: `${TRACKS.length} levels, in order. Read, explore the lab, pass the check, review later.`,
     figure: 'Layers',
   },
 ]
@@ -163,6 +165,14 @@ function SectionHead({ title, lede }) {
 
 export default function About() {
   const user = useSessionUser()
+  // framer-motion does not read the CSS reduced-motion net, so the one
+  // entrance left on this page asks for itself.
+  const still = useReducedMotion()
+  const enter = (delay = 0) => (still ? {} : {
+    initial: { opacity: 0, y: 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1], delay },
+  })
   const [active, setActive] = useState(0)
   const stageRefs = useRef([])
 
@@ -197,30 +207,19 @@ export default function About() {
 
       {/* ══ Cover: two-column hero ══ */}
       <section className="lab-cover" id="lab-cover">
-        <Motion.div
-          className="lab-cover-left"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <Motion.div className="lab-cover-left" {...enter()}>
           <h1 className="lab-cover-title">
             Learn quantum computing at the <em>deepest layer</em> of the universe.
           </h1>
           <p className="lab-cover-lede">
-            {TOTAL_LESSONS} lessons, 24 projects, and a compiler that runs real Qiskit.
+            {TOTAL_LESSONS} lessons, {TOTAL_PROJECTS} projects, and a compiler that runs real Qiskit.
             From a single qubit to quantum hardware, error correction and open research.
-            Free to start. No account needed.
+            Free to start with an account.
           </p>
           <HomeActions user={user} />
         </Motion.div>
 
-        <Motion.div
-          className="lab-cover-right"
-          id="lab-abstract"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-        >
+        <Motion.div className="lab-cover-right" id="lab-abstract" {...enter(0.12)}>
           <h2 className="lab-motive-title">
             Nature does not run on <em>certainty</em>. It runs on chances.
           </h2>
@@ -232,24 +231,25 @@ export default function About() {
             math in full, and a simulation you can change with your own hands.
           </p>
 
-          <div className="lab-stats">
+          {/* A description list, so each number is read with its name. */}
+          <dl className="lab-stats">
             <div className="lab-stat">
-              <span className="lab-stat-n">{TOTAL_LESSONS}</span>
-              <span className="lab-stat-label">Lessons</span>
+              <dt className="lab-stat-label">Lessons</dt>
+              <dd className="lab-stat-n">{TOTAL_LESSONS}</dd>
             </div>
             <div className="lab-stat">
-              <span className="lab-stat-n">24</span>
-              <span className="lab-stat-label">Projects</span>
+              <dt className="lab-stat-label">Projects</dt>
+              <dd className="lab-stat-n">{TOTAL_PROJECTS}</dd>
             </div>
             <div className="lab-stat">
-              <span className="lab-stat-n">{TRACKS.length}</span>
-              <span className="lab-stat-label">Tracks</span>
+              <dt className="lab-stat-label">Levels</dt>
+              <dd className="lab-stat-n">{TRACKS.length}</dd>
             </div>
             <div className="lab-stat">
-              <span className="lab-stat-n">{COURSES.length}</span>
-              <span className="lab-stat-label">Courses</span>
+              <dt className="lab-stat-label">Courses</dt>
+              <dd className="lab-stat-n">{COURSES.length}</dd>
             </div>
-          </div>
+          </dl>
         </Motion.div>
       </section>
 
@@ -261,12 +261,7 @@ export default function About() {
         />
         <div className="cryo-layout">
           <div className="cryo-sticky">
-            <Motion.div
-              className="cryo-frame"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-            >
+            <figure className="cryo-frame">
               <div className="cryo-viewport">
                 <LazyMount fallback={<div className="cryo-stage-placeholder" />}>
                   <Suspense fallback={<div className="cryo-stage-placeholder" />}>
@@ -286,11 +281,11 @@ export default function About() {
                   ))}
                 </div>
               </div>
-              <p className="fig-caption cryo-caption">
+              <figcaption className="fig-caption cryo-caption">
                 <b>Fig. 1</b> A dilution refrigerator. Six stages, each colder than the one above.
                 At the bottom sits the quantum processor, at 10 mK.
-              </p>
-            </Motion.div>
+              </figcaption>
+            </figure>
           </div>
 
           <ol className="cryo-log">
@@ -312,7 +307,7 @@ export default function About() {
       </section>
 
       {/* ══ Fig. 2: apparatus ══ */}
-      <Motion.section className="lab-section" id="lab-tools" {...reveal}>
+      <section className="lab-section" id="lab-tools">
         <SectionHead
           title="Every idea comes with a tool to test it"
           lede="The simulators do the actual quantum math. The compiler runs actual Python."
@@ -320,7 +315,7 @@ export default function About() {
         <div className="box">
           <div className="box-bar">
             <span>Fig. 2 · Your workbench</span>
-            <b>6 panels</b>
+            <b>{APPARATUS.length} panels</b>
           </div>
           <div className="apparatus-grid">
             {APPARATUS.map((a) => (
@@ -334,15 +329,15 @@ export default function About() {
             ))}
           </div>
         </div>
-      </Motion.section>
+      </section>
 
       {/* ══ Fig. 3: the Bloch sphere ══ */}
-      <Motion.section className="lab-section" id="lab-demo" {...reveal}>
+      <section className="lab-section" id="lab-demo">
         <div className="demo-split">
           <div className="demo-copy">
             <SectionHead
               title="A qubit is not a bit that hasn't decided yet"
-              lede="Drag the arrow on the sphere and watch the measurement odds change."
+              lede="Drag the arrow on the sphere, or focus it and use the arrow keys, and watch the measurement odds change."
             />
             <p className="lab-prose">
               A classical bit is 0 or 1. A qubit can point anywhere on a sphere, called the Bloch
@@ -360,7 +355,7 @@ export default function About() {
               algorithms use to make wrong answers cancel and right answers grow.
             </p>
             <Link to="/sandbox" className="lab-link">
-              Build a full circuit <ArrowRight size={14} />
+              Build a full circuit <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
 
@@ -384,10 +379,10 @@ export default function About() {
             </div>
           </div>
         </div>
-      </Motion.section>
+      </section>
 
       {/* ══ Fig. 4: the compiler ══ */}
-      <Motion.section className="lab-section" id="lab-execution" {...reveal}>
+      <section className="lab-section" id="lab-execution">
         <div className="demo-split demo-split--flip">
           <div className="demo-copy">
             <SectionHead
@@ -400,30 +395,29 @@ export default function About() {
             </p>
             <div className="box spec-list">
               <div className="spec">
-                <span className="spec-key">Backend</span>
-                <span className="spec-val">Stim · Qiskit · Aer</span>
+                <span className="spec-key">On the server</span>
+                <span className="spec-val">Qiskit · Aer · Cirq · PennyLane</span>
               </div>
               <div className="spec">
-                <span className="spec-key">Client</span>
-                <span className="spec-val">JS state vector</span>
+                <span className="spec-key">In the browser</span>
+                <span className="spec-val">State vector sandbox</span>
               </div>
               <div className="spec">
                 <span className="spec-key">Access</span>
-                <span className="spec-val">Sign-in required</span>
+                <span className="spec-val">Account required</span>
               </div>
             </div>
             <Link to="/compiler" className="lab-link">
-              Open the compiler <ArrowRight size={14} />
+              Open the compiler <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
 
           <div className="demo-stage">
             <div className="box term">
               <div className="box-bar">
-                <span className="term-tabs">
-                  <span className="term-tab is-active">bell_state.py</span>
-                  <span className="term-tab">grover.py</span>
-                </span>
+                {/* One file name, not a row of tabs: a second "tab" here
+                    looked like a control and did nothing. */}
+                <span className="term-tab is-active">bell_state.py</span>
                 <b>Qiskit-Aer</b>
               </div>
               <pre className="term-body" aria-hidden="true">
@@ -452,27 +446,28 @@ export default function About() {
             </div>
           </div>
         </div>
-      </Motion.section>
+      </section>
 
       {/* ══ Closing ══ */}
-      <Motion.section className="lab-close" id="lab-start" {...reveal}>
+      <section className="lab-close" id="lab-start" aria-labelledby="lab-close-title">
         <div className="lab-close-inner">
-          <h2 className="lab-close-title">Built by Qaulium AI</h2>
+          <h2 className="lab-close-title" id="lab-close-title">Built by {BRAND_NAME}</h2>
           <p className="lab-close-body">
             We are building the bridge between classical and quantum computing.
             Our research spans photonic quantum processors and AI systems
-            that enhance how we reason about quantum problems.
+            that help us reason about quantum problems.
           </p>
           <a
-            className="lab-btn lab-btn--outline"
+            className="btn-secondary"
             href="https://www.qauliumai.com/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Visit qauliumai.com &rarr;
+            Visit qauliumai.com <ArrowRight size={14} aria-hidden="true" />
+            <span className="sr-only">(opens in a new tab)</span>
           </a>
         </div>
-      </Motion.section>
+      </section>
     </div>
   )
 }

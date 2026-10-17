@@ -3,7 +3,11 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { gateLab } from "../shared/labGate";
 import { applyLaserTokens } from "./data/lasers";
+import { applyLabTheme } from "../shared/labTheme";
 import "./styles/base.css";
+
+// The site's light or dark choice, on <html> before anything paints.
+applyLabTheme();
 
 // Laser colours are defined once in data and published as CSS variables.
 applyLaserTokens();

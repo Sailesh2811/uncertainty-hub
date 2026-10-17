@@ -1,7 +1,7 @@
 import { createContext, useContext, useId, useState } from 'react'
 // Aliased to a capitalized name: the project's no-unused-vars only tracks
 // capitalized identifiers as JSX components.
-import { AnimatePresence, motion as Motion } from 'framer-motion'
+import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion'
 
 /**
  * Chapter primitives — the furniture every long-form lesson is built from.
@@ -99,13 +99,21 @@ export function ChapterCover({ eyebrow, title, lede, meta, children }) {
 
 /** One numbered part of the argument. */
 export function Part({ id, index, eyebrow, title, lede, children }) {
+  const titleId = useId()
   return (
-    <section className="chapter-part" id={id}>
+    // Labelled by its own heading, so the section is a named region in a
+    // screen reader's landmark list rather than an anonymous one.
+    <section className="chapter-part" id={id} aria-labelledby={titleId}>
       <header className="chapter-part-head">
-        <span className="chapter-part-num">{String(index).padStart(2, '0')}</span>
+        {/* The part number is shown, and spoken as part of the heading
+            ("Part 3"), rather than read as a bare "zero three". */}
+        <span className="chapter-part-num" aria-hidden="true">{String(index).padStart(2, '0')}</span>
         <div>
           {eyebrow && <p className="chapter-part-eyebrow">{eyebrow}</p>}
-          <h2 className="chapter-part-title">{title}</h2>
+          <h2 className="chapter-part-title" id={titleId}>
+            {index != null && <span className="sr-only">Part {index}: </span>}
+            {title}
+          </h2>
         </div>
       </header>
       {lede && <p className="chapter-lede">{lede}</p>}
@@ -164,15 +172,20 @@ export function Row({ cols, children }) {
  */
 export function Figure({ id, label, caption, wide = false, bleed = false, children }) {
   const n = useFigureNumber(id)
+  const labelId = useId()
   const captionId = useId()
 
   return (
+    // Named by its header bar ("Fig. 3 The Born rule") and described by its
+    // caption. The description used to point at the caption's id even when a
+    // figure had no caption, which is a reference to nothing.
     <figure
       className={`chapter-figure${wide ? ' is-wide' : ''}${bleed ? ' is-bleed' : ''}`}
-      aria-describedby={captionId}
+      aria-labelledby={labelId}
+      aria-describedby={caption ? captionId : undefined}
     >
-      <div className="chapter-figure-bar">
-        <span>{n ? `Fig. ${n}` : 'Figure'}</span>
+      <div className="chapter-figure-bar" id={labelId}>
+        <span>{n ? `Fig. ${n}` : 'Figure'}</span>{' '}
         <b>{label}</b>
       </div>
       <div className="chapter-figure-body">{children}</div>
@@ -203,14 +216,17 @@ export function RealWorld({ title, children }) {
 /** A misconception worth naming, and what is actually true. */
 export function Trap({ claim, truth }) {
   return (
-    <div className="chapter-trap">
+    // Grouped and named so a screen reader hears "Common mistake" before the
+    // wrong claim, rather than the claim on its own, which reads as advice.
+    // The colons are spoken and not shown: the label column does that job.
+    <div className="chapter-trap" role="group" aria-label="Common mistake">
       <p className="chapter-trap-claim">
-        <span>Not this</span>
-        {claim}
+        <span>Not this<span className="sr-only">: </span></span>
+        <span className="chapter-trap-text">{claim}</span>
       </p>
       <p className="chapter-trap-truth">
-        <span>This</span>
-        {truth}
+        <span>This<span className="sr-only">: </span></span>
+        <span className="chapter-trap-text">{truth}</span>
       </p>
     </div>
   )
@@ -281,34 +297,48 @@ export function Worked({ title, question, steps = [], answer }) {
 export function SelfCheck({ question, answer }) {
   const [shown, setShown] = useState(false)
   const answerId = useId()
+  const questionId = useId()
+  // The open/close is a disclosure, not content: under reduced motion it is
+  // a cut, which framer-motion does not do on its own for a height tween.
+  const reduce = useReducedMotion()
 
   return (
-    <div className={`chapter-check${shown ? ' is-open' : ''}`}>
-      <p className="chapter-check-label">Check yourself</p>
-      <p className="chapter-check-question">{question}</p>
+    <div
+      className={`chapter-check${shown ? ' is-open' : ''}`}
+      role="group"
+      aria-labelledby={questionId}
+    >
+      <p className="chapter-check-label" aria-hidden="true">Check yourself</p>
+      <p className="chapter-check-question" id={questionId}>
+        <span className="sr-only">Check yourself: </span>
+        {question}
+      </p>
       <button
         type="button"
-        className="chapter-check-toggle"
+        className="btn-secondary btn-sm chapter-check-toggle"
         aria-expanded={shown}
         aria-controls={answerId}
         onClick={() => setShown((v) => !v)}
       >
-        {shown ? 'Hide the answer' : 'Answer, then reveal'}
+        {shown ? 'Hide the answer' : 'Show the answer'}
       </button>
-      <AnimatePresence initial={false}>
-        {shown && (
-          <Motion.div
-            id={answerId}
-            className="chapter-check-answer"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className="chapter-check-answer-body">{answer}</div>
-          </Motion.div>
-        )}
-      </AnimatePresence>
+      {/* The region always exists, so aria-controls points at something even
+          while the answer is closed; only its contents come and go. */}
+      <div id={answerId}>
+        <AnimatePresence initial={false}>
+          {shown && (
+            <Motion.div
+              className="chapter-check-answer"
+              initial={reduce ? false : { height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
+              transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="chapter-check-answer-body">{answer}</div>
+            </Motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }
@@ -316,9 +346,12 @@ export function SelfCheck({ question, answer }) {
 /** The single sentence to keep if you keep nothing else from a part. */
 export function Takeaway({ children }) {
   return (
+    // The body is wrapped so that a takeaway made of several inline nodes
+    // (text, a formula, more text) stays one grid cell instead of being dealt
+    // into the label column a fragment at a time.
     <p className="chapter-takeaway">
-      <span className="chapter-takeaway-label">Keep this</span>
-      {children}
+      <span className="chapter-takeaway-label">Keep this<span className="sr-only">: </span></span>
+      <span className="chapter-takeaway-body">{children}</span>
     </p>
   )
 }
@@ -334,32 +367,54 @@ export function Takeaway({ children }) {
  * feel like a continuation instead of a fresh start.
  */
 export function ChapterExit({ label, lede, settled = [], deferred = [], children }) {
+  const headingId = useId()
+  // `deferred` is written two ways across the chapters: {k, v} rows with a
+  // name and a reason, or a bare sentence (the hardware chapters). Reading
+  // `row.k` off a string gave every row the key `undefined`, which is the
+  // duplicate-key warning, and drew an empty <dt> above nothing. Named rows
+  // stay a description list; bare sentences become a plain list.
+  const named = deferred.filter((row) => row && typeof row === 'object' && 'k' in row)
+  const plain = deferred.filter((row) => !(row && typeof row === 'object' && 'k' in row))
+
   return (
-    <section className="chapter-exit">
+    <section className="chapter-exit" aria-labelledby={headingId}>
       <div className="chapter-exit-head">
-        <p className="chapter-exit-label">{label}</p>
+        <h2 className="chapter-exit-label" id={headingId}>{label}</h2>
         {lede && <p className="chapter-exit-lede">{lede}</p>}
       </div>
       <div className="chapter-exit-cols">
         <div className="chapter-exit-col">
           <h3>What you can now do</h3>
           <ul className="chapter-exit-settled">
-            {settled.map((item) => (
-              <li key={item}>{item}</li>
+            {settled.map((item, i) => (
+              // Index keys: the list is static copy, never reordered, and an
+              // item may be a node rather than a string.
+              <li key={typeof item === 'string' ? item : i}>{item}</li>
             ))}
           </ul>
         </div>
-        <div className="chapter-exit-col">
-          <h3>Left for later, on purpose</h3>
-          <dl className="chapter-exit-deferred">
-            {deferred.map((row) => (
-              <div key={row.k}>
-                <dt>{row.k}</dt>
-                <dd>{row.v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {deferred.length > 0 && (
+          <div className="chapter-exit-col">
+            <h3>Left for later, on purpose</h3>
+            {named.length > 0 && (
+              <dl className="chapter-exit-deferred">
+                {named.map((row, i) => (
+                  <div key={typeof row.k === 'string' ? row.k : i}>
+                    <dt>{row.k}</dt>
+                    <dd>{row.v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {plain.length > 0 && (
+              <ul className="chapter-exit-deferred chapter-exit-deferred-plain">
+                {plain.map((item, i) => (
+                  <li key={typeof item === 'string' ? item : i}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
       {children}
     </section>
@@ -386,6 +441,7 @@ export function ScrollStage({ figure, steps, activeIndex, onStepRefs }) {
             key={step.id}
             ref={onStepRefs(i)}
             className={`chapter-stage-step${i === activeIndex ? ' is-active' : ''}`}
+            aria-current={i === activeIndex ? 'step' : undefined}
           >
             <span className="chapter-stage-step-num">{String(i + 1).padStart(2, '0')}</span>
             <h3>{step.title}</h3>

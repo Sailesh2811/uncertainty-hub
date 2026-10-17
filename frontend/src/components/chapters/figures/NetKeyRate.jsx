@@ -6,6 +6,7 @@ import {
   OPTICAL_ERROR,
   SOURCE_RATE,
 } from './quantumNetworking.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. - the secret key rate, and the ceiling nothing without a repeater gets
@@ -78,6 +79,7 @@ export default function NetKeyRate() {
           step={5}
           value={km}
           onChange={(e) => setKm(Number(e.target.value))}
+          aria-valuetext={`${km} kilometres`}
         />
       </label>
 
@@ -118,6 +120,7 @@ export default function NetKeyRate() {
           <dd>{sci(here.ceiling)}</dd>
         </div>
       </dl>
+      <SettledReadout text={`${km} kilometres: error rate ${(here.qber * 100).toFixed(2)} percent, ${sci(here.rate).replace(' x 10^', ' times 10 to the ')} secret bits per second. ${here.qber < QBER_LIMIT ? 'A key can be extracted.' : 'No key left.'}`} />
 
       <p className={`fig12-verdict${here.qber < QBER_LIMIT ? ' is-on' : ' is-warn'}`}>
         {here.qber < QBER_LIMIT

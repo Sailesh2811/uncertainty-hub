@@ -22,12 +22,39 @@ import { TRACKS } from '../lib/lessons.js'
 // The roster grows; the assertion should not have to be edited when it does.
 const TOTAL_LESSONS = TRACKS.reduce((n, t) => n + t.lessons.length, 0)
 
+const profileState = { fail: false }
 vi.mock('../lib/auth.js', () => ({
-  getProfile: vi.fn(async () => ({ full_name: 'Ada Lovelace', created_at: '2026-01-04T00:00:00Z' })),
+  getProfile: vi.fn(async () => {
+    if (profileState.fail) throw new Error('Network Error')
+    return { full_name: 'Ada Lovelace', created_at: '2026-01-04T00:00:00Z', bio: 'Stored bio' }
+  }),
   updateProfile: vi.fn(),
   MAX_INTERESTS: 6,
   MAX_INTEREST_LENGTH: 30,
   normalizeInterests: (xs) => xs,
+}))
+
+const creditState = { fail: false }
+vi.mock('../lib/credits.js', () => ({
+  getCredits: vi.fn(async () => {
+    if (creditState.fail) throw new Error('Network Error')
+    return { balance: 120, perks: [], ledger: [] }
+  }),
+}))
+
+// The paywall's answer for Continue. Null is "still loading", which opens
+// everything, as the page does before the plan arrives.
+const entState = { ent: null }
+vi.mock('../lib/entitlements.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useEntitlements: () => ({ ent: entState.ent, error: null }),
+}))
+
+const dueState = { count: null }
+vi.mock('../lib/reviewDue.js', () => ({
+  getDueCount: () => dueState.count,
+  loadDueCount: vi.fn(async () => dueState.count),
+  subscribeDueCount: () => () => {},
 }))
 
 const progress = { completions: [], scores: [] }
@@ -48,7 +75,7 @@ vi.mock('../lib/engagement.js', async (importOriginal) => ({
   ...(await importOriginal()),
   getStats: vi.fn(async () => engagement.stats),
   getAchievements: vi.fn(async () => engagement.badges),
-  getProjectProgress: vi.fn(async () => engagement.projects),
+  loadProjectProgress: vi.fn(async () => engagement.projects),
   syncAchievements: vi.fn(async () => []),
 }))
 
@@ -77,6 +104,10 @@ beforeEach(() => {
   engagement.stats = null
   engagement.badges = []
   engagement.projects = []
+  profileState.fail = false
+  creditState.fail = false
+  entState.ent = null
+  dueState.count = null
 })
 
 describe('Dashboard', () => {
@@ -118,8 +149,7 @@ describe('Dashboard', () => {
     await screen.findByText('Ada Lovelace')
     // 2 of every lesson in the roster, and 100 XP a lesson is the one term of the formula the
     // page can see for itself.
-    const figures = document.querySelector('.record-figures')
-    expect(within(figures).getByText('200')).toBeTruthy()
+    expect(document.querySelector('.record-rank-xp').textContent).toMatch(/^200 XP/)
     expect(screen.getByText(new RegExp(`2 of ${TOTAL_LESSONS} lessons complete`))).toBeTruthy()
     // The next unread lesson, not the first in the roster.
     const resume = document.querySelector('.record-resume')
@@ -137,12 +167,79 @@ describe('Dashboard', () => {
     mount()
 
     await screen.findByText('Ada Lovelace')
-    const figures = document.querySelector('.record-figures')
-    expect(within(figures).getByText('1,850')).toBeTruthy()  // not 100
+    expect(document.querySelector('.record-rank-xp').textContent).toMatch(/^1,850 XP/) // not 100
     expect(screen.getByText('Engineer')).toBeTruthy()
-    expect(within(figures).getByText('9')).toBeTruthy()      // streak, from the view
+    expect(screen.getByText('9 day streak')).toBeTruthy()    // streak, from the view
+    const figures = document.querySelector('.record-figures')
     expect(within(figures).getByText('7')).toBeTruthy()      // notes
+    expect(within(figures).getByText('3')).toBeTruthy()      // projects done
     expect(document.querySelectorAll('.record-badge.is-earned')).toHaveLength(1)
+    expect(screen.queryByText(/did not load/)).toBeNull()
+  })
+
+  it('never states a zero for a source that failed to load', async () => {
+    // Every failable source fails: the page must say so, not look like a
+    // brand new account.
+    progress.scores = null
+    engagement.stats = null
+    engagement.badges = null
+    engagement.projects = null
+    creditState.fail = true
+    mount()
+
+    await screen.findByText('Ada Lovelace')
+    expect(screen.getByText(/Some of your record did not load/)).toBeTruthy()
+
+    const figures = document.querySelector('.record-figures')
+    expect(within(figures).getAllByText('Could not load')).toHaveLength(3)
+    expect(within(figures).queryByText('0')).toBeNull()
+    expect(within(figures).queryByText('Notebook is empty')).toBeNull()
+
+    expect(screen.queryByText(/0 of \d+ earned/)).toBeNull()
+    expect(screen.getByText(/Your badges did not load/)).toBeTruthy()
+    // The checks section stays, with an error, instead of vanishing.
+    expect(screen.getByText(/knowledge check scores did not load/)).toBeTruthy()
+  })
+
+  it('does not offer to edit a profile that failed to load', async () => {
+    // An editor opened on an empty bio would overwrite the stored one on Save.
+    profileState.fail = true
+    mount()
+
+    await screen.findByText('Ada')
+    expect(screen.getByText(/Your profile did not load/)).toBeTruthy()
+    const profile = document.querySelector('.record-profile')
+    expect(within(profile).queryByRole('button', { name: /Edit|Add/ })).toBeNull()
+    expect(within(profile).getByRole('button', { name: /Try again/ })).toBeTruthy()
+  })
+
+  it('offers the stored bio when the profile loaded', async () => {
+    mount()
+    await screen.findByText('Ada Lovelace')
+    expect(screen.getByText('Stored bio')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Edit your bio/ })).toBeTruthy()
+  })
+
+  it('does not send Continue into the paywall once the free lessons are done', async () => {
+    progress.completions = [
+      { lesson_id: 'qubits_states', completed_at: '2026-02-01T10:00:00Z' },
+      { lesson_id: 'single_gates', completed_at: '2026-02-02T10:00:00Z' },
+    ]
+    entState.ent = { paywall: true, all_access: false, unlocks: {} }
+    mount()
+
+    await screen.findByText('Ada Lovelace')
+    const resume = document.querySelector('.record-resume')
+    expect(within(resume).getByText('You have finished the free lessons')).toBeTruthy()
+    expect(within(resume).getByRole('link').getAttribute('href')).toBe('/pricing')
+  })
+
+  it('shows today\'s review under the band only when something is due', async () => {
+    dueState.count = 3
+    mount()
+    await screen.findByText('Ada Lovelace')
+    expect(screen.getByText('3 review questions due today.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Start review' })).toBeTruthy()
   })
 
   it('renders knowledge checks and offers a retry only below the pass mark', async () => {

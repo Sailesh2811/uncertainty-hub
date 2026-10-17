@@ -1,8 +1,5 @@
-import { CheckCircle, Circle, Loader2, RotateCcw, Trophy, XCircle } from 'lucide-react'
+import { CheckCircle, Loader2, RotateCcw, Trophy, XCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-// Aliased to a capitalized name: the project's no-unused-vars only tracks
-// capitalized identifiers as JSX components.
-import { AnimatePresence, motion as Motion } from 'framer-motion'
 import QuizProgress from './QuizProgress.jsx'
 import {
   normalizeQuantumText,
@@ -11,101 +8,79 @@ import { PASS_MARK, markCompletedLocal, submitQuizDB } from '../lib/progress.js'
 import { getUser } from '../lib/auth.js'
 import { Link } from 'react-router-dom'
 import { courseFor } from '../lib/courses.js'
-import { LESSON_TITLES } from '../lib/lessons.js'
+import { LESSON_TITLES, findLessonContext } from '../lib/lessons.js'
 import { loadDueCount } from '../lib/reviewDue.js'
+import { openReview } from '../lib/reviewDialog.js'
 import { MathContent } from './RichMathText'
 
-const LETTER = (i) => String.fromCharCode(65 + i)
+/**
+ * The knowledge check at the foot of a quiz-track lesson.
+ *
+ * Each question is a native radio group, so a keyboard reader moves between
+ * options with the arrow keys and a screen reader announces "radio button,
+ * 2 of 4, checked". Nothing is scored until Submit; the score is then sent to
+ * the server, which owns the pass mark and writes the completion in the same
+ * request, so the result line reports what the server decided rather than a
+ * guess the next page load could contradict.
+ *
+ * The result is announced through one live region that exists from the first
+ * render (a region inserted already holding its text is often not read), and
+ * each question then says, in words as well as colour, which option was the
+ * learner's, which was correct, and why.
+ */
 
-function optionClassName({ isSelected, isSubmitted, isCorrectOption, isWrongSelection }) {
-  if (isCorrectOption && isSubmitted) return 'quiz-option is-correct'
-  if (isWrongSelection) return 'quiz-option is-wrong'
-  if (isSelected && !isSubmitted) return 'quiz-option is-selected'
-  return 'quiz-option'
-}
+const LETTER = (i) => String.fromCharCode(65 + i)
 
 function renderQuizText(value) {
   const normalized = normalizeQuantumText(value)
   return <MathContent>{normalized}</MathContent>
 }
 
-function statusBadgeClass(submitted, isCorrect, isWrong, answered) {
-  if (!submitted) return answered ? 'badge badge--accent' : 'badge'
-  if (isCorrect) return 'badge badge--success'
-  if (isWrong) return 'badge badge--danger'
-  return 'badge'
-}
-
-function statusLabel(submitted, isCorrect, isWrong, answered) {
-  if (!submitted) return answered ? 'Answered' : 'Waiting'
-  if (isCorrect) return 'Correct'
-  if (isWrong) return 'Incorrect'
-  return 'Skipped'
-}
-
-function progressBadgeClass(submitted, correct, incorrect, answered) {
-  if (!submitted) return answered ? 'badge badge--accent' : 'badge'
-  if (correct) return 'badge badge--success'
-  if (incorrect) return 'badge badge--danger'
-  return 'badge'
-}
-
 export default function QuizSection({ quiz, lessonId }) {
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [score, setScore] = useState(null)
-  // How many questions have finished revealing their result. Marking them all
-  // at once turns six simultaneous colour changes into a flash you cannot
-  // read; walking down the page at 90ms a row lets the eye follow which ones
-  // went wrong, which is the only part of the result worth studying.
-  const [revealStep, setRevealStep] = useState(0)
-  const stackRef = useRef(null)
-  // Read once at mount. When motion is reduced the stagger is skipped and
-  // every row is revealed at submit — derived below rather than written from
-  // the effect, which would be a cascading render for a value we already know.
-  const [staggers] = useState(
-    () => typeof window !== 'undefined'
-      && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches !== true,
-  )
-  // What the server said about this attempt. The pass mark lives there, so the
-  // banner must not decide for itself whether the lesson is complete — null
-  // means the answer has not come back yet.
+  // What the server said about this attempt. null means it has not answered.
   const [outcome, setOutcome] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const stackRef = useRef(null)
+  const bannerRef = useRef(null)
+  // The attempt number keys the radio names, so a retry starts a fresh group.
+  const [attempt, setAttempt] = useState(0)
 
-  // Declared before the early return so the hook order never changes with the
-  // shape of the lesson data.
+  // After submit, move focus to the result so a keyboard reader lands on it
+  // rather than on the now-removed Submit button.
   useEffect(() => {
-    if (!submitted || !staggers) return undefined
-    const count = quiz?.length ?? 0
-    let i = 0
-    const id = setInterval(() => {
-      i += 1
-      setRevealStep(i)
-      if (i >= count) clearInterval(id)
-    }, 90)
-    return () => clearInterval(id)
-  }, [submitted, staggers, quiz])
+    if (submitted) bannerRef.current?.focus({ preventScroll: false })
+  }, [submitted])
 
   if (!quiz?.length) return (
-    <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', padding: '8px 0' }}>
-      No quiz available for this lesson.
-    </p>
+    <p className="quiz-empty">This lesson has no knowledge check.</p>
   )
 
   const total = quiz.length
+  const passPercent = Math.round(PASS_MARK * 100)
+  const needed = Math.ceil(PASS_MARK * total - 1e-9)
   // Where the course goes after this lesson, for the pass banner.
   const course = courseFor(lessonId)
   const nextId = course ? course.lessons[course.lessons.indexOf(lessonId) + 1] : null
-  const nextInCourse = nextId ? { id: nextId, label: LESSON_TITLES[nextId], course: course.title } : null
-  // How many result rows are currently showing their verdict.
-  const revealed = submitted ? (staggers ? revealStep : total) : 0
+  const nextCtx = nextId ? findLessonContext(nextId) : null
+  const nextInCourse = nextId
+    ? {
+        id: nextId,
+        label: LESSON_TITLES[nextId],
+        course: course.title,
+        href: `/lesson/${nextId}${nextCtx?.track?.suffix || ''}`,
+      }
+    : null
   const answeredCount = Object.keys(answers).length
   const allAnswered = answeredCount === total
   const perfect = score === total
-  const passPercent = Math.round(PASS_MARK * 100)
-  // Amber, not red, until the server answers: the attempt may well have passed
-  // and flashing a failure first would be worse than a moment of neutrality.
-  const resultTone = outcome?.passed
+  const user = getUser()
+  // Signed in, an offline outcome means the save failed: the lesson is not
+  // complete on the account, and the banner must say so rather than pass.
+  const saveFailed = Boolean(user && outcome?.offline)
+  const resultTone = outcome?.passed && !saveFailed
     ? 'quiz-result-banner--success'
     : 'quiz-result-banner--warning'
 
@@ -114,66 +89,76 @@ export default function QuizSection({ quiz, lessonId }) {
     setAnswers(prev => ({ ...prev, [qi]: option }))
   }
 
-  function submit() {
-    const correct = quiz.filter((q, i) => answers[i] === q.answer).length
-    setScore(correct)
-    setSubmitted(true)
-    setRevealStep(0)
-    setOutcome(null)
-    // The banner appears above the questions; without this the reader is left
-    // looking at question four while their result renders off-screen.
-    stackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-
-    if (!lessonId) return
-
-    // Save to database if signed in. Gated on the user object, not on
-    // user.email: email is null for phone/OAuth-only identities, and progress
-    // is keyed by auth uid regardless.
-    const user = getUser()
-    if (!user) {
-      // Signed out: the same rule, recorded on this device only.
+  function send(correct) {
+    if (!lessonId) {
+      setOutcome({ passed: correct / total >= PASS_MARK, completed: false, offline: true })
+      return
+    }
+    // Gated on the user object, not on user.email: email is null for
+    // phone/OAuth-only identities, and progress is keyed by auth uid.
+    if (!getUser()) {
       const passed = total > 0 && correct / total >= PASS_MARK
       if (passed) markCompletedLocal(lessonId, 'quiz')
       setOutcome({ passed, completed: passed, offline: true })
       return
     }
-
-    // The server owns the pass mark and writes the completion in the same
-    // request, so the banner reports what actually happened rather than
-    // guessing and being contradicted on the next page load.
+    setSaving(true)
     submitQuizDB(lessonId, correct, total).then((result) => {
+      setSaving(false)
       setOutcome(result)
-      // A pass seeds new review questions; the bar's count is now stale.
+      // A pass seeds new review questions; the header's count is now stale.
       if (result.passed && !result.offline) loadDueCount({ force: true })
     })
+  }
+
+  function submit() {
+    const correct = quiz.filter((q, i) => answers[i] === q.answer).length
+    setScore(correct)
+    setSubmitted(true)
+    setOutcome(null)
+    send(correct)
   }
 
   function reset() {
     setAnswers({})
     setSubmitted(false)
     setScore(null)
-    setRevealStep(0)
     setOutcome(null)
+    setAttempt((n) => n + 1)
+    // Back to the first question, ready to answer again.
+    requestAnimationFrame(() => {
+      stackRef.current?.querySelector('input[type="radio"]')?.focus({ preventScroll: false })
+    })
   }
 
-  /** Jump to a question from the progress strip. */
-  function goToQuestion(qi) {
-    document.getElementById(`quiz-q${qi}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  // The sentence the live region reads. Kept in one place so the visual
+  // banner and the announcement cannot disagree.
+  let resultLine = ''
+  if (submitted) {
+    const head = `${score} of ${total} correct${perfect ? ', a perfect score' : ''}.`
+    if (outcome === null) resultLine = `${head} Saving your result.`
+    else if (saveFailed) {
+      resultLine = `${head} ${outcome.passed ? 'That is a pass, but' : 'Also,'} saving to your account failed, so this lesson is not marked complete yet. Try saving again.`
+    } else if (outcome.passed) {
+      resultLine = outcome.offline
+        ? `${head} Passed, recorded on this device only. Sign in to keep it.`
+        : `${head} Passed. This lesson is now marked complete.`
+    } else {
+      resultLine = `${head} You need ${needed} of ${total} (${passPercent}%) to complete this lesson. Read the explanations below, then retry.`
+    }
   }
 
   return (
-    <div ref={stackRef}>
-      {/* Header with score/progress */}
+    <div ref={stackRef} className="quiz">
+      {/* Always mounted, so the result is announced when its text arrives. */}
+      <p className="sr-only" role="status" aria-live="polite">{resultLine}</p>
+
       <div className="quiz-header">
-        <div>
-          <p className="section-intro-label quiz-label-muted">Review</p>
-          <h3 className="section-intro-title">Answer the quiz</h3>
-          <p className="section-intro-subtitle">
-            {submitted
-              ? 'Every answer is explained below, the wrong ones are the useful ones.'
-              : 'Pick an answer for each. Nothing is scored until you submit.'}
-          </p>
-        </div>
+        <p className="quiz-header-note">
+          {submitted
+            ? 'Each answer is explained below. The wrong ones are the most useful to read.'
+            : `Pass mark: ${needed} of ${total} correct. Nothing is scored until you submit.`}
+        </p>
 
         <div className="quiz-header-actions">
           <QuizProgress
@@ -181,203 +166,205 @@ export default function QuizSection({ quiz, lessonId }) {
             answered={answeredCount}
             submitted={submitted}
             score={score ?? 0}
-            passed={Boolean(outcome?.passed)}
+            passed={Boolean(outcome?.passed) && !saveFailed}
           />
-          {submitted && (
-            <button type="button" onClick={reset} className="quiz-retry">
-              <RotateCcw size={13} />
-              Retry quiz
-            </button>
-          )}
         </div>
       </div>
 
-      {/* Result banner */}
-      <AnimatePresence>
       {submitted && (
-        <Motion.div
+        <div
+          ref={bannerRef}
+          tabIndex={-1}
           className={`quiz-result-banner ${resultTone}`}
-          initial={{ opacity: 0, y: -8, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         >
           {outcome === null
-            ? <Loader2 size={18} className="spin" />
-            : outcome.passed
-              ? <Trophy size={18} color="var(--success)" />
-              : <XCircle size={18} color="var(--warning)" />
+            ? <Loader2 size={18} className="spin" aria-hidden="true" />
+            : outcome.passed && !saveFailed
+              ? <Trophy size={18} color="var(--success)" aria-hidden="true" />
+              : <XCircle size={18} color="var(--warning)" aria-hidden="true" />
           }
-          <div>
+          <div className="quiz-result-body">
             <p className="quiz-result-title">
-              {score}/{total} correct{perfect ? ', perfect score' : ''}
+              {score} of {total} correct{perfect ? ', perfect score' : ''}
             </p>
             <p className="quiz-result-subtitle">
               {outcome === null
-                ? 'Saving your result…'
-                : outcome.passed
-                  ? outcome.offline
-                    ? 'Passed, recorded on this device. Sign in to keep it across devices.'
-                    : 'Passed. This lesson is now marked complete.'
-                  : `You need ${passPercent}% to complete this lesson. Review the explanations below, then retry.`}
+                ? 'Saving your result.'
+                : saveFailed
+                  ? `${outcome.passed ? 'That is a pass, but saving' : 'Saving'} to your account failed, so this lesson is not marked complete yet. Check your connection and save again.`
+                  : outcome.passed
+                    ? outcome.offline
+                      ? 'Passed, recorded on this device only. Sign in to keep it across devices.'
+                      : 'Passed. This lesson is now marked complete.'
+                    : `You need ${needed} of ${total} (${passPercent}%) to complete this lesson. Read the explanations below, then try again.`}
             </p>
             {outcome?.passed && !outcome.offline && (
               <p className="quiz-result-next">
-                Its questions now join your daily review on <Link to="/">Today</Link>, and keep
-                coming back on a schedule until you know them.
+                Its questions now join your{' '}
+                <button type="button" className="quiz-inline-link" onClick={openReview}>daily review</button>,
+                and come back on a schedule until you know them.
                 {nextInCourse && (
-                  <> Next in {nextInCourse.course}: <Link to={`/lesson/${nextInCourse.id}`}>{nextInCourse.label}</Link>.</>
+                  <> Next in {nextInCourse.course}: <Link to={nextInCourse.href}>{nextInCourse.label}</Link>.</>
                 )}
               </p>
             )}
+            <div className="quiz-result-actions">
+              {saveFailed && (
+                <button type="button" className="btn-primary btn-sm" onClick={() => send(score)} disabled={saving}>
+                  {saving ? 'Saving' : 'Save my result again'}
+                </button>
+              )}
+              {outcome !== null && (
+                <button
+                  type="button"
+                  onClick={reset}
+                  className={outcome.passed || saveFailed ? 'btn-secondary btn-sm' : 'btn-primary btn-sm'}
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  {outcome.passed ? 'Take it again' : 'Try again'}
+                </button>
+              )}
+            </div>
           </div>
-        </Motion.div>
+        </div>
       )}
-      </AnimatePresence>
 
-      {/* Progress badges */}
-      <div className="quiz-progress-bar">
-        {quiz.map((q, qi) => {
-          const sel = answers[qi]
-          const answered = sel !== undefined
-          const correct = submitted && sel === q.answer
-          const incorrect = submitted && answered && sel !== q.answer
-
-          return (
-            <button
-              key={q.question}
-              type="button"
-              onClick={() => goToQuestion(qi)}
-              className={`${progressBadgeClass(submitted, correct, incorrect, answered)} quiz-jump`}
-              aria-label={`Go to question ${qi + 1}`}
-            >
-              Q{qi + 1}
-            </button>
-          )
-        })}
-      </div>
-
-      {/* Questions */}
-      <div className="quiz-questions-stack">
+      <ol className="quiz-questions-stack">
         {quiz.map((question, qi) => {
           const selected = answers[qi]
           const answered = selected !== undefined
           const isCorrect = submitted && selected === question.answer
           const isWrong = submitted && answered && selected !== question.answer
-
-          const isRevealed = submitted && qi < revealed
+          const qid = `quiz-q${qi}`
+          const verdict = !submitted ? null : isCorrect ? 'Correct' : answered ? 'Not correct' : 'Not answered'
 
           return (
-            <Motion.section
+            <li
               key={question.question}
-              id={`quiz-q${qi}`}
+              id={qid}
               className={[
                 'soft-panel quiz-question',
                 answered && !submitted ? 'is-active' : '',
-                isRevealed && isCorrect ? 'is-right' : '',
-                isRevealed && isWrong ? 'is-off' : '',
+                isCorrect ? 'is-right' : '',
+                submitted && !isCorrect ? 'is-off' : '',
               ].filter(Boolean).join(' ')}
-              animate={isRevealed && isWrong ? { x: [0, -5, 5, -3, 0] } : { x: 0 }}
-              transition={{ duration: 0.32 }}
             >
               <div className="quiz-question-header">
-                <div className="quiz-question-badges">
-                  <span className="badge">Question {qi + 1}</span>
-                  <span className={statusBadgeClass(isRevealed, isCorrect, isWrong, answered)}>
-                    {statusLabel(isRevealed, isCorrect, isWrong, answered)}
-                  </span>
-                </div>
-                <p className="quiz-question-text">
+                <p className="quiz-question-num">
+                  Question {qi + 1} of {total}
+                  {verdict && (
+                    <span className={`quiz-verdict ${isCorrect ? 'is-right' : 'is-off'}`}>
+                      {isCorrect
+                        ? <CheckCircle size={14} aria-hidden="true" />
+                        : <XCircle size={14} aria-hidden="true" />}
+                      {verdict}
+                    </span>
+                  )}
+                </p>
+                <p className="quiz-question-text" id={`${qid}-text`}>
                   {renderQuizText(question.question)}
                 </p>
               </div>
 
-              <div className="quiz-options-grid">
+              <div className="quiz-options-grid" role="radiogroup" aria-labelledby={`${qid}-text`}>
                 {question.options.map((option, oi) => {
                   const isSelected = selected === option
-                  const isCorrectOption = isRevealed && option === question.answer
-                  const isWrongOption = isRevealed && isSelected && !isCorrectOption
+                  const isAnswer = submitted && option === question.answer
+                  const isWrongPick = submitted && isSelected && !isAnswer
+                  const cls = [
+                    'quiz-option',
+                    !submitted && isSelected ? 'is-selected' : '',
+                    isAnswer ? 'is-correct' : '',
+                    isWrongPick ? 'is-wrong' : '',
+                    submitted && isSelected ? 'is-picked' : '',
+                  ].filter(Boolean).join(' ')
 
                   return (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => pickAnswer(qi, option)}
-                      disabled={submitted}
-                      className={optionClassName({
-                        isSelected,
-                        isSubmitted: isRevealed,
-                        isCorrectOption,
-                        isWrongSelection: isWrongOption,
-                      })}
-                    >
-                      <div className="quiz-option-inner">
-                        <span className="quiz-option-badge">
+                    <label key={option} className={cls}>
+                      <input
+                        type="radio"
+                        className="sr-only"
+                        name={`quiz-${lessonId || 'x'}-${attempt}-${qi}`}
+                        value={option}
+                        // An option that is only notation ("|1⟩", "O(N²)")
+                        // renders as KaTeX, which gives the radio no name.
+                        // The option's own text, with the TeX markers
+                        // removed, names it.
+                        aria-label={String(option).replace(/\$/g, '').replace(/\\(?:text|mathrm)\{([^}]*)\}/g, '$1').replace(/\\/g, '').trim()}
+                        checked={isSelected}
+                        disabled={submitted}
+                        onChange={() => pickAnswer(qi, option)}
+                      />
+                      <span className="quiz-option-inner">
+                        <span className="quiz-option-badge" aria-hidden="true">
                           {LETTER(oi)}
                         </span>
-                        <div className="quiz-option-text">
+                        <span className="quiz-option-text">
                           <span className="quiz-option-label">
                             {renderQuizText(option)}
                           </span>
-                          <span className="quiz-option-icon">
-                            {isRevealed && isCorrectOption && <CheckCircle size={14} color="var(--success)" />}
-                            {isRevealed && isWrongOption && <XCircle size={14} color="var(--danger)" />}
-                            {!submitted && (
-                              isSelected
-                                ? <CheckCircle size={14} color="var(--accent)" />
-                                : <Circle size={14} color="var(--text-muted)" />
-                            )}
-                          </span>
-                        </div>
-                      </div>
-                    </button>
+                          {submitted && (isAnswer || isSelected) && (
+                            <span className="quiz-option-tag">
+                              {isAnswer && isSelected
+                                ? 'Your answer, correct'
+                                : isAnswer
+                                  ? 'Correct answer'
+                                  : 'Your answer'}
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                    </label>
                   )
                 })}
               </div>
 
-              {isRevealed && (
-                <Motion.div
-                  className={`quiz-explanation${isCorrect ? ' is-correct' : ''}`}
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                >
+              {submitted && (
+                <div className={`quiz-explanation${isCorrect ? ' is-correct' : ''}`}>
                   {!answered && (
                     <p>
-                      You skipped this one. The correct answer was <strong>{renderQuizText(question.answer)}</strong>.
+                      Not answered. The correct answer is <strong>{renderQuizText(question.answer)}</strong>.
                     </p>
                   )}
-                  {answered && !isCorrect && (
-                    <p>Correct answer: <strong>{renderQuizText(question.answer)}</strong></p>
+                  {isWrong && (
+                    <p>
+                      You chose <strong>{renderQuizText(selected)}</strong>. The correct answer
+                      is <strong>{renderQuizText(question.answer)}</strong>.
+                    </p>
                   )}
                   {question.explanation && (
-                    <p>{renderQuizText(question.explanation)}</p>
+                    <p>
+                      <span className="sr-only">Why: </span>
+                      {renderQuizText(question.explanation)}
+                    </p>
                   )}
-                </Motion.div>
+                </div>
               )}
-            </Motion.section>
+            </li>
           )
         })}
-      </div>
+      </ol>
 
-      {/* Submit */}
       {!submitted && (
         <div className="quiz-submit-wrapper">
-          {/* A live count rather than a static instruction: "two to go" is
-              something a reader can act on, "answer all six" is not. */}
+          {/* How close the reader is to being able to submit. */}
           <span className="quiz-submit-meter" aria-hidden="true">
-            <span style={{ width: `${total ? (answeredCount / total) * 100 : 0}%` }} />
+            <span style={{ transform: `scaleX(${total ? answeredCount / total : 0})` }} />
           </span>
           <button
             type="button"
             onClick={submit}
             disabled={!allAnswered}
-            className={`quiz-submit${allAnswered ? ' is-ready' : ''}`}
+            className="btn-primary quiz-submit"
+            aria-describedby="quiz-submit-hint"
           >
-            {allAnswered
-              ? `Submit ${total} answers`
-              : `${total - answeredCount} left to answer`}
+            Submit {total} answers
           </button>
+          <p id="quiz-submit-hint" className="quiz-submit-hint">
+            {allAnswered
+              ? 'All answered. Submit to see your score and the explanations.'
+              : `${total - answeredCount} of ${total} still to answer.`}
+          </p>
         </div>
       )}
     </div>

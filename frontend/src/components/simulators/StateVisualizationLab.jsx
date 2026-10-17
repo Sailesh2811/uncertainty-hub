@@ -5,6 +5,7 @@ import RichMathText from '../RichMathText.jsx'
 import ProbabilityChart from '../ProbabilityChart'
 import { resolveSingleQubitBlochState } from '../../lib/blochSphere.js'
 import { isQuantumFormulaLike, normalizeQuantumText } from '../../lib/quantumText.js'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 function amplitudeProbability(amplitude) {
   const real = Number(amplitude?.real || 0)
@@ -93,6 +94,7 @@ export default function StateVisualizationLab({ simulation }) {
               key={idx}
               type="button"
               onClick={() => setActiveExperimentIdx(idx)}
+              aria-pressed={idx === activeExperimentIdx}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -102,9 +104,9 @@ export default function StateVisualizationLab({ simulation }) {
                 borderRadius: 12,
                 padding: '10px 14px',
                 transition: 'all 0.18s ease',
-                background: idx === activeExperimentIdx ? 'var(--accent)' : 'var(--surface-soft)',
-                color: idx === activeExperimentIdx ? 'var(--text-inverse)' : 'var(--text-primary)',
-                border: `1px solid ${idx === activeExperimentIdx ? 'var(--accent)' : 'var(--border)'}`,
+                background: idx === activeExperimentIdx ? 'var(--cta)' : 'var(--surface-soft)',
+                color: idx === activeExperimentIdx ? 'var(--on-accent)' : 'var(--text-primary)',
+                border: `1px solid ${idx === activeExperimentIdx ? 'var(--cta)' : 'var(--border)'}`,
                 cursor: 'pointer',
               }}
             >
@@ -113,6 +115,10 @@ export default function StateVisualizationLab({ simulation }) {
           ))}
         </div>
       )}
+
+      <SettledReadout
+        text={`${activeExperiment.description || activeExperiment.name || 'Selected state'}: P(0) ${(customProbabilities['0'] * 100).toFixed(1)} percent, P(1) ${(customProbabilities['1'] * 100).toFixed(1)} percent.`}
+      />
 
       {simulation?.show_bloch_sphere && customBlochState && (
         <div className="soft-panel p-4 md:p-5">

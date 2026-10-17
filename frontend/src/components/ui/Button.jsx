@@ -1,26 +1,20 @@
-// Reusable button primitive for the whole app. Prefer this over raw <button>
-// elements so sizing, variants, focus rings and disabled states stay consistent.
+// Reusable button primitive. It renders the same classes as the global button
+// system in index.css (.btn-primary, .btn-secondary, .btn-quiet, .btn-danger),
+// so a <Button> and a hand-written <button className="btn-primary"> look the
+// same in both themes.
 //
 //   <Button variant="danger" leftIcon={Trash2} onClick={...}>Clear</Button>
 
-const BASE =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold ' +
-  'transition-colors cursor-pointer select-none focus-visible:outline-none ' +
-  'focus-visible:ring-2 focus-visible:ring-accent/60 ' +
-  'disabled:opacity-30 disabled:pointer-events-none'
-
 const VARIANTS = {
-  default: 'border border-border bg-surface-soft text-text-secondary hover:bg-surface-muted hover:border-border-hover',
-  primary: 'border border-accent/50 bg-accent/10 text-accent-strong hover:bg-accent/15',
-  ghost: 'text-text-secondary hover:bg-surface-muted',
-  danger: 'border border-border bg-surface-soft text-text-secondary hover:bg-danger/10 hover:border-danger/40 hover:text-danger',
+  default: 'btn-secondary',
+  secondary: 'btn-secondary',
+  primary: 'btn-primary',
+  ghost: 'btn-quiet',
+  quiet: 'btn-quiet',
+  danger: 'btn-danger',
 }
 
-const SIZES = {
-  sm: 'h-9 px-3 text-sm',
-  md: 'h-11 px-4 text-sm',
-  lg: 'h-12 px-5 text-[15px]',
-}
+const SIZES = { sm: 'btn-sm', md: '', lg: 'btn-lg' }
 
 export default function Button({
   variant = 'default',
@@ -29,14 +23,16 @@ export default function Button({
   rightIcon: RightIcon,
   iconSize = 15,
   className = '',
+  type = 'button',
   children,
   ...rest
 }) {
+  const cls = [VARIANTS[variant] || VARIANTS.default, SIZES[size] || '', className].filter(Boolean).join(' ')
   return (
-    <button className={`${BASE} ${VARIANTS[variant] || VARIANTS.default} ${SIZES[size] || SIZES.md} ${className}`} {...rest}>
-      {LeftIcon && <LeftIcon size={iconSize} className="shrink-0" />}
+    <button type={type} className={cls} {...rest}>
+      {LeftIcon && <LeftIcon size={iconSize} className="shrink-0" aria-hidden="true" />}
       {children}
-      {RightIcon && <RightIcon size={iconSize} className="shrink-0" />}
+      {RightIcon && <RightIcon size={iconSize} className="shrink-0" aria-hidden="true" />}
     </button>
   )
 }

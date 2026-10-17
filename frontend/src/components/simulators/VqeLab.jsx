@@ -5,6 +5,9 @@ import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
 import { A, B, GROUND, ansatzOps, energy, expectation, gradient, termOps } from '../../lib/quantum/vqe.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+
+const DEFAULT_THETA = 0.6
 
 // VQE on H = Z + 0.6·X with the ansatz Ry(θ)|0⟩.
 //
@@ -46,7 +49,7 @@ function TermCard({ term, coefficient, theta, note }) {
 }
 
 export default function VqeLab({ lesson }) {
-  const [theta, setTheta] = useState(0.6)
+  const [theta, setTheta] = useState(DEFAULT_THETA)
   const [optimizing, setOptimizing] = useState(false)
   const timerRef = useRef(null)
 
@@ -101,7 +104,12 @@ export default function VqeLab({ lesson }) {
         <p className="section-eyebrow" style={{ marginBottom: 12 }}>
           Energy landscape <MathText raw value={String.raw`E(\theta)`} />
         </p>
-        <svg viewBox={`0 0 ${W} ${Hgt}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+        <svg
+          viewBox={`0 0 ${W} ${Hgt}`}
+          role="img"
+          aria-label={`Energy against theta. At theta ${(theta * 180 / Math.PI).toFixed(0)} degrees the energy is ${e.toFixed(3)}; the ground energy is ${GROUND.toFixed(3)}.`}
+          style={{ width: '100%', height: 'auto', display: 'block' }}
+        >
           <line x1={PAD} y1={yPix(GROUND)} x2={W - PAD} y2={yPix(GROUND)} stroke="var(--accent)" strokeWidth="1.4" strokeDasharray="5 4" opacity="0.7" />
           <text x={W - PAD} y={yPix(GROUND) - 6} textAnchor="end" fill="var(--accent-strong)" fontFamily="var(--font-mono)" fontSize="11">
             ground = {GROUND.toFixed(3)}
@@ -117,39 +125,37 @@ export default function VqeLab({ lesson }) {
         <input
           type="range" min={0} max={T_MAX} step={0.01} value={theta}
           onChange={event => { setOptimizing(false); setTheta(Number(event.target.value)) }}
+          aria-label="Ansatz angle theta"
+          aria-valuetext={`theta ${(theta * 180 / Math.PI).toFixed(0)} degrees, energy ${e.toFixed(3)}`}
           style={{ width: '100%', accentColor: 'var(--accent)', marginTop: 8 }}
         />
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
           <button
             type="button"
+            className="btn-primary btn-sm"
             onClick={() => setOptimizing(true)}
             disabled={optimizing}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '8px 16px', borderRadius: 10, cursor: optimizing ? 'default' : 'pointer',
-              border: '1px solid var(--accent)', background: 'var(--accent)',
-              color: 'var(--text-inverse)', fontSize: 13, fontWeight: 700, opacity: optimizing ? 0.6 : 1,
-            }}
           >
-            <Play size={14} /> {optimizing ? 'Optimizing…' : 'Optimize'}
+            <Play size={14} aria-hidden="true" /> {optimizing ? 'Optimizing…' : 'Optimize'}
           </button>
           <button
             type="button"
-            onClick={() => { setOptimizing(false); setTheta(0.6) }}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '8px 14px', borderRadius: 10, cursor: 'pointer',
-              border: '1px solid var(--border)', background: 'var(--surface-soft)',
-              color: 'var(--text-primary)', fontSize: 13, fontWeight: 600,
-            }}
+            className="btn-secondary btn-sm"
+            onClick={() => { setOptimizing(false); setTheta(DEFAULT_THETA) }}
           >
-            <RotateCcw size={14} /> Reset
+            <RotateCcw size={14} aria-hidden="true" /> Reset
           </button>
           <span className="font-mono" style={{ alignSelf: 'center', fontSize: 12.5, color: 'var(--text-secondary)' }}>
-            θ = {theta.toFixed(3)}
+            θ = {theta.toFixed(3)}, E = {e.toFixed(4)}
           </span>
         </div>
+        <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+          Try: drag θ to the lowest point of the curve yourself, then press Reset and Optimize and compare the energies.
+        </p>
+        <SettledReadout
+          text={`Theta ${(theta * 180 / Math.PI).toFixed(0)} degrees: energy ${e.toFixed(4)}, ${gap.toFixed(4)} above the ground energy ${GROUND.toFixed(3)}.`}
+        />
       </div>
 
       {/* ── The two circuits the energy is actually built from ── */}

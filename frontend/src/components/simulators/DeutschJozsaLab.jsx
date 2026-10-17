@@ -5,6 +5,7 @@ import MathText from '../MathText.jsx'
 import ProbabilityChart from '../ProbabilityChart'
 import { runLocalSimulation } from '../../lib/quantum/lessonCircuit.js'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 // Deutsch–Jozsa, with the oracle as the control.
 //
@@ -18,6 +19,8 @@ import GuidedExperiments from './GuidedExperiments.jsx'
 // Register: inputs are q0…q(n-1), the phase-kickback target is qn.
 
 const SHOTS = 512
+const DEFAULT_ORACLE = 'balanced_first'
+const DEFAULT_N = 2
 
 const ORACLES = [
   {
@@ -85,8 +88,8 @@ function Verdict({ verdict, expected }) {
 }
 
 export default function DeutschJozsaLab({ lesson }) {
-  const [oracleId, setOracleId] = useState('balanced_first')
-  const [n, setN] = useState(2)
+  const [oracleId, setOracleId] = useState(DEFAULT_ORACLE)
+  const [n, setN] = useState(DEFAULT_N)
   const [runSeed, setRunSeed] = useState(0)
 
   const oracle = ORACLES.find(entry => entry.id === oracleId) || ORACLES[0]
@@ -114,6 +117,19 @@ export default function DeutschJozsaLab({ lesson }) {
           <p className="section-subtitle" style={{ marginTop: 4 }}>
             Choose an oracle without telling the algorithm which kind it is.
           </p>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+          <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)' }}>
+            Try: pick Constant 1, then Balanced, parity, and read the register below after each one query.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => { setOracleId(DEFAULT_ORACLE); setN(DEFAULT_N) }}
+            disabled={oracleId === DEFAULT_ORACLE && n === DEFAULT_N}
+          >
+            Reset
+          </button>
         </div>
 
         <p className="section-eyebrow" style={{ marginBottom: 8 }}>Oracle</p>
@@ -144,8 +160,8 @@ export default function DeutschJozsaLab({ lesson }) {
         </div>
         <p style={{ margin: '10px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>{oracle.detail}</p>
 
-        <p className="section-eyebrow" style={{ margin: '14px 0 8px' }}>Input qubits</p>
-        <div style={{ display: 'flex', gap: 6 }}>
+        <p className="section-eyebrow" id="dj-input-qubits" style={{ margin: '14px 0 8px' }}>Input qubits</p>
+        <div role="group" aria-labelledby="dj-input-qubits" style={{ display: 'flex', gap: 6 }}>
           {[1, 2, 3].map(value => {
             const active = value === n
             return (
@@ -219,10 +235,14 @@ export default function DeutschJozsaLab({ lesson }) {
               border: '1px solid var(--border)', background: 'var(--surface-soft)', color: 'var(--text-secondary)',
             }}
           >
-            <RefreshCw size={12} />
+            <RefreshCw size={12} aria-hidden="true" />
             Re-sample {SHOTS} shots
           </button>
         </div>
+        <SettledReadout
+          text={`${oracle.label} oracle, ${n} input ${n === 1 ? 'qubit' : 'qubits'}: the register reads ${read || 'nothing'}, so the verdict is ${verdict}, after one query. Classically, up to ${classicalQueries} queries.`}
+          delay={250}
+        />
 
         <ProbabilityChart probabilities={outcome.probabilities || {}} counts={counts} shots={SHOTS} />
         <Verdict verdict={verdict} expected={oracle.kind} />

@@ -20,7 +20,7 @@ export const TOOLS = [
     tag: 'Build',
     requiresAuth: false,
     summary:
-      'Drag gates onto qubits and watch the quantum state respond. The state vector, Bloch spheres, Q-sphere and measurement histogram all update as you build.',
+      'Drag gates onto qubits (or click one to add it) and watch the quantum state respond. The state vector, Bloch spheres, Q-sphere and measurement histogram all update as you build.',
     detail:
       'It runs entirely in your browser, so there is no waiting. Add noise to see how quickly a perfect circuit starts making mistakes, or export it as OpenQASM, Qiskit or Cirq code to use somewhere else.',
     does: ['Up to 12 qubits', 'Noise + shot sampling', 'QASM / Qiskit / Cirq export'],
@@ -35,7 +35,7 @@ export const TOOLS = [
     summary:
       'Write up what you discover: text, equations, runnable code and live circuits in one document, saved to your account.',
     detail:
-      'Circuits sit in your notes as blocks you can still edit, and code blocks run on the same backend as the compiler. Share a note by link, and anyone can read it without an account.',
+      'Circuits sit in your notes as blocks you can still edit, and code blocks run on the same backend as the compiler, counted against the same daily runs. Share a note by link, and anyone can read it without an account. A free account keeps 5 notes, Pro keeps 10.',
     does: ['Math + Markdown', 'Embedded circuits', 'Share by link'],
   },
   {

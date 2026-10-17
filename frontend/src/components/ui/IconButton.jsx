@@ -4,12 +4,11 @@
 //   <IconButton icon={Plus} label="Add a qubit" onClick={...} />
 
 const BASE =
-  'inline-flex items-center justify-center rounded-lg text-text-secondary transition-colors ' +
-  'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ' +
-  'disabled:opacity-30 disabled:pointer-events-none'
+  'inline-flex items-center justify-center rounded text-text-secondary transition-colors ' +
+  'cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
 
 const VARIANTS = {
-  default: 'hover:bg-surface-muted',
+  default: 'hover:bg-surface-muted hover:text-text-primary',
   danger: 'hover:bg-danger/10 hover:text-danger',
   soft: 'text-text-muted hover:bg-surface-muted hover:text-text-secondary',
 }
@@ -26,16 +25,18 @@ export default function IconButton({
   size = 'sm',
   iconSize = 16,
   className = '',
+  type = 'button',
   ...rest
 }) {
   return (
     <button
+      type={type}
       title={label}
       aria-label={label}
       className={`${BASE} ${VARIANTS[variant] || VARIANTS.default} ${SIZES[size] || SIZES.sm} ${className}`}
       {...rest}
     >
-      <Icon size={iconSize} />
+      <Icon size={iconSize} aria-hidden="true" />
     </button>
   )
 }

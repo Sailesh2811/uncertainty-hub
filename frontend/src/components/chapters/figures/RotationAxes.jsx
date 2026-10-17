@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { rx, ry, rz, apply, bloch, probs, ket, name, KET0, KETP } from './gateMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — every gate is a turn of the sphere, and the named gates are the turns
@@ -111,6 +112,7 @@ export default function RotationAxes() {
               key={a.id}
               type="button"
               className={`fig-ra-axis-pick${a.id === axisId ? ' is-active' : ''}`}
+              aria-pressed={a.id === axisId}
               onClick={() => setAxisId(a.id)}
             >
               {a.label}
@@ -131,6 +133,7 @@ export default function RotationAxes() {
             value={angle}
             onChange={(e) => setAngle(Number(e.target.value))}
             aria-label="Rotation angle in degrees"
+            aria-valuetext={`${angle} degrees about the ${axis.label}${gateName ? `, the ${gateName} gate` : ''}`}
           />
         </label>
 
@@ -141,6 +144,7 @@ export default function RotationAxes() {
               key={s.id}
               type="button"
               className={`fig-ra-start${s.id === startId ? ' is-active' : ''}`}
+              aria-pressed={s.id === startId}
               onClick={() => setStartId(s.id)}
             >
               {s.label}
@@ -162,6 +166,7 @@ export default function RotationAxes() {
             <dd>{p1.toFixed(2)}</dd>
           </div>
         </dl>
+        <SettledReadout text={`State ${alias ?? ket(psi)}, P(0) ${p0.toFixed(2)}, P(1) ${p1.toFixed(2)}`} />
 
         <p className="fig-ra-note">
           Turning about z never moves the probabilities, whatever the angle,

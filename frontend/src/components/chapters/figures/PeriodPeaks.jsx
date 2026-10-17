@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { periodicState, transform, probability, peakIndices } from './fourier.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the one thing the transform is actually good for.
@@ -55,6 +56,7 @@ export default function PeriodPeaks() {
             setPeriod((p) => Math.min(p, 2 ** next))
             setOffset(0)
           }}
+          aria-valuetext={`n ${n} qubits, N ${size}`}
         />
       </label>
 
@@ -69,6 +71,7 @@ export default function PeriodPeaks() {
           max={Math.min(8, size)}
           value={r}
           onChange={(e) => { setPeriod(Number(e.target.value)); setOffset(0) }}
+          aria-valuetext={`r ${r}${clean ? `, N over r is ${size / r}` : ', does not divide N'}`}
         />
       </label>
 
@@ -80,6 +83,7 @@ export default function PeriodPeaks() {
           max={r - 1}
           value={offset}
           onChange={(e) => setOffset(Number(e.target.value))}
+          aria-valuetext={`offset ${offset}`}
         />
       </label>
 
@@ -137,6 +141,9 @@ export default function PeriodPeaks() {
           <dd>a handful, not {size}</dd>
         </div>
       </dl>
+      <SettledReadout
+        text={clean ? `Peaks expected at ${expected.join(', ')}, spacing ${size / r}.` : 'No exact peaks: r does not divide N, so the peaks smear.'}
+      />
 
       <p className={`fig10-verdict${clean ? ' is-on' : ' is-warn'}`}>
         {!after && 'This is the input. Every outcome in the comb is equally likely, so measuring here tells you one index and nothing about the spacing.'}

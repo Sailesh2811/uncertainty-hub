@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { countingProbs, kickedPhases } from './qpe.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the whole algorithm, at n = 1.
@@ -41,6 +42,7 @@ export default function KickbackOne() {
           step="0.001"
           value={phi}
           onChange={(e) => setPhi(Number(e.target.value))}
+          aria-valuetext={`phi ${phi.toFixed(3)} of a turn`}
         />
       </label>
 
@@ -102,6 +104,7 @@ export default function KickbackOne() {
           <dd className={decided ? 'is-key' : 'is-bad'}>{decided ? bit : 'a coin toss'}</dd>
         </div>
       </dl>
+      <SettledReadout text={`phi ${phi.toFixed(3)}: P(0) ${(probs[0].p * 100).toFixed(1)} percent, P(1) ${(probs[1].p * 100).toFixed(1)} percent. ${decided ? `The bit reads ${bit}.` : 'A coin toss.'}`} />
 
       <p className={`fig11-verdict${decided ? ' is-on' : ' is-warn'}`}>
         {decided

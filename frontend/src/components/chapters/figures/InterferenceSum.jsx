@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { labelOf } from './registerMath.js'
 import { oraclesFor, signPattern, outcome, classify } from './deutsch.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the closing Hadamards, done as a running total.
@@ -78,7 +79,7 @@ export default function InterferenceSum() {
 
       <label className="fig9-slider">
         <span>Input bits n = <b>{n}</b></span>
-        <input type="range" min="1" max="4" value={n} onChange={(e) => reset(Number(e.target.value))} />
+        <input type="range" min="1" max="4" value={n} onChange={(e) => reset(Number(e.target.value))} aria-valuetext={`n ${n} input ${n === 1 ? 'bit' : 'bits'}`} />
       </label>
 
       <label className="fig9-slider">
@@ -89,6 +90,7 @@ export default function InterferenceSum() {
           max={size}
           value={shown}
           onChange={(e) => setUpto(Number(e.target.value))}
+          aria-valuetext={`${shown} of ${size} terms added`}
         />
       </label>
 
@@ -126,6 +128,7 @@ export default function InterferenceSum() {
           <dd className="is-key">{(p0 * 100).toFixed(1)}%</dd>
         </div>
       </dl>
+      <SettledReadout text={`${shown} of ${size} terms added: running total ${current.toFixed(3)}. Final amplitude ${final.toFixed(3)}, probability ${(p0 * 100).toFixed(1)} percent.`} />
 
       <p className="fig9-verdict is-on">
         {kind === 'constant'

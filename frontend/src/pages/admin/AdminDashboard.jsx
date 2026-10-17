@@ -10,6 +10,7 @@ import {
   RateBar,
   StatRow,
   StatTile,
+  TimeAgo,
 } from '../../components/admin/AdminPrimitives.jsx'
 import { useAdminResource } from '../../lib/useAdminResource.js'
 import {
@@ -22,7 +23,6 @@ import {
   slugToTitle,
   stalledProjects,
   strugglingLessons,
-  timeAgo,
 } from '../../lib/admin.js'
 
 /**
@@ -129,7 +129,7 @@ function Totals({ data }) {
         <StatTile
           label="Assessment attempts"
           value={count(totals.assessment_attempts)}
-          hint="Tests submitted from /assessment"
+          hint="Practice tests submitted"
         />
         <StatTile
           label="Published notes"
@@ -139,8 +139,10 @@ function Totals({ data }) {
         <StatTile
           label="Suspended"
           value={count(totals.suspended_users)}
-          tone={totals.suspended_users ? 'danger' : 'neutral'}
+          tone={totals.suspended_users ? 'warning' : 'neutral'}
           hint={`${count(totals.admin_users)} administrators`}
+          to={totals.suspended_users ? '/admin/users?status=suspended' : undefined}
+          toLabel="See suspended accounts"
         />
       </StatRow>
     </>
@@ -201,6 +203,9 @@ function Attention({ lessons, projects }) {
         <div className="admin-attention-block">
           <p className="admin-attention-label">
             Stalled projects <Link to="/admin/projects">All projects</Link>
+          </p>
+          <p className="admin-footnote">
+            A step validated, then untouched for 14 days. There is no failed-submission count.
           </p>
           <ul className="admin-attention-list">
             {stalled.map(project => (
@@ -270,7 +275,7 @@ function ActivityFeed({ items }) {
                 {String(item.user_id).slice(0, 8)}
               </Link>
             </td>
-            <td className="admin-col-right admin-dim">{timeAgo(item.at)}</td>
+            <td className="admin-col-right admin-dim"><TimeAgo iso={item.at} /></td>
           </tr>
         )
       })}

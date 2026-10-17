@@ -49,6 +49,7 @@ export default function SearchCost() {
             setN(next)
             reset(next)
           }}
+          aria-valuetext={`N ${N} candidates`}
         />
       </label>
 
@@ -74,7 +75,7 @@ export default function SearchCost() {
         <button type="button" className="fig12-btn" onClick={() => reset(n)}>
           New hidden answer
         </button>
-        <span className="fig12-label is-inline">
+        <span className="fig12-label is-inline" aria-live="polite">
           Queries used <b>{asked.length}</b>
           {found ? `, and the answer was ${target}` : ''}
         </span>

@@ -61,7 +61,7 @@ export default function QftCircuit() {
     <div className="fig10-panel fig-qft-circuit">
       <label className="fig10-slider">
         <span>Qubits n = <b>{n}</b></span>
-        <input type="range" min="2" max="4" value={n} onChange={(e) => reset(Number(e.target.value))} />
+        <input type="range" min="2" max="4" value={n} onChange={(e) => reset(Number(e.target.value))} aria-valuetext={`n ${n} qubits`} />
       </label>
 
       <label className="fig10-slider">
@@ -72,6 +72,7 @@ export default function QftCircuit() {
           max={size - 1}
           value={value}
           onChange={(e) => { setX(Number(e.target.value)); setAt(0) }}
+          aria-valuetext={`x ${value}`}
         />
       </label>
 

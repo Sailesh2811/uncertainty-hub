@@ -58,7 +58,8 @@ export default function ComplexAdd() {
           step="1"
           value={angle}
           onChange={(e) => setAngle(Number(e.target.value))}
-          aria-label="Angle of the second amplitude in degrees"
+          aria-label="Turn the second amplitude, angle"
+          aria-valuetext={`${angle} degrees, sum has length ${length.toFixed(2)}`}
         />
       </label>
 

@@ -36,9 +36,10 @@ export default function NetStages() {
             <tr
               key={stage.id}
               className={i === open ? 'is-current' : ''}
-              onClick={() => setOpen(i === open ? null : i)}
             >
-              <th scope="row">{stage.name}</th>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i === open ? null : i)}>{stage.name}</button>
+              </th>
               <td>{stage.enables}</td>
               <td className={stage.built ? 'is-key' : 'is-neg'}>{stage.built ? 'yes' : 'not yet'}</td>
             </tr>

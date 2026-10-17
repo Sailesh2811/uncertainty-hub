@@ -4,6 +4,7 @@ import {
   Gauge, History, Play, RotateCcw, Square, Target, Wand2,
 } from 'lucide-react'
 import { pecGamma, lightConeGates, KIM_GAINS } from '../../lib/research/errorMitigation.js'
+import { railKeyDown } from '../projects/labRail.js'
 import {
   THETAS, STEP_VALUES, QUBITS, ERRORS, LEARN, COHERENT, BUDGETS, METHODS, REPRO, PREDICTIONS,
   createSweep, stepSweep, sweepProgress, estimate, scoreSweep, configLabel, sweepCSV, notebookSummary,
@@ -61,7 +62,7 @@ function MzChart({ points, config }) {
   for (let g = Math.ceil(yMin * 4) / 4; g <= yMax + 1e-9; g += 0.25) grid.push(g)
   const exact = points.length > 1 ? `M${points.map((p) => `${xOf(p.x).toFixed(1)},${yOf(p.exact).toFixed(1)}`).join(' L')}` : ''
   return (
-    <div className="jss-scroll">
+    <div className="jss-scroll" tabIndex={0} role="region" aria-label="Magnetization chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="ftq-chart" role="img" aria-label="Magnetization: exact, unmitigated, ZNE and PEC">
         {grid.map((g) => (
           <g key={g}>
@@ -240,7 +241,8 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
           <span className="qrng-console-name"><Gauge size={14} /> Mitigation bench</span>
           <span className="qrng-lamps">
             <span className="qrng-lamp is-ok"><span className="qrng-lamp-dot" /> n = {shown.n}, {ERRORS[shown.error].label}{shown.learn !== 'exact' ? `, model ${LEARN[shown.learn].label.toLowerCase()}` : ''}{shown.eps ? `, coherent ε ${shown.eps}` : ''}</span>
-            <span className={`qrng-lamp is-${lamp.tone}`} role="status"><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className={`qrng-lamp is-${lamp.tone}`}><span className="qrng-lamp-dot" /> {lamp.label}</span>
+            <span className="sr-only" role="status">{running ? 'Running the sweep' : lamp.label}</span>
           </span>
         </header>
 
@@ -294,13 +296,14 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
       </div>
 
       <div className="qrng-modules">
-        <nav className="qrng-rail" role="tablist" aria-label="Studio modules">
+        <nav className="qrng-rail" role="tablist" aria-label="Studio modules" onKeyDown={railKeyDown}>
           {STAGES.map((st, i) => (
-            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id}
+            <button key={st.id} type="button" role="tab" aria-selected={stage === st.id} tabIndex={stage === st.id ? 0 : -1}
               className={`qrng-rail-step${stageDone[st.id] ? ' is-done' : ''}${stage === st.id ? ' is-active' : ''}`}
               onClick={() => setStage(st.id)}>
-              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} /> : i + 1}</span>
+              <span className="qrng-rail-num">{stageDone[st.id] ? <Check size={11} aria-hidden="true" /> : i + 1}</span>
               <span className="qrng-rail-label">{st.label}</span>
+              {stageDone[st.id] && <span className="sr-only"> (complete)</span>}
               {st.id === 'device' && <span className="qrng-rail-note">n = {n}</span>}
               {st.id === 'sweep' && <span className="qrng-rail-note">{axis === 'theta' ? 'θh' : 'steps'}</span>}
               {st.id === 'results' && <span className="qrng-rail-note">{log.length} in log</span>}
@@ -308,7 +311,7 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
           ))}
         </nav>
 
-        <div className="qrng-module" role="tabpanel">
+        <div className="qrng-module" role="tabpanel" aria-label={STAGES[stageIdx]?.label}>
           {stage === 'device' && (
             <section className="qrng-stage">
               <header className="qrng-stage-head">
@@ -318,27 +321,27 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
                   <span className="ftq-field-label">Qubits on the ring</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Qubits on the ring">
                     {QUBITS.map((q) => <button key={q} type="button" className={`qaoa-pill${n === q ? ' is-on' : ''}`} aria-pressed={n === q} onClick={() => change(setN)(q)}>{q}</button>)}
                   </div>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Error per RZZ</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Error per RZZ">
                     {Object.entries(ERRORS).map(([id, e]) => <button key={id} type="button" className={`qaoa-pill${error === id ? ' is-on' : ''}`} aria-pressed={error === id} onClick={() => change(setError)(id)}>{e.label}</button>)}
                   </div>
                   <span className="ftq-field-note">Spread over the 15 two-qubit Paulis on the bond, after every RZZ layer.</span>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Learned noise model</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Learned noise model">
                     {Object.entries(LEARN).map(([id, l]) => <button key={id} type="button" className={`qaoa-pill${learn === id ? ' is-on' : ''}`} aria-pressed={learn === id} onClick={() => change(setLearn)(id)}>{l.label}</button>)}
                   </div>
                   <span className="ftq-field-note">{LEARN[learn].blurb}</span>
                 </div>
                 <div className="ftq-field">
                   <span className="ftq-field-label">Coherent RZZ over-rotation (not twirled, not learned)</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Coherent RZZ over-rotation">
                     {COHERENT.map((v) => <button key={v} type="button" className={`qaoa-pill${eps === v ? ' is-on' : ''}`} aria-pressed={eps === v} onClick={() => change(setEps)(v)}>{v ? `${v} rad` : 'none'}</button>)}
                   </div>
                 </div>
@@ -359,7 +362,7 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
               <div className="ftq-sweep-grid">
                 <div className="ftq-field">
                   <span className="ftq-field-label">Axis</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Axis">
                     <button type="button" className={`qaoa-pill${axis === 'theta' ? ' is-on' : ''}`} aria-pressed={axis === 'theta'} onClick={() => change(setAxis)('theta')}>Drive angle θh</button>
                     <button type="button" className={`qaoa-pill${axis === 'steps' ? ' is-on' : ''}`} aria-pressed={axis === 'steps'} onClick={() => change(setAxis)('steps')}>Trotter steps</button>
                   </div>
@@ -367,17 +370,17 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
                 {axis === 'theta' ? (
                   <label className="ftq-field">
                     <span className="ftq-field-label">Trotter steps {steps}</span>
-                    <input type="range" min="1" max="10" step="1" value={steps} onChange={(e) => change(setSteps)(Number(e.target.value))} />
+                    <input type="range" min="1" max="10" step="1" value={steps} onChange={(e) => change(setSteps)(Number(e.target.value))} aria-valuetext={`${steps} Trotter steps`} />
                   </label>
                 ) : (
                   <label className="ftq-field">
                     <span className="ftq-field-label">Drive angle θh {thetaH.toFixed(2)}</span>
-                    <input type="range" min="0" max={Math.PI / 2} step="0.05" value={thetaH} onChange={(e) => change(setThetaH)(Number(e.target.value))} />
+                    <input type="range" min="0" max={Math.PI / 2} step="0.05" value={thetaH} onChange={(e) => change(setThetaH)(Number(e.target.value))} aria-valuetext={`theta h ${thetaH.toFixed(2)} radians`} />
                   </label>
                 )}
                 <div className="ftq-field">
                   <span className="ftq-field-label">Shots per method per point</span>
-                  <div className="bell-gate-row">
+                  <div className="bell-gate-row" role="group" aria-label="Shots per method per point">
                     {Object.entries(BUDGETS).map(([id, b]) => <button key={id} type="button" className={`qaoa-pill${budget === id ? ' is-on' : ''}`} aria-pressed={budget === id} onClick={() => change(setBudget)(id)} title={b.blurb}>{b.label}</button>)}
                   </div>
                   <span className="ftq-field-note">{BUDGETS[budget].blurb}, 4 shots per noise trajectory. A 12-qubit point at Careful takes a few seconds.</span>
@@ -404,7 +407,7 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
                 <span className="qrng-stage-note">Errors are one standard error; ZNE errors come from a parametric bootstrap of the fit.</span>
               </header>
               {points.length ? (
-                <div className="jss-scroll">
+                <div className="jss-scroll" tabIndex={0} role="region" aria-label="Sweep points table">
                   <table className="mc-sweep ftq-table">
                     <thead><tr><th>{shown.axis === 'theta' ? 'θh' : 'steps'}</th><th>exact</th><th>raw</th><th>ZNE lin</th><th>ZNE exp</th><th>PEC</th><th>γ²</th></tr></thead>
                     <tbody>
@@ -429,7 +432,7 @@ export default function ErrorMitigationStudio({ scale = 1, budgetMs = 30 }) {
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={exportJSON} disabled={!points.length}><Download size={13} /> JSON</button>
                 <button type="button" className="qrng-btn-ghost qrng-btn-sm" onClick={copySummary} disabled={!points.length}><ClipboardCopy size={13} /> Copy for notebook</button>
               </div>
-              {note && <p className="ftq-note" role="status">{note}</p>}
+              <p className={note ? 'ftq-note' : 'sr-only'} role="status">{note}</p>
               <header className="qrng-stage-head">
                 <span className="qrng-register-title"><History size={13} /> Run log</span>
                 <span className="qrng-stage-note">Kept until you leave the page.</span>

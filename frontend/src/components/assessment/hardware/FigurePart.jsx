@@ -1,14 +1,17 @@
 /**
- * A real, clickable/focusable part of a hand-drawn SVG figure — shared by
- * QpuStackFigure.jsx and TransmonFigure.jsx so the interactive-part
- * mechanics (state classes, the hit target, the numbered badge, keyboard
- * activation, and — the thing that actually matters — `key={state}` on the
- * inner group so its CSS `animation` restarts on every answer change
- * instead of running once and going stale) live in one place rather than
- * being copied per figure.
+ * A clickable part of a hand-drawn SVG figure — shared by QpuStackFigure.jsx
+ * and TransmonFigure.jsx so the part mechanics (state classes, the hit
+ * target, the numbered badge, and `key={state}` on the inner group so its CSS
+ * `animation` restarts on every answer change instead of running once and
+ * going stale) live in one place rather than being copied per figure.
+ *
+ * The figure is a pointer shortcut, not the keyboard path. Its root is
+ * role="img" (which makes every child presentational), and the slot list
+ * beside it offers the same actions as real, named buttons, so the parts are
+ * not focusable: tab stops a screen reader cannot name are worse than none.
  */
 export default function FigurePart({
-  role, slotLabel, state, hover, armable, hitBox, badge, num, label, onClick, onHover, children,
+  role, state, hover, armable, hitBox, badge, num, label, onClick, onHover, children,
 }) {
   const className = [
     'qh-part',
@@ -17,25 +20,12 @@ export default function FigurePart({
     armable && state === 'empty' ? 'is-armable' : '',
   ].filter(Boolean).join(' ')
 
-  function handleKeyDown(e) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      onClick()
-    }
-  }
-
   return (
     <g
       className={className}
       onClick={onClick}
       onMouseEnter={() => onHover(role)}
       onMouseLeave={() => onHover(null)}
-      onFocus={() => onHover(role)}
-      onBlur={() => onHover(null)}
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
-      role="button"
-      aria-label={`${slotLabel || label}, ${state === 'empty' ? 'empty' : state}`}
     >
       <rect className="qh-hit" x={hitBox.x} y={hitBox.y} width={hitBox.w} height={hitBox.h} />
       <g className="qh-glow" key={state}>{children}</g>

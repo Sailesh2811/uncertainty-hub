@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { P_THRESHOLD, thresholdCurve, logicalErrorRate } from './surfaceCode.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — physical error rate against logical error rate, for three distances.
@@ -39,6 +40,7 @@ export default function SurfaceThreshold() {
           step={0.0001}
           value={p}
           onChange={(e) => setP(Number(e.target.value))}
+          aria-valuetext={`p ${p.toFixed(4)}, ${p < P_THRESHOLD ? 'below' : 'above'} threshold`}
         />
       </label>
 
@@ -77,6 +79,9 @@ export default function SurfaceThreshold() {
           </div>
         ))}
       </dl>
+      <SettledReadout
+        text={`Logical error rate: ${series.map(({ d }) => `d ${d}, ${Math.min(1, logicalErrorRate(p, d)).toExponential(2)}`).join('; ')}. ${p < P_THRESHOLD ? 'Below threshold, larger d is better.' : 'Above threshold, larger d is worse.'}`}
+      />
 
       <p className={`fig12-verdict${p < P_THRESHOLD ? ' is-on' : ' is-warn'}`}>
         {p < P_THRESHOLD

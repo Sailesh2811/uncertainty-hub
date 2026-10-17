@@ -28,6 +28,18 @@ export default function TutorDock({ lessonId }) {
   const starters = lessonId ? STARTERS : SITE_STARTERS
   const abortRef = useRef(null)
   const endRef = useRef(null)
+  const inputRef = useRef(null)
+  const fabRef = useRef(null)
+  const wasOpen = useRef(false)
+
+  // Opening puts the cursor in the question box; closing returns focus to
+  // the button that opened the dock, so a keyboard reader is never dropped
+  // at the top of the page.
+  useEffect(() => {
+    if (open) inputRef.current?.focus()
+    else if (wasOpen.current) fabRef.current?.focus()
+    wasOpen.current = open
+  }, [open])
 
   useEffect(() => { tutorEnabled().then(setStatus) }, [])
   // Other surfaces open the dock with a question already started (Today's
@@ -73,22 +85,27 @@ export default function TutorDock({ lessonId }) {
   return (
     <>
       {!open && (
-        <button type="button" className="tutor-fab" onClick={() => setOpen(true)} aria-label="Ask Sindhu">
-          <GraduationCap size={18} /> Ask Sindhu
+        <button ref={fabRef} type="button" className="tutor-fab" onClick={() => setOpen(true)}>
+          <GraduationCap size={18} aria-hidden="true" /> Ask Sindhu
         </button>
       )}
       {open && (
-        <section className="tutor-dock" aria-label="Lesson tutor">
+        <section
+          className="tutor-dock"
+          aria-label="Sindhu, the tutor"
+          onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) } }}
+        >
           <header className="tutor-head">
-            <span className="tutor-title"><GraduationCap size={15} /> Sindhu</span>
+            <span className="tutor-title"><GraduationCap size={15} aria-hidden="true" /> Sindhu</span>
             <span className="tutor-sub">{title}</span>
             <div className="tutor-head-actions">
               {messages.length > 0 && <button type="button" className="tutor-link" onClick={clear}>Clear</button>}
-              <button type="button" className="tutor-icon" onClick={() => setOpen(false)} aria-label="Close tutor"><X size={16} /></button>
+              <button type="button" className="tutor-icon" onClick={() => setOpen(false)} aria-label="Close tutor"><X size={18} aria-hidden="true" /></button>
             </div>
           </header>
 
-          <div className="tutor-body">
+          {/* A chat log: new replies are read out as they land. */}
+          <div className="tutor-body" role="log" aria-live="polite" aria-relevant="additions text" data-lenis-prevent>
             {messages.length === 0 && (
               <div className="tutor-intro">
                 <p>{lessonId
@@ -112,6 +129,8 @@ export default function TutorDock({ lessonId }) {
 
           <form className="tutor-form" onSubmit={e => { e.preventDefault(); send() }}>
             <textarea
+              ref={inputRef}
+              aria-label="Your question"
               className="tutor-input"
               rows={1}
               value={draft}

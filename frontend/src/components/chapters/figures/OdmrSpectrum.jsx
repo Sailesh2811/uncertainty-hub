@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { fmtTesla, odmrDips, odmrSignal, sensitivityTesla } from './nvMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Optically detected magnetic resonance, the NV's readout and its
@@ -38,10 +39,10 @@ export default function OdmrSpectrum() {
         <text x={W - 3} y={H - 3} textAnchor="end" fontSize="4.5" fill="var(--text-muted)">GHz →</text>
       </svg>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
-        {[['Field', b, setB, 0, 6, 0.1, 'mT', (v) => v.toFixed(1)], ['Linewidth Δν', lw, setLw, 0.3, 10, 0.1, 'MHz', (v) => v.toFixed(1)], ['Contrast C', c, setC, 0.05, 0.4, 0.01, '', (v) => `${(v * 100).toFixed(0)}%`], ['Photon rate R', logR, setLogR, 3, 8, 0.1, '/s', (v) => `10^${v.toFixed(1)}`]].map(([label, val, set, min, max, step, unit, fmt]) => (
+        {[['Field', b, setB, 0, 6, 0.1, 'mT', (v) => v.toFixed(1), (v) => `B ${v.toFixed(1)} millitesla`], ['Linewidth Δν', lw, setLw, 0.3, 10, 0.1, 'MHz', (v) => v.toFixed(1), (v) => `delta nu ${v.toFixed(1)} megahertz`], ['Contrast C', c, setC, 0.05, 0.4, 0.01, '', (v) => `${(v * 100).toFixed(0)}%`, (v) => `C ${(v * 100).toFixed(0)} percent`], ['Photon rate R', logR, setLogR, 3, 8, 0.1, '/s', (v) => `10^${v.toFixed(1)}`, (v) => `R 10 to the ${v.toFixed(1)} photons per second`]].map(([label, val, set, min, max, step, unit, fmt, say]) => (
           <label key={label} style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
             <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{label}</span><span className="font-mono">{fmt(val)} {unit}</span></span>
-            <input type="range" min={min} max={max} step={step} value={val} onChange={(e) => set(Number(e.target.value))} aria-label={label} style={{ width: '100%', accentColor: 'var(--accent)' }} />
+            <input type="range" min={min} max={max} step={step} value={val} onChange={(e) => set(Number(e.target.value))} aria-label={label} aria-valuetext={say(val)} style={{ width: '100%', accentColor: 'var(--accent)' }} />
           </label>
         ))}
       </div>
@@ -49,6 +50,7 @@ export default function OdmrSpectrum() {
         <span className="value-label">Shot noise sensitivity η = Δν / (γ C √R)</span>
         <p className="font-mono" style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--accent-strong)' }}>{fmtTesla(eta)} / √Hz</p>
         <p style={{ margin: '2px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>Average for one second and you resolve a field of {fmtTesla(eta)}. A single NV with a good lens lands near a few hundred nT/√Hz; an ensemble of millions in a bulk diamond reaches pT/√Hz.</p>
+        <SettledReadout text={`Shot noise sensitivity ${fmtTesla(eta)} per root hertz.`} />
       </div>
     </div>
   )

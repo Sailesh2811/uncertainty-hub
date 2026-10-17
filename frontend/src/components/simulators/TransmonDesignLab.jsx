@@ -2,6 +2,10 @@ import { useState } from 'react'
 import MathText from '../MathText.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
 import { design, fmtFreq } from '../chapters/figures/transmonMath.js'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+
+const DEFAULT_IC = 25
+const DEFAULT_C = 80
 
 // Design a transmon from the two things a fab actually controls: the junction's
 // critical current (set by its area and oxide) and the shunt capacitance (set
@@ -31,19 +35,19 @@ function Stat({ k, v, note, tone }) {
 }
 
 export default function TransmonDesignLab({ lesson }) {
-  const [ic, setIc] = useState(25)
-  const [c, setC] = useState(80)
+  const [ic, setIc] = useState(DEFAULT_IC)
+  const [c, setC] = useState(DEFAULT_C)
   const d = design(ic, c)
   const tone = d.regime.key === 'transmon' ? 'var(--accent-strong)' : d.regime.key === 'edge' ? 'var(--gate-z-stroke)' : 'var(--danger)'
   const inBand = d.f01 >= 4 && d.f01 <= 6
 
-  const slider = (label, unit, value, set, min, max, step) => (
+  const slider = (label, unit, spokenUnit, value, set, min, max, step) => (
     <div>
       <label style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
         <span>{label}</span>
         <span className="font-mono" style={{ color: 'var(--text-secondary)' }}>{value} {unit}</span>
       </label>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} aria-label={label} style={{ width: '100%', accentColor: 'var(--accent)' }} />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} aria-label={label} aria-valuetext={`${value} ${spokenUnit}`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
     </div>
   )
 
@@ -58,6 +62,19 @@ export default function TransmonDesignLab({ lesson }) {
       <GuidedExperiments experiments={lesson?.guided_experiments} footnote="Move one slider at a time and read the regime line before the numbers." />
 
       <div className="soft-panel p-4" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Try: lower Ic until the regime line leaves the transmon regime, then watch the charge dispersion.
+          </p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => { setIc(DEFAULT_IC); setC(DEFAULT_C) }}
+            disabled={ic === DEFAULT_IC && c === DEFAULT_C}
+          >
+            Reset
+          </button>
+        </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {PRESETS.map((p) => (
             <button key={p.label} type="button" onClick={() => { setIc(p.ic); setC(p.c) }} aria-pressed={ic === p.ic && c === p.c} style={{
@@ -69,9 +86,12 @@ export default function TransmonDesignLab({ lesson }) {
           ))}
         </div>
         <div className="lab-grid">
-          {slider('Junction critical current Ic', 'nA', ic, setIc, 2, 60, 1)}
-          {slider('Shunt capacitance C', 'fF', c, setC, 5, 150, 1)}
+          {slider('Junction critical current Ic', 'nA', 'nanoamps', ic, setIc, 2, 60, 1)}
+          {slider('Shunt capacitance C', 'fF', 'femtofarads', c, setC, 5, 150, 1)}
         </div>
+        <SettledReadout
+          text={`Ic ${ic} nanoamps, C ${c} femtofarads: EJ over EC ${d.ratio.toFixed(1)}, ${d.regime.label}. f01 ${d.f01.toFixed(2)} gigahertz, ${inBand ? 'inside' : 'outside'} the 4 to 6 gigahertz band.`}
+        />
         <div style={{ padding: '10px 12px', borderRadius: 10, border: `1px solid ${tone}`, background: 'var(--surface-soft)' }}>
           <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: tone }}>
             E<sub>J</sub>/E<sub>C</sub> = {d.ratio.toFixed(1)} · {d.regime.label}
@@ -91,7 +111,14 @@ export default function TransmonDesignLab({ lesson }) {
 
       <div className="soft-panel p-4">
         <p className="section-eyebrow" style={{ marginBottom: 6 }}>The formulas the lab is running</p>
-        <MathText raw display value="E_J = \frac{\Phi_0 I_c}{2\pi},\qquad E_C = \frac{e^2}{2C},\qquad f_{01} \approx \sqrt{8E_JE_C} - E_C,\qquad \alpha \approx -E_C" />
+        {/* Four formulas that wrap, not one line that scrolled sideways on a
+            phone inside a box the keyboard could not reach. */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 28px' }}>
+          <MathText raw value="E_J = \frac{\Phi_0 I_c}{2\pi}" />
+          <MathText raw value="E_C = \frac{e^2}{2C}" />
+          <MathText raw value="f_{01} \approx \sqrt{8E_JE_C} - E_C" />
+          <MathText raw value="\alpha \approx -E_C" />
+        </div>
       </div>
     </div>
   )

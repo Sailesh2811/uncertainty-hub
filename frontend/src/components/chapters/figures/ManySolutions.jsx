@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import AmplitudeBars from './AmplitudeBars.jsx'
 import { amplitudeSteps, markedProbability, bestIterations, successAfter } from './grover.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — several answers, and the reason that is a problem rather than a bonus.
@@ -44,6 +45,7 @@ export default function ManySolutions() {
           max="8"
           value={marked}
           onChange={(e) => setMarked(Number(e.target.value))}
+          aria-valuetext={`M ${marked} marked out of N ${N}`}
         />
       </label>
 
@@ -55,6 +57,7 @@ export default function ManySolutions() {
           max="8"
           value={assumed}
           onChange={(e) => setAssumed(Number(e.target.value))}
+          aria-valuetext={`Assume M ${assumed}, so k ${k} iterations`}
         />
       </label>
 
@@ -86,6 +89,7 @@ export default function ManySolutions() {
           <dd>{((N + 1) / (marked + 1)).toFixed(1)} queries</dd>
         </div>
       </dl>
+      <SettledReadout text={`${k} iterations with M ${marked}: chance of some answer ${(hit * 100).toFixed(1)} percent. The right count is ${right}.`} />
 
       <p className={`fig12-verdict${assumed === marked ? ' is-on' : hit < 0.5 ? ' is-warn' : ''}`}>
         {assumed === marked

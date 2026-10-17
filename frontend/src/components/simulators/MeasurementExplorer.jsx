@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import MathText from '../MathText.jsx'
 import RichMathText from '../RichMathText.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
+import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 
 const COLLAPSE_DELAY_MS = 620
 const SQRT1_2 = Math.SQRT1_2
@@ -262,6 +263,9 @@ export default function MeasurementExplorer({ lesson }) {
           ))}
         </div>
         <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--text-muted)' }}>{prep.note}</p>
+        <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+          Try: prepare |+⟩, run 100 shots in the Z basis, then switch to the X basis and run 100 again.
+        </p>
       </div>
 
       {/* ── 2. Choose basis ── */}
@@ -356,7 +360,7 @@ export default function MeasurementExplorer({ lesson }) {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-          <div style={{ fontSize: 24, color: 'var(--accent)', opacity: animating ? 1 : 0.4, transition: 'opacity 0.3s' }}>⚡</div>
+          <div aria-hidden="true" style={{ fontSize: 24, color: 'var(--accent)', opacity: animating ? 1 : 0.4, transition: 'opacity 0.3s' }}>⚡</div>
           <div style={{ width: 2, height: 32, background: 'var(--border)', borderRadius: 1 }} />
         </div>
 
@@ -387,14 +391,14 @@ export default function MeasurementExplorer({ lesson }) {
           disabled={animating}
           style={{
             padding: '12px 32px', borderRadius: 14, fontWeight: 800, fontSize: 15,
-            background: animating ? 'var(--surface-muted)' : 'var(--accent)',
-            border: '1px solid var(--accent)',
-            color: animating ? 'var(--text-muted)' : 'var(--text-inverse)',
+            background: animating ? 'var(--surface-muted)' : 'var(--cta)',
+            border: '1px solid var(--cta)',
+            color: animating ? 'var(--text-muted)' : 'var(--on-accent)',
             cursor: animating ? 'not-allowed' : 'pointer',
             transition: 'all 0.15s', letterSpacing: '0.02em',
           }}
         >
-          {animating ? 'Measuring…' : `⚡ Measure in ${basis.id}`}
+          {animating ? 'Measuring…' : <><span aria-hidden="true">⚡ </span>Measure in {basis.id}</>}
         </button>
         {total > 0 && (
           <button
@@ -410,6 +414,12 @@ export default function MeasurementExplorer({ lesson }) {
           </button>
         )}
       </div>
+      <SettledReadout
+        text={collapsed !== null
+          ? `Measured in ${basis.id}: collapsed to ${collapsed === '−' ? 'minus' : collapsed === '+' ? 'plus' : collapsed}. ${total} ${total === 1 ? 'shot' : 'shots'} so far, ${countFirst} gave ${firstOutcome} and ${countSecond} gave ${secondOutcome}.`
+          : ''}
+        delay={150}
+      />
 
       {/* ── Measure again ── */}
       {collapsed !== null && repeatSame && repeatOther && (

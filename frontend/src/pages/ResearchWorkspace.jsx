@@ -1,11 +1,14 @@
-import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react'
+import { useState, useMemo, useRef, lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowLeft, Atom, HelpCircle, BookOpen, Library, SlidersHorizontal,
+  ArrowLeft, HelpCircle, BookOpen, Library, SlidersHorizontal,
   BarChart3, GitCompare, Lightbulb, ExternalLink, FlaskConical, NotebookPen,
-  GripVertical, Telescope,
+  Telescope,
 } from 'lucide-react'
 import RichMathText, { MathContent } from '../components/RichMathText.jsx'
+import StatusMessage from '../components/ui/StatusMessage.jsx'
+import { SplitDivider, PresetButtons, PaneSwitch, TabStrip } from '../components/projects/WorkspaceShell.jsx'
+import { useSplit, tabPanelProps, useVisited } from '../components/projects/workspaceState.js'
 import '../components/projects/labs.css'
 
 // Studios are code-split: only the one the researcher opens is fetched, keeping
@@ -39,17 +42,6 @@ const TOOL_COMPONENTS = {
   'leakage-benchmark-lab': { title: 'Benchmark', sub: 'RB + trade-off', Component: LeakageBenchmarkLab },
 }
 
-// Same resizable-split behaviour and presets as the other levels, so the whole
-// projects module feels like one tool.
-const DEFAULT_BRIEF_PCT = 44
-const MIN_BRIEF_PCT = 30
-const MAX_BRIEF_PCT = 64
-const PRESETS = [
-  { key: 'theory', label: 'Theory', pct: 60 },
-  { key: 'even', label: 'Even', pct: 50 },
-  { key: 'lab', label: 'Lab', pct: 34 },
-]
-
 // The theory column's tabs, each a run of brief blocks in reading order.
 const GROUPS = [
   { key: 'overview', label: 'Overview', keys: ['overview', 'question'] },
@@ -61,7 +53,7 @@ const GROUPS = [
 function SectionHead({ icon: Icon, role, title, kicker }) {
   return (
     <div className="rw-section-head">
-      <span className="rw-node"><Icon size={15} /></span>
+      <span className="rw-node" aria-hidden="true"><Icon size={15} /></span>
       <div className="rw-section-headings">
         {role && <span className="rw-role">{role}</span>}
         <h2 className="rw-section-title">{title}</h2>
@@ -79,38 +71,15 @@ export default function ResearchWorkspace({ data }) {
   ]
   const [tab, setTab] = useState(tabs[0].id)
   const active = tabs.find((t) => t.id === tab) || tabs[0]
-
-  // Resizable split — pure UI state, nothing persisted server-side.
-  const splitRef = useRef(null)
-  const [briefPct, setBriefPct] = useState(DEFAULT_BRIEF_PCT)
-  const [dragging, setDragging] = useState(false)
-
-  useEffect(() => {
-    if (!dragging) return undefined
-    const onMove = (e) => {
-      if (!splitRef.current) return
-      const rect = splitRef.current.getBoundingClientRect()
-      const pct = ((e.clientX - rect.left) / rect.width) * 100
-      setBriefPct(Math.max(MIN_BRIEF_PCT, Math.min(MAX_BRIEF_PCT, pct)))
-    }
-    const onUp = () => setDragging(false)
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerup', onUp)
-    document.body.style.cursor = 'col-resize'
-    document.body.style.userSelect = 'none'
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerup', onUp)
-      document.body.style.cursor = ''
-      document.body.style.userSelect = ''
-    }
-  }, [dragging])
-
-  const activePreset = PRESETS.reduce(
-    (best, p) => (Math.abs(p.pct - briefPct) < Math.abs(best.pct - briefPct) ? p : best),
-    PRESETS[0],
-  )
-  const presetIsActive = (p) => Math.abs(p.pct - briefPct) < 2.5 && activePreset.key === p.key
+  // A studio mounts the first time its tab is opened and then stays mounted
+  // (hidden), so a sweep that took a minute is still there after a look at
+  // the notebook. It used to unmount and lose every result.
+  const visited = useVisited(active.id)
+  // Below 900px one pane at a time, as in the other project workspaces. The
+  // research copy of the shell had lost this, so a phone reader got the
+  // studio squeezed under the whole theory column.
+  const [mobilePane, setMobilePane] = useState('brief')
+  const split = useSplit()
 
   // Brief blocks. These used to be nine tabs, one per block, which was more
   // switching than reading; they are now grouped into four tabs below (GROUPS).
@@ -224,7 +193,8 @@ export default function ResearchWorkspace({ data }) {
                     <p className="rw-lit-contribution"><strong>Contribution.</strong> {l.contribution}</p>
                     <p className="rw-lit-why"><strong>Why it matters.</strong> {l.why}</p>
                   </div>
-                  <ExternalLink size={15} className="rw-lit-icon" />
+                  <ExternalLink size={15} className="rw-lit-icon" aria-hidden="true" />
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ))}
             </div>
@@ -253,7 +223,8 @@ export default function ResearchWorkspace({ data }) {
               {data.references.map((r) => (
                 <a key={r.arxiv} href={`https://arxiv.org/abs/${r.arxiv}`} target="_blank" rel="noopener noreferrer" className="rw-ref">
                   <span>{r.cite}</span>
-                  <span className="rw-ref-arxiv">arXiv:{r.arxiv} <ExternalLink size={12} /></span>
+                  <span className="rw-ref-arxiv">arXiv:{r.arxiv} <ExternalLink size={12} aria-hidden="true" /></span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ))}
             </div>
@@ -284,102 +255,80 @@ export default function ResearchWorkspace({ data }) {
   return (
     <div className="project-workspace is-research rw-workspace">
       <div className="pw-topbar">
-        <Link to="/projects" className="pw-back"><ArrowLeft size={15} /> Projects</Link>
+        <Link to="/projects" className="pw-back"><ArrowLeft size={15} aria-hidden="true" /> All projects</Link>
         <div className="pw-topbar-meta">
-          <span className="pw-level-chip"><Atom size={13} /> {data.levelLabel}</span>
+          <span className="pw-level-chip">{data.levelLabel}</span>
           <span className="pw-tag-chip">{data.tag}</span>
           <span className="pw-estimate">Research studio</span>
         </div>
       </div>
 
+      <PaneSwitch pane={mobilePane} onChange={setMobilePane} briefLabel="Theory" workbenchLabel="Studio" />
+
       <div
-        className="pw-split"
-        ref={splitRef}
-        style={{ '--pw-brief-w': `${briefPct}%` }}
+        className={`pw-split shows-${mobilePane}`}
+        style={{ '--pw-brief-w': `${split.briefPct}%` }}
       >
         {/* Theory / logbook (left) */}
-        <aside className="pw-brief rw-brief" ref={briefScrollRef}>
+        <aside className="pw-brief rw-brief" id="rw-brief" aria-label="Research brief" ref={briefScrollRef}>
           <header className="pw-brief-header">
-            <p className="rw-hero-kicker"><span className="rw-rec" aria-hidden="true" /> Virtual quantum research laboratory</p>
             <h1 className="pw-title">{data.title}</h1>
             <div className="pw-brief-meta rw-brief-meta">
-              <div className="pw-presets" role="group" aria-label="Resize presets">
-                {PRESETS.map((p) => (
-                  <button
-                    key={p.key}
-                    type="button"
-                    className={`pw-preset${presetIsActive(p) ? ' is-active' : ''}`}
-                    onClick={() => setBriefPct(p.pct)}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
+              <PresetButtons split={split} />
             </div>
           </header>
 
-          <nav className="pw-brief-tabs" role="tablist" aria-label="Sections of the research brief" ref={tabsRef}>
-            {sections.map((s) => (
-              <button
-                key={s.key}
-                role="tab"
-                aria-selected={activeSection === s.key}
-                className={`pw-brief-tab${activeSection === s.key ? ' is-active' : ''}`}
-                onClick={() => goSection(s.key)}
-              >
-                {s.label}
-              </button>
-            ))}
-          </nav>
+          <TabStrip
+            className="pw-brief-tabs"
+            tabClassName="pw-brief-tab"
+            label="Sections of the research brief"
+            idPrefix="rw-brief"
+            tabs={sections}
+            value={current?.key}
+            onChange={goSection}
+            innerRef={tabsRef}
+          />
 
-          <div className="pw-brief-body rw-brief-body">
+          <div className="pw-brief-body rw-brief-body" {...tabPanelProps('rw-brief', current?.key, true)}>
             {current?.render()}
           </div>
         </aside>
 
-        {/* Draggable divider */}
-        <div
-          className="pw-divider"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize the panels"
-          onPointerDown={(e) => { e.preventDefault(); setDragging(true) }}
-          onDoubleClick={() => setBriefPct(DEFAULT_BRIEF_PCT)}
-          title="Drag to resize · double-click to reset"
-        >
-          <span className="pw-divider-grip"><GripVertical size={14} /></span>
-        </div>
+        <SplitDivider split={split} controls="rw-brief" />
 
-        {/* Lab workbench (right) — the live instrument */}
-        <div className="pw-workbench rw-instrument">
+        {/* Lab workbench (right): the live instrument */}
+        <section className="pw-workbench rw-instrument" aria-label="Studio">
           <div className="rw-bezel">
-            <span className="rw-bezel-label"><span className="rw-bezel-dot" /> Live instrument</span>
-            <span className="rw-bezel-readout">{active.title} · {active.sub}</span>
+            <span className="rw-bezel-label"><span className="rw-bezel-dot" aria-hidden="true" /> Instrument</span>
+            <span className="rw-bezel-readout">{active.title}, {active.sub}</span>
           </div>
-          <div className="pw-tabs" role="tablist">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={tab === t.id}
-                className={`pw-tab${tab === t.id ? ' is-active' : ''}`}
-                onClick={() => setTab(t.id)}
-              >
-                {t.id === 'notebook' ? <NotebookPen size={15} /> : <FlaskConical size={15} />}
+          <TabStrip
+            className="pw-tabs"
+            tabClassName="pw-tab"
+            label="Studio tools"
+            idPrefix="rw-wb"
+            tabs={tabs.map((t) => ({ ...t, key: t.id }))}
+            value={active.id}
+            onChange={setTab}
+            renderTab={(t) => (
+              <>
+                {t.id === 'notebook' ? <NotebookPen size={15} aria-hidden="true" /> : <FlaskConical size={15} aria-hidden="true" />}
                 {t.title}
                 <span className="pw-tab-sub">{t.sub}</span>
-              </button>
-            ))}
-          </div>
+              </>
+            )}
+          />
 
-          <div className="pw-tabpanel">
-            <Suspense fallback={<div className="rw-lab-loading">Loading instrument…</div>}>
-              {active.id === 'notebook'
-                ? <div className="rw-notebook-panel"><ResearchNotebook slug={data.slug} /></div>
-                : <active.Component />}
-            </Suspense>
-          </div>
-        </div>
+          {tabs.filter((t) => visited.has(t.id)).map((t) => (
+            <div key={t.id} className="pw-tabpanel" {...tabPanelProps('rw-wb', t.id, t.id === active.id)}>
+              <Suspense fallback={<StatusMessage kind="loading">Loading the {t.title.toLowerCase()}.</StatusMessage>}>
+                {t.id === 'notebook'
+                  ? <div className="rw-notebook-panel"><ResearchNotebook slug={data.slug} /></div>
+                  : <t.Component />}
+              </Suspense>
+            </div>
+          ))}
+        </section>
       </div>
     </div>
   )

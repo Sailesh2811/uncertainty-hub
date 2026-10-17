@@ -11,7 +11,9 @@ import {
   Pill,
   StatRow,
   StatTile,
+  TimeAgo,
 } from '../../components/admin/AdminPrimitives.jsx'
+import { useConfirm } from '../../components/admin/useConfirm.jsx'
 import { useAdminResource } from '../../lib/useAdminResource.js'
 import { useAdminStatus } from '../../lib/adminContext.js'
 import { useAuthUser } from '../../lib/authContext.js'
@@ -47,18 +49,26 @@ export default function AdminUserDetail() {
 
   const [pending, setPending] = useState(null)
   const [actionError, setActionError] = useState(null)
+  const [outcome, setOutcome] = useState('')
+  const [confirmDialog, confirm] = useConfirm()
 
   const user = resource.data?.user
   // The API refuses a self-edit and so does the database trigger. Disabling
   // the controls here means the operator never gets as far as a rejection for
   // something the screen could have told them up front.
   const isSelf = user && me && user.user_id === me.id
+  const who = user ? (user.full_name || user.email || 'this account') : ''
 
-  async function act(kind, fn) {
+  // The page stays on screen while it reloads after an action: replacing it
+  // with a spinner unmounted the button that had focus and flashed the
+  // screen, and the outcome sentence below is what says it worked.
+  async function act(kind, fn, done) {
     setActionError(null)
+    setOutcome('')
     setPending(kind)
     try {
       await fn()
+      setOutcome(done)
       resource.reload()
     } catch (err) {
       setActionError(err.message)
@@ -67,42 +77,60 @@ export default function AdminUserDetail() {
     }
   }
 
-  function changeRole(nextRole) {
-    const verb = nextRole === 'admin' ? 'Promote' : 'Demote'
-    const detail = nextRole === 'admin'
-      ? 'They will be able to read every account, every learner\'s progress, and change roles and suspensions.'
-      : 'They will lose access to the admin portal immediately.'
-    if (!window.confirm(`${verb} ${user.full_name || user.email}?\n\n${detail}`)) return
-    act('role', () => setUserRole(userId, nextRole))
+  async function changeRole(nextRole) {
+    const promote = nextRole === 'admin'
+    const ok = await confirm({
+      title: promote ? `Make ${who} an administrator?` : `Demote ${who} to learner?`,
+      body: promote
+        ? 'They will be able to read every account and every learner\'s progress, and change roles and suspensions.'
+        : 'They will lose access to the admin portal immediately.',
+      confirmLabel: promote ? 'Make administrator' : 'Demote to learner',
+      tone: promote ? 'danger' : 'primary',
+    })
+    if (ok === null) return
+    act('role', () => setUserRole(userId, nextRole),
+      promote ? `${who} is now an administrator.` : `${who} is now a learner and has lost portal access.`)
   }
 
-  function changeSuspension(nextSuspended) {
+  async function changeSuspension(nextSuspended) {
     if (!nextSuspended) {
-      if (!window.confirm(`Restore ${user.full_name || user.email}? They will be able to sign in again.`)) return
-      act('suspend', () => setUserSuspension(userId, false))
+      const ok = await confirm({
+        title: `Restore ${who}?`,
+        body: 'They will be able to sign in again. Their suspension reason is cleared.',
+        confirmLabel: 'Restore account',
+      })
+      if (ok === null) return
+      act('suspend', () => setUserSuspension(userId, false), 'Restored. They can sign in again.')
       return
     }
-    const reason = window.prompt(
-      'Suspend this account.\n\n'
-      + 'They will be signed out on their next page load and refused by the admin API. '
-      + 'This does not revoke a token already in flight, and it does not delete anything they have made.\n\n'
-      + 'Reason (optional, seen only by administrators):',
-      '',
-    )
-    // A cancelled prompt returns null; an empty string is a deliberate "no
-    // reason given" and should still go through.
+    const reason = await confirm({
+      title: `Suspend ${who}?`,
+      body: (
+        <>
+          <p>They will be signed out on their next page load and refused by the admin API.</p>
+          <p>This does not revoke a token already in flight, and it does not delete anything they have made.</p>
+        </>
+      ),
+      confirmLabel: 'Suspend account',
+      tone: 'danger',
+      reason: { label: 'Reason (optional, seen only by administrators)' },
+    })
+    // Cancel returns null; an empty string is a deliberate "no reason given"
+    // and still goes through.
     if (reason === null) return
-    act('suspend', () => setUserSuspension(userId, true, reason))
+    act('suspend', () => setUserSuspension(userId, true, reason),
+      'Suspended. They will be signed out on their next page load.')
   }
 
-  if (resource.loading) return <AdminLoading label="Loading this account" />
-  if (resource.error) return <AdminError message={resource.error} onRetry={resource.reload} />
+  if (resource.loading && !resource.data) return <AdminLoading label="Loading this account" />
+  if (resource.error && !resource.data) return <AdminError message={resource.error} onRetry={resource.reload} />
   if (!user) return <AdminEmpty>No such account.</AdminEmpty>
 
   const { lessons = [], quizzes = [], projects = [], login_days: loginDays = [] } = resource.data
 
   return (
     <>
+      {confirmDialog}
       <AdminPageHeader
         title={user.full_name || 'Unnamed learner'}
         blurb={user.email || 'No email on file'}
@@ -144,7 +172,8 @@ export default function AdminUserDetail() {
             ) : (
               <>
                 <button
-                  className="admin-button"
+                  type="button"
+                  className="admin-button admin-button--quiet"
                   disabled={pending !== null}
                   onClick={() => changeRole(user.role === 'admin' ? 'learner' : 'admin')}
                 >
@@ -152,6 +181,7 @@ export default function AdminUserDetail() {
                   {user.role === 'admin' ? 'Demote to learner' : 'Make administrator'}
                 </button>
                 <button
+                  type="button"
                   className={`admin-button ${user.suspended_at ? '' : 'admin-button--danger'}`}
                   disabled={pending !== null}
                   onClick={() => changeSuspension(!user.suspended_at)}
@@ -165,6 +195,7 @@ export default function AdminUserDetail() {
           </div>
         </div>
 
+        <p className="admin-footnote" role="status">{outcome}</p>
         {actionError && <AdminError message={actionError} />}
         {status && !status.isAdmin && (
           <AdminError message="Your own administrator access has changed. Reload the page." />
@@ -197,7 +228,7 @@ export default function AdminUserDetail() {
                         {row.source === 'quiz' ? 'knowledge check' : 'read to the end'}
                       </Pill>
                     </td>
-                    <td className="admin-col-right admin-dim">{timeAgo(row.completed_at)}</td>
+                    <td className="admin-col-right admin-dim"><TimeAgo iso={row.completed_at} /></td>
                   </tr>
                 ))}
               </AdminTable>
@@ -216,7 +247,7 @@ export default function AdminUserDetail() {
                       <Pill tone={row.status === 'completed' ? 'success' : 'neutral'}>{row.status.replace('_', ' ')}</Pill>
                     </td>
                     <td className="admin-col-right">{count((row.completed_steps || []).length)}</td>
-                    <td className="admin-col-right admin-dim">{timeAgo(row.updated_at)}</td>
+                    <td className="admin-col-right admin-dim"><TimeAgo iso={row.updated_at} /></td>
                   </tr>
                 ))}
               </AdminTable>
@@ -229,13 +260,13 @@ export default function AdminUserDetail() {
           {quizzes.length === 0
             ? <AdminEmpty>No knowledge check attempted.</AdminEmpty>
             : (
-              <AdminTable head={<tr><th>Lesson</th><th className="admin-col-right">Score</th><th></th><th className="admin-col-right">When</th></tr>}>
+              <AdminTable head={<tr><th>Lesson</th><th className="admin-col-right">Score</th><th><span className="sr-only">Result</span></th><th className="admin-col-right">When</th></tr>}>
                 {quizzes.map((row, index) => (
                   <tr key={`${row.lesson_id}-${row.submitted_at}-${index}`}>
                     <td>{idToTitle(row.lesson_id)}</td>
                     <td className="admin-col-right admin-mono">{row.score}/{row.total}</td>
-                    <td><Pill tone={row.passed ? 'success' : 'danger'}>{row.passed ? 'pass' : 'fail'}</Pill></td>
-                    <td className="admin-col-right admin-dim">{timeAgo(row.submitted_at)}</td>
+                    <td><Pill tone={row.passed ? 'success' : 'neutral'}>{row.passed ? 'pass' : 'not passed'}</Pill></td>
+                    <td className="admin-col-right admin-dim"><TimeAgo iso={row.submitted_at} /></td>
                   </tr>
                 ))}
               </AdminTable>

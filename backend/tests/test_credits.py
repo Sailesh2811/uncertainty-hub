@@ -61,3 +61,30 @@ def test_unlock_refuses_poor_owned_and_unknown_before_the_database(_a):
                 resolve(unlock(REQ, UnlockRequest(perk=perk)))
             assert e.value.status_code == status
     assert not any(k == "unlock_perk" for k, _ in log)
+
+
+class Ledger:
+    """credit_ledger that honours the two filters the route uses: a capped
+    history and an uncapped `reason = 'unlock'` lookup."""
+    def __init__(self, rows): self.rows, self.reason, self.cap = rows, None, None
+    def __getattr__(self, _): return lambda *a, **k: self
+    def eq(self, col, val):
+        if col == "reason": self.reason = val
+        return self
+    def limit(self, n): self.cap = n; return self
+    def execute(self):
+        rows = [r for r in self.rows if self.reason is None or r["reason"] == self.reason]
+        return SimpleNamespace(data=rows[: self.cap] if self.cap else rows)
+
+
+@patch("app.routes.credits.get_authenticated_user", return_value=OWNER)
+def test_a_perk_stays_owned_after_fifty_newer_movements(_a):
+    from app.routes.credits import get_credits
+    rows = [{"amount": -1, "reason": "tool_use", "ref_id": f"code-run-{i}", "created_at": "x"} for i in range(60)]
+    rows.append({"amount": -150, "reason": "unlock", "ref_id": "daily-ten", "created_at": "old"})
+    tables = {"credit_perks": lambda: Q(PERKS, []), "credit_ledger": lambda: Ledger(rows),
+              "credit_balance": lambda: Q([{"balance": 10}], [])}
+    with patch("app.routes.credits.user_db", return_value=SimpleNamespace(table=lambda n: tables[n]())):
+        out = get_credits(REQ)
+    assert len(out["ledger"]) == 50
+    assert {p["key"]: p["owned"] for p in out["perks"]} == {"badge-contender": False, "daily-ten": True}

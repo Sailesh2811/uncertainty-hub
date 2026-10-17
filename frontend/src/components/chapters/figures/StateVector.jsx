@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the state vector, wired to what it predicts.
@@ -49,6 +50,7 @@ export default function StateVector() {
             value={theta}
             onChange={(e) => setTheta(Number(e.target.value))}
             aria-label="State angle theta in degrees"
+            aria-valuetext={`theta ${theta} degrees`}
           />
         </label>
         <div className="fig-sv-presets">
@@ -57,6 +59,7 @@ export default function StateVector() {
               key={p.label}
               type="button"
               className={`fig-sv-preset${theta === p.theta ? ' is-active' : ''}`}
+              aria-pressed={theta === p.theta}
               onClick={() => setTheta(p.theta)}
             >
               {p.label}
@@ -132,6 +135,7 @@ export default function StateVector() {
               <span className="fig-sv-bar-val">{pct(p1)}%</span>
             </div>
           </div>
+          <SettledReadout text={`alpha ${fmt(alpha)}, beta ${fmt(beta)}. P(0) ${fmt(p0)}, P(1) ${fmt(p1)}.`} />
           <p className="fig-sv-maths">
             P(0) = |{fmt(alpha)}|² = <b>{fmt(p0)}</b>
             <br />

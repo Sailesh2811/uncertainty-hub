@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the dial between the two outcomes, with the squaring made visible.
@@ -63,6 +64,7 @@ export default function BiasDial() {
           step="0.01"
           value={deg}
           onChange={(e) => setDeg(Number(e.target.value))}
+          aria-valuetext={`theta ${Math.round(deg)} degrees`}
         />
       </label>
 
@@ -103,6 +105,7 @@ export default function BiasDial() {
           </tr>
         </tbody>
       </table>
+      <SettledReadout text={`P(0) ${p0.toFixed(3)}, P(1) ${p1.toFixed(3)}. ${100 - ones} zeros and ${ones} ones in 100 shots`} />
 
       <div className="fig3-bars">
         {[p0, p1].map((p, i) => (

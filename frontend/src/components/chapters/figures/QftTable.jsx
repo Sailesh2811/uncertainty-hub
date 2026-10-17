@@ -72,9 +72,10 @@ export default function QftTable() {
             <tr
               key={row.claim}
               className={i === open ? 'is-current' : ''}
-              onClick={() => setOpen(i === open ? null : i)}
             >
-              <th scope="row">{row.claim}</th>
+              <th scope="row">
+                <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i === open ? null : i)}>{row.claim}</button>
+              </th>
               <td className={row.truth === 'No' ? 'is-neg' : 'is-key'}>{row.truth}</td>
             </tr>
           ))}

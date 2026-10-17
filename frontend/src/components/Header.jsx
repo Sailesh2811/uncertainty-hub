@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
 import { TABS, activeTab } from '../lib/nav.js'
@@ -27,43 +27,59 @@ function DueCount({ userId }) {
       className="app-topbar-due"
       onClick={openReview}
       aria-haspopup="dialog"
-      aria-label={`${due} review ${due === 1 ? 'question' : 'questions'} due today`}
     >
-      <b>{due}</b> <span>due</span>
+      <b>{due}</b>{' '}
+      <span className="sr-only">review {due === 1 ? 'question' : 'questions'}</span>{' '}
+      <span>due</span>
+      <span className="sr-only"> today</span>
     </button>
   )
 }
 
+/**
+ * The account menu is a disclosure, not an ARIA menu: a button that shows a
+ * short list of links. role="menu" promises arrow-key navigation and menu
+ * items, which this never had, so a screen reader announced a widget that
+ * did not behave like one. Escape and a click outside close it, and focus
+ * returns to the button.
+ */
 function UserMenu({ user, isAdmin, onSignOut }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
-  const navigate = useNavigate()
-
-  function go(path) {
-    setOpen(false)
-    navigate(path)
-  }
-
+  const buttonRef = useRef(null)
   useEffect(() => {
-    if (!open) return
+    if (!open) return undefined
     function handleClick(e) {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false)
     }
+    function handleKey(e) {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        buttonRef.current?.focus()
+      }
+    }
     document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('mousedown', handleClick)
+      document.removeEventListener('keydown', handleKey)
+    }
   }, [open])
 
   return (
     <div className="app-topbar-user-wrap" ref={ref}>
       <button
+        ref={buttonRef}
+        type="button"
         className="app-topbar-user"
         onClick={() => setOpen(prev => !prev)}
         aria-expanded={open}
-        aria-haspopup="menu"
+        aria-controls="account-menu"
       >
         <span className="app-topbar-user-copy">
           <span className="app-topbar-user-name">{user.name}</span>
         </span>
+        <span className="sr-only"> account menu</span>
         {user.avatar
           ? <img src={user.avatar} alt="" className="app-topbar-avatar-img" referrerPolicy="no-referrer" />
           : <span className="app-topbar-avatar" aria-hidden="true">{user.initials}</span>
@@ -71,41 +87,43 @@ function UserMenu({ user, isAdmin, onSignOut }) {
       </button>
 
       {open && (
-        <div className="app-topbar-user-dropdown" role="menu">
+        <div className="app-topbar-user-dropdown" id="account-menu">
           <div className="app-topbar-dropdown-head">
-            <span className="app-topbar-dropdown-label">Signed in as</span>
             <p className="app-topbar-dropdown-name">{user.name}</p>
             <p className="app-topbar-dropdown-email">{user.email}</p>
           </div>
-          <button className="app-topbar-dropdown-item" onClick={() => go('/dashboard')}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <LayoutDashboard size={14} /> Your record
-            </span>
-          </button>
-          {/* Only for an admin, and only as an entrance. Hiding it from
-              everyone else is about not advertising a door they cannot open;
-              the door itself is held shut by RequireAdmin, by `require_admin`
-              in the API, and by `public.is_admin()` in the policies. */}
-          {isAdmin && (
-            <button className="app-topbar-dropdown-item" onClick={() => go('/admin')}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <ShieldCheck size={14} /> Admin portal
-              </span>
-            </button>
-          )}
-          <button className="app-topbar-dropdown-item" onClick={() => go('/settings')}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Settings size={14} /> Settings
-            </span>
-          </button>
-          <button
-            className="app-topbar-dropdown-item app-topbar-dropdown-item--danger"
-            onClick={() => { onSignOut(); setOpen(false) }}
-          >
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <LogOut size={14} /> Sign out
-            </span>
-          </button>
+          <ul className="app-topbar-dropdown-list">
+            <li>
+              <Link className="app-topbar-dropdown-item" onClick={() => setOpen(false)} to="/dashboard">
+                <LayoutDashboard size={16} aria-hidden="true" /> Your record
+              </Link>
+            </li>
+            {/* Only for an admin, and only as an entrance. Hiding it from
+                everyone else is about not advertising a door they cannot open;
+                the door itself is held shut by RequireAdmin, by `require_admin`
+                in the API, and by `public.is_admin()` in the policies. */}
+            {isAdmin && (
+              <li>
+                <Link className="app-topbar-dropdown-item" onClick={() => setOpen(false)} to="/admin">
+                  <ShieldCheck size={16} aria-hidden="true" /> Admin portal
+                </Link>
+              </li>
+            )}
+            <li>
+              <Link className="app-topbar-dropdown-item" onClick={() => setOpen(false)} to="/settings">
+                <Settings size={16} aria-hidden="true" /> Settings
+              </Link>
+            </li>
+            <li>
+              <button
+                type="button"
+                className="app-topbar-dropdown-item app-topbar-dropdown-item--danger"
+                onClick={() => { setOpen(false); onSignOut() }}
+              >
+                <LogOut size={16} aria-hidden="true" /> Sign out
+              </button>
+            </li>
+          </ul>
         </div>
       )}
     </div>
@@ -126,7 +144,6 @@ export default function Header({
   isVisible = true,
 }) {
   const location = useLocation()
-  const navigate = useNavigate()
 
   const hidden = isFloating && !isVisible
   const current = activeTab(location.pathname)
@@ -139,21 +156,25 @@ export default function Header({
     >
       <div className="app-topbar-brand">
         <button
+          type="button"
           className="app-topbar-hamburger"
           onClick={onToggleSidebar}
           aria-label={isSidebarOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isSidebarOpen}
+          aria-controls="mobile-menu"
         >
-          {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
+          {isSidebarOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>
 
-        <button
-          className="app-topbar-brand-logo"
-          onClick={() => navigate('/')}
-          aria-label={`${BRAND_NAME}, home`}
-        >
-          <span className="app-topbar-brand-name">{BRAND_NAME}</span>
+        {/* A link, not a button: going home is navigation, and a link can be
+            opened in a new tab. */}
+        {/* The visible words are the name (voice control users say what they
+            see); "home" is added for screen readers only. */}
+        <Link className="app-topbar-brand-logo" to="/">
+          <span className="app-topbar-brand-name">{BRAND_NAME}</span>{' '}
           <span className="app-topbar-brand-product">{PRODUCT_NAME}</span>
-        </button>
+          <span className="sr-only">, home</span>
+        </Link>
       </div>
 
       <div className="app-topbar-nav">
@@ -177,7 +198,7 @@ export default function Header({
           {user ? (
             <UserMenu user={user} isAdmin={isAdmin} onSignOut={onSignOut} />
           ) : (
-            <button className="app-topbar-sign-in" onClick={onSignInClick}>
+            <button type="button" className="app-topbar-sign-in" onClick={onSignInClick}>
               Sign in
             </button>
           )}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { angleOf, bestIterations } from './grover.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — the whole algorithm as two mirrors in a plane.
@@ -63,6 +64,7 @@ export default function TwoReflections() {
           max="7"
           value={n}
           onChange={(e) => { setN(Number(e.target.value)); setHalf(0) }}
+          aria-valuetext={`N ${2 ** n} candidates, ${((2 * theta * 180) / Math.PI).toFixed(1)} degrees per iteration`}
         />
       </label>
 
@@ -119,6 +121,7 @@ export default function TwoReflections() {
           {iteration > 0 ? `, iteration ${iteration}` : ''}
         </span>
       </div>
+      <SettledReadout text={`${stage}${iteration > 0 ? `, iteration ${iteration}` : ''}: angle ${((angle * 180) / Math.PI).toFixed(1)} degrees, chance of hitting the answer ${(success * 100).toFixed(1)} percent.`} />
 
       <dl className="fig12-readout">
         <div>

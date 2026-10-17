@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { axialModes, chainScaleUm, equilibrium } from './trapMath.js'
+import SettledReadout from './SettledReadout'
 
 /**
  * Fig. — Why an ion chain stops at a few dozen.
@@ -44,12 +45,13 @@ export default function ChainModes() {
       </div>
       <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
         <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>Ions in the chain</span><span className="font-mono">{n}</span></span>
-        <input type="range" min={2} max={40} step={1} value={n} onChange={(e) => setN(Number(e.target.value))} aria-label="Number of ions" style={{ width: '100%', accentColor: 'var(--accent)' }} />
+        <input type="range" min={2} max={40} step={1} value={n} onChange={(e) => setN(Number(e.target.value))} aria-label="Ions in the chain" aria-valuetext={`${n} ions`} style={{ width: '100%', accentColor: 'var(--accent)' }} />
       </label>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div className="value-card"><span className="value-label">Closest mode gap</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, color: minGapMHz < 0.05 ? 'var(--danger)' : 'var(--text-primary)' }}>{(minGapMHz * 1000).toFixed(0)} kHz</p></div>
         <div className="value-card"><span className="value-label">Slowest gate the gap forces</span><p className="font-mono" style={{ margin: 0, fontSize: 14, fontWeight: 700, color: gateFloorUs > 100 ? 'var(--danger)' : 'var(--text-primary)' }}>{gateFloorUs < 1000 ? `${gateFloorUs.toFixed(0)} µs` : `${(gateFloorUs / 1000).toFixed(1)} ms`}</p></div>
       </div>
+      <SettledReadout text={`Closest mode gap ${(minGapMHz * 1000).toFixed(0)} kilohertz, slowest gate ${gateFloorUs < 1000 ? `${gateFloorUs.toFixed(0)} microseconds` : `${(gateFloorUs / 1000).toFixed(1)} milliseconds`}`} />
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
         The lowest mode, the whole chain swaying together, stays at the trap frequency; the rest pile up beneath a ceiling near 4 MHz. Past about 20 ions the gaps are tens of kilohertz and a mode selective gate takes longer than 100 µs. That is why Quantinuum splits its ions into short chains and shuttles them.
       </p>
