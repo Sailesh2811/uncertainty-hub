@@ -1,6 +1,6 @@
 ---
 name: project-editor
-description: Fix or improve one Quantum Codebook project at /projects/:slug. Part A covers the 18 guided projects - the lab (components/projects/*Lab.jsx), the brief and code track (lib/projectWorkspaces/<slug>.js), layout and navigation, a content rewrite in the lesson voice, and for intermediate and above a level-up (deeper maths, harder code track, richer lab, hardware realism). Part B covers the six research studios (cards 19 to 24 - components/research/*, lib/research/*, lib/researchWorkspaces.js), which stay open-ended exploration with no code track or grading, and are judged on reproducing the cited paper, honest models, verified citations and statistics. Use when the user says "fix project N", "work on the <name> project/studio", or asks to improve a project's or studio's lab, padding, navigation or content.
+description: Fix or improve one Quantum Codebook project at /projects/:slug. Part A covers the 18 guided projects - the lab (components/projects/*Lab.jsx), the brief and code track (backend/content/projects/<slug>.json, with its checks in lib/projectWorkspaces/<slug>.js), layout and navigation, a content rewrite in the lesson voice, and for intermediate and above a level-up (deeper maths, harder code track, richer lab, hardware realism). Part B covers the six research studios (cards 19 to 24 - components/research/*, lib/research/*, lib/researchWorkspaces.js), which stay open-ended exploration with no code track or grading, and are judged on reproducing the cited paper, honest models, verified citations and statistics. Use when the user says "fix project N", "work on the <name> project/studio", or asks to improve a project's or studio's lab, padding, navigation or content.
 ---
 
 # Quantum Codebook Project Editor
@@ -71,8 +71,10 @@ screenshots), report, and wait for "go" before the next.
 Read all of these in full. You cannot judge a lab against a brief you have not
 read, or check a formula against code you skimmed.
 
-1. The brief: `frontend/src/lib/projectWorkspaces/<slug>.js`, including every
-   code-track `code`, `solution` and `validate`.
+1. The brief: `backend/content/projects/<slug>.json`, including every
+   code-track `code` and `solution`, and its checks,
+   `frontend/src/lib/projectWorkspaces/<slug>.js` (one `validate` per code
+   step, in order).
 2. The lab: `frontend/src/components/projects/<Name>Lab.jsx`, and any
    `lib/quantum/*` module it imports, and its test if one exists. If a module
    already exists for the topic (as `teleportation.js` did), check who else
@@ -219,8 +221,10 @@ Raise `estimate` to match (QAOA went from 40 to 55 minutes to 60 to 80).
 
 ## 5. Rewrite the brief, and run it
 
-Edit `lib/projectWorkspaces/<slug>.js` in place. Do not change the slug or the
-object's shape.
+Edit `backend/content/projects/<slug>.json` in place, and the checks in
+`lib/projectWorkspaces/<slug>.js` to match any code step you change. Do not
+change the slug or the object's shape, and keep prose out of the checks
+module: the brief is served only to accounts that have the project.
 
 - **Summary:** what the student builds, the exact idea, and why it matters,
   in short sentences. No hype.

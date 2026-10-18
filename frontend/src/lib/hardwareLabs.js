@@ -3,9 +3,11 @@
  *
  * Each lab is its own page entry (frontend/labs/<key>/index.html, source in
  * src/labs/<key>), not a route in the SPA, because each was written as a
- * full-viewport app that styles html, body and :root. So `path` is a real URL
- * with a trailing slash, opened with a plain link and a full page load. A
- * router <Link> to it would land on the SPA's redirect route instead.
+ * full-viewport app that styles html, body and :root. In production the page
+ * is not on the static host: the API serves it at /api/labs/<key>/ to a
+ * browser holding that lab's pass (lib/labSession.js), so links go to
+ * LabHandoff at /labs/<key>. `path` is the public URL (search copy, sitemap,
+ * and the source page under `vite` dev); it lands on LabHandoff too.
  *
  * Plain data with no JSX, because lib/seo.js (which the sitemap script runs
  * in bare Node) reads the titles and descriptions from here.

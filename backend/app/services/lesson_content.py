@@ -67,6 +67,23 @@ def load_lesson(lesson_id: str) -> dict:
         return json.load(handle)
 
 
+def public_lesson(lesson: dict) -> dict:
+    """The lesson as a reader receives it: the knowledge check keeps its
+    questions and options and loses its answers and explanations.
+
+    The quiz is graded by /quiz/submit against the file, so an answer in the
+    payload would be an answer any reader could take from the network tab.
+    Returns a copy; `load_lesson`'s cached dict is shared and must not change.
+    """
+    quiz = lesson.get("quiz")
+    if not quiz:
+        return lesson
+    return {
+        **lesson,
+        "quiz": [{"question": q["question"], "options": list(q["options"])} for q in quiz],
+    }
+
+
 @lru_cache(maxsize=len(LEVELS) + 1)
 def lesson_summaries(level: str = "all") -> list:
     """Slug/title/level for every lesson, or for one track.

@@ -31,9 +31,10 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.auth import get_authenticated_user
-from app.db import user_db
+from app.db import service_db, user_db
 from app.services.db_errors import require_rows, run_query
 from app.services.entitlements import require_project
+from app.services.project_briefs import load_brief
 from app.services.project_index import project_exists
 
 router = APIRouter()
@@ -78,6 +79,23 @@ def list_project_progress(request: Request):
         "load your project progress",
     )
     return {"projects": result.data}
+
+
+@router.get("/projects/{slug}/brief")
+def get_project_brief(request: Request, slug: str):
+    """One project's brief: prose, steps, starter code and solutions.
+
+    The same order as a lesson: an account first (401), then an unknown slug or
+    a roster project without a workspace is a 404, so a missing brief does not
+    read as a paywall, and only then the paywall (402, services/entitlements).
+    """
+    user = get_authenticated_user(request)
+    try:
+        brief = load_brief(slug)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Project not found")
+    require_project(user, slug)
+    return brief
 
 
 @router.get("/projects/{slug}/progress")
@@ -141,8 +159,12 @@ def save_project_progress(request: Request, slug: str, req: ProjectProgressReque
             row["status"] = "in_progress"
             row["completed_at"] = None
 
+    # Written as service_role: since 0018 project_progress has no user write
+    # policy, because a row written straight through PostgREST skipped the
+    # require_project check above. The uid is the verified token's and is in
+    # the row, so the upsert's (user_id, project_slug) key is the filter.
     result = run_query(
-        user_db(user)
+        service_db()
         .table("project_progress")
         .upsert(row, on_conflict="user_id,project_slug"),
         "save your project progress",

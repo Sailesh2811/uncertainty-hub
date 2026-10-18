@@ -1,5 +1,5 @@
 // Numerics for the HHL project (components/projects/HHLLab.jsx and the code
-// track in lib/projectWorkspaces/hhl-linear-systems.js).
+// track in backend/content/projects/hhl-linear-systems.json).
 //
 // Convention, shared with the code track:
 //   * System qubit 0 holds |b> = cos(beta)|0> + sin(beta)|1>, prepared by RY(2 beta).

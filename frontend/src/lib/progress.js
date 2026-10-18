@@ -5,8 +5,8 @@
  * A lesson is completed one of two ways, and the server decides which applies:
  *
  *   * tracks 1-3 — score at least 70% on the knowledge check. There is no
- *     "mark complete" call for these; `submitQuizDB` sends the score and the
- *     API answers with whether it passed.
+ *     "mark complete" call for these; `submitQuizDB` sends the chosen options and
+ *     the API grades them and answers with whether it passed.
  *   * research   — read to the end of the lesson, via `markLessonExplored`.
  *     The API refuses that call for any lesson that has a quiz.
  *
@@ -136,29 +136,42 @@ export async function getCompletionsDB() {
 }
 
 /**
- * Submit a knowledge-check attempt.
+ * Submit a knowledge-check attempt for the server to grade.
  *
- * Resolves to { passed, completed, offline }. The server owns the pass mark,
- * so the caller must not decide for itself whether the lesson is done — but
- * when the request fails there is no answer to relay, and `offline` says so
- * rather than reporting a fail the user did not earn.
+ * `answers` is the option text chosen for each question, by index (null for
+ * one left blank). The lesson payload carries no answers (0018), so the
+ * server is the only thing that can grade: it resolves to
+ * { graded: true, passed, completed, score, total, results } with each
+ * result's `correct`, `answer` and `explanation`. When the request fails
+ * there is nothing to relay and nothing to grade with, so it resolves to
+ * { graded: false, offline: true, passed: false, completed: false, error }
+ * and the caller offers to send the same answers again.
  */
-export async function submitQuizDB(lessonId, score, total) {
+export async function submitQuizDB(lessonId, answers) {
   try {
     const res = await axios.post('/api/quiz/submit', {
       lesson_id: lessonId,
-      score,
-      total,
+      answers,
     }, { headers: await authHeaders() })
+    const data = res.data || {}
     return {
-      passed: Boolean(res.data?.passed),
-      completed: Boolean(res.data?.completed),
+      graded: true,
       offline: false,
+      passed: Boolean(data.passed),
+      completed: Boolean(data.completed),
+      score: data.score,
+      total: data.total,
+      results: data.results || [],
     }
   } catch (err) {
-    warn('quiz sync', err)
-    const passed = total > 0 && Math.min(score, total) / total >= PASS_MARK
-    return { passed, completed: false, offline: true }
+    warn('quiz submit', err)
+    return {
+      graded: false,
+      offline: true,
+      passed: false,
+      completed: false,
+      error: err?.response?.data?.detail || null,
+    }
   }
 }
 

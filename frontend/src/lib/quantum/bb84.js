@@ -1,7 +1,7 @@
 // BB84 key distribution, one qubit at a time.
 //
 // Conventions, shared with the project's code track
-// (lib/projectWorkspaces/bb84-quantum-key-distribution.js):
+// (backend/content/projects/bb84-quantum-key-distribution.json):
 //   - two bases: 'Z' (written +, states |0> and |1>) and 'X' (written ×,
 //     states |+> and |->);
 //   - Alice prepares bit b in basis B as X^b, then H if B = 'X';

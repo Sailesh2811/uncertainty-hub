@@ -4,8 +4,11 @@
  * The knowledge check's contract with a keyboard and screen reader user:
  * each question is a radio group, the pass rule is stated before submitting,
  * the result is announced through a live region that was already mounted,
- * a wrong answer names the learner's pick and the correct one, a failed save
- * is not shown as a pass, and Try again starts a fresh attempt.
+ * a wrong answer names the learner's pick and the correct one, a failed
+ * request is not shown as a pass, and Try again starts a fresh attempt.
+ *
+ * And its contract with the server: the quiz arrives without answers, so the
+ * component sends the chosen options and shows only what the server graded.
  */
 
 import React from 'react'
@@ -13,23 +16,37 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, fireEvent, cleanup, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
-const state = vi.hoisted(() => ({ user: { id: 'u1' }, result: { passed: true, completed: true, offline: false } }))
+const state = vi.hoisted(() => ({ result: null, sent: [] }))
 
-vi.mock('../lib/auth.js', () => ({ getUser: () => state.user }))
 vi.mock('../lib/reviewDue.js', () => ({ loadDueCount: () => {} }))
 vi.mock('../lib/progress.js', () => ({
   PASS_MARK: 0.7,
-  markCompletedLocal: () => {},
-  submitQuizDB: () => Promise.resolve(state.result),
+  submitQuizDB: (lessonId, answers) => {
+    state.sent.push({ lessonId, answers })
+    return Promise.resolve(state.result)
+  },
 }))
 
 const { default: QuizSection } = await import('./QuizSection.jsx')
 
+// As the lesson route sends it: questions and options, no answers.
 const QUIZ = [
-  { question: 'Two plus two?', options: ['3', '4'], answer: '4', explanation: 'Four is two pairs.' },
-  { question: 'Red or blue sky?', options: ['red', 'blue'], answer: 'blue', explanation: 'Rayleigh scattering.' },
-  { question: 'Ice is?', options: ['solid', 'gas'], answer: 'solid', explanation: 'Frozen water.' },
+  { question: 'Two plus two?', options: ['3', '4'] },
+  { question: 'Red or blue sky?', options: ['red', 'blue'] },
+  { question: 'Ice is?', options: ['solid', 'gas'] },
 ]
+const KEY = [
+  { answer: '4', explanation: 'Four is two pairs.' },
+  { answer: 'blue', explanation: 'Rayleigh scattering.' },
+  { answer: 'solid', explanation: 'Frozen water.' },
+]
+
+function graded(picks) {
+  const results = KEY.map((k, i) => ({ ...k, correct: picks[i] === k.answer }))
+  const score = results.filter((r) => r.correct).length
+  const passed = score / KEY.length >= 0.7
+  return { graded: true, offline: false, passed, completed: passed, score, total: KEY.length, results }
+}
 
 function draw() {
   return render(
@@ -44,11 +61,16 @@ const pick = (c, qi, value) => {
   fireEvent.click(input)
 }
 
+async function answerAndSubmit(container, picks) {
+  picks.forEach((v, i) => pick(container, i, v))
+  await act(async () => { fireEvent.click(container.querySelector('.quiz-submit')) })
+}
+
 describe('QuizSection', () => {
   beforeEach(() => {
     cleanup()
-    state.user = { id: 'u1' }
-    state.result = { passed: true, completed: true, offline: false }
+    state.sent = []
+    state.result = null
   })
 
   it('renders each question as a named radio group and states the pass mark', () => {
@@ -65,13 +87,19 @@ describe('QuizSection', () => {
     expect(container.querySelector('[role="status"][aria-live="polite"]')).toBeTruthy()
   })
 
-  it('announces the result and explains a wrong answer', async () => {
-    state.result = { passed: false, completed: false, offline: false }
+  it('sends the chosen options, not a score', async () => {
+    const picks = ['3', 'blue', 'solid']
+    state.result = graded(picks)
     const { container } = draw()
-    pick(container, 0, '3')
-    pick(container, 1, 'blue')
-    pick(container, 2, 'solid')
-    await act(async () => { fireEvent.click(container.querySelector('.quiz-submit')) })
+    await answerAndSubmit(container, picks)
+    expect(state.sent).toEqual([{ lessonId: 'qubits_states', answers: picks }])
+  })
+
+  it('announces the server grading and explains a wrong answer', async () => {
+    const picks = ['3', 'blue', 'solid']
+    state.result = graded(picks)
+    const { container } = draw()
+    await answerAndSubmit(container, picks)
     const live = container.querySelector('[role="status"][aria-live="polite"]').textContent
     expect(live).toContain('2 of 3 correct')
     expect(live).toContain('You need 3 of 3')
@@ -81,22 +109,29 @@ describe('QuizSection', () => {
     expect(first.textContent).toContain('Four is two pairs.')
   })
 
-  it('does not report a pass as complete when saving to the account failed', async () => {
-    state.result = { passed: true, completed: false, offline: true }
+  it('marks nothing right or wrong when the request failed, and offers to send again', async () => {
+    state.result = { graded: false, offline: true, passed: false, completed: false, error: null }
     const { container } = draw()
-    QUIZ.forEach((q, i) => pick(container, i, q.answer))
-    await act(async () => { fireEvent.click(container.querySelector('.quiz-submit')) })
+    await answerAndSubmit(container, KEY.map((k) => k.answer))
     const live = container.querySelector('[role="status"]').textContent
-    expect(live).toContain('not marked complete')
+    expect(live).toContain('could not check your answers')
     expect(container.querySelector('.quiz-result-banner--success')).toBeNull()
-    expect([...container.querySelectorAll('button')].some((b) => /save my result again/i.test(b.textContent))).toBe(true)
+    expect(container.querySelector('.quiz-explanation')).toBeNull()
+    expect(container.textContent).not.toContain('Correct answer')
+    const again = [...container.querySelectorAll('button')].find((b) => /send my answers again/i.test(b.textContent))
+    expect(again).toBeTruthy()
+
+    state.result = graded(KEY.map((k) => k.answer))
+    await act(async () => { fireEvent.click(again) })
+    expect(state.sent).toHaveLength(2)
+    expect(container.querySelector('[role="status"]').textContent).toContain('Passed')
   })
 
   it('starts a fresh attempt on Try again', async () => {
-    state.result = { passed: false, completed: false, offline: false }
+    const picks = ['3', 'red', 'gas']
+    state.result = graded(picks)
     const { container } = draw()
-    QUIZ.forEach((q, i) => pick(container, i, q.options[0] === q.answer ? q.options[1] : q.options[0]))
-    await act(async () => { fireEvent.click(container.querySelector('.quiz-submit')) })
+    await answerAndSubmit(container, picks)
     const retry = [...container.querySelectorAll('button')].find((b) => /try again/i.test(b.textContent))
     await act(async () => { fireEvent.click(retry) })
     expect(container.querySelectorAll('input[type="radio"]:checked')).toHaveLength(0)

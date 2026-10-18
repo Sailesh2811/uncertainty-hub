@@ -18,7 +18,7 @@ See the note in progress.py.
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Query, Request
-from app.db import user_db
+from app.db import service_db, user_db
 from app.auth import get_authenticated_user
 from app.services.db_errors import run_query
 
@@ -44,8 +44,11 @@ def ping_activity(request: Request):
     user = get_authenticated_user(request)
     today = _today().isoformat()
 
+    # As service_role: login_days has no user write policy since 0018, because
+    # it feeds the streak in user_stats and a client could otherwise insert a
+    # year of days it never visited. The uid and the day are both the server's.
     run_query(
-        user_db(user).table("login_days").upsert(
+        service_db().table("login_days").upsert(
             {"user_id": user.id, "day": today},
             on_conflict="user_id,day",
         ),

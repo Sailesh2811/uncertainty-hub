@@ -77,11 +77,34 @@ const fromHere = (path) => fileURLToPath(new URL(path, import.meta.url))
 const labAliases = Object.fromEntries(
   Object.entries(LABS).map(([key, dir]) => [`@lab-${key}`, fromHere(`./src/labs/${dir}`)]),
 )
-const labPages = Object.fromEntries(
-  Object.values(LABS).map((dir) => [`lab-${dir}`, fromHere(`./labs/${dir}/index.html`)]),
-)
+
+// The labs are not part of the site build. They are paid content (0017), so
+// their code is not on the static host: `npm run build:labs` builds each one
+// on its own (LAB_BUILD=<dir>) into backend/lab_dist/<dir> with base
+// /api/labs/<dir>/, and the API serves those files only to a browser holding
+// that lab's pass (backend/app/routes/labs.py). Under `vite` dev the pages
+// are served from source at /labs/<dir>/, ungated.
+const LAB_BUILD = process.env.LAB_BUILD
+if (LAB_BUILD && !Object.values(LABS).includes(LAB_BUILD)) {
+  throw new Error(`LAB_BUILD=${LAB_BUILD} is not a lab in vite.config.js`)
+}
+const labBuild = LAB_BUILD && {
+  base: `/api/labs/${LAB_BUILD}/`,
+  // The favicons stay on the static host; nothing in public/ is copied.
+  publicDir: false,
+  build: {
+    outDir: fromHere(`../backend/lab_dist/${LAB_BUILD}`),
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 1500,
+    rollupOptions: {
+      input: { [`lab-${LAB_BUILD}`]: fromHere(`./labs/${LAB_BUILD}/index.html`) },
+      output: { codeSplitting: { groups: VENDOR_GROUPS } },
+    },
+  },
+}
 
 export default defineConfig({
+  ...labBuild,
   plugins: [react(), tailwindcss()],
   resolve: { alias: labAliases },
   // Vitest runs its own nested Vite, which the react() plugin above does not
@@ -100,7 +123,7 @@ export default defineConfig({
     include: ['src/**/*.test.{js,jsx}', 'src/labs/**/*.test.ts'],
     restoreMocks: true,
   },
-  build: {
+  build: labBuild ? labBuild.build : {
     // The per-chunk size warning measures the wrong thing here. Every chunk
     // over this line (three, tiptap, mdx) is behind a lazy route by
     // construction, so its size is a download the reader only pays for on the
@@ -111,7 +134,7 @@ export default defineConfig({
     // dependency still says so.
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
-      input: { main: fromHere('./index.html'), ...labPages },
+      input: { main: fromHere('./index.html') },
       output: {
         // `advancedChunks` is the deprecated spelling of this; rolldown warns
         // on it and ignores it once `codeSplitting` is present.

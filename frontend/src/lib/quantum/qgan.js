@@ -1,8 +1,8 @@
 // Numerics for the qGAN project: load a price distribution into 3 qubits with a
 // trained circuit, then price a call option from it with amplitude estimation.
 //
-// Convention, shared with the brief's code track (lib/projectWorkspaces/
-// quantum-gan-financial-distributions.js) and checked against Qiskit:
+// Convention, shared with the brief's code track (backend/content/projects/
+// quantum-gan-financial-distributions.json) and checked against Qiskit:
 //
 //   * Little-endian like Qiskit: bin x = b0 + 2 b1 + 4 b2, qubit q is bit q.
 //   * Generator: (layers + 1) rotation layers of RY(theta[p]) on qubits 0, 1, 2

@@ -8,7 +8,7 @@
 // energy of -1.116684 Ha and an exact energy of -1.137270 Ha.
 //
 // Conventions, shared with the project's code track
-// (lib/projectWorkspaces/vqe-ground-state-chemistry.js):
+// (backend/content/projects/vqe-ground-state-chemistry.json):
 //   - after the symmetry reduction the problem is ONE qubit: |0> is the
 //     Hartree-Fock determinant (both electrons in the bonding orbital) and
 //     |1> is the double excitation into the antibonding orbital;

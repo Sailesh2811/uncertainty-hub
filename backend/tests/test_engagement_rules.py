@@ -10,6 +10,7 @@ The two claims the engagement routes rest on.
      scratchpad anyone can write to.
 """
 
+from contextlib import ExitStack
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -153,8 +154,20 @@ def test_no_rule_key_would_be_rejected_by_the_column_constraint():
 
 # ── projects are checked against the roster ────────────────────────────────
 
+def _project_db(query):
+    """Reads go through user_db, writes through service_db (0018 removed the
+    user's write policy on project_progress). Both see the same fake query."""
+    stack = ExitStack()
+    reader = stack.enter_context(patch_db("projects", table=query))
+    writer = stack.enter_context(patch(
+        "app.routes.projects.service_db",
+        return_value=SimpleNamespace(table=lambda _name: query)))
+    return stack, reader, writer
+
+
 def test_an_unknown_project_slug_is_refused_before_the_database():
-    with _authenticated(), patch_db("projects", table=FakeQuery([])) as db:
+    stack, db, writer = _project_db(FakeQuery([]))
+    with _authenticated(), stack:
         with pytest.raises(HTTPException) as exc:
             resolve(save_project_progress(
                 DummyRequest(AUTHED), "not-a-real-project",
@@ -162,16 +175,19 @@ def test_an_unknown_project_slug_is_refused_before_the_database():
 
     assert exc.value.status_code == 404
     db.assert_not_called()
+    writer.assert_not_called()
 
 
 def test_a_known_project_slug_is_accepted():
     query = FakeQuery([{"project_slug": "bb84-quantum-key-distribution"}])
-    with _authenticated(), patch_db("projects", table=query):
+    stack, _reader, writer = _project_db(query)
+    with _authenticated(), stack:
         out = resolve(save_project_progress(
             DummyRequest(AUTHED), "bb84-quantum-key-distribution",
             ProjectProgressRequest(completed=True)))
 
     assert out["status"] == "ok"
+    writer.assert_called_once()
     assert query.written["user_id"] == OWNER.id
     assert query.written["status"] == "completed"
     # status and completed_at are one fact; the CHECK refuses them apart
@@ -180,7 +196,8 @@ def test_a_known_project_slug_is_accepted():
 
 def test_completed_steps_are_deduplicated_and_bounded():
     query = FakeQuery([{}])
-    with _authenticated(), patch_db("projects", table=query):
+    stack, _reader, _writer = _project_db(query)
+    with _authenticated(), stack:
         resolve(save_project_progress(
             DummyRequest(AUTHED), "bb84-quantum-key-distribution",
             ProjectProgressRequest(completed_steps=["a", "a", " b ", "", "c"])))

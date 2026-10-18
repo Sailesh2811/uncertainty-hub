@@ -6,7 +6,7 @@ import {
 } from './scheduling.js'
 
 // The physics of the scheduling project (QAOALogisticsLab and the code track
-// in lib/projectWorkspaces/qaoa-logistics-scheduling.js). Reference values
+// in backend/content/projects/qaoa-logistics-scheduling.json). Reference values
 // marked "Qiskit" came from Statevector runs of the circuits the code track
 // builds: rz(2γh), rzz(2γJ), rx(2β) or XXPlusYYGate(2β).
 

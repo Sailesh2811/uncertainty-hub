@@ -3,10 +3,11 @@ Lesson progress and quiz scores endpoints.
 
 Completion is decided here, not by the client. A lesson is complete when:
 
-  * tracks 1-3 — the user scores at least PASS_MARK on the knowledge check.
-    /quiz/submit records the score and, if it passes, writes the completion in
-    the same request. There is no client-facing way to say "mark this
-    complete"; the score is the only input.
+  * quiz tracks — the user scores at least PASS_MARK on the knowledge check.
+    /quiz/submit takes the options the reader chose, grades them against the
+    content file, records the score and, if it passes, writes the completion
+    in the same request. The client never sends a score and never sees an
+    answer before it has committed to one (the lesson route strips them).
 
   * research   — the user reads to the end of the lesson. /progress/explored
     is the only route that writes a completion directly, and it refuses any
@@ -15,6 +16,11 @@ Completion is decided here, not by the client. A lesson is complete when:
 
 Both halves matter. If /progress/explored accepted any lesson id, a client
 could complete the entire course without answering a question.
+
+lesson_progress and quiz_scores have no write policy for users (0018): a row
+here completes a lesson, opens a course certificate and counts toward the
+programme one, so only this route writes them, as service_role, with the uid
+taken from the verified token and put in every row by hand.
 
 These handlers are deliberately `def`, not `async def`. The PostgREST client is
 synchronous: `.execute()` is a blocking httpx call. Declared `async`, it runs
@@ -25,13 +31,16 @@ overlap properly. Do not add `async` back here without also making every
 database call non-blocking.
 """
 
+from typing import List, Optional
+
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
-from app.db import user_db
+from app.db import service_db, user_db
 from app.auth import get_authenticated_user
 from app.services.db_errors import run_query
 from app.services.entitlements import require_lesson
 from app.services.lesson_index import completes_by_exploring, lesson_level
+from app.services.review import grade, review_questions
 
 router = APIRouter()
 
@@ -48,13 +57,14 @@ class ExploredRequest(BaseModel):
     lesson_id: str
 
 
-class QuizScoreRequest(BaseModel):
-    lesson_id: str
-    score: int = Field(ge=0)
-    total: int = Field(gt=0)
+class QuizSubmitRequest(BaseModel):
+    lesson_id: str = Field(..., min_length=1, max_length=100)
+    # The option text chosen for each question, by its index in the lesson's
+    # quiz; None (or a short list) for a question left unanswered.
+    answers: List[Optional[str]] = Field(..., max_length=100)
 
 
-def _record_completion(db, user_id, lesson_id, source):
+def _record_completion(user_id, lesson_id, source):
     """Upsert the completion. Idempotent — re-passing a quiz is not an error.
 
     The idempotency is the table's, not this function's: (user_id, lesson_id) is
@@ -64,7 +74,7 @@ def _record_completion(db, user_id, lesson_id, source):
     # who changed theirs would silently reappear as a new person with no
     # progress. See the ownership rule in supabase/migrations/0001_foundation.sql.
     run_query(
-        db.table("lesson_progress").upsert({
+        service_db().table("lesson_progress").upsert({
             "user_id": user_id,
             "lesson_id": lesson_id,
             "source": source,
@@ -92,7 +102,7 @@ def mark_explored(request: Request, req: ExploredRequest):
     # course could be finished (and certified) without being bought.
     require_lesson(user, req.lesson_id)
 
-    _record_completion(user_db(user), user.id, req.lesson_id, "explored")
+    _record_completion(user.id, req.lesson_id, "explored")
     return {"status": "ok", "completed": True, "source": "explored"}
 
 
@@ -111,47 +121,56 @@ def get_progress(request: Request):
 
 
 @router.post("/quiz/submit")
-def submit_quiz(request: Request, req: QuizScoreRequest):
-    """Record a knowledge-check attempt, completing the lesson if it passes."""
+def submit_quiz(request: Request, req: QuizSubmitRequest):
+    """Grade a knowledge-check attempt, record it, and complete the lesson if
+    it passes. Answers and explanations come back only now, after the reader
+    has committed to every choice."""
     user = get_authenticated_user(request)
 
     if lesson_level(req.lesson_id) is None:
         raise HTTPException(status_code=404, detail="Lesson not found")
+    questions = review_questions(req.lesson_id)
+    if not questions:
+        raise HTTPException(status_code=409, detail="This lesson has no knowledge check.")
     require_lesson(user, req.lesson_id)
+    if len(req.answers) > len(questions):
+        raise HTTPException(status_code=400, detail="More answers than the knowledge check has questions.")
 
-    db = user_db(user)
+    chosen = list(req.answers) + [None] * (len(questions) - len(req.answers))
+    results = [
+        {
+            "correct": pick is not None and grade(q, pick),
+            "answer": q["answer"],
+            "explanation": q.get("explanation", ""),
+        }
+        for q, pick in zip(questions, chosen)
+    ]
+    score = sum(r["correct"] for r in results)
+    total = len(questions)
+    passed = score / total >= PASS_MARK
 
-    # Every attempt is stored, passing or not — the dashboard shows the best of
+    # Every attempt is stored, passing or not: the dashboard shows the best of
     # them, and a history of near-misses is the useful signal for the learner.
     run_query(
-        db.table("quiz_scores").insert({
+        service_db().table("quiz_scores").insert({
             "user_id": user.id,
             "lesson_id": req.lesson_id,
-            "score": req.score,
-            "total": req.total,
+            "score": score,
+            "total": total,
         }),
         "save your quiz score",
     )
-
-    # `total > 0` is enforced by the request model, so this cannot divide by
-    # zero — but the score is clamped anyway, since a client sending
-    # score > total would otherwise pass every lesson with one request.
-    #
-    # The insert above would now also be refused outright by the
-    # quiz_scores_score_in_range constraint, which is the copy that holds when
-    # something reaches PostgREST without coming through here. This clamp stays
-    # because it is what makes the *response* honest about the attempt.
-    fraction = min(req.score, req.total) / req.total
-    passed = fraction >= PASS_MARK
-
     if passed:
-        _record_completion(db, user.id, req.lesson_id, "quiz")
+        _record_completion(user.id, req.lesson_id, "quiz")
 
     return {
         "status": "ok",
+        "score": score,
+        "total": total,
         "passed": passed,
         "pass_mark": PASS_MARK,
         "completed": passed,
+        "results": results,
     }
 
 

@@ -1,7 +1,7 @@
 // Numerics for the error-mitigation project (ZNE and PEC on a two-qubit circuit).
 //
-// Convention, shared with the brief's code track (lib/projectWorkspaces/
-// error-mitigation-zne-pec.js) and checked against Qiskit Aer's density-matrix
+// Convention, shared with the brief's code track (backend/content/projects/
+// error-mitigation-zne-pec.json) and checked against Qiskit Aer's density-matrix
 // simulator to 1e-15:
 //
 //   * Two qubits, little-endian like Qiskit: basis index = b0 + 2*b1.

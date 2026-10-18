@@ -2,8 +2,8 @@
 // hardware-efficient circuit, sampled over many circuits, and what its spread
 // means for training on a device.
 //
-// Convention, shared with the brief's code track (lib/projectWorkspaces/
-// barren-plateaus-trainability.js) and checked against Qiskit:
+// Convention, shared with the brief's code track (backend/content/projects/
+// barren-plateaus-trainability.json) and checked against Qiskit:
 //
 //   * Qubit q is bit q of the basis index (little-endian, as in Qiskit).
 //   * Start in |0...0>, apply RY(pi/4) to every qubit (the "tilt"), then L

@@ -9,6 +9,9 @@ auth uid is immutable for the life of the account, so these tests pin two
 things: the routes write and filter on it, and they never write the email.
 """
 
+import importlib
+from contextlib import ExitStack, contextmanager
+
 from conftest import patch_db, resolve
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -18,7 +21,7 @@ import pytest
 from app.routes.activity import get_activity, ping_activity
 from app.routes.progress import (
     ExploredRequest,
-    QuizScoreRequest,
+    QuizSubmitRequest,
     get_progress,
     get_quiz_scores,
     mark_explored,
@@ -103,8 +106,16 @@ def _authenticated(user=OWNER):
     return patch("app.auth.verify_access_token", return_value=user)
 
 
+@contextmanager
 def _table(module, tables):
-    return patch_db(module, tables=tables)
+    """Both clients a route may use. Since 0018 progress, quiz scores and login
+    days are written as service_role, so writes go through service_db."""
+    with ExitStack() as stack:
+        stack.enter_context(patch_db(module, tables=tables))
+        mod = importlib.import_module(f"app.routes.{module}")
+        if hasattr(mod, "service_db"):
+            stack.enter_context(patch.object(mod, "service_db", return_value=SimpleNamespace(table=tables)))
+        yield
 
 
 # ── writes carry the uid, not the email ─────────────────────────────────────
@@ -116,7 +127,7 @@ def _table(module, tables):
      "lesson_progress"),
     ("progress",
      lambda: submit_quiz(DummyRequest(AUTHED),
-                         QuizScoreRequest(lesson_id=QUIZ_LESSON, score=3, total=5)),
+                         QuizSubmitRequest(lesson_id=QUIZ_LESSON, answers=[])),
      "quiz_scores"),
     ("saved_code",
      lambda: save_code(DummyRequest(AUTHED),

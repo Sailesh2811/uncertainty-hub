@@ -4,13 +4,25 @@
 // guided brief on the left and a live Qiskit code editor (run server-side via
 // /api/execute, the same engine behind the Compiler) on the right.
 //
-// To make a project on the Projects roadmap launchable, add its slug to the
-// map below and drop a matching module in ./projectWorkspaces/. Projects
-// without a workspace entry stay as read-only roadmap cards.
+// A project is two halves since the brief left the bundle:
 //
-// The briefs are large — every one carries prose, a full guided code track and
-// its validators — so they are behind dynamic imports rather than one module.
-// Opening a project fetches that project's brief and nothing else.
+//   * the brief (prose, steps, starter code, solutions, the expected result)
+//     is backend/content/projects/<slug>.json, served by
+//     GET /api/projects/<slug>/brief only to an account that has the project
+//     (402 {code: 'locked', kind, item} otherwise, the lesson route's shape);
+//   * each code step's validator is a function, so it stays here, in
+//     ./projectWorkspaces/<slug>.js, one per step in order, and is merged
+//     back in by index.
+//
+// When the brief shipped in the bundle the paywall was a check on the page
+// and every brief could be read out of the JavaScript. A validator gives away
+// only what a passing run prints, which the brief already tells an owner.
+//
+// To make a project launchable, add its JSON brief, a matching validators
+// module and a line below. Projects without one stay read-only roadmap cards.
+
+import axios from 'axios'
+import { authHeaders } from './auth.js'
 
 const LOADERS = {
   'quantum-random-number-generator': () => import('./projectWorkspaces/quantum-random-number-generator.js'),
@@ -42,12 +54,40 @@ export function hasProjectWorkspace(slug) {
 }
 
 /**
- * Load one project's workspace. Resolves to null for an unknown slug, which
- * the page renders as its not-found brief.
+ * Load one project's workspace: the brief from the API with each code step's
+ * `validate` put back. Resolves to null for an unknown slug, which the page
+ * renders as its not-found brief. A locked project rejects with the API's 402,
+ * which `lockOf()` in entitlements.js recognises.
  */
 export async function loadProjectWorkspace(slug) {
   const load = LOADERS[slug]
   if (!load) return null
-  const mod = await load()
-  return mod.default
+  const [brief, checks] = await Promise.all([
+    fetchBrief(slug),
+    load().then((mod) => mod.default),
+  ])
+  return brief && mergeChecks(brief, checks)
+}
+
+async function fetchBrief(slug) {
+  try {
+    const res = await axios.get(`/api/projects/${encodeURIComponent(slug)}/brief`, {
+      headers: await authHeaders(),
+    })
+    return res.data
+  } catch (err) {
+    // A slug the server does not know is the not-found brief, not an error.
+    if (err?.response?.status === 404) return null
+    throw err
+  }
+}
+
+/** The brief with `checks[i]` as `codeTrack[i].validate`. A step whose check
+ * is missing fails closed rather than unlocking the next step. */
+export function mergeChecks(brief, checks) {
+  const codeTrack = (brief.codeTrack ?? []).map((step, i) => ({
+    ...step,
+    validate: checks[i] ?? (() => ({ pass: false, message: 'This step cannot be checked right now. Reload the page and try again.' })),
+  }))
+  return { ...brief, codeTrack }
 }

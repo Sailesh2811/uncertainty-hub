@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Atom, ArrowRight, Lock, Orbit, Snowflake } from 'lucide-react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { HARDWARE_LABS, labForKey } from '../lib/hardwareLabs.js'
 import { opensLab, useEntitlements } from '../lib/entitlements.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
-import { markLabHop } from '../labs/shared/labGate.ts'
+import { enterLab, forgetHop, justHopped, labUrl } from '../lib/labSession.js'
 import Paywall from '../components/Paywall.jsx'
 import NotFound from './NotFound'
 import './Tools.css'
@@ -16,8 +16,9 @@ import './Labs.css'
  * Same bench furniture as Tools.jsx (it imports Tools.css), because a lab is
  * a destination of the same kind: something you open and use, not a lesson
  * you work through. The difference is in the links. Each lab is a separate
- * page entry (see lib/hardwareLabs.js), so the cards are plain anchors and
- * opening one is a full page load.
+ * page the API serves only with a pass (lib/labSession.js), so every card
+ * goes to LabHandoff at /labs/<key>, which asks for the pass or draws the
+ * unlock card, and opening the lab is a full page load.
  */
 
 const ICONS = { superconducting: Snowflake, 'trapped-ion': Orbit, 'neutral-atom': Atom }
@@ -27,10 +28,10 @@ const lockText = (price) => (price ? `Pro or ${price.toLocaleString('en-IN')} cr
 
 function LabCard({ lab, index, locked, price }) {
   const Icon = ICONS[lab.key]
-  // A locked lab goes to /labs/<key> in the SPA, where LabHandoff draws the
-  // unlock card; an open one is a plain link to its own page.
-  const Card = locked ? Link : 'a'
-  const target = locked ? { to: `/labs/${lab.key}` } : { href: lab.path }
+  // Locked or open, the card goes to LabHandoff: it draws the unlock card, or
+  // asks the API for the lab's pass and then loads the lab.
+  const Card = Link
+  const target = { to: `/labs/${lab.key}` }
   const actionId = `lab-action-${lab.key}`
   // The link is the title, so a screen reader's links list reads the lab's
   // name, and its ::after stretches over the card so the whole card is still
@@ -77,39 +78,74 @@ function LabCard({ lab, index, locked, price }) {
 }
 
 /**
- * /labs/:lab inside the SPA. The host serves the lab's own page for that URL,
- * so the router only sees it after an in-app navigation (or a dev server
- * that fell back to the SPA). Hand over with a full load to the
- * trailing-slash URL. If the SPA is somehow serving that one too, the lab
- * page is missing from the deploy, and reloading would loop, so stop.
+ * /labs/:lab (with or without the slash, which old links and the sitemap
+ * carry). The labs are Pro, or bought one at a time (0017), and the API is
+ * what refuses: it serves a lab's files only with the pass this asks for.
+ * A locked reader gets the unlock card here; anyone else is handed over.
+ *
+ * The API sends a browser with no pass back here with ?pass=missing. Arriving
+ * that way straight after a hop means the cookie was not kept, and asking
+ * again would loop, so stop and say so.
  */
 export function LabHandoff() {
   const { lab: key } = useParams()
-  const { pathname } = useLocation()
+  const [params] = useSearchParams()
   const lab = labForKey(key)
-  const canHandOff = Boolean(lab) && !pathname.endsWith('/')
-  // The labs are Pro, or bought one at a time (0017). The lab page checks
-  // again before it boots; this is where a locked reader gets the unlock card.
   const user = useSessionUser()
   const { ent, error } = useEntitlements(user)
+  const [refused, setRefused] = useState(null)
+  const [stuck, setStuck] = useState(() => Boolean(lab) && params.get('pass') === 'missing' && justHopped(lab.key))
   const opens = lab ? opensLab(ent, lab.key) : null
-  const go = canHandOff && (opens === true || (opens === null && error))
+  const go = Boolean(lab) && !stuck && !refused && (opens === true || (opens === null && error))
 
   useEffect(() => {
-    if (!go) return
-    markLabHop(lab.key)
-    window.location.replace(lab.path)
+    if (!go) return undefined
+    let alive = true
+    labUrl(lab).then(
+      (url) => { if (alive) enterLab(lab.key, url) },
+      (err) => {
+        if (!alive) return
+        const detail = err?.response?.data?.detail
+        setRefused(
+          err?.response?.status === 402
+            ? 'locked'
+            : typeof detail === 'string' ? detail : 'We could not open this lab just now. Please try again.',
+        )
+      },
+    )
+    return () => { alive = false }
   }, [go, lab])
 
-  if (!canHandOff) return <NotFound />
-  if (opens === false) {
+  if (!lab) return <NotFound />
+  if (opens === false || refused === 'locked') {
     return (
       <Paywall
         kind="lab"
         item={lab.key}
         title={`The ${lab.name.toLowerCase()} lab is part of Pro`}
         itemLabel={`the ${lab.name.toLowerCase()} lab`}
+        onUnlocked={() => setRefused(null)}
       />
+    )
+  }
+  if (stuck || refused) {
+    const retry = () => {
+      forgetHop()
+      setStuck(false)
+      setRefused(null)
+    }
+    return (
+      <div className="bench-page labs-page">
+        <p role="alert">
+          {stuck
+            ? 'Your browser did not keep the pass that opens this lab. Allow cookies for this site, then try again.'
+            : refused}
+        </p>
+        <p>
+          <button type="button" className="btn-secondary" onClick={retry}>Try again</button>{' '}
+          <Link to="/labs">Back to the labs</Link>
+        </p>
+      </div>
     )
   }
   return (

@@ -3,7 +3,8 @@ What it takes to complete a lesson.
 
 Two rules, and the server owns both:
 
-  * tracks 1-3 complete on a knowledge check scoring >= PASS_MARK
+  * quiz tracks complete on a knowledge check scoring >= PASS_MARK, graded
+    here from the options the reader chose (the client never sends a score)
   * the research track completes on reading to the end
 
 The tests that matter most here are the negative ones. If /progress/explored
@@ -23,10 +24,11 @@ from pydantic import ValidationError
 from app.routes.progress import (
     PASS_MARK,
     ExploredRequest,
-    QuizScoreRequest,
+    QuizSubmitRequest,
     mark_explored,
     submit_quiz,
 )
+from app.services.lesson_content import load_lesson, public_lesson
 from app.services.lesson_index import (
     completes_by_exploring,
     lesson_level,
@@ -87,10 +89,30 @@ def _authenticated():
 
 
 def _run(coro_fn):
+    # Reads go through user_db, writes through service_db (0018: users cannot
+    # write lesson_progress or quiz_scores); both land in the same recorder.
     tables = RecordingTables()
-    with _authenticated(), patch_db("progress", tables=tables):
+    with _authenticated(), patch_db("progress", tables=tables),             patch("app.routes.progress.service_db", return_value=SimpleNamespace(table=tables)):
         result = resolve(coro_fn())
     return result, tables
+
+
+def _quiz(lesson_id=BEGINNER):
+    return load_lesson(lesson_id)["quiz"]
+
+
+def _answers(right, lesson_id=BEGINNER):
+    """The first `right` questions answered correctly, the rest wrongly."""
+    out = []
+    for i, q in enumerate(_quiz(lesson_id)):
+        wrong = next(o for o in q["options"] if o != q["answer"])
+        out.append(q["answer"] if i < right else wrong)
+    return out
+
+
+def _submit(answers, lesson_id=BEGINNER):
+    return _run(lambda: submit_quiz(
+        DummyRequest(AUTHED), QuizSubmitRequest(lesson_id=lesson_id, answers=answers)))
 
 
 # ── the lesson index ────────────────────────────────────────────────────────
@@ -114,80 +136,102 @@ def test_only_the_research_track_completes_by_exploring():
 
 # ── knowledge check ─────────────────────────────────────────────────────────
 
-def test_a_passing_score_completes_the_lesson():
-    result, tables = _run(lambda: submit_quiz(
-        DummyRequest(AUTHED), QuizScoreRequest(lesson_id=BEGINNER, score=4, total=5)))
+def test_a_passing_attempt_completes_the_lesson():
+    n = len(_quiz())
+    result, tables = _submit(_answers(n))
 
     assert result["passed"] is True
     assert result["completed"] is True
+    assert result["score"] == n and result["total"] == n
     completions = tables.to("lesson_progress")
     assert len(completions) == 1
     assert completions[0]["payload"]["source"] == "quiz"
     assert completions[0]["payload"]["lesson_id"] == BEGINNER
+    assert completions[0]["payload"]["user_id"] == UID
 
 
-def test_a_failing_score_records_the_attempt_but_no_completion():
+def test_a_failing_attempt_records_the_score_but_no_completion():
     # The distinction the whole feature rests on: opening a lesson, or failing
     # its check, must not turn it green.
-    result, tables = _run(lambda: submit_quiz(
-        DummyRequest(AUTHED), QuizScoreRequest(lesson_id=BEGINNER, score=2, total=5)))
+    result, tables = _submit(_answers(0))
 
     assert result["passed"] is False
     assert result["completed"] is False
     assert tables.to("lesson_progress") == []
-    # The attempt is still stored — a history of near-misses is the useful
-    # signal for the learner, and the dashboard shows the best of them.
-    assert len(tables.to("quiz_scores")) == 1
+    # The attempt is still stored, with the score the server counted.
+    scores = tables.to("quiz_scores")
+    assert len(scores) == 1
+    assert scores[0]["payload"]["score"] == 0
+    assert scores[0]["payload"]["total"] == len(_quiz())
 
 
 def test_the_pass_mark_boundary_is_inclusive():
-    exactly, tables = _run(lambda: submit_quiz(
-        DummyRequest(AUTHED), QuizScoreRequest(lesson_id=BEGINNER, score=7, total=10)))
-    assert 7 / 10 == PASS_MARK
+    import math
+    n = len(_quiz())
+    needed = math.ceil(PASS_MARK * n - 1e-9)
+
+    exactly, tables = _submit(_answers(needed))
     assert exactly["passed"] is True
     assert len(tables.to("lesson_progress")) == 1
 
-    just_under, tables = _run(lambda: submit_quiz(
-        DummyRequest(AUTHED), QuizScoreRequest(lesson_id=BEGINNER, score=6, total=10)))
+    just_under, tables = _submit(_answers(needed - 1))
     assert just_under["passed"] is False
     assert tables.to("lesson_progress") == []
 
 
-def test_a_score_above_total_cannot_be_used_to_pass_by_arithmetic():
-    # score/total is client-supplied. Without the clamp, {"score": 99,
-    # "total": 100} on a 5-question quiz is a pass for the asking.
-    result, _ = _run(lambda: submit_quiz(
-        DummyRequest(AUTHED), QuizScoreRequest(lesson_id=BEGINNER, score=999, total=5)))
-    assert result["passed"] is True   # clamped to 5/5, which genuinely passes
-
-    # The real defence is that `total` is what the fraction divides by, so an
-    # inflated score cannot make a *failing* ratio pass.
-    result, tables = _run(lambda: submit_quiz(
-        DummyRequest(AUTHED), QuizScoreRequest(lesson_id=BEGINNER, score=3, total=10)))
-    assert result["passed"] is False
-    assert tables.to("lesson_progress") == []
+def test_the_request_carries_no_score_to_trust():
+    # The old request took {score, total} from the client, which passed every
+    # lesson with one POST. Those fields are not part of the model now.
+    assert set(QuizSubmitRequest.model_fields) == {"lesson_id", "answers"}
 
 
-def test_a_zero_total_is_rejected_before_it_can_divide():
-    with pytest.raises(ValidationError):
-        QuizScoreRequest(lesson_id=BEGINNER, score=0, total=0)
+def test_unanswered_and_unknown_options_score_nothing():
+    n = len(_quiz())
+    result, _ = _submit([None] * n)
+    assert result["score"] == 0
+    result, _ = _submit(["not an option"] * n)
+    assert result["score"] == 0
+    result, _ = _submit([])  # a short list counts the rest as unanswered
+    assert result["score"] == 0
 
 
-def test_a_negative_score_is_rejected():
-    with pytest.raises(ValidationError):
-        QuizScoreRequest(lesson_id=BEGINNER, score=-5, total=5)
+def test_more_answers_than_questions_is_a_400():
+    with pytest.raises(HTTPException) as exc:
+        _submit(_answers(len(_quiz())) + ["extra"])
+    assert exc.value.status_code == 400
+
+
+def test_answers_and_explanations_come_back_only_after_the_attempt():
+    result, _ = _submit(_answers(0))
+    quiz = _quiz()
+    assert [r["answer"] for r in result["results"]] == [q["answer"] for q in quiz]
+    assert all(r["correct"] is False for r in result["results"])
+
+
+def test_the_lesson_payload_carries_no_answers():
+    lesson = load_lesson(BEGINNER)
+    public = public_lesson(lesson)
+    assert public["quiz"], "the questions themselves still go out"
+    for q in public["quiz"]:
+        assert set(q) == {"question", "options"}
+    # The cached copy every grader reads is untouched.
+    assert "answer" in load_lesson(BEGINNER)["quiz"][0]
 
 
 def test_a_quiz_for_an_unknown_lesson_is_a_404():
     with pytest.raises(HTTPException) as exc:
-        _run(lambda: submit_quiz(
-            DummyRequest(AUTHED), QuizScoreRequest(lesson_id="nope", score=5, total=5)))
+        _submit([], lesson_id="nope")
     assert exc.value.status_code == 404
 
 
+def test_a_research_lesson_has_no_quiz_to_submit():
+    with pytest.raises(HTTPException) as exc:
+        _submit([], lesson_id=RESEARCH)
+    assert exc.value.status_code == 409
+
+
 def test_passing_twice_is_an_upsert_not_a_duplicate():
-    _, tables = _run(lambda: submit_quiz(
-        DummyRequest(AUTHED), QuizScoreRequest(lesson_id=BEGINNER, score=5, total=5)))
+    _, tables = _submit(_answers(len(_quiz())))
 
     completion = tables.to("lesson_progress")[0]
     assert completion["op"] == "upsert"
@@ -230,7 +274,7 @@ def test_exploring_an_unknown_lesson_is_a_404_not_a_silent_write():
 
 def test_no_completion_is_written_when_the_route_refuses():
     tables = RecordingTables()
-    with _authenticated(), patch_db("progress", tables=tables):
+    with _authenticated(), patch_db("progress", tables=tables),             patch("app.routes.progress.service_db", return_value=SimpleNamespace(table=tables)):
         with pytest.raises(HTTPException):
             resolve(mark_explored(
                 DummyRequest(AUTHED), ExploredRequest(lesson_id=BEGINNER)))

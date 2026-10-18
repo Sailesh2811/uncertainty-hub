@@ -174,68 +174,51 @@ describe('getCompletionsDB', () => {
 })
 
 describe('submitQuizDB', () => {
-  it('posts the score', async () => {
-    axios.post.mockResolvedValue({ data: { status: 'ok', passed: true, completed: true } })
-    await submitQuizDB('qubits_states', 4, 5)
+  it('posts the chosen options, never a score', async () => {
+    axios.post.mockResolvedValue({ data: { passed: true, completed: true, score: 1, total: 2, results: [] } })
+    await submitQuizDB('qubits_states', ['4', null])
 
     expect(axios.post).toHaveBeenCalledWith(
       '/api/quiz/submit',
-      { lesson_id: 'qubits_states', score: 4, total: 5 },
+      { lesson_id: 'qubits_states', answers: ['4', null] },
       expect.anything(),
     )
   })
 
-  it('relays the server verdict instead of grading the attempt itself', async () => {
-    // Deliberately contradictory: 5/5 with the server saying it did not pass.
-    // The client must report what the server said — it owns the pass mark, and
-    // a second opinion here would disagree with the dashboard.
-    axios.post.mockResolvedValue({ data: { passed: false, completed: false } })
+  it('relays the server grading as it is', async () => {
+    const results = [{ correct: true, answer: '4', explanation: 'x' }, { correct: false, answer: 'blue', explanation: 'y' }]
+    axios.post.mockResolvedValue({ data: { passed: false, completed: false, score: 1, total: 2, results } })
 
-    await expect(submitQuizDB('qubits_states', 5, 5)).resolves.toEqual({
-      passed: false, completed: false, offline: false,
+    await expect(submitQuizDB('qubits_states', ['4', 'red'])).resolves.toEqual({
+      graded: true, offline: false, passed: false, completed: false, score: 1, total: 2, results,
     })
   })
 
   it('reports a completion when the server grants one', async () => {
-    axios.post.mockResolvedValue({ data: { passed: true, completed: true } })
-
-    await expect(submitQuizDB('qubits_states', 4, 5)).resolves.toEqual({
-      passed: true, completed: true, offline: false,
+    axios.post.mockResolvedValue({ data: { passed: true, completed: true, score: 2, total: 2, results: [] } })
+    await expect(submitQuizDB('qubits_states', ['4', 'blue'])).resolves.toMatchObject({
+      graded: true, passed: true, completed: true,
     })
   })
 
-  it('falls back to the local pass mark when the request fails, flagged offline', async () => {
-    // Not `completed`: nothing was written. Saying otherwise would show a
-    // completion that vanishes on the next page load.
+  it('grades nothing itself when the request fails', async () => {
+    // The lesson carries no answers any more, so there is nothing to grade
+    // with offline: no pass, no completion, and the caller is told so.
     axios.post.mockRejectedValue(new Error('Network Error'))
 
-    await expect(submitQuizDB('qubits_states', 4, 5)).resolves.toEqual({
-      passed: true, completed: false, offline: true,
+    await expect(submitQuizDB('qubits_states', ['4', 'blue'])).resolves.toEqual({
+      graded: false, offline: true, passed: false, completed: false, error: null,
     })
     expect(warnSpy).toHaveBeenCalled()
   })
 
-  it('does not claim a pass it did not earn when offline', async () => {
-    axios.post.mockRejectedValue(new Error('Network Error'))
-
-    await expect(submitQuizDB('qubits_states', 2, 5)).resolves.toMatchObject({
-      passed: false, completed: false,
-    })
+  it('passes the server sentence through when it refuses', async () => {
+    axios.post.mockRejectedValue({ response: { data: { detail: 'This lesson is locked.' } } })
+    await expect(submitQuizDB('x', [])).resolves.toMatchObject({ graded: false, error: 'This lesson is locked.' })
   })
 
-  it('agrees with the documented pass mark at the boundary', async () => {
-    axios.post.mockRejectedValue(new Error('offline'))
-
+  it('keeps the documented pass mark for the copy that states it', () => {
     expect(PASS_MARK).toBe(0.7)
-    await expect(submitQuizDB('x', 7, 10)).resolves.toMatchObject({ passed: true })
-    await expect(submitQuizDB('x', 6, 10)).resolves.toMatchObject({ passed: false })
-  })
-
-  it('cannot be passed by sending a score above the total', async () => {
-    axios.post.mockRejectedValue(new Error('offline'))
-    await expect(submitQuizDB('x', 99, 10)).resolves.toMatchObject({ passed: true })
-    // The clamp matters for the ratio, not the verdict: 3/10 stays a fail.
-    await expect(submitQuizDB('x', 3, 10)).resolves.toMatchObject({ passed: false })
   })
 })
 

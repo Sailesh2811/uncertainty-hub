@@ -2,7 +2,7 @@
 // small hardware model (routing cost, noise, sampling).
 //
 // Conventions, shared with the project's code track
-// (lib/projectWorkspaces/qaoa-maxcut-network-partitioning.js):
+// (backend/content/projects/qaoa-maxcut-network-partitioning.json):
 //   - bit k of a basis index is node k's group (Qiskit's little-endian order);
 //   - the cut C(x) counts edges whose ends differ; the Ising cost is
 //     H_C = sum over edges of Z_i Z_j, and C = (|E| - H_C) / 2;

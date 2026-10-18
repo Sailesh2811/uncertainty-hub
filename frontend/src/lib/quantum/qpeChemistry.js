@@ -8,7 +8,7 @@
 // h2Vqe.js, shared with the VQE project), and QPE runs on U = e^{-iH tau}.
 //
 // Conventions, shared with the code track
-// (lib/projectWorkspaces/quantum-phase-estimation-chemistry.js):
+// (backend/content/projects/quantum-phase-estimation-chemistry.json):
 //   - H = gI I + gZ Z + gX X on one qubit, |0> the Hartree-Fock determinant;
 //   - U = exp(-i H tau). An eigenstate with energy E picks up e^{-i E tau},
 //     written e^{2 pi i phi}, so phi = (-E tau / 2 pi) mod 1;

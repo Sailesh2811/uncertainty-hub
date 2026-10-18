@@ -3,7 +3,7 @@
 // small hardware model (routing cost, noise, shots).
 //
 // Conventions, shared with the project's code track
-// (lib/projectWorkspaces/qaoa-logistics-scheduling.js):
+// (backend/content/projects/qaoa-logistics-scheduling.json):
 //   - two machines, A = 0 and B = 1. Variable v = 2j + m means "job j runs on
 //     machine m", and it is bit v of a basis index (Qiskit's little-endian
 //     order). Job j's two bits are 2j (A) and 2j + 1 (B).

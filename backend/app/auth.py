@@ -39,6 +39,8 @@ import jwt
 from fastapi import HTTPException, Request
 from jwt import PyJWKClient
 
+from app.services import suspension
+
 logger = logging.getLogger(__name__)
 
 SUPABASE_URL = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
@@ -176,7 +178,13 @@ def get_authenticated_user(request: Request) -> AuthenticatedUser:
     if not token:
         raise HTTPException(status_code=401, detail="Authentication required")
 
-    return verify_access_token(token)
+    user = verify_access_token(token)
+    # A set lookup, not a query: see services/suspension.py. A suspended
+    # account's token stops working here within one refresh of the list, and
+    # at once on the process that suspended it.
+    if suspension.is_suspended(user.id):
+        raise HTTPException(status_code=403, detail="This account is suspended.")
+    return user
 
 
 def get_optional_user(request: Request) -> Optional[AuthenticatedUser]:

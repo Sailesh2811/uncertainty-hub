@@ -4,8 +4,7 @@ import QuizProgress from './QuizProgress.jsx'
 import {
   normalizeQuantumText,
 } from '../lib/quantumText.js'
-import { PASS_MARK, markCompletedLocal, submitQuizDB } from '../lib/progress.js'
-import { getUser } from '../lib/auth.js'
+import { PASS_MARK, submitQuizDB } from '../lib/progress.js'
 import { Link } from 'react-router-dom'
 import { courseFor } from '../lib/courses.js'
 import { LESSON_TITLES, findLessonContext } from '../lib/lessons.js'
@@ -18,10 +17,12 @@ import { MathContent } from './RichMathText'
  *
  * Each question is a native radio group, so a keyboard reader moves between
  * options with the arrow keys and a screen reader announces "radio button,
- * 2 of 4, checked". Nothing is scored until Submit; the score is then sent to
- * the server, which owns the pass mark and writes the completion in the same
- * request, so the result line reports what the server decided rather than a
- * guess the next page load could contradict.
+ * 2 of 4, checked". Nothing is scored until Submit, and nothing is scored
+ * here at all: the lesson arrives without its answers, the chosen options go
+ * to the server, and it grades them, owns the pass mark, writes the
+ * completion and only then returns each answer and explanation. If that
+ * request fails there is nothing to grade with, so the reader is offered the
+ * same answers again rather than a score.
  *
  * The result is announced through one live region that exists from the first
  * render (a region inserted already holding its text is often not read), and
@@ -39,8 +40,8 @@ function renderQuizText(value) {
 export default function QuizSection({ quiz, lessonId }) {
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
-  const [score, setScore] = useState(null)
-  // What the server said about this attempt. null means it has not answered.
+  // What the server said about this attempt. null means it has not answered;
+  // `graded: false` means it could not be asked.
   const [outcome, setOutcome] = useState(null)
   const [saving, setSaving] = useState(false)
   const stackRef = useRef(null)
@@ -75,12 +76,12 @@ export default function QuizSection({ quiz, lessonId }) {
     : null
   const answeredCount = Object.keys(answers).length
   const allAnswered = answeredCount === total
-  const perfect = score === total
-  const user = getUser()
-  // Signed in, an offline outcome means the save failed: the lesson is not
-  // complete on the account, and the banner must say so rather than pass.
-  const saveFailed = Boolean(user && outcome?.offline)
-  const resultTone = outcome?.passed && !saveFailed
+  const graded = Boolean(outcome?.graded)
+  const score = graded ? outcome.score : null
+  const perfect = graded && score === total
+  // The request failed: nothing was graded and nothing was recorded.
+  const saveFailed = Boolean(outcome && !graded)
+  const resultTone = outcome?.passed
     ? 'quiz-result-banner--success'
     : 'quiz-result-banner--warning'
 
@@ -89,40 +90,26 @@ export default function QuizSection({ quiz, lessonId }) {
     setAnswers(prev => ({ ...prev, [qi]: option }))
   }
 
-  function send(correct) {
-    if (!lessonId) {
-      setOutcome({ passed: correct / total >= PASS_MARK, completed: false, offline: true })
-      return
-    }
-    // Gated on the user object, not on user.email: email is null for
-    // phone/OAuth-only identities, and progress is keyed by auth uid.
-    if (!getUser()) {
-      const passed = total > 0 && correct / total >= PASS_MARK
-      if (passed) markCompletedLocal(lessonId, 'quiz')
-      setOutcome({ passed, completed: passed, offline: true })
-      return
-    }
+  function send() {
+    setOutcome(null)
     setSaving(true)
-    submitQuizDB(lessonId, correct, total).then((result) => {
+    const chosen = quiz.map((_q, i) => answers[i] ?? null)
+    submitQuizDB(lessonId, chosen).then((result) => {
       setSaving(false)
       setOutcome(result)
       // A pass seeds new review questions; the header's count is now stale.
-      if (result.passed && !result.offline) loadDueCount({ force: true })
+      if (result.passed && result.graded) loadDueCount({ force: true })
     })
   }
 
   function submit() {
-    const correct = quiz.filter((q, i) => answers[i] === q.answer).length
-    setScore(correct)
     setSubmitted(true)
-    setOutcome(null)
-    send(correct)
+    send()
   }
 
   function reset() {
     setAnswers({})
     setSubmitted(false)
-    setScore(null)
     setOutcome(null)
     setAttempt((n) => n + 1)
     // Back to the first question, ready to answer again.
@@ -136,13 +123,11 @@ export default function QuizSection({ quiz, lessonId }) {
   let resultLine = ''
   if (submitted) {
     const head = `${score} of ${total} correct${perfect ? ', a perfect score' : ''}.`
-    if (outcome === null) resultLine = `${head} Saving your result.`
+    if (outcome === null) resultLine = 'Checking your answers.'
     else if (saveFailed) {
-      resultLine = `${head} ${outcome.passed ? 'That is a pass, but' : 'Also,'} saving to your account failed, so this lesson is not marked complete yet. Try saving again.`
+      resultLine = `We could not check your answers${outcome.error ? `: ${outcome.error}` : ''}. Nothing was recorded. Send them again.`
     } else if (outcome.passed) {
-      resultLine = outcome.offline
-        ? `${head} Passed, recorded on this device only. Sign in to keep it.`
-        : `${head} Passed. This lesson is now marked complete.`
+      resultLine = `${head} Passed. This lesson is now marked complete.`
     } else {
       resultLine = `${head} You need ${needed} of ${total} (${passPercent}%) to complete this lesson. Read the explanations below, then retry.`
     }
@@ -166,7 +151,7 @@ export default function QuizSection({ quiz, lessonId }) {
             answered={answeredCount}
             submitted={submitted}
             score={score ?? 0}
-            passed={Boolean(outcome?.passed) && !saveFailed}
+            passed={Boolean(outcome?.passed)}
           />
         </div>
       </div>
@@ -179,26 +164,26 @@ export default function QuizSection({ quiz, lessonId }) {
         >
           {outcome === null
             ? <Loader2 size={18} className="spin" aria-hidden="true" />
-            : outcome.passed && !saveFailed
+            : outcome.passed
               ? <Trophy size={18} color="var(--success)" aria-hidden="true" />
               : <XCircle size={18} color="var(--warning)" aria-hidden="true" />
           }
           <div className="quiz-result-body">
             <p className="quiz-result-title">
-              {score} of {total} correct{perfect ? ', perfect score' : ''}
+              {graded
+                ? <>{score} of {total} correct{perfect ? ', perfect score' : ''}</>
+                : outcome === null ? 'Checking your answers' : 'Not checked yet'}
             </p>
             <p className="quiz-result-subtitle">
               {outcome === null
-                ? 'Saving your result.'
+                ? 'Your answers are being graded.'
                 : saveFailed
-                  ? `${outcome.passed ? 'That is a pass, but saving' : 'Saving'} to your account failed, so this lesson is not marked complete yet. Check your connection and save again.`
+                  ? `We could not check your answers${outcome.error ? `: ${outcome.error}` : ''}. Nothing was recorded. Check your connection and send them again.`
                   : outcome.passed
-                    ? outcome.offline
-                      ? 'Passed, recorded on this device only. Sign in to keep it across devices.'
-                      : 'Passed. This lesson is now marked complete.'
+                    ? 'Passed. This lesson is now marked complete.'
                     : `You need ${needed} of ${total} (${passPercent}%) to complete this lesson. Read the explanations below, then try again.`}
             </p>
-            {outcome?.passed && !outcome.offline && (
+            {outcome?.passed && graded && (
               <p className="quiz-result-next">
                 Its questions now join your{' '}
                 <button type="button" className="quiz-inline-link" onClick={openReview}>daily review</button>,
@@ -210,8 +195,8 @@ export default function QuizSection({ quiz, lessonId }) {
             )}
             <div className="quiz-result-actions">
               {saveFailed && (
-                <button type="button" className="btn-primary btn-sm" onClick={() => send(score)} disabled={saving}>
-                  {saving ? 'Saving' : 'Save my result again'}
+                <button type="button" className="btn-primary btn-sm" onClick={send} disabled={saving}>
+                  {saving ? 'Sending' : 'Send my answers again'}
                 </button>
               )}
               {outcome !== null && (
@@ -233,10 +218,13 @@ export default function QuizSection({ quiz, lessonId }) {
         {quiz.map((question, qi) => {
           const selected = answers[qi]
           const answered = selected !== undefined
-          const isCorrect = submitted && selected === question.answer
-          const isWrong = submitted && answered && selected !== question.answer
+          // The server's grading of this question; absent until it answers.
+          const result = graded ? outcome.results[qi] : null
+          const reveal = Boolean(result)
+          const isCorrect = reveal && result.correct
+          const isWrong = reveal && answered && !result.correct
           const qid = `quiz-q${qi}`
-          const verdict = !submitted ? null : isCorrect ? 'Correct' : answered ? 'Not correct' : 'Not answered'
+          const verdict = !reveal ? null : isCorrect ? 'Correct' : answered ? 'Not correct' : 'Not answered'
 
           return (
             <li
@@ -246,7 +234,7 @@ export default function QuizSection({ quiz, lessonId }) {
                 'soft-panel quiz-question',
                 answered && !submitted ? 'is-active' : '',
                 isCorrect ? 'is-right' : '',
-                submitted && !isCorrect ? 'is-off' : '',
+                reveal && !isCorrect ? 'is-off' : '',
               ].filter(Boolean).join(' ')}
             >
               <div className="quiz-question-header">
@@ -269,7 +257,7 @@ export default function QuizSection({ quiz, lessonId }) {
               <div className="quiz-options-grid" role="radiogroup" aria-labelledby={`${qid}-text`}>
                 {question.options.map((option, oi) => {
                   const isSelected = selected === option
-                  const isAnswer = submitted && option === question.answer
+                  const isAnswer = reveal && option === result.answer
                   const isWrongPick = submitted && isSelected && !isAnswer
                   const cls = [
                     'quiz-option',
@@ -303,7 +291,7 @@ export default function QuizSection({ quiz, lessonId }) {
                           <span className="quiz-option-label">
                             {renderQuizText(option)}
                           </span>
-                          {submitted && (isAnswer || isSelected) && (
+                          {reveal && (isAnswer || isSelected) && (
                             <span className="quiz-option-tag">
                               {isAnswer && isSelected
                                 ? 'Your answer, correct'
@@ -319,23 +307,23 @@ export default function QuizSection({ quiz, lessonId }) {
                 })}
               </div>
 
-              {submitted && (
+              {reveal && (
                 <div className={`quiz-explanation${isCorrect ? ' is-correct' : ''}`}>
                   {!answered && (
                     <p>
-                      Not answered. The correct answer is <strong>{renderQuizText(question.answer)}</strong>.
+                      Not answered. The correct answer is <strong>{renderQuizText(result.answer)}</strong>.
                     </p>
                   )}
                   {isWrong && (
                     <p>
                       You chose <strong>{renderQuizText(selected)}</strong>. The correct answer
-                      is <strong>{renderQuizText(question.answer)}</strong>.
+                      is <strong>{renderQuizText(result.answer)}</strong>.
                     </p>
                   )}
-                  {question.explanation && (
+                  {result.explanation && (
                     <p>
                       <span className="sr-only">Why: </span>
-                      {renderQuizText(question.explanation)}
+                      {renderQuizText(result.explanation)}
                     </p>
                   )}
                 </div>

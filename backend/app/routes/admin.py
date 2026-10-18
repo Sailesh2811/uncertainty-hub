@@ -47,6 +47,7 @@ from app.db import user_db
 from app.services.db_errors import run_query
 from app.services.lesson_content import LEVELS, lesson_summaries
 from app.services.project_index import PROJECT_SLUGS
+from app.services import suspension
 
 logger = logging.getLogger(__name__)
 
@@ -418,6 +419,7 @@ def set_user_suspension(request: Request, user_id: str, req: SuspendRequest):
     )
     if not result.data:
         raise HTTPException(status_code=404, detail="No such user")
+    suspension.note(user_id, req.suspended)
 
     logger.info(
         "Admin %s %s account %s",

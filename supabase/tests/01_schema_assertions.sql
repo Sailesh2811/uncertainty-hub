@@ -383,19 +383,48 @@ begin
   exception when insufficient_privilege then null;
   end;
 
-  -- review items (0010) are the user's own, like bookmarks
-  insert into public.review_items (user_id, lesson_id, q_index)
-  values ('11111111-1111-1111-1111-111111111111', 'qubits_states', 0);
+  -- 0018: rows that decide completion and the certificate are the API's to
+  -- write. Alice cannot write even her own: a completion, a passing score, a
+  -- finished project, a review streak or a login day straight through
+  -- PostgREST would skip the check that earns it.
   begin
-    insert into public.review_items (user_id, lesson_id, q_index)
-    values ('22222222-2222-2222-2222-222222222222', 'qubits_states', 0);
-    assert false, 'alice should not be able to queue a review for bob';
+    insert into public.lesson_progress (user_id, lesson_id, source)
+    values ('11111111-1111-1111-1111-111111111111', 'interference', 'quiz');
+    assert false, 'alice should not be able to complete her own lesson directly';
   exception when insufficient_privilege then null;
   end;
-  select count(*) into n from public.review_items;
-  assert n = 1, format('alice should see 1 review item, saw %s', n);
+  begin
+    update public.lesson_progress set source = 'explored'
+     where user_id = '11111111-1111-1111-1111-111111111111';
+    get diagnostics n = row_count;
+    assert n = 0, 'alice should not be able to rewrite her own completion';
+  end;
+  begin
+    insert into public.quiz_scores (user_id, lesson_id, score, total)
+    values ('11111111-1111-1111-1111-111111111111', 'interference', 5, 5);
+    assert false, 'alice should not be able to record her own passing score';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.project_progress (user_id, project_slug, completed_steps)
+    values ('11111111-1111-1111-1111-111111111111', 'shor-factoring-rsa', '{0,1,2}');
+    assert false, 'alice should not be able to write her own project progress';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.review_items (user_id, lesson_id, q_index, streak, seen, correct)
+    values ('11111111-1111-1111-1111-111111111111', 'qubits_states', 0, 2, 2, 2);
+    assert false, 'alice should not be able to write her own review streak';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.login_days (user_id, day)
+    values ('11111111-1111-1111-1111-111111111111', date '2025-01-01');
+    assert false, 'alice should not be able to invent a login day';
+  exception when insufficient_privilege then null;
+  end;
 
-  raise notice 'ok  rls: isolation on read, WITH CHECK on write, achievements read-only';
+  raise notice 'ok  rls: isolation on read, WITH CHECK on write, achievements and progress read-only';
 end $$;
 commit;
 
@@ -659,6 +688,44 @@ begin
     format('a suspended admin should be back to seeing only themselves, saw %s', n);
 
   raise notice 'ok  admin: a suspension revokes the role at the database boundary';
+end $$;
+commit;
+
+-- 0018: a suspension reaches every write, not only the admin role. Bob is
+-- still suspended here and his token is still valid; the restrictive policies
+-- refuse his inserts, and his updates and deletes match nothing.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$
+declare n int;
+begin
+  assert not public.is_active(), 'a suspended account must not count as active';
+  begin
+    insert into public.saved_code (user_id, title, code)
+    values ('22222222-2222-2222-2222-222222222222', 'after suspension', 'print(1)');
+    assert false, 'a suspended account should not be able to save code';
+  exception when insufficient_privilege then null;
+  end;
+  update public.profiles set full_name = 'renamed while suspended'
+   where id = '22222222-2222-2222-2222-222222222222';
+  get diagnostics n = row_count;
+  assert n = 0, 'a suspended account should not be able to edit its profile';
+
+  raise notice 'ok  suspension: restrictive policies refuse a suspended account''s writes';
+end $$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+begin
+  assert public.is_active(), 'an account that is not suspended is active';
+  insert into public.saved_code (user_id, title, code)
+  values ('11111111-1111-1111-1111-111111111111', 'still allowed', 'print(2)');
+  delete from public.saved_code where title = 'still allowed';
+  raise notice 'ok  suspension: an active account still writes its own work';
 end $$;
 commit;
 

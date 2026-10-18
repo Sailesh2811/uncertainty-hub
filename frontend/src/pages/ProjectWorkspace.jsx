@@ -15,7 +15,7 @@ import AttachedNotes from '../components/notebook/AttachedNotes.jsx'
 import ResearchWorkspace from './ResearchWorkspace.jsx'
 import Paywall from '../components/Paywall.jsx'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
-import { opensProject, useEntitlements } from '../lib/entitlements.js'
+import { lockOf, opensProject, useEntitlements } from '../lib/entitlements.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { friendlyError } from '../lib/apiError.js'
 import {
@@ -61,8 +61,10 @@ export default function ProjectWorkspace() {
   const { slug } = useParams()
   const user = useSessionUser()
   // Past the free ones (two a stage, one research studio), a project is Pro or
-  // bought with credits (0017). The brief ships in the bundle, so this is the
-  // page's gate; the server's is that a locked project's progress is refused.
+  // bought with credits (0017). This check only saves a round trip: the brief
+  // comes from /api/projects/<slug>/brief, which refuses a locked project, and
+  // the server refuses its progress too. Research studios still ship in the
+  // bundle (lib/researchWorkspaces.js), so for them this is the only gate.
   const { ent, error } = useEntitlements(user)
   const opens = opensProject(ent, slug)
   if (opens === null && !error) return <BriefSkeleton />
@@ -167,8 +169,8 @@ function useStepProgress(slug, project, signedIn) {
 }
 
 function ProjectWorkspaceInner({ slug, signedIn }) {
-  // Briefs are fetched per slug rather than bundled together: the full set is
-  // hundreds of kilobytes of prose and validators, and a reader opens one.
+  // The brief is fetched from the API per slug (and its validators as one
+  // small chunk), so only an account that has the project receives its text.
   // The resolved slug is stored alongside the brief so a result that lands
   // after the slug changed is recognised as stale rather than rendered.
   const [loaded, setLoaded] = useState(null)
@@ -185,6 +187,21 @@ function ProjectWorkspaceInner({ slug, signedIn }) {
   }, [slug, attempt])
 
   if (loaded?.slug !== slug) return <BriefSkeleton />
+  // The server is the authority on the brief: the page gate above can be
+  // stale (a cached entitlement, a lapsed plan), and then the API's 402 is
+  // what the reader sees.
+  const lock = lockOf(loaded.error)
+  if (lock) {
+    return (
+      <Paywall
+        kind={lock.kind}
+        item={lock.item}
+        title="This project is part of Pro"
+        itemLabel="this project"
+        onUnlocked={() => { setLoaded(null); setAttempt((n) => n + 1) }}
+      />
+    )
+  }
   if (loaded.error) {
     return (
       <div className="practicals-notfound">

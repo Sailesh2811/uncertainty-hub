@@ -7,8 +7,11 @@ POST /review/answer  grade one answer against the content file and reschedule
 
 The client never sees an answer before it commits to one, and never tells the
 server whether it was right: `services/review.py` grades against
-backend/content and the route writes the outcome. The row itself is
-user-writable through RLS (see 0010), because nothing downstream reads it.
+backend/content and the route writes the outcome. The certificate reads the
+streaks (services/mastery.py), so since 0018 the user can only read
+review_items and every write here is service_role with the uid by hand. A
+question is answered once per due date: answering one that is not due is
+refused, or one could be answered twice in a minute and called mastered.
 
 Plain `def` on purpose: the PostgREST client blocks. See progress.py.
 """
@@ -56,7 +59,7 @@ def _seed(db, user_id, existing):
     ]
     if rows:
         run_query(
-            db.table("review_items").upsert(
+            service_db().table("review_items").upsert(
                 rows, on_conflict="user_id,lesson_id,q_index", ignore_duplicates=True
             ),
             "build your review queue",
@@ -130,7 +133,8 @@ def _count_and_reward(db, user_id, correct, now):
     pay the reward (0017).
 
     Written as service_role: review_days and the ledger have no write policy,
-    because review_items is the user's to write and must never be what pays.
+    because the client must never be what pays (review_items, too, has been
+    read-only to the user since 0018).
     The ledger's unique (user, reason, ref) key makes the day pay once even
     if two answers race here.
     """
@@ -198,18 +202,21 @@ def answer(request: Request, req: AnswerRequest):
     ).data
     if not rows:
         raise HTTPException(status_code=404, detail="That question is not in your queue")
+    now = datetime.now(timezone.utc)
+    if datetime.fromisoformat(rows[0]["due_at"]) > now:
+        raise HTTPException(status_code=409, detail="That question is not due yet. It comes back on its next review day.")
 
     correct = grade(question, req.option)
-    patch = reschedule(rows[0], correct)
+    patch = reschedule(rows[0], correct, now)
     run_query(
-        db.table("review_items")
+        service_db().table("review_items")
         .update(patch)
         .eq("user_id", user.id)
         .eq("lesson_id", req.lesson_id)
         .eq("q_index", req.q_index),
         "save your answer",
     )
-    reward = _count_and_reward(db, user.id, correct, datetime.now(timezone.utc))
+    reward = _count_and_reward(db, user.id, correct, now)
     return {
         "correct": correct,
         "reward": reward,

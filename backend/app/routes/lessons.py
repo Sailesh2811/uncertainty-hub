@@ -8,7 +8,7 @@ file from disk on each request — see the note in that module.
 
 from fastapi import APIRouter, HTTPException, Request
 
-from app.services.lesson_content import load_lesson, lesson_summaries
+from app.services.lesson_content import load_lesson, lesson_summaries, public_lesson
 from app.auth import get_authenticated_user
 from app.services.access import get_all_free_lessons
 from app.services.entitlements import require_lesson
@@ -44,4 +44,6 @@ def get_lesson(request: Request, lesson_name: str, level: str = None):
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Lesson not found")
     require_lesson(user, lesson_name)
-    return lesson
+    # The knowledge check goes out without its answers or explanations: the
+    # server grades it (/quiz/submit) and returns those after an attempt.
+    return public_lesson(lesson)

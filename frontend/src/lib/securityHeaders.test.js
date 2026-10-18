@@ -30,6 +30,13 @@ describe('security headers', () => {
     expect(policy).toBeTruthy()
   })
 
+  it('enforces the policy rather than only reporting it', () => {
+    // Report-only was the trial period. A report-only policy blocks nothing,
+    // and no report endpoint is configured, so it also told nobody anything.
+    expect(headers['Content-Security-Policy']).toBeTruthy()
+    expect(headers['Content-Security-Policy-Report-Only']).toBeUndefined()
+  })
+
   it('allows every inline script in index.html by hash', () => {
     const inline = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)]
       // JSON-LD is data, not script, and CSP does not govern it.
@@ -50,8 +57,8 @@ describe('security headers', () => {
   })
 
   it('refuses to be framed', () => {
-    // frame-ancestors is ignored in a report-only policy, so X-Frame-Options
-    // is what actually stops clickjacking until the CSP is enforced.
+    // Both, for browsers that predate frame-ancestors; the enforced CSP's
+    // directive is the one modern browsers honour.
     expect(headers['X-Frame-Options']).toBe('DENY')
     expect(cspDirective(policy, 'frame-ancestors')).toEqual(["'none'"])
   })

@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .env
 .claude/settings.local.json
+
+# The 3D labs, built by `npm run build:labs` for the API to serve.
+backend/lab_dist/

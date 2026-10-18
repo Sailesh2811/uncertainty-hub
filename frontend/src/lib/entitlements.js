@@ -1,8 +1,8 @@
 // What the signed-in reader may open (migration 0017, backend
 // app/services/entitlements.py). The server is the one that refuses: a lesson
 // past the free two answers 402, a locked project refuses to save, and the 3D
-// labs check before they boot. This module is what the UI draws padlocks and
-// unlock cards from.
+// labs are served by the API only with a pass. This module is what the UI
+// draws padlocks and unlock cards from.
 //
 // Swallows nothing, the savedCode.js policy: an entitlement read that failed
 // must not pass for "everything is locked" (or "everything is open").

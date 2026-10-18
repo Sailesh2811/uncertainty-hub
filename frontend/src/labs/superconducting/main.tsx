@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { gateLab } from "../shared/labGate";
 import { applyLabTheme } from "../shared/labTheme";
 import "./styles/base.css";
 
@@ -11,12 +10,10 @@ applyLabTheme();
 const container = document.getElementById("root");
 if (!container) throw new Error("#root missing from index.html");
 
-// Pro, or bought with credits (0017): the lab boots only once the API says so.
-void gateLab("superconducting", container).then((open) => {
-  if (!open) return;
-  createRoot(container).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
-});
+// No check here: the API served this page only to a browser holding this
+// lab's pass (backend/app/routes/labs.py, src/lib/labSession.js).
+createRoot(container).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

@@ -1,0 +1,118 @@
+{
+  "slug": "quantum-random-number-generator",
+  "level": "beginner",
+  "levelLabel": "Beginner",
+  "tag": "Randomness",
+  "title": "Quantum Random Number Generator",
+  "estimate": "20 to 30 min",
+  "summary": "Build a random number generator from qubit measurements. A Hadamard gate puts a qubit into an equal superposition: |0\\rangle becomes (|0\\rangle + |1\\rangle)/\\sqrt{2}. Measuring that state gives 0 or 1, each with probability \\tfrac{1}{2}. The result is not decided before the measurement, so nobody can know it in advance. An ordinary computer cannot do this: its random numbers are pseudorandom, which means they are calculated from a starting value called a seed. You will turn qubit bits into numbers, check that they are evenly spread, repair a faulty device, and find out why passing statistical tests does not prove randomness.",
+  "concepts": [
+    "Superposition",
+    "Hadamard gate",
+    "Measurement",
+    "Born rule",
+    "Randomness extraction"
+  ],
+  "objectives": [
+    "Put a qubit into the equal superposition (|0\\rangle + |1\\rangle)/\\sqrt{2} with a Hadamard gate.",
+    "Measure it many times and confirm that 0 and 1 each appear about half the time.",
+    "Combine n qubits into a random whole number from 0 to 2^{n}-1.",
+    "Check that all 2^{n} values appear about equally often.",
+    "Remove the bias of a faulty device with a randomness extractor.",
+    "Turn random bits into a fair number in a range, such as a die roll.",
+    "Explain why passing every statistical test does not prove a generator is random."
+  ],
+  "steps": [
+    {
+      "title": "One qubit, one fair coin",
+      "workbench": "code",
+      "body": "Start with a qubit in |0\\rangle and apply a Hadamard gate, H. The state becomes (|0\\rangle + |1\\rangle)/\\sqrt{2}. The Born rule says the probability of a result is the squared size of its amplitude, and here that is (1/\\sqrt{2})^{2} = \\tfrac{1}{2} for each. So a measurement gives 0 or 1 with equal chance. One measured qubit is one random bit. Do code steps 1 and 2, and check that each result is near 50%."
+    },
+    {
+      "title": "Stack qubits into a number",
+      "workbench": "code",
+      "body": "One qubit gives one bit. n qubits, each with its own H and its own measurement, give n independent bits. Read those bits as a binary number and you get a value from 0 to 2^{n}-1. For example, 3 qubits give a value from 0 to 7. In code step 3, change the qubit count near the top of the program and watch the range change."
+    },
+    {
+      "title": "Check that the spread is even",
+      "workbench": "lab",
+      "body": "A fair generator makes every value equally likely. After many shots, each value should appear about \\text{shots}/2^{n} times. The counts never match that exactly. Small differences are sampling noise, and they shrink compared with the total as you take more shots. A value that stays far too high or too low over many runs means the generator is biased. In the Lab, press Run and watch the bars settle toward the dashed line."
+    },
+    {
+      "title": "Real devices have faults",
+      "workbench": "lab",
+      "body": "A real device is never a perfect coin. Two faults are common. First, the rotation can be miscalibrated. The gate is then RY(\\theta) with \\theta \\neq \\pi/2, so P(1) = \\sin^{2}(\\theta/2) instead of \\tfrac{1}{2}. Recalibrating the gate fixes this. Second, the detector can be asymmetric: a true 1 is sometimes read as 0. This happens after the measurement, so recalibrating the gate cannot fix it. In the Lab, open Hardware, set each fault, press Run, and watch the certification fail."
+    },
+    {
+      "title": "Remove bias with an extractor",
+      "workbench": "code",
+      "body": "An extractor turns biased bits into fair bits by throwing some of them away. Von Neumann's method reads the bits in pairs. It outputs 0 for the pair 01, outputs 1 for the pair 10, and discards 00 and 11. Suppose each bit is 1 with probability p and the bits are independent. Then 01 and 10 each have probability p(1-p), so the output is fair for any p. The cost is output rate: at most 1 input bit in 4 survives, and fewer when p is far from \\tfrac{1}{2}. Real devices usually use Toeplitz hashing instead. It keeps only as many bits as the measured min-entropy supports. Min-entropy is the worst-case amount of randomness in each bit. Code step 5 has you write Von Neumann's method, and the Lab's Extractor module lets you compare all three."
+    },
+    {
+      "title": "A fair number in a range",
+      "workbench": "code",
+      "body": "A six-sided die needs a value from 1 to 6. Three bits give a value from 0 to 7. The obvious method is (\\text{value} \\bmod 6) + 1. It sends 6 and 7 to faces 1 and 2, so those two faces come up twice as often as the others. Rejection sampling fixes this: discard 6 and 7 and draw again. Every value that remains is equally likely. Code step 6 has you compare both methods."
+    },
+    {
+      "title": "Why tests cannot prove randomness",
+      "workbench": "lab",
+      "body": "In the Lab, open Source and choose Seeded PRNG or Vendor tape. Both pass every test, and with enough shots both reach GOLD. Now open Attacker and reveal the prediction before you press Run. It lists the next eight outputs. After the run, all eight match. A statistical test checks what a stream of bits looks like. It cannot check whether someone else already knows the stream. Device-independent certification closes this gap: a violated Bell inequality shows that the outputs could not have been fixed in advance. The Bell / CHSH project covers it."
+    }
+  ],
+  "codeTrack": [
+    {
+      "title": "Put one qubit in superposition",
+      "goal": "Add a Hadamard gate to qubit 0 so it becomes a 50/50 superposition. Fill in the TODO, then check.",
+      "hint": "The Hadamard method is qc.h(0).",
+      "code": "# Step 1: superposition\n# A Hadamard turns |0> into an even (50/50) mix of 0 and 1.\nfrom qiskit import QuantumCircuit\n\nqc = QuantumCircuit(1, 1)\n\n# TODO: apply a Hadamard gate to qubit 0\n# qc.???(0)\n\nprint(qc.draw())\nprint(\"Gates used:\", [instr.operation.name for instr in qc.data])\n",
+      "solution": "# Step 1: superposition\n# A Hadamard turns |0> into an even (50/50) mix of 0 and 1.\nfrom qiskit import QuantumCircuit\n\nqc = QuantumCircuit(1, 1)\n\nqc.h(0)   # Hadamard puts qubit 0 into (|0> + |1>)/sqrt(2)\n\nprint(qc.draw())\nprint(\"Gates used:\", [instr.operation.name for instr in qc.data])\n"
+    },
+    {
+      "title": "Measure it for one fair bit",
+      "goal": "Measure the qubit over many shots and check the results are about 50% for 0 and 50% for 1.",
+      "hint": "Add qc.measure(0, 0), then run with AerSimulator().run(qc, shots=1024).",
+      "code": "# Step 2: measure the random bit\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nqc = QuantumCircuit(1, 1)\nqc.h(0)\n\n# TODO: measure qubit 0 into classical bit 0\n# qc.measure(?, ?)\n\ncounts = AerSimulator().run(qc, shots=1024).result().get_counts()\nprint(\"Counts:\", counts)\nfor bit in (\"0\", \"1\"):\n    n = counts.get(bit, 0)\n    print(f\"  {bit}: {n} shots ({n/1024*100:.1f}%)\")\n",
+      "solution": "# Step 2: measure the random bit\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nqc = QuantumCircuit(1, 1)\nqc.h(0)\n\nqc.measure(0, 0)   # read qubit 0 into classical bit 0\n\ncounts = AerSimulator().run(qc, shots=1024).result().get_counts()\nprint(\"Counts:\", counts)\nfor bit in (\"0\", \"1\"):\n    n = counts.get(bit, 0)\n    print(f\"  {bit}: {n} shots ({n/1024*100:.1f}%)\")\n"
+    },
+    {
+      "title": "Stack qubits into a random number",
+      "goal": "Use several qubits to make a random whole number from 0 to 2^{n}-1. Set the number of qubits, then apply H to every qubit and measure them all.",
+      "hint": "qc.h(range(NUM_QUBITS)) and qc.measure(range(NUM_QUBITS), range(NUM_QUBITS)). Read each bitstring with int(bits, 2).",
+      "code": "# Step 3: a random number from n bits\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nNUM_QUBITS = 3   # n bits gives numbers from 0 to 2**n - 1\n\nqc = QuantumCircuit(NUM_QUBITS, NUM_QUBITS)\n\n# TODO: put every qubit in superposition, then measure them all\n# qc.h(range(NUM_QUBITS))\n# qc.measure(range(NUM_QUBITS), range(NUM_QUBITS))\n\ncounts = AerSimulator().run(qc, shots=1024).result().get_counts()\nnumbers = sorted(int(bits, 2) for bits in counts)\nprint(f\"Range produced: {min(numbers)} to {max(numbers)} (max possible {2**NUM_QUBITS - 1})\")\nprint(\"Distinct values seen:\", len(numbers))\n",
+      "solution": "# Step 3: a random number from n bits\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nNUM_QUBITS = 3   # n bits gives numbers from 0 to 2**n - 1\n\nqc = QuantumCircuit(NUM_QUBITS, NUM_QUBITS)\n\nqc.h(range(NUM_QUBITS))                              # all qubits into superposition\nqc.measure(range(NUM_QUBITS), range(NUM_QUBITS))     # measure every qubit\n\ncounts = AerSimulator().run(qc, shots=1024).result().get_counts()\nnumbers = sorted(int(bits, 2) for bits in counts)\nprint(f\"Range produced: {min(numbers)} to {max(numbers)} (max possible {2**NUM_QUBITS - 1})\")\nprint(\"Distinct values seen:\", len(numbers))\n"
+    },
+    {
+      "title": "Check the spread is even",
+      "goal": "Plot the results. With enough shots, every value should land near \\text{shots}/2^{n}, so the chart looks almost flat.",
+      "hint": "Use plot_histogram(counts) from qiskit.visualization with matplotlib.",
+      "code": "# Step 4: check the spread with a chart\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\nfrom qiskit.visualization import plot_histogram\nimport matplotlib.pyplot as plt\n\nNUM_QUBITS = 3\nSHOTS = 2048\n\nqc = QuantumCircuit(NUM_QUBITS, NUM_QUBITS)\nqc.h(range(NUM_QUBITS))\nqc.measure(range(NUM_QUBITS), range(NUM_QUBITS))\n\ncounts = AerSimulator().run(qc, shots=SHOTS).result().get_counts()\nexpected = SHOTS / (2 ** NUM_QUBITS)\nprint(f\"Expected count per result if even: {expected:.0f}\")\n\n# TODO: draw the spread\n# plot_histogram(counts, title=\"Quantum Random Number Distribution\")\n",
+      "solution": "# Step 4: check the spread with a chart\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\nfrom qiskit.visualization import plot_histogram\nimport matplotlib.pyplot as plt\n\nNUM_QUBITS = 3\nSHOTS = 2048\n\nqc = QuantumCircuit(NUM_QUBITS, NUM_QUBITS)\nqc.h(range(NUM_QUBITS))\nqc.measure(range(NUM_QUBITS), range(NUM_QUBITS))\n\ncounts = AerSimulator().run(qc, shots=SHOTS).result().get_counts()\nexpected = SHOTS / (2 ** NUM_QUBITS)\nprint(f\"Expected count per result if even: {expected:.0f}\")\n\nplot_histogram(counts, title=\"Quantum Random Number Distribution\")\n"
+    },
+    {
+      "title": "Debias a broken device",
+      "goal": "This device reads 1 only 35% of the time. Suppose you cannot fix the hardware. Write Von Neumann's extractor so the output is fair anyway.",
+      "hint": "Read the raw bits two at a time. Skip a pair when both bits match. Otherwise, append the first bit of the pair.",
+      "code": "# Step 5: rescue a biased source with an extractor\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\nimport math\n\n# A miscalibrated device: RY(theta) instead of a perfect H, so P(1) = 0.35.\nTHETA = 2 * math.asin(math.sqrt(0.35))\nSHOTS = 20000\n\nqc = QuantumCircuit(1, 1)\nqc.ry(THETA, 0)\nqc.measure(0, 0)\n\nmemory = AerSimulator().run(qc, shots=SHOTS, memory=True).result().get_memory()\nraw = [int(b) for b in memory]\nprint(f\"Raw      P(1) = {sum(raw)/len(raw):.4f}  <- biased\")\n\ndef von_neumann(bits):\n    \"\"\"01 -> 0, 10 -> 1; discard 00 and 11.\"\"\"\n    out = []\n    for i in range(0, len(bits) - 1, 2):\n        pass  # TODO: keep this pair only if the two bits differ, and emit the first one\n    return out\n\nclean = von_neumann(raw)\nif clean:\n    print(f\"Extracted P(1) = {sum(clean)/len(clean):.4f}  <- fair\")\n    print(f\"Throughput: {len(clean)}/{len(raw)} = {len(clean)/len(raw)*100:.1f}%\")\nelse:\n    print(\"Extractor returned nothing yet.\")\n",
+      "solution": "# Step 5: rescue a biased source with an extractor\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\nimport math\n\n# A miscalibrated device: RY(theta) instead of a perfect H, so P(1) = 0.35.\nTHETA = 2 * math.asin(math.sqrt(0.35))\nSHOTS = 20000\n\nqc = QuantumCircuit(1, 1)\nqc.ry(THETA, 0)\nqc.measure(0, 0)\n\nmemory = AerSimulator().run(qc, shots=SHOTS, memory=True).result().get_memory()\nraw = [int(b) for b in memory]\nprint(f\"Raw      P(1) = {sum(raw)/len(raw):.4f}  <- biased\")\n\ndef von_neumann(bits):\n    \"\"\"01 -> 0, 10 -> 1; discard 00 and 11.\"\"\"\n    out = []\n    for i in range(0, len(bits) - 1, 2):\n        if bits[i] != bits[i + 1]:\n            out.append(bits[i])\n    return out\n\nclean = von_neumann(raw)\nif clean:\n    print(f\"Extracted P(1) = {sum(clean)/len(clean):.4f}  <- fair\")\n    print(f\"Throughput: {len(clean)}/{len(raw)} = {len(clean)/len(raw)*100:.1f}%\")\nelse:\n    print(\"Extractor returned nothing yet.\")\n"
+    },
+    {
+      "title": "A fair number in a range",
+      "goal": "Make fair die rolls from 1 to 6. The obvious modulo method is biased. Use rejection sampling instead.",
+      "hint": "Three bits give 0 to 7. Keep only the draws below 6, then add 1.",
+      "code": "# Step 6: a fair die from quantum bits\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\nfrom collections import Counter\n\nSIDES = 6\nWIDTH = 3            # 3 bits cover 0..7\nROLLS = 12000\n\nqc = QuantumCircuit(WIDTH, WIDTH)\nqc.h(range(WIDTH))\nqc.measure(range(WIDTH), range(WIDTH))\n\nmemory = AerSimulator().run(qc, shots=ROLLS, memory=True).result().get_memory()\ndraws = [int(b, 2) for b in memory]\n\nnaive = [(v % SIDES) + 1 for v in draws]\nprint(\"Naive  v % 6:\", dict(sorted(Counter(naive).items())))\n\n# TODO: build 'fair' by discarding any draw that is 6 or 7, then (v % SIDES) + 1\nfair = []\n\nif fair:\n    counts = Counter(fair)\n    print(\"Fair rejection:\", dict(sorted(counts.items())))\n    spread = max(counts.values()) / min(counts.values())\n    print(f\"Worst face ratio: {spread:.3f}  (1.000 is perfect)\")\n    print(f\"Discarded {len(draws) - len(fair)} of {len(draws)} draws\")\n",
+      "solution": "# Step 6: a fair die from quantum bits\nfrom qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\nfrom collections import Counter\n\nSIDES = 6\nWIDTH = 3            # 3 bits cover 0..7\nROLLS = 12000\n\nqc = QuantumCircuit(WIDTH, WIDTH)\nqc.h(range(WIDTH))\nqc.measure(range(WIDTH), range(WIDTH))\n\nmemory = AerSimulator().run(qc, shots=ROLLS, memory=True).result().get_memory()\ndraws = [int(b, 2) for b in memory]\n\nnaive = [(v % SIDES) + 1 for v in draws]\nprint(\"Naive  v % 6:\", dict(sorted(Counter(naive).items())))\n\n# Anything at or above the last whole multiple of SIDES is thrown away.\nlimit = (2 ** WIDTH) // SIDES * SIDES     # = 6\nfair = [(v % SIDES) + 1 for v in draws if v < limit]\n\nif fair:\n    counts = Counter(fair)\n    print(\"Fair rejection:\", dict(sorted(counts.items())))\n    spread = max(counts.values()) / min(counts.values())\n    print(f\"Worst face ratio: {spread:.3f}  (1.000 is perfect)\")\n    print(f\"Discarded {len(draws) - len(fair)} of {len(draws)} draws\")\n"
+    }
+  ],
+  "challenges": [
+    "Make a random 128-bit key from quantum bits and print it as a hex string.",
+    "Increase SHOTS and watch the counts even out. Work out how much of the unevenness was only sampling noise.",
+    "Write the parity extractor (XOR the bits in pairs). Then find a source it fails on. Hint: it assumes the bits are independent.",
+    "Estimate min-entropy the way NIST SP 800-90B does, from an upper confidence bound on the probability of the most common value. Explain why a 40-bit sample can never claim a full 1.000 bits of randomness per bit.",
+    "Seed a Python PRNG, run the full test battery on it and confirm it passes. Then print the seed, and check that anyone who has it can repeat every output."
+  ],
+  "expectedOutput": "In code step 4 the histogram is almost flat: each of the 2^{n} values appears close to \\text{shots}/2^{n} times. With 1 qubit you see about 50% 0 and 50% 1. In code step 5, P(1) after Von Neumann extraction is close to 0.5, although the raw bits give about 0.35. In code step 6, the rejection-sampled die has a worst face ratio close to 1.000.",
+  "paper": {
+    "cite": "Quantum Random Number Generators by Herrero-Collantes and Garcia-Escartin (2017)",
+    "arxiv": "1604.03304"
+  }
+}

@@ -36,6 +36,20 @@ def _no_live_payment_keys(monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _no_suspension_refresh(monkeypatch):
+    """No test reaches the database for the suspended-account list.
+
+    get_authenticated_user consults services/suspension.py on every call, and
+    a stale list starts a thread that queries profiles as service_role. Tests
+    start with nobody suspended; test_suspension.py drives the list itself.
+    """
+    from app.services import suspension
+
+    monkeypatch.setattr(suspension, "_maybe_refresh", lambda: None)
+    monkeypatch.setattr(suspension, "_ids", frozenset())
+
+
 def resolve(result):
     """Return a handler's result, running it first if it is a coroutine."""
     if inspect.iscoroutine(result):

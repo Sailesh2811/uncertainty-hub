@@ -7,7 +7,7 @@
 // against brute force, which for these sizes is instant.
 //
 // Conventions, shared with the code track
-// (lib/projectWorkspaces/portfolio-optimization-quantum-finance.js):
+// (backend/content/projects/portfolio-optimization-quantum-finance.json):
 //   - x_i = 1 means asset i is held; basis index k has x_i = (k >> i) & 1, so
 //     asset 0 is qubit 0, Qiskit's little-endian order;
 //   - E(x) = q x^T S x - mu^T x + lam (sum x - B)^2, minimised;

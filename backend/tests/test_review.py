@@ -99,12 +99,18 @@ def _tables(progress_rows, review_rows, log):
     return lambda name: Q(progress_rows if name == "lesson_progress" else review_rows, log)
 
 
+def _today_with(tables):
+    """today() with both clients faked: since 0018 the seed is written as
+    service_role, so an unpatched service_db would reach a real project."""
+    with patch_db("review", tables=tables),             patch("app.routes.review.service_db", return_value=SimpleNamespace(table=tables)):
+        return resolve(today(AUTHED))
+
+
 @patch("app.routes.review.get_authenticated_user", return_value=OWNER)
 def test_today_seeds_completed_lessons_and_caps_at_five(_auth):
     log = []
     n = len(review_questions(BEGINNER))
-    with patch_db("review", tables=_tables([{"lesson_id": BEGINNER}, {"lesson_id": RESEARCH}], [], log)):
-        out = resolve(today(AUTHED))
+    out = _today_with(_tables([{"lesson_id": BEGINNER}, {"lesson_id": RESEARCH}], [], log))
     kind, rows = log[0]
     assert kind == "upsert" and len(rows) == n, "one row per quiz question, none for research"
     assert out["total"] == n and out["due"] == n
@@ -118,8 +124,7 @@ def test_today_skips_rows_not_yet_due(_auth):
     later = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
     rows = [{"lesson_id": BEGINNER, "q_index": 0, "due_at": later,
              "interval_days": 3, "streak": 1, "seen": 1, "correct": 1}]
-    with patch_db("review", tables=_tables([{"lesson_id": BEGINNER}], rows, log)):
-        out = resolve(today(AUTHED))
+    out = _today_with(_tables([{"lesson_id": BEGINNER}], rows, log))
     assert out["due"] == len(review_questions(BEGINNER)) - 1
     assert (BEGINNER, 0) not in {(q["lesson_id"], q["q_index"]) for q in out["questions"]}
 
@@ -192,3 +197,31 @@ def test_answer_refuses_unknown_question_and_unqueued_row(_auth):
         with pytest.raises(HTTPException) as e:
             resolve(answer(AUTHED, AnswerRequest(lesson_id=BEGINNER, q_index=0, option="x")))
         assert e.value.status_code == 404
+
+
+@patch("app.routes.review.get_authenticated_user", return_value=OWNER)
+def test_a_question_that_is_not_due_cannot_be_answered(_auth):
+    # The certificate counts a streak of 2 as mastered, and the ladder is what
+    # makes that mean "right on two separate days". Answering the same row
+    # twice in a minute would otherwise be mastery on demand, and would fill
+    # the day's paid quota with one question.
+    log = []
+    later = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    row = {"lesson_id": BEGINNER, "q_index": 0, "due_at": later, **FRESH, "interval_days": 1}
+    q = review_questions(BEGINNER)[0]
+    with pytest.raises(HTTPException) as e:
+        _answer(q["answer"], {"review_items": [row]}, {}, log)
+    assert e.value.status_code == 409
+    assert log == [], "a refused answer writes nothing"
+
+
+@patch("app.routes.review.get_authenticated_user", return_value=OWNER)
+def test_the_answer_is_written_as_service_role(_auth):
+    log = []
+    q = review_questions(BEGINNER)[0]
+    row = {"lesson_id": BEGINNER, "q_index": 0, "due_at": NOW.isoformat(), **FRESH, "interval_days": 1}
+    user_log, svc_log = [], []
+    with patch_db("review", tables=_by_name({"review_items": [row]}, user_log).table),             patch("app.routes.review.service_db", return_value=_by_name({}, svc_log)):
+        resolve(answer(AUTHED, AnswerRequest(lesson_id=BEGINNER, q_index=0, option=q["answer"])))
+    assert not [1 for t, k, _ in user_log if k in ("update", "upsert")], "the user's client writes nothing"
+    assert [1 for t, k, _ in svc_log if t == "review_items" and k == "update"]
