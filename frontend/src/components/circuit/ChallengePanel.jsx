@@ -24,7 +24,7 @@ export default function ChallengePanel({ circuit, onPrepare }) {
       <section className="cs-panel cs-challenge">
         <div className="cs-panel-head">
           <div className="cs-panel-heading">
-            <h2 className="cs-panel-title"><Target size={13} /> Challenges</h2>
+            <h2 className="cs-panel-title cs-panel-title--icon"><Target size={13} aria-hidden="true" /> Challenges</h2>
             <p className="cs-panel-sub">
               Build a named state from scratch and watch the score as you go.
             </p>
@@ -56,7 +56,7 @@ export default function ChallengePanel({ circuit, onPrepare }) {
     <section className="cs-panel cs-challenge">
       <div className="cs-panel-head">
         <div className="cs-panel-heading">
-          <h2 className="cs-panel-title"><Target size={13} /> {challenge.name}</h2>
+          <h2 className="cs-panel-title cs-panel-title--icon"><Target size={13} aria-hidden="true" /> {challenge.name}</h2>
           <p className="cs-panel-sub">{challenge.brief}</p>
         </div>
         <button

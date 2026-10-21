@@ -134,9 +134,9 @@ def test_order_price_comes_from_the_server_not_the_request():
             patch.object(razorpay, "create_order", return_value={"id": "order_9"}) as made:
         out = create_order(REQ, OrderRequest(pack="credits-300"))
     assert made.call_args[0][0] == 24900
-    assert out["order_id"] == "order_9" and out["credits"] == 300
+    assert out["order_id"] == "order_9" and out["credits"] == 360
     assert log == [("credit_orders", "insert", {
-        "user_id": UID, "razorpay_order_id": "order_9", "pack": "credits-300", "credits": 300, "amount_paise": 24900,
+        "user_id": UID, "razorpay_order_id": "order_9", "pack": "credits-300", "credits": 360, "amount_paise": 24900,
     })]
 
 

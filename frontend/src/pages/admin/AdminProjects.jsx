@@ -127,7 +127,7 @@ export default function AdminProjects() {
                     <td>
                       <span className="admin-rate-cell">
                         <RateBar value={completion} label={`${percent(completion)} completed`} />
-                        <span className="admin-mono">{percent(completion)}</span>
+                        <span>{percent(completion)}</span>
                       </span>
                     </td>
                     <td className="admin-col-right">{count(project.in_progress)}</td>
@@ -135,7 +135,7 @@ export default function AdminProjects() {
                       {count(project.stalled)}
                     </td>
                     <td className="admin-col-right">{count(project.no_steps_validated)}</td>
-                    <td className="admin-col-right admin-mono">
+                    <td className="admin-col-right">
                       {project.avg_steps_done === null || project.avg_steps_done === undefined
                         ? '·'
                         : Number(project.avg_steps_done).toFixed(1)}

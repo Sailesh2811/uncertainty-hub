@@ -4,6 +4,9 @@
 GET  /entitlements         plan, unlocks, note allowance, prices, free lists
 POST /entitlements/unlock  spend credits on one course, project, lab or note slot
 
+A course unlock lasts `access_days` (0019) and buying it again extends it, so
+only a for-good unlock is refused as "already yours".
+
 Spending goes through unlock_content() (0017), which owns the price, the
 balance check, the debit and the unlock row in one transaction. The route
 checks the item is on the roster first (the database has no roster) and
@@ -30,10 +33,11 @@ class UnlockRequest(BaseModel):
 def _state(user):
     ent = ent_service.load(user)
     db = user_db(user)
-    prices = {
-        r["kind"]: r["cost"]
-        for r in run_query(db.table("content_prices").select("kind, cost"), "load the prices").data
-    } if ent_service.paywall_active() else {}
+    price_rows = run_query(
+        db.table("content_prices").select("kind, cost, access_days"), "load the prices"
+    ).data if ent_service.paywall_active() else []
+    prices = {r["kind"]: r["cost"] for r in price_rows}
+    access_days = {r["kind"]: r["access_days"] for r in price_rows if r.get("access_days")}
     balance = run_query(
         db.table("credit_balance").select("balance").eq("user_id", user.id), "load your balance"
     ).data
@@ -51,11 +55,13 @@ def _state(user):
         "all_access": ent.everything,
         "balance": balance[0]["balance"] if balance else 0,
         "prices": prices,
+        "access_days": access_days,
         "free": {
             "lessons": list(ent_service.FREE_LESSONS),
             "projects": list(ent_service.FREE_PROJECTS),
         },
         "unlocks": {k: sorted(v) for k, v in ent.unlocks.items()},
+        "expires": ent.expires,
         "notes": {"allowance": allowance, "used": notes_used, "slots": ent.note_slots},
     }
 
@@ -74,7 +80,9 @@ def unlock(request: Request, req: UnlockRequest):
         raise HTTPException(status_code=404, detail="There is nothing to unlock by that name.")
 
     state = _state(user)
-    if req.kind != "note-slot" and req.item in state["unlocks"].get(req.kind, []):
+    held = req.item in state["unlocks"].get(req.kind, [])
+    timed = req.item in state["expires"].get(req.kind, {})
+    if req.kind != "note-slot" and held and not timed:
         raise HTTPException(status_code=409, detail="You already have this.")
     price = state["prices"].get(req.kind)
     if price is None:

@@ -55,13 +55,14 @@ export default function VisualizationPanel({ history, isOptimizing, theoreticalM
             y1={referenceLine}
             x2={width - padding}
             y2={referenceLine}
-            stroke="rgba(45, 212, 191, 0.2)"
+            stroke="var(--success)"
+            strokeOpacity="0.45"
             strokeDasharray="4 5"
           />
           <text
             x={padding + 6}
             y={referenceLine - 8}
-            fill="rgba(45, 212, 191, 0.75)"
+            fill="var(--success)"
             fontSize="9"
             fontFamily="var(--font-mono)"
           >
@@ -92,7 +93,8 @@ export default function VisualizationPanel({ history, isOptimizing, theoreticalM
             cx={getX(history.length - 1)}
             cy={getY(currentCost)}
             r="4.5"
-            fill="rgba(56, 189, 248, 0.18)"
+            fill="var(--accent)"
+            fillOpacity="0.18"
             className={isOptimizing ? 'animate-ping' : ''}
           />
           <circle cx={getX(history.length - 1)} cy={getY(currentCost)} r="3.2" fill="var(--accent)" />

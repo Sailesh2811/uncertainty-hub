@@ -2,8 +2,8 @@
  * QpuStackFigure — a hand-drawn, CSS-animated cutaway of the QPU stack:
  * control electronics on top, a coax bundle running down through a
  * radiation shield, past the readout amplifier and the cooling stage, to
- * the chip itself. Same idea as CoverScene.jsx on the Overview page (a
- * scene built from SVG shapes and CSS keyframes, not a 3D asset) — chosen
+ * the chip itself. A scene built from SVG shapes and CSS keyframes, not a
+ * 3D asset, chosen
  * because the reused Cryostat3D replica wasn't reading well at this panel's
  * size, and a diagram whose geometry is authored in SVG user-space scales
  * to any container width without the framing problems a camera does.

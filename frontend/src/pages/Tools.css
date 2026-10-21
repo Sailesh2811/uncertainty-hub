@@ -61,7 +61,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.25rem, 3vw, 3.5rem);
-  align-items: end;
+  /* Top, not end: beside a long standfirst an end-aligned title left a tall
+     empty block above itself. */
+  align-items: start;
 }
 
 @media (min-width: 900px) {
@@ -230,7 +232,9 @@
   font-weight: 800;
   line-height: 0.8;
   letter-spacing: 0;
-  color: var(--bn-hair-strong);
+  /* Decoration, but large text still has to clear 3:1 on the sheet; the
+     hairline colour sat at 1.65:1. */
+  color: var(--text-muted);
   transition: color 0.2s ease;
 }
 

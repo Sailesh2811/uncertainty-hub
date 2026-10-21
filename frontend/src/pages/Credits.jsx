@@ -15,12 +15,15 @@ import StatusMessage from '../components/ui/StatusMessage.jsx'
 import { useConfirm } from '../components/admin/useConfirm.jsx'
 import './Credits.css'
 
-// What a content unlock's ref names: `<kind>-<item>` (0017).
+// What a content unlock's ref names: `<kind>-<item>` (0017), and since 0019
+// `<kind>-<item>-<n>` for the nth purchase of a timed course (an extension).
 function contentLabel(ref) {
   if (ref.startsWith('note-slot-')) return 'Notebook note slot'
   if (ref.startsWith('course-')) {
-    const c = COURSES.find(x => x.key === ref.slice(7))
-    return c ? `Course ${c.number}: ${c.title}` : 'A course'
+    const [, key, n] = /^course-(.+?)(?:-(\d+))?$/.exec(ref) || []
+    const c = COURSES.find(x => x.key === key)
+    if (!c) return 'A course'
+    return `Course ${c.number}: ${c.title}${n ? ' (extended)' : ''}`
   }
   if (ref.startsWith('project-')) return PROJECT_SEO[ref.slice(8)]?.title || 'A project'
   if (ref.startsWith('lab-')) {
@@ -60,7 +63,7 @@ function ledgerLabel(row, contestTitles) {
 }
 
 const UNLOCK_ROWS = [
-  { kind: 'course', title: 'A course', copy: 'Every lesson in one course, for good.', to: '/learn', cta: 'Browse courses' },
+  { kind: 'course', title: 'A course', copy: 'Every lesson in one course, for 90 days.', to: '/learn', cta: 'Browse courses' },
   { kind: 'project', title: 'A project', copy: 'One guided project and its workspace.', to: '/projects', cta: 'Browse projects' },
   { kind: 'lab', title: 'A 3D hardware lab', copy: 'One of the walk-through hardware models.', to: '/labs', cta: 'Browse labs' },
   { kind: 'note-slot', title: 'A notebook note slot', copy: 'Room for one more live note in the notebook.', to: '/notebook', cta: 'Open the notebook' },
@@ -257,7 +260,7 @@ export default function Credits() {
               <tbody>
                 {state.ledger.map((row, i) => (
                   <tr key={`${row.created_at}-${row.ref_id}-${i}`}>
-                    <td>{new Date(row.created_at).toLocaleDateString()}</td>
+                    <td>{new Date(row.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</td>
                     <td>{REASONS[row.reason] || row.reason}: {ledgerLabel(row, contestTitles)}</td>
                     <td className={`cr-num ${row.amount > 0 ? 'is-plus' : 'is-minus'}`}>{row.amount > 0 ? '+' : ''}{row.amount.toLocaleString()}</td>
                   </tr>

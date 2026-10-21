@@ -57,11 +57,13 @@ export default function ClassicalBit() {
         />
         <circle className="fig-bit-head" cx="328" cy={on ? 41 : 149} r="5" />
 
-        {/* Parked well left of the transition and below the threshold rule,
-            both of which it used to be drawn straight through. */}
+        {/* Parked right of the transition (x 180 to 200) and below the
+            threshold rule, both of which it used to be drawn straight
+            through. Nothing else is drawn between the rule and the low band
+            on this side, so the full label fits on one line. */}
         <g className="fig-bit-gap">
-          <line x1="108" y1="60" x2="108" y2="130" />
-          <text x="116" y="115">no legal value here</text>
+          <line x1="214" y1="60" x2="214" y2="130" />
+          <text x="222" y="115">no legal value here</text>
         </g>
       </svg>
     </div>

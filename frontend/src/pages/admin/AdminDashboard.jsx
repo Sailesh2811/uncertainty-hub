@@ -262,9 +262,13 @@ function ActivityFeed({ items }) {
         return (
           <tr key={`${item.kind}-${item.user_id}-${item.at}-${index}`}>
             <td>
-              <Pill tone={copy.tone}>{copy.verb}</Pill>{' '}
-              <span className="admin-mono">{item.ref}</span>
-              {item.detail && <small className="admin-dim"> · {item.detail}</small>}
+              <Pill tone={copy.tone}>{copy.verb}</Pill>
+              {/* Under the pill rather than beside it, so a long ref wraps as
+                  one line of its own. A signup's ref is a name, not an id. */}
+              <span className={`admin-block${item.kind === 'signup' ? '' : ' admin-mono'}`}>
+                {item.ref}
+                {item.detail && <small className="admin-dim"> · {item.detail}</small>}
+              </span>
             </td>
             <td>
               {/* The feed carries a uid and no name: it is assembled from

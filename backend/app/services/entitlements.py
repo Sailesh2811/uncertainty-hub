@@ -9,8 +9,10 @@ Free, for every signed-in account:
 
 Pro opens every lesson, project and 3D lab, holds 10 notes and gives 25
 Compiler runs a day. Without Pro, credits unlock one piece at a time, at the
-prices in content_prices: a course (every lesson in it) 3000, a project 1000,
-a 3D hardware lab 1500, one more notebook note 150.
+prices in content_prices: a course (every lesson in it) 999 for 90 days, a
+project 599, a 3D hardware lab 899, one more notebook note 150. Since 0019 a
+course unlock carries `expires_at` and a lapsed one opens nothing; courses
+bought before then, and every other kind, are for good (null).
 
 **Off until billing is.** With no Razorpay keys nothing can be bought, so
 `paywall_active()` is False and everything opens to any signed-in account,
@@ -28,6 +30,7 @@ Admins open everything, so the portal can review any lesson.
 """
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import HTTPException
@@ -70,6 +73,9 @@ class Entitlements:
     open_all: bool = False
     unlocks: dict = field(default_factory=lambda: {"course": set(), "project": set(), "lab": set()})
     note_slots: int = 0
+    # kind -> {item: ISO expiry} for timed unlocks still open; for-good items
+    # are absent.
+    expires: dict = field(default_factory=lambda: {"course": {}, "project": {}, "lab": {}})
 
     @property
     def everything(self) -> bool:
@@ -96,16 +102,28 @@ def load(user) -> Entitlements:
     pro = bool(run_query(db.rpc("is_pro", {}), "check your plan").data)
     admin = bool(run_query(db.rpc("is_admin", {}), "check your role").data)
     rows = run_query(
-        db.table("content_unlocks").select("kind, item").eq("user_id", user.id),
+        db.table("content_unlocks").select("kind, item, expires_at").eq("user_id", user.id),
         "load your unlocks",
     ).data
     ent = Entitlements(pro=pro, admin=admin)
+    now = datetime.now(timezone.utc)
     for r in rows:
+        expires = r.get("expires_at")
+        if expires and _parse(expires) <= now:
+            continue
         if r["kind"] == "note-slot":
             ent.note_slots += 1
         elif r["kind"] in ent.unlocks:
             ent.unlocks[r["kind"]].add(r["item"])
+            if expires:
+                ent.expires[r["kind"]][r["item"]] = expires
     return ent
+
+
+def _parse(stamp: str) -> datetime:
+    # PostgREST sends "2026-10-21T09:00:00.123456+00:00"; fromisoformat reads
+    # it, and a trailing Z from any other writer is normalised first.
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
 
 
 def locked(kind: str, item: str, what: str) -> HTTPException:

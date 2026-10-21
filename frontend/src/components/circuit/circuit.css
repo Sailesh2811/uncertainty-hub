@@ -72,13 +72,14 @@
 
 .cs-title {
   margin: 0;
-  font-family: var(--font-display);
-  /* Trimmed from 1.75-2.15rem to 1.5-1.75rem. The tool is a workspace,
-     not a landing page; the title only needs to name the surface. */
-  font-size: clamp(1.5rem, 2vw, 1.75rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  /* Billed like the Tools, Labs and Assessment page heads, one step down
+     (--bill-3): the tool is a workspace, not a landing page, so the title
+     only needs to name the surface. */
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: var(--bill-tracking);
   text-wrap: balance;
   color: var(--text-primary);
 }
@@ -261,6 +262,13 @@
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--text-primary);
+}
+
+/* A title led by an icon keeps the icon on its line. */
+.cs-panel-title--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .cs-panel-sub {
@@ -809,6 +817,20 @@
 
 .cs-tab:hover { color: var(--text-primary); }
 
+/* The State Analysis views stay on one line: wrapping dropped the last tab
+   onto a row of its own in a narrow rail. Tabs tighten first, then the
+   strip scrolls sideways. */
+.cs-toolbar > .cs-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.cs-toolbar > .cs-tabs { gap: 0; }
+.cs-toolbar > .cs-tabs .cs-tab { padding-inline: 5px; gap: 4px; }
+.cs-viz-rail > .cs-toolbar { padding-inline: 8px; }
+
 .cs-tab.is-active {
   color: var(--cs-accent);
   border-bottom-color: var(--cs-accent);
@@ -816,8 +838,8 @@
 
 /* ══════════════════ Gate palette (horizontal strip) ══════════════════
    The palette used to be a 260 px side rail; it is a horizontal strip at
-   the top of the composer now, so groups sit side by side with a hairline
-   separator and tiles line up in one row. The strip wraps to two rows on
+   the top of the composer now, so groups sit side by side, separated by space,
+   and tiles line up in one row. The strip wraps to two rows on
    narrow viewports without any breakpoint changes because .cs-palette-inner
    uses flex-wrap. */
 .cs-palette-strip {
@@ -830,7 +852,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 14px;
+  /* Groups are separated by space alone: a divider rule dangled at the end
+     of a line whenever the groups wrapped. */
+  gap: 6px 22px;
 }
 
 .cs-palette-group {
@@ -838,12 +862,6 @@
   align-items: center;
   gap: 7px;
   min-width: 0;
-  padding-right: 14px;
-  border-right: 1px solid var(--cs-hair);
-}
-.cs-palette-group:last-of-type {
-  padding-right: 0;
-  border-right: none;
 }
 
 .cs-palette-label {
@@ -911,7 +929,9 @@
 /* Shortcut legend at the foot of the palette rail, closed by default. */
 .cs-keys-details {
   margin-top: 18px;
-  padding-top: 12px;
+  /* Same inline inset as .cs-panel-head, so the summary does not sit on
+     the composer's border. */
+  padding: 12px 14px 0;
   border-top: 1px solid var(--cs-hair);
 }
 .cs-keys-details > summary {

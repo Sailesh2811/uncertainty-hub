@@ -78,7 +78,7 @@ def catalogue():
         meters = run_query(
             anon_db().table("tool_meters").select("tool, free_per_day, free_per_day_pro, cost"), "load the tool prices"
         ).data
-        unlocks = run_query(anon_db().table("content_prices").select("kind, cost"), "load the unlock prices").data
+        unlocks = run_query(anon_db().table("content_prices").select("kind, cost, access_days"), "load the unlock prices").data
     return {
         "enabled": billing.enabled(),
         "key_id": razorpay.key_id() if billing.enabled() else None,

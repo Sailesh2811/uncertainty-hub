@@ -35,7 +35,7 @@
 @media (max-width: 700px) {
   .nb-dash { padding: 18px 14px 70px; }
   .nb-dash-header { flex-direction: column; }
-  .nb-new-btn { width: 100%; justify-content: center; }
+  .nb-new-btn:not(.nb-new-btn-secondary) { width: 100%; justify-content: center; }
   .nb-grid { grid-template-columns: minmax(0, 1fr); }
   .nb-modal { max-height: calc(100dvh - 24px); overflow-y: auto; padding: 18px; }
   .nb-template-grid { grid-template-columns: minmax(0, 1fr); }
@@ -83,10 +83,13 @@
 }
 
 .nb-dash-title {
-  font-family: var(--font-display);
-  font-size: clamp(26px, 4vw, 34px);
+  /* Billed like the other workbench heads (see .cs-title). */
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  line-height: 0.95;
+  letter-spacing: var(--bill-tracking);
+  text-wrap: balance;
   color: var(--text-primary);
 }
 
@@ -99,22 +102,29 @@
 }
 
 .nb-new-btn {
+  /* The site's primary button shape (.btn-primary): 4px corners, cobalt
+     fill, --on-accent ink, which flips to night ink in dark mode. */
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   flex-shrink: 0;
-  padding: 11px 18px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--text-inverse);
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  transition: filter 0.15s ease, transform 0.05s ease;
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  color: var(--on-accent);
+  background: var(--cta);
+  border: 1.5px solid var(--cta);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
 }
 
 .nb-new-btn:hover {
-  filter: brightness(1.08);
+  background: var(--cta-strong);
+  border-color: var(--cta-strong);
 }
 
 .nb-new-btn:active {
@@ -1475,14 +1485,15 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 
 .nb-new-btn-secondary {
+  /* Outlined, as .btn-secondary: one filled button per view. */
   color: var(--text-primary);
-  background: var(--surface-soft);
-  border-color: var(--border);
+  background: var(--bg-card);
+  border-color: var(--border-strong);
 }
 
 .nb-new-btn-secondary:hover {
+  background: var(--soft-hover);
   border-color: var(--accent);
-  filter: none;
 }
 
 .nb-overview-grid {
@@ -1556,8 +1567,9 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
     justify-content: stretch;
   }
 
-  .nb-header-actions .nb-new-btn {
-    justify-content: center;
+  /* Only the primary takes the spare width; Search and Continue keep
+     their own size. */
+  .nb-header-actions .nb-new-btn:not(.nb-new-btn-secondary) {
     flex: 1 1 140px;
   }
 
@@ -3123,23 +3135,15 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   background: var(--surface-soft);
 }
 
-.nb-empty-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--accent-strong);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .nb-empty-title {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: clamp(22px, 3vw, 29px);
+  font-family: var(--font-bill);
+  font-size: var(--bill-4);
   font-weight: 800;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--bill-tracking);
+  text-wrap: balance;
 }
 
 .nb-empty-lead {
@@ -3166,25 +3170,19 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   gap: 6px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 4px;
   background: var(--bg-card);
   text-align: left;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 .nb-empty-starter:hover {
   border-color: var(--accent);
-  transform: translateY(-2px);
 }
 
+/* The icon stands plain beside the label's start; no tile behind it. */
 .nb-empty-starter-icon {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent-strong);
 }
 

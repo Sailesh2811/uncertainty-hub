@@ -12,8 +12,10 @@
    at a specific alpha, and those are all built from an --*-rgb token.
 
    The portal is a working surface, not a reading surface. It sets its own
-   background rather than sitting on the app's paper grain, its type is sans
-   throughout, and its numbers are tabular so a column of them lines up.
+   background rather than sitting on the app's paper grain. Prose and table
+   cells are sans; page titles, card titles and headline figures are billed
+   in the condensed face like the rest of the app, and every number is
+   tabular so a column of them lines up.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .admin-shell {
@@ -64,6 +66,7 @@
   flex-direction: column;
   line-height: 1.25;
   min-width: 0;
+  white-space: nowrap;
 }
 
 .admin-rail-title strong {
@@ -104,9 +107,9 @@
 }
 
 .admin-rail-link.is-active {
-  background: var(--accent-dim);
-  border-color: var(--accent);
-  color: var(--accent-strong);
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--bg-card);
   font-weight: 600;
 }
 
@@ -188,9 +191,10 @@
 }
 
 .admin-page-title {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 600;
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 700;
+  line-height: var(--bill-leading);
   color: var(--text-primary);
   margin: 0;
 }
@@ -243,9 +247,9 @@
 
 .admin-card-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -297,10 +301,10 @@
 
 .admin-stat-value {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.15;
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 700;
+  line-height: var(--bill-leading);
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -335,6 +339,10 @@
   font-size: var(--text-sm);
 }
 
+/* Narrower than this, the first column collapses to a word a line; the wrap
+   scrolls sideways instead. */
+.admin-table-wrap > .admin-table { min-width: 36rem; }
+
 .admin-table th {
   text-align: left;
   padding: 8px 12px;
@@ -358,7 +366,10 @@
 
 .admin-table tbody tr:hover td { background: var(--surface-soft); }
 
-.admin-col-right {
+/* th.admin-col-right too: `.admin-table th` would otherwise win on
+   specificity and leave number headers floating left of their values. */
+.admin-col-right,
+.admin-table th.admin-col-right {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -533,7 +544,7 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  background: var(--surface-muted);
+  background: var(--surface-soft);
   color: var(--text-secondary);
   border: 1px solid var(--border);
 }
@@ -563,6 +574,7 @@
   align-items: center;
   gap: var(--space-sm);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-ratebar { display: inline-block; }
@@ -572,7 +584,7 @@
   width: 88px;
   height: 6px;
   border-radius: 999px;
-  background: var(--surface-muted);
+  background: var(--meter-track);
   overflow: hidden;
 }
 
@@ -747,19 +759,28 @@
   /* The rail becomes a strip along the top. It stops being sticky-full-height
      and scrolls horizontally instead, so five modules stay reachable without
      a hamburger that would exist only on this one surface. */
+  /* Two rows: brand and the way back on top, the module tabs below. One
+     scrolling row pushed "Back to the app" and the theme toggle off a phone. */
   .admin-rail {
     position: static;
     height: auto;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-md);
-    overflow-x: auto;
+    gap: var(--space-sm) var(--space-md);
+    overflow: visible;
     border-right: none;
     border-bottom: 1px solid var(--border);
     padding: var(--space-sm) var(--space-md);
   }
 
-  .admin-rail-nav { flex-direction: row; gap: var(--space-xs); }
+  .admin-rail-nav {
+    order: 3;
+    flex: 1 1 100%;
+    flex-direction: row;
+    gap: var(--space-xs);
+    overflow-x: auto;
+  }
   .admin-rail-link { white-space: nowrap; }
   .admin-rail-foot {
     margin-top: 0;
@@ -772,6 +793,15 @@
   .admin-rail-who { display: none; }
 
   .admin-main { padding: var(--space-md); }
+  .admin-card { padding: var(--space-md); }
+
+  /* The lesson name is the point of the attention panel: give it the line and
+     drop the bar under it rather than cut it to "Quantu...". */
+  .admin-attention-list li { flex-wrap: wrap; }
+  .admin-attention-name { flex-basis: 100%; white-space: normal; }
+
+  .admin-search { flex: 1 1 100%; }
+  .admin-search input { min-width: 0; flex: 1; }
 }
 
 /* ── contests: forms, lifecycle, invites ──────────────────────────────────── */

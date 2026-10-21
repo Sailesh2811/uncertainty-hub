@@ -73,11 +73,17 @@ export default function ActivityCalendar({
   const firstIso = weeks[0][0]
 
   // A month label sits over the first column whose Monday falls in it, the
-  // way a wall planner marks the change.
+  // way a wall planner marks the change. The first column is labelled too,
+  // unless the next month starts within two columns: a label is wider than
+  // a column, so the two would print as "ApMay".
+  const monthOf = (i) => Number(weeks[i][0].slice(5, 7)) - 1
   const monthLabels = weeks.map((week, i) => {
-    const month = Number(week[0].slice(5, 7)) - 1
-    const prev = i > 0 ? Number(weeks[i - 1][0].slice(5, 7)) - 1 : null
-    return i === 0 || month !== prev ? MONTHS[month] : ''
+    const month = monthOf(i)
+    if (i === 0) {
+      const changesSoon = [1, 2].some(j => j < weeks.length && monthOf(j) !== month)
+      return changesSoon ? '' : MONTHS[month]
+    }
+    return month !== monthOf(i - 1) ? MONTHS[month] : ''
   })
 
   // Figures for the window on screen, so they agree with the squares.

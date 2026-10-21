@@ -167,11 +167,14 @@
 
 .pw-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.55rem, 2.4vw, 2rem);
-  font-weight: 500;
-  line-height: var(--leading-tight);
-  letter-spacing: -0.02em;
+  /* Billed like the page mastheads, one step smaller: this is a page inside
+     the Projects section, not a section of its own. */
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: var(--bill-tracking);
+  text-wrap: balance;
   color: var(--text-primary);
 }
 
@@ -2132,7 +2135,8 @@
 /* Grade tones — shared by pill, badge, report frame */
 .qrng-grade-pill.is-gold, .qrng-report.is-gold { --_grade: var(--warning); }
 .qrng-grade-pill.is-silver, .qrng-report.is-silver { --_grade: var(--viz-3); }
-.qrng-grade-pill.is-bronze, .qrng-report.is-bronze { --_grade: var(--danger); }
+/* Bronze is a low grade, not an error: neutral ink, and the word says it. */
+.qrng-grade-pill.is-bronze, .qrng-report.is-bronze { --_grade: var(--text-secondary); }
 .qrng-grade-pill.is-fail, .qrng-report.is-fail { --_grade: var(--danger); }
 
 .qrng-grade-pill.is-gold,
@@ -2344,9 +2348,11 @@
 }
 
 .qrng-source.is-fake.is-on {
-  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
-  background: color-mix(in srgb, var(--danger) 8%, var(--bg-card));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 25%, transparent);
+  /* A fake source is part of the lesson, not an error, so it is picked in
+     neutral ink; the "Not quantum" tag carries the meaning. */
+  border-color: var(--text-muted);
+  background: var(--surface-soft);
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 
 .qrng-source-title {
@@ -2358,8 +2364,14 @@
   color: var(--text-primary);
 }
 
-.qrng-source.is-fake .qrng-source-title {
-  color: var(--danger);
+.qrng-source-tag {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .qrng-source-blurb {
@@ -3153,14 +3165,23 @@
 
 .qrng-modules .qrng-rail {
   position: static;
-  flex-wrap: wrap;
-  overflow: visible;
+  /* One row, scrolling inside the panel if it must: wrapping stranded the
+     last step alone on a second row at desktop widths. */
+  flex-wrap: nowrap;
+  overflow-x: auto;
   margin: 0;
   padding: 8px 10px;
   gap: 6px;
   background: var(--surface-soft);
   backdrop-filter: none;
   border-bottom: 1px solid var(--border);
+}
+
+/* Tighter chips in the panel strip, so all six fit on one row at desktop
+   widths and the scroll above is only a narrow-screen fallback. */
+.qrng-modules .qrng-rail-step {
+  gap: 5px;
+  padding: 5px 8px;
 }
 
 .qrng-rail-step.is-active {

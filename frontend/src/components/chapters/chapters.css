@@ -403,7 +403,9 @@
   max-width: none;
   padding: 1rem 1.15rem;
   border: 1px solid var(--ch-hair);
-  border-left: 3px solid var(--success);
+  /* The chapter accent, not --success: an aside about real hardware is not
+     a correct answer, and green here read as one. */
+  border-left: 3px solid var(--ch-accent);
   border-radius: var(--ch-radius);
   background: var(--surface-soft);
 }
@@ -413,7 +415,7 @@
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--success);
+  color: var(--text-muted);
   margin: 0 0 0.4rem;
 }
 
@@ -809,8 +811,10 @@
 .fig-bit-meter { max-width: 23rem; margin: 0 auto; }
 
 .fig-bit-band { fill: color-mix(in srgb, var(--ch-accent) 10%, transparent); }
+/* The threshold and the dead band are reference marks, not errors, so they
+   take the rule tokens; --danger means something went wrong. */
 .fig-bit-threshold {
-  stroke: var(--danger);
+  stroke: var(--border-strong);
   stroke-width: 1.5;
   stroke-dasharray: 5 5;
 }
@@ -841,9 +845,9 @@
   transition: d 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .fig-bit-head { fill: var(--ch-accent); transition: cy 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-.fig-bit-gap line { stroke: var(--danger); stroke-width: 1; stroke-dasharray: 2 4; }
+.fig-bit-gap line { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 2 4; }
 .fig-bit-gap text {
-  fill: var(--danger);
+  fill: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.06em;
@@ -9656,6 +9660,10 @@ svg.fig-grv-amps {
 .chapter-figure-caption { max-width: 72ch; }
 .chapter-cover-lede { max-width: 62ch; }
 .chapter-real p { max-width: 68ch; }
+/* The box itself, or a full-width aside holds its 68ch of text in a third of
+   its width. Roughly the text measure plus the padding and rule, the way the
+   takeaway is capped; inside a Split the column is narrower than this. */
+.chapter-real { max-width: 76ch; }
 
 /* The cover and part eyebrows were uppercase mono at 11px: small enough to
    fail at zoom, and a label competing with the heading under it. They stay

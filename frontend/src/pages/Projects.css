@@ -41,7 +41,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.25rem, 3vw, 3.5rem);
-  align-items: end;
+  /* Top, not end: beside a long standfirst an end-aligned title left a tall
+     empty block above itself. */
+  align-items: start;
 }
 
 @media (min-width: 900px) {
@@ -53,11 +55,14 @@
 }
 
 .practicals-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4.6vw, var(--text-3xl));
-  line-height: var(--leading-tight);
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  /* Billed like the Tools, Labs and Assessment mastheads. */
+  font-family: var(--font-bill);
+  font-size: var(--bill-2);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: var(--bill-tracking);
+  text-wrap: balance;
+  color: var(--bill-night);
   margin: 0 0 1.35rem;
   max-width: 20ch;
 }
@@ -374,7 +379,8 @@
   color: var(--text-secondary);
   text-wrap: pretty;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  /* Five lines: at four the longer summaries were cut mid-word. */
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -461,7 +467,9 @@
 .practicals-colophon-title {
   margin: 0 0 1rem;
   font-family: var(--font-bill);
-  font-size: var(--bill-5);
+  /* The same step as the level headings it closes the run of. */
+  font-size: var(--bill-3);
+  line-height: 0.95;
   font-weight: 400;
   letter-spacing: var(--bill-tracking);
 }

@@ -17,10 +17,11 @@ import { prefersReducedMotion } from '../prefersReducedMotion.js'
 // Same four role tints regardless of which 3D view is paired with this
 // plot — kept local now that only this file reads them.
 const ROLE_COLOR = {
-  cooling: '#6fa3d8',
-  qubit: '#a794e8',
-  control: '#dba75c',
-  readout: '#5fc9a8',
+  // Chart series tokens, so the bands keep their contrast in both themes.
+  cooling: 'var(--viz-1)',
+  qubit: 'var(--viz-5)',
+  control: 'var(--viz-4)',
+  readout: 'var(--viz-3)',
 }
 
 const BAND_H = 30
@@ -57,8 +58,8 @@ export default function StackFieldPlot({ slots, placements }) {
         const correct = placedId === slot.correctComponent
         const wrong = Boolean(placedId) && !correct
         const y = 20 + i * (BAND_H + GAP)
-        const base = ROLE_COLOR[slot.id] || '#8a8fa0'
-        const fillColor = wrong ? '#c8584a' : base
+        const base = ROLE_COLOR[slot.id] || 'var(--viz-6)'
+        const fillColor = wrong ? 'var(--danger)' : base
         const fillWidth = placedId ? PLOT_W : PLOT_W * 0.14
         const state = correct ? 'MATCH' : wrong ? 'MISMATCH' : placedId ? '' : '·'
         return (

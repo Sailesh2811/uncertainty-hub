@@ -26,7 +26,6 @@ import ChapterPageNav from '../components/chapters/ChapterPageNav.jsx'
 import { recordLastRead } from '../lib/lastRead.js'
 import { chapterPagesFor, chapterPageIndex, chapterPagePath } from '../components/chapters/chapterPages.js'
 import RichMathText from '../components/RichMathText.jsx'
-import { LessonHero, hasLessonHero } from '../components/lesson_heroes/index.js'
 import '../components/circuit/circuit.css'
 import '../components/projects/labs.css'
 import './lesson.css'
@@ -456,9 +455,9 @@ export default function Lesson() {
       </div>
       <h1 className="lesson-page-title">{data?.title}</h1>
       {showSummary && <RichMathText as="p" value={summary} className="lesson-page-summary" />}
-      {(hasLessonHero(id) || data?.image) && (
+      {data?.image && (
         <div className="lesson-image-wrapper">
-          <LessonHero id={id} image={data?.image} title={data?.title} />
+          <img src={data.image} alt={data.title} />
         </div>
       )}
     </Section.Shell>

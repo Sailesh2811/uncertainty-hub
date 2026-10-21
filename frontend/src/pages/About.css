@@ -41,9 +41,10 @@
 /* Header bar: every box announces what it holds, in utility voice */
 .about-lab .box-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.25rem 1rem;
   padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--lab-hair-strong);
   background: var(--bg-secondary);
@@ -53,6 +54,8 @@
   text-transform: uppercase;
   color: var(--text-muted);
 }
+
+.about-lab .box-bar > * { white-space: nowrap; }
 
 .about-lab .box-bar b {
   font-weight: 500;
@@ -131,13 +134,12 @@
 .about-lab .section-head { margin-bottom: 1rem; }
 
 .about-lab .section-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.6vw, var(--text-2xl));
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: var(--leading-snug);
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  font-weight: 700;
+  line-height: var(--bill-leading);
   color: var(--text-primary);
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.75rem;
   max-width: 28ch;
 }
 
@@ -215,18 +217,17 @@
 
 .about-lab .lab-cover-title {
   margin: 0;
-  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  font-family: var(--font-bill);
+  font-size: var(--bill-1);
+  line-height: var(--bill-leading);
+  font-weight: 800;
   color: var(--text-primary);
   text-wrap: balance;
 }
 
+/* Upright: the billing face loads no italic, so a slant would be synthesised. */
 .about-lab .lab-cover-title em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
+  font-style: normal;
   color: var(--accent);
 }
 
@@ -258,20 +259,17 @@
 }
 
 .about-lab .lab-motive-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, var(--text-2xl));
-  line-height: var(--leading-snug);
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-family: var(--font-bill);
+  font-size: var(--bill-3);
+  line-height: var(--bill-leading);
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 0.75rem;
   max-width: 24ch;
 }
 
 .about-lab .lab-motive-title em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
+  font-style: normal;
   color: var(--accent-strong);
 }
 
@@ -534,7 +532,7 @@
 /* Vertical temperature scale on the right edge of the stage */
 .about-lab .cryo-scale {
   position: absolute;
-  right: 0;
+  right: var(--space-sm);
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -912,6 +910,16 @@
 
   .about-lab .cryo-stage,
   .about-lab .cryo-stage-placeholder { height: min(15rem, 38dvh); }
+
+  /* The stage is too short here for a readout over the model: it ran into
+     the plates. Set it under the stage instead. */
+  .about-lab .cryo-hud {
+    position: static;
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm) 0;
+  }
 
   .about-lab .cryo-caption { display: none; }
 }

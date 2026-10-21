@@ -27,6 +27,10 @@ export default function Paywall({
   const balance = ent?.balance ?? 0
   const short = price != null && balance < price
   const kindName = KIND_NAMES[kind] ?? kind
+  // A course bought with credits lasts access_days (0019); everything else
+  // is kept for good.
+  const days = ent?.access_days?.[kind]
+  const term = days ? `for ${days} days` : 'and keep it'
 
   async function unlock() {
     setBusy(true)
@@ -53,7 +57,7 @@ export default function Paywall({
           ) : (
             <>
               Pro opens every lesson, project and 3D lab. You can also unlock
-              {itemLabel ? <> <strong>{itemLabel}</strong></> : <> this {kindName}</>} on its own with credits, and keep it.
+              {itemLabel ? <> <strong>{itemLabel}</strong></> : <> this {kindName}</>} on its own with credits, {term}.
             </>
           )}
         </p>
@@ -69,7 +73,7 @@ export default function Paywall({
               aria-describedby={short ? 'paywall-balance' : undefined}
             >
               {busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : null}
-              Unlock for {price.toLocaleString('en-IN')} credits
+              Unlock for {price.toLocaleString('en-IN')} credits{days ? ` (${days} days)` : ''}
             </button>
           )}
           {/* Hold the place of the credits option while the price loads, so

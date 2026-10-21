@@ -139,9 +139,10 @@ export function releaseContestResults(id) {
  */
 export const CONTEST_PHASE_META = {
   draft: { label: 'Draft', tone: 'neutral' },
-  scheduled: { label: 'Scheduled', tone: 'neutral' },
+  // Cobalt is "what next", so it marks the upcoming contest, not a finished one.
+  scheduled: { label: 'Scheduled', tone: 'accent' },
   open: { label: 'Live', tone: 'success' },
-  closed: { label: 'Closed', tone: 'accent' },
+  closed: { label: 'Closed', tone: 'neutral' },
 }
 
 /**

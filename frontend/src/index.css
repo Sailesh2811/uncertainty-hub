@@ -403,8 +403,10 @@
 
   --card-shadow: var(--shadow-md);
   /* The groove behind a progress bar or meter. Use this, not
-     --surface-muted, so it stays visible on the dark floor too. */
-  --meter-track: var(--surface-muted);
+     --surface-muted, so it stays visible on the dark floor too. --border, not
+     --surface-muted, in light: #E9EDF3 on the #F6F7FB floor was 1.1:1 and an
+     unstarted course drew no track at all. */
+  --meter-track: var(--border);
   --lesson-code-bg: #F4F6FA;
   --lesson-code-text: #10203A;
 
@@ -785,7 +787,7 @@
    modes and use a dark fallback behind the backdrop blur so devices without
    the filter still read as the right surface. */
 :root[data-theme="dark"] .app-topbar--floating {
-  background: rgba(16, 20, 46, 0.88);
+  background: color-mix(in srgb, var(--bg-card) 88%, transparent);
   border-bottom: 1px solid var(--tb-rule);
 }
 
@@ -1287,11 +1289,11 @@ body {
   color: var(--text-primary);
 }
 
+/* Active is inverted, as in the top bar: ground on ink, not a tint. */
 .app-sidebar-link.is-active {
-  background: var(--accent-dim);
-  color: var(--accent);
+  background: var(--text-primary);
+  color: var(--bg-card);
   font-weight: 700;
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .app-sidebar-check {
@@ -2576,12 +2578,33 @@ h6,
    the page wider than the viewport. Turn it into a self-scrolling inline box so
    it never forces horizontal page overflow. Desktop keeps the inline flow. */
 @media (max-width: 640px) {
+  /* No visible scrollbar: a fraction a pixel taller than the line used to
+     grow a grey bar under every formula. The padding stops overflow-y from
+     clipping the fraction's top and bottom. */
   .math-text-inline {
     display: inline-block;
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+    padding-block: 2px;
     vertical-align: middle;
+    scrollbar-width: none;
+  }
+
+  .math-text-inline::-webkit-scrollbar { display: none; }
+
+  /* One phone gutter: the shell's own 16px. These page wrappers each added
+     16 to 20px of their own, so the edge moved from 16 to 36px between
+     pages. `main .x` outranks the wrappers' own rules whatever order their
+     lazily loaded stylesheets arrive in. */
+  main .about-lab,
+  main .learn-page,
+  main .cert-page,
+  main .cr-page,
+  main .bench-page,
+  main .practicals-page,
+  main .asmt-page {
+    padding-inline: 0;
   }
 }
 
@@ -3026,9 +3049,12 @@ h6,
    here in its usual sense — live, tracking the reader's position —
    and the rail hides entirely once the gutter is too narrow to hold
    it without crowding the column. */
+/* Sized so the widest state (left 0.75rem + a 1.75rem bar) ends at 40px,
+   inside the narrowest column inset it shares a page with (a lesson at
+   1280px starts its text at 44px). Wider bars crossed the prose. */
 .section-rail {
   position: fixed;
-  left: clamp(0.75rem, 1.6vw, 1.75rem);
+  left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
   z-index: 60;
@@ -3055,13 +3081,13 @@ h6,
   cursor: pointer;
   /* Every bar reserves the widest state's width so lighting one up never
      nudges its neighbours sideways. */
-  width: 3.25rem;
+  width: 1.75rem;
 }
 
 .section-rail-rule {
   display: block;
   height: 2px;
-  width: 1.25rem;
+  width: 0.9rem;
   border-radius: 1px;
   background: var(--border-strong);
   transition:
@@ -3075,19 +3101,23 @@ h6,
 }
 
 .section-rail-bar.is-passed .section-rail-rule {
-  width: 1.9rem;
+  width: 1.3rem;
   background: color-mix(in srgb, var(--accent) 65%, transparent);
 }
 
 .section-rail-bar.is-active .section-rail-rule {
-  width: 2.75rem;
+  width: 1.75rem;
   background: var(--accent-strong);
 }
 
 .section-rail-label {
   position: absolute;
-  left: 3.5rem;
+  left: 2.25rem;
   white-space: nowrap;
+  /* The label opens over the column now that the rail sits in the gutter,
+     so it carries the floor behind it. */
+  padding: 2px 6px;
+  background: var(--bg-primary);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-eyebrow);

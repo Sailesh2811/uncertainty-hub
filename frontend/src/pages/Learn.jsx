@@ -1,10 +1,10 @@
-import { createElement, useCallback, useEffect, useRef } from 'react'
+import { createElement, useCallback, useEffect, useRef, useState } from 'react'
 import { useDialog } from '../lib/useDialog.js'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Hammer, Lock, X } from 'lucide-react'
 import { TRACKS } from '../lib/lessons.js'
-import { opensLesson, useEntitlements } from '../lib/entitlements.js'
+import { opensLesson, unlockContent, useEntitlements } from '../lib/entitlements.js'
 import { curriculumProgress } from '../lib/curriculum.js'
 import { PASS_MARK } from '../lib/progress.js'
 import { useCompleted } from '../lib/useCompleted.js'
@@ -194,6 +194,7 @@ export default function Learn() {
           course={open}
           completed={completed}
           isReachable={isReachable}
+          ent={ent}
           onClose={closeCourse}
           onSwitch={openCourse}
         />
@@ -456,12 +457,54 @@ function CourseCard({ course, completed, isReachable, known, current, next, onOp
 ═══════════════════════════════════════════════════════════════════════ */
 
 /**
+ * A course unlocked with credits is open for a set time (0019). Say until
+ * when, and let the reader add another period before it runs out: the server
+ * extends from the current end date, so nothing is lost by buying early.
+ */
+function CourseAccess({ course, ent }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const until = new Date(ent.expires.course[course.key])
+  const price = ent.prices?.course
+  const days = ent.access_days?.course
+  const short = price != null && (ent.balance ?? 0) < price
+
+  async function extend() {
+    setBusy(true)
+    setError(null)
+    try {
+      await unlockContent('course', course.key)
+    } catch (err) {
+      const detail = err?.response?.data?.detail
+      setError(typeof detail === 'string' ? detail : 'Could not extend this just now. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="learn-dialog-access">
+      <p>
+        Open until <strong>{until.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</strong>.
+        {short && <> You have {(ent.balance ?? 0).toLocaleString('en-IN')} credits.</>}
+      </p>
+      {price != null && days && (
+        <button type="button" className="btn-secondary btn-sm" onClick={extend} disabled={busy || short}>
+          {busy ? 'Extending…' : `Add ${days} days for ${price.toLocaleString('en-IN')} credits`}
+        </button>
+      )}
+      {error && <p className="learn-dialog-access-error" role="alert">{error}</p>}
+    </div>
+  )
+}
+
+/**
  * The course opened over the page. It is a real modal: the page behind stops
  * scrolling, Escape and the scrim close it, Tab stays inside, and focus starts
  * on the close button and returns to the card afterwards (the caller does
  * that, since it owns the cards).
  */
-function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
+function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }) {
   const panelRef = useRef(null)
   const lessons = courseLessons(course)
   const position = COURSES.indexOf(course)
@@ -540,6 +583,9 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
               <Link to={action.to} className="btn-primary learn-dialog-go">
                 {action.label} <ArrowRight size={16} aria-hidden="true" />
               </Link>
+            )}
+            {lockedCount === 0 && !ent?.all_access && ent?.expires?.course?.[course.key] && (
+              <CourseAccess course={course} ent={ent} />
             )}
             {lockedCount > 0 && (
               <div className="learn-dialog-paywall">

@@ -24,7 +24,7 @@ import './Pricing.css'
 
 // Presentation for content_prices (0017), keyed by kind like PERKS.
 const UNLOCKS = {
-  course: { title: 'One course', where: 'Every lesson in it, for good' },
+  course: { title: 'One course', where: 'Every lesson in it' },
   project: { title: 'One project', where: 'Its brief, code track and lab' },
   lab: { title: 'One 3D hardware lab', where: 'The whole machine, room to qubit' },
   'note-slot': { title: 'One more notebook note', where: 'Above your plan note limit' },
@@ -190,6 +190,7 @@ export default function Pricing() {
     ? packs.reduce((best, p) => (p.credits / p.amount_paise > best.credits / best.amount_paise ? p : best))
     : null
   const unlocks = (cat.unlocks || []).filter(u => UNLOCKS[u.kind])
+  const courseDays = unlocks.find(u => u.kind === 'course')?.access_days || 90
 
   const signIn = (cls, text = 'Sign in to buy') => (
     <Link to="/login?next=/pricing" className={`${cls} pr-cta`}>{text}</Link>
@@ -307,7 +308,7 @@ export default function Pricing() {
 
         <article className="pr-tier" aria-labelledby="pr-tier-credits">
           <h2 className="pr-tier-name" id="pr-tier-credits">Credits</h2>
-          <p className="pr-tier-blurb">Stay on the free plan and unlock just the pieces you want, for good.</p>
+          <p className="pr-tier-blurb">Stay on the free plan and unlock just the pieces you want.</p>
           <p className="pr-amount">
             {cheapestPack ? (
               <>
@@ -322,7 +323,9 @@ export default function Pricing() {
             <a href="#pr-packs" className="btn-secondary pr-cta">See credit packs</a>
           </div>
           <Features items={[
-            ...unlocks.map(u => ({ text: `${UNLOCKS[u.kind].title}: ${fmt(u.cost)} credits` })),
+            ...unlocks.map(u => ({
+              text: `${UNLOCKS[u.kind].title}: ${fmt(u.cost)} credits${u.access_days ? ` for ${u.access_days} days` : ', yours to keep'}`,
+            })),
             { text: 'Pay for runs past the daily allowance' },
             { text: 'Earn 75 to 100 credits a day in the Daily Five' },
           ]} />
@@ -445,8 +448,8 @@ export default function Pricing() {
             <p>Yes, any time from this page. Pro does not renew, and you keep it until the end of the period you paid for.</p>
           </details>
           <details>
-            <summary>What happens to what I unlocked with credits?</summary>
-            <p>It stays unlocked for good, with or without Pro. Open a course in <Link to="/learn">Learn</Link>, or a locked project or 3D lab, and choose Unlock. A notebook note is offered when your notebook is full.</p>
+            <summary>How long does an unlock last?</summary>
+            <p>A course opens for {courseDays} days, and unlocking it again adds another {courseDays} on top of what is left. Projects, 3D labs and notebook notes are yours to keep, with or without Pro. Courses unlocked before October 21, 2026 stay open for good. Open a course in <Link to="/learn">Learn</Link>, or a locked project or 3D lab, and choose Unlock.</p>
           </details>
           <details>
             <summary>How do I earn credits without paying?</summary>

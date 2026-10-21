@@ -166,12 +166,12 @@ function LessonRows({ lessons, isResearch }) {
               ) : (
                 <span className="admin-rate-cell">
                   <RateBar value={passRate} label={`${percent(passRate)} pass rate`} />
-                  <span className="admin-mono">{percent(passRate)}</span>
+                  <span>{percent(passRate)}</span>
                 </span>
               )}
             </td>
             <td className="admin-col-right">{isResearch ? '' : count(lesson.quiz_attempts)}</td>
-            <td className="admin-col-right admin-mono">
+            <td className="admin-col-right">
               {/* avg_score is a mean of raw scores, not of percentages, and
                   quizzes differ in length — so it is printed as a count out of
                   nothing rather than dressed up as a rate it is not. */}

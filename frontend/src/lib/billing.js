@@ -9,6 +9,7 @@
 // the pricing page costs nothing extra until someone presses Buy.
 import axios from 'axios'
 import { authHeaders } from './auth.js'
+import { BRAND_NAME } from './branding.js'
 
 const CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js'
 
@@ -52,7 +53,7 @@ async function openCheckout(options) {
   return new Promise((resolve, reject) => {
     const rzp = new Razorpay({
       ...options,
-      name: 'Qualium AI',
+      name: BRAND_NAME,
       // Razorpay wants a literal colour; read the token rather than copy it.
       theme: { color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || undefined },
       handler: resolve,

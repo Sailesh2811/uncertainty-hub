@@ -654,6 +654,8 @@ export default function QRNGLab() {
                       {s.honest ? <Cpu size={14} /> : <Radio size={14} />} {s.label}
                     </span>
                     <span className="qrng-source-blurb">{s.blurb}</span>
+                    {/* The word carries the verdict; the card stays neutral. */}
+                    {!s.honest && <span className="qrng-source-tag">Not quantum</span>}
                   </button>
                 ))}
               </div>

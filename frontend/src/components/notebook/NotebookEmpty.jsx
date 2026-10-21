@@ -10,7 +10,7 @@
 // notebook can do that a text file cannot. The full template list is still one
 // click away for anyone who wants it.
 
-import { Plus, FlaskConical, Code2, Sparkles, Link2, Sigma, Play } from 'lucide-react'
+import { Plus, FlaskConical, Code2, Link2, Sigma, Play } from 'lucide-react'
 import { getTemplate, STARTER_TEMPLATE_IDS } from '../../lib/notebook/templates.js'
 
 const STARTER_ICONS = {
@@ -29,9 +29,6 @@ const HINTS = [
 export default function NotebookEmpty({ onStart, onBrowseTemplates }) {
   return (
     <div className="nb-empty-state">
-      <span className="nb-empty-eyebrow">
-        <Sparkles size={13} aria-hidden="true" /> Start here
-      </span>
       <h2 className="nb-empty-title">Create your first research note</h2>
       <p className="nb-empty-lead">
         A note holds writing, math, saved circuits and runnable code in one document. Pick a starting

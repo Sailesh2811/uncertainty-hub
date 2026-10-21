@@ -271,7 +271,9 @@ export default function Settings() {
                 </button>
               </div>
               <span id="s-pass-rules" className="settings-hint">
-                {RULES.map(r => r.label).join(', ')}.
+                {/* The labels are written as checklist items; joined into one
+                    sentence, only the first keeps its capital. */}
+                {RULES.map((r, i) => (i ? r.label.charAt(0).toLowerCase() + r.label.slice(1) : r.label)).join(', ')}.
               </span>
               {passFieldErr && <span id="s-pass-err" className="settings-field-error">{passFieldErr}</span>}
             </div>
@@ -338,7 +340,7 @@ export default function Settings() {
               {plan.paywall && (
                 <Link to="/pricing" className="btn-secondary btn-sm">{plan.pro ? 'Manage Pro' : 'See Pro'}</Link>
               )}
-              <Link to="/credits" className="btn-quiet btn-sm">Credits and history</Link>
+              <Link to="/credits" className="btn-secondary btn-sm">Credits and history</Link>
             </div>
           </>
         )}

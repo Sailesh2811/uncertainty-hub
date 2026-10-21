@@ -73,3 +73,31 @@ def test_the_daily_reward_runs_75_to_100_and_150_to_200():
     assert reward_for(2, 1, 5) == 35
     # Answers past the limit (a reset schedule) earn nothing more.
     assert reward_for(9, 9, 5) == 100
+
+
+def test_a_lapsed_course_opens_nothing_and_a_live_one_reports_its_expiry(monkeypatch):
+    # 0019: a course unlock carries expires_at; a lapsed row is skipped, a
+    # null one (bought before 0019, or any project/lab) is for good.
+    rows = [
+        {"kind": "course", "item": "foundations", "expires_at": "2000-01-01T00:00:00+00:00"},
+        {"kind": "course", "item": "search", "expires_at": "2999-01-01T00:00:00+00:00"},
+        {"kind": "course", "item": "hardware", "expires_at": None},
+        {"kind": "project", "item": "hhl-linear-systems", "expires_at": None},
+    ]
+
+    class Q:
+        def __init__(self, data): self.data = data
+        def select(self, *_): return self
+        def eq(self, *_): return self
+
+    class DB:
+        def rpc(self, *_a, **_k): return Q(False)
+        def table(self, _name): return Q(rows)
+
+    monkeypatch.setattr(entitlements, "paywall_active", lambda: True)
+    monkeypatch.setattr(entitlements, "user_db", lambda _u: DB())
+    monkeypatch.setattr(entitlements, "run_query", lambda q, _what: q)
+    ent = entitlements.load(type("U", (), {"id": "u"})())
+    assert ent.unlocks["course"] == {"search", "hardware"}
+    assert ent.expires["course"] == {"search": "2999-01-01T00:00:00+00:00"}
+    assert ent.project("hhl-linear-systems") and not ent.expires["project"]

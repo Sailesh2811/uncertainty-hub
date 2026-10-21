@@ -37,10 +37,13 @@ from app.services.db_errors import run_query
 logger = logging.getLogger(__name__)
 
 # key -> (credits, price in paise). The key is stored on the order row.
+# The keys keep their original names: they are stored on credit_orders rows
+# and name a price point, not a credit count. Credits were raised 20% on
+# 2026-10-21 at the same prices.
 PACKS: Dict[str, tuple] = {
-    "credits-100": (100, 9900),
-    "credits-300": (300, 24900),
-    "credits-1000": (1000, 69900),
+    "credits-100": (120, 9900),
+    "credits-300": (360, 24900),
+    "credits-1000": (1200, 69900),
 }
 
 # key -> (env var naming the Razorpay plan id, billing cycles before it ends).

@@ -21,7 +21,7 @@
   color: var(--text-primary);
 }
 
-.cr-balance { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm); margin: 0 0 var(--space-md); color: var(--text-primary); }
+.cr-balance { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm); margin: var(--space-sm) 0 var(--space-md); color: var(--text-primary); }
 .cr-balance-num { font-family: var(--font-bill); font-size: var(--bill-3); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .cr-balance-cap { font-size: var(--text-sm); color: var(--text-secondary); }
 
@@ -81,7 +81,7 @@
 .cr-num.is-plus { color: var(--success); }
 .cr-num.is-minus { color: var(--text-primary); }
 
-.cr-earn { margin: 0 0 var(--space-sm); padding-left: 1.2em; max-width: 62ch; color: var(--text-secondary); line-height: var(--leading-body); }
+.cr-earn { margin: 0 0 var(--space-sm); padding-left: 0; max-width: 62ch; color: var(--text-secondary); line-height: var(--leading-body); }
 .cr-earn li + li { margin-top: var(--space-xs); }
 .cr-earn strong { color: var(--text-primary); font-weight: 600; }
 

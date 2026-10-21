@@ -982,7 +982,9 @@
 
 /* ── Profile: the About panel re-dressed for the sheet ───── */
 
-.record-profile { max-width: 44rem; }
+/* The measure caps the prose, not the head row: capped, the Edit button
+   floated mid-row while the section rule ran the full column. */
+.record-profile .dash-about > :not(.dash-about-head) { max-width: 44rem; }
 
 .record-profile .dash-about-head { margin-bottom: 0.75rem; }
 
