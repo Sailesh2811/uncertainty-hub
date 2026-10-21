@@ -60,7 +60,7 @@ export default function Certificate() {
   useEffect(() => {
     let alive = true
     Promise.all([getCertificate(), getProfile().catch(() => null)])
-      .then(([r, p]) => { if (!alive) return; setReport(r); setError(null); setName(p?.full_name || user?.name || '') })
+      .then(([r, p]) => { if (!alive) return; setReport(r); setError(null); setName((p?.full_name || user?.name || '').trim()) })
       .catch(err => { if (alive) setError(friendlyError(err, 'Your certificate record did not load. Try again.')) })
     return () => { alive = false }
   }, [user, attempt])
@@ -149,7 +149,22 @@ function Programme({ report, name }) {
         </Requirement>
       </ol>
 
-      {report.eligible && (
+      {report.eligible && !name && (
+        // Same rule as the course sheet: a certificate names its holder, so
+        // with no name on the profile it sends the reader to add one rather
+        // than printing a stand-in.
+        <>
+          <p className="cert-note">
+            Your certificate carries your name, and your profile has none yet. Add it in Settings and you come straight back here.
+          </p>
+          <div className="cert-actions">
+            <Link to={`/settings?next=${encodeURIComponent('/certificate')}`} className="btn-primary">
+              Add your name
+            </Link>
+          </div>
+        </>
+      )}
+      {report.eligible && name && (
         <>
           <div className="cert-actions">
             <button type="button" className="btn-primary" onClick={() => window.print()}>
@@ -162,7 +177,7 @@ function Programme({ report, name }) {
               <p className="cert-sheet-cap">{BRAND_NAME} · {PRODUCT_NAME}</p>
               <p className="cert-sheet-title">Certificate of Mastery</p>
               <p className="cert-sheet-line">This certifies that</p>
-              <p className="cert-sheet-name">{name || 'the holder of this record'}</p>
+              <p className="cert-sheet-name">{name}</p>
               <p className="cert-sheet-line">
                 completed all {lessons.total} required lessons of {PRODUCT_NAME}, from qubits to error correction,
                 passed every knowledge check, solved every challenge, and kept {pct}% of the material in

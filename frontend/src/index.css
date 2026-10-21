@@ -250,6 +250,11 @@
   --signal-soft: rgba(14, 116, 144, 0.09);
   --signal-border: rgba(14, 116, 144, 0.30);
   --signal-rgb: 14, 116, 144;
+  /* Plated metal on the hardware-assembly figure (Runner.css): a part placed
+     correctly turns to brass. A material colour, like the labs' laser hues,
+     not a state; dark steps it up so it holds against the night floor. */
+  --hardware-metal: #b6905a;
+  --hardware-metal-bright: #e3bd82;
 
   /* ── Track colours — one hue, five luminances ──
      Tracks separate by lightness within the blue family so no track shouts
@@ -614,6 +619,8 @@
   --signal-soft: rgba(59, 197, 224, 0.14);
   --signal-border: rgba(59, 197, 224, 0.36);
   --signal-rgb: 59, 197, 224;
+  --hardware-metal: #c9a46c;
+  --hardware-metal-bright: #f0cf98;
 
   /* ── Tracks & sections (lifted so navy still separates from the page) ── */
   --track-beginner: #8EA6D8;
@@ -1405,6 +1412,16 @@ body {
 
 .mobile-nav-link {
   min-height: 44px;
+}
+
+/* Account entries sit one size down from the tabs: they are not places in
+   the course. Sign out is a button and drops its UA border. */
+.mobile-nav--account .mobile-nav-link {
+  font-size: 1.125rem;
+}
+button.mobile-nav-link {
+  border: none;
+  width: 100%;
 }
 
 /* The header hides its Sign in button below 480px for room, so the menu is
@@ -3103,4 +3120,70 @@ h6,
   .section-rail-label {
     transition: none;
   }
+}
+
+/* Below the rail's width, the same list as a collapsed "On this page"
+   disclosure at the top of the page, so the jump list is not desktop only. */
+.section-outline {
+  margin: var(--space-md) 0 0;
+  border: 1px solid var(--border);
+  background: var(--sheet);
+  color: var(--text-primary);
+}
+
+@media (min-width: 1280px) {
+  .section-outline {
+    display: none;
+  }
+}
+
+.section-outline-summary {
+  padding: 0.6rem 0.9rem;
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.section-outline-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.section-outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.4rem;
+  border-top: 1px solid var(--border);
+}
+
+.section-outline-item {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.section-outline-item:hover {
+  color: var(--text-primary);
+  background: var(--surface-muted);
+}
+
+.section-outline-item.is-active {
+  color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.section-outline-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }

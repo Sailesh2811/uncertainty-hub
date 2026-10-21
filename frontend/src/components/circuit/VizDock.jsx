@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Globe, Sparkles, Grid3x3, BarChart3, ListTree, RotateCw } from 'lucide-react'
 import {
   SHOT_PRESETS, NOISE_PRESETS, NOISE_CHANNELS, isNoisy,
@@ -41,11 +41,13 @@ function BlochNavigator({ circuit, reducedStates }) {
 
   return (
     <div>
-      <div className="cs-tabs" style={{ marginBottom: 14 }}>
+      <div className="cs-tabs" style={{ marginBottom: 14 }} role="group" aria-label="Qubit to show">
         {tabs.map(t => (
           <button
             key={t.key}
+            type="button"
             className={`cs-tab${t.key === sel ? ' is-active' : ''}`}
+            aria-pressed={t.key === sel}
             onClick={() => setSel(t.key)}
           >
             {t.label}
@@ -98,7 +100,11 @@ function BlochNavigator({ circuit, reducedStates }) {
 
 // A sticky rail beside the composer on wide screens (see .cs-viz-rail), so the
 // result of an edit is visible without scrolling away from the canvas.
-export default function VizDock({ circuit, sim }) {
+//
+// showHardwareRun: the sandbox passes false because its toolbar already has
+// the Real hardware launcher, and two ways to submit the same job confused
+// which one was showing the queued run. Contests and assessment keep it.
+export default function VizDock({ circuit, sim, showHardwareRun = true }) {
   const isMulti = circuit.numQubits > 1
   const hasData = sim && Object.keys(sim.probs || {}).length > 0
 
@@ -107,6 +113,7 @@ export default function VizDock({ circuit, sim }) {
   // learner saw after building a Bell pair was an abstract 3D dot cloud rather
   // than the two 50% bars that actually answer "what did I just build".
   const [pref, setPref] = useState(null)
+  const uid = useId()
   const tab = pref || 'probs'
 
   // 0 = show the exact distribution; anything else = run that many shots.
@@ -229,16 +236,18 @@ export default function VizDock({ circuit, sim }) {
       </div>
 
         <div className="cs-toolbar">
-          <div className="cs-tabs">
+          <div className="cs-tabs" role="group" aria-label="State view">
             {TABS.map(t => {
               const Icon = t.icon
               return (
                 <button
                   key={t.key}
+                  type="button"
                   className={`cs-tab${t.key === tab ? ' is-active' : ''}`}
+                  aria-pressed={t.key === tab}
                   onClick={() => setPref(t.key)}
                 >
-                  <Icon size={13} /> {t.label}
+                  <Icon size={13} aria-hidden="true" /> {t.label}
                 </button>
               )
             })}
@@ -249,10 +258,12 @@ export default function VizDock({ circuit, sim }) {
           {/* The shot count governs every tab, not just the chart, so it sits
               above the panel body rather than inside one view. */}
           <div className="cs-shotbar">
-            <span className="cs-stepper-label">Shots</span>
-            <div className="cs-tabs">
+            <span className="cs-stepper-label" id={`${uid}-shots`}>Shots</span>
+            <div className="cs-tabs" role="group" aria-labelledby={`${uid}-shots`}>
               <button
+                type="button"
                 className={`cs-tab${shots === 0 ? ' is-active' : ''}`}
+                aria-pressed={shots === 0}
                 onClick={() => setShots(0)}
                 title={noisy
                   ? 'A single noisy run, one sampled error history'
@@ -263,7 +274,9 @@ export default function VizDock({ circuit, sim }) {
               {SHOT_PRESETS.map(n => (
                 <button
                   key={n}
+                  type="button"
                   className={`cs-tab${shots === n ? ' is-active' : ''}`}
+                  aria-pressed={shots === n}
                   onClick={() => setShots(n)}
                   title={`Run the circuit ${n.toLocaleString()} times and tally the outcomes`}
                 >
@@ -274,12 +287,13 @@ export default function VizDock({ circuit, sim }) {
 
             {shots > 0 && (
               <button
+                type="button"
                 className="cs-btn is-icon"
                 onClick={() => setRunTick(t => t + 1)}
                 title="Run again, a fresh set of shots from the same circuit"
                 aria-label="Run again"
               >
-                <RotateCw size={13} className={sampling ? 'cs-spin' : undefined} />
+                <RotateCw size={13} className={sampling ? 'cs-spin' : undefined} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -287,12 +301,14 @@ export default function VizDock({ circuit, sim }) {
           {/* Noise sits on its own row: it changes what the circuit does, where
               the shot count only changes how often you look. */}
           <div className="cs-shotbar">
-            <span className="cs-stepper-label">Noise</span>
-            <div className="cs-tabs">
+            <span className="cs-stepper-label" id={`${uid}-noise`}>Noise</span>
+            <div className="cs-tabs" role="group" aria-labelledby={`${uid}-noise`}>
               {NOISE_PRESETS.map(n => (
                 <button
                   key={n.id}
+                  type="button"
                   className={`cs-tab${noiseId === n.id && !deviceNoise ? ' is-active' : ''}`}
+                  aria-pressed={noiseId === n.id && !deviceNoise}
                   onClick={() => enableNoise(n.id)}
                   title={n.id === 'off'
                     ? 'A perfect device'
@@ -305,6 +321,7 @@ export default function VizDock({ circuit, sim }) {
 
             {noisy && (
               <select
+                aria-label="Noise channel"
                 value={channel}
                 onChange={e => setChannel(e.target.value)}
                 title={NOISE_CHANNELS.find(c => c.id === channel)?.blurb}
@@ -319,7 +336,7 @@ export default function VizDock({ circuit, sim }) {
           <div className="cs-shotbar" style={{ alignItems: 'flex-start' }}>
             <HardwareWeather numQubits={circuit.numQubits} value={deviceNoise} onChange={enableDevice} />
           </div>
-          <HardwareRun circuit={circuit} deviceNoise={deviceNoise} />
+          {showHardwareRun && <HardwareRun circuit={circuit} deviceNoise={deviceNoise} />}
 
           {/* min-w-0: a flex/grid child defaults to min-width:auto, so the
               chart's intrinsic width pushed the whole analysis rail wider than
@@ -342,7 +359,7 @@ export default function VizDock({ circuit, sim }) {
                 <p className="cs-caption">
                   This circuit measures, so the chart above is the <em>one</em> outcome this
                   run collapsed to.{' '}
-                  <button className="cs-linkbtn" onClick={() => setShots(1024)}>
+                  <button type="button" className="cs-linkbtn" onClick={() => setShots(1024)}>
                     Run 1,024 shots
                   </button>{' '}
                   to see the distribution it was drawn from.

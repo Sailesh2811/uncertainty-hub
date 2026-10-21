@@ -116,6 +116,48 @@ describe('circuit questions', () => {
     const score = scoreChallenge(circuit, q)
     expect(score.fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
   })
+
+  it('os-q6: H on both then CZ marks |11⟩; H on both alone does not', () => {
+    const q = circuits.find(c => c.id === 'os-q6')
+    const hh = [{ type: 'H', row: 0 }, { type: 'H', row: 1 }]
+    const marked = scoreChallenge(build(2, [...hh, { type: 'CZ', row: 1, controls: [0], targets: [1] }]), q)
+    expect(marked.fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
+    expect(scoreChallenge(build(2, hh), q).passed).toBe(false)
+  })
+
+  it('fp-q6: X on q1, H on q0, CZ kicks the phase back onto q0', () => {
+    const q = circuits.find(c => c.id === 'fp-q6')
+    const prep = [{ type: 'X', row: 1 }, { type: 'H', row: 0 }]
+    const kicked = scoreChallenge(build(2, [...prep, { type: 'CZ', row: 1, controls: [0], targets: [1] }]), q)
+    expect(kicked.fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
+    expect(scoreChallenge(build(2, prep), q).passed).toBe(false)
+  })
+
+  it('pr-q6: H and Z on q0, X on q1, CX(0,1) reaches the singlet; without Z it does not', () => {
+    const q = circuits.find(c => c.id === 'pr-q6')
+    const cx = { type: 'CX', row: 1, controls: [0], targets: [1] }
+    const singlet = build(2, [{ type: 'H', row: 0 }, { type: 'Z', row: 0 }, { type: 'X', row: 1 }, cx])
+    expect(scoreChallenge(singlet, q).fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
+    const triplet = build(2, [{ type: 'H', row: 0 }, { type: 'X', row: 1 }, cx])
+    expect(scoreChallenge(triplet, q).passed).toBe(false)
+  })
+
+  it('ec-q6: |−⟩ on q0 then two CXs encodes it; GHZ with a plus sign does not pass', () => {
+    const q = circuits.find(c => c.id === 'ec-q6')
+    const spread = [
+      { type: 'CX', row: 1, controls: [0], targets: [1] },
+      { type: 'CX', row: 2, controls: [0], targets: [2] },
+    ]
+    const encoded = build(3, [{ type: 'H', row: 0 }, { type: 'Z', row: 0 }, ...spread])
+    expect(scoreChallenge(encoded, q).fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
+    expect(scoreChallenge(build(3, [{ type: 'H', row: 0 }, ...spread]), q).passed).toBe(false)
+  })
+
+  it('va-q6: H on every qubit reaches the uniform superposition', () => {
+    const q = circuits.find(c => c.id === 'va-q6')
+    const circuit = build(3, [{ type: 'H', row: 0 }, { type: 'H', row: 1 }, { type: 'H', row: 2 }])
+    expect(scoreChallenge(circuit, q).fidelity).toBeGreaterThanOrEqual(PASS_FIDELITY)
+  })
 })
 
 describe('order questions', () => {

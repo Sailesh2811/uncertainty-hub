@@ -522,8 +522,8 @@
   max-width: 300px;
   height: auto;
   display: block;
-  --qh-metal: #b6905a;
-  --qh-metal-bright: #e3bd82;
+  --qh-metal: var(--hardware-metal);
+  --qh-metal-bright: var(--hardware-metal-bright);
   filter: brightness(calc(1 + var(--qh-power, 0) * 0.12));
   transition: filter 0.4s ease;
 }

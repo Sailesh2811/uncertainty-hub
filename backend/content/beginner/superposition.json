@@ -129,7 +129,36 @@
         "A classical probability"
       ],
       "answer": "A single state with non zero amplitudes on both |0⟩ and |1⟩",
-      "explanation": "A superposition is one state described by two amplitudes, both non zero. It is not two values held at once, and it is not secretly one classical value that we simply do not know yet."
+      "explanation": "A superposition is one state described by two amplitudes, both non zero. It is not two values held at once, and it is not secretly one classical value that we simply do not know yet.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build an equal superposition of |0⟩ and |1⟩ with no minus sign: (|0⟩ + |1⟩)/√2.",
+        "numQubits": 1,
+        "gates": [
+          "H",
+          "X",
+          "Z"
+        ],
+        "target": {
+          "0": [
+            0.7071067811865476,
+            0
+          ],
+          "1": [
+            0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "One H on |0⟩ gives (|0⟩ + |1⟩)/√2. Both amplitudes are non zero, which is what makes it a superposition."
+      }
     },
     {
       "question": "Which gate commonly creates superposition?",
@@ -140,7 +169,50 @@
         "CNOT"
       ],
       "answer": "H",
-      "explanation": "The Hadamard gate maps |0⟩ to the equal superposition (|0⟩ + |1⟩)/√2."
+      "explanation": "The Hadamard gate maps |0⟩ to the equal superposition (|0⟩ + |1⟩)/√2.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build an equal superposition of two qubits: 00, 01, 10 and 11, each with probability 1/4 and no minus signs.",
+        "numQubits": 2,
+        "gates": [
+          "H",
+          "X",
+          "CX"
+        ],
+        "target": {
+          "00": [
+            0.5,
+            0
+          ],
+          "01": [
+            0.5,
+            0
+          ],
+          "10": [
+            0.5,
+            0
+          ],
+          "11": [
+            0.5,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              1
+            ]
+          }
+        ],
+        "explanation": "One H on each qubit. Each gives a 50/50 superposition, and together they cover all four outcomes at amplitude 1/2. No CX is needed, because nothing here is entangled."
+      }
     },
     {
       "question": "What happens after measurement?",
@@ -151,7 +223,14 @@
         "Nothing changes"
       ],
       "answer": "State collapses",
-      "explanation": "Measurement projects the superposition onto a single basis state, destroying the superposition."
+      "explanation": "Measurement projects the superposition onto a single basis state, destroying the superposition.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A qubit in |+⟩ is measured and gives 1. It is measured again straight away. What is the probability of 1 this time?",
+        "answer": 1,
+        "tolerance": 0.01,
+        "explanation": "The first measurement collapsed the state to |1⟩. Measuring |1⟩ gives 1 every time."
+      }
     },
     {
       "question": "Which observation best shows that superposition is not just classical randomness?",
@@ -162,7 +241,14 @@
         "A qubit can be biased towards 0"
       ],
       "answer": "Applying H twice to |0⟩ returns |0⟩ with certainty",
-      "explanation": "If the first H genuinely randomised the qubit, no second operation could restore certainty. Recovering |0⟩ exactly proves the amplitudes were still there and able to interfere. The other options are all equally true of a classical random bit."
+      "explanation": "If the first H genuinely randomised the qubit, no second operation could restore certainty. Recovering |0⟩ exactly proves the amplitudes were still there and able to interfere. The other options are all equally true of a classical random bit.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Start in |0⟩ and apply H, then H again. What is the probability of measuring 1?",
+        "answer": 0,
+        "tolerance": 0.01,
+        "explanation": "H is its own inverse, so the second H returns |0⟩ exactly. A coin that had really been tossed could not be untossed; the two paths to |1⟩ cancel instead."
+      }
     },
     {
       "question": "The state |ψ⟩ = √0.8|0⟩ + √0.2|1⟩ is measured 1000 times. Roughly how many results are 1?",
@@ -173,7 +259,14 @@
         "20"
       ],
       "answer": "200",
-      "explanation": "P(1) = |√0.2|² = 0.2, so about 200 of 1000 shots. Squaring the amplitude is the step people skip. √0.2 ≈ 0.447 is the amplitude, not the probability."
+      "explanation": "P(1) = |√0.2|² = 0.2, so about 200 of 1000 shots. Squaring the amplitude is the step people skip. √0.2 ≈ 0.447 is the amplitude, not the probability.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "The state √0.3|0⟩ + √0.7|1⟩ is measured 1000 times. How many results do you expect to be 1?",
+        "answer": 700,
+        "tolerance": 5,
+        "explanation": "The probability of 1 is (√0.7)² = 0.7, so about 700 of 1000. A real run lands near 700, not on it."
+      }
     },
     {
       "question": "How do (|0⟩ + |1⟩)/√2 and (|0⟩ − |1⟩)/√2 differ?",
@@ -184,7 +277,48 @@
         "The second is not a valid quantum state"
       ],
       "answer": "Same probabilities, but a different relative phase",
-      "explanation": "Both give 50/50 outcomes because squaring discards the sign. The relative phase between their amplitudes is 0° for the first and 180° for the second, and a Hadamard sends the first to |0⟩ and the second to |1⟩."
+      "explanation": "Both give 50/50 outcomes because squaring discards the sign. The relative phase between their amplitudes is 0° for the first and 180° for the second, and a Hadamard sends the first to |0⟩ and the second to |1⟩.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build (|0⟩ − i|1⟩)/√2: equal probabilities, relative phase −i. Start from |0⟩.",
+        "numQubits": 1,
+        "gates": [
+          "H",
+          "S",
+          "Z"
+        ],
+        "target": {
+          "0": [
+            0.7071067811865476,
+            0
+          ],
+          "1": [
+            0,
+            -0.7071067811865476
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "S",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "Z",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "H gives |+⟩, then the phase gates turn the |1⟩ amplitude: S multiplies it by i and Z by −1, so S then Z gives −i. The probabilities never change; only the phase does."
+      }
     }
   ],
   "chapter": "Rendered by src/components/chapters/Superposition.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

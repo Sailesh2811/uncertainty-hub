@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Menu, X, LogOut, LayoutDashboard, Settings, ShieldCheck } from 'lucide-react'
 import { BRAND_NAME, PRODUCT_NAME } from '../lib/branding.js'
-import { TABS, activeTab } from '../lib/nav.js'
+import { tabsFor, activeTab } from '../lib/nav.js'
 import { getDueCount, loadDueCount, subscribeDueCount } from '../lib/reviewDue.js'
 import { openReview } from '../lib/reviewDialog.js'
 import ThemeToggle from './ThemeToggle.jsx'
@@ -27,6 +27,9 @@ function DueCount({ userId }) {
       className="app-topbar-due"
       onClick={openReview}
       aria-haspopup="dialog"
+      // The visible "due" and its sr-only companions are hidden together on
+      // narrow screens, so the name lives on the button itself.
+      aria-label={`${due} Daily Five ${due === 1 ? 'question' : 'questions'} due today`}
     >
       <b>{due}</b>{' '}
       <span className="sr-only">review {due === 1 ? 'question' : 'questions'}</span>{' '}
@@ -95,7 +98,7 @@ function UserMenu({ user, isAdmin, onSignOut }) {
           <ul className="app-topbar-dropdown-list">
             <li>
               <Link className="app-topbar-dropdown-item" onClick={() => setOpen(false)} to="/dashboard">
-                <LayoutDashboard size={16} aria-hidden="true" /> Your record
+                <LayoutDashboard size={16} aria-hidden="true" /> Dashboard
               </Link>
             </li>
             {/* Only for an admin, and only as an entrance. Hiding it from
@@ -146,7 +149,8 @@ export default function Header({
   const location = useLocation()
 
   const hidden = isFloating && !isVisible
-  const current = activeTab(location.pathname)
+  const tabs = tabsFor(user)
+  const current = activeTab(location.pathname, tabs)
 
   return (
     <header
@@ -179,7 +183,7 @@ export default function Header({
 
       <div className="app-topbar-nav">
         <nav className="app-topbar-tabs" aria-label="Main">
-          {TABS.map(tab => (
+          {tabs.map(tab => (
             <Link
               key={tab.label}
               to={tab.path}

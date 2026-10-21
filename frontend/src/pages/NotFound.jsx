@@ -24,7 +24,7 @@ export default function NotFound() {
         { to: '/learn', label: 'Courses and lessons', note: 'Pick up the next lesson' },
         { to: '/projects', label: 'Projects', note: 'Guided builds, beginner to research' },
         { to: '/tools', label: 'Tools', note: 'Sandbox, compiler and notebook' },
-        { to: '/dashboard', label: 'Your dashboard', note: 'Progress and review' },
+        { to: '/dashboard', label: 'Dashboard', note: 'Progress and review' },
       ]
     : [
         { to: '/pricing', label: 'What is free', note: 'Plans and what each one opens' },

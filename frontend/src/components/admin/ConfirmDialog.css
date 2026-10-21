@@ -1,0 +1,77 @@
+/* The confirm dialog (ConfirmDialog.jsx). Imported by the component rather
+   than living in admin.css, because the Credits page uses it too and
+   admin.css loads only on the admin routes.
+
+   The buttons are styled under :where(.admin-dialog), which adds no
+   specificity: these rules then rank with admin.css's own .admin-button rules
+   (same values), and a variant such as .admin-button--danger still wins
+   whichever stylesheet loaded last. */
+
+.admin-dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  background: var(--scrim);
+}
+
+.admin-dialog {
+  width: min(30rem, 100%);
+  max-height: calc(100vh - 2 * var(--space-md));
+  overflow-y: auto;
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-overlay);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+}
+.admin-dialog:focus { outline: none; }
+
+.admin-dialog-title {
+  margin: 0;
+  font-family: var(--font-bill);
+  font-size: var(--bill-5);
+  font-weight: 800;
+  letter-spacing: var(--bill-tracking);
+  line-height: 1.05;
+}
+
+.admin-dialog-body { display: grid; gap: 8px; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.55; }
+.admin-dialog-body p { margin: 0; }
+
+.admin-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+:where(.admin-dialog) .admin-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--text-inverse);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+:where(.admin-dialog) .admin-button:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
+:where(.admin-dialog) .admin-button--quiet { background: var(--surface-soft); border-color: var(--border); color: var(--text-secondary); font-weight: 500; }
+:where(.admin-dialog) .admin-button--quiet:hover:not(:disabled) { background: var(--surface-muted); border-color: var(--border-hover); color: var(--text-primary); }
+:where(.admin-dialog) .admin-button--danger { background: transparent; border-color: var(--danger-border); color: var(--danger); }
+:where(.admin-dialog) .admin-button--danger:hover:not(:disabled) { background: rgba(var(--danger-rgb), 0.10); border-color: var(--danger); }
+
+@media (max-width: 560px) {
+  .admin-dialog-actions > * { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+}

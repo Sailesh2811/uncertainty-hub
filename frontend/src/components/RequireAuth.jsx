@@ -46,8 +46,8 @@ export default function RequireAuth() {
 
   if (user === undefined) {
     return (
-      <div className="dash-loading" aria-busy="true">
-        <Loader2 size={22} className="spin" aria-hidden="true" /> Checking your session…
+      <div className="dash-loading" role="status" aria-busy="true">
+        <Loader2 size={22} className="spin" aria-hidden="true" /> Checking your session.
       </div>
     )
   }

@@ -61,11 +61,11 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
-      <SectionRail items={rail} />
+      <SectionRail items={rail} outline />
 
       {!isFirstPage && (
         <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">Ions and Atoms as Machines · Part {pages.indexOf(current) + 1} of {pages.length}</p>
+          <p className="chapter-page-open-eyebrow">Ions and Atoms as Machines · Page {pages.indexOf(current) + 1} of {pages.length}</p>
           <h1 className="chapter-page-open-title">{current.title}</h1>
           <p className="chapter-page-open-lede">{current.lede}</p>
         </header>

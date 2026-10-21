@@ -80,3 +80,8 @@
 .cr-num { text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 600; }
 .cr-num.is-plus { color: var(--success); }
 .cr-num.is-minus { color: var(--text-primary); }
+
+.cr-earn { margin: 0 0 var(--space-sm); padding-left: 1.2em; max-width: 62ch; color: var(--text-secondary); line-height: var(--leading-body); }
+.cr-earn li + li { margin-top: var(--space-xs); }
+.cr-earn strong { color: var(--text-primary); font-weight: 600; }
+

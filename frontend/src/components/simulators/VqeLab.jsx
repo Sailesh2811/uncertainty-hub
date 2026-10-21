@@ -108,7 +108,7 @@ export default function VqeLab({ lesson }) {
           viewBox={`0 0 ${W} ${Hgt}`}
           role="img"
           aria-label={`Energy against theta. At theta ${(theta * 180 / Math.PI).toFixed(0)} degrees the energy is ${e.toFixed(3)}; the ground energy is ${GROUND.toFixed(3)}.`}
-          style={{ width: '100%', height: 'auto', display: 'block' }}
+          style={{ width: '100%', maxWidth: W * 1.5, height: 'auto', display: 'block', margin: '0 auto' }}
         >
           <line x1={PAD} y1={yPix(GROUND)} x2={W - PAD} y2={yPix(GROUND)} stroke="var(--accent)" strokeWidth="1.4" strokeDasharray="5 4" opacity="0.7" />
           <text x={W - PAD} y={yPix(GROUND) - 6} textAnchor="end" fill="var(--accent-strong)" fontFamily="var(--font-mono)" fontSize="11">

@@ -59,6 +59,26 @@ function reducer(state, action) {
   }
 }
 
+/**
+ * True on a device with no hover (a phone, most tablets). The multiple-choice
+ * preview there cannot be summoned by hovering, so an empty preview panel is
+ * a box that says "hover" to someone who cannot.
+ */
+function useTouchOnly() {
+  const query = '(hover: none)'
+  const [touchOnly, setTouchOnly] = useState(
+    () => typeof window !== 'undefined' && Boolean(window.matchMedia?.(query)?.matches),
+  )
+  useEffect(() => {
+    const mq = typeof window !== 'undefined' ? window.matchMedia?.(query) : null
+    if (!mq?.addEventListener) return undefined
+    const onChange = e => setTouchOnly(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return touchOnly
+}
+
 function storageKeyFor(runKey) {
   return runKey ? `qcb:assessment-run:${runKey}` : null
 }
@@ -127,6 +147,7 @@ export default function QuestionRunner({ mode, title, items, onFinish, testId, r
   const questionHeadingRef = useRef(null)
   const focusQuestion = useRef(false)
   const uid = useId()
+  const touchOnly = useTouchOnly()
 
   const liveGrades = useMemo(() => items.map(it => gradeItem(it, answers[it.id])), [items, answers])
   // After submit, the grades on screen are the ones the score was computed
@@ -182,7 +203,7 @@ export default function QuestionRunner({ mode, title, items, onFinish, testId, r
       return {
         title: `${result.score} of ${result.total} correct. ${result.passed ? 'Passed.' : 'Not passed yet.'}`,
         sub: result.passed
-          ? `The pass mark is ${need} of ${result.total}. Your result is kept on your record.`
+          ? `The pass mark is ${need} of ${result.total}.`
           : `The pass mark is ${need} of ${result.total}. Review the questions marked not correct, then try again.`,
       }
     }
@@ -240,12 +261,19 @@ export default function QuestionRunner({ mode, title, items, onFinish, testId, r
   const allAnswered = liveGrades.every(g => g.answered)
   const leftCount = liveGrades.filter(g => !g.answered).length
   const isLast = index === items.length - 1
-  const showSubmit = !submitted && (mode === 'challenge' || isLast)
+  // Submit sits on the last question, and on any question once every one has
+  // an answer, so a learner who went back to check one need not page forward.
+  const showSubmit = !submitted && (mode === 'challenge' || isLast || allAnswered)
   const backTo = `/assessment?mode=${mode === 'test' ? 'tests' : 'challenges'}`
   const headingId = `${uid}-question`
   const promptId = `${uid}-prompt`
   const leftId = `${uid}-left`
-  const isFull = FULL_WIDTH_TYPES.has(item.type)
+  // A multiple choice whose options carry no state has nothing to preview, and
+  // on a touch-only device the preview waits for a pick: until then the
+  // question takes the full width rather than sit beside an empty panel.
+  const mcqPreviews = item.type === 'mcq' && item.options?.some(o => o.state)
+  const hideMcqViz = item.type === 'mcq' && (!mcqPreviews || (touchOnly && !preview))
+  const isFull = FULL_WIDTH_TYPES.has(item.type) || hideMcqViz
   const flushBody = item.type === 'circuit' || item.type === 'hardware'
 
   const passLine = mode === 'test'
@@ -346,14 +374,14 @@ export default function QuestionRunner({ mode, title, items, onFinish, testId, r
                 Review answers
               </button>
             )}
-            <button type="button" className={result.passed && nextHref ? 'btn-secondary' : 'btn-primary'} onClick={tryAgain}>
-              <RotateCcw size={15} aria-hidden="true" /> Try again
-            </button>
             {nextHref && result.passed && (
               <Link to={nextHref} className="btn-primary">
                 {nextLabel || 'Next challenge'} <ArrowRight size={15} aria-hidden="true" />
               </Link>
             )}
+            <button type="button" className={result.passed && nextHref ? 'btn-secondary' : 'btn-primary'} onClick={tryAgain}>
+              <RotateCcw size={15} aria-hidden="true" /> Try again
+            </button>
             <Link to={backTo} className="btn-quiet">Back to Assessment</Link>
           </div>
         </section>

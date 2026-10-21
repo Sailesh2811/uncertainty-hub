@@ -145,7 +145,14 @@
         "|0⟩"
       ],
       "answer": "The same state, (|0⟩ + |1⟩)/√2",
-      "explanation": "X swaps the two amplitudes, and here they are both 1/√2, so swapping them changes nothing. |+⟩ is an eigenstate of X. This is why 'X always flips the qubit' is too crude a description."
+      "explanation": "X swaps the two amplitudes, and here they are both 1/√2, so swapping them changes nothing. |+⟩ is an eigenstate of X. This is why 'X always flips the qubit' is too crude a description.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "X swaps the two amplitudes. Apply X to 0.6|0⟩ + 0.8|1⟩. What is the probability of measuring 0 afterwards?",
+        "answer": 0.64,
+        "tolerance": 0.01,
+        "explanation": "X gives 0.8|0⟩ + 0.6|1⟩, so the probability of 0 is 0.8² = 0.64. On |+⟩ the two amplitudes are equal, which is why X leaves it unchanged."
+      }
     },
     {
       "question": "Why does the Z gate never change measurement probabilities?",
@@ -156,7 +163,14 @@
         "Because it is not unitary"
       ],
       "answer": "Because probabilities come from squared magnitudes, which discard the minus sign",
-      "explanation": "Z sends β to −β, and |−β|² = |β|². The state genuinely changed, but a measurement taken straight afterwards cannot see the difference. Put another gate in first, such as H, and the two states give different answers."
+      "explanation": "Z sends β to −β, and |−β|² = |β|². The state genuinely changed, but a measurement taken straight afterwards cannot see the difference. Put another gate in first, such as H, and the two states give different answers.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Apply Z to 0.8|0⟩ + 0.6|1⟩. What is the probability of measuring 1 afterwards?",
+        "answer": 0.36,
+        "tolerance": 0.01,
+        "explanation": "Z gives 0.8|0⟩ − 0.6|1⟩, and (−0.6)² = 0.36, as before. The state changed, but squaring the magnitude hides the sign."
+      }
     },
     {
       "question": "What is the result of applying H twice to |0⟩?",
@@ -167,7 +181,14 @@
         "A random outcome"
       ],
       "answer": "|0⟩",
-      "explanation": "H is its own inverse, so H² = I. The second H makes the two paths to |1⟩ cancel and the two paths to |0⟩ reinforce. That cancelling and reinforcing is interference, and it is what restores certainty. A qubit that had gone genuinely random could not be brought back."
+      "explanation": "H is its own inverse, so H² = I. The second H makes the two paths to |1⟩ cancel and the two paths to |0⟩ reinforce. That cancelling and reinforcing is interference, and it is what restores certainty. A qubit that had gone genuinely random could not be brought back.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Start in |0⟩ and apply H three times. What is the probability of measuring 1?",
+        "answer": 0.5,
+        "tolerance": 0.01,
+        "explanation": "Two H gates cancel, so three are the same as one: |+⟩, which gives 1 half the time."
+      }
     },
     {
       "question": "Which two gates together can approximate any single qubit operation?",
@@ -178,7 +199,47 @@
         "S and Z"
       ],
       "answer": "H and T",
-      "explanation": "H and T form a universal set for single qubit gates. Adding CNOT makes the set universal for all quantum computation. This is why T gates are counted so carefully in error-corrected circuit design."
+      "explanation": "H and T form a universal set for single qubit gates. Adding CNOT makes the set universal for all quantum computation. This is why T gates are counted so carefully in error-corrected circuit design.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "H and T can approximate any single qubit gate. Using only H and T, build (|0⟩ + i|1⟩)/√2.",
+        "numQubits": 1,
+        "gates": [
+          "H",
+          "T"
+        ],
+        "target": {
+          "0": [
+            0.7071067811865476,
+            0
+          ],
+          "1": [
+            0,
+            0.7071067811865476
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "T",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "T",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "H, then T twice. T turns the phase by 45°, so two of them make the 90° turn of S. Longer strings of H and T reach any state to whatever accuracy you need."
+      }
     },
     {
       "question": "How does the S gate relate to the Z gate?",
@@ -189,7 +250,47 @@
         "S is the inverse of Z"
       ],
       "answer": "S² = Z",
-      "explanation": "S is a 90° rotation about the z axis and Z is a 180° rotation about the same axis, so applying S twice gives Z. For that reason S is called the square root of Z. T stands in the same relation to S: T² = S."
+      "explanation": "S is a 90° rotation about the z axis and Z is a 180° rotation about the same axis, so applying S twice gives Z. For that reason S is called the square root of Z. T stands in the same relation to S: T² = S.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "S is a quarter turn and Z is a half turn. Using only H and S, build (|0⟩ − |1⟩)/√2.",
+        "numQubits": 1,
+        "gates": [
+          "H",
+          "S"
+        ],
+        "target": {
+          "0": [
+            0.7071067811865476,
+            0
+          ],
+          "1": [
+            -0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "S",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "S",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "H, then S twice: two quarter turns make the half turn Z, so S² = Z and the |1⟩ amplitude picks up a minus sign."
+      }
     },
     {
       "question": "Why must every quantum gate be unitary?",

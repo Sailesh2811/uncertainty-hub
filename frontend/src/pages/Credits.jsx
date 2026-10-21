@@ -10,7 +10,9 @@ import { friendlyError } from '../lib/apiError.js'
 import { COURSES } from '../lib/courses.js'
 import { labForKey } from '../lib/hardwareLabs.js'
 import { PROJECT_SEO } from '../lib/seo.js'
+import { fetchMyContests } from '../lib/contests.js'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
+import { useConfirm } from '../components/admin/useConfirm.jsx'
 import './Credits.css'
 
 // What a content unlock's ref names: `<kind>-<item>` (0017).
@@ -28,12 +30,21 @@ function contentLabel(ref) {
   return 'Content'
 }
 
+// A contest slug in words, for a payout row whose contest is not in the
+// caller's list (deleted, or the list did not load): "weekly-2026-10" reads
+// "Weekly 2026 10".
+function humaniseSlug(slug) {
+  const words = String(slug).split(/[-_]+/).filter(Boolean).join(' ')
+  return words ? words[0].toUpperCase() + words.slice(1) : 'A contest'
+}
+
 // What a ledger row's ref names, in words. Refs are written by the server:
 // a perk key, a hardware job uuid, `order-<n>` for a purchase,
 // `<tool>-<yyyymmdd>-<n>` for a metered use (0015), `<kind>-<item>` for a
 // content unlock and `review-<yyyymmdd>` for a daily review reward (0017).
-function ledgerLabel(row) {
+function ledgerLabel(row, contestTitles) {
   const ref = String(row.ref_id || '')
+  if (row.reason === 'contest_payout') return contestTitles[ref] || humaniseSlug(ref)
   if (PERKS[ref]) return PERKS[ref].title
   if (row.reason === 'content_unlock') return contentLabel(ref)
   if (row.reason === 'review_reward') {
@@ -64,6 +75,8 @@ export default function Credits() {
   const [ent, setEnt] = useState(null)
   const [entFailed, setEntFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [contestTitles, setContestTitles] = useState({})
+  const [confirmDialog, confirm] = useConfirm()
 
   useEffect(() => {
     let alive = true
@@ -76,11 +89,38 @@ export default function Credits() {
     return () => { alive = false }
   }, [attempt])
 
+  // A payout's ref is the contest slug (0012). The titles come from the
+  // caller's own contest list, fetched only when there is a payout to name;
+  // a failure leaves the humanised slug, which is still readable.
+  const hasPayout = Boolean(state?.ledger?.some(r => r.reason === 'contest_payout'))
+  useEffect(() => {
+    if (!hasPayout) return undefined
+    let alive = true
+    fetchMyContests()
+      .then(res => {
+        if (!alive) return
+        const titles = {}
+        for (const c of res?.contests || []) titles[c.slug] = c.title
+        setContestTitles(titles)
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [hasPayout])
+
   const retry = useCallback(() => {
     setLoadError(null); setState(null); setEntFailed(false); setAttempt(n => n + 1)
   }, [])
 
-  async function buy(key) {
+  async function buy(perk) {
+    const key = perk.key
+    const title = PERKS[key]?.title || key
+    const after = state.balance - perk.cost
+    const ok = await confirm({
+      title: `Unlock ${title}?`,
+      body: `This spends ${perk.cost.toLocaleString()} credits and leaves you ${after.toLocaleString()}. A perk is yours for good and cannot be refunded.`,
+      confirmLabel: `Spend ${perk.cost.toLocaleString()} credits`,
+    })
+    if (!ok) return
     setBusy(key); setNotice(null); setError(null)
     try {
       await unlockPerk(key)
@@ -124,21 +164,22 @@ export default function Credits() {
           <span className="cr-balance-num">{state.balance.toLocaleString()}</span>
           <span className="cr-balance-cap">{state.balance === 1 ? 'credit' : 'credits'} to spend</span>
         </p>
-        <p className="cr-lede">
-          Clearing your daily review pays once a day: 15 credits for each question answered and 5 more
-          for each one right, so a full Daily Five earns 75 to 100. Weekly contests pay too: first place 100, second and third 60, the rest of the top ten 30,
-          and anyone who finishes with half or more right 10. Credits have no cash value and cannot
-          be given to another account.
-        </p>
+        <ul className="cr-earn" aria-label="How credits are earned">
+          <li><strong>Daily Five:</strong> clearing it pays once a day, 15 for each question answered and 5 more for each one right, so 75 to 100.</li>
+          <li><strong>Daily Ten:</strong> with that perk the review asks ten, so a cleared day pays 150 to 200.</li>
+          <li><strong>Weekly contests:</strong> first place 100, second and third 60, the rest of the top ten 30, and 10 for finishing with half or more right.</li>
+        </ul>
+        <p className="cr-lede">Credits have no cash value and cannot be given to another account.</p>
         <div className="cr-links">
           <button type="button" className="btn-secondary btn-sm" onClick={openReview} aria-haspopup="dialog">
-            Start today's review
+            Start the Daily Five
           </button>
-          <Link to="/assessment" className="btn-quiet btn-sm">Open the contests</Link>
+          <Link to="/assessment?mode=contests" className="btn-quiet btn-sm">Open the contests</Link>
           {billingOn && <Link to="/pricing" className="btn-quiet btn-sm">Buy credits or go Pro</Link>}
         </div>
       </header>
 
+      {confirmDialog}
       {notice && <p className="cr-notice" role="status"><Check size={14} aria-hidden="true" /> {notice}</p>}
       {error && <p className="cr-error" role="alert">{error}</p>}
 
@@ -161,7 +202,7 @@ export default function Credits() {
                     ? <span className="cr-row-owned"><Check size={14} aria-hidden="true" /> Yours</span>
                     : can
                       ? (
-                        <button type="button" className="btn-primary btn-sm" disabled={busy === p.key} onClick={() => buy(p.key)}>
+                        <button type="button" className="btn-primary btn-sm" disabled={busy === p.key} onClick={() => buy(p)}>
                           {busy === p.key ? 'Unlocking' : 'Unlock'}
                           <span className="sr-only"> {meta.title}</span>
                         </button>
@@ -206,7 +247,7 @@ export default function Credits() {
         {state.ledger.length === 0
           ? (
             <StatusMessage kind="empty" title="Nothing yet">
-              Clear today's review or place in a weekly contest, and the credits appear here.
+              Clear the Daily Five or place in a weekly contest, and the credits appear here.
             </StatusMessage>
           )
           : (
@@ -217,7 +258,7 @@ export default function Credits() {
                 {state.ledger.map((row, i) => (
                   <tr key={`${row.created_at}-${row.ref_id}-${i}`}>
                     <td>{new Date(row.created_at).toLocaleDateString()}</td>
-                    <td>{REASONS[row.reason] || row.reason}: {ledgerLabel(row)}</td>
+                    <td>{REASONS[row.reason] || row.reason}: {ledgerLabel(row, contestTitles)}</td>
                     <td className={`cr-num ${row.amount > 0 ? 'is-plus' : 'is-minus'}`}>{row.amount > 0 ? '+' : ''}{row.amount.toLocaleString()}</td>
                   </tr>
                 ))}

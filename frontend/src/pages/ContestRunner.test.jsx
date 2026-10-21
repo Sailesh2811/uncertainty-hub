@@ -73,6 +73,7 @@ function mount() {
 
 beforeEach(() => {
   Object.values(api).forEach(fn => fn.mockReset())
+  sessionStorage.clear()
   window.matchMedia = window.matchMedia || (() => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
 })
 afterEach(cleanup)
@@ -174,5 +175,33 @@ describe('ContestRunner', () => {
     mount()
     await waitFor(() => expect(api.submitContest).toHaveBeenCalledTimes(1))
     expect(api.submitContest).toHaveBeenCalledWith('spring-cup', { q1: 'a' })
+  })
+
+  it('returns to the question and flags left before a reload', async () => {
+    sessionStorage.setItem('qcb:contest-place:spring-cup', JSON.stringify({ index: 2, flagged: ['q1'] }))
+    api.fetchContest.mockResolvedValue({
+      ...CONTEST,
+      session: { status: 'active', expires_at: new Date(Date.now() + 600_000).toISOString() },
+    })
+    api.resumeContest.mockResolvedValue({
+      contest: CONTEST, session: { status: 'active' }, questions: QUESTIONS, answers: {}, seconds_remaining: 600,
+    })
+    mount()
+    expect(await screen.findByRole('heading', { name: /question 3 of 3/i })).toBeTruthy()
+    expect(screen.getByText(/0 answered, 1 flagged/)).toBeTruthy()
+  })
+
+  it('says so when closing an attempt that ran out while away fails', async () => {
+    const expired = {
+      ...CONTEST,
+      session: { status: 'active', expires_at: new Date(Date.now() - 60_000).toISOString() },
+    }
+    api.fetchContest.mockResolvedValue(expired)
+    api.resumeContest.mockResolvedValue({ answers: { q1: 'a' } })
+    api.submitContest.mockRejectedValue(Object.assign(new Error('Network down.'), { status: undefined }))
+    mount()
+    expect(await screen.findByText(/could not be submitted yet: network down/i)).toBeTruthy()
+    expect(screen.queryByText(/submitted for you/i)).toBeNull()
+    expect(screen.getByRole('button', { name: /try again/i })).toBeTruthy()
   })
 })

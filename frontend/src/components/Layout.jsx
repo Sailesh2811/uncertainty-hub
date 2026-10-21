@@ -5,7 +5,7 @@ import { getLenis } from '../lib/smoothScroll.js'
 import { useDialog } from '../lib/useDialog.js'
 import ToolsSidebar from './ToolsSidebar'
 import Header from './Header'
-import { TABS, activeTab } from '../lib/nav.js'
+import { tabsFor, activeTab } from '../lib/nav.js'
 import { pingActivity } from '../lib/activity.js'
 import { getUser, signOut, checkSession, onAuthChange, getAccountStatus } from '../lib/auth.js'
 import { initAccess } from '../lib/access.js'
@@ -95,11 +95,12 @@ function RouteAnnouncer() {
   return <p className="sr-only" aria-live="polite" aria-atomic="true">{message}</p>
 }
 
-function MobileMenu({ user, showSidebar, onClose, onSignIn, children }) {
+function MobileMenu({ user, showSidebar, onClose, onSignIn, onSignOut, children }) {
   const panel = useRef(null)
   const location = useLocation()
   useDialog(panel, { onClose })
-  const current = activeTab(location.pathname)
+  const tabs = tabsFor(user)
+  const current = activeTab(location.pathname, tabs)
   return createPortal(
     <>
       <div className="mobile-sidebar-backdrop" onClick={onClose} aria-hidden="true" />
@@ -113,7 +114,7 @@ function MobileMenu({ user, showSidebar, onClose, onSignIn, children }) {
         tabIndex={-1}
       >
         <nav className="mobile-nav" aria-label="Main">
-          {TABS.map(tab => (
+          {tabs.map(tab => (
             <Link
               key={tab.path}
               to={tab.path}
@@ -130,6 +131,26 @@ function MobileMenu({ user, showSidebar, onClose, onSignIn, children }) {
             </button>
           )}
         </nav>
+        {/* The account menu's avatar is easy to miss on a phone, so its
+            entries are repeated here. */}
+        {user && (
+          <nav className="mobile-nav mobile-nav--account" aria-label="Account">
+            {[['/dashboard', 'Dashboard'], ['/settings', 'Settings']].map(([path, label]) => (
+              <Link
+                key={path}
+                to={path}
+                className={`mobile-nav-link${location.pathname === path ? ' is-active' : ''}`}
+                aria-current={location.pathname === path ? 'page' : undefined}
+                onClick={onClose}
+              >
+                {label}
+              </Link>
+            ))}
+            <button type="button" className="mobile-nav-link" onClick={onSignOut}>
+              Sign out
+            </button>
+          </nav>
+        )}
         {showSidebar && children}
       </aside>
     </>,
@@ -328,7 +349,6 @@ export default function Layout() {
             <ToolsSidebar
               isCollapsed={false}
               onNavigate={() => {}}
-              onRequireAuth={() => navigate('/login')}
             />
           </aside>
         )}
@@ -342,11 +362,11 @@ export default function Layout() {
             showSidebar={showSidebar}
             onClose={closeSidebar}
             onSignIn={() => { setSidebarOpen(false); navigate('/login') }}
+            onSignOut={() => { setSidebarOpen(false); handleSignOut() }}
           >
             <ToolsSidebar
               isCollapsed={false}
               onNavigate={closeSidebar}
-              onRequireAuth={() => { setSidebarOpen(false); navigate('/login') }}
             />
           </MobileMenu>
         )}

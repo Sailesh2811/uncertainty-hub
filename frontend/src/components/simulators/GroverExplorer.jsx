@@ -152,7 +152,7 @@ function SuccessCurve({ n, iterations, current }) {
   const path = points.map(pt => `${x(pt.k).toFixed(1)},${y(pt.p).toFixed(1)}`).join(' ')
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block', overflow: 'visible' }} role="img" aria-label="Hit probability after each iteration">
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: W * 2, height: 'auto', display: 'block', margin: '0 auto', overflow: 'visible' }} role="img" aria-label="Hit probability after each iteration">
       {[0, 0.5, 1].map(p => (
         <g key={p}>
           <line x1={L} x2={W - R} y1={y(p)} y2={y(p)} stroke="var(--border)" strokeWidth="0.8" />
@@ -283,8 +283,17 @@ export default function GroverExplorer({ lesson }) {
   // marks, the diffusion amplifies. Shown as two diagrams rather than one
   // twelve-gate strip, so a reader can point at which half moved the bars.
   const outline = iterationOutline(n)
-  const oracle = outline.slice(n, n + 1)
   const diffusion = outline.slice(n + 1)
+  // The oracle for the item actually picked: X on every wire whose digit of
+  // the label is 0 turns that item into |11...1⟩, the flip marks it, and the
+  // same X gates turn it back. Labels are little-endian like the rest of the
+  // app (labelOf in simulator.js, Qiskit): the rightmost digit is q0.
+  const targetLabel = stateLabel(safeTarget, n)
+  const zeroWires = [...targetLabel]
+    .flatMap((bit, i) => (bit === '0' ? [n - 1 - i] : []))
+    .sort((a, b) => a - b)
+  const wrap = zeroWires.map((q) => ({ gate: 'X', target: q, label: 'X' }))
+  const oracle = [...wrap, ...outline.slice(n, n + 1), ...wrap]
 
   function changeQubits(value) {
     setN(value)
@@ -408,13 +417,15 @@ export default function GroverExplorer({ lesson }) {
         <div className="lab-grid">
           <div>
             <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 700, color: 'var(--gate-z-stroke)' }}>
-              Oracle, flips the sign of <MathText raw value={`\\ket{${'1'.repeat(n)}}`} />
+              Oracle, flips the sign of <MathText raw value={`\\ket{${targetLabel}}`} />
             </p>
             <div className="lab-strip">
               <CircuitRenderer operations={oracle} initialState={`|${'0'.repeat(n)}>`} />
             </div>
             <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
-              A different marked item wraps this in X gates on the wires that should read 0.
+              {zeroWires.length
+                ? `X gates on the wires that read 0 (${zeroWires.map((q) => `q${q}`).join(', ')}) turn the marked item into |${'1'.repeat(n)}⟩ for the flip, then turn it back.`
+                : `No X gates: the marked item is already |${'1'.repeat(n)}⟩, the state the flip acts on.`}
             </p>
           </div>
           <div>

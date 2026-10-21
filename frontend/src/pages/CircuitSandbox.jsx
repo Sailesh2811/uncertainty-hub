@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Wand2, Undo2, Redo2, Trash2, Zap, Minus, Plus,
-  Dices, Sparkle, X,
+  Dices, Sparkle, X, Keyboard,
 } from 'lucide-react'
 import {
   emptyCircuit, placeNewGate, moveGate as moveGateModel, removeGate, updateGate,
@@ -10,8 +10,8 @@ import {
   autoArrange, optimizeCircuit, maxColumn, gateSpan, findFreeColumn,
   MIN_QUBITS, MAX_QUBITS,
 } from '../lib/quantum/circuitModel.js'
-import { readSharedCircuit, readDraft, saveDraft } from '../lib/quantum/persistence.js'
-import { INIT_ORDER } from '../lib/quantum/gates.js'
+import { readSharedCircuit, clearSharedParam, readDraft, saveDraft } from '../lib/quantum/persistence.js'
+import { INIT_ORDER, GATE_DEFS } from '../lib/quantum/gates.js'
 import { simulate } from '../lib/quantum/simulator.js'
 import GatePalette, { GateShortcuts } from '../components/circuit/GatePalette.jsx'
 import CircuitCanvas from '../components/circuit/CircuitCanvas.jsx'
@@ -39,10 +39,16 @@ export default function CircuitSandbox() {
   // Seed from a shared circuit in the URL (?c=...) if present, else the default.
   // A share link is an explicit request for *that* circuit, so it outranks
   // whatever was left in the composer last time.
+  // The reader's own draft is not thrown away, though: it becomes the last
+  // undo step, so Ctrl+Z returns to it.
   const [restored] = useState(() => {
+    const draft = readDraft()
     const shared = readSharedCircuit()
-    if (shared && shared.gates?.length) return { circuit: shared, past: [], future: [] }
-    return readDraft() || { circuit: initialCircuit(), past: [], future: [] }
+    if (shared && shared.gates?.length) {
+      const past = draft ? [...draft.past, draft.circuit].slice(-50) : []
+      return { circuit: shared, past, future: [], shared: true, hadDraft: !!draft }
+    }
+    return draft || { circuit: initialCircuit(), past: [], future: [] }
   })
   const [circuit, setCircuitRaw] = useState(restored.circuit)
   const [past, setPast] = useState(restored.past)
@@ -51,7 +57,17 @@ export default function CircuitSandbox() {
   const [shotTick, setShotTick] = useState(0)
   // One-shot message for actions that change the circuit out from under the
   // user (Optimize, Arrange, template load). Cleared by the next edit.
-  const [notice, setNotice] = useState(null)
+  const [notice, setNotice] = useState(() => (restored.shared
+    ? (restored.hadDraft
+      ? 'Opened a shared circuit. Ctrl+Z returns to your circuit.'
+      : 'Opened a shared circuit.')
+    : null))
+
+  // The link has done its job once read: left in the URL, every reload would
+  // load the shared circuit again over the edits made since.
+  useEffect(() => {
+    if (restored.shared) clearSharedParam()
+  }, [restored.shared])
 
   // Debounced so dragging an angle slider does not write on every tick, and
   // flushed on the way out (route change, tab close) so an edit made in the
@@ -111,9 +127,12 @@ export default function CircuitSandbox() {
     setSelectedId(next.gates[next.gates.length - 1].id)
   }, [circuit, commit])
 
+  // A click (or Enter) on a palette tile lands on the selected gate's wire,
+  // so keyboard and touch readers are not nudging every new gate down from q0.
   const appendGate = useCallback((type) => {
-    dropNewGate(type, 0, maxColumn(circuit) + 1)
-  }, [circuit, dropNewGate])
+    const row = selectedGate?.targets?.[0] ?? 0
+    dropNewGate(type, row, maxColumn(circuit) + 1)
+  }, [circuit, dropNewGate, selectedGate])
 
   const handleMove = useCallback((id, row, col, grabRow) => {
     commit(moveGateModel(circuit, id, row, col, grabRow))
@@ -155,9 +174,17 @@ export default function CircuitSandbox() {
     setSelectedId(id)
   }, [circuit, clipboard, selectedId, commit])
 
+  // Every way of removing a gate (Del, the remove button, a double-click or
+  // double-tap) says so: a double-click meant as "select" that removed the
+  // gate silently looked like the gate had vanished on its own.
   const handleDelete = useCallback((id) => {
+    const gate = circuit.gates.find(g => g.id === id)
     commit(removeGate(circuit, id))
     setSelectedId(s => (s === id ? null : s))
+    if (gate) {
+      const name = GATE_DEFS[gate.type]?.label || gate.type
+      setNotice(`Removed ${name}. Ctrl+Z restores it.`)
+    }
   }, [circuit, commit])
 
   const cycleInit = useCallback((row) => {
@@ -263,6 +290,23 @@ export default function CircuitSandbox() {
     setNotice(`Canvas cleared to ${numQubits} qubit${numQubits === 1 ? '' : 's'}. Ctrl+Z returns your circuit.`)
   }, [circuit, commit])
 
+  // The shortcut list sits under the composer, below the fold on most
+  // screens. A button on the title row and the ? key open it and bring it
+  // into view, so the list is findable without scrolling to look for it.
+  const [keysOpen, setKeysOpen] = useState(false)
+  const keysRef = useRef(null)
+  const showKeys = useCallback((next) => {
+    setKeysOpen(next)
+    if (next) {
+      requestAnimationFrame(() => {
+        const el = keysRef.current
+        if (!el) return
+        el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+        el.querySelector('summary')?.focus({ preventScroll: true })
+      })
+    }
+  }, [])
+
   const changeQubits = useCallback((delta) => {
     commit(setNumQubits(circuit, circuit.numQubits + delta))
     setSelectedId(null)
@@ -272,6 +316,23 @@ export default function CircuitSandbox() {
     function onKey(e) {
       const tag = e.target.tagName
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return
+
+      // Escape lets go of the selected gate. A dialog or menu handles its own
+      // Escape first (useDialog stops it there), and anything that already
+      // claimed the key is left alone.
+      if (e.key === 'Escape') {
+        if (selectedId && !e.defaultPrevented && !e.target.closest?.('[role="dialog"], [role="menu"], [role="listbox"]')) {
+          setSelectedId(null)
+        }
+        return
+      }
+
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.target.isContentEditable) return
+        e.preventDefault()
+        showKeys(!keysOpen)
+        return
+      }
 
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
         e.preventDefault()
@@ -298,14 +359,14 @@ export default function CircuitSandbox() {
 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selectedId, handleDelete, undo, redo, clipboard, handleDuplicate, handleCopy, handlePaste])
+  }, [selectedId, handleDelete, undo, redo, clipboard, handleDuplicate, handleCopy, handlePaste, keysOpen, showKeys])
 
   const handleExport = (code, sdk) => navigate('/compiler', { state: { code, sdk } })
 
   return (
     <div className="sandbox-page max-w-[1880px] mx-auto px-4 md:px-8 pt-4 pb-10">
       <header className="cs-head">
-        <h1 className="cs-title">Circuit Studio</h1>
+        <h1 className="cs-title">Circuit Sandbox</h1>
 
         <p className="cs-summary">
           Drop gates onto the wires and the quantum state updates with every change.
@@ -329,6 +390,18 @@ export default function CircuitSandbox() {
               <div className="cs-panel-actions">
                 <TemplatesMenu onLoad={handleLoadTemplate} />
                 <ProjectMenu circuit={circuit} onLoad={handleLoadTemplate} />
+                <button
+                  type="button"
+                  className="cs-btn is-icon"
+                  onClick={() => showKeys(!keysOpen)}
+                  aria-expanded={keysOpen}
+                  aria-controls="cs-shortcuts"
+                  aria-keyshortcuts="?"
+                  aria-label="Keyboard shortcuts"
+                  title="Keyboard shortcuts (?)"
+                >
+                  <Keyboard size={16} aria-hidden="true" />
+                </button>
               </div>
             </div>
 
@@ -344,8 +417,8 @@ export default function CircuitSandbox() {
             {/* One control row. Everything that acts on the circuit sits on the
                 same line as everything else that acts on it. */}
             <p className="cs-small-screen-note">
-              Editing a circuit works best on a wider screen. Here you can load a
-              template, read the results and step through a saved circuit.
+              Touch editing works here: tap a gate to add it, drag it to move it,
+              double-tap it to remove it. A wider screen gives the circuit more room.
             </p>
 
             <div className="cs-toolbar" role="group" aria-label="Circuit actions">
@@ -499,10 +572,10 @@ export default function CircuitSandbox() {
 
             <ValidationPanel circuit={circuit} sim={sim} />
 
-            <GateShortcuts />
+            <GateShortcuts open={keysOpen} onToggle={setKeysOpen} detailsRef={keysRef} />
         </section>
 
-        <VizDock circuit={circuit} sim={sim} />
+        <VizDock circuit={circuit} sim={sim} showHardwareRun={false} />
         <ChallengePanel circuit={circuit} onPrepare={prepareForChallenge} />
         <ExportPanel circuit={circuit} onExport={handleExport} />
       </div>

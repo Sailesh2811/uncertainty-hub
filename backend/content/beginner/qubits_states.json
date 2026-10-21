@@ -180,7 +180,14 @@
         "The Bloch sphere angles"
       ],
       "answer": "Complex probability amplitudes",
-      "explanation": "They are amplitudes, not probabilities. Square their sizes to get probabilities, and unlike probabilities they may be negative or complex."
+      "explanation": "They are amplitudes, not probabilities. Square their sizes to get probabilities, and unlike probabilities they may be negative or complex.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Amplitudes can be complex. A qubit is α|0⟩ + β|1⟩ with α = 0.6 and β = 0.8i. What is the probability of measuring 1?",
+        "answer": 0.64,
+        "tolerance": 0.01,
+        "explanation": "The probability is |β|², the squared magnitude. |0.8i|² = 0.64: the factor i is a phase, and the magnitude ignores it."
+      }
     },
     {
       "question": "A qubit is in the state 0.6|0⟩ + 0.8|1⟩. What is the probability of measuring 1?",
@@ -191,7 +198,14 @@
         "0.5"
       ],
       "answer": "0.64",
-      "explanation": "By the Born rule, P(1) = |β|² = 0.8² = 0.64. A common slip is to read the amplitude 0.8 as the probability."
+      "explanation": "By the Born rule, P(1) = |β|² = 0.8² = 0.64. A common slip is to read the amplitude 0.8 as the probability.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A qubit is in the state 0.8|0⟩ + 0.6|1⟩. What is the probability of measuring 1?",
+        "answer": 0.36,
+        "tolerance": 0.01,
+        "explanation": "Square the amplitude of |1⟩: 0.6² = 0.36. The other outcome takes 0.8² = 0.64, and the two add to 1."
+      }
     },
     {
       "question": "Two paths lead to the same outcome, carrying amplitudes +0.5 and −0.5. What is the probability of that outcome?",
@@ -202,7 +216,43 @@
         "1"
       ],
       "answer": "0",
-      "explanation": "Amplitudes add before anything is squared: +0.5 − 0.5 = 0, and 0 squared is 0. Squaring first and then adding would give 0.25 + 0.25 = 0.5, which is the classical calculation. In quantum mechanics, the two paths cancel first."
+      "explanation": "Amplitudes add before anything is squared: +0.5 − 0.5 = 0, and 0 squared is 0. Squaring first and then adding would give 0.25 + 0.25 = 0.5, which is the classical calculation. In quantum mechanics, the two paths cancel first.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Make two paths cancel. Starting from |0⟩ and using only H and Z, build a circuit that ends in |1⟩ with certainty.",
+        "numQubits": 1,
+        "gates": [
+          "H",
+          "Z"
+        ],
+        "target": {
+          "1": [
+            1,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "Z",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "H splits |0⟩ into two paths, Z flips the sign of the |1⟩ path, and the second H recombines them. The two contributions to |0⟩ are +1/2 and −1/2 and cancel; the two to |1⟩ add."
+      }
     },
     {
       "question": "Why can two amplitudes cancel when two classical probabilities never can?",
@@ -213,7 +263,14 @@
         "Classical probabilities cancel too, but the effect is too small to see"
       ],
       "answer": "Amplitudes carry a direction, so they can point oppositely; probabilities are never negative",
-      "explanation": "A probability is never negative, so a sum of probabilities can only grow. An amplitude has a length and an angle, so two amplitudes can point in opposite directions and add to zero."
+      "explanation": "A probability is never negative, so a sum of probabilities can only grow. An amplitude has a length and an angle, so two amplitudes can point in opposite directions and add to zero.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Two paths lead to the same outcome, each with amplitude +0.5. What is that outcome's probability? (Two classical probabilities of 0.25 would add to 0.5.)",
+        "answer": 1,
+        "tolerance": 0.01,
+        "explanation": "Amplitudes add first and are squared after: (0.5 + 0.5)² = 1. The same rule gives 0 when the signs are opposite, which no pair of probabilities can do."
+      }
     },
     {
       "question": "Which condition must every valid single-qubit state satisfy?",
@@ -224,7 +281,14 @@
         "αβ = 1"
       ],
       "answer": "|α|² + |β|² = 1",
-      "explanation": "The measurement probabilities have to sum to 1, which forces the state vector to have length 1. Anything else is not a physical state."
+      "explanation": "The measurement probabilities have to sum to 1, which forces the state vector to have length 1. Anything else is not a physical state.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A valid state has α = 0.6, and β is real and positive. What must β be?",
+        "answer": 0.8,
+        "tolerance": 0.01,
+        "explanation": "|α|² + |β|² = 1, so β² = 1 − 0.36 = 0.64 and β = 0.8."
+      }
     },
     {
       "question": "How do the states (|0⟩ + |1⟩)/√2 and (|0⟩ − |1⟩)/√2 compare?",
@@ -235,7 +299,42 @@
         "The second one is not normalized"
       ],
       "answer": "Same probabilities, but they are different states",
-      "explanation": "Both give 50/50 outcomes because squaring removes the minus sign. The relative phase still makes them different states: a Hadamard gate (next chapter) sends the first to |0⟩ and the second to |1⟩."
+      "explanation": "Both give 50/50 outcomes because squaring removes the minus sign. The relative phase still makes them different states: a Hadamard gate (next chapter) sends the first to |0⟩ and the second to |1⟩.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build (|0⟩ − |1⟩)/√2, the state with the same probabilities as |+⟩ but a minus sign. Start from |0⟩.",
+        "numQubits": 1,
+        "gates": [
+          "H",
+          "X",
+          "Z"
+        ],
+        "target": {
+          "0": [
+            0.7071067811865476,
+            0
+          ],
+          "1": [
+            -0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "Z",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "H gives |+⟩ and Z puts the minus on |1⟩. X then H works too. Measured straight away the result is 50/50 either way; the sign is what a later gate can see."
+      }
     },
     {
       "question": "What does a single measurement of one qubit give you?",
@@ -257,7 +356,42 @@
         "At the centre of the sphere"
       ],
       "answer": "On the equator",
-      "explanation": "Equal superposition means θ = 90°, which is the equator. Every state in this chapter is a point on the surface, so the centre is not one of them."
+      "explanation": "Equal superposition means θ = 90°, which is the equator. Every state in this chapter is a point on the surface, so the centre is not one of them.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build a point on the Bloch sphere's equator that is neither |+⟩ nor |−⟩: the state (|0⟩ + i|1⟩)/√2.",
+        "numQubits": 1,
+        "gates": [
+          "H",
+          "S",
+          "Z"
+        ],
+        "target": {
+          "0": [
+            0.7071067811865476,
+            0
+          ],
+          "1": [
+            0,
+            0.7071067811865476
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "S",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "H puts the state on the equator at |+⟩, and S turns it a quarter turn around the equator to (|0⟩ + i|1⟩)/√2. Every point on the equator is an equal superposition; they differ only in relative phase."
+      }
     }
   ],
   "chapter": "Rendered by src/components/chapters/QubitsStates.jsx rather than from this file. The theory, worked examples, common mistakes and hero image that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

@@ -108,7 +108,6 @@ export default function EntanglementExplorer({ lesson }) {
   const [basisB, setBasisB] = useState('Z')
   const [collapse, setCollapse] = useState(null)
   const [shotRun, setShotRun] = useState(null)
-  const [prediction, setPrediction] = useState(null)
 
   const prep = PREPARATIONS.find(p => p.id === prepId)
   const lastStep = prep.steps.length - 1
@@ -143,7 +142,6 @@ export default function EntanglementExplorer({ lesson }) {
     setStep(0)
     setCollapse(null)
     setShotRun(null)
-    setPrediction(null)
   }
 
   function choosePrep(id) {
@@ -151,7 +149,6 @@ export default function EntanglementExplorer({ lesson }) {
     setStep(0)
     setCollapse(null)
     setShotRun(null)
-    setPrediction(null)
   }
 
   function advance() {
@@ -354,29 +351,9 @@ export default function EntanglementExplorer({ lesson }) {
             ))}
           </div>
 
-          {/* Predict, then test */}
-          <div style={{ marginBottom: 14 }}>
-            <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
-              Predict: which joint outcomes can this state produce?
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {['Only matching pairs', 'Only opposite pairs', 'All four equally'].map(choice => (
-                <button
-                  key={choice}
-                  type="button"
-                  onClick={() => setPrediction(choice)}
-                  aria-pressed={prediction === choice}
-                  style={{
-                    padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600,
-                    border: `1px solid ${prediction === choice ? 'var(--accent)' : 'var(--border)'}`,
-                    background: prediction === choice ? 'rgba(var(--accent-rgb),.12)' : 'var(--surface-soft)',
-                    color: 'var(--text-primary)',
-                  }}
-                >{choice}</button>
-              ))}
-            </div>
-          </div>
-
+          {/* The prediction is asked once, by the guided experiments above
+             (PredictPrompt); a second, unchecked set of buttons here only
+             competed with it. */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             <button type="button" className="btn-primary" onClick={measureAOnly}>
               <Play size={14} aria-hidden="true" /> Measure qubit A only
@@ -436,11 +413,6 @@ export default function EntanglementExplorer({ lesson }) {
                           : 'In X the results agree every time. Ψ+ disagrees in Z and agrees in X.')
                       : 'All four outcomes appear at roughly 25%. Two independently random qubits produce no correlation at all. This is the control case.'}
               </p>
-              {prediction && (
-                <p style={{ margin: '10px 0 0', fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                  You predicted &ldquo;{prediction}&rdquo;. The data above is the verdict.
-                </p>
-              )}
             </div>
           )}
         </div>

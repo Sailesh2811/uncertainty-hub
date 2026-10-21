@@ -185,6 +185,7 @@ function EnergyCurve({ distance, energy, molecule }) {
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full h-auto"
+        style={{ maxWidth: width * 1.5, display: 'block', margin: '0 auto' }}
         role="img"
         aria-label={`Potential energy surface. At a bond distance of ${distance.toFixed(2)} angstrom the energy is ${energy.toFixed(3)}.`}
       >

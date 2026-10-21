@@ -64,7 +64,7 @@ export default function CircuitQuestion({ item, answer, onAnswer: commit, readOn
         {!readOnly && (
           <div className="qr-circuit-palette">
             <p className="qr-circuit-palette-label">Gates</p>
-            <GatePalette numQubits={circuit.numQubits} onAppend={appendGate} />
+            <GatePalette numQubits={circuit.numQubits} onAppend={appendGate} only={item.gates} />
           </div>
         )}
 
@@ -87,6 +87,7 @@ export default function CircuitQuestion({ item, answer, onAnswer: commit, readOn
             onRewireControl={handleRewireControl}
             onCycleInit={cycleInit}
             onDeleteGate={handleDelete}
+            lockInits={Boolean(item.lockInits)}
           />
         </div>
       </div>

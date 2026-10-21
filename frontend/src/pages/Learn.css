@@ -803,16 +803,18 @@
   text-align: left;
 }
 
-.learn-dialog-locked {
-  margin: 0.75rem 0 0;
+.learn-dialog-paywall {
   max-width: 40rem;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--text-secondary);
 }
 
-.learn-dialog-locked svg { vertical-align: -2px; margin-right: 0.35rem; }
-.learn-dialog-locked a { color: var(--accent); text-underline-offset: 3px; }
+.learn-dialog-paywall .paywall-compact {
+  justify-content: flex-start;
+  padding-bottom: 0;
+}
+
+.learn-dialog-paywall .paywall-title {
+  font-size: var(--bill-6);
+}
 
 .learn-dialog-nav .btn-quiet {
   white-space: normal;

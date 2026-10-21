@@ -99,7 +99,7 @@ export default function Entanglement({ page = 0 }) {
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
-      <SectionRail items={rail} />
+      <SectionRail items={rail} outline />
 
       {!isFirstPage && (
         <header className="chapter-page-open" id="chapter-page-open">

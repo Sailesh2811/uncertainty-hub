@@ -1089,6 +1089,15 @@
   background: color-mix(in srgb, var(--cs-accent) 7%, transparent);
 }
 
+/* A fixed starting state (lockInits) reads as a label, not a control. */
+.cs-init.is-locked,
+.cs-init.is-locked:hover {
+  cursor: default;
+  color: var(--text-muted);
+  border-color: var(--cs-hair);
+  background: transparent;
+}
+
 .cs-step-label {
   font-family: var(--font-mono);
   font-size: 0.62rem;
@@ -1207,13 +1216,16 @@
   white-space: nowrap;
 }
 
+/* 24px: the WCAG 2.2 minimum target. It shows on hover, on the selected
+   gate, and whenever focus is anywhere inside the gate, so a keyboard reader
+   can see the control they are about to Tab onto. */
 .cs-gate-remove {
   position: absolute;
-  top: -7px;
+  top: -13px;
   left: 50%;
   transform: translateX(-50%);
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1227,6 +1239,7 @@
 }
 
 .cs-gate-wrap:hover .cs-gate-remove,
+.cs-gate-wrap:focus-within .cs-gate-remove,
 .cs-gate-remove.is-shown,
 .cs-gate-remove:focus-visible { opacity: 1; }
 
@@ -1685,9 +1698,11 @@
 }
 
 /* Modals and the gate card are portalled to <body>, outside .sandbox-page,
-   so the studio's local tokens are restated where they land. */
+   so the studio's local tokens are restated where they land. A review drill
+   (DailyFive, in its popup) is outside it for the same reason. */
 .cs-modal-backdrop,
-.cs-gatecard {
+.cs-gatecard,
+.review-drill {
   --cs-hair: color-mix(in srgb, var(--border-strong) 70%, transparent);
   --cs-hair-strong: var(--border-strong);
   --cs-radius: 4px;

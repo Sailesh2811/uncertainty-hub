@@ -100,6 +100,7 @@ export default function CourseCertificate() {
               serial={entry.serial}
             />
           </section>
+          <p className="cc-rotate">On a phone the sheet is small: turn the phone sideways, or save it as a PDF and zoom there.</p>
           <p className="cc-tip">For a clean PDF, choose landscape and turn off headers and footers in the print dialog.</p>
         </>
       ) : (

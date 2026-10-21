@@ -155,3 +155,6 @@
 }
 
 .dash-about-actions { display: flex; justify-content: flex-end; gap: var(--space-sm); }
+
+/* An earned badge keeps its hint (what earned it) and adds the day. */
+.record-badge-date { color: var(--text-secondary); font-weight: 600; white-space: nowrap; }

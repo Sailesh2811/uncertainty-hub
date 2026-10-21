@@ -36,12 +36,19 @@ import './Dashboard.css'
  * courses, the knowledge checks (the only other place with a learning action),
  * the habit, the badges, and the profile last because it is edited rarely.
  *
- * What it reads, and why it can read all of it at once: independent requests.
- * Each source that can fail reports the failure (null) rather than an empty
- * answer, and the page tracks which ones failed. A failed source is drawn as
- * "could not load" with one retry for the page, never as a zero: "0 badges"
- * or "notebook is empty" over a network error reads exactly like a new
- * account, which is a false statement about someone's work.
+ * What it reads, and in what order: independent requests, drawn as each one
+ * lands. Only lesson completions gate the page, because Continue, the course
+ * list and the standfirst are all derived from them and they cannot fail
+ * (see below). Every other source has its own status (loading, ok, failed)
+ * and its section draws its own placeholder or its own error with a retry,
+ * so one slow request no longer holds up the one action a returning reader
+ * came for. A failed source is drawn as "could not load", never as a zero:
+ * "0 badges" or "notebook is empty" over a network error reads exactly like a
+ * new account, which is a false statement about someone's work.
+ *
+ * Badges are read as held, then the server is asked to award anything newly
+ * earned (idempotent, derived from the stats view) and they are read again
+ * only if it awarded something. The sync never blocks a section.
  *
  * Two sources still cannot report a failure: lesson completions fall back to
  * localStorage (progress.js, on purpose) and the activity days to an empty
@@ -142,79 +149,87 @@ function useDueCount() {
   return due
 }
 
-/** Wrap a request so its failure is recorded instead of thrown or hidden. */
-const settle = (promise) => promise.then(
-  value => ({ ok: true, value }),
-  () => ({ ok: false, value: null }),
-)
+/** The lib helpers answer null for a failed read; here a failure must reject. */
+const orFail = value => {
+  if (value === null || value === undefined) throw new Error('not loaded')
+  return value
+}
+
+/** Every source the record reads besides completions, one request each. */
+const SOURCES = {
+  profile: () => getProfile(),
+  scores: () => getQuizScoresDB().then(orFail),
+  activity: () => getActivityDays(365).then(orFail),
+  stats: () => getStats().then(orFail),
+  badges: () => getAchievements().then(orFail),
+  projects: () => loadProjectProgress().then(orFail),
+  credits: () => getCredits(),
+}
+const SOURCE_KEYS = Object.keys(SOURCES)
+const ALL_LOADING = Object.fromEntries(SOURCE_KEYS.map(k => [k, 'loading']))
 
 export default function Dashboard() {
   // RequireAuth resolved the session before this route mounted, so the page
   // only has its own data to load.
   const user = useAuthUser()
-  const [profile, setProfile] = useState(null)
-  const [completions, setCompletions] = useState([])
-  const [scores, setScores] = useState(null)
-  const [activeDays, setActiveDays] = useState([])
-  const [stats, setStats] = useState(null)
-  const [badges, setBadges] = useState(null)
-  const [projects, setProjects] = useState(null)
-  const [credits, setCredits] = useState(null)
-  const [failed, setFailed] = useState({})
-  const [loading, setLoading] = useState(true)
-  const [attempt, setAttempt] = useState(0)
+  const [completions, setCompletions] = useState(null)
+  const [data, setData] = useState({})
+  const [status, setStatus] = useState(ALL_LOADING)
   const { ent } = useEntitlements(user)
   const due = useDueCount()
   const stripRef = useRef(null)
+  // Bumped per user (and on unmount), so an answer for a previous load is dropped.
+  const generation = useRef(0)
+
+  // Sets state only once the request answers; a retry marks the section
+  // loading itself, before calling this.
+  const load = useCallback((key, gen) => {
+    return SOURCES[key]().then(
+      value => {
+        if (generation.current !== gen) return
+        setData(d => ({ ...d, [key]: value }))
+        setStatus(s => ({ ...s, [key]: 'ok' }))
+      },
+      () => {
+        if (generation.current === gen) setStatus(s => ({ ...s, [key]: 'failed' }))
+      },
+    )
+  }, [])
 
   useEffect(() => {
-    let alive = true
-    ;(async () => {
-      // Badges are synced before they are read, not after: the sync is
-      // idempotent and derives every rule from the stats view, so asking on
-      // open is the whole scheduling strategy.
-      const [prof, comp, qs, days, st, earned, projs, cr] = await Promise.all([
-        settle(getProfile()),
-        getCompletionsDB(),
-        getQuizScoresDB(),
-        getActivityDays(365),
-        getStats(),
-        syncAchievements().then(() => getAchievements()),
-        loadProjectProgress(),
-        settle(getCredits()),
-      ])
-      if (!alive) return
-      setProfile(prof.value)
-      setCompletions(comp || [])
-      setScores(qs)
-      setActiveDays(days || [])
-      setStats(st)
-      setBadges(earned)
-      setProjects(projs)
-      setCredits(cr.value)
-      setFailed({
-        profile: !prof.ok,
-        scores: qs === null,
-        stats: st === null,
-        badges: earned === null,
-        projects: projs === null,
-        credits: !cr.ok,
-        activity: days === null,
-      })
-      setLoading(false)
-    })()
-    return () => { alive = false }
-  }, [user, attempt])
+    const gen = ++generation.current
+    getCompletionsDB().then(rows => {
+      if (generation.current === gen) setCompletions(rows || [])
+    })
+    for (const key of SOURCE_KEYS) load(key, gen)
+    syncAchievements().then(awarded => {
+      if (generation.current === gen && awarded?.length) load('badges', gen)
+    })
+    return () => { generation.current += 1 }
+  }, [user, load])
 
-  const retry = useCallback(() => {
-    setLoading(true)
-    setAttempt(n => n + 1)
-  }, [])
+  const retryOne = useCallback(key => {
+    setStatus(s => ({ ...s, [key]: 'loading' }))
+    load(key, generation.current)
+  }, [load])
+  const retryFailed = useCallback(() => {
+    for (const key of SOURCE_KEYS) if (status[key] === 'failed') retryOne(key)
+  }, [retryOne, status])
 
   // Stable identity so ProfileAbout does not re-render on every dashboard tick.
   const handleProfileSaved = useCallback(saved => {
-    if (saved) setProfile(saved)
+    if (saved) setData(d => ({ ...d, profile: saved }))
   }, [])
+
+  const failed = Object.fromEntries(SOURCE_KEYS.map(k => [k, status[k] === 'failed']))
+  const pending = Object.fromEntries(SOURCE_KEYS.map(k => [k, status[k] === 'loading']))
+  const profile = data.profile ?? null
+  const scores = data.scores ?? null
+  const activeDays = data.activity ?? []
+  const stats = data.stats ?? null
+  const badges = data.badges ?? null
+  const projects = data.projects ?? null
+  const credits = data.credits ?? null
 
   // Best quiz score per lesson.
   const bestByLesson = {}
@@ -235,10 +250,11 @@ export default function Dashboard() {
     { id: 'badges', label: 'Badges' },
     { id: 'profile', label: 'Profile' },
   ]
-  const activeSection = useActiveSection(sections.map(s => s.id), !loading)
-  const moreInStrip = useMoreToTheRight(stripRef, !loading)
+  const ready = completions !== null
+  const activeSection = useActiveSection(sections.map(s => s.id), ready)
+  const moreInStrip = useMoreToTheRight(stripRef, ready)
 
-  if (loading) {
+  if (!ready) {
     return (
       <div className="dash-loading">
         <StatusMessage kind="loading">Loading your record.</StatusMessage>
@@ -285,6 +301,9 @@ export default function Dashboard() {
     ?? projects?.filter(p => p.status === 'in_progress').length
     ?? null
   const notes = stats?.notes_count ?? null
+  // A figure is still loading while any source it could be read from is.
+  const projectsPending = projectsDone === null && (pending.stats || pending.projects)
+  const notesPending = notes === null && pending.stats
 
   const anyFailed = Object.values(failed).some(Boolean)
 
@@ -333,23 +352,29 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Motivation is quiet: one line and a thin bar, not a billed title. */}
-        <div className="record-rank">
-          <p className="record-rank-line">
-            Rank {rank.level}, <strong className="record-rank-name">{rank.name}</strong>.{' '}
-            <span className="record-rank-xp">
-              {rank.xp.toLocaleString()} XP
-              {rank.next ? `, ${rank.toNext.toLocaleString()} to ${rank.next.name}` : ', the highest rank'}
-            </span>
-          </p>
-          <div
-            className="record-rank-bar"
-            role="img"
-            aria-label={rank.next ? `${rank.pct}% of the way to ${rank.next.name}` : 'Highest rank'}
-          >
-            <span style={{ transform: `scaleX(${rank.pct / 100})` }} />
+        {/* Motivation is quiet: one line and a thin bar, not a billed title.
+            Held until the stats view answers, so the rank does not jump from
+            the fallback to the real one. */}
+        {pending.stats ? (
+          <p className="record-rank record-rank-line" role="status">Working out your rank.</p>
+        ) : (
+          <div className="record-rank">
+            <p className="record-rank-line">
+              Rank {rank.level}, <strong className="record-rank-name">{rank.name}</strong>.{' '}
+              <span className="record-rank-xp">
+                {rank.xp.toLocaleString()} XP
+                {rank.next ? `, ${rank.toNext.toLocaleString()} to ${rank.next.name}` : ', the highest rank'}
+              </span>
+            </p>
+            <div
+              className="record-rank-bar"
+              role="img"
+              aria-label={rank.next ? `${rank.pct}% of the way to ${rank.next.name}` : 'Highest rank'}
+            >
+              <span style={{ transform: `scaleX(${rank.pct / 100})` }} />
+            </div>
           </div>
-        </div>
+        )}
 
         <nav
           className={`record-index${moreInStrip ? ' has-more' : ''}`}
@@ -372,7 +397,7 @@ export default function Dashboard() {
         </nav>
 
         <nav className="record-elsewhere" aria-label="Your account">
-          <button type="button" className="record-elsewhere-button" onClick={openReview} aria-haspopup="dialog">Today's review</button>
+          <button type="button" className="record-elsewhere-button" onClick={openReview} aria-haspopup="dialog">Daily Five</button>
           <Link to="/certificate">Certificates</Link>
           <Link to="/credits">Credits</Link>
           <Link to="/settings">Settings</Link>
@@ -381,7 +406,7 @@ export default function Dashboard() {
 
       <div className="record-main">
         {anyFailed && (
-          <StatusMessage kind="error" onRetry={retry} className="record-failed">
+          <StatusMessage kind="error" onRetry={retryFailed} className="record-failed">
             Some of your record did not load. What did load is shown; the rest says so.
           </StatusMessage>
         )}
@@ -401,8 +426,8 @@ export default function Dashboard() {
               </Link>
             )}
             {!next && freeTierDone && (
-              <Link to="/pricing" className="record-resume-go">
-                See what unlocks the rest <ArrowRight size={20} aria-hidden="true" />
+              <Link to="/learn" className="record-resume-go">
+                Unlock the next course <ArrowRight size={20} aria-hidden="true" />
               </Link>
             )}
             {!next && !freeTierDone && (
@@ -434,21 +459,23 @@ export default function Dashboard() {
               to="/projects"
               label="Projects done"
               value={projectsDone ?? '·'}
-              sub={projectsDone === null
-                ? 'Could not load'
-                : projectsOpen ? `${projectsOpen} in progress` : 'None open'}
+              sub={projectsPending
+                ? 'Loading'
+                : projectsDone === null
+                  ? 'Could not load'
+                  : projectsOpen ? `${projectsOpen} in progress` : 'None open'}
             />
             <Figure
               to="/notebook"
               label="Notes"
               value={notes ?? '·'}
-              sub={notes === null ? 'Could not load' : notes === 0 ? 'Notebook is empty' : 'In your notebook'}
+              sub={notesPending ? 'Loading' : notes === null ? 'Could not load' : notes === 0 ? 'Notebook is empty' : 'In your notebook'}
             />
             <Figure
               to="/credits"
               label="Credits"
               value={credits ? credits.balance.toLocaleString() : '·'}
-              sub={credits ? 'Earned in daily review and contests' : 'Could not load'}
+              sub={credits ? 'Earned or bought' : pending.credits ? 'Loading' : 'Could not load'}
             />
           </section>
         </div>
@@ -542,7 +569,7 @@ export default function Dashboard() {
 
             {failed.scores
               ? (
-                <StatusMessage kind="error" onRetry={retry}>
+                <StatusMessage kind="error" onRetry={() => retryOne('scores')}>
                   Your knowledge check scores did not load. Your results are safe; try again.
                 </StatusMessage>
               )
@@ -588,15 +615,19 @@ export default function Dashboard() {
           <header className="record-section-head">
             <h2 id="activity-title" className="record-section-title">Activity</h2>
             <span className="record-section-count">
-              {failed.activity && stats?.current_streak == null
-                ? 'Streak did not load'
-                : streak > 0 ? `${streak} day streak` : 'No current streak'}
+              {(pending.stats || pending.activity) && stats?.current_streak == null
+                ? 'Loading streak'
+                : failed.activity && stats?.current_streak == null
+                  ? 'Streak did not load'
+                  : streak > 0 ? `${streak} day streak` : 'No current streak'}
             </span>
           </header>
 
           <div className="record-activity">
-            {failed.activity ? (
-              <StatusMessage kind="error" onRetry={retry}>
+            {pending.activity ? (
+              <StatusMessage kind="loading">Loading your activity.</StatusMessage>
+            ) : failed.activity ? (
+              <StatusMessage kind="error" onRetry={() => retryOne('activity')}>
                 Your activity calendar did not load. Lessons you completed are still listed.
               </StatusMessage>
             ) : (
@@ -631,14 +662,16 @@ export default function Dashboard() {
         <section id="badges" className="record-section" aria-labelledby="badges-title">
           <header className="record-section-head">
             <h2 id="badges-title" className="record-section-title">Badges</h2>
-            {!failed.badges && (
+            {status.badges === 'ok' && (
               <span className="record-section-count">{earnedBadges.length} of {wall.length} earned</span>
             )}
           </header>
 
-          {failed.badges
+          {pending.badges
+            ? <StatusMessage kind="loading">Loading your badges.</StatusMessage>
+            : failed.badges
             ? (
-              <StatusMessage kind="error" onRetry={retry}>
+              <StatusMessage kind="error" onRetry={() => retryOne('badges')}>
                 Your badges did not load. Any badge you hold is still yours; try again.
               </StatusMessage>
             )
@@ -678,12 +711,19 @@ export default function Dashboard() {
             </Link>
           </header>
           <div className="record-profile">
-            <ProfileAbout
-              profile={profile}
-              loadFailed={failed.profile}
-              onRetry={retry}
-              onSaved={handleProfileSaved}
-            />
+            {/* Mounted only once the profile has answered: the editor seeds
+                its fields from it once, and an empty seed would overwrite
+                the stored bio on Save. */}
+            {pending.profile
+              ? <StatusMessage kind="loading">Loading your profile.</StatusMessage>
+              : (
+                <ProfileAbout
+                  profile={profile}
+                  loadFailed={failed.profile}
+                  onRetry={() => retryOne('profile')}
+                  onSaved={handleProfileSaved}
+                />
+              )}
           </div>
         </section>
       </div>
@@ -709,9 +749,15 @@ function BadgeRow({ badge }) {
           <span className="sr-only">{badge.earned ? ' (earned)' : ' (not earned yet)'}</span>
         </span>
         <span className="record-badge-hint">
-          {badge.earned && badge.earnedAt
-            ? new Date(badge.earnedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-            : badge.hint}
+          {badge.hint}
+          {badge.earned && badge.earnedAt && (
+            <>
+              {' '}
+              <span className="record-badge-date">
+                Earned {new Date(badge.earnedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.
+              </span>
+            </>
+          )}
         </span>
       </span>
     </li>

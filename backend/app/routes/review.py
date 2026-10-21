@@ -5,6 +5,10 @@ GET  /review/today   seed the queue from the user's completed lessons, return
                      up to DAILY_COUNT due questions with their answers removed
 POST /review/answer  grade one answer against the content file and reschedule
 
+An item is a multiple choice question or, when its quiz item carries one, a
+drill (a circuit to build, a number to work out, steps to order); the rules
+for both are services/review.py.
+
 The client never sees an answer before it commits to one, and never tells the
 server whether it was right: `services/review.py` grades against
 backend/content and the route writes the outcome. The certificate reads the
@@ -17,6 +21,7 @@ Plain `def` on purpose: the PostgREST client blocks. See progress.py.
 """
 
 from datetime import datetime, timezone
+from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -26,6 +31,7 @@ from app.db import service_db, user_db
 from app.services.db_errors import run_query
 from app.services.review import (
     DAILY_COUNT,
+    MalformedAnswer,
     grade,
     public_question,
     reschedule,
@@ -41,7 +47,11 @@ COLUMNS = "lesson_id, q_index, due_at, interval_days, streak, seen, correct"
 class AnswerRequest(BaseModel):
     lesson_id: str = Field(..., min_length=1, max_length=100)
     q_index: int = Field(..., ge=0)
-    option: str = Field(..., min_length=1, max_length=1000)
+    # The picked option of a multiple choice question. Kept beside `answer`
+    # so a tab opened before drills existed can still answer.
+    option: Optional[str] = Field(None, min_length=1, max_length=1000)
+    # Anything else: a circuit, a number, a list of step ids.
+    answer: Any = None
 
 
 def _seed(db, user_id, existing):
@@ -206,7 +216,12 @@ def answer(request: Request, req: AnswerRequest):
     if datetime.fromisoformat(rows[0]["due_at"]) > now:
         raise HTTPException(status_code=409, detail="That question is not due yet. It comes back on its next review day.")
 
-    correct = grade(question, req.option)
+    given = req.answer if req.answer is not None else req.option
+    try:
+        correct, reveal = grade(question, given)
+    except MalformedAnswer as err:
+        # Refused before anything is written: a client bug must not cost a streak.
+        raise HTTPException(status_code=422, detail=str(err)) from err
     patch = reschedule(rows[0], correct, now)
     run_query(
         service_db().table("review_items")
@@ -220,8 +235,7 @@ def answer(request: Request, req: AnswerRequest):
     return {
         "correct": correct,
         "reward": reward,
-        "answer": question["answer"],
-        "explanation": question.get("explanation", ""),
+        **reveal,
         "next_due_at": patch["due_at"],
         "interval_days": patch["interval_days"],
     }

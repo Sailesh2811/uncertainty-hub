@@ -175,6 +175,9 @@ export default function CircuitCanvas({
   onRewireControl,
   onCycleInit,
   onDeleteGate,
+  // Starting states are part of the question in a review drill (every wire
+  // starts in |0⟩), so they are drawn as labels rather than buttons.
+  lockInits = false,
 }) {
   const { numQubits } = circuit
   const measurementById = new Map((sim?.measurements || []).map(m => [m.id, m]))
@@ -318,15 +321,21 @@ export default function CircuitCanvas({
             style={{ left: 10, top: rowY(r) - 14, width: GUTTER - 22, height: 28 }}
           >
             <span className="cs-wire-label" style={{ width: 18 }}>q{r}</span>
-            <button
-              type="button"
-              className="cs-init"
-              onClick={e => { e.stopPropagation(); onCycleInit(r) }}
-              title="Click to cycle the initial state of this qubit"
-              aria-label={`${circuit.inits[r]}, initial state of qubit ${r}. Activate to change it`}
-            >
-              {circuit.inits[r]}
-            </button>
+            {lockInits ? (
+              <span className="cs-init is-locked" title={`Qubit ${r} starts in ${circuit.inits[r]}`}>
+                {circuit.inits[r]}
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="cs-init"
+                onClick={e => { e.stopPropagation(); onCycleInit(r) }}
+                title="Click to cycle the initial state of this qubit"
+                aria-label={`${circuit.inits[r]}, initial state of qubit ${r}. Activate to change it`}
+              >
+                {circuit.inits[r]}
+              </button>
+            )}
           </div>
         ))}
 
@@ -480,7 +489,7 @@ export default function CircuitCanvas({
                 title="Remove gate (Del)"
                 aria-label={`Remove ${GATE_DEFS[gate.type]?.label || gate.type} at step ${gate.column + 1}`}
               >
-                <X size={11} strokeWidth={2.5} aria-hidden="true" />
+                <X size={13} strokeWidth={2.5} aria-hidden="true" />
               </button>
             </div>
           )

@@ -13,6 +13,7 @@ import { LEVELS, LESSON_BLURBS } from '../lib/learningPath.js'
 import { COURSES, courseFor, courseLessons, courseSpan, courseProgress } from '../lib/courses.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import CourseArt from '../components/CourseArt.jsx'
+import Paywall from '../components/Paywall.jsx'
 import './Learn.css'
 
 /**
@@ -117,7 +118,6 @@ export default function Learn() {
       <header className="learn-masthead">
         <div className="learn-masthead-top">
           <div>
-            <p className="learn-eyebrow">Learn</p>
             <h1 className="learn-title">{COURSES.length} courses, from one qubit to open research</h1>
           </div>
           <p className="learn-standfirst">
@@ -243,11 +243,13 @@ function NextStep({ progress, user, known, completed, isReachable }) {
     action = done === 0 ? 'Start the first lesson' : 'Continue learning'
     to = lessonHref(next.track, next.id)
   } else if (lockedAhead > 0) {
+    // Straight to the first locked course's dialog, where the unlock is.
+    const locked = COURSES.find((c) => c.lessons.some((id) => !completed.has(id) && isLocked(id)))
     cap = 'Open lessons complete'
     title = 'Unlock the next course'
     blurb = `You have completed every lesson you have open. Go Pro, or unlock a course with credits, to open the other ${lockedAhead}.`
-    action = 'See plans and prices'
-    to = '/pricing'
+    action = locked ? `Unlock ${locked.title}` : 'See plans and prices'
+    to = locked ? `/learn?course=${locked.key}` : '/pricing'
   } else {
     cap = 'Course complete'
     title = 'You finished all the lessons'
@@ -267,9 +269,6 @@ function NextStep({ progress, user, known, completed, isReachable }) {
           <Link to={to} className="btn-primary btn-lg">
             {action} <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          {!user && next && (
-            <Link to="/login" className="btn-secondary btn-lg">Sign in to save progress</Link>
-          )}
         </div>
       </div>
 
@@ -485,9 +484,11 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
 
   const lockedCount = stats.total - stats.reachable
   const lockedLeft = lessons.some((l) => !completed.has(l.id) && !isReachable(l.id))
-  let action
+  // A locked course is unlocked right here (the Paywall card), rather than
+  // by a trip to /pricing, which could only send the reader back again.
+  let action = null
   if (!upNextLesson && lockedLeft) {
-    action = { label: 'Unlock this course', to: '/pricing' }
+    // Nothing open is left: the Paywall card below is the action.
   } else if (stats.done === 0 && upNextLesson) {
     action = { label: 'Start the course', to: lessonHref(upNextLesson.track, upNextLesson.id) }
   } else if (upNextLesson) {
@@ -535,17 +536,25 @@ function CourseDialog({ course, completed, isReachable, onClose, onSwitch }) {
               </span>
               <span>{stats.done} of {stats.total} complete</span>
             </div>
-            {lockedCount > 0 && (
-              <p className="learn-dialog-locked">
-                <Lock size={13} aria-hidden="true" />
-                {lockedCount === stats.total ? 'This course is' : `${lockedCount} of its lessons are`} locked.
-                Go Pro to open every course, or unlock this one with credits.
-                {action.to !== '/pricing' && <> <Link to="/pricing">See plans and prices</Link></>}
-              </p>
+            {action && (
+              <Link to={action.to} className="btn-primary learn-dialog-go">
+                {action.label} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             )}
-            <Link to={action.to} className="btn-primary learn-dialog-go">
-              {action.label} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            {lockedCount > 0 && (
+              <div className="learn-dialog-paywall">
+                <Paywall
+                  compact
+                  kind="course"
+                  item={course.key}
+                  title={lockedCount === stats.total
+                    ? 'This course is part of Pro'
+                    : `${lockedCount} of its lessons are part of Pro`}
+                  itemLabel={`the whole ${course.title} course`}
+                  headingLevel={3}
+                />
+              </div>
+            )}
           </div>
           <button
             type="button"

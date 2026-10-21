@@ -75,8 +75,10 @@ export default function ChallengeRunner() {
       items={[item]}
       onFinish={handleFinish}
       runKey={`challenge:${kind}:${challenge.id}`}
-      nextHref={next ? `/assessment/challenge/${next.kind}/${next.id}` : null}
-      nextLabel={next ? `Next: ${next.name}` : null}
+      // After the last challenge the next step is the certificate, which
+      // gates on every challenge passed (services/mastery.py).
+      nextHref={next ? `/assessment/challenge/${next.kind}/${next.id}` : '/certificate'}
+      nextLabel={next ? `Next: ${next.name}` : 'See your certificate'}
     />
   )
 }

@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense } from 'react'
+import { Component, Fragment, lazy, Suspense } from 'react'
 import StatusMessage from './ui/StatusMessage.jsx'
 
 // Simulators are code-split so visiting a single lesson only downloads the lab
@@ -165,11 +165,16 @@ function SimulationFallback() {
  * dropped) throws from React.lazy. Without a boundary that takes the whole
  * lesson page down with it; with one, only the lab says it failed, and the
  * reading and the knowledge check stay usable.
+ *
+ * Retry remounts the lab (a new key on its subtree) instead of reloading the
+ * page, which would throw away the reader's place, an open quiz and the
+ * tutor thread. That recovers a render error. A chunk that failed to download
+ * stays failed inside React.lazy, so a second failure offers the reload.
  */
 class LabBoundary extends Component {
   constructor(props) {
     super(props)
-    this.state = { failed: false }
+    this.state = { failed: false, tries: 0 }
   }
 
   static getDerivedStateFromError() {
@@ -181,14 +186,24 @@ class LabBoundary extends Component {
   }
 
   render() {
-    if (this.state.failed) {
+    const { failed, tries } = this.state
+    if (failed) {
+      const again = tries === 0
       return (
-        <StatusMessage kind="error" title="The lab did not load. " onRetry={() => window.location.reload()}>
-          Reload the page to try again. The reading and the knowledge check still work.
+        <StatusMessage
+          kind="error"
+          title="The lab did not load. "
+          onRetry={again
+            ? () => this.setState({ failed: false, tries: tries + 1 })
+            : () => window.location.reload()}
+        >
+          {again
+            ? 'Try again to reload just the lab. The reading and the knowledge check still work.'
+            : 'It failed again. Reload the page to fetch it fresh. The reading and the knowledge check still work.'}
         </StatusMessage>
       )
     }
-    return this.props.children
+    return <Fragment key={tries}>{this.props.children}</Fragment>
   }
 }
 

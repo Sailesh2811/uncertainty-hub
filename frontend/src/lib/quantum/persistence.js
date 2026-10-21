@@ -120,6 +120,16 @@ export function readSharedCircuit() {
   } catch { return null }
 }
 
+/** Drops `?c=` from the address bar without a navigation. */
+export function clearSharedParam() {
+  try {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('c')) return
+    url.searchParams.delete('c')
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+  } catch { /* no window, or history unavailable */ }
+}
+
 // ── localStorage projects ─────────────────────────────────────────────────────
 
 function readStore() {

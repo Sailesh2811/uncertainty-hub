@@ -457,8 +457,15 @@ export default function About() {
             Our research spans photonic quantum processors and AI systems
             that help us reason about quantum problems.
           </p>
+          {/* The page ends on the same decision it opens with (start or
+              resume, from useResume), so a reader who scrolled the whole
+              story is not left with only a link off the site. Mounted near
+              view, so the second progress read waits until it is needed. */}
+          <LazyMount fallback={<div className="lab-close-actions-placeholder" />}>
+            <HomeActions user={user} align="center" />
+          </LazyMount>
           <a
-            className="btn-secondary"
+            className="lab-close-external"
             href="https://www.qauliumai.com/"
             target="_blank"
             rel="noopener noreferrer"

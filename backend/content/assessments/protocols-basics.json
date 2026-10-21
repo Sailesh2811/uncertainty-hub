@@ -1,0 +1,89 @@
+{
+  "id": "protocols-basics",
+  "title": "Teleportation & Superdense Coding",
+  "level": "Intermediate",
+  "summary": "Two protocols that trade entanglement and classical bits, and why neither one beats the speed of light.",
+  "questions": [
+    {
+      "type": "mcq",
+      "id": "pr-q1",
+      "prompt": "How many classical bits must Alice send to Bob to teleport one qubit?",
+      "options": [
+        {
+          "id": "a",
+          "label": "None, the entanglement carries everything"
+        },
+        {
+          "id": "b",
+          "label": "One"
+        },
+        {
+          "id": "c",
+          "label": "Two"
+        },
+        {
+          "id": "d",
+          "label": "As many as it takes to describe α and β"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Alice's Bell measurement has four outcomes, so two bits. Bob needs them to pick which of I, X, Z or ZX to apply. Without them his qubit is a 50/50 mixture that carries no information."
+    },
+    {
+      "type": "circuit",
+      "id": "pr-q6",
+      "prompt": "Build the singlet Bell state (|01⟩ − |10⟩)/√2 from |00⟩.",
+      "numQubits": 2,
+      "par": 4,
+      "target": {
+        "10": [
+          -0.7071067811865476,
+          0
+        ],
+        "01": [
+          0.7071067811865476,
+          0
+        ]
+      },
+      "explanation": "One route: H on q0 then Z on q0 gives (|0⟩ − |1⟩)/√2 on q0, X on q1 sets it to 1, and a CX from q0 to q1 makes the two bits disagree in both branches. The overall sign the circuit leaves is unobservable, so it is not graded."
+    },
+    {
+      "type": "mcq",
+      "id": "pr-q7",
+      "prompt": "Superdense coding sends two classical bits by transmitting one qubit. What resource makes that possible?",
+      "options": [
+        {
+          "id": "a",
+          "label": "A Bell pair shared before the message is chosen"
+        },
+        {
+          "id": "b",
+          "label": "A qubit that stores two bits on its own"
+        },
+        {
+          "id": "c",
+          "label": "A faster than light channel"
+        },
+        {
+          "id": "d",
+          "label": "Measuring the qubit twice"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "One qubit on its own can carry at most one bit (Holevo's bound). The second bit comes from the entanglement shared beforehand, and Bob needs both halves of the pair to read it."
+    },
+    {
+      "type": "code",
+      "id": "pr-q8",
+      "prompt": "Alice encodes a message by applying Z and then X to her half of a Bell pair, and Bob decodes with CX then H. Complete the program so it prints the two bit message Bob reads, which is the most likely outcome.",
+      "starterCode": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)      # shared Bell pair\nqc.z(0)\nqc.x(0)          # Alice encodes\nqc.cx(0, 1)\nqc.h(0)          # Bob decodes\n\nprobs = Statevector.from_instruction(qc).probabilities_dict()\n\n# TODO: print the most likely outcome\n",
+      "expectedOutput": "11",
+      "hints": [
+        "Rounding can leave tiny probabilities such as 1e-34 on other outcomes, so pick the largest, not the first.",
+        "max(probs, key=probs.get) returns the key with the largest value.",
+        "print(max(probs, key=probs.get)) is the whole answer."
+      ],
+      "explanation": "Z then X turns the pair into (|01⟩ − |10⟩)/√2, and Bob's CX and H map that Bell state onto |11⟩, so he reads the message 11 with certainty."
+    }
+  ]
+}

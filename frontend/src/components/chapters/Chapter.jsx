@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, useState } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 // Aliased to a capitalized name: the project's no-unused-vars only tracks
 // capitalized identifiers as JSX components.
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion'
@@ -174,6 +174,23 @@ export function Figure({ id, label, caption, wide = false, bleed = false, childr
   const n = useFigureNumber(id)
   const labelId = useId()
   const captionId = useId()
+  // A body wider than its frame scrolls sideways, which a mouse or a finger
+  // can do and a keyboard cannot unless the scroller takes focus. Only an
+  // overflowing body becomes a tab stop, so thirty figures that fit do not
+  // add thirty stops to the page.
+  const bodyRef = useRef(null)
+  const [scrolls, setScrolls] = useState(false)
+  useEffect(() => {
+    const el = bodyRef.current
+    if (!el || bleed || typeof ResizeObserver === 'undefined') return undefined
+    const measure = () => setScrolls(el.scrollWidth > el.clientWidth + 1)
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    measure()
+    return () => ro.disconnect()
+  }, [bleed])
+  const figureName = `${n ? `Fig. ${n} ` : ''}${typeof label === 'string' ? label : 'figure'}`
 
   return (
     // Named by its header bar ("Fig. 3 The Born rule") and described by its
@@ -188,7 +205,15 @@ export function Figure({ id, label, caption, wide = false, bleed = false, childr
         <span>{n ? `Fig. ${n}` : 'Figure'}</span>{' '}
         <b>{label}</b>
       </div>
-      <div className="chapter-figure-body">{children}</div>
+      <div
+        ref={bodyRef}
+        className="chapter-figure-body"
+        {...(scrolls
+          ? { tabIndex: 0, role: 'region', 'aria-label': `${figureName}, scrolls sideways` }
+          : {})}
+      >
+        {children}
+      </div>
       {caption && (
         <figcaption id={captionId} className="chapter-figure-caption">
           {n && <strong>Fig. {n}</strong>}{n ? '. ' : ''}{caption}
@@ -293,11 +318,17 @@ export function Worked({ title, question, steps = [], answer }) {
  * commits to an answer in their head, then checks it — which is worth far more
  * than re-reading the part and is why the answer is hidden rather than printed
  * beneath the question.
+ *
+ * The box under the question is where that commitment can be written down.
+ * It is optional (the answer can be shown at any time), kept only in this
+ * component's state, and stays beside the answer so the two can be compared.
  */
 export function SelfCheck({ question, answer }) {
   const [shown, setShown] = useState(false)
+  const [attempt, setAttempt] = useState('')
   const answerId = useId()
   const questionId = useId()
+  const attemptId = useId()
   // The open/close is a disclosure, not content: under reduced motion it is
   // a cut, which framer-motion does not do on its own for a height tween.
   const reduce = useReducedMotion()
@@ -313,6 +344,16 @@ export function SelfCheck({ question, answer }) {
         <span className="sr-only">Check yourself: </span>
         {question}
       </p>
+      <label className="chapter-check-attempt-label" htmlFor={attemptId}>
+        Your answer first <span>(optional, not saved)</span>
+      </label>
+      <textarea
+        id={attemptId}
+        className="chapter-check-attempt"
+        rows={2}
+        value={attempt}
+        onChange={(e) => setAttempt(e.target.value)}
+      />
       <button
         type="button"
         className="btn-secondary btn-sm chapter-check-toggle"

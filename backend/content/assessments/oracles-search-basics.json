@@ -1,0 +1,97 @@
+{
+  "id": "oracles-search-basics",
+  "title": "Oracles & Search",
+  "level": "Intermediate",
+  "summary": "Deutsch-Jozsa and Grover: what an oracle does, and how interference turns a phase into an answer.",
+  "questions": [
+    {
+      "type": "mcq",
+      "id": "os-q1",
+      "prompt": "An oracle in Grover's algorithm marks the answer. What does it actually do to the marked state?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Raises its probability to 1"
+        },
+        {
+          "id": "b",
+          "label": "Flips the sign of its amplitude and changes no probability"
+        },
+        {
+          "id": "c",
+          "label": "Measures it and reports the result"
+        },
+        {
+          "id": "d",
+          "label": "Removes every other state from the register"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The oracle multiplies the marked amplitude by −1. Squaring hides the sign, so straight after the oracle every outcome is as likely as before. The diffusion step is what turns that sign into a larger probability."
+    },
+    {
+      "type": "circuit",
+      "id": "os-q6",
+      "prompt": "Build the state Grover's oracle leaves behind on two qubits when |11⟩ is marked: the equal superposition with a minus sign on |11⟩, that is (|00⟩ + |01⟩ + |10⟩ − |11⟩)/2.",
+      "numQubits": 2,
+      "par": 3,
+      "target": {
+        "10": [
+          0.5,
+          0
+        ],
+        "11": [
+          -0.5,
+          0
+        ],
+        "00": [
+          0.5,
+          0
+        ],
+        "01": [
+          0.5,
+          0
+        ]
+      },
+      "explanation": "H on both qubits gives the equal superposition, and a CZ flips the sign of |11⟩ only. That CZ is the whole oracle for marking |11⟩. Every outcome is still 25% likely, which is why the diffusion step is needed."
+    },
+    {
+      "type": "mcq",
+      "id": "os-q7",
+      "prompt": "Deutsch-Jozsa reads all zeros on its input register. What does that say about the function?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is constant"
+        },
+        {
+          "id": "b",
+          "label": "It is balanced"
+        },
+        {
+          "id": "c",
+          "label": "It returns 0 on the input 000"
+        },
+        {
+          "id": "d",
+          "label": "Nothing, the run must be repeated"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "For a constant function every phase is the same, so the final Hadamards send all the amplitude back to 0…0. For a balanced function the amplitude of 0…0 cancels to exactly zero, so all zeros never appears. One run decides."
+    },
+    {
+      "type": "code",
+      "id": "os-q8",
+      "prompt": "The program runs one full Grover iteration on two qubits with |11⟩ marked. Complete it so it prints the probability of measuring 11, rounded to 2 decimal places.",
+      "starterCode": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\nqc = QuantumCircuit(2)\nqc.h([0, 1])\nqc.cz(0, 1)           # oracle: mark |11>\nqc.h([0, 1])          # diffusion\nqc.x([0, 1])\nqc.cz(0, 1)\nqc.x([0, 1])\nqc.h([0, 1])\n\nprobs = Statevector.from_instruction(qc).probabilities_dict()\n\n# TODO: print the probability of 11, rounded to 2 decimals\n",
+      "expectedOutput": "1.0",
+      "hints": [
+        "probs is keyed by outcome strings, so the key you want is '11'.",
+        "round(x, 2) rounds to 2 decimal places.",
+        "print(round(probs['11'], 2)) is the whole answer."
+      ],
+      "explanation": "With N = 4, a single iteration lands exactly on the marked state, so the probability is 1.0. This is the one size where Grover is certain after one step."
+    }
+  ]
+}

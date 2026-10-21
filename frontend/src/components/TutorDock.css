@@ -67,6 +67,9 @@ body:has(.project-workspace) .tutor-fab {
   z-index: 40;
   width: min(420px, calc(100vw - 1rem));
   height: min(560px, calc(100vh - 2rem));
+  /* dvh follows a phone's collapsing toolbar, so the input is not pushed
+     under it; 100vh above is the fallback for browsers without it. */
+  height: min(560px, calc(100dvh - 2rem));
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
@@ -109,5 +112,14 @@ body:has(.project-workspace) .tutor-fab {
 .tutor-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tutor-send { width: 44px; border-radius: 4px; border: 1px solid var(--cta); background: var(--cta); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .tutor-send:disabled { background: var(--surface-muted); border-color: var(--border); color: var(--text-muted); cursor: default; }
+
+/* What the next message costs, under the input. */
+.tutor-cost { margin: 0; padding: 0 0.7rem 0.6rem; background: var(--bg-card); color: var(--text-muted); font-size: var(--text-2xs); line-height: 1.4; }
+
+/* On a phone the dock leaves the top of the page in view, so it reads as a
+   panel over the lesson rather than a page that replaced it. */
+@media (max-width: 640px) {
+  .tutor-dock { height: min(520px, 80vh); height: min(520px, 80dvh); }
+}
 
 @media print { .tutor-fab, .tutor-dock { display: none !important; } }

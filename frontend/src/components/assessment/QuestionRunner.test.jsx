@@ -114,4 +114,25 @@ describe('QuestionRunner', () => {
     fireEvent.click(screen.getByRole('button', { name: /place zero on always 0/i }))
     expect(screen.getByRole('button', { name: /remove zero from always 0/i })).toBeTruthy()
   })
+
+  it('offers Submit on an earlier question once every question is answered', () => {
+    const second = { ...MCQ, id: 'm2' }
+    mount([MCQ, second])
+    expect(screen.queryByRole('button', { name: /submit 2 answers/i })).toBeNull()
+    fireEvent.click(screen.getAllByRole('radio')[0])
+    fireEvent.click(screen.getByRole('button', { name: /next/i }))
+    fireEvent.click(screen.getAllByRole('radio')[0])
+    fireEvent.click(screen.getByRole('button', { name: /previous/i }))
+    expect(screen.getByRole('button', { name: /submit 2 answers/i }).disabled).toBe(false)
+  })
+
+  it('leads a pass to the next step, with Try again secondary', async () => {
+    mount([MCQ], { nextHref: '/certificate', nextLabel: 'See your certificate' })
+    fireEvent.click(screen.getAllByRole('radio')[0])
+    fireEvent.click(screen.getByRole('button', { name: /submit 1 answers/i }))
+    const next = await screen.findByRole('link', { name: /see your certificate/i })
+    expect(next.className).toContain('btn-primary')
+    expect(screen.getByRole('button', { name: /try again/i }).className).toContain('btn-secondary')
+    expect(screen.queryByText(/kept on your record/i)).toBeNull()
+  })
 })

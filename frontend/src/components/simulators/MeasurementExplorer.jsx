@@ -360,7 +360,6 @@ export default function MeasurementExplorer({ lesson }) {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-          <div aria-hidden="true" style={{ fontSize: 24, color: 'var(--accent)', opacity: animating ? 1 : 0.4, transition: 'opacity 0.3s' }}>⚡</div>
           <div style={{ width: 2, height: 32, background: 'var(--border)', borderRadius: 1 }} />
         </div>
 
@@ -398,7 +397,7 @@ export default function MeasurementExplorer({ lesson }) {
             transition: 'all 0.15s', letterSpacing: '0.02em',
           }}
         >
-          {animating ? 'Measuring…' : <><span aria-hidden="true">⚡ </span>Measure in {basis.id}</>}
+          {animating ? 'Measuring…' : `Measure in ${basis.id}`}
         </button>
         {total > 0 && (
           <button
@@ -462,7 +461,7 @@ export default function MeasurementExplorer({ lesson }) {
         <p className="section-eyebrow" style={{ marginBottom: 10 }}>3 · Repeat the experiment</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
           {[10, 100, 1000].map(batch => (
-            <button key={batch} type="button" className="btn-secondary" onClick={() => measure(batch)}>
+            <button key={batch} type="button" className="btn-secondary" onClick={() => measure(batch)} disabled={animating}>
               Run {batch} shots
             </button>
           ))}
@@ -556,7 +555,7 @@ export default function MeasurementExplorer({ lesson }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 12 }}>
           {[
             { icon: '🌊', title: 'Before', body: 'The qubit holds amplitude on both outcomes of whichever basis you are about to use.' },
-            { icon: '⚡', title: 'During', body: 'Measurement asks one question. The basis you pick is that question.' },
+            { icon: '→', title: 'During', body: 'Measurement asks one question. The basis you pick is that question.' },
             { icon: '◉',  title: 'After',  body: 'The state collapses onto a basis state of that basis, and loses its answer to every other question.' },
           ].map(({ icon, title, body }) => (
             <div key={title} style={{ display: 'flex', gap: 10 }}>

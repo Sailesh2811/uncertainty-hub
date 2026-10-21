@@ -111,12 +111,12 @@ export default function VqeChapter({ page = 0 }) {
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
-      <SectionRail items={rail} />
+      <SectionRail items={rail} outline />
 
       {!isFirstPage && (
         <header className="chapter-page-open" id="chapter-page-open">
           <p className="chapter-page-open-eyebrow">
-            Variational quantum eigensolver · Part {pages.indexOf(current) + 1} of {pages.length}
+            Variational quantum eigensolver · Page {pages.indexOf(current) + 1} of {pages.length}
           </p>
           <h1 className="chapter-page-open-title">{current.title}</h1>
           <p className="chapter-page-open-lede">{current.lede}</p>

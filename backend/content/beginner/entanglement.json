@@ -134,7 +134,45 @@
         "A measurement that disturbs a qubit"
       ],
       "answer": "One shared state that cannot be split into two single qubit states",
-      "explanation": "Entangled means the four amplitudes do not factor into one state for each qubit, so αδ − βγ is not zero. Being random is not enough: |++⟩ is completely random and not entangled. And nothing is signalled between the qubits."
+      "explanation": "Entangled means the four amplitudes do not factor into one state for each qubit, so αδ − βγ is not zero. Being random is not enough: |++⟩ is completely random and not entangled. And nothing is signalled between the qubits.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build the Bell state (|00⟩ + |11⟩)/√2 from |00⟩.",
+        "numQubits": 2,
+        "gates": [
+          "H",
+          "X",
+          "CX"
+        ],
+        "target": {
+          "00": [
+            0.7071067811865476,
+            0
+          ],
+          "11": [
+            0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              0
+            ],
+            "targets": [
+              1
+            ]
+          }
+        ],
+        "explanation": "H on q0 makes q0 a superposition, and CX from q0 to q1 copies its value onto q1 in each branch. The result cannot be written as one state for q0 times one state for q1."
+      }
     },
     {
       "question": "Which gates create entanglement in this lesson?",
@@ -145,7 +183,51 @@
         "Measurement"
       ],
       "answer": "H + CNOT",
-      "explanation": "A Hadamard puts the control qubit into superposition, then a CNOT links the two qubits into a Bell state."
+      "explanation": "A Hadamard puts the control qubit into superposition, then a CNOT links the two qubits into a Bell state.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build the Bell state (|01⟩ + |10⟩)/√2, where the two bits always disagree.",
+        "numQubits": 2,
+        "gates": [
+          "H",
+          "X",
+          "CX"
+        ],
+        "target": {
+          "01": [
+            0.7071067811865476,
+            0
+          ],
+          "10": [
+            0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              0
+            ],
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "X",
+            "targets": [
+              1
+            ]
+          }
+        ],
+        "explanation": "H and CX make (|00⟩ + |11⟩)/√2, and an X on one qubit flips its bit in both branches, giving 01 and 10. X before the H works too."
+      }
     },
     {
       "question": "Φ+ is measured with the 0 or 1 question on both qubits. What results can you get?",
@@ -156,7 +238,14 @@
         "Random unrelated values"
       ],
       "answer": "00 or 11",
-      "explanation": "Φ+ = (|00⟩ + |11⟩)/√2 has amplitude only on 00 and 11, so you see each half the time and never 01 or 10. The tempting answer \"random unrelated values\" is what each qubit looks like on its own, not what the pair does."
+      "explanation": "Φ+ = (|00⟩ + |11⟩)/√2 has amplitude only on 00 and 11, so you see each half the time and never 01 or 10. The tempting answer \"random unrelated values\" is what each qubit looks like on its own, not what the pair does.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "The Bell state (|00⟩ + |11⟩)/√2 is measured on both qubits. What is the probability that the two bits differ?",
+        "answer": 0,
+        "tolerance": 0.01,
+        "explanation": "The state has no 01 or 10 component, so the results always agree: 00 or 11, each half the time."
+      }
     },
     {
       "question": "Why can entanglement not be used to send information faster than light?",
@@ -178,7 +267,14 @@
         "H on A, then CNOT from A to B, then X on B"
       ],
       "answer": "CNOT from A to B on its own",
-      "explanation": "CNOT on |00⟩ leaves |00⟩, which factors as |0⟩ ⊗ |0⟩ and is therefore separable. The control must already be in superposition for CNOT to entangle. The other three all produce Bell states (Φ+, Φ− and Ψ+ respectively)."
+      "explanation": "CNOT on |00⟩ leaves |00⟩, which factors as |0⟩ ⊗ |0⟩ and is therefore separable. The control must already be in superposition for CNOT to entangle. The other three all produce Bell states (Φ+, Φ− and Ψ+ respectively).",
+      "drill": {
+        "type": "numeric",
+        "prompt": "CNOT from A to B is applied to |00⟩ with no H first. What is the probability of measuring 00?",
+        "answer": 1,
+        "tolerance": 0.01,
+        "explanation": "The control is |0⟩, so CNOT does nothing and the qubits stay in |00⟩. Entanglement needs the control in a superposition first."
+      }
     }
   ],
   "chapter": "Rendered by src/components/chapters/Entanglement.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

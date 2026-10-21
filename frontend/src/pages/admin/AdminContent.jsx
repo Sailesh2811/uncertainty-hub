@@ -22,6 +22,11 @@ import {
   revokeShare,
 } from '../../lib/admin.js'
 
+// A tile still loading says so in words: a bare ellipsis read aloud is
+// "horizontal ellipsis", which is not a state. The status region is the
+// AdminLoading line under each card, so the tiles do not announce four times.
+const PENDING = 'Loading'
+
 const PAGE_SIZE = 50
 
 /**
@@ -99,22 +104,22 @@ export default function AdminContent() {
       <StatRow>
         <StatTile
           label="Published notes"
-          value={shares.loading ? '…' : count(total ?? rows.length)}
+          value={shares.loading ? PENDING : count(total ?? rows.length)}
           hint="Live share links, readable by anyone holding the URL"
         />
         <StatTile
           label="Lessons deployed"
-          value={lessons.loading ? '…' : count(lessons.data?.lessons?.length)}
+          value={lessons.loading ? PENDING : count(lessons.data?.lessons?.length)}
           hint="From backend/content, the one source"
         />
         <StatTile
           label="Projects on the roadmap"
-          value={projects.loading ? '…' : count(projects.data?.projects?.length)}
+          value={projects.loading ? PENDING : count(projects.data?.projects?.length)}
           hint="From the hand-written roster on both sides"
         />
         <StatTile
           label="Content drift"
-          value={lessons.loading || projects.loading ? '…' : count(orphans.length)}
+          value={lessons.loading || projects.loading ? PENDING : count(orphans.length)}
           tone={orphans.length ? 'warning' : 'neutral'}
           hint="Ids with progress but no content"
         />
@@ -184,7 +189,7 @@ export default function AdminContent() {
                       aria-label={`Revoke share link for "${share.title || 'Untitled note'}"`}
                     >
                       <Unlink size={14} aria-hidden="true" />
-                      {busySlug === share.slug ? 'Revoking…' : 'Revoke'}
+                      {busySlug === share.slug ? 'Revoking' : 'Revoke'}
                     </button>
                   </td>
                 </tr>

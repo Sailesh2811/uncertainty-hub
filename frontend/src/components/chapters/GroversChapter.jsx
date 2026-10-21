@@ -112,12 +112,12 @@ export default function GroversChapter({ page = 0 }) {
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
-      <SectionRail items={rail} />
+      <SectionRail items={rail} outline />
 
       {!isFirstPage && (
         <header className="chapter-page-open" id="chapter-page-open">
           <p className="chapter-page-open-eyebrow">
-            Grover's algorithm · Part {pages.indexOf(current) + 1} of {pages.length}
+            Grover's algorithm · Page {pages.indexOf(current) + 1} of {pages.length}
           </p>
           <h1 className="chapter-page-open-title">{current.title}</h1>
           <p className="chapter-page-open-lede">{current.lede}</p>

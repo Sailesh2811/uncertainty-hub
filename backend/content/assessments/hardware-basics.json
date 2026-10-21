@@ -1,0 +1,71 @@
+{
+  "id": "hardware-basics",
+  "title": "Qubit Hardware",
+  "level": "Hardware",
+  "summary": "What physical qubits are made of, why they live so cold, and how to compare one platform with another.",
+  "questions": [
+    {
+      "type": "mcq",
+      "id": "hw-q1",
+      "prompt": "Why can a plain LC circuit not be used as a qubit?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It does not oscillate at microwave frequencies"
+        },
+        {
+          "id": "b",
+          "label": "Its levels are evenly spaced, so a pulse that drives 0 to 1 also drives 1 to 2"
+        },
+        {
+          "id": "c",
+          "label": "It loses its energy instantly"
+        },
+        {
+          "id": "d",
+          "label": "It has only one energy level"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A harmonic oscillator has equal spacing, so there is no way to address just two levels. The Josephson junction adds a nonlinear inductance that makes the spacing uneven (anharmonicity), which is what makes a transmon."
+    },
+    {
+      "type": "mcq",
+      "id": "hw-q6",
+      "prompt": "Why does a superconducting qubit sit at about 15 mK rather than at 4 K?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Aluminium only superconducts below 15 mK"
+        },
+        {
+          "id": "b",
+          "label": "At 4 K the environment holds many thermal photons at the qubit's frequency, which excite it"
+        },
+        {
+          "id": "c",
+          "label": "Colder qubits have faster gates"
+        },
+        {
+          "id": "d",
+          "label": "Liquid helium is too expensive"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A 5 GHz photon carries about 0.24 K of energy. At 4 K there are many such photons in each mode, so the qubit would sit in a thermal mixture. At 15 mK there are almost none."
+    },
+    {
+      "type": "code",
+      "id": "hw-q7",
+      "prompt": "A resonant pulse drives a qubit with Rabi frequency Ω = 40 MHz. An X gate is a π rotation, which takes t = 1 / (2Ω). Complete the program so it prints the gate time in nanoseconds, rounded to 1 decimal place.",
+      "starterCode": "omega = 40e6   # Rabi frequency in Hz\n\n# TODO: print the X gate time in ns, rounded to 1 decimal\n",
+      "expectedOutput": "12.5",
+      "hints": [
+        "1 / (2 * omega) is the time in seconds.",
+        "Multiply by 1e9 to get nanoseconds.",
+        "print(round(1 / (2 * omega) * 1e9, 1)) is the whole answer."
+      ],
+      "explanation": "1 / (2 × 40 MHz) = 12.5 ns. A stronger drive would be faster, but its wider bandwidth starts to reach the 1 to 2 transition, which is the leakage a transmon's small anharmonicity invites."
+    }
+  ]
+}

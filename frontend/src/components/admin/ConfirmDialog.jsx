@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialog } from '../../lib/useDialog.js'
+import './ConfirmDialog.css'
 
 /**
  * The admin portal's confirmation for anything that changes someone else's

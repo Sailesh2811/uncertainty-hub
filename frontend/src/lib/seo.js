@@ -314,8 +314,8 @@ export const STATIC_SEO = {
     description: 'Free quantum computing tools in your browser: a drag-and-drop quantum circuit simulator, a Python and Qiskit compiler, and a research notebook.',
   },
   '/pricing': {
-    title: 'Pricing: Free Lessons, Pro and Credit Packs',
-    description: 'Every quantum computing lesson is free. Code runs, tutor messages and real hardware runs have a free daily allowance, then credits or a Pro plan.',
+    title: 'Pricing: Free, Pro and Credit Packs',
+    description: 'Start free with the first quantum computing lessons and projects. Pro opens every lesson, project and 3D hardware lab, or unlock one piece at a time with credits.',
   },
   '/labs': {
     title: 'Quantum Hardware in 3D: Interactive Quantum Computer Labs',

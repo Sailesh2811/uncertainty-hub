@@ -211,15 +211,30 @@ export default function Compiler() {
   const [currentTitle, setCurrentTitle] = useState(() =>
     location.state?.code ? (location.state?.title || 'Exported circuit') : (restored?.title || TEMPLATES[0].label))
 
+  // The program an export displaced is kept for one step (the same offer
+  // Reset makes), and the router state is cleared once applied: history state
+  // survives a reload, so leaving it would bring the export back over every
+  // edit made since.
+  const navigate = useNavigate()
+  const [undoBuffer, setUndoBuffer] = useState(() => {
+    const incoming = location.state?.code
+    if (incoming && restored?.code && restored.code !== incoming) {
+      return { code: restored.code, title: restored.title, sdk: restored.sdk }
+    }
+    return null
+  })
   useEffect(() => {
-    if (location.state?.code) {
-      setCode(location.state.code)
-      if (location.state?.title) setCurrentTitle(location.state.title)
+    const incoming = location.state
+    if (!incoming?.code && !incoming?.sdk) return
+    const current = draftRef.current
+    if (incoming.code) {
+      if (current?.code && current.code !== incoming.code) setUndoBuffer({ ...current })
+      setCode(incoming.code)
+      if (incoming.title) setCurrentTitle(incoming.title)
     }
-    if (location.state?.sdk) {
-      setSelectedSdk(location.state.sdk)
-    }
-  }, [location.state])
+    if (incoming.sdk) setSelectedSdk(incoming.sdk)
+    navigate(location.pathname + location.search, { replace: true, state: null })
+  }, [location.state, location.pathname, location.search, navigate])
 
   // Mirror the current editor state to localStorage: it is what restores the
   // buffer on the next visit, and what the Research Notebook's code blocks
@@ -294,12 +309,16 @@ export default function Compiler() {
   }, [snippetsOpen])
 
   const { allowance, refresh: refreshAllowance } = useRunAllowance(user)
+  // 'danger' means the free runs are gone and the wallet cannot pay for the
+  // next one, so a click could only come back as a 402. Run is disabled and
+  // points at the allowance line, which says why and links to Pricing.
+  const cannotRun = allowance?.tone === 'danger'
   // Stable identities: useDialog re-runs (and moves focus) when onClose changes.
   const closeLightbox = useCallback(() => setZoomedImage(null), [])
   const closeTemplates = useCallback(() => setTemplatesOpen(false), [])
 
   const runCode = useCallback(async () => {
-    if (running) return
+    if (running || cannotRun) return
     const thisRunId = ++runIdRef.current
     // The previous result stays on screen, marked as the previous run, until
     // this one returns: clearing it first left the reader comparing against
@@ -332,7 +351,7 @@ export default function Compiler() {
       setAnnouncement(`Run stopped with an error${secs}. ${summarizeError(result.stderr) || ''}`.trim())
     }
     refreshAllowance()
-  }, [code, running, refreshAllowance])
+  }, [code, running, cannotRun, refreshAllowance])
 
   // Keep the ref pointed at the freshest runCode so the Ctrl+Enter keybinding
   // always runs the current editor contents, not the code captured at mount.
@@ -367,9 +386,7 @@ export default function Compiler() {
   }
 
   // Reset replaces the reader's program with the starter, so it is undoable:
-  // the replaced buffer is kept for one step and offered back.
-  const [undoBuffer, setUndoBuffer] = useState(null)
-
+  // the replaced buffer (undoBuffer, declared above) is kept for one step.
   function resetCode() {
     const t = defaultTemplate(selectedSdk)
     if (code !== t.code) setUndoBuffer({ code, title: currentTitle })
@@ -529,8 +546,10 @@ export default function Compiler() {
             type="button"
             className="btn-primary btn-sm compiler-run-btn"
             onClick={runCode}
-            disabled={running}
+            disabled={running || cannotRun}
             aria-busy={running}
+            aria-describedby={cannotRun ? 'compiler-allowance' : undefined}
+            title={cannotRun ? allowance.text : undefined}
             aria-keyshortcuts="Control+Enter Meta+Enter"
           >
             {running
@@ -652,7 +671,7 @@ export default function Compiler() {
 
         <div className="compiler-toolbar-right">
           {allowance && (
-            <span className={`compiler-allowance is-${allowance.tone}`}>
+            <span id="compiler-allowance" className={`compiler-allowance is-${allowance.tone}`}>
               {allowance.text}
               {allowance.freeLeft === 0 && <> <Link to="/pricing">Pricing</Link></>}
             </span>

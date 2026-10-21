@@ -14,9 +14,12 @@ import './Paywall.css'
  * `kind` and `item` are what the server would unlock ('course' and the course
  * key for a lesson); `title` is what the reader is looking at.
  */
-export default function Paywall({ kind, item, title, itemLabel, onUnlocked, compact = false }) {
+export default function Paywall({
+  kind, item, title, itemLabel, onUnlocked, compact = false, headingLevel = 2,
+}) {
   const user = useSessionUser()
-  const { ent, error: loadError } = useEntitlements(user)
+  const { ent, error: loadError, retry } = useEntitlements(user)
+  const Heading = `h${headingLevel}`
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
@@ -43,7 +46,7 @@ export default function Paywall({ kind, item, title, itemLabel, onUnlocked, comp
     <div className={`paywall${compact ? ' paywall-compact' : ''}`} role="region" aria-label="Locked">
       <div className="paywall-card">
         <span className="paywall-icon" aria-hidden="true"><Lock size={20} /></span>
-        <h2 className="paywall-title">{title ?? 'This is part of Pro'}</h2>
+        <Heading className="paywall-title">{title ?? 'This is part of Pro'}</Heading>
         <p className="paywall-copy">
           {kind === 'note-slot' ? (
             <>Pro holds 10 notes. You can also add <strong>{itemLabel ?? 'one more note'}</strong> with credits, and keep it.</>
@@ -69,6 +72,13 @@ export default function Paywall({ kind, item, title, itemLabel, onUnlocked, comp
               Unlock for {price.toLocaleString('en-IN')} credits
             </button>
           )}
+          {/* Hold the place of the credits option while the price loads, so
+              the card does not change shape under the reader's pointer. */}
+          {!ent && !loadError && user && (
+            <button type="button" className="btn-secondary" disabled>
+              <Loader2 size={16} className="spin" aria-hidden="true" /> Loading the price
+            </button>
+          )}
         </div>
 
         {ent && price != null && (
@@ -77,7 +87,12 @@ export default function Paywall({ kind, item, title, itemLabel, onUnlocked, comp
             {short && <> <Link to="/pricing">Buy credits</Link> or earn them in the Daily Five.</>}
           </p>
         )}
-        {loadError && <p className="paywall-error">Could not load your plan. Refresh to try again.</p>}
+        {loadError && (
+          <p className="paywall-error" role="alert">
+            Could not load your plan or the credit price.{' '}
+            <button type="button" className="btn-quiet btn-sm" onClick={retry}>Try again</button>
+          </p>
+        )}
         {error && <p className="paywall-error" role="alert">{error}</p>}
       </div>
     </div>

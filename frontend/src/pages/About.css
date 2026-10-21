@@ -860,6 +860,22 @@
   margin: 0 auto 1.5rem;
 }
 
+/* The closing decision, then the company link as a quiet secondary. */
+.about-lab .lab-close-actions-placeholder { min-height: 3.5rem; }
+.about-lab .lab-close-external {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 24px;
+  margin-top: 1.25rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.about-lab .lab-close-external:hover { color: var(--accent); }
+
 /* ── Responsive ─────────────────────────────────────────── */
 
 @media (max-width: 1080px) {

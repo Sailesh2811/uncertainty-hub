@@ -55,6 +55,32 @@ const AUTOSAVE_MS = 2000
 // this interval rather than asking the participant to refresh.
 const UPCOMING_POLL_MS = 30_000
 
+// Where the participant is on the paper (question and flags), kept per
+// contest in this tab so a reload mid-contest returns them to it. Answers are
+// not here: they are the server's, by autosave.
+function placeKey(slug) { return `qcb:contest-place:${slug}` }
+
+function loadPlace(slug, questions) {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(placeKey(slug)) || 'null')
+    if (!raw || typeof raw !== 'object') return { index: 0, flagged: new Set() }
+    const ids = new Set(questions.map(q => q.id))
+    const index = Number.isInteger(raw.index) ? Math.max(0, Math.min(raw.index, questions.length - 1)) : 0
+    const flagged = new Set(Array.isArray(raw.flagged) ? raw.flagged.filter(id => ids.has(id)) : [])
+    return { index, flagged }
+  } catch {
+    return { index: 0, flagged: new Set() }
+  }
+}
+
+function savePlace(slug, index, flagged) {
+  try { sessionStorage.setItem(placeKey(slug), JSON.stringify({ index, flagged: [...flagged] })) } catch { /* private mode: the paper still works */ }
+}
+
+function clearPlace(slug) {
+  try { sessionStorage.removeItem(placeKey(slug)) } catch { /* see savePlace */ }
+}
+
 function monotonicNow() {
   return typeof performance !== 'undefined' ? performance.now() : Date.now()
 }
@@ -67,9 +93,13 @@ export default function ContestRunner() {
   const [paper, setPaper] = useState(null) // { questions, answers, anchor }
   const [error, setError] = useState(null) // { message, status }
   const [busy, setBusy] = useState(false)
+  // Closing an attempt whose clock ran out while away can fail like any other
+  // request. Said, not swallowed: "submitted for you" must be true.
+  const [closeError, setCloseError] = useState(null)
 
   const load = useCallback(async () => {
     setError(null)
+    setCloseError(null)
     try {
       const data = await fetchContest(slug)
       setContest(data)
@@ -88,7 +118,13 @@ export default function ContestRunner() {
         // window the server *does* take the body, and an empty one there would
         // grade a blank paper over the saved answers.
         const saved = await resumeContest(slug).catch(() => null)
-        await submitContest(slug, saved?.answers || {}).catch(() => null)
+        let failed = null
+        await submitContest(slug, saved?.answers || {}).catch(err => {
+          // 409 is the server saying it already closed the attempt.
+          if (err?.status !== 409) failed = err?.message || 'The server did not answer.'
+        })
+        if (!failed) clearPlace(slug)
+        setCloseError(failed)
         setContest(await fetchContest(slug))
       }
     } catch (err) {
@@ -113,6 +149,7 @@ export default function ContestRunner() {
   }
 
   function finished(outcome) {
+    clearPlace(slug)
     setPaper(null)
     setContest(prev => ({
       ...prev,
@@ -172,6 +209,7 @@ export default function ContestRunner() {
       error={error?.message}
       slug={slug}
       onRefresh={load}
+      closeError={closeError}
     />
   )
 }
@@ -186,7 +224,7 @@ function toPaper(session) {
 
 // ── briefing and finished states ───────────────────────────────────────────
 
-function ContestBriefing({ contest, onStart, busy, error, slug, onRefresh }) {
+function ContestBriefing({ contest, onStart, busy, error, slug, onRefresh, closeError }) {
   const state = participantState(contest)
   const released = resultsOut(contest)
   const session = contest.session || {}
@@ -269,7 +307,15 @@ function ContestBriefing({ contest, onStart, busy, error, slug, onRefresh }) {
       )}
 
       {(state === 'submitted' || state === 'expired') && (
-        <FinishedCard contest={contest} session={session} released={released} slug={slug} expired={state === 'expired'} />
+        <FinishedCard
+          contest={contest}
+          session={session}
+          released={released}
+          slug={slug}
+          expired={state === 'expired'}
+          closeError={closeError}
+          onRetry={onRefresh}
+        />
       )}
     </div>
   )
@@ -289,7 +335,7 @@ function OpensIn({ contest, startsAt }) {
   )
 }
 
-function FinishedCard({ contest, session, released, slug, expired }) {
+function FinishedCard({ contest, session, released, slug, expired, closeError, onRetry }) {
   const [board, setBoard] = useState(null)
   const [boardError, setBoardError] = useState(null)
   const [boardTry, setBoardTry] = useState(0)
@@ -305,6 +351,28 @@ function FinishedCard({ contest, session, released, slug, expired }) {
 
   const me = board?.entries?.find(e => e.is_you)
   const passMark = Math.round((contest.pass_mark ?? 0.7) * 100)
+  // The leaderboard read is what pays placings (services/credits.py). If the
+  // payload ever names the amount, say it; otherwise point at the ledger.
+  const earned = Number.isFinite(me?.credits) ? me.credits : null
+
+  if (expired && closeError) {
+    return (
+      <section className="ct-card" aria-labelledby="ct-finished-title">
+        <h2 className="ct-card-title" id="ct-finished-title">
+          <AlertTriangle size={16} aria-hidden="true" /> Time ran out
+        </h2>
+        <p className="ct-error" role="alert">
+          <AlertTriangle size={15} aria-hidden="true" /> Your saved answers could not be submitted yet: {closeError}
+        </p>
+        <p className="ct-card-copy">Your answers are still saved on the server. Try again to close the attempt.</p>
+        <div className="ct-card-actions">
+          <button type="button" className="btn-primary" onClick={onRetry}>
+            <RotateCw size={15} aria-hidden="true" /> Try again
+          </button>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="ct-card" aria-labelledby="ct-finished-title">
@@ -372,8 +440,22 @@ function FinishedCard({ contest, session, released, slug, expired }) {
               </table>
             </div>
           )}
+          {board && (
+            <p className="ct-card-copy">
+              {earned != null
+                ? `This contest earned you ${earned.toLocaleString()} ${earned === 1 ? 'credit' : 'credits'}.`
+                : 'A placing in the top ten, or half or more right, pays credits.'}
+              {' '}<Link to="/credits">See your credits</Link>
+            </p>
+          )}
         </>
       )}
+      <div className="ct-card-actions">
+        <Link to="/assessment?mode=contests" className="btn-secondary">
+          <ArrowLeft size={15} aria-hidden="true" /> Back to Assessment
+        </Link>
+        <Link to="/credits" className="btn-quiet">Your credits</Link>
+      </div>
     </section>
   )
 }
@@ -383,8 +465,9 @@ function FinishedCard({ contest, session, released, slug, expired }) {
 function ContestPaper({ slug, contest, paper, onFinished }) {
   const { questions } = paper
   const [answers, setAnswers] = useState(paper.answers)
-  const [index, setIndex] = useState(0)
-  const [flagged, setFlagged] = useState(() => new Set())
+  const [place] = useState(() => loadPlace(slug, questions))
+  const [index, setIndex] = useState(place.index)
+  const [flagged, setFlagged] = useState(place.flagged)
   const [saveState, setSaveState] = useState({ status: 'idle', at: null, error: null })
   const [confirming, setConfirming] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -399,6 +482,10 @@ function ContestPaper({ slug, contest, paper, onFinished }) {
 
   const question = questions[index]
   const answer = answers[question?.id]
+
+  useEffect(() => {
+    if (!submittedRef.current) savePlace(slug, index, flagged)
+  }, [slug, index, flagged])
 
   const answeredFlags = useMemo(
     () => questions.map(q => isAnswered(q, answers[q.id])),
@@ -792,7 +879,10 @@ function Countdown({ anchor, onExpire, bare = false }) {
 }
 
 function SaveIndicator({ state, onRetry }) {
-  if (state.status === 'saving') return <span className="ct-save">Saving</span>
+  // One status region whatever the state (React keeps the same span), so a
+  // screen reader hears Saving and Saved. A failure is an alert instead,
+  // because it needs action.
+  if (state.status === 'saving') return <span className="ct-save" role="status">Saving</span>
   if (state.status === 'error') {
     return (
       <span className="ct-save is-error" role="alert">
@@ -802,7 +892,7 @@ function SaveIndicator({ state, onRetry }) {
     )
   }
   if (state.status === 'saved') {
-    return <span className="ct-save is-ok">Saved {state.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+    return <span className="ct-save is-ok" role="status">Saved {state.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
   }
-  return <span className="ct-save" />
+  return <span className="ct-save" role="status" />
 }

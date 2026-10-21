@@ -651,7 +651,9 @@ export default function Lesson() {
             </div>
           )}
 
-          {data?.level === 'research' && (
+          {/* Only at the real end: a paginated research chapter's first page
+              would otherwise complete the lesson before its lab was reached. */}
+          {data?.level === 'research' && isLastChapterPage && (
             <ExploredSentinel key={id} lessonId={id} />
           )}
 

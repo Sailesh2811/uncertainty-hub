@@ -1,8 +1,6 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Lock } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import { TOOLS } from '../lib/tools.js'
-import { canAccessCompiler } from '../lib/access.js'
-import { useSessionUser } from '../lib/useSessionUser.js'
 import './Tools.css'
 
 /**
@@ -19,7 +17,9 @@ import './Tools.css'
  * serif prose — so the three destinations read as one publication.
  */
 
-function Bench({ tool, index, locked, onLocked }) {
+// No padlock state: /tools and every tool route are under RequireAuth, so a
+// reader who can see this page can open every card on it.
+function Bench({ tool, index }) {
   // The whole card is the control, so its name and description point at the
   // title and the one-line summary rather than reading every paragraph (an
   // aria-label used to replace all of it with "Open Compiler").
@@ -31,11 +31,6 @@ function Bench({ tool, index, locked, onLocked }) {
     <>
       <span className="bench-card-top">
         <span className="bench-topic">{tool.tag}</span>
-        {locked && (
-          <span className="bench-lock">
-            <Lock size={12} aria-hidden="true" /> Sign in
-          </span>
-        )}
         <span className="bench-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
       </span>
 
@@ -50,7 +45,7 @@ function Bench({ tool, index, locked, onLocked }) {
       </span>
 
       <span className="bench-open" aria-hidden="true">
-        {locked ? 'Sign in to open' : `Open ${tool.name}`}
+        {`Open ${tool.name}`}
         <ArrowRight size={14} />
       </span>
     </>
@@ -58,29 +53,14 @@ function Bench({ tool, index, locked, onLocked }) {
 
   return (
     <li id={`tool-${tool.key}`}>
-      {locked ? (
-        <button
-          type="button"
-          className="bench-card is-locked"
-          onClick={onLocked}
-          aria-labelledby={titleId}
-          aria-describedby={summaryId}
-        >
-          {body}
-        </button>
-      ) : (
-        <Link to={tool.path} className="bench-card" aria-labelledby={titleId} aria-describedby={summaryId}>
-          {body}
-        </Link>
-      )}
+      <Link to={tool.path} className="bench-card" aria-labelledby={titleId} aria-describedby={summaryId}>
+        {body}
+      </Link>
     </li>
   )
 }
 
 export default function Tools() {
-  const user = useSessionUser()
-  const navigate = useNavigate()
-
   return (
     <div className="bench-page">
       {/* ── Masthead ── */}
@@ -90,7 +70,7 @@ export default function Tools() {
           <p className="bench-standfirst">
             Lessons explain an idea. These three tools let you test it yourself.
             Build a circuit and watch the quantum state respond, write up what you
-            found with the circuit still live on the page, or switch to real Python
+            found with the circuit beside it, or switch to real Python
             when a diagram is not enough. Nothing here is graded, so experiment
             freely. The sandbox runs in your browser and costs nothing. Code that
             runs on our servers (the compiler and notebook code blocks) has a free
@@ -112,13 +92,7 @@ export default function Tools() {
       {/* ── The bench ── */}
       <ol className="bench-grid">
         {TOOLS.map((tool, i) => (
-          <Bench
-            key={tool.key}
-            tool={tool}
-            index={i}
-            locked={tool.requiresAuth && !canAccessCompiler(user)}
-            onLocked={() => navigate('/login')}
-          />
+          <Bench key={tool.key} tool={tool} index={i} />
         ))}
       </ol>
 
@@ -128,10 +102,11 @@ export default function Tools() {
           <h2>Better together</h2>
           <p>
             Use them in this order, and let your work move between them. A
-            circuit from the sandbox exports as OpenQASM, Qiskit or Cirq, and QASM
-            imports back in, so a circuit can go to the compiler and come back. A
-            notebook page holds a circuit as a live block, not a screenshot, so
-            your write-up still runs months later. A good habit: one note per
+            circuit from the sandbox exports as OpenQASM, Qiskit, Cirq or PennyLane,
+            and QASM imports back in, so a circuit can go to the compiler and come
+            back. A notebook page holds a circuit as a read-only block, not a
+            screenshot: Open in Sandbox takes it back to the workbench to edit, and
+            it can become a runnable Qiskit block beside it. A good habit: one note per
             project, with what you built, what you measured and how it compared
             with the paper.
           </p>

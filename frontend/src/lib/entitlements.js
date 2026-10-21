@@ -6,7 +6,7 @@
 //
 // Swallows nothing, the savedCode.js policy: an entitlement read that failed
 // must not pass for "everything is locked" (or "everything is open").
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import axios from 'axios'
 import { authHeaders } from './auth.js'
 import { COURSES } from './courses.js'
@@ -73,24 +73,26 @@ export async function unlockContent(kind, item = '') {
 export function useEntitlements(user) {
   const [ent, setEnt] = useState(null)
   const [error, setError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+  const retry = useCallback(() => { setError(null); setAttempt((n) => n + 1) }, [])
 
   useEffect(() => {
     if (!user) return undefined
     let alive = true
-    const onChange = (data) => { if (alive) setEnt(data) }
+    const onChange = (data) => { if (alive) { setEnt(data); setError(null) } }
     listeners.add(onChange)
     // A cache filled for another account (sign out, sign in as someone else
-    // in the same tab) is not this reader's.
-    const fresh = cachedFor !== user.id
+    // in the same tab) is not this reader's; a retry is always fresh.
+    const fresh = cachedFor !== user.id || attempt > 0
     cachedFor = user.id
     getEntitlements({ fresh })
       .then((data) => { if (alive) { setEnt(data); setError(null) } })
       .catch((err) => { if (alive) setError(err) })
     return () => { alive = false; listeners.delete(onChange) }
-  }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.id, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Signed out there is no plan, whatever an earlier account loaded.
-  return user ? { ent, error } : { ent: null, error: null }
+  return user ? { ent, error, retry } : { ent: null, error: null, retry }
 }
 
 /** Whether `ent` (from /api/entitlements) opens a lesson. Null while unknown. */

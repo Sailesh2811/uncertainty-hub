@@ -11,6 +11,7 @@
 // assessment surfaces where a modal launcher would be out of place.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import {
   Cpu, X, Loader2, Clock, AlertTriangle, Coins, Check, Info,
 } from 'lucide-react'
@@ -19,6 +20,8 @@ import { useDialog } from '../../lib/useDialog.js'
 import { friendlyError } from '../../lib/apiError.js'
 import { CODEGEN } from '../../lib/quantum/codegen.js'
 import { sampleShots } from '../../lib/quantum/simulator.js'
+import { circuitDepth } from '../../lib/quantum/analysis.js'
+import { getCredits } from '../../lib/credits.js'
 import {
   hardwareStatus, listHardwareJobs, submitHardwareJob,
   toProbabilities, topLabels,
@@ -27,6 +30,17 @@ import HardwareWeather from '../HardwareWeather.jsx'
 import '../HardwareRun.css'
 
 const POLL_MS = 15000
+
+// The server's MAX_DEPTH (services/hardware.py). /hardware/status does not
+// send it, so the number is mirrored here and read from the payload first in
+// case it ever does. The server re-checks either way; this only stops a
+// reader from finding out after the click.
+const MAX_DEPTH_FALLBACK = 40
+
+// Depth as Qiskit counts it: a barrier is a directive, not a layer.
+function hardwareDepth(circuit) {
+  return circuitDepth({ ...circuit, gates: circuit.gates.filter(g => g.type !== 'BARRIER') })
+}
 
 function Compare({ job }) {
   const predicted = job.predicted || {}
@@ -95,12 +109,40 @@ export default function HardwareRunLauncher({ circuit }) {
   const device = deviceNoise?.device || null
   const enabled = !!status?.enabled && !!user
   const tooBig = status ? circuit.numQubits > status.max_qubits : false
+  const maxDepth = status?.max_depth ?? MAX_DEPTH_FALLBACK
+  const depth = useMemo(() => hardwareDepth(circuit), [circuit])
+  const isEmpty = !circuit.gates.some(g => g.type !== 'BARRIER' && g.type !== 'MEASURE')
+  const tooDeep = depth > maxDepth
   const usedToday = jobs.filter(
     j => j.created_at?.slice(0, 10) === new Date().toISOString().slice(0, 10),
   ).length
   const willCost = status && usedToday >= status.free_per_day ? status.extra_cost : 0
   const freeLeft = status ? Math.max(0, status.free_per_day - usedToday) : 0
   const lastCompleted = jobs.find(j => j.status === 'done' || j.status === 'failed')
+
+  // The balance, read when the dialog opens on a run that will be charged, so
+  // the price line can say what is left after it. A failed read just leaves
+  // the line without a balance; the server still refuses a short wallet.
+  const [balance, setBalance] = useState(null)
+  useEffect(() => {
+    if (!open || !willCost) return undefined
+    let alive = true
+    getCredits().then(c => { if (alive) setBalance(c.balance) }).catch(() => {})
+    return () => { alive = false }
+  }, [open, willCost])
+  const cannotPay = willCost > 0 && balance != null && balance < willCost
+
+  // One reason, said next to the disabled button, rather than a button that
+  // greys out with nothing to say why.
+  const blocked = isEmpty
+    ? 'Add at least one gate first. An empty circuit has nothing to run.'
+    : tooBig
+      ? `A hardware run takes up to ${status?.max_qubits} qubits; this circuit has ${circuit.numQubits}.`
+      : tooDeep
+        ? `A hardware run is at most ${maxDepth} layers deep; this circuit is ${depth}. Try Arrange or Optimize.`
+        : cannotPay
+          ? `This run costs ${willCost} credits and you have ${balance}.`
+          : null
 
   // A run lands minutes or hours after it is sent, usually while the reader
   // is doing something else, so its arrival is announced, not only drawn.
@@ -119,7 +161,7 @@ export default function HardwareRunLauncher({ circuit }) {
   }, [openJob, jobs])
 
   const submit = useCallback(async () => {
-    if (!device || tooBig || busy || openJob) return
+    if (!device || blocked || busy || openJob) return
     setBusy(true); setError(null)
     try {
       const qasm = CODEGEN.qasm(circuit)
@@ -133,7 +175,7 @@ export default function HardwareRunLauncher({ circuit }) {
     } finally {
       setBusy(false)
     }
-  }, [device, tooBig, busy, openJob, circuit, status, deviceNoise])
+  }, [device, blocked, busy, openJob, circuit, status, deviceNoise])
 
   if (!enabled) return null
 
@@ -215,6 +257,10 @@ export default function HardwareRunLauncher({ circuit }) {
                     <span className="hw-summary-lbl">gate{circuit.gates.length === 1 ? '' : 's'}</span>
                   </div>
                   <div className="hw-summary-cell">
+                    <span className="hw-summary-num">{depth}</span>
+                    <span className="hw-summary-lbl">layers deep, {maxDepth} at most</span>
+                  </div>
+                  <div className="hw-summary-cell">
                     <span className="hw-summary-num">{status.shots}</span>
                     <span className="hw-summary-lbl">shots per run</span>
                   </div>
@@ -224,12 +270,10 @@ export default function HardwareRunLauncher({ circuit }) {
                   </div>
                 </div>
 
-                {tooBig && (
-                  <div className="cs-note is-warning">
-                    <AlertTriangle size={14} />
-                    <span>
-                      A hardware run takes up to {status.max_qubits} qubits; this circuit has {circuit.numQubits}.
-                    </span>
+                {blocked && !cannotPay && (
+                  <div className="cs-note is-warning" id="hw-blocked">
+                    <AlertTriangle size={14} aria-hidden="true" />
+                    <span>{blocked}</span>
                   </div>
                 )}
               </section>
@@ -257,18 +301,32 @@ export default function HardwareRunLauncher({ circuit }) {
                     <button
                       type="button"
                       className="cs-btn is-primary hw-submit"
-                      disabled={busy || tooBig}
+                      disabled={busy || !!blocked}
                       aria-busy={busy}
+                      aria-describedby="hw-cost-line"
                       onClick={submit}
                     >
                       {busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Cpu size={16} aria-hidden="true" />}
                       {busy ? `Submitting to ${device}` : `Run on ${device}, ${status.shots} shots`}
                     </button>
                     {/* The price, said before the click, in words. */}
-                    <p className="hw-cost-line">
-                      {willCost > 0
-                        ? <><Coins size={14} aria-hidden="true" /> Your free run today is used. This run costs {willCost} credits.</>
-                        : `Free: ${freeLeft} of ${status.free_per_day} free run${status.free_per_day === 1 ? '' : 's'} left today.`}
+                    <p className="hw-cost-line" id="hw-cost-line">
+                      {blocked && !cannotPay
+                        ? 'Fix the circuit above to run it.'
+                        : willCost > 0
+                          ? (
+                            <>
+                              <Coins size={14} aria-hidden="true" />{' '}
+                              {status.free_per_day === 1
+                                ? 'Your free run today is used.'
+                                : `Your ${status.free_per_day} free runs today are used.`}{' '}
+                              This run costs {willCost} credits.
+                              {balance != null && (cannotPay
+                                ? <> You have {balance}. <Link to="/pricing">Get credits</Link></>
+                                : ` You have ${balance}, so ${balance - willCost} will be left.`)}
+                            </>
+                          )
+                          : `Free: ${freeLeft} of ${status.free_per_day} free run${status.free_per_day === 1 ? '' : 's'} left today.`}
                     </p>
                   </>
                 )}

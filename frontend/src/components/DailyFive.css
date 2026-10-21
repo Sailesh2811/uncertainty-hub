@@ -199,3 +199,77 @@
   font-weight: 600;
   color: var(--success);
 }
+
+/* What the item asks of the reader (Build it, Work it out, ...), billed
+   beside the count so a drill does not arrive as a surprise. */
+.review-kind {
+  padding: 3px 8px 2px;
+  border: 2px solid var(--r-ink);
+  font-family: var(--font-bill);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ── Drills ─────────────────────────────────────────────────────────
+   The widgets are the assessment runner's (Runner.css); these rules only
+   fit them into the popup. */
+.review-drill {
+  margin-bottom: 4px;
+}
+
+.review-drill.is-circuit {
+  border: 1px solid var(--r-rule);
+}
+
+/* The runner sizes its canvas for a three-qubit contest question; a drill
+   has one or two wires and a handful of gates. */
+.review-drill .qr-circuit-canvas {
+  min-height: 0;
+}
+
+.review-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 16px;
+}
+
+.review-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.review-btn:disabled:hover {
+  background: transparent;
+  color: var(--r-ink);
+}
+
+.review-btn.is-primary:disabled:hover {
+  background: var(--r-ink);
+  color: var(--r-ground);
+}
+
+.review-btn:disabled:active {
+  transform: none;
+}
+
+.review-refused {
+  max-width: 52ch;
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+.review-solution {
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* The finished state's next step: a link drawn as the panel's button. */
+.review-done-next {
+  text-decoration: none;
+}

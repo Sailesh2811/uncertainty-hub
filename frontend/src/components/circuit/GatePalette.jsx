@@ -54,12 +54,19 @@ const TILE_LABEL = { CX: 'CX', CY: 'CY', CZ: 'CZ', CCX: 'CCX', SWAP: 'SWAP', MEA
 // symbol — the identifying mark — and the hover card carries the explanation.
 // Layout is set by the container the palette is mounted in (.cs-palette-strip
 // gives it a horizontal strip; the older side rail stacked groups vertically).
-export default function GatePalette({ numQubits, onAppend }) {
+// `only` narrows it to a list of gate types (a review drill offers the few its
+// answer needs); a group left empty is not drawn.
+export default function GatePalette({ numQubits, onAppend, only }) {
   const [hover, setHover] = useState(null) // { type, anchor }
+  const groups = only
+    ? PALETTE_GROUPS
+      .map(group => ({ ...group, gates: group.gates.filter(type => only.includes(type)) }))
+      .filter(group => group.gates.length)
+    : PALETTE_GROUPS
 
   return (
     <div className="cs-palette-inner">
-      {PALETTE_GROUPS.map(group => (
+      {groups.map(group => (
         <div key={group.label} className="cs-palette-group">
           <div className="cs-palette-label">{group.label}</div>
 
@@ -120,19 +127,32 @@ export default function GatePalette({ numQubits, onAppend }) {
 // With the palette pulled up into a horizontal strip there is no natural
 // spot for a vertical dl inside it, so the sandbox mounts this component
 // below the composer as its own collapsible affordance instead.
-export function GateShortcuts() {
+//
+// Down there it was easy to miss, so the sandbox can also open it from a
+// button on the Composer's title row or the ? key: pass `open`, `onToggle`
+// and a `detailsRef` to control it. Left uncontrolled it behaves as before.
+export function GateShortcuts({ open, onToggle, detailsRef }) {
+  const controlled = typeof open === 'boolean'
   return (
-    <details className="cs-keys-details">
+    <details
+      ref={detailsRef}
+      id="cs-shortcuts"
+      className="cs-keys-details"
+      {...(controlled ? { open } : {})}
+      onToggle={e => { if (controlled && e.currentTarget.open !== open) onToggle?.(e.currentTarget.open) }}
+    >
       <summary>Keyboard shortcuts</summary>
       <dl className="cs-keys">
-        <div><dt>Click tile</dt><dd>append at the end</dd></div>
+        <div><dt>Click tile</dt><dd>append on the selected gate's wire, else q0</dd></div>
         <div><dt>Drag tile</dt><dd>drop on a wire</dd></div>
         <div><dt>Double-click gate</dt><dd>remove it</dd></div>
         <div><dt>Tab / ↑↓←→</dt><dd>focus and nudge a gate</dd></div>
         <div><dt>Del</dt><dd>remove selected</dd></div>
+        <div><dt>Esc</dt><dd>deselect</dd></div>
         <div><dt>Ctrl+D</dt><dd>duplicate selected</dd></div>
         <div><dt>Ctrl+C / Ctrl+V</dt><dd>copy / paste a gate</dd></div>
         <div><dt>Ctrl+Z / Ctrl+Y</dt><dd>undo / redo</dd></div>
+        <div><dt>?</dt><dd>show or hide this list</dd></div>
       </dl>
     </details>
   )

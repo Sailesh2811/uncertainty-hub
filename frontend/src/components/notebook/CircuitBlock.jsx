@@ -68,7 +68,7 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
         const model = circuitFromJSON(String(reader.result))
         importModel(model, 'composer-import', file.name.replace(/\.json$/i, ''))
       } catch {
-        setError('Invalid circuit file. Export it from the Composer first.')
+        setError('Invalid circuit file. Export it from the Circuit Sandbox first.')
       }
     }
     reader.readAsText(file)
@@ -130,19 +130,19 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
               <button className="nb-fw-item" onClick={() => fileRef.current?.click()}>
                 <Upload size={12} /> Upload JSON file…
               </button>
-              {projects.length > 0 && <div className="nb-import-divider">Saved Composer projects</div>}
+              {projects.length > 0 && <div className="nb-import-divider">Saved Sandbox projects</div>}
               {projects.map((name) => (
                 <button key={name} className="nb-fw-item" onClick={() => importProject(name)}>
                   {name}
                 </button>
               ))}
-              {projects.length === 0 && <div className="nb-import-empty">No saved projects yet. Save one in the Composer.</div>}
+              {projects.length === 0 && <div className="nb-import-empty">No saved projects yet. Save one in the Circuit Sandbox.</div>}
             </div>
           )}
         </div>
 
-        <button className="nb-code-icon-btn" onClick={openInComposer} title="Open this circuit in the Composer">
-          <ExternalLink size={13} /> Composer
+        <button className="nb-code-icon-btn" onClick={openInComposer} title="This block is read-only. Open the circuit in the Sandbox to edit it.">
+          <ExternalLink size={13} aria-hidden="true" /> Open in Sandbox
         </button>
 
         {circuit && (
@@ -185,8 +185,8 @@ export default function CircuitBlock({ block, onChange, onCreateCode }) {
       ) : (
         <button className="nb-circuit-empty" onClick={() => setMenuOpen(true)}>
           <Cpu size={26} />
-          <span>Import a circuit from the Composer</span>
-          <span className="nb-circuit-empty-sub">Upload an exported JSON file, or pick a saved Composer project.</span>
+          <span>Import a circuit from the Circuit Sandbox</span>
+          <span className="nb-circuit-empty-sub">Upload an exported JSON file, or pick a saved Sandbox project.</span>
         </button>
       )}
     </div>

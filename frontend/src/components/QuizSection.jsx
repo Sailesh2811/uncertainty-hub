@@ -4,7 +4,7 @@ import QuizProgress from './QuizProgress.jsx'
 import {
   normalizeQuantumText,
 } from '../lib/quantumText.js'
-import { PASS_MARK, submitQuizDB } from '../lib/progress.js'
+import { PASS_MARK, getCompletionsDB, getQuizScoresDB, submitQuizDB } from '../lib/progress.js'
 import { Link } from 'react-router-dom'
 import { courseFor } from '../lib/courses.js'
 import { LESSON_TITLES, findLessonContext } from '../lib/lessons.js'
@@ -27,10 +27,60 @@ import { MathContent } from './RichMathText'
  * The result is announced through one live region that exists from the first
  * render (a region inserted already holding its text is often not read), and
  * each question then says, in words as well as colour, which option was the
- * learner's, which was correct, and why.
+ * learner's and why.
+ *
+ * The correct option is shown only on a pass. A failed attempt says which
+ * questions were right or wrong and carries the explanations, but not the
+ * key, so Try again is a second attempt rather than a copy; it also shuffles
+ * the display order. The option text is what the server grades by, so the
+ * shuffle changes where an option sits and never what is sent.
+ *
+ * Picks are kept in sessionStorage per lesson, so paging away from the quiz
+ * and back does not lose them; a graded pass clears them.
  */
 
 const LETTER = (i) => String.fromCharCode(65 + i)
+
+const storeKey = (lessonId) => `qcb-quiz-${lessonId || 'x'}`
+
+// Storage can throw (private mode, blocked site data); the quiz works without it.
+function readPicks(lessonId) {
+  try {
+    const raw = sessionStorage.getItem(storeKey(lessonId))
+    const parsed = raw ? JSON.parse(raw) : null
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+function writePicks(lessonId, picks) {
+  try {
+    if (picks && Object.keys(picks).length) {
+      sessionStorage.setItem(storeKey(lessonId), JSON.stringify(picks))
+    } else {
+      sessionStorage.removeItem(storeKey(lessonId))
+    }
+  } catch { /* nothing to keep them in */ }
+}
+
+const identity = (quiz) => (quiz || []).map((q) => q.options.map((_o, i) => i))
+
+function shuffled(n) {
+  const out = Array.from({ length: n }, (_v, i) => i)
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+const formatDay = (iso) => {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime())
+    ? null
+    : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+}
 
 function renderQuizText(value) {
   const normalized = normalizeQuantumText(value)
@@ -38,7 +88,20 @@ function renderQuizText(value) {
 }
 
 export default function QuizSection({ quiz, lessonId }) {
-  const [answers, setAnswers] = useState({})
+  const [answers, setAnswers] = useState(() => {
+    // Only picks that are still options of this quiz survive a content change.
+    const saved = readPicks(lessonId)
+    const out = {}
+    for (const [k, v] of Object.entries(saved)) {
+      if (quiz?.[k]?.options?.includes(v)) out[k] = v
+    }
+    return out
+  })
+  // Display order of each question's options, as indices into `options`.
+  const [order, setOrder] = useState(() => identity(quiz))
+  // The reader's standing on this lesson: when it was completed and the best
+  // score, so a returning reader is not left guessing whether they passed.
+  const [record, setRecord] = useState(null)
   const [submitted, setSubmitted] = useState(false)
   // What the server said about this attempt. null means it has not answered;
   // `graded: false` means it could not be asked.
@@ -54,6 +117,21 @@ export default function QuizSection({ quiz, lessonId }) {
   useEffect(() => {
     if (submitted) bannerRef.current?.focus({ preventScroll: false })
   }, [submitted])
+
+  useEffect(() => {
+    if (!lessonId) return undefined
+    let live = true
+    Promise.all([getCompletionsDB(), getQuizScoresDB()]).then(([completions, scores]) => {
+      if (!live) return
+      const done = (completions || []).find((c) => c.lesson_id === lessonId)
+      if (!done) return
+      const best = (scores || [])
+        .filter((s) => s.lesson_id === lessonId && s.total)
+        .reduce((a, s) => (!a || s.score / s.total > a.score / a.total ? s : a), null)
+      setRecord({ on: formatDay(done.completed_at), score: best?.score, total: best?.total })
+    }).catch(() => {})
+    return () => { live = false }
+  }, [lessonId])
 
   if (!quiz?.length) return (
     <p className="quiz-empty">This lesson has no knowledge check.</p>
@@ -87,7 +165,11 @@ export default function QuizSection({ quiz, lessonId }) {
 
   function pickAnswer(qi, option) {
     if (submitted) return
-    setAnswers(prev => ({ ...prev, [qi]: option }))
+    setAnswers(prev => {
+      const next = { ...prev, [qi]: option }
+      writePicks(lessonId, next)
+      return next
+    })
   }
 
   function send() {
@@ -97,8 +179,19 @@ export default function QuizSection({ quiz, lessonId }) {
     submitQuizDB(lessonId, chosen).then((result) => {
       setSaving(false)
       setOutcome(result)
-      // A pass seeds new review questions; the header's count is now stale.
-      if (result.passed && result.graded) loadDueCount({ force: true })
+      if (result.passed && result.graded) {
+        // A pass seeds new review questions; the header's count is now stale.
+        loadDueCount({ force: true })
+        writePicks(lessonId, null)
+        setRecord((prev) => {
+          const better = !prev?.total || result.score / result.total >= prev.score / prev.total
+          return {
+            on: prev?.on || formatDay(new Date().toISOString()),
+            score: better ? result.score : prev.score,
+            total: better ? result.total : prev.total,
+          }
+        })
+      }
     })
   }
 
@@ -108,7 +201,11 @@ export default function QuizSection({ quiz, lessonId }) {
   }
 
   function reset() {
+    const failed = graded && !outcome.passed
     setAnswers({})
+    writePicks(lessonId, null)
+    // After a fail the same layout would invite answering by position.
+    setOrder(failed ? quiz.map((q) => shuffled(q.options.length)) : identity(quiz))
     setSubmitted(false)
     setOutcome(null)
     setAttempt((n) => n + 1)
@@ -129,7 +226,7 @@ export default function QuizSection({ quiz, lessonId }) {
     } else if (outcome.passed) {
       resultLine = `${head} Passed. This lesson is now marked complete.`
     } else {
-      resultLine = `${head} You need ${needed} of ${total} (${passPercent}%) to complete this lesson. Read the explanations below, then retry.`
+      resultLine = `${head} You need ${needed} of ${total} (${passPercent}%) to complete this lesson. Read the explanations below, then retry. The correct options are shown once you pass.`
     }
   }
 
@@ -137,6 +234,17 @@ export default function QuizSection({ quiz, lessonId }) {
     <div ref={stackRef} className="quiz">
       {/* Always mounted, so the result is announced when its text arrives. */}
       <p className="sr-only" role="status" aria-live="polite">{resultLine}</p>
+
+      {record && (
+        <p className="quiz-record">
+          <CheckCircle size={16} aria-hidden="true" />
+          <span>
+            Completed{record.on ? ` on ${record.on}` : ''}
+            {record.total ? `, best score ${record.score} of ${record.total}` : ''}.
+            {' '}Taking it again does not undo the completion.
+          </span>
+        </p>
+      )}
 
       <div className="quiz-header">
         <p className="quiz-header-note">
@@ -181,7 +289,7 @@ export default function QuizSection({ quiz, lessonId }) {
                   ? `We could not check your answers${outcome.error ? `: ${outcome.error}` : ''}. Nothing was recorded. Check your connection and send them again.`
                   : outcome.passed
                     ? 'Passed. This lesson is now marked complete.'
-                    : `You need ${needed} of ${total} (${passPercent}%) to complete this lesson. Read the explanations below, then try again.`}
+                    : `You need ${needed} of ${total} (${passPercent}%) to complete this lesson. Read the explanations below, then try again. The correct options are shown once you pass.`}
             </p>
             {outcome?.passed && graded && (
               <p className="quiz-result-next">
@@ -221,6 +329,8 @@ export default function QuizSection({ quiz, lessonId }) {
           // The server's grading of this question; absent until it answers.
           const result = graded ? outcome.results[qi] : null
           const reveal = Boolean(result)
+          // Which option is correct is told only on a pass.
+          const showKey = reveal && Boolean(outcome.passed)
           const isCorrect = reveal && result.correct
           const isWrong = reveal && answered && !result.correct
           const qid = `quiz-q${qi}`
@@ -255,14 +365,17 @@ export default function QuizSection({ quiz, lessonId }) {
               </div>
 
               <div className="quiz-options-grid" role="radiogroup" aria-labelledby={`${qid}-text`}>
-                {question.options.map((option, oi) => {
+                {(order[qi] || question.options.map((_o, i) => i)).map((ix, oi) => {
+                  const option = question.options[ix]
                   const isSelected = selected === option
-                  const isAnswer = reveal && option === result.answer
-                  const isWrongPick = submitted && isSelected && !isAnswer
+                  const isAnswer = showKey && option === result.answer
+                  // Without the key, the pick's own grading says right or wrong.
+                  const pickRight = reveal && isSelected && result.correct
+                  const isWrongPick = reveal && isSelected && !result.correct
                   const cls = [
                     'quiz-option',
                     !submitted && isSelected ? 'is-selected' : '',
-                    isAnswer ? 'is-correct' : '',
+                    isAnswer || pickRight ? 'is-correct' : '',
                     isWrongPick ? 'is-wrong' : '',
                     submitted && isSelected ? 'is-picked' : '',
                   ].filter(Boolean).join(' ')
@@ -293,11 +406,13 @@ export default function QuizSection({ quiz, lessonId }) {
                           </span>
                           {reveal && (isAnswer || isSelected) && (
                             <span className="quiz-option-tag">
-                              {isAnswer && isSelected
+                              {isSelected && result.correct
                                 ? 'Your answer, correct'
                                 : isAnswer
                                   ? 'Correct answer'
-                                  : 'Your answer'}
+                                  : isSelected
+                                    ? 'Your answer, not correct'
+                                    : 'Your answer'}
                             </span>
                           )}
                         </span>
@@ -311,13 +426,16 @@ export default function QuizSection({ quiz, lessonId }) {
                 <div className={`quiz-explanation${isCorrect ? ' is-correct' : ''}`}>
                   {!answered && (
                     <p>
-                      Not answered. The correct answer is <strong>{renderQuizText(result.answer)}</strong>.
+                      Not answered.
+                      {showKey && <> The correct answer is <strong>{renderQuizText(result.answer)}</strong>.</>}
                     </p>
                   )}
                   {isWrong && (
                     <p>
-                      You chose <strong>{renderQuizText(selected)}</strong>. The correct answer
-                      is <strong>{renderQuizText(result.answer)}</strong>.
+                      You chose <strong>{renderQuizText(selected)}</strong>.
+                      {showKey
+                        ? <> The correct answer is <strong>{renderQuizText(result.answer)}</strong>.</>
+                        : ' That is not the correct option.'}
                     </p>
                   )}
                   {result.explanation && (

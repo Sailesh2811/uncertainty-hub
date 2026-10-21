@@ -18,6 +18,12 @@
 .cc-frame { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .cc-sheet { display: block; width: 100%; height: auto; }
 .cc-tip { margin: var(--space-md) 0 0; font-size: var(--text-sm); color: var(--text-muted); }
+/* The sheet is A4 landscape; at phone width its type is a few pixels tall.
+   Screen only (print hides everything but the frame anyway). */
+.cc-rotate { display: none; margin: var(--space-md) 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
+@media screen and (max-width: 40rem) and (orientation: portrait) {
+  .cc-rotate { display: block; }
+}
 
 .cc-progress { display: grid; gap: var(--space-xs); max-width: 22rem; margin: 0 0 var(--space-lg); }
 .cc-progress-text { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }

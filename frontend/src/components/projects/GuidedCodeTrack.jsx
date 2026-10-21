@@ -103,6 +103,11 @@ export default function GuidedCodeTrack({ steps, slug, passed: passedProp, onPas
 
   function applySolution() {
     if (!step.solution) return
+    // Same rule as Reset: the reader's own code is about to go, so ask first
+    // when there is any of it (anything other than the starter or the
+    // solution itself).
+    if (code !== step.code && code !== step.solution
+      && !window.confirm('Replace your code for this step with the solution? Your version will be lost.')) return
     setCodes((prev) => prev.map((c, i) => (i === stepIndex ? step.solution : c)))
     setShowSolution(false)
   }

@@ -17,9 +17,21 @@ export const TABS = [
   { label: 'Assessment', path: '/assessment', match: ['/assessment'] },
 ]
 
+// Signed out, every tab above is a detour to /login, so a visitor sees what
+// they can actually open: the overview and the plans.
+export const PUBLIC_TABS = [
+  { label: 'Overview', path: '/', match: ['/'] },
+  { label: 'Pricing', path: '/pricing', match: ['/pricing'] },
+]
+
+/** The tabs to show for this reader. */
+export function tabsFor(user) {
+  return user ? TABS : PUBLIC_TABS
+}
+
 /** The tab a path belongs to, or null (Today, account pages). */
-export function activeTab(pathname) {
-  return TABS.find((tab) =>
+export function activeTab(pathname, tabs = TABS) {
+  return tabs.find((tab) =>
     tab.match.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
   ) ?? null
 }

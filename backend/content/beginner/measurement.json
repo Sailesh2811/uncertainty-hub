@@ -133,7 +133,36 @@
         "Deletes it"
       ],
       "answer": "Collapses it",
-      "explanation": "Measurement forces the superposition to collapse onto a single definite basis state."
+      "explanation": "Measurement forces the superposition to collapse onto a single definite basis state.",
+      "drill": {
+        "type": "order",
+        "prompt": "Put the life of one measured qubit in order.",
+        "steps": [
+          {
+            "id": "b",
+            "text": "Measure: the outcome is 0 or 1, at random"
+          },
+          {
+            "id": "d",
+            "text": "Measure again: the same outcome, with certainty"
+          },
+          {
+            "id": "a",
+            "text": "Prepare (|0⟩ + |1⟩)/√2 with H"
+          },
+          {
+            "id": "c",
+            "text": "The state is now |0⟩ or |1⟩, whichever was read"
+          }
+        ],
+        "correctOrder": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "explanation": "Measurement is random only the first time. It collapses the superposition onto the outcome it reports, and a repeat in the same basis reads the collapsed state."
+      }
     },
     {
       "question": "What determines measurement probability?",
@@ -144,7 +173,14 @@
         "Circuit depth"
       ],
       "answer": "Amplitude squared",
-      "explanation": "By the Born rule, the probability of each outcome is the squared magnitude of its amplitude, e.g. P(0) = |α|²."
+      "explanation": "By the Born rule, the probability of each outcome is the squared magnitude of its amplitude, e.g. P(0) = |α|².",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A qubit is (1/2)|0⟩ + (√3/2)i|1⟩. What is the probability of measuring 0?",
+        "answer": 0.25,
+        "tolerance": 0.01,
+        "explanation": "The probability is the amplitude's squared magnitude: (1/2)² = 0.25. The other outcome takes |√3/2 · i|² = 0.75."
+      }
     },
     {
       "question": "You measure a qubit in the Z basis and get 0. You immediately measure it again in the Z basis. What do you get?",
@@ -155,7 +191,14 @@
         "The qubit resets to its original state"
       ],
       "answer": "0 again, with certainty",
-      "explanation": "The first measurement collapsed the state to |0⟩, so repeating the identical measurement adds nothing new. This only holds within one basis. Measuring in the X basis in between would make the Z result random again."
+      "explanation": "The first measurement collapsed the state to |0⟩, so repeating the identical measurement adds nothing new. This only holds within one basis. Measuring in the X basis in between would make the Z result random again.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "The state 0.6|0⟩ + 0.8|1⟩ is measured in the Z basis and gives 0. It is measured again in the Z basis. What is the probability of 1?",
+        "answer": 0,
+        "tolerance": 0.01,
+        "explanation": "The first measurement left the qubit in |0⟩, so the second one reads 0 with certainty. The 0.8 is gone."
+      }
     },
     {
       "question": "A qubit is in the state 0.6|0⟩ − 0.8|1⟩. What is the probability of measuring 1?",
@@ -166,7 +209,14 @@
         "0.8"
       ],
       "answer": "0.64",
-      "explanation": "P(1) = |−0.8|² = 0.64. Squaring removes the minus sign, so in the Z basis this state gives the same statistics as 0.6|0⟩ + 0.8|1⟩. The sign is still real: in the X basis the two states differ, 0.02 against 0.98 for the + answer. The tempting wrong move is to report the amplitude, −0.8, as if it were a probability."
+      "explanation": "P(1) = |−0.8|² = 0.64. Squaring removes the minus sign, so in the Z basis this state gives the same statistics as 0.6|0⟩ + 0.8|1⟩. The sign is still real: in the X basis the two states differ, 0.02 against 0.98 for the + answer. The tempting wrong move is to report the amplitude, −0.8, as if it were a probability.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A qubit is 0.8|0⟩ − 0.6|1⟩. What is the probability of measuring 1?",
+        "answer": 0.36,
+        "tolerance": 0.01,
+        "explanation": "(−0.6)² = 0.36. The minus sign is lost when the amplitude is squared."
+      }
     },
     {
       "question": "The state |+⟩ = (|0⟩ + |1⟩)/√2 is measured in the X basis. What is the outcome?",
@@ -177,7 +227,36 @@
         "Measurement in the X basis is not possible"
       ],
       "answer": "Deterministic: |+⟩ every time",
-      "explanation": "|+⟩ is one of the two X basis answers, so measuring it there is certain. The same state measured in the Z basis is a 50/50 coin flip. Randomness is a property of the state and the basis together, never of the state alone."
+      "explanation": "|+⟩ is one of the two X basis answers, so measuring it there is certain. The same state measured in the Z basis is a 50/50 coin flip. Randomness is a property of the state and the basis together, never of the state alone.",
+      "drill": {
+        "type": "order",
+        "prompt": "Hardware measures only in the Z basis. Put the steps of an X basis measurement of |+⟩ in order.",
+        "steps": [
+          {
+            "id": "c",
+            "text": "Measure in the Z basis"
+          },
+          {
+            "id": "a",
+            "text": "Prepare |+⟩ with H"
+          },
+          {
+            "id": "d",
+            "text": "Read 0 as |+⟩ and 1 as |−⟩"
+          },
+          {
+            "id": "b",
+            "text": "Apply H, turning the X basis onto the Z basis"
+          }
+        ],
+        "correctOrder": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "explanation": "H maps |+⟩ to |0⟩ and |−⟩ to |1⟩, so H followed by a Z measurement is an X measurement. For |+⟩ it reads 0 every time."
+      }
     }
   ],
   "chapter": "Rendered by src/components/chapters/Measurement.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

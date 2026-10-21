@@ -1,0 +1,89 @@
+{
+  "id": "fourier-phase-basics",
+  "title": "Fourier Transform & Phase Estimation",
+  "level": "Intermediate",
+  "summary": "Phases, phase kickback and the QFT: how a quantum computer reads out a phase it cannot measure directly.",
+  "questions": [
+    {
+      "type": "mcq",
+      "id": "fp-q1",
+      "prompt": "What does the quantum Fourier transform do to the state |000⟩?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Leaves it as |000⟩"
+        },
+        {
+          "id": "b",
+          "label": "Turns it into an equal superposition of all eight basis states"
+        },
+        {
+          "id": "c",
+          "label": "Turns it into |111⟩"
+        },
+        {
+          "id": "d",
+          "label": "Measures it"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The QFT of |0…0⟩ is the uniform superposition with every phase equal to 1, the same state as H on every qubit. The phases only start to differ for other inputs."
+    },
+    {
+      "type": "circuit",
+      "id": "fp-q6",
+      "prompt": "Show phase kickback. Put q1 in |1⟩ and q0 in |+⟩, then use a CZ so that q1 stays |1⟩ and q0 ends in |−⟩. The target state is (|10⟩ − |11⟩)/√2.",
+      "numQubits": 2,
+      "par": 3,
+      "target": {
+        "10": [
+          0.7071067811865476,
+          0
+        ],
+        "11": [
+          -0.7071067811865476,
+          0
+        ]
+      },
+      "explanation": "X on q1 and H on q0 prepare |1⟩|+⟩, and CZ multiplies the |11⟩ branch by −1. The target |1⟩ is an eigenstate of Z with eigenvalue −1, so it is left as it was, and the −1 lands on the control as a relative phase."
+    },
+    {
+      "type": "mcq",
+      "id": "fp-q7",
+      "prompt": "Why does phase estimation need more counting qubits for a more precise answer?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Each counting qubit reads one more binary digit of the phase"
+        },
+        {
+          "id": "b",
+          "label": "More qubits make the eigenstate more stable"
+        },
+        {
+          "id": "c",
+          "label": "The inverse QFT only works on large registers"
+        },
+        {
+          "id": "d",
+          "label": "Extra qubits correct errors in U"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "With t counting qubits the phase is read as a t bit binary fraction, so precision is 2^(−t). The cost is that the last qubit needs U applied 2^(t−1) times."
+    },
+    {
+      "type": "code",
+      "id": "fp-q8",
+      "prompt": "Complete the program so it prints how many basis states have a non zero probability after the QFT is applied to three qubits in |000⟩.",
+      "starterCode": "from qiskit import QuantumCircuit\nfrom qiskit.circuit.library import QFTGate\nfrom qiskit.quantum_info import Statevector\n\nqc = QuantumCircuit(3)\nqc.append(QFTGate(3), [0, 1, 2])\n\nprobs = Statevector.from_instruction(qc).probabilities_dict()\n\n# TODO: print the number of outcomes in probs\n",
+      "expectedOutput": "8",
+      "hints": [
+        "probabilities_dict only lists outcomes whose probability is not zero.",
+        "len(...) counts the entries of a dictionary.",
+        "print(len(probs)) is the whole answer."
+      ],
+      "explanation": "The QFT of |000⟩ is the uniform superposition, so all 2³ = 8 outcomes appear, each with probability 1/8."
+    }
+  ]
+}

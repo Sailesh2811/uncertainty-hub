@@ -95,7 +95,7 @@ export default function SurfaceLattice() {
       </dl>
 
       <p className="fig12-verdict is-on">
-        Nine data qubits (white) and eight ancillas: four bulk checks (large
+        Nine data qubits (hollow circles) and eight ancillas: four bulk checks (large
         circles, weight 4) and four boundary checks (small circles, weight 2).
         Every check a data qubit belongs to sits at most one step from it. The
         three qubit code has no such thing to say, because its one check

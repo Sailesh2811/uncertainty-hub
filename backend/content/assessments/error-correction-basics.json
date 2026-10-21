@@ -1,0 +1,89 @@
+{
+  "id": "error-correction-basics",
+  "title": "Noise & Error Correction",
+  "level": "Intermediate",
+  "summary": "What noise does to a qubit, and how a code finds an error without ever looking at the data.",
+  "questions": [
+    {
+      "type": "mcq",
+      "id": "ec-q1",
+      "prompt": "Why can a quantum code not simply keep three copies of a qubit and take a majority vote?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Three qubits are too expensive"
+        },
+        {
+          "id": "b",
+          "label": "An unknown state cannot be copied, and reading copies to vote would destroy it"
+        },
+        {
+          "id": "c",
+          "label": "Majority votes only work on even numbers of copies"
+        },
+        {
+          "id": "d",
+          "label": "Qubits never suffer bit flips"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The no cloning theorem forbids copying an unknown state. The bit flip code spreads it instead, into α|000⟩ + β|111⟩, and checks parities rather than reading any qubit."
+    },
+    {
+      "type": "circuit",
+      "id": "ec-q6",
+      "prompt": "Encode the logical state |−⟩ in the bit flip code: build (|000⟩ − |111⟩)/√2 from |000⟩.",
+      "numQubits": 3,
+      "par": 4,
+      "target": {
+        "111": [
+          -0.7071067811865476,
+          0
+        ],
+        "000": [
+          0.7071067811865476,
+          0
+        ]
+      },
+      "explanation": "Prepare |−⟩ on q0 with H then Z (or X then H), then CX from q0 to q1 and from q0 to q2. The encoder copies basis values, not the state: it gives (|000⟩ − |111⟩)/√2, not three copies of |−⟩."
+    },
+    {
+      "type": "mcq",
+      "id": "ec-q7",
+      "prompt": "A phase flip (Z) lands on one qubit of the three qubit bit flip code. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The syndrome finds it and it is corrected"
+        },
+        {
+          "id": "b",
+          "label": "The syndrome reads no error, and the logical state is damaged"
+        },
+        {
+          "id": "c",
+          "label": "Nothing, because Z changes no probabilities"
+        },
+        {
+          "id": "d",
+          "label": "All three qubits flip"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Z does not change any bit, so every parity still agrees and the code reports no error. But it turns α|000⟩ + β|111⟩ into α|000⟩ − β|111⟩, a different logical state. Catching both needs a code like Shor's."
+    },
+    {
+      "type": "code",
+      "id": "ec-q8",
+      "prompt": "After an error the three data bits read as data = [0, 1, 0]. Complete the program so it prints the syndrome: the parity of bits 0 and 1, then the parity of bits 1 and 2, separated by a space.",
+      "starterCode": "data = [0, 1, 0]\n\n# Parity is 1 when the two bits differ (use ^ for XOR)\n# TODO: print the two parities separated by a space\n",
+      "expectedOutput": "1 1",
+      "hints": [
+        "data[0] ^ data[1] is 1 when the two bits differ.",
+        "print(a, b) prints two values separated by a space.",
+        "print(data[0] ^ data[1], data[1] ^ data[2]) is the whole answer."
+      ],
+      "explanation": "Both parities are 1, and the only qubit in both pairs is qubit 1, so the syndrome 1 1 points at qubit 1. On hardware the same parities are read from ancillas without looking at the data."
+    }
+  ]
+}

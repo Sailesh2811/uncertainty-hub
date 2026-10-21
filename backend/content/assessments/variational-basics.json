@@ -1,0 +1,113 @@
+{
+  "id": "variational-basics",
+  "title": "Variational Algorithms",
+  "level": "Advanced",
+  "summary": "VQE and QAOA: a short circuit on the quantum side, an optimiser on the classical side, and what each one is for.",
+  "questions": [
+    {
+      "type": "mcq",
+      "id": "va-q1",
+      "prompt": "Why is the energy VQE measures always at or above the true ground state energy?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Because measurements are noisy"
+        },
+        {
+          "id": "b",
+          "label": "Any state is a mix of eigenstates, and its average energy cannot be below the lowest one"
+        },
+        {
+          "id": "c",
+          "label": "Because the optimiser starts high"
+        },
+        {
+          "id": "d",
+          "label": "It is not; VQE can go below the ground state"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "This is the variational principle. The measured energy is a weighted average of eigenvalues, and an average is never below its smallest term. (With shot noise a single estimate can dip below; the true value cannot.)"
+    },
+    {
+      "type": "circuit",
+      "id": "va-q6",
+      "prompt": "QAOA starts every candidate answer with the same amplitude. Build that starting state on three qubits: the equal superposition of all eight bit strings.",
+      "numQubits": 3,
+      "par": 3,
+      "target": {
+        "100": [
+          0.35355339059327373,
+          0
+        ],
+        "101": [
+          0.35355339059327373,
+          0
+        ],
+        "110": [
+          0.35355339059327373,
+          0
+        ],
+        "111": [
+          0.35355339059327373,
+          0
+        ],
+        "000": [
+          0.35355339059327373,
+          0
+        ],
+        "001": [
+          0.35355339059327373,
+          0
+        ],
+        "010": [
+          0.35355339059327373,
+          0
+        ],
+        "011": [
+          0.35355339059327373,
+          0
+        ]
+      },
+      "explanation": "H on each qubit. It is the ground state of the standard X mixer, which is why QAOA, like adiabatic computation, begins there."
+    },
+    {
+      "type": "mcq",
+      "id": "va-q7",
+      "prompt": "In MaxCut QAOA, a ZZ term on an edge contributes −1 when that edge is cut. When is an edge cut?",
+      "options": [
+        {
+          "id": "a",
+          "label": "When its two vertices are on the same side"
+        },
+        {
+          "id": "b",
+          "label": "When its two vertices are on opposite sides, so their bits differ"
+        },
+        {
+          "id": "c",
+          "label": "When both bits are 1"
+        },
+        {
+          "id": "d",
+          "label": "When both bits are 0"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Z gives +1 for 0 and −1 for 1, so ZZ is −1 exactly when the two bits differ, which is when the edge crosses the cut. Minimising the sum of ZZ terms maximises the cut."
+    },
+    {
+      "type": "code",
+      "id": "va-q8",
+      "prompt": "Complete the program so it prints the expectation value ⟨ZZ⟩ for a Bell pair, rounded to 2 decimal places.",
+      "starterCode": "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import SparsePauliOp, Statevector\n\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)\n\nstate = Statevector.from_instruction(qc)\nzz = SparsePauliOp(\"ZZ\")\n\n# TODO: print the expectation value of zz, rounded to 2 decimals\n",
+      "expectedOutput": "1.0",
+      "hints": [
+        "state.expectation_value(zz) returns a complex number.",
+        "Take its .real part before rounding.",
+        "print(round(state.expectation_value(zz).real, 2)) is the whole answer."
+      ],
+      "explanation": "The Bell pair only contains 00 and 11, where the bits agree, so ZZ is +1 on every shot and ⟨ZZ⟩ = 1.0. In MaxCut terms, this edge is never cut."
+    }
+  ]
+}

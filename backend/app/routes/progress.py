@@ -40,7 +40,7 @@ from app.auth import get_authenticated_user
 from app.services.db_errors import run_query
 from app.services.entitlements import require_lesson
 from app.services.lesson_index import completes_by_exploring, lesson_level
-from app.services.review import grade, review_questions
+from app.services.review import grade_option, review_questions
 
 router = APIRouter()
 
@@ -139,7 +139,7 @@ def submit_quiz(request: Request, req: QuizSubmitRequest):
     chosen = list(req.answers) + [None] * (len(questions) - len(req.answers))
     results = [
         {
-            "correct": pick is not None and grade(q, pick),
+            "correct": pick is not None and grade_option(q, pick),
             "answer": q["answer"],
             "explanation": q.get("explanation", ""),
         }
