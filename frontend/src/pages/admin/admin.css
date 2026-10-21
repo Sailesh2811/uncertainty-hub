@@ -21,7 +21,12 @@
 .admin-shell {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
-  min-height: 100vh;
+  /* The shell scrolls itself: body is overflow: hidden (index.css) because the
+     learner shell owns its own scroller, and the portal renders outside it.
+     The sticky rail sticks to this scroller. */
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-sans);
