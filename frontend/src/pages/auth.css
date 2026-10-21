@@ -119,10 +119,16 @@
   background: var(--border);
 }
 
+/* The page scrolls itself: body is overflow: hidden (index.css) because the
+   app shell owns its own scroller, and these routes render outside the shell.
+   The shell is centred with auto margins rather than align-items: center, so
+   a form taller than the window starts at the top instead of being clipped
+   above it. */
 .auth-page {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   display: flex;
-  align-items: center;
   justify-content: center;
   padding: var(--space-lg);
   /* A plain floor. The two radial glows behind the form were decoration,
@@ -133,14 +139,15 @@
 
 @media (max-width: 560px) {
   .auth-page {
-    align-items: flex-start;
     padding: var(--space-md);
   }
+  .auth-page .auth-shell { margin-block: 0 auto; }
 }
 
 .auth-shell {
   width: 100%;
   max-width: 1000px;
+  margin-block: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xl);
