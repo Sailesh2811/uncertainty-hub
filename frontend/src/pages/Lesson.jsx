@@ -12,6 +12,7 @@ import { getLenis } from '../lib/smoothScroll.js'
 import { findLessonContext } from '../lib/lessons.js'
 import { trackStyle } from '../lib/theme.js'
 import ExploredSentinel from '../components/ExploredSentinel'
+import OpenQuestionNote from '../components/OpenQuestionNote.jsx'
 import { authHeaders } from '../lib/auth.js'
 import { courseOfLesson, lockOf } from '../lib/entitlements.js'
 import Paywall from '../components/Paywall.jsx'
@@ -277,7 +278,7 @@ export default function Lesson() {
           label="Investigate"
           title="Open questions"
           headingId="open-questions-title"
-          lede="Research lessons have no quiz. These are questions the field has not settled yet. Reading to the end of this page completes the lesson."
+          lede="Research lessons have no quiz. These are questions the field has not settled yet. Write down what you would expect under any of them, then read to the end of this page to complete the lesson."
         >
           <div className="soft-panel lesson-open-questions">
             <ol className="open-questions-list">
@@ -295,6 +296,7 @@ export default function Lesson() {
                         )}
                       </>
                     )}
+                    <OpenQuestionNote lessonId={id} index={idx} />
                   </div>
                 </li>
               ))}
