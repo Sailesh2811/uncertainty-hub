@@ -152,6 +152,28 @@
       ],
       "answer": "Constant",
       "explanation": "If f is constant, the inputs constructively interfere back to the starting state |00...0⟩. If f is balanced, destructive interference prevents the |00...0⟩ outcome entirely."
+    },
+    {
+      "question": "A function at n = 3 returns 1 on 3 of its 8 inputs, so it breaks the promise. What happens when you run Deutsch-Jozsa on it anyway?",
+      "options": [
+        "The circuit reports an error, because the function is neither kind",
+        "It reports balanced about 94 percent of the time, with no warning that the answer means nothing",
+        "It always reports balanced, because the function is closer to balanced than to constant",
+        "It reports constant and balanced equally often"
+      ],
+      "answer": "It reports balanced about 94 percent of the time, with no warning that the answer means nothing",
+      "explanation": "The all zeros amplitude is still the average of the signs: five +1 and three -1 give 2/8 = 0.25, so all zeros appears with probability 0.0625 and the verdict is balanced about 94 percent of the time. The circuit has no output that means neither, so it never complains. That is why the promise is a precondition and not a simplification."
+    },
+    {
+      "question": "A classical algorithm queries 30 random inputs and says constant if they all agree. How does its cost compare with Deutsch-Jozsa as n grows?",
+      "options": [
+        "It needs 2^(n-1) + 1 queries, so the gap stays exponential",
+        "Its cost grows linearly with n, so the gap is polynomial",
+        "It stays at about 30 queries at every n, so against it the gap is a constant factor",
+        "It stops working for large n, because random errors accumulate"
+      ],
+      "answer": "It stays at about 30 queries at every n, so against it the gap is a constant factor",
+      "explanation": "The chance of being fooled depends only on how many random queries agreed, not on the size of the table: a balanced function sends half the inputs each way at every n. Thirty agreeing queries happen by accident about once in a billion. The exponential gap is real only against classical algorithms that must be right every time, and quoting only that number is the overclaim."
     }
   ],
   "chapter": "Rendered by src/components/chapters/DeutschJozsaChapter.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

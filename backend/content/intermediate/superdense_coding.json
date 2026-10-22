@@ -140,6 +140,28 @@
       ],
       "answer": "A joint Bell measurement (CNOT followed by H on control, then measurement)",
       "explanation": "Bob runs the entanglement circuit in reverse (CNOT then H) to map the four Bell states back to the four basis states |00⟩, |01⟩, |10⟩, and |11⟩ before measuring."
+    },
+    {
+      "question": "Alice and Bob have no shared pair. Alice prepares a qubit in |0⟩, applies her usual encoding gate for her two bits, and sends it to Bob. How much of the message can Bob recover?",
+      "options": [
+        "Both bits, because Alice used the same four gates",
+        "One bit: the bit encoded with X arrives, and the bit encoded with Z is lost",
+        "One bit: the bit encoded with Z arrives, and the bit encoded with X is lost",
+        "Nothing, because his decoder needs two qubits"
+      ],
+      "answer": "One bit: the bit encoded with X arrives, and the bit encoded with Z is lost",
+      "explanation": "On a lone qubit, X flips |0⟩ to |1⟩, which a measurement can see. Z only changes a phase, and a phase on a lone qubit is invisible to every measurement. So Bob confuses 00 with 10 and 01 with 11. The shared pair is what makes the second bit exist."
+    },
+    {
+      "question": "A link delivers pairs with entanglement C = 0.6, on the scale where 1 is a perfect Bell pair. What fraction of two bit messages does Bob read correctly?",
+      "options": [
+        "60 percent",
+        "80 percent",
+        "36 percent",
+        "None, because the pair is below the working threshold"
+      ],
+      "answer": "80 percent",
+      "explanation": "The success rate is (1 + C) / 2, so (1 + 0.6) / 2 = 0.8. There is no threshold: the rate falls in a straight line from 1 at a perfect pair to 0.5 at no entanglement, and it is 0.5 rather than 0.25 because the bit encoded with X never depended on the pair. Reading 60 percent mistakes the entanglement for the success rate."
     }
   ],
   "chapter": "Rendered by src/components/chapters/SuperdenseCodingChapter.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

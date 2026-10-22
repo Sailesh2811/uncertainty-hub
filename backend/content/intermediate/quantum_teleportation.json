@@ -142,6 +142,28 @@
       ],
       "answer": "Because Bob cannot recover the state without 2 classical bits sent via classical channels",
       "explanation": "Bob's state is completely mixed and unreadable until he receives Alice's measurement outcomes, which are restricted to classical speed-of-light propagation."
+    },
+    {
+      "question": "An experiment reports teleportation with an average fidelity of 0.62, averaged over states spread across the Bloch sphere. What has it shown?",
+      "options": [
+        "Successful teleportation, because 0.62 is above one half",
+        "Teleportation with a small error rate that more shots would remove",
+        "Nothing quantum, because measuring and resending averages two thirds, which beats 0.62",
+        "That the pair was perfect and the classical bits arrived late"
+      ],
+      "answer": "Nothing quantum, because measuring and resending averages two thirds, which beats 0.62",
+      "explanation": "The classical strategy, measure the state and send the result, scores an average fidelity of two thirds. That is the bar. An average below it means a classical channel would have done better, so nothing quantum has been demonstrated. One half is the score of a random guess, which is the wrong comparison."
+    },
+    {
+      "question": "Alice has measured, but her two bits have not reached Bob yet. What can Bob learn about her state by measuring his own qubit?",
+      "options": [
+        "Nothing, because his qubit is maximally mixed for every state she could be sending",
+        "The z component only, because some of the corrections leave it alone",
+        "A distorted version of the state, which he can partly correct by guessing",
+        "Everything, because his qubit changed the moment she measured"
+      ],
+      "answer": "Nothing, because his qubit is maximally mixed for every state she could be sending",
+      "explanation": "Before the bits arrive, Bob does not know which of the four branches he is on, so his qubit is an equal mixture of four states and its Bloch vector has length zero. Every measurement he makes is a fair coin, whatever Alice sent. Something about his qubit did change, but nothing usable arrives until the two classical bits do, which is why teleportation cannot signal faster than light."
     }
   ],
   "chapter": "Rendered by src/components/chapters/TeleportationChapter.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

@@ -152,6 +152,17 @@
       ],
       "answer": "Nothing happens",
       "explanation": "CNOT acts only when control = 1"
+    },
+    {
+      "question": "You measure one qubit of a three qubit state, and the other two are left in a product state whichever outcome you got. The state was maximally entangled by the per qubit reading. Which state was it?",
+      "options": [
+        "A GHZ state",
+        "A W state",
+        "Two separate Bell pairs",
+        "You cannot tell, since both states look the same from outside"
+      ],
+      "answer": "A GHZ state",
+      "explanation": "GHZ and W both give full per qubit bars, so that reading cannot separate them, but losing a qubit can. GHZ shares one correlation among all three qubits, so measuring any one of them destroys it completely. A W state keeps its correlation in pairs and leaves a Bell pair two times in three. Two Bell pairs would need four qubits."
     }
   ],
   "chapter": "Rendered by src/components/chapters/MultiQubitSystem.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

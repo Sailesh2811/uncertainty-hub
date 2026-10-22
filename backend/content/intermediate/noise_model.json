@@ -166,6 +166,17 @@
       ],
       "answer": "Amplitude damping",
       "explanation": "Amplitude damping captures the physical idea of an excited qubit losing energy and relaxing toward its ground state."
+    },
+    {
+      "question": "A qubit starts in |1⟩. Compare amplitude damping at p = 1 with depolarizing noise at p = 1. Where does each leave it?",
+      "options": [
+        "Both leave the maximally mixed state, at the centre of the Bloch sphere",
+        "Damping resets it to |0⟩, a pure state, and depolarizing leaves the maximally mixed state",
+        "Damping leaves the maximally mixed state, and depolarizing resets it to |0⟩",
+        "Both reset it to |0⟩"
+      ],
+      "answer": "Damping resets it to |0⟩, a pure state, and depolarizing leaves the maximally mixed state",
+      "explanation": "Depolarizing multiplies every Bloch component by 1 minus p, so at p = 1 the vector reaches the origin and the state has forgotten every direction. Amplitude damping is a slide toward |0⟩, not a shrink: at p = 1 every state lands on |0⟩, which is pure. Same p, opposite outcomes. Full damping resets a qubit, and full depolarizing forgets it."
     }
   ]
 }

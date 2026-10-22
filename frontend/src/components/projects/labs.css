@@ -7833,3 +7833,275 @@ circle.pulse-drag-line, circle.pulse-calibrated-line { fill: var(--_level-color,
 .pw-workbench [role="region"][tabindex="0"]:focus-visible {
   outline-offset: -2px;
 }
+
+/* -- Lesson labs: surface code (SurfaceCodeLab.jsx) ------------------------
+   The distance 3 patch from the Surface Codes chapter. A fired check is a
+   measured syndrome, so it takes --signal; a planted error is a fault, so it
+   takes --danger; the decoder's correction is an action, so it takes the
+   accent. */
+.surface-lab {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.surface-lab-body {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+}
+
+.surface-lab-board,
+.surface-lab-readout {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  padding: 16px;
+}
+
+.surface-lab-svg {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.surface-lab-face {
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.surface-lab-face.is-x { fill: color-mix(in srgb, var(--accent) 14%, var(--bg-card)); }
+.surface-lab-face.is-z { fill: color-mix(in srgb, var(--text-muted) 18%, var(--bg-card)); }
+
+.surface-lab-face.is-fired {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 2.5;
+}
+
+.surface-lab-qubit { cursor: pointer; }
+.surface-lab-qubit:focus { outline: none; }
+.surface-lab-qubit:focus-visible .surface-lab-data {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+
+.surface-lab-data {
+  fill: var(--surface-soft);
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+}
+
+.surface-lab-data.is-error {
+  fill: var(--danger-soft);
+  stroke: var(--danger);
+}
+
+.surface-lab-data-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--text-primary);
+  pointer-events: none;
+}
+
+.surface-lab-fix {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.surface-lab-fix-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--accent);
+  pointer-events: none;
+}
+
+.surface-lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.surface-lab-legend li { display: flex; align-items: center; gap: 6px; }
+
+.surface-lab-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+}
+
+.surface-lab-swatch.is-x { background: color-mix(in srgb, var(--accent) 14%, var(--bg-card)); }
+.surface-lab-swatch.is-z { background: color-mix(in srgb, var(--text-muted) 18%, var(--bg-card)); }
+.surface-lab-swatch.is-fired { background: var(--signal-soft); border-color: var(--signal); }
+.surface-lab-swatch.is-fix { background: transparent; border: 2px dashed var(--accent); border-radius: 50%; }
+
+.surface-lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.surface-lab-readout dl { display: grid; gap: 10px; margin: 0; }
+.surface-lab-readout dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.surface-lab-readout dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.surface-lab-verdict {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border-left: 3px solid var(--success);
+  background: var(--surface-soft);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.surface-lab-verdict.is-bad { border-left-color: var(--danger); }
+
+.surface-lab-note {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* -- Lesson labs: fault tolerance (FaultTolerantSimulator.jsx) ----------- */
+.ftlab-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.ftlab-chart .ftqc-bar-column { min-height: 160px; }
+.ftlab-chart .ftqc-bar-column small { font-size: 0.62rem; overflow-wrap: anywhere; }
+
+.ftlab-table-wrap { overflow-x: auto; }
+
+.ftlab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ftlab-table th,
+.ftlab-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.ftlab-table th {
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ftlab-table th:first-child,
+.ftlab-table td:first-child { text-align: left; }
+
+.ftlab-table tr.is-current td {
+  color: var(--text-primary);
+  font-weight: 700;
+  background: var(--surface-soft);
+}
+
+.ftlab-verdict,
+.qnetlab-verdict {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--success);
+  background: var(--surface-soft);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.ftlab-verdict.is-warn,
+.qnetlab-verdict.is-warn { border-left-color: var(--warning); }
+
+.ftlab-note,
+.qnetlab-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* -- Lesson labs: quantum networking (QuantumNetworkSimulator.jsx) -------- */
+.qnetlab-trace {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 120px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.qnetlab-trace-col {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+
+.qnetlab-trace-bar {
+  display: block;
+  width: 100%;
+  max-width: 28px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+
+.qnetlab-trace-bar[data-low="true"] { background: var(--warning); }
+
+.qnetlab-trace-col small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.qnetlab-axis {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}

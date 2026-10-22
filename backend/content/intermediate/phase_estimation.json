@@ -199,6 +199,17 @@
       ],
       "answer": "To convert phase information into measurable computational basis states",
       "explanation": "The inverse QFT maps the phase encoded in the counting register into a binary number that can be measured."
+    },
+    {
+      "question": "You hold the eigenvector |u⟩ of U, apply U to it a thousand times, and measure. Why do the statistics tell you nothing about phi?",
+      "options": [
+        "The phases from the thousand applications average out to zero",
+        "The phase multiplies the whole state, so it is a global phase and changes no probability",
+        "Repeated applications of U destroy the eigenvector",
+        "phi is too small to see without more shots"
+      ],
+      "answer": "The phase multiplies the whole state, so it is a global phase and changes no probability",
+      "explanation": "Each application multiplies the whole state by e^(2 pi i phi), and the Born rule squares magnitudes, so every probability stays exactly where it was. A phase becomes measurable only when it sits on one branch of a superposition and not the other. That is why phase estimation puts a counting qubit in |+⟩ and controls U from it."
     }
   ]
 }

@@ -1,435 +1,277 @@
-import { useMemo, useState } from 'react'
-import {
-  Activity,
-  BugPlay,
-  Gauge,
-  LocateFixed,
-  RotateCcw,
-  ShieldCheck,
-  SlidersHorizontal,
-  Zap,
-} from 'lucide-react'
+import { useState } from 'react'
+import { FlaskConical, Layers, ShieldCheck, SlidersHorizontal } from 'lucide-react'
+import MathText from '../MathText.jsx'
+import GuidedExperiments from './GuidedExperiments.jsx'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+import {
+  CONCAT_THRESHOLD,
+  DISTILL_FIXED_POINT,
+  DISTILL_INPUTS,
+  LAB_DISTANCES,
+  P_STEPS,
+  SURFACE_PREFACTOR,
+  SURFACE_THRESHOLD,
+  TARGETS,
+  concatRows,
+  distanceForTarget,
+  distillLadder,
+  distillRoundsNeeded,
+  levelsNeeded,
+  patchQubits,
+  sci,
+  surfaceLadder,
+  surfaceRate,
+} from '../../lib/quantum/ftScaling.js'
 
-const thresholdByCode = {
-  surface: 1,
-  color: 0.45,
-  repetition: 0.28,
+// The fault tolerance lab: three deterministic scaling laws on one set of
+// controls, each the same formula the chapter derives (see
+// lib/quantum/ftScaling.js, which imports them from the chapter's own
+// figures/faultTolerance.js).
+//
+// The previous lab sprayed random errors on a grid, "decoded" any set of at
+// most (d - 1) / 2 of them regardless of where they were, quoted thresholds
+// that matched nothing in the chapter, and made the logical error rate grow
+// with every decoding cycle. Nothing here is random: moving a control moves a
+// number the reader can check by hand against the chapter.
+
+const DISTILL_STEPS = [1e-3, 2e-3, 5e-3, 1e-2, 2e-2, 5e-2, 0.1, 0.15, 0.2]
+const MAX_ROUNDS = 3
+
+const pct = (x) => `${(x * 100).toPrecision(2)}%`
+const qubitText = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} million` : n.toLocaleString('en-US'))
+
+/** Bar height on a log scale from 1e-18 (empty) up to 1 (full). */
+function barHeight(rate) {
+  if (rate <= 0) return 3
+  return Math.max(3, Math.min(100, ((Math.log10(rate) + 18) / 18) * 100))
 }
 
-const codeLabels = {
-  surface: 'Surface code',
-  color: 'Color code',
-  repetition: 'Repetition code',
-}
-
-const workflowSteps = [
-  { label: 'Encode', detail: 'Spread one logical qubit across a patch' },
-  { label: 'Detect', detail: 'Measure stabilizers to collect syndromes' },
-  { label: 'Decode', detail: 'Infer the most likely physical faults' },
-  { label: 'Recover', detail: 'Suppress errors before they become logical' },
-]
-
-function MetricCard({ label, value, tone = 'default' }) {
+function LabCard({ icon, eyebrow, title, children }) {
+  const Icon = icon
   return (
-    <div className="vqa-lab-metric" data-tone={tone}>
-      <span className="vqa-lab-metric-label">{label}</span>
-      <strong className="vqa-lab-metric-value">{value}</strong>
-    </div>
-  )
-}
-
-function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
-  const IconComponent = icon
-
-  return (
-    <section className="vqa-lab-card" data-tone={tone}>
+    <section className="vqa-lab-card">
       <div className="vqa-lab-card-header">
         <div className="vqa-lab-card-heading">
-          <div className="vqa-lab-card-icon">
-            <IconComponent size={18} aria-hidden="true" />
-          </div>
+          <div className="vqa-lab-card-icon"><Icon size={18} aria-hidden="true" /></div>
           <div>
             {eyebrow && <p className="vqa-lab-card-eyebrow">{eyebrow}</p>}
             <h4 className="vqa-lab-card-title">{title}</h4>
           </div>
         </div>
-        {action}
       </div>
       <div className="vqa-lab-card-body">{children}</div>
     </section>
   )
 }
 
-function makePatch(distance) {
-  const center = (distance - 1) / 2
-  return Array.from({ length: distance * distance }, (_, index) => {
-    const row = Math.floor(index / distance)
-    const col = index % distance
-    const parity = (row + col) % 2 === 0 ? 'x' : 'z'
-    const edge = row === 0 || col === 0 || row === distance - 1 || col === distance - 1
-    const logicalPath = Math.abs(col - center) < 0.5
-
-    return {
-      id: `${row}-${col}`,
-      row,
-      col,
-      parity,
-      edge,
-      logicalPath,
-      error: false,
-      corrected: false,
-      syndrome: false,
-      residual: false,
-    }
-  })
-}
-
-function estimateLogicalRate(errorRate, distance, threshold, cycleCount) {
-  if (errorRate <= 0) return 0
-  const normalized = errorRate / threshold
-  const exponent = (distance + 1) / 2
-  const cyclePenalty = 1 + cycleCount * 0.08
-  return Math.min(99, Math.max(0.0001, 10 * Math.pow(normalized, exponent) * cyclePenalty))
-}
-
-function formatPercent(value) {
-  if (value < 0.01) return '<0.01%'
-  if (value < 1) return `${value.toFixed(2)}%`
-  return `${value.toFixed(1)}%`
+function Tile({ label, value }) {
+  return (
+    <div className="vqa-lab-status-tile">
+      <span className="vqa-lab-status-label">{label}</span>
+      <strong className="vqa-lab-status-value">{value}</strong>
+    </div>
+  )
 }
 
 export default function FaultTolerantSimulator({ lesson }) {
-  const [codeFamily, setCodeFamily] = useState('surface')
-  const [distance, setDistance] = useState(5)
-  const [noiseLevel, setNoiseLevel] = useState(0.8)
-  const [cycleCount, setCycleCount] = useState(0)
-  const [stage, setStage] = useState('encoded')
-  const [patch, setPatch] = useState(() => makePatch(5))
+  const [pIndex, setPIndex] = useState(P_STEPS.indexOf(1e-3))
+  const [distance, setDistance] = useState(7)
+  const [targetIndex, setTargetIndex] = useState(2)
+  const [inIndex, setInIndex] = useState(DISTILL_STEPS.indexOf(1e-2))
 
-  const threshold = thresholdByCode[codeFamily]
-  const errorCount = patch.filter(cell => cell.error).length
-  const correctedCount = patch.filter(cell => cell.corrected).length
-  const syndromeCount = patch.filter(cell => cell.syndrome).length
-  const residualCount = patch.filter(cell => cell.residual).length
-  const correctionCapacity = Math.floor((distance - 1) / 2)
-  const physicalQubits = distance * distance + (distance - 1) * (distance - 1)
-  const logicalRate = estimateLogicalRate(noiseLevel, distance, threshold, cycleCount)
-  const belowThreshold = noiseLevel < threshold
+  const p = P_STEPS[pIndex]
+  const target = TARGETS[targetIndex]
+  const pIn = DISTILL_STEPS[inIndex]
 
-  const contentHints = useMemo(() => {
-    const firstCode = lesson?.quantum_error_correction?.common_codes?.find(code =>
-      String(code.id).includes(codeFamily),
-    )
-    const workflowTitle = lesson?.workflow?.title || 'Fault-tolerant protection loop'
-    return {
-      codeTitle: firstCode?.title || codeLabels[codeFamily],
-      codeDetail: firstCode?.description || 'This patch represents an encoded logical qubit protected by repeated syndrome extraction.',
-      workflowTitle,
-    }
-  }, [codeFamily, lesson])
+  const below = p < SURFACE_THRESHOLD
+  const ladder = surfaceLadder(p)
+  const pL = surfaceRate(p, distance)
+  const dNeeded = distanceForTarget(p, target)
 
-  const resetPatch = (nextDistance = distance) => {
-    setPatch(makePatch(nextDistance))
-    setCycleCount(0)
-    setStage('encoded')
-  }
+  const concat = concatRows(p)
+  const levels = levelsNeeded(p, target)
+  const concatBelow = p < CONCAT_THRESHOLD
 
-  const changeDistance = (nextDistance) => {
-    setDistance(nextDistance)
-    resetPatch(nextDistance)
-  }
+  const distill = distillLadder(pIn, MAX_ROUNDS)
+  const rounds = distillRoundsNeeded(pIn, target)
+  const distillHelps = pIn < DISTILL_FIXED_POINT
 
-  const injectErrors = () => {
-    setPatch(current =>
-      current.map(cell => {
-        const error = Math.random() < noiseLevel / 100
-        return {
-          ...cell,
-          error,
-          corrected: false,
-          residual: false,
-          syndrome: error || (Math.random() < noiseLevel / 220 && !cell.edge),
-        }
-      }),
-    )
-    setStage('noise')
-  }
-
-  const runDecoder = () => {
-    const activeErrors = patch.filter(cell => cell.error)
-    const canCorrect = activeErrors.length <= correctionCapacity
-    setPatch(current =>
-      current.map(cell => {
-        if (!cell.error) return { ...cell, syndrome: false, corrected: false, residual: false }
-        return canCorrect
-          ? { ...cell, error: false, corrected: true, syndrome: false, residual: false }
-          : { ...cell, error: true, corrected: false, syndrome: true, residual: true }
-      }),
-    )
-    setCycleCount(count => count + 1)
-    setStage(canCorrect ? 'recovered' : 'logical-risk')
-  }
-
-  const toggleCell = (cellId) => {
-    setPatch(current =>
-      current.map(cell => {
-        if (cell.id !== cellId) return cell
-        const error = !cell.error
-        return {
-          ...cell,
-          error,
-          corrected: false,
-          residual: false,
-          syndrome: error,
-        }
-      }),
-    )
-    setStage('manual')
-  }
-
-  const statusTone = stage === 'logical-risk'
-    ? 'danger'
-    : errorCount > 0
-      ? 'warning'
-      : correctedCount > 0
-        ? 'success'
-        : 'default'
-
-  const statusLabel = stage === 'logical-risk'
-    ? 'Decoder overloaded'
-    : errorCount > 0
-      ? `${errorCount} active fault${errorCount === 1 ? '' : 's'}`
-      : correctedCount > 0
-        ? 'Patch recovered'
-        : 'Logical qubit encoded'
+  const surfaceVerdict = below
+    ? 'Below the surface code threshold: every step up in distance lowers the logical error rate.'
+    : 'At or above the surface code threshold: a bigger patch has more ways to fail, so the logical error rate rises with distance.'
 
   return (
-    <div className="vqa-lab-shell">
+    <div className="vqa-lab-shell ftlab">
       <div className="section-heading">
-        <p className="section-eyebrow">Interactive FTQC Research Lab</p>
-        <h3 className="section-title">Stress-test a protected logical qubit</h3>
+        <p className="section-eyebrow">Fault tolerance lab</p>
+        <h3 className="section-title">What a target error rate costs, three ways</h3>
         <p className="section-subtitle text-sm md:text-base">
-          Tune the physical error rate and code distance, inject noise into the patch, then run a simplified decoder to
-          see when errors are corrected and when the logical state is at risk.
+          Set one physical error rate p and read what the surface code, a concatenated code and
+          magic state distillation each do with it, and how many physical qubits that takes.
         </p>
       </div>
 
-      <div className="vqa-lab-metrics">
-        <MetricCard label="Code" value={codeLabels[codeFamily]} tone="quantum" />
-        <MetricCard label="Distance" value={`d=${distance}`} tone="params" />
-        <MetricCard label="Physical Qubits" value={physicalQubits} tone="optimizer" />
-        <MetricCard label="Logical Error Est." value={formatPercent(logicalRate)} tone={belowThreshold ? 'success' : 'warning'} />
-      </div>
+      <GuidedExperiments experiments={lesson?.guided_experiments} />
 
-      <div className="vqa-process-rail" role="group" aria-label="FTQC workflow">
-        {workflowSteps.map((step, index) => (
-          <div
-            key={step.label}
-            className={`vqa-process-step${cycleCount > 0 || index === 0 ? ' is-active' : ''}`}
+      <LabCard icon={SlidersHorizontal} eyebrow="Controls" title="Physical error rate and target">
+        <div className="vqa-lab-field">
+          <label className="vqa-lab-field-label" htmlFor="ftlab-p">
+            Physical error rate per operation: p = {sci(p)} ({pct(p)})
+          </label>
+          <input
+            id="ftlab-p"
+            type="range"
+            min="0"
+            max={P_STEPS.length - 1}
+            step="1"
+            value={pIndex}
+            onChange={(e) => setPIndex(Number(e.target.value))}
+            aria-valuetext={`p ${sci(p)}`}
+            className="vqa-lab-range"
+          />
+        </div>
+        <div className="vqa-lab-field">
+          <label className="vqa-lab-field-label" htmlFor="ftlab-d">Surface code distance: d = {distance}</label>
+          <input
+            id="ftlab-d"
+            type="range"
+            min="3"
+            max="15"
+            step="2"
+            value={distance}
+            onChange={(e) => setDistance(Number(e.target.value))}
+            aria-valuetext={`distance ${distance}`}
+            className="vqa-lab-range"
+          />
+        </div>
+        <div className="vqa-lab-field">
+          <label className="vqa-lab-field-label" htmlFor="ftlab-target">Target logical error rate</label>
+          <select
+            id="ftlab-target"
+            className="vqa-lab-select"
+            value={targetIndex}
+            onChange={(e) => setTargetIndex(Number(e.target.value))}
           >
-            <span className="vqa-process-index">{index + 1}</span>
-            <span className="vqa-process-copy">
-              <strong>{step.label}</strong>
-              <span>{step.detail}</span>
-            </span>
-          </div>
-        ))}
-      </div>
+            {TARGETS.map((t, i) => <option key={t} value={i}>{sci(t)}</option>)}
+          </select>
+        </div>
+      </LabCard>
 
       <div className="vqa-lab-grid">
         <div className="vqa-lab-stack">
-          <LabCard icon={SlidersHorizontal} eyebrow="Step 1 - Architecture" title="Protection Settings" tone="quantum">
-            <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label" htmlFor="ftqc-code-family">Quantum error correction code</label>
-              <select
-                id="ftqc-code-family"
-                value={codeFamily}
-                onChange={event => {
-                  setCodeFamily(event.target.value)
-                  resetPatch()
-                }}
-                className="vqa-lab-select"
-              >
-                <option value="surface">Surface code</option>
-                <option value="color">Color code</option>
-                <option value="repetition">Repetition code</option>
-              </select>
-            </div>
-
-            <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Code distance: {distance}</label>
-              <input
-                type="range"
-                min="3"
-                max="9"
-                step="2"
-                value={distance}
-                onChange={event => changeDistance(Number(event.target.value))}
-                aria-label="Code distance"
-                aria-valuetext={`distance ${distance}`}
-                className="vqa-lab-range"
-              />
-            </div>
-
-            <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Physical error rate: {noiseLevel.toFixed(2)}%</label>
-              <input
-                type="range"
-                min="0"
-                max="2.5"
-                step="0.05"
-                value={noiseLevel}
-                onChange={event => setNoiseLevel(Number(event.target.value))}
-                aria-label="Physical error rate"
-                aria-valuetext={`${noiseLevel.toFixed(2)} percent`}
-                className="vqa-lab-range"
-              />
-            </div>
-          </LabCard>
-
-          <LabCard icon={Gauge} eyebrow="Step 2 - Threshold" title="Scaling Readout" tone={belowThreshold ? 'success' : 'warning'}>
-            <div className="vqa-lab-status-grid">
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Threshold</span>
-                <strong className="vqa-lab-status-value">{threshold.toFixed(2)}%</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Capacity</span>
-                <strong className="vqa-lab-status-value">{correctionCapacity} faults</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Cycles</span>
-                <strong className="vqa-lab-status-value">{cycleCount}</strong>
-              </div>
-            </div>
-            <div className="ftqc-threshold-meter" data-state={belowThreshold ? 'safe' : 'risk'}>
-              <span style={{ width: `${Math.min(100, (noiseLevel / 2.5) * 100)}%` }} />
-            </div>
+          <LabCard icon={ShieldCheck} eyebrow="1. Surface code" title="Logical error rate per cycle, by distance">
+            <MathText value="p_L \approx A\left(\frac{p}{p_{th}}\right)^{(d+1)/2},\quad A = 0.1,\ p_{th} = 10^{-2}" display />
             <p className="vqa-lab-card-copy">
-              Below threshold, larger distance suppresses logical error. Above threshold, extra physical qubits cannot
-              rescue the computation reliably.
+              This is the standard near-threshold heuristic, not a decoder run. A = {SURFACE_PREFACTOR} and
+              p<sub>th</sub> = {pct(SURFACE_THRESHOLD)} are the values the chapter uses. Bars are on a log scale.
             </p>
-          </LabCard>
-
-          <LabCard icon={Activity} eyebrow="Content Link" title={contentHints.codeTitle}>
-            <p className="vqa-lab-card-copy">{contentHints.codeDetail}</p>
-            <div className="qml-chip-list">
-              <div className="qml-chip" data-tone="accent">
-                <strong>{contentHints.workflowTitle}</strong>
-                <span>Noise, syndrome extraction, decoder analysis, recovery, and protected logical gates repeat continuously.</span>
-              </div>
+            <div className="ftlab-chart" role="img" aria-label={`Logical error rate for distances ${LAB_DISTANCES.join(', ')} at p ${sci(p)}`}>
+              {ladder.map((row) => (
+                <div key={row.d} className="ftqc-bar-column">
+                  <div className="ftqc-bar-track">
+                    <span style={{ height: `${barHeight(row.rate)}%` }} data-active={row.d === distance} />
+                  </div>
+                  <strong>d={row.d}</strong>
+                  <small>{sci(row.rate)}</small>
+                </div>
+              ))}
+            </div>
+            <p className={`ftlab-verdict${below ? '' : ' is-warn'}`}>{surfaceVerdict}</p>
+            <div className="vqa-lab-status-grid">
+              <Tile label={`p_L at d = ${distance}`} value={sci(pL)} />
+              <Tile label="Qubits per logical qubit, 2d²" value={qubitText(patchQubits(distance))} />
+              <Tile
+                label={`Smallest d for ${sci(target)}`}
+                value={dNeeded === null ? 'none' : `d = ${dNeeded}, ${qubitText(patchQubits(dNeeded))} qubits`}
+              />
             </div>
           </LabCard>
         </div>
 
         <div className="vqa-lab-stack">
-          <LabCard
-            icon={ShieldCheck}
-            eyebrow="Step 3 - Syndrome Patch"
-            title="Surface-Code-Inspired Patch"
-            tone={statusTone}
-            action={(
-              <div className="vqa-lab-actions">
-                <button onClick={() => resetPatch()} className="vqa-lab-button" type="button">
-                  <RotateCcw size={14} aria-hidden="true" />
-                  Reset
-                </button>
-                <button onClick={injectErrors} className="vqa-lab-button" type="button">
-                  <BugPlay size={14} aria-hidden="true" />
-                  Inject Noise
-                </button>
-                <button
-                  onClick={runDecoder}
-                  disabled={errorCount === 0}
-                  className="vqa-lab-button vqa-lab-button-primary"
-                  type="button"
-                >
-                  <LocateFixed size={14} aria-hidden="true" />
-                  Run Decoder
-                </button>
-              </div>
-            )}
-          >
-            <p className="vqa-lab-card-copy" style={{ marginTop: 0 }}>
-              Try: press Inject Noise, then Run Decoder; or click {correctionCapacity + 1} qubits by hand to give the decoder one fault more than it can correct.
+          <LabCard icon={Layers} eyebrow="2. Concatenation" title="Steane code inside Steane code">
+            <MathText value="p_{k+1} = \frac{p_k^2}{p_{th}},\quad p_{th} = 10^{-4},\quad 7^k \text{ qubits}" display />
+            <div className="ftlab-table-wrap" role="region" aria-label="Concatenation levels" tabIndex={0}>
+              <table className="ftlab-table">
+                <thead>
+                  <tr><th scope="col">Level k</th><th scope="col">Logical error</th><th scope="col">Qubits</th></tr>
+                </thead>
+                <tbody>
+                  {concat.map((row) => (
+                    <tr key={row.level} className={row.level === levels ? 'is-current' : ''}>
+                      <td>{row.level}</td>
+                      <td>{sci(row.rate)}</td>
+                      <td>{qubitText(row.qubits)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className={`ftlab-verdict${concatBelow ? '' : ' is-warn'}`}>
+              {concatBelow
+                ? levels === null
+                  ? `Below the concatenation threshold, but more than eight levels would be needed for ${sci(target)}.`
+                  : `Reaching ${sci(target)} takes ${levels} level${levels === 1 ? '' : 's'}, ${qubitText(7 ** levels)} physical qubits per logical qubit. The exponent doubles each level while the qubit count grows by 7.`
+                : `p is at or above the concatenation threshold of ${sci(CONCAT_THRESHOLD)}, so every level squares a number above p_th and makes things worse. The surface code tolerates a hundred times more noise.`}
             </p>
-            <SettledReadout
-              text={`${statusLabel}. ${syndromeCount} ${syndromeCount === 1 ? 'syndrome' : 'syndromes'}, ${residualCount} residual. Logical error estimate ${formatPercent(logicalRate)} at distance ${distance}, ${belowThreshold ? 'below' : 'above'} threshold.`}
-            />
-            <div className="vqa-lab-status-grid">
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Patch State</span>
-                <strong className="vqa-lab-status-value">{statusLabel}</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Syndromes</span>
-                <strong className="vqa-lab-status-value">{syndromeCount}</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Residual</span>
-                <strong className="vqa-lab-status-value">{residualCount}</strong>
-              </div>
-            </div>
-
-            <div
-              className="ftqc-patch"
-              style={{ '--ftqc-distance': distance }}
-              role="group"
-              aria-label="Code patch: click a qubit to toggle an error on it"
-            >
-              {patch.map(cell => (
-                <button
-                  key={cell.id}
-                  type="button"
-                  className="ftqc-cell"
-                  data-parity={cell.parity}
-                  data-error={cell.error}
-                  data-corrected={cell.corrected}
-                  data-syndrome={cell.syndrome}
-                  data-residual={cell.residual}
-                  data-logical={cell.logicalPath}
-                  onClick={() => toggleCell(cell.id)}
-                  aria-pressed={cell.error}
-                  aria-label={`Qubit row ${cell.row + 1}, column ${cell.col + 1}, ${cell.parity.toUpperCase()} stabilizer${cell.residual ? ', uncorrected fault' : cell.error ? ', error' : cell.corrected ? ', recovered' : ''}`}
-                  title={`q(${cell.row},${cell.col})`}
-                >
-                  {cell.residual ? 'L!' : cell.error ? 'E' : cell.corrected ? 'R' : cell.parity.toUpperCase()}
-                </button>
-              ))}
-            </div>
-
-            <div className="ftqc-legend">
-              <span><i data-tone="x" /> X stabilizer</span>
-              <span><i data-tone="z" /> Z stabilizer</span>
-              <span><i data-tone="error" /> Error</span>
-              <span><i data-tone="recovered" /> Recovered</span>
-            </div>
           </LabCard>
 
-          <LabCard icon={Zap} eyebrow="Step 4 - Reliability" title="Logical Protection Trace" tone={belowThreshold ? 'success' : 'warning'}>
-            <div className="ftqc-reliability-chart">
-              {[3, 5, 7, 9].map(distanceValue => {
-                const rate = estimateLogicalRate(noiseLevel, distanceValue, threshold, cycleCount)
-                const height = Math.max(6, Math.min(100, rate * 2.5))
-                return (
-                  <div key={distanceValue} className="ftqc-bar-column">
-                    <div className="ftqc-bar-track">
-                      <span style={{ height: `${height}%` }} data-active={distanceValue === distance} />
-                    </div>
-                    <strong>d={distanceValue}</strong>
-                    <small>{formatPercent(rate)}</small>
-                  </div>
-                )
-              })}
+          <LabCard icon={FlaskConical} eyebrow="3. Magic states" title="15-to-1 distillation">
+            <MathText value="p_{out} = 35\,p_{in}^3,\quad 15 \text{ inputs per output}" display />
+            <div className="vqa-lab-field">
+              <label className="vqa-lab-field-label" htmlFor="ftlab-pin">Raw magic state error: p_in = {sci(pIn)}</label>
+              <input
+                id="ftlab-pin"
+                type="range"
+                min="0"
+                max={DISTILL_STEPS.length - 1}
+                step="1"
+                value={inIndex}
+                onChange={(e) => setInIndex(Number(e.target.value))}
+                aria-valuetext={`p in ${sci(pIn)}`}
+                className="vqa-lab-range"
+              />
             </div>
+            <div className="ftlab-table-wrap" role="region" aria-label="Distillation rounds" tabIndex={0}>
+              <table className="ftlab-table">
+                <thead>
+                  <tr><th scope="col">Rounds</th><th scope="col">Output error</th><th scope="col">Raw states per output</th></tr>
+                </thead>
+                <tbody>
+                  {distill.map((row) => (
+                    <tr key={row.round} className={row.round === rounds ? 'is-current' : ''}>
+                      <td>{row.round}</td>
+                      <td>{sci(Math.min(1, row.rate))}</td>
+                      <td>{qubitText(row.cost)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className={`ftlab-verdict${distillHelps ? '' : ' is-warn'}`}>
+              {distillHelps
+                ? rounds === null
+                  ? `Each round helps, but more than eight would be needed for ${sci(target)}.`
+                  : `${rounds} round${rounds === 1 ? '' : 's'} reach${rounds === 1 ? 'es' : ''} ${sci(target)}, at ${qubitText(DISTILL_INPUTS ** rounds)} raw states per clean one.`
+                : `p_in is above the fixed point 1/√35 ≈ ${DISTILL_FIXED_POINT.toFixed(3)}, so 35 p³ is larger than p and every round makes the state worse.`}
+            </p>
             <p className="vqa-lab-card-copy">
-              The estimate is intentionally simplified, but it captures the main threshold idea: code distance only
-              becomes powerful when the physical error rate is low enough.
+              The output can never be cleaner than the Clifford gates running the protocol. At d = {distance} those
+              fail at about {sci(pL)} per cycle, so that is the floor under any number of rounds.
             </p>
           </LabCard>
         </div>
       </div>
+
+      <p className="ftlab-note">
+        All three numbers are closed-form scaling laws from the chapter, not simulations. They ignore how the
+        decoder is built, correlated errors, the cost of moving magic states to where they are used, and the
+        routing space between surface code patches, which roughly doubles the qubit bill again.
+      </p>
+
+      <SettledReadout
+        text={`p ${sci(p)}. Surface code at distance ${distance}: logical error ${sci(pL)}, ${below ? 'below' : 'above'} threshold. Concatenation needs ${levels === null ? 'no reachable number of' : levels} levels for ${sci(target)}. Distillation from ${sci(pIn)} needs ${rounds === null ? 'no reachable number of' : rounds} rounds.`}
+      />
     </div>
   )
 }

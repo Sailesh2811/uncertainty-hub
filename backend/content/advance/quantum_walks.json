@@ -81,48 +81,48 @@
     ],
     "quiz": [
         {
-            "question": "Quantum walks are the quantum version of what concept?",
+            "question": "A Hadamard coin walk starts at position 0 with coin |0⟩. After steps 1 and 2 its probabilities match the classical walk exactly. Why does the first difference appear only at step 3?",
             "options": [
-                "Sorting",
-                "Random walks",
-                "Matrix multiplication",
-                "Fourier transform"
+                "The coin is only applied from step 3 onward",
+                "Interference needs amplitudes from more than one path to meet at a position and then be mixed by the coin, and that first happens at step 3",
+                "Measurement noise hides the difference during the first two steps",
+                "The classical walk changes its rule after two steps"
             ],
-            "answer": "Random walks",
-            "explanation": "A quantum walk is the quantum analogue of a classical random walk, but the walker explores positions in superposition instead of taking one random step at a time."
+            "answer": "Interference needs amplitudes from more than one path to meet at a position and then be mixed by the coin, and that first happens at step 3",
+            "explanation": "After step 2, position 0 holds two amplitudes that arrived by different paths in different coin states. The third coin flip mixes them, the coin |1⟩ part cancels exactly, and the surviving amplitude shifts left. That is why P(-1) is 5/8 for the quantum walk against 3/8 classically. Before step 3 not enough paths have crossed for interference to change anything."
         },
         {
-            "question": "Why are quantum walks faster?",
+            "question": "A coined quantum walk on a line has standard deviation 14 after 30 steps. Roughly what is its standard deviation after 120 steps?",
             "options": [
-                "More memory",
-                "Quantum interference",
-                "Better hardware",
-                "Parallel classical processing"
+                "About 28, because spread grows with the square root of the step count",
+                "About 56, because the quantum spread grows linearly with the step count",
+                "About 14, because the spread stops growing",
+                "About 224, because the gap is quadratic"
             ],
-            "answer": "Quantum interference",
-            "explanation": "Amplitudes from different paths interfere, letting the walker spread quadratically faster (ballistically) than the diffusive spread of a classical walk."
+            "answer": "About 56, because the quantum spread grows linearly with the step count",
+            "explanation": "Four times the steps gives four times the spread for the quantum walk, so about 56. About 28 is the classical rule, where four times the steps only doubles the spread. The quadratic gap is the difference between those two growth rates, not a reason to square the answer."
         },
         {
-            "question": "What operator acts like a coin flip?",
+            "question": "You run the coin and the shift, but measure the coin after every flip and then shift according to the result. What distribution do you get after many steps?",
             "options": [
-                "CNOT",
-                "Hadamard",
-                "Z gate",
-                "Measurement"
+                "The same two peaked quantum distribution, since the coin and shift are unchanged",
+                "The classical bell curve, with spread growing as the square root of the step count",
+                "A distribution concentrated at position 0",
+                "Two peaks of equal height near the edges"
             ],
-            "answer": "Hadamard",
-            "explanation": "In a discrete-time quantum walk the Hadamard (or another coin operator) puts the coin qubit in superposition, deciding the direction of each shift."
+            "answer": "The classical bell curve, with spread growing as the square root of the step count",
+            "explanation": "Measuring the coin collapses it to one outcome each step, which throws away the other branch for good. The walk becomes an ordinary classical random walk, one branch at a time, and no two paths can ever interfere. The coin has to stay unmeasured, in superposition with position, for the quantum shape to appear."
         },
         {
-            "question": "Quantum walks are useful for?",
+            "question": "In quantum walk search on the complete graph, a classical random walk takes about n - 1 steps to hit the marked node. If n grows by a factor of 100, roughly how does the quantum walk's peak time grow?",
             "options": [
-                "Sorting numbers",
-                "Graph search",
-                "Printing text",
-                "Error correction"
+                "By a factor of about 100, the same as the classical walk",
+                "By a factor of about 10, the square root of 100",
+                "Hardly at all, because the speedup is exponential",
+                "By a factor of about 10,000"
             ],
-            "answer": "Graph search",
-            "explanation": "Quantum walks power algorithms like element distinctness and spatial or graph search, giving quadratic speedups over classical search, the same order as Grover's algorithm rather than an exponential one."
+            "answer": "By a factor of about 10, the square root of 100",
+            "explanation": "The quantum hitting time grows with the square root of the number of nodes, and the classical one grows linearly. That is a quadratic speedup, the same order as Grover's algorithm, not an exponential one. It is also measured on the complete graph, chosen for its symmetry, so it is not a promise that every graph search speeds up this way."
         },
         {
             "question": "Why does a discrete-time quantum walk need a coin register at all, rather than shifting the position register directly?",

@@ -1,150 +1,176 @@
 {
-    "id": "surface_code",
-    "title": "Surface Codes",
-    "level": "advance",
-    "image": "/surface-code-hero.svg",
-    "algorithm_structure": {
-        "goal": "Protect logical qubit from noise",
-        "steps": [
-            {
-                "step": 1,
-                "description": "Encode logical qubit into lattice of physical qubits"
-            },
-            {
-                "step": 2,
-                "description": "Measure stabilizers to detect errors"
-            },
-            {
-                "step": 3,
-                "description": "Identify error type (bit-flip or phase-flip)"
-            },
-            {
-                "step": 4,
-                "description": "Apply correction operation"
-            },
-            {
-                "step": 5,
-                "description": "Repeat measurements continuously"
-            }
-        ]
-    },
-    "circuit_examples": [
-        {
-            "name": "Stabilizer Measurement Circuit",
-            "description": "Measure parity of neighboring qubits",
-            "circuit_pattern": [
-                "Apply CNOT gates between data qubits and ancilla qubit",
-                "Measure ancilla qubit",
-                "Determine error syndrome"
-            ]
-        },
-        {
-            "name": "Bit Flip Error Detection",
-            "description": "Detect X errors using stabilizer operators"
-        }
-    ],
-    "applications": [
-        "Fault-tolerant quantum computing",
-        "Large scale quantum processors",
-        "Quantum memory protection",
-        "Reliable quantum communication"
-    ],
-    "real_world_examples": [
-        "Superconducting qubit architectures",
-        "Google quantum error correction experiments",
-        "IBM fault tolerant quantum systems",
-        "Topological quantum computing research"
-    ],
-    "summary": "Surface codes enable reliable quantum computation by encoding logical qubits across multiple physical qubits and detecting errors using stabilizer measurements.",
-    "difficulty": "hard",
-    "estimated_time": "45-60 minutes",
-    "prerequisites": [
-        "Quantum Gates",
-        "Multi-Qubit Systems",
-        "Entanglement",
-        "Quantum Measurement",
-        "Quantum Noise Concepts"
-    ],
-    "simulation": {
-        "initial_state": "Logical |0⟩ encoded in lattice",
-        "operations": [
-            {
-                "gate": "CNOT",
-                "control": 0,
-                "target": 4
-            },
-            {
-                "gate": "CNOT",
-                "control": 1,
-                "target": 4
-            },
-            {
-                "gate": "CNOT",
-                "control": 2,
-                "target": 4
-            },
-            {
-                "gate": "CNOT",
-                "control": 3,
-                "target": 4
-            },
-            {
-                "gate": "MEASURE",
-                "target": 4
-            }
+  "id": "surface_code",
+  "title": "Surface Codes",
+  "level": "advance",
+  "chapter": "Rendered by src/components/chapters/SurfaceCodeChapter.jsx rather than from this file. The theory, the algorithm structure and the circuit examples that used to live here are written as a hand built chapter with its own figures, whose lattice runs the same src/components/chapters/figures/surfaceCode.js module the lab uses. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
+  "simulation": {
+    "type": "surface_code_decoder",
+    "section_title": "Distance 3 decoder lab",
+    "section_subtitle": "Plant X, Z and Y errors on the chapter's nine qubit patch, read which checks fire, then decode and see whether the result is a logical error."
+  },
+  "guided_experiments": [
+    {
+      "id": "surface_exp_1",
+      "title": "One Error, One Pattern",
+      "goal": "See that an X error is seen only by Z-type checks.",
+      "predict": {
+        "question": "You put an X error on q4, the centre qubit. Which checks fire?",
+        "options": [
+          "The two Z-type bulk checks",
+          "The two X-type bulk checks",
+          "All four bulk checks"
         ],
-        "expected_result": "Measurement reveals error syndrome",
-        "try_this": [
-            "Introduce bit-flip error",
-            "Introduce phase-flip error",
-            "Observe stabilizer measurements",
-            "Increase lattice size"
-        ]
+        "answer": "The two Z-type bulk checks",
+        "explanation": "A check fires when it anticommutes with the error. X anticommutes with Z and commutes with X, so only the Z-type checks that contain q4 can fire, and those are the two Z-type bulk checks."
+      },
+      "steps": [
+        "Press Clear.",
+        "Click q4 once so it shows X.",
+        "Read the list of fired checks.",
+        "Click q4 again so it shows Z, and compare which checks fire now."
+      ]
     },
-    "quiz": [
-        {
-            "question": "Why are surface codes needed?",
-            "options": [
-                "To speed up circuits",
-                "To correct quantum errors",
-                "To reduce qubit count",
-                "To simulate molecules"
-            ],
-            "answer": "To correct quantum errors",
-            "explanation": "Physical qubits are far too noisy for long computations; surface codes protect quantum information so logical operations can run reliably."
-        },
-        {
-            "question": "Logical qubits are encoded using?",
-            "options": [
-                "Single physical qubit",
-                "Multiple physical qubits",
-                "Classical bits",
-                "Measurement gates"
-            ],
-            "answer": "Multiple physical qubits",
-            "explanation": "A single logical qubit is spread across a 2D lattice of many physical qubits, so a few errors can be detected and corrected without losing the information."
-        },
-        {
-            "question": "What do stabilizer measurements detect?",
-            "options": [
-                "Circuit depth",
-                "Noise and errors",
-                "Optimization parameters",
-                "Fourier coefficients"
-            ],
-            "answer": "Noise and errors",
-            "explanation": "Stabilizer (syndrome) measurements reveal where errors occurred without measuring the encoded data itself, so the superposition is preserved."
-        },
-        {
-            "question": "Increasing code distance results in?",
-            "options": [
-                "More errors",
-                "Better error protection",
-                "Faster measurement",
-                "Lower entanglement"
-            ],
-            "answer": "Better error protection",
-            "explanation": "A larger code distance d tolerates more simultaneous errors (up to ⌊(d−1)/2⌋), exponentially suppressing the logical error rate below threshold."
-        }
-    ]
+    {
+      "id": "surface_exp_2",
+      "title": "Y Is X And Z Together",
+      "goal": "See a Y error light one check of each type.",
+      "predict": {
+        "question": "You put a Y error on q0, the top left corner. How many checks fire?",
+        "options": [
+          "One",
+          "Two, one of each type",
+          "Four"
+        ],
+        "answer": "Two, one of each type",
+        "explanation": "Y is an X and a Z on the same qubit. q0 sits in one Z-type check, which sees the X part, and in one X-type boundary check, which sees the Z part. So exactly two checks fire, one of each type."
+      },
+      "steps": [
+        "Press Clear.",
+        "Click q0 three times so it shows Y.",
+        "Count the fired checks and note their types.",
+        "Press Decode and check that the correction is a Y on q0."
+      ]
+    },
+    {
+      "id": "surface_exp_3",
+      "title": "Every Single Error Is Fixed",
+      "goal": "Confirm that distance 3 corrects any one error.",
+      "predict": {
+        "question": "You put a Z error on any one qubit and press Decode. What does the lab report?",
+        "options": [
+          "Corrected",
+          "Logical Z error",
+          "It depends on which qubit"
+        ],
+        "answer": "Corrected",
+        "explanation": "Distance 3 corrects floor((3 - 1)/2) = 1 error. The lookup table holds the lowest weight explanation for each syndrome, and for a single error that is the error itself or something that differs from it only by a stabiliser, which does nothing."
+      },
+      "steps": [
+        "Press Clear.",
+        "Click one qubit twice so it shows Z.",
+        "Press Decode and read the verdict.",
+        "Repeat on a corner, an edge and the centre qubit."
+      ]
+    },
+    {
+      "id": "surface_exp_4",
+      "title": "Two Errors Can Fool Distance 3",
+      "goal": "Watch the decoder make a confident, wrong correction.",
+      "predict": {
+        "question": "You put X on q0 and on q1, then press Decode. What happens?",
+        "options": [
+          "Corrected",
+          "Logical X error",
+          "The decoder refuses to decode"
+        ],
+        "answer": "Logical X error",
+        "explanation": "X on q0 and q1 lights only the top boundary check, which reads q1 and q2. The cheapest single flip that lights only that check is X on q2, so the decoder applies it. Error and correction together are X on the whole top row, which is the logical X, and no check can see it."
+      },
+      "steps": [
+        "Press Clear.",
+        "Click q0 once and q1 once so both show X.",
+        "Read which check fires, then press Decode.",
+        "Read the Left over line and find the row it covers."
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "An X error lands on q4, the centre of the distance 3 patch. Which checks fire?",
+      "options": [
+        "The two Z-type bulk checks that contain q4",
+        "The two X-type bulk checks that contain q4",
+        "All four bulk checks",
+        "None, because q4 is not on the boundary"
+      ],
+      "answer": "The two Z-type bulk checks that contain q4",
+      "explanation": "A check fires when it anticommutes with the error. X anticommutes only with Z, so only Z-type checks can see an X error, and q4 sits in exactly two of them. The common wrong move is to think every check touching the qubit fires; the X-type checks touching q4 commute with X and stay silent."
+    },
+    {
+      "question": "Why do the checks on the edge of the patch read two data qubits instead of four?",
+      "options": [
+        "The other half of their square falls outside the lattice, so only two qubits exist to read",
+        "Boundary checks are measured less often to save time",
+        "Two qubit checks are more accurate than four qubit checks",
+        "They are logical operators rather than stabilisers"
+      ],
+      "answer": "The other half of their square falls outside the lattice, so only two qubits exist to read",
+      "explanation": "A boundary check is a bulk plaquette cut in half by the edge of the patch. It still commutes with every other check and is still a stabiliser. It is not a logical operator, and it is not measured differently; it simply has only two neighbours."
+    },
+    {
+      "question": "A device runs below threshold. What happens to the logical error rate when the patch grows from d = 3 to d = 5 to d = 7?",
+      "options": [
+        "It falls at each step",
+        "It rises at each step",
+        "It stays the same, because the extra qubits bring extra errors",
+        "It falls only if the decoder is changed"
+      ],
+      "answer": "It falls at each step",
+      "explanation": "Near threshold p_L is roughly proportional to (p / p_th) raised to (d + 1)/2. Below threshold that ratio is less than 1, so a larger exponent makes p_L smaller. Extra qubits do bring extra chances to fail, but below threshold the code removes more errors than the new qubits add."
+    },
+    {
+      "question": "A device runs just above threshold. A team proposes moving from a distance 5 code to a distance 9 code. What does the threshold curve predict?",
+      "options": [
+        "The logical error rate gets worse",
+        "The logical error rate gets better, but slowly",
+        "Nothing changes, because distance only matters below threshold",
+        "The logical error rate drops to zero"
+      ],
+      "answer": "The logical error rate gets worse",
+      "explanation": "Above threshold p / p_th is greater than 1, and raising a number above 1 to a larger power makes it larger. A bigger patch has more ways to fail than it gains in protection. The fix has to be a lower physical error rate, not more distance."
+    },
+    {
+      "question": "X errors land on q0 and q1. Only the top boundary check, which reads q1 and q2, fires. A minimum-weight decoder applies X on q2. What is the result?",
+      "options": [
+        "A logical X error: error and correction together are X on the whole top row",
+        "Both errors are fixed, because the syndrome was cleared",
+        "The patch is left with a detectable error on q1",
+        "Nothing happens, because the decoder cannot act on a boundary"
+      ],
+      "answer": "A logical X error: error and correction together are X on the whole top row",
+      "explanation": "Clearing the syndrome does not mean the data are right. X on q0, q1 and q2 is the logical X of this code: it commutes with every check, so nothing fires, and it flips the encoded qubit. Distance 3 promises to fix one error, and this is two."
+    },
+    {
+      "question": "After a correction every check reads 0. What can you conclude?",
+      "options": [
+        "Error and correction together are either a stabiliser, which is harmless, or a logical operator, and the checks cannot tell which",
+        "The correction was right, because the checks would fire otherwise",
+        "No error happened in the first place",
+        "The encoded qubit was measured and collapsed"
+      ],
+      "answer": "Error and correction together are either a stabiliser, which is harmless, or a logical operator, and the checks cannot tell which",
+      "explanation": "A logical operator commutes with every check by definition, so it leaves the syndrome silent exactly like a stabiliser does. The decoder bets that the cheapest explanation is the true one, and that bet is what fails when too many errors land."
+    },
+    {
+      "question": "A Y error lands on q0, the top left corner. How many checks fire?",
+      "options": [
+        "Two, one of each type",
+        "One",
+        "Four",
+        "None, because the X and Z parts of Y cancel"
+      ],
+      "answer": "Two, one of each type",
+      "explanation": "Y is X and Z on the same qubit. The X part is seen by the one Z-type check that reads q0, and the Z part by the one X-type boundary check that reads it. The two parts act on different checks, so nothing cancels."
+    }
+  ]
 }

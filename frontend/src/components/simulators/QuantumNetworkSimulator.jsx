@@ -1,417 +1,242 @@
-import { useMemo, useState } from 'react'
-import {
-  Activity,
-  Binary,
-  Gauge,
-  KeyRound,
-  Network,
-  RadioTower,
-  RotateCcw,
-  Send,
-  SlidersHorizontal,
-  Zap,
-} from 'lucide-react'
+import { useState } from 'react'
+import { Gauge, KeyRound, Network, SlidersHorizontal } from 'lucide-react'
+import MathText from '../MathText.jsx'
+import GuidedExperiments from './GuidedExperiments.jsx'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+import { CHANNEL_OPTIONS, SWAP_OPTIONS } from '../chapters/figures/quantumNetworking.js'
+import {
+  CLASSICAL_TELEPORT_BOUND,
+  MEMORY_STEPS_MS,
+  PURIFY_THRESHOLD,
+  QBER_LIMIT,
+  repeaterChain,
+} from '../../lib/quantum/repeaterChain.js'
 
-const channelProfiles = {
-  fiber: {
-    label: 'Optical fiber',
-    lossDbPerKm: 0.2,
-    noise: 0.018,
-    memory: 'Telecom photons',
-  },
-  freeSpace: {
-    label: 'Free-space optical',
-    lossDbPerKm: 0.08,
-    noise: 0.032,
-    memory: 'Photonic link',
-  },
-  satellite: {
-    label: 'Satellite downlink',
-    lossDbPerKm: 0.015,
-    noise: 0.045,
-    memory: 'Space-ground link',
-  },
+// The quantum networking lab: one repeater chain, priced in rate and in
+// fidelity with the chapter's own formulas (lib/quantum/repeaterChain.js).
+//
+// The previous version added a "repeater gain" to the fidelity, so every
+// repeater made the pair better. The chapter's part 3 says the opposite and
+// derives it: a swap of two Werner pairs gives F1 F2 + (1 - F1)(1 - F2) / 3,
+// below both inputs, and only purification (which this toy model leaves out,
+// and says so) climbs back. Rate is the part repeaters do improve, because
+// shorter segments are heralded exponentially more often.
+
+const DEFAULT = {
+  channel: 'telecom',
+  km: 200,
+  repeaters: 3,
+  memoryIndex: MEMORY_STEPS_MS.indexOf(1000),
+  swap: 'linear',
+  f0: 0.99,
 }
 
-const workflowSteps = [
-  { key: 'idle', label: 'Configure', detail: 'Choose a physical channel' },
-  { key: 'entangled', label: 'Entangle', detail: 'Share Bell pairs across links' },
-  { key: 'measured', label: 'Signal', detail: 'Send classical correction bits' },
-  { key: 'teleported', label: 'Recover', detail: 'Reconstruct the quantum state' },
-]
-
-const DEFAULT_CHANNEL = 'fiber'
-const DEFAULT_DISTANCE = 120
-const DEFAULT_REPEATERS = 2
-const DEFAULT_MEMORY = 80
-
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value))
+function sci(x) {
+  if (x === 0) return '0'
+  if (x >= 0.1 && x < 1e4) return x.toPrecision(3)
+  const exp = Math.floor(Math.log10(x))
+  return `${(x / 10 ** exp).toFixed(2)}e${exp}`
 }
 
-function MetricCard({ label, value, tone = 'default' }) {
+function memoryText(ms) {
+  return ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`
+}
+
+function LabCard({ icon, eyebrow, title, children }) {
+  const Icon = icon
   return (
-    <div className="vqa-lab-metric" data-tone={tone}>
-      <span className="vqa-lab-metric-label">{label}</span>
-      <strong className="vqa-lab-metric-value">{value}</strong>
-    </div>
-  )
-}
-
-function LabCard({ icon, eyebrow, title, tone = 'default', action, children }) {
-  const IconComponent = icon
-
-  return (
-    <section className="vqa-lab-card" data-tone={tone}>
+    <section className="vqa-lab-card">
       <div className="vqa-lab-card-header">
         <div className="vqa-lab-card-heading">
-          <div className="vqa-lab-card-icon">
-            <IconComponent size={18} />
-          </div>
+          <div className="vqa-lab-card-icon"><Icon size={18} aria-hidden="true" /></div>
           <div>
             {eyebrow && <p className="vqa-lab-card-eyebrow">{eyebrow}</p>}
             <h4 className="vqa-lab-card-title">{title}</h4>
           </div>
         </div>
-        {action}
       </div>
       <div className="vqa-lab-card-body">{children}</div>
     </section>
   )
 }
 
-function formatRate(rate) {
-  if (rate < 0.1) return `${rate.toFixed(3)} pairs/s`
-  if (rate < 10) return `${rate.toFixed(2)} pairs/s`
-  return `${Math.round(rate).toLocaleString()} pairs/s`
+function Tile({ label, value }) {
+  return (
+    <div className="vqa-lab-status-tile">
+      <span className="vqa-lab-status-label">{label}</span>
+      <strong className="vqa-lab-status-value">{value}</strong>
+    </div>
+  )
+}
+
+function fidelityVerdict(f) {
+  if (f <= PURIFY_THRESHOLD) return 'Below F = 1/2: purification would make this pair worse, so it cannot be repaired.'
+  if (f <= CLASSICAL_TELEPORT_BOUND) return 'Between 1/2 and 2/3: purification could improve it, but teleporting through it would not beat a classical guess.'
+  return 'Above 2/3: teleportation through this pair beats every classical strategy.'
 }
 
 export default function QuantumNetworkSimulator({ lesson }) {
-  const [channelId, setChannelId] = useState(DEFAULT_CHANNEL)
-  const [distance, setDistance] = useState(DEFAULT_DISTANCE)
-  const [repeaters, setRepeaters] = useState(DEFAULT_REPEATERS)
-  const [memoryTime, setMemoryTime] = useState(DEFAULT_MEMORY)
-  const [stage, setStage] = useState('idle')
+  const [channel, setChannel] = useState(DEFAULT.channel)
+  const [km, setKm] = useState(DEFAULT.km)
+  const [repeaters, setRepeaters] = useState(DEFAULT.repeaters)
+  const [memoryIndex, setMemoryIndex] = useState(DEFAULT.memoryIndex)
+  const [swap, setSwap] = useState(DEFAULT.swap)
+  const [f0, setF0] = useState(DEFAULT.f0)
 
-  const profile = channelProfiles[channelId]
-  const segments = repeaters + 1
-  const segmentDistance = distance / segments
-  const linkLossDb = segmentDistance * profile.lossDbPerKm
-  const rawTransmission = Math.pow(10, -linkLossDb / 10)
-  const memoryPenalty = clamp((segmentDistance / Math.max(memoryTime, 1)) * 0.14, 0, 0.32)
-  const repeaterGain = repeaters === 0 ? 0 : Math.min(0.22, repeaters * 0.045)
-  const fidelity = clamp(0.97 - profile.noise - memoryPenalty + repeaterGain, 0.52, 0.995)
-  const qber = clamp((1 - fidelity) * 0.52 + profile.noise, 0.005, 0.28)
-  const entanglementRate = rawTransmission * fidelity * fidelity * 950 / Math.sqrt(segments)
-  const secureKeyRate = Math.max(0, entanglementRate * (1 - 2.2 * qber))
-  const totalNodes = repeaters + 2
-  const hasEntanglement = stage === 'entangled' || stage === 'measured' || stage === 'teleported'
-  const teleportReady = stage === 'measured'
+  const profile = CHANNEL_OPTIONS.find((c) => c.id === channel)
+  const swapOption = SWAP_OPTIONS.find((s) => s.id === swap)
+  const memoryMs = MEMORY_STEPS_MS[memoryIndex]
 
-  const contentHints = useMemo(() => {
-    const teleportSteps = lesson?.quantum_teleportation?.steps || []
-    const repeaterDetail = lesson?.network_components?.quantum_repeaters?.description
-    const qkdDetail = lesson?.quantum_key_distribution?.security_principle
+  const chain = repeaterChain({
+    km,
+    repeaters,
+    dbPerKm: profile.db,
+    swapP: swapOption.p,
+    f0,
+    memoryMs,
+  })
+  const nodes = repeaters + 2
 
-    return {
-      teleportSteps: teleportSteps.slice(0, 5),
-      repeaterDetail: repeaterDetail || 'Quantum repeaters divide the route into shorter entangled segments, then use swapping to extend the connection.',
-      qkdDetail: qkdDetail || 'Any eavesdropping attempt disturbs the quantum states and changes the observed error rate.',
-    }
-  }, [lesson])
-
-  const resetExperiment = () => setStage('idle')
-
-  const stageIndex = workflowSteps.findIndex(step => step.key === stage)
-  const statusTone = qber > 0.12 ? 'warning' : stage === 'teleported' ? 'success' : 'quantum'
-  const statusLabel =
-    stage === 'teleported'
-      ? 'State recovered at Bob'
-      : stage === 'measured'
-        ? 'Classical bits in flight'
-        : hasEntanglement
-          ? 'Entangled route active'
-          : 'Awaiting Bell pairs'
+  const reset = () => {
+    setChannel(DEFAULT.channel)
+    setKm(DEFAULT.km)
+    setRepeaters(DEFAULT.repeaters)
+    setMemoryIndex(DEFAULT.memoryIndex)
+    setSwap(DEFAULT.swap)
+    setF0(DEFAULT.f0)
+  }
 
   return (
-    <div className="vqa-lab-shell">
+    <div className="vqa-lab-shell qnetlab">
       <div className="section-heading">
-        <p className="section-eyebrow">Interactive Quantum Networking Lab</p>
-        <h3 className="section-title">Route entanglement through a noisy quantum link</h3>
+        <p className="section-eyebrow">Quantum networking lab</p>
+        <h3 className="section-title">A repeater chain, priced in rate and in fidelity</h3>
         <p className="section-subtitle text-sm md:text-base">
-          Configure the channel, add repeaters, distribute entanglement, then complete the teleportation workflow while
-          watching fidelity, QBER, and key rate respond.
+          Cut a fibre link into segments. Shorter segments deliver pairs far more often, and every swap that
+          joins them lowers the fidelity of what arrives. Read both, then read the key the pair would give.
         </p>
       </div>
 
-      <div className="vqa-lab-metrics">
-        <MetricCard label="Channel" value={profile.label} tone="quantum" />
-        <MetricCard label="Route" value={`${distance} km`} tone="params" />
-        <MetricCard label="Fidelity" value={`${(fidelity * 100).toFixed(1)}%`} tone={fidelity > 0.86 ? 'success' : 'warning'} />
-        <MetricCard label="Secure Key Est." value={formatRate(secureKeyRate)} tone="optimizer" />
-      </div>
-
-      <div className="vqa-process-rail" aria-label="Quantum networking workflow">
-        {workflowSteps.map((step, index) => (
-          <div
-            key={step.key}
-            className={`vqa-process-step${index <= Math.max(stageIndex, 0) ? ' is-active' : ''}`}
-          >
-            <span className="vqa-process-index">{index + 1}</span>
-            <span className="vqa-process-copy">
-              <strong>{step.label}</strong>
-              <span>{step.detail}</span>
-            </span>
-          </div>
-        ))}
-      </div>
+      <GuidedExperiments experiments={lesson?.guided_experiments} />
 
       <div className="vqa-lab-grid">
         <div className="vqa-lab-stack">
-          <LabCard
-            icon={SlidersHorizontal}
-            eyebrow="Step 1 - Link Budget"
-            title="Network Configuration"
-            tone="quantum"
-            action={(
-              <button
-                type="button"
-                className="btn-secondary btn-sm"
-                onClick={() => {
-                  setChannelId(DEFAULT_CHANNEL)
-                  setDistance(DEFAULT_DISTANCE)
-                  setRepeaters(DEFAULT_REPEATERS)
-                  setMemoryTime(DEFAULT_MEMORY)
-                  resetExperiment()
-                }}
-              >
-                Reset
-              </button>
-            )}
-          >
-            <p className="vqa-lab-card-copy" style={{ marginTop: 0 }}>
-              Try: set the distance to 800 km with 0 repeaters, then add repeaters one at a time and watch the entangled rate.
-            </p>
+          <LabCard icon={SlidersHorizontal} eyebrow="Controls" title="Link and hardware">
             <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Quantum channel</label>
-              <select
-                value={channelId}
-                onChange={event => {
-                  setChannelId(event.target.value)
-                  resetExperiment()
-                }}
-                className="vqa-lab-select"
-                aria-label="Quantum channel"
-              >
-                <option value="fiber">Optical fiber</option>
-                <option value="freeSpace">Free-space optical</option>
-                <option value="satellite">Satellite downlink</option>
+              <label className="vqa-lab-field-label" htmlFor="qnetlab-channel">Fibre</label>
+              <select id="qnetlab-channel" className="vqa-lab-select" value={channel} onChange={(e) => setChannel(e.target.value)}>
+                {CHANNEL_OPTIONS.map((c) => <option key={c.id} value={c.id}>{c.label}, {c.db} dB/km</option>)}
               </select>
             </div>
-
             <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Total distance: {distance} km</label>
-              <input
-                type="range"
-                min="20"
-                max="800"
-                step="20"
-                value={distance}
-                onChange={event => {
-                  setDistance(Number(event.target.value))
-                  resetExperiment()
-                }}
-                aria-label="Total distance"
-                aria-valuetext={`${distance} kilometres`}
-                className="vqa-lab-range"
-              />
+              <label className="vqa-lab-field-label" htmlFor="qnetlab-km">Total distance: {km} km</label>
+              <input id="qnetlab-km" type="range" min="20" max="1000" step="20" value={km}
+                onChange={(e) => setKm(Number(e.target.value))} aria-valuetext={`${km} kilometres`} className="vqa-lab-range" />
             </div>
-
             <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Quantum repeaters: {repeaters}</label>
-              <input
-                type="range"
-                min="0"
-                max="8"
-                value={repeaters}
-                onChange={event => {
-                  setRepeaters(Number(event.target.value))
-                  resetExperiment()
-                }}
-                aria-label="Quantum repeaters"
-                aria-valuetext={`${repeaters} ${repeaters === 1 ? 'repeater' : 'repeaters'}`}
-                className="vqa-lab-range"
-              />
+              <label className="vqa-lab-field-label" htmlFor="qnetlab-rep">Repeater nodes: {repeaters} ({chain.segments} segment{chain.segments === 1 ? '' : 's'})</label>
+              <input id="qnetlab-rep" type="range" min="0" max="15" step="1" value={repeaters}
+                onChange={(e) => setRepeaters(Number(e.target.value))} aria-valuetext={`${repeaters} repeaters`} className="vqa-lab-range" />
             </div>
-
             <div className="vqa-lab-field">
-              <label className="vqa-lab-field-label">Memory coherence window: {memoryTime} ms</label>
-              <input
-                type="range"
-                min="20"
-                max="240"
-                step="10"
-                value={memoryTime}
-                onChange={event => {
-                  setMemoryTime(Number(event.target.value))
-                  resetExperiment()
-                }}
-                aria-label="Memory coherence window"
-                aria-valuetext={`${memoryTime} milliseconds`}
-                className="vqa-lab-range"
-              />
+              <label className="vqa-lab-field-label" htmlFor="qnetlab-f0">Fidelity of one fresh pair: F0 = {f0.toFixed(3)}</label>
+              <input id="qnetlab-f0" type="range" min="0.9" max="0.999" step="0.001" value={f0}
+                onChange={(e) => setF0(Number(e.target.value))} aria-valuetext={`F0 ${f0.toFixed(3)}`} className="vqa-lab-range" />
             </div>
-          </LabCard>
-
-          <LabCard icon={Gauge} eyebrow="Step 2 - Diagnostics" title="Link Health" tone={statusTone}>
-            <div className="vqa-lab-status-grid">
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Status</span>
-                <strong className="vqa-lab-status-value">{statusLabel}</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Segment Loss</span>
-                <strong className="vqa-lab-status-value">{linkLossDb.toFixed(2)} dB</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">QBER</span>
-                <strong className="vqa-lab-status-value">{(qber * 100).toFixed(2)}%</strong>
-              </div>
+            <div className="vqa-lab-field">
+              <label className="vqa-lab-field-label" htmlFor="qnetlab-mem">Memory coherence time: {memoryText(memoryMs)}</label>
+              <input id="qnetlab-mem" type="range" min="0" max={MEMORY_STEPS_MS.length - 1} step="1" value={memoryIndex}
+                onChange={(e) => setMemoryIndex(Number(e.target.value))} aria-valuetext={memoryText(memoryMs)} className="vqa-lab-range" />
             </div>
-            <div className="qnet-fidelity-meter" data-state={qber > 0.12 ? 'risk' : 'stable'}>
-              <span style={{ width: `${fidelity * 100}%` }} />
+            <div className="vqa-lab-field">
+              <label className="vqa-lab-field-label" htmlFor="qnetlab-swap">Bell measurement at each node</label>
+              <select id="qnetlab-swap" className="vqa-lab-select" value={swap} onChange={(e) => setSwap(e.target.value)}>
+                {SWAP_OPTIONS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select>
             </div>
-            <p className="vqa-lab-card-copy">{contentHints.qkdDetail}</p>
-          </LabCard>
-
-          <LabCard icon={RadioTower} eyebrow="Content Link" title="Repeater Strategy">
-            <p className="vqa-lab-card-copy">{contentHints.repeaterDetail}</p>
-            <div className="qml-chip-list">
-              <div className="qml-chip" data-tone="accent">
-                <strong>{segments} entangled segment{segments === 1 ? '' : 's'}</strong>
-                <span>Each segment is about {segmentDistance.toFixed(1)} km using {profile.memory}.</span>
-              </div>
-            </div>
+            <button type="button" className="btn-secondary btn-sm" onClick={reset}>Reset</button>
           </LabCard>
         </div>
 
         <div className="vqa-lab-stack">
-          <LabCard
-            icon={Network}
-            eyebrow="Step 3 - Entanglement Route"
-            title="Alice to Bob Network"
-            tone={statusTone}
-            action={(
-              <div className="vqa-lab-actions">
-                <button onClick={resetExperiment} className="vqa-lab-button" type="button">
-                  <RotateCcw size={14} />
-                  Restart run
-                </button>
-                <button onClick={() => setStage('entangled')} className="vqa-lab-button" type="button">
-                  <Zap size={14} />
-                  Entangle
-                </button>
-                <button
-                  onClick={() => setStage('measured')}
-                  disabled={!hasEntanglement || stage === 'teleported'}
-                  className="vqa-lab-button"
-                  type="button"
-                >
-                  <Binary size={14} />
-                  Bell Measure
-                </button>
-                <button
-                  onClick={() => setStage('teleported')}
-                  disabled={!teleportReady}
-                  className="vqa-lab-button vqa-lab-button-primary"
-                  type="button"
-                >
-                  <Send size={14} />
-                  Teleport
-                </button>
-              </div>
-            )}
-          >
-            <div className="qnet-stage" data-stage={stage}>
-              <div className="qnet-route" style={{ '--qnet-nodes': totalNodes }}>
-                {Array.from({ length: totalNodes }, (_, index) => {
-                  const isAlice = index === 0
-                  const isBob = index === totalNodes - 1
-                  const label = isAlice ? 'Alice' : isBob ? 'Bob' : `R${index}`
-                  return (
-                    <div key={label} className="qnet-node-wrap">
-                      <div
-                        className="qnet-node"
-                        data-endpoint={isAlice || isBob}
-                        data-active={hasEntanglement || stage === 'teleported'}
-                        data-received={isBob && stage === 'teleported'}
-                      >
-                        {label}
-                      </div>
-                      {!isBob && <span className="qnet-link" data-active={hasEntanglement} />}
-                    </div>
-                  )
-                })}
-              </div>
-              <div className="qnet-pulse" data-active={stage === 'measured' || stage === 'teleported'} />
+          <LabCard icon={Network} eyebrow="1. Rate" title="Pairs delivered end to end">
+            <div className="qnet-route" style={{ '--qnet-nodes': nodes }} aria-hidden="true">
+              {Array.from({ length: nodes }, (_, i) => {
+                const end = i === 0 || i === nodes - 1
+                const label = i === 0 ? 'Alice' : i === nodes - 1 ? 'Bob' : `R${i}`
+                return (
+                  <div key={label} className="qnet-node-wrap">
+                    <div className="qnet-node" data-endpoint={end} data-active="true">{label}</div>
+                    {i < nodes - 1 && <span className="qnet-link" data-active="true" />}
+                  </div>
+                )
+              })}
             </div>
-
             <div className="vqa-lab-status-grid">
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Nodes</span>
-                <strong className="vqa-lab-status-value">{totalNodes}</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Entangled Rate</span>
-                <strong className="vqa-lab-status-value">{formatRate(entanglementRate)}</strong>
-              </div>
-              <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">State</span>
-                <strong className="vqa-lab-status-value font-mono">{stage === 'teleported' ? '|psi> at Bob' : '|psi> at Alice'}</strong>
-              </div>
+              <Tile label="Segment length" value={`${chain.segmentKm.toFixed(1)} km`} />
+              <Tile label="Segment loss" value={`${chain.segmentLossDb.toFixed(1)} dB`} />
+              <Tile label="Pairs per second" value={sci(chain.pairRate)} />
             </div>
-            <SettledReadout
-              text={`${statusLabel}. ${profile.label}, ${distance} km, ${repeaters} ${repeaters === 1 ? 'repeater' : 'repeaters'}: fidelity ${(fidelity * 100).toFixed(1)} percent, QBER ${(qber * 100).toFixed(2)} percent, entangled rate ${formatRate(entanglementRate)}.`}
-            />
+            <p className="vqa-lab-card-copy">
+              Each segment is heralded on its own and the chain waits for the slowest, then {chain.segments - 1} swap
+              {chain.segments - 1 === 1 ? '' : 's'} must each succeed with probability {swapOption.p}. More segments
+              shorten the exponent in the loss; with a swap below 1, each extra node also multiplies in another
+              factor of {swapOption.p}, so the rate has a best number of segments.
+            </p>
           </LabCard>
 
-          <LabCard icon={KeyRound} eyebrow="Step 4 - Protocol Stack" title="Teleportation Checklist" tone={stage === 'teleported' ? 'success' : 'default'}>
-            <div className="qnet-checklist">
-              {contentHints.teleportSteps.map((item, index) => (
-                <div
-                  key={item.title || index}
-                  className="qnet-check"
-                  data-complete={index <= Math.min(stageIndex, 3)}
-                >
-                  <span>{index + 1}</span>
-                  <div>
-                    <strong>{item.title}</strong>
-                    <p>{item.description}</p>
-                  </div>
+          <LabCard icon={Gauge} eyebrow="2. Fidelity" title="Every swap lowers it">
+            <MathText value="F' = F_1F_2 + \frac{(1-F_1)(1-F_2)}{3}" display />
+            <p className="vqa-lab-card-copy">
+              A pair waits about {sci(chain.waitSeconds * 1000)} ms in memory for the slowest segment, which relaxes
+              it from F0 = {f0.toFixed(3)} to {chain.linkFidelity.toFixed(3)} before any swap. Two effects pull against
+              each other: more repeaters mean shorter segments and a shorter wait, which raises each link&apos;s
+              fidelity, and more swaps, each of which lowers it. With a long memory the swaps win.
+            </p>
+            <div className="qnetlab-trace" role="img" aria-label={`Fidelity after each swap: ${chain.trace.map((f) => f.toFixed(3)).join(', ')}`}>
+              {chain.trace.map((f, i) => (
+                <div key={i} className="qnetlab-trace-col">
+                  <span className="qnetlab-trace-bar" style={{ height: `${Math.max(2, ((f - 0.25) / 0.75) * 100)}%` }} data-low={f <= PURIFY_THRESHOLD} />
+                  <small>{i === 0 ? 'link' : `${i}`}</small>
                 </div>
               ))}
             </div>
+            <p className="qnetlab-axis">Swaps performed, left to right. The bar runs from F = 1/4 (empty) to F = 1 (full).</p>
+            <div className="vqa-lab-status-grid">
+              <Tile label="End to end fidelity" value={chain.fidelity.toFixed(3)} />
+              <Tile label="QBER, 2(1 - F)/3" value={`${(chain.qber * 100).toFixed(2)}%`} />
+            </div>
+            <p className={`qnetlab-verdict${chain.usable ? '' : ' is-warn'}`}>{fidelityVerdict(chain.fidelity)}</p>
           </LabCard>
 
-          <LabCard icon={Activity} eyebrow="Research Readout" title="What the Numbers Mean">
-            <div className="qml-micro-metrics">
-              <div className="qml-micro-metric">
-                <span className="vqa-lab-status-label">Repeaters Help</span>
-                <strong>{repeaters > 0 ? 'Yes' : 'No'}</strong>
-              </div>
-              <div className="qml-micro-metric">
-                <span className="vqa-lab-status-label">Security Band</span>
-                <strong>{qber < 0.11 ? 'QKD viable' : 'Too noisy'}</strong>
-              </div>
+          <LabCard icon={KeyRound} eyebrow="3. Key" title="Secret key from these pairs">
+            <MathText value="r = 1 - 2h(Q)" display />
+            <div className="vqa-lab-status-grid">
+              <Tile label="Secret fraction r" value={chain.fraction.toFixed(3)} />
+              <Tile label="Key rate" value={`${sci(chain.keyRate)} bits/s`} />
+              <Tile label="Repeaterless bound" value={`${sci(chain.repeaterless)} bits/s`} />
             </div>
-            <p className="vqa-lab-card-copy">
-              This model is simplified, but it captures the core networking tradeoff: shorter entangled hops improve
-              survival, while noisy memories and imperfect links reduce the final state fidelity.
+            <p className={`qnetlab-verdict${chain.secure ? '' : ' is-warn'}`}>
+              {chain.secure
+                ? chain.beatsBound
+                  ? 'Positive key, and above what any link with no repeater could deliver at this distance with a 10 GHz source.'
+                  : 'Positive key, but below the repeaterless bound: at this distance a direct link with a fast source would do better.'
+                : `QBER is above ${Math.round(QBER_LIMIT * 100)}%, so 1 - 2h(Q) is clamped at 0 and no secret key is left.`}
             </p>
           </LabCard>
         </div>
       </div>
+
+      <p className="qnetlab-note">
+        A toy model. Pairs are Werner states, memories depolarise exponentially, the rate is the chapter&apos;s
+        wait-for-the-slowest model and half the pairs survive basis sifting. It ignores purification (which
+        trades pairs for fidelity, and only works above F = 1/2), multiplexing over many memories per node, the
+        classical delay of the swap outcome, and detector dark counts.
+      </p>
+
+      <SettledReadout
+        text={`${km} km, ${repeaters} repeaters: ${sci(chain.pairRate)} pairs per second, fidelity ${chain.fidelity.toFixed(3)}, QBER ${(chain.qber * 100).toFixed(1)} percent, key rate ${sci(chain.keyRate)} bits per second.`}
+      />
     </div>
   )
 }
