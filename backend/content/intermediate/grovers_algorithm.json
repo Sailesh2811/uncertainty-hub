@@ -174,7 +174,71 @@
         "Creates the equal superposition"
       ],
       "answer": "Flips the phase of the marked state and changes no probability",
-      "explanation": "Probability is amplitude squared, and squaring throws the sign away, so after the oracle every candidate still has probability 1/N. The common wrong move is to think the oracle raises the marked probability. It does not, which is exactly why a second step is needed."
+      "explanation": "Probability is amplitude squared, and squaring throws the sign away, so after the oracle every candidate still has probability 1/N. The common wrong move is to think the oracle raises the marked probability. It does not, which is exactly why a second step is needed.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build the uniform superposition on two qubits, then the oracle that flips the sign of |01⟩ (q1 = 0, q0 = 1, with q1 written on the left). Use X gates around a CZ, so the CZ fires only on the marked state.",
+        "numQubits": 2,
+        "gates": [
+          "H",
+          "X",
+          "CZ"
+        ],
+        "target": {
+          "10": [
+            0.5,
+            0
+          ],
+          "11": [
+            0.5,
+            0
+          ],
+          "00": [
+            0.5,
+            0
+          ],
+          "01": [
+            -0.5,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "X",
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "CZ",
+            "controls": [
+              0
+            ],
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "X",
+            "targets": [
+              1
+            ]
+          }
+        ],
+        "explanation": "H on both wires makes every amplitude 1/2. The marked string has a 0 on q1, so X on q1 turns |01⟩ into |11⟩, the CZ flips its sign, and the second X turns it back. Every probability is still 1/4: the mark is a sign only."
+      }
     },
     {
       "question": "What is the job of the diffusion operator?",
@@ -185,7 +249,14 @@
         "Measure the register and restart if it fails"
       ],
       "answer": "Reflect every amplitude about their mean, which turns the sign into a height",
-      "explanation": "Each amplitude a becomes 2m minus a, where m is the mean. The one negative amplitude is far below the mean, so it is thrown far above it, while the others are barely above the mean and barely move. Nothing is created: the marked candidate climbs because the others each give up a little."
+      "explanation": "Each amplitude a becomes 2m minus a, where m is the mean. The one negative amplitude is far below the mean, so it is thrown far above it, while the others are barely above the mean and barely move. Nothing is created: the marked candidate climbs because the others each give up a little.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "N = 8 with one marked candidate. After the oracle, seven amplitudes are 1/√8 and the marked one is -1/√8. After one diffusion step (each amplitude a becomes 2m - a, with m the mean), what is the probability of the marked candidate?",
+        "answer": 0.78125,
+        "tolerance": 0.01,
+        "explanation": "The mean is (6/√8)/8 = 0.265. The marked amplitude becomes 2(0.265) + 0.354 = 0.884, and 0.884² is about 0.781. One iteration lifts it from 12.5 percent to about 78 percent."
+      }
     },
     {
       "question": "Why can too many Grover iterations be harmful?",
@@ -196,7 +267,14 @@
         "The register decoheres after a fixed number of gates"
       ],
       "answer": "The state rotates past the answer, so the success probability falls again",
-      "explanation": "One iteration is a rotation by a fixed angle in a two dimensional plane, and it has no idea where the state currently points. Past the best count it keeps turning, away from the answer. At N = 4, two iterations put the success probability back at 25 percent, which is where it started."
+      "explanation": "One iteration is a rotation by a fixed angle in a two dimensional plane, and it has no idea where the state currently points. Past the best count it keeps turning, away from the answer. At N = 4, two iterations put the success probability back at 25 percent, which is where it started.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "N = 4 with one marked candidate. One iteration finds it with certainty. What is the success probability after two iterations?",
+        "answer": 0.25,
+        "tolerance": 0.01,
+        "explanation": "At N = 4, theta is 30 degrees. After k iterations the success probability is sin² of (2k + 1) theta. For k = 2 that is sin² of 150 degrees, which is 0.25: back where the run started."
+      }
     },
     {
       "question": "Roughly how many iterations should a run use when N = 2^20 and one candidate is marked?",
@@ -207,7 +285,14 @@
         "As many as the hardware allows"
       ],
       "answer": "About 800",
-      "explanation": "The count is about (pi/4) times root N. Root of 2^20 is 1024, and 0.785 times 1024 is about 804. The classical average is about 524,000, so the saving is a factor of about 650. The count is computed from N before the run and is not something the algorithm discovers as it goes."
+      "explanation": "The count is about (pi/4) times root N. Root of 2^20 is 1024, and 0.785 times 1024 is about 804. The classical average is about 524,000, so the saving is a factor of about 650. The count is computed from N before the run and is not something the algorithm discovers as it goes.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "N = 1024 with one marked candidate. Using k = pi/(4 theta) - 1/2 with sin theta = 1/√N, rounded to a whole number, how many iterations should the run use?",
+        "answer": 25,
+        "tolerance": 0,
+        "explanation": "theta = arcsin(1/32), about 0.03126 radians. pi/(4 theta) is about 25.1, and subtracting 1/2 gives about 24.6, which rounds to 25. The shortcut (pi/4) × 32 gives about 25 as well."
+      }
     },
     {
       "question": "Why is it wrong to say Grover searches an unsorted database in root N time?",

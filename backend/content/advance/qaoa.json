@@ -21,7 +21,7 @@
       "title": "The Cost Layer Alone Does Nothing",
       "goal": "See phase move with no effect on probability yet.",
       "predict": {
-        "question": "\u03b2 = 0 and you sweep \u03b3. What do the four bars do?",
+        "question": "β = 0 and you sweep γ. What do the four bars do?",
         "options": [
           "Stay at 25% each",
           "Favour 01 and 10",
@@ -42,7 +42,7 @@
       "title": "The Mixer Alone Has Nothing to Sort",
       "goal": "See what the mixer does without the cost layer's phase to work with.",
       "predict": {
-        "question": "\u03b3 = 0 and you sweep \u03b2. What do the bars do?",
+        "question": "γ = 0 and you sweep β. What do the bars do?",
         "options": [
           "Favour the cut states",
           "Move together, no preference",
@@ -63,7 +63,7 @@
       "title": "Finding The Best Angles By Hand",
       "goal": "Locate the point where cut probability is highest.",
       "predict": {
-        "question": "\u03b3 near three quarters, \u03b2 near one quarter of its range. Where does the probability go?",
+        "question": "γ near three quarters, β near one quarter of its range. Where does the probability go?",
         "options": [
           "Almost all onto the cut states",
           "Spread evenly",
@@ -84,7 +84,7 @@
       "title": "One Layer, Fully Solved",
       "goal": "Notice why this particular graph needs nothing more than one layer.",
       "predict": {
-        "question": "Nudge \u03b3 or \u03b2 slightly off the best angles. What does the cut weight do?",
+        "question": "Nudge γ or β slightly off the best angles. What does the cut weight do?",
         "options": [
           "Stays at the peak",
           "Falls in both directions",
@@ -177,7 +177,15 @@
         "No, because the expected value is never actually measured"
       ],
       "answer": "Not necessarily: a practical run keeps the best single sampled bitstring, which can reach the true optimum after only a handful of samples even when the average is middling",
-      "explanation": "The expected cut describes the average across many samples, but a deployment keeps the maximum seen, which is checkable for free once it is in hand. A distribution with a modest average can still put enough probability on the optimum that it turns up quickly."
+      "explanation": "The expected cut describes the average across many samples, but a deployment keeps the maximum seen, which is checkable for free once it is in hand. A distribution with a modest average can still put enough probability on the optimum that it turns up quickly.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "At the 6-node ring's p = 1 angles, the two optimal colorings together hold probability 0.285. What is the smallest number of samples that gives at least a 95 percent chance of seeing the optimum once?",
+        "answer": 9,
+        "tolerance": 0,
+        "unit": "samples",
+        "explanation": "k samples all miss with probability 0.715^k. That falls to 0.05 or below at k = 9, since ln(0.05) / ln(0.715) is about 8.9. The average cut is only 4.5 of 6, yet nine draws usually contain the best cut."
+      }
     }
   ]
 }

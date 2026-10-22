@@ -293,7 +293,9 @@ export function qberAt(km, dbPerKm = FIBRE_DB_PER_KM) {
  * the channel into pieces does, which is the previous part.
  */
 export function plobBound(eta) {
-  return -Math.log2(1 - eta)
+  // log1p, because at 1000 km eta is 1e-20, 1 - eta rounds to exactly 1, and
+  // -log2(1 - eta) would return a bound of 0 that any key rate "beats".
+  return -Math.log1p(-eta) / Math.LN2
 }
 
 export function keyRateAt(km, dbPerKm = FIBRE_DB_PER_KM, source = SOURCE_RATE) {

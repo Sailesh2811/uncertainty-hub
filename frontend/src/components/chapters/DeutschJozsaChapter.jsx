@@ -28,7 +28,7 @@ import InterferenceSum from './figures/InterferenceSum.jsx'
 import VerdictReadout from './figures/VerdictReadout.jsx'
 import BrokenPromise from './figures/BrokenPromise.jsx'
 import TheGapHonestly from './figures/TheGapHonestly.jsx'
-import DeutschTable from './figures/DeutschTable.jsx'
+import SearchRecap from './figures/SearchRecap.jsx'
 import './chapters.css'
 
 /**
@@ -90,9 +90,23 @@ const FIGURES = [
   'verdict', 'broken', 'gap', 'catalogue',
 ]
 
+/* The closing recap, one row per part: what the part claimed and what that
+   claim rests on. Plain strings, because the recap is read as sentences. */
+const RECAP = [
+  { part: 1, claim: 'The task is one bit about f: constant or balanced. The promise says f is one of the two.', basis: 'Any single answer from the box fits both kinds, so the property is global.' },
+  { part: 2, claim: 'A deterministic classical algorithm needs 2^(n-1) + 1 queries in the worst case.', basis: 'Half the table can be all zeros for a balanced f, so one query past half is needed, whichever inputs you pick.' },
+  { part: 3, claim: 'The oracle U_f sends |x⟩|y⟩ to |x⟩|y XOR f(x)⟩.', basis: 'An overwrite sends two inputs to the same output and cannot be undone. XOR keeps every row distinct, so U_f is unitary.' },
+  { part: 4, claim: 'With the target in |−⟩, the oracle multiplies |x⟩ by (-1)^f(x) and leaves the target unchanged.', basis: 'X|−⟩ = -|−⟩, and a scalar in front of a product can be written on the input wire.' },
+  { part: 5, claim: 'One query writes the whole truth table into the register as signs, and measuring then tells you nothing.', basis: 'Every term keeps magnitude 1 over root 2^n, and probability ignores sign.' },
+  { part: 6, claim: 'After the closing Hadamards, the amplitude of |0...0⟩ is the average of the signs: plus or minus 1 if f is constant, 0 if f is balanced.', basis: 'Every sign enters that one amplitude with weight 1 over 2^n, and a balanced f has equal numbers of each sign.' },
+  { part: 7, claim: 'All zeros means constant, anything else means balanced, with certainty. For f(x) = a.x the register reads a.', basis: 'The two possible amplitudes are exact, and the Hadamard transform of the signs of a parity is a single basis state.' },
+  { part: 8, claim: 'Without the promise, the circuit still returns a verdict, and the verdict means nothing.', basis: 'The all zeros amplitude can take any value between -1 and 1, and the rule has no output for neither.' },
+  { part: 9, claim: 'The gap is exponential against exact classical algorithms and about thirty queries against one against randomized ones.', basis: 'k agreeing random queries fool a randomized algorithm with probability about 2^(1-k), whatever n is.' },
+]
+
 const RECORD = [
   { k: 'Assumes', v: <>Course 1 and <LessonLink id="multi_qubit_system" />: Hadamards, interference, the measurement rule, and a register of n qubits.</> },
-  { k: 'Figures', v: '11, all live, nine of them run on the sandbox engine' },
+  { k: 'Figures', v: '11: ten live figures and a one page recap' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
@@ -138,6 +152,13 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
+            The previous course ended with <LessonLink id="quantum_networking" />,
+            which was about moving qubits from one place to another. This
+            course goes back to computing. It starts with the first complete
+            quantum algorithm: a short circuit that answers a question with
+            fewer queries than any classical method can.
+          </p>
+          <p>
             You are given a function f. It takes an n bit input and returns a
             single bit. You may hand it an input and read back the answer, and
             you may not look inside it. Each time you hand it an input, that
@@ -156,10 +177,10 @@ export default function DeutschJozsaChapter({ page = 0 }) {
             consistent with both kinds.
           </p>
           <p>
-            The promise is doing real work and it is worth being suspicious of
-            it now. Most functions are neither constant nor balanced. Ruling
-            those out is not a technicality, and part 08 comes back to it once
-            the algorithm is built.
+            The promise is a strong assumption, and it is worth being
+            suspicious of it now. Most functions are neither constant nor
+            balanced. Ruling those out is not a technicality, and part 08 comes
+            back to it once the algorithm is built.
           </p>
           <p>
             Nobody has this problem in practice. That is fine. The point of
@@ -361,8 +382,9 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         <Prose>
           <p>
             Prepare the target in the state |−⟩, which is
-            (|0⟩ minus |1⟩) over root 2. The gates lesson called this the minus state and
-            noted its one useful property: X leaves it alone except for a sign.
+            (|0⟩ minus |1⟩) over root 2. <LessonLink id="single_gates" /> called
+            this the minus state and noted its one useful property: X leaves it
+            alone except for a sign.
           </p>
           <MathText value="X|-\rangle \;=\; \tfrac{1}{\sqrt2}(|1\rangle - |0\rangle) \;=\; -\,|-\rangle" display />
           <p>
@@ -541,7 +563,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           </p>
           <p>
             This is destructive interference doing the work, and it is the same
-            mechanism the superposition lesson introduced with two paths. Here there are 2^n
+            mechanism <LessonLink id="superposition" /> introduced with two paths. Here there are 2^n
             paths into the all zeros outcome, and a balanced function arranges
             for them to cancel in pairs.
           </p>
@@ -771,8 +793,8 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           <p>
             What it does demonstrate is that the separation exists at all, in
             the exact setting, provably. Simon's algorithm is the next step and
-            its speedup survives the randomized argument. Shor's, which the
-            advanced track opens with, is the one that survives it and matters.
+            its speedup survives the randomized argument. <LessonLink id="shors_algorithm" />,
+            which closes the next course, is the one that survives it and matters.
           </p>
         </Prose>
 
@@ -820,40 +842,18 @@ export default function DeutschJozsaChapter({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="The chapter on one page"
-        title="What each step was for"
-        lede="The algorithm has five steps and every one of them is load bearing. Here is what breaks without each."
+        eyebrow="Recap"
+        title="The chapter on one page"
+        lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
         <Figure
           id="catalogue"
-          label="The algorithm, step by step, with what fails without each"
+          label="Nine claims, and what each rests on"
           wide
-          caption="Select a row to see what the algorithm does when that step is removed. Two of the failures are worth trying in the lab below: with no oracle call it reports constant for every function, and with the target left at |0⟩ it degenerates into a single classical query."
+          caption="One row per part. The first line is the claim. The second line is the reason it holds: a count, a formula or a cancellation you can check in that part's figure."
         >
-          <DeutschTable />
+          <SearchRecap rows={RECAP} />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="The algorithm evaluates f on every input in parallel, and that is where the speedup comes from."
-          truth="The parallel evaluation is real and by itself worthless: at that point every outcome is equally likely for every oracle. The speedup comes from interference, which turns a pattern of signs into a difference in heights. Part 05 and part 06 are separate for this reason."
-        />
-
-        <Trap
-          claim="The target register holds the answer."
-          truth="It holds |−⟩ before the oracle and |−⟩ after it. The answer is on the input register, as a phase. Any account in which the target carries the answer cannot explain why the target is prepared in |−⟩ at all."
-        />
-
-        <Trap
-          claim="One oracle call is cheaper than one classical function evaluation."
-          truth="It is not. U_f costs roughly what computing f costs. The result is about the number of calls, which is the only thing being counted, and comparing anything else is comparing the wrong quantity."
-        />
-
-        <Trap
-          claim="The result is probabilistic, so you should take many shots."
-          truth="It is exact. A constant function gives all zeros with probability 1, and a balanced one gives it with probability 0. Repetition on real hardware is about device error, not about the algorithm."
-        />
-        </Row>
 
         <Takeaway>
           Spread the inputs, put the target in |−⟩, query once so the answer

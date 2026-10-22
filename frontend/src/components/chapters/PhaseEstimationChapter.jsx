@@ -27,7 +27,7 @@ import DecodeStep from './figures/DecodeStep.jsx'
 import PhaseGrid from './figures/PhaseGrid.jsx'
 import LeakProfile from './figures/LeakProfile.jsx'
 import CostLadder from './figures/CostLadder.jsx'
-import QpeTable from './figures/QpeTable.jsx'
+import FourierRecap from './figures/FourierRecap.jsx'
 import './chapters.css'
 
 /**
@@ -85,6 +85,20 @@ const RECORD = [
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
+/* The closing recap, one row per part: what the part claimed and what that
+   claim rests on. Plain strings, because the recap is read as sentences. */
+const RECAP = [
+  { part: 1, claim: 'An eigenvalue of a unitary is e^(2 pi i phi), one number phi between 0 and 1, measured in turns.', basis: 'U|u⟩ = λ|u⟩ defines the eigenvalue, and a unitary preserves length, so λ has magnitude 1.' },
+  { part: 2, claim: 'Applying U to its eigenvector and measuring never reveals phi.', basis: 'The factor multiplies the whole state, so it is a global phase, and the Born rule squares magnitudes.' },
+  { part: 3, claim: 'Controlled-U with the control in |+⟩ writes e^(2 pi i phi) onto the control and leaves |u⟩ alone.', basis: 'Working out the |0⟩ and |1⟩ branches of the control separately. This is phase kickback.' },
+  { part: 4, claim: 'Counting qubit j applies U 2^j times and holds one binary digit of phi.', basis: 'U^k multiplies the angle by k, and doubling a binary fraction shifts it one place.' },
+  { part: 5, claim: 'The circuit is prepare, spread, kick, decode, measure, and only the decode step moves a probability.', basis: 'Every gate before the inverse transform changes only phases.' },
+  { part: 6, claim: 'After the kickbacks the counting register is QFT|k⟩ when phi = k / 2^n, so the inverse QFT reads k.', basis: 'The kicked angles equal the product form angles from the QFT lesson, wire for wire.' },
+  { part: 7, claim: 'n counting qubits can report 2^n evenly spaced values, and a phi on that grid comes back with certainty.', basis: 'The register holds integers k, read as phi = k / 2^n.' },
+  { part: 8, claim: 'Off the grid, the reading is within one step of phi with probability at least 8 over pi squared, about 81 percent.', basis: 'The worst case is phi halfway between two grid points, where the two neighbours share the probability.' },
+  { part: 9, claim: 'n digits cost 2^n minus 1 applications of U, plus about n squared over two gates for the readout.', basis: 'Counting: the powers 1, 2, 4 and so on add up to 2^n minus 1.' },
+]
+
 export default function PhaseEstimationChapter({ page = 0 }) {
   const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('phase_estimation', page)
 
@@ -126,13 +140,22 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            An eigenvector of an operator U is a state that U does not move. It
-            comes out pointing the same way it went in, multiplied by a number.
-            That number is the eigenvalue.
+            Two terms first, because the whole chapter uses them. Let U be a
+            gate. An <b>eigenvector</b> of U is a state |u⟩ that U does not
+            change except for a factor: U|u⟩ = λ|u⟩, for some number λ. That
+            number λ is the <b>eigenvalue</b> that belongs to |u⟩.
           </p>
           <p>
-            Now use the fact that U is unitary. A unitary preserves length, so
-            it cannot make its eigenvector longer or shorter. The eigenvalue
+            You have met examples already. Z leaves |0⟩ alone, so |0⟩ is an
+            eigenvector of Z with eigenvalue 1. Z sends |1⟩ to −|1⟩, so |1⟩ is
+            an eigenvector with eigenvalue −1. Most states are not eigenvectors:
+            Z sends |+⟩ to |−⟩, which is a different state, not a multiple of
+            |+⟩.
+          </p>
+          <p>
+            Now use the fact that U is unitary, which every gate is. A unitary
+            preserves length, so it cannot make its eigenvector longer or
+            shorter. The eigenvalue
             therefore has magnitude exactly 1, and every number of magnitude 1
             is a point on the unit circle. So the eigenvalue can always be
             written as
@@ -380,8 +403,8 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             digit each.
           </p>
           <p>
-            The direction is worth stating plainly, because it runs the way most
-            people guess against. The wire that applies U once holds the whole
+            Note which wire holds which digit, because most readers guess it
+            the wrong way round. The wire that applies U once holds the whole
             of phi, to every digit the register can carry. The wire that applies
             it 2^(n-1) times has had all but the last digit shifted away, so it
             holds only that digit. The swaps at the end of the inverse transform
@@ -861,40 +884,18 @@ export default function PhaseEstimationChapter({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="The chapter on one page"
-        title="What it does, and what it is usually said to do"
-        lede="Phase estimation is described as a general eigenvalue solver more often than it is described correctly. Here is the difference, row by row."
+        eyebrow="Recap"
+        title="The chapter on one page"
+        lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
         <Figure
           id="catalogue"
-          label="Six claims, and whether they hold"
+          label="Nine claims, and what each rests on"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of the algorithm. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per part. The first line is the claim. The second line is the reason it holds: a definition, an identity or a count you can check in that part's figure."
         >
-          <QpeTable />
+          <FourierRecap rows={RECAP} />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="It finds the eigenvalues of any matrix."
-          truth="It reads the phase of a unitary. A matrix that is not unitary has no phase to read, and turning a Hamiltonian into a unitary means simulating its time evolution first, which is a separate and often larger circuit."
-        />
-
-        <Trap
-          claim="You must already have the exact eigenvector."
-          truth="You need a state with decent overlap on it. A superposition of eigenvectors returns one of their phases at random, weighted by overlap, so a good guess is enough and a poor guess costs repetitions."
-        />
-
-        <Trap
-          claim="The eigenvector is consumed by the measurement."
-          truth="Nothing measures it. Every gate touching it is controlled and leaves it unchanged, because it is an eigenvector, so one copy serves all n counting qubits and comes back ready to use."
-        />
-
-        <Trap
-          claim="The answer is exact."
-          truth="Only when phi lands on the grid of 2^n values the register can hold. Otherwise the reading is the nearest grid value with high probability, and the guarantee is 81 percent for one of the two nearest."
-        />
-        </Row>
 
         <Takeaway>
           Phase estimation reads phi in U|u⟩ = e^(2 pi i phi)|u⟩ to n binary

@@ -117,7 +117,36 @@
         "1 classical bit using 1 qubit"
       ],
       "answer": "2 classical bits using 1 qubit",
-      "explanation": "Alice transmits 2 classical bits by sending only 1 physical qubit, leveraging a pre-shared EPR entangled state."
+      "explanation": "Alice transmits 2 classical bits by sending only 1 physical qubit, leveraging a pre-shared EPR entangled state.",
+      "drill": {
+        "type": "order",
+        "prompt": "Put the superdense coding protocol in order, from first to last.",
+        "steps": [
+          {
+            "id": "c",
+            "text": "Alice sends her qubit to Bob"
+          },
+          {
+            "id": "a",
+            "text": "A Bell pair is made and split: one half to Alice, one to Bob"
+          },
+          {
+            "id": "d",
+            "text": "Bob applies CNOT from q0 to q1, then H on q0, and measures both wires"
+          },
+          {
+            "id": "b",
+            "text": "Alice chooses two bits and applies one gate to her half"
+          }
+        ],
+        "correctOrder": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "explanation": "The pair is shared before any message exists, Alice encodes locally, one qubit travels, and Bob decodes only once he holds both halves. Two qubits cross the room in total, one of them before the message was chosen."
+      }
     },
     {
       "question": "Which gate(s) should Alice apply to her qubit to encode the classical message '10'?",
@@ -128,7 +157,52 @@
         "Hadamard gate"
       ],
       "answer": "Z gate",
-      "explanation": "Applying a Z gate to Alice's half of the EPR state (|00⟩ + |11⟩)/√2 maps the state to |Φ-⟩ = (|00⟩ - |11⟩)/√2, which encodes the message '10'."
+      "explanation": "Applying a Z gate to Alice's half of the EPR state (|00⟩ + |11⟩)/√2 maps the state to |Φ-⟩ = (|00⟩ - |11⟩)/√2, which encodes the message '10'.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Start from |00⟩. Make the pair Φ+ = (|00⟩ + |11⟩)/√2, then apply Alice’s encoding for the message 10 to her qubit, q0.",
+        "numQubits": 2,
+        "gates": [
+          "H",
+          "X",
+          "Z",
+          "CX"
+        ],
+        "target": {
+          "11": [
+            -0.7071067811865476,
+            0
+          ],
+          "00": [
+            0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              0
+            ],
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "Z",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "H and CX make Φ+. The message 10 is encoded with Z, which negates the |11⟩ term and leaves (|00⟩ − |11⟩)/√2, the Bell state Φ−. Probabilities do not change; the sign is what Bob’s decoder reads."
+      }
     },
     {
       "question": "What does Bob perform to decode the message?",
@@ -150,7 +224,14 @@
         "Nothing, because his decoder needs two qubits"
       ],
       "answer": "One bit: the bit encoded with X arrives, and the bit encoded with Z is lost",
-      "explanation": "On a lone qubit, X flips |0⟩ to |1⟩, which a measurement can see. Z only changes a phase, and a phase on a lone qubit is invisible to every measurement. So Bob confuses 00 with 10 and 01 with 11. The shared pair is what makes the second bit exist."
+      "explanation": "On a lone qubit, X flips |0⟩ to |1⟩, which a measurement can see. Z only changes a phase, and a phase on a lone qubit is invisible to every measurement. So Bob confuses 00 with 10 and 01 with 11. The shared pair is what makes the second bit exist.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "With no shared pair, Alice encodes on a lone qubit prepared in |0⟩ and sends it. How many of her two bits can Bob recover?",
+        "answer": 1,
+        "tolerance": 0.01,
+        "explanation": "The bit encoded with X flips the qubit, which a measurement sees. The bit encoded with Z changes only a phase, which no measurement of a lone qubit can see. One bit of two arrives."
+      }
     },
     {
       "question": "A link delivers pairs with entanglement C = 0.6, on the scale where 1 is a perfect Bell pair. What fraction of two bit messages does Bob read correctly?",
@@ -161,7 +242,14 @@
         "None, because the pair is below the working threshold"
       ],
       "answer": "80 percent",
-      "explanation": "The success rate is (1 + C) / 2, so (1 + 0.6) / 2 = 0.8. There is no threshold: the rate falls in a straight line from 1 at a perfect pair to 0.5 at no entanglement, and it is 0.5 rather than 0.25 because the bit encoded with X never depended on the pair. Reading 60 percent mistakes the entanglement for the success rate."
+      "explanation": "The success rate is (1 + C) / 2, so (1 + 0.6) / 2 = 0.8. There is no threshold: the rate falls in a straight line from 1 at a perfect pair to 0.5 at no entanglement, and it is 0.5 rather than 0.25 because the bit encoded with X never depended on the pair. Reading 60 percent mistakes the entanglement for the success rate.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A link delivers pairs with entanglement C = 0.8. What is the probability that Bob reads a two bit message correctly?",
+        "answer": 0.9,
+        "tolerance": 0.01,
+        "explanation": "The success rate is (1 + C) / 2 = (1 + 0.8) / 2 = 0.9. It falls in a straight line with the entanglement, with no threshold."
+      }
     }
   ],
   "chapter": "Rendered by src/components/chapters/SuperdenseCodingChapter.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

@@ -71,8 +71,8 @@ export default function TwoReflections() {
       <svg viewBox="0 -14 300 196" className="fig-grv-plane-svg" role="img" aria-label="The state as a vector in the plane of the marked item and everything else">
         <line x1={CX} y1={CY} x2={CX + R + 20} y2={CY} className="fig12-axis" />
         <line x1={CX} y1={CY} x2={CX} y2={CY - R - 20} className="fig12-axis" />
-        <text x={CX + R + 24} y={CY + 4} className="fig12-axis-label">everything else</text>
-        <text x={CX - 8} y={CY - R - 24} className="fig12-axis-label">the marked item</text>
+        <text x={CX + R + 24} y={CY + 4} className="fig12-axis-label">|s′⟩ everything else</text>
+        <text x={CX - 8} y={CY - R - 24} className="fig12-axis-label">|w⟩ the marked item</text>
 
         {/* The two mirrors, always drawn. */}
         <line x1={CX} y1={CY} x2={sx} y2={sy} className="fig-grv-mirror-line" />

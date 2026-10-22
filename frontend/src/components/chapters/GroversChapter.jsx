@@ -27,7 +27,7 @@ import GroverRun from './figures/GroverRun.jsx'
 import GroverCircuit from './figures/GroverCircuit.jsx'
 import ManySolutions from './figures/ManySolutions.jsx'
 import SearchScaling from './figures/SearchScaling.jsx'
-import GroverTable from './figures/GroverTable.jsx'
+import SearchRecap from './figures/SearchRecap.jsx'
 import './chapters.css'
 
 /**
@@ -88,9 +88,23 @@ const FIGURES = [
   'solutions', 'scaling', 'catalogue',
 ]
 
+/* The closing recap, one row per part: what the part claimed and what that
+   claim rests on. Plain strings, because the recap is read as sentences. */
+const RECAP = [
+  { part: 1, claim: 'Unstructured search is a checker and nothing else. Classically it costs about N/2 queries on average.', basis: 'A no rules out one candidate and says nothing about any other.' },
+  { part: 2, claim: 'The oracle U_w flips the sign of |w⟩ and changes no probability.', basis: "Phase kickback writes the checker's answer as a sign, and probability is amplitude squared." },
+  { part: 3, claim: 'Diffusion sends each amplitude a to 2m - a, where m is the mean, and that lifts the marked amplitude.', basis: 'The marked amplitude is the only negative one, so it sits far below the mean and is thrown far above it.' },
+  { part: 4, claim: 'The state stays in the plane of |w⟩ and |s′⟩, and each iteration turns it by 2 theta, where sin theta is 1 over root N.', basis: 'The oracle and the diffusion are two reflections in that plane, and two reflections make a rotation.' },
+  { part: 5, claim: 'The best count is about (pi/4) root N iterations, fixed before the run.', basis: 'The state starts at angle theta and must turn through a right angle in steps of 2 theta.' },
+  { part: 6, claim: 'Past the best count the success probability falls, and at the best count it is usually a little below 1.', basis: 'P(k) is sin squared of (2k + 1) theta, and a whole number of steps rarely lands exactly on a right angle.' },
+  { part: 7, claim: 'The oracle is X gates around a multi controlled Z. The diffusion is the same controlled Z between Hadamards and X gates.', basis: 'A Z controlled on every wire flips the sign of one basis state, and H on every wire turns a reflection about |0...0⟩ into one about |s⟩.' },
+  { part: 8, claim: 'With M answers the count is about (pi/4) root (N over M), so an unknown M must be estimated or worked around.', basis: 'The starting angle becomes arcsin of root (M over N), and a count chosen for the wrong M over-rotates.' },
+  { part: 9, claim: 'The speedup is quadratic, and no quantum algorithm with only the checker can do better.', basis: 'The square root of 2^n is 2^(n/2), still exponential, and a lower bound of about root N queries was proved before the algorithm.' },
+]
+
 const RECORD = [
   { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" />, and <LessonLink id="deutsch_jozsa" /> for the oracle and phase kickback: superposition, phase, interference, controlled gates, and a register of n qubits.</> },
-  { k: 'Figures', v: '10, all live, five of them run the same code as the lab' },
+  { k: 'Figures', v: '10: nine live figures, most running the same code as the lab, and a one page recap' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
@@ -135,6 +149,13 @@ export default function GroversChapter({ page = 0 }) {
       >
         <Split>
         <Prose>
+          <p>
+            <LessonLink id="deutsch_jozsa" /> answered a question that came with
+            a promise: the function was constant or balanced, and nothing
+            else. This lesson drops the promise. It keeps the same oracle and
+            the same phase kickback, and uses them on a search problem that
+            people actually have.
+          </p>
           <p>
             There are N candidates, numbered 0 to N minus 1. You have a checker:
             hand it a candidate and it answers yes or no. Exactly one candidate
@@ -217,18 +238,20 @@ export default function GroversChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            Start the register in an equal superposition over all N candidates.
-            n Hadamards do it, and every candidate now has amplitude 1 over root
-            N.
+            Write each candidate as a basis state |x⟩ of an n qubit register,
+            so there are N = 2^n of them. Start the register in |s⟩, the
+            uniform superposition: every |x⟩ with the same amplitude, 1 over
+            root N. A Hadamard on each wire of |0...0⟩ makes it.
           </p>
           <MathText
             value="|s\rangle \;=\; \frac{1}{\sqrt N}\sum_{x=0}^{N-1}|x\rangle"
             display
           />
           <p>
-            The oracle is the checker, written as a quantum operation. It leaves
-            every candidate alone except the marked one, whose amplitude changes
-            sign:
+            Call the candidate the checker accepts w, and its basis state |w⟩
+            the marked state. The oracle U_w is the checker, written as a
+            quantum operation. It leaves every |x⟩ alone except |w⟩, whose
+            amplitude changes sign:
           </p>
           <MathText
             value="U_w\,|x\rangle \;=\; \begin{cases} -|x\rangle & x = w \\ \ \ \,|x\rangle & x \neq w \end{cases}"
@@ -236,15 +259,15 @@ export default function GroversChapter({ page = 0 }) {
           />
           <p>
             <LessonLink id="deutsch_jozsa" /> built exactly this from an ordinary yes or no circuit. Put
-            the answer wire in the state |−&#10217; and the circuit that would
+            the answer wire in the state |−⟩ and the circuit that would
             have written the answer writes a sign onto the input instead. That
             is phase kickback, and it is what makes a sign flip a thing a
             computer can do.
           </p>
           <p>
-            Now look at what it bought. Probability is amplitude squared, and
-            squaring throws the sign away. Every candidate still has probability
-            1 over N. A measurement here returns a uniformly random candidate,
+            Now look at what the oracle changed. Probability is amplitude
+            squared, and squaring throws the sign away. Every |x⟩, |w⟩
+            included, still has probability 1 over N. A measurement here returns a uniformly random candidate,
             exactly as it would have before the query.
           </p>
           <p>
@@ -280,7 +303,7 @@ export default function GroversChapter({ page = 0 }) {
 
         <SelfCheck
           question="One oracle call acts on all N candidates. Why is that not already an N times speedup?"
-          answer="Because a measurement returns one candidate, chosen with probability equal to its amplitude squared, and the oracle changed no amplitude's size. All N answers are present in the register and none of them are readable. The gap between having something and being able to read it is where every quantum algorithm does its real work."
+          answer="Because a measurement returns one candidate, chosen with probability equal to its amplitude squared, and the oracle changed no amplitude's size. All N answers are present in the register and none of them are readable. Turning a sign that no measurement sees into a probability that one does is the job of the rest of the algorithm."
         />
       </Part>
       )}
@@ -384,31 +407,41 @@ export default function GroversChapter({ page = 0 }) {
         <Prose>
           <p>
             However large N is, only two directions ever matter. One is the
-            marked candidate on its own. The other is the even spread over every
-            candidate that is not marked. Call them |w&#10217; and |r&#10217;.
+            marked state |w⟩. The other is |s′⟩, the even spread over every
+            candidate that is not marked:
           </p>
+          <MathText value="|s'\rangle \;=\; \frac{1}{\sqrt{N-1}}\sum_{x \neq w}|x\rangle" display />
           <p>
-            The starting superposition is a mixture of the two, and it is almost
-            entirely |r&#10217;: it has amplitude 1 over root N on the marked
-            candidate. So it sits at a small angle above the |r&#10217; axis,
-            and that angle is
+            The two are perpendicular, because they share no basis state. The
+            uniform superposition |s⟩ is a combination of them, and it is
+            almost entirely |s′⟩:
+          </p>
+          <MathText value="|s\rangle \;=\; \frac{1}{\sqrt N}\,|w\rangle \;+\; \sqrt{\frac{N-1}{N}}\,|s'\rangle" display />
+          <p>
+            So |s⟩ sits at a small angle theta above the |s′⟩ axis, in the
+            plane spanned by |w⟩ and |s′⟩. Its |w⟩ component is sin theta, so
+            that angle is
           </p>
           <MathText value="\theta \;=\; \arcsin\!\left(\frac{1}{\sqrt N}\right)" display />
           <p>
             Neither step ever leaves this plane. The oracle flips the sign of the
-            |w&#10217; part and leaves |r&#10217; alone, which is a reflection in
-            the horizontal axis. The diffusion reflects about the starting
-            vector.
+            |w⟩ part and leaves |s′⟩ alone, which is a reflection in the
+            |s′⟩ axis. As one operator it is U_w = I - 2|w⟩⟨w|. The diffusion
+            reflects about |s⟩, the starting vector.
           </p>
           <p>
             Two reflections in lines that meet at an angle make a rotation by
             twice that angle. So one full iteration rotates the state by 2 theta,
-            towards |w&#10217;, and it does the same thing every time.
+            towards |w⟩, and it does the same thing every time.
           </p>
           <p>
-            After k iterations the state is at angle (2k + 1) theta, and the
-            chance of measuring the answer is the square of how far it leans
-            towards |w&#10217;:
+            After k iterations the state is at angle (2k + 1) theta above the
+            |s′⟩ axis:
+          </p>
+          <MathText value="\sin\!\big((2k+1)\theta\big)\,|w\rangle \;+\; \cos\!\big((2k+1)\theta\big)\,|s'\rangle" display />
+          <p>
+            The chance of measuring the answer is the square of the |w⟩
+            amplitude:
           </p>
           <MathText value="P(k) \;=\; \sin^2\!\big((2k+1)\,\theta\big)" display />
           <p>
@@ -421,15 +454,15 @@ export default function GroversChapter({ page = 0 }) {
           label="The state as a vector between two mirrors"
           wide
           bleed
-          caption="Step through half iterations. The oracle drops the vector below the horizontal axis and the diffusion throws it past where it started, which is a turn by 2 theta. The angle per iteration shrinks as N grows, and that shrinking is the square root."
+          caption="The horizontal axis is |s′⟩ and the vertical axis is |w⟩. Step through half iterations. The oracle drops the vector below the horizontal axis and the diffusion throws it past where it started, which is a turn by 2 theta. The angle per iteration shrinks as N grows, and that shrinking is the square root."
         >
           <TwoReflections />
         </Figure>
 
         <Row>
         <Takeaway>
-          Grover is a rotation in a two dimensional plane, by 2 theta per
-          iteration, where sin theta is 1 over root N. The success probability
+          Grover is a rotation in the plane spanned by |w⟩ and |s′⟩, by 2
+          theta per iteration, where sin theta is 1 over root N. The success probability
           after k iterations is sin squared of (2k + 1) theta.
         </Takeaway>
 
@@ -458,7 +491,7 @@ export default function GroversChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            The state starts at theta and should end pointing at |w&#10217;,
+            The state starts at theta and should end pointing at |w⟩,
             which is a right angle away. Each iteration adds 2 theta. So the
             ideal number of iterations solves
           </p>
@@ -537,7 +570,7 @@ export default function GroversChapter({ page = 0 }) {
           <p>
             The iteration is a rotation by a fixed angle. It has no idea where
             the state currently points, and it does not stop when the state
-            reaches |w&#10217;. Applied again, it carries on turning, past the
+            reaches |w⟩. Applied again, it carries on turning, past the
             answer and away from it.
           </p>
           <p>
@@ -688,9 +721,9 @@ export default function GroversChapter({ page = 0 }) {
         <Prose>
           <p>
             Say M candidates are marked rather than one. The geometry is
-            unchanged: the plane is still spanned by the even spread over the
-            marked candidates and the even spread over the rest. Only the
-            starting angle changes.
+            unchanged. Let |w⟩ now be the even spread over the M marked
+            states and |s′⟩ the even spread over the rest. The state stays in
+            the plane they span, and only the starting angle changes.
           </p>
           <MathText value="\theta \;=\; \arcsin\!\sqrt{\frac{M}{N}}, \qquad k \;\approx\; \frac{\pi}{4}\sqrt{\frac{N}{M}}" display />
           <p>
@@ -795,8 +828,8 @@ export default function GroversChapter({ page = 0 }) {
             reason to prefer AES-256 and not a reason to panic.
           </p>
           <p>
-            One thing to be pleased about. Root N is not just what this algorithm
-            achieves, it is the floor for the problem: any quantum algorithm with
+            One more fact is in the algorithm's favour. Root N is not just what
+            this algorithm achieves, it is the floor for the problem: any quantum algorithm with
             nothing but the checker needs at least about root N queries, and that
             was proved before Grover was found. So this algorithm is optimal.
             For most quantum algorithms nobody knows whether something faster is
@@ -849,40 +882,18 @@ export default function GroversChapter({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="The chapter on one page"
-        title="What is true, and what everybody says instead"
-        lede="Grover is the most quoted quantum algorithm and the most frequently mis-stated. Here are the sentences, next to what is actually the case."
+        eyebrow="Recap"
+        title="The chapter on one page"
+        lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
         <Figure
           id="catalogue"
-          label="Seven claims, and whether they hold"
+          label="Nine claims, and what each rests on"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of the algorithm. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per part. The first line is the claim. The second line is the reason it holds: a formula, a count or a reflection you can check in that part's figure."
         >
-          <GroverTable />
+          <SearchRecap rows={RECAP} />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="Grover searches an unsorted database in root N time."
-          truth="It makes root N calls to a checker. If the candidates are a list that has to be loaded into a register first, loading costs N and the saving disappears. The problems it helps with are the ones where no list is ever built."
-        />
-
-        <Trap
-          claim="The oracle does the searching."
-          truth="The oracle marks the answer with a sign that no measurement can see. The diffusion steps do the searching, by turning that sign into height, and there are about root N of them."
-        />
-
-        <Trap
-          claim="Running more iterations is safer."
-          truth="It is a rotation by a fixed angle, so past the best count it turns away from the answer. Success falls, and at about twice the best count it is near zero. It rises again after that, because the curve is periodic, which makes a long run a gamble rather than an improvement."
-        />
-
-        <Trap
-          claim="Grover gives an exponential speedup."
-          truth="It gives a quadratic one, and that is provably the best possible for this problem. The exponent halves, so the problem stays exponential and only small enough exponents become feasible."
-        />
-        </Row>
 
         <Takeaway>
           Grover finds an input a checker accepts in about (pi/4) root (N over M)

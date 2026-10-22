@@ -7,6 +7,7 @@ import { computeCost, theoreticalMinimum } from './vqa/costFunction'
 import { optimizerStep } from './vqa/optimizer'
 import VisualizationPanel from './vqa/VisualizationPanel'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 const DEFAULTS = { numQubits: 2, depth: 2, hamiltonian: 'Z0+Z1', learningRate: 0.2, maxIterations: 30 }
 
@@ -52,7 +53,7 @@ const workflowSteps = [
   { label: 'Repeat', detail: 'Track convergence over time' },
 ]
 
-export default function VQASimulator() {
+export default function VQASimulator({ lesson }) {
   const [numQubits, setNumQubits] = useState(DEFAULTS.numQubits)
   const [depth, setDepth] = useState(DEFAULTS.depth)
   const [ansatzLayerArray, setAnsatzLayerArray] = useState([])
@@ -216,6 +217,8 @@ export default function VQASimulator() {
           analysis bench update the cost trace, parameter register, and live ansatz circuit.
         </p>
       </div>
+
+      <GuidedExperiments experiments={lesson?.guided_experiments} />
 
       <div className="vqa-lab-metrics">
         <MetricCard label="Qubits" value={numQubits} tone="quantum" />

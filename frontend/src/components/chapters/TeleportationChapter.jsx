@@ -28,6 +28,7 @@ import EntanglementSwap from './figures/EntanglementSwap.jsx'
 import FidelityBenchmark from './figures/FidelityBenchmark.jsx'
 import TeleportUses from './figures/TeleportUses.jsx'
 import TeleportTable from './figures/TeleportTable.jsx'
+import ProtocolRecap from './figures/ProtocolRecap.jsx'
 import './chapters.css'
 
 /**
@@ -89,6 +90,20 @@ const RECORD = [
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
+/* The closing recap: one row per claim, with the part that argued it. The
+   misconceptions stay where they were corrected, as Trap boxes. */
+const RECAP = [
+  { part: '01', claim: 'Measuring and resending scores F = 2/3 on average, and copying is impossible.', rests: 'One measurement returns one bit; the no cloning theorem from the measurement lesson.' },
+  { part: '02', claim: 'After the pair is shared, only two classical bits cross between Alice and Bob.', rests: 'Every gate in the circuit acts on one side of the boundary or the other.' },
+  { part: '03', claim: 'Bob holds one of four known distortions of the state, each with probability a quarter.', rests: 'Unequal probabilities would let Alice signal faster than light.' },
+  { part: '04', claim: 'Alice’s two bits pick the repair: q1 decides X and q0 decides Z.', rests: 'Each bit answers one independent yes or no question, so two are exactly enough.' },
+  { part: '05', claim: 'Before the bits arrive, Bob’s qubit is a fair coin in every basis.', rests: 'Half of an entangled pair has a Bloch vector of length zero.' },
+  { part: '06', claim: 'Alice’s original is destroyed by her measurement.', rests: 'At no moment do two copies exist, as the no cloning theorem requires.' },
+  { part: '07', claim: 'Teleporting half of a pair entangles two qubits that never met.', rests: 'The protocol works on any input, including half of another pair.' },
+  { part: '08', claim: 'An experiment must beat an average fidelity of 2/3 to show anything quantum.', rests: 'Measure and resend reaches 2/3, so only a higher average needs entanglement.' },
+  { part: '09', claim: 'Teleportation is mostly a component inside computers.', rests: 'Routing across a chip, repeaters, and injecting the states fault tolerant gates need.' },
+]
+
 export default function TeleportationChapter({ page = 0 }) {
   const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('quantum_teleportation', page)
 
@@ -142,18 +157,23 @@ export default function TeleportationChapter({ page = 0 }) {
             the state knew is gone before Alice has anything to send.
           </p>
           <p>
-            You can put a number on how bad that is. Averaged over all the
+            You can put a number on how bad that is, and the number is called
+            fidelity. Fidelity measures how close the state that arrives is to
+            the state that was sent. If Alice sent |ψ⟩ and Bob holds |φ⟩, the
+            fidelity is the squared overlap of the two.
+          </p>
+          <MathText value="F = |\langle \psi | \phi \rangle|^2" display />
+          <p>
+            F = 1 means Bob holds exactly the state Alice sent. F = 0 means he
+            holds the opposite point of the Bloch sphere. Averaged over all the
             states Alice might have been holding, the best that measuring and
-            resending can do is a fidelity of two thirds. That number will come
-            back in part 08, where it becomes the bar an experiment has to
-            clear.
+            resending can do is F = 2/3. That number comes back in part 08,
+            where it becomes the bar an experiment has to clear.
           </p>
           <p>
             The second thing anyone tries is to copy the qubit and send the
-            copy. The measurement lesson closed that door with a proof rather than a
-            difficulty: no machine copies an unknown state, because linearity
-            decides what such a machine must do to a superposition and the
-            answer is not two copies.
+            copy. That route is closed by the no cloning theorem, which{' '}
+            <LessonLink id="measurement" /> proved: no machine can copy an unknown state.
           </p>
           <p>
             So both routes are shut, and shut by things the reader already has
@@ -209,9 +229,9 @@ export default function TeleportationChapter({ page = 0 }) {
             display
           />
           <p>
-            Alice performs a Bell measurement on q0 and q1, which is chapter
-            7's decoder pointed at a pair that was never built: a CNOT from q0
-            to q1, then an H on q0, then read both wires. She gets two
+            Alice performs a Bell measurement on q0 and q1. It is Bob's
+            decoder from <LessonLink id="superdense_coding" />, pointed at a pair that was never built:
+            a CNOT from q0 to q1, then an H on q0, then read both wires. She gets two
             classical bits.
           </p>
           <p>
@@ -387,15 +407,16 @@ export default function TeleportationChapter({ page = 0 }) {
             the rest. A third bit would have nothing left to say.
           </p>
           <p>
-            The correction is exact. It is not a best effort or a
+            The correction is exact. It is not a best effort or an
             approximation: Bob undoes a specific sign flip, and what he is left
             with is the state Alice started with, to the last digit.
           </p>
           <p>
             The figure lets you apply the wrong repair on purpose, which is the
             fastest way to see that the bits are carrying real information.
-            Choose the fix for a branch that did not happen and the fidelity
-            collapses to something a telephone call could have achieved.
+            Choose the fix for a branch that did not happen and the fidelity F
+            from part 01 falls to a value that a classical message could have
+            achieved.
           </p>
         </Prose>
 
@@ -667,8 +688,9 @@ export default function TeleportationChapter({ page = 0 }) {
           </p>
           <MathText value="F_{\text{classical}} = \tfrac{2}{3}" display />
           <p>
-            So two thirds is the bar. An experiment that reports an average
-            fidelity above it has done something no classical channel could,
+            So two thirds is the bar. Fidelity here is the squared overlap F
+            from part 01, averaged over the states sent. An experiment that
+            reports an average fidelity above it has done something no classical channel could,
             and one that reports less has not, whatever else was in the
             apparatus.
           </p>
@@ -681,9 +703,9 @@ export default function TeleportationChapter({ page = 0 }) {
           <p>
             The curve is what an imperfect pair delivers, and the interesting
             feature is where it crosses the line. Having some entanglement is
-            not enough. A weak pair delivers a state that Alice could have
-            described over the telephone, and the protocol only starts earning
-            its name partway along.
+            not enough. A weak pair delivers a fidelity that measure and resend
+            could match, and the protocol only beats the classical bar partway
+            along.
           </p>
           <p>
             This is also where part 04's exactness goes. With a perfect pair
@@ -800,9 +822,9 @@ export default function TeleportationChapter({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="Before the lab"
-        title="The four branches in one table, and four beliefs to leave"
-        lede="Every outcome followed to the end, then the misreadings that survive a first pass."
+        eyebrow="The chapter on one page"
+        title="The four branches in one table, and the claims the chapter made"
+        lede="Every outcome followed to the end, then each claim in a line with what it rests on."
       >
         <Figure
           id="catalogue"
@@ -813,27 +835,10 @@ export default function TeleportationChapter({ page = 0 }) {
           <TeleportTable />
         </Figure>
 
-        <Row cols={2}>
-        <Trap
-          claim="Teleportation moves matter, or moves something faster than light."
-          truth="It moves a description from one qubit to another. Both qubits stay where they are, and nothing usable arrives until two classical bits have travelled at ordinary speed."
+        <ProtocolRecap
+          caption="The claims of this chapter, in part order."
+          rows={RECAP}
         />
-
-        <Trap
-          claim="The entangled pair carries the state to Bob."
-          truth="The pair is a resource distributed in advance, before the state existed. What carries the state is the combination of that resource and the two classical bits, and neither part works alone."
-        />
-
-        <Trap
-          claim="Alice knows what she is sending."
-          truth="She does not, and the protocol does not need her to. If she knew the state she could simply describe it over the telephone. The whole point is that it works on a state nobody has read, including one that is half of an entangled pair."
-        />
-
-        <Trap
-          claim="A fidelity of 0.9 means it nearly worked."
-          truth="It means it beat two thirds, which is the classical bound, so something quantum happened. It also means the state that arrived is not the state that was sent. With a perfect pair the protocol is exact, and any shortfall is an error rate rather than a rounding."
-        />
-        </Row>
 
         <Takeaway>
           A pair shared in advance, a joint measurement with four random
@@ -862,8 +867,8 @@ export default function TeleportationChapter({ page = 0 }) {
         ]}
         deferred={[
           {
-            k: 'Quantum repeaters',
-            v: <>Part 07 is one hop. Chaining them needs quantum memories and entanglement purification, and that is where the field currently is. <LessonLink id="quantum_networking" /> takes it up next.</>,
+            k: 'Entanglement swapping and repeaters',
+            v: <>Part 07 is one swap on four qubits, shown in its figure. The lab below teleports a single state and does not swap. Chaining swaps needs quantum memories and entanglement purification; the lab in <LessonLink id="quantum_networking" /> runs swaps along a chain and shows the fidelity each one costs.</>,
           },
           {
             k: 'Measurement based computing',

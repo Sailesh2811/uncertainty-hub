@@ -25,7 +25,6 @@ import SurfaceSyndrome from './figures/SurfaceSyndrome.jsx'
 import SurfaceLogicalOps from './figures/SurfaceLogicalOps.jsx'
 import SurfaceDistance from './figures/SurfaceDistance.jsx'
 import SurfaceThreshold from './figures/SurfaceThreshold.jsx'
-import SurfaceClaimsTable from './figures/SurfaceClaimsTable.jsx'
 import './chapters.css'
 
 /**
@@ -69,12 +68,24 @@ import './chapters.css'
 
 const FIGURES = [
   'lattice', 'plaquette', 'checkerboard', 'syndrome',
-  'logical', 'distance', 'threshold', 'claims',
+  'logical', 'distance', 'threshold',
+]
+
+/* The closing recap: each claim the chapter made, and what it rests on. */
+const RECAP = [
+  { claim: 'Every check on the patch is local.', basis: 'Part 01: bulk checks read four neighbouring data qubits, boundary checks read two.' },
+  { claim: 'A plaquette is a Pauli string and a small CNOT circuit.', basis: 'Part 02: one CNOT per data qubit into an ancilla, then a measurement of the ancilla.' },
+  { claim: 'X-type and Z-type checks never disturb each other.', basis: 'Part 03: any pair shares 0 or 2 data qubits, an even overlap, so they commute.' },
+  { claim: 'A syndrome is the set of checks an error anticommutes with.', basis: 'Part 04: X fires Z-type checks, Z fires X-type checks, Y fires both.' },
+  { claim: 'A decoder guesses the error from the syndrome, and can guess wrong.', basis: 'Part 04: two errors can light the same checks as a different pair.' },
+  { claim: 'A logical operator is a string across the patch.', basis: 'Part 05: a row of X or a column of Z commutes with all eight checks.' },
+  { claim: 'Distance d uses d squared data qubits and corrects floor((d-1)/2) errors.', basis: 'Part 06: the counting for the rotated layout.' },
+  { claim: 'A bigger patch helps only below the threshold error rate.', basis: 'Part 07: p over p_th is raised to a power that grows with d.' },
 ]
 
 const RECORD = [
   { k: 'Assumes', v: <><LessonLink id="quantum_error_correction" />, the lesson before this one: Pauli errors, no-cloning, syndromes, and the stabiliser formalism</> },
-  { k: 'Figures', v: '8, all live, and every syndrome and distance claim is computed rather than drawn' },
+  { k: 'Figures', v: '7, all live, and every syndrome and distance claim is computed rather than drawn' },
   { k: 'Practice', v: 'Two worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
@@ -294,10 +305,13 @@ export default function SurfaceCodeChapter({ page = 0 }) {
             where they differ, and neither is the identity, is even. Sharing
             zero qubits is trivially even. Sharing two qubits, where an X
             check has X and a Z check has Z, is also even: two differing
-            positions. So every X-type check and every Z-type check on this
-            lattice commutes, and that is exactly the condition for both to
-            be measured, in either order or in the same round, without one
-            disturbing what the other reads.
+            positions.
+          </p>
+          <p>
+            So every X-type check and every Z-type check on this lattice
+            commutes. That is exactly the condition for both to be measured,
+            in either order or in the same round, without one disturbing what
+            the other reads.
           </p>
           <p>
             This is worth pausing on precisely because it is not automatic.
@@ -366,16 +380,23 @@ export default function SurfaceCodeChapter({ page = 0 }) {
             patch is direct.
           </p>
           <p>
-            The harder case, which this figure lets a reader feel without
-            fully solving, is two errors close enough that their fired checks
-            overlap or sit near each other. The syndrome by itself does not
-            say which of several possible error pairs produced it; it only
-            says which checks moved. A decoder's job is to guess the most
-            likely explanation, usually the shortest chain of errors
-            consistent with the pattern, a process called matching. This
-            chapter defines the syndrome precisely and shows what a decoder
-            has to work with. It does not build one; part 8 names that as
-            what is left for later.
+            The harder case is two errors close enough that their fired
+            checks overlap or sit near each other. The syndrome by itself
+            does not say which of several possible error pairs produced it;
+            it only says which checks moved.
+          </p>
+          <p>
+            A decoder is the procedure that turns a syndrome into a
+            correction. Its job is to guess the most likely explanation,
+            usually the shortest chain of errors
+            consistent with the pattern. On a large patch this is done by a
+            method called matching.
+          </p>
+          <p>
+            On this small patch a lookup table is enough. For each possible
+            syndrome, the table holds the fewest flips that would light the
+            same checks. The lab at the end of the lesson runs that table.
+            Matching decoders for larger patches are left for later.
           </p>
         </Prose>
 
@@ -511,10 +532,13 @@ export default function SurfaceCodeChapter({ page = 0 }) {
             d^2 - 1 ancillas, one fewer than the data qubits because the code
             protects a single logical qubit and the count of independent
             checks is always one less than the number of physical qubits for
-            k = 1. It corrects any pattern of up to floor((d - 1) / 2) errors
-            landing anywhere on the patch, the same formula the QEC chapter
-            stated for [[n, k, d]] codes in general, applied here to a code
-            whose checks stay local at every size.
+            k = 1.
+          </p>
+          <p>
+            It corrects any pattern of up to floor((d - 1) / 2) errors
+            landing anywhere on the patch. That is the same formula the QEC
+            chapter stated for [[n, k, d]] codes in general, applied here to
+            a code whose checks stay local at every size.
           </p>
           <MathText value="n = d^2, \qquad \text{ancillas} = d^2 - 1, \qquad \text{corrects up to } \left\lfloor \frac{d-1}{2} \right\rfloor \text{ errors}" display />
           <p>
@@ -522,9 +546,12 @@ export default function SurfaceCodeChapter({ page = 0 }) {
             errors tolerated climbs by 1 each time: 1, then 2, then 3. The
             qubit count climbs faster, roughly doubling and then some at each
             step, because it grows as the square of a number that is itself
-            growing. That mismatch, more qubits for a slower gain in
-            tolerance, is the honest price of this kind of code, and it is
-            paid before any noise is even discussed.
+            growing.
+          </p>
+          <p>
+            So each extra error tolerated costs more qubits than the last.
+            That is the price of this kind of code, and it is paid before any
+            noise is even discussed.
           </p>
         </Prose>
 
@@ -642,38 +669,32 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         id="part-traps"
         index={8}
         eyebrow="The chapter on one page"
-        title="What is true, and what everybody says instead"
-        lede="Surface codes are the error correction result closest to an actual product announcement, which is exactly why the sentences about them need the most care."
+        title="Surface codes in eight claims"
+        lede="Each claim this chapter made, in the order it made them, next to the part and the fact it rests on."
       >
-        <Figure
-          id="claims"
-          label="Six claims, and whether they hold"
-          wide
-          caption="Each row is a sentence a reader might repeat after a short account of surface codes. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
-        >
-          <SurfaceClaimsTable />
-        </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="A surface code decoder just reads the syndrome table, like the three qubit code did."
-          truth="A lookup table works when a syndrome names its error uniquely, which is true for a single error on this small patch. At any size worth building, more than one error can land, syndromes can overlap, and a decoder has to solve a matching problem: find the most likely error consistent with the pattern. This chapter defines what a decoder is given. Building one is deferred."
-        />
-
-        <Trap
-          claim="Surface codes will make quantum computers immediately practical once built."
-          truth="A working logical qubit at a useful error rate is still roughly a thousand physical qubits by current estimates, the same order the QEC chapter quoted for fault tolerant overhead in general, and syndromes have to be decoded continuously, in real time, for the whole computation. The surface code is the leading path there, not a shortcut past the cost."
-        />
-        </Row>
+        <div className="hw-recap">
+          <table>
+            <caption>The chapter's claims, and what each one rests on</caption>
+            <thead>
+              <tr><th scope="col">Claim</th><th scope="col">What it rests on</th></tr>
+            </thead>
+            <tbody>
+              {RECAP.map((row) => (
+                <tr key={row.claim}>
+                  <th scope="row">{row.claim}</th>
+                  <td>{row.basis}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         <Takeaway>
           A surface code catches both kinds of error with checks that never
           reach past their own neighbours, which is what lets it be built at
-          the size real hardware is. Its syndrome is computed the same way
-          any stabiliser code's is; its distance is the shortest logical
-          string; and every bit of the protection it buys is conditional on
-          running below a threshold error rate that depends on the noise and
-          the decoder, not on the code alone.
+          the size real hardware is. Its distance is the shortest logical
+          string, and the protection it buys holds only below a threshold
+          error rate that depends on the noise and the decoder.
         </Takeaway>
 
         <SelfCheck
@@ -691,9 +712,10 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           'Say why a code needing only local checks is a stricter and more useful result than a code that merely catches every error.',
           'Read a plaquette as both a Pauli string and the CNOT circuit that measures it.',
           'Show why X-type and Z-type checks on this lattice always commute, from the even-overlap rule.',
-          'Read a syndrome off a planted error, and say what naming the error from it requires when more than one lands.',
+          'Plant errors in the lab, read which checks fire, and say what naming the error requires when more than one lands.',
+          "Run the lab's lowest weight decoder, and find a two error pattern it turns into a logical error.",
           'Define a logical operator as a string that commutes with every check, and the code distance as its shortest weight.',
-          'State the relationship between distance, qubit count and tolerated errors, and say why more qubits only help below the threshold error rate.',
+          'State the relationship between distance, qubit count and tolerated errors, and say why more qubits only help below the threshold error rate. The figures cover this; the lab has one distance 3 patch.',
         ]}
         deferred={[
           {

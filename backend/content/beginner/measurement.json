@@ -40,23 +40,23 @@
     },
     {
       "id": "meas_exp_2",
-      "title": "Where the Phase Hides",
-      "goal": "Find the basis that can tell |+⟩ and |−⟩ apart.",
+      "title": "Read the Average",
+      "goal": "Turn shot counts into an expectation value, and see that each basis gives its own average.",
       "predict": {
-        "question": "In which basis do |+⟩ and |−⟩ give different results?",
+        "question": "The 75/25 state, 1000 shots in Z. Counting 0 as +1 and 1 as −1, what is the average near?",
         "options": [
-          "Z only",
-          "X only",
-          "Neither, they are the same state"
+          "0.75",
+          "0.50",
+          "0.25"
         ],
-        "answer": "X only",
-        "explanation": "Both are 50/50 in Z. Of these two bases, only X sees the relative phase that separates them."
+        "answer": "0.50",
+        "explanation": "⟨Z⟩ = P(0) − P(1) = 0.75 − 0.25 = 0.50. The average is a difference of two probabilities, not one of them."
       },
       "steps": [
-        "Prepare |+⟩, measure in Z, and record the split.",
-        "Prepare |−⟩, measure in Z, and record the split. They are identical.",
-        "Now measure both in the X basis instead.",
-        "Confirm |+⟩ always gives + and |−⟩ always gives −: the phase was never lost, only invisible."
+        "Prepare the 75/25 state, choose the Z basis and run 1000 shots.",
+        "Read the Average ⟨Z⟩ tile and compare it with 0.75 − 0.25 = 0.50.",
+        "Switch to the X basis, run 1000 shots, and read ⟨X⟩. It sits near 0.87.",
+        "Note that ⟨Z⟩ and ⟨X⟩ are two of the three coordinates of the Bloch arrow. The third, ⟨Y⟩, needs the Y basis, which the chapter shows in its tomography figure."
       ]
     },
     {
@@ -257,6 +257,35 @@
         ],
         "explanation": "H maps |+⟩ to |0⟩ and |−⟩ to |1⟩, so H followed by a Z measurement is an X measurement. For |+⟩ it reads 0 every time."
       }
+    },
+    {
+      "question": "1000 shots in the Z basis return 800 zeros and 200 ones. What is the estimate of ⟨Z⟩?",
+      "options": [
+        "0.8",
+        "0.6",
+        "0.2",
+        "−0.6"
+      ],
+      "answer": "0.6",
+      "explanation": "⟨Z⟩ = P(0) − P(1) ≈ 0.8 − 0.2 = 0.6. Each 0 counts +1 and each 1 counts −1. The common slip is to report P(0), 0.8, as if it were the average.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "500 shots in the Z basis return 150 zeros and 350 ones. What is ⟨Z⟩?",
+        "answer": -0.4,
+        "tolerance": 0.01,
+        "explanation": "(150 − 350)/500 = −0.4. A negative ⟨Z⟩ means 1 came up more often than 0."
+      }
+    },
+    {
+      "question": "Why can no machine copy an unknown qubit state?",
+      "options": [
+        "A gate acts on a sum term by term, so a copier that works on |0⟩ and |1⟩ turns |+⟩ into an entangled pair instead of two copies",
+        "Copying takes longer than the state survives",
+        "Copying is possible, but only for states with real amplitudes",
+        "Copying needs a measurement, and a measurement only reveals the value that was already there"
+      ],
+      "answer": "A gate acts on a sum term by term, so a copier that works on |0⟩ and |1⟩ turns |+⟩ into an entangled pair instead of two copies",
+      "explanation": "This is the no cloning theorem, and it needs only linearity. A copier fixed on |0⟩ and |1⟩ must send |+⟩ to (|00⟩ + |11⟩)/√2, while two copies of |+⟩ have equal amplitude on all four outcomes. |+⟩ has real amplitudes, so real amplitudes do not help, and the limit is not about time."
     }
   ],
   "chapter": "Rendered by src/components/chapters/Measurement.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

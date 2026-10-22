@@ -122,6 +122,27 @@
         "Run 200 pairs and confirm the two qubits disagree every time in Z.",
         "Note that perfect disagreement carries exactly as much entanglement as perfect agreement."
       ]
+    },
+    {
+      "id": "ent_exp_6",
+      "title": "Beat 75%",
+      "goal": "Play the CHSH game from part 08 and score above every prepared list.",
+      "predict": {
+        "question": "Φ+ with the four measurement settings. What fraction of rounds does the pair win?",
+        "options": [
+          "Exactly 75%",
+          "About 85%",
+          "100%"
+        ],
+        "answer": "About 85%",
+        "explanation": "Each case is won with chance cos²(22.5°) ≈ 0.85. No prepared list of answers can do better than 75%."
+      },
+      "steps": [
+        "Choose Φ+ and apply both gates.",
+        "In panel 4, press Play 400 rounds and read the overall win rate.",
+        "Read the four case tiles. Each sits near 85%, including x = 1, y = 1, where the answers must differ.",
+        "Choose the separable preparation, apply its gates, play again, and confirm the score stays at or below 75%."
+      ]
     }
   ],
   "quiz": [
@@ -145,11 +166,11 @@
           "CX"
         ],
         "target": {
-          "00": [
+          "11": [
             0.7071067811865476,
             0
           ],
-          "11": [
+          "00": [
             0.7071067811865476,
             0
           ]
@@ -194,11 +215,11 @@
           "CX"
         ],
         "target": {
-          "01": [
+          "10": [
             0.7071067811865476,
             0
           ],
-          "10": [
+          "01": [
             0.7071067811865476,
             0
           ]

@@ -27,7 +27,6 @@ import PhaseCode from './figures/PhaseCode.jsx'
 import ShorNine from './figures/ShorNine.jsx'
 import CodeTable from './figures/CodeTable.jsx'
 import ThresholdCurve from './figures/ThresholdCurve.jsx'
-import QecTable from './figures/QecTable.jsx'
 import './chapters.css'
 
 /**
@@ -85,13 +84,26 @@ import './chapters.css'
    with the JSX below. */
 const FIGURES = [
   'errors', 'cloning', 'encode', 'syndrome', 'discrete',
-  'phase', 'shor', 'codes', 'threshold', 'catalogue',
+  'phase', 'shor', 'codes', 'threshold',
+]
+
+/* The closing recap: each claim the chapter made, and what it rests on. */
+const RECAP = [
+  { claim: 'Every single qubit error is a combination of I, X, Y and Z.', basis: 'Part 01: any 2 by 2 matrix is a sum of the four Paulis.' },
+  { claim: 'A code cannot copy the state or measure it.', basis: 'Part 02: no-cloning, from linearity, and collapse on measurement.' },
+  { claim: 'Encoding spreads the state; no single qubit holds it.', basis: 'Part 03: each physical qubit has Bloch length |cos theta|, zero at the equator.' },
+  { claim: 'Parity checks locate an error without reading the state.', basis: 'Part 04: the syndrome is the same for every alpha and beta.' },
+  { claim: 'The syndrome measurement makes a continuous error discrete.', basis: 'Part 05: a rotation splits into no error and a full flip, both repaired exactly.' },
+  { claim: 'The three qubit code is blind to phase flips.', basis: 'Part 06: Z commutes with both Z parity checks.' },
+  { claim: 'Nesting the bit flip and phase flip codes catches every single error.', basis: "Part 07: Shor's nine qubit code, inner checks for X and outer checks for Z." },
+  { claim: 'A check reads 1 when it anticommutes with the error.', basis: 'Part 08: count the positions where both are different non-identity Paulis.' },
+  { claim: 'Encoding helps only below a threshold, and only if it covers the errors that occur.', basis: 'Part 09: 3p squared beats p for bit flips; under depolarizing noise the three qubit code always loses.' },
 ]
 
 const RECORD = [
   { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" />, and <LessonLink id="noise_model" />: superposition, entanglement, measurement, CNOT, and what noise does to a qubit.</> },
-  { k: 'Figures', v: '10, all live, and every syndrome in them is computed rather than looked up' },
-  { k: 'Practice', v: 'Three worked examples, one self check per part' },
+  { k: 'Figures', v: '9, all live, and every syndrome in them is computed rather than looked up' },
+  { k: 'Practice', v: 'Two worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
@@ -115,7 +127,7 @@ export default function QecChapter({ page = 0 }) {
           <p className="chapter-outcomes-label">By the end you can</p>
           <ul>
             <li>Say why four operators are enough to describe every possible one qubit error.</li>
-            <li>Prove the no-cloning theorem in two lines, from linearity alone.</li>
+            <li>Say what the no-cloning theorem rules out for error correction, and what it leaves allowed.</li>
             <li>Explain how encoding differs from copying, in terms of what a single physical qubit holds.</li>
             <li>Read a syndrome, and say why measuring it does not destroy the state it protects.</li>
             <li>Say what makes a continuous error discrete, which is the one idea the subject turns on.</li>
@@ -219,7 +231,7 @@ export default function QecChapter({ page = 0 }) {
         index={2}
         eyebrow="The obstacle"
         title="The obvious fix is illegal"
-        lede="Classically you keep three copies and take a vote. That plan fails at the first step, and the proof takes two lines."
+        lede="Classically you keep three copies and take a vote. That plan fails at the first step, for a reason an earlier lesson already proved."
       >
         <Prose>
           <p>
@@ -229,35 +241,26 @@ export default function QecChapter({ page = 0 }) {
             kets in it.
           </p>
           <p>
-            It is not, because there is no machine that copies an unknown
-            quantum state. Suppose there were. Call it U, and say it takes a
-            state to be copied together with a blank qubit. On the two classical
-            states it must do this:
-          </p>
-          <MathText value="U|0\rangle|0\rangle = |00\rangle, \qquad U|1\rangle|0\rangle = |11\rangle" display />
-          <p>
-            Now feed it a superposition. Every quantum operation is linear, so
-            its action here is not a choice. It is forced:
+            It is not, because of the no-cloning theorem: no operation copies
+            an unknown quantum state. <LessonLink id="measurement" /> proved it
+            from linearity. A copier that works on |0⟩ and |1⟩ is forced, on a
+            superposition, to produce an entangled pair instead of two copies:
           </p>
           <MathText value="U(\alpha|0\rangle + \beta|1\rangle)|0\rangle \;=\; \alpha|00\rangle + \beta|11\rangle" display />
           <p>
-            Compare that with what an actual copy would be, which is the same
-            state twice over:
-          </p>
-          <MathText value="(\alpha|0\rangle + \beta|1\rangle)(\alpha|0\rangle + \beta|1\rangle) \;=\; \alpha^2|00\rangle + \alpha\beta|01\rangle + \alpha\beta|10\rangle + \beta^2|11\rangle" display />
-          <p>
-            These are different states unless alpha or beta is zero. The forced
-            output has no amplitude on |01⟩ or |10⟩ at all. So no U does
-            the job, and the reason is linearity, which is not a rule anyone can
-            engineer around.
+            The figure shows how far that is from a real copy. At the equator
+            the fidelity, which is the squared overlap between the two states,
+            is exactly one half.
           </p>
           <p>
-            That is the no-cloning theorem. It has a second consequence, and it
-            is the one that makes error correction hard rather than merely
-            different. You also cannot look. Measuring a data qubit to check
-            whether it is still right collapses it, which destroys the
-            superposition you were trying to protect. The error correction has
-            to be done by a machine that is never allowed to learn the state.
+            Error correction needs a second fact from the same lesson. You
+            cannot look either. Measuring a data qubit to check whether it is
+            still right collapses it, which destroys the superposition you were
+            trying to protect.
+          </p>
+          <p>
+            So the repair has to be done by a machine that never copies the
+            state and is never allowed to learn it.
           </p>
         </Prose>
 
@@ -269,19 +272,6 @@ export default function QecChapter({ page = 0 }) {
         >
           <CloneFidelity />
         </Figure>
-
-        <Worked
-          title="The overlap at the equator"
-          question="A copier is asked to copy (|0⟩ + |1⟩)/root 2. What does linearity force it to output, what would a real copy have been, and how close are they?"
-          steps={[
-            { do: 'Write alpha = beta = 1/root 2.', why: 'The equal superposition, which is where the two outputs are furthest apart.' },
-            { do: 'Linearity forces (|00⟩ + |11⟩)/root 2.', why: 'The action on the two classical inputs, added together with the same weights.' },
-            { do: 'A real copy would be (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2.', why: 'The product of the state with itself, expanded.' },
-            { do: 'Overlap: (1/root 2)(1/2) + (1/root 2)(1/2) = 1/root 2.', why: 'Only the |00⟩ and |11⟩ terms contribute, since the forced output is empty elsewhere.' },
-            { do: 'Fidelity is that squared: 0.5.', why: 'Fidelity is the squared overlap, which is the chance a test would confuse the two.' },
-          ]}
-          answer={<p>Linearity gives an entangled pair, not two copies, and the fidelity against a real copy is 0.5. That is a coin flip. The machine is not slightly wrong here, it is as wrong as it is possible to be while still producing the right answer on |0⟩ and |1⟩.</p>}
-        />
 
         <Row>
         <Takeaway>
@@ -297,8 +287,8 @@ export default function QecChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="Why does the proof only need the machine's behaviour on |0⟩ and |1⟩?"
-          answer="Because those two states are a basis, and every operation is linear. Fixing what a linear map does to a basis fixes what it does to everything. There is no freedom left to use on the superpositions, which is why the contradiction cannot be dodged by building a better machine."
+          question="The encoder in the next part turns alpha|0⟩ + beta|1⟩ into alpha|000⟩ + beta|111⟩. Why is that not a forbidden copy?"
+          answer="A copy would be three qubits each in the state alpha|0⟩ + beta|1⟩. The encoder produces one entangled state of three qubits, which is exactly the output linearity allows. No-cloning forbids the copies, not the entangled spread, and the next part measures the difference."
         />
       </Part>
       )}
@@ -498,7 +488,7 @@ export default function QecChapter({ page = 0 }) {
             lands in one of them.
           </p>
           <p>
-            That is the whole thing. After the measurement there is no partial
+            After the measurement there is no partial
             error left. With probability cos squared of eps over 2 the register
             is exactly the clean code word, and the small error has been removed
             rather than tolerated. With probability sin squared of eps over 2 it
@@ -510,8 +500,8 @@ export default function QecChapter({ page = 0 }) {
             This is why quantum computers can be error corrected and analogue
             classical computers cannot. An analogue machine has no measurement
             that snaps its state back onto a discrete set. A quantum one does,
-            and the syndrome measurement is it. The discreteness is not a
-            property of the noise. It is manufactured by the act of asking.
+            and the syndrome measurement is it. The noise itself is
+            continuous. The measurement is what makes the error discrete.
           </p>
         </Prose>
 
@@ -562,8 +552,8 @@ export default function QecChapter({ page = 0 }) {
         id="part-phase"
         index={6}
         eyebrow="The blind spot"
-        title="The code protects the wrong half"
-        lede="Everything so far works, and the code it works for is not a quantum code at all. Here is what it misses, and the one line that fixes it."
+        title="The three qubit code cannot see a phase flip"
+        lede="The code so far catches bit flips and nothing else. Here is the error it misses, and the change of basis that catches that error instead."
       >
         <Split>
         <Prose>
@@ -580,15 +570,14 @@ export default function QecChapter({ page = 0 }) {
             logical qubit.
           </p>
           <p>
-            This is not a flaw in the construction. It is what the construction
-            is. The three qubit code is the classical repetition code written in
-            quantum notation, and a classical code protects values. Phase is not
-            a value. It is the thing a classical bit does not have, and it is
-            the thing quantum algorithms are made of.
+            The cause is the design itself. The three qubit code is the
+            classical repetition code written in quantum notation. A classical
+            code protects values, meaning whether each bit is 0 or 1. Phase is
+            not a value. A classical bit has no phase, and quantum algorithms
+            depend on it.
           </p>
           <p>
-            The repair is one line, and it is the same trick the rest of the
-            course keeps using. The Hadamard gate turns Z into X:
+            The repair uses the Hadamard gate, which turns Z into X:
           </p>
           <MathText value="H Z H = X, \qquad H X H = Z" display />
           <p>
@@ -599,7 +588,8 @@ export default function QecChapter({ page = 0 }) {
             every X error, which is the first code's failure exactly reversed.
           </p>
           <p>
-            Neither code protects a qubit. Each protects half of one.
+            Neither code protects a qubit against every error. Each one catches
+            one of the two kinds and misses the other.
           </p>
         </Prose>
 
@@ -660,7 +650,10 @@ export default function QecChapter({ page = 0 }) {
           <p>
             One detail is worth pausing on. A phase error is caught by the outer
             checks, which name a block rather than a qubit. That looks like less
-            information than the code needs, and it is not. A Z on any qubit in
+            information than the code needs, and it is not.
+          </p>
+          <p>
+            A Z on any qubit in
             a block does the same thing to the logical state, so correcting a
             different qubit of the same block is just as good. A code where
             different errors have the same effect is called degenerate, and
@@ -880,10 +873,13 @@ export default function QecChapter({ page = 0 }) {
             hardware can actually wire. Its threshold is around one percent,
             which is a rate several platforms have now reached, and the price at
             useful error rates is roughly a thousand physical qubits per logical
-            qubit. Published estimates for factoring a 2048 bit RSA key run to
-            around twenty million physical qubits running for several hours. The
-            gap between that and current devices is the reason this chapter
-            exists.
+            qubit.
+          </p>
+          <p>
+            Published estimates for factoring a 2048 bit RSA key run to
+            around twenty million physical qubits running for several hours.
+            Current devices have a few hundred to a few thousand physical
+            qubits, which is the gap this subject is trying to close.
           </p>
         </RealWorld>
 
@@ -915,39 +911,25 @@ export default function QecChapter({ page = 0 }) {
         id="part-traps"
         index={10}
         eyebrow="The chapter on one page"
-        title="What is true, and what everybody says instead"
-        lede="Error correction is described badly more often than any other topic in the course, usually in one of these seven ways."
+        title="Error correction in nine claims"
+        lede="Each claim this chapter made, in the order it made them, next to the part and the fact it rests on."
       >
-        <Figure
-          id="catalogue"
-          label="Seven claims, and whether they hold"
-          wide
-          caption="Each row is a sentence a reader might repeat after a short account of error correction. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
-        >
-          <QecTable />
-        </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="Error correction keeps three copies and takes a majority vote."
-          truth="It cannot: no-cloning forbids the copies, and reading them to vote would destroy the state. It spreads one state over several qubits so no single qubit holds any of it, then asks the qubits about each other rather than about themselves."
-        />
-
-        <Trap
-          claim="Errors are continuous, so quantum computers can never be reliable."
-          truth="This was a serious argument until 1995. The syndrome measurement projects a continuous error onto a discrete one, so the correction is exact rather than approximate, and the small errors that would have accumulated are removed instead."
-        />
-
-        <Trap
-          claim="Once the hardware is good enough, error correction will not be needed."
-          truth="No physical process has zero error rate, and a useful algorithm runs billions of gates. Error rates of one in a billion are not on any roadmap. The plan is not better qubits instead of correction, it is better qubits so that correction becomes affordable."
-        />
-
-        <Trap
-          claim="A logical qubit costs a handful of physical ones."
-          truth="Roughly a thousand, at error rates a real device has. And the syndrome has to be extracted and decoded continuously for the whole computation, in real time, which is a substantial classical computing problem in its own right."
-        />
-        </Row>
+        <div className="hw-recap">
+          <table>
+            <caption>The chapter's claims, and what each one rests on</caption>
+            <thead>
+              <tr><th scope="col">Claim</th><th scope="col">What it rests on</th></tr>
+            </thead>
+            <tbody>
+              {RECAP.map((row) => (
+                <tr key={row.claim}>
+                  <th scope="row">{row.claim}</th>
+                  <td>{row.basis}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         <Takeaway>
           Encode one qubit into many so no single qubit holds it. Measure
@@ -959,7 +941,7 @@ export default function QecChapter({ page = 0 }) {
 
         <SelfCheck
           question="One sentence: what does a quantum error correcting code do that a classical one does not?"
-          answer="It protects phase as well as value, and it does so without ever copying or reading the data, by measuring only relationships between qubits. The extra thing it gets in return, which classical codes never needed, is that the measurement itself discretises the error, so a finite correction table is enough for a continuous world."
+          answer="It protects phase as well as value, and it does so without ever copying or reading the data, by measuring only relationships between qubits. The measurement of those relationships also turns a continuous error into a discrete one, so a finite correction table is enough."
         />
       </Part>
       )}
@@ -970,11 +952,11 @@ export default function QecChapter({ page = 0 }) {
         lede={<>Every long algorithm in this curriculum, Shor included, assumes logical qubits, and this chapter is the price of one. The next lesson, <LessonLink id="surface_code" />, is the code that will actually pay it.</>}
         settled={[
           'Name the four operators that describe every single qubit error, and say why the list is that short.',
-          'Prove no-cloning from linearity, and say what it rules out beyond copying.',
-          'Say how encoding differs from copying, in terms of what one physical qubit holds.',
-          'Read a syndrome, and say why measuring it leaves the logical state untouched.',
+          'Say what no-cloning rules out for error correction, and how encoding differs from copying.',
+          'Read a syndrome of the three qubit code, and say why measuring it leaves the logical state untouched. The lab runs this code on any state you choose.',
+          'Show in the lab that the three qubit code repairs every bit flip and is blind to every phase flip.',
           'Explain how the syndrome measurement makes a continuous error discrete.',
-          'Write a code as Pauli checks, work out its syndromes, and read [[n,k,d]].',
+          'Work out a syndrome by counting anticommuting positions, and read [[n,k,d]]. The nine qubit code and the other stabiliser codes are practised in the chapter\'s figures; the lab runs only the three qubit code.',
           'Say when encoding helps, when it makes things worse, and what a threshold means.',
         ]}
         deferred={[

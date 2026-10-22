@@ -26,7 +26,7 @@ import QwSpreadScaling from './figures/QwSpreadScaling.jsx'
 import QwContinuous from './figures/QwContinuous.jsx'
 import QwSearchTrace from './figures/QwSearchTrace.jsx'
 import QwHittingTime from './figures/QwHittingTime.jsx'
-import QwClaimsTable from './figures/QwClaimsTable.jsx'
+import SearchRecap from './figures/SearchRecap.jsx'
 import './chapters.css'
 
 /**
@@ -65,9 +65,22 @@ const FIGURES = [
   'scaling', 'continuous', 'search', 'hitting', 'catalogue',
 ]
 
+/* The closing recap, one row per part: what the part claimed and what that
+   claim rests on. Plain strings, because the recap is read as sentences. */
+const RECAP = [
+  { part: 1, claim: 'A classical random walk spreads with the square root of the step count.', basis: 'Each step is an independent displacement of variance 1, and independent variances add, so the variance after t steps is t.' },
+  { part: 2, claim: 'A quantum walk on a line needs a coin qubit beside the position register.', basis: 'A shift that used a coin outcome and then discarded it would not be reversible, and a circuit can only apply unitary operations.' },
+  { part: 3, claim: 'The Hadamard walk from coin |0⟩ matches the classical walk for two steps and differs at step 3: P(-1) is 5/8 against 3/8.', basis: 'At step 3 the coin mixes two amplitudes that met at position 0, and the coin |1⟩ part cancels exactly.' },
+  { part: 4, claim: 'After many steps the distribution is two unequal peaks near the edges, not a bell curve.', basis: 'Interference between paths keeps favouring one side for a given starting coin. Starting from |1⟩ mirrors the picture.' },
+  { part: 5, claim: 'The quantum spread grows linearly in the step count, the classical one as its square root.', basis: 'Both standard deviations are computed from the distributions themselves, at every step count from 1 to 60.' },
+  { part: 6, claim: 'A continuous-time walk has no coin. It applies U(t) = e^(-iAt), with the adjacency matrix A as the Hamiltonian.', basis: 'A is real and symmetric, so it is Hermitian, and e^(-iHt) is unitary for any Hermitian H.' },
+  { part: 7, claim: 'On the complete graph, H = -A/n - |m⟩⟨m| moves probability from 1/n to almost 1 on the marked node.', basis: 'The symmetry keeps the evolution in a two dimensional subspace, and the figure diagonalises H exactly.' },
+  { part: 8, claim: 'The search time grows like the square root of n, against n - 1 for a classical walk: a quadratic speedup, not an exponential one.', basis: 'Peak times measured at seven graph sizes, against the classical hitting time of exactly n - 1 steps.' },
+]
+
 const RECORD = [
   { k: 'Assumes', v: <><LessonLink id="superposition" />, <LessonLink id="single_gates" /> for unitary operators, <LessonLink id="multi_qubit_system" />, and <LessonLink id="grovers_algorithm" />, the lesson before this one, for the speedup a walk search is measured against</> },
-  { k: 'Figures', v: '9, all live, computed from a line, a path and the complete graph' },
+  { k: 'Figures', v: '9: eight live figures computed from a line, a path and the complete graph, and a one page recap' },
   { k: 'Practice', v: 'One worked example, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
@@ -112,6 +125,13 @@ export default function QuantumWalksChapter({ page = 0 }) {
       >
         <Split>
         <Prose>
+          <p>
+            <LessonLink id="grovers_algorithm" /> found a marked item among N
+            with about root N queries, by rotating a state step by step. This
+            lesson reaches a speedup of the same size by a different
+            mechanism: a walker whose position spreads by interference. It
+            starts with the classical walk it will be compared against.
+          </p>
           <p>
             A random walk is the simplest process there is: start at position
             0, flip a fair coin, move one step left or right depending on the
@@ -189,15 +209,17 @@ export default function QuantumWalksChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            A natural first guess is to skip the coin and just put the
-            position register into superposition directly, shifting it left
-            or right by some amount each step. That fails for a specific
-            reason: a circuit can only implement a unitary operator, and
-            unitary operators are reversible, one-to-one maps from states to
-            states. A "move left or right depending on a coin flip that then
-            gets discarded" operation is not reversible, because the
-            information about which way the walker moved is gone, and there
-            is no way to run it backward and recover the state it came from.
+            A natural first guess is to skip the coin and put the position
+            register into superposition directly, shifting it left or right
+            each step. That fails for a specific reason. A circuit can only
+            implement a unitary operator, and a unitary operator is a
+            reversible, one-to-one map from states to states.
+          </p>
+          <p>
+            An operation that moves left or right on a coin flip and then
+            discards the coin is not reversible. The record of which way the
+            walker moved is gone, so there is no way to run the step backward
+            and recover the state it came from.
           </p>
           <p>
             The fix is to keep the coin. A quantum walk on a line uses two
@@ -278,7 +300,10 @@ export default function QuantumWalksChapter({ page = 0 }) {
             Step 2 applies the coin separately to each occupied position, then
             shifts each result. Position -1's amplitude splits and moves to
             positions -2 and 0; position +1's amplitude splits and moves to 0
-            and +2. Read off the probabilities and they are 1/4, 1/2, 1/4 at
+            and +2.
+          </p>
+          <p>
+            Read off the probabilities and they are 1/4, 1/2, 1/4 at
             -2, 0 and +2, again exactly the classical binomial row for two
             steps. Two steps in, nothing quantum has shown up yet in what gets
             measured.
@@ -287,8 +312,10 @@ export default function QuantumWalksChapter({ page = 0 }) {
             Step 3 is different, and the difference happens at position 0.
             Two amplitudes arrive there from step 2, in different coin states,
             so they do not interfere and their probabilities simply add:
-            1/2 total, split as 1/2 on coin |0⟩ and 1/2 on coin |1⟩. Applying
-            the Hadamard coin a third time to that combined state,
+            1/2 total, split as 1/2 on coin |0⟩ and 1/2 on coin |1⟩.
+          </p>
+          <p>
+            Applying the Hadamard coin a third time to that combined state,
             (1/2, 1/2), gives ((1/2+1/2)/sqrt2, (1/2-1/2)/sqrt2) = (1/sqrt2, 0):
             an exact cancellation of the coin |1⟩ component. That surviving
             amplitude then shifts left, landing at position -1 alongside a
@@ -358,16 +385,17 @@ export default function QuantumWalksChapter({ page = 0 }) {
             classical curve is at its tallest.
           </p>
           <p>
-            This shape is a direct, scaled-up consequence of the mechanism
-            part 3 worked through by hand: at every step, amplitudes arriving
-            at the same position from different histories interfere, some
-            constructively and some destructively, and the net effect
-            consistently favours one side over the other for this particular
-            starting coin state. Reversing the initial coin to |1⟩ would
-            simply mirror the whole picture, favouring the opposite side,
-            which is itself evidence that the asymmetry is a real
-            interference effect and not a numerical accident of the
-            particular direction chosen.
+            This shape comes from the mechanism part 3 worked through by hand.
+            At every step, amplitudes arriving at the same position from
+            different histories interfere, some constructively and some
+            destructively. For the starting coin |0⟩ the net effect keeps
+            favouring one side.
+          </p>
+          <p>
+            Starting the coin in |1⟩ instead mirrors the whole picture, so the
+            other side is favoured. That is evidence the asymmetry is an
+            interference effect set by the starting coin, and not a numerical
+            accident of the direction chosen.
           </p>
         </Prose>
 
@@ -429,13 +457,14 @@ export default function QuantumWalksChapter({ page = 0 }) {
           </p>
           <p>
             Linear spread against square-root spread is called a quadratic
-            gap, because the quantum walk covers, at a given step count,
-            roughly the square of the distance the classical walk needs the
-            same number of steps to reach the classical walk's own spread
-            with. It is the same order of improvement Grover's algorithm
-            gets, reached here by an entirely different mechanism:
-            interference between a coin and a position register, rather than
-            amplitude amplification around a marked state.
+            gap. To reach a spread of d, the classical walk needs about d
+            squared steps and the quantum walk needs about d steps.
+          </p>
+          <p>
+            It is the same order of improvement Grover's algorithm gets,
+            reached by a different mechanism: interference between a coin and
+            a position register, rather than amplitude amplification of a
+            marked state.
           </p>
         </Prose>
 
@@ -481,37 +510,42 @@ export default function QuantumWalksChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            A continuous-time quantum walk drops the coin register entirely
-            and uses a graph's adjacency matrix A directly as a Hamiltonian.
-            A Hamiltonian is the matrix that says how a quantum system changes
-            in time. It must be Hermitian, meaning equal to its own conjugate
-            transpose, and letting the system run for a time t applies{' '}
-            <MathText value="U(t) = e^{-iHt}" />, which is unitary precisely
-            because H is Hermitian. The adjacency matrix A has a 1 in row i,
-            column j exactly where the graph has an edge between nodes i and
-            j, and 0 elsewhere. It is real and symmetric, so it is Hermitian
-            and qualifies. The walk's evolution is{' '}
-            <MathText value="U(t) = e^{-iAt}" />, applied here to the position
-            register alone.
+            A continuous-time quantum walk has no coin register and no
+            discrete steps. It is built from a Hamiltonian. A Hamiltonian H is
+            a matrix that says how a quantum state changes in time: letting the
+            state evolve for a time t applies the operator{' '}
+            <MathText value="U(t) = e^{-iHt}" />. H must be Hermitian, meaning
+            equal to its own conjugate transpose, and that is what makes U(t)
+            unitary.
+          </p>
+          <p>
+            The walk takes its Hamiltonian from the graph. The adjacency
+            matrix A of a graph has a 1 in row i, column j where nodes i and j
+            are joined by an edge, and 0 elsewhere. A is real and symmetric,
+            so it is Hermitian. Setting H = A, the walk applies{' '}
+            <MathText value="U(t) = e^{-iAt}" /> to the position register
+            alone.
           </p>
           <p>
             There is no step count in this construction, only a real-valued
-            time t. Starting the walker at one node of a small path graph and
-            letting t increase, probability spreads outward to the node's
-            neighbours, then their neighbours, continuously rather than in
-            discrete jumps. A can be diagonalised exactly, so this evolution
-            is computed here in closed form: in the basis of A's eigenvectors,
-            the operator only multiplies each eigenvector by a phase set by
-            its eigenvalue and by t, and no approximation appears anywhere.
+            time t. Start the walker at one node of a small path graph and let
+            t increase. Probability spreads to the node's neighbours, then to
+            their neighbours, continuously rather than in discrete jumps.
           </p>
           <p>
-            The discrete coined walk and this continuous one are genuinely
-            different constructions that happen to share a name because both
-            spread by interference rather than by classical randomness. A
-            discrete walk can be shown, with more machinery than this chapter
-            needs, to approach a continuous-time walk in a suitable limit,
-            but nothing here depends on that connection: the continuous walk
-            stands on its own, built directly from A.
+            The figure computes this evolution exactly. An eigenvector of A is
+            a vector that A only rescales, and the scale factor is its
+            eigenvalue λ. In the basis of A's eigenvectors, U(t) multiplies
+            each eigenvector by the phase e^(-iλt), so no approximation is
+            needed anywhere.
+          </p>
+          <p>
+            The discrete coined walk and this continuous one are different
+            constructions. They share a name because both spread by
+            interference rather than by classical randomness. A discrete walk
+            can be shown to approach a continuous-time walk in a suitable
+            limit, but nothing here depends on that connection: the
+            continuous walk is built directly from A.
           </p>
         </Prose>
 
@@ -557,22 +591,25 @@ export default function QuantumWalksChapter({ page = 0 }) {
         <Prose>
           <p>
             Take the complete graph on n nodes, every pair joined by an edge,
-            and pick one node as marked. The search Hamiltonian lowers that
-            node's own diagonal entry relative to the others:
+            and pick one node as marked. Write |m⟩ for the basis state of the
+            marked node. The search Hamiltonian is
           </p>
-          <p style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)' }}>
-            H = -gamma A - |m⟩⟨m|, with gamma = 1/n
+          <MathText value="H \;=\; -\gamma A \;-\; |m\rangle\langle m|, \qquad \gamma = \frac{1}{n}" display />
+          <p>
+            The first term is the walk, with its weight gamma. The second term,
+            |m⟩⟨m|, is the matrix with a single 1 on the marked node's diagonal
+            entry, so subtracting it lowers that one entry below the others.
           </p>
           <p>
-            Starting from the uniform superposition over all n nodes, the
-            marked node begins, unremarkably, with probability 1/n. Evolving
-            under this H, that probability climbs, oscillates, and at this
-            choice of gamma reaches almost 1 at a specific time before
-            falling back. The whole construction is symmetric enough, thanks
-            to the complete graph's own symmetry, that this behaviour is
-            exact rather than approximate, computed the same way part 06's
-            walk was: an exact diagonalisation of H, not a formula assumed in
-            advance.
+            Start from the uniform superposition over all n nodes. The marked
+            node begins with probability 1/n. Under this H, that probability
+            climbs, reaches almost 1 at a specific time, and then falls back.
+          </p>
+          <p>
+            The figure computes this the same way as part 06: an exact
+            diagonalisation of H, not a formula assumed in advance. The
+            complete graph's symmetry keeps the evolution simple enough to
+            check.
           </p>
         </Prose>
 
@@ -696,17 +733,17 @@ export default function QuantumWalksChapter({ page = 0 }) {
       <Part
         id="part-traps"
         index={9}
-        eyebrow="The chapter on one page"
-        title="What is true, and what everybody says instead"
-        lede="Quantum walks invite a specific pattern of overclaiming, usually by analogy with Grover's algorithm or with classical diffusion. Here are the sentences, next to what actually holds."
+        eyebrow="Recap"
+        title="The chapter on one page"
+        lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
         <Figure
           id="catalogue"
-          label="Six claims, and whether they hold"
+          label="Eight claims, and what each rests on"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of quantum walks. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per part. The first line is the claim. The second line is the reason it holds: a count, a formula or a measurement you can check in that part's figure."
         >
-          <QwClaimsTable />
+          <SearchRecap rows={RECAP} />
         </Figure>
 
         <Takeaway>
@@ -734,10 +771,10 @@ export default function QuantumWalksChapter({ page = 0 }) {
         lede="A coin qubit and a shift, kept unmeasured long enough to interfere, is the entire mechanism. Everything measured in this chapter, the asymmetric spread and the search speedup alike, traces back to that one decision."
         settled={[
           'Explain why a coin qubit, kept unmeasured, is what keeps a quantum walk\'s shift reversible.',
-          'Walk a Hadamard coin walk by hand for a few steps, and name exactly where it first disagrees with the classical one.',
-          'Read a standard deviation growing linearly in step count off a figure, against a classical square root.',
-          'Build a continuous-time walk with no coin at all, straight from a graph\'s adjacency matrix.',
-          'State the quadratic speedup a quantum walk search gets on the complete graph, and why it is not exponential.',
+          'Walk a Hadamard coin walk by hand for three steps, and name where it first disagrees with the classical one.',
+          'Run a coined walk from different starting coins and read its spread, growing linearly, against a classical square root.',
+          'Run a continuous-time walk on a path, generated by the adjacency matrix with no coin, and compare its spread with a classical one.',
+          'Run a walk search on the complete graph, read the peak time, and say why the speedup is quadratic and not exponential.',
         ]}
         deferred={[
           {

@@ -15,23 +15,23 @@
   "guided_experiments": [
     {
       "id": "sup_exp_1",
-      "title": "Phase Is Invisible",
-      "goal": "Confirm that the middle stage never changes, however far you turn φ.",
+      "title": "Two Routes, One Sum",
+      "goal": "Add the two routes into |0⟩ by hand and check the sum against stage 3.",
       "predict": {
-        "question": "You turn φ all the way around. What do the stage 2 bars do?",
+        "question": "With φ = 180°, what is the size of the |0⟩ amplitude at stage 3?",
         "options": [
-          "Swing between 100/0 and 0/100",
-          "Stay at 50/50",
-          "Follow the phase dial slowly"
+          "0",
+          "0.71",
+          "1"
         ],
-        "answer": "Stay at 50/50",
-        "explanation": "Phase changes the sign pattern of the amplitudes, not their size. Stage 2 is 50/50 for every φ."
+        "answer": "0",
+        "explanation": "The route through |0⟩ carries +0.5 and the route through |1⟩ carries −0.5. They add to zero, so the outcome 0 is impossible."
       },
       "steps": [
-        "Sweep φ from 0° to 360° with the slider.",
-        "Watch stage 2: the phase dial spins all the way around.",
-        "Watch the bars underneath it: they do not move at all.",
-        "Conclude that a measurement taken at stage 2 is 50/50 for every φ."
+        "Press the Z preset to set φ = 180°.",
+        "Read stage 2: the |0⟩ amplitude is 0.71 at 0°, and the |1⟩ amplitude is 0.71 at 180°.",
+        "Work out the two routes into |0⟩: 0.71 × 0.71 = +0.5 through |0⟩, and 0.71 × 0.71 turned by 180° = −0.5 through |1⟩.",
+        "Read the |0⟩ amplitude at stage 3 and confirm its size is 0, the sum of +0.5 and −0.5."
       ]
     },
     {
@@ -57,23 +57,23 @@
     },
     {
       "id": "sup_exp_3",
-      "title": "See HZH Act as X",
-      "goal": "Turn an invisible phase into a certain, inverted answer.",
+      "title": "Every Point on the Curve",
+      "goal": "Check P(0) = cos²(φ/2) at the phase gate presets.",
       "predict": {
-        "question": "With φ = 180° between the two H gates, what does stage 3 read?",
+        "question": "At the T preset, φ = 45°, what is P(0) at stage 3?",
         "options": [
-          "P(0) = 100%",
-          "P(1) = 100%",
-          "50/50"
+          "0.50",
+          "0.85",
+          "1.00"
         ],
-        "answer": "P(1) = 100%",
-        "explanation": "On |0⟩, H then Z then H acts exactly like X. The invisible phase at stage 2 becomes a certain, inverted answer at stage 3."
+        "answer": "0.85",
+        "explanation": "cos²(22.5°) ≈ 0.85. The phase is between 0° and 90°, so P(0) is between 1 and 0.5."
       },
       "steps": [
-        "Press the Z preset to set φ = 180°.",
-        "Note that stage 2 still reads 50/50. Nothing measurable happened there.",
-        "Read stage 3: P(1) = 100%. The circuit acted as a NOT gate.",
-        "Compare against experiment 2 and identify the only thing that changed."
+        "Press I and read P(0) at stage 3. It is 1.00, which is cos²(0°).",
+        "Press T and read P(0). Compare it with cos²(22.5°) ≈ 0.85.",
+        "Press Z and read P(0). It is 0.00, which is cos²(90°).",
+        "Notice that stage 2 read 50/50 for all three presets, while stage 3 followed the curve."
       ]
     },
     {
@@ -94,7 +94,7 @@
         "Aim for P(0) = 0.5, which needs cos²(φ/2) = 0.5.",
         "Predict the value of φ before you move the slider.",
         "Check your answer against the S preset at 90°.",
-        "Then find the φ that gives P(0) = 0.85."
+        "Then find the φ that gives P(0) = 0.25. It is 120°, where cos(60°) = 0.5."
       ]
     },
     {
@@ -180,19 +180,19 @@
           "CX"
         ],
         "target": {
-          "00": [
-            0.5,
-            0
-          ],
-          "01": [
-            0.5,
-            0
-          ],
           "10": [
             0.5,
             0
           ],
           "11": [
+            0.5,
+            0
+          ],
+          "00": [
+            0.5,
+            0
+          ],
+          "01": [
             0.5,
             0
           ]

@@ -5,6 +5,7 @@ import ProbabilityChart from '../ProbabilityChart.jsx'
 import GuidedExperiments from './GuidedExperiments.jsx'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
 import { simulate } from '../../lib/quantum/simulator.js'
+import { CHSH_ALICE, CHSH_BOB, CHSH_ROUNDS, playChsh } from './chshGame.js'
 
 // The old lab was a three-slide walkthrough: the states were hardcoded strings
 // and "measuring" was a coin flip that could only ever print 00 or 11. Nothing
@@ -108,6 +109,7 @@ export default function EntanglementExplorer({ lesson }) {
   const [basisB, setBasisB] = useState('Z')
   const [collapse, setCollapse] = useState(null)
   const [shotRun, setShotRun] = useState(null)
+  const [game, setGame] = useState(null)
 
   const prep = PREPARATIONS.find(p => p.id === prepId)
   const lastStep = prep.steps.length - 1
@@ -142,6 +144,7 @@ export default function EntanglementExplorer({ lesson }) {
     setStep(0)
     setCollapse(null)
     setShotRun(null)
+    setGame(null)
   }
 
   function choosePrep(id) {
@@ -149,12 +152,14 @@ export default function EntanglementExplorer({ lesson }) {
     setStep(0)
     setCollapse(null)
     setShotRun(null)
+    setGame(null)
   }
 
   function advance() {
     setStep(current => Math.min(current + 1, lastStep))
     setCollapse(null)
     setShotRun(null)
+    setGame(null)
   }
 
   /**
@@ -412,6 +417,52 @@ export default function EntanglementExplorer({ lesson }) {
                           ? 'The results disagree every time. Perfect disagreement is just as entangled as perfect agreement.'
                           : 'In X the results agree every time. Ψ+ disagrees in Z and agrees in X.')
                       : 'All four outcomes appear at roughly 25%. Two independently random qubits produce no correlation at all. This is the control case.'}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── The Bell game ── */}
+      {isComplete && (
+        <div className="soft-panel p-4 md:p-5">
+          <p className="section-eyebrow" style={{ marginBottom: 10 }}>4 · Play the Bell game</p>
+          <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
+            Each round, Alice gets a random bit x and Bob a random bit y. Alice measures along 0° if x = 0 and 90° if x = 1.
+            Bob measures along 45° if y = 0 and −45° if y = 1. They win when their answers differ exactly when x = y = 1.
+            No prepared list of answers wins more than 75% of rounds.
+          </p>
+          <button type="button" className="btn-primary" onClick={() => setGame(playChsh(circuitGates))}>
+            <Play size={14} aria-hidden="true" /> Play {CHSH_ROUNDS} rounds
+          </button>
+          <SettledReadout
+            text={game ? `${game.rounds} rounds played with ${prep.label}: won ${(game.rate * 100).toFixed(1)} percent, against a classical ceiling of 75 percent.` : ''}
+            delay={150}
+          />
+          {game && (
+            <div style={{ marginTop: 14 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))', gap: 10 }}>
+                {game.cases.map(c => (
+                  <div key={`${c.x}${c.y}`} style={{ padding: '10px 12px', borderRadius: 11, background: 'var(--surface-soft)', border: '1px solid var(--border)' }}>
+                    <p className="font-mono" style={{ margin: '0 0 4px', fontSize: 12, fontWeight: 800, color: 'var(--text-primary)' }}>
+                      x = {c.x}, y = {c.y}
+                    </p>
+                    <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)' }}>
+                      {CHSH_ALICE[c.x]}° against {CHSH_BOB[c.y]}°, {c.x & c.y ? 'must differ' : 'must agree'}
+                    </p>
+                    <p className="font-mono" style={{ margin: '6px 0 0', fontSize: 15, fontWeight: 800, color: 'var(--accent-strong)' }}>
+                      {c.played ? ((c.won / c.played) * 100).toFixed(0) : 0}% won
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+                <strong style={{ color: 'var(--text-primary)' }}>Won {(game.rate * 100).toFixed(1)}% of rounds.</strong>{' '}
+                {game.rate > 0.78
+                  ? 'Above 75%, which no prepared list can reach. The ideal is cos²(22.5°), about 85%, in every case. Each run of 400 rounds wobbles by a couple of points.'
+                  : prep.entangled
+                    ? 'Entangled, but these four settings are the ones that suit Φ+. Ψ+ flips the Z correlation, so the same axes win only about half the rounds. Switch to Φ+ to see the pair beat 75%.'
+                    : 'At or below 75%. A separable pair is a prepared list in disguise, so it cannot cross the classical ceiling.'}
               </p>
             </div>
           )}

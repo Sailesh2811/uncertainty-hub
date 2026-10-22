@@ -192,5 +192,70 @@
     "id": "summary",
     "title": "Lesson Summary",
     "content": "Quantum machine learning runs the same hybrid quantum-classical loop the VQA chapter names, with an encoding step added in front of it to turn a classical input into a quantum state. How many times that input is re-uploaded through the circuit sets an exact bound on the frequencies the model's output can represent, a bound this chapter checked directly rather than assumed, and the same depth that widens that bound measurably drives the trainable gradient toward zero.\n\nA quantum kernel is an inner product between two encoded states, computed the same way any other quantity in this course is computed. Built on an ordinary dataset with no special structure, this chapter's own quantum feature map did not beat a plain classical kernel, and kernel-target alignment, a cheap pre-training check rather than a generalization guarantee, told the same story a second way. A provable, robust quantum-kernel advantage exists elsewhere in this course, on a dataset purpose-built for it, which is the honest shape of the field's strongest current result.\n\nDespite real, measured limitations, encoding bottlenecks, barren plateaus that extend to the encoding step itself, and no demonstrated advantage over strong classical methods on a practical task, quantum machine learning remains one of the most actively studied directions in near-term quantum computing, precisely because settling whether any of these limits are fundamental is still open."
-  }
+  },
+  "guided_experiments": [
+    {
+      "id": "qml_exp_1",
+      "title": "The Frequency Ceiling",
+      "goal": "Check the bound from the chapter: L uploads give no frequency above L.",
+      "predict": {
+        "question": "With one re-upload layer, L = 1, what is the highest frequency that can show a nonzero bar in the spectrum?",
+        "options": [
+          "1",
+          "2",
+          "Any frequency, depending on the angles"
+        ],
+        "answer": "1",
+        "explanation": "One RY(x) encoding contributes only frequencies -1, 0 and +1, whatever the trainable rotations around it are. Every bar past frequency L stays at zero up to rounding."
+      },
+      "steps": [
+        "Set Re-upload layers (L) to 1 and read the Fourier spectrum chart.",
+        "Press Randomize five times. Notice that the bars at frequency 0 and 1 change height, and every bar past 1 stays at zero.",
+        "Set L to 3 and press Randomize again. Notice that bars appear at 2 and 3, and nothing past 3.",
+        "Compare the Raw output curve at L = 1 and L = 3: the second can have more bumps per period."
+      ]
+    },
+    {
+      "id": "qml_exp_2",
+      "title": "Two Kernels On Ordinary Data",
+      "goal": "Compare a quantum kernel with a classical one, on a dataset with no special structure.",
+      "predict": {
+        "question": "At the default RBF width γ = 1, which kernel aligns better with the labels?",
+        "options": [
+          "The quantum feature map",
+          "The classical RBF kernel",
+          "They tie"
+        ],
+        "answer": "The classical RBF kernel",
+        "explanation": "The classical alignment is about 0.70 and the quantum one about 0.16. The quantum feature map lives in a large space, but nothing places these two clusters usefully in it."
+      },
+      "steps": [
+        "Read the Quantum alignment and Classical alignment values at γ = 1.",
+        "Look at the two Gram matrices. Notice which one shows two clean bright blocks, one per class.",
+        "Drag γ down to 0.1 and up to 3, and read the classical alignment at each end.",
+        "Notice that the classical alignment stays above the quantum one at every γ on the slider, even at its worst, 0.28 at γ = 0.1."
+      ]
+    },
+    {
+      "id": "qml_exp_3",
+      "title": "More Layers Than The Data Needs",
+      "goal": "See that expressive power is only useful when the target needs it.",
+      "predict": {
+        "question": "You train the classifier with L = 1 and then with L = 4. Which reaches the higher training accuracy on this dataset?",
+        "options": [
+          "L = 4",
+          "L = 1",
+          "Both reach the same"
+        ],
+        "answer": "Both reach the same",
+        "explanation": "The two classes sit in two separate clusters, near x = 0.4 and x = 2.8. A frequency-1 function already separates them, so both settings reach 100 percent. The extra layers add frequencies this dataset does not need."
+      },
+      "steps": [
+        "Set L to 1 and press Train. Read the final Accuracy.",
+        "Set L to 4. Training resets, because the number of trainable angles changed. Press Train again.",
+        "Compare the two final accuracies and the Trainable angles card, 2 against 8.",
+        "Compare the Trained output vs. true labels chart at L = 4 with the one at L = 1. Both put every point on the right side of zero; the extra freedom at L = 4 bought nothing this dataset needed."
+      ]
+    }
+  ]
 }

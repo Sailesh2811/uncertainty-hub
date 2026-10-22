@@ -18,14 +18,14 @@
    "title": "The Transmon Trade",
    "goal": "See what EJ/EC buys and what it costs.",
    "predict": {
-     "question": "You drag Ic from 60 nA down to 6 nA. What happens to the charge dispersion?",
-     "options": [
-       "Falls to hertz",
-       "Jumps to megahertz",
-       "Does not change"
-     ],
-     "answer": "Jumps to megahertz",
-     "explanation": "EJ/EC falls under 15 and charge noise reaches the qubit frequency. The capacitor, not the junction, sets anharmonicity."
+    "question": "You drag Ic from 60 nA down to 6 nA. What happens to the charge dispersion?",
+    "options": [
+     "Falls to hertz",
+     "Jumps to megahertz",
+     "Does not change"
+    ],
+    "answer": "Jumps to megahertz",
+    "explanation": "EJ/EC falls under 15 and charge noise reaches the qubit frequency. The capacitor, not the junction, sets anharmonicity."
    },
    "steps": [
     "Start from the IBM style preset. Read the charge dispersion: a few kilohertz.",
@@ -39,14 +39,14 @@
    "title": "Stay In The Band",
    "goal": "Find the designs the control electronics can actually talk to.",
    "predict": {
-     "question": "Moving C from 40 fF to 120 fF, what happens to the Ic window that keeps f01 in band?",
-     "options": [
-       "Moves to larger junctions",
-       "Moves to smaller junctions",
-       "Stays the same"
-     ],
-     "answer": "Moves to larger junctions",
-     "explanation": "A bigger capacitor lowers the frequency, so a bigger junction is needed to bring it back. Anharmonicity shrinks with it."
+    "question": "Moving C from 40 fF to 120 fF, what happens to the Ic window that keeps f01 in band?",
+    "options": [
+     "Moves to larger junctions",
+     "Moves to smaller junctions",
+     "Stays the same"
+    ],
+    "answer": "Moves to larger junctions",
+    "explanation": "A bigger capacitor lowers the frequency, so a bigger junction is needed to bring it back. Anharmonicity shrinks with it."
    },
    "steps": [
     "Set C to 40 fF and sweep Ic until f01 turns green. Note the range of Ic that works.",
@@ -59,19 +59,41 @@
    "title": "Break It On Purpose",
    "goal": "Build a Cooper pair box and see why nobody ships one.",
    "predict": {
-     "question": "Cooper pair box preset, then raise C step by step. What happens to dispersion and f01?",
-     "options": [
-       "Both fall fast",
-       "Dispersion collapses, f01 barely moves",
-       "Both stay put"
-     ],
-     "answer": "Dispersion collapses, f01 barely moves",
-     "explanation": "That is the 2007 transmon paper in one slider: charge immunity for almost no frequency cost."
+    "question": "Cooper pair box preset, then raise C step by step to 150 fF. What happens to the charge dispersion and to f01?",
+    "options": [
+     "Dispersion falls by orders of magnitude, f01 falls by about a factor of three",
+     "Both fall by the same factor",
+     "Dispersion falls, f01 does not move"
+    ],
+    "answer": "Dispersion falls by orders of magnitude, f01 falls by about a factor of three",
+    "explanation": "The dispersion falls exponentially in the square root of EJ/EC, while f01 falls only as the square root of EC. So charge immunity comes fast and the frequency drifts down slowly. A real transmon then needs a bigger junction to bring f01 back into band."
    },
    "steps": [
-    "Choose the Cooper pair box preset. EJ/EC is near 5.",
-    "Read the charge dispersion. Tens of megahertz: the qubit frequency moves every time a stray electron lands nearby.",
-    "Raise C step by step. Watch the dispersion collapse by orders of magnitude while f01 barely moves. That is the 2007 transmon paper in one slider."
+    "Choose the Cooper pair box preset. EJ/EC is below 1.",
+    "Read the charge dispersion. It is in the gigahertz, larger than f01 itself: the qubit has no stable frequency. The closed form is only approximate this far from the transmon regime, but the conclusion holds.",
+    "Raise C step by step to 150 fF. Watch the dispersion fall to about 10 MHz while f01 falls from about 3.8 GHz to about 1.3 GHz.",
+    "Raise Ic until EJ/EC passes 50 and f01 is back in the 4 to 6 GHz band. That is the 2007 transmon recipe: a big capacitor for charge immunity, then a bigger junction for the frequency."
+   ]
+  },
+  {
+   "id": "hw_exp_4",
+   "title": "Anharmonicity Is Gate Speed",
+   "goal": "See that the capacitor alone sets how short a clean gate can be.",
+   "predict": {
+    "question": "From the IBM style preset, you raise C from 80 fF to 150 fF and leave Ic alone. What happens to the fastest clean gate?",
+    "options": [
+     "It gets shorter",
+     "It gets longer",
+     "It does not change"
+    ],
+    "answer": "It gets longer",
+    "explanation": "A bigger capacitor lowers EC, and the anharmonicity is about minus EC. A smaller anharmonicity needs a longer pulse to avoid the 1 to 2 line, so the fastest clean gate grows from about 17 ns to about 31 ns."
+   },
+   "steps": [
+    "Choose the IBM style preset. Read the anharmonicity, about −242 MHz, and the fastest clean gate, about 17 ns.",
+    "Drag C up to 150 fF. Read the anharmonicity again: about −129 MHz.",
+    "Read the fastest clean gate: about 31 ns. Notice that it roughly doubled as the anharmonicity roughly halved.",
+    "Drag Ic up and down at 150 fF. Notice that f01 moves but the anharmonicity and the fastest clean gate do not."
    ]
   }
  ],

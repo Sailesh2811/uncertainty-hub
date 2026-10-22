@@ -18,20 +18,20 @@
    "title": "Find The Wiring Wall",
    "goal": "See which plate caps a machine, and at how many qubits.",
    "predict": {
-     "question": "Sliding the qubit count up, which plate turns red first?",
-     "options": [
-       "The mixing chamber",
-       "The 4 K plate",
-       "The 50 K plate"
-     ],
-     "answer": "The 4 K plate",
-     "explanation": "A milliwatt per line plus ten milliwatts per readout amplifier lands there. Three lines per qubit brings the wall three times sooner."
+    "question": "Sliding the qubit count up, which plate turns red first?",
+    "options": [
+     "The mixing chamber",
+     "The 4 K plate",
+     "The 50 K plate"
+    ],
+    "answer": "The 4 K plate",
+    "explanation": "A milliwatt per line plus ten milliwatts per readout amplifier lands there. With one line per qubit it fills near 600 qubits; three lines per qubit bring the wall to about 330."
    },
    "steps": [
     "Start at 127 qubits, one line each. Read the heat on each plate: every one has room.",
     "Slide the qubit count up. The 4 K plate fills first: a milliwatt per line plus ten milliwatts per readout amplifier.",
-    "Find the count where it turns red. That is the wiring wall for this refrigerator, and it is why the field is building multiplexed lines, cryogenic control chips and larger fridges.",
-    "Set three lines per qubit, a tunable qubit with tunable couplers, and watch the wall arrive three times sooner."
+    "Find the count where Stays cold turns to No. It is near 600 qubits and 750 lines. Read the mixing chamber at that point: it is only about half full.",
+    "Set three lines per qubit, a tunable qubit with tunable couplers, and find the new wall. It arrives near 330 qubits, a little over half the old count, because the amplifiers are shared by the same number of qubits as before."
    ]
   },
   {
@@ -39,14 +39,14 @@
    "title": "Room Temperature Leaks Down The Wire",
    "goal": "See what attenuation is for.",
    "predict": {
-     "question": "At 0 dB attenuation, what state does the qubit start in?",
-     "options": [
-       "Ground state",
-       "Excited more often than not",
-       "Exactly 50/50"
-     ],
-     "answer": "Excited more often than not",
-     "explanation": "Room-temperature photons ride the line to the chip. Around 60 dB the qubit sees a few thousandths of a photon and starts cold."
+    "question": "At 0 dB attenuation, what state does the qubit start in?",
+    "options": [
+     "Ground state",
+     "Excited more often than not",
+     "Exactly 50/50"
+    ],
+    "answer": "Excited more often than not",
+    "explanation": "Room-temperature photons ride the line to the chip. Around 60 dB the qubit sees a few thousandths of a photon and starts cold."
    },
    "steps": [
     "Set attenuation to 0 dB. The line carries room temperature's photons straight to the chip: the qubit is effectively at a few kelvin and starts excited more often than not.",
@@ -57,23 +57,63 @@
   },
   {
    "id": "cr_exp_3",
-   "title": "Fast Gates And Clean Readouts",
-   "goal": "Trade speed against leakage, and time against readout error.",
+   "title": "Fast Gates Leak",
+   "goal": "Trade gate speed against leakage into the third level.",
    "predict": {
-     "question": "Push the π pulse to 10 ns without DRAG. What happens to leakage?",
-     "options": [
-       "Stays negligible",
-       "Climbs past a percent",
-       "Falls"
-     ],
-     "answer": "Climbs past a percent",
-     "explanation": "A fast pulse is spectrally wide and reaches the third level. DRAG shaping cuts the same leakage a hundredfold."
+    "question": "Push the π pulse to 10 ns without DRAG. What happens to leakage?",
+    "options": [
+     "Stays negligible",
+     "Climbs past a percent",
+     "Falls"
+    ],
+    "answer": "Climbs past a percent",
+    "explanation": "A fast pulse is spectrally wide and reaches the third level. DRAG shaping cuts the same leakage a hundredfold."
    },
    "steps": [
-    "Raise the drive strength until the π pulse is 10 ns. Leakage into the third level climbs past a percent; the gate is fast and wrong.",
-    "Turn on DRAG. The same pulse leaks a hundred times less. Pulse shaping is what makes 20 ns gates possible.",
-    "Now remove the parametric amplifier. Readout error in one microsecond jumps to over ten percent.",
-    "Lengthen the integration until the error is under two percent again, and read how long that took. The parametric amplifier is worth that much time on every single shot."
+    "Turn DRAG off and set the Rabi frequency to 25 MHz. Read the gate card: a 20 ns pi pulse leaking about 1 percent.",
+    "Raise the Rabi frequency to 50 MHz. The pulse is 10 ns and the leakage climbs to about 4 percent: twice as fast is four times the leakage.",
+    "Turn DRAG on. The same 10 ns pulse leaks about 0.04 percent, a hundred times less, and the card turns to Yes. Pulse shaping is what makes fast gates usable."
+   ]
+  },
+  {
+   "id": "cr_exp_4",
+   "title": "A Pulse Is An Angle",
+   "goal": "See that a gate time is the Rabi frequency inverted.",
+   "predict": {
+    "question": "At a Rabi frequency of 25 MHz the pi pulse is 20 ns. What is it at 10 MHz?",
+    "options": [
+     "8 ns",
+     "50 ns",
+     "20 ns"
+    ],
+    "answer": "50 ns",
+    "explanation": "The angle is 2 pi times the Rabi frequency times the duration, so a pi pulse lasts 500 ns divided by the Rabi frequency in MHz. A weaker drive needs a longer pulse."
+   },
+   "steps": [
+    "Reset the lab. Read the gate card: a 25 MHz Rabi frequency gives a 20 ns pi pulse.",
+    "Set the Rabi frequency to 10 MHz and read the pulse length: 50 ns.",
+    "Set it to 50 MHz: 10 ns. Check that the Rabi frequency times the pulse length stays at 500 every time."
+   ]
+  },
+  {
+   "id": "cr_exp_5",
+   "title": "The First Amplifier Is Worth Microseconds",
+   "goal": "Price a noisy first stage in integration time.",
+   "predict": {
+    "question": "Without the parametric amplifier, how long must a readout integrate to get under 2 percent error?",
+    "options": [
+     "About the same 1 microsecond",
+     "About 3 microseconds",
+     "About 30 microseconds"
+    ],
+    "answer": "About 3 microseconds",
+    "explanation": "The HEMT adds about six photons of noise instead of about half a photon. Signal to noise grows as the square root of time, so the error falls below 2 percent near 3.2 microseconds instead of 0.7."
+   },
+   "steps": [
+    "Reset the lab and read the readout card: under 1 percent error in 1.0 microsecond with a parametric amplifier.",
+    "Lower the integration until the error crosses 2 percent. It does so near 0.7 microseconds.",
+    "Untick the parametric amplifier and set the integration back to 1.0 microsecond. The error is about 12 percent.",
+    "Lengthen the integration until the card reads Yes again, near 3.2 microseconds. The amplifier saves about two and a half microseconds on every shot."
    ]
   }
  ],

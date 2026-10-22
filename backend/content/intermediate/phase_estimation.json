@@ -210,6 +210,110 @@
       ],
       "answer": "The phase multiplies the whole state, so it is a global phase and changes no probability",
       "explanation": "Each application multiplies the whole state by e^(2 pi i phi), and the Born rule squares magnitudes, so every probability stays exactly where it was. A phase becomes measurable only when it sits on one branch of a superposition and not the other. That is why phase estimation puts a counting qubit in |+⟩ and controls U from it."
+    },
+    {
+      "question": "U is the T gate, which multiplies |1⟩ by e^(i pi / 4). What is phi, measured in turns?",
+      "options": [
+        "0.125",
+        "0.25",
+        "0.785",
+        "4"
+      ],
+      "answer": "0.125",
+      "explanation": "A full turn is 2 pi radians, so pi / 4 is one eighth of a turn and phi = 0.125. The value 0.785 is pi / 4 in radians: it is the same angle, but phi is measured in turns, which is what gives its binary digits their meaning.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "The T gate multiplies |1⟩ by e^(i pi / 4). Write that eigenvalue as e^(2 pi i phi). What is phi, in turns?",
+        "answer": 0.125,
+        "tolerance": 0.001,
+        "explanation": "Set 2 pi phi = pi / 4, so phi = 1 / 8 = 0.125. In binary that is 0.001, so three counting qubits read it exactly."
+      }
+    },
+    {
+      "question": "phi = 0.375 exactly, and the circuit has three counting qubits. What integer k does the register read?",
+      "options": [
+        "3",
+        "0.375",
+        "6",
+        "1"
+      ],
+      "answer": "3",
+      "explanation": "The register reads k with phi = k / 2^n. Here 0.375 = 3 / 8, so k = 3, which is 011, and it comes with certainty because phi sits on the grid. The register holds an integer, not the fraction itself.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Three counting qubits estimate phi = 0.375 exactly. Which integer k does the register read?",
+        "answer": 3,
+        "tolerance": 0.01,
+        "explanation": "phi = k / 2^3, so k = 0.375 × 8 = 3, read as 011 with probability 1."
+      }
+    },
+    {
+      "question": "One counting qubit q0 reads the phase of U = X on its eigenvector |−⟩, where phi = 0.5. After H on q0, controlled-U, then H on q0, what is q0?",
+      "options": [
+        "|1⟩ with certainty",
+        "|0⟩ with certainty",
+        "|+⟩",
+        "0 or 1 with equal probability"
+      ],
+      "answer": "|1⟩ with certainty",
+      "explanation": "|−⟩ is an eigenvector of X with eigenvalue −1, which is half a turn. Kickback writes that −1 onto the |1⟩ branch of q0, turning |+⟩ into |−⟩, and the closing Hadamard turns |−⟩ into |1⟩. Expecting a coin toss is the common slip: one counting qubit is certain whenever phi is 0 or 0.5.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Run phase estimation with one counting qubit. Prepare q1 in |−⟩, the eigenvector of X. Then put q0 in |+⟩, use CX from q0 to q1 as controlled-U, and close with H on q0, so q0 reads 1.",
+        "numQubits": 2,
+        "gates": [
+          "H",
+          "X",
+          "Z",
+          "CX"
+        ],
+        "target": {
+          "11": [
+            -0.7071067811865476,
+            0
+          ],
+          "01": [
+            0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "X",
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              0
+            ],
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "X then H makes |−⟩ on q1. CX from q0 in |+⟩ kicks the eigenvalue −1 back onto q0, which becomes |−⟩, and the closing H turns it into |1⟩. q1 leaves as |−⟩, unchanged."
+      }
     }
   ]
 }

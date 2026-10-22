@@ -40,7 +40,7 @@ import ShorsChapter from './ShorsChapter.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
 import {
-  CLAIMS, KEY_SIZES, TARGETS, atLeastOnce, baseCensus, claimById, convergents,
+  KEY_SIZES, TARGETS, atLeastOnce, baseCensus, convergents,
   coprimes, costRow, distribution, expectedPeaks, factorsFromOrder, gcd, modpow,
   multiplicativeOrder, orbit, periodFromOutcome, preTransform, reductionChain,
   shorCost, sieveOperations, successProbability, textbookCounting, trialTally,
@@ -333,7 +333,7 @@ describe('the honest accounting of how often a run works', () => {
   })
 })
 
-describe('the cost table, and the claims it supports', () => {
+describe('the cost table', () => {
   it('grows as the cube on the quantum side and faster than any power classically', () => {
     const small = costRow(1024)
     const big = costRow(2048)
@@ -365,14 +365,5 @@ describe('the cost table, and the claims it supports', () => {
       expect(sieveOperations(KEY_SIZES[i])).toBeGreaterThan(sieveOperations(KEY_SIZES[i - 1]))
       expect(shorCost(KEY_SIZES[i]).toffoli).toBeGreaterThan(shorCost(KEY_SIZES[i - 1]).toffoli)
     }
-  })
-
-  it('marks the factoring and parallelism claims as false', () => {
-    expect(claimById('factors').holds).toBe(false)
-    expect(claimById('parallel').holds).toBe(false)
-    expect(claimById('once').holds).toBe(false)
-    expect(claimById('today').holds).toBe(false)
-    expect(claimById('rsa').holds).toBe(true)
-    for (const claim of CLAIMS) expect(claim.why.length).toBeGreaterThan(60)
   })
 })

@@ -140,7 +140,63 @@
         "It is not necessary, it can remain in |0⟩"
       ],
       "answer": "To enable phase kick-back, writing function values into phases of the inputs",
-      "explanation": "When U_f is applied to the state (|0⟩ - |1⟩)/√2, it remains unchanged but kicks back a factor of (-1)^f(x) onto the control qubits."
+      "explanation": "When U_f is applied to the state (|0⟩ - |1⟩)/√2, it remains unchanged but kicks back a factor of (-1)^f(x) onto the control qubits.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Run Deutsch-Jozsa at n = 1 on the balanced oracle f(x) = x, which is a CX from q0 to q1. Put the target q1 in |−⟩ and the input q0 in |+⟩, call the oracle once, then apply H to q0 so that q0 reads 1 with certainty.",
+        "numQubits": 2,
+        "gates": [
+          "H",
+          "X",
+          "CX"
+        ],
+        "target": {
+          "11": [
+            -0.7071067811865476,
+            0
+          ],
+          "01": [
+            0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "X",
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              0
+            ],
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          }
+        ],
+        "explanation": "X then H puts q1 in |−⟩. H puts q0 in |+⟩. The CX flips q1 on the |1⟩ branch of q0, and flipping |−⟩ gives -|−⟩, so q0 becomes |−⟩ while q1 is unchanged. The last H turns q0 from |−⟩ into |1⟩: not all zeros, so balanced."
+      }
     },
     {
       "question": "If you measure the input qubits and get all zeros (00...0), what type of function is U_f?",
@@ -162,7 +218,14 @@
         "It reports constant and balanced equally often"
       ],
       "answer": "It reports balanced about 94 percent of the time, with no warning that the answer means nothing",
-      "explanation": "The all zeros amplitude is still the average of the signs: five +1 and three -1 give 2/8 = 0.25, so all zeros appears with probability 0.0625 and the verdict is balanced about 94 percent of the time. The circuit has no output that means neither, so it never complains. That is why the promise is a precondition and not a simplification."
+      "explanation": "The all zeros amplitude is still the average of the signs: five +1 and three -1 give 2/8 = 0.25, so all zeros appears with probability 0.0625 and the verdict is balanced about 94 percent of the time. The circuit has no output that means neither, so it never complains. That is why the promise is a precondition and not a simplification.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A function at n = 3 returns 1 on exactly 1 of its 8 inputs, so it breaks the promise. What is the probability that Deutsch-Jozsa reads all zeros?",
+        "answer": 0.5625,
+        "tolerance": 0.01,
+        "explanation": "Seven signs are +1 and one is -1, so the sum is 6 and the all zeros amplitude is 6/8 = 0.75. Its probability is 0.75² = 0.5625, so the circuit reports constant a little over half the time, for a function that is neither kind."
+      }
     },
     {
       "question": "A classical algorithm queries 30 random inputs and says constant if they all agree. How does its cost compare with Deutsch-Jozsa as n grows?",
@@ -173,7 +236,14 @@
         "It stops working for large n, because random errors accumulate"
       ],
       "answer": "It stays at about 30 queries at every n, so against it the gap is a constant factor",
-      "explanation": "The chance of being fooled depends only on how many random queries agreed, not on the size of the table: a balanced function sends half the inputs each way at every n. Thirty agreeing queries happen by accident about once in a billion. The exponential gap is real only against classical algorithms that must be right every time, and quoting only that number is the overclaim."
+      "explanation": "The chance of being fooled depends only on how many random queries agreed, not on the size of the table: a balanced function sends half the inputs each way at every n. Thirty agreeing queries happen by accident about once in a billion. The exponential gap is real only against classical algorithms that must be right every time, and quoting only that number is the overclaim.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A randomized classical algorithm queries k random inputs of a balanced function. Each answer is 0 or 1 with probability 1/2, so all k agree with probability 2^(1-k). How many queries k make that chance 1/512?",
+        "answer": 10,
+        "tolerance": 0,
+        "explanation": "1/512 is 2^(-9), and 2^(1-k) = 2^(-9) gives k = 10. The number of inputs n appears nowhere, which is why the randomized cost stays flat as n grows."
+      }
     }
   ],
   "chapter": "Rendered by src/components/chapters/DeutschJozsaChapter.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

@@ -77,7 +77,7 @@ describe('TopologicalQuantumComputingChapter', () => {
     expect(CHAPTER_LESSON_IDS).toContain('topological_quantum_computing')
     const declared = chapterPagesFor('topological_quantum_computing').flatMap((p) => p.parts.map((x) => x.id))
     expect(new Set(declared).size).toBe(declared.length)
-    expect(declared).toHaveLength(6)
+    expect(declared).toHaveLength(10)
   })
 
   it('states the counting result the universality part turns on', () => {

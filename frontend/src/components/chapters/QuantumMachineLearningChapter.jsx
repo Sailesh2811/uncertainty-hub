@@ -22,7 +22,7 @@ import QmlReuploadSpectrum from './figures/QmlReuploadSpectrum.jsx'
 import QmlKernelGram from './figures/QmlKernelGram.jsx'
 import QmlPlateauDepth from './figures/QmlPlateauDepth.jsx'
 import QmlAlignmentChart from './figures/QmlAlignmentChart.jsx'
-import QmlClaimsTable from './figures/QmlClaimsTable.jsx'
+import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
@@ -71,9 +71,20 @@ import './chapters.css'
 
 const FIGURES = ['encode', 'kernel', 'plateau', 'align', 'claims']
 
+/* The closing recap: each claim the chapter made, and what it rests on. */
+const RECAP = [
+  { claim: 'A QML model is the variational loop with an encoding step in front.', rests: 'The state U(theta) U(x)|0⟩: data in U(x), trainable angles in U(theta) (part 1).' },
+  { claim: 'L uploads of x allow no output frequency above L.', rests: 'The spectrum computed exactly: every bar past L is below 1e-9 (part 1, after Schuld, Sweke and Meyer, 2020).' },
+  { claim: 'A quantum kernel is an overlap between encoded states.', rests: 'K(x, x\') = |⟨phi(x)|phi(x\')⟩|^2, computed on the sandbox\'s simulator (part 2).' },
+  { claim: 'On ordinary data, this feature map does worse than a classical RBF kernel.', rests: 'The two Gram matrices on sixteen toy points (part 2).' },
+  { claim: 'The depth that widens the spectrum also shrinks the gradient.', rests: 'The local-to-global gradient variance ratio at four qubits, against re-uploading depth (part 3).' },
+  { claim: 'Kernel-target alignment is a cheap filter, not a guarantee.', rests: 'Alignment scores from the same Gram matrices, computed from training labels only (part 4).' },
+  { claim: 'A provable quantum kernel advantage needs a dataset built for it.', rests: 'The discrete-log construction in the Provable QML research studio, cited rather than re-derived.' },
+]
+
 const RECORD = [
   { k: 'Assumes', v: <>The shared loop from <LessonLink id="variational_quantum_algorithms" />: prepare, measure, optimize, repeat. <LessonLink id="vqe" /> for the gradient variance measurement it reuses</> },
-  { k: 'Figures', v: '5, all live and computed on the same simulator as the sandbox' },
+  { k: 'Figures', v: '5: four live figures computed on the same simulator as the sandbox, and a closing recap table' },
   { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
 ]
 
@@ -137,14 +148,15 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
           </p>
           <p>
             Angle encoding is the common choice: a classical value x becomes
-            a rotation angle, most often on a Y axis, RY(x). One occurrence
-            of x, one rotation, one qubit's worth of information. Data
-            re-uploading repeats that encoding gate several times through
-            the circuit, once per layer, each time on the same input x,
-            interleaved with the trainable rotations that separate the
-            re-uploads. Nothing about the classical input changes between
-            uploads. What changes is how many times the circuit has been
-            given the chance to act on it.
+            a rotation angle, most often about the Y axis, RY(x). One
+            occurrence of x is one rotation on one qubit.
+          </p>
+          <p>
+            Data re-uploading repeats that encoding gate several times through
+            the circuit, once per layer, each time on the same input x.
+            Trainable rotations sit between the re-uploads. Nothing about the
+            classical input changes between uploads. What changes is how many
+            times the circuit acts on it.
           </p>
         </Prose>
 
@@ -217,15 +229,18 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
             none is used here.
           </p>
           <p>
-            The natural next question is whether that kernel is any good,
-            and the only honest way to answer it is to build one and check.
-            The figure does exactly that, on a small toy dataset of sixteen
-            points in two classes, using an ordinary two-qubit encode,
-            entangle, encode feature map, with no adversarial structure
-            built in on either side. The result is not flattering to the
-            quantum feature map: on this dataset, the plain classical RBF
-            kernel separates the two classes more cleanly than the quantum
-            one does.
+            The natural next question is whether that kernel is any good, and
+            the only way to answer it is to build one and check. The figure
+            does that on a small toy dataset of sixteen points in two classes.
+            It uses an ordinary two-qubit feature map: encode, entangle,
+            encode. No structure is built into the data to favour either side.
+          </p>
+          <p>
+            The classical comparison is the RBF kernel, exp(-γ(x - x')^2),
+            which scores two inputs close to 1 when they are near each other
+            and close to 0 when they are far apart. On this dataset, the plain
+            RBF kernel separates the two classes more cleanly than the quantum
+            feature map does.
           </p>
         </Prose>
 
@@ -363,14 +378,18 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
           </p>
           <MathText value="A(K, y) \;=\; \frac{\sum_{i,j} K_{ij}\, y_i y_j}{n \, \lVert K \rVert_F}" display />
           <p>
-            Kernel-target alignment compares a kernel's own values against
-            the training labels directly: it is large when points sharing a
-            label tend to score a large kernel value together and points in
-            different classes do not, and small otherwise. Computed on the
-            same Gram matrices the previous figure built, the classical
-            kernel here scores measurably higher than the quantum feature
-            map, which is the same story the kernel figure already told,
-            read a second way.
+            Kernel-target alignment compares a kernel's own values against the
+            training labels directly. Each label y is +1 or -1, so the product
+            y_i y_j is +1 for a pair in the same class and -1 for a pair in
+            different classes. The score is large when same-class pairs have
+            large kernel values and different-class pairs do not. The
+            denominator, n times the size of the whole matrix, keeps it
+            between -1 and 1.
+          </p>
+          <p>
+            Computed on the same Gram matrices the previous figure built, the
+            classical kernel here scores measurably higher than the quantum
+            feature map. That is the kernel figure's result, read a second way.
           </p>
         </Prose>
 
@@ -423,47 +442,30 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
         id="part-verdict"
         index={5}
         eyebrow="The chapter on one page"
-        title="What holds about QML, and what only sounds like it should"
-        lede="QML invites a specific kind of overclaiming, because the words Hilbert space and exponential are close at hand. Here are the sentences a short account tends to produce, next to what this chapter and the Provable QML studio actually established."
+        title="Every claim, and what it rests on"
+        lede="A recap of the chapter in one table. Each row is something the chapter said about quantum machine learning, next to the bound, figure or citation that supports it."
       >
         <Figure
           id="claims"
-          label="Five claims about QML, and whether they hold"
+          label="The chapter's claims, and their support"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of QML. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per claim, in the order the chapter made them. The right-hand column names what each claim rests on: an exact bound, a figure computed on the project's statevector engine, or a cited construction. None of the rows claims an advantage over classical machine learning on a practical task."
         >
-          <QmlClaimsTable />
+          <VariationalRecap rows={RECAP} />
         </Figure>
 
-        <Row cols={2}>
-        <Trap
-          claim="QML will replace classical deep learning once quantum hardware is good enough."
-          truth="No task in this chapter, or in the wider literature this chapter draws on, shows a QML model outperforming a strong classical model on a practical problem classical methods already handle well. The open question is not whether hardware improves; it is whether any QML architecture needs the improvement to do something classical machine learning genuinely cannot."
-        />
-
-        <Trap
-          claim="The barren-plateau problem is unique to QML and worse than in any classical model."
-          truth="It is the same gradient-vanishing phenomenon the VQE and VQA chapters already measured for ordinary variational circuits, now shown to apply to the encoding step as well. It is real and it is a genuine obstacle, and it is not evidence that QML is uniquely broken among trainable models; classical deep networks have their own, differently shaped optimization pathologies."
-        />
-        </Row>
-
         <Takeaway>
-          A QML pipeline runs the VQA chapter's loop with an encoding step in
-          front of it. That encoding step sets an exact bound on how rich a
-          function of its input the model can represent, and the same depth
-          that widens that bound narrows the trainable gradient, measurably.
-          A quantum kernel is an inner product between encoded states, not
-          automatically better than a classical one on an arbitrary problem;
-          a provable, robust advantage exists, but on a dataset built for
-          it. Kernel-target alignment is a cheap, honest, and limited check,
-          not a generalization guarantee. And no result in this chapter or
-          in this course claims a demonstrated advantage over classical
-          machine learning on a task of practical interest.
+          A QML pipeline runs the variational loop with an encoding step in
+          front of it. The number of uploads bounds how rich a function of the
+          input the model can represent, and the same depth narrows the
+          trainable gradient. A quantum kernel is an inner product between
+          encoded states, and it is not automatically better than a classical
+          one. Kernel-target alignment is a cheap check, not a guarantee.
         </Takeaway>
 
         <SelfCheck
           question="One sentence: what does this chapter add that the VQA chapter does not already say?"
-          answer="That the extra step in front of the VQA loop, encoding, has its own measurable trade between expressive power and trainability, exactly parallel to the ansatz's own trade that chapter already found, and that the field's kernel methods carry a second, separate honest limit: a provable quantum advantage exists but needs a dataset built for it, not an arbitrary quantum feature map on arbitrary data."
+          answer="That the extra step in front of the VQA loop, encoding, has its own measurable trade between expressive power and trainability, exactly parallel to the ansatz's own trade that chapter already found, and that the field's kernel methods carry a second, separate limit: a provable quantum advantage exists but needs a dataset built for it, not an arbitrary quantum feature map on arbitrary data."
         />
       </Part>
       )}

@@ -26,6 +26,8 @@ import { MemoryRouter } from 'react-router-dom'
 import MultiQubitSystem from './MultiQubitSystem.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import { concurrence } from './figures/twoQubitMath.js'
+import { simulate } from '../../lib/quantum/simulator.js'
+import { presetCircuit } from '../simulators/multiQubitPresets.js'
 import {
   circuitOf, run, labelOf, labelPos, bitOf, populated, allStates,
   entanglementProfile, collapseOn, bytesFor, humanBytes,
@@ -209,8 +211,10 @@ describe('GHZ against W, which is part 08', () => {
     statevector: Array.from({ length: 8 }, (_, i) => ({ re: [1, 2, 4].includes(i) ? S3 : 0, im: 0 })),
   }
 
-  it('makes both look maximally entangled per qubit', () => {
+  it('gives GHZ a full bar on every qubit and W two thirds, as part 08 says', () => {
     for (const v of entanglementProfile(ghz, 3)) expect(v).toBeCloseTo(1, 9)
+    const wBuilt = simulate(presetCircuit('w'), { ignoreMeasurement: true })
+    for (const v of entanglementProfile(wBuilt, 3)) expect(v).toBeCloseTo(2 / 3, 9)
   })
 
   it('leaves nothing when a GHZ qubit is measured, either way', () => {

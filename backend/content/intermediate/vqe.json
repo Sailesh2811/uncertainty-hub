@@ -111,6 +111,27 @@
         "The second is lower, so it is certainly closer to the ground energy.",
         "Say what this comparison cannot tell you: how far either one still is from the truth."
       ]
+    },
+    {
+      "id": "vqe_exp_5",
+      "title": "Every Energy Is A Sample Mean",
+      "goal": "See the shot noise the exact numbers hide.",
+      "predict": {
+        "question": "You raise the shots per term from 100 to 10,000. By roughly how much does the scatter of the estimate shrink?",
+        "options": [
+          "By a factor of 100",
+          "By a factor of 10",
+          "It does not change"
+        ],
+        "answer": "By a factor of 10",
+        "explanation": "The error falls as one over the square root of the shot count. A hundred times the shots divides the error by ten."
+      },
+      "steps": [
+        "Set theta near 3.68, the ground state angle.",
+        "Set Shots per term to 100 and press Resample five times. Note how far the estimate moves each time, and read the ± value.",
+        "Set Shots per term to 10,000 and press Resample five times again.",
+        "Compare the ± values. Notice that an estimate can land below the ground energy, even though the exact energy never does."
+      ]
     }
   ],
   "quiz": [
@@ -134,7 +155,14 @@
         "It is within chemical accuracy of the true energy"
       ],
       "answer": "It is at or above the true ground state energy",
-      "explanation": "The energy of any state is a weighted average of the eigenvalues of H, and an average is never smaller than the smallest number in the set. So every result is an upper bound, and of two runs the one reporting the lower energy is certainly closer, even though neither run knows the answer."
+      "explanation": "The energy of any state is a weighted average of the eigenvalues of H, and an average is never smaller than the smallest number in the set. So every result is an upper bound, and of two runs the one reporting the lower energy is certainly closer, even though neither run knows the answer.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A Hamiltonian has eigenvalues E0 = -1.166 and E1 = +1.166. A trial state puts 90 percent of its weight on the ground state and 10 percent on the other. What energy does it report?",
+        "answer": -0.933,
+        "tolerance": 0.005,
+        "explanation": "The energy is the weighted average of the eigenvalues: 0.9 x (-1.166) + 0.1 x (1.166) = -0.933. It is above E0, as the variational principle requires, and 0.233 too high."
+      }
     },
     {
       "question": "Why can a quantum device not measure the energy in one go?",
@@ -145,7 +173,14 @@
         "Because the Hamiltonian is too large to fit in memory"
       ],
       "answer": "Because the hardware reads qubits along one axis, so each Pauli term needs its own circuit and its own basis change",
-      "explanation": "H is written as a weighted sum of Pauli terms. A Z term is read directly, an X term needs a Hadamard first, a Y term needs a different rotation. The energy is then a classical weighted sum of those separate measurements, one term at a time. A molecule with a thousand terms costs a thousand circuits for a single energy."
+      "explanation": "H is written as a weighted sum of Pauli terms. A Z term is read directly, an X term needs a Hadamard first, a Y term needs a different rotation. The energy is then a classical weighted sum of those separate measurements, one term at a time. A molecule with a thousand terms costs a thousand circuits for a single energy.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A Hamiltonian is a sum of ten Pauli terms, and no two of them can be read in the same basis. How many different circuits does one energy estimate need?",
+        "answer": 10,
+        "tolerance": 0,
+        "explanation": "The device reads one axis per circuit, so each term gets its own circuit with its own basis change in front of the readout. Ten terms, ten circuits, each repeated for many shots."
+      }
     },
     {
       "question": "An ansatz converges cleanly and reports an energy 0.166 above the true ground energy. What has gone wrong?",
@@ -167,7 +202,15 @@
         "Ten thousand, because the error does not depend on shots"
       ],
       "answer": "One million",
-      "explanation": "A Pauli measurement returns plus or minus one, so the error on its mean falls as one over the square root of the shot count. Ten times the accuracy therefore costs a hundred times the shots. Chemical accuracy, 1.6 millihartree, is what chemistry actually needs, and reaching it is the main practical obstacle for VQE."
+      "explanation": "A Pauli measurement returns plus or minus one, so the error on its mean falls as one over the square root of the shot count. Ten times the accuracy therefore costs a hundred times the shots. Chemical accuracy, 1.6 millihartree, is what chemistry actually needs, and reaching it is the main practical obstacle for VQE.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A run reaches an error of 0.016 with 10,000 shots. How many shots reach an error of 0.0016?",
+        "answer": 1000000,
+        "tolerance": 1,
+        "unit": "shots",
+        "explanation": "The error falls as one over the square root of the shot count. Ten times smaller error needs a hundred times more shots: 10,000 x 100 = 1,000,000."
+      }
     },
     {
       "question": "How does the parameter-shift rule get the gradient of the energy?",
@@ -178,7 +221,14 @@
         "By measuring a second observable alongside the energy"
       ],
       "answer": "By evaluating the energy a quarter turn either side of the angle and halving the difference, which is exact",
-      "explanation": "It is not an approximation. For a rotation gate the derivative is exactly half of the energy a quarter turn ahead minus the energy a quarter turn behind. Because the shift is large the difference being measured is large compared to the shot noise on it, while a small finite difference divides that same noise by a small number and returns mostly noise. It costs two circuit evaluations per parameter per step."
+      "explanation": "It is not an approximation. For a rotation gate the derivative is exactly half of the energy a quarter turn ahead minus the energy a quarter turn behind. Because the shift is large the difference being measured is large compared to the shot noise on it, while a small finite difference divides that same noise by a small number and returns mostly noise. It costs two circuit evaluations per parameter per step.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "At the current angle, the energy a quarter turn ahead is E(θ + π/2) = -0.4 and a quarter turn behind is E(θ - π/2) = 0.6. What is dE/dθ by the parameter-shift rule?",
+        "answer": -0.5,
+        "tolerance": 0.01,
+        "explanation": "The rule is half the difference: (-0.4 - 0.6) / 2 = -0.5. It is exact, not an approximation, because the energy is a sinusoid in a rotation angle."
+      }
     },
     {
       "question": "What is a barren plateau, and why is it worse than a slow optimisation?",

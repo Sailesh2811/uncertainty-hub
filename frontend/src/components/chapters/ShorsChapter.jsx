@@ -27,7 +27,7 @@ import ShorCircuit from './figures/ShorCircuit.jsx'
 import ContinuedFraction from './figures/ContinuedFraction.jsx'
 import RepeatUntilSuccess from './figures/RepeatUntilSuccess.jsx'
 import CostTable from './figures/CostTable.jsx'
-import ShorTable from './figures/ShorTable.jsx'
+import FourierRecap from './figures/FourierRecap.jsx'
 import './chapters.css'
 
 /**
@@ -91,6 +91,20 @@ const RECORD = [
   { k: 'Figures', v: '10, all live, and every distribution is the marginal of a real two register simulation' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
+]
+
+/* The closing recap, one row per part: what the part claimed and what that
+   claim rests on. Plain strings, because the recap is read as sentences. */
+const RECAP = [
+  { part: 1, claim: 'The best known classical factoring method grows faster than any power of the key length. Shor grows roughly as its cube.', basis: 'The number field sieve heuristic against the gate count of part 09. Classical hardness is believed, not proved.' },
+  { part: 2, claim: 'Factoring reduces to finding the order r of a random a modulo N.', basis: 'If r is even and a^(r/2) is not minus one, the gcd of a^(r/2) plus or minus 1 with N gives the factors.' },
+  { part: 3, claim: 'The order is the period of f(x) = a^x mod N, which is cheap at any point and may be nearly as large as N.', basis: 'a^r = 1 mod N, so f(x + r) = f(x). Repeated squaring computes one value fast.' },
+  { part: 4, claim: 'Evaluating f on every exponent at once gives nothing by itself. Dropping the work register leaves a comb r apart with an unknown offset.', basis: 'Every outcome is equally likely before the transform, so one measurement is one random exponent.' },
+  { part: 5, claim: 'The inverse QFT turns the comb into peaks at multiples of 2^n / r, whatever the offset.', basis: 'The QFT lesson\'s period result. A shift changes only phases, and a phase changes no probability.' },
+  { part: 6, claim: 'The circuit is Hadamards, modular exponentiation, then the inverse QFT, and the arithmetic dominates the cost.', basis: 'The transform is about n squared gates, the reversible multiplier about n cubed.' },
+  { part: 7, claim: 'One measured integer k gives r by continued fractions, checked exactly.', basis: 'k / 2^n is close to s / r, and with 2^n above N squared only one fraction with denominator below N is that close.' },
+  { part: 8, claim: 'The algorithm is a repeat until success loop that never returns wrong factors.', basis: 'Quantum failures cost another shot, classical failures need a new base, and every factor is checked by multiplying.' },
+  { part: 9, claim: 'Breaking 2048 bit RSA needs about twenty million physical qubits for several hours.', basis: 'About three logical qubits per bit, 0.3 n cubed Toffoli gates, and assumed error correction overhead and gate speed.' },
 ]
 
 export default function ShorsChapter({ page = 0 }) {
@@ -264,10 +278,12 @@ export default function ShorsChapter({ page = 0 }) {
             are common. If <MathText raw value="r" /> is odd there is no{' '}
             <MathText raw value="a^{r/2}" /> to use. If <MathText raw value="a^{r/2}" /> is
             congruent to minus one then the second bracket is a multiple of{' '}
-            <MathText raw value="N" /> and both divisors are trivial. Either way
-            you pick a different <MathText raw value="a" /> and start again, and
-            for a number with two prime factors at least half of all choices
-            work.
+            <MathText raw value="N" /> and both divisors are trivial.
+          </p>
+          <p>
+            Either way you pick a different <MathText raw value="a" /> and
+            start again. For a number with two prime factors, at least half of
+            all choices work.
           </p>
           <p>
             Notice what is left. Every line above is arithmetic on integers.
@@ -655,17 +671,21 @@ export default function ShorsChapter({ page = 0 }) {
             the arithmetic is the expensive one.
           </p>
           <p>
-            There is a second way to read the same circuit, and it is worth
-            having. Let <MathText raw value="U" /> be the operation that
-            multiplies the work register by <MathText raw value="a" /> modulo{' '}
-            <MathText raw value="N" />. Its eigenvalues are{' '}
-            <MathText raw value="e^{2\pi i s/r}" />, phases with the period
-            hiding in the denominator. Then this circuit is exactly phase
-            estimation, as <LessonLink id="phase_estimation" /> built it, applied
-            to <MathText raw value="U" />, and
-            the peak positions are the phase estimation output. Same circuit,
-            two descriptions, and the second explains why the counting register
-            reports a fraction.
+            There is a second way to read the same circuit. Let{' '}
+            <MathText raw value="U" /> be the operation that multiplies the
+            work register by <MathText raw value="a" /> modulo{' '}
+            <MathText raw value="N" />. Its eigenvalues, in the sense{' '}
+            <LessonLink id="phase_estimation" /> defined, are{' '}
+            <MathText raw value="e^{2\pi i s/r}" /> for whole numbers{' '}
+            <MathText raw value="s" />: phases with the period in the
+            denominator.
+          </p>
+          <p>
+            So this circuit is exactly phase estimation applied to{' '}
+            <MathText raw value="U" />, and the peak positions are the phase
+            estimation output. Same circuit, two descriptions. The second
+            explains why the counting register reports a fraction{' '}
+            <MathText raw value="s/r" />.
           </p>
         </Prose>
 
@@ -744,9 +764,12 @@ export default function ShorsChapter({ page = 0 }) {
             above <MathText raw value="N^2" /> guarantees that no two fractions
             with denominators below <MathText raw value="N" /> lie within half a
             register step of each other, so the expansion cannot return the
-            wrong one. That is the reason the counting register is about twice
-            as long as the number, and it is a fact about fractions rather than
-            about quantum mechanics.
+            wrong one.
+          </p>
+          <p>
+            That is the reason the counting register is about twice as long as
+            the number. It is a fact about fractions rather than about quantum
+            mechanics.
           </p>
           <p>
             The step fails sometimes, and the failures are ordinary. The outcome{' '}
@@ -910,8 +933,11 @@ export default function ShorsChapter({ page = 0 }) {
             physical qubit. It is an error corrected block, and{' '}
             <LessonLink id="quantum_error_correction" />, in a later course, puts
             the price at roughly a thousand physical qubits per logical one at
-            realistic error rates, before adding the factories that produce the
-            special states a Toffoli gate consumes. Including those, a few
+            realistic error rates.
+          </p>
+          <p>
+            That is before adding the factories that produce the special states
+            a Toffoli gate consumes. Including those, a few
             thousand physical qubits per logical qubit is the usual working
             figure.
           </p>
@@ -986,40 +1012,18 @@ export default function ShorsChapter({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="The chapter on one page"
-        title="What is true, and what everybody says instead"
-        lede="This algorithm is described badly more often than any other result in the field, usually in one of these seven ways."
+        eyebrow="Recap"
+        title="The chapter on one page"
+        lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
         <Figure
           id="claims"
-          label="Seven claims, and whether they hold"
-          caption="Each row is a sentence a reader might repeat after a short account of Shor's algorithm. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          label="Nine claims, and what each rests on"
+          caption="One row per part. The first line is the claim. The second line is the reason it holds: an identity, a count or a check you can run in that part's figure."
           wide
         >
-          <ShorTable />
+          <FourierRecap rows={RECAP} />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="A quantum computer factors numbers."
-          truth="It finds the period of a^x mod N. The reduction from factoring to period finding, and the gcd that finishes the job, are classical and centuries old."
-        />
-
-        <Trap
-          claim="The speedup comes from evaluating the function everywhere at once."
-          truth="Evaluating everywhere at once gives a uniform distribution, which is worth nothing. The speedup comes from the transform, which makes wrong answers cancel and the answer accumulate."
-        />
-
-        <Trap
-          claim="The measurement returns the period."
-          truth="It returns an integer near a multiple of 2^n over r, and sometimes an integer with nothing in it. Continued fractions recover the period afterwards, on a classical computer, and check it exactly."
-        />
-
-        <Trap
-          claim="Quantum computers will break all encryption."
-          truth="They break the public key schemes that rest on factoring and discrete logarithms. Symmetric ciphers such as AES lose at most a square root factor to Grover's algorithm, which is answered by doubling the key length. The replacements for the public key half are already standardised."
-        />
-        </Row>
 
         <Takeaway>
           Reduce factoring to order finding, classically. Build a superposition

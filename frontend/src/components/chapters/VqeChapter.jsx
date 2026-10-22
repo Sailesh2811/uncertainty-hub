@@ -27,7 +27,7 @@ import ShotBudget from './figures/ShotBudget.jsx'
 import HybridLoop from './figures/HybridLoop.jsx'
 import ParameterShift from './figures/ParameterShift.jsx'
 import BarrenPlateau from './figures/BarrenPlateau.jsx'
-import VqeTable from './figures/VqeTable.jsx'
+import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
@@ -87,9 +87,22 @@ const FIGURES = [
   'shift', 'plateau', 'catalogue',
 ]
 
+/* The closing recap: each claim the chapter made, and what it rests on. */
+const RECAP = [
+  { claim: 'The target is the smallest eigenvalue of H, the ground state energy E0.', rests: 'The definition of an eigenvalue, part 01. The matrix is 2^n by 2^n for n spin orbitals.' },
+  { claim: 'Every energy VQE reports is an upper bound on E0.', rests: 'The variational principle: an energy is a weighted average of eigenvalues (part 02). This is the only guarantee.' },
+  { claim: 'An ansatz can converge cleanly to the wrong answer.', rests: 'Rx(θ)|0⟩ stops at -1.000 against a true -1.166. The run cannot detect this.' },
+  { claim: 'The optimiser sees only the height and slope where it stands.', rests: 'The gradient descent update, part 04.' },
+  { claim: 'One energy costs one circuit per Pauli term.', rests: 'The device reads one axis, so each term needs its own basis change (part 05).' },
+  { claim: 'The error on an energy falls as one over root S.', rests: 'The variance of a plus or minus one outcome (part 06). Chemical accuracy costs hundreds of thousands of shots per term.' },
+  { claim: 'Only the state preparation and the measurement are quantum.', rests: 'The loop diagram, part 07. Nothing quantum survives between iterations.' },
+  { claim: 'An exact gradient costs two energies per parameter.', rests: 'The parameter-shift rule, part 08.' },
+  { claim: 'Deep random circuits flatten, and noise moves the landscape.', rests: 'Gradient variance measured against register size (part 09).' },
+]
+
 const RECORD = [
-  { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" />, and <LessonLink id="phase_estimation" /> for the method VQE stands in for: rotations, expectation values, measurement in a chosen basis, and a register of n qubits.</> },
-  { k: 'Figures', v: '10, all live, and all of them compute rather than illustrate' },
+  { k: 'Assumes', v: <>Course 1, especially <LessonLink id="measurement" />, then <LessonLink id="multi_qubit_system" />, and <LessonLink id="phase_estimation" /> for the method VQE stands in for: rotations, expectation values, measurement in a chosen basis, and a register of n qubits.</> },
+  { k: 'Figures', v: '10: nine live figures that compute rather than illustrate, and a closing recap table' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
@@ -140,10 +153,16 @@ export default function VqeChapter({ page = 0 }) {
             in has an energy, and H is the object that says which.
           </p>
           <p>
+            Some states are special for H. An eigenvector of H is a state |v⟩
+            that H only rescales, so that H|v⟩ = E|v⟩ for some number E. That
+            number is the eigenvalue that goes with |v⟩. <LessonLink id="phase_estimation" /> met
+            the same two words for a unitary; here the matrix is H.
+          </p>
+          <p>
             The eigenvalues of H are the energies the system can actually have.
             The smallest of them is the ground state energy, written E0, and the
-            eigenvector that goes with it is the ground state. That one number
-            is what this chapter computes.
+            eigenvector that goes with it is the ground state, written |E0⟩.
+            That one number, E0, is what this chapter computes.
           </p>
           <p>
             It is worth more than it sounds. Whether a molecule is stable, which
@@ -153,8 +172,10 @@ export default function VqeChapter({ page = 0 }) {
             which arrangement has the lowest energy.
           </p>
           <p>
-            Now the difficulty. The matrix has one row for every configuration
-            of the electrons, so a system with n spin orbitals gives a matrix of
+            Now the difficulty. A spin orbital is one slot an electron can
+            occupy: a region of space together with a spin direction, up or
+            down. The matrix has one row for every way of filling those slots,
+            so a system with n spin orbitals gives a matrix of
             size 2^n by 2^n. Every orbital added doubles it. Around fifty
             orbitals, which is a small molecule, the matrix is larger than any
             computer that has been built or could be.
@@ -182,10 +203,10 @@ export default function VqeChapter({ page = 0 }) {
             Industry turns nitrogen into ammonia at high temperature and
             pressure, using a large fraction of the world's natural gas.
             Bacteria do the same reaction at room temperature with an enzyme.
-            Nobody can say exactly how, because the active site of that enzyme
-            is one of the cases where the approximate methods are unreliable and
-            the exact method is far out of reach. It is the example that appears
-            in almost every talk on quantum chemistry, and it is a fair one.
+            Nobody can say exactly how. The active site of that enzyme is one
+            of the cases where the approximate methods are unreliable and the
+            exact method is far out of reach. It is the example in almost every
+            talk on quantum chemistry, and it is a fair one.
           </p>
         </RealWorld>
 
@@ -220,16 +241,24 @@ export default function VqeChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            Take any state at all, call it psi. Its energy is the expectation
-            value of H in that state:
+            Take any state at all, and call it |ψ⟩. Its energy is the
+            expectation value of H in that state. An expectation value is the
+            average of the results you would get from measuring the same state
+            many times. <LessonLink id="measurement" /> read one off counts for
+            a single Z, as ⟨Z⟩ = P(0) - P(1). For H the definition is the same
+            average, written
           </p>
-          <MathText value="E(\psi) \;=\; \langle \psi | H | \psi \rangle" display />
+          <MathText value="E(\psi) \;=\; \langle H \rangle \;=\; \langle \psi | H | \psi \rangle" display />
           <p>
-            Now write psi in the eigenbasis of H. Every state can be written
+            Now write |ψ⟩ in the eigenbasis of H, which is the basis made of
+            the eigenvectors |E0⟩, |E1⟩, and so on. Every state can be written
             that way, because the eigenvectors of a Hamiltonian form a complete
-            basis. So psi is some amount of each eigenvector, and the amount of
-            eigenvector k, squared, is a probability p_k. Those probabilities
-            add to 1.
+            basis.
+          </p>
+          <p>
+            So |ψ⟩ is some amount of each eigenvector. The amount of
+            eigenvector |Ek⟩, squared, is a probability p_k. Those
+            probabilities add to 1.
           </p>
           <MathText value="E(\psi) \;=\; \sum_k p_k E_k, \qquad \sum_k p_k = 1" display />
           <p>
@@ -246,7 +275,7 @@ export default function VqeChapter({ page = 0 }) {
           </p>
           <p>
             The equality holds exactly when all of the weight sits on the ground
-            state. So the search for the ground state energy becomes a search
+            state |E0⟩. So the search for the ground state energy becomes a search
             for the state that makes the energy as small as possible, which is
             an ordinary minimisation.
           </p>
@@ -314,12 +343,13 @@ export default function VqeChapter({ page = 0 }) {
           <MathText value="|\psi(\theta)\rangle \;=\; U(\theta)\,|0\cdots 0\rangle" display />
           <p>
             The ansatz used through this chapter is the smallest one that does
-            anything: a single Ry rotation on a single qubit, with one angle.
-            The Hamiltonian is H = Z + 0.6 X, whose ground state energy is
-            -1.166.
+            anything: one qubit, one rotation, one angle. It prepares
+            |ψ(θ)⟩ = Ry(θ)|0⟩. The Hamiltonian is H = Z + 0.6 X, whose ground
+            state energy is -1.166. At θ = 3.682 the ansatz state is exactly
+            the ground state |E0⟩.
           </p>
           <p>
-            Every setting of theta gives a state, that state gives an energy,
+            Every setting of θ gives a state, that state gives an energy,
             and by the variational principle every one of those energies is an
             upper bound. The best the algorithm can do is the smallest energy
             reachable by any setting of the parameters.
@@ -333,7 +363,7 @@ export default function VqeChapter({ page = 0 }) {
           </p>
           <p>
             The figure shows exactly that. Switch the ansatz from Ry to Rx.
-            Every state Rx can prepare has an X expectation value of zero, so
+            Every state Rx(θ)|0⟩ has an X expectation value of zero, so
             the X term of the Hamiltonian contributes nothing at any angle. The
             best it can report is -1.000 against a true answer of -1.166.
           </p>
@@ -481,8 +511,8 @@ export default function VqeChapter({ page = 0 }) {
           <p>
             Each of those is measured separately. A Z term is read directly. An
             X term needs a Hadamard in front of the readout, which turns the X
-            axis onto the Z axis, exactly as in the measurement chapter. A Y
-            term needs a different rotation. Then the numbers are multiplied by
+            axis onto the Z axis, exactly as in <LessonLink id="measurement" />.
+            A Y term needs a different rotation. Then the numbers are multiplied by
             their coefficients and added up on an ordinary computer.
           </p>
           <p>
@@ -884,47 +914,24 @@ export default function VqeChapter({ page = 0 }) {
         id="part-traps"
         index={10}
         eyebrow="The chapter on one page"
-        title="What is true, and what everybody says instead"
-        lede="VQE is the most widely run quantum algorithm and the one whose results are most often overstated. Here are the sentences, next to what is actually the case."
+        title="Every claim, and what it rests on"
+        lede="A recap of the chapter in one table. Each row is something the chapter said, next to the proof, figure or number that supports it."
       >
         <Figure
           id="catalogue"
-          label="Seven claims, and whether they hold"
+          label="The chapter's claims, and their support"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of VQE. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per claim, in the order the chapter made them. The right-hand column names what each claim rests on: a one-line proof, a figure, or a computed number. Only the second row is a guarantee; every other row describes a cost or a way the run can fail."
         >
-          <VqeTable />
+          <VariationalRecap rows={RECAP} />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="VQE computes the ground state energy of a molecule."
-          truth="It computes the lowest energy its ansatz can reach on the Hamiltonian it was given, estimated from a finite number of shots on hardware with noise. Each of those three qualifications can change the answer, and none of them shows up as an error."
-        />
-
-        <Trap
-          claim="Bigger quantum computers will make VQE work."
-          truth="More qubits also mean more Pauli terms, more parameters, more shots and flatter landscapes. The measurement cost and the plateau both grow with size, so width alone does not fix it. The open question is whether ansatz design and error mitigation can grow fast enough."
-        />
-
-        <Trap
-          claim="The result comes with an error bar from the hardware."
-          truth="Shot noise gives an error bar on the estimate and says nothing about the two larger errors: how far the ansatz is from the ground state, and how far the noisy landscape is from the true one. Neither can be measured from inside the run."
-        />
-
-        <Trap
-          claim="VQE has demonstrated quantum advantage in chemistry."
-          truth="Every molecule solved on hardware to date is one a laptop solves exactly and faster. The demonstrations are demonstrations of the method, not of an advantage, and honest papers say so."
-        />
-        </Row>
 
         <Takeaway>
           VQE prepares a parameterised state, measures the Hamiltonian one Pauli
           term at a time, and lets a classical optimiser lower the energy. The
           variational principle guarantees the result is an upper bound.
-          Everything else, whether the bound is tight, whether the shots are
-          enough, whether the landscape is the right one, is not guaranteed by
-          anything.
+          Whether the bound is tight, whether the shots are enough, and whether
+          the landscape is the right one are not guaranteed by anything.
         </Takeaway>
 
         <SelfCheck
@@ -943,7 +950,7 @@ export default function VqeChapter({ page = 0 }) {
           'Prove the variational principle from a weighted average, in one line.',
           'Show an ansatz converging cleanly to a wrong answer, and say what would reveal it.',
           'Count the circuits and shots one energy costs, and what chemical accuracy needs.',
-          'Take an exact gradient with two circuits, and name the two ways the landscape defeats a run.',
+          "Take an exact gradient with two circuits, and say why the lab's one-qubit landscape cannot show the barren plateau that part 09 measures.",
         ]}
         deferred={[
           {

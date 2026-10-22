@@ -35,6 +35,7 @@ import {
 } from '../../lib/quantum/circuitModel.js'
 import { simulate, sampleShots } from '../../lib/quantum/simulator.js'
 import { amplitudeLatex } from '../../lib/quantum/stateLatex.js'
+import { PRESETS, presetCircuit } from './multiQubitPresets.js'
 
 const SHOTS = 1000
 const MAX_GATES = 12
@@ -45,7 +46,7 @@ const ALIASES = { CNOT: 'CX' }
 // Palette tiles wear their symbol, the way the sandbox does: a glyph that is
 // unique to a gate (H, X, Z) is the tile; the controlled family all draw as
 // dot-and-⊕ on the wire, so in the palette they carry their name.
-const TILE_LABEL = { CX: 'CX', CZ: 'CZ', SWAP: 'SWAP', MEASURE: 'M' }
+const TILE_LABEL = { CX: 'CX', CZ: 'CZ', SWAP: 'SWAP', CCX: 'CCX', MEASURE: 'M' }
 
 // The variables the sandbox canvas styles read. `.sandbox-page` sets them for
 // the studio; the lab sits inside a lesson, so it brings its own.
@@ -234,6 +235,19 @@ export default function MultiQubitSimulator({ simulation, lesson }) {
               ><Trash2 size={13} aria-hidden="true" /> Clear</button>
             )}
           </div>
+        </div>
+
+        <div role="group" aria-labelledby="mq-presets-label" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 12 }}>
+          <span className="section-eyebrow" id="mq-presets-label" style={{ margin: '0 6px 0 0' }}>Load</span>
+          {PRESETS.map(p => (
+            <button
+              key={p.key}
+              type="button"
+              className="cs-btn"
+              onClick={() => { setCircuit(presetCircuit(p.key)); setSelectedId(null) }}
+              title={`Replace the circuit with the ${p.label} state on ${p.numQubits} qubits`}
+            >{p.label}</button>
+          ))}
         </div>
 
         <Palette gates={allowed} numQubits={numQubits} full={full} onAppend={appendGate} />

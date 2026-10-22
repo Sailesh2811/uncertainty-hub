@@ -105,6 +105,92 @@
     "section_title": "Fault Tolerance Research Lab",
     "section_subtitle": "Experiment with logical qubits, syndrome extraction, threshold behavior, and large-scale fault-tolerant architectures."
   },
+  "guided_experiments": [
+    {
+      "id": "ft_exp_1",
+      "title": "The Threshold Decides the Direction",
+      "goal": "See a bigger surface code patch help below threshold and hurt above it.",
+      "predict": {
+        "question": "At p = 2e-2, twice the surface code threshold, what happens to the logical error rate as the distance grows from 3 to 15?",
+        "options": [
+          "It falls, as it does below threshold",
+          "It stays the same",
+          "It rises toward 1"
+        ],
+        "answer": "It rises toward 1",
+        "explanation": "Above threshold p / p_th is larger than one, so raising it to the power (d + 1) / 2 makes it bigger. The bars read 0.400 at d = 3 and 0.800 at d = 5, then cap at 1. A bigger patch has more places to fail."
+      },
+      "steps": [
+        "Set the physical error rate to p = 1.0e-3 and step the distance from d = 3 to d = 15.",
+        "Read the bars: each step of 2 in d lowers the logical error rate by a factor of 10.",
+        "Now set p = 2.0e-2 and step the distance again.",
+        "Compare the verdict line under the chart at the two values of p."
+      ]
+    },
+    {
+      "id": "ft_exp_2",
+      "title": "What a Factor of Five in p Costs",
+      "goal": "Price the same target at two physical error rates.",
+      "predict": {
+        "question": "With the target at 1.0e-12, p = 1.0e-3 needs distance 23. What distance does p = 5.0e-3 need?",
+        "options": [
+          "d = 25, almost the same",
+          "d = 45",
+          "d = 73"
+        ],
+        "answer": "d = 73",
+        "explanation": "At p = 5e-3 the ratio p / p_th is 0.5, so each step of 2 in distance only halves the error rate instead of dividing it by 10. Reaching 1e-12 takes d = 73, about 10,700 physical qubits per logical qubit against about 1,060 at d = 23."
+      },
+      "steps": [
+        "Set the target logical error rate to 1.0e-12 and p = 1.0e-3.",
+        "Read the tile for the smallest distance that reaches the target, and its qubit count.",
+        "Set p = 5.0e-3 and read the same tile again.",
+        "Divide the two qubit counts to see what the factor of five in p cost."
+      ]
+    },
+    {
+      "id": "ft_exp_3",
+      "title": "Concatenation Below and Above Its Threshold",
+      "goal": "Watch the concatenated Steane code fail at an error rate the surface code handles.",
+      "predict": {
+        "question": "At p = 1.0e-3, ten times the concatenation threshold, what does one level of Steane encoding do to the error rate?",
+        "options": [
+          "Lowers it to about 1e-5",
+          "Leaves it at 1e-3",
+          "Raises it to 1e-2"
+        ],
+        "answer": "Raises it to 1e-2",
+        "explanation": "One level gives p squared over p_th, which is 1e-6 / 1e-4 = 1e-2. Above threshold every level squares a number larger than p_th and makes things worse, while the surface code at the same p is below its own threshold."
+      },
+      "steps": [
+        "Set p = 1.0e-3 and read the concatenation table, level 0 to level 4.",
+        "Read the warning under the table.",
+        "Set p = 2.0e-5 with the target at 1.0e-12, and find the highlighted level that reaches it.",
+        "Read that level's qubit count and compare it with 7 to the power of the level."
+      ]
+    },
+    {
+      "id": "ft_exp_4",
+      "title": "Rounds of Distillation",
+      "goal": "Count the distillation rounds a target needs, and find where distillation stops working.",
+      "predict": {
+        "question": "With the target at 1.0e-12, raw magic states at 1.0e-3 need 2 rounds. How many rounds do raw states at 1.0e-2 need?",
+        "options": [
+          "2",
+          "3",
+          "4"
+        ],
+        "answer": "3",
+        "explanation": "Two rounds from 1e-2 give 35 times (35 times 1e-6) cubed, about 1.5e-12, which just misses 1e-12. A third round is needed, at 15 cubed = 3,375 raw states per clean one."
+      },
+      "steps": [
+        "Set the target to 1.0e-12 and the raw magic state error to p_in = 1.0e-3. Read the highlighted round.",
+        "Set p_in = 1.0e-2 and read the round count and raw states per output again.",
+        "Set p_in = 2.0e-1 and read the output error column.",
+        "Explain why every round now makes the state worse, using the fixed point printed in the verdict."
+      ]
+    }
+  ],
   "image": "/fault-tolerant-quantum-computing-hero.svg",
   "references": [
     {

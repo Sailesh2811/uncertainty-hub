@@ -220,5 +220,90 @@
     "id": "summary",
     "title": "Lesson Summary",
     "content": "A molecular Hamiltonian is easy to write down. Fix the nuclei, which the Born-Oppenheimer approximation justifies because a proton is two thousand times heavier than an electron, and what remains is a sum of one- and two-electron integrals that any laptop can evaluate. This chapter evaluates them, from the STO-3G basis functions up, and reproduces the textbook energies for H2 without looking any of them up.\n\nThe difficulty is the last one percent of the energy. Mean-field theory recovers about 99 percent, and the remainder, the correlation energy, is where the chemistry is. Chemical accuracy is 1.6 millihartree, and even at its best the mean-field answer for H2 is out by more than ten times that. Stretch the bond and it becomes hopeless, because the true state stops being one arrangement of electrons and becomes a mixture of two.\n\nGetting a molecule onto qubits means recovering the antisymmetry that a qubit register does not have. Jordan-Wigner does it with a Z string, at a cost of N qubits per operator in the worst case; Bravyi-Kitaev does it with a tree of partial sums, at exactly log2(N) + 1. Both are computed here rather than quoted.\n\nThe costs, read together, say something the usual account does not. The qubit count for an interesting molecule is about a hundred, which is not the obstacle. The exact classical cost is around 10^30 determinants, which is why the field exists. And the measurement budget for the smallest interesting molecule, at the accuracy chemistry needs, runs to millions of circuit runs for a single energy evaluation, with thousands of evaluations per optimization. Time, not width, is what stands in the way today."
-  }
+  },
+  "guided_experiments": [
+    {
+      "id": "chem_exp_1",
+      "title": "The Shot Budget For H2",
+      "goal": "Find how many measurements one energy needs at chemical accuracy.",
+      "predict": {
+        "question": "With no device noise, about how many shots does one H2 energy need to reach chemical accuracy, 1.6 millihartree?",
+        "options": [
+          "About 10,000",
+          "About 100,000",
+          "More than a million"
+        ],
+        "answer": "More than a million",
+        "explanation": "The shot count is the square of the coefficients' total size divided by the accuracy. For H2 at 0.74 angstrom that is about 1.4 million shots, for one energy of the smallest molecule there is."
+      },
+      "steps": [
+        "Choose H2 and leave the bond distance at 0.74 angstrom.",
+        "Set Device Noise to 0.",
+        "Raise Measurement Shots one step at a time and read Error vs chemical accuracy after each step.",
+        "Note the first shot count where the error falls to 1 times chemical accuracy or below. It is 2,000,000 on this ladder; 1,000,000 still reads about 1.2 times."
+      ]
+    },
+    {
+      "id": "chem_exp_2",
+      "title": "Ten Times The Shots",
+      "goal": "Measure how fast the sampling error falls.",
+      "predict": {
+        "question": "With no noise, the shots go from 10,000 to 100,000. By roughly what factor does the error fall?",
+        "options": [
+          "10",
+          "About 3.2",
+          "100"
+        ],
+        "answer": "About 3.2",
+        "explanation": "The sampling error falls as one over the square root of the shot count, and the square root of 10 is about 3.2. The error goes from about 11.8 to about 3.7 times chemical accuracy."
+      },
+      "steps": [
+        "Set Device Noise to 0 and Measurement Shots to 10,000. Write down Error vs chemical accuracy.",
+        "Set Measurement Shots to 100,000 and write it down again.",
+        "Divide the first number by the second.",
+        "Say how many shots would divide the error by 10 instead."
+      ]
+    },
+    {
+      "id": "chem_exp_3",
+      "title": "Noise Does Not Average Away",
+      "goal": "Separate the error that more shots remove from the error they cannot.",
+      "predict": {
+        "question": "Device Noise is set to 12 percent and the shots are raised to 10 million. Does the energy reach chemical accuracy?",
+        "options": [
+          "Yes",
+          "No, it stays above about 2 times chemical accuracy"
+        ],
+        "answer": "No, it stays above about 2 times chemical accuracy",
+        "explanation": "More shots shrink only the sampling part of the error. Device noise shifts the measured energy by a fixed amount, which in this lab is about 2.4 times chemical accuracy for VQE at 12 percent, however many shots are taken."
+      },
+      "steps": [
+        "Set Device Noise to 12 and Measurement Shots to 10,000,000.",
+        "Read Error vs chemical accuracy.",
+        "Switch the Chemistry Algorithm to Quantum Phase Estimation and read it again. Notice that it gets worse, because this lab charges the deeper circuit more noise.",
+        "Set Device Noise back to 0 and notice the error drop below chemical accuracy at the same shot count."
+      ]
+    },
+    {
+      "id": "chem_exp_4",
+      "title": "Which Curve Is Computed",
+      "goal": "Tell a calculated energy from a fitted shape.",
+      "predict": {
+        "question": "The lab offers H2, LiH and BeH2. For which of them is the energy curve an actual calculation?",
+        "options": [
+          "All three",
+          "Only H2",
+          "Only LiH and BeH2"
+        ],
+        "answer": "Only H2",
+        "explanation": "H2 runs the chapter's complete minimal-basis calculation. The LiH and BeH2 curves are Morse potentials fitted to the right well depth and position, and the lab labels them so."
+      },
+      "steps": [
+        "Choose H2, drag the bond distance, and read the energy and the note under the curve.",
+        "Choose LiH and read the note under the curve again.",
+        "Compare the Pauli Terms card for H2 and LiH. Notice that the LiH count is an estimate from the qubit count, not a built Hamiltonian.",
+        "Say which numbers on this page you would trust for LiH, and which you would not."
+      ]
+    }
+  ]
 }

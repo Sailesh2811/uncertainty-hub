@@ -76,7 +76,9 @@
   <url><loc>https://uncertainty.qauliumai.com/lesson/vqe/the-loop</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/vqe/what-goes-wrong</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/noise_model</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/noise_model/pauli-channels</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/noise_model/where-errors-hide</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/noise_model/shrink-or-slide</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/noise_model/what-it-does-not-cover</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_error_correction</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_error_correction/the-three-qubit-code</loc></url>
@@ -102,28 +104,39 @@
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_walks/by-hand</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_walks/the-gap</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_walks/search</loc></url>
-  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_walks/the-catalogue</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/surface_code</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/surface_code/both-types</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/surface_code/distance</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/surface_code/the-threshold</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/variational_quantum_algorithms</loc></url>
-  <url><loc>https://uncertainty.qauliumai.com/lesson/variational_quantum_algorithms/what-goes-wrong</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/variational_quantum_algorithms/the-ansatz</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/variational_quantum_algorithms/plateaus</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/variational_quantum_algorithms/the-optimizer</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/variational_quantum_algorithms/the-verdict</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_machine_learning</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_machine_learning/kernels</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_machine_learning/trainability-and-generalization</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_machine_learning/alignment</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_machine_learning/the-verdict</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/topological_quantum_computing</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/topological_quantum_computing/fusion-space</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/topological_quantum_computing/braiding</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/topological_quantum_computing/reach-and-floor</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/topological_quantum_computing/the-verdict</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_chemistry</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_chemistry/fermions-on-qubits</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_chemistry/what-it-costs</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_chemistry/the-shot-budget</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_chemistry/the-verdict</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/fault_tolerant_quantum_computing</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/fault_tolerant_quantum_computing/the-threshold</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/fault_tolerant_quantum_computing/the-missing-gate</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/fault_tolerant_quantum_computing/magic-states</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/fault_tolerant_quantum_computing/the-bill</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_networking</loc></url>
-  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_networking/quality-and-keys</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_networking/repeaters</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_networking/quality</loc></url>
+  <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_networking/keys</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/quantum_networking/what-exists</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/cryogenics_and_control</loc></url>
   <url><loc>https://uncertainty.qauliumai.com/lesson/cryogenics_and_control/the-fridge</loc></url>

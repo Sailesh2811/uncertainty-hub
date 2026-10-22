@@ -130,7 +130,93 @@
         "Hadamard gate"
       ],
       "answer": "X gate",
-      "explanation": "An outcome of 01 indicates a bit-flip error has occurred on Bob's qubit. Bob must apply an X gate to correct it."
+      "explanation": "An outcome of 01 indicates a bit-flip error has occurred on Bob's qubit. Bob must apply an X gate to correct it.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Teleport |1⟩ from q0 to q2 with the corrections done as gates instead of measurements. Prepare |1⟩ on q0 and the pair (|00⟩ + |11⟩)/√2 on q1 and q2, run Alice’s CNOT from q0 to q1 and H on q0, then let q1 control an X on q2 and q0 control a Z on q2. Every outcome should end with q2 at 1.",
+        "numQubits": 3,
+        "gates": [
+          "H",
+          "X",
+          "CX",
+          "CZ"
+        ],
+        "target": {
+          "100": [
+            0.5,
+            0
+          ],
+          "101": [
+            0.5,
+            0
+          ],
+          "110": [
+            0.5,
+            0
+          ],
+          "111": [
+            0.5,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "X",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              1
+            ],
+            "targets": [
+              2
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              0
+            ],
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              1
+            ],
+            "targets": [
+              2
+            ]
+          },
+          {
+            "type": "CZ",
+            "controls": [
+              0
+            ],
+            "targets": [
+              2
+            ]
+          }
+        ],
+        "explanation": "Alice’s q1 outcome decides whether Bob needs X and her q0 outcome decides whether he needs Z. Done as controlled gates, the repair is applied on every branch at once: q2 ends in |1⟩, and q0 and q1 are left as an even spread over their four outcomes, the four branches that each have probability a quarter."
+      }
     },
     {
       "question": "Why can't quantum teleportation be used for faster-than-light communication?",
@@ -152,7 +238,14 @@
         "That the pair was perfect and the classical bits arrived late"
       ],
       "answer": "Nothing quantum, because measuring and resending averages two thirds, which beats 0.62",
-      "explanation": "The classical strategy, measure the state and send the result, scores an average fidelity of two thirds. That is the bar. An average below it means a classical channel would have done better, so nothing quantum has been demonstrated. One half is the score of a random guess, which is the wrong comparison."
+      "explanation": "The classical strategy, measure the state and send the result, scores an average fidelity of two thirds. That is the bar. An average below it means a classical channel would have done better, so nothing quantum has been demonstrated. One half is the score of a random guess, which is the wrong comparison.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Alice measures her unknown state along one axis, sends the result, and Bob prepares the matching state. Averaged over every state on the Bloch sphere, what fidelity does this measure and resend strategy reach?",
+        "answer": 0.6666666666666666,
+        "tolerance": 0.01,
+        "explanation": "Measure and resend averages F = 2/3. That is the classical bar: a teleportation experiment shows something quantum only if its average fidelity beats 2/3."
+      }
     },
     {
       "question": "Alice has measured, but her two bits have not reached Bob yet. What can Bob learn about her state by measuring his own qubit?",
@@ -163,7 +256,14 @@
         "Everything, because his qubit changed the moment she measured"
       ],
       "answer": "Nothing, because his qubit is maximally mixed for every state she could be sending",
-      "explanation": "Before the bits arrive, Bob does not know which of the four branches he is on, so his qubit is an equal mixture of four states and its Bloch vector has length zero. Every measurement he makes is a fair coin, whatever Alice sent. Something about his qubit did change, but nothing usable arrives until the two classical bits do, which is why teleportation cannot signal faster than light."
+      "explanation": "Before the bits arrive, Bob does not know which of the four branches he is on, so his qubit is an equal mixture of four states and its Bloch vector has length zero. Every measurement he makes is a fair coin, whatever Alice sent. Something about his qubit did change, but nothing usable arrives until the two classical bits do, which is why teleportation cannot signal faster than light.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Alice has measured, but her two bits have not reached Bob. He measures his qubit in the z basis. What is the probability that he reads 0, whatever state Alice was sending?",
+        "answer": 0.5,
+        "tolerance": 0.01,
+        "explanation": "Before the bits arrive, Bob’s qubit is maximally mixed for every state Alice could send, so every measurement he makes is a fair coin. Nothing he sees depends on her state."
+      }
     }
   ],
   "chapter": "Rendered by src/components/chapters/TeleportationChapter.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

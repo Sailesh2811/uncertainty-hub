@@ -26,7 +26,7 @@ import QaoaLandscape from './figures/QaoaLandscape.jsx'
 import QaoaDepthRatio from './figures/QaoaDepthRatio.jsx'
 import QaoaSampling from './figures/QaoaSampling.jsx'
 import QaoaSpread from './figures/QaoaSpread.jsx'
-import QaoaClaimsTable from './figures/QaoaClaimsTable.jsx'
+import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
@@ -65,10 +65,22 @@ const FIGURES = [
   'depth', 'sampling', 'spread', 'catalogue',
 ]
 
+/* The closing recap: each claim the chapter made, and what it rests on. */
+const RECAP = [
+  { claim: 'Checking a coloring is instant; finding the best one is believed hard.', rests: 'Scoring is one pass over the edge list, and there are 2^n colorings (part 1). Max-Cut is NP-hard.' },
+  { claim: 'The cost operator reads a coloring as a phase.', rests: 'Z_iZ_j is +1 when two nodes agree and -1 when they differ, summed over the edges (part 2).' },
+  { claim: 'The cost layer alone changes no probability.', rests: 'A phase has magnitude 1, and the Born rule reads magnitudes (part 3). Exact.' },
+  { claim: 'The mixer turns those phases into probability.', rests: 'Interference, shown exactly on the single edge (part 4).' },
+  { claim: 'The classical half climbs F(beta, gamma).', rests: 'The triangle landscape, every grid point an exact evaluation (part 5).' },
+  { claim: 'More layers never lower the best reachable value.', rests: 'An all-zero extra layer is the identity (part 6). On the 6-node ring the ratio climbs from 0.75 at p = 1.' },
+  { claim: 'A run returns samples, and keeping the best beats the average.', rests: 'The running-best trail on the ring, and nine samples for a 95 percent chance of the optimum (part 7).' },
+  { claim: 'Deeper circuits are harder to tune.', rests: 'Twelve unaided restarts per depth: the spread passes 1.2 by p = 3 (part 8).' },
+]
+
 const RECORD = [
   { k: 'Assumes', v: <><LessonLink id="single_gates" /> for rotations, <LessonLink id="multi_qubit_system" /> for multi-qubit circuits, and the hybrid loop from <LessonLink id="vqe" />, the lesson before this one</> },
-  { k: 'Figures', v: '9, all live, computed on two small graphs the whole chapter shares' },
-  { k: 'Practice', v: 'One worked example, one self check per part' },
+  { k: 'Figures', v: '9: eight live figures computed on two small graphs the whole chapter shares, and a closing recap table' },
+  { k: 'Practice', v: 'Two worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
@@ -136,11 +148,11 @@ export default function QaoaChapter({ page = 0 }) {
           </p>
           <p>
             This matters for what QAOA promises. It is not a fast algorithm
-            for Max-Cut in the sense Grover's or Shor's chapters used the
-            word. It is a way to propose good colorings quickly, with no
+            for Max-Cut in the sense <LessonLink id="grovers_algorithm" /> and <LessonLink id="shors_algorithm" /> used
+            the word. It is a way to propose good colorings quickly, with no
             claim that the proposal is the best one, and no proof it beats
-            the best classical proposal either. Part 9 comes back to exactly
-            what is and is not claimed.
+            the best classical proposal either. The recap in part 9 lists
+            exactly what is and is not claimed.
           </p>
         </Prose>
 
@@ -220,14 +232,16 @@ export default function QaoaChapter({ page = 0 }) {
             interaction into a circuit anywhere else in this course.
           </p>
           <p>
-            One honest note before moving on. Nothing forces this particular
-            sign or scale for C: (1 - Z_iZ_j)/2 is another common choice,
-            equal to 1 exactly on a cut edge, and it differs from the one
-            above only by a constant shift and a rescaling. Either works,
-            because the angle gamma that multiplies C is searched over its
-            full range regardless, and the actual score reported at the end
-            is always read off the measured bitstring classically, by
-            counting cut edges directly, never by trusting a sign convention.
+            Nothing forces this particular sign or scale for C. Another common
+            choice is (1 - Z_iZ_j)/2, which equals 1 exactly on a cut edge. It
+            differs from the one above only by a constant shift and a
+            rescaling.
+          </p>
+          <p>
+            Either convention works, for two reasons. The angle gamma that
+            multiplies C is searched over its full range anyway. And the score
+            reported at the end is always read off the measured bitstring
+            classically, by counting cut edges directly.
           </p>
         </Prose>
 
@@ -374,7 +388,7 @@ export default function QaoaChapter({ page = 0 }) {
 
         <Worked
           title="Checking the claim by hand, on the smallest case"
-          question="On the single edge, at the optimal angles, the cut states hold essentially all the probability. What does that predict for the expected cut value F = beta,gamma-weighted average of the cut count?"
+          question="On the single edge, at the optimal angles, the cut states hold essentially all the probability. What does that predict for the expected cut value F, the probability-weighted average of the cut count?"
           steps={[
             { do: 'The single edge has max cut 1: 01 and 10 cut it, 00 and 11 do not.', why: 'There is exactly one edge, so the cut value is either 0 or 1.' },
             { do: 'If P(cut) is essentially 1 and P(uncut) is essentially 0, the expected cut is 1 x P(cut) + 0 x P(uncut) = P(cut).', why: 'F is defined as the probability-weighted average of the cut value across all four outcomes.' },
@@ -415,8 +429,7 @@ export default function QaoaChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            QAOA is a hybrid algorithm in exactly the sense the VQE chapter's
-            loop was: the quantum circuit evaluates F at a chosen (beta,
+            QAOA is a hybrid algorithm in exactly the sense the loop in <LessonLink id="vqe" /> was: the quantum circuit evaluates F at a chosen (beta,
             gamma), and an ordinary classical optimiser, running on ordinary
             hardware, decides where to evaluate it next. The device never
             searches. It answers one question, how good is this coloring on
@@ -497,22 +510,25 @@ export default function QaoaChapter({ page = 0 }) {
         <Prose>
           <p>
             A general p-layer QAOA circuit alternates p cost layers with p
-            mixer layers, each with its own gamma and beta, so depth p has 2p
-            angles rather than 2. Depth is not a free knob: each cost layer
-            spreads a qubit's influence to its neighbors, so a p-layer
+            mixer layers, each with its own gamma and beta. So depth p has 2p
+            angles rather than 2.
+          </p>
+          <p>
+            Depth also sets how far information travels. Each cost layer
+            spreads a qubit's influence to its neighbors. So a p-layer
             circuit's outcome on one qubit depends only on nodes within p
-            steps of it in the graph, a QAOA circuit's own light cone. A
-            triangle has every node within one step of every other, so p = 1
-            already sees the whole graph. A larger ring does not.
+            steps of it in the graph. That region is the circuit's light
+            cone. A triangle has every node within one step of every other,
+            so p = 1 already sees the whole graph. A larger ring does not.
           </p>
           <p>
             The 6-node ring makes this a number. At p = 1, the best reachable
-            expected cut is 4.5 out of a possible 6, three quarters. Adding
-            layers, each one warm-started from the last with its new angles
-            opened at zero so the search can only match or improve on what it
-            already had, the reachable value climbs: 4.95 at p = 2, 5.45 at p
-            = 3, 5.86 at p = 4, closing in on the true optimum without ever
-            passing it.
+            expected cut is 4.5 out of a possible 6, three quarters. Each
+            added layer is warm-started from the last: its new angles start
+            at zero, so the search can only match or improve on what it
+            already had. The reachable value climbs: 4.95 at p = 2, 5.45 at
+            p = 3, 5.86 at p = 4. It closes in on the true optimum without
+            ever passing it.
           </p>
           <p>
             That the curve cannot go down is not an empirical observation
@@ -604,6 +620,18 @@ export default function QaoaChapter({ page = 0 }) {
           <QaoaSampling />
         </Figure>
 
+        <Worked
+          title="How many samples until the best cut appears"
+          question="At the ring's p = 1 angles, the two optimal colorings 010101 and 101010 together hold probability 0.285. How many samples does it take for the optimum to have appeared at least once with 95 percent probability?"
+          steps={[
+            { do: 'One sample misses the optimum with probability 1 - 0.285 = 0.715.', why: 'Each sample is an independent draw from the same distribution.' },
+            { do: 'k samples all miss with probability 0.715^k.', why: 'Independent misses multiply.' },
+            { do: 'Ask for 0.715^k to be at most 0.05, so k is at least ln(0.05) / ln(0.715).', why: 'A 95 percent chance of at least one hit is a 5 percent chance of no hit at all.' },
+            { do: 'That is -3.00 / -0.335, about 8.9, so k = 9.', why: 'Round up, because a sample count is a whole number.' },
+          ]}
+          answer={<p>Nine samples. The expected cut F is only 4.5 of 6 at these angles, yet nine draws are enough to see the true optimum 95 percent of the time. Checking which of the nine is best costs one pass over the edge list per sample. This is why a practical run keeps the best sample rather than reporting F.</p>}
+        />
+
         <Row>
         <Takeaway>
           A QAOA run returns bitstrings, sampled from the circuit's output
@@ -638,13 +666,16 @@ export default function QaoaChapter({ page = 0 }) {
           <p>
             The depth curve in part 6 was warm-started: each depth's search
             began from the previous depth's answer, with the new layer's
-            angles opened at zero. That is a legitimate thing to do, and it
-            is also a generous head start that a first attempt at a new
-            problem does not have. This figure removes it. Twelve
-            independent searches at each depth, each one drawing its own
-            random starting angles and running the same coordinate-ascent
-            search with no help from a neighboring depth, are the honest
-            picture of what a bounded classical search delivers on its own.
+            angles opened at zero. That is a legitimate thing to do. It is
+            also a generous head start that a first attempt at a new problem
+            does not have.
+          </p>
+          <p>
+            This figure removes the head start. It runs twelve independent
+            searches at each depth. Each one draws its own random starting
+            angles and runs the same coordinate-ascent search, with no help
+            from a neighboring depth. That is what a bounded classical search
+            delivers on its own.
           </p>
           <p>
             At p = 1 the twelve searches land within 0.03 of each other:
@@ -665,14 +696,16 @@ export default function QaoaChapter({ page = 0 }) {
             the worse ones rather than the best.
           </p>
           <p>
-            Two things soften this in practice, worth naming rather than
-            leaning on. Warm-starting from a smaller depth's answer, exactly
-            as part 6 did, is a real and widely used strategy, not just a
-            way to draw a monotone curve. And a modest amount of restarting,
-            the very thing this figure counts, is often enough at the depths
-            people actually run today. Neither claim extends to arbitrarily
-            large p or arbitrarily large graphs, which is precisely why this
-            is listed as a limitation rather than a solved problem.
+            Two things soften this in practice. First, warm-starting from a
+            smaller depth's answer, exactly as part 6 did, is a real and
+            widely used strategy, not just a way to draw a rising curve.
+            Second, a modest amount of restarting, the very thing this figure
+            counts, is often enough at the depths people run today.
+          </p>
+          <p>
+            Neither claim extends to arbitrarily large p or arbitrarily large
+            graphs. That is why this is listed as a limitation rather than a
+            solved problem.
           </p>
         </Prose>
 
@@ -710,37 +743,25 @@ export default function QaoaChapter({ page = 0 }) {
         id="part-traps"
         index={9}
         eyebrow="The chapter on one page"
-        title="What is true, and what everybody says instead"
-        lede="QAOA is easy to oversell in a specific direction: it sounds like a search algorithm with a guarantee, and it is a heuristic with a very particular, checkable set of properties instead."
+        title="Every claim, and what it rests on"
+        lede="A recap of the chapter in one table. Each row is something the chapter said about QAOA, next to the figure, construction or computed number that supports it."
       >
         <Figure
           id="catalogue"
-          label="Seven claims, and whether they hold"
+          label="The chapter's claims, and their support"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of QAOA. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per claim, in the order the chapter made them. The right-hand column names what each claim rests on. Two rows are exact facts about the construction (the cost layer alone changes no probability, and more layers cannot lower the best reachable value); the rest are measurements on the chapter's two small graphs."
         >
-          <QaoaClaimsTable />
+          <VariationalRecap rows={RECAP} />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="QAOA will find the optimal cut if you run it long enough."
-          truth="Running longer buys more samples from the same distribution, which raises the chance the optimum has already appeared among them, checkable for free once it has. It does not raise the probability the circuit itself assigns to the optimum, which is fixed by the angles found. Those come from a separate, imperfect classical search."
-        />
-
-        <Trap
-          claim="Bigger quantum computers will make QAOA reliably beat classical methods."
-          truth="More qubits mean bigger graphs, which typically need more layers to reach a comparable ratio, which reopens exactly the tuning difficulty part 8 measured. Whether ansatz design, warm-starting and better classical optimisers can outrun that growth is an open, actively studied question, not a settled one."
-        />
-        </Row>
 
         <Takeaway>
           QAOA alternates a cost layer, whose graph-derived phases do nothing
           to probability alone, with a mixer, whose interference turns those
-          phases into a distribution over colorings that a classical
-          optimiser tunes two angles per layer to improve. More layers can
-          only raise the best reachable score, at the cost of a longer
-          circuit and a harder classical search to actually find it.
+          phases into a distribution over colorings. A classical optimiser
+          tunes two angles per layer to improve it. More layers can only
+          raise the best reachable score, at the cost of a longer circuit and
+          a harder classical search to actually find it.
         </Takeaway>
 
         <SelfCheck

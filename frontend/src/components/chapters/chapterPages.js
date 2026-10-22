@@ -76,10 +76,10 @@ const QUBITS_STATES_PAGES = [
     slug: 'measurement',
     label: 'Measurement',
     title: 'Measurement, and what it costs',
-    lede: 'The part that takes something away, then the traps.',
+    lede: 'What one measurement returns and what it leaves behind, then the chapter on one page.',
     parts: [
       { id: 'part-measure', label: 'Measurement' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'On one page' },
     ],
   },
 ]
@@ -130,10 +130,10 @@ const SINGLE_GATES_PAGES = [
     slug: 'the-rule',
     label: 'The rule',
     title: 'Why every gate is reversible',
-    lede: 'What breaks when a gate is not unitary, the full gate table.',
+    lede: 'What breaks when a gate is not unitary, then the full gate table and the chapter on one page.',
     parts: [
       { id: 'part-unitary', label: 'Unitary' },
-      { id: 'part-traps', label: 'Gate table' },
+      { id: 'part-traps', label: 'On one page' },
     ],
   },
 ]
@@ -184,10 +184,10 @@ const SUPERPOSITION_PAGES = [
     slug: 'the-question',
     label: 'The question',
     title: 'Superposition of what?',
-    lede: 'Superposition is relative to the question you ask. Then the summary table.',
+    lede: 'Superposition is relative to the question you ask. Then the chapter on one page.',
     parts: [
       { id: 'part-basis', label: 'Basis' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'On one page' },
     ],
   },
 ]
@@ -238,10 +238,10 @@ const MEASUREMENT_PAGES = [
     slug: 'one-way',
     label: 'One way',
     title: 'The step that cannot be undone',
-    lede: 'Irreversibility watched rather than asserted, then the full grid.',
+    lede: 'Irreversibility watched rather than asserted, then the full grid and the chapter on one page.',
     parts: [
       { id: 'part-oneway', label: 'Irreversible' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'On one page' },
     ],
   },
 ]
@@ -262,7 +262,7 @@ const ENTANGLEMENT_PAGES = [
     slug: 'making-it',
     label: 'Making it',
     title: 'One gate, and the four states it leads to',
-    lede: 'Where entanglement comes from, which is linearity rather than magic, and the four Bell states.',
+    lede: 'Where entanglement comes from, which is a gate acting on a sum term by term, and the four Bell states.',
     parts: [
       { id: 'part-cnot', label: 'CNOT' },
       { id: 'part-bell', label: 'Bell states' },
@@ -292,10 +292,10 @@ const ENTANGLEMENT_PAGES = [
     slug: 'what-it-buys',
     label: 'What it buys',
     title: 'Entanglement as a resource',
-    lede: 'Two bits carried on one qubit, then the full table.',
+    lede: 'Two bits carried on one qubit, then the full table and the chapter on one page.',
     parts: [
       { id: 'part-resource', label: 'A resource' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'On one page' },
     ],
   },
 ]
@@ -346,10 +346,10 @@ const MULTI_QUBIT_PAGES = [
     slug: 'the-toolkit',
     label: 'The toolkit',
     title: 'Building any gate from a few',
-    lede: 'One Toffoli into fifteen gates, then the full table.',
+    lede: 'One Toffoli into fifteen gates, then the chapter on one page.',
     parts: [
       { id: 'part-toffoli', label: 'Universality' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -400,10 +400,10 @@ const SUPERDENSE_PAGES = [
     slug: 'the-other-way',
     label: 'The other way',
     title: 'The same trade, reversed',
-    lede: 'Superdense coding against teleportation, then the full table.',
+    lede: 'Superdense coding against teleportation, then the chapter on one page.',
     parts: [
       { id: 'part-duality', label: 'Duality' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -454,10 +454,10 @@ const TELEPORTATION_PAGES = [
     slug: 'in-practice',
     label: 'In practice',
     title: 'Where it actually turns up',
-    lede: 'Mostly inside computers rather than between cities, then the full table.',
+    lede: 'Mostly inside computers rather than between cities, then the chapter on one page.',
     parts: [
       { id: 'part-uses', label: 'Uses' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -508,10 +508,10 @@ const DEUTSCH_JOZSA_PAGES = [
     slug: 'the-speedup',
     label: 'The speedup',
     title: 'How big the win actually is',
-    lede: 'Exponential against exact classical algorithms, and much less against ones allowed to be wrong. Then the summary.',
+    lede: 'Exponential against exact classical algorithms, and much less against ones allowed to be wrong. Then the chapter on one page.',
     parts: [
       { id: 'part-gap', label: 'The gap' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'On one page' },
     ],
   },
 ]
@@ -561,11 +561,11 @@ const QFT_PAGES = [
   {
     slug: 'in-practice',
     label: 'In practice',
-    title: 'On real hardware, and the claims to be careful with',
-    lede: 'Dropping the rotations too small to apply. Then the summary.',
+    title: 'On real hardware, and the chapter on one page',
+    lede: 'Dropping the rotations too small to apply. Then a recap of every claim and what it rests on.',
     parts: [
       { id: 'part-approx', label: 'Approximate' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -616,10 +616,10 @@ const PHASE_ESTIMATION_PAGES = [
     slug: 'the-cost',
     label: 'The cost',
     title: 'What it costs, and what it needs',
-    lede: 'The exponential hidden inside the controlled boxes. Then the summary.',
+    lede: 'The exponential hidden inside the controlled boxes. Then a recap of every claim and what it rests on.',
     parts: [
       { id: 'part-cost', label: 'The bill' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -670,10 +670,10 @@ const GROVER_PAGES = [
     slug: 'what-it-is-worth',
     label: 'What it is worth',
     title: 'How big the win really is',
-    lede: 'Quadratic, provably optimal, and often not enough. Then the summary.',
+    lede: 'Quadratic, provably optimal, and often not enough. Then the chapter on one page.',
     parts: [
       { id: 'part-speedup', label: 'The win' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'On one page' },
     ],
   },
 ]
@@ -724,55 +724,75 @@ const VQE_PAGES = [
     slug: 'what-goes-wrong',
     label: 'What goes wrong',
     title: 'Two failures that look like success',
-    lede: 'Flat landscapes and landscapes in the wrong place. Then the summary.',
+    lede: 'Flat landscapes and landscapes in the wrong place. Then the chapter on one page.',
     parts: [
       { id: 'part-plateau', label: 'Failures' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
 
-/** Pages of the intermediate chapter "Quantum Error Correction". */
 /** Pages of the intermediate chapter "Quantum Noise Models". */
 const NOISE_MODEL_PAGES = [
   {
     slug: 'what-a-channel-is',
     label: 'The channel',
     title: 'A noise channel is a rule that moves the Bloch vector',
-    lede: 'The picture the rest of the chapter uses, and the four channels the vocabulary is built around.',
+    lede: 'The four rules the chapter is built on, then the one idea behind all of them: not knowing which state was prepared is an average of Bloch vectors.',
     parts: [
       { id: 'part-channel', label: 'A channel' },
-      { id: 'part-pauli', label: 'Pauli channels' },
+      { id: 'part-mixture', label: 'Mixtures' },
+    ],
+  },
+  {
+    slug: 'pauli-channels',
+    label: 'Pauli channels',
+    title: 'A bit flip and a phase flip damage different axes',
+    lede: 'Each Pauli channel is an X or a Z applied some of the time. Averaging the two cases gives its rule, and the rule says which states it cannot touch.',
+    parts: [
+      { id: 'part-pauli', label: 'Bit flip' },
+      { id: 'part-phaseflip', label: 'Phase flip' },
     ],
   },
   {
     slug: 'where-errors-hide',
     label: 'Where errors hide',
     title: 'The basis a measurement uses decides what it can see',
-    lede: 'Phase flip on |+⟩ is invisible in Z and loud in X. Its mirror image is the bit flip on |0⟩, and the two share a shape on purpose.',
+    lede: 'A phase flip on |+⟩ is invisible in Z and visible in X. Its mirror image is the bit flip on |0⟩, and a Hadamard before the readout is how hardware sees a phase flip.',
     parts: [
       { id: 'part-hidden', label: 'Blind bases' },
-      { id: 'part-shrink', label: 'Shrink or slide' },
+      { id: 'part-mirror', label: 'Seeing the error' },
+    ],
+  },
+  {
+    slug: 'shrink-or-slide',
+    label: 'Shrink or slide',
+    title: 'Depolarizing shrinks every state; damping slides toward |0⟩',
+    lede: 'The two channels with no favourite measurement basis, and how a T1 time on a hardware sheet becomes a damping probability.',
+    parts: [
+      { id: 'part-shrink', label: 'Depolarizing' },
+      { id: 'part-damping', label: 'Damping' },
     ],
   },
   {
     slug: 'what-it-does-not-cover',
     label: 'The vocabulary',
     title: 'What a noise model covers, and what it does not',
-    lede: 'One qubit at a time, independently. Real hardware is not that clean, and being clear about which parts are missing is what stops a code being trusted where it fails.',
+    lede: 'Correlated errors, leakage and drift, with the arithmetic that shows why correlated errors matter to a code. Then the chapter on one page.',
     parts: [
       { id: 'part-scope', label: 'The scope' },
-      { id: 'part-claims', label: 'The claims' },
+      { id: 'part-claims', label: 'Recap' },
     ],
   },
 ]
 
+/** Pages of the intermediate chapter "Quantum Error Correction". */
 const QEC_PAGES = [
   {
     slug: 'what-breaks',
     label: 'What breaks',
     title: 'The damage, and why the obvious repair is illegal',
-    lede: 'Every possible error on a qubit, written on four rows. Then the copying plan, and the two lines that rule it out.',
+    lede: 'Every possible error on a qubit, written on four rows. Then the copying plan, and why the no-cloning theorem rules it out.',
     parts: [
       { id: 'part-damage', label: 'The damage' },
       { id: 'part-nocloning', label: 'No copying' },
@@ -792,7 +812,7 @@ const QEC_PAGES = [
     slug: 'why-it-works',
     label: 'Why it works',
     title: 'The measurement that makes errors discrete',
-    lede: 'The most surprising fact in the subject, and then the half of a qubit this code does not protect at all.',
+    lede: 'The most surprising fact in the subject, and then the kind of error this code cannot see at all.',
     parts: [
       { id: 'part-discretise', label: 'Discreteness' },
       { id: 'part-phase', label: 'The blind spot' },
@@ -812,10 +832,10 @@ const QEC_PAGES = [
     slug: 'what-it-costs',
     label: 'What it costs',
     title: 'When encoding helps, and when it does not',
-    lede: 'The accounting, including the case where the code is worse than doing nothing. Then the summary.',
+    lede: 'The accounting, including the case where the code is worse than doing nothing. Then the chapter on one page.',
     parts: [
       { id: 'part-threshold', label: 'The threshold' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -865,11 +885,11 @@ const SHOR_PAGES = [
   {
     slug: 'what-it-costs',
     label: 'What it costs',
-    title: 'The machine this needs, and the claims to distrust',
-    lede: 'Resource estimates with their assumptions exposed. Then the summary.',
+    title: 'The machine this needs, and the chapter on one page',
+    lede: 'Resource estimates with their assumptions exposed. Then a recap of every claim and what it rests on.',
     parts: [
       { id: 'part-cost', label: 'The bill' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -920,10 +940,10 @@ const HAMILTONIAN_SIMULATION_PAGES = [
     slug: 'in-practice',
     label: 'In practice',
     title: 'Where this runs today, and where it does not yet',
-    lede: 'How this differs from VQE despite sharing a Hamiltonian, and the circuit depth that limits both. Then the summary.',
+    lede: 'How this differs from VQE despite sharing a Hamiltonian, and the circuit depth that limits it. Then the chapter on one page.',
     parts: [
       { id: 'part-applications', label: 'In practice' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -972,11 +992,11 @@ const QAOA_PAGES = [
   },
   {
     slug: 'the-catalogue',
-    label: 'The catalogue',
-    title: 'What is true, and what everybody says instead',
-    lede: 'QAOA earns a specific kind of overclaiming. Here are the sentences, next to what actually holds.',
+    label: 'Recap',
+    title: 'The chapter on one page',
+    lede: 'Every claim the chapter made about QAOA, next to the figure or construction it rests on.',
     parts: [
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -1017,19 +1037,11 @@ const QUANTUM_WALKS_PAGES = [
     slug: 'search',
     label: 'Search',
     title: 'Pointing a walk at one marked node, and measuring how fast',
-    lede: 'A continuous-time construction built to find a single vertex, then the same construction measured across graph sizes against the classical case.',
+    lede: 'A continuous-time construction built to find a single vertex, then the same construction measured across graph sizes against the classical case, then the chapter on one page.',
     parts: [
       { id: 'part-search', label: 'The construction' },
       { id: 'part-applications', label: 'Measured' },
-    ],
-  },
-  {
-    slug: 'the-catalogue',
-    label: 'The catalogue',
-    title: 'What is true, and what everybody says instead',
-    lede: 'Quantum walks invite a specific pattern of overclaiming. Here are the sentences, next to what actually holds.',
-    parts: [
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'On one page' },
     ],
   },
 ]
@@ -1070,10 +1082,10 @@ const SURFACE_CODE_PAGES = [
     slug: 'the-threshold',
     label: 'The threshold',
     title: 'When a bigger patch helps, and when it actively hurts',
-    lede: 'The one number that decides whether growing the code is a good idea, then the sentences said about this code that do not survive contact with it.',
+    lede: 'The one number that decides whether growing the code is a good idea, then the chapter on one page.',
     parts: [
       { id: 'part-threshold', label: 'Threshold' },
-      { id: 'part-traps', label: 'Traps' },
+      { id: 'part-traps', label: 'Recap' },
     ],
   },
 ]
@@ -1084,29 +1096,45 @@ const VARIATIONAL_QUANTUM_ALGORITHMS_PAGES = [
     slug: 'one-loop',
     label: 'One loop',
     title: 'One loop, wearing three different costs',
-    lede: 'VQE, QAOA, and a variational classifier placed into the same table, then what an ansatz can and cannot reach, measured rather than assumed.',
+    lede: 'VQE, QAOA and a variational classifier placed into the same table: prepare, measure, optimize, repeat.',
     parts: [
       { id: 'part-loop', label: 'The shape' },
+    ],
+  },
+  {
+    slug: 'the-ansatz',
+    label: 'The ansatz',
+    title: 'What an ansatz can reach, measured rather than assumed',
+    lede: 'Two ansatz families on a bare two-qubit register, why one entangling gate alone changes nothing, and the random-state reference both are measured against.',
+    parts: [
       { id: 'part-ansatz', label: 'The ansatz' },
     ],
   },
   {
-    slug: 'what-goes-wrong',
-    label: 'What goes wrong',
-    title: 'A local advantage with a shelf life, and a classical half that is not free',
-    lede: 'The barren-plateau advantage of a local observable, measured against depth instead of width, then two families of classical optimizer spending the same circuit budget differently.',
+    slug: 'plateaus',
+    label: 'Plateaus',
+    title: 'A local advantage with a shelf life',
+    lede: 'The barren-plateau advantage of a local observable, measured against depth instead of width.',
     parts: [
       { id: 'part-plateau', label: 'Plateaus' },
+    ],
+  },
+  {
+    slug: 'the-optimizer',
+    label: 'The optimizer',
+    title: 'A classical half that is not free',
+    lede: 'Two families of classical optimizer spending the same circuit budget differently, with and without shot noise.',
+    parts: [
       { id: 'part-optimizer', label: 'The optimizer' },
     ],
   },
   {
     slug: 'the-verdict',
-    label: 'The verdict',
-    title: 'What holds across the family, and what only sounds like it should',
-    lede: 'The chapter on one page: every claim it made, and what each one rests on.',
+    label: 'Recap',
+    title: 'The chapter on one page',
+    lede: 'Every claim the chapter made about the family, and what each one rests on.',
     parts: [
-      { id: 'part-verdict', label: 'Claims' },
+      { id: 'part-verdict', label: 'Recap' },
     ],
   },
 ]
@@ -1116,30 +1144,46 @@ const QUANTUM_MACHINE_LEARNING_PAGES = [
   {
     slug: 'encoding-and-kernels',
     label: 'Encoding',
-    title: 'What encoding buys, and what a kernel actually is',
-    lede: 'How many times an input is re-uploaded sets the richest function of it a circuit can represent, then an actual Gram matrix, quantum and classical, on ordinary data.',
+    title: 'What encoding buys',
+    lede: 'The one new piece in front of the variational loop, and how many times an input is re-uploaded sets the richest function of it a circuit can represent.',
     parts: [
       { id: 'part-encode', label: 'Re-uploading' },
+    ],
+  },
+  {
+    slug: 'kernels',
+    label: 'Kernels',
+    title: 'What a kernel actually is',
+    lede: 'An inner product between encoded states, built as an actual Gram matrix, quantum and classical, on ordinary data.',
+    parts: [
       { id: 'part-kernel', label: 'Kernels' },
     ],
   },
   {
     slug: 'trainability-and-generalization',
-    label: 'What goes wrong',
-    title: 'What the same expressivity costs, and what a kernel is worth before it is trained',
-    lede: 'The gradient-variance cost of a richer encoding, measured at fixed width, then a cheap check of whether a kernel is even pointed at the right structure.',
+    label: 'Trainability',
+    title: 'What the same expressivity costs',
+    lede: 'The gradient-variance cost of a richer encoding, measured at a fixed width on the same axis as the spectrum.',
     parts: [
       { id: 'part-plateau', label: 'Trainability' },
+    ],
+  },
+  {
+    slug: 'alignment',
+    label: 'Alignment',
+    title: 'What a kernel is worth before it is trained',
+    lede: 'A cheap check of whether a kernel is even pointed at the right structure, and what that check cannot promise.',
+    parts: [
       { id: 'part-align', label: 'Alignment' },
     ],
   },
   {
     slug: 'the-verdict',
-    label: 'The verdict',
-    title: 'What holds about QML, and what only sounds like it should',
-    lede: 'The chapter on one page: every claim it made, and what each one rests on.',
+    label: 'Recap',
+    title: 'The chapter on one page',
+    lede: 'Every claim the chapter made about quantum machine learning, and what each one rests on.',
     parts: [
-      { id: 'part-verdict', label: 'Claims' },
+      { id: 'part-verdict', label: 'Recap' },
     ],
   },
 ]
@@ -1149,10 +1193,20 @@ const TOPOLOGICAL_QUANTUM_COMPUTING_PAGES = [
   {
     slug: 'protection-and-storage',
     label: 'The proposal',
-    title: 'Protection bought from the material, and a qubit with no place to point at',
-    lede: 'An exactly diagonalized wire, where the protection is a measured slope rather than a slogan, then the fusion space the qubit actually lives in.',
+    title: 'Protection bought from the material',
+    lede: 'What a protected qubit needs, then an exactly diagonalized wire where the protection is a measured slope.',
     parts: [
       { id: 'part-chain', label: 'The wire' },
+      { id: 'part-splitting', label: 'The splitting' },
+    ],
+  },
+  {
+    slug: 'fusion-space',
+    label: 'Fusion space',
+    title: 'A qubit with no place to point at',
+    lede: 'Anyons and their fusion rules, then the fusion space the qubit actually lives in.',
+    parts: [
+      { id: 'part-anyons', label: 'Anyons' },
       { id: 'part-fusion', label: 'Fusion space' },
     ],
   },
@@ -1160,20 +1214,30 @@ const TOPOLOGICAL_QUANTUM_COMPUTING_PAGES = [
     slug: 'braiding',
     label: 'Braiding',
     title: 'A gate with nothing to calibrate, and exactly 24 of them',
-    lede: 'Why a braid has no parameter to get wrong, then the counting result that settles the universality question for the anyons real hardware is chasing.',
+    lede: 'Why a braid has no parameter to get wrong, then the count of every gate Ising braiding can reach.',
     parts: [
       { id: 'part-braid', label: 'Braids as gates' },
+      { id: 'part-count', label: 'Counting gates' },
+    ],
+  },
+  {
+    slug: 'reach-and-floor',
+    label: 'Reach and floor',
+    title: 'How far braiding misses, and the error length does not touch',
+    lede: 'Ising against Fibonacci on the same targets, then the thermal floor under the exponential protection.',
+    parts: [
       { id: 'part-reach', label: 'What braiding reaches' },
+      { id: 'part-protect', label: 'The floor' },
     ],
   },
   {
     slug: 'the-verdict',
     label: 'The verdict',
-    title: 'What the protection is worth, and what only sounds like it should hold',
-    lede: 'The error channel length does not touch, then the chapter on one page.',
+    title: 'What the protection is worth on a real device',
+    lede: 'The best size for a protected wire, the state of the experiments, then the chapter on one page.',
     parts: [
-      { id: 'part-protect', label: 'The floor' },
-      { id: 'part-verdict', label: 'Claims' },
+      { id: 'part-device', label: 'Real devices' },
+      { id: 'part-verdict', label: 'Recap' },
     ],
   },
 ]
@@ -1184,9 +1248,17 @@ const QUANTUM_CHEMISTRY_PAGES = [
     slug: 'the-calculation',
     label: 'The problem',
     title: 'A real calculation, and the one percent of it that matters',
-    lede: 'A complete electronic structure calculation on H2, run in the page, then what it costs to make a qubit register behave like a set of electrons.',
+    lede: 'A complete electronic structure calculation on H2, run in the page, and the part of the energy every method is trying to recover.',
     parts: [
       { id: 'part-problem', label: 'The problem' },
+    ],
+  },
+  {
+    slug: 'fermions-on-qubits',
+    label: 'Fermions on qubits',
+    title: 'Electrons are antisymmetric and qubits are not',
+    lede: 'What it costs to make a qubit register behave like a set of electrons, two ways.',
+    parts: [
       { id: 'part-mapping', label: 'Fermions on qubits' },
     ],
   },
@@ -1194,19 +1266,27 @@ const QUANTUM_CHEMISTRY_PAGES = [
     slug: 'what-it-costs',
     label: 'What it costs',
     title: 'Three cost columns, and the one that actually blocks progress',
-    lede: 'Qubits, terms and determinants for five molecules, then the measurement budget for the smallest of them at the accuracy chemistry needs.',
+    lede: 'Qubits, terms and determinants for five molecules, side by side.',
     parts: [
       { id: 'part-scaling', label: 'Scaling' },
+    ],
+  },
+  {
+    slug: 'the-shot-budget',
+    label: 'The shot budget',
+    title: 'The shot count is the obstacle',
+    lede: 'The measurement budget for the smallest molecule there is, at the accuracy chemistry needs.',
+    parts: [
       { id: 'part-measure', label: 'The shot budget' },
     ],
   },
   {
     slug: 'the-verdict',
-    label: 'The verdict',
-    title: 'What holds about quantum chemistry, and what only sounds like it should',
-    lede: 'The chapter on one page: every claim it made, and what each one rests on.',
+    label: 'Recap',
+    title: 'The chapter on one page',
+    lede: 'Every claim the chapter made about quantum chemistry, and what each one rests on.',
     parts: [
-      { id: 'part-verdict', label: 'Claims' },
+      { id: 'part-verdict', label: 'Recap' },
     ],
   },
 ]
@@ -1217,30 +1297,50 @@ const FAULT_TOLERANT_PAGES = [
     slug: 'what-fault-tolerance-is',
     label: 'The distinction',
     title: 'What fault tolerance actually means',
-    lede: 'A code that corrects any single error, broken by a single fault in its own correction circuit, and the theorem that says the repair is worth making.',
+    lede: 'A code that corrects any single error, broken by a single fault in its own correction circuit, and the rule that repairs it.',
     parts: [
       { id: 'part-spread', label: 'One fault, many errors' },
+      { id: 'part-gadget', label: 'The rule' },
+    ],
+  },
+  {
+    slug: 'the-threshold',
+    label: 'The threshold',
+    title: 'Why the repair is worth making',
+    lede: 'The threshold theorem as a recursion, and the single number that made the surface code the default.',
+    parts: [
       { id: 'part-threshold', label: 'The threshold theorem' },
+      { id: 'part-surface', label: 'Which threshold' },
     ],
   },
   {
     slug: 'the-missing-gate',
     label: 'The missing gate',
-    title: 'Getting a universal gate set out of a code that has no room for one',
-    lede: 'Transversal gates are free and no code has enough of them. What that costs, and where the missing gate is bought.',
+    title: 'Transversal gates are free, and no code has enough of them',
+    lede: 'Why a gate applied bitwise cannot spread a fault, and the theorem that says some gate is always left out.',
     parts: [
+      { id: 'part-transversal', label: 'Transversal gates' },
       { id: 'part-gates', label: 'Eastin-Knill' },
+    ],
+  },
+  {
+    slug: 'magic-states',
+    label: 'Magic states',
+    title: 'Where the missing gate is bought',
+    lede: 'A state that performs T when consumed, and the protocol that cleans it.',
+    parts: [
       { id: 'part-magic', label: 'Magic states' },
+      { id: 'part-distill', label: 'Distillation' },
     ],
   },
   {
     slug: 'the-bill',
     label: 'The bill',
     title: 'What a fault tolerant computation costs, in both of its budgets',
-    lede: 'Five real computations priced from published logical counts.',
+    lede: 'Five real computations priced from published logical counts, then the chapter on one page.',
     parts: [
       { id: 'part-bill', label: 'Resource estimates' },
-      { id: 'part-verdict', label: 'Claims' },
+      { id: 'part-verdict', label: 'Recap' },
     ],
   },
 ]
@@ -1251,122 +1351,172 @@ const QUANTUM_NETWORKING_PAGES = [
     slug: 'the-loss-problem',
     label: 'The loss',
     title: 'Why distance is the whole problem',
-    lede: 'One photon every three hundred years over a thousand kilometres, the theorem that forbids the obvious repair, and the structural change that gets around it.',
+    lede: 'One photon every three hundred years over a thousand kilometres, and the theorem that forbids the obvious repair.',
     parts: [
-      { id: 'part-loss', label: 'No amplifier' },
-      { id: 'part-repeater', label: 'Repeaters' },
+      { id: 'part-loss', label: 'Fibre loss' },
+      { id: 'part-amplifier', label: 'No amplifier' },
     ],
   },
   {
-    slug: 'quality-and-keys',
+    slug: 'repeaters',
+    label: 'Repeaters',
+    title: 'Cutting the link, and the memory it needs',
+    lede: 'Segments and swaps turn the exponential into a polynomial, and a quantum memory has to wait for the slowest segment.',
+    parts: [
+      { id: 'part-repeater', label: 'Segments' },
+      { id: 'part-memory', label: 'Memory' },
+    ],
+  },
+  {
+    slug: 'quality',
     label: 'Quality',
-    title: 'What the pairs are worth, and the one application that already works',
-    lede: 'Swapping costs fidelity and purification charges pairs to restore it. Then key distribution, and the ceiling sitting above it.',
+    title: 'What the pairs are worth',
+    lede: 'Swapping costs fidelity, and purification charges pairs to restore it, but only above one half.',
     parts: [
       { id: 'part-fidelity', label: 'Fidelity' },
+      { id: 'part-purify', label: 'Purification' },
+    ],
+  },
+  {
+    slug: 'keys',
+    label: 'Keys',
+    title: 'The one application that already works, and its ceiling',
+    lede: 'Key distribution, where its rate collapses, and the bound that belongs to the channel rather than the equipment.',
+    parts: [
       { id: 'part-qkd', label: 'Key distribution' },
+      { id: 'part-bound', label: 'The bound' },
     ],
   },
   {
     slug: 'what-exists',
     label: 'What exists',
     title: 'A quantum internet is six things, and two of them are built',
-    lede: 'The stage table that makes the announcements interpretable.',
+    lede: 'The stage table that makes the announcements interpretable, then the chapter on one page.',
     parts: [
       { id: 'part-stages', label: 'The stages' },
-      { id: 'part-verdict', label: 'Claims' },
+      { id: 'part-verdict', label: 'Recap' },
     ],
   },
 ]
 
 const QUBIT_MODALITIES_PAGES = [
   { slug: 'two-levels', label: 'Two levels', title: 'A qubit is two levels you can reach without touching a third',
-    lede: 'The one test every candidate technology has to pass, and the simplest oscillator failing it.',
-    parts: [{ id: 'part-two-levels', label: 'The requirement' }] },
+    lede: 'The one test every candidate technology has to pass, the simplest oscillator failing it, and the fix.',
+    parts: [
+      { id: 'part-two-levels', label: 'The requirement' },
+      { id: 'part-anharmonicity', label: 'Anharmonicity' },
+    ] },
   { slug: 'transmon', label: 'Transmon', title: 'The transmon is a bargain written in two energies',
     lede: 'Two numbers, one ratio, and a qubit you can design by hand.',
-    parts: [{ id: 'part-transmon', label: 'Two energies' }] },
+    parts: [
+      { id: 'part-transmon', label: 'Two energies' },
+      { id: 'part-ratio', label: 'The ratio' },
+    ] },
   { slug: 'ions-and-atoms', label: 'Ions & atoms', title: 'Ions and atoms: the same qubit, held two ways',
     lede: 'Identical by nature, slow by nature, and held either by electricity or by light.',
-    parts: [{ id: 'part-atoms', label: 'Atoms' }] },
+    parts: [
+      { id: 'part-atoms', label: 'Ions' },
+      { id: 'part-neutral-atoms', label: 'Neutral atoms' },
+    ] },
   { slug: 'photons-and-spins', label: 'Photons, spins, diamond', title: 'Photons, spins, diamond, and a qubit that does not exist yet',
     lede: 'Four platforms defined by what they lack or what they promise.',
-    parts: [{ id: 'part-light-and-silicon', label: 'Light and silicon' }] },
+    parts: [
+      { id: 'part-light-and-silicon', label: 'Light and silicon' },
+      { id: 'part-diamond-topological', label: 'Diamond, topological' },
+    ] },
   { slug: 'scorecard', label: 'Scorecard', title: 'Reading a scorecard with no first place',
-    lede: 'Five criteria, five platforms, a shape rather than a ranking.',
-    parts: [{ id: 'part-scorecard', label: 'The scorecard' }] },
+    lede: 'Five criteria, seven platforms, a shape rather than a ranking, and the chapter on one page.',
+    parts: [
+      { id: 'part-scorecard', label: 'The scorecard' },
+      { id: 'part-recap', label: 'On one page' },
+    ] },
 ]
 
 const SUPERCONDUCTING_CHIP_PAGES = [
   { slug: 'the-junction', label: 'The junction', title: 'The qubit is made by evaporating aluminium twice',
-    lede: 'Ordinary lithography everywhere except one part, and that part is a nanometre of oxide under a stencil.',
-    parts: [{ id: 'part-junction', label: 'The junction' }] },
+    lede: "Ordinary lithography everywhere except one part, and a multimeter that reads that part's energy.",
+    parts: [{ id: 'part-junction', label: 'The junction' }, { id: 'part-junction-size', label: 'Sizing it' }] },
   { slug: 'readout', label: 'Readout', title: 'A resonator two gigahertz away tells you the state',
-    lede: 'The qubit is never measured directly; a detuned strip of metal changes pitch with its state.',
-    parts: [{ id: 'part-readout', label: 'Readout' }] },
+    lede: "A detuned strip of metal changes pitch with the qubit's state, and leaks the qubit through the same coupling.",
+    parts: [{ id: 'part-readout', label: 'Readout' }, { id: 'part-purcell', label: 'Purcell' }] },
   { slug: 'heavy-hex', label: 'Heavy hex', title: 'Heavy hex: fewer neighbours, more working chips',
-    lede: 'A lattice that looks like a weakness and is a yield calculation.',
-    parts: [{ id: 'part-lattice', label: 'The lattice' }] },
+    lede: 'Frequency collisions, and a lattice that looks like a weakness and is a yield calculation.',
+    parts: [{ id: 'part-lattice', label: 'Collisions' }, { id: 'part-heavy-hex', label: 'Heavy hex' }] },
   { slug: 'lifetime', label: 'Lifetime', title: 'Where the lifetime goes',
     lede: 'T1 as a budget of loss channels, and the one hard rule on T2.',
-    parts: [{ id: 'part-lifetime', label: 'Lifetime' }] },
-  { slug: 'real-chip', label: 'A real chip', title: 'What a superconducting chip is good at, and reading one',
-    lede: 'The platform shape, the record devices.',
-    parts: [{ id: 'part-real-chip', label: 'Uses' }] },
+    parts: [{ id: 'part-lifetime', label: 'T1' }, { id: 'part-t2', label: 'T2' }] },
+  { slug: 'real-chip', label: 'A real chip', title: 'What a superconducting chip is good at',
+    lede: 'The platform shape, the record devices, and the chapter on one page.',
+    parts: [{ id: 'part-real-chip', label: 'Uses' }, { id: 'part-recap', label: 'On one page' }] },
 ]
 
 const TRAPPED_IONS_PAGES = [
   { slug: 'the-trap', label: 'The trap', title: 'You cannot hold a charge still, so you shake the field',
     lede: 'A theorem forbids the static bowl; the Paul trap gets around it by flipping a saddle.',
-    parts: [{ id: 'part-trap', label: 'The trap' }] },
+    parts: [
+      { id: 'part-trap', label: 'The saddle' },
+      { id: 'part-stability', label: 'The q number' },
+    ] },
   { slug: 'readout', label: 'Readout', title: 'The qubit is two levels of one atom, and you read it by making it glow',
     lede: 'Clock states for the qubit, photon counting for the readout.',
-    parts: [{ id: 'part-readout', label: 'Readout' }] },
+    parts: [
+      { id: 'part-qubit', label: 'Clock states' },
+      { id: 'part-readout', label: 'Readout' },
+    ] },
   { slug: 'gates', label: 'Gates', title: 'Two ions that never touch, coupled by the chain they share',
-    lede: 'The best two qubit gate in the field, and the mode crowding that caps the chain.',
-    parts: [{ id: 'part-gates', label: 'Gates' }] },
+    lede: 'Shared motion, the best two qubit gate in the field, and the mode crowding that caps the chain.',
+    parts: [
+      { id: 'part-chain', label: 'The chain' },
+      { id: 'part-gates', label: 'Gates' },
+    ] },
   { slug: 'neutral-atoms', label: 'Neutral atoms', title: 'Neutral atoms: the same qubit, held by a laser and coupled by making it enormous',
     lede: 'Optical tweezers, a thousand at a time, and the Rydberg blockade as a switch.',
-    parts: [{ id: 'part-atoms', label: 'Atoms' }] },
+    parts: [
+      { id: 'part-tweezers', label: 'Tweezers' },
+      { id: 'part-atoms', label: 'Blockade' },
+    ] },
   { slug: 'uses', label: 'Uses', title: 'What atomic machines are good at, and the shot budget',
-    lede: 'The platform shape and the record devices.',
-    parts: [{ id: 'part-uses', label: 'Uses' }] },
+    lede: 'The platform shape, one shot added up, and the chapter on one page.',
+    parts: [
+      { id: 'part-uses', label: 'Uses' },
+      { id: 'part-recap', label: 'On one page' },
+    ] },
 ]
 
 const DIAMOND_PAGES = [
   { slug: 'the-defect', label: 'The defect', title: 'The defect: a nitrogen next to a missing carbon',
-    lede: 'A flaw in the stiffest crystal there is, and why it is placed by chance.',
-    parts: [{ id: 'part-defect', label: 'The defect' }] },
-  { slug: 'odmr', label: 'ODMR', title: 'Reading the spin with a torch, and reading a field with the same curve',
+    lede: 'A flaw in the stiffest crystal there is, its three spin levels, and why it is placed by chance.',
+    parts: [{ id: 'part-defect', label: 'The defect' }, { id: 'part-making', label: 'Making one' }] },
+  { slug: 'odmr', label: 'ODMR', title: 'Reading the spin with a green light, and reading a field with the same curve',
     lede: 'Green in, red out, and two dips that are the readout and the magnetometer at once.',
-    parts: [{ id: 'part-odmr', label: 'ODMR' }] },
+    parts: [{ id: 'part-odmr', label: 'Green in, red out' }, { id: 'part-field', label: 'Reading a field' }] },
   { slug: 'coherence', label: 'Coherence', title: 'Where diamond coherence comes from and where it goes',
     lede: 'Three times, three causes, and only one of them cares about temperature.',
-    parts: [{ id: 'part-coherence', label: 'Coherence' }] },
+    parts: [{ id: 'part-coherence', label: 'The spin bath' }, { id: 'part-t1', label: 'T1 and temperature' }] },
   { slug: 'sensing-and-networks', label: 'Sensing & networks', title: 'Sensing at the nanoscale and networking across a city',
     lede: 'Two jobs where a handful of perfect qubits beats a thousand adequate ones.',
-    parts: [{ id: 'part-uses', label: 'Uses' }] },
-  { slug: 'silicon-spins', label: 'Silicon spins', title: 'Spins in silicon, and the other solid state spins',
-    lede: 'The same physics with the opposite wager.',
-    parts: [{ id: 'part-silicon', label: 'Silicon' }] },
+    parts: [{ id: 'part-uses', label: 'Sensing' }, { id: 'part-networks', label: 'Networking' }] },
+  { slug: 'silicon-spins', label: 'Silicon spins', title: 'Spins in silicon, and the chapter on one page',
+    lede: 'The same physics with the opposite wager, then every claim beside what it rests on.',
+    parts: [{ id: 'part-silicon', label: 'Silicon' }, { id: 'part-recap', label: 'On one page' }] },
 ]
 
 const CRYO_PAGES = [
   { slug: 'why-cold', label: 'Why cold', title: 'Why 15 millikelvin and not 4',
     lede: 'Superconductivity would be happy at one kelvin. The qubit is not, and the reason is one number.',
-    parts: [{ id: 'part-cold', label: 'Why cold' }] },
+    parts: [{ id: 'part-cold', label: 'Why cold' }, { id: 'part-frequency', label: 'Frequency' }] },
   { slug: 'the-fridge', label: 'The fridge', title: 'The dilution refrigerator, and the heat every wire brings',
     lede: 'Five plates with five budgets, and the wall the wiring hits.',
-    parts: [{ id: 'part-fridge', label: 'The fridge' }] },
+    parts: [{ id: 'part-fridge', label: 'The fridge' }, { id: 'part-wiring', label: 'Wiring wall' }] },
   { slug: 'pulse-to-gate', label: 'Pulse to gate', title: 'How a gate reaches the chip, and what it is when it gets there',
     lede: 'A matrix is a pulse: amplitude times duration, through sixty decibels of attenuation.',
-    parts: [{ id: 'part-pulse', label: 'The pulse' }] },
+    parts: [{ id: 'part-pulse', label: 'The pulse' }, { id: 'part-attenuation', label: 'Attenuation' }] },
   { slug: 'readout-chain', label: 'Readout chain', title: 'Bringing a few photons back up through fifty kelvin of noise',
-    lede: 'The first amplifier decides the readout.',
-    parts: [{ id: 'part-readout-chain', label: 'Amplifiers' }] },
+    lede: 'The first amplifier decides the readout, and integration time pays for a noisy one.',
+    parts: [{ id: 'part-readout-chain', label: 'Amplifiers' }, { id: 'part-readout-time', label: 'Integration' }] },
   { slug: 'the-machine', label: 'The machine', title: 'What a quantum computer is, and where it stops',
-    lede: 'Read the photograph.',
-    parts: [{ id: 'part-machine', label: 'The machine' }] },
+    lede: 'Read the photograph, then the chapter on one page.',
+    parts: [{ id: 'part-machine', label: 'The machine' }, { id: 'part-recap', label: 'On one page' }] },
 ]
 
 const CHAPTER_PAGES = {

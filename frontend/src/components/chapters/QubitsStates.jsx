@@ -29,8 +29,7 @@ import BornRule from './figures/BornRule.jsx'
 import ComplexAdd from './figures/ComplexAdd.jsx'
 import Phase from './figures/Phase.jsx'
 import Measurement from './figures/Measurement.jsx'
-import Polarizers from './figures/Polarizers.jsx'
-import CoinVsQubit from './figures/CoinVsQubit.jsx'
+import FoundationsRecap from './figures/FoundationsRecap.jsx'
 import { LANDMARKS } from './figures/blochLandmarks.js'
 import './chapters.css'
 
@@ -65,13 +64,13 @@ const BlochTour = lazy(() => import('./figures/BlochTour.jsx'))
    <Figure> whose id is missing here loses its number and says so in dev. */
 const FIGURES = [
   'bit', 'hardware', 'vector', 'interference', 'born', 'complex', 'phase',
-  'bloch', 'measure', 'polarizers', 'coinqubit',
+  'bloch', 'measure',
 ]
 
 const RECORD = [
   { k: 'Assumes', v: 'Arithmetic and one right triangle. No physics, no linear algebra.' },
-  { k: 'Figures', v: '11, all of them live' },
-  { k: 'Practice', v: 'Four worked examples done by hand, one self check per part' },
+  { k: 'Figures', v: '9, all of them live' },
+  { k: 'Practice', v: 'Three worked examples done by hand, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
@@ -133,8 +132,11 @@ export default function QubitsStates({ page = 0 }) {
             middle. On a chip running at 3.3 volts, a high voltage is read as 1
             and a low voltage is read as 0. The circuit is built so the wire
             spends almost no time in between. That gap is called a noise
-            margin. It is the reason you can copy a digital file many times
-            without slowly damaging it. A small disturbance is ignored unless it
+            margin.
+          </p>
+          <p>
+            The noise margin is the reason you can copy a digital file many
+            times without slowly damaging it. A small disturbance is ignored unless it
             is large enough to cross the threshold.
           </p>
         </Prose>
@@ -241,12 +243,15 @@ export default function QubitsStates({ page = 0 }) {
             An MRI scanner tips the spins of hydrogen nuclei in your body with
             a radio pulse and listens to them turn back. That is the same
             physics as panel (b), with nuclear spins instead of an electron
-            spin, and roughly 10<sup>27</sup> of them at once instead of one. Polarized sunglasses are a measurement device
-            for panel (c): they pass light polarized one way and block light
-            polarized across it. Hold two pairs at right angles and almost
-            nothing gets through. Keep those sunglasses in mind. In the
-            measurement part, filters like these show why a measurement can
-            prepare a new state, not only reveal an old one.
+            spin, and roughly 10<sup>27</sup> of them at once instead of one.
+          </p>
+          <p>
+            Polarized sunglasses are a measurement device for panel (c). They
+            pass light polarized one way and block light polarized across it.
+            Hold two pairs at right angles and almost nothing gets through.{' '}
+            <LessonLink id="measurement" /> uses a chain of filters like these
+            to show that a measurement can prepare a new state, not only
+            reveal an old one.
           </p>
         </RealWorld>
 
@@ -745,9 +750,8 @@ export default function QubitsStates({ page = 0 }) {
             just as loudly as before. The two cones now move in opposite directions, and where
             the waves overlap they cancel. Swap <em>both</em> speakers and
             nothing at all happens, because only the difference between them
-            was ever audible. That is exactly the difference between relative
-            and global phase, and you can test it this afternoon with a
-            screwdriver.
+            was ever audible. That is the difference between relative and
+            global phase.
           </p>
         </RealWorld>
         </Split>
@@ -820,8 +824,11 @@ export default function QubitsStates({ page = 0 }) {
             e<sup>iφ</sup> is an arrow of length 1 turned by the angle φ, so it
             turns β without changing its size. θ is how far down from the
             north pole you are, and it sets the balance of probabilities. φ is how far round, and it is the
-            relative phase from the last part. Scroll through the landmarks and
-            watch what each angle does. In particular, notice that walking
+            relative phase from the last part.
+          </p>
+          <p>
+            Scroll through the landmarks and watch what each angle does. In
+            particular, notice that walking
             round the equator changes the state without moving either
             probability at all.
           </p>
@@ -943,20 +950,24 @@ export default function QubitsStates({ page = 0 }) {
           <p>
             Part 05 gave you the Born rule and then owed you something. It said
             what a measurement <em>returns</em> and said nothing about what a
-            measurement <em>does</em>. This part is that second half.
+            measurement <em>does</em>. This part gives the short answer.
           </p>
           <p>
             Here is the imbalance that makes quantum computing hard. You can
             prepare infinitely many different states by choosing different
-            values of α and β. When you measure, you get one bit. And the qubit
-            does not go back to how it was. It is left at whichever pole your
-            outcome named, with the other amplitude gone.
+            values of α and β. When you measure, you get one bit.
+          </p>
+          <p>
+            The qubit does not go back to how it was. It is left at whichever
+            pole your outcome named, with the other amplitude gone. This is
+            called <b>collapse</b>. A second measurement in the same basis
+            then repeats the first answer, because it is reading the state the
+            first measurement left behind.
           </p>
           <p>
             So a single measurement tells you almost nothing about the state
-            that produced it. To learn α you need many identical copies,
-            measured one each, and even then you only recover the sizes |α| and
-            |β|. The phase needs a different kind of measurement entirely.
+            that produced it. To estimate |α| and |β| you need many identical
+            copies, measured one each.
           </p>
           <p>
             Test that in the figure below. Press Measure once and note the
@@ -971,13 +982,13 @@ export default function QubitsStates({ page = 0 }) {
           <p>
             You can find out whether a match lights by striking it, and then
             you no longer have an unstruck match. Crash testing a car tells you
-            exactly what you wanted to know about that car and leaves you
-            without the car. Quantum measurement is in that family, and it has
-            a related rule worth stating now because a later lesson is built
-            on it. The no cloning theorem says you cannot copy an unknown
-            state. If you could, you could measure the copies and learn the
-            state without disturbing it. That rule is what makes quantum
-            cryptography possible and quantum error correction difficult.
+            what you wanted to know about that car and leaves you without the
+            car. Quantum measurement is in that family.
+          </p>
+          <p>
+            You might hope to copy the qubit first and measure the copies. The
+            no cloning theorem says an unknown state cannot be copied, and{' '}
+            <LessonLink id="measurement" /> proves it.
           </p>
         </RealWorld>
         </Split>
@@ -993,83 +1004,13 @@ export default function QubitsStates({ page = 0 }) {
 
         <Prose>
           <p>
-            There is a second half to this, and simple examples like struck
-            matches do not capture it. A measurement does not only remove the
-            old state. It also leaves the qubit in a new state, determined by
-            the measurement question. A qubit measured along one axis becomes
-            definite along <em>that</em> axis. So asking a different question
-            next time is not a second look at the original state. It is a
-            measurement of the state your first measurement prepared.
-          </p>
-          <p>
-            That sounds abstract until you do it with sunglasses. Two
-            polarizing filters at right angles pass no light at all. The first
-            admits only horizontal photons, and the second asks for vertical
-            ones, of which there are now none. Slide a <em>third</em> filter in
-            between them at 45° and light comes back. An extra obstacle let
-            more through.
-          </p>
-          <p>
-            No ordinary sieve behaves like that. The middle filter is not only
-            removing photons. It is measuring polarization. A photon that passes
-            it is left in the 45° polarization state. The last filter then asks
-            a question that is 45° away instead of 90° away, and half the time
-            the answer is yes.
+            That is all this lesson needs from measurement. The rest has its
+            own lesson, <LessonLink id="measurement" />: how to ask a question
+            other than 0 or 1, why the state left behind is the answer itself,
+            how filters in a row show a measurement preparing a state, and how
+            anyone learns what a state was at all.
           </p>
         </Prose>
-
-        <Figure
-          wide
-          id="polarizers"
-          label="Three filters pass more than two"
-          caption="Crossed filters pass nothing. Insert a third filter between them and 12.5% of the original light gets through. Each step uses cos² of the angle turned through. This is the Born rule for polarization: the middle filter is not only selecting photons, it is preparing a new polarization state."
-        >
-          <Polarizers />
-        </Figure>
-
-        <Trap
-          claim="The middle filter lets light through because some photons were already diagonal."
-          truth="Everything reaching it is horizontal, because the first filter prepared horizontal polarization. The diagonal photons leaving the middle filter were prepared by that middle measurement. This experiment separates measurement as revealing from measurement as preparing."
-        />
-
-        <Worked
-          title="Working the three filter chain by hand"
-          question={
-            <p>
-              Unpolarized light meets a horizontal filter, then one at 30°,
-              then a vertical one. How much comes out, and why is 45° the angle
-              the figure above uses for the middle filter?
-            </p>
-          }
-          steps={[
-            {
-              do: <>Through the first filter: <b>50%</b>, and what comes out is horizontal.</>,
-              why: 'Unpolarized means every angle is equally represented, and cos² averaged over all angles is one half. The beam leaving the first filter is not just "the horizontal half of what arrived". It is a beam prepared in horizontal polarization.',
-            },
-            {
-              do: <>Second filter, turned 30°: cos² 30° = <b>0.75</b>. Running total 0.5 × 0.75 = <b>0.375</b>.</>,
-              why: 'This is the law of Malus, which is the Born rule with the amplitude cos 30° squared. Each stage only knows the angle it turned through, never where the beam started.',
-            },
-            {
-              do: <>Third filter, 60° on from the second: cos² 60° = <b>0.25</b>. Total 0.375 × 0.25 = <b>0.094</b>.</>,
-              why: 'The stages multiply, because each one asks its question of whatever the previous one prepared.',
-            },
-            {
-              do: <>Now try 45° in the middle: 0.5 × 0.5 = 0.25, and the total is <b>0.125</b>.</>,
-              why: 'Splitting the 90° turn evenly gives the largest value of cos²a · cos²(90° − a). That is why 45° is the best middle angle available.',
-            },
-          ]}
-          answer={
-            <>
-              <b>9.4%</b> with the filter at 30°, rising to <b>12.5%</b> at
-              45°. Take the middle filter away and the chain is a single 90°
-              turn: cos² 90° = 0, and nothing at all gets through. Every number
-              here came from one rule applied three times, and the rule is
-              about the angle <em>turned through</em>. That only makes sense
-              if each filter prepares a new state before the next filter acts.
-            </>
-          }
-        />
 
         <Takeaway>
           One measurement gives one bit. The original state is not recoverable.
@@ -1102,54 +1043,24 @@ export default function QubitsStates({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="Before you go on"
-        title="Four beliefs to leave behind"
-        lede="Each mistake below is common. Fixing them now will make later lessons much easier."
+        eyebrow="The chapter on one page"
+        title="Every claim, and what it rests on"
+        lede="The chapter made nine claims about one qubit. Each one is listed with the part, figure or rule it came from, so you can go back to the evidence."
       >
-        <Row cols={2}>
-        <Trap
-          claim="A qubit is a bit that is 0 and 1 at the same time, so n qubits store 2ⁿ numbers you can read."
-          truth="They hold 2ⁿ amplitudes and you may read out only n bits. Interference has to concentrate the answer into those n bits before you read them."
+        <FoundationsRecap
+          caption="Qubits and Quantum States, claim by claim."
+          rows={[
+            { claim: 'A bit is a physical quantity read through a wide gap.', rests: 'Part 01 and Fig. 1: the noise margin between the two voltage bands.' },
+            { claim: 'A qubit is any system with two clean states you can prepare, control and measure.', rests: 'Part 02 and Fig. 2: uneven level spacing makes the bottom two levels addressable.' },
+            { claim: 'A state is two amplitudes, α and β, not two stored values.', rests: 'Part 03 and Fig. 3: |ψ⟩ = α|0⟩ + β|1⟩.' },
+            { claim: 'Amplitudes add before squaring, so they can cancel.', rests: 'Part 04 and Fig. 4: +0.7 and −0.7 add to zero.' },
+            { claim: 'P(0) = |α|² and P(1) = |β|², and the two add to 1.', rests: 'Part 05 and Fig. 5: the Born rule, drawn as Pythagoras.' },
+            { claim: 'An amplitude is an arrow with a length and an angle.', rests: 'Part 06 and Fig. 6: arrows add tip to tail.' },
+            { claim: 'Relative phase changes the state and no 0/1 probability.', rests: 'Part 07 and Fig. 7: |+⟩ and |−⟩ both read 50/50.' },
+            { claim: 'Two angles, θ and φ, place any state on the Bloch sphere.', rests: 'Part 08 and Fig. 8: four real numbers, minus normalisation, minus global phase.' },
+            { claim: 'A measurement returns one bit and leaves the state matching it.', rests: 'Part 09 and Fig. 9: collapse, then many shots to see the odds.' },
+          ]}
         />
-        <Trap
-          claim="Superposition means we do not know which value the qubit has."
-          truth="Not knowing is a different thing and behaves differently. A coin under your hand has a definite face and no phase, and no arrangement of coins ever cancels. If superposition were just ignorance, Fig. 4 would be impossible."
-        />
-        <Trap
-          claim="Measurement reveals the value that was there all along."
-          truth="For any state off the poles there is no such value. The outcome is produced at measurement, with odds set by the amplitudes. That is why the same preparation gives different answers on different runs."
-        />
-        <Trap
-          claim="A qubit is basically a very small analogue signal."
-          truth="An analogue signal can be watched continuously and copied approximately. A qubit gives you one bit when measured, cannot be copied perfectly, and can interfere with itself. The continuous part is in the state, not in the readout."
-        />
-        </Row>
-
-        <Prose>
-          <p>
-            The second one deserves more than a paragraph, because everything
-            you have been shown so far fits it. Every histogram in this chapter
-            could also have come from a biased coin under a cup, with the bias
-            set to match. If measurement were all you had, the two stories
-            would look the same, and you would be entitled to prefer the
-            ordinary one.
-          </p>
-          <p>
-            The experiment below separates the two ideas. It brings the two
-            routes back together before measurement. A classical hidden value
-            has only one actual route. A qubit has amplitudes on both routes,
-            so those amplitudes can interfere.
-          </p>
-        </Prose>
-
-        <Figure
-          wide
-          id="coinqubit"
-          label="The experiment that tells them apart"
-          caption="Stages 1 and 2 look the same, which is why the mistake is reasonable. In stage 3 the routes are recombined before any readout. The coin had one definite face all along, so there is no pair of amplitudes to combine. The qubit's two amplitudes interfere and return it to |0⟩ every time."
-        >
-          <CoinVsQubit />
-        </Figure>
 
         <Takeaway>
           A single-qubit state has two complex, normalised amplitudes. A
@@ -1158,19 +1069,19 @@ export default function QubitsStates({ page = 0 }) {
         </Takeaway>
 
         <SelfCheck
-          question="A friend insists the qubit really does have a definite value before you look, and that we simply cannot know it. What single experiment would you ask them to explain?"
+          question="A friend insists the qubit really does have a definite value before you look, and that we simply cannot know it. Which part of this chapter would you ask them to explain?"
           answer={
             <>
               <p>
-                <b>Stage 3 above.</b> Give a hidden value two routes to the
-                same outcome and that outcome can only become more likely. The
-                qubit's routes cancel, which needs something a hidden value
-                does not have: a phase.
+                <b>Part 04.</b> Give a hidden value two routes to the same
+                outcome and that outcome can only become more likely. Amplitudes
+                on two routes can cancel, which needs something a hidden value
+                does not have: a sign, or more generally a phase.
               </p>
               <p>
-                The third polarizer is not enough on its own. A model where
-                each filter simply resets a photon's polarization explains it
-                too. What it shows is that a measurement prepares a state.
+                <LessonLink id="superposition" /> turns this into an
+                experiment with a coin and a qubit side by side, and the coin
+                never leaves fifty fifty.
               </p>
             </>
           }
@@ -1187,7 +1098,7 @@ export default function QubitsStates({ page = 0 }) {
           'Turn amplitudes into probabilities, and normalise a pair that does not yet total one.',
           'Say what a relative phase is, why no probability reports it, and how interference makes it visible.',
           'Predict what a measurement returns, what it leaves behind, and why a second look tells you nothing.',
-          'Explain why a third polarizer shows that measurement prepares a state, and why interference rules out a hidden value.',
+          'Explain why amplitudes that cancel rule out a hidden value with odds attached.',
         ]}
         deferred={[
           {
@@ -1200,7 +1111,7 @@ export default function QubitsStates({ page = 0 }) {
           },
           {
             k: 'Other questions to ask',
-            v: 'Every measurement here was in the 0/1 basis. The polarizers hinted that other questions exist and give different answers. Measurement bases make that precise.',
+            v: <>Every measurement here was in the 0/1 basis. Other questions exist and give different answers. <LessonLink id="measurement" /> makes that precise, and proves that a state cannot be copied.</>,
           },
           {
             k: 'What goes wrong',

@@ -28,6 +28,7 @@ import EntanglementProfile from './figures/EntanglementProfile.jsx'
 import GhzVsW from './figures/GhzVsW.jsx'
 import ToffoliBuild from './figures/ToffoliBuild.jsx'
 import MultiGateTable from './figures/MultiGateTable.jsx'
+import ProtocolRecap from './figures/ProtocolRecap.jsx'
 import './chapters.css'
 
 /**
@@ -84,8 +85,22 @@ const FIGURES = [
 const RECORD = [
   { k: 'Assumes', v: <>Course 1, <LessonLink id="qubits_states" /> through <LessonLink id="entanglement" />: amplitudes, gates, measurement, and two qubit entanglement.</> },
   { k: 'Figures', v: '10, all of them live, all run on the sandbox engine' },
-  { k: 'Practice', v: 'One worked example, one self check per part' },
+  { k: 'Practice', v: 'Two worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
+]
+
+/* The closing recap: one row per claim, with the part that argued it. The
+   misconceptions stay where they were corrected, as Trap boxes. */
+const RECAP = [
+  { part: '01', claim: 'A register of n qubits holds one amplitude per n bit address.', rests: 'Reading |x⟩ as the number x, with q0 as the rightmost digit.' },
+  { part: '02', claim: 'Width is a hardware limit and depth is a noise budget.', rests: 'Every moment is time the qubits spend exposed to their environment.' },
+  { part: '03', claim: 'A one qubit gate costs one sweep of the 2ⁿ amplitudes.', rests: 'It only mixes pairs of addresses that differ in its own bit.' },
+  { part: '04', claim: 'CZ is symmetric, so it has no control.', rests: 'Its condition, both qubits are 1, names no wire. The worked example shows CNOT and CZ treating the same input differently.' },
+  { part: '05', claim: 'A gate between distant qubits costs SWAPs, and each SWAP is three CNOTs.', rests: 'Hardware couples each qubit to only a few neighbours.' },
+  { part: '06', claim: 'Storing a general state costs 16 · 2ⁿ bytes.', rests: 'One complex number per amplitude. Circuits with a classical shortcut escape this cost.' },
+  { part: '07', claim: 'A per qubit bar says how much a qubit shares, not with whom.', rests: 'Two Bell pairs and a four qubit GHZ state give the same bars.' },
+  { part: '08', claim: 'GHZ breaks completely when a qubit is lost, and W keeps a Bell pair two times in three.', rests: 'Measuring one qubit of each and reading what is left.' },
+  { part: '09', claim: 'A Toffoli becomes fifteen gates, seven of them T or T†.', rests: 'Universality of H, T and CNOT, and the decomposition checked against the truth table.' },
 ]
 
 export default function MultiQubitSystem({ page = 0 }) {
@@ -377,7 +392,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         id="part-control"
         index={4}
         eyebrow="A control is not a physical thing"
-        title="CZ has no control, and the diagram lies about it"
+        title="CZ has no control: swapping its wires changes nothing"
         lede="Swap the two wires of a CNOT and you get a different gate. Swap the two wires of a CZ and you get the same gate."
       >
         <Split>
@@ -397,14 +412,14 @@ export default function MultiQubitSystem({ page = 0 }) {
             display
           />
           <p>
-            Read the condition out loud: both qubits are 1. That names no wire
-            in particular. There is nothing in it for the two wires to disagree
-            about, so CZ from q0 to q1 and CZ from q1 to q0 are the same gate,
-            amplitude for amplitude.
+            The condition for the sign change is that both qubits are 1. That
+            condition names no wire in particular. So CZ from q0 to q1 and CZ
+            from q1 to q0 are the same gate, amplitude for amplitude.
           </p>
           <p>
-            The standard drawing hides this. A better one, which you will see in
-            papers, is a plain line with a dot at each end.
+            The standard drawing, with a dot on one wire and a Z box on the
+            other, does not show this symmetry. Many papers draw CZ as a plain
+            line with a dot at each end instead.
           </p>
           <p>
             The general lesson is worth more than the fact. A controlled gate is
@@ -424,21 +439,57 @@ export default function MultiQubitSystem({ page = 0 }) {
         </Split>
 
         <Row>
+        <Worked
+          title="CNOT and CZ on a control in superposition, amplitude by amplitude"
+          question={<span>The register is 0.6|00⟩ + 0.8|01⟩: q1 is 0 and q0, the rightmost digit, is in a superposition. Apply CNOT with q0 as control and q1 as target. What comes out, and what would CZ have done instead?</span>}
+          steps={[
+            {
+              do: 'List the four amplitudes by address: 00 is 0.6, 01 is 0.8, 10 is 0 and 11 is 0.',
+              why: 'Writing every address, including the empty ones, is how you see which amplitudes a gate can reach.',
+            },
+            {
+              do: 'Find the addresses where the control q0 is 1: they are 01 and 11.',
+              why: 'q0 is the last digit. CNOT acts only on addresses with a 1 there and leaves 00 and 10 alone.',
+            },
+            {
+              do: 'Flip q1 on those addresses, which exchanges the amplitudes of 01 and 11. Now 01 holds 0 and 11 holds 0.8.',
+              why: 'Flipping the target turns address 01 into 11 and 11 into 01, so their amplitudes trade places.',
+            },
+            {
+              do: 'Read the result: 0.6|00⟩ + 0.8|11⟩. Check it is entangled: a product state with nonzero 00 and 11 amplitudes would also have nonzero 01 and 10 amplitudes.',
+              why: 'A product (a|0⟩ + b|1⟩) ⊗ (c|0⟩ + d|1⟩) has 00 amplitude ac and 11 amplitude bd. If both are nonzero, every one of a, b, c and d is nonzero, so ad and bc are nonzero too.',
+            },
+            {
+              do: 'Now apply CZ to the original state instead. It multiplies only the 11 amplitude by −1, and that amplitude is 0.',
+              why: 'CZ changes a sign, not an address. With nothing at 11, it has nothing to act on.',
+            },
+          ]}
+          answer={
+            <span>
+              CNOT gives 0.6|00⟩ + 0.8|11⟩, an entangled state, and the
+              probabilities stay 0.36 and 0.64. CZ leaves this input unchanged.
+              The same control in superposition is entangled by one gate and
+              untouched by the other, because each gate is a rule about
+              particular addresses.
+            </span>
+          }
+        />
+
+        <Takeaway>
+          Ask what a controlled gate does to the amplitudes, not which qubit is
+          giving instructions. For CZ the second question has no answer.
+        </Takeaway>
+        </Row>
+
         <RealWorld title="Some hardware only has CZ">
           <p>
             On several superconducting platforms the native two qubit
             interaction produces a CZ, and a CNOT is compiled as a CZ with a
             Hadamard on the target before and after. So the gate you write is
-            not the gate that runs, and the symmetric one is often the real one.
+            not always the gate that runs, and the symmetric gate is often the
+            one the hardware performs.
           </p>
         </RealWorld>
-
-        <Takeaway>
-          Ask what a controlled gate does to the amplitudes, not which qubit is
-          giving instructions. Sometimes there is no answer to the second
-          question.
-        </Takeaway>
-        </Row>
 
         <SelfCheck
           question="Is SWAP a controlled gate?"
@@ -663,7 +714,7 @@ export default function MultiQubitSystem({ page = 0 }) {
 
         <SelfCheck
           question="A five qubit register shows full bars on q0, q1 and q2, and flat bars on q3 and q4. What do you know?"
-          answer="That q3 and q4 have states of their own and are not entangled with anything, and that q0, q1 and q2 are entangled with something. You do not know whether those three form one three qubit state or whether two of them are a pair and the third is entangled elsewhere, because with q3 and q4 out of it there is nowhere else, so in this case it is the three of them. On a larger register that inference would not be available."
+          answer="q3 and q4 have states of their own, so they are not entangled with anything. q0, q1 and q2 are each entangled, and the only qubits left for them to share with are each other, so the entanglement lives among those three. The bars do not say how it is arranged among them. On a larger register they would not even say which qubits share it."
         />
       </Part>
       )}
@@ -675,7 +726,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         index={8}
         eyebrow="What three qubits add"
         title="Two kinds of entanglement, told apart by breaking them"
-        lede="GHZ and W are both maximally entangled by any per qubit reading. Lose one qubit and one of them survives."
+        lede="GHZ and W are both entangled on every qubit. Lose one qubit and only one of them keeps any entanglement."
       >
         <Prose>
           <p>
@@ -689,9 +740,17 @@ export default function MultiQubitSystem({ page = 0 }) {
             display
           />
           <p>
-            Both look the same from outside. Measure any single qubit of either
-            and you get a random bit. The per qubit bars from part 07 are full
-            for both.
+            Both are entangled on every qubit: no qubit of either has a state of
+            its own. They do not give the same per qubit bars from part 07. Every
+            GHZ qubit reads 0 or 1 half the time, so its Bloch vector has length
+            0 and its bar is full.
+          </p>
+          <p>
+            Every W qubit reads 1 only one time in three. Its Bloch vector then
+            points along z with length 2/3 − 1/3 = 1/3, the probability of 0
+            minus the probability of 1, so its bar stands at two thirds. The
+            bars alone are still not the test. The state √(2/3)|000⟩ + √(1/3)|111⟩
+            also has every bar at two thirds, and it breaks the way GHZ does.
           </p>
           <p>
             Now lose a qubit, which on real hardware is the ordinary case rather
@@ -736,14 +795,14 @@ export default function MultiQubitSystem({ page = 0 }) {
 
         <Takeaway>
           Entangled is not one property. GHZ shares one correlation among all
-          its qubits and breaks completely; W spreads it across pairs and
-          degrades. Both are maximal by the per qubit reading.
+          its qubits and breaks completely when one is lost. W spreads it
+          across pairs and keeps a Bell pair two times in three.
         </Takeaway>
         </Row>
 
         <SelfCheck
-          question="You are told a three qubit state is maximally entangled by the per qubit measure. Which is it?"
-          answer="You cannot tell, and that is the point of the pair of examples. GHZ and W both give full bars on all three qubits. The experiment that separates them is losing a qubit and asking what is left, which is what the figure does."
+          question="A three qubit state shows a bar of two thirds on every qubit. Is it a W state?"
+          answer="Not necessarily. The W state gives those bars, but so does √(2/3)|000⟩ + √(1/3)|111⟩, which is a lopsided GHZ state. The bars measure how much each qubit shares with the rest, not how the sharing is arranged. The test that separates the two is losing a qubit and asking what is left, which is what the figure does."
         />
       </Part>
       )}
@@ -780,6 +839,11 @@ export default function MultiQubitSystem({ page = 0 }) {
             produce, and only the last gate brings it back in line.
           </p>
           <p>
+            T is the phase gate that multiplies the |1⟩ amplitude by e^(iπ/4),
+            an eighth of a turn, and T† is its inverse. The decomposition uses
+            seven of them, four T and three T†.
+          </p>
+          <p>
             Count the T gates, because those are the expensive ones. Under error
             correction a T gate costs far more than a CNOT, often by orders of
             magnitude, so the T count of a circuit is the number quoted when
@@ -806,7 +870,7 @@ export default function MultiQubitSystem({ page = 0 }) {
 
         <Trap
           claim="A three qubit gate is three times the work of a one qubit gate."
-          truth="It is fifteen gates and six of them are the expensive kind. Costs do not add up the way the diagram suggests, which is why circuit depth after compilation is often many times the depth you wrote."
+          truth="It is fifteen gates. Six are CNOTs, the gate with the worst error rate on today's chips, and seven are T or T†, the gate that is costly under error correction. Costs do not add up the way the diagram suggests, which is why circuit depth after compilation is often many times the depth you wrote."
         />
         </Row>
 
@@ -822,9 +886,9 @@ export default function MultiQubitSystem({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="Before the lab"
-        title="The multi qubit gates, and four beliefs to leave"
-        lede="Every gate in the chapter on one input, then the misreadings that survive a first pass."
+        eyebrow="The chapter on one page"
+        title="Every gate on one input, and the claims the chapter made"
+        lede="The five gates side by side, then each claim in a line with what it rests on."
       >
         <Figure
           id="catalogue"
@@ -835,27 +899,10 @@ export default function MultiQubitSystem({ page = 0 }) {
           <MultiGateTable />
         </Figure>
 
-        <Row cols={2}>
-        <Trap
-          claim="More qubits means more gates are needed to control them."
-          truth="A one qubit gate costs one sweep of the amplitudes whatever n is. What grows is the number of amplitudes, which is a problem for anyone simulating the machine and not for the machine."
+        <ProtocolRecap
+          caption="The claims of this chapter, in part order."
+          rows={RECAP}
         />
-
-        <Trap
-          claim="The control qubit of a controlled gate is doing something to the target."
-          truth="Nothing is sent between wires. A controlled gate is a rule about which amplitudes are touched, and for CZ that rule does not distinguish the two qubits at all."
-        />
-
-        <Trap
-          claim="A circuit diagram shows what the hardware will run."
-          truth="It shows what you asked for. What runs has been rewritten for the device's connectivity and native gate set, which usually means more gates and more depth than you drew."
-        />
-
-        <Trap
-          claim="Entanglement is one thing, and a state either has it or does not."
-          truth="On three qubits and up it has a shape. GHZ and W are both maximally entangled and behave completely differently when a qubit is lost, which is a distinction that does not exist on two qubits."
-        />
-        </Row>
 
         <Takeaway>
           A register is an address space, a circuit is a grid with a width and a
@@ -880,6 +927,7 @@ export default function MultiQubitSystem({ page = 0 }) {
           'Say what a gate costs on n qubits, and why it is not the matrix size.',
           'Explain what routing costs on hardware that is not fully connected.',
           'Tell GHZ from W by what survives the loss of a qubit.',
+          'Check that a Toffoli flips its target only when both controls are 1.',
         ]}
         deferred={[
           {

@@ -5,11 +5,12 @@
  "chapter": "Rendered by src/components/chapters/TrappedIonsAndAtoms.jsx rather than from this file. The simulation, guided experiments and quiz below are the source of truth and are rendered under it. See chapterRegistry.js.",
  "simulation": {
   "type": "ion_trap_lab",
-  "description": "Run a trapped ion processor from its three knobs and read the shot budget.",
+  "description": "Run a trapped ion processor from its knobs and read the shot budget, then test the Rydberg blockade on a neutral atom pair.",
   "try_this": [
    "Push the RF amplitude up until q passes 0.9 and the trap lets go.",
-   "Take the chain from 8 ions to 30 and watch the gate time climb with the closing mode gap.",
-   "Find the shortest detection window that still reads below 0.1% error."
+   "Take the chain from 8 ions to 32 and watch the gate time climb with the closing mode gap.",
+   "Find the shortest detection window that still reads below 0.1% error.",
+   "Move two neutral atoms across the blockade radius and watch the verdict flip."
   ]
  },
  "guided_experiments": [
@@ -18,14 +19,14 @@
    "title": "Lose The Ion",
    "goal": "Find the edge of stability.",
    "predict": {
-     "question": "You raise the RF amplitude until q passes about 0.9. What happens?",
-     "options": [
-       "The trap gets stiffer and stays stable",
-       "The trap becomes unstable",
-       "Nothing changes"
-     ],
-     "answer": "The trap becomes unstable",
-     "explanation": "That is the Mathieu boundary. Raising the RF frequency instead brings q back down and recovers the trap."
+    "question": "You raise the RF amplitude until q passes about 0.9. What happens?",
+    "options": [
+     "The trap gets stiffer and stays stable",
+     "The trap becomes unstable",
+     "Nothing changes"
+    ],
+    "answer": "The trap becomes unstable",
+    "explanation": "That is the Mathieu boundary. Raising the RF frequency instead brings q back down and recovers the trap."
    },
    "steps": [
     "Start with 200 V, 25 MHz, 150 µm. Read q, comfortably below 0.9.",
@@ -39,19 +40,19 @@
    "title": "The Chain Fills Up",
    "goal": "See why ion chains stop at a few dozen.",
    "predict": {
-     "question": "Going from 8 to 32 ions, what happens to the closest mode gap and the gate time?",
-     "options": [
-       "Gap closes, gates slow down",
-       "Gap opens, gates speed up",
-       "Neither changes"
-     ],
-     "answer": "Gap closes, gates slow down",
-     "explanation": "The gap shrinks roughly as 1/N² and gates stretch past 100 µs. That is why long chains are shuttled in zones instead."
+    "question": "Going from 8 to 32 ions, what happens to the closest mode gap and the gate time?",
+    "options": [
+     "Gap closes, gates slow down",
+     "Gap opens, gates speed up",
+     "Neither changes"
+    ],
+    "answer": "Gap closes, gates slow down",
+    "explanation": "The transverse modes the gates use share one fixed band, so more ions means smaller gaps: about 85 kHz at 8 ions, 7 kHz at 32. The gate time grows from 20 µs to over 130 µs. That is why long chains are split into zones instead."
    },
    "steps": [
-    "Set 8 ions and read the closest mode gap and the gate time.",
-    "Go to 16, then 24, then 32. The gap closes roughly as 1/N² and the gate time stretches past 100 µs.",
-    "Set the circuit to 100 two qubit gates and read one shot. At 32 ions a shot is tens of milliseconds.",
+    "Start from the default trap (200 V, 25 MHz, 150 µm). Set 8 ions and read the closest mode gap, about 85 kHz, and the gate time, 20 µs.",
+    "Go to 16 ions, then 32. The gap falls to about 25 kHz, then about 7 kHz, and the gate time rises to about 40 µs, then about 134 µs.",
+    "Set the circuit to 100 two qubit gates and read one shot at 32 ions: about 14 ms, against under 3 ms at 8 ions.",
     "Conclude that a long chain is slow, which is why Quantinuum shuttles short chains between zones instead."
    ]
   },
@@ -60,19 +61,82 @@
    "title": "Pay For Fidelity With Time",
    "goal": "Trade readout time against readout error.",
    "predict": {
-     "question": "You lengthen the detection window from 40 µs. What happens to readout error?",
-     "options": [
-       "Collapses by orders of magnitude",
-       "Stays at percent level",
-       "Gets worse"
-     ],
-     "answer": "Collapses by orders of magnitude",
-     "explanation": "Bright and dark photon counts separate with time. The price is a readout that becomes the longest item in the shot."
+    "question": "You lengthen the detection window from 40 µs. What happens to readout error?",
+    "options": [
+     "Collapses by orders of magnitude",
+     "Stays at percent level",
+     "Gets worse"
+    ],
+    "answer": "Collapses by orders of magnitude",
+    "explanation": "Bright and dark photon counts separate with time. The price is a readout that becomes the longest item in the shot."
    },
    "steps": [
-    "Set the detection window to 40 µs. Read the error: percent level.",
-    "Lengthen the window. Bright and dark photon counts separate and the error collapses by orders of magnitude.",
-    "Note the readout is now the largest single item in the shot after the gates. This is why ion processors run a thousand shots where transmons run a million, and why each one is worth more."
+    "Set the detection window to 40 µs. Read the error: about 3 percent.",
+    "Lengthen the window to 150 µs. Bright and dark photon counts separate and the error falls to about 0.02 percent.",
+    "Note that the readout is now one of the largest items in the shot after the gates and the cooling. This is why ion processors run a thousand shots where transmons run tens of thousands, and why each one is worth more."
+   ]
+  },
+  {
+   "id": "ion_exp_4",
+   "title": "A Stiffer Trap Makes Faster Gates",
+   "goal": "See how the trap from the first knob reaches the gate time.",
+   "predict": {
+    "question": "With 32 ions, you raise the RF amplitude from 200 V to 300 V. What happens to the two qubit gate time?",
+    "options": [
+     "It gets shorter",
+     "It gets longer",
+     "It does not change"
+    ],
+    "answer": "It gets shorter",
+    "explanation": "q rises from 0.41 to 0.61 and the radial frequency from 3.6 to 5.4 MHz. The band the transverse modes share widens with it, the closest gap grows from about 7 to about 11 kHz, and the gate falls from about 134 µs to about 90 µs."
+   },
+   "steps": [
+    "Set 32 ions at the default trap and read the radial frequency and the gate time: 3.59 MHz and about 134 µs.",
+    "Raise the RF amplitude to 300 V. Read q, about 0.61, and the radial frequency, about 5.4 MHz.",
+    "Read the closest mode gap and the gate time again: about 11 kHz and about 90 µs.",
+    "Push the amplitude toward 400 V and watch q approach 0.9. A stiffer trap buys faster gates only until the trap lets go."
+   ]
+  },
+  {
+   "id": "ion_exp_5",
+   "title": "Where The Shot Goes",
+   "goal": "Read the shot budget item by item.",
+   "predict": {
+    "question": "At the default 8 ions and 20 gates, which single item is the largest part of one shot?",
+    "options": [
+     "The 20 two qubit gates",
+     "The readout window",
+     "Cooling and state preparation"
+    ],
+    "answer": "Cooling and state preparation",
+    "explanation": "The gates take 20 × 20 µs = 400 µs and the readout 150 µs, but cooling and preparation take 500 µs on every shot. The shot is about 1.05 ms, so about 950 shots a second."
+   },
+   "steps": [
+    "Reset the lab. Read one shot, about 1.05 ms, and the shots per second, about 950.",
+    "Set the circuit to 200 two qubit gates. The shot grows to about 4.65 ms and the gates are now most of it.",
+    "Shorten the detection window to 40 µs and read both the shot time and the readout error. You save 110 µs a shot and the error rises to about 3 percent.",
+    "Conclude that cooling is a fixed cost on every shot, the gate time grows with the circuit, and a shorter readout is paid for in readout error."
+   ]
+  },
+  {
+   "id": "ion_exp_6",
+   "title": "The Blockade Switch",
+   "goal": "Find the sharp radius where two neutral atoms start to interact.",
+   "predict": {
+    "question": "At a Rabi frequency of 5 MHz, two rubidium atoms move from 5 µm apart to 10 µm apart. Roughly how much does the Rydberg shift fall?",
+    "options": [
+     "By half",
+     "By about 64 times",
+     "By about 10 times"
+    ],
+    "answer": "By about 64 times",
+    "explanation": "The shift is C6 / r⁶, so doubling r divides it by 2⁶ = 64: from about 55 MHz to about 0.86 MHz. The first is far above Ω and blockades; the second is far below and does not."
+   },
+   "steps": [
+    "In panel 4, set the separation to 5 µm and the Rabi frequency to 5 MHz. Read the shift, about 55 MHz, and the verdict: blockaded.",
+    "Drag the separation to 10 µm. The shift falls to about 0.86 MHz and the atoms no longer blockade.",
+    "Find the separation where the verdict flips. Compare it with the blockade radius card, about 7.5 µm.",
+    "Raise the Rabi frequency to 20 MHz. The radius shrinks only to about 5.9 µm, because it moves as the sixth root of Ω."
    ]
   }
  ],
@@ -130,7 +194,7 @@
     "Gates are equally fast at any length"
    ],
    "answer": "N ions have N motional modes packed under a fixed ceiling, so the gaps between modes shrink and a gate that addresses one mode must last longer than 1 over that gap",
-   "explanation": "The lowest mode is the whole chain swaying at the trap frequency; the highest is bounded. Adding ions squeezes more modes between them. Past about 20 ions the gaps are tens of kilohertz and mode selective gates take over 100 µs. Shuttling short chains between zones is the answer in practice."
+   "explanation": "Gates run on the transverse modes, the ways the chain sways sideways. The highest is the whole chain moving together at the radial trap frequency, and keeping the chain in a straight line fixes how far below it the others can sit. Adding ions squeezes more modes into that one band. At 20 ions the closest gap is about 17 kHz and a mode selective gate takes about 60 µs; at 32 ions it is about 7 kHz and over 130 µs. The common wrong answer blames the distance between ions, which barely changes. Shuttling short chains between zones is the answer in practice."
   },
   {
    "question": "What is the Rydberg blockade, and why does the r⁶ matter?",
@@ -142,6 +206,17 @@
    ],
    "answer": "An excited atom shifts its neighbour's Rydberg level by C6/r⁶; inside the radius where that shift exceeds the laser's Rabi frequency the neighbour cannot be excited, and r⁶ makes that a sharp switch rather than a gradual dial",
    "explanation": "Halving the distance multiplies the shift by 64. So there is a well defined blockade radius, a few micrometres for rubidium, inside which two atoms cannot both be excited. A CZ gate is one Rabi cycle applied to two atoms inside that radius: three of the four states pick up one phase and the doubly excited one is forbidden."
+  },
+  {
+   "question": "Why are the two qubit levels of a trapped ion chosen to be clock states?",
+   "options": [
+    "Their splitting barely changes with a stray magnetic field, so the qubit phase drifts slowly and T2 reaches seconds",
+    "They are the only two levels an ion has",
+    "They glow brighter than other levels",
+    "They make the ion easier to trap"
+   ],
+   "answer": "Their splitting barely changes with a stray magnetic field, so the qubit phase drifts slowly and T2 reaches seconds",
+   "explanation": "A clock state pair is two hyperfine levels whose splitting shifts only quadratically with a magnetic field, so small field noise moves the qubit frequency very little. The same levels define the second in atomic clocks. An ion has many levels, not two; the choice of which two is what buys the coherence. Readout brightness comes from a separate optical transition, not from the qubit levels themselves."
   }
  ]
 }

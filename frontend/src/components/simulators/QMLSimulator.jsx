@@ -8,6 +8,7 @@ import SpectrumChart from './qml/SpectrumChart'
 import PredictionCurve from './qml/PredictionCurve'
 import KernelHeatmap from './qml/KernelHeatmap'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 // Every number in this lab is computed against this project's own
 // client-side statevector engine (qml/fourier.js, qml/kernel.js,
@@ -61,7 +62,7 @@ function curveOf(weights, layers) {
   })
 }
 
-export default function QMLSimulator() {
+export default function QMLSimulator({ lesson }) {
   // ── Part 1: data re-uploading, the raw encoding with no training ──
   const [layers, setLayers] = useState(DEFAULT_LAYERS)
   const [previewWeights, setPreviewWeights] = useState(() => randomWeights(DEFAULT_LAYERS))
@@ -163,6 +164,8 @@ export default function QMLSimulator() {
           spectrum and the trained classifier respond to the same number.
         </p>
       </div>
+
+      <GuidedExperiments experiments={lesson?.guided_experiments} />
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
         <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>

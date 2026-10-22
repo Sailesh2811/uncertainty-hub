@@ -7493,12 +7493,6 @@
 
 .fig-qft-drops em { font-style: normal; opacity: 0.7; }
 
-/* ── Fig. the claims table ── */
-
-.fig-qft-claims tbody tr { cursor: pointer; }
-.fig-qft-claims th[scope='row'] { white-space: normal; }
-.fig-qft-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
-
 /* ═══════════════════════════════════════════════════════════
    CHAPTER 11 FIGURES — quantum phase estimation
 
@@ -7824,12 +7818,6 @@
 .fig-qpe-line { fill: none; stroke-width: 2; }
 .fig-qpe-line.is-nearest { stroke: var(--text-muted); stroke-dasharray: 5 4; }
 .fig-qpe-line.is-bracket { stroke: var(--ch-accent); }
-
-/* ── Fig. the claims table ── */
-
-.fig-qpe-claims tbody tr { cursor: pointer; }
-.fig-qpe-claims th[scope="row"] { white-space: normal; }
-.fig-qpe-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
 
 /* ═══════════════════════════════════════════════════════════
    CHAPTER 12 FIGURES — Grover's search algorithm
@@ -8912,11 +8900,6 @@ svg.fig-grv-amps {
 
 .fig-shor-cost-table td { text-align: right; }
 
-/* ── Fig. the claims table ── */
-
-.fig-shor-claims tbody tr { cursor: pointer; }
-.fig-shor-claims th[scope='row'] { white-space: normal; }
-
 /* ══ QAOA figures ══════════════════════════════════════════════════ */
 
 /* ── Fig. a bitstring, drawn as a coloring of the graph ── */
@@ -9092,7 +9075,6 @@ svg.fig-grv-amps {
 .fig-qaoa-claims tbody tr { cursor: pointer; }
 .fig-qaoa-claims th[scope='row'] { white-space: normal; }
 .fig-qaoa-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
-.fig-shor-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
 
 /* ══════════════════════════════════════════════════════════════
    Advanced: Quantum Walks
@@ -9909,68 +9891,49 @@ svg.fig-grv-amps {
   display: inline-block;
 }
 
-.fig-nm-claims {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+.fig-nm-bar.fig-nm-bar-wide {
+  grid-template-columns: minmax(7rem, 14rem) 1fr 3.6rem;
 }
 
-.fig-nm-claims-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+@media (max-width: 480px) {
+  .fig-nm-bar.fig-nm-bar-wide { grid-template-columns: 1fr 3.6rem; }
+  .fig-nm-bar.fig-nm-bar-wide .fig-nm-bar-key { grid-column: 1 / -1; }
 }
 
-.fig-nm-claim {
+/* The closing recap: each claim the chapter made, and what it rests on. */
+.fig-nm-recap {
+  max-width: 46rem;
+  overflow-x: auto;
+}
+
+.fig-nm-recap table {
   width: 100%;
-  display: grid;
-  grid-template-columns: 1.5rem 1fr;
-  gap: 0.6rem;
-  align-items: center;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: var(--ch-radius);
-  background: var(--surface-soft);
-  font-family: var(--font-sans);
+  border-collapse: collapse;
   font-size: var(--text-sm);
-  color: var(--text-secondary);
+}
+
+.fig-nm-recap th,
+.fig-nm-recap td {
+  padding: 0.5rem 0.6rem;
   text-align: left;
-  cursor: pointer;
-}
-
-.fig-nm-claim:hover { border-color: var(--ch-accent); }
-
-.fig-nm-claim.is-on {
-  border-color: var(--ch-accent);
-  background: color-mix(in srgb, var(--ch-accent) 8%, transparent);
-  color: var(--text-primary);
-}
-
-.fig-nm-claim-mark {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  text-align: center;
-}
-
-.fig-nm-claim.is-fails .fig-nm-claim-mark { color: var(--danger); }
-.fig-nm-claim.is-holds .fig-nm-claim-mark { color: var(--signal); }
-
-.fig-nm-claim-why {
-  margin: 0;
-  padding: 0.6rem 0.75rem;
-  border-left: 2px solid var(--ch-accent);
-  background: var(--surface-soft);
-  border-radius: 0 var(--ch-radius) var(--ch-radius) 0;
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
+  vertical-align: top;
+  border-bottom: 1px solid var(--ch-hair);
   color: var(--text-secondary);
-  line-height: 1.55;
 }
 
-.fig-nm-claim-why b { color: var(--text-primary); font-weight: 500; }
+.fig-nm-recap thead th {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fig-nm-recap tbody th {
+  color: var(--text-primary);
+  font-weight: 500;
+  width: 45%;
+}
 
 .chapter-figure svg.fig-nm-bloch { max-width: 20rem; margin: 0 auto; }
 
@@ -9991,6 +9954,302 @@ svg.fig-grv-amps {
 
 .chapter-practice-section > .chapter-part-head {
   margin-bottom: 0.5rem;
+}
+
+/* The hardware chapters' "chapter on one page" recap: claim, and what it
+   rests on. Capped to the reading measure like prose. */
+.hw-recap {
+  max-width: 46rem;
+  overflow-x: auto;
+}
+
+.hw-recap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.hw-recap caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+}
+
+.hw-recap th,
+.hw-recap td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ch-hair);
+  color: var(--text-secondary);
+}
+
+.hw-recap thead th {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.hw-recap tbody th {
+  color: var(--text-primary);
+  font-weight: 500;
+  width: 45%;
+}
+
+/* Hamiltonian simulation, Fig. depth: a table of systems against a gate
+   count. Row names are sentences, so they wrap instead of forcing the table
+   wider than a phone; the numbers stay on one line. */
+.fig-hamdepth {
+  max-width: 44rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.fig-hamdepth .fig12-table tbody th { white-space: normal; }
+.fig-hamdepth .fig12-table td { white-space: nowrap; text-align: right; }
+.fig-hamdepth .fig12-table thead th:not(:first-child) { text-align: right; }
+
+/* A numbered argument inside chapter prose (the variational course), set in
+   the prose face so it reads as part of the paragraph run. */
+.chapter-prose ol.va-steps {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin: 0 0 0.95rem;
+  max-width: 66ch;
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.chapter-prose ol.va-steps li { margin-bottom: 0.4rem; }
+
+/* The variational course's "chapter on one page" recap (VariationalRecap):
+   claim, and what it rests on. Drawn inside a wide figure, capped to a
+   readable measure and centred. */
+.va-recap {
+  max-width: 50rem;
+  margin: 0 auto;
+  overflow-x: auto;
+}
+
+.va-recap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.va-recap th,
+.va-recap td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ch-hair);
+  color: var(--text-secondary);
+}
+
+.va-recap thead th {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.va-recap tbody th {
+  color: var(--text-primary);
+  font-weight: 500;
+  width: 45%;
+}
+
+/* The multi qubit course's "chapter on one page" recap (ProtocolRecap): part,
+   claim, and what it rests on. Capped to the reading measure like prose. */
+.pr-recap {
+  max-width: 50rem;
+  overflow-x: auto;
+}
+
+.pr-recap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.pr-recap caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+}
+
+.pr-recap th,
+.pr-recap td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ch-hair);
+  color: var(--text-secondary);
+}
+
+.pr-recap thead th {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.pr-recap tbody th {
+  color: var(--text-primary);
+  font-weight: 500;
+  width: 42%;
+}
+
+.pr-recap .pr-recap-part {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* The Fourier course's "chapter on one page" recap (FourierRecap): part,
+   claim, and what it rests on, one row per part. A list so a row reads as a
+   sentence at phone width. Capped to a readable measure and centred. */
+.fig-fourier-recap {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 44rem;
+  width: 100%;
+}
+
+.fig-fourier-recap-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  column-gap: 0.9rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig-fourier-recap-row:last-child { border-bottom: 0; }
+
+.fig-fourier-recap-part {
+  grid-row: span 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  padding-top: 0.15rem;
+}
+
+.fig-fourier-recap-claim {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.fig-fourier-recap-basis {
+  margin: 0.2rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .fig-fourier-recap-row { grid-template-columns: minmax(0, 1fr); }
+  .fig-fourier-recap-part { grid-row: auto; padding-top: 0; }
+}
+
+/* Quantum Foundations chapters' "chapter on one page" recap: claim, and
+   what it rests on. Capped to the reading measure like prose. */
+.fnd-recap {
+  max-width: 46rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.fnd-recap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.fnd-recap caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+}
+
+.fnd-recap th,
+.fnd-recap td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ch-hair);
+  color: var(--text-secondary);
+}
+
+.fnd-recap thead th {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-muted);
+}
+
+.fnd-recap tbody th {
+  color: var(--text-primary);
+  font-weight: 500;
+  width: 45%;
+}
+
+/* The Oracles and Search course's "chapter on one page" recap (SearchRecap):
+   part, claim, and what it rests on, one row per part. A list so a row reads
+   as a sentence at phone width. Capped to a readable measure and centred. */
+.fig-search-recap {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 44rem;
+  width: 100%;
+}
+
+.fig-search-recap-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  column-gap: 0.9rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--ch-hair);
+}
+
+.fig-search-recap-row:last-child { border-bottom: 0; }
+
+.fig-search-recap-part {
+  grid-row: span 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  padding-top: 0.15rem;
+}
+
+.fig-search-recap-claim {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.fig-search-recap-basis {
+  margin: 0.2rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .fig-search-recap-row { grid-template-columns: minmax(0, 1fr); }
+  .fig-search-recap-part { grid-row: auto; padding-top: 0; }
 }
 
 /* A link to another lesson, inside prose, a record row or an exit panel.

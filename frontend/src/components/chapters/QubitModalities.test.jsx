@@ -14,8 +14,8 @@ import { render as rtlRender, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import QubitModalities from './QubitModalities.jsx'
 import { chapterPagesFor } from './chapterPages.js'
-import { design, chargeDispersion, regime } from './figures/transmonMath.js'
-import { MODALITIES, opsPerLifetime } from './figures/modalities.js'
+import { design, chargeDispersion, regime, f01 } from './figures/transmonMath.js'
+import { MODALITIES, MODALITY_BY_KEY, opsPerLifetime } from './figures/modalities.js'
 
 // The chapter names other lessons with <LessonLink>, which needs a router.
 const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
@@ -54,7 +54,7 @@ describe('transmon arithmetic', () => {
     const d = design(25, 80)
     expect(d.ej).toBeCloseTo(12.4, 1)
     expect(d.ec).toBeCloseTo(0.242, 2)
-    expect(d.f01).toBeCloseTo(4.66, 1)
+    expect(d.f01).toBeCloseTo(4.66, 2)
     expect(d.alpha).toBeCloseTo(-0.242, 2)
     expect(d.ratio).toBeGreaterThan(50)
     expect(d.regime.key).toBe('transmon')
@@ -76,5 +76,49 @@ describe('transmon arithmetic', () => {
     const by = Object.fromEntries(MODALITIES.map((m) => [m.key, opsPerLifetime(m)]))
     expect(by.ion).toBeGreaterThan(by.transmon)
     expect(by.photon).toBeNull()
+  })
+
+  it('reproduces the self check: doubling C to 160 fF halves EC and drops f01 out of band', () => {
+    const d = design(25, 160)
+    expect(d.ec * 1000).toBeCloseTo(121, 0)
+    expect(d.f01).toBeCloseTo(3.35, 2)
+  })
+
+  it('reproduces the ratio worked example at EC = 0.25 GHz', () => {
+    const ec = 0.25
+    expect(f01(10 * ec, ec)).toBeCloseTo(1.99, 2)
+    expect(f01(50 * ec, ec)).toBeCloseTo(4.75, 2)
+    const low = chargeDispersion(10 * ec, ec)
+    const high = chargeDispersion(50 * ec, ec)
+    expect(low * 1e3).toBeGreaterThan(95)   // about 100 MHz
+    expect(low * 1e3).toBeLessThan(105)
+    expect(high * 1e6).toBeCloseTo(11.8, 0) // about 12 kHz
+    expect(low / high).toBeGreaterThan(8000)
+    expect(low / high).toBeLessThan(9000)   // "about 8,500"
+  })
+
+  it('reproduces the gates per lifetime worked examples and the scorecard row order', () => {
+    const by = Object.fromEntries(MODALITIES.map((m) => [m.key, opsPerLifetime(m)]))
+    expect(by.transmon).toBeCloseTo(500, 6)
+    expect(by.ion).toBeCloseTo(20000, 6)
+    expect(by.ion / by.transmon).toBeCloseTo(40, 6)
+    expect(by.atom).toBeCloseTo(2e6, 3)
+    expect(by.spin).toBeCloseTo(5000, 6)
+    expect(by.nv).toBeCloseTo(200, 6)
+    const order = MODALITIES.filter((m) => opsPerLifetime(m)).sort((a, b) => opsPerLifetime(b) - opsPerLifetime(a)).map((m) => m.key)
+    expect(order).toEqual(['atom', 'ion', 'spin', 'transmon', 'nv'])
+    // "The ion is last on speed, 250 times slower than the fastest platform."
+    const fastest = Math.min(...MODALITIES.filter((m) => m.gate2).map((m) => m.gate2))
+    expect(MODALITY_BY_KEY.ion.gate2 / fastest).toBeCloseTo(250, 6)
+    // "About 6,700 times longer, about 170 times slower."
+    expect(MODALITY_BY_KEY.ion.t2 / MODALITY_BY_KEY.transmon.t2).toBeCloseTo(6667, 0)
+    expect(MODALITY_BY_KEY.ion.gate2 / MODALITY_BY_KEY.transmon.gate2).toBeCloseTo(167, 0)
+    expect(MODALITIES.length).toBe(7)
+  })
+
+  it('reproduces the lab step: 150 fF stretches the fastest clean gate from 17 to 31 ns', () => {
+    const gate = (c) => Math.round(4 / Math.abs(design(25, c).alpha))
+    expect(gate(80)).toBe(17)
+    expect(gate(150)).toBe(31)
   })
 })

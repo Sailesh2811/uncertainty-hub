@@ -28,6 +28,7 @@ import NoSignalling from './figures/NoSignalling.jsx'
 import BellGame from './figures/BellGame.jsx'
 import SuperdenseCoding from './figures/SuperdenseCoding.jsx'
 import EntangleTable from './figures/EntangleTable.jsx'
+import FoundationsRecap from './figures/FoundationsRecap.jsx'
 import './chapters.css'
 
 /**
@@ -294,7 +295,7 @@ export default function Entanglement({ page = 0 }) {
         index={3}
         eyebrow="Where it comes from"
         title="One gate can entangle, and only because of linearity"
-        lede="Not because CNOT is mysterious. On basis states it is entirely classical. The superposition on its control is what makes the difference."
+        lede="On basis states CNOT is entirely classical. Linearity, the rule that a gate acts on a sum term by term, is what lets it entangle a control in superposition."
       >
         <Prose>
           <p>
@@ -313,11 +314,17 @@ export default function Entanglement({ page = 0 }) {
             pair is still |00⟩, and still separable.
           </p>
           <p>
-            Now put an H on the control first, so the control is 0 and 1 at
-            once with amplitude 0.71 each. The rule from <LessonLink id="single_gates" /> was that a gate acts
-            on a sum term by term, so the CNOT does both jobs at the same time:
-            in the half where the control is 0 it leaves B alone, and in the
-            half where the control is 1 it flips B.
+            Every gate is <b>linear</b>. That means a gate applied to a sum of
+            states gives the same sum of its results on each state, with the
+            same amplitudes in front. This is the matrix multiplication from{" "}
+            <LessonLink id="single_gates" />, stated as a rule: a gate acts on a
+            sum term by term.
+          </p>
+          <p>
+            Now put an H on the control first, so the control has amplitude
+            0.71 on 0 and 0.71 on 1. By linearity the CNOT acts on each term
+            separately. In the term where the control is 0 it leaves B alone,
+            and in the term where the control is 1 it flips B.
           </p>
           <MathText
             value="\text{CNOT}\,\tfrac{1}{\sqrt{2}}(|00\rangle + |10\rangle) = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)"
@@ -327,12 +334,13 @@ export default function Entanglement({ page = 0 }) {
             The result has α = δ = 0.71 and β = γ = 0, so the test from part 02
             gives 0.5 and the pair is entangled. It is Φ+. Nothing spooky was
             introduced. A linear gate acted on a superposition, which is the
-            same mechanism that made interference work two chapters ago.
+            same mechanism that made interference work in{" "}
+            <LessonLink id="superposition" />.
           </p>
           <p>
-            You have met this state once already. The failed copier in chapter
-            4 produced exactly |00⟩ plus |11⟩, and promised that naming it was
-            this chapter&apos;s job.
+            You have met this state once already. The failed copier in{" "}
+            <LessonLink id="measurement" /> produced exactly |00⟩ plus |11⟩,
+            and left naming it to this chapter.
           </p>
           <p>
             The figure adds an entanglement meter under each lane. It reads
@@ -357,10 +365,9 @@ export default function Entanglement({ page = 0 }) {
             On real hardware a single qubit gate is a pulse on one qubit and is
             comfortably the easy case. A two qubit gate has to make two qubits
             interact in a controlled way, takes roughly ten times longer, and is
-            usually ten times noisier. Almost every number quoted about how good
-            a quantum computer is comes down to its two qubit gate error rate,
-            because those are the gates that make entanglement and entanglement
-            is what a classical computer cannot follow.
+            usually ten times noisier. The two qubit gate error rate is the
+            number most often quoted for how good a quantum computer is,
+            because those are the gates that make entanglement.
           </p>
         </RealWorld>
 
@@ -743,10 +750,10 @@ export default function Entanglement({ page = 0 }) {
           </p>
           <MathText value="\cos^2(22.5^\circ) \approx 0.8536" display />
           <p>
-            That number is the same cos² shape that the first, superposition and measurement lessons used.
-            The angle 22.5° is half of 45°: on the sphere, Alice&apos;s and
-            Bob&apos;s axes are set 45° apart, and the first lesson&apos;s θ/2 halves
-            that. The worked example below goes through it case by case.
+            That number has the same cos² shape as the axis rule in{" "}
+            <LessonLink id="measurement" />. The angle 22.5° is half of 45°:
+            on the sphere, Alice&apos;s and Bob&apos;s axes are set 45° apart,
+            and the θ/2 of the Bloch sphere halves that. The worked example below goes through it case by case.
             Beating 75% is not a matter of a better plan. It means there was
             no list.
           </p>
@@ -833,8 +840,8 @@ export default function Entanglement({ page = 0 }) {
         <Prose>
           <p>
             Everything so far has been about what entanglement is. This part is
-            a short preview of what it buys. The full protocol, superdense
-            coding, has its own lesson in Course 2.
+            a short preview of what it buys. The full protocol has its own
+            lesson in Course 2, <LessonLink id="superdense_coding" />.
           </p>
           <p>
             Alice and Bob share a Φ+ pair, made at any time in the past. Later,
@@ -892,9 +899,9 @@ export default function Entanglement({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="Before the lab"
-        title="Every state in the chapter, and four beliefs to leave"
-        lede="The states side by side, then the misreadings that survive a first pass."
+        eyebrow="The chapter on one page"
+        title="Every state in the chapter, and every claim"
+        lede="The states side by side, then each claim the chapter made with the part that showed it."
       >
         <Figure
           id="catalogue"
@@ -905,27 +912,20 @@ export default function Entanglement({ page = 0 }) {
           <EntangleTable />
         </Figure>
 
-        <Row cols={2}>
-        <Trap
-          claim="Entangled qubits are just correlated, like a pair of gloves in two boxes."
-          truth="Gloves carry an answer written before they were boxed, and part 08 shows that no such writing can produce what a Bell pair produces. The gloves also only answer one question. A Bell pair is correlated in more than one basis at once."
+        <FoundationsRecap
+          caption="Entanglement, claim by claim."
+          rows={[
+            { claim: 'Two qubits are one list of four amplitudes.', rests: 'Part 01 and Fig. 1: α|00⟩ + β|01⟩ + γ|10⟩ + δ|11⟩.' },
+            { claim: 'A pair is entangled exactly when αδ − βγ is not zero.', rests: 'Part 02 and Fig. 2: every product state gives zero.' },
+            { claim: 'A CNOT entangles only a control that is in superposition.', rests: 'Part 03 and Fig. 3: linearity acts on each term of the sum.' },
+            { claim: 'The four Bell states are all maximally entangled.', rests: 'Part 04 and Fig. 4: one recipe, H then CNOT, then at most X and Z.' },
+            { claim: 'Each half of a Bell pair has no state of its own.', rests: 'Part 05 and Fig. 5: both Bloch arrows shrink to length 0.' },
+            { claim: 'Measuring one half settles the other and spends the entanglement.', rests: 'Part 06 and Fig. 6: the meter drops to zero.' },
+            { claim: 'No message travels: each side alone sees a fair coin.', rests: 'Part 07 and Fig. 7: Bob’s bars never move.' },
+            { claim: 'A Bell pair wins the CHSH game about 85% of the time, above the 75% ceiling.', rests: 'Part 08 and Fig. 8: sixteen prepared plans, none above three cases in four.' },
+            { claim: 'A shared pair plus one qubit carries two bits, once.', rests: 'Part 09 and Fig. 9: superdense coding.' },
+          ]}
         />
-
-        <Trap
-          claim="Measuring one qubit instantly changes the other."
-          truth="It changes the description of the pair. The other qubit's own statistics are unchanged and its owner can detect nothing, which is why this is not a signal. Say the pair collapsed, not that the far qubit was altered."
-        />
-
-        <Trap
-          claim="Random qubits are entangled qubits."
-          truth="|++⟩ is as random as a state can be and completely separable. Entanglement is about whether the pair factors, not about how unpredictable each qubit is. The test in part 02 is the one that tells you."
-        />
-
-        <Trap
-          claim="Entangled qubits each have their own state, we just cannot see it."
-          truth="Each half is at the centre of its Bloch sphere, which is a different situation from a state we happen not to know. Part 08 rules out the hidden state reading with a measured score, not by argument."
-        />
-        </Row>
 
         <Takeaway>
           Four amplitudes, one test, and one consequence. If αδ does not equal
@@ -935,8 +935,8 @@ export default function Entanglement({ page = 0 }) {
         </Takeaway>
 
         <SelfCheck
-          question="What single fact explains the shrunken Bloch arrows, the failure of the glove picture, and the Bell game score at once?"
-          answer="That the state belongs to the pair and not to the parts. There is nothing local to draw, so the arrows are zero. There is nothing local carrying an answer, so no prepared list exists. And the only thing there is to describe is the relationship, which is exactly what the correlation columns measure."
+          question="What single fact explains the shrunken Bloch arrows and the Bell game score at once?"
+          answer="That the state belongs to the pair and not to the parts. There is nothing local to draw, so the arrows are zero. There is nothing local carrying an answer, so no prepared list exists. The only thing there is to describe is the relationship, which is exactly what the correlation columns measure."
         />
       </Part>
       )}
@@ -950,7 +950,7 @@ export default function Entanglement({ page = 0 }) {
           'Build all four Bell states, and say what distinguishes them.',
           'Explain why each half of an entangled pair has no state of its own.',
           'Say why entanglement carries no message, and where the correlation actually lives.',
-          'State what the Bell game rules out, and why 75% is a ceiling.',
+          'State what the Bell game rules out, and why 75% is a ceiling. The lab plays it with four measurement settings.',
         ]}
         deferred={[
           {

@@ -5,13 +5,14 @@
     "chapter": "Rendered by src/components/chapters/QuantumWalksChapter.jsx rather than from this file. The theory that used to live here is written as a hand built chapter with its own figures, whose arithmetic runs the same src/lib/quantum/quantumWalk.js module the rest of the chapter uses. The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
     "simulation": {
         "type": "quantum_walk_lab",
-        "section_title": "Coined walk lab",
-        "section_subtitle": "Slide the step count and watch the quantum walk's two asymmetric peaks pull ahead of the classical bell curve.",
+        "section_title": "Quantum walk lab",
+        "section_subtitle": "Three walks against their classical counterparts: the coined walk on a line, the continuous-time walk on a path, and the continuous-time search on the complete graph.",
         "try_this": [
-            "Start at a small step count and watch the quantum and classical bars overlap almost exactly.",
+            "In Coined walk, start at a small step count and watch the quantum and classical bars overlap almost exactly.",
             "Increase the step count and watch the quantum walk split into two peaks near the edges.",
-            "Compare how far each curve has spread at the same step count.",
-            "Look for where the classical curve is tallest and the quantum one is close to empty."
+            "Switch the starting coin between |0⟩ and |1⟩ and watch the larger peak change sides.",
+            "In Continuous time, compare the two standard deviations as t grows.",
+            "In Search, find the time of the first peak at each graph size."
         ]
     },
     "guided_experiments": [
@@ -30,7 +31,7 @@
                 "explanation": "Interference needs several steps to build up. Before that the two walks look alike."
             },
             "steps": [
-                "Set the step slider to its smallest values, 1 through a handful of steps.",
+                "Choose Coined walk, then set the step slider to its smallest values, 1 through a handful of steps.",
                 "Compare the quantum bars to the classical ones directly behind them.",
                 "Notice they match closely at these small step counts.",
                 "Say what has to happen before the two distributions can start to differ."
@@ -48,13 +49,13 @@
                     "Flat"
                 ],
                 "answer": "Two peaks near the edges, unequal in height",
-                "explanation": "The Hadamard coin is not symmetric, so the two ballistic peaks differ. A classical coin gives one central bump."
+                "explanation": "Interference favours one side for a given starting coin, so the two peaks differ in height. Starting from |1⟩ mirrors the picture. A classical coin gives one central bump."
             },
             "steps": [
+                "Choose Coined walk and set the starting coin to |0⟩.",
                 "Move the slider up to a few dozen steps.",
-                "Watch the quantum bars pull away from the classical curve's centre.",
                 "Notice the two resulting peaks are not the same height.",
-                "Explain why a classical coin could never produce two peaks like this."
+                "Set the starting coin to |1⟩ and notice the larger peak moves to the other side."
             ]
         },
         {
@@ -65,17 +66,59 @@
                 "question": "Which spread grows faster with the step count N?",
                 "options": [
                     "Quantum, proportional to N",
-                    "Classical, proportional to \u221aN",
+                    "Classical, proportional to √N",
                     "They grow at the same rate"
                 ],
                 "answer": "Quantum, proportional to N",
                 "explanation": "The quantum walk is ballistic, the classical walk is diffusive. The ratio keeps widening."
             },
             "steps": [
-                "Move the slider close to its maximum.",
-                "Notice how far the quantum walk's peaks sit from the centre, compared to the classical curve's width.",
-                "Estimate the ratio between the two spreads at this step count.",
-                "Say which grows faster as the step count keeps increasing."
+                "Choose Coined walk and move the slider close to its maximum.",
+                "Read the quantum and classical standard deviations under the chart.",
+                "Halve the step count and read them again.",
+                "Say which spread roughly halved and which shrank only by a factor of about 1.4."
+            ]
+        },
+        {
+            "id": "qw_exp_4",
+            "title": "A Walk With No Coin",
+            "goal": "Compare the continuous-time quantum walk with a classical continuous-time walk on the same path.",
+            "predict": {
+                "question": "At t = 8, how does the quantum walk's standard deviation compare with the classical one?",
+                "options": [
+                    "About the same",
+                    "Larger, by a factor of about 3",
+                    "Smaller, because there is no coin"
+                ],
+                "answer": "Larger, by a factor of about 3",
+                "explanation": "The quantum spread grows linearly in t and the classical one as the square root of t. At t = 8 that is about 11.3 against 4."
+            },
+            "steps": [
+                "Choose Continuous time and set t to 2.",
+                "Read both standard deviations under the chart.",
+                "Set t to 8 and read them again.",
+                "Notice the quantum spread grew about four times while the classical spread only doubled."
+            ]
+        },
+        {
+            "id": "qw_exp_5",
+            "title": "Searching the Complete Graph",
+            "goal": "Find the first peak of the marked node's probability, and see how its time grows with n.",
+            "predict": {
+                "question": "Going from n = 8 to n = 32 multiplies the graph size by 4. Roughly how does the time of the first peak change?",
+                "options": [
+                    "It stays the same",
+                    "It roughly doubles",
+                    "It grows about four times"
+                ],
+                "answer": "It roughly doubles",
+                "explanation": "The peak time grows with the square root of n, and the square root of 4 is 2. A classical walk needs n - 1 steps, which grows four times."
+            },
+            "steps": [
+                "Choose Search and set n = 8.",
+                "Drag t until the marked node's bar is tallest, and compare with the First peak readout.",
+                "Set n = 32 and read the new First peak time.",
+                "Compare the two times, then compare n - 1 for the classical walk at both sizes."
             ]
         }
     ],
@@ -89,7 +132,14 @@
                 "The classical walk changes its rule after two steps"
             ],
             "answer": "Interference needs amplitudes from more than one path to meet at a position and then be mixed by the coin, and that first happens at step 3",
-            "explanation": "After step 2, position 0 holds two amplitudes that arrived by different paths in different coin states. The third coin flip mixes them, the coin |1⟩ part cancels exactly, and the surviving amplitude shifts left. That is why P(-1) is 5/8 for the quantum walk against 3/8 classically. Before step 3 not enough paths have crossed for interference to change anything."
+            "explanation": "After step 2, position 0 holds two amplitudes that arrived by different paths in different coin states. The third coin flip mixes them, the coin |1⟩ part cancels exactly, and the surviving amplitude shifts left. That is why P(-1) is 5/8 for the quantum walk against 3/8 classically. Before step 3 not enough paths have crossed for interference to change anything.",
+            "drill": {
+                "type": "numeric",
+                "prompt": "A Hadamard coin walk starts at position 0 with coin |0⟩, and coin |0⟩ shifts left. After 3 steps, what is the probability of finding the walker at position -1?",
+                "answer": 0.625,
+                "tolerance": 0.01,
+                "explanation": "The amplitude 1/√2 that survives the cancellation at position 0 shifts to -1, and position -2 adds 1/(2√2) in the other coin state. The probabilities add: 1/2 + 1/8 = 5/8 = 0.625, against 3/8 for the classical walk."
+            }
         },
         {
             "question": "A coined quantum walk on a line has standard deviation 14 after 30 steps. Roughly what is its standard deviation after 120 steps?",
@@ -100,7 +150,14 @@
                 "About 224, because the gap is quadratic"
             ],
             "answer": "About 56, because the quantum spread grows linearly with the step count",
-            "explanation": "Four times the steps gives four times the spread for the quantum walk, so about 56. About 28 is the classical rule, where four times the steps only doubles the spread. The quadratic gap is the difference between those two growth rates, not a reason to square the answer."
+            "explanation": "Four times the steps gives four times the spread for the quantum walk, so about 56. About 28 is the classical rule, where four times the steps only doubles the spread. The quadratic gap is the difference between those two growth rates, not a reason to square the answer.",
+            "drill": {
+                "type": "numeric",
+                "prompt": "A coined quantum walk on a line has standard deviation 14 after 30 steps. Roughly what is its standard deviation after 90 steps?",
+                "answer": 42,
+                "tolerance": 3,
+                "explanation": "The quantum spread grows linearly with the step count, so three times the steps gives about three times the spread: 42. The classical rule would give 14 × √3, about 24."
+            }
         },
         {
             "question": "You run the coin and the shift, but measure the coin after every flip and then shift according to the result. What distribution do you get after many steps?",

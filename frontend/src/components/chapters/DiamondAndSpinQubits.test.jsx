@@ -63,6 +63,26 @@ describe('NV arithmetic', () => {
     expect(eta * 1e9).toBeGreaterThan(200)
     expect(eta * 1e9).toBeLessThan(600)
   })
+  it('the worked sensitivity: 1 MHz, 30 %, 1e5 photons per second is 376 nT per root hertz', () => {
+    expect(sensitivityTesla(1, 0.3, 1e5) * 1e9).toBeCloseTo(376, 0)
+    // Ten times the light improves it by root ten.
+    expect(sensitivityTesla(1, 0.3, 1e6) * 1e9).toBeCloseTo(119, 0)
+  })
+  it('the worked T1 at 77 K is about 5.4 s', () => {
+    expect(t1Us(77) / 1e6).toBeCloseTo(5.4, 1)
+  })
+  it('the self check numbers: 2 mT dips, a 1 mT spectrum, purified T2*, a proton at 10 nm', () => {
+    const [lo, hi] = odmrDips(2)
+    expect(lo).toBeCloseTo(2.814, 3)
+    expect(hi).toBeCloseTo(2.926, 3)
+    const [a, b] = odmrDips(1)
+    expect((b - a) * 1000).toBeCloseTo(56, 0)
+    expect(t2StarUs(0.011)).toBeCloseTo(200, 5)
+    expect(protonFieldTesla(10) * 1e9).toBeCloseTo(1.4, 1)
+    expect(timeToDetect(300e-9, protonFieldTesla(10)) / timeToDetect(300e-9, protonFieldTesla(5))).toBeCloseTo(64, 5)
+    // Nearly five days.
+    expect(timeToDetect(300e-9, protonFieldTesla(10)) / 86400).toBeCloseTo(4.7, 1)
+  })
   it('coherence models hit their anchors', () => {
     expect(t2StarUs(1.1)).toBeCloseTo(2, 5)
     expect(t2StarUs(0.01)).toBeGreaterThan(100)

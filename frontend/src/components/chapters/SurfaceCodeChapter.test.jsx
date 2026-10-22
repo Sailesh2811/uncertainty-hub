@@ -74,7 +74,7 @@ describe('SurfaceCodeChapter', () => {
     }
     expect(seen).toEqual([...seen].sort((a, b) => a - b))
     expect(seen[0]).toBe(1)
-    expect(seen[seen.length - 1]).toBe(8)
+    expect(seen[seen.length - 1]).toBe(7)
   })
 
   it('is registered as a chapter, with a page for every part it renders', () => {

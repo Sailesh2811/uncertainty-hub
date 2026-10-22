@@ -94,23 +94,23 @@
     },
     {
       "id": "gate_exp_4",
-      "title": "The Invisible Gate",
-      "goal": "Find a gate that changes the state without changing any probability.",
+      "title": "Y Is a Turn About y",
+      "goal": "Read a gate as an axis and an angle: Y is half a turn about the y axis.",
       "predict": {
-        "question": "H, Z, then MEASURE, compared with H then MEASURE. What do the histograms show?",
+        "question": "Y applied to |0⟩. What state comes out?",
         "options": [
-          "Different splits",
-          "The same 50/50",
-          "Z forces all 1"
+          "|0⟩",
+          "i|1⟩",
+          "|+⟩"
         ],
-        "answer": "The same 50/50",
-        "explanation": "Z never moves a probability. It becomes visible only when a later H turns the phase into a population."
+        "answer": "i|1⟩",
+        "explanation": "Half a turn about y carries the north pole to the south pole, so the state is |1⟩. The factor i is a global phase, which no measurement can see."
       },
       "steps": [
-        "Build H, then Z, then MEASURE, and run the shots.",
-        "Remove the Z and run again. The distributions are the same 50/50.",
-        "Now build H, Z, H and read the state: it is |1⟩, not |0⟩.",
-        "Explain how a gate that never moves a probability can still invert the final answer."
+        "Remove every gate, then place a single Y. Read the |1⟩ amplitude: it is 1.000i, with all the probability on 1.",
+        "Remove the Y and build X followed by Z. Read the |1⟩ amplitude: it is −1.000, again with all the probability on 1.",
+        "Compare the two. They differ only by an overall factor, a global phase, so they are the same physical state.",
+        "Now place Y twice and confirm the state is back at |0⟩: two half turns make a full turn."
       ]
     },
     {

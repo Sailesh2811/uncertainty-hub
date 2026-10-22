@@ -22,20 +22,22 @@ import TheQuestion from './figures/TheQuestion.jsx'
 import CollapseStep from './figures/CollapseStep.jsx'
 import RotateToZ from './figures/RotateToZ.jsx'
 import AxisDial from './figures/AxisDial.jsx'
+import Polarizers from './figures/Polarizers.jsx'
 import RepeatChain from './figures/RepeatChain.jsx'
 import ShotNoise from './figures/ShotNoise.jsx'
 import Tomography from './figures/Tomography.jsx'
 import NoCloning from './figures/NoCloning.jsx'
 import Rewind from './figures/Rewind.jsx'
 import MeasureTable from './figures/MeasureTable.jsx'
+import FoundationsRecap from './figures/FoundationsRecap.jsx'
 import './chapters.css'
 
 /**
  * Measurement, the fourth chapter, and the one with the most already said
  * about it before it starts.
  *
- * Chapter 1 taught collapse, the Born rule as |alpha|^2, one bit per shot and
- * the polarizer chain. Chapter 3 taught that superposition is relative to the
+ * Chapter 1 taught collapse, the Born rule as |alpha|^2 and one bit per shot.
+ * The polarizer chain now lives here, in part 04. Chapter 3 taught that superposition is relative to the
  * question. A chapter that repeats either of those is a waste of the reader's
  * evening, so this one is built out of the parts those two deliberately left
  * open:
@@ -72,14 +74,15 @@ import './chapters.css'
 /* The figure order, which is where figure numbers come from. Keep it in step
    with the JSX below. */
 const FIGURES = [
-  'question', 'collapse', 'rotate', 'axis', 'repeat', 'shots', 'tomography',
+  'question', 'collapse', 'rotate', 'axis', 'polarizers', 'repeat', 'shots',
+  'tomography',
   'cloning', 'rewind', 'catalogue',
 ]
 
 const RECORD = [
   { k: 'Assumes', v: <><LessonLink id="qubits_states" />, <LessonLink id="single_gates" /> and <LessonLink id="superposition" />: the Born rule, phase, gates, and superposition relative to a basis.</> },
-  { k: 'Figures', v: '10, all of them live' },
-  { k: 'Practice', v: 'Two worked examples, one self check per part' },
+  { k: 'Figures', v: '11, all of them live' },
+  { k: 'Practice', v: 'Three worked examples, at least one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
@@ -386,11 +389,9 @@ export default function Measurement({ page = 0 }) {
             follows the curve smoothly.
           </p>
           <p>
-            You have seen this formula twice already, and that is not a
-            coincidence. It is the cos² from the first lesson's polarizer chain, and
-            it is the cos² from the interference curve in <LessonLink id="superposition" />. The polarizer
-            version has a name, Malus's law. It and the Born rule for a qubit
-            are the same statement about the same kind of quantity.
+            You have seen this shape before. It is the cos² from the
+            interference curve in <LessonLink id="superposition" />, and it is
+            the cos² of the Bloch sphere in <LessonLink id="qubits_states" />.
           </p>
           <p>
             One warning about the picture. The angle in the formula is halved
@@ -408,6 +409,43 @@ export default function Measurement({ page = 0 }) {
         >
           <AxisDial />
         </Figure>
+
+        <Prose>
+          <p>
+            Light gives a version of this you can hold. A polarizing filter
+            asks a photon one question: are you polarized along my axis? For
+            light, the chance of a yes is cos² of the angle between the photon
+            and the filter. That rule is called Malus's law. It is the Born
+            rule for polarization, with no halving, because two polarizations
+            at right angles are already opposite answers.
+          </p>
+          <p>
+            Two filters at right angles pass no light at all. The first admits
+            only horizontal photons, and the second asks for vertical ones, of
+            which there are now none. Slide a third filter in between them at
+            45° and light comes back.
+          </p>
+          <p>
+            No ordinary sieve behaves like that. The middle filter is a
+            measurement, so by part 02 a photon that passes it is left in the
+            45° state. The last filter then asks a question 45° away instead
+            of 90° away, and half the time the answer is yes.
+          </p>
+        </Prose>
+
+        <Figure
+          wide
+          id="polarizers"
+          label="Three filters pass more than two"
+          caption="Crossed filters pass nothing. Insert a third filter between them and 12.5% of the original light gets through. Each step uses cos² of the angle turned through. The middle filter is not only selecting photons. It is preparing a new polarization state."
+        >
+          <Polarizers />
+        </Figure>
+
+        <Trap
+          claim="The middle filter lets light through because some photons were already diagonal."
+          truth="Everything reaching it is horizontal, because the first filter prepared horizontal polarization. The diagonal photons leaving the middle filter were prepared by that middle measurement."
+        />
 
         <Row>
         <Trap
@@ -556,9 +594,55 @@ export default function Measurement({ page = 0 }) {
         </Takeaway>
         </Row>
 
+        <Prose>
+          <p>
+            Often the number you want from the shots is not one probability
+            but one average. Give each 0 the value +1 and each 1 the value −1,
+            then average those values over all the shots. That average is
+            called the <b>expectation value</b> of Z, written ⟨Z⟩.
+          </p>
+          <MathText value="\langle Z\rangle = P(0) - P(1)" display />
+          <p>
+            ⟨Z⟩ runs from +1, for |0⟩, to −1, for |1⟩. An even split such as
+            |+⟩ gives 0. The same recipe works in any basis: ⟨X⟩ counts + as +1
+            and − as −1. Variational algorithms, which tune gate angles to make
+            a measured average as small as possible, are built on this number.
+          </p>
+        </Prose>
+
+        <Worked
+          title="From shot counts to an expectation value"
+          question={<span>1000 shots in the Z basis return 700 zeros and 300 ones. What is ⟨Z⟩?</span>}
+          steps={[
+            {
+              do: 'Turn counts into frequencies. P(0) ≈ 700/1000 = 0.70 and P(1) ≈ 0.30.',
+              why: 'A frequency is the shot estimate of a probability, with the error from the formula above.',
+            },
+            {
+              do: 'Subtract. ⟨Z⟩ ≈ 0.70 − 0.30 = 0.40.',
+              why: 'Each 0 counts +1 and each 1 counts −1, so the average is the difference of the two frequencies.',
+            },
+            {
+              do: 'Check the same thing from the counts directly: (700 − 300)/1000 = 0.40.',
+              why: 'This is the form an experiment uses. Add +1 per zero and −1 per one, then divide by the shot count.',
+            },
+          ]}
+          answer={
+            <span>
+              ⟨Z⟩ ≈ 0.40. Because ⟨Z⟩ = 2P(0) − 1, its shot error is twice the
+              error on P(0), about 1/√N, so here roughly 0.03.
+            </span>
+          }
+        />
+
         <SelfCheck
           question="You run 100 shots and see 47 zeros. Is the true probability 0.47?"
           answer="It is around 0.47, give or take about 0.05. That range comfortably includes 0.5, so this data cannot tell an even split from a slightly biased one. Deciding between them needs a few thousand shots, not a hundred."
+        />
+
+        <SelfCheck
+          question="A state gives ⟨Z⟩ = 0.6. What is P(0)?"
+          answer="0.8. ⟨Z⟩ = P(0) − P(1), and P(0) + P(1) = 1, so P(0) = (1 + ⟨Z⟩)/2 = (1 + 0.6)/2 = 0.8. A common slip is to read ⟨Z⟩ itself as a probability: 0.6 is an average of +1s and −1s, not a chance."
         />
       </Part>
       )}
@@ -582,9 +666,8 @@ export default function Measurement({ page = 0 }) {
           </p>
           <p>
             By preparing it many times and asking all three questions. Measure
-            a batch in Z, a batch in X and a batch in Y, and record the average
-            of each, counting one answer as +1 and the other as −1. The average
-            for the X basis is written ⟨X⟩, and the same for Y and Z. Those
+            a batch in Z, a batch in X and a batch in Y, and record the
+            expectation value of each, as in part 06: ⟨Z⟩, ⟨X⟩ and ⟨Y⟩. Those
             three averages are exactly the three coordinates of the state's
             arrow on the Bloch sphere.
           </p>
@@ -815,9 +898,9 @@ export default function Measurement({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="Before the lab"
-        title="Every state against every question, and four beliefs to leave"
-        lede="The whole chapter as one grid, then the misreadings that survive a first pass."
+        eyebrow="The chapter on one page"
+        title="Every state against every question, and every claim"
+        lede="The whole chapter as one grid, then each claim the chapter made with the part that showed it."
       >
         <Figure
           id="catalogue"
@@ -828,27 +911,20 @@ export default function Measurement({ page = 0 }) {
           <MeasureTable />
         </Figure>
 
-        <Row cols={2}>
-        <Trap
-          claim="Measurement tells you what the state was."
-          truth="It gives you one bit and replaces the state with the answer. Learning a state takes many fresh copies and three different questions, and even then you get averages rather than amplitudes."
+        <FoundationsRecap
+          caption="Measurement, claim by claim."
+          rows={[
+            { claim: 'P(k) = |⟨k|ψ⟩|² for any answer k of any basis.', rests: 'Part 01 and Fig. 1: in the Z basis the overlaps are α and β.' },
+            { claim: 'After a measurement the qubit is the answer it gave.', rests: 'Part 02 and Fig. 2: the collapse rule leaves |k⟩, whatever went in.' },
+            { claim: 'Hardware reads only Z, so another basis is a rotation, then Z.', rests: 'Part 03 and Fig. 3: H before the readout measures X.' },
+            { claim: 'Any axis is a question, with P = cos²(θ/2) for the angle θ to it.', rests: 'Part 04, Figs. 4 and 5: the axis dial and the polarizer chain.' },
+            { claim: 'Repeating a measurement repeats the answer only in the same basis.', rests: 'Part 05 and Fig. 6: Z, X, Z loses the first answer.' },
+            { claim: 'Probabilities are seen as frequencies, and ⟨Z⟩ = P(0) − P(1).', rests: 'Part 06 and Fig. 7: the error falls as 1/(2√N).' },
+            { claim: 'Three expectation values rebuild a one qubit state.', rests: 'Part 07 and Fig. 8: (⟨X⟩, ⟨Y⟩, ⟨Z⟩) is the Bloch arrow.' },
+            { claim: 'No machine copies an unknown state.', rests: 'Part 08 and Fig. 9: linearity turns the copier on |+⟩ into an entangled pair.' },
+            { claim: 'Measurement cannot be undone.', rests: 'Part 09 and Fig. 10: many states give the same answer and the same leftover state.' },
+          ]}
         />
-
-        <Trap
-          claim="Measurement outcomes are random, so there is nothing to predict."
-          truth="Individual outcomes are unpredictable and the distribution is exact. Run enough shots and every number in this chapter is checkable to as many digits as you can afford."
-        />
-
-        <Trap
-          claim="A measurement is just looking, so the basis is a detail."
-          truth="The basis is the measurement. |+⟩ is a fair coin in Z and a certainty in X, and the qubit is identical in both cases. There is no basis-free way to look at a qubit."
-        />
-
-        <Trap
-          claim="Phase never affects what you measure."
-          truth="A relative phase is invisible to a Z measurement, because squaring discards it. It still changes what later gates do and what other bases see: |+⟩ and |−⟩ differ only by a phase, and an X measurement tells them apart every time."
-        />
-        </Row>
 
         <Takeaway>
           Choose a question, get one answer, and be left holding it. Everything
@@ -871,12 +947,13 @@ export default function Measurement({ page = 0 }) {
           'Say what the qubit holds afterwards, and why it is the answer itself.',
           'Write the gate that turns a chosen basis onto the one hardware reads.',
           'Say exactly how far "measurement is repeatable" goes, and where it stops.',
-          'Explain why a state cannot be copied, from linearity alone.',
+          'Turn shot counts into an expectation value such as ⟨Z⟩ = P(0) − P(1). The lab reports the average beside its tally.',
+          'Say why rebuilding a state takes three such averages, and why it cannot be copied instead. Figs. 8 and 9 are where those are tried. The lab has only the Z and X bases.',
         ]}
         deferred={[
           {
             k: 'Two qubits',
-            v: <>The failed copier in Fig. 8 produced |00⟩ plus |11⟩, which is not two states side by side. Naming that object, and what measuring half of it does, is the next lesson, <LessonLink id="entanglement" />.</>,
+            v: <>The failed copier in Fig. 9 produced |00⟩ plus |11⟩, which is not two states side by side. Naming that object, and what measuring half of it does, is the next lesson, <LessonLink id="entanglement" />.</>,
           },
           {
             k: 'Partial measurement',

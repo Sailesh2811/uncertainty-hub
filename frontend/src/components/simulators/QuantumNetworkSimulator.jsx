@@ -16,7 +16,7 @@ import {
 // fidelity with the chapter's own formulas (lib/quantum/repeaterChain.js).
 //
 // The previous version added a "repeater gain" to the fidelity, so every
-// repeater made the pair better. The chapter's part 3 says the opposite and
+// repeater made the pair better. The chapter's part 05 says the opposite and
 // derives it: a swap of two Werner pairs gives F1 F2 + (1 - F1)(1 - F2) / 3,
 // below both inputs, and only purification (which this toy model leaves out,
 // and says so) climbs back. Rate is the part repeaters do improve, because

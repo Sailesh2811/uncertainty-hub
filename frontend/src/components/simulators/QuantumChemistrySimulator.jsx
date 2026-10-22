@@ -3,6 +3,7 @@ import { Activity, Atom, FlaskConical, GitBranch, Settings2, SlidersHorizontal }
 import MathText from '../MathText'
 import { CHEMICAL_ACCURACY, h2Molecule, h2QubitHamiltonian, shotsForAccuracy } from '../chapters/figures/quantumChemistry.js'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 const DEFAULT_MOLECULES = [
   { name: 'H2', title: 'Hydrogen Molecule', importance: 'Smallest VQE chemistry benchmark.', qubits: 4, electrons: 2, equilibrium: 0.74, depth: 8 },
@@ -268,6 +269,8 @@ export default function QuantumChemistrySimulator({ simulation, lesson }) {
           and sampling affect the estimated ground-state energy.
         </p>
       </div>
+
+      <GuidedExperiments experiments={lesson?.guided_experiments} />
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
         <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>

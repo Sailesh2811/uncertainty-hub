@@ -216,6 +216,13 @@ describe('circuit depth', () => {
     expect(circuitDepth(10, 4, 1)).toBe(40)
   })
 
+  it('counts 2T - 1 exponentials per step for second order, matching the higher-order figure', () => {
+    // The symmetric formula for two terms is A/2, B, A/2: three exponentials
+    // a step, which is gateCount2 in the higher-order figure.
+    expect(circuitDepth(10, 2, 2)).toBe(30)
+    expect(circuitDepth(1, 631, 2)).toBe(1261)
+  })
+
   it('doubles state storage with every added qubit', () => {
     expect(stateBytes(11)).toBeCloseTo(stateBytes(10) * 2, 6)
   })

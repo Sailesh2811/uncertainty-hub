@@ -2,27 +2,7 @@
   "id": "noise_model",
   "title": "Quantum Noise Models",
   "level": "intermediate",
-  "image": "/noise-model-hero.svg",
-  "applications": [
-    "Choosing realistic hardware benchmarks",
-    "Designing better pulse schedules",
-    "Planning error-mitigation strategies",
-    "Building quantum error-correction codes"
-  ],
-  "limitations": [
-    "A simple noise model is still only an approximation of real hardware.",
-    "Different qubits on the same chip can have different error rates.",
-    "Correlated noise is harder to model than independent single-qubit errors."
-  ],
-  "summary": "Noise models let us talk about hardware imperfections in a precise way. They explain whether an error changes classical outcomes, destroys phase information, or pushes the whole state toward randomness.",
-  "difficulty": "medium",
-  "estimated_time": "25-35 minutes",
-  "prerequisites": [
-    "Qubits and States",
-    "Single Gates",
-    "Superposition",
-    "Measurement"
-  ],
+  "chapter": "Rendered by src/components/chapters/NoiseModelChapter.jsx rather than from this file. The theory that used to live here is written as a hand built chapter with its own figures, which run the same Bloch maps as the lab (src/components/chapters/figures/noise.js). The simulation, guided experiments and quiz here are still the source of truth and are rendered under it. See chapterRegistry.js.",
   "simulation": {
     "type": "noise_model_lab",
     "section_title": "Noise playground",
@@ -143,7 +123,14 @@
         "Because Z-basis measurement is random"
       ],
       "answer": "Because phase noise only affects the X and Y information, not always the Z-basis populations",
-      "explanation": "Relative phase can change while the probability of measuring 0 or 1 stays the same, so the damage appears only when you inspect coherence-sensitive bases."
+      "explanation": "Relative phase can change while the probability of measuring 0 or 1 stays the same, so the damage appears only when you inspect coherence-sensitive bases.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "The phase flip channel with p = 0.3 acts on |+⟩. What is the probability of reading + in the X basis?",
+        "answer": 0.7,
+        "tolerance": 0.01,
+        "explanation": "The phase flip keeps rz and multiplies rx by 1 minus 2p = 0.4, so |+⟩ goes from (1, 0, 0) to (0.4, 0, 0). P(+) is (1 + 0.4)/2 = 0.7. The Z basis would still read 0.5, because rz stayed at zero."
+      }
     },
     {
       "question": "What does depolarizing noise do to the Bloch vector?",
@@ -154,7 +141,14 @@
         "Leaves it unchanged"
       ],
       "answer": "Shrinks it toward the center",
-      "explanation": "Depolarizing noise mixes the state with randomness, so the Bloch vector loses length and drifts toward the origin."
+      "explanation": "Depolarizing noise mixes the state with randomness, so the Bloch vector loses length and drifts toward the origin.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Depolarizing noise with p = 0.2 acts on |+⟩. What is the probability of reading + in the X basis?",
+        "answer": 0.9,
+        "tolerance": 0.01,
+        "explanation": "Depolarizing multiplies every component by 1 minus p = 0.8, so |+⟩ goes to (0.8, 0, 0) and P(+) is (1 + 0.8)/2 = 0.9. The error rate in the X basis is p/2, not p, because the centre still reads + half the time."
+      }
     },
     {
       "question": "Which channel best models energy relaxation from |1> back to |0>?",
@@ -176,7 +170,43 @@
         "Both reset it to |0⟩"
       ],
       "answer": "Damping resets it to |0⟩, a pure state, and depolarizing leaves the maximally mixed state",
-      "explanation": "Depolarizing multiplies every Bloch component by 1 minus p, so at p = 1 the vector reaches the origin and the state has forgotten every direction. Amplitude damping is a slide toward |0⟩, not a shrink: at p = 1 every state lands on |0⟩, which is pure. Same p, opposite outcomes. Full damping resets a qubit, and full depolarizing forgets it."
+      "explanation": "Depolarizing multiplies every Bloch component by 1 minus p, so at p = 1 the vector reaches the origin and the state has forgotten every direction. Amplitude damping is a slide toward |0⟩, not a shrink: at p = 1 every state lands on |0⟩, which is pure. Same p, opposite outcomes. Full damping resets a qubit, and full depolarizing forgets it.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "|1⟩ goes through amplitude damping with p = 0.75. What is the probability of reading 0 in the Z basis?",
+        "answer": 0.75,
+        "tolerance": 0.01,
+        "explanation": "The rz rule is (1 minus p) rz + p = 0.25 times (-1) + 0.75 = 0.5. P(0) is (1 + 0.5)/2 = 0.75, which is the probability that the |1⟩ has decayed."
+      }
+    },
+    {
+      "question": "A machine prepares |0⟩ or |1⟩ with probability one half each and does not say which. How does this compare with the superposition |+⟩?",
+      "options": [
+        "It is the same state as |+⟩",
+        "Both read 50 and 50 in Z, but only |+⟩ reads + with certainty in X",
+        "The mixture reads + with certainty in X and |+⟩ does not",
+        "They differ only by a global phase"
+      ],
+      "answer": "Both read 50 and 50 in Z, but only |+⟩ reads + with certainty in X",
+      "explanation": "A mixture is the weighted average of Bloch vectors: (0, 0, 1) and (0, 0, -1) average to the centre, length zero, which reads 50 and 50 in every basis. |+⟩ is the pure state (1, 0, 0) on the sphere. The common mistake is to treat not knowing the state as a superposition; the X basis tells them apart.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A machine prepares |0⟩ or |+⟩ with probability one half each. What is the length of the Bloch vector of the mixture? Give two decimals.",
+        "answer": 0.71,
+        "tolerance": 0.01,
+        "explanation": "(0, 0, 1) and (1, 0, 0) average to (0.5, 0, 0.5). Its length is the square root of 0.5, about 0.71, inside the sphere."
+      }
+    },
+    {
+      "question": "A qubit has T1 = 100 µs, and a gate takes 50 ns. Roughly what damping probability does one gate carry?",
+      "options": [
+        "About 0.5",
+        "About 0.05",
+        "About 0.0005",
+        "Zero, because a gate is too short to decay"
+      ],
+      "answer": "About 0.0005",
+      "explanation": "The damping probability after a time t is 1 minus exp(minus t/T1). Here t/T1 is 0.05 divided by 100, which is 0.0005, and for small values 1 minus exp(minus x) is close to x. The wrong move is to divide in mismatched units: 50 ns is 0.05 µs, not 50 µs."
     }
   ]
 }

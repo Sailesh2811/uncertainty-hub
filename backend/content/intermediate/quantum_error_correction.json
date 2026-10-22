@@ -7,16 +7,53 @@
     "type": "qec_lab",
     "initial_state": "|00000>",
     "operations": [
-      { "gate": "RY", "target": 0, "angle": 1.1 },
-      { "gate": "CNOT", "control": 0, "target": 1 },
-      { "gate": "CNOT", "control": 0, "target": 2 },
-      { "gate": "X", "target": 1 },
-      { "gate": "CNOT", "control": 0, "target": 3 },
-      { "gate": "CNOT", "control": 1, "target": 3 },
-      { "gate": "CNOT", "control": 1, "target": 4 },
-      { "gate": "CNOT", "control": 2, "target": 4 },
-      { "gate": "MEASURE", "target": 3 },
-      { "gate": "MEASURE", "target": 4 }
+      {
+        "gate": "RY",
+        "target": 0,
+        "angle": 1.1
+      },
+      {
+        "gate": "CNOT",
+        "control": 0,
+        "target": 1
+      },
+      {
+        "gate": "CNOT",
+        "control": 0,
+        "target": 2
+      },
+      {
+        "gate": "X",
+        "target": 1
+      },
+      {
+        "gate": "CNOT",
+        "control": 0,
+        "target": 3
+      },
+      {
+        "gate": "CNOT",
+        "control": 1,
+        "target": 3
+      },
+      {
+        "gate": "CNOT",
+        "control": 1,
+        "target": 4
+      },
+      {
+        "gate": "CNOT",
+        "control": 2,
+        "target": 4
+      },
+      {
+        "gate": "MEASURE",
+        "target": 3
+      },
+      {
+        "gate": "MEASURE",
+        "target": 4
+      }
     ],
     "expected_result": "Syndrome 11, so the error is on q1",
     "try_this": [
@@ -133,7 +170,54 @@
         "A classical copy of the logical bit value"
       ],
       "answer": "Nothing. Measured alone it is a coin flip that reveals neither α nor β",
-      "explanation": "This is the difference between encoding and copying. The reduced state of a single physical qubit has a Bloch vector of length |cos θ|, which is zero at the equator where the superposition is strongest. The logical state lives in how the three qubits agree with each other, not in any one of them."
+      "explanation": "This is the difference between encoding and copying. The reduced state of a single physical qubit has a Bloch vector of length |cos θ|, which is zero at the equator where the superposition is strongest. The logical state lives in how the three qubits agree with each other, not in any one of them.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Encode |+⟩ into the three qubit code. Starting from |000⟩, build (|000⟩ + |111⟩)/√2.",
+        "numQubits": 3,
+        "gates": [
+          "H",
+          "X",
+          "CX"
+        ],
+        "target": {
+          "111": [
+            0.7071067811865476,
+            0
+          ],
+          "000": [
+            0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              0
+            ],
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              0
+            ],
+            "targets": [
+              2
+            ]
+          }
+        ],
+        "explanation": "H on q0 makes the state to protect, |+⟩. A CX from q0 to each of the other two spreads it into one entangled state of three qubits. That is the encoder, and it is not three copies of |+⟩."
+      }
     },
     {
       "question": "What do the two ancilla measurements reveal?",
@@ -177,7 +261,14 @@
         "It can correct up to nine simultaneous errors"
       ],
       "answer": "Three qubits to survive a bit flip, times three again to survive a phase flip",
-      "explanation": "It is the bit flip code nested inside the phase flip code: three blocks of three. Six inner checks catch X errors and two outer checks catch Z errors. Nine is not minimal, though. The five qubit code reaches the same distance of 3, and nothing smaller can exist."
+      "explanation": "It is the bit flip code nested inside the phase flip code: three blocks of three. Six inner checks catch X errors and two outer checks catch Z errors. Nine is not minimal, though. The five qubit code reaches the same distance of 3, and nothing smaller can exist.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A single qubit error is X, Y or Z on one qubit. How many different single qubit errors can land on the nine qubit Shor code?",
+        "answer": 27,
+        "tolerance": 0.01,
+        "explanation": "Three Paulis on each of nine qubits is 27. The Shor code sees all of them: X moves an inner check, Z moves an outer check, and Y moves both."
+      }
     },
     {
       "question": "Under depolarizing noise, where X, Y and Z errors are equally likely, how does the three qubit bit flip code compare with doing nothing?",
@@ -199,7 +290,14 @@
         "The error rate of a device sets the maximum number of qubits it can have"
       ],
       "answer": "Below a certain physical error rate, nesting a code drives the logical error down doubly exponentially for an exponentially growing qubit count",
-      "explanation": "Each level of concatenation squares the error rate while multiplying the qubit count by a constant. Squaring beats multiplying, so below the threshold any accuracy is reachable at some finite cost, and above it every level makes things worse. That is why a hardware team quotes a gate error rate rather than a qubit count."
+      "explanation": "Each level of concatenation squares the error rate while multiplying the qubit count by a constant. Squaring beats multiplying, so below the threshold any accuracy is reachable at some finite cost, and above it every level makes things worse. That is why a hardware team quotes a gate error rate rather than a qubit count.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Each qubit flips with probability p = 0.1, and only bit flips occur. The three qubit code fails when two or three qubits flip, so its logical error is 3p² − 2p³. What is it?",
+        "answer": 0.028,
+        "tolerance": 0.001,
+        "explanation": "3 times 0.01 is 0.03, and 2 times 0.001 is 0.002, so the logical error is 0.028. That is below 0.1, so under bit flip noise alone the code helps."
+      }
     }
   ]
 }

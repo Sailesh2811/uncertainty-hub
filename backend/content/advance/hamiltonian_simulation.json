@@ -6,8 +6,16 @@
   "simulation": {
     "initial_state": "|0⟩",
     "operations": [
-      { "gate": "RX", "target": 0, "angle": "t/m" },
-      { "gate": "RZ", "target": 0, "angle": "2t/m" }
+      {
+        "gate": "RX",
+        "target": 0,
+        "angle": "t/m"
+      },
+      {
+        "gate": "RZ",
+        "target": 0,
+        "angle": "2t/m"
+      }
     ],
     "expected_result": "P(1) traces cos(sqrt(2) t) style oscillation under H = X + Z. The m-step Trotter approximation converges onto the exact curve as m grows.",
     "try_this": [
@@ -138,7 +146,15 @@
         "It changes which Hamiltonian is being simulated"
       ],
       "answer": "It reduces the approximation error, at the cost of more gates in the circuit",
-      "explanation": "Splitting a fixed evolution time into more, smaller repeated steps brings the product formula closer to the exact operator. Each step still costs gates, so the circuit depth grows directly with m."
+      "explanation": "Splitting a fixed evolution time into more, smaller repeated steps brings the product formula closer to the exact operator. Each step still costs gates, so the circuit depth grows directly with m.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A first-order Trotter run at m = 8 steps has error 0.09. The error falls close to one over m. About how many steps reach an error of 0.009?",
+        "answer": 80,
+        "tolerance": 2,
+        "unit": "steps",
+        "explanation": "Error times m is roughly constant: 0.09 x 8 = 0.72. Solving 0.009 x m = 0.72 gives m = 80. Ten times the accuracy costs ten times the steps, and ten times the gates."
+      }
     },
     {
       "question": "How does the circuit for e^{-i theta Z0Z1} work?",

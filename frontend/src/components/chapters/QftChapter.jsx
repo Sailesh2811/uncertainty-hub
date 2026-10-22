@@ -27,7 +27,7 @@ import GateCount from './figures/GateCount.jsx'
 import NotAnFFT from './figures/NotAnFFT.jsx'
 import PeriodPeaks from './figures/PeriodPeaks.jsx'
 import ApproximateQft from './figures/ApproximateQft.jsx'
-import QftTable from './figures/QftTable.jsx'
+import FourierRecap from './figures/FourierRecap.jsx'
 import './chapters.css'
 
 /**
@@ -82,8 +82,22 @@ const FIGURES = [
 const RECORD = [
   { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" /> and <LessonLink id="deutsch_jozsa" />: phase, interference, controlled gates, and a register of n qubits.</> },
   { k: 'Figures', v: '10, all live, six of them run on the sandbox engine' },
-  { k: 'Practice', v: 'Two worked examples, one self check per part' },
+  { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
+]
+
+/* The closing recap, one row per part: what the part claimed and what that
+   claim rests on. Plain strings, because the recap is read as sentences. */
+const RECAP = [
+  { part: 1, claim: 'QFT|x⟩ gives every basis state |k⟩ the same magnitude, 1 over root N. All of x is in the phases.', basis: 'The defining formula: each term is 1 over root N times a phase factor, and a phase factor has magnitude 1.' },
+  { part: 2, claim: 'The transform is the discrete Fourier matrix. It is unitary, and its inverse negates every phase.', basis: 'Stacking QFT|x⟩ for each x as columns gives the matrix entry by entry.' },
+  { part: 3, claim: 'QFT|x⟩ is a product state: n separate wires, no entanglement.', basis: 'The sum over N terms factors into n single qubit states, and multiplying them out gives back every term.' },
+  { part: 4, claim: 'Wire j turns by the binary fraction 0.x_(j-1)...x_0 of a full turn.', basis: 'Writing the phase x / 2^j in binary and dropping whole turns.' },
+  { part: 5, claim: 'The circuit is one Hadamard per wire and one controlled rotation per pair of wires.', basis: 'A Hadamard writes a wire\'s first binary digit, and each controlled rotation adds one more.' },
+  { part: 6, claim: 'The exact circuit costs about n squared over two gates, plus swaps a compiler can remove.', basis: 'Counting: n Hadamards and n(n-1)/2 rotations.' },
+  { part: 7, claim: 'The QFT is not a faster FFT.', basis: 'Loading arbitrary data costs about 2^n gates, and reading the output amplitudes costs shots that grow with N.' },
+  { part: 8, claim: 'A comb of period r becomes peaks at multiples of N / r, whatever its offset.', basis: 'The phases cancel at every other outcome, and a shift multiplies each output amplitude by a phase only.' },
+  { part: 9, claim: 'Dropping the smallest rotations cuts the cost to about n log n and helps on hardware.', basis: 'Those rotations are smaller than a real gate\'s error, and they only change the least significant digits.' },
 ]
 
 export default function QftChapter({ page = 0 }) {
@@ -127,19 +141,26 @@ export default function QftChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            The transform is defined by what it does to each basis state. Give
-            it the register holding the number x, on n qubits, with N = 2^n, and
-            it returns
+            The transform is defined by what it does to each basis state. A
+            register of n qubits has N = 2^n basis states, and the basis state
+            |x⟩ is the register holding the whole number x written in binary.
+            On three qubits, |5⟩ is |101⟩. Give the transform |x⟩ and it
+            returns
           </p>
           <MathText
             value="\mathrm{QFT}\,|x\rangle \;=\; \frac{1}{\sqrt N}\sum_{k=0}^{N-1} e^{2\pi i x k / N}\,|k\rangle"
             display
           />
           <p>
-            Look at the magnitudes. Every term has the same one, 1 over root N,
-            whatever x was. The transform spread the register evenly over every
-            basis state and then did the only remaining thing it could do, which
-            is give each one a different phase.
+            Read the formula term by term. The output is a sum over every basis
+            state |k⟩, from |0⟩ to |N − 1⟩. Each |k⟩ has amplitude 1 over root N
+            times the phase factor e^(2 pi i x k / N).
+          </p>
+          <p>
+            Look at the magnitudes first. A phase factor has magnitude 1, so
+            every |k⟩ has the same magnitude, 1 over root N, whatever x was. The
+            transform spread the register evenly over every basis state and
+            gave each one a different phase.
           </p>
           <p>
             So a measurement in the computational basis returns a uniformly
@@ -148,14 +169,13 @@ export default function QftChapter({ page = 0 }) {
           </p>
           <p>
             The phases do carry x, and they carry it in a readable way. Step
-            from one basis state to the next and the phase advances by a fixed
-            amount. Across the whole register the phase winds around exactly x
-            times.
+            from |k⟩ to |k + 1⟩ and the phase advances by x / N of a full turn.
+            Across all N basis states the phase winds around exactly x times.
           </p>
           <p>
-            That is the transform. A number in, a rate of rotation out. Keep
-            hold of the fact that the heights never move, because it is what
-            part 07 turns into an argument.
+            That is the transform: a number in, a rate of rotation out. Keep
+            hold of the fact that the magnitudes never change, because part 07
+            builds an argument on it.
           </p>
         </Prose>
 
@@ -182,8 +202,8 @@ export default function QftChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="What is the transform of x = 0, and why is it the only input that gives it?"
-          answer="An equal superposition with every phase zero, which is what n plain Hadamards already produce. It is the only such input because the phase step between neighbouring basis states is proportional to x, so any other x fans the arrows out."
+          question="What is QFT|0⟩, and why is |0⟩ the only input that gives it?"
+          answer="An equal superposition of every |k⟩ with every phase zero, which is what n plain Hadamards already produce. It is the only such input because the phase step from |k⟩ to |k + 1⟩ is x / N of a turn, so any other x fans the arrows out."
         />
       </Part>
       )}
@@ -200,8 +220,9 @@ export default function QftChapter({ page = 0 }) {
         <Prose>
           <p>
             A transform is defined by what it does to a basis, so writing down
-            the output for each x and stacking those as columns gives the whole
-            matrix. Its entry in row k and column x is
+            QFT|x⟩ for each x and stacking those as columns gives the whole
+            matrix. Column x is QFT|x⟩. Its entry in row k is the amplitude
+            of |k⟩ in that output:
           </p>
           <MathText value="M_{kx} \;=\; \frac{1}{\sqrt N}\, e^{2\pi i k x / N} \;=\; \frac{1}{\sqrt N}\,\omega^{kx}, \qquad \omega = e^{2\pi i / N}" display />
           <p>
@@ -274,8 +295,8 @@ export default function QftChapter({ page = 0 }) {
           <p>
             Every wire is in its own state. No wire is entangled with any other.
             Multiplying the n factors out reproduces the sum exactly, because
-            picking |1&#10217; from a factor multiplies in its phase and picking
-            |0&#10217; does not, so each of the N ways of choosing gives one term
+            picking |1⟩ from a factor multiplies in its phase and picking
+            |0⟩ does not, so each of the N ways of choosing gives one term
             of the sum with the right total phase.
           </p>
           <p>
@@ -421,9 +442,9 @@ export default function QftChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            Start with a Hadamard on a wire. It takes |0&#10217; to (|0&#10217; +
-            |1&#10217;) over root 2 and |1&#10217; to (|0&#10217; -
-            |1&#10217;) over root 2, so the phase it writes is a half turn when
+            Start with a Hadamard on a wire. It takes |0⟩ to (|0⟩ +
+            |1⟩) over root 2 and |1⟩ to (|0⟩ -
+            |1⟩) over root 2, so the phase it writes is a half turn when
             that wire's bit is 1 and nothing when it is 0. That is the first
             binary digit, 0.x, and it is precisely what the coarsest wire needs.
           </p>
@@ -445,7 +466,7 @@ export default function QftChapter({ page = 0 }) {
           <p>
             The controls are what makes this work with no entanglement left
             over. A controlled phase gate is symmetric between its two wires and
-            applies a phase only to the |11&#10217; corner, so it adds a
+            applies a phase only to the |11⟩ corner, so it adds a
             conditional rotation to a wire that is already spread without ever
             correlating the two.
           </p>
@@ -505,8 +526,8 @@ export default function QftChapter({ page = 0 }) {
             They change no phase and no probability. On real hardware they are
             usually not applied at all: the compiler relabels which physical
             qubit is called which, and the reversal costs nothing. They are in
-            the diagram because the diagram would otherwise be wrong, not
-            because they do work.
+            the diagram so that the output is in ordinary bit order as drawn.
+            They change no amplitude.
           </p>
           <p>
             Now the comparison. The classical FFT on N points costs about N log
@@ -594,9 +615,10 @@ export default function QftChapter({ page = 0 }) {
             with tomography and it has the same answer.
           </p>
           <p>
-            So the fast part is real and it is sandwiched. What the gate count
-            in part 06 measures is the filling, and both slices cost more than
-            the classical algorithm you were hoping to beat.
+            So the fast step is real, and it sits between two slow ones. The
+            gate count in part 06 measures only the middle step. The loading
+            step before it and the reading step after it each cost more than
+            the classical FFT you were hoping to beat.
           </p>
           <p>
             This is not a limitation of current hardware and it is not waiting
@@ -619,8 +641,8 @@ export default function QftChapter({ page = 0 }) {
         <Row>
         <Takeaway>
           You cannot load arbitrary data cheaply, and you cannot read the
-          transformed amplitudes back. The QFT is fast at the one step nobody
-          was stuck on.
+          transformed amplitudes back. The QFT is fast only at the middle step,
+          and the middle step was never the expensive one.
         </Takeaway>
 
         <Trap
@@ -647,16 +669,24 @@ export default function QftChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            Suppose the register holds an equal superposition of every index
-            that is a multiple of r. The state is periodic with period r, and
-            measuring it gives one of those multiples at random, which says
-            nothing about the spacing between them.
+            Suppose the register holds an equal superposition of the basis
+            states r apart, starting at some offset x0:
+          </p>
+          <MathText
+            value="|\psi\rangle \;=\; \frac{1}{\sqrt M}\Big(|x_0\rangle + |x_0 + r\rangle + |x_0 + 2r\rangle + \cdots\Big)"
+            display
+          />
+          <p>
+            Here M is the number of terms that fit below N. The state is
+            periodic with period r. Measuring it gives one of those basis states
+            at random, which says nothing about the spacing between them.
           </p>
           <p>
-            Now apply the transform. The output is not spread out. Almost all of
-            the probability lands on multiples of N over r, and everywhere else
-            the phases cancel. The peaks are sharp, and their spacing is N over
-            r.
+            Now apply the transform. The output is not spread out. When r
+            divides N, every |k⟩ that is not a multiple of N / r gets
+            contributions whose phases cancel exactly. What is left is an equal
+            superposition of |0⟩, |N / r⟩, |2N / r⟩ and so on. The peaks are
+            sharp, and their spacing is N over r.
           </p>
           <p>
             So one measurement lands on a peak. Repeat a few times, look at the
@@ -665,10 +695,10 @@ export default function QftChapter({ page = 0 }) {
             probabilities are about.
           </p>
           <p>
-            This walks between both of part 07's shut doors. The input is not
-            arbitrary data, it is a state with structure that a short circuit
-            can produce. And nobody asks for the output amplitudes: the answer
-            is one number, and a handful of shots find it.
+            This avoids both of part 07's costs. The input is not arbitrary
+            data. It is a state with structure that a short circuit can produce.
+            And nobody asks for the output amplitudes: the answer is one number,
+            and a handful of shots find it.
           </p>
           <p>
             There is one honest complication, and the figure has it. If r does
@@ -700,6 +730,18 @@ export default function QftChapter({ page = 0 }) {
           truth="It changes every phase and no probability. The peaks stay exactly where they were, which is essential: in period finding the offset is unknown, and an answer that depended on it would be unusable."
         />
         </Row>
+
+        <Worked
+          title="A comb of period 2 on three qubits"
+          question="N = 8 and r = 2. Transform the comb (|0⟩ + |2⟩ + |4⟩ + |6⟩) / 2, then the shifted comb (|1⟩ + |3⟩ + |5⟩ + |7⟩) / 2."
+          steps={[
+            'The amplitude of |k⟩ in the output is one half times 1 over root 8, times the sum of e^(2 pi i j k / 8) over j = 0, 2, 4, 6.',
+            'Write j = 2m. The sum becomes the sum of e^(2 pi i m k / 4) over m = 0 to 3. That is 4 when k is a multiple of 4, and 0 for every other k, because four equally spaced phases cancel.',
+            'So only |0⟩ and |4⟩ survive, each with amplitude 4 / (2 root 8), which is 1 over root 2. The output is (|0⟩ + |4⟩) / root 2. The spacing is 4, which is N / r.',
+            'Shifting the comb by one multiplies the term for |k⟩ by e^(2 pi i k / 8). At k = 0 that is 1. At k = 4 it is minus 1. The output is (|0⟩ − |4⟩) / root 2.',
+          ]}
+          answer="Both combs give outcome 0 or 4, each with probability one half. The shift changed a sign and moved no peak, and N divided by the spacing 4 gives back r = 2."
+        />
 
         <RealWorld title="Where this becomes Shor">
           <p>
@@ -790,40 +832,18 @@ export default function QftChapter({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="The chapter on one page"
-        title="What is true, and what everybody says instead"
-        lede="This topic has more common misunderstandings attached to it than anything else in the track. Here they are, next to what is actually the case."
+        eyebrow="Recap"
+        title="The chapter on one page"
+        lede="Each claim the chapter made, with what it rests on and the part that shows it."
       >
         <Figure
           id="catalogue"
-          label="Six claims, and whether they hold"
+          label="Nine claims, and what each rests on"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of the algorithm. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per part. The first line is the claim. The second line is the reason it holds: a formula, a count or a cancellation you can check in that part's figure."
         >
-          <QftTable />
+          <FourierRecap rows={RECAP} />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="The QFT is an exponentially faster Fourier transform."
-          truth="The transform step is cheap and it is surrounded by two steps that are not. Loading arbitrary data costs about 2^n gates, and reading the transformed amplitudes out costs shots that grow with N. The quoted complexity includes neither."
-        />
-
-        <Trap
-          claim="After the transform you can measure to see the spectrum."
-          truth="Every amplitude of the transform of a basis state has the same magnitude, so that measurement is uniformly random for every input. What algorithms measure is a state the transform has deliberately concentrated, which is a different situation."
-        />
-
-        <Trap
-          claim="The output is a highly entangled state."
-          truth="It has no entanglement at all. It is a product of n independent single qubit states, one binary fraction of x per wire, and that is precisely why n squared gates are enough to build it."
-        />
-
-        <Trap
-          claim="You need the exact circuit for the algorithm to work."
-          truth="On hardware the exact circuit is worse. The finest rotations are below the machine's error, so applying them adds noise and no signal. The approximate transform is both cheaper and more accurate."
-        />
-        </Row>
 
         <Takeaway>
           The QFT applies the discrete Fourier matrix to 2^n amplitudes using
@@ -849,12 +869,12 @@ export default function QftChapter({ page = 0 }) {
           'Show that the output is a product state, and derive the circuit from that.',
           'Read any wire as a binary fraction of the input.',
           'Give both reasons the QFT is not a faster FFT, with the costs.',
-          'Explain how a period becomes a position, and why the offset does not matter.',
+          'Explain how a period becomes a position, and why the offset does not matter. The lab\'s periodic input shows it.',
         ]}
         deferred={[
           {
             k: 'Phase estimation',
-            v: <>The next lesson, <LessonLink id="phase_estimation" />, and the reason this one exists. It runs the transform backwards over a counting register to read an eigenvalue, which is the form almost every application actually uses.</>,
+            v: <>The next lesson, <LessonLink id="phase_estimation" />, and the reason this one exists. It runs the transform backwards over a counting register to read the phase a gate multiplies one of its unchanged states by, which that lesson names an eigenvalue and defines. That is the form almost every application actually uses.</>,
           },
           {
             k: 'Shor\'s algorithm',

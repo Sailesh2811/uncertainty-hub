@@ -97,6 +97,93 @@
     "section_title": "Quantum Networking Research Lab",
     "section_subtitle": "Explore entanglement distribution, teleportation workflows, repeater behavior, and secure communication protocols in an interactive quantum networking environment."
   },
+  "guided_experiments": [
+    {
+      "id": "qn_exp_1",
+      "title": "A Best Number of Segments",
+      "goal": "Find where adding repeater nodes stops raising the pair rate.",
+      "predict": {
+        "question": "Set 1000 km with the linear optics swap (p = 0.5). As you raise the repeater nodes from 0 to 15, what does the pairs per second tile do?",
+        "options": [
+          "It rises the whole way, because shorter segments always help",
+          "It rises, peaks near 8 nodes, then falls",
+          "It falls the whole way, because every swap can fail"
+        ],
+        "answer": "It rises, peaks near 8 nodes, then falls",
+        "explanation": "Each extra node shortens every segment, which cuts the loss exponent, and adds one more swap that succeeds only half the time. At first the shorter segments win; past about 8 nodes the extra factors of one half win. With a deterministic swap there is no second effect, so the rate keeps rising."
+      },
+      "steps": [
+        "Press Reset, then drag the total distance to 1000 km. Keep the Bell measurement on linear optics, p = 0.5.",
+        "Set repeater nodes to 0 and read pairs per second: about 2.00e-18, one pair in tens of billions of years.",
+        "Raise the nodes one at a time and watch the tile. It reaches about 1.49e-2 at 8 nodes.",
+        "Keep going to 15 nodes. The rate falls back to about 1.62e-3.",
+        "Switch the Bell measurement to deterministic swap and sweep the nodes again. Now the rate rises all the way to 15."
+      ]
+    },
+    {
+      "id": "qn_exp_2",
+      "title": "Every Swap Costs Fidelity",
+      "goal": "Watch the end to end fidelity fall as the chain gets longer, with the memory taken out of the picture.",
+      "predict": {
+        "question": "At 200 km with a deterministic swap, a 10 s memory and F0 = 0.990, what happens to the end to end fidelity as the nodes go from 0 to 15?",
+        "options": [
+          "It stays at 0.990, because each segment starts at 0.990",
+          "It falls, to about 0.855 at 15 nodes",
+          "It rises, because shorter segments are cleaner"
+        ],
+        "answer": "It falls, to about 0.855 at 15 nodes",
+        "explanation": "A swap of two pairs gives F1 F2 + (1 − F1)(1 − F2) / 3, which is below both inputs. With a 10 s memory the wait barely touches each link, so the swaps are the only effect, and 15 of them take 0.990 down to about 0.855."
+      },
+      "steps": [
+        "Press Reset. Keep 200 km, set the Bell measurement to deterministic swap and drag the memory coherence time to 10 s.",
+        "Set the nodes to 0. The end to end fidelity is 0.990, the fresh pair itself.",
+        "Set 3 nodes: about 0.959. Set 7: about 0.923. Set 15: about 0.855.",
+        "Read the fidelity bars: each column is one more swap, and each is a little shorter than the last."
+      ]
+    },
+    {
+      "id": "qn_exp_3",
+      "title": "The Memory Is the Boundary",
+      "goal": "See a chain fail because its memory cannot hold a pair for as long as the slowest segment takes.",
+      "predict": {
+        "question": "At 600 km with 3 nodes and the linear optics swap, a finished segment waits about 1.4 s for the slowest one. With a 100 ms memory, what end to end fidelity arrives?",
+        "options": [
+          "About 0.95, only a little below F0",
+          "About 0.25, a pair with nothing left in it",
+          "About 0.67, just at the classical bar"
+        ],
+        "answer": "About 0.25, a pair with nothing left in it",
+        "explanation": "A pair stored for about 1.4 s in a memory with a 0.1 s coherence time relaxes almost completely to F = 1/4, the value a random guess gives. Swapping such pairs cannot bring anything back."
+      },
+      "steps": [
+        "Press Reset, drag the distance to 600 km, keep 3 nodes and the linear optics swap.",
+        "Drag the memory coherence time down to 100 ms. Read the fidelity card: the wait is about 1375 ms and the end to end fidelity is 0.250.",
+        "Drag the memory up to 10 s. The fidelity climbs to about 0.660, and the verdict says it is between 1/2 and 2/3: repairable, not yet useful.",
+        "Keep the 10 s memory and raise the nodes to 6. Shorter segments wait less, and the fidelity reaches about 0.907."
+      ]
+    },
+    {
+      "id": "qn_exp_4",
+      "title": "Past the Repeaterless Bound",
+      "goal": "Find a chain whose secret key rate beats what any direct link could deliver.",
+      "predict": {
+        "question": "At 600 km, with a 10 s memory and the linear optics swap, does a direct link (0 nodes) or a chain of 6 nodes give more key than the repeaterless bound of about 1.44e-2 bits per second?",
+        "options": [
+          "Neither: nothing beats the bound",
+          "The direct link, because it has no swaps",
+          "The chain of 6 nodes"
+        ],
+        "answer": "The chain of 6 nodes",
+        "explanation": "The bound limits any link that is one channel end to end, so a direct link can never pass it: here it gives about 1.47e-10 bits per second. A chain is not one channel. With 6 nodes it delivers about 4.49e-2 bits per second at fidelity 0.907, about three times the bound."
+      },
+      "steps": [
+        "Press Reset, drag the distance to 600 km, set the memory to 10 s and keep the linear optics swap.",
+        "Set the nodes to 0 and read the key card: a key rate of about 1.47e-10 bits per second against a repeaterless bound of about 1.44e-2.",
+        "Raise the nodes to 6. The key rate is now about 4.49e-2 bits per second, and the verdict says it is above what any link with no repeater could deliver.",
+        "Drag the memory back to 1 s. The key disappears, because the stored pairs decay while they wait."
+      ]
+    }
+  ],
   "image": "/quantum-networking-hero.svg",
   "references": [
     {

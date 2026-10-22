@@ -9,9 +9,11 @@
       "H",
       "X",
       "Z",
+      "T",
       "CNOT",
       "CZ",
       "SWAP",
+      "CCX",
       "MEASURE"
     ],
     "initial_state": "|000⟩",
@@ -19,7 +21,9 @@
       "H on q0 then CNOT q0→q1 builds the Bell state (|00⟩ + |11⟩)/√2.",
       "Add a third CNOT q1→q2 and the pair becomes the GHZ state.",
       "H on all three qubits spreads the register over all 8 basis states evenly.",
-      "Add M gates after a Bell state: the two outcomes always agree, never independently."
+      "Add M gates after a Bell state: the two outcomes always agree, never independently.",
+      "Press Load, then W, and compare its three amplitudes of 1/√3 with the two of GHZ.",
+      "X on q0 and q1, then CCX onto q2: the Toffoli flips q2 only when both controls are 1."
     ]
   },
   "guided_experiments": [
@@ -106,6 +110,49 @@
         "Run it: only |000⟩ and |111⟩ have any amplitude.",
         "One measurement on any single qubit now fixes all three."
       ]
+    },
+    {
+      "id": "mq_exp_5",
+      "title": "GHZ Against W",
+      "goal": "Lose one qubit of each three qubit state and read what is left of the other two.",
+      "predict": {
+        "question": "Load the W state and measure all three qubits. In the shots where q0 reads 0, what do q1 and q2 read?",
+        "options": [
+          "Always 00",
+          "01 or 10, never the same bit",
+          "Any of the four pairs equally"
+        ],
+        "answer": "01 or 10, never the same bit",
+        "explanation": "W is (|001⟩ + |010⟩ + |100⟩)/√3. With q0 at 0 only |010⟩ and |100⟩ remain, so exactly one of q1 and q2 is 1: the pair is left as (|01⟩ + |10⟩)/√2, a Bell state. GHZ with q0 at 0 leaves only |000⟩, a product."
+      },
+      "steps": [
+        "Press Load, then GHZ. Read the state vector: |000⟩ and |111⟩ at 50% each.",
+        "Press Load, then W. Read the state vector: |001⟩, |010⟩ and |100⟩ at 33.3% each.",
+        "With W loaded, drag an M onto each of the three wires after the last gate, and read the shots.",
+        "Look only at outcomes whose last digit, q0, is 0: they are 010 and 100, so q1 and q2 always disagree.",
+        "Load GHZ, drag an M onto every wire, and do the same: with q0 at 0 the only outcome is 000, so nothing is left entangled."
+      ]
+    },
+    {
+      "id": "mq_exp_6",
+      "title": "The Toffoli Truth Table",
+      "goal": "Check that CCX flips its target only when both controls are 1.",
+      "predict": {
+        "question": "Start from |000⟩, put X on q0 only, then apply CCX with q0 and q1 as controls and q2 as target. What is the result?",
+        "options": [
+          "|001⟩: nothing flips, because q1 is still 0",
+          "|101⟩: q2 flips because one control is 1",
+          "|111⟩"
+        ],
+        "answer": "|001⟩: nothing flips, because q1 is still 0",
+        "explanation": "The Toffoli flips its target only when every control is 1. One control at 1 is not enough, so the register keeps the single 1 the X put on q0."
+      },
+      "steps": [
+        "Set the register to 3 qubits and click X: it lands on q0.",
+        "Click CCX. Select it and check in the inspector that q0 and q1 are the controls and q2 is the target.",
+        "Read the state vector: |001⟩ at 100%, because q1 is 0.",
+        "Drag an X onto q1 in the first column, beside the X on q0. The state vector now reads |111⟩: both controls are 1, so q2 flips."
+      ]
     }
   ],
   "quiz": [
@@ -118,7 +165,14 @@
         "16"
       ],
       "answer": "8",
-      "explanation": "2^3 = 8 basis states"
+      "explanation": "2^3 = 8 basis states",
+      "drill": {
+        "type": "numeric",
+        "prompt": "How many amplitudes does a register of 5 qubits carry?",
+        "answer": 32,
+        "tolerance": 0.01,
+        "explanation": "Each qubit doubles the count, so 5 qubits carry 2⁵ = 32 amplitudes, one for each 5 bit address from 00000 to 11111."
+      }
     },
     {
       "question": "Which gate is mainly used to create entanglement?",
@@ -129,7 +183,54 @@
         "Z"
       ],
       "answer": "CNOT",
-      "explanation": "CNOT creates correlation between qubits"
+      "explanation": "CNOT creates correlation between qubits",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build the three qubit GHZ state (|000⟩ + |111⟩)/√2 from |000⟩.",
+        "numQubits": 3,
+        "gates": [
+          "H",
+          "X",
+          "CX"
+        ],
+        "target": {
+          "111": [
+            0.7071067811865476,
+            0
+          ],
+          "000": [
+            0.7071067811865476,
+            0
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              0
+            ],
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "CX",
+            "controls": [
+              1
+            ],
+            "targets": [
+              2
+            ]
+          }
+        ],
+        "explanation": "H on q0 puts it in a superposition. A CNOT from q0 to q1 copies its value onto q1, and a CNOT from q1 (or q0) to q2 copies it again, so all three bits agree in both branches."
+      }
     },
     {
       "question": "What does SWAP gate do?",
@@ -151,10 +252,17 @@
         "Target becomes 0"
       ],
       "answer": "Nothing happens",
-      "explanation": "CNOT acts only when control = 1"
+      "explanation": "CNOT acts only when control = 1",
+      "drill": {
+        "type": "numeric",
+        "prompt": "CNOT with q0 as control and q1 as target acts on |10⟩, where q1 is 1 and q0 is 0. What is the probability of then measuring 10?",
+        "answer": 1,
+        "tolerance": 0.01,
+        "explanation": "The control q0 is 0, so CNOT does nothing and the register stays in |10⟩. A 1 on the target does not trigger the gate: only the control decides."
+      }
     },
     {
-      "question": "You measure one qubit of a three qubit state, and the other two are left in a product state whichever outcome you got. The state was maximally entangled by the per qubit reading. Which state was it?",
+      "question": "You measure one qubit of a three qubit state, and the other two are left in a product state whichever outcome you got. Before the measurement, no qubit had a state of its own. Which state was it?",
       "options": [
         "A GHZ state",
         "A W state",
@@ -162,7 +270,50 @@
         "You cannot tell, since both states look the same from outside"
       ],
       "answer": "A GHZ state",
-      "explanation": "GHZ and W both give full per qubit bars, so that reading cannot separate them, but losing a qubit can. GHZ shares one correlation among all three qubits, so measuring any one of them destroys it completely. A W state keeps its correlation in pairs and leaves a Bell pair two times in three. Two Bell pairs would need four qubits."
+      "explanation": "Both GHZ and W have every qubit entangled with the rest, but losing a qubit separates them. GHZ shares one correlation among all three qubits, so measuring any one of them destroys it completely. A W state keeps its correlation in pairs and leaves a Bell pair two times in three. Two Bell pairs would need four qubits.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Measure q0 of the W state (|001⟩ + |010⟩ + |100⟩)/√3. What is the probability that q1 and q2 are left as an entangled pair?",
+        "answer": 0.6666666666666666,
+        "tolerance": 0.01,
+        "explanation": "q0 reads 0 two times in three, which leaves (|01⟩ + |10⟩)/√2 on q1 and q2, a Bell state. The other third, q0 reads 1 and the pair is left in |00⟩, a product."
+      }
+    },
+    {
+      "question": "The register is 0.6|00⟩ + 0.8|01⟩, with q0 the rightmost digit. You apply CZ between q0 and q1. What changes?",
+      "options": [
+        "Nothing: the |11⟩ amplitude is 0, so CZ has nothing to act on",
+        "The |01⟩ amplitude becomes −0.8",
+        "The register becomes 0.6|00⟩ + 0.8|11⟩",
+        "q0 and q1 swap values"
+      ],
+      "answer": "Nothing: the |11⟩ amplitude is 0, so CZ has nothing to act on",
+      "explanation": "CZ multiplies only the |11⟩ amplitude by −1, and here that amplitude is 0. The third option is what CNOT from q0 to q1 would do, which is the point: the same input is entangled by CNOT and untouched by CZ.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "Apply CNOT with q0 as control and q1 as target to 0.6|00⟩ + 0.8|01⟩ (q0 is the rightmost digit). What is the probability of then measuring 11?",
+        "answer": 0.64,
+        "tolerance": 0.01,
+        "explanation": "CNOT flips q1 wherever q0 is 1, so the 0.8 amplitude moves from |01⟩ to |11⟩. The result is 0.6|00⟩ + 0.8|11⟩, and the probability of 11 is 0.8² = 0.64."
+      }
+    },
+    {
+      "question": "Five qubits sit on a line, each coupled only to its neighbours. You ask for one CNOT between q0 and q4, and the compiler SWAPs q0 along until it is next to q4, then SWAPs it back. How many two qubit gates run?",
+      "options": [
+        "1",
+        "7",
+        "13",
+        "19"
+      ],
+      "answer": "19",
+      "explanation": "q0 needs 3 SWAPs to reach q3, next to q4, and 3 more to come back. Each SWAP is three CNOTs, so that is 18, plus the CNOT you asked for. Answering 7 counts each SWAP as one gate.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "On the same line, how many two qubit gates run for one CNOT between q0 and q3, with SWAPs in and back out?",
+        "answer": 13,
+        "tolerance": 0.01,
+        "explanation": "Two SWAPs bring q0 next to q3 and two take it back. Four SWAPs at three CNOTs each is 12, plus the CNOT itself."
+      }
     }
   ],
   "chapter": "Rendered by src/components/chapters/MultiQubitSystem.jsx rather than from this file. The theory, worked examples and common mistakes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

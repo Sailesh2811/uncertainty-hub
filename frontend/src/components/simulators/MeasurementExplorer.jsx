@@ -523,6 +523,23 @@ export default function MeasurementExplorer({ lesson }) {
                 theoretical, {basis.id} basis
               </p>
             </div>
+
+            {/* The expectation value from part 06 of the chapter: each first
+                outcome counts +1, each second outcome −1, averaged. */}
+            <div style={{
+              padding: '12px 14px', borderRadius: 12, textAlign: 'center',
+              background: 'var(--surface-soft)', border: '1px solid var(--border)',
+            }}>
+              <p style={{ margin: '0 0 5px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+                Average ⟨{basis.id}⟩
+              </p>
+              <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>
+                {((countFirst - countSecond) / total).toFixed(2)}
+              </p>
+              <p style={{ margin: '4px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+                {firstOutcome} counts +1, {secondOutcome} counts −1. Theory {(pFirst - pSecond).toFixed(2)}
+              </p>
+            </div>
           </div>
 
           {total >= 10 && (

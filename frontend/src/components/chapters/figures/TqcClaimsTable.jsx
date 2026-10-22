@@ -1,56 +1,38 @@
-import { useState } from 'react'
-import { TQC_CLAIMS, TQC_FACTS } from './topological.js'
-
 /**
- * Fig. - the chapter on one page, arranged as claim against reality.
+ * Fig. - the chapter on one page: each claim the chapter made, next to the
+ * figure or derivation it rests on.
  *
- * The same shape as the other research chapters' closing figures. Topological
- * quantum computing attracts a particular kind of overstatement, because the
- * word "topological" reads as "cannot go wrong", so four of the five rows
- * here are rows that fail. The one that holds is the one the fusion figure
- * established, and it is the reason the field exists.
+ * This used to be a "what people say, and is it true" table, which restated
+ * the inline traps a second time. The traps stay where they were taught; this
+ * is the recap. TQC_CLAIMS in topological.js is still pinned by its test.
  */
 
-export default function TqcClaimsTable() {
-  const [open, setOpen] = useState(null)
+const ROWS = [
+  { claim: 'Inside the topological phase, |mu| < 2t, a Kitaev chain leaves one unpaired Majorana mode at each end.', rests: 'The Hamiltonian rewritten in Majorana halves, and the splitting figure, where the line goes flat once mu passes 2t.' },
+  { claim: 'The splitting between the two qubit states falls exponentially with wire length, by mu / 2t per site.', rests: 'Exact diagonalization in the splitting figure; the slope is checked against mu / 2t in its test.' },
+  { claim: 'Four anyons share exactly two states, so four anyons are one qubit, and no single anyon holds any of it.', rests: 'The fusion rules and the fusion space count, which grows by 1.414 per Ising anyon and 1.618 per Fibonacci anyon.' },
+  { claim: 'A braid gate depends only on which strands crossed, so there is no pulse parameter to calibrate.', rests: 'The braid figure, where the matrix is computed from the crossing sequence and nothing else.' },
+  { claim: 'Ising braiding reaches exactly 24 gates, the single qubit Clifford group, and never comes closer to T than 0.2759.', rests: 'Exact group closure in the reach figure, which stops growing at braid length four.' },
+  { claim: 'Fibonacci braiding is universal on its own.', rests: 'The same search on the same targets, where the Fibonacci distance is still falling when the search ends.' },
+  { claim: 'The total error has a floor, exp(-gap / kT), that wire length does not lower.', rests: 'The two channel figure, where the splitting crosses the thermal floor at a finite length.' },
+]
 
+export default function TqcClaimsTable() {
   return (
     <div className="fig12-panel fig-tqc-table">
       <table className="fig12-table fig-tqc-claims">
         <thead>
-          <tr><th>What people say</th><th>True?</th></tr>
+          <tr><th scope="col">Claim</th><th scope="col">What it rests on</th></tr>
         </thead>
         <tbody>
-          {TQC_CLAIMS.map((row, i) => (
-            <tr
-              key={row.id}
-              className={i === open ? 'is-current' : ''}
-            >
-              <th scope="row">
-                <button type="button" className="chapter-row-pick" aria-pressed={i === open} onClick={() => setOpen(i === open ? null : i)}>{row.claim}</button>
-              </th>
-              <td className={row.holds ? 'is-key' : 'is-neg'}>{row.holds ? 'Yes' : 'No'}</td>
+          {ROWS.map((row) => (
+            <tr key={row.claim}>
+              <th scope="row">{row.claim}</th>
+              <td>{row.rests}</td>
             </tr>
           ))}
         </tbody>
       </table>
-
-      <p className="fig12-label">Select a row for the reason.</p>
-
-      {open !== null && (
-        <p className={`fig12-verdict${TQC_CLAIMS[open].holds ? ' is-on' : ' is-warn'}`}>
-          {TQC_CLAIMS[open].why}
-        </p>
-      )}
-
-      <dl className="fig12-readout fig-tqc-facts">
-        {TQC_FACTS.map((f) => (
-          <div key={f.k}>
-            <dt>{f.k}</dt>
-            <dd>{f.v}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   )
 }

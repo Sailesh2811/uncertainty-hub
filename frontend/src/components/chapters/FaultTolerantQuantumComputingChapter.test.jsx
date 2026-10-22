@@ -94,7 +94,7 @@ describe('FaultTolerantQuantumComputingChapter', () => {
     expect(CHAPTER_LESSON_IDS).toContain(LESSON)
     const declared = chapterPagesFor(LESSON).flatMap((p) => p.parts.map((x) => x.id))
     expect(new Set(declared).size).toBe(declared.length)
-    expect(declared).toHaveLength(6)
+    expect(declared).toHaveLength(10)
   })
 
   it('leaves the JSON with what a research lesson still needs and nothing the chapter replaces', () => {

@@ -7,8 +7,8 @@ import { circuitOf, run, populated, collapseOn } from './registerMath.js'
  *
  * On two qubits, entanglement is one number and there is nothing else to say.
  * On three there is genuinely more than one kind, and this is the cleanest
- * demonstration of it available: two states with identical single qubit
- * statistics that respond completely differently to losing a qubit.
+ * demonstration of it available: two states, each entangled on every qubit,
+ * that respond completely differently to losing a qubit.
  *
  * Measure one qubit of a GHZ state and the other two are left in a product
  * state, every time. All the entanglement was between the three of them at

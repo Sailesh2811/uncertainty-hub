@@ -28,25 +28,79 @@ export function chainScaleUm(axialMHz, massAmu = 171) {
 
 /**
  * Equilibrium positions of N ions in a harmonic axial well, dimensionless
- * (multiply by chainScaleUm). Gradient descent on the potential; converges
- * in a few hundred steps for N ≤ 40.
+ * (multiply by chainScaleUm). Damped Newton iteration on the potential,
+ * whose Hessian is the axial mode matrix; a step never moves an ion by more
+ * than half the smallest spacing, so ions cannot pass each other. Converges
+ * to machine precision in a few dozen steps for N up to 60. (The earlier
+ * fixed-step gradient descent diverged past about a dozen ions and returned
+ * a chain that was not in equilibrium, with mode gaps that meant nothing.)
  */
-export function equilibrium(n, iterations = 600) {
-  let u = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * 1.5)
-  const step = 0.05
+export function equilibrium(n, iterations = 200) {
+  if (n <= 1) return [0]
+  // Start near the known scaling of the smallest spacing, 2.018 N^-0.559.
+  const start = 2.4 * n ** -0.559
+  let u = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * start)
   for (let it = 0; it < iterations; it += 1) {
-    const f = u.map((ui, i) => {
-      let g = ui
+    const g = u.map((ui, i) => {
+      let s = ui
       for (let j = 0; j < n; j += 1) {
         if (j === i) continue
         const d = ui - u[j]
-        g -= Math.sign(d) / (d * d)
+        s -= Math.sign(d) / (d * d)
       }
-      return g
+      return s
     })
-    u = u.map((ui, i) => ui - step * f[i])
+    const dx = solveLinear(hessian(u), g)
+    const maxStep = Math.max(...dx.map(Math.abs))
+    const minSpacing = Math.min(...u.slice(1).map((x, i) => x - u[i]))
+    const t = maxStep > 0.5 * minSpacing ? (0.5 * minSpacing) / maxStep : 1
+    u = u.map((x, i) => x - t * dx[i])
+    if (maxStep < 1e-13) break
   }
   return u
+}
+
+/** The axial Hessian of the chain potential, in units of m·ωz². */
+function hessian(u) {
+  const n = u.length
+  const a = Array.from({ length: n }, () => new Array(n).fill(0))
+  for (let i = 0; i < n; i += 1) {
+    let diag = 1
+    for (let j = 0; j < n; j += 1) {
+      if (j === i) continue
+      const d3 = Math.abs(u[i] - u[j]) ** 3
+      diag += 2 / d3
+      a[i][j] = -2 / d3
+    }
+    a[i][i] = diag
+  }
+  return a
+}
+
+/** Gaussian elimination with partial pivoting. Small dense systems only. */
+function solveLinear(mat, rhs) {
+  const n = rhs.length
+  const m = mat.map((r, i) => [...r, rhs[i]])
+  for (let c = 0; c < n; c += 1) {
+    let p = c
+    for (let r = c + 1; r < n; r += 1) {
+      if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r
+    }
+    const tmp = m[c]
+    m[c] = m[p]
+    m[p] = tmp
+    for (let r = c + 1; r < n; r += 1) {
+      const f = m[r][c] / m[c][c]
+      for (let k = c; k <= n; k += 1) m[r][k] -= f * m[c][k]
+    }
+  }
+  const x = new Array(n).fill(0)
+  for (let r = n - 1; r >= 0; r -= 1) {
+    let s = m[r][n]
+    for (let k = r + 1; k < n; k += 1) s -= m[r][k] * x[k]
+    x[r] = s / m[r][r]
+  }
+  return x
 }
 
 /** Symmetric eigenvalues by cyclic Jacobi rotations. Fine for n ≤ 60. */
@@ -81,20 +135,43 @@ export function symmetricEigenvalues(mat) {
 
 /** Axial normal mode frequencies in units of the axial trap frequency. COM = 1, breathing = √3. */
 export function axialModes(u) {
-  const n = u.length
-  const a = Array.from({ length: n }, () => new Array(n).fill(0))
-  for (let i = 0; i < n; i += 1) {
-    let diag = 1
-    for (let j = 0; j < n; j += 1) {
-      if (j === i) continue
-      const d3 = Math.abs(u[i] - u[j]) ** 3
-      diag += 2 / d3
-      a[i][j] = -2 / d3
-    }
-    a[i][i] = diag
-  }
-  return symmetricEigenvalues(a).map((l) => Math.sqrt(Math.max(l, 0)))
+  return symmetricEigenvalues(hessian(u)).map((l) => Math.sqrt(Math.max(l, 0)))
 }
+
+/**
+ * Transverse (sideways) mode frequencies in units of the axial frequency,
+ * for a radial to axial frequency ratio beta (James 1998): each axial
+ * eigenvalue μ² gives a transverse mode at √(β² + 1 − μ²). The highest is the
+ * sideways centre of mass mode at β itself; the others fill a band beneath
+ * it. Returns null if the chain would buckle into a zigzag (some β² + 1 − μ²
+ * not positive). Sorted ascending.
+ */
+export function transverseModes(u, beta) {
+  const sq = axialModes(u).map((m) => beta * beta + 1 - m * m)
+  if (sq.some((x) => x <= 0)) return null
+  return sq.map(Math.sqrt).sort((x, y) => x - y)
+}
+
+/**
+ * A chain held in a line by a radial frequency the RF trap fixes. The axial
+ * well is weakened as ions are added so that β² = margin·(μmax² − 1), which
+ * keeps the chain straight with room to spare. That rule puts the N
+ * transverse modes in a band from √((margin − 1)/margin) of the radial
+ * frequency up to the radial frequency, whatever N is. Gates run on these
+ * modes, and a gate that resolves one cannot be shorter than 1 / gap.
+ */
+export function chainForRadial(n, radialMHz, margin = 1.5) {
+  const u = equilibrium(n)
+  const muMax = axialModes(u)[n - 1]
+  const beta = Math.max(Math.sqrt(margin * (muMax * muMax - 1)), 2)
+  const axialMHz = radialMHz / beta
+  const modesMHz = transverseModes(u, beta).map((m) => m * axialMHz)
+  const minGapMHz = n > 1 ? Math.min(...modesMHz.slice(1).map((m, i) => m - modesMHz[i])) : Infinity
+  return { u, axialMHz, modesMHz, minGapMHz }
+}
+
+/** The fastest gate that resolves one transverse mode, µs: 1/gap, floored at a 20 µs fast gate. */
+export const gateFloorUs = (minGapMHz) => Math.max(20, 1 / minGapMHz)
 
 /** Poisson probability mass. */
 export function poisson(k, mean) {

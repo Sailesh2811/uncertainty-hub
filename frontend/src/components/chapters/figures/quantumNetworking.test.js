@@ -219,6 +219,8 @@ describe('key distribution', () => {
   it('has a bound that is about 1.44 eta once the channel is lossy', () => {
     expect(plobBound(1e-4) / 1e-4).toBeCloseTo(1.4427, 3)
     expect(plobBound(0.5)).toBeCloseTo(1, 12)
+    // No underflow at the far end of the figures: 1000 km of fibre is eta = 1e-20.
+    expect(plobBound(1e-20) / 1e-20).toBeCloseTo(1.4427, 3)
   })
 })
 

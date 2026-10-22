@@ -167,5 +167,91 @@
     "id": "summary",
     "title": "Lesson Summary",
     "content": "Variational Quantum Algorithms are a family built around one hybrid quantum-classical loop, not a single algorithm: a parameterized circuit prepares a state, a measurement turns it into a cost, and a classical optimizer updates the parameters until the cost stops improving. VQE and QAOA are two worked instances of that loop, each with its own chapter; a variational quantum classifier is a third.\n\nThe ansatz fixes which states the loop can ever reach, and reaching further across Hilbert space is not free: it trades against how well the circuit can be trained, a trade this chapter measured directly rather than assumed. The same measurement approach shows that a local observable's advantage against barren plateaus, real and worth using, has a shelf life set by circuit depth rather than being a permanent fix. And the classical optimizer sitting underneath the whole loop is not free just because it runs on ordinary hardware: gradient-based and gradient-free methods spend a circuit-evaluation budget in genuinely different ways, each with a real cost.\n\nNo member of the family carries a proof of advantage over the best classical alternative. VQAs remain one of the strongest candidates for practical near-term quantum computing precisely because they are built around what NISQ hardware can actually do, not despite it."
-  }
+  },
+  "guided_experiments": [
+    {
+      "id": "vqa_exp_1",
+      "title": "The Loop Finds The Bound",
+      "goal": "Run the whole prepare, measure, optimize loop once and read where it stops.",
+      "predict": {
+        "question": "With 2 qubits, 2 layers and the observable Z0 + Z1, the exact minimum is -2. Where does the cost end after 30 iterations?",
+        "options": [
+          "Close to -2, and never below it",
+          "Below -2",
+          "Stuck at 0"
+        ],
+        "answer": "Close to -2, and never below it",
+        "explanation": "The cost is an expectation value, so it is a weighted average of the observable's eigenvalues and cannot fall below the smallest one, -2. The two-qubit ansatz can reach the state |11⟩, so the run gets within a thousandth of the bound."
+      },
+      "steps": [
+        "Press Reset so every angle starts at 0.",
+        "Leave Qubits at 2, Layers at 2 and the observable at Z0 + Z1.",
+        "Press Run Optimizer and watch the Cost vs Iteration trace.",
+        "Compare the final Current Cost with the dashed exact minimum line. Notice that the trace approaches the line from above and never crosses it."
+      ]
+    },
+    {
+      "id": "vqa_exp_2",
+      "title": "A Flat Place To Start",
+      "goal": "See a region where the gradient is close to zero, and what it does to the first steps.",
+      "predict": {
+        "question": "Every angle starts at 0, so the state is |00⟩, where Z0 + Z1 is at its largest value, +2. What happens in the first five iterations?",
+        "options": [
+          "The cost barely moves",
+          "The cost falls fastest",
+          "The cost rises"
+        ],
+        "answer": "The cost barely moves",
+        "explanation": "At the top of the landscape the slope is close to zero in every direction, and a gradient step is proportional to the slope. The cost stays near 2.000 for about five iterations, then falls quickly once the slope has grown."
+      },
+      "steps": [
+        "Press Reset. Set Max Iterations to 10.",
+        "Press Run Optimizer and read the first points of the trace. They sit near 2.00.",
+        "Press Randomize to start from random angles, then press Run Optimizer again.",
+        "Compare the two traces. Notice that the random start usually falls from its first step, because it does not begin on a flat spot."
+      ]
+    },
+    {
+      "id": "vqa_exp_3",
+      "title": "A Step That Is Too Large",
+      "goal": "See the classical half fail on its own, with the quantum half unchanged.",
+      "predict": {
+        "question": "Starting from Reset, the learning rate α is raised from 0.20 to 1.00. Where does the cost end after 30 iterations?",
+        "options": [
+          "Closer to -2 than before",
+          "Bouncing, and well above -2",
+          "Exactly at -2"
+        ],
+        "answer": "Bouncing, and well above -2",
+        "explanation": "Each step is the learning rate times the slope. Too large a rate crosses the valley and lands higher on the other side, so the trace oscillates and settles near -1.08 instead of -2. The circuit and the observable did not change; only the classical optimizer setting did."
+      },
+      "steps": [
+        "Press Reset and set Max Iterations to 30.",
+        "Press Run Optimizer at α = 0.20 and note the final Current Cost.",
+        "Press Reset, set the learning rate α to 1.00, and press Run Optimizer again.",
+        "Compare the two traces. Notice the zigzag in the second one and how far above the exact minimum it stops."
+      ]
+    },
+    {
+      "id": "vqa_exp_4",
+      "title": "More Parameters, More Iterations",
+      "goal": "Count what a wider and deeper ansatz costs the optimizer.",
+      "predict": {
+        "question": "Set 4 qubits and 3 layers. How many trainable angles does the ansatz have?",
+        "options": [
+          "12",
+          "16",
+          "7"
+        ],
+        "answer": "16",
+        "explanation": "Each of the 3 layers puts one RY on each of the 4 qubits, and a final layer of 4 more closes the circuit: (3 + 1) x 4 = 16. Every one of them needs its own gradient evaluation at every step."
+      },
+      "steps": [
+        "Set Qubits to 4 and Layers to 3, and read the Parameters card.",
+        "Choose the Simple ZZ Ising observable. Its exact minimum is -3, one for each of the three bonds.",
+        "Press Reset, set Max Iterations to 30, and press Run Optimizer. Note the final cost, about -2.90.",
+        "Set Max Iterations to 100 and run again from Reset. Notice that the extra iterations close most of the remaining gap, so more parameters cost more evaluations before the cost settles."
+      ]
+    }
+  ]
 }

@@ -28,6 +28,7 @@ import RegisterScale from './figures/RegisterScale.jsx'
 import CancelFirst from './figures/CancelFirst.jsx'
 import BasisChoice from './figures/BasisChoice.jsx'
 import SuperCatalogue from './figures/SuperCatalogue.jsx'
+import FoundationsRecap from './figures/FoundationsRecap.jsx'
 import './chapters.css'
 
 /**
@@ -142,9 +143,12 @@ export default function Superposition({ page = 0 }) {
           <p>
             |0⟩ and |1⟩ themselves, called the basis states because they are the
             two answers the usual measurement can give, are in the list for a
-            reason. |0⟩ has amplitudes 1 and 0. It is described in exactly the same way as every other
-            state, and the only special thing about it is that one of its two
-            numbers happens to be zero. Superposition is not a mode a qubit
+            reason. |0⟩ has amplitudes 1 and 0. It is described in exactly the
+            same way as every other state. The only special thing about it is
+            that one of its two numbers is zero.
+          </p>
+          <p>
+            Superposition is not a mode a qubit
             gets switched into. It is the ordinary case, and the certain states
             are the edge of it.
           </p>
@@ -277,9 +281,8 @@ export default function Superposition({ page = 0 }) {
       >
         <Prose>
           <p>
-            <LessonLink id="qubits_states">The first lesson</LessonLink> ended on this comparison. This part turns it into an
-            experiment you can sweep. A fair coin under a cup is already heads
-            or tails. You do not know which, so you say
+            Here is the comparison almost everyone reaches for. A fair coin
+            under a cup is already heads or tails. You do not know which, so you say
             "fifty fifty", and that is a statement about your ignorance rather
             than about the coin. Perhaps a qubit is the same, and all the talk
             of amplitudes is a complicated way of admitting we cannot see
@@ -539,11 +542,10 @@ export default function Superposition({ page = 0 }) {
             smoothly through every value, and it is the phase that chooses.
           </p>
           <p>
-            Now recall where that phase came from. It was applied in the middle
-            of the circuit, by a gate that changed no probability at all. A
-            measurement taken immediately after it would have read fifty fifty
-            for every setting. So a quantity that was invisible right after the
-            phase gate decides with certainty what you get at the end.
+            <LessonLink id="qubits_states" /> showed that a relative phase
+            changes no 0/1 probability. So a measurement taken right after the
+            phase gate would read fifty fifty for every setting. The same phase
+            decides with certainty what you get at the end.
           </p>
           <p>
             The tick marks on the axis are the gates lesson's phase gates. Nothing at 0°, T
@@ -826,9 +828,9 @@ export default function Superposition({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="Before the lab"
-        title="Everything in one table, and three beliefs to leave behind"
-        lede="The states this chapter used, side by side, and then the misreadings that survive a first pass."
+        eyebrow="The chapter on one page"
+        title="Everything in one table, and every claim it rests on"
+        lede="The states this chapter used, side by side, then each claim the chapter made with the part that showed it."
       >
         <Figure
           id="catalogue"
@@ -839,22 +841,19 @@ export default function Superposition({ page = 0 }) {
           <SuperCatalogue />
         </Figure>
 
-        <Row cols={3}>
-        <Trap
-          claim="Amplitudes are a technical detail and only the probabilities matter."
-          truth="|+⟩ and |−⟩ have identical probabilities and behave completely differently. The probabilities are what one particular measurement can see. The amplitudes are what the next gate acts on."
+        <FoundationsRecap
+          caption="Superposition, claim by claim."
+          rows={[
+            { claim: 'A superposition is one state whose two amplitudes are both non zero.', rests: 'Part 01 and Fig. 1: every state is one arrow.' },
+            { claim: 'A superposition can be uneven, and its amplitude is not its probability.', rests: 'Part 02 and Fig. 2: √0.2 ≈ 0.45 is an amplitude, 0.2 is the probability.' },
+            { claim: 'A hidden coin cannot be undone by a later step. A superposition can.', rests: 'Parts 03 and 04, Figs. 3 and 4: one H separates box A from box B.' },
+            { claim: 'An outcome reached by several routes has the sum of their amplitudes.', rests: 'Part 05 and Fig. 5: +0.5 and −0.5 give zero.' },
+            { claim: 'For H, then P(φ), then H, P(0) = cos²(φ/2).', rests: 'Part 06 and Fig. 6: the phase gates are points on that curve.' },
+            { claim: 'n qubits hold 2ⁿ amplitudes and a measurement returns one n bit string.', rests: 'Part 07 and Fig. 7: the amplitude count doubles, the outcome count stays 1.' },
+            { claim: 'Speed comes from making wrong answers cancel, not from trying them all.', rests: 'Part 08 and Fig. 8: one round of steering takes 12.5% to 78%.' },
+            { claim: 'Whether a state is in superposition depends on the basis.', rests: 'Part 09 and Fig. 9: |+⟩ is certain for the + or − question.' },
+          ]}
         />
-
-        <Trap
-          claim="Measuring a superposition gives you all the outcomes."
-          truth="One outcome per measurement, and the superposition is gone afterwards. To measure the same state again you have to prepare it again from scratch."
-        />
-
-        <Trap
-          claim="More qubits means more answers per run."
-          truth="More amplitudes per run, and still one answer. n qubits give 2ⁿ amplitudes and one n bit string, and closing that gap is the whole job of an algorithm."
-        />
-        </Row>
 
         <Takeaway>
           Two amplitudes, one state. Square them for the odds. The sign between
@@ -878,7 +877,7 @@ export default function Superposition({ page = 0 }) {
           'Read a biased state, and never confuse an amplitude with a probability.',
           'Describe an experiment that separates a superposition from a hidden coin flip.',
           'Add the routes through a small circuit and predict what it returns.',
-          'Say why 2ⁿ amplitudes do not give you 2ⁿ answers.',
+          'Say why 2ⁿ amplitudes do not give you 2ⁿ answers. Fig. 7 is where that is tried. The lab has one qubit.',
         ]}
         deferred={[
           {

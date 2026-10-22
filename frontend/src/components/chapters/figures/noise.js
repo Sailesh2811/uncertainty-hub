@@ -99,17 +99,6 @@ export function nameOf(r, tol = 0.02) {
   return null
 }
 
-/**
- * A one line description of what a channel does, used by every figure.
- * Kept here so the four descriptions never disagree between figures.
- */
-export const CHANNEL_LABEL = {
-  bit_flip: 'Bit flip · p X rho X',
-  phase_flip: 'Phase flip · p Z rho Z',
-  depolarizing: 'Depolarizing · toward the centre',
-  amp_damping: 'Amplitude damping · toward |0>',
-}
-
 export const CHANNEL_SHORT = {
   bit_flip: 'Bit flip',
   phase_flip: 'Phase flip',
@@ -117,46 +106,81 @@ export const CHANNEL_SHORT = {
   amp_damping: 'Amp. damping',
 }
 
+
 /**
- * The claims table for the closing part. Each row is a sentence a short
- * account of noise tends to leave standing, together with the truth and a
- * one line reason.
+ * A mixture of two states, as a Bloch vector. Preparing A with probability w
+ * and B otherwise, then forgetting which, is described by the weighted
+ * average of the two vectors. That average is the whole reason a mixed state
+ * sits inside the sphere: the average of two different points on a sphere is
+ * a point inside it.
  */
-export const CLAIMS = [
-  {
-    id: 'classical',
-    text: 'Noise is just bit flips. If we make gates better, the counts will match.',
-    holds: false,
-    why: 'A phase flip leaves every classical count alone and still destroys interference. On most hardware phase errors are the more common kind, and they are invisible to any check that only compares values.',
-  },
-  {
-    id: 'basis',
-    text: 'Measuring in the computational basis is enough to see how bad the noise is.',
-    holds: false,
-    why: 'A phase flip on |+> keeps the Z counts at 50 and 50 for any error probability. The same state read in the X basis moves from |+> toward |->, and only that reading tells you the coherence is gone.',
-  },
-  {
-    id: 'depol',
-    text: 'Depolarizing noise pushes the state toward some particular direction.',
-    holds: false,
-    why: 'It pushes toward the centre, which is the maximally mixed state, and it does so equally along every axis. That is the point of the model: it forgets direction rather than choosing one.',
-  },
-  {
-    id: 'damping',
-    text: 'Amplitude damping is symmetric under swapping |0> and |1>.',
-    holds: false,
-    why: 'It has a destination, which is |0>. Damping does nothing at all to |0> and pulls |1> back toward it. That asymmetry is what makes it a model of energy relaxation rather than of random bit flips.',
-  },
-  {
-    id: 'threshold',
-    text: 'A noise model is a full description of a real device.',
-    holds: false,
-    why: 'It is a single qubit picture and it treats every gate independently. Real hardware also has correlated errors, gate errors that depend on the neighbours, crosstalk, and leakage out of the qubit subspace. The four channels are the vocabulary, not the whole language.',
-  },
-  {
-    id: 'purpose',
-    text: 'Noise models tell you which error correction strategy will pay off.',
-    holds: true,
-    why: 'They pin down what kind of error is happening. A code blind to phase noise is worse than nothing on hardware whose T2 is short. Naming the channel before choosing the code is the whole reason the vocabulary exists.',
-  },
-]
+export function mixture(a, b, w) {
+  const q = clamp01(w)
+  return {
+    x: q * a.x + (1 - q) * b.x,
+    y: q * a.y + (1 - q) * b.y,
+    z: q * a.z + (1 - q) * b.z,
+  }
+}
+
+/** Purity of a single qubit from its Bloch vector: (1 + length^2) / 2. */
+export function purity(r) {
+  const l = length(r)
+  return (1 + l * l) / 2
+}
+
+/**
+ * The image of the x-z great circle under a channel: n points of the unit
+ * circle, each sent through the channel. A Pauli channel squashes the circle
+ * into an ellipse along the axes it shrinks, depolarizing shrinks it into a
+ * smaller circle, and damping shrinks it and slides it toward |0>.
+ */
+export function sliceImage(channel, p, n = 72) {
+  const pts = []
+  for (let i = 0; i < n; i += 1) {
+    const t = (2 * Math.PI * i) / n
+    pts.push(applyChannel(channel, p, { x: Math.cos(t), y: 0, z: Math.sin(t) }))
+  }
+  return pts
+}
+
+/**
+ * The semi-axes and centre of that image, in closed form, so a figure can
+ * print them and a test can pin them: half widths along x and z, and the
+ * height of the centre.
+ */
+export function sliceAxes(channel, p) {
+  const q = clamp01(p)
+  switch (channel) {
+    case 'bit_flip': return { ax: 1, az: Math.abs(1 - 2 * q), cz: 0 }
+    case 'phase_flip': return { ax: Math.abs(1 - 2 * q), az: 1, cz: 0 }
+    case 'depolarizing': return { ax: 1 - q, az: 1 - q, cz: 0 }
+    case 'amp_damping': return { ax: Math.sqrt(1 - q), az: 1 - q, cz: q }
+    default: return { ax: 1, az: 1, cz: 0 }
+  }
+}
+
+/**
+ * The damping probability for an idle time t on a qubit with relaxation time
+ * T1: the chance a |1> has decayed by then, p = 1 - exp(-t / T1). Times in
+ * any one unit, as long as both use it.
+ */
+export function dampingProbability(t, T1) {
+  if (!(T1 > 0)) return 0
+  return 1 - Math.exp(-Math.max(0, t) / T1)
+}
+
+/**
+ * Probability that a block of three qubits suffers two or more errors in one
+ * round, which is what defeats a code that corrects one.
+ *
+ *   independent  each qubit fails alone with probability p:  3p^2 - 2p^3
+ *   correlated   with probability c, one event flips two qubits at once;
+ *                otherwise the qubits fail independently:  c + (1 - c)(3p^2 - 2p^3)
+ */
+export function twoOrMore(p, c = 0) {
+  const q = clamp01(p)
+  const ind = 3 * q * q - 2 * q * q * q
+  const k = clamp01(c)
+  return k + (1 - k) * ind
+}

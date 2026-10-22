@@ -22,7 +22,7 @@ import ChemDissociation from './figures/ChemDissociation.jsx'
 import ChemMapping from './figures/ChemMapping.jsx'
 import ChemScaling from './figures/ChemScaling.jsx'
 import ChemMeasurement from './figures/ChemMeasurement.jsx'
-import ChemClaimsTable from './figures/ChemClaimsTable.jsx'
+import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
@@ -62,9 +62,20 @@ import './chapters.css'
 
 const FIGURES = ['dissoc', 'mapping', 'scaling', 'shots', 'claims']
 
+/* The closing recap: each claim the chapter made, and what it rests on. */
+const RECAP = [
+  { claim: 'With the nuclei fixed, a molecule\'s energy is one electronic Hamiltonian.', rests: 'The Born-Oppenheimer approximation: a proton is about two thousand times heavier than an electron (part 1).' },
+  { claim: 'The target is the correlation energy, to 1.6 millihartree.', rests: 'A complete minimal-basis calculation on H2: Hartree-Fock against exact (part 1).' },
+  { claim: 'Mean-field theory fails qualitatively when a bond is stretched.', rests: 'The weight of the second configuration rising toward one half at long range (part 1).' },
+  { claim: 'Jordan-Wigner touches up to N qubits per operator; Bravyi-Kitaev at most log2(N) + 1.', rests: 'The index sets built and counted exactly, orbital by orbital (part 2).' },
+  { claim: 'The qubit count is not the obstacle; the exact classical cost is.', rests: 'Qubits, integrals and determinants for five molecules (part 3).' },
+  { claim: 'One H2 energy at chemical accuracy costs millions of shots.', rests: 'The fifteen-term four-qubit Hamiltonian and the shot formula (part 4).' },
+  { claim: 'An exact answer is still only exact within its basis set.', rests: 'The minimal-basis energy sits 37 millihartree above the real H2 energy (part 1).' },
+]
+
 const RECORD = [
   { k: 'Assumes', v: <>The loop from <LessonLink id="vqe" />, and its idea that a Hamiltonian is a matrix whose lowest eigenvalue you want. <LessonLink id="hamiltonian_simulation" /> for a Hamiltonian written as a sum of Pauli terms</> },
-  { k: 'Figures', v: '5, computed from a real electronic structure calculation run in the page' },
+  { k: 'Figures', v: '5: four computed from a real electronic structure calculation run in the page, and a closing recap table' },
   { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
 ]
 
@@ -123,8 +134,13 @@ export default function QuantumChemistryChapter({ page = 0 }) {
           </p>
           <MathText value="\hat{H} \;=\; \sum_{pq} h_{pq}\, a_p^\dagger a_q \;+\; \tfrac{1}{2}\sum_{pqrs} h_{pqrs}\, a_p^\dagger a_r^\dagger a_s a_q" display />
           <p>
-            The a operators create and destroy an electron in an orbital, and
-            the h coefficients are integrals over those orbitals: the one-index
+            An orbital is a function of position that describes where one
+            electron can be found; a spin orbital adds the electron's spin, up
+            or down.
+          </p>
+          <p>
+            The a operators create and destroy an electron in an
+            orbital, and the h coefficients are integrals over those orbitals: the one-index
             ones cover kinetic energy and attraction to the nuclei, the
             four-index ones cover repulsion between electrons. Every one of
             those integrals can be computed on a laptop, quickly, and this
@@ -143,8 +159,9 @@ export default function QuantumChemistryChapter({ page = 0 }) {
             To see why one percent matters, you need the accuracy chemistry
             actually asks for. Reaction rates depend exponentially on energy
             differences, so a useful prediction needs the energy to about 1
-            kcal/mol, which is 1.6 millihartree. That number is called chemical
-            accuracy. Now look at what mean-field theory misses.
+            kcal/mol. In the hartree, the natural energy unit of atoms (about
+            27.2 electronvolts), that is 1.6 millihartree. That number is
+            called chemical accuracy. Now look at what mean-field theory misses.
           </p>
         </Prose>
 
@@ -404,41 +421,27 @@ export default function QuantumChemistryChapter({ page = 0 }) {
         id="part-verdict"
         index={5}
         eyebrow="The chapter on one page"
-        title="What holds about quantum chemistry, and what only sounds like it should"
-        lede="This is the application most often named and most often described loosely. Here are the sentences a short account tends to produce, next to what this chapter computed."
+        title="Every claim, and what it rests on"
+        lede="A recap of the chapter in one table. Each row is something the chapter said about quantum chemistry, next to the calculation or count that supports it."
       >
         <Figure
           id="claims"
-          label="Five claims about quantum chemistry, and whether they hold"
+          label="The chapter's claims, and their support"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of the field. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per claim, in the order the chapter made them. Every number in the right-hand column was computed in the page from the STO-3G basis functions up, or counted exactly. The lab's LiH and BeH2 curves are fitted shapes, not calculations, and no row here rests on them."
         >
-          <ChemClaimsTable />
+          <VariationalRecap rows={RECAP} />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="Quantum computers will design new drugs and catalysts within a few years."
-          truth="Nothing in this chapter forbids it and nothing supports the timeline. The measurement cost of the variational route is millions of shots for the smallest molecule there is, and the fault-tolerant route needs error corrected machines that do not exist. The honest position is that quantum chemistry is the most credible application anyone has, that the resource estimates for a useful instance are large and falling, and that no useful instance has been run."
-        />
-
-        <Trap
-          claim="Because chemistry is quantum mechanical, a quantum computer is obviously the right tool for it."
-          truth="Being quantum mechanical makes the problem a candidate, not a match. Classical methods already exploit a great deal of structure, most molecules are weakly correlated enough for those methods to work well, and a quantum algorithm still needs a good starting state, a basis large enough to be meaningful, and a way to pay for the precision. The interesting question is which specific molecules have structure that classical methods genuinely cannot exploit, and that list is shorter and less settled than the slogan suggests."
-        />
-        </Row>
 
         <Takeaway>
           A molecular Hamiltonian is easy to write down and its integrals are
           cheap to compute. The difficulty is the last one percent of the
           energy, needed to 1.6 millihartree, in exactly the cases where the
-          mean-field starting point is worst. Getting a molecule onto qubits
-          costs N per operator under Jordan-Wigner and log2(N) + 1 under
-          Bravyi-Kitaev. The qubit count for an interesting molecule is about a
-          hundred, which is not the obstacle; the exact classical cost is 10^30
-          determinants, which is why the field exists; and the measurement
-          budget is millions of shots per energy for the smallest molecule
-          there is, which is what actually stands in the way today.
+          mean-field starting point is worst. The qubit count for an
+          interesting molecule is about a hundred, which is not the obstacle.
+          The measurement budget is millions of shots per energy for the
+          smallest molecule there is, and that is what stands in the way
+          today.
         </Takeaway>
 
         <SelfCheck

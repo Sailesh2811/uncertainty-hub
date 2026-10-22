@@ -8,7 +8,7 @@
   "description": "Read a real IBM chip's calibration as a map: colour every qubit by T1, T2 or readout error and find the best chain.",
   "try_this": [
    "Switch to readout error and find the three worst qubits. They are rarely next to each other.",
-   "Compare T1 and T2 for one qubit. T2 is never more than twice T1, and usually much less.",
+   "Compare T1 and T2 for one qubit. T2 is usually below T1, and the ceiling is 2T1.",
    "Change device and see whether the best chain moves."
   ]
  },
@@ -18,14 +18,14 @@
    "title": "Every Qubit Is Different",
    "goal": "See that a chip is a population, not a specification.",
    "predict": {
-     "question": "On one chip, how far apart are the best and worst T1?",
-     "options": [
-       "Within 10%",
-       "About two times",
-       "Five times or more"
-     ],
-     "answer": "Five times or more",
-     "explanation": "A chip is a population. The headline T1 is a median and a compiler has to know which qubit is which."
+    "question": "On one chip, how far apart are the best and worst T1?",
+    "options": [
+     "Within 10%",
+     "About two times",
+     "Five times or more"
+    ],
+    "answer": "Five times or more",
+    "explanation": "A chip is a population. The headline T1 is a median and a compiler has to know which qubit is which."
    },
    "steps": [
     "Colour the map by T1. Read the range in the caption: the best qubit can outlive the worst by five times or more.",
@@ -38,19 +38,19 @@
    "title": "Find The Chain",
    "goal": "See what a compiler does before your circuit runs.",
    "predict": {
-     "question": "You switch device. What happens to the highlighted three-qubit chain?",
-     "options": [
-       "Stays on q0, q1, q2",
-       "Moves to a different set of qubits",
-       "Disappears"
-     ],
-     "answer": "Moves to a different set of qubits",
-     "explanation": "The chain follows the lowest two-qubit gate errors, and every chip has different good couplers."
+    "question": "You switch device. What happens to the highlighted three-qubit chain?",
+    "options": [
+     "Stays on q0, q1, q2",
+     "Moves to a different set of qubits",
+     "Disappears"
+    ],
+    "answer": "Moves to a different set of qubits",
+    "explanation": "The chain follows the lowest two-qubit gate errors, and every chip has different good couplers."
    },
    "steps": [
     "Note the highlighted three qubit chain: the lowest two qubit gate errors that connect.",
     "Switch device. The chain moves, because a different chip has different good couplers.",
-    "Recall chapter 3 of Level 2: a three qubit circuit you write runs on these three, not on q0, q1, q2."
+    "Notice that a three qubit circuit you write runs on these three physical qubits, not on Q0, Q1 and Q2."
    ]
   },
   {
@@ -58,19 +58,81 @@
    "title": "Worst Three",
    "goal": "Learn what operators watch for each morning.",
    "predict": {
-     "question": "The worst three qubits by readout error versus by 1q gate error. Are they the same set?",
-     "options": [
-       "Usually the same",
-       "Usually different",
-       "Always identical"
-     ],
-     "answer": "Usually different",
-     "explanation": "Readout and gates fail for different reasons. A qubit can hold a state well and report it badly."
+    "question": "The worst three qubits by readout error versus by 1q gate error. Are they the same set?",
+    "options": [
+     "Usually the same",
+     "Usually different",
+     "Always identical"
+    ],
+    "answer": "Usually different",
+    "explanation": "Readout and gates fail for different reasons. A qubit can hold a state well and report it badly."
    },
    "steps": [
     "Colour by readout error and read the worst three qubits.",
     "Switch to 1q gate error. The worst three are usually a different set: readout and gates fail for different reasons.",
     "Conclude that a qubit can be excellent at holding a state and poor at reporting it, and the map is how you tell."
+   ]
+  },
+  {
+   "id": "sc_exp_4",
+   "title": "The Junction Scatter",
+   "goal": "See the frequency spread that untrimmable junctions leave behind.",
+   "predict": {
+    "question": "Every qubit on the chip was designed from the same recipe. How far apart are the lowest and highest f01?",
+    "options": [
+     "Within 10 MHz",
+     "A few hundred megahertz",
+     "Several gigahertz"
+    ],
+    "answer": "A few hundred megahertz",
+    "explanation": "Small differences in junction area move each qubit by hundreds of megahertz, and a fixed frequency qubit cannot be retuned once it is cold."
+   },
+   "steps": [
+    "Inspect five qubits from different parts of the map and write down each f01.",
+    "Find the lowest and highest you can. The spread is several hundred megahertz.",
+    "Conclude that this spread comes from the junctions, which set EJ and cannot be trimmed after cooling."
+   ]
+  },
+  {
+   "id": "sc_exp_5",
+   "title": "Count The Neighbours",
+   "goal": "See the heavy hex lattice and the collision risk on a real chip.",
+   "predict": {
+    "question": "What is the largest number of couplers you will find on one qubit of this IBM chip?",
+    "options": [
+     "Two",
+     "Three",
+     "Four",
+     "Six"
+    ],
+    "answer": "Three",
+    "explanation": "Heavy hex gives corner qubits three neighbours and edge qubits two. Fewer coupled pairs means fewer frequency collisions and higher yield."
+   },
+   "steps": [
+    "Pick a qubit and count the coupler lines that touch it. Repeat for several qubits.",
+    "Notice that every qubit has two or three couplers, never four.",
+    "Inspect two qubits joined by a coupler and compare their f01. Note how far apart they are.",
+    "Compare that gap with zero and with the 250 MHz anharmonicity. A pair near either one would collide, which is why the lattice keeps the number of pairs low."
+   ]
+  },
+  {
+   "id": "sc_exp_6",
+   "title": "T2 Against T1",
+   "goal": "Check the ceiling on phase against a real calibration.",
+   "predict": {
+    "question": "For most qubits on this chip, how does T2 compare with T1?",
+    "options": [
+     "T2 is below T1",
+     "T2 is between T1 and 2T1",
+     "T2 is above 2T1"
+    ],
+    "answer": "T2 is below T1",
+    "explanation": "T2 can be at most 2T1, and every source of frequency jitter pushes it lower, so most fixed frequency transmons sit below T1."
+   },
+   "steps": [
+    "Colour the map by T1, then by T2, and compare the two ranges in the caption.",
+    "Inspect several qubits and compare each T2 with twice its T1.",
+    "If you find a qubit listed with T2 above 2T1, notice that T1 and T2 are measured at different times and both drift. The ceiling holds at any one moment."
    ]
   }
  ],

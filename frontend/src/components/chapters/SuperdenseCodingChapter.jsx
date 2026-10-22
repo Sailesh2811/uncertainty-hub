@@ -28,6 +28,7 @@ import CapacityBars from './figures/CapacityBars.jsx'
 import PairQuality from './figures/PairQuality.jsx'
 import ResourceDuality from './figures/ResourceDuality.jsx'
 import SuperdenseTable from './figures/SuperdenseTable.jsx'
+import ProtocolRecap from './figures/ProtocolRecap.jsx'
 import './chapters.css'
 
 /**
@@ -84,6 +85,20 @@ const RECORD = [
   { k: 'Figures', v: '10, all of them live, all run on the sandbox engine' },
   { k: 'Practice', v: 'Two worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
+]
+
+/* The closing recap: one row per claim, with the part that argued it. The
+   misconceptions stay where they were corrected, as Trap boxes. */
+const RECAP = [
+  { part: '01', claim: 'Two qubits cross the room in total, and one of them is sent before the message exists.', rests: 'The timeline: share the pair, encode locally, then send one qubit.' },
+  { part: '02', claim: 'One local gate on Alice’s half moves the pair between four Bell states.', rests: 'I, X, Z and ZX applied to Φ+, with her own qubit maximally mixed throughout.' },
+  { part: '03', claim: 'Bob decodes with CNOT then H, the preparation circuit reversed.', rests: 'Both gates are their own inverse, so they turn the Bell states back into basis states.' },
+  { part: '04', claim: 'With a perfect pair every shot returns the message.', rests: 'The decoded state is a single basis state, so the readout has one outcome.' },
+  { part: '05', claim: 'With no pair one bit survives, and with an unentangled pair none does.', rests: 'X is visible on a lone qubit and Z is not.' },
+  { part: '06', claim: 'The travelling qubit carries no trace of the message in any basis.', rests: 'Its Bloch vector has length zero for all four messages.' },
+  { part: '07', claim: 'Two bits per qubit sent is a ceiling, and the protocol sits on it.', rests: 'Holevo’s bound: one bit per qubit, two with a shared pair.' },
+  { part: '08', claim: 'Bob is right with probability (1 + C) / 2 for a pair of entanglement C.', rests: 'The measured rate in the figure agrees with the formula everywhere.' },
+  { part: '09', claim: 'Superdense coding and teleportation are the same trade in opposite directions.', rests: 'One pair plus one qubit gives two bits; one pair plus two bits gives one qubit.' },
 ]
 
 export default function SuperdenseCodingChapter({ page = 0 }) {
@@ -222,11 +237,16 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           </p>
           <p>
             The second is what her own qubit looks like afterwards. Nothing
-            happened to it that anyone could detect. Its reduced state was
-            maximally mixed before her gate and is maximally mixed after it, for
-            all four choices. The information she encoded is in the relationship
-            between the two halves, which is precisely why one of them still has
-            to make the journey.
+            happened to it that anyone could detect. Its reduced state, the
+            description of that one qubit on its own, was maximally mixed before
+            her gate and is maximally mixed after it, for all four choices.
+            Maximally mixed means its Bloch vector has length zero, so it reads
+            as a fair coin in every basis.
+          </p>
+          <p>
+            The information she encoded is in the relationship between the two
+            halves, which is precisely why one of them still has to make the
+            journey.
           </p>
         </Prose>
 
@@ -296,8 +316,9 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         <Prose>
           <p>
             <LessonLink id="entanglement" /> said Bob can distinguish the four Bell states because they
-            are orthogonal. That is true, and it is a statement that such a
-            measurement exists rather than an instruction for performing one.
+            are orthogonal: the overlap between any two of them is zero, which
+            means some measurement tells them apart with certainty. That is
+            true, and it is a statement that such a measurement exists rather than an instruction for performing one.
           </p>
           <p>
             Here is the instruction, and it is the nicest idea in the protocol.
@@ -767,8 +788,8 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             The symmetry is not perfect and the difference is instructive. In
             superdense coding Alice keeps her two bits: she knew them, and
             knowing something does not destroy it. In teleportation the original
-            qubit is destroyed, and it has to be, because the measurement lesson proved that
-            an unknown state cannot be copied. A protocol that left the original
+            qubit is destroyed, and it has to be, because <LessonLink id="measurement" /> proved
+            that an unknown state cannot be copied. A protocol that left the original
             behind would be a cloner.
           </p>
           <p>
@@ -818,9 +839,9 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="Before the lab"
-        title="The protocol in one table, and four beliefs to leave"
-        lede="Every message followed from end to end, then the misreadings that survive a first pass."
+        eyebrow="The chapter on one page"
+        title="The protocol in one table, and the claims the chapter made"
+        lede="Every message followed from end to end, then each claim in a line with what it rests on."
       >
         <Figure
           id="catalogue"
@@ -831,27 +852,10 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           <SuperdenseTable />
         </Figure>
 
-        <Row cols={2}>
-        <Trap
-          claim="One qubit carried two bits."
-          truth="Two qubits crossed the room in total, one of them before the message existed. What the protocol buys is the scheduling, not a free bit, and part 07 shows the total cost is exactly the classical one."
+        <ProtocolRecap
+          caption="The claims of this chapter, in part order."
+          rows={RECAP}
         />
-
-        <Trap
-          claim="The message is encoded in the qubit Alice sends."
-          truth="That qubit is maximally mixed for all four messages, so no measurement on it depends on what she chose. The message is in the relationship between the two halves, which is why Bob needs both."
-        />
-
-        <Trap
-          claim="Bob needs a special joint measurement device."
-          truth="He needs a CNOT, a Hadamard and two ordinary readouts. The decoder is the circuit that made the pair, run backwards, and it turns the four Bell states into four basis states that any readout can separate."
-        />
-
-        <Trap
-          claim="With better entanglement you could send three bits."
-          truth="Two is a ceiling, not a record. It holds for any protocol and any amount of shared entanglement, and superdense coding already sits on it."
-        />
-        </Row>
 
         <Takeaway>
           A pair shared in advance, one local gate, one qubit sent, and a

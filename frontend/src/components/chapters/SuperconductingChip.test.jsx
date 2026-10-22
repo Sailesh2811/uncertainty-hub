@@ -14,6 +14,7 @@ import { MemoryRouter } from 'react-router-dom'
 import SuperconductingChip from './SuperconductingChip.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import { icFromRn, icFromArea, dispersiveShift, purcellT1Us, dielectricT1Us, combineT1, heavyHex, squareLattice, countCollisions } from './figures/scMath.js'
+import { design } from './figures/transmonMath.js'
 
 // The chapter names other lessons with <LessonLink>, which needs a router.
 const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
@@ -53,6 +54,24 @@ describe('chip arithmetic', () => {
     expect(purcellT1Us(70, 1500, 1)).toBeCloseTo(73, -1)
     // Doubling g quarters the Purcell lifetime.
     expect(purcellT1Us(140, 1500, 1) / purcellT1Us(70, 1500, 1)).toBeCloseTo(0.25, 5)
+  })
+  it('pins the numbers the reading pages quote', () => {
+    // Worked: chi = (g^2/Delta) x alpha/(Delta + alpha) = 3.27 x (-0.2).
+    expect((70 * 70) / 1500).toBeCloseTo(3.27, 2)
+    expect(-250 / (1500 - 250)).toBeCloseTo(-0.2, 5)
+    // Worked: a Purcell filter of 50 takes 73 us to about 3.7 ms.
+    expect(purcellT1Us(70, 1500, 1, 50)).toBeCloseTo(3654, -1)
+    // Junction sizing: 150 nm and 170 nm sides with 80 fF give 4.41 and 5.03 GHz.
+    expect(design(icFromArea(150), 80).f01).toBeCloseTo(4.41, 2)
+    expect(design(icFromArea(170), 80).f01).toBeCloseTo(5.03, 2)
+    expect(design(icFromRn(10), 80).f01).toBeCloseTo(4.97, 2)
+    // Ten times the Q is ten times the dielectric limit.
+    expect(dielectricT1Us(1e7, 5)).toBeCloseTo(318, 0)
+    // Heavy hex, 2 x 3 hexagons: 50 qubits, 55 pairs against 85 for a square.
+    const h = heavyHex(2, 3)
+    expect(h.nodes.length).toBe(50)
+    expect(h.edges.length).toBe(55)
+    expect(squareLattice(50).edges.length).toBe(85)
   })
   it('the T1 budget worked example gives 120 us', () => {
     expect(combineT1(300, 300, 600)).toBeCloseTo(120, 5)

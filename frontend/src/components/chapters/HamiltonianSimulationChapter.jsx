@@ -27,7 +27,7 @@ import HamTrotter from './figures/HamTrotter.jsx'
 import HamDepth from './figures/HamDepth.jsx'
 import HamErrorScale from './figures/HamErrorScale.jsx'
 import HamHigherOrder from './figures/HamHigherOrder.jsx'
-import HamiltonianTable from './figures/HamiltonianTable.jsx'
+import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
@@ -67,9 +67,22 @@ const FIGURES = [
   'trotter', 'errorscale', 'depth', 'higherorder', 'catalogue',
 ]
 
+/* The closing recap: each claim the chapter made, and what it rests on. */
+const RECAP = [
+  { claim: 'Tracking dynamics costs a 2^n state vector at every time step.', rests: 'The state of n qubits is 2^n complex numbers, touched once per step (part 01).' },
+  { claim: 'The exact target is U(t) = e^(-iHt), and it is unitary.', rests: 'The Schrodinger equation, and H being Hermitian (part 02).' },
+  { claim: 'Any Hermitian H is a weighted sum of Pauli strings.', rests: 'The Pauli strings form a basis for n-qubit operators (part 03).' },
+  { claim: 'One Pauli term is exponentiated exactly.', rests: 'One rotation for a one-qubit term, a CNOT staircase around a rotation for more (part 04).' },
+  { claim: 'Chaining the terms is not exact when they do not commute.', rests: '[X, Z] = -2iY is not zero (part 05).' },
+  { claim: 'More, smaller Trotter steps converge to the exact evolution.', rests: 'The first-order product formula, compared with the closed form (part 06).' },
+  { claim: 'First-order error falls roughly as one over the step count.', rests: 'Measured against the closed form: doubling m roughly halves the error (part 07).' },
+  { claim: 'Gate count is steps times terms times gates per term.', rests: 'The count for systems from 2 to 631 terms (part 07).' },
+  { claim: 'Second order wins, by less than a same-step comparison suggests.', rests: 'First against second order at matched gate budget (part 08).' },
+]
+
 const RECORD = [
   { k: 'Assumes', v: <><LessonLink id="single_gates" /> for rotations and unitary operators, <LessonLink id="multi_qubit_system" /> for gates on several qubits, and the Pauli decomposition from <LessonLink id="vqe" /></> },
-  { k: 'Figures', v: '10, all live, computed from one closed-form Hamiltonian' },
+  { k: 'Figures', v: '10: nine live figures computed from one closed-form Hamiltonian, and a closing recap table' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
@@ -125,8 +138,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
           <p>
             A classical computer can try to track the state directly, and runs
-            into the same wall the ground state search in the VQE chapter
-            does: a system of n qubits has a state described by 2^n complex
+            into the same wall the ground state search in <LessonLink id="vqe" /> does: a system of n qubits has a state described by 2^n complex
             numbers, and that number doubles with every qubit added.
           </p>
           <p>
@@ -290,15 +302,17 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           </p>
           <MathText value="H \;=\; \sum_k c_k\, P_k" display />
           <p>
-            This is the same decomposition the VQE chapter uses, and it is
-            worth being precise about what changes here. VQE needs it because
-            a device can only measure one axis at a time, so each term gets
-            its own circuit and its own readout. This chapter needs it for a
-            different reason: a circuit can be built to exponentiate a single
-            Pauli string exactly, the way part 04 shows, but there is no
-            equally direct way to exponentiate a whole sum at once. Splitting
-            the Hamiltonian is what makes exponentiating it possible at all,
-            not merely convenient.
+            This is the same decomposition the VQE lesson uses, put to a
+            different job. VQE needs it because a device can only measure one
+            axis at a time, so each term gets its own circuit and its own
+            readout.
+          </p>
+          <p>
+            This chapter needs it for a different reason. A circuit can be
+            built to exponentiate a single Pauli string exactly, the way part
+            04 shows. There is no equally direct way to exponentiate a whole
+            sum at once. So splitting the Hamiltonian is what makes
+            exponentiating it possible at all.
           </p>
           <p>
             The running example for the rest of this chapter is small on
@@ -372,12 +386,15 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           <p>
             A two-qubit term such as Z0Z1 needs one more idea. A CNOT computes
             the parity of two qubits onto the second one: it leaves that qubit
-            reading 0 when the two inputs agree and 1 when they differ, which
-            is exactly the pattern of the eigenvalues of Z0Z1 (+1 when the
-            inputs agree, -1 when they differ). So a Z rotation applied to
-            that second qubit, with a CNOT in front to compute the parity and
-            another CNOT behind to undo it, applies a phase that depends only
-            on the original parity of the two qubits:
+            reading 0 when the two inputs agree and 1 when they differ. That
+            is exactly the pattern of the eigenvalues of Z0Z1, which are +1
+            when the inputs agree and -1 when they differ.
+          </p>
+          <p>
+            So put a CNOT in front to compute the parity, a Z rotation on the
+            second qubit, and another CNOT behind to undo the parity. The
+            rotation then applies a phase that depends only on the original
+            parity of the two qubits:
           </p>
           <MathText value="e^{-i\theta\, Z_0 Z_1} \;=\; \mathrm{CNOT}_{01}\; \big(I \otimes R_z(2\theta)\big)\; \mathrm{CNOT}_{01}" display />
           <p>
@@ -514,13 +531,14 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           <MathText value="e^{-i(A+B)t} \;\approx\; \Big(e^{-iAt/m}\, e^{-iBt/m}\Big)^{m}" display />
           <p>
             m = 1 is exactly the naive product of part 05. Larger m splits the
-            same total evolution time t into more, smaller pieces, and each
-            piece commits a smaller version of the same error, because the
-            error a naive product makes over a short time interval is itself
-            small. Repeating m of those small errors does not cancel them, but
-            it makes each evolution closer to what commuting operators would
-            have given, and the whole product converges to the true e^(-i(A+B)t)
-            as m grows.
+            same total evolution time t into more, smaller pieces.
+          </p>
+          <p>
+            Each piece commits a smaller version of the same error, because
+            the error a naive product makes over a short time is itself small.
+            It shrinks like the square of the time step. Repeating m small
+            errors does not cancel them, but their total still falls as m
+            grows, so the whole product converges to the true e^(-i(A+B)t).
           </p>
           <p>
             The word Trotterization refers to this: replacing one exponential
@@ -619,7 +637,8 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
             The worked example counted gates for a two-term Hamiltonian. The
             same multiplication holds for any Hamiltonian: the gate count is
             the number of Trotter steps, times the number of terms in H, times
-            the gates each term needs per step. A larger or more connected
+            the gates each term needs. A one-qubit term needs one rotation and
+            a two-qubit term needs three gates, as part 04 counted. A larger or more connected
             system has more terms, so the same accuracy target costs it far
             more gates.
           </p>
@@ -629,7 +648,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           id="depth"
           label="What a Trotter run costs in gates"
           wide
-          caption="Each row is a Hamiltonian, from this chapter's two-term example up to a molecule with 631 terms. Drag the step count and read the gate count in every row: it is steps times terms times gates per term per step. The second-order formula of part 08 doubles the gates per step. Notice how quickly a large system passes thousands of gates."
+          caption="Each row is a Hamiltonian, from this chapter's two-term example up to a molecule with 631 terms. Drag the step count and read the count of term exponentials in every row: steps times terms for first order. The second-order formula of part 08 needs 2T - 1 exponentials per step for T terms, so 3 instead of 2 for the two-term example and nearly double for a large system. Each exponential is at least one gate, so a large system passes thousands of gates within a few steps."
         >
           <HamDepth />
         </Figure>
@@ -734,25 +753,29 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
             before it is pointed at anything larger.
           </p>
           <p>
-            It is worth being precise about how this differs from the VQE
-            chapter, since both start from the same kind of object, a
+            Both this chapter and VQE start from the same kind of object, a
             Hamiltonian written as Pauli terms. VQE searches for one number,
             the lowest energy the Hamiltonian can have, using a parameterised
-            circuit and a classical optimiser. This chapter tracks a full
-            quantum state as it changes in time, with no optimisation loop at
-            all: a Trotter circuit is fixed once the Hamiltonian, the time and
-            the step count are chosen, and it is simply run.
+            circuit and a classical optimiser.
           </p>
           <p>
-            The honest limitation is the same one that limits VQE, arrived at
-            differently. There, it was measurement shots. Here, it is circuit
-            depth: a useful simulation needs enough Trotter steps, across
-            enough Hamiltonian terms, that the qubits have to stay coherent
-            through hundreds or thousands of gates in a single run. That is
-            precisely the resource current hardware is shortest on, which is
-            why demonstrations to date run small Hamiltonians for short
-            simulated times rather than anything close to a real molecule's
-            full dynamics.
+            This chapter tracks a full quantum state as it changes in time,
+            with no optimisation loop at all. A Trotter circuit is fixed once
+            the Hamiltonian, the time and the step count are chosen, and then
+            it is simply run.
+          </p>
+          <p>
+            The practical limit is different too. For VQE it was measurement
+            shots. Here it is circuit depth: a useful simulation needs enough
+            Trotter steps, across enough Hamiltonian terms, that the qubits
+            must stay coherent through hundreds or thousands of gates in a
+            single run.
+          </p>
+          <p>
+            Coherence time is exactly the resource current hardware is
+            shortest on. That is why demonstrations to date run small
+            Hamiltonians for short simulated times, rather than anything close
+            to a real molecule's full dynamics.
           </p>
         </Prose>
 
@@ -795,25 +818,25 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         id="part-traps"
         index={10}
         eyebrow="The chapter on one page"
-        title="What is true, and what everybody says instead"
-        lede="A short account of Hamiltonian simulation invites a specific set of overclaims. Here are the sentences, next to what is actually the case."
+        title="Every claim, and what it rests on"
+        lede="A recap of the chapter in one table. Each row is something the chapter said about simulating a Hamiltonian, next to the identity, construction or measured number that supports it."
       >
         <Figure
           id="catalogue"
-          label="Six claims, and whether they hold"
+          label="The chapter's claims, and their support"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of this chapter. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per claim, in the order the chapter made them. The first four rows are exact: an identity or a construction, with no approximation. The approximation enters in the fifth row, and the last four rows say what it costs to control."
         >
-          <HamiltonianTable />
+          <VariationalRecap rows={RECAP} />
         </Figure>
 
         <Takeaway>
           A circuit for U(t) = e^(-iHt) is built by splitting H into Pauli
           terms, exponentiating each one exactly, and repeating the whole
-          product enough times to control the error the split introduces
-          because the terms do not commute. The error falls roughly linearly
-          in the step count for the first-order formula, faster for higher
-          order, and every step is more gates a real circuit has to survive.
+          product enough times to control the error that the split
+          introduces. The error falls roughly as one over the step count for
+          the first-order formula and faster for second order. Every step is
+          more gates a real circuit has to survive.
         </Takeaway>
 
         <SelfCheck

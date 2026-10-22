@@ -101,6 +101,28 @@
         "Step the qubit count from 2 to 4 and watch the rotation count grow as n(n−1)/2.",
         "Note how few gates that is for a register of 2^n amplitudes, and recall from part 07 why it is still not a faster FFT."
       ]
+    },
+    {
+      "id": "qft_exp_4",
+      "title": "A Period Becomes a Position",
+      "goal": "Use the periodic input to watch the transform turn a spacing into peaks.",
+      "predict": {
+        "question": "4 qubits, so N = 16, and a comb with period r = 2. After the transform, where does the probability sit?",
+        "options": [
+          "On 0 and 8",
+          "On 0, 2, 4 and every other even number",
+          "Spread evenly over all 16 outcomes"
+        ],
+        "answer": "On 0 and 8",
+        "explanation": "The peaks sit at multiples of N / r, which is 8, not at multiples of r. The comb is 2 apart before the transform and the peaks are 8 apart after it, and N divided by 8 gives back r = 2."
+      },
+      "steps": [
+        "Switch the input to Periodic comb and set 4 qubits.",
+        "Set r = 2. Read the comb: |0⟩, |2⟩ and so on up to |14⟩, all equally likely.",
+        "Read the bars after the transform and note which outcomes hold the probability.",
+        "Drag the offset to 1 and check whether any peak moves.",
+        "Set r = 3 and notice the peaks spread onto their neighbours, because 3 does not divide 16."
+      ]
     }
   ],
   "quiz": [
@@ -158,6 +180,108 @@
       ],
       "answer": "Shor's factoring algorithm",
       "explanation": "Shor's algorithm reduces factoring to finding the period of a function. The QFT is what turns that period into a position: a periodic state transforms into peaks spaced N over r apart, so a single measurement is informative about r."
+    },
+    {
+      "question": "On two qubits, QFT|1⟩ is (|00⟩ + i|01⟩ − |10⟩ − i|11⟩)/2, with q1 written first. Which product of single qubit states is it?",
+      "options": [
+        "q1 in (|0⟩ − |1⟩)/√2 and q0 in (|0⟩ + i|1⟩)/√2",
+        "q1 in (|0⟩ + |1⟩)/√2 and q0 in (|0⟩ + |1⟩)/√2",
+        "None: the state is entangled",
+        "q1 in |1⟩ and q0 in (|0⟩ + i|1⟩)/√2"
+      ],
+      "answer": "q1 in (|0⟩ − |1⟩)/√2 and q0 in (|0⟩ + i|1⟩)/√2",
+      "explanation": "The transform of a basis state is always a product state. Multiply the two factors out: |01⟩ picks 1 from q1 and i from q0, giving i/2, and |10⟩ picks −1 from q1 and 1 from q0, giving −1/2. Every term matches. Reading four different phases as entanglement is the common slip; the phases come from two independent wires.",
+      "drill": {
+        "type": "circuit",
+        "prompt": "Build QFT|1⟩ on two qubits, (|00⟩ + i|01⟩ − |10⟩ − i|11⟩)/2, as a product state. Labels read q1 then q0.",
+        "numQubits": 2,
+        "gates": [
+          "H",
+          "X",
+          "S"
+        ],
+        "target": {
+          "10": [
+            -0.5,
+            0
+          ],
+          "11": [
+            0,
+            -0.5
+          ],
+          "00": [
+            0.5,
+            0
+          ],
+          "01": [
+            0,
+            0.5
+          ]
+        },
+        "solution": [
+          {
+            "type": "H",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "S",
+            "targets": [
+              0
+            ]
+          },
+          {
+            "type": "X",
+            "targets": [
+              1
+            ]
+          },
+          {
+            "type": "H",
+            "targets": [
+              1
+            ]
+          }
+        ],
+        "explanation": "q0 needs (|0⟩ + i|1⟩)/√2, which is H then S. q1 needs (|0⟩ − |1⟩)/√2, which is X then H. No gate touches both wires, because the state is not entangled."
+      }
+    },
+    {
+      "question": "How many gates does the exact QFT on 5 qubits use, not counting the final swaps?",
+      "options": [
+        "15",
+        "25",
+        "10",
+        "32"
+      ],
+      "answer": "15",
+      "explanation": "One Hadamard per wire is 5, and one controlled rotation per pair of wires is 5 times 4 over 2, which is 10, so 15 in all. Counting n squared, 25, is the common slip: it counts every pair twice and adds the wire to itself.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "The exact QFT on 5 qubits: how many Hadamards and controlled rotations in total, not counting the swaps?",
+        "answer": 15,
+        "tolerance": 0.01,
+        "explanation": "Five Hadamards, one per wire, plus 5 × 4 / 2 = 10 controlled rotations, one per pair of wires. 15 in total."
+      }
+    },
+    {
+      "question": "A 6 qubit register holds a comb with period r = 4. After the QFT, what is the spacing between the peaks?",
+      "options": [
+        "16",
+        "4",
+        "64",
+        "1/4"
+      ],
+      "answer": "16",
+      "explanation": "The peaks sit at multiples of N / r. Here N = 2^6 = 64, so the spacing is 64 / 4 = 16. Expecting peaks r apart is the common slip: the comb is r apart before the transform, and the peaks are N / r apart after it.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "A 6 qubit register holds an equal superposition of basis states 4 apart. After the QFT, how far apart are the peaks?",
+        "answer": 16,
+        "tolerance": 0.01,
+        "explanation": "N = 2^6 = 64 and the peaks sit at multiples of N / r = 64 / 4 = 16: outcomes 0, 16, 32 and 48."
+      }
     }
   ],
   "chapter": "Rendered by src/components/chapters/QftChapter.jsx rather than from this file. The theory, circuit walkthrough and complexity notes that used to live here are written as a hand built chapter with its own figures. The simulation, guided experiments and quiz below are still the source of truth and are rendered under it. See chapterRegistry.js."

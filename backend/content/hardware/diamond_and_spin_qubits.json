@@ -18,14 +18,14 @@
    "title": "Purify The Crystal",
    "goal": "See what the ¹³C bath costs and what removing it buys.",
    "predict": {
-     "question": "Lowering the ¹³C fraction from 1.1% to 0.01%, what happens to T2* and sensitivity?",
-     "options": [
-       "Only T2* improves",
-       "Both improve by about the same factor",
-       "Neither changes"
-     ],
-     "answer": "Both improve by about the same factor",
-     "explanation": "The linewidth sits in the numerator of the sensitivity, so a purer crystal is a sensor upgrade too."
+    "question": "Lowering the ¹³C fraction from 1.1% to 0.01%, what happens to T2* and sensitivity?",
+    "options": [
+     "Only T2* improves",
+     "Both improve by about the same factor",
+     "Neither changes"
+    ],
+    "answer": "Both improve by about the same factor",
+    "explanation": "The linewidth sits in the numerator of the sensitivity, so a purer crystal is a sensor upgrade too."
    },
    "steps": [
     "Start at natural carbon, 1.1 %. Read T2*: a couple of microseconds, and a linewidth over 100 kHz.",
@@ -39,14 +39,14 @@
    "title": "See A Proton",
    "goal": "Find a design that detects one proton in reasonable time.",
    "predict": {
-     "question": "Photon rate goes from 10^5 to 10^6 per second. What happens to the averaging time?",
-     "options": [
-       "Drops tenfold",
-       "Drops a hundredfold",
-       "Unchanged"
-     ],
-     "answer": "Drops tenfold",
-     "explanation": "Time goes as 1/R. Depth is the bigger lever: moving the proton from 5 nm to 20 nm multiplies the time by 4096."
+    "question": "Photon rate goes from 10^5 to 10^6 per second. What happens to the averaging time?",
+    "options": [
+     "Drops tenfold",
+     "Drops a hundredfold",
+     "Unchanged"
+    ],
+    "answer": "Drops tenfold",
+    "explanation": "Time goes as 1/R. Depth is the bigger lever: moving the proton from 5 nm to 20 nm multiplies the time by 4096."
    },
    "steps": [
     "Choose the proton at 5 nm. Read the target field, about 11 nT.",
@@ -60,20 +60,62 @@
    "title": "Cold Does Not Help The Sensor",
    "goal": "Separate what temperature changes from what it does not.",
    "predict": {
-     "question": "Cooling from 300 K to 4 K, what happens to DC sensitivity?",
-     "options": [
-       "Improves a lot",
-       "Does not move",
-       "Gets worse"
-     ],
-     "answer": "Does not move",
-     "explanation": "The linewidth is set by T2*, which the spin bath sets, not the phonons. Cooling buys memory time, not sensing."
+    "question": "Cooling from 300 K to 4 K, what happens to DC sensitivity?",
+    "options": [
+     "Improves a lot",
+     "Does not move",
+     "Gets worse"
+    ],
+    "answer": "Does not move",
+    "explanation": "The linewidth is set by T2*, which the spin bath sets, not the phonons. Cooling buys memory time, not sensing."
    },
    "steps": [
     "At 300 K read T1: milliseconds. Cool to 4 K: hours.",
     "Read the DC sensitivity before and after. It did not move, because the linewidth is set by T2*, which the bath sets, not the phonons.",
-    "Conclude that the NV senses at room temperature for free; cooling is for the memory, which is chapter 5's network.",
+    "Conclude that the NV senses at room temperature without cooling; cooling is for the memory, which a network node needs.",
     "Raise the decoupling pulses at 4 K and watch T2 climb toward a second: that is the 2018 record, and it is what a network node needs."
+   ]
+  },
+  {
+   "id": "nv_exp_4",
+   "title": "Read The Field",
+   "goal": "Turn two ODMR dips back into a magnetic field.",
+   "predict": {
+    "question": "You raise the bias field from 2.0 mT to 4.0 mT. What happens to the two ODMR dips?",
+    "options": [
+     "They move apart, to twice the separation, around the same centre",
+     "They both shift up together",
+     "They do not move"
+    ],
+    "answer": "They move apart, to twice the separation, around the same centre",
+    "explanation": "The dips sit at D minus γB and D plus γB. The centre is D, 2.870 GHz, and the separation is 2γB, so doubling B doubles the separation and leaves the centre where it was."
+   },
+   "steps": [
+    "Set the bias field to 2.0 mT. Read the ODMR dips: 2.814 and 2.926 GHz, 112 MHz apart.",
+    "Raise the bias field to 4.0 mT. Read the dips again: 2.758 and 2.982 GHz, 224 MHz apart.",
+    "Average the two dips in each case. Both give 2.870 GHz, the zero field splitting D.",
+    "Divide the separation by 2 × 28.02 MHz per mT and check that you get the bias field back."
+   ]
+  },
+  {
+   "id": "nv_exp_5",
+   "title": "Contrast And Light",
+   "goal": "See which optical number the sensitivity cares about most.",
+   "predict": {
+    "question": "With the proton at 5 nm selected, you halve the ODMR contrast from 30 % to 15 %. What happens to the averaging time?",
+    "options": [
+     "It doubles",
+     "It grows fourfold",
+     "It halves"
+    ],
+    "answer": "It grows fourfold",
+    "explanation": "Sensitivity is Δν / (γ C √R), so halving C doubles η. The averaging time goes as η squared, so it grows by four. Photons enter only as a square root, so making up for it takes four times the light."
+   },
+   "steps": [
+    "Reset, then choose the proton at 5 nm. Note the sensitivity and the averaging time.",
+    "Set the ODMR contrast to 15 %. Read the sensitivity: it doubled. Read the averaging time: four times longer.",
+    "Raise the detected photon rate from 10^5.0 to 10^5.6 per second, about four times more light. The averaging time comes back to where it started.",
+    "Conclude that contrast enters the sensitivity directly and photons only as a square root."
    ]
   }
  ],

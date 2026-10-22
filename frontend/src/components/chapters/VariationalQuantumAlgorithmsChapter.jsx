@@ -22,7 +22,7 @@ import VqaLoopTable from './figures/VqaLoopTable.jsx'
 import AnsatzExpressibility from './figures/AnsatzExpressibility.jsx'
 import PlateauDepth from './figures/PlateauDepth.jsx'
 import OptimizerRace from './figures/OptimizerRace.jsx'
-import VqaClaimsTable from './figures/VqaClaimsTable.jsx'
+import VariationalRecap from './figures/VariationalRecap.jsx'
 import './chapters.css'
 
 /**
@@ -66,9 +66,20 @@ import './chapters.css'
 
 const FIGURES = ['loop', 'express', 'plateau', 'race', 'claims']
 
+/* The closing recap: each claim the chapter made, and what it rests on. */
+const RECAP = [
+  { claim: 'VQE, QAOA and a variational classifier are one loop with three costs.', rests: 'The four-row comparison: ansatz, cost, optimizer, output (part 1).' },
+  { claim: 'One fixed entangler with nothing after it cannot change the fidelity statistics.', rests: 'A unitary applied to both states preserves their overlap. Exact, and checked by the chapter\'s test suite (part 2).' },
+  { claim: 'An entangling ansatz reaches the Hilbert space more evenly than a product one.', rests: 'Fidelity variance against layers, next to the Haar value 3/80 (part 2).' },
+  { claim: 'A local observable resists barren plateaus better than a global one.', rests: 'The gradient variance measurement from the VQE lesson, growing width and depth together.' },
+  { claim: 'That local advantage shrinks as depth grows at fixed width.', rests: 'The local-to-global variance ratio at five qubits, falling toward 1 (part 3).' },
+  { claim: 'Gradient and gradient-free optimizers spend evaluations differently.', rests: 'Cost against circuit evaluations on one synthetic surface, with shot noise on the pattern search (part 4).' },
+  { claim: 'No VQA has a proof of advantage over the best classical method.', rests: 'An open question. Nothing in this chapter settles it either way.' },
+]
+
 const RECORD = [
   { k: 'Assumes', v: <>The hybrid loop and parameter-shift rule from <LessonLink id="vqe" />, and the cost-and-mixer construction from <LessonLink id="qaoa" /></> },
-  { k: 'Figures', v: '5, all live except the two reference tables' },
+  { k: 'Figures', v: '5: three live figures, a reference table, and a closing recap table' },
   { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
 ]
 
@@ -95,7 +106,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
             <li>Explain why an ansatz's reach and its trainability pull in opposite directions, with a measured number behind each side.</li>
             <li>Show that the barren-plateau advantage of a local observable is not permanent, and say what erodes it.</li>
             <li>Compare a gradient-based and a gradient-free classical optimizer on equal footing, in circuit evaluations rather than in iterations.</li>
-            <li>Separate the claims about VQAs that hold from the ones that only sound like they should.</li>
+            <li>Say which claims about the family rest on a measurement, and which are still open questions.</li>
           </ul>
         </div>
       </ChapterCover>
@@ -122,24 +133,27 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           </p>
           <MathText value="C(\theta) \;=\; \langle \psi(\theta)|\,\hat{O}\,|\psi(\theta)\rangle" display />
           <p>
-            where O is whatever observable the problem calls for. In VQE's
-            chapter, O is a molecular Hamiltonian and the loop minimizes an
-            energy. In QAOA's chapter, the quantity read off is a cut count
-            and the loop maximizes it. Nothing about the loop's shape changed
-            between those two chapters. Only the letter O and the direction
-            of the arrow did.
+            Here O is whatever observable the problem calls for. An observable
+            is a Hermitian matrix whose expectation value a measurement can
+            estimate. In <LessonLink id="vqe" />, O is a molecular Hamiltonian
+            and the loop minimizes an energy. In <LessonLink id="qaoa" />, the
+            quantity read off is a cut count and the loop maximizes it.
+            Nothing about the loop's shape changed between those two lessons.
+            Only the letter O and the direction of the arrow did.
           </p>
           <p>
-            A third instance makes the pattern impossible to mistake for a
-            coincidence between two algorithms that happen to share an
-            author. A variational quantum classifier encodes a data point
-            into a circuit, applies trainable rotations, measures a label,
-            and compares it against the truth with an ordinary classical
-            loss, cross-entropy or squared error. That loss is trained by
-            gradient descent exactly the way a classical neural network's
-            loss is. The ansatz, the cost, and the objective are all
-            different from VQE's and from QAOA's. The loop around them is
-            not.
+            A third instance shows the pattern is not a coincidence between
+            two algorithms. A variational quantum classifier encodes a data
+            point into a circuit, applies trainable rotations, and measures a
+            predicted label. It compares that prediction against the true
+            label with an ordinary classical loss, such as cross-entropy or
+            squared error.
+          </p>
+          <p>
+            That loss is trained by gradient descent, exactly the way a
+            classical neural network's loss is. The ansatz, the cost and the
+            objective are all different from VQE's and from QAOA's. The loop
+            around them is the same.
           </p>
         </Prose>
 
@@ -195,40 +209,71 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            The VQE chapter already showed one ansatz that cannot reach a
-            given ground state at all: <MathText value="R_x(\theta)\lvert 0 \rangle" /> sweeps a circle on
+            The VQE lesson already showed one ansatz that cannot reach a given
+            ground state at all: <MathText value="R_x(\theta)\lvert 0 \rangle" /> sweeps a circle on
             which an X term never contributes, and no amount of optimizing
-            changes that. This chapter's version of the same question is more
-            general. Take a bare two-qubit register, apply random single-qubit
-            rotations, repeat for several layers, and ask how much of the
-            full two-qubit Hilbert space that circuit's output actually
-            covers, with no problem in mind at all.
+            changes that. This chapter asks the same question more generally,
+            with no problem in mind at all.
+          </p>
+          <p>
+            Take a bare two-qubit register. Apply random single-qubit
+            rotations, and repeat for several layers. Then ask how much of the
+            register's Hilbert space the output covers. The Hilbert space is
+            the set of every state the register can be in; for two qubits it
+            is every normalised combination of |00⟩, |01⟩, |10⟩ and |11⟩.
           </p>
           <p>
             Two families are compared. A product ansatz applies RY and RZ to
             each qubit and nothing else, so the two qubits can never leave a
-            product state. A hardware-efficient ansatz adds one CZ per layer
-            between them. The natural first guess is that the CZ's presence
-            should show up immediately, in how much two independently drawn
-            output states from the same family tend to overlap. That guess
-            is wrong, and the reason it is wrong is worth stating precisely:
-            a fixed, unparameterized gate applied identically to two states
-            being compared cannot change how much they overlap at all, since
-            overlap is invariant under any unitary applied to both sides
-            equally. One layer's CZ has nothing yet to correlate.
+            product state: one state for the first qubit times one state for
+            the second. A hardware-efficient ansatz adds one CZ per layer
+            between them, which can entangle them.
           </p>
           <p>
-            The difference only appears once a second layer of random
-            rotations sits after the entangler, acting on a state that is no
-            longer a plain product of two independent random qubits. The
-            figure's variance, not its mean, is where this shows up: two
-            independent Haar-random pure states in a four-dimensional space
-            have an exactly known variance of overlap, 3/80, computed with no
-            simulation at all, and the entangling family's measured variance
-            settles close to that value within a few layers. The product
-            family's variance does not, at any depth this figure reaches,
-            because composing more single-qubit rotations with no entangler
-            still only ever produces a product state.
+            The measuring stick is fidelity. The fidelity of two states |a⟩
+            and |b⟩ is |⟨a|b⟩|^2, a number from 0 to 1 that says how much they
+            overlap. Draw two outputs from the same family with independent
+            random angles, compute their fidelity, and repeat many times. A
+            family that reaches everywhere gives fidelities spread the way
+            random states spread them.
+          </p>
+          <p>
+            The natural first guess is that the CZ shows up at once, already
+            at one layer. That guess is wrong, and the reason takes three
+            steps:
+          </p>
+          <ol className="va-steps">
+            <li>
+              At one layer, each entangled output is CZ applied to a product
+              output. Both states in a compared pair get the same CZ.
+            </li>
+            <li>
+              A unitary U applied to both states leaves their overlap
+              unchanged: ⟨Ua|Ub⟩ = ⟨a|U†U|b⟩ = ⟨a|b⟩, because U†U = I.
+            </li>
+            <li>
+              So every fidelity at one layer is the same as for the product
+              family. One CZ with nothing after it cannot move the figure.
+            </li>
+          </ol>
+          <p>
+            The difference appears only once a second layer of random
+            rotations sits after the entangler. Those rotations act on a state
+            that is no longer a product of two independent qubits, so they
+            spread it in directions the product family cannot reach.
+          </p>
+          <p>
+            The reference is a Haar-random state. A Haar-random state is drawn
+            uniformly from every pure state of the register: no direction in
+            the Hilbert space is more likely than any other. For two
+            Haar-random states in four dimensions the fidelity has a known
+            mean, 1/4, and a known variance, 3/80, with no simulation needed.
+          </p>
+          <p>
+            The entangling family's measured variance settles close to 3/80
+            within a few layers. The product family's does not, at any depth
+            the figure reaches. More single-qubit rotations with no entangler
+            still only ever produce a product state.
           </p>
         </Prose>
 
@@ -243,7 +288,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
 
         <Worked
           title="Why a single CZ cannot move this figure's first data point"
-          question="At one layer, the product and entangled families report identical statistics in the figure. Why does that follow from the construction, rather than being a coincidence of the random seed?"
+          question="At one layer, the product and entangled families report identical statistics in the figure. Check the three-step argument above on a pair of states: why does it hold for every seed, not only this one?"
           steps={[
             { do: 'Write the entangled family\'s one-layer output as CZ applied to the product family\'s one-layer output, for the same random angles.', why: 'That is how the entangled family is built: the single-qubit rotations first, then the entangler, with nothing after it at depth 1.' },
             { do: 'Fidelity between two states is |⟨a|b⟩|^2, and CZ is unitary, so |⟨CZ a|CZ b⟩|^2 = |⟨a|b⟩|^2 exactly.', why: 'A unitary applied to both sides of an inner product leaves its magnitude unchanged, by definition of unitarity.' },
@@ -254,8 +299,9 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
 
         <Row>
         <Takeaway>
-          Expressibility and trainability are separate questions with
-          separate evidence. An entangling ansatz measurably reaches further
+          Expressibility, how evenly an ansatz family covers the Hilbert
+          space, and trainability are separate questions with separate
+          evidence. An entangling ansatz measurably reaches further
           across Hilbert space than a product one does, but that gap only
           opens once rotations follow an entangler rather than the other way
           around.
@@ -287,12 +333,18 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           <p>
             A barren plateau is a region of the cost landscape where the
             gradient's typical size shrinks so fast that no realistic number
-            of shots can distinguish it from zero. The VQE chapter's own
-            figure demonstrated this by holding depth equal to width and
-            growing both together: a global observable, one that reads every
-            qubit at once, loses its gradient far faster than a local one
-            that reads a single qubit. The advice that follows is real and
-            widely used: keep observables local where the problem allows it.
+            of shots can distinguish it from zero. "Typical size" is measured
+            as the variance of one gradient component across random parameter
+            settings: a small variance means almost every setting has a slope
+            near zero.
+          </p>
+          <p>
+            The VQE lesson's figure grew depth and width together. A global
+            observable, one that reads every qubit at once such as Z on every
+            qubit multiplied together, lost its gradient far faster than a
+            local one that reads a single qubit, such as Z0. The advice that
+            follows is real and widely used: keep observables local where the
+            problem allows it.
           </p>
           <p>
             That figure never asked what happens to a local observable's
@@ -358,14 +410,15 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           <p>
             A gradient-based optimizer gets an exact direction from the
             parameter-shift rule, the result{' '}
-            <LessonLink id="vqe" /> derived: two circuit
-            evaluations per parameter, a quarter turn either side, give the
-            exact slope with no approximation and, as that lesson measured,
-            far better resistance to shot noise than a naive finite
-            difference. A gradient-free optimizer, in the style of COBYLA or
-            Nelder-Mead, has no such rule available on an arbitrary cost
-            landscape. It instead compares several nearby trial points
-            against each other and keeps whichever looks best.
+            <LessonLink id="vqe" /> derived. Two circuit evaluations per
+            parameter, a quarter turn either side, give the exact slope. As
+            that lesson measured, this resists shot noise far better than a
+            naive finite difference.
+          </p>
+          <p>
+            A gradient-free optimizer, in the style of COBYLA or Nelder-Mead,
+            computes no slope. It compares several nearby trial points against
+            each other and keeps whichever looks best.
           </p>
           <MathText value="\theta_{i+1} \;=\; \theta_i \;-\; \alpha\, \nabla C(\theta_i)" display />
           <p>
@@ -377,17 +430,19 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
             step for no reusable direction in return.
           </p>
           <p>
-            The figure runs both families on an identical synthetic cost
-            surface, not a real ansatz's expectation value, standing in for
-            whatever a real device would report. Gradient descent always
-            uses the surface's exact gradient, a stand-in for a
-            parameter-shift result assumed already robust to noise. The
+            The figure runs both families on one synthetic cost surface, a
+            stand-in for whatever a real device would report. Gradient
+            descent always uses the surface's exact gradient, standing in for
+            a parameter-shift result assumed already robust to noise. The
             pattern search's trial evaluations carry adjustable shot noise
-            instead. At generous shot counts the two methods are close. At a
-            handful of shots per trial, the pattern search can rank a worse
-            candidate as the better one and stall or wander before
-            recovering, purely because comparing five noisy numbers is a
-            different kind of task from following an exact slope.
+            instead.
+          </p>
+          <p>
+            At generous shot counts the two methods are close. At a handful
+            of shots per trial, the pattern search can rank a worse candidate
+            as the better one, and stall or wander before recovering.
+            Comparing five noisy numbers is a different task from following
+            an exact slope.
           </p>
         </Prose>
 
@@ -441,43 +496,29 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
         id="part-verdict"
         index={5}
         eyebrow="The chapter on one page"
-        title="What holds across the family, and what only sounds like it should"
-        lede="VQAs are easy to oversell in a specific direction, because the loop is simple to describe and the failure modes are not. Here are the sentences a short account tends to produce, next to what this chapter and its two neighbors actually established."
+        title="Every claim, and what it rests on"
+        lede="A recap of the chapter in one table. Each row is something the chapter said about the whole family of variational algorithms, next to the result or measurement that supports it."
       >
         <Figure
           id="claims"
-          label="Six claims about the family, and whether they hold"
+          label="The chapter's claims, and their support"
           wide
-          caption="Each row is a sentence a reader might repeat after a short account of VQAs. Select one for the reason it holds or fails. The panel underneath is the ordinary reference summary."
+          caption="One row per claim, in the order the chapter made them. The right-hand column names what each claim rests on: an exact identity, a figure computed on the project's statevector engine, or a stated open question. The last row is the one claim no figure here can settle."
         >
-          <VqaClaimsTable />
+          <VariationalRecap rows={RECAP} />
         </Figure>
-
-        <Row cols={2}>
-        <Trap
-          claim="Fault-tolerant quantum computers will make VQAs obsolete."
-          truth="They will remove the specific constraint VQAs are built around: short circuits, tolerant of noise, needing no error correction. Whether the architecture still encodes something worth keeping once that constraint is gone, an inductive bias from the problem's structure baked into the ansatz, is one of the field's genuinely open questions, not a settled fact either way."
-        />
-
-        <Trap
-          claim="Barren plateaus are a solved problem, since local observables and shallow circuits avoid them."
-          truth="Those two mitigations are real and this chapter measured both of them, along with the fact that the local-observable advantage itself erodes with depth at fixed width. A mitigation with known limits is not the same claim as a solved problem, and the field still treats it as open."
-        />
-        </Row>
 
         <Takeaway>
           Every VQA runs the same loop with a different cost. Its ansatz's
-          reach and its trainability pull against each other, measurably.
-          Its local-observable advantage against barren plateaus is real and
-          has a shelf life set by depth. Its classical optimizer is not a
-          free afterthought: the two common families spend a circuit budget
-          in genuinely different ways. And no member of the family carries a
-          proof of advantage over the best classical alternative, which is
-          the one sentence worth keeping if none of the others are.
+          reach and its trainability pull against each other, measurably. Its
+          local-observable advantage against barren plateaus is real and
+          shrinks with depth. Its classical optimizer spends a circuit budget
+          in a way that depends on the method. And no member of the family
+          carries a proof of advantage over the best classical alternative.
         </Takeaway>
 
         <SelfCheck
-          question="One sentence: what does this chapter add that the VQE and QAOA chapters, taken together, do not already say?"
+          question="One sentence: what does this chapter add that the VQE and QAOA lessons, taken together, do not already say?"
           answer="That the two of them are instances of one loop rather than two separate algorithms, and that the loop's own components, the ansatz's reach, its barren-plateau vulnerability, and its classical optimizer, each carry a claim that is true of the whole family and not specific to either algorithm's own worked example."
         />
       </Part>
@@ -492,7 +533,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           'Show, with an exact result rather than a plausible sentence, why an entangling ansatz measurably reaches further across Hilbert space than a product one.',
           'Show that a local observable\'s advantage against barren plateaus has a shelf life set by circuit depth, not just by qubit count.',
           'Compare a gradient-based and a gradient-free optimizer honestly, in circuit evaluations rather than in iterations, including what shot noise does to each.',
-          'Separate the claims about VQAs that hold from the ones that only sound like they should.',
+          'Say which claims about the family rest on a measurement, and which are still open questions.',
         ]}
         deferred={[
           {

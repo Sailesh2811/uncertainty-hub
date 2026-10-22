@@ -121,6 +121,91 @@
     "section_title": "Topological Quantum Computing Research Lab",
     "section_subtitle": "Braid anyons and watch the gate they perform, then compare how a topological qubit and an ordinary one respond to the same noise."
   },
+  "guided_experiments": [
+    {
+      "id": "tqc_exp_1",
+      "title": "The Order of Two Exchanges",
+      "goal": "Show that two different exchanges of non-abelian anyons do not commute.",
+      "predict": {
+        "question": "With non-abelian anyons, you apply sigma1 then sigma2, then clear and apply sigma2 then sigma1. Is the encoded state the same both times?",
+        "options": [
+          "Yes, the same encoded state",
+          "No, a different encoded state"
+        ],
+        "answer": "No, a different encoded state",
+        "explanation": "sigma1 acts on the encoded qubit as a phase gate and sigma2 as the square root of X. Those two matrices do not commute, so the products differ: the |1>_L amplitude comes out as -0.50-0.50i one way and 0.50-0.50i the other."
+      },
+      "steps": [
+        "Set the exchange statistics to Non-Abelian Anyons and press Clear Sequence.",
+        "Press sigma1, then sigma2, and write down the Encoded State tile.",
+        "Press Clear Sequence, then press sigma2, then sigma1, and read the Encoded State again.",
+        "Compare the two |1>_L amplitudes."
+      ]
+    },
+    {
+      "id": "tqc_exp_2",
+      "title": "Abelian Anyons Cannot Compute",
+      "goal": "Repeat the same two braids with abelian anyons.",
+      "predict": {
+        "question": "Switch to abelian anyons and repeat both orders. What does the Logical Sector tile report?",
+        "options": [
+          "A different gate for each order",
+          "An overall phase, the same for both orders",
+          "The identity, with no phase at all"
+        ],
+        "answer": "An overall phase, the same for both orders",
+        "explanation": "An abelian exchange multiplies the state by a phase. Phases commute, so the order of the braid cannot matter, and an overall phase changes no measurement. That is why abelian anyons perform no gate."
+      },
+      "steps": [
+        "Set the exchange statistics to Abelian Anyons and press Clear Sequence.",
+        "Press sigma1, then sigma2, and read the Logical Sector and Encoded State tiles.",
+        "Clear, press sigma2, then sigma1, and read them again.",
+        "Say what an abelian braid can and cannot change."
+      ]
+    },
+    {
+      "id": "tqc_exp_3",
+      "title": "Different Anyons, Same Gate",
+      "goal": "Compare an exchange inside one pair with an exchange inside the other pair.",
+      "predict": {
+        "question": "sigma1 exchanges anyons in slots 1 and 2. sigma3 exchanges slots 3 and 4. Which gates do they perform on the encoded qubit?",
+        "options": [
+          "Both perform S",
+          "sigma1 performs S and sigma3 performs X",
+          "sigma3 performs nothing"
+        ],
+        "answer": "Both perform S",
+        "explanation": "The qubit is the parity shared between the pairs (1,2) and (3,4). An exchange inside either pair only phases the qubit, by the same phase gate S, even though different particles moved. Only sigma2, which crosses between the pairs, can rotate it."
+      },
+      "steps": [
+        "Set Non-Abelian Anyons and press Clear Sequence.",
+        "Press sigma1 once and read the Logical Sector tile.",
+        "Clear, press sigma3 once, and read it again.",
+        "Watch the world-line preview: different strands crossed both times."
+      ]
+    },
+    {
+      "id": "tqc_exp_4",
+      "title": "Flipping the Fusion Channel",
+      "goal": "Find a braid that flips the encoded qubit.",
+      "predict": {
+        "question": "With non-abelian anyons, press sigma2 twice. What does the Fusion Channel tile show?",
+        "options": [
+          "Even parity, unchanged",
+          "Odd parity, flipped",
+          "Superposition of both"
+        ],
+        "answer": "Odd parity, flipped",
+        "explanation": "One sigma2 is the square root of X, which leaves the qubit in a superposition. Two of them make X, which flips |0>_L to |1>_L. Pressing sigma1 twice instead makes Z, which leaves the parity unchanged."
+      },
+      "steps": [
+        "Set Non-Abelian Anyons and press Clear Sequence.",
+        "Press sigma2 once and read the Fusion Channel and Logical Sector tiles.",
+        "Press sigma2 a second time and read them again.",
+        "Clear, press sigma1 twice, and compare."
+      ]
+    }
+  ],
   "image": "/topological-quantum-computing-hero.svg",
   "references": [
     {

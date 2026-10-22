@@ -197,6 +197,24 @@
       ],
       "answer": "The reversible modular exponentiation",
       "explanation": "The transform is about n squared gates and the arithmetic is about n cubed with a large constant, so in any serious resource estimate the multiplier is over ninety nine percent of the circuit. The famous step is the cheap one. That arithmetic is why estimates for 2048 bit RSA reach billions of Toffoli gates and millions of physical qubits."
+    },
+    {
+      "question": "N = 21, a = 2, and 9 counting qubits. One run reads k = 427. The continued fraction of 427 / 512 gives the convergents 0/1, 1/1 and 5/6. What is the period r?",
+      "options": [
+        "6",
+        "5",
+        "427",
+        "2"
+      ],
+      "answer": "6",
+      "explanation": "Test each denominator exactly. 2 to the power 1 mod 21 is 2, so q = 1 fails. 2 to the power 6 is 64, and 64 mod 21 is 1, so r = 6. Taking the numerator 5 is the common slip: it is the unknown s, not the period.",
+      "drill": {
+        "type": "numeric",
+        "prompt": "N = 21 and a = 2, with 9 counting qubits. A run reads k = 427. Expand 427 / 512 as a continued fraction, check each denominator below 21, and give the period r.",
+        "answer": 6,
+        "tolerance": 0.01,
+        "explanation": "427 / 512 = 0.834, and its convergents are 0/1, 1/1 and 5/6. 2^1 mod 21 = 2 fails, and 2^6 = 64 = 3 × 21 + 1 passes, so r = 6."
+      }
     }
   ]
 }

@@ -65,9 +65,15 @@ function humanBytes(bytes) {
 }
 export { humanBytes }
 
-/** Circuit depth (gate count) for one Trotter run: steps x terms x (1 or 2 for order). */
+/**
+ * Term exponentials in one Trotter run. First order applies each of the T
+ * terms once per step. The symmetric second-order formula applies T - 1 of
+ * them as half steps on either side of the last one, so 2T - 1 per step:
+ * 3 for the two-term example, which is what gateCount2 counts, and close to
+ * twice first order once T is large.
+ */
 export function circuitDepth(steps, termCount, order = 1) {
-  return steps * termCount * order
+  return steps * (order === 2 ? 2 * termCount - 1 : termCount)
 }
 
 /**

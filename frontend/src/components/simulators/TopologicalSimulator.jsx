@@ -3,6 +3,7 @@ import { Activity, GitCommit, RotateCcw, Settings2, ShieldCheck, SlidersHorizont
 import MathText from '../MathText'
 import { braidGate, nameOf } from '../chapters/figures/topological.js'
 import SettledReadout from '../chapters/figures/SettledReadout.jsx'
+import GuidedExperiments from './GuidedExperiments.jsx'
 
 const MAX_SEQUENCE_LENGTH = 8
 
@@ -347,11 +348,13 @@ export default function TopologicalSimulator({ lesson, simulation }) {
         </p>
       </div>
 
+      <GuidedExperiments experiments={lesson?.guided_experiments} />
+
       <div className="vqa-lab-metrics">
         <MetricCard label="Anyon Family" value={anyonFamily === 'non_abelian' ? 'Non-Abelian' : 'Abelian'} tone="quantum" />
         <MetricCard label="Platform" value={selectedPlatform.title} tone="params" />
         <MetricCard label="Braid Depth" value={`${braidSequence.length}/${MAX_SEQUENCE_LENGTH}`} tone="optimizer" />
-        <MetricCard label="Protection Gap" value={formatPercent(Math.max(protectionGap, 0))} tone={snapshotTone} />
+        <MetricCard label="Protection gap (illustrative)" value={formatPercent(Math.max(protectionGap, 0))} tone={snapshotTone} />
       </div>
 
       <div className="vqa-lab-grid">
@@ -410,7 +413,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
             </div>
           </LabCard>
 
-          <LabCard icon={SlidersHorizontal} eyebrow="Microscopic Disturbance" title="Noise And Path Controls" tone="optimizer">
+          <LabCard icon={SlidersHorizontal} eyebrow="Illustrative model, not a simulation" title="Noise And Path Controls" tone="optimizer">
             <div className="space-y-4">
               <div className="vqa-lab-field">
                 <label className="vqa-lab-field-label">Local Noise: {noiseLevel}%</label>
@@ -442,14 +445,15 @@ export default function TopologicalSimulator({ lesson, simulation }) {
             </div>
 
             <p className="vqa-lab-card-copy">
-              Lowering path precision hurts an ordinary local qubit quickly. The topological model is still affected, but
-              far less, because the braid class matters more than tiny trajectory distortions.
+              These two bars come from a toy formula, not a physical simulation. The platform scores behind them are
+              made-up numbers, chosen only to show the shape of the argument: a path error changes a pulse-driven gate
+              but not which strands crossed. The braid panels on this page are computed exactly.
             </p>
 
             <div className="tqc-noise-compare">
               <div className="tqc-noise-bar">
                 <div className="tqc-noise-bar-header">
-                  <span>Local Qubit Fidelity</span>
+                  <span>Local qubit fidelity (illustrative)</span>
                   <strong>{formatPercent(localFidelity)}</strong>
                 </div>
                 <div className="tqc-noise-track">
@@ -459,7 +463,7 @@ export default function TopologicalSimulator({ lesson, simulation }) {
 
               <div className="tqc-noise-bar">
                 <div className="tqc-noise-bar-header">
-                  <span>Topological Fidelity</span>
+                  <span>Topological fidelity (illustrative)</span>
                   <strong>{formatPercent(topologicalFidelity)}</strong>
                 </div>
                 <div className="tqc-noise-track">
@@ -640,14 +644,14 @@ export default function TopologicalSimulator({ lesson, simulation }) {
                 <strong className="vqa-lab-status-value">{logicalSnapshot.fusion}</strong>
               </div>
               <div className="vqa-lab-status-tile">
-                <span className="vqa-lab-status-label">Protection Window</span>
+                <span className="vqa-lab-status-label">Protection window (illustrative)</span>
                 <strong className="vqa-lab-status-value">{protectionLabel}</strong>
               </div>
             </div>
 
             <p className="vqa-lab-card-copy">{logicalSnapshot.note}</p>
             <SettledReadout
-              text={`${braidSequence.length === 0 ? 'No exchanges' : `Sequence ${braidSequence.join(', ')}`}. Logical sector ${logicalSnapshot.gate}, encoded state ${logicalSnapshot.state}. Local fidelity ${formatPercent(localFidelity)}, topological fidelity ${formatPercent(topologicalFidelity)}: ${protectionLabel}.`}
+              text={`${braidSequence.length === 0 ? 'No exchanges' : `Sequence ${braidSequence.join(', ')}`}. Logical sector ${logicalSnapshot.gate}, encoded state ${logicalSnapshot.state}. Illustrative model: local fidelity ${formatPercent(localFidelity)}, topological fidelity ${formatPercent(topologicalFidelity)}, ${protectionLabel}.`}
             />
 
             <div className="tqc-snapshot-callout">

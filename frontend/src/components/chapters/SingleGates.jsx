@@ -28,6 +28,7 @@ import OrderMatters from './figures/OrderMatters.jsx'
 import PhaseDial from './figures/PhaseDial.jsx'
 import Unitarity from './figures/Unitarity.jsx'
 import GateZoo from './figures/GateZoo.jsx'
+import FoundationsRecap from './figures/FoundationsRecap.jsx'
 import './chapters.css'
 
 // The only figure here that draws a projected sphere, and the only one a
@@ -377,10 +378,9 @@ export default function SingleGates({ page = 0 }) {
             immediately after a Z and you cannot tell whether the gate ran.
           </p>
           <p>
-            A reasonable person concludes that Z does nothing. The first lesson
-            already warned about this, when it showed that the relative phase
-            is real and invisible to a single measurement. Z is that warning
-            made into a gate, and the figure shows what the warning meant.
+            That does not make Z a gate that does nothing. <LessonLink id="qubits_states" />{' '}
+            showed that a relative phase changes the state while leaving the
+            0/1 probabilities alone. Z is that fact made into a gate.
           </p>
           <p>
             Start from |+⟩, and from Z|+⟩, which is |−⟩. Measured straight
@@ -634,10 +634,16 @@ export default function SingleGates({ page = 0 }) {
           />
           <p>
             Here I is the identity, and σ stands for the X, Y and Z matrices
-            taken together. X is half a turn about the x axis, up to an overall
-            phase, which the first lesson showed no measurement can see. Z is half a
-            turn about z. A third named gate, Y, is half a turn about y. H is
-            half a turn about the diagonal between x and z, which is why it
+            taken together. You do not need to multiply this out. What matters
+            is that every gate is named by an axis and an angle.
+          </p>
+          <p>
+            X is half a turn about the x axis, up to an overall phase that no
+            measurement can see. Z is half a turn about z. A third named gate,
+            Y, is half a turn about y.
+          </p>
+          <p>
+            H is half a turn about the diagonal between x and z. That is why it
             swaps the roles of those two axes and turns a Z into an X, as part
             06 showed.
           </p>
@@ -843,9 +849,9 @@ export default function SingleGates({ page = 0 }) {
       <Part
         id="part-traps"
         index={10}
-        eyebrow="Before the lab"
-        title="The gate table, and the four beliefs to leave behind"
-        lede="Everything in one frame, then the misreadings that most often survive a first read."
+        eyebrow="The chapter on one page"
+        title="The gate table, and every claim it rests on"
+        lede="Every gate in one frame, then each claim the chapter made with the part that showed it."
       >
         <Prose>
           <p>
@@ -858,32 +864,25 @@ export default function SingleGates({ page = 0 }) {
           id="zoo"
           label="Every gate in the chapter"
           wide
-          caption="Pick a gate and read the |+⟩ row first. That is the row where X does nothing and Z does something, and a reader who checks it habitually will not fall for the X and Z traps from parts 03 and 04."
+          caption="Pick a gate and read the |+⟩ row first. That is the row where X does nothing and Z does something, so checking it is the quickest way to tell the gates apart."
         >
           <GateZoo />
         </Figure>
 
-        <Row cols={2}>
-        <Trap
-          claim="A gate makes the qubit random."
-          truth="No gate is random. H sends |0⟩ to one specific state, every time, and sends it back on the next press. The randomness enters at measurement and nowhere else."
+        <FoundationsRecap
+          caption="Single Qubit Gates, claim by claim."
+          rows={[
+            { claim: 'A gate changes the state and learns nothing. A measurement learns one bit and destroys the state.', rests: 'Part 01 and Fig. 1: Undo works after a gate and refuses after Measure.' },
+            { claim: 'Applying a gate is one matrix times one column.', rests: 'Part 02 and Fig. 2: the new α is aα + bβ, so the gate mixes both amplitudes.' },
+            { claim: 'X swaps the two amplitudes, so it leaves |+⟩ unchanged.', rests: 'Part 03 and Fig. 3: swapping two equal numbers changes nothing.' },
+            { claim: 'Z flips the sign of β and never moves a 0/1 probability.', rests: 'Part 04 and Fig. 4: squaring removes the sign, and an H before the readout reveals it.' },
+            { claim: 'H takes |0⟩ to |+⟩ and |1⟩ to |−⟩, and undoes itself.', rests: 'Part 05 and Fig. 5: two H gates in a row return the starting state.' },
+            { claim: 'Gate order matters: H Z H is X, while Z H H is Z.', rests: 'Part 06 and Fig. 6: matrix products do not commute.' },
+            { claim: 'Every single qubit gate is a turn of the Bloch sphere about an axis.', rests: 'Part 07 and Fig. 7: a turn about z never changes P(0).' },
+            { claim: 'S and T are a quarter and an eighth of a turn about z.', rests: 'Part 08 and Fig. 8: two T make S, two S make Z.' },
+            { claim: 'Every gate is unitary, so total probability stays 1 and nothing is lost.', rests: 'Part 09 and Fig. 9: a shrinking gate breaks the total at once.' },
+          ]}
         />
-
-        <Trap
-          claim="Applying a gate is how you find out what the qubit is doing."
-          truth="A gate tells you nothing. It changes the state and reports nothing back. If you learned something, a measurement happened."
-        />
-
-        <Trap
-          claim="A gate with no visible effect on the probabilities is a wasted gate."
-          truth="Those are the gates the interesting algorithms are made of. Z, S and T change only the phase, and phase is what interference reads. The superposition lesson uses gates like these to decide what a later H returns."
-        />
-
-        <Trap
-          claim="Gates apply to the 0 part and the 1 part separately."
-          truth="The top row of the multiplication mixes both. That mixing is the only reason a gate can create superposition at all, and it is the first line of arithmetic in part 02."
-        />
-        </Row>
 
         <Takeaway>
           A handful of gates, one multiplication, one rule. X swaps, Z flips a
@@ -906,7 +905,7 @@ export default function SingleGates({ page = 0 }) {
           'Apply any 2 by 2 gate to any state by hand, and check the total is still 1.',
           'Predict what X, Z, H, S and T do, including the inputs they leave alone.',
           'Read a gate sequence in order, and say why the order cannot be swapped.',
-          'Name the axis and angle of a gate, and use it to say what will not change.',
+          'Name the axis and angle of a gate, and use it to say what will not change. Fig. 7 is where any angle can be tried. The lab uses the named gates.',
           'Say what unitary means and what breaks without it.',
         ]}
         deferred={[
