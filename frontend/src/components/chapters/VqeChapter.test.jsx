@@ -21,7 +21,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as renderBare, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import VqeChapter from './VqeChapter.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
@@ -56,6 +57,9 @@ const contentPath = () => join(
 
 const ANGLES = [0, 0.4, 1.2, 2.5, GROUND_ANGLE, 4.7, 6.1]
 
+// Chapters name other lessons with <LessonLink>, which is a router Link.
+const render = (ui, options) => renderBare(ui, { wrapper: MemoryRouter, ...options })
+
 describe('VqeChapter', () => {
   it('renders every page without an em dash in the copy', () => {
     const pages = chapterPagesFor('vqe')
@@ -72,8 +76,9 @@ describe('VqeChapter', () => {
     const pages = chapterPagesFor('vqe')
     for (let i = 0; i < pages.length; i += 1) {
       const { unmount } = render(<VqeChapter page={i} />)
-      const nums = screen.getAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
-      expect(nums.length).toBeGreaterThan(0)
+      const nums = screen.queryAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
+      // The practice page holds the lab and the check, not figures.
+      if (!pages[i].practice) expect(nums.length).toBeGreaterThan(0)
       seen.push(...nums)
       unmount()
     }

@@ -1,8 +1,10 @@
 import { lazy, Suspense } from 'react'
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -18,7 +20,7 @@ import {
   Row,
 } from './Chapter.jsx'
 import { useScrollStep } from './useChapterMotion.js'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import ClassicalBit from './figures/ClassicalBit.jsx'
 import PhysicalQubits from './figures/PhysicalQubits.jsx'
 import StateVector from './figures/StateVector.jsx'
@@ -68,10 +70,9 @@ const FIGURES = [
 
 const RECORD = [
   { k: 'Assumes', v: 'Arithmetic and one right triangle. No physics, no linear algebra.' },
-  { k: 'Reading', v: 'Five short pages, about 25 minutes in total, plus the lab' },
   { k: 'Figures', v: '11, all of them live' },
   { k: 'Practice', v: 'Four worked examples done by hand, one self check per part' },
-  { k: 'Ends with', v: 'A guided lab and an eight question check' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function QubitsStates({ page = 0 }) {
@@ -82,41 +83,17 @@ export default function QubitsStates({ page = 0 }) {
   // only decides which parts are on screen, so figure numbers, part numbers
   // and every "as Fig. 8 showed" in the prose keep pointing at the same thing
   // whichever page you are on.
-  const pages = chapterPagesFor('qubits_states')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  // The rail lists this page's parts, plus the lab and the check where they
-  // actually are. A rail offering to jump to a section that is three pages
-  // away and scrolling nowhere is worse than a shorter rail.
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('qubits_states', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Qubits and Quantum States · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Beginner · Chapter 1"
+        lessonId="qubits_states"
         title="Qubits and Quantum States"
         lede="A qubit is not a classical bit with an unknown value. It is a quantum state described by amplitudes. Those amplitudes tell us what measurement can return, and how likely each result is. We will build that idea slowly, using ordinary bits first and then adding one new idea at a time."
         meta={RECORD}
@@ -801,7 +778,7 @@ export default function QubitsStates({ page = 0 }) {
               </p>
               <p>
                 They are still different states, and one gate, the Hadamard
-                (next chapter), separates them completely. |+⟩ becomes |0⟩ and |−⟩ becomes |1⟩,
+                (taught in the next lesson, <LessonLink id="single_gates" />), separates them completely. |+⟩ becomes |0⟩ and |−⟩ becomes |1⟩,
                 each with certainty. That is what "interference turns phase
                 into something measurable" means in practice. You do not
                 measure the phase. You arrange for it to decide an outcome
@@ -1204,7 +1181,7 @@ export default function QubitsStates({ page = 0 }) {
       {isLastPage && (
       <ChapterExit
         label="Where this leaves you"
-        lede="One qubit, completely described. That is a smaller claim than it sounds, and knowing exactly how small is the best preparation for the next chapter."
+        lede={<>One qubit, completely described. That is a smaller claim than it sounds, and knowing exactly how small is the best preparation for the next lesson, <LessonLink id="single_gates" />.</>}
         settled={[
           'Read any single qubit state written as α|0⟩ + β|1⟩, or as a column, or as a point on the sphere.',
           'Turn amplitudes into probabilities, and normalise a pair that does not yet total one.',
@@ -1215,7 +1192,7 @@ export default function QubitsStates({ page = 0 }) {
         deferred={[
           {
             k: 'Doing things to a state',
-            v: 'This chapter prepared states and measured them. What moves a state from one point on the sphere to another, meaning gates and why they have to be reversible, is the next lesson.',
+            v: <>This chapter prepared states and measured them. What moves a state from one point on the sphere to another, meaning gates and why they have to be reversible, is the next lesson, <LessonLink id="single_gates" />.</>,
           },
           {
             k: 'More than one qubit',

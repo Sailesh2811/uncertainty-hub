@@ -15,10 +15,14 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as rtlRender, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import QuantumWalksChapter from './QuantumWalksChapter.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
+
+// The chapter names other lessons with <LessonLink>, which needs a router.
+const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
 
 window.matchMedia = window.matchMedia || ((q) => ({
   matches: false,
@@ -57,8 +61,9 @@ describe('QuantumWalksChapter', () => {
     const pages = chapterPagesFor('quantum_walks')
     for (let i = 0; i < pages.length; i += 1) {
       const { unmount } = render(<QuantumWalksChapter page={i} />)
-      const nums = screen.getAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
-      expect(nums.length).toBeGreaterThan(0)
+      const nums = screen.queryAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
+      // The practice page holds the lab and the check, not figures.
+      if (!pages[i].practice) expect(nums.length).toBeGreaterThan(0)
       seen.push(...nums)
       unmount()
     }

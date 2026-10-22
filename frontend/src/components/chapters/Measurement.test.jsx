@@ -16,7 +16,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as renderBare, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import Measurement from './Measurement.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import { c, KET0, KET1, KETP, KETM, GATES, apply } from './figures/gateMath.js'
@@ -42,6 +43,9 @@ const contentPath = (file) => join(
   dirname(fileURLToPath(import.meta.url)),
   '..', '..', '..', '..', 'backend', 'content', 'beginner', file,
 )
+
+// Chapters name other lessons with <LessonLink>, which is a router Link.
+const render = (ui, options) => renderBare(ui, { wrapper: MemoryRouter, ...options })
 
 describe('Measurement', () => {
   it('renders every page without an em dash in the copy', () => {

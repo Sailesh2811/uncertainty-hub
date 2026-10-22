@@ -10,20 +10,24 @@
  * renders without an em dash, figure numbers run 1..8 across the whole
  * chapter, and the registry and page list agree.
  *
- * Unlike the other advanced chapters, this lesson's JSON theory is left in
- * place rather than removed: the task that added this chapter was scoped to
- * not touch backend/content/advance/surface_code.json at all. The registry's
- * own doc comment already says a chapter-backed lesson's JSON theory simply
- * stops being read, so leaving it is harmless.
+ * Like the other advanced chapters, this lesson's JSON no longer carries
+ * theory: the chapter replaced it, and backend/content/advance/surface_code.json
+ * now holds only what the lesson page still reads around the chapter (id,
+ * title, level, the chapter flag, the lab, its guided experiments and the
+ * quiz). The last test pins both halves of that.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as rtlRender, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import SurfaceCodeChapter from './SurfaceCodeChapter.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
+
+// The chapter names other lessons with <LessonLink>, which needs a router.
+const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
 
 window.matchMedia = window.matchMedia || ((q) => ({
   matches: false,
@@ -62,8 +66,9 @@ describe('SurfaceCodeChapter', () => {
     const pages = chapterPagesFor('surface_code')
     for (let i = 0; i < pages.length; i += 1) {
       const { unmount } = render(<SurfaceCodeChapter page={i} />)
-      const nums = screen.getAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
-      expect(nums.length).toBeGreaterThan(0)
+      const nums = screen.queryAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
+      // The practice page holds the lab and the check, not figures.
+      if (!pages[i].practice) expect(nums.length).toBeGreaterThan(0)
       seen.push(...nums)
       unmount()
     }
@@ -84,5 +89,6 @@ describe('SurfaceCodeChapter', () => {
     expect(json.id).toBe('surface_code')
     expect(json.simulation).toBeTruthy()
     expect(json.quiz.length).toBeGreaterThan(0)
+    expect(json.theory).toBeUndefined()
   })
 })

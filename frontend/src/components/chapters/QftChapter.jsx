@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import PhaseWheel from './figures/PhaseWheel.jsx'
 import DftMatrix from './figures/DftMatrix.jsx'
 import ProductForm from './figures/ProductForm.jsx'
@@ -78,46 +80,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 9. Phase, interference, controlled gates, and a register of n qubits.' },
-  { k: 'Reading', v: 'Five short pages, about 50 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" /> and <LessonLink id="deutsch_jozsa" />: phase, interference, controlled gates, and a register of n qubits.</> },
   { k: 'Figures', v: '10, all live, six of them run on the sandbox engine' },
-  { k: 'Practice', v: 'Three worked examples, one self check per part' },
+  { k: 'Practice', v: 'Two worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function QftChapter({ page = 0 }) {
-  const pages = chapterPagesFor('qft')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('qft', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Quantum Fourier Transform · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 5"
+        lessonId="qft"
         title="The Quantum Fourier Transform"
         lede="The same matrix a signal processing course writes down, applied to 2^n amplitudes by about n squared gates. That sounds like an exponentially fast FFT and it is not one, for reasons worth understanding, because what it is instead is the engine underneath Shor's algorithm."
         meta={RECORD}
@@ -232,13 +212,13 @@ export default function QftChapter({ page = 0 }) {
             normalisation a signal processing course would use.
           </p>
           <p>
-            It is also unitary, which is the requirement chapter 2 imposed on
+            It is also unitary, which is the requirement <LessonLink id="single_gates" /> imposed on
             every quantum gate. Its columns are orthogonal and each has length
             1, so it is a legal operation on a register and it can be undone.
           </p>
           <p>
             The inverse transform is the same matrix with the sign of every
-            phase flipped. That matters more than it sounds: phase estimation,
+            phase flipped. That matters more than it sounds: <LessonLink id="phase_estimation">phase estimation</LessonLink>,
             the next lesson, runs the transform backwards, and it needs no new
             construction to do it.
           </p>
@@ -321,7 +301,7 @@ export default function QftChapter({ page = 0 }) {
           id="product"
           label="Every wire has a state of its own"
           wide
-          caption="Each wire's own state is read off the simulator, and the length of its Bloch vector is printed. Chapter 5 used that reading to detect entanglement; here it reads 1 on every wire, at every input, which means there is none. The strip underneath rebuilds each basis state's phase by adding up the wires."
+          caption="Each wire's own state is read off the simulator, and the length of its Bloch vector is printed. The entanglement lesson used that reading to detect entanglement; here it reads 1 on every wire, at every input, which means there is none. The strip underneath rebuilds each basis state's phase by adding up the wires."
         >
           <ProductForm />
         </Figure>
@@ -343,9 +323,9 @@ export default function QftChapter({ page = 0 }) {
           title="Multiplying the factors out at n = 2"
           question="Take x = 1 and N = 4. Write the two factors and check their product gives the four amplitudes from part 01."
           steps={[
-            'The factors are (|0> + e^(pi i)|1>)/root 2 and (|0> + e^(pi i / 2)|1>)/root 2, which is (|0> - |1>)/root 2 and (|0> + i|1>)/root 2.',
-            'Multiplying gives four terms, each with coefficient one half: |00> with phase 1, |01> with phase i, |10> with phase -1, |11> with phase -i.',
-            'The formula says the phase of |k> is e^(2 pi i k / 4), which for k = 0, 1, 2, 3 is 1, i, -1, -i.',
+            'The factors are (|0⟩ + e^(pi i)|1⟩)/root 2 and (|0⟩ + e^(pi i / 2)|1⟩)/root 2, which is (|0⟩ - |1⟩)/root 2 and (|0⟩ + i|1⟩)/root 2.',
+            'Multiplying gives four terms, each with coefficient one half: |00⟩ with phase 1, |01⟩ with phase i, |10⟩ with phase -1, |11⟩ with phase -i.',
+            'The formula says the phase of |k⟩ is e^(2 pi i k / 4), which for k = 0, 1, 2, 3 is 1, i, -1, -i.',
           ]}
           answer="They agree term by term. Two independent wires produced four different phases, and no gate ever acted on both wires at once to do it."
         />
@@ -610,7 +590,7 @@ export default function QftChapter({ page = 0 }) {
             01 established that a measurement returns one index. It does not
             return an amplitude, and no measurement does. Recovering all N
             transformed amplitudes to a fixed precision needs a number of
-            repetitions that grows with N, which is the same wall chapter 4 hit
+            repetitions that grows with N, which is the same wall <LessonLink id="measurement" /> hit
             with tomography and it has the same answer.
           </p>
           <p>
@@ -862,8 +842,8 @@ export default function QftChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 5"
-        lede="The transform is in place. The next lesson is the machine that turns it into an answer, and the advanced track opens with the algorithm both were built for."
+        label="Where this leaves you"
+        lede={<>The transform is in place. The next lesson, <LessonLink id="phase_estimation" />, is the machine that turns it into an answer, and this course closes with <LessonLink id="shors_algorithm" />, the algorithm both were built for.</>}
         settled={[
           'Say where the transform puts its answer, and why a plain measurement misses it.',
           'Show that the output is a product state, and derive the circuit from that.',
@@ -874,11 +854,11 @@ export default function QftChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Phase estimation',
-            v: 'The next lesson, and the reason this one exists. It runs the transform backwards over a counting register to read an eigenvalue, which is the form almost every application actually uses.',
+            v: <>The next lesson, <LessonLink id="phase_estimation" />, and the reason this one exists. It runs the transform backwards over a counting register to read an eigenvalue, which is the form almost every application actually uses.</>,
           },
           {
             k: 'Shor\'s algorithm',
-            v: 'Where the advanced track opens. Factoring reduces to period finding, and part 08 is the step that does the finding.',
+            v: <><LessonLink id="shors_algorithm" />, the last lesson of this course. Factoring reduces to period finding, and part 08 is the step that does the finding.</>,
           },
           {
             k: 'The hidden subgroup problem',

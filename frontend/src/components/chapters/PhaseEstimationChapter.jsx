@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import EigenPhase from './figures/EigenPhase.jsx'
 import InvisiblePhase from './figures/InvisiblePhase.jsx'
 import KickbackOne from './figures/KickbackOne.jsx'
@@ -77,46 +79,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 10. Phase, controlled gates, and the Fourier transform in its product form.' },
-  { k: 'Reading', v: 'Five short pages, about 50 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" />, <LessonLink id="deutsch_jozsa" /> for phase kickback, and <LessonLink id="qft" />: phase, controlled gates, and the Fourier transform in its product form.</> },
   { k: 'Figures', v: '10, all live, eight of them run on the sandbox engine' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function PhaseEstimationChapter({ page = 0 }) {
-  const pages = chapterPagesFor('phase_estimation')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('phase_estimation', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Quantum Phase Estimation · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 6"
+        lessonId="phase_estimation"
         title="Quantum Phase Estimation"
         lede="You are given a unitary you can run and a state it does not change. The only thing you do not know is the phase it multiplies that state by, and that phase is precisely what no measurement can see. This chapter is the circuit that reads it anyway, and it is the engine underneath Shor's algorithm and most of quantum chemistry."
         meta={RECORD}
@@ -141,7 +121,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         index={1}
         eyebrow="The unknown"
         title="One number, on the unit circle"
-        lede="The problem sounds like it belongs to a linear algebra course. It is smaller than that, and you have been solving instances of it since chapter 2."
+        lede="The problem sounds like it belongs to a linear algebra course. It is smaller than that, and you have been solving instances of it since the gates lesson."
       >
         <Split>
         <Prose>
@@ -229,7 +209,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           <p>
             This is the definition of a <b>global phase</b>: a factor multiplying
             the whole state, which no measurement of any kind can detect.
-            Chapter 1 made that point about a single qubit. Here it is the thing
+            <LessonLink id="qubits_states" /> made that point about a single qubit. Here it is the thing
             standing between you and the answer.
           </p>
           <p>
@@ -306,8 +286,8 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             branch of the <b>control</b>, and the second register is exactly
             what it was. The phase was written onto the qubit that did not have
             it, by a gate that acts on the qubit that did. This is called{' '}
-            <b>phase kickback</b>, and it is the same trick chapter 9 used for
-            Deutsch-Jozsa, with a phase in place of a sign.
+            <b>phase kickback</b>, and it is the same trick <LessonLink id="deutsch_jozsa">the Deutsch-Jozsa lesson</LessonLink> used,
+            with a phase in place of a sign.
           </p>
           <p>
             Two consequences are worth stating on their own. The eigenvector is
@@ -525,12 +505,12 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         index={6}
         eyebrow="The readout"
         title="The register is already a Fourier transform"
-        lede="The inverse QFT is not a clever choice at the end of the circuit. It is the only possible choice, and the reason is a line from chapter 10."
+        lede="The inverse QFT is not a clever choice at the end of the circuit. It is the only possible choice, and the reason is a line from the QFT lesson."
       >
         <Split>
         <Prose>
           <p>
-            Chapter 10 showed that the Fourier transform of a number k on n
+            <LessonLink id="qft" /> showed that the Fourier transform of a number k on n
             qubits is a product state, with no entanglement anywhere in it, and
             that qubit q of that product sits at angle k over 2^(n-q).
           </p>
@@ -549,7 +529,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           </p>
           <p>
             So the readout problem was solved before this chapter started. A
-            transform is undone by its inverse, chapter 10 built the transform
+            transform is undone by its inverse, the QFT lesson built the transform
             out of Hadamards and controlled rotations, and reversing that
             circuit with negated angles gives the inverse. Apply it and the
             register holds the plain binary number k.
@@ -558,14 +538,14 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             This is the cleanest way to see what phase estimation is. The
             kickback ladder is an encoder that writes phi in the Fourier basis.
             The inverse transform is the decoder. The Fourier transform is the
-            readout half of this algorithm, and it is why chapter 10 came first.
+            readout half of this algorithm, and it is why the QFT lesson came first.
           </p>
         </Prose>
 
         <Figure
           id="decode"
           label="The same angles, from two different constructions"
-          caption="Top numbers: the angles the kickbacks actually left on each wire, measured from the simulator. Bottom numbers: the angles chapter 10's formula says the Fourier transform of k would produce. They agree on every wire and every k. Then switch the histogram to after the inverse transform and watch it become one bar."
+          caption="Top numbers: the angles the kickbacks actually left on each wire, measured from the simulator. Bottom numbers: the angles the QFT lesson's formula says the Fourier transform of k would produce. They agree on every wire and every k. Then switch the histogram to after the inverse transform and watch it become one bar."
         >
           <DecodeStep />
         </Figure>
@@ -580,7 +560,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
               why: 'Qubit q holds 2^q times phi, reduced into one turn.',
             },
             {
-              do: 'Chapter 10 says the transform of k = 3 puts qubit q at k / 2^(3-q), so q0 at 3/8, q1 at 3/4, q2 at 3/2 which wraps to 1/2.',
+              do: 'The QFT lesson says the transform of k = 3 puts qubit q at k / 2^(3-q), so q0 at 3/8, q1 at 3/4, q2 at 3/2 which wraps to 1/2.',
               why: 'Same three angles, written from a different starting point.',
             },
             {
@@ -830,7 +810,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
           <p>
             The third one is where quantum chemistry gets stuck. Preparing a
             state with good overlap on the ground state of a molecule is hard,
-            which is the reason the variational methods in the next lesson exist
+            which is the reason the variational methods of Course 5, starting with <LessonLink id="vqe" />, exist
             at all.
           </p>
         </Prose>
@@ -852,7 +832,7 @@ export default function PhaseEstimationChapter({ page = 0 }) {
             appears as the phase of the time evolution operator. Amplitude
             estimation, which underlies the quadratic speedups claimed for
             Monte Carlo methods, is phase estimation on the Grover operator from
-            the last lesson. All three are the same circuit with a different U.
+            <LessonLink id="grovers_algorithm" />. All three are the same circuit with a different U.
           </p>
         </RealWorld>
 
@@ -934,8 +914,8 @@ export default function PhaseEstimationChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 6"
-        lede="You now have the algorithm that most of the famous ones are built out of. What follows splits two ways: the methods that use it, and the methods invented because today's hardware cannot run it."
+        label="Where this leaves you"
+        lede={<>You now have the algorithm that most of the famous ones are built out of. What follows splits two ways: the methods that use it, starting with the next lesson, <LessonLink id="shors_algorithm" />, and the methods invented because today&apos;s hardware cannot run it.</>}
         settled={[
           'Say what phi is and why it is the only unknown in a unitary eigenvalue.',
           'Explain why a global phase is invisible and a relative one is not.',
@@ -946,11 +926,11 @@ export default function PhaseEstimationChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Variational methods',
-            v: 'The next lesson. VQE estimates the same molecular energies without phase estimation, precisely because the circuit depth here is beyond current hardware.',
+            v: <><LessonLink id="vqe" />, which opens Course 5. VQE estimates the same molecular energies without phase estimation, precisely because the circuit depth here is beyond current hardware.</>,
           },
           {
             k: 'Shor\'s algorithm',
-            v: 'Where the advanced track opens. It is phase estimation on modular multiplication, and the eigenphase it reads is the period that factors the number.',
+            v: <>The next lesson, <LessonLink id="shors_algorithm" />. It is phase estimation on modular multiplication, and the eigenphase it reads is the period that factors the number.</>,
           },
           {
             k: 'Amplitude estimation',

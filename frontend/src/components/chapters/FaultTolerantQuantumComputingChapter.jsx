@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import FtFaultSpread from './figures/FtFaultSpread.jsx'
 import FtConcatenation from './figures/FtConcatenation.jsx'
 import FtGateSet from './figures/FtGateSet.jsx'
@@ -70,45 +72,23 @@ import './chapters.css'
 const FIGURES = ['spread', 'concat', 'gateset', 'distill', 'resources', 'claims']
 
 const RECORD = [
-  { k: 'Assumes', v: 'The Quantum Error Correction chapter\'s stabilisers, and the Surface Codes chapter\'s distance and threshold' },
-  { k: 'Reading', v: 'Six short parts, about 45 minutes, plus the lab' },
+  { k: 'Assumes', v: <>The stabilisers from <LessonLink id="quantum_error_correction" />, and the distance and threshold from <LessonLink id="surface_code" />, the lesson before this one</> },
   { k: 'Figures', v: '6, every number computed rather than quoted' },
   { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
 ]
 
 export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
-  const pages = chapterPagesFor('fault_tolerant_quantum_computing')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'open-questions', label: 'Open questions' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('fault_tolerant_quantum_computing', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Fault Tolerant Quantum Computing · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Research · Chapter 5"
+        lessonId="fault_tolerant_quantum_computing"
         title="Fault Tolerant Quantum Computing"
         lede="You already have a code that corrects any single error. This chapter shows, in its first figure, that the circuit which runs that code can turn one fault into four errors and destroy the information it was protecting. Everything after that is what has to be done about it, and what it costs."
         meta={RECORD}
@@ -180,7 +160,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
           question="The shared ancilla turns one fault into four errors. What has to change so that one fault stays one error?"
           steps={[
             { do: 'Notice which property caused the damage. The fault spread because one wire controlled four CNOTs, so a single error on it had four places to go.', why: 'The number of data qubits a fault can reach is the number of gates still ahead of it on that wire. Nothing about the code enters this at all.' },
-            { do: 'Replace the one ancilla with four, in the entangled state (|0000> + |1111>)/sqrt(2), and let each ancilla control exactly one data qubit.', why: 'The four ancillas together carry the same parity the single ancilla carried, so the measurement still reads the same stabiliser. But no ancilla now controls more than one CNOT.' },
+            { do: 'Replace the one ancilla with four, in the entangled state (|0000⟩ + |1111⟩)/sqrt(2), and let each ancilla control exactly one data qubit.', why: 'The four ancillas together carry the same parity the single ancilla carried, so the measurement still reads the same stabiliser. But no ancilla now controls more than one CNOT.' },
             { do: 'Inject the fault again, anywhere, and count.', why: 'The figure gives one. An X on any single ancilla reaches exactly one data qubit, which is inside what the code corrects. That state is called a cat state, and this construction is Shor\'s.' },
           ]}
           answer={<p>The rule that came out of this is the definition of the whole subject. A gadget is fault tolerant when a single fault anywhere inside it produces at most one error per code block. Not zero errors: one, because one is what the code was built to fix. Everything in the rest of this chapter is an attempt to satisfy that rule for a different piece of the machine.</p>}
@@ -574,7 +554,7 @@ export default function FaultTolerantQuantumComputingChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of research chapter 5"
+        label="Where this leaves you"
         lede="Every open question below is one this chapter's own figures ran into directly, which is why it belongs here rather than in a closing paragraph."
         settled={[
           'Separate error correction from fault tolerance, and show a circuit where the code is fine and the circuit is not.',

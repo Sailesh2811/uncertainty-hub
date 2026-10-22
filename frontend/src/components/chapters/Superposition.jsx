@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import OneStateTwoNumbers from './figures/OneStateTwoNumbers.jsx'
 import BiasDial from './figures/BiasDial.jsx'
 import CoinRace from './figures/CoinRace.jsx'
@@ -74,48 +76,26 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 and 2. Amplitudes, the Born rule, phase, and what H and Z do.' },
-  { k: 'Reading', v: 'Five short pages, about 30 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <><LessonLink id="qubits_states" /> and <LessonLink id="single_gates" />: amplitudes, the Born rule, phase, and what H and Z do.</> },
   { k: 'Figures', v: '10, all of them live' },
   { k: 'Practice', v: 'Two worked examples, one self check per part' },
-  { k: 'Ends with', v: 'A guided lab and a six question check' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function Superposition({ page = 0 }) {
-  const pages = chapterPagesFor('superposition')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('superposition', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Superposition · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Beginner · Chapter 3"
+        lessonId="superposition"
         title="Superposition"
-        lede="You have been making superpositions since the first Hadamard in chapter 2. This chapter names the thing, takes away the wrong pictures of it that almost everybody arrives with, and then shows what it is for. The short version: measured on its own, a superposition gives one random outcome. Interference is what turns it into an answer."
+        lede="You have been making superpositions since the first Hadamard in the gates lesson. This chapter names the thing, takes away the wrong pictures of it that almost everybody arrives with, and then shows what it is for. The short version: measured on its own, a superposition gives one random outcome. Interference is what turns it into an answer."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -211,7 +191,7 @@ export default function Superposition({ page = 0 }) {
         <Prose>
           <p>
             The only constraint on α and β is that the probabilities add to 1.
-            That is the normalisation rule from chapter 1, and it leaves a
+            That is the normalisation rule from <LessonLink id="qubits_states">the first lesson</LessonLink>, and it leaves a
             whole continuum of states between the two certain ones.
           </p>
           <MathText value="|\alpha|^2 + |\beta|^2 = 1" display />
@@ -228,7 +208,7 @@ export default function Superposition({ page = 0 }) {
             even whichever number you use.
           </p>
           <p>
-            The slider in Fig. 2 sets θ, the tilt from chapter 1, with α =
+            The slider in Fig. 2 sets θ, the tilt from the first lesson, with α =
             cos(θ/2) and β = sin(θ/2). So |+⟩ sits at θ = 90°. Fig. 1 draws the
             amplitudes themselves, which is why its |+⟩ arrow points at 45°, half
             of θ. Move the slider and watch the two columns come apart. Then read
@@ -258,7 +238,7 @@ export default function Superposition({ page = 0 }) {
             },
             {
               do: 'Square each one. 0.894² = 0.80 and 0.447² = 0.20.',
-              why: 'This is the Born rule from chapter 1. Squaring is the only step that turns a description into a prediction.',
+              why: 'This is the Born rule from the first lesson. Squaring is the only step that turns a description into a prediction.',
             },
             {
               do: 'Check they add to 1. 0.80 + 0.20 = 1.00.',
@@ -297,7 +277,7 @@ export default function Superposition({ page = 0 }) {
       >
         <Prose>
           <p>
-            Chapter 1 ended on this comparison. This part turns it into an
+            <LessonLink id="qubits_states">The first lesson</LessonLink> ended on this comparison. This part turns it into an
             experiment you can sweep. A fair coin under a cup is already heads
             or tails. You do not know which, so you say
             "fifty fifty", and that is a statement about your ignorance rather
@@ -460,7 +440,7 @@ export default function Superposition({ page = 0 }) {
             random number generator.
           </p>
           <p>
-            The useful part is interference, which chapter 1 showed with two
+            The useful part is interference, which the first lesson showed with two
             waves. In a circuit it works like this. When the same final outcome
             can be reached by more than one route, its amplitude is the sum of
             the routes' amplitudes. Those carry signs, so the sum can be larger
@@ -469,7 +449,7 @@ export default function Superposition({ page = 0 }) {
           </p>
           <p>
             The circuit uses a phase gate, written P(φ). Here P names a gate,
-            not a probability. It is chapter 2's phase gates in general form: it
+            not a probability. It is the phase gates from <LessonLink id="single_gates" /> in general form: it
             leaves the |0⟩ amplitude alone and multiplies the |1⟩ amplitude by a
             number of size 1 at angle φ. Z is the case φ = 180°, S is φ = 90°,
             and T is φ = 45°.
@@ -545,7 +525,7 @@ export default function Superposition({ page = 0 }) {
         index={6}
         eyebrow="The result in one line"
         title="The phase you could not measure decides the answer completely"
-        lede="One formula covers the whole family of circuits from part 05, and the gates from chapter 2 sit on it as landmarks."
+        lede="One formula covers the whole family of circuits from part 05, and the gates from the gates lesson sit on it as landmarks."
       >
         <Prose>
           <p>
@@ -566,7 +546,7 @@ export default function Superposition({ page = 0 }) {
             phase gate decides with certainty what you get at the end.
           </p>
           <p>
-            The tick marks on the axis are chapter 2's gates. Nothing at 0°, T
+            The tick marks on the axis are the gates lesson's phase gates. Nothing at 0°, T
             at 45°, S at 90°, Z at 180° and S† at 270°. Those gates were
             introduced as matrices that change no probability you can see, and
             this curve is where their effect shows. Choosing a phase gate is
@@ -584,7 +564,7 @@ export default function Superposition({ page = 0 }) {
           id="curve"
           label="P(0) against the phase"
           wide
-          caption="Move the slider, or pick a gate. P(0) reaches both 1 and 0, so this circuit can be made certain in either direction. The straight line is what any classical version gives, at every setting. The gates marked underneath are chapter 2's, each one picking out a single point."
+          caption="Move the slider, or pick a gate. P(0) reaches both 1 and 0, so this circuit can be made certain in either direction. The straight line is what any classical version gives, at every setting. The gates marked underneath are the ones from the gates lesson, each one picking out a single point."
         >
           <PhaseCurve />
         </Figure>
@@ -731,7 +711,7 @@ export default function Superposition({ page = 0 }) {
             instead of two. Nothing was measured in the middle. The gain came
             from arranging the amplitudes so that the wrong ones shrank towards
             zero, and it is the idea behind Grover's algorithm, which you will
-            meet properly in the intermediate track.
+            meet properly in <LessonLink id="grovers_algorithm" />.
           </p>
         </Prose>
 
@@ -891,8 +871,8 @@ export default function Superposition({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of chapter 3"
-        lede="You now have the raw material and the mechanism. What is missing is a careful account of what measurement does to them, which is the next chapter."
+        label="Where this leaves you"
+        lede={<>You now have the raw material and the mechanism. What is missing is a careful account of what measurement does to them, which is the next lesson, <LessonLink id="measurement" />.</>}
         settled={[
           'Define superposition without saying a qubit is two values at once.',
           'Read a biased state, and never confuse an amplitude with a probability.',
@@ -907,11 +887,11 @@ export default function Superposition({ page = 0 }) {
           },
           {
             k: 'Entanglement',
-            v: 'Superposition across two qubits is a bigger idea than superposition twice over. That is chapter 5, and it is where correlations no classical system can produce come from.',
+            v: <>Superposition across two qubits is a bigger idea than superposition twice over. That is <LessonLink id="entanglement" />, the last lesson of this course, and it is where correlations no classical system can produce come from.</>,
           },
           {
             k: 'Grover',
-            v: 'The steering step in Fig. 8 was one round of a real algorithm. How many rounds to use, and why too many make it worse again, is in the intermediate track.',
+            v: <>The steering step in Fig. 8 was one round of a real algorithm. How many rounds to use, and why too many make it worse again, is in <LessonLink id="grovers_algorithm" />.</>,
           },
           {
             k: 'Decoherence',

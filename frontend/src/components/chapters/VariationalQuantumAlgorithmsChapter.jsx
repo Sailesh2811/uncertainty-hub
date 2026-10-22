@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import VqaLoopTable from './figures/VqaLoopTable.jsx'
 import AnsatzExpressibility from './figures/AnsatzExpressibility.jsx'
 import PlateauDepth from './figures/PlateauDepth.jsx'
@@ -65,45 +67,23 @@ import './chapters.css'
 const FIGURES = ['loop', 'express', 'plateau', 'race', 'claims']
 
 const RECORD = [
-  { k: 'Assumes', v: 'The VQE chapter\'s hybrid loop and parameter-shift rule, and the QAOA chapter\'s cost-and-mixer construction' },
-  { k: 'Reading', v: 'Five short parts, about 35 minutes, plus the lab' },
+  { k: 'Assumes', v: <>The hybrid loop and parameter-shift rule from <LessonLink id="vqe" />, and the cost-and-mixer construction from <LessonLink id="qaoa" /></> },
   { k: 'Figures', v: '5, all live except the two reference tables' },
   { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
 ]
 
 export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
-  const pages = chapterPagesFor('variational_quantum_algorithms')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'open-questions', label: 'Open questions' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('variational_quantum_algorithms', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Variational Quantum Algorithms · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Research · Chapter 1"
+        lessonId="variational_quantum_algorithms"
         title="Variational Quantum Algorithms"
         lede="VQE and QAOA are not two unrelated tricks. They are the same hybrid loop, wearing a different cost function, and this chapter is about the loop itself: the design choices every member of the family shares, the failure mode every member of the family is vulnerable to, and the classical search that has to run underneath all of it."
         meta={RECORD}
@@ -216,7 +196,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
         <Prose>
           <p>
             The VQE chapter already showed one ansatz that cannot reach a
-            given ground state at all: Rx(theta)|0&gt; sweeps a circle on
+            given ground state at all: <MathText value="R_x(\theta)\lvert 0 \rangle" /> sweeps a circle on
             which an X term never contributes, and no amount of optimizing
             changes that. This chapter's version of the same question is more
             general. Take a bare two-qubit register, apply random single-qubit
@@ -265,11 +245,11 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
           title="Why a single CZ cannot move this figure's first data point"
           question="At one layer, the product and entangled families report identical statistics in the figure. Why does that follow from the construction, rather than being a coincidence of the random seed?"
           steps={[
-            { do: 'Write the entangled family\'s one-layer output as CZ applied to the product family\'s one-layer output, for the same random angles.', why: 'That is literally how ansatzSteps builds the circuit: the single-qubit rotations first, then the entangler, with nothing after it at depth 1.' },
-            { do: 'Fidelity between two states is |<a|b>|^2, and CZ is unitary, so |<CZ a|CZ b>|^2 = |<a|b>|^2 exactly.', why: 'A unitary applied to both sides of an inner product leaves its magnitude unchanged, by definition of unitarity.' },
+            { do: 'Write the entangled family\'s one-layer output as CZ applied to the product family\'s one-layer output, for the same random angles.', why: 'That is how the entangled family is built: the single-qubit rotations first, then the entangler, with nothing after it at depth 1.' },
+            { do: 'Fidelity between two states is |⟨a|b⟩|^2, and CZ is unitary, so |⟨CZ a|CZ b⟩|^2 = |⟨a|b⟩|^2 exactly.', why: 'A unitary applied to both sides of an inner product leaves its magnitude unchanged, by definition of unitarity.' },
             { do: 'So every pair drawn from the entangled family at one layer has exactly the same fidelity as the corresponding pair from the product family.', why: 'The pairs differ only by the same fixed CZ applied to both members of each pair, which the previous step showed does nothing to their overlap.' },
           ]}
-          answer={<p>The two families' statistics at one layer are identical for every seed, not just this one, because the argument uses no property of the random angles at all. The figure's own test file pins this as an exact check rather than a numerical coincidence.</p>}
+          answer={<p>The two families' statistics at one layer are identical for every seed, not just this one, because the argument uses no property of the random angles at all. That is why the two families sit at the same point at one layer in the figure, on every redraw.</p>}
         />
 
         <Row>
@@ -289,7 +269,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why does the mean pairwise fidelity, rather than the variance, fail to distinguish the product family from the entangled one, even at eight layers?"
-          answer="Because the mean of |<a|b>|^2 over two independent random draws from a product-state ensemble equals the product of each qubit's own mean overlap, and for single-qubit rotations reaching the whole Bloch sphere that per-qubit mean is exactly 1/2. Multiplying two halves gives 1/4, which is also the exact Haar mean for the full four-dimensional space. The two families' means agree by construction, at every depth, which is exactly why the published expressibility measure compares whole distributions rather than a single average."
+          answer="Because the mean of |⟨a|b⟩|^2 over two independent random draws from a product-state ensemble equals the product of each qubit's own mean overlap, and for single-qubit rotations reaching the whole Bloch sphere that per-qubit mean is exactly 1/2. Multiplying two halves gives 1/4, which is also the exact Haar mean for the full four-dimensional space. The two families' means agree by construction, at every depth, which is exactly why the published expressibility measure compares whole distributions rather than a single average."
         />
       </Part>
       )}
@@ -319,8 +299,8 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
             advantage if the circuit gets deeper while the register stays
             the same size. This one does, holding the width fixed at five
             qubits throughout and sweeping depth from one layer to
-            thirty-two, using the identical `plateauPoint` function the VQE
-            chapter's figure calls, with only which argument is varied
+            thirty-two, using exactly the same calculation as the VQE
+            chapter's figure, with only the quantity being swept
             changed.
           </p>
           <p>
@@ -377,9 +357,10 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
         <Prose>
           <p>
             A gradient-based optimizer gets an exact direction from the
-            parameter-shift rule, chapter 13's own result: two circuit
+            parameter-shift rule, the result{' '}
+            <LessonLink id="vqe" /> derived: two circuit
             evaluations per parameter, a quarter turn either side, give the
-            exact slope with no approximation and, as that chapter measured,
+            exact slope with no approximation and, as that lesson measured,
             far better resistance to shot noise than a naive finite
             difference. A gradient-free optimizer, in the style of COBYLA or
             Nelder-Mead, has no such rule available on an arbitrary cost
@@ -504,7 +485,7 @@ export default function VariationalQuantumAlgorithmsChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of research chapter 1"
+        label="Where this leaves you"
         lede="VQE and QAOA are not the end of this family, only its two most worked examples. Every open question below is a question about the loop itself, which is why it belongs here rather than at the end of either algorithm's own chapter."
         settled={[
           'Place VQE, QAOA, and a variational classifier into one table, as three costs inside one shared loop.',

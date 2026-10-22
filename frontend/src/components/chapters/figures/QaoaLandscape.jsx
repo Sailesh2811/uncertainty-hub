@@ -35,19 +35,24 @@ export default function QaoaLandscape() {
     value: grid[bi][gi],
   })
 
-  const shown = selected ?? { ...TRIANGLE_BEST }
+  // TRIANGLE_BEST comes from a finer grid (65 points a side) than the one
+  // drawn here, so its bi/gi are not indices into this grid. Place the peak
+  // by its angles, and start the sliders on the nearest drawn cell.
+  const peak = {
+    bi: Math.round((TRIANGLE_BEST.beta / betaMax) * (RES - 1)),
+    gi: Math.round((TRIANGLE_BEST.gamma / gammaMax) * (RES - 1)),
+  }
+  const shown = selected ?? { ...TRIANGLE_BEST, ...peak }
 
-  // The keyboard path for a surface that is otherwise only clickable: focus
-  // it and the arrow keys walk the read point one grid cell at a time
-  // (left/right is gamma, up/down is beta), starting from the marked peak.
-  const onKeyDown = (event) => {
-    const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 0], ArrowDown: [-1, 0] }[event.key]
-    if (!step) return
-    event.preventDefault()
-    const from = selected ?? TRIANGLE_BEST
-    const bi = Math.min(RES - 1, Math.max(0, from.bi + step[0]))
-    const gi = Math.min(RES - 1, Math.max(0, from.gi + step[1]))
-    pick(bi, gi)
+  // The keyboard path for a surface that is otherwise only clickable. It used
+  // to be a focusable role="img" listening for arrow keys, which a screen
+  // reader announces as a picture and never as something to operate. Two
+  // native range inputs, one per angle, walk the same grid one cell at a time
+  // and say what they read, so the read point is a real control.
+  const valueText = (b, g) => {
+    const beta = (b / (RES - 1)) * betaMax
+    const gamma = (g / (RES - 1)) * gammaMax
+    return `beta ${beta.toFixed(3)}, gamma ${gamma.toFixed(3)}, expected cut ${grid[b][g].toFixed(3)} of ${best}`
   }
 
   return (
@@ -55,9 +60,7 @@ export default function QaoaLandscape() {
       <svg
         viewBox={`0 0 ${W + 30} ${H + 20}`}
         role="img"
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        aria-label="The expected cut on the triangle graph, over every beta and gamma, with the best point marked. Arrow keys move the read point."
+        aria-label="The expected cut on the triangle graph, over every beta and gamma, with the best point marked. The sliders below move the read point."
       >
         <g transform="translate(26,0)">
           {grid.map((row, bi) => row.map((v, gi) => {
@@ -77,8 +80,8 @@ export default function QaoaLandscape() {
           }))}
           <circle
             className="fig-qaoa-peak"
-            cx={(TRIANGLE_BEST.gi / (RES - 1)) * W}
-            cy={H - (TRIANGLE_BEST.bi / (RES - 1)) * H}
+            cx={(TRIANGLE_BEST.gamma / gammaMax) * W}
+            cy={H - (TRIANGLE_BEST.beta / betaMax) * H}
             r="4.5"
           />
           {selected && (
@@ -91,9 +94,36 @@ export default function QaoaLandscape() {
       </svg>
 
       <p className="fig12-label">
-        Click the surface to read a point, or focus it and use the arrow keys.
+        Click the surface to read a point, or move the two sliders.
         The marked peak is where the grid search lands.
       </p>
+
+      <div role="group" aria-label="Read point on the surface">
+        <label className="fig12-slider">
+          <span>beta = <b>{shown.beta.toFixed(3)}</b></span>
+          <input
+            type="range"
+            min="0"
+            max={RES - 1}
+            step="1"
+            value={shown.bi}
+            onChange={(e) => pick(Number(e.target.value), shown.gi)}
+            aria-valuetext={valueText(shown.bi, shown.gi)}
+          />
+        </label>
+        <label className="fig12-slider">
+          <span>gamma = <b>{shown.gamma.toFixed(3)}</b></span>
+          <input
+            type="range"
+            min="0"
+            max={RES - 1}
+            step="1"
+            value={shown.gi}
+            onChange={(e) => pick(shown.bi, Number(e.target.value))}
+            aria-valuetext={valueText(shown.bi, shown.gi)}
+          />
+        </label>
+      </div>
 
       <dl className="fig12-readout" aria-live="polite">
         <div><dt>beta</dt><dd>{shown.beta.toFixed(3)}</dd></div>

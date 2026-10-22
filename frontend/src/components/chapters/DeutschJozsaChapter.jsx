@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import OracleBox from './figures/OracleBox.jsx'
 import ClassicalQueries from './figures/ClassicalQueries.jsx'
 import OracleAsGate from './figures/OracleAsGate.jsx'
@@ -89,46 +91,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 6. Hadamards, interference, the measurement rule, and a register of n qubits.' },
-  { k: 'Reading', v: 'Five short pages, about 45 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>Course 1 and <LessonLink id="multi_qubit_system" />: Hadamards, interference, the measurement rule, and a register of n qubits.</> },
   { k: 'Figures', v: '11, all live, nine of them run on the sandbox engine' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function DeutschJozsaChapter({ page = 0 }) {
-  const pages = chapterPagesFor('deutsch_jozsa')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('deutsch_jozsa', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Deutsch-Jozsa · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 4"
+        lessonId="deutsch_jozsa"
         title="The Deutsch-Jozsa Algorithm"
         lede="The first algorithm that is provably faster than every classical one. A function is hidden in a box, you are promised it is one of two kinds, and you have to say which. Classically that can cost more than half the table. Here it costs one query, at any size, with certainty."
         meta={RECORD}
@@ -306,13 +286,13 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         index={3}
         eyebrow="The oracle"
         title="Putting a function into a circuit without breaking reversibility"
-        lede="Chapter 2 said every gate is reversible. A function that throws information away is not, so the first job is to fix that."
+        lede="The gates lesson said every gate is reversible. A function that throws information away is not, so the first job is to fix that."
       >
         <Split>
         <Prose>
           <p>
             To query f on a quantum computer, f has to be a gate. That is a
-            harder requirement than it sounds, because chapter 2 established
+            harder requirement than it sounds, because <LessonLink id="single_gates" /> established
             that every quantum gate is unitary, and a unitary is reversible.
           </p>
           <p>
@@ -363,8 +343,8 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="What does U_f do to the state |x>|1⟩, and how does that differ from |x>|0⟩?"
-          answer="It gives |x> times |1 XOR f(x)>. So the target reads 1 when f(x) is 0, and 0 when f(x) is 1, which is the answer inverted. The input is untouched in both cases. Neither setting is more correct: the target holds whatever was there, exclusive-ored with the answer."
+          question="What does U_f do to the state |x⟩|1⟩, and how does that differ from |x⟩|0⟩?"
+          answer="It gives |x⟩ times |1 XOR f(x)⟩. So the target reads 1 when f(x) is 0, and 0 when f(x) is 1, which is the answer inverted. The input is untouched in both cases. Neither setting is more correct: the target holds whatever was there, exclusive-ored with the answer."
         />
       </Part>
       )}
@@ -381,7 +361,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
         <Prose>
           <p>
             Prepare the target in the state |−⟩, which is
-            (|0⟩ minus |1⟩) over root 2. Chapter 2 called this the minus state and
+            (|0⟩ minus |1⟩) over root 2. The gates lesson called this the minus state and
             noted its one useful property: X leaves it alone except for a sign.
           </p>
           <MathText value="X|-\rangle \;=\; \tfrac{1}{\sqrt2}(|1\rangle - |0\rangle) \;=\; -\,|-\rangle" display />
@@ -400,7 +380,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           </p>
           <p>
             With one input this is a curiosity and nothing more. A minus sign in
-            front of a single state is a global phase, and chapter 1 proved
+            front of a single state is a global phase, and <LessonLink id="qubits_states" /> proved
             global phase is invisible to every measurement. It becomes useful
             only when there are several terms and the signs differ between them,
             which is the next part.
@@ -431,7 +411,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
 
         <Worked
           title="Kickback with a constant oracle"
-          question="f(x) = 1 for every x. What does the oracle do to |x>|−⟩ for each x, and why can no measurement see it?"
+          question="f(x) = 1 for every x. What does the oracle do to |x⟩|−⟩ for each x, and why can no measurement see it?"
           steps={[
             'f(x) is 1 for every input, so the oracle flips the target on every branch.',
             'Flipping |−⟩ gives back |−⟩ with a minus sign, so every term picks up the same factor of -1.',
@@ -458,7 +438,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            Apply a Hadamard to each of the n input wires. Chapter 3 showed what
+            Apply a Hadamard to each of the n input wires. <LessonLink id="superposition" /> showed what
             this gives: an equal superposition of every n bit string, all 2^n of
             them, each with the same amplitude.
           </p>
@@ -561,7 +541,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           </p>
           <p>
             This is destructive interference doing the work, and it is the same
-            mechanism chapter 3 introduced with two paths. Here there are 2^n
+            mechanism the superposition lesson introduced with two paths. Here there are 2^n
             paths into the all zeros outcome, and a balanced function arranges
             for them to cancel in pairs.
           </p>
@@ -591,7 +571,7 @@ export default function DeutschJozsaChapter({ page = 0 }) {
 
         <Worked
           title="Both cases at n = 2"
-          question="Four inputs. Work out the amplitude of |00> for a constant oracle and for f(x) = x0."
+          question="Four inputs. Work out the amplitude of |00⟩ for a constant oracle and for f(x) = x0."
           steps={[
             'Constant 0 gives signs +1, +1, +1, +1. The sum is 4, divided by 2^2 = 4, so the amplitude is 1.',
             'An amplitude of 1 means probability 1, and every other outcome must therefore be 0.',
@@ -892,8 +872,8 @@ export default function DeutschJozsaChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 4"
-        lede="The first quantum algorithm is done. Everything after this reuses its skeleton and asks a question somebody actually has."
+        label="Where this leaves you"
+        lede={<>The first quantum algorithm is done. Everything after this reuses its skeleton and asks a question somebody actually has, starting with the next lesson, <LessonLink id="grovers_algorithm" />.</>}
         settled={[
           'State the problem, the promise, and why half the table settles nothing.',
           'Explain why an oracle is an XOR and what breaks if it is an assignment.',
@@ -912,11 +892,11 @@ export default function DeutschJozsaChapter({ page = 0 }) {
           },
           {
             k: 'The Fourier transform',
-            v: 'The next lesson. The closing Hadamards here are the Fourier transform over n bits, and generalising them is what turns period finding into an algorithm.',
+            v: <><LessonLink id="qft" />, which opens Course 4. The closing Hadamards here are the Fourier transform over n bits, and generalising them is what turns period finding into an algorithm.</>,
           },
           {
             k: 'Grover',
-            v: 'The same oracle, the same kickback, and a different way of using the marks. It gets a quadratic speedup on a problem that has no promise attached.',
+            v: <>The next lesson, <LessonLink id="grovers_algorithm" />. The same oracle, the same kickback, and a different way of using the marks. It gets a quadratic speedup on a problem that has no promise attached.</>,
           },
         ]}
       />

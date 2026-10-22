@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import ChemDissociation from './figures/ChemDissociation.jsx'
 import ChemMapping from './figures/ChemMapping.jsx'
 import ChemScaling from './figures/ChemScaling.jsx'
@@ -61,45 +63,23 @@ import './chapters.css'
 const FIGURES = ['dissoc', 'mapping', 'scaling', 'shots', 'claims']
 
 const RECORD = [
-  { k: 'Assumes', v: 'The VQE chapter\'s loop, and the idea that a Hamiltonian is a matrix whose lowest eigenvalue you want' },
-  { k: 'Reading', v: 'Five short parts, about 40 minutes, plus the lab' },
+  { k: 'Assumes', v: <>The loop from <LessonLink id="vqe" />, and its idea that a Hamiltonian is a matrix whose lowest eigenvalue you want. <LessonLink id="hamiltonian_simulation" /> for a Hamiltonian written as a sum of Pauli terms</> },
   { k: 'Figures', v: '5, computed from a real electronic structure calculation run in the page' },
   { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
 ]
 
 export default function QuantumChemistryChapter({ page = 0 }) {
-  const pages = chapterPagesFor('quantum_chemistry')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'open-questions', label: 'Open questions' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('quantum_chemistry', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Quantum Chemistry · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Research · Chapter 4"
+        lessonId="quantum_chemistry"
         title="Quantum Chemistry"
         lede="This is the application people name first, and it is the one where the numbers are most worth checking. So this chapter checks them: it runs a complete electronic structure calculation on a hydrogen molecule in the page, turns that molecule into an actual four-qubit Hamiltonian, and then prices what it would cost to solve on hardware."
         meta={RECORD}
@@ -470,7 +450,7 @@ export default function QuantumChemistryChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of research chapter 4"
+        label="Where this leaves you"
         lede="Every open question below is one this chapter's own figures ran into directly, which is why it belongs here rather than in a closing paragraph."
         settled={[
           'Write down a molecular Hamiltonian and say what the Born-Oppenheimer approximation removed from it.',

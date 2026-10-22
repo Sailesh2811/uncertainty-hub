@@ -20,10 +20,15 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as rtlRender, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import QuantumNetworkingChapter from './QuantumNetworkingChapter.jsx'
 import { chapterPagesFor } from './chapterPages.js'
+import { lessonPlace } from './useChapterPage.js'
 import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
+
+// The chapter names other lessons with <LessonLink>, which needs a router.
+const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
 
 window.matchMedia = window.matchMedia || ((q) => ({
   matches: false,
@@ -64,8 +69,9 @@ describe('QuantumNetworkingChapter', () => {
     const pages = chapterPagesFor(LESSON)
     for (let i = 0; i < pages.length; i += 1) {
       const { unmount } = render(<QuantumNetworkingChapter page={i} />)
-      const nums = screen.getAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
-      expect(nums.length).toBeGreaterThan(0)
+      const nums = screen.queryAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
+      // The practice page holds the lab and the check, not figures.
+      if (!pages[i].practice) expect(nums.length).toBeGreaterThan(0)
       seen.push(...nums)
       unmount()
     }
@@ -77,12 +83,13 @@ describe('QuantumNetworkingChapter', () => {
   it('puts the cover on the first page and the exit panel on the last', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<QuantumNetworkingChapter page={0} />)
-    expect(first.container.textContent).toContain('Research · Chapter 6')
-    expect(first.container.textContent).not.toContain('End of research chapter 6')
+    // The cover eyebrow is derived from the course roster, not hand-written.
+    expect(first.container.textContent).toContain(lessonPlace(LESSON))
+    expect(first.container.textContent).not.toContain('Where this leaves you')
     first.unmount()
 
     const last = render(<QuantumNetworkingChapter page={pages.length - 1} />)
-    expect(last.container.textContent).toContain('End of research chapter 6')
+    expect(last.container.textContent).toContain('Where this leaves you')
     last.unmount()
   })
 

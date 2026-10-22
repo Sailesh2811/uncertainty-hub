@@ -1,6 +1,9 @@
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
+import MathText from '../MathText.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -14,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import QwClassicalSpread from './figures/QwClassicalSpread.jsx'
 import QwCoinShift from './figures/QwCoinShift.jsx'
 import QwOneStep from './figures/QwOneStep.jsx'
@@ -63,46 +66,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 13, especially superposition, multi-qubit systems and unitary operators' },
-  { k: 'Reading', v: 'Five short pages, about 55 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <><LessonLink id="superposition" />, <LessonLink id="single_gates" /> for unitary operators, <LessonLink id="multi_qubit_system" />, and <LessonLink id="grovers_algorithm" />, the lesson before this one, for the speedup a walk search is measured against</> },
   { k: 'Figures', v: '9, all live, computed from a line, a path and the complete graph' },
-  { k: 'Practice', v: 'Worked examples and one self check per part' },
+  { k: 'Practice', v: 'One worked example, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function QuantumWalksChapter({ page = 0 }) {
-  const pages = chapterPagesFor('quantum_walks')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('quantum_walks', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Quantum walks · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Advanced · Chapter 1"
+        lessonId="quantum_walks"
         title="Quantum Walks"
         lede="Take the most ordinary random process there is, a coin flip deciding a step left or right, and replace the coin with a qubit. Nothing about the mechanics looks dramatic at first. What comes out is a walker that spreads over positions in a shape no classical coin could ever produce, and that shape is the working part behind several genuine quantum speedups."
         meta={RECORD}
@@ -226,13 +207,13 @@ export default function QuantumWalksChapter({ page = 0 }) {
           <ol>
             <li>
               <b>The coin.</b> A Hadamard is applied to the coin qubit alone.
-              Coin state |0&gt; and |1&gt; both survive in superposition, and
+              Coin state |0⟩ and |1⟩ both survive in superposition, and
               nothing about position has changed yet.
             </li>
             <li>
               <b>The shift.</b> A single unitary, conditioned on the coin,
               moves the position register: one step left wherever the coin
-              reads |0&gt;, one step right wherever it reads |1&gt;. Because the
+              reads |0⟩, one step right wherever it reads |1⟩. Because the
               coin value survives alongside the new position, this operation
               can always be undone by reading the coin and shifting back.
             </li>
@@ -286,9 +267,9 @@ export default function QuantumWalksChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            Start the walker at position 0 with coin state |0&gt;. Step 1 applies
-            the coin, splitting |0&gt; into (|0&gt;+|1&gt;)/sqrt2, then the shift, which
-            sends the |0&gt;-coin amplitude to position -1 and the |1&gt;-coin
+            Start the walker at position 0 with coin state |0⟩. Step 1 applies
+            the coin, splitting |0⟩ into (|0⟩+|1⟩)/sqrt2, then the shift, which
+            sends the |0⟩-coin amplitude to position -1 and the |1⟩-coin
             amplitude to position +1. Both amplitudes have magnitude 1/sqrt2,
             so both positions carry probability 1/2, exactly the classical
             50-50 split after one coin flip.
@@ -306,10 +287,10 @@ export default function QuantumWalksChapter({ page = 0 }) {
             Step 3 is different, and the difference happens at position 0.
             Two amplitudes arrive there from step 2, in different coin states,
             so they do not interfere and their probabilities simply add:
-            1/2 total, split as 1/2 on coin |0&gt; and 1/2 on coin |1&gt;. Applying
+            1/2 total, split as 1/2 on coin |0⟩ and 1/2 on coin |1⟩. Applying
             the Hadamard coin a third time to that combined state,
             (1/2, 1/2), gives ((1/2+1/2)/sqrt2, (1/2-1/2)/sqrt2) = (1/sqrt2, 0):
-            an exact cancellation of the coin |1&gt; component. That surviving
+            an exact cancellation of the coin |1⟩ component. That surviving
             amplitude then shifts left, landing at position -1 alongside a
             smaller contribution from position -2.
           </p>
@@ -327,13 +308,13 @@ export default function QuantumWalksChapter({ page = 0 }) {
           title="Where the extra probability at position -1 comes from"
           question="After 3 steps, P(-1) is 5/8 for the quantum walk and 3/8 for the classical one. What produces that difference?"
           steps={[
-            { do: 'After step 2, position 0 holds probability 1/2, split as 1/2 on coin |0> and 1/2 on coin |1>.', why: 'Two amplitudes from step 2 arrive there in different coin states, so their probabilities add rather than interfere.' },
-            { do: 'Applying the coin a third time to (1/2, 1/2) gives (1/sqrt2, 0): the coin |1> part cancels exactly.', why: 'The Hadamard\'s minus sign in its second row makes equal positive amplitudes cancel on that output.' },
-            { do: 'That surviving 1/sqrt2 amplitude, on coin |0>, shifts left to position -1.', why: 'Coin |0> always shifts left, by this chapter\'s stated convention.' },
-            { do: 'Position -1 also receives a smaller amplitude from position -2\'s own step-3 coin split, 1/(2sqrt2) on coin |1>.', why: 'Position -2 held amplitude 1/2 on coin |0> after step 2, and the coin splits any single input into two equal-magnitude outputs.' },
+            { do: 'After step 2, position 0 holds probability 1/2, split as 1/2 on coin |0⟩ and 1/2 on coin |1⟩.', why: 'Two amplitudes from step 2 arrive there in different coin states, so their probabilities add rather than interfere.' },
+            { do: 'Applying the coin a third time to (1/2, 1/2) gives (1/sqrt2, 0): the coin |1⟩ part cancels exactly.', why: 'The Hadamard\'s minus sign in its second row makes equal positive amplitudes cancel on that output.' },
+            { do: 'That surviving 1/sqrt2 amplitude, on coin |0⟩, shifts left to position -1.', why: 'Coin |0⟩ always shifts left, by this chapter\'s stated convention.' },
+            { do: 'Position -1 also receives a smaller amplitude from position -2\'s own step-3 coin split, 1/(2sqrt2) on coin |1⟩.', why: 'Position -2 held amplitude 1/2 on coin |0⟩ after step 2, and the coin splits any single input into two equal-magnitude outputs.' },
             { do: 'Total: P(-1) = |1/sqrt2|^2 + |1/(2sqrt2)|^2 = 1/2 + 1/8 = 5/8.', why: 'The two contributions arrive in different coin states, so their probabilities add, exactly as at position 0 one step earlier.' },
           ]}
-          answer={<p>5/8, against the classical 3/8. The extra 2/8 did not appear from nowhere: it is exactly the probability that a destructive cancellation at position 0 kept from ever reaching position +1. Nothing here is a coincidence of this particular Hamiltonian or graph; it is the same coin, the same shift, applied one more time.</p>}
+          answer={<p>5/8, against the classical 3/8. The extra 2/8 did not appear from nowhere: it is exactly the probability that a destructive cancellation at position 0 kept from ever reaching position +1. Nothing here is a coincidence of this particular coin or graph; it is the same coin, the same shift, applied one more time.</p>}
         />
 
         <Row>
@@ -352,7 +333,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why does position +1 hold less probability than position -1 after 3 steps, rather than the two being equal by some symmetry?"
-          answer="Starting the coin in state |0> rather than a symmetric superposition breaks the left-right symmetry from the very first step. The specific destructive cancellation worked out above only helps position -1, because it is fed by the coin |0> output that the Hadamard combination favours starting from this particular initial coin state."
+          answer="Starting the coin in state |0⟩ rather than a symmetric superposition breaks the left-right symmetry from the very first step. The specific destructive cancellation worked out above only helps position -1, because it is fed by the coin |0⟩ output that the Hadamard combination favours starting from this particular initial coin state."
         />
       </Part>
       )}
@@ -382,7 +363,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
             at the same position from different histories interfere, some
             constructively and some destructively, and the net effect
             consistently favours one side over the other for this particular
-            starting coin state. Reversing the initial coin to |1&gt; would
+            starting coin state. Reversing the initial coin to |1⟩ would
             simply mirror the whole picture, favouring the opposite side,
             which is itself evidence that the asymmetry is a real
             interference effect and not a numerical accident of the
@@ -414,8 +395,8 @@ export default function QuantumWalksChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="If the coin started in state |1> instead of |0>, what would happen to the figure's two peaks?"
-          answer="They would swap sides: the larger peak would appear on the positive side and the smaller on the negative side, a mirror image of the distribution shown. The physics is symmetric under swapping |0> and |1>; only the starting choice breaks the tie for which side ends up favoured."
+          question="If the coin started in state |1⟩ instead of |0⟩, what would happen to the figure's two peaks?"
+          answer="They would swap sides: the larger peak would appear on the positive side and the smaller on the negative side, a mirror image of the distribution shown. The physics is symmetric under swapping |0⟩ and |1⟩; only the starting choice breaks the tie for which side ends up favoured."
         />
       </Part>
       )}
@@ -501,12 +482,17 @@ export default function QuantumWalksChapter({ page = 0 }) {
         <Prose>
           <p>
             A continuous-time quantum walk drops the coin register entirely
-            and uses a graph's adjacency matrix A directly as a Hamiltonian:
-            A has a 1 in row i, column j exactly where the graph has an edge
-            between nodes i and j, and 0 elsewhere. The walk's evolution is
-            U(t) = e^(-iAt), the exact same kind of operator the Hamiltonian
-            simulation chapter built a circuit for, applied here to the
-            position register alone.
+            and uses a graph's adjacency matrix A directly as a Hamiltonian.
+            A Hamiltonian is the matrix that says how a quantum system changes
+            in time. It must be Hermitian, meaning equal to its own conjugate
+            transpose, and letting the system run for a time t applies{' '}
+            <MathText value="U(t) = e^{-iHt}" />, which is unitary precisely
+            because H is Hermitian. The adjacency matrix A has a 1 in row i,
+            column j exactly where the graph has an edge between nodes i and
+            j, and 0 elsewhere. It is real and symmetric, so it is Hermitian
+            and qualifies. The walk's evolution is{' '}
+            <MathText value="U(t) = e^{-iAt}" />, applied here to the position
+            register alone.
           </p>
           <p>
             There is no step count in this construction, only a real-valued
@@ -514,9 +500,9 @@ export default function QuantumWalksChapter({ page = 0 }) {
             letting t increase, probability spreads outward to the node's
             neighbours, then their neighbours, continuously rather than in
             discrete jumps. A can be diagonalised exactly, so this evolution
-            is computed here in closed form, the same way part 02 of the
-            Hamiltonian simulation chapter names an exact operator before any
-            approximation appears.
+            is computed here in closed form: in the basis of A's eigenvectors,
+            the operator only multiplies each eigenvector by a phase set by
+            its eigenvalue and by t, and no approximation appears anywhere.
           </p>
           <p>
             The discrete coined walk and this continuous one are genuinely
@@ -541,7 +527,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
         <Row>
         <Takeaway>
           A continuous-time quantum walk has no coin and no discrete step. Its
-          entire evolution is U(t) = e^(-iAt), built directly from a graph's
+          entire evolution is U(t), the exponential of -iAt, built directly from a graph's
           adjacency matrix, evaluated at any real-valued time t.
         </Takeaway>
 
@@ -575,7 +561,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
             node's own diagonal entry relative to the others:
           </p>
           <p style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-sm)' }}>
-            H = -gamma A - |m&gt;&lt;m|, with gamma = 1/n
+            H = -gamma A - |m⟩⟨m|, with gamma = 1/n
           </p>
           <p>
             Starting from the uniform superposition over all n nodes, the
@@ -744,7 +730,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of advanced chapter 1"
+        label="Where this leaves you"
         lede="A coin qubit and a shift, kept unmeasured long enough to interfere, is the entire mechanism. Everything measured in this chapter, the asymmetric spread and the search speedup alike, traces back to that one decision."
         settled={[
           'Explain why a coin qubit, kept unmeasured, is what keeps a quantum walk\'s shift reversible.',
@@ -768,7 +754,7 @@ export default function QuantumWalksChapter({ page = 0 }) {
           },
           {
             k: 'Circuits for continuous-time walks',
-            v: 'Part 06 evaluated e^{-iAt} directly rather than building it from gates. Doing that for a graph too large to diagonalise by hand is exactly the Hamiltonian simulation chapter\'s subject, aimed at a different H.',
+            v: <>Part 06 evaluated {'e^{-iAt}'} directly rather than building it from gates. Doing that for a graph too large to diagonalise by hand is exactly the subject of <LessonLink id="hamiltonian_simulation" />, in a later course, aimed at a different H.</>,
           },
         ]}
       />

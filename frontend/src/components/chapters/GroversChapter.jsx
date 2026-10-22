@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import SearchCost from './figures/SearchCost.jsx'
 import PhaseMark from './figures/PhaseMark.jsx'
 import MeanMirror from './figures/MeanMirror.jsx'
@@ -87,46 +89,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 11. Superposition, phase, interference, controlled gates, and a register of n qubits.' },
-  { k: 'Reading', v: 'Five short pages, about 50 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" />, and <LessonLink id="deutsch_jozsa" /> for the oracle and phase kickback: superposition, phase, interference, controlled gates, and a register of n qubits.</> },
   { k: 'Figures', v: '10, all live, five of them run the same code as the lab' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function GroversChapter({ page = 0 }) {
-  const pages = chapterPagesFor('grovers_algorithm')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('grovers_algorithm', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Grover's algorithm · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 7"
+        lessonId="grovers_algorithm"
         title="Grover's Search Algorithm"
         lede="Find the one input a checker accepts, using about the square root of the number of candidates instead of half of them. It is the clearest quantum speedup in the course, it is provably the best any quantum computer can do on this problem, and it is smaller than most people think."
         meta={RECORD}
@@ -255,7 +235,7 @@ export default function GroversChapter({ page = 0 }) {
             display
           />
           <p>
-            Chapter 9 built exactly this from an ordinary yes or no circuit. Put
+            <LessonLink id="deutsch_jozsa" /> built exactly this from an ordinary yes or no circuit. Put
             the answer wire in the state |−&#10217; and the circuit that would
             have written the answer writes a sign onto the input instead. That
             is phase kickback, and it is what makes a sign flip a thing a
@@ -726,7 +706,8 @@ export default function GroversChapter({ page = 0 }) {
           </p>
           <p>
             There are two standard fixes. Quantum counting estimates M first, by
-            running phase estimation on the Grover iteration to measure its
+            running phase estimation (taught later, in{' '}
+            <LessonLink id="phase_estimation" />) on the Grover iteration to measure its
             rotation angle, and costs about root N queries of its own. Or run
             with an iteration count drawn at random from a range that grows each
             time it fails, which keeps the expected cost at order root N and
@@ -920,8 +901,8 @@ export default function GroversChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 7"
-        lede="Amplitude amplification is now a tool rather than a story. It reappears as a subroutine inside larger algorithms, and the next tracks are where the exponential speedups live."
+        label="Where this leaves you"
+        lede={<>Amplitude amplification is now a tool rather than a story. It reappears as a subroutine inside larger algorithms. The next lesson, <LessonLink id="quantum_walks" />, closes this course, and Course 4 is where the exponential speedups live.</>}
         settled={[
           'State the search problem precisely, and say which problems are not it.',
           'Show that the oracle changes no probability, and say why that matters.',
@@ -936,7 +917,7 @@ export default function GroversChapter({ page = 0 }) {
           },
           {
             k: 'Quantum counting',
-            v: 'Phase estimation applied to the Grover iteration, which measures the rotation angle and so estimates how many answers there are. It needs the phase estimation lesson first.',
+            v: <>Phase estimation applied to the Grover iteration, which measures the rotation angle and so estimates how many answers there are. It comes after <LessonLink id="phase_estimation" /> in Course 4.</>,
           },
           {
             k: 'The lower bound',
@@ -944,7 +925,7 @@ export default function GroversChapter({ page = 0 }) {
           },
           {
             k: 'Quantum walks',
-            v: 'Where search goes when the space does have structure, such as a graph. The advanced track covers it, and the speedups there can beat root N.',
+            v: <>Where search goes when the space does have structure, such as a graph. That is the next lesson, <LessonLink id="quantum_walks" />, and the speedups there can beat root N.</>,
           },
         ]}
       />

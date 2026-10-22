@@ -191,17 +191,25 @@
    (WCAG 2.4.11). The margin is the bar's height with room to spare. */
 .chapter-part,
 .chapter-exit,
-.chapter :is(a, button, input, select, textarea, summary, [tabindex]) {
+.chapter-cover,
+.chapter-page-open,
+.chapter-tail [id],
+.chapter :is(a, button, input, select, textarea, summary, [tabindex]),
+.chapter-tail :is(a, button, input, select, textarea, summary, [tabindex]) {
   scroll-margin-top: 5.5rem;
 }
 
-/* On a phone the bar wraps: the course line can take two rows and the page
-   numbers a third, about 6.5rem in all, so the margin grows with it. */
+/* Below 720px the bar can wrap to a second row (and on a phone it is always
+   two: the lesson name, then the pages), so the margin grows with it. */
 @media (max-width: 719px) {
   .chapter-part,
   .chapter-exit,
-  .chapter :is(a, button, input, select, textarea, summary, [tabindex]) {
-    scroll-margin-top: 8rem;
+  .chapter-cover,
+  .chapter-page-open,
+  .chapter-tail [id],
+  .chapter :is(a, button, input, select, textarea, summary, [tabindex]),
+  .chapter-tail :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-top: 7rem;
   }
 }
 
@@ -263,6 +271,12 @@
 
 .chapter-split > .chapter-prose,
 .chapter-row > .chapter-prose { max-width: none; }
+
+/* The column sets the width, but at 92rem a half column is still about 90
+   characters of 18px text. A paragraph is held to a readable line inside it;
+   the figure beside it keeps the space. */
+.chapter-split > .chapter-prose p,
+.chapter-row > .chapter-prose p { max-width: 66ch; }
 
 .chapter-prose p {
   font-family: var(--font-serif);
@@ -632,7 +646,11 @@
 
 .chapter-tail .lesson-rail {
   /* A lab drawn for a reading column, stretched to 92rem, turns its labels
-     into headlines; about 60rem keeps it near the size it was drawn for. */
+     into headlines; about 60rem keeps it near the size it was drawn for.
+     It is also the size container the labs' @container lab rules query:
+     that name used to belong to the two-column layout's right column, which
+     no longer renders, so those rules had stopped matching anything. */
+  container: lab / inline-size;
   max-width: 60rem;
   margin-inline: auto;
   display: flex;
@@ -2424,9 +2442,79 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The lesson's own name, so a reader on page three still sees what they are
+   reading. Truncates rather than wraps: the bar's height is reading space. */
+.lesson-bar-where {
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.lesson-bar-title {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bill-night);
+}
+
+/* The practice page is where the lesson is completed, so its chip is set
+   apart by a rule and keeps its label at every width. */
+.lesson-bar-pages > li.is-practice {
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--sheet-rule);
+}
+
+.lesson-bar-page.is-practice:not(.is-current) {
+  box-shadow: inset 0 0 0 1.5px var(--bill-night);
+}
+
 /* Below a laptop width the labels go and the numbers stay. */
 @media (max-width: 1099px) {
-  .lesson-bar-page:not(.is-current) .lesson-bar-page-label {
+  .lesson-bar-page:not(.is-current):not(.is-practice) .lesson-bar-page-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* On a phone the bar is two short rows at most: the lesson's name on one
+   line, the pages on the next (scrolling sideways rather than wrapping).
+   The course and the lesson number go, because the page-open heading and
+   the course link in the pager below still carry them. */
+@media (max-width: 639px) {
+  .lesson-bar-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-top: 8px;
+    padding-bottom: 6px;
+  }
+
+  .lesson-bar-where {
+    flex: none;
+    flex-wrap: nowrap;
+    font-size: 1rem;
+  }
+
+  .lesson-bar-where > :not(.lesson-bar-title) {
+    display: none;
+  }
+
+  .lesson-bar-pages {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .lesson-bar-page {
+    font-size: 1rem;
+  }
+
+  .lesson-bar-page:not(.is-current):not(.is-practice) .lesson-bar-page-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -9647,57 +9735,6 @@ svg.fig-grv-amps {
 .fig-net-claims th[scope='row'] { white-space: normal; }
 .fig-net-facts dd { font-size: var(--text-2xs); line-height: 1.5; }
 
-/* ── Measure ──────────────────────────────────────────────────
-   Every run of prose stops at a readable line length, whatever the width of
-   the box around it. The browser pass measured ledes at 93 characters a line,
-   takeaways at 111 and captions at 133; these caps put all of them back
-   inside 60 to 75. Figures and rows keep their full width; only the text
-   inside them is capped. Kept at the end of the file on purpose: these win
-   over the per-block `max-width: none` resets above by order, not by weight. */
-.chapter-lede { max-width: 60ch; }
-.chapter-takeaway { max-width: 78ch; }
-.chapter-check-question { max-width: 68ch; }
-.chapter-figure-caption { max-width: 72ch; }
-.chapter-cover-lede { max-width: 62ch; }
-.chapter-real p { max-width: 68ch; }
-/* The box itself, or a full-width aside holds its 68ch of text in a third of
-   its width. Roughly the text measure plus the padding and rule, the way the
-   takeaway is capped; inside a Split the column is narrower than this. */
-.chapter-real { max-width: 76ch; }
-
-/* The cover and part eyebrows were uppercase mono at 11px: small enough to
-   fail at zoom, and a label competing with the heading under it. They stay
-   as a short line in the billing face, sentence size, no tracking. */
-.chapter-cover-eyebrow,
-.chapter-part-eyebrow {
-  font-family: var(--font-bill);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-/* Headings take the billing face in mixed case. Not uppercase: a title like
-   "Z on a state that is not |+>" is notation, and uppercasing it changes
-   what it says. */
-.chapter-cover-title,
-.chapter-part-title {
-  font-family: var(--font-bill);
-  font-weight: 800;
-  letter-spacing: var(--bill-tracking);
-  line-height: 0.98;
-  color: var(--bill-night);
-}
-
-.chapter-cover-title {
-  font-size: clamp(2.75rem, 1.4rem + 4.2vw, 5.25rem);
-  max-width: 14ch;
-}
-
-.chapter-part-title {
-  font-size: clamp(2rem, 1.25rem + 2.1vw, 3rem);
-  max-width: 22ch;
-}
-
 /* ═══════════════════════════════════════════════════════════
    NOISE MODEL CHAPTER FIGURES
    Per-chapter prefix .fig-nm-*, so tweaks stay scoped.
@@ -9943,3 +9980,79 @@ svg.fig-grv-amps {
 .fig-nm-zoo svg { max-width: 22rem; margin-inline: auto; }
 .fig-nm-panel svg { max-width: 24rem; margin-inline: auto; }
 .fig-qaoa-phase svg { max-width: 17rem; margin-inline: auto; }
+
+/* The practice page: the lab and the check, headed like parts of the chapter
+   rather than as generic cards, so the last page does not change design
+   systems halfway down. */
+.chapter-practice-section {
+  padding-top: clamp(1.5rem, 2.5vw, 2rem);
+  border-top: 1px solid color-mix(in srgb, var(--border-strong) 65%, transparent);
+}
+
+.chapter-practice-section > .chapter-part-head {
+  margin-bottom: 0.5rem;
+}
+
+/* A link to another lesson, inside prose, a record row or an exit panel.
+   Underlined so it reads as a link without colour alone (WCAG 1.4.1). */
+.lesson-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.lesson-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ── Measure ──────────────────────────────────────────────────
+   Every run of prose stops at a readable line length, whatever the width of
+   the box around it. The browser pass measured ledes at 93 characters a line,
+   takeaways at 111 and captions at 133; these caps put all of them back
+   inside 60 to 75. Figures and rows keep their full width; only the text
+   inside them is capped. Kept at the end of the file on purpose: these win
+   over the per-block `max-width: none` resets above by order, not by weight. */
+.chapter-lede { max-width: 60ch; }
+.chapter-takeaway { max-width: 78ch; }
+.chapter-check-question { max-width: 68ch; }
+.chapter-figure-caption { max-width: 72ch; }
+.chapter-cover-lede { max-width: 62ch; }
+.chapter-real p { max-width: 68ch; }
+/* The box itself, or a full-width aside holds its 68ch of text in a third of
+   its width. Roughly the text measure plus the padding and rule, the way the
+   takeaway is capped; inside a Split the column is narrower than this. */
+.chapter-real { max-width: 76ch; }
+
+/* The cover and part eyebrows were uppercase mono at 11px: small enough to
+   fail at zoom, and a label competing with the heading under it. They stay
+   as a short line in the billing face, sentence size, no tracking. */
+.chapter-cover-eyebrow,
+.chapter-part-eyebrow {
+  font-family: var(--font-bill);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Headings take the billing face in mixed case. Not uppercase: a title like
+   "Z on a state that is not |+>" is notation, and uppercasing it changes
+   what it says. */
+.chapter-cover-title,
+.chapter-part-title {
+  font-family: var(--font-bill);
+  font-weight: 800;
+  letter-spacing: var(--bill-tracking);
+  line-height: 0.98;
+  color: var(--bill-night);
+}
+
+.chapter-cover-title {
+  font-size: clamp(2.75rem, 1.4rem + 4.2vw, 5.25rem);
+  max-width: 14ch;
+}
+
+.chapter-part-title {
+  font-size: clamp(2rem, 1.25rem + 2.1vw, 3rem);
+  max-width: 22ch;
+}

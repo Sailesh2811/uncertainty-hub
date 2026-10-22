@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import TqcKitaevChain from './figures/TqcKitaevChain.jsx'
 import TqcFusionSpace from './figures/TqcFusionSpace.jsx'
 import TqcBraidGates from './figures/TqcBraidGates.jsx'
@@ -64,45 +66,23 @@ import './chapters.css'
 const FIGURES = ['chain', 'fusion', 'braid', 'reach', 'protect', 'claims']
 
 const RECORD = [
-  { k: 'Assumes', v: 'The Surface Code chapter\'s picture of what error correction costs, and the idea of a code distance' },
-  { k: 'Reading', v: 'Six short parts, about 40 minutes, plus the lab' },
+  { k: 'Assumes', v: <>The picture of what error correction costs from <LessonLink id="surface_code" />, the idea of a code distance, and magic states from <LessonLink id="fault_tolerant_quantum_computing" />, the lesson before this one</> },
   { k: 'Figures', v: '6, five of them computed live from exact diagonalization and exact group closure' },
   { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
 ]
 
 export default function TopologicalQuantumComputingChapter({ page = 0 }) {
-  const pages = chapterPagesFor('topological_quantum_computing')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'open-questions', label: 'Open questions' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('topological_quantum_computing', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Topological Quantum Computing · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Research · Chapter 3"
+        lessonId="topological_quantum_computing"
         title="Topological Quantum Computing"
         lede="Every other approach in this course fights noise after the fact, with a code. This one proposes to build hardware in which the noise has nothing local to grab hold of, so that most of the fight is over before any code runs. It is a real proposal with real numbers, and this chapter measures them."
         meta={RECORD}
@@ -632,7 +612,7 @@ export default function TopologicalQuantumComputingChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of research chapter 3"
+        label="Where this leaves you"
         lede="Topological quantum computing is the least settled subject in this course, and the open questions below are not tidy loose ends. Each one is a question this chapter's own figures ran into directly."
         settled={[
           'Say where a Majorana zero mode comes from, and read the exponential protection off an exact spectrum rather than off a slogan.',

@@ -1,8 +1,10 @@
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
-  ChapterRoot, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
+  ChapterRoot,
+  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import TwoLevelLadder from './figures/TwoLevelLadder.jsx'
 import TransmonDial from './figures/TransmonDial.jsx'
 import ModalityCards from './figures/ModalityCards.jsx'
@@ -41,42 +43,24 @@ import './chapters.css'
 const FIGURES = ['ladder', 'dial', 'cards', 'map', 'scorecard']
 
 const RECORD = [
-  { k: 'Assumes', v: 'Level 1. A qubit as two amplitudes, gates as rotations, measurement as collapse.' },
-  { k: 'Reading', v: 'Five short pages, about 30 minutes, plus the design lab' },
+  { k: 'Assumes', v: <><LessonLink id="qubits_states" />, <LessonLink id="single_gates" /> and <LessonLink id="measurement" />: a qubit as two amplitudes, gates as rotations, measurement as collapse.</> },
   { k: 'Figures', v: '5, all of them live' },
-  { k: 'Practice', v: 'One transmon designed by hand, one self check per part' },
-  { k: 'Ends with', v: 'A design lab and a six question check' },
+  { k: 'Practice', v: 'One transmon designed by hand, two self checks' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function QubitModalities({ page = 0 }) {
-  const pages = chapterPagesFor('qubit_modalities')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }] : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('qubit_modalities', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">Kinds of Qubits · Page {pages.indexOf(current) + 1} of {pages.length}</p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Hardware · Chapter 1"
+        lessonId="qubit_modalities"
         title="Kinds of Qubits"
         lede="So far a qubit has been two numbers. This chapter asks what holds them. The answer is not one thing: five different physical systems are being built into computers right now, and each one is a different bargain between how fast you can push it and how long it survives. By the end you will be able to read a hardware announcement and know which bargain was struck."
         meta={RECORD}
@@ -201,7 +185,7 @@ export default function QubitModalities({ page = 0 }) {
             A nitrogen vacancy centre is a spin qubit in diamond rather than silicon: a nitrogen atom next to a missing carbon, deep inside a crystal so stiff and so pure that the spin keeps its state for milliseconds at room temperature. A green laser resets it and it answers in red light, brighter in one spin state than the other. It is the one qubit in this chapter you can run on a lab bench. That makes it the leading platform for quantum sensing, where a single defect measures a magnetic field a few nanometres away, and for quantum networking, where two diamonds in different buildings have been entangled through a fibre. What it does not do well is scale on one chip: each defect lands where the nitrogen happened to be.
           </p>
           <p>
-            A topological qubit is the one entry here with no device behind it yet. The proposal stores a qubit in a pair of Majorana modes at the two ends of a superconducting nanowire, so that no local disturbance can read or flip it. If that works, most of the error correction the later levels of this course spend their effort on would be done by the physics. Signatures consistent with Majoranas have been reported since 2012 and each time other explanations have also fitted the data. The honest status in 2026 is a hypothesis under test, funded because the payoff would be large.
+            A topological qubit is the one entry here with no device behind it yet. The proposal stores a qubit in a pair of Majorana modes at the two ends of a superconducting nanowire, so that no local disturbance can read or flip it. If that works, most of the error correction that <LessonLink id="quantum_error_correction" /> and <LessonLink id="surface_code" /> spent their effort on would be done by the physics. Signatures consistent with Majoranas have been reported since 2012 and each time other explanations have also fitted the data. The honest status in 2026 is a hypothesis under test, funded because the payoff would be large.
           </p>
         </Prose>
         <Figure id="map" label="Where each platform sits"
@@ -235,19 +219,22 @@ export default function QubitModalities({ page = 0 }) {
         </RealWorld>
         <Takeaway>Fast to push means fast to lose. Every platform picks a point on that line. Read announcements as a row, not a verdict.</Takeaway>
         </Row>
-        <ChapterExit label="Where this leaves you" lede="The physical qubit is chosen. The next chapters build the machine around it."
-          settled={[
-            'A qubit is two levels with a gap between the gaps. The oscillator fails; the junction fixes it.',
-            'A transmon is two energies, and their ratio trades charge immunity for gate speed.',
-            'Atoms are identical and slow. Photons are lossless and cannot interact. Spins are small and hard to match. Diamond works warm and senses. Topological is a hypothesis.',
-            'The fair comparison is gates per lifetime, and on it the platforms are closer than their headline numbers.',
-          ]}
-          deferred={[
-            'How a chip is laid out: couplers, resonators, and why the lattice is heavy hex. Chapter 2.',
-            'Ions and atoms as machines, then diamond and the solid state spins. Chapters 3 and 4.',
-            'Why 15 millikelvin, how a pulse becomes a gate, and how a few photons are read back. Chapter 5.',
-          ]} />
       </Part>
+      )}
+
+      {isLastPage && (
+      <ChapterExit label="Where this leaves you" lede="The physical qubit is chosen. The rest of this course builds the machine around it."
+        settled={[
+          'A qubit is two levels with a gap between the gaps. The oscillator fails; the junction fixes it.',
+          'A transmon is two energies, and their ratio trades charge immunity for gate speed.',
+          'Atoms are identical and slow. Photons are lossless and cannot interact. Spins are small and hard to match. Diamond works warm and senses. Topological is a hypothesis.',
+          'The fair comparison is gates per lifetime, and on it the platforms are closer than their headline numbers.',
+        ]}
+        deferred={[
+          <>How a chip is laid out: couplers, resonators, and why the lattice is heavy hex. Next, in <LessonLink id="superconducting_chip" />.</>,
+          <>Ions and atoms as machines, then diamond and the solid state spins: <LessonLink id="trapped_ions_and_atoms" /> and <LessonLink id="diamond_and_spin_qubits" />.</>,
+          <>Why 15 millikelvin, how a pulse becomes a gate, and how a few photons are read back: <LessonLink id="cryogenics_and_control" />.</>,
+        ]} />
       )}
     </ChapterRoot>
   )

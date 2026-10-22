@@ -14,7 +14,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as renderBare, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import SingleGates from './SingleGates.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import {
@@ -36,6 +37,9 @@ globalThis.IntersectionObserver = class {
   disconnect() {}
   takeRecords() { return [] }
 }
+
+// Chapters name other lessons with <LessonLink>, which is a router Link.
+const render = (ui, options) => renderBare(ui, { wrapper: MemoryRouter, ...options })
 
 describe('SingleGates', () => {
   it('renders every page without an em dash in the copy', () => {

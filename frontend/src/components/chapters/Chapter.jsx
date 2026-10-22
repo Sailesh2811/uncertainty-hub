@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState } from 'r
 // Aliased to a capitalized name: the project's no-unused-vars only tracks
 // capitalized identifiers as JSX components.
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion'
+import { lessonPlace, readingRow } from './useChapterPage.js'
 
 /**
  * Chapter primitives — the furniture every long-form lesson is built from.
@@ -71,7 +72,18 @@ export function ChapterRoot({ figureOrder = [], children }) {
  * to do at the end. The last of those is the only one a reader can use to
  * decide whether to spend twenty minutes here.
  */
-export function ChapterCover({ eyebrow, title, lede, meta, children }) {
+export function ChapterCover({ lessonId, eyebrow, title, lede, meta, children }) {
+  // With a lessonId the cover says where the lesson sits and how long it is
+  // from the course table, the page list and lessonMeta.js, so the claim and
+  // the content cannot drift apart. The chapter's own `meta` rows follow the
+  // derived reading row.
+  const place = lessonId ? lessonPlace(lessonId) : null
+  const reading = lessonId ? readingRow(lessonId) : null
+  if (reading && meta) {
+    const at = meta.findIndex((row) => row.k === 'Assumes')
+    meta = [...meta.slice(0, at + 1), { k: 'Reading', v: reading }, ...meta.slice(at + 1)]
+  }
+  eyebrow = eyebrow ?? place
   return (
     <header className="chapter-cover" id="chapter-open">
       <div>
@@ -93,6 +105,24 @@ export function ChapterCover({ eyebrow, title, lede, meta, children }) {
         )}
         {children}
       </div>
+    </header>
+  )
+}
+
+/**
+ * The opening block on pages two and up: the page's own title and lede.
+ * The course and the lesson are in the lesson bar above it, so this says only
+ * where in the lesson the reader is.
+ */
+export function ChapterPageOpen({ pages, index }) {
+  const current = pages[index]
+  return (
+    <header className="chapter-page-open" id="chapter-page-open">
+      <p className="chapter-page-open-eyebrow">
+        {current.practice ? 'Practice' : `Page ${index + 1} of ${pages.filter((p) => !p.practice).length}`}
+      </p>
+      <h1 className="chapter-page-open-title">{current.title}</h1>
+      <p className="chapter-page-open-lede">{current.lede}</p>
     </header>
   )
 }
@@ -418,7 +448,7 @@ export function ChapterExit({ label, lede, settled = [], deferred = [], children
   const plain = deferred.filter((row) => !(row && typeof row === 'object' && 'k' in row))
 
   return (
-    <section className="chapter-exit" aria-labelledby={headingId}>
+    <section className="chapter-exit" id="chapter-exit" aria-labelledby={headingId}>
       <div className="chapter-exit-head">
         <h2 className="chapter-exit-label" id={headingId}>{label}</h2>
         {lede && <p className="chapter-exit-lede">{lede}</p>}

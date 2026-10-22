@@ -450,7 +450,9 @@ export function sitemapPaths() {
   for (const id of Object.keys(LESSON_SEO)) {
     paths.push(`/lesson/${id}`)
     const pages = chapterPagesFor(id) ?? []
-    for (const page of pages.slice(1)) paths.push(`/lesson/${id}/${page.slug}`)
+    // The practice page is the lab and the check, nothing a search result
+    // could stand on, so only the reading pages are listed.
+    for (const page of pages.slice(1)) if (!page.practice) paths.push(`/lesson/${id}/${page.slug}`)
   }
   for (const slug of Object.keys(PROJECT_SEO)) paths.push(`/projects/${slug}`)
   for (const lab of HARDWARE_LABS) paths.push(lab.path)

@@ -34,6 +34,10 @@ function jumpTo(id) {
 export default function SectionRail({ items, scrollRoot, outline = false }) {
   const outlineRef = useRef(null)
   const [active, setActive] = useState(0)
+  // Callers build `items` inline, so the array is new on every render of the
+  // page that owns it. The listener only needs the ids, so it is keyed on
+  // them and subscribes once per set of sections rather than once per render.
+  const itemsKey = items.map((item) => item.id).join('|')
 
   useEffect(() => {
     // The active section is the last one whose top has crossed the reading
@@ -48,8 +52,8 @@ export default function SectionRail({ items, scrollRoot, outline = false }) {
     const read = () => {
       const line = window.innerHeight * 0.4
       let next = 0
-      items.forEach((item, i) => {
-        const el = document.getElementById(item.id)
+      itemsKey.split('|').forEach((id, i) => {
+        const el = document.getElementById(id)
         if (el && el.getBoundingClientRect().top <= line) next = i
       })
       setActive(next)
@@ -67,11 +71,15 @@ export default function SectionRail({ items, scrollRoot, outline = false }) {
       window.removeEventListener('resize', onScroll)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [items, scrollRoot])
+  }, [itemsKey, scrollRoot])
+
+  // Two entries (the page opening and one part) is not a list worth a rail:
+  // it offers to jump to the top of what is already on screen.
+  if (items.length < 3) return null
 
   return (
     <>
-    {outline && items.length > 1 && (
+    {outline && (
       <details className="section-outline" ref={outlineRef}>
         <summary className="section-outline-summary">On this page</summary>
         <nav aria-label="On this page">

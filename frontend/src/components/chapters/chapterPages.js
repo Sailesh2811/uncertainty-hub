@@ -21,9 +21,11 @@
  *
  * Rules that hold for every chapter listed here:
  *  - The first page carries the chapter cover.
- *  - The last page carries the exit panel, the lab and the knowledge check —
- *    that is where a lesson is completed, so it must be reachable by paging
- *    forward and must not be duplicated on any earlier page.
+ *  - The last page is the practice page `chapterPagesFor` appends (no parts):
+ *    it carries the exit panel, the lab and the knowledge check, which is
+ *    where a lesson is completed, so it must be reachable by paging forward
+ *    and must not be duplicated on any earlier page. The lists below are the
+ *    reading pages only.
  *  - `parts` are the DOM ids of the `<Part>`s on that page, in order, and
  *    double as the page's section rail.
  */
@@ -74,7 +76,7 @@ const QUBITS_STATES_PAGES = [
     slug: 'measurement',
     label: 'Measurement',
     title: 'Measurement, and what it costs',
-    lede: 'The part that takes something away, then the traps, the lab, and the knowledge check.',
+    lede: 'The part that takes something away, then the traps.',
     parts: [
       { id: 'part-measure', label: 'Measurement' },
       { id: 'part-traps', label: 'Traps' },
@@ -128,7 +130,7 @@ const SINGLE_GATES_PAGES = [
     slug: 'the-rule',
     label: 'The rule',
     title: 'Why every gate is reversible',
-    lede: 'What breaks when a gate is not unitary, the full gate table, then the lab and the knowledge check.',
+    lede: 'What breaks when a gate is not unitary, the full gate table.',
     parts: [
       { id: 'part-unitary', label: 'Unitary' },
       { id: 'part-traps', label: 'Gate table' },
@@ -182,7 +184,7 @@ const SUPERPOSITION_PAGES = [
     slug: 'the-question',
     label: 'The question',
     title: 'Superposition of what?',
-    lede: 'Superposition is relative to the question you ask. Then the summary table, the lab and the knowledge check.',
+    lede: 'Superposition is relative to the question you ask. Then the summary table.',
     parts: [
       { id: 'part-basis', label: 'Basis' },
       { id: 'part-traps', label: 'Traps' },
@@ -236,7 +238,7 @@ const MEASUREMENT_PAGES = [
     slug: 'one-way',
     label: 'One way',
     title: 'The step that cannot be undone',
-    lede: 'Irreversibility watched rather than asserted, then the full grid, the lab and the knowledge check.',
+    lede: 'Irreversibility watched rather than asserted, then the full grid.',
     parts: [
       { id: 'part-oneway', label: 'Irreversible' },
       { id: 'part-traps', label: 'Traps' },
@@ -290,7 +292,7 @@ const ENTANGLEMENT_PAGES = [
     slug: 'what-it-buys',
     label: 'What it buys',
     title: 'Entanglement as a resource',
-    lede: 'Two bits carried on one qubit, then the full table, the lab and the knowledge check.',
+    lede: 'Two bits carried on one qubit, then the full table.',
     parts: [
       { id: 'part-resource', label: 'A resource' },
       { id: 'part-traps', label: 'Traps' },
@@ -344,7 +346,7 @@ const MULTI_QUBIT_PAGES = [
     slug: 'the-toolkit',
     label: 'The toolkit',
     title: 'Building any gate from a few',
-    lede: 'One Toffoli into fifteen gates, then the full table, the lab and the knowledge check.',
+    lede: 'One Toffoli into fifteen gates, then the full table.',
     parts: [
       { id: 'part-toffoli', label: 'Universality' },
       { id: 'part-traps', label: 'Traps' },
@@ -398,7 +400,7 @@ const SUPERDENSE_PAGES = [
     slug: 'the-other-way',
     label: 'The other way',
     title: 'The same trade, reversed',
-    lede: 'Superdense coding against teleportation, then the full table, the lab and the knowledge check.',
+    lede: 'Superdense coding against teleportation, then the full table.',
     parts: [
       { id: 'part-duality', label: 'Duality' },
       { id: 'part-traps', label: 'Traps' },
@@ -452,7 +454,7 @@ const TELEPORTATION_PAGES = [
     slug: 'in-practice',
     label: 'In practice',
     title: 'Where it actually turns up',
-    lede: 'Mostly inside computers rather than between cities, then the full table, the lab and the knowledge check.',
+    lede: 'Mostly inside computers rather than between cities, then the full table.',
     parts: [
       { id: 'part-uses', label: 'Uses' },
       { id: 'part-traps', label: 'Traps' },
@@ -506,7 +508,7 @@ const DEUTSCH_JOZSA_PAGES = [
     slug: 'the-speedup',
     label: 'The speedup',
     title: 'How big the win actually is',
-    lede: 'Exponential against exact classical algorithms, and much less against ones allowed to be wrong. Then the summary, the lab and the knowledge check.',
+    lede: 'Exponential against exact classical algorithms, and much less against ones allowed to be wrong. Then the summary.',
     parts: [
       { id: 'part-gap', label: 'The gap' },
       { id: 'part-traps', label: 'Traps' },
@@ -560,7 +562,7 @@ const QFT_PAGES = [
     slug: 'in-practice',
     label: 'In practice',
     title: 'On real hardware, and the claims to be careful with',
-    lede: 'Dropping the rotations too small to apply, then the summary, the lab and the knowledge check.',
+    lede: 'Dropping the rotations too small to apply. Then the summary.',
     parts: [
       { id: 'part-approx', label: 'Approximate' },
       { id: 'part-traps', label: 'Traps' },
@@ -594,7 +596,7 @@ const PHASE_ESTIMATION_PAGES = [
     slug: 'the-circuit',
     label: 'The circuit',
     title: 'The circuit, and the step that reads it',
-    lede: 'Four stages of which only the last moves a probability, and the line from chapter 10 that makes the readout inevitable.',
+    lede: 'Four stages of which only the last moves a probability, and the line from the QFT lesson that makes the readout inevitable.',
     parts: [
       { id: 'part-circuit', label: 'The circuit' },
       { id: 'part-decode', label: 'The readout' },
@@ -614,7 +616,7 @@ const PHASE_ESTIMATION_PAGES = [
     slug: 'the-cost',
     label: 'The cost',
     title: 'What it costs, and what it needs',
-    lede: 'The exponential hidden inside the controlled boxes, then the summary, the lab and the knowledge check.',
+    lede: 'The exponential hidden inside the controlled boxes. Then the summary.',
     parts: [
       { id: 'part-cost', label: 'The bill' },
       { id: 'part-traps', label: 'Traps' },
@@ -668,7 +670,7 @@ const GROVER_PAGES = [
     slug: 'what-it-is-worth',
     label: 'What it is worth',
     title: 'How big the win really is',
-    lede: 'Quadratic, provably optimal, and often not enough. Then the summary, the lab and the knowledge check.',
+    lede: 'Quadratic, provably optimal, and often not enough. Then the summary.',
     parts: [
       { id: 'part-speedup', label: 'The win' },
       { id: 'part-traps', label: 'Traps' },
@@ -722,7 +724,7 @@ const VQE_PAGES = [
     slug: 'what-goes-wrong',
     label: 'What goes wrong',
     title: 'Two failures that look like success',
-    lede: 'Flat landscapes and landscapes in the wrong place. Then the summary, the lab and the knowledge check.',
+    lede: 'Flat landscapes and landscapes in the wrong place. Then the summary.',
     parts: [
       { id: 'part-plateau', label: 'Failures' },
       { id: 'part-traps', label: 'Traps' },
@@ -810,7 +812,7 @@ const QEC_PAGES = [
     slug: 'what-it-costs',
     label: 'What it costs',
     title: 'When encoding helps, and when it does not',
-    lede: 'The accounting, including the case where the code is worse than doing nothing. Then the summary, the lab and the knowledge check.',
+    lede: 'The accounting, including the case where the code is worse than doing nothing. Then the summary.',
     parts: [
       { id: 'part-threshold', label: 'The threshold' },
       { id: 'part-traps', label: 'Traps' },
@@ -864,7 +866,7 @@ const SHOR_PAGES = [
     slug: 'what-it-costs',
     label: 'What it costs',
     title: 'The machine this needs, and the claims to distrust',
-    lede: 'Resource estimates with their assumptions exposed. Then the summary, the lab and the knowledge check.',
+    lede: 'Resource estimates with their assumptions exposed. Then the summary.',
     parts: [
       { id: 'part-cost', label: 'The bill' },
       { id: 'part-traps', label: 'Traps' },
@@ -918,7 +920,7 @@ const HAMILTONIAN_SIMULATION_PAGES = [
     slug: 'in-practice',
     label: 'In practice',
     title: 'Where this runs today, and where it does not yet',
-    lede: 'How this differs from VQE despite sharing a Hamiltonian, and the circuit depth that limits both. Then the summary, the lab and the knowledge check.',
+    lede: 'How this differs from VQE despite sharing a Hamiltonian, and the circuit depth that limits both. Then the summary.',
     parts: [
       { id: 'part-applications', label: 'In practice' },
       { id: 'part-traps', label: 'Traps' },
@@ -972,7 +974,7 @@ const QAOA_PAGES = [
     slug: 'the-catalogue',
     label: 'The catalogue',
     title: 'What is true, and what everybody says instead',
-    lede: 'QAOA earns a specific kind of overclaiming. Here are the sentences, next to what actually holds, then the lab and the knowledge check.',
+    lede: 'QAOA earns a specific kind of overclaiming. Here are the sentences, next to what actually holds.',
     parts: [
       { id: 'part-traps', label: 'Traps' },
     ],
@@ -1025,7 +1027,7 @@ const QUANTUM_WALKS_PAGES = [
     slug: 'the-catalogue',
     label: 'The catalogue',
     title: 'What is true, and what everybody says instead',
-    lede: 'Quantum walks invite a specific pattern of overclaiming. Here are the sentences, next to what actually holds, then the lab and the knowledge check.',
+    lede: 'Quantum walks invite a specific pattern of overclaiming. Here are the sentences, next to what actually holds.',
     parts: [
       { id: 'part-traps', label: 'Traps' },
     ],
@@ -1102,7 +1104,7 @@ const VARIATIONAL_QUANTUM_ALGORITHMS_PAGES = [
     slug: 'the-verdict',
     label: 'The verdict',
     title: 'What holds across the family, and what only sounds like it should',
-    lede: 'The chapter on one page, then the lab and this course\'s open research questions.',
+    lede: 'The chapter on one page: every claim it made, and what each one rests on.',
     parts: [
       { id: 'part-verdict', label: 'Claims' },
     ],
@@ -1135,7 +1137,7 @@ const QUANTUM_MACHINE_LEARNING_PAGES = [
     slug: 'the-verdict',
     label: 'The verdict',
     title: 'What holds about QML, and what only sounds like it should',
-    lede: 'The chapter on one page, then the lab and this course\'s open research questions.',
+    lede: 'The chapter on one page: every claim it made, and what each one rests on.',
     parts: [
       { id: 'part-verdict', label: 'Claims' },
     ],
@@ -1168,7 +1170,7 @@ const TOPOLOGICAL_QUANTUM_COMPUTING_PAGES = [
     slug: 'the-verdict',
     label: 'The verdict',
     title: 'What the protection is worth, and what only sounds like it should hold',
-    lede: 'The error channel length does not touch, then the chapter on one page, the lab, and this course\'s open research questions.',
+    lede: 'The error channel length does not touch, then the chapter on one page.',
     parts: [
       { id: 'part-protect', label: 'The floor' },
       { id: 'part-verdict', label: 'Claims' },
@@ -1202,7 +1204,7 @@ const QUANTUM_CHEMISTRY_PAGES = [
     slug: 'the-verdict',
     label: 'The verdict',
     title: 'What holds about quantum chemistry, and what only sounds like it should',
-    lede: 'The chapter on one page, then the lab and this course\'s open research questions.',
+    lede: 'The chapter on one page: every claim it made, and what each one rests on.',
     parts: [
       { id: 'part-verdict', label: 'Claims' },
     ],
@@ -1235,7 +1237,7 @@ const FAULT_TOLERANT_PAGES = [
     slug: 'the-bill',
     label: 'The bill',
     title: 'What a fault tolerant computation costs, in both of its budgets',
-    lede: 'Five real computations priced from published logical counts, then the lab and the open research questions this chapter ran into.',
+    lede: 'Five real computations priced from published logical counts.',
     parts: [
       { id: 'part-bill', label: 'Resource estimates' },
       { id: 'part-verdict', label: 'Claims' },
@@ -1269,7 +1271,7 @@ const QUANTUM_NETWORKING_PAGES = [
     slug: 'what-exists',
     label: 'What exists',
     title: 'A quantum internet is six things, and two of them are built',
-    lede: 'The stage table that makes the announcements interpretable, then the lab and the open research questions this chapter ran into.',
+    lede: 'The stage table that makes the announcements interpretable.',
     parts: [
       { id: 'part-stages', label: 'The stages' },
       { id: 'part-verdict', label: 'Claims' },
@@ -1282,7 +1284,7 @@ const QUBIT_MODALITIES_PAGES = [
     lede: 'The one test every candidate technology has to pass, and the simplest oscillator failing it.',
     parts: [{ id: 'part-two-levels', label: 'The requirement' }] },
   { slug: 'transmon', label: 'Transmon', title: 'The transmon is a bargain written in two energies',
-    lede: 'Two numbers, one ratio, and a qubit you can design by hand before the lab lets you.',
+    lede: 'Two numbers, one ratio, and a qubit you can design by hand.',
     parts: [{ id: 'part-transmon', label: 'Two energies' }] },
   { slug: 'ions-and-atoms', label: 'Ions & atoms', title: 'Ions and atoms: the same qubit, held two ways',
     lede: 'Identical by nature, slow by nature, and held either by electricity or by light.',
@@ -1291,7 +1293,7 @@ const QUBIT_MODALITIES_PAGES = [
     lede: 'Four platforms defined by what they lack or what they promise.',
     parts: [{ id: 'part-light-and-silicon', label: 'Light and silicon' }] },
   { slug: 'scorecard', label: 'Scorecard', title: 'Reading a scorecard with no first place',
-    lede: 'Five criteria, five platforms, a shape rather than a ranking, then the design lab and the check.',
+    lede: 'Five criteria, five platforms, a shape rather than a ranking.',
     parts: [{ id: 'part-scorecard', label: 'The scorecard' }] },
 ]
 
@@ -1309,7 +1311,7 @@ const SUPERCONDUCTING_CHIP_PAGES = [
     lede: 'T1 as a budget of loss channels, and the one hard rule on T2.',
     parts: [{ id: 'part-lifetime', label: 'Lifetime' }] },
   { slug: 'real-chip', label: 'A real chip', title: 'What a superconducting chip is good at, and reading one',
-    lede: 'The platform shape, the record devices, then a live calibration map and the check.',
+    lede: 'The platform shape, the record devices.',
     parts: [{ id: 'part-real-chip', label: 'Uses' }] },
 ]
 
@@ -1327,7 +1329,7 @@ const TRAPPED_IONS_PAGES = [
     lede: 'Optical tweezers, a thousand at a time, and the Rydberg blockade as a switch.',
     parts: [{ id: 'part-atoms', label: 'Atoms' }] },
   { slug: 'uses', label: 'Uses', title: 'What atomic machines are good at, and the shot budget',
-    lede: 'The platform shape and the record devices, then the lab and the check.',
+    lede: 'The platform shape and the record devices.',
     parts: [{ id: 'part-uses', label: 'Uses' }] },
 ]
 
@@ -1345,7 +1347,7 @@ const DIAMOND_PAGES = [
     lede: 'Two jobs where a handful of perfect qubits beats a thousand adequate ones.',
     parts: [{ id: 'part-uses', label: 'Uses' }] },
   { slug: 'silicon-spins', label: 'Silicon spins', title: 'Spins in silicon, and the other solid state spins',
-    lede: 'The same physics with the opposite wager, then the lab and the check.',
+    lede: 'The same physics with the opposite wager.',
     parts: [{ id: 'part-silicon', label: 'Silicon' }] },
 ]
 
@@ -1363,7 +1365,7 @@ const CRYO_PAGES = [
     lede: 'The first amplifier decides the readout.',
     parts: [{ id: 'part-readout-chain', label: 'Amplifiers' }] },
   { slug: 'the-machine', label: 'The machine', title: 'What a quantum computer is, and where it stops',
-    lede: 'Read the photograph, then design the machine in the lab and take the check.',
+    lede: 'Read the photograph.',
     parts: [{ id: 'part-machine', label: 'The machine' }] },
 ]
 
@@ -1401,9 +1403,52 @@ const CHAPTER_PAGES = {
   cryogenics_and_control: CRYO_PAGES,
 }
 
-/** The pages of a lesson's chapter, or null if it is not paginated. */
+/* The research track completes on reading and asks open questions instead of
+   a knowledge check, so its practice page is named for what is on it.
+   lib/lessons.js is the roster, but it imports JSX and this module has to stay
+   loadable from bare Node (the sitemap script), so the ids are listed here and
+   chapterPages.test.js holds the two lists equal. */
+export const RESEARCH_CHAPTER_IDS = new Set([
+  'variational_quantum_algorithms',
+  'quantum_machine_learning',
+  'topological_quantum_computing',
+  'quantum_chemistry',
+  'fault_tolerant_quantum_computing',
+  'quantum_networking',
+])
+
+export const PRACTICE_SLUG = 'practice'
+
+function practicePage(lessonId) {
+  const research = RESEARCH_CHAPTER_IDS.has(lessonId)
+  return {
+    slug: PRACTICE_SLUG,
+    label: 'Practice',
+    title: research ? 'Practice: the lab and the open questions' : 'Practice: the lab and the knowledge check',
+    lede: research
+      ? 'Run the lab on what the chapter argued, then read the questions the field has not settled. Reaching the end of this page completes the lesson.'
+      : 'Predict, then run the lab. Then answer the knowledge check, which is how this lesson is completed.',
+    practice: true,
+    parts: [],
+  }
+}
+
+/* Built once: callers compare pages by identity (`current === pages[0]`). */
+const WITH_PRACTICE = Object.fromEntries(
+  Object.entries(CHAPTER_PAGES).map(([id, pages]) => [id, [...pages, practicePage(id)]]),
+)
+
+/**
+ * The pages of a lesson's chapter, or null if it is not paginated.
+ *
+ * Every chapter ends on a practice page that holds no parts: the exit panel,
+ * the lab and the knowledge check (or the open questions) render there. They
+ * used to sit under the last reading page, which made it the longest sitting
+ * of the lesson and the one where a reader who stopped halfway had finished
+ * nothing. As its own page, the lesson bar shows it is coming from page one.
+ */
 export function chapterPagesFor(lessonId) {
-  return CHAPTER_PAGES[lessonId] ?? null
+  return WITH_PRACTICE[lessonId] ?? null
 }
 
 /**

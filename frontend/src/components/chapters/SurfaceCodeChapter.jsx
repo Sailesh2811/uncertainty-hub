@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import SurfaceLattice from './figures/SurfaceLattice.jsx'
 import SurfacePlaquette from './figures/SurfacePlaquette.jsx'
 import SurfaceCheckerboard from './figures/SurfaceCheckerboard.jsx'
@@ -71,46 +73,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'The quantum error correction chapter: Pauli errors, no-cloning, syndromes, and the stabiliser formalism' },
-  { k: 'Reading', v: 'Four short pages, about 50 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <><LessonLink id="quantum_error_correction" />, the lesson before this one: Pauli errors, no-cloning, syndromes, and the stabiliser formalism</> },
   { k: 'Figures', v: '8, all live, and every syndrome and distance claim is computed rather than drawn' },
-  { k: 'Practice', v: 'Worked examples and one self check per part' },
+  { k: 'Practice', v: 'Two worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function SurfaceCodeChapter({ page = 0 }) {
-  const pages = chapterPagesFor('surface_code')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('surface_code', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Surface codes · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Advanced · Chapter 4"
+        lessonId="surface_code"
         title="Surface Codes"
         lede="The quantum error correction chapter proved a code can exist that catches both kinds of error. It did not prove one could be built, because Shor's nine qubit code needs a gate between qubits that may sit nowhere near each other on a chip. A surface code catches both errors with checks that never leave their own neighbourhood, which is the property that turned error correction from a theorem into a hardware roadmap."
         meta={RECORD}
@@ -221,7 +201,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         index={2}
         eyebrow="The local check"
         title="A plaquette is a Pauli string, and a small circuit"
-        lede="Every check on the lattice is written two ways at once: as a stabiliser, in the notation the QEC chapter's part 08 introduced, and as CNOTs into an ancilla. They are the same object."
+        lede="Every check on the lattice is written two ways at once: as a stabiliser, in the notation the Quantum Error Correction lesson introduced, and as CNOTs into an ancilla. They are the same object."
       >
         <Prose>
           <p>
@@ -233,10 +213,10 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           </p>
           <MathText value="S_{\text{Z, top-left}} = Z_0 Z_1 Z_3 Z_4" display />
           <p>
-            Written as a circuit it is an ancilla started in |0&gt;, one CNOT
+            Written as a circuit it is an ancilla started in |0⟩, one CNOT
             from each of the four data qubits into it, and a measurement of
             the ancilla alone. For an X-type check the ancilla starts in
-            |+&gt; instead and the CNOTs run the other way, control on the
+            |+⟩ instead and the CNOTs run the other way, control on the
             ancilla, target on the data, which is the standard trick for
             measuring in the X basis without ever rotating the data qubits
             themselves.
@@ -264,7 +244,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
           steps={[
             { do: 'Write I in every position, then Z at positions 4, 5, 7 and 8.', why: 'A stabiliser is a Pauli string with the identity everywhere the check does not read.' },
             { do: 'Result: IIIIZZIZZ.', why: 'Reading positions 0 through 8 left to right, Z lands exactly on the four qubits named.' },
-            { do: 'The circuit is an ancilla in |0>, then CNOT from q4, q5, q7 and q8 into it in any order, then measure the ancilla.', why: 'A Z-type check reads parity in the computational basis, which a CNOT into an ancilla started at |0> does directly, with no basis change needed.' },
+            { do: 'The circuit is an ancilla in |0⟩, then CNOT from q4, q5, q7 and q8 into it in any order, then measure the ancilla.', why: 'A Z-type check reads parity in the computational basis, which a CNOT into an ancilla started at |0⟩ does directly, with no basis change needed.' },
           ]}
           answer={<p>IIIIZZIZZ, and four CNOTs into one ancilla. This is exactly the four-line entry the figure shows when that check is selected, computed the same way, not typed in separately.</p>}
         />
@@ -434,8 +414,8 @@ export default function SurfaceCodeChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="A Y error lands on a data qubit that only boundary checks read. How many checks fire, and of what types?"
-          answer="Two: the one boundary check of each type that reads that qubit, since every data qubit on this patch is read by exactly one X-type and one Z-type check at minimum, and a Y error moves both types at once. The count is the same as for an interior qubit; only which specific checks fire changes."
+          question="A Y error lands on corner qubit 0. How many checks fire, and of what types?"
+          answer="Two. Qubit 0 is read by one Z-type check, the bulk plaquette on {0, 1, 3, 4}, and one X-type check, the boundary check on {0, 3}. A Y anticommutes with both X and Z, so both fire. No qubit on this patch is read by boundary checks alone: every corner has one bulk check and one boundary check. The centre qubit 4 is read by all four bulk checks, so the same Y there fires four."
         />
       </Part>
       )}
@@ -705,7 +685,7 @@ export default function SurfaceCodeChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of advanced chapter 4"
+        label="Where this leaves you"
         lede="The error correction chapter proved a complete code could exist. This chapter is the version of that proof a chip can actually be wired for, and it is the code every serious fault tolerant roadmap is built around today."
         settled={[
           'Say why a code needing only local checks is a stricter and more useful result than a code that merely catches every error.',

@@ -101,7 +101,7 @@ export default function NoCloning() {
 
       <p className={`fig4-verdict${clash ? ' is-on' : ''}`}>
         {clash
-          ? 'Two copies of |+⟩ would put 0.50 on all four, including |01⟩ and |10⟩. Linearity puts nothing there at all. No machine can do both, so no machine copies an unknown qubit. What the first row describes is an entangled pair, which is the next chapter.'
+          ? 'Two copies of |+⟩ would put 0.50 on all four, including |01⟩ and |10⟩. Linearity puts nothing there at all. No machine can do both, so no machine copies an unknown qubit. What the first row describes is an entangled pair, which is what the entanglement lesson is about.'
           : 'So far so good. Step through to the third case, where the first two definitions stop leaving any freedom.'}
       </p>
     </div>

@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import ClosedDoors from './figures/ClosedDoors.jsx'
 import TeleportCircuit from './figures/TeleportCircuit.jsx'
 import FourBranches from './figures/FourBranches.jsx'
@@ -81,46 +83,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 7. Bell states, no cloning, partial measurement, and the resource table.' },
-  { k: 'Reading', v: 'Five short pages, about 40 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" /> and <LessonLink id="superdense_coding" />: Bell states, no cloning, partial measurement, and the resource table.</> },
   { k: 'Figures', v: '10, all of them live, all run on the sandbox engine' },
-  { k: 'Practice', v: 'Three worked examples, one self check per part' },
+  { k: 'Practice', v: 'One worked example, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function TeleportationChapter({ page = 0 }) {
-  const pages = chapterPagesFor('quantum_teleportation')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('quantum_teleportation', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Quantum Teleportation · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 3"
+        lessonId="quantum_teleportation"
         title="Quantum Teleportation"
         lede="Move a quantum state you are not allowed to look at and cannot copy. The protocol does it with a shared pair and two classical bits, and the interesting part is what happens in between: Alice's measurement is genuinely random, so Bob receives one of four wrong states and needs to be told which one."
         meta={RECORD}
@@ -157,7 +137,7 @@ export default function TeleportationChapter({ page = 0 }) {
           </p>
           <p>
             The first thing anyone tries is to measure it and send the answer.
-            Chapter 4 already said what that costs. A measurement returns one
+            <LessonLink id="measurement" /> already said what that costs. A measurement returns one
             bit and replaces the state with the answer, so almost everything
             the state knew is gone before Alice has anything to send.
           </p>
@@ -170,7 +150,7 @@ export default function TeleportationChapter({ page = 0 }) {
           </p>
           <p>
             The second thing anyone tries is to copy the qubit and send the
-            copy. Chapter 4 closed that door with a proof rather than a
+            copy. The measurement lesson closed that door with a proof rather than a
             difficulty: no machine copies an unknown state, because linearity
             decides what such a machine must do to a superposition and the
             answer is not two copies.
@@ -198,7 +178,7 @@ export default function TeleportationChapter({ page = 0 }) {
 
         <Trap
           claim="Alice could measure the state very carefully, or many times, to learn it accurately."
-          truth="She has one copy. Chapter 4 showed that learning a state takes many identical copies and three different questions, and Alice has neither. One measurement is all she gets, and it destroys the state."
+          truth="She has one copy. The measurement lesson showed that learning a state takes many identical copies and three different questions, and Alice has neither. One measurement is all she gets, and it destroys the state."
         />
         </Row>
 
@@ -266,7 +246,7 @@ export default function TeleportationChapter({ page = 0 }) {
         <Row>
         <Takeaway>
           Share a pair, measure two qubits together, send two bits, apply one
-          correction. Nothing in the list is exotic, and chapter 7 supplied
+          correction. Nothing in the list is exotic, and the superdense coding lesson supplied
           every piece of it.
         </Takeaway>
 
@@ -278,7 +258,7 @@ export default function TeleportationChapter({ page = 0 }) {
 
         <SelfCheck
           question="Which qubit ends up holding the state, and which qubits are consumed?"
-          answer="Bob's q2 ends up holding it. Alice's q0 and q1 are both consumed by her measurement and end as ordinary classical outcomes. The shared pair is spent, exactly as in chapter 7, so sending a second state needs a second pair."
+          answer="Bob's q2 ends up holding it. Alice's q0 and q1 are both consumed by her measurement and end as ordinary classical outcomes. The shared pair is spent, exactly as in superdense coding, so sending a second state needs a second pair."
         />
       </Part>
       )}
@@ -305,7 +285,7 @@ export default function TeleportationChapter({ page = 0 }) {
           <p>
             Here is why that is survivable. Each of the four is the original
             with a known set of sign flips applied to its Bloch vector, and a
-            sign flip is undone by a gate the reader has had since chapter 2. X
+            sign flip is undone by a gate the reader has had since <LessonLink id="single_gates" />. X
             flips y and z. Z flips x and y. Both together flip x and z.
           </p>
           <MathText
@@ -478,8 +458,8 @@ export default function TeleportationChapter({ page = 0 }) {
             there is; Bob's sit at zero and do not move.
           </p>
           <p>
-            This is the same fact chapter 7 used about a qubit in transit, and
-            the same fact chapter 5 used about half a Bell pair. Meeting it a
+            This is the same fact <LessonLink id="superdense_coding" /> used about a qubit in transit, and
+            the same fact <LessonLink id="entanglement" /> used about half a Bell pair. Meeting it a
             third time is the point: it is not a special defence built for this
             protocol, it is the ordinary behaviour of half of an entangled pair,
             and it rules out faster than light signalling every time.
@@ -531,11 +511,11 @@ export default function TeleportationChapter({ page = 0 }) {
         index={6}
         eyebrow="No cloning, enforced"
         title="The original is destroyed, and it has to be"
-        lede="At the end Bob has the state. Check what Alice has, and the theorem from chapter 4 is doing its work."
+        lede="At the end Bob has the state. Check what Alice has, and the no cloning theorem from the measurement lesson is doing its work."
       >
         <Prose>
           <p>
-            Chapter 4 proved that no machine can produce two copies of an
+            <LessonLink id="measurement" /> proved that no machine can produce two copies of an
             unknown state. Teleportation ends with Bob holding the state, so
             something must have happened to Alice's.
           </p>
@@ -587,7 +567,7 @@ export default function TeleportationChapter({ page = 0 }) {
 
         <SelfCheck
           question="Could Alice keep a backup by not measuring, and send the state some other way?"
-          answer="No. Her measurement is what produces the two bits the protocol needs, so skipping it means Bob gets nothing to correct with. And keeping a copy was never available to her: making one is the thing chapter 4 ruled out."
+          answer="No. Her measurement is what produces the two bits the protocol needs, so skipping it means Bob gets nothing to correct with. And keeping a copy was never available to her: making one is the thing the measurement lesson ruled out."
         />
       </Part>
       )}
@@ -759,7 +739,7 @@ export default function TeleportationChapter({ page = 0 }) {
             teleportation in the three places they meet it next.
           </p>
           <p>
-            Inside a single processor it is a routing tool. Chapter 6 showed
+            Inside a single processor it is a routing tool. <LessonLink id="multi_qubit_system" /> showed
             what moving a state across a chip costs when the qubits are not
             neighbours: a chain of SWAP gates, three CNOTs each, every one
             carrying the worst error rate on the device. Teleporting the state
@@ -772,8 +752,8 @@ export default function TeleportationChapter({ page = 0 }) {
           </p>
           <p>
             And in a fault tolerant computer it is how the expensive gates get
-            applied at all. Chapter 6 noted that T gates dominate the cost of a
-            protected algorithm. The standard answer is to prepare a special
+            applied at all. T gates dominate the cost of a
+            protected algorithm, as <LessonLink id="fault_tolerant_quantum_computing" /> explains later. The standard answer is to prepare a special
             state offline, where mistakes can be checked and thrown away, then
             teleport it into the computation. Most of the machinery of a fault
             tolerant computer is a factory for those states.
@@ -782,7 +762,7 @@ export default function TeleportationChapter({ page = 0 }) {
             The common thread is the resource. Every one of these spends the
             same thing: a shared pair and two classical bits. That is what makes
             entanglement worth describing as a currency, and it is the
-            accounting chapter 7 introduced.
+            accounting <LessonLink id="superdense_coding" /> introduced.
           </p>
         </Prose>
 
@@ -871,8 +851,8 @@ export default function TeleportationChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 3"
-        lede="Both directions of the entanglement trade are now done. What follows uses them as parts rather than as subjects."
+        label="Where this leaves you"
+        lede={<>Both directions of the entanglement trade are now done. What follows uses them as parts rather than as subjects, starting with the next lesson, <LessonLink id="quantum_networking" />.</>}
         settled={[
           'Say why measuring and copying are both closed routes.',
           'Name the four branches, their probabilities, and the correction each needs.',
@@ -883,7 +863,7 @@ export default function TeleportationChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Quantum repeaters',
-            v: 'Part 07 is one hop. Chaining them needs quantum memories and entanglement purification, and that is where the field currently is.',
+            v: <>Part 07 is one hop. Chaining them needs quantum memories and entanglement purification, and that is where the field currently is. <LessonLink id="quantum_networking" /> takes it up next.</>,
           },
           {
             k: 'Measurement based computing',
@@ -895,7 +875,7 @@ export default function TeleportationChapter({ page = 0 }) {
           },
           {
             k: 'Deutsch and Jozsa',
-            v: 'The next lesson leaves communication behind and returns to computation, with the first algorithm that is provably faster than any classical one.',
+            v: <>Course 3 opens with <LessonLink id="deutsch_jozsa" />, which leaves communication behind and returns to computation, with the first algorithm that is provably faster than any classical one.</>,
           },
         ]}
       />

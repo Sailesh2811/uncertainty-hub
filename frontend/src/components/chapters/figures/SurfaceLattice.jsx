@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DATA_QUBITS, STABILISERS } from './surfaceCode.js'
+import { useQubitRoving } from './useQubitRoving.js'
 
 /**
  * Fig. — the 2 by 3 by 3 lattice, and what each dot is.
@@ -18,6 +19,7 @@ const H = 240
 
 export default function SurfaceLattice() {
   const [qubit, setQubit] = useState(4)
+  const roving = useQubitRoving(4, setQubit)
 
   const touching = STABILISERS.filter((s) => s.qubits.includes(qubit))
 
@@ -27,7 +29,7 @@ export default function SurfaceLattice() {
         className="fig-surf-lattice-svg"
         viewBox={`0 0 ${W} ${H}`}
         role="group"
-        aria-label="A 3 by 3 grid of data qubits with ancilla checks on the plaquettes between them and on the boundary"
+        aria-label="A 3 by 3 grid of data qubits with ancilla checks on the plaquettes between them and on the boundary. Arrow keys move between data qubits; Enter or Space selects one."
       >
         {STABILISERS.map((s) => (
           <g key={s.id} opacity={touching.includes(s) ? 1 : 0.35}>
@@ -60,15 +62,14 @@ export default function SurfaceLattice() {
         ))}
 
         {DATA_QUBITS.map((dq) => (
-          // A button inside the drawing, so Tab reaches each data qubit and
-          // Enter or Space selects it; the svg is a group, not an image, so
-          // these are exposed.
+          // A button inside the drawing; the svg is a group, not an image, so
+          // these are exposed. One tab stop for the whole grid (roving
+          // tabindex): arrows move, Enter or Space selects.
           <g
             key={dq.id}
+            {...roving(dq.id)}
             onClick={() => setQubit(dq.id)}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setQubit(dq.id) } }}
             role="button"
-            tabIndex={0}
             aria-pressed={dq.id === qubit}
             aria-label={`Data qubit q${dq.id}`}
             style={{ cursor: 'pointer' }}
@@ -79,7 +80,7 @@ export default function SurfaceLattice() {
         ))}
       </svg>
 
-      <p className="fig12-label">Click a data qubit to see which checks read it.</p>
+      <p className="fig12-label">Click a data qubit to see which checks read it, or focus the grid and use the arrow keys.</p>
 
       <dl className="fig12-readout">
         <div>

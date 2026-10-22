@@ -1,8 +1,10 @@
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
-  ChapterRoot, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
+  ChapterRoot,
+  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import TrapPotential from './figures/TrapPotential.jsx'
 import FluorescenceReadout from './figures/FluorescenceReadout.jsx'
 import ChainModes from './figures/ChainModes.jsx'
@@ -38,44 +40,26 @@ import './chapters.css'
 const FIGURES = ['trap', 'fluorescence', 'modes', 'blockade']
 
 const RECORD = [
-  { k: 'Assumes', v: 'Hardware chapter 1: what an atom qubit is and why it is identical to its neighbours.' },
-  { k: 'Reading', v: 'Five short pages, about 35 minutes, plus the ion trap lab' },
+  { k: 'Assumes', v: <><LessonLink id="qubit_modalities" />: what an atom qubit is and why it is identical to its neighbours. <LessonLink id="superconducting_chip" /> for the comparison with a fabricated qubit.</> },
   { k: 'Figures', v: '4, all of them live' },
-  { k: 'Practice', v: 'One trap checked for stability by hand, one blockade radius computed, one self check per part' },
-  { k: 'Ends with', v: 'A shot budget lab and a six question check' },
+  { k: 'Practice', v: 'One trap checked for stability by hand, one blockade radius computed, two self checks' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function TrappedIonsAndAtoms({ page = 0 }) {
-  const pages = chapterPagesFor('trapped_ions_and_atoms')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }] : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('trapped_ions_and_atoms', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">Ions and Atoms as Machines · Page {pages.indexOf(current) + 1} of {pages.length}</p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Hardware · Chapter 3"
+        lessonId="trapped_ions_and_atoms"
         title="Ions and Atoms as Machines"
-        lede="An atom is a qubit nature made, identical to every other of its kind and able to hold a state for seconds. Chapter 1 said the engineering is entirely in how you hold it. This chapter is that engineering: an electric trap that works only because it shakes, a readout that counts photons, gates carried by the shared motion of a chain, and then the same atom held by light and coupled by making it briefly enormous."
+        lede="An atom is a qubit nature made, identical to every other of its kind and able to hold a state for seconds. Kinds of Qubits said the engineering is entirely in how you hold it. This chapter is that engineering: an electric trap that works only because it shakes, a readout that counts photons, gates carried by the shared motion of a chain, and then the same atom held by light and coupled by making it briefly enormous."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -146,7 +130,7 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
         </Figure>
         <Row>
         <RealWorld title="Why the qubit states are called clock states">
-          <p>The same two hyperfine levels define the second in caesium clocks and ytterbium ion clocks. Their splitting is set by the atom, is the same in every atom of the isotope, and shifts only quadratically with a stray magnetic field. A qubit built on them inherits all of that: no fabrication scatter, no frequency crowding, and a phase that survives for seconds. Chapter 2's heavy hex problem does not exist here because there is nothing to scatter.</p>
+          <p>The same two hyperfine levels define the second in caesium clocks and ytterbium ion clocks. Their splitting is set by the atom, is the same in every atom of the isotope, and shifts only quadratically with a stray magnetic field. A qubit built on them inherits all of that: no fabrication scatter, no frequency crowding, and a phase that survives for seconds. The heavy hex problem from <LessonLink id="superconducting_chip" /> does not exist here because there is nothing to scatter.</p>
         </RealWorld>
         <Takeaway>The qubit is a clock transition, identical in every ion and deaf to the world. Readout counts photons from a state that glows against one that does not, and trades time for an error no other platform matches.</Takeaway>
         </Row>
@@ -234,18 +218,21 @@ export default function TrappedIonsAndAtoms({ page = 0 }) {
         </RealWorld>
         <Takeaway>Slow, exquisite, and identical. Atomic machines win wherever one good answer beats a million fast ones. Ions lead fidelity; atoms lead count; both pay in time on every shot.</Takeaway>
         </Row>
-        <ChapterExit label="Where this leaves you" lede="You can now read an ion or atom machine as a shot budget. The next chapter changes the material entirely."
-          settled={[
-            'Static fields make saddles. A Paul trap flips the saddle; q below 0.9 is a trap, and the secular frequency is its stiffness.',
-            'The qubit is a clock transition, read by counting photons from a bright state against a dark one.',
-            'Gates travel through the shared motion. N ions give N modes under one ceiling, so long chains are slow.',
-            'Tweezers hold neutral atoms; the Rydberg blockade, C6 / r⁶, is a sharp switch that makes a CZ gate.',
-          ]}
-          deferred={[
-            'Diamond and the solid state spins: how a defect is made, why it works warm, and what it senses. Chapter 4.',
-            'Why 15 millikelvin, and how a microwave pulse reaches a chip through a refrigerator. Chapter 5.',
-          ]} />
       </Part>
+      )}
+
+      {isLastPage && (
+      <ChapterExit label="Where this leaves you" lede="You can now read an ion or atom machine as a shot budget. The next chapter changes the material entirely."
+        settled={[
+          'Static fields make saddles. A Paul trap flips the saddle; q below 0.9 is a trap, and the secular frequency is its stiffness.',
+          'The qubit is a clock transition, read by counting photons from a bright state against a dark one.',
+          'Gates travel through the shared motion. N ions give N modes under one ceiling, so long chains are slow.',
+          'Tweezers hold neutral atoms; the Rydberg blockade, C6 / r⁶, is a sharp switch that makes a CZ gate.',
+        ]}
+        deferred={[
+          <>Diamond and the solid state spins: how a defect is made, why it works warm, and what it senses. Next, in <LessonLink id="diamond_and_spin_qubits" />.</>,
+          <>Why 15 millikelvin, and how a microwave pulse reaches a chip through a refrigerator. <LessonLink id="cryogenics_and_control" />.</>,
+        ]} />
       )}
     </ChapterRoot>
   )

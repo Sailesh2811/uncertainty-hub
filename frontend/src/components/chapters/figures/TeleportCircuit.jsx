@@ -32,7 +32,7 @@ const STAGES = [
   {
     id: 'bell',
     label: 'Alice measures',
-    note: 'CNOT from q0 to q1, then H on q0, then read both. This is chapter 7\'s decoder aimed at a pair that was never built, and it projects the three qubits onto one of four branches.',
+    note: 'CNOT from q0 to q1, then H on q0, then read both. This is the superdense coding decoder aimed at a pair that was never built, and it projects the three qubits onto one of four branches.',
     gates: [{ col: 3, wire: 1, type: 'X', ctrl: 0 }, { col: 4, wire: 0, type: 'H' },
       { col: 5, wire: 0, type: 'M' }, { col: 5, wire: 1, type: 'M' }],
   },

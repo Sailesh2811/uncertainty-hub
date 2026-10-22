@@ -104,7 +104,7 @@ export default function ProductForm() {
       />
 
       <p className="fig10-label">
-        A Bloch length of 1 means the qubit has a state of its own. Chapter 5
+        A Bloch length of 1 means the qubit has a state of its own. The entanglement lesson
         used the same reading to detect entanglement, and here it detects none.
       </p>
 

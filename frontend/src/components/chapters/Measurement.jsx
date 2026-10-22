@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import TheQuestion from './figures/TheQuestion.jsx'
 import CollapseStep from './figures/CollapseStep.jsx'
 import RotateToZ from './figures/RotateToZ.jsx'
@@ -75,46 +77,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 3. The Born rule, phase, gates, and superposition relative to a basis.' },
-  { k: 'Reading', v: 'Five short pages, about 35 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <><LessonLink id="qubits_states" />, <LessonLink id="single_gates" /> and <LessonLink id="superposition" />: the Born rule, phase, gates, and superposition relative to a basis.</> },
   { k: 'Figures', v: '10, all of them live' },
   { k: 'Practice', v: 'Two worked examples, one self check per part' },
-  { k: 'Ends with', v: 'A guided lab and a five question check' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function Measurement({ page = 0 }) {
-  const pages = chapterPagesFor('measurement')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('measurement', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Measurement · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Beginner · Chapter 4"
+        lessonId="measurement"
         title="Measurement"
         lede="Measurement is the only step in a quantum computer that cannot be undone, and it is the only step that produces anything you can read. This chapter treats it as an operation with rules rather than as the moment the physics gets mysterious. A measurement is a question, the question has to be chosen, and choosing it is a gate you write down."
         meta={RECORD}
@@ -138,7 +118,7 @@ export default function Measurement({ page = 0 }) {
         index={1}
         eyebrow="The rule, in the form that works"
         title="A measurement is a question, and you have to choose it"
-        lede="Chapter 1 gave you the Born rule for one particular question. Here it is for all of them, and it is the same rule."
+        lede="The first lesson gave you the Born rule for one particular question. Here it is for all of them, and it is the same rule."
       >
         <Split>
         <Prose>
@@ -168,7 +148,7 @@ export default function Measurement({ page = 0 }) {
           />
           <p>
             Put |0⟩ in as the answer and this reduces to α, so P(0) is |α|²
-            and you are back to chapter 1. That is the point worth taking from
+            and you are back to <LessonLink id="qubits_states">the first lesson</LessonLink>. That is the point worth taking from
             this part. The general rule is not a harder rule. It is the same
             rule with the question written down instead of assumed.
           </p>
@@ -177,7 +157,7 @@ export default function Measurement({ page = 0 }) {
         <Figure
           id="question"
           label="One rule, three questions"
-          caption="Pick a state on the left and a question on the right. The Amplitude column is the overlap being taken, and the Squared column squares it. In the Z basis the overlaps are exactly α and β, which is why chapter 1 never had to mention a basis."
+          caption="Pick a state on the left and a question on the right. The Amplitude column is the overlap being taken, and the Squared column squares it. In the Z basis the overlaps are exactly α and β, which is why the first lesson never had to mention a basis."
         >
           <TheQuestion />
         </Figure>
@@ -221,7 +201,7 @@ export default function Measurement({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="Why does chapter 1 never mention a basis, if every measurement needs one?"
+          question="Why does the first lesson never mention a basis, if every measurement needs one?"
           answer="Because it only ever used one, and when the answers are |0⟩ and |1⟩ the two overlaps are just α and β. The rule was never different. The question was fixed and unstated, which is fine until you want to ask a different one."
         />
       </Part>
@@ -239,7 +219,7 @@ export default function Measurement({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Chapter 1 said a measurement leaves the qubit at whichever pole the
+            The first lesson said a measurement leaves the qubit at whichever pole the
             outcome named. Here is the rule that says so. Take the answer you
             got, keep only the part of the state pointing along it, and scale
             the result back up to length 1.
@@ -257,7 +237,7 @@ export default function Measurement({ page = 0 }) {
             answer |k⟩ multiplied by a number. Dividing by the size of that
             number leaves the answer with a size of 1. So the state afterwards
             is the answer, always, whatever went in. (At most it carries a
-            global phase, which chapter 1 showed no measurement can see.)
+            global phase, which the first lesson showed no measurement can see.)
           </p>
           <p>
             That is why a measurement is not a look at the qubit. Two different
@@ -366,7 +346,7 @@ export default function Measurement({ page = 0 }) {
         <Takeaway>
           To measure in a basis, apply the gate that sends that basis to |0⟩ and
           |1⟩, then measure normally. For X that gate is H, and it is the same H
-          you have been seeing since chapter 2.
+          you have been seeing since the gates lesson.
         </Takeaway>
         </Row>
 
@@ -388,7 +368,7 @@ export default function Measurement({ page = 0 }) {
       >
         <Prose>
           <p>
-            Chapter 1 put every state of a qubit on a sphere. A measurement
+            <LessonLink id="qubits_states">The first lesson</LessonLink> put every state of a qubit on a sphere. A measurement
             picks an axis through that sphere, and the two ends of the axis are
             the two answers. Z is the vertical axis, X is one horizontal one,
             and every other direction is available too.
@@ -407,8 +387,8 @@ export default function Measurement({ page = 0 }) {
           </p>
           <p>
             You have seen this formula twice already, and that is not a
-            coincidence. It is the cos² from chapter 1's polarizer chain, and
-            it is the cos² from chapter 3's interference curve. The polarizer
+            coincidence. It is the cos² from the first lesson's polarizer chain, and
+            it is the cos² from the interference curve in <LessonLink id="superposition" />. The polarizer
             version has a name, Malus's law. It and the Born rule for a qubit
             are the same statement about the same kind of quantity.
           </p>
@@ -588,13 +568,13 @@ export default function Measurement({ page = 0 }) {
       <Part
         id="part-tomography"
         index={7}
-        eyebrow="The question chapter 1 left open"
+        eyebrow="The question the first lesson left open"
         title="How anyone ever learns what a state was"
         lede="You cannot read a state off a qubit. You can rebuild it from three averages, and three is not a coincidence."
       >
         <Prose>
           <p>
-            Chapter 1 pointed out the imbalance and stopped there. A state has
+            The first lesson pointed out the imbalance and stopped there. A state has
             amplitudes with sizes and phases in them, a measurement returns one
             bit, and there is no operation anywhere that hands you α. So how
             does an experimenter ever check that the state they built is the
@@ -703,8 +683,8 @@ export default function Measurement({ page = 0 }) {
           </p>
           <p>
             It cannot work, and the argument needs only one fact you already
-            have: a gate acts on a sum term by term. That is chapter 2's matrix
-            multiplication, and nothing else is required.
+            have: a gate acts on a sum term by term. That is the matrix
+            multiplication from <LessonLink id="single_gates" />, and nothing else is required.
           </p>
           <p>
             Suppose a copier exists. It must send |0⟩ and a second qubit in |0⟩
@@ -728,7 +708,7 @@ export default function Measurement({ page = 0 }) {
         <Figure
           id="cloning"
           label="A copier, defined into a contradiction"
-          caption="The first two steps are uncontroversial and a CNOT performs both. The third is decided by them, and it disagrees with what copying would need on every amplitude, most plainly on |01⟩ and |10⟩. What linearity produces instead is an entangled pair, which is the next chapter."
+          caption="The first two steps are uncontroversial and a CNOT performs both. The third is decided by them, and it disagrees with what copying would need on every amplitude, most plainly on |01⟩ and |10⟩. What linearity produces instead is an entangled pair, which is the next lesson."
         >
           <NoCloning />
         </Figure>
@@ -765,12 +745,12 @@ export default function Measurement({ page = 0 }) {
         index={9}
         eyebrow="The one step with no inverse"
         title="Measurement is the one step that cannot be undone"
-        lede="Chapter 2 showed every gate has an inverse. This is the operation that does not, and now you can watch it fail."
+        lede="The gates lesson showed every gate has an inverse. This is the operation that does not, and now you can watch it fail."
       >
         <Split>
         <Prose>
           <p>
-            Chapter 2's rule was that every gate is unitary, which means every
+            The rule from <LessonLink id="single_gates" /> was that every gate is unitary, which means every
             gate has an inverse and no gate ever loses anything. Measurement is
             not a gate and does not obey that rule.
           </p>
@@ -884,8 +864,8 @@ export default function Measurement({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of chapter 4"
-        lede="One qubit is now completely accounted for: how to write it, how to change it, what superposition buys, and what looking costs. The next chapter needs two."
+        label="Where this leaves you"
+        lede={<>One qubit is now completely accounted for: how to write it, how to change it, what superposition buys, and what looking costs. The next lesson, <LessonLink id="entanglement" />, needs two.</>}
         settled={[
           'Compute the odds for any state in any basis, using the overlap form of the Born rule.',
           'Say what the qubit holds afterwards, and why it is the answer itself.',
@@ -896,7 +876,7 @@ export default function Measurement({ page = 0 }) {
         deferred={[
           {
             k: 'Two qubits',
-            v: 'The failed copier in Fig. 8 produced |00⟩ plus |11⟩, which is not two states side by side. Naming that object, and what measuring half of it does, is the next chapter.',
+            v: <>The failed copier in Fig. 8 produced |00⟩ plus |11⟩, which is not two states side by side. Naming that object, and what measuring half of it does, is the next lesson, <LessonLink id="entanglement" />.</>,
           },
           {
             k: 'Partial measurement',

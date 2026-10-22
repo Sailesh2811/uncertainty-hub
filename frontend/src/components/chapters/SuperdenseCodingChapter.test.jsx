@@ -19,7 +19,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as renderBare, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import SuperdenseCodingChapter from './SuperdenseCodingChapter.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import { concurrence, axis, marginal } from './figures/twoQubitMath.js'
@@ -55,6 +56,9 @@ const certainOutcome = (steps) => {
   const live = states.filter((s) => s.prob > 1e-9)
   return live.length === 1 ? live[0] : null
 }
+
+// Chapters name other lessons with <LessonLink>, which is a router Link.
+const render = (ui, options) => renderBare(ui, { wrapper: MemoryRouter, ...options })
 
 describe('SuperdenseCodingChapter', () => {
   it('renders every page without an em dash in the copy', () => {

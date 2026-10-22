@@ -1,8 +1,10 @@
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
-  ChapterRoot, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
+  ChapterRoot,
+  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import ThermalPhotons from './figures/ThermalPhotons.jsx'
 import FridgeBudget from './figures/FridgeBudget.jsx'
 import RabiPulse from './figures/RabiPulse.jsx'
@@ -38,44 +40,26 @@ import './chapters.css'
 const FIGURES = ['thermal', 'fridge', 'rabi', 'amps']
 
 const RECORD = [
-  { k: 'Assumes', v: 'Hardware chapter 2: a transmon on a chip, its readout resonator, and its anharmonicity.' },
-  { k: 'Reading', v: 'Five short pages, about 35 minutes, plus the system lab' },
+  { k: 'Assumes', v: <><LessonLink id="superconducting_chip" />: a transmon on a chip, its readout resonator, and its anharmonicity. <LessonLink id="single_gates" /> for a gate as a rotation.</> },
   { k: 'Figures', v: '4, all of them live' },
-  { k: 'Practice', v: 'One thermal population computed, one heat budget added, one self check per part' },
-  { k: 'Ends with', v: 'A whole machine design lab and a six question check' },
+  { k: 'Practice', v: 'One thermal population worked by hand, two self checks' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function CryogenicsAndControl({ page = 0 }) {
-  const pages = chapterPagesFor('cryogenics_and_control')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }] : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('cryogenics_and_control', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">The Room Around the Qubit · Page {pages.indexOf(current) + 1} of {pages.length}</p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Hardware · Chapter 5"
+        lessonId="cryogenics_and_control"
         title="The Room Around the Qubit"
-        lede="Four chapters put a qubit on a chip. This one is everything between that chip and you: a refrigerator that empties the qubit's surroundings of photons, wires that carry your pulses down and room temperature's heat with them, a pulse that is a rotation, and a chain of amplifiers that brings a few photons back up through fifty kelvin of noise. By the end you can look at a photograph of a quantum computer, the gold chandelier, and name what every part is for and which one will run out first."
+        lede="Four lessons put a qubit on a chip. This one is everything between that chip and you: a refrigerator that empties the qubit's surroundings of photons, wires that carry your pulses down and room temperature's heat with them, a pulse that is a rotation, and a chain of amplifiers that brings a few photons back up through fifty kelvin of noise. By the end you can look at a photograph of a quantum computer, the gold chandelier, and name what every part is for and which one will run out first."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -186,13 +170,13 @@ export default function CryogenicsAndControl({ page = 0 }) {
         lede="The readout tone that leaves the chip is a handful of microwave photons. Every amplifier between it and the rack adds noise, and only the first one matters.">
         <Prose>
           <p>
-            Chapter 2 read the qubit by bouncing a weak tone off its resonator and measuring the phase of what came back. That tone, on the way out of the chip, is a few photons at 7 GHz: femtowatts. Nothing at room temperature can measure it directly, so it is amplified in stages on the way up. The rule for a chain of amplifiers is simple and merciless. Whatever noise the first stage adds is amplified along with the signal by every stage after it. Whatever the later stages add is divided by all the gain in front of them. The first amplifier sets the noise of the whole chain.
+            <LessonLink id="superconducting_chip" /> read the qubit by bouncing a weak tone off its resonator and measuring the phase of what came back. That tone, on the way out of the chip, is a few photons at 7 GHz: femtowatts. Nothing at room temperature can measure it directly, so it is amplified in stages on the way up. The rule for a chain of amplifiers is simple and merciless. Whatever noise the first stage adds is amplified along with the signal by every stage after it. Whatever the later stages add is divided by all the gain in front of them. The first amplifier sets the noise of the whole chain.
           </p>
           <p>
             For twenty years the first stage was a cryogenic transistor amplifier at 4 K, a HEMT, with a noise temperature of a few kelvin. At 7 GHz two kelvin is six photons of noise added to a signal of five. The readout worked, but slowly: many microseconds of integration to average the noise down. The change came with parametric amplifiers, Josephson junction circuits mounted at the mixing chamber that amplify by pumping a nonlinear inductance. They add the minimum quantum mechanics permits, half a photon, and with 20 dB of their gain in front, the HEMT's six photons become six hundredths. Signal to noise doubles; the readout error at one microsecond falls from over ten percent to under one. Every processor with single shot readout you have heard of has one of these, a JPA or a travelling wave TWPA, on every readout line.
           </p>
           <p>
-            The signal then passes the HEMT, more amplifiers at room temperature, a mixer that brings it down to a few hundred megahertz, and a digitiser, and a small FPGA program integrates the phase and compares it to a threshold. Within a microsecond of the pulse leaving the chip, a bit is in a register in the rack. Feed that bit back into the next pulse and you have the conditional operation that error correction, chapter 4 of Level 4, depends on.
+            The signal then passes the HEMT, more amplifiers at room temperature, a mixer that brings it down to a few hundred megahertz, and a digitiser, and a small FPGA program integrates the phase and compares it to a threshold. Within a microsecond of the pulse leaving the chip, a bit is in a register in the rack. Feed that bit back into the next pulse and you have the conditional operation that error correction, as <LessonLink id="quantum_error_correction" /> and <LessonLink id="surface_code" /> described it, depends on.
           </p>
         </Prose>
         <Figure id="amps" label="Noise referred to the chip"
@@ -212,7 +196,7 @@ export default function CryogenicsAndControl({ page = 0 }) {
       {/* 05 */}
       {show('part-machine') && (
       <Part id="part-machine" index={5} eyebrow="The whole machine" title="What a quantum computer is, and where it stops"
-        lede="Put the five chapters together and read a photograph of one. Then the lab: design the machine and watch four verdicts fight.">
+        lede="Put the five lessons of this course together and read a photograph of one. Then the lab: design the machine and watch four verdicts fight.">
         <Prose>
           <p>
             You can now read the photograph. The gold chandelier is the refrigerator with its vacuum cans off: five plates, warm to cold from top to bottom, hung with coaxial lines carrying attenuators on the way down and circulators, parametric amplifiers and HEMTs on the way up. The chip is a few centimetres square in a copper and aluminium box on the bottom plate, inside a magnetic shield. Beside the fridge stand the racks: an arbitrary waveform generator channel per line, mixers to move pulses to 5 GHz, digitisers on the return, FPGAs holding the timing and the readout thresholds, and a computer that turns a circuit into a schedule of pulses. By volume and by cost the racks are most of the machine.
@@ -221,7 +205,7 @@ export default function CryogenicsAndControl({ page = 0 }) {
             And you can see where it stops. The 4 K plate caps the line count near a thousand. Every attenuator, amplifier and coaxial line is assembled by hand. Each new qubit is a new channel of electronics at a few thousand dollars. Three responses are being built at once: multiplexing, sending several qubits' pulses down one line at different frequencies; cryogenic control chips at 4 K that generate pulses inside the fridge from a few digital lines, Intel's Horse Ridge being the first; and modularity, linking several fridges each holding a few hundred qubits, which is what IBM's System Two is. None is finished. The link between two fridges without losing the quantum state is one of the open problems of the field.
           </p>
           <p>
-            Every other platform in this track has its own version of this chapter. An ion trap's room is a vacuum chamber and dozens of stabilised lasers; a neutral atom array's is the same plus a spatial light modulator; a photonic machine's is a rack of fibre and detectors that themselves need a fridge. The qubit is never the machine. The machine is the room built around it, and the room is where the engineering and the cost live.
+            Every other platform in this course has its own version of this chapter. An ion trap's room is a vacuum chamber and dozens of stabilised lasers; a neutral atom array's is the same plus a spatial light modulator; a photonic machine's is a rack of fibre and detectors that themselves need a fridge. The qubit is never the machine. The machine is the room built around it, and the room is where the engineering and the cost live.
           </p>
         </Prose>
         <Row>
@@ -230,19 +214,22 @@ export default function CryogenicsAndControl({ page = 0 }) {
         </RealWorld>
         <Takeaway>The machine is the room. Five plates, a wire per qubit, an amplifier per readout, a rack channel per line, and a wall near a thousand lines that multiplexing, cryogenic control and modularity are each trying to move.</Takeaway>
         </Row>
-        <ChapterExit label="Where this leaves you" lede="The hardware track ends here. You can read a device, a chip, a trap, a defect and a refrigerator as sets of decisions with numbers attached."
-          settled={[
-            'A 5 GHz photon is 0.24 K. 15 mK exists to make the qubit environment empty of them.',
-            'A fridge is five plates with fixed powers. Wires spend them; 4 K fills first, near a thousand lines.',
-            'A gate is Ω × t. Attenuators keep the room off the chip at the price of a million-fold drive. Leakage caps speed; DRAG buys it back.',
-            'The first amplifier decides the readout: half a photon at 15 mK versus six at 4 K.',
-            'The machine is the room, and the room is where the cost, the engineering, and the open problems live.',
-          ]}
-          deferred={[
-            'A browser chip designer on top of the transmon lab: draw pads and junctions, read out EJ, EC and the coupling map.',
-            'Level 4: what it costs to run Shor on this machine, and how error correction pays that cost.',
-          ]} />
       </Part>
+      )}
+
+      {isLastPage && (
+      <ChapterExit label="Where this leaves you" lede="The hardware course ends here. You can read a device, a chip, a trap, a defect and a refrigerator as sets of decisions with numbers attached."
+        settled={[
+          'A 5 GHz photon is 0.24 K. 15 mK exists to make the qubit environment empty of them.',
+          'A fridge is five plates with fixed powers. Wires spend them; 4 K fills first, near a thousand lines.',
+          'A gate is Ω × t. Attenuators keep the room off the chip at the price of a million-fold drive. Leakage caps speed; DRAG buys it back.',
+          'The first amplifier decides the readout: half a photon at 15 mK versus six at 4 K.',
+          'The machine is the room, and the room is where the cost, the engineering, and the open problems live.',
+        ]}
+        deferred={[
+          'A browser chip designer on top of the transmon lab: draw pads and junctions, read out EJ, EC and the coupling map.',
+          <>What it costs to run Shor on this machine, and how error correction pays that cost: <LessonLink id="shors_algorithm" /> and <LessonLink id="fault_tolerant_quantum_computing" /> priced it in logical qubits, and translating that price into fridges, lines and racks is still open.</>,
+        ]} />
       )}
     </ChapterRoot>
   )

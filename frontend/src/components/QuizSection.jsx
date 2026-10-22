@@ -364,7 +364,9 @@ export default function QuizSection({ quiz, lessonId }) {
                 </p>
               </div>
 
-              <div className="quiz-options-grid" role="radiogroup" aria-labelledby={`${qid}-text`}>
+              {/* A fieldset is the native group for a set of radios: the question
+                  names it, and the shared `name` makes it one tab stop. */}
+              <fieldset className="quiz-options-grid" role="radiogroup" aria-labelledby={`${qid}-text`}>
                 {(order[qi] || question.options.map((_o, i) => i)).map((ix, oi) => {
                   const option = question.options[ix]
                   const isSelected = selected === option
@@ -420,7 +422,7 @@ export default function QuizSection({ quiz, lessonId }) {
                     </label>
                   )
                 })}
-              </div>
+              </fieldset>
 
               {reveal && (
                 <div className={`quiz-explanation${isCorrect ? ' is-correct' : ''}`}>

@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import NetLoss from './figures/NetLoss.jsx'
 import NetRepeater from './figures/NetRepeater.jsx'
 import NetFidelity from './figures/NetFidelity.jsx'
@@ -69,45 +71,23 @@ import './chapters.css'
 const FIGURES = ['loss', 'repeater', 'fidelity', 'keyrate', 'stages', 'claims']
 
 const RECORD = [
-  { k: 'Assumes', v: 'The Teleportation chapter\'s protocol and its entanglement swapping, and the idea of fidelity as a single number' },
-  { k: 'Reading', v: 'Six short parts, about 45 minutes, plus the lab' },
+  { k: 'Assumes', v: <><LessonLink id="quantum_teleportation" />, the lesson before this one: the protocol, entanglement swapping, no-cloning, and fidelity as a single number with two thirds as the classical bar. <LessonLink id="entanglement" /> for Bell pairs</> },
   { k: 'Figures', v: '6, every number computed from the channel up' },
   { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
 ]
 
 export default function QuantumNetworkingChapter({ page = 0 }) {
-  const pages = chapterPagesFor('quantum_networking')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'open-questions', label: 'Open questions' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('quantum_networking', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Quantum Networking · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Research · Chapter 6"
+        lessonId="quantum_networking"
         title="Quantum Networking"
         lede="Send a photon down a thousand kilometres of the best fibre ever made, from a source firing ten billion times a second, and one arrives every three hundred years. A classical link fixes this with an amplifier. No-cloning forbids the amplifier. This chapter is what is done instead, and what it costs."
         meta={RECORD}
@@ -450,7 +430,7 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
 
         <SelfCheck
           question="A vendor reports a link at 400 km with a secret key rate of a few bits per second. What would you check?"
-          answer="Whether the intermediate node is trusted, and what the error rate is. This model puts the one-way BB84 limit near 320 km, so a plain point to point link at 400 km with a positive key rate is either using a better detector than the one modelled here, which moves the wall, or it is a trusted-node relay of two shorter links, which is a different security claim entirely. The second is common and legitimate and is the first rung of the next part's table. It is worth knowing which one is on offer, because in a trusted-node network the operator can read the key."
+          answer="Whether the intermediate node is trusted, and what the error rate is. This model puts the limit for BB84, the standard key distribution protocol, near 320 km, so a plain point to point link at 400 km with a positive key rate is either using a better detector than the one modelled here, which moves the wall, or it is a trusted-node relay of two shorter links, which is a different security claim entirely. The second is common and legitimate and is the first rung of the next part's table. It is worth knowing which one is on offer, because in a trusted-node network the operator can read the key."
         />
       </Part>
       )}
@@ -575,8 +555,8 @@ export default function QuantumNetworkingChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of research chapter 6"
-        lede="The last lesson of the course. Every open question below is one this chapter's own figures ran into directly."
+        label="Where this leaves you"
+        lede={<>The last lesson of this course, and the next course opens with <LessonLink id="deutsch_jozsa" />. Every open question below is one this chapter's own figures ran into directly.</>}
         settled={[
           'Say why fibre loss cannot be repaired the way a classical link repairs it, and compute what that costs over a real distance.',
           'Turn an exponential distance cost into a polynomial one by cutting the link up, and find the segment count that is actually best.',

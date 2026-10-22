@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import FourAmplitudes from './figures/FourAmplitudes.jsx'
 import ProductTest from './figures/ProductTest.jsx'
 import CnotEntangler from './figures/CnotEntangler.jsx'
@@ -74,46 +76,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 4. Amplitudes, gates, the Born rule, and what a measurement leaves behind.' },
-  { k: 'Reading', v: 'Five short pages, about 35 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>The four lessons before it in this course, <LessonLink id="qubits_states" /> to <LessonLink id="measurement" />: amplitudes, gates, the Born rule, and what a measurement leaves behind.</> },
   { k: 'Figures', v: '10, all of them live' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
-  { k: 'Ends with', v: 'A guided lab and a five question check' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function Entanglement({ page = 0 }) {
-  const pages = chapterPagesFor('entanglement')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('entanglement', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Entanglement · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Beginner · Chapter 5"
+        lessonId="entanglement"
         title="Entanglement"
         lede="Four chapters have described one qubit completely. This one needs two, and the reason is that a pair can be in a state that is not made of two states. When that happens you can know everything about the pair and nothing at all about either half. That is not a figure of speech, and by the end of this chapter you will have computed it."
         meta={RECORD}
@@ -191,7 +171,7 @@ export default function Entanglement({ page = 0 }) {
         <Row>
         <Trap
           claim="n qubits means n separate states to keep track of."
-          truth="It means 2ⁿ amplitudes for the register as a whole. Three qubits take eight, and ten take 1024. Chapter 3 measured that growth. The point here is that the amplitudes belong to the group, which is what makes entanglement possible at all."
+          truth="It means 2ⁿ amplitudes for the register as a whole. Three qubits take eight, and ten take 1024. The superposition lesson measured that growth. The point here is that the amplitudes belong to the group, which is what makes entanglement possible at all."
         />
 
         <Takeaway>
@@ -334,7 +314,7 @@ export default function Entanglement({ page = 0 }) {
           </p>
           <p>
             Now put an H on the control first, so the control is 0 and 1 at
-            once with amplitude 0.71 each. Chapter 2's rule was that a gate acts
+            once with amplitude 0.71 each. The rule from <LessonLink id="single_gates" /> was that a gate acts
             on a sum term by term, so the CNOT does both jobs at the same time:
             in the half where the control is 0 it leaves B alone, and in the
             half where the control is 1 it flips B.
@@ -496,8 +476,8 @@ export default function Entanglement({ page = 0 }) {
             known, and none of it is about either qubit separately.
           </p>
           <p>
-            Chapter 1 put every state of a qubit on the surface of the Bloch
-            sphere, and every state in four chapters has been a point on that
+            <LessonLink id="qubits_states">The first lesson</LessonLink> put every state of a qubit on the surface of the Bloch
+            sphere, and every state in the four lessons since has been a point on that
             surface, an arrow of length 1. Half of a Bell pair is an arrow of
             length 0. It is the centre of the sphere, and the centre is not a
             state in the sense the course has used the word so far.
@@ -505,7 +485,7 @@ export default function Entanglement({ page = 0 }) {
           <p>
             What sits there is called a maximally mixed qubit. Measure it in any
             basis you like, Z or X or Y or anything in between, and you get an
-            even split. Chapter 4's tomography would spend a million shots and
+            even split. The tomography from <LessonLink id="measurement" /> would spend a million shots and
             come back with three averages of zero.
           </p>
           <p>
@@ -544,7 +524,7 @@ export default function Entanglement({ page = 0 }) {
               why: 'This is what a single superposed qubit could never do. |+⟩ is an even split in Z and a certainty in X. There is no basis in which half a Bell pair is certain.',
             },
             {
-              do: 'Chapter 4: each coordinate of the arrow is set by the odds of one question, Z, X or Y.',
+              do: 'From the measurement lesson: each coordinate of the arrow is set by the odds of one question, Z, X or Y.',
               why: 'All of them are a half, so every coordinate is zero, and the arrow has nowhere to point.',
             },
           ]}
@@ -584,7 +564,7 @@ export default function Entanglement({ page = 0 }) {
         <Prose>
           <p>
             Take a Φ+ pair and measure only the first qubit, in the 0 or 1
-            question. Chapter 4's rule applies unchanged: you get one answer,
+            question. The rule from the measurement lesson applies unchanged: you get one answer,
             and the state is replaced by the part of it consistent with that
             answer.
           </p>
@@ -689,7 +669,7 @@ export default function Entanglement({ page = 0 }) {
         <Figure
           id="signal"
           label="Everything Alice can do, and the one thing Bob sees"
-          caption="Work down Alice's list and watch Bob's bars. They do not move, at any setting, and the shot counter wobbles only as much as chapter 4's square root allows. The table underneath says where the correlation is instead: in the row that needs both records at once."
+          caption="Work down Alice's list and watch Bob's bars. They do not move, at any setting, and the shot counter wobbles only as much as the square root from the measurement lesson allows. The table underneath says where the correlation is instead: in the row that needs both records at once."
         >
           <NoSignalling />
         </Figure>
@@ -763,9 +743,9 @@ export default function Entanglement({ page = 0 }) {
           </p>
           <MathText value="\cos^2(22.5^\circ) \approx 0.8536" display />
           <p>
-            That number is the same cos² shape that chapters 1, 3 and 4 used.
+            That number is the same cos² shape that the first, superposition and measurement lessons used.
             The angle 22.5° is half of 45°: on the sphere, Alice&apos;s and
-            Bob&apos;s axes are set 45° apart, and chapter 1&apos;s θ/2 halves
+            Bob&apos;s axes are set 45° apart, and the first lesson&apos;s θ/2 halves
             that. The worked example below goes through it case by case.
             Beating 75% is not a matter of a better plan. It means there was
             no list.
@@ -963,8 +943,8 @@ export default function Entanglement({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of chapter 5, and of the beginner track"
-        lede="One qubit, completely. Two qubits, and the thing that only appears once there are two. That is the whole of what the rest of the course is built from."
+        label="Where this leaves you"
+        lede={<>One qubit, completely. Two qubits, and the thing that only appears once there are two. That is the whole of what the rest of the curriculum is built from, and Course 2 starts on it with <LessonLink id="multi_qubit_system" />.</>}
         settled={[
           'Write a two qubit state and test by hand whether it factors.',
           'Build all four Bell states, and say what distinguishes them.',
@@ -975,11 +955,11 @@ export default function Entanglement({ page = 0 }) {
         deferred={[
           {
             k: 'Teleportation',
-            v: 'Three qubits, and the protocol that moves a state Alice cannot even look at. It is in Course 2, after lessons on multi qubit systems and superdense coding, and this chapter is the whole of what it needs.',
+            v: <>Three qubits, and the protocol that moves a state Alice cannot even look at. It is <LessonLink id="quantum_teleportation" /> in Course 2, after <LessonLink id="multi_qubit_system" /> and <LessonLink id="superdense_coding" />, and this chapter is the whole of what it needs.</>,
           },
           {
             k: 'More than two',
-            v: 'Three qubits can be entangled in genuinely different ways, and the neat single number from part 02 stops being enough.',
+            v: <>Three qubits can be entangled in genuinely different ways, and the neat single number from part 02 stops being enough. That is in <LessonLink id="multi_qubit_system" />.</>,
           },
           {
             k: 'Error correction',
@@ -987,7 +967,7 @@ export default function Entanglement({ page = 0 }) {
           },
           {
             k: 'Decoherence',
-            v: 'A qubit entangling with its surroundings by accident is exactly what noise is. Chapter 4 described it as the environment measuring a qubit without telling you, and this chapter is why that is the right description.',
+            v: 'A qubit entangling with its surroundings by accident is exactly what noise is. The measurement lesson described it as the environment measuring a qubit without telling you, and this chapter is why that is the right description.',
           },
         ]}
       />

@@ -1,8 +1,10 @@
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
-  ChapterRoot, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
+  ChapterRoot,
+  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import JunctionFab from './figures/JunctionFab.jsx'
 import ReadoutCoupling from './figures/ReadoutCoupling.jsx'
 import HeavyHexLattice from './figures/HeavyHexLattice.jsx'
@@ -38,44 +40,26 @@ import './chapters.css'
 const FIGURES = ['junction', 'readout', 'lattice', 't1budget']
 
 const RECORD = [
-  { k: 'Assumes', v: 'Hardware chapter 1: a transmon as EJ and EC, and what anharmonicity is for.' },
-  { k: 'Reading', v: 'Five short pages, about 35 minutes, plus the chip map' },
+  { k: 'Assumes', v: <><LessonLink id="qubit_modalities" />: a transmon as EJ and EC, and what anharmonicity is for.</> },
   { k: 'Figures', v: '4, all of them live' },
-  { k: 'Practice', v: 'One junction sized by hand, one T1 budget added up, one self check per part' },
-  { k: 'Ends with', v: 'A real calibration map and a six question check' },
+  { k: 'Practice', v: 'One junction sized by hand, one T1 budget added up, two self checks' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function SuperconductingChip({ page = 0 }) {
-  const pages = chapterPagesFor('superconducting_chip')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }] : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('superconducting_chip', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">How a Superconducting Chip Is Made · Page {pages.indexOf(current) + 1} of {pages.length}</p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Hardware · Chapter 2"
+        lessonId="superconducting_chip"
         title="How a Superconducting Chip Is Made"
-        lede="Chapter 1 gave you a transmon as two numbers. This chapter is the object those numbers describe: a nanometre of oxide evaporated under a stencil, a resonator that reads the qubit from two gigahertz away, a lattice shaped by a yield calculation, and a lifetime that is a budget rather than a property. By the end you can look at a real chip's calibration and know what each number cost."
+        lede="Kinds of Qubits gave you a transmon as two numbers. This chapter is the object those numbers describe: a nanometre of oxide evaporated under a stencil, a resonator that reads the qubit from two gigahertz away, a lattice shaped by a yield calculation, and a lifetime that is a budget rather than a property. By the end you can look at a real chip's calibration and know what each number cost."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -115,7 +99,7 @@ export default function SuperconductingChip({ page = 0 }) {
           steps={[
             { do: 'Ic × Rn = πΔ/2e. For aluminium, Δ is about 180 µeV, so the product is about 0.28 mV.', why: 'Ambegaokar and Baratoff, 1963. It depends only on the superconductor, not on the junction.' },
             { do: 'Ic = 0.28 mV / 10 kΩ = 28 nA.', why: 'A room temperature resistance is a cold critical current in disguise.' },
-            { do: 'EJ = 0.497 GHz per nA × 28 nA = 14 GHz.', why: 'The chapter 1 conversion. Nothing about the capacitor has entered.' },
+            { do: 'EJ = 0.497 GHz per nA × 28 nA = 14 GHz.', why: 'The conversion from Kinds of Qubits. Nothing about the capacitor has entered.' },
           ]}
           answer="About 14 GHz. With a typical 80 fF pad (EC ≈ 240 MHz) that is a 5.0 GHz qubit. The fab knows this before the chip sees a refrigerator." />
         <Row>
@@ -223,7 +207,7 @@ export default function SuperconductingChip({ page = 0 }) {
             That shape decides what it is used for. Superconducting processors are the platform for running deep circuits fast: error correction experiments where a cycle must finish inside the coherence time, and any algorithm where you would rather run a million shots in a minute than a thousand in an hour. Google's 2024 Willow result, a surface code whose logical error fell as the code grew, needed exactly that combination. IBM's Heron processors, with tunable couplers replacing fixed ones, are where most cloud quantum jobs run today. Rigetti, IQM and a dozen groups build the same physics with different choices at every step of this chapter.
           </p>
           <p>
-            What it is not for, yet: anything needing a qubit to hold a state for seconds, or a machine you can put in a rack at room temperature. Every processor in this family lives at 15 millikelvin at the bottom of a dilution refrigerator, and chapter 5 is about why.
+            What it is not for, yet: anything needing a qubit to hold a state for seconds, or a machine you can put in a rack at room temperature. Every processor in this family lives at 15 millikelvin at the bottom of a dilution refrigerator, and <LessonLink id="cryogenics_and_control" /> is about why.
           </p>
         </Prose>
         <Row>
@@ -232,19 +216,22 @@ export default function SuperconductingChip({ page = 0 }) {
         </RealWorld>
         <Takeaway>Strong coupling to the drive is the whole platform: fast gates and short lives from the same fact. Good for deep circuits and error correction cycles, not for holding a state. The chip is a population, and the compiler picks from it every morning.</Takeaway>
         </Row>
-        <ChapterExit label="Where this leaves you" lede="You can now read a superconducting chip as a set of decisions. The next chapters change the qubit and then build the room around it."
-          settled={[
-            'The junction is two evaporations through one stencil, its area is Ic, and Ic × Rn is fixed by the superconductor.',
-            'Readout is a detuned resonator shifting by χ. The Purcell leak is the same coupling, and a filter closes it.',
-            'Heavy hex is a yield decision: fewer coupled pairs, fewer frequency collisions.',
-            'T1 is a sum of rates and T2 is at most twice it. Coherence work is chasing the current worst channel.',
-          ]}
-          deferred={[
-            'Ions and neutral atoms as machines: traps, lasers, and what identical qubits buy. Chapter 3.',
-            'Diamond and the solid state spins: how a defect is made and what it senses. Chapter 4.',
-            'Why 15 millikelvin, and the wiring that gets a microwave pulse to the chip. Chapter 5.',
-          ]} />
       </Part>
+      )}
+
+      {isLastPage && (
+      <ChapterExit label="Where this leaves you" lede="You can now read a superconducting chip as a set of decisions. The next lessons change the qubit and then build the room around it."
+        settled={[
+          'The junction is two evaporations through one stencil, its area is Ic, and Ic × Rn is fixed by the superconductor.',
+          'Readout is a detuned resonator shifting by χ. The Purcell leak is the same coupling, and a filter closes it.',
+          'Heavy hex is a yield decision: fewer coupled pairs, fewer frequency collisions.',
+          'T1 is a sum of rates and T2 is at most twice it. Coherence work is chasing the current worst channel.',
+        ]}
+        deferred={[
+          <>Ions and neutral atoms as machines: traps, lasers, and what identical qubits buy. Next, in <LessonLink id="trapped_ions_and_atoms" />.</>,
+          <>Diamond and the solid state spins: how a defect is made and what it senses. <LessonLink id="diamond_and_spin_qubits" />.</>,
+          <>Why 15 millikelvin, and the wiring that gets a microwave pulse to the chip. <LessonLink id="cryogenics_and_control" />.</>,
+        ]} />
       )}
     </ChapterRoot>
   )

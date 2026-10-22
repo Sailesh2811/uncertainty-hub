@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import QmlReuploadSpectrum from './figures/QmlReuploadSpectrum.jsx'
 import QmlKernelGram from './figures/QmlKernelGram.jsx'
 import QmlPlateauDepth from './figures/QmlPlateauDepth.jsx'
@@ -70,45 +72,23 @@ import './chapters.css'
 const FIGURES = ['encode', 'kernel', 'plateau', 'align', 'claims']
 
 const RECORD = [
-  { k: 'Assumes', v: 'The Variational Quantum Algorithms chapter\'s shared loop: prepare, measure, optimize, repeat' },
-  { k: 'Reading', v: 'Five short parts, about 35 minutes, plus the lab' },
-  { k: 'Figures', v: '5, all live and computed against this project\'s own statevector engine' },
+  { k: 'Assumes', v: <>The shared loop from <LessonLink id="variational_quantum_algorithms" />: prepare, measure, optimize, repeat. <LessonLink id="vqe" /> for the gradient variance measurement it reuses</> },
+  { k: 'Figures', v: '5, all live and computed on the same simulator as the sandbox' },
   { k: 'Ends with', v: 'A guided lab and this course\'s open research questions' },
 ]
 
 export default function QuantumMachineLearningChapter({ page = 0 }) {
-  const pages = chapterPagesFor('quantum_machine_learning')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'open-questions', label: 'Open questions' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('quantum_machine_learning', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Quantum Machine Learning · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Research · Chapter 2"
+        lessonId="quantum_machine_learning"
         title="Quantum Machine Learning"
         lede="A quantum machine learning model is the same variational loop this course already named, with one extra step in front of it: turning a classical input into a quantum state. This chapter measures what that step buys, in the richness of the functions it can represent, and what it costs, in the same currency the earlier chapter spent, gradient variance."
         meta={RECORD}
@@ -186,7 +166,7 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
             { do: 'The encoding gate RY(x) has a generator with eigenvalues +1/2 and -1/2, and one occurrence of it can only ever contribute a frequency of -1, 0 or +1 to that sum.', why: 'This is the mechanism, not an assumption: a single rotation by an angle proportional to x produces sines and cosines of x and nothing of higher frequency, whatever gate comes before or after it.' },
             { do: 'A function with two separate peaks over one period needs at least a frequency-2 component to be nonzero, by the same Fourier decomposition.', why: 'A pure frequency-1 signal, a single sine or cosine, has exactly one hump and one trough per period. Two humps needs a shorter wavelength somewhere in the sum.' },
           ]}
-          answer={<p>The circuit's output has no frequency-2 component available to it at all, at one encoding layer, regardless of the trainable angles. The figure\'s own test file checks this as an exact bound, not an approximate one: every frequency past the layer count measures below 1e-9 in magnitude, for every layer count it checks.</p>}
+          answer={<p>The circuit's output has no frequency-2 component available to it at all, at one encoding layer, regardless of the trainable angles. The figure computes the spectrum exactly, and every frequency past the layer count measures below 1e-9 in magnitude, which is zero up to rounding, at every layer count.</p>}
         />
 
         <Row>
@@ -231,7 +211,7 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
           <p>
             where phi(x) is whatever encoding circuit U(x) produces from
             x. This is computed exactly like any other quantity in this
-            course, on the project's own statevector engine: build phi(x)
+            course, on the same simulator the sandbox uses: build phi(x)
             and phi(x') as two circuits, run them, and read the fidelity
             between the two output states. No new machinery is needed, and
             none is used here.
@@ -490,7 +470,7 @@ export default function QuantumMachineLearningChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of research chapter 2"
+        label="Where this leaves you"
         lede="QML is not a settled subject with two remaining details. Every open question below is a question this chapter's own figures ran into directly, which is why it belongs here rather than as a closing paragraph."
         settled={[
           'Place encoding, the trainable circuit, and the readout into the VQA chapter\'s own loop, as the one genuinely new piece.',

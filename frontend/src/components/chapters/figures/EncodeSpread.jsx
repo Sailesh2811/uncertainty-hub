@@ -103,7 +103,7 @@ export default function EncodeSpread() {
       <p className="fig12-note">
         The two bars at the top are the only amplitudes in the register: the
         other six basis states are empty. That is what makes correction
-        possible. |000&gt; and |111&gt; are three bit flips apart, so a single
+        possible. |000⟩ and |111⟩ are three bit flips apart, so a single
         flip lands somewhere that neither of them could have reached, and the
         code can tell which one it came from without asking what a or b were.
       </p>

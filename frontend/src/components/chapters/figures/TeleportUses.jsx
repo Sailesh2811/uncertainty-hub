@@ -39,7 +39,7 @@ const USES = [
     where: 'Inside one processor',
     spends: 'One pair and two bits, both local',
     buys: 'A state crosses the chip without a chain of SWAP gates',
-    note: 'Chapter 6 showed what routing costs: three CNOTs per SWAP and a two qubit error rate on each. Teleporting a state across a device can be cheaper and shallower than walking it, which is why fault tolerant architectures are full of it.',
+    note: 'The multi qubit lesson showed what routing costs: three CNOTs per SWAP and a two qubit error rate on each. Teleporting a state across a device can be cheaper and shallower than walking it, which is why fault tolerant architectures are full of it.',
   },
   {
     id: 'gate',
@@ -47,7 +47,7 @@ const USES = [
     where: 'Inside a fault tolerant computer',
     spends: 'A specially prepared state, plus the usual pair and bits',
     buys: 'A gate that is hard to protect, applied without ever performing it directly',
-    note: 'The T gate from chapter 6 is expensive under error correction. The trick is to prepare a special state offline, where mistakes can be checked and discarded, then teleport it into the computation. Most of the cost of a fault tolerant algorithm is preparing those states.',
+    note: 'The T gate is expensive under error correction. The trick is to prepare a special state offline, where mistakes can be checked and discarded, then teleport it into the computation. Most of the cost of a fault tolerant algorithm is preparing those states.',
   },
 ]
 

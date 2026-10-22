@@ -13,6 +13,9 @@ import { LEVELS, LESSON_BLURBS } from '../lib/learningPath.js'
 import { COURSES, courseFor, courseLessons, courseSpan, courseProgress } from '../lib/courses.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import CourseArt from '../components/CourseArt.jsx'
+import { chapterPagesFor, chapterPagePath } from '../components/chapters/chapterPages.js'
+import { getLessonPosition } from '../lib/lastRead.js'
+import { READING_MINUTES } from '../lib/lessonMeta.js'
 import Paywall from '../components/Paywall.jsx'
 import './Learn.css'
 
@@ -56,6 +59,28 @@ import './Learn.css'
 const COURSE_KEYS = new Set(COURSES.map((c) => c.key))
 const PASS_PERCENT = Math.round(PASS_MARK * 100)
 const lessonHref = (track, id) => `${track.linkPrefix}${id}${track.suffix || ''}`
+
+/* Where a lesson was left on this device, so a row and "Continue" open it
+   there rather than at its cover. A lesson already complete opens at the top:
+   going back to it is a re-read, not a resume. */
+function lessonPosition(id) {
+  const pages = chapterPagesFor(id)
+  const pos = getLessonPosition(id)
+  if (!pages || !pos || pos.pageIndex <= 0 || pos.pageIndex >= pages.length) return null
+  return { page: pos.pageIndex, of: pages.length, path: chapterPagePath(id, pages[pos.pageIndex]) }
+}
+
+/* "4 pages of reading, about 35 minutes", from the page list (less the
+   practice page) and lib/lessonMeta.js. */
+function lessonLength(id) {
+  const pages = chapterPagesFor(id)
+  const reading = pages ? pages.filter((p) => !p.practice).length : 0
+  const minutes = READING_MINUTES[id]
+  return [
+    reading ? `${reading} ${reading === 1 ? 'page' : 'pages'}` : null,
+    minutes ? `about ${minutes} min` : null,
+  ].filter(Boolean).join(' · ')
+}
 
 /** "Level 2", or "Level 2 to 4" for a course that climbs. */
 function spanLabel(course) {
@@ -242,7 +267,7 @@ function NextStep({ progress, user, known, completed, isReachable }) {
       ? `Course ${course.number}: ${course.title} · Lesson ${index + 1} of ${course.lessons.length}`
       : null
     action = done === 0 ? 'Start the first lesson' : 'Continue learning'
-    to = lessonHref(next.track, next.id)
+    to = lessonPosition(next.id)?.path ?? lessonHref(next.track, next.id)
   } else if (lockedAhead > 0) {
     // Straight to the first locked course's dialog, where the unlock is.
     const locked = COURSES.find((c) => c.lessons.some((id) => !completed.has(id) && isLocked(id)))
@@ -535,7 +560,7 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
   } else if (stats.done === 0 && upNextLesson) {
     action = { label: 'Start the course', to: lessonHref(upNextLesson.track, upNextLesson.id) }
   } else if (upNextLesson) {
-    action = { label: `Continue: ${upNextLesson.label}`, to: lessonHref(upNextLesson.track, upNextLesson.id) }
+    action = { label: `Continue: ${upNextLesson.label}`, to: lessonPosition(upNextLesson.id)?.path ?? lessonHref(upNextLesson.track, upNextLesson.id) }
   } else {
     action = { label: 'Build the project', to: `/projects/${course.capstone}` }
   }
@@ -636,10 +661,12 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
               const next = lesson.id === upNext
               const state = done ? 'is-done' : locked ? 'is-locked' : next ? 'is-next' : ''
               const level = LEVELS[lesson.level]
+              const at = !done && !locked ? lessonPosition(lesson.id) : null
+              const length = lessonLength(lesson.id)
               return (
                 <li key={lesson.id}>
                   <Link
-                    to={lessonHref(lesson.track, lesson.id)}
+                    to={at?.path ?? lessonHref(lesson.track, lesson.id)}
                     className={`learn-lesson ${state}`}
                     // The track colour rides on the row rather than the panel: a
                     // course spans levels, so the hue has to change down the list.
@@ -647,7 +674,7 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
                     aria-label={
                       locked
                         ? `${lesson.label}, level ${level.part}, locked`
-                        : `${lesson.label}, level ${level.part}${done ? ', complete' : next ? ', up next' : ''}`
+                        : `${lesson.label}, level ${level.part}${done ? ', complete' : at ? `, in progress at page ${at.page + 1} of ${at.of}` : next ? ', up next' : ''}`
                     }
                   >
                     <span className="learn-lesson-num">{String(i + 1).padStart(2, '0')}</span>
@@ -663,6 +690,12 @@ function CourseDialog({ course, completed, isReachable, ent, onClose, onSwitch }
                         <span className="learn-lesson-level" aria-hidden="true">Level {level.part}</span>
                       </span>
                       <span className="learn-lesson-blurb">{LESSON_BLURBS[lesson.id]}</span>
+                      {(length || at) && (
+                        <span className="learn-lesson-length" aria-hidden="true">
+                          {length}
+                          {at && <span className="learn-lesson-at">{length ? ' · ' : ''}In progress, page {at.page + 1} of {at.of}</span>}
+                        </span>
+                      )}
                     </span>
                     <span className="learn-lesson-state">
                       {done ? 'Complete' : locked ? 'Locked' : next ? 'Up next' : ''}

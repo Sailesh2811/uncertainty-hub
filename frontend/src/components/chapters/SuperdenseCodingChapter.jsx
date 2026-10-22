@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import Timeline from './figures/Timeline.jsx'
 import EncodeGates from './figures/EncodeGates.jsx'
 import BellDecoder from './figures/BellDecoder.jsx'
@@ -78,48 +80,26 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 6. Bell states, partial measurement, and reading a circuit.' },
-  { k: 'Reading', v: 'Five short pages, about 35 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>Course 1, especially <LessonLink id="entanglement" />, and <LessonLink id="multi_qubit_system" />: Bell states, partial measurement, and reading a circuit.</> },
   { k: 'Figures', v: '10, all of them live, all run on the sandbox engine' },
-  { k: 'Practice', v: 'Three worked examples, one self check per part' },
+  { k: 'Practice', v: 'Two worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function SuperdenseCodingChapter({ page = 0 }) {
-  const pages = chapterPagesFor('superdense_coding')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('superdense_coding', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Superdense Coding · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 2"
+        lessonId="superdense_coding"
         title="Superdense Coding"
-        lede="Send one qubit, deliver two classical bits. Chapter 5 showed that this works. This chapter shows how the receiver actually reads it, what happens when the entanglement is missing or imperfect, why two bits is a ceiling rather than a starting point, and what an eavesdropper gets from the one thing that travels."
+        lede="Send one qubit, deliver two classical bits. The entanglement lesson showed that this works. This chapter shows how the receiver actually reads it, what happens when the entanglement is missing or imperfect, why two bits is a ceiling rather than a starting point, and what an eavesdropper gets from the one thing that travels."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -147,7 +127,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         <Prose>
           <p>
             The headline is that one qubit carries two classical bits. Taken
-            literally that is false, and chapter 4 has already ruled it out: a
+            literally that is false, and <LessonLink id="measurement" /> has already ruled it out: a
             lone qubit hands back one measurement outcome, and no amount of
             cleverness gets two bits out of it.
           </p>
@@ -219,7 +199,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            The pair starts in the Bell state chapter 5 called Φ+.
+            The pair starts in the Bell state <LessonLink id="entanglement" /> called Φ+.
           </p>
           <MathText
             value="|\Phi^+\rangle = \tfrac{1}{\sqrt{2}}(|00\rangle + |11\rangle)"
@@ -228,7 +208,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           <p>
             Alice picks one of four gates for her wire: nothing for 00, X for
             01, Z for 10, or Z followed by X for 11. Each one moves the pair to
-            a different Bell state, and chapter 5's part 04 already showed that
+            a different Bell state, and part 04 of the entanglement lesson already showed that
             these four are perfectly distinguishable from one another.
           </p>
           <p>
@@ -270,7 +250,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             },
             {
               do: 'Z flips the sign of any amplitude where its qubit is 1. Here that is the |11⟩ term only.',
-              why: 'Chapter 2: Z leaves the |0⟩ amplitude alone and negates the |1⟩ one. On the pair it reaches the terms where Alice\'s wire is 1.',
+              why: 'From the gates lesson: Z leaves the |0⟩ amplitude alone and negates the |1⟩ one. On the pair it reaches the terms where Alice\'s wire is 1.',
             },
             {
               do: 'The pair becomes 0.71 |00⟩ − 0.71 |11⟩, which is Φ−.',
@@ -278,13 +258,13 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             },
             {
               do: 'Check Alice\'s own qubit: both terms still have squared amplitude 0.5, so it is a fair coin exactly as before.',
-              why: 'This is the point. The sign is a relationship between the two halves and is invisible in either half alone, which is chapter 4\'s phase lesson at two qubit scale.',
+              why: 'This is the point. The sign is a relationship between the two halves and is invisible in either half alone, which is what the measurement lesson said about phase, at two qubit scale.',
             },
           ]}
           answer={
             <span>
               Z changes no probability anywhere and still moves the pair to a
-              perfectly distinguishable state. Chapter 3 called this invisible
+              perfectly distinguishable state. The superposition lesson called this invisible
               now, decisive later; here the later step is Bob's decoder.
             </span>
           }
@@ -309,13 +289,13 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
       <Part
         id="part-decode"
         index={3}
-        eyebrow="The part chapter 5 skipped"
+        eyebrow="The part the entanglement lesson skipped"
         title="Bob runs the entangling circuit backwards"
         lede="A joint measurement on two qubits sounds like new machinery. It is a CNOT, a Hadamard, and two ordinary readouts."
       >
         <Prose>
           <p>
-            Chapter 5 said Bob can distinguish the four Bell states because they
+            <LessonLink id="entanglement" /> said Bob can distinguish the four Bell states because they
             are orthogonal. That is true, and it is a statement that such a
             measurement exists rather than an instruction for performing one.
           </p>
@@ -341,7 +321,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           <p>
             One warning that will save you an hour of debugging. Read Bob's two
             wires in order, q0 then q1, to get the message. Do not read the ket
-            label: chapter 6 fixed the convention that a label writes the higher
+            label: <LessonLink id="multi_qubit_system" /> fixed the convention that a label writes the higher
             numbered qubit first, so message 01 produces the label |10⟩. Nothing
             is scrambled, the printing order just runs the other way.
           </p>
@@ -403,7 +383,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           </p>
           <p>
             One feature is worth calling out because it goes against the habit
-            the beginner track built. Chapter 4 spent a part insisting that
+            the first course built. <LessonLink id="measurement" /> spent a part insisting that
             quantum results are frequencies and that one shot is noise. This
             protocol is the exception: the four Bell states are perfectly
             distinguishable, so every single shot returns the message exactly,
@@ -466,7 +446,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             |0⟩, encodes on it, and sends it. Bob still learns something: her X
             gate flips the qubit, and a flip is visible on a lone qubit, so the
             bit she encoded with X arrives. Her Z gate changed only a phase, and
-            chapter 4 established that a phase on a lone qubit is invisible to
+            the measurement lesson established that a phase on a lone qubit is invisible to
             any measurement. That bit is gone.
           </p>
           <p>
@@ -574,8 +554,8 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             The same principle protects a key split between two parties: each
             share on its own is uniformly random and carries nothing. Quantum
             versions are stronger still, because an eavesdropper cannot even
-            copy the share she holds to try again later, which is chapter 4's no
-            cloning result doing security work.
+            copy the share she holds to try again later, which is the no
+            cloning result from <LessonLink id="measurement" /> doing security work.
           </p>
         </RealWorld>
 
@@ -612,7 +592,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           <p>
             That is Holevo's bound, and part 05 is a demonstration of it: with no
             shared pair, one qubit delivered exactly one of Alice's two bits. The
-            reason is chapter 4's. The extra description is real, and a
+            reason is the one the measurement lesson gave. The extra description is real, and a
             measurement returns one outcome, and there is a hard limit on how
             much a distribution over outcomes can tell you about which state was
             prepared.
@@ -706,7 +686,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
           </p>
           <p>
             The answer is unusually clean. If the pair has entanglement C, on
-            the scale chapter 5 used where 1 is a perfect Bell pair, Bob reads
+            the scale the entanglement lesson used where 1 is a perfect Bell pair, Bob reads
             the correct message with probability
           </p>
           <MathText value="P(\text{correct}) = \frac{1 + C}{2}" display />
@@ -773,7 +753,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             delivers two classical bits.
           </p>
           <p>
-            Teleportation, which is the next lesson, takes one shared pair and
+            <LessonLink id="quantum_teleportation">Teleportation</LessonLink>, which is the next lesson, takes one shared pair and
             two classical bits sent, and delivers one qubit in an unknown state.
           </p>
           <p>
@@ -787,7 +767,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
             The symmetry is not perfect and the difference is instructive. In
             superdense coding Alice keeps her two bits: she knew them, and
             knowing something does not destroy it. In teleportation the original
-            qubit is destroyed, and it has to be, because chapter 4 proved that
+            qubit is destroyed, and it has to be, because the measurement lesson proved that
             an unknown state cannot be copied. A protocol that left the original
             behind would be a cloner.
           </p>
@@ -828,7 +808,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why is the original qubit destroyed in teleportation but Alice keeps her bits in superdense coding?"
-          answer="Because no cloning applies to unknown quantum states and not to classical information you already possess. Alice chose her two bits, so knowing them costs nothing and she still knows them afterwards. Teleportation moves a state nobody has read, and leaving a copy behind would violate the theorem in chapter 4."
+          answer="Because no cloning applies to unknown quantum states and not to classical information you already possess. Alice chose her two bits, so knowing them costs nothing and she still knows them afterwards. Teleportation moves a state nobody has read, and leaving a copy behind would violate the no cloning theorem from the measurement lesson."
         />
       </Part>
       )}
@@ -888,8 +868,8 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 2"
-        lede="One direction of the entanglement trade, done properly. The next lesson runs it the other way."
+        label="Where this leaves you"
+        lede={<>One direction of the entanglement trade, done properly. The next lesson, <LessonLink id="quantum_teleportation" />, runs it the other way.</>}
         settled={[
           'Separate what is shared, what is encoded and what travels, and when.',
           'Build Bob\'s decoder and say why it is the entangling circuit reversed.',
@@ -900,7 +880,7 @@ export default function SuperdenseCodingChapter({ page = 0 }) {
         deferred={[
           {
             k: 'Teleportation',
-            v: 'The same trade in the other direction, and the next lesson. Part 09 is the whole of the preparation it needs.',
+            v: <>The same trade in the other direction, and the next lesson, <LessonLink id="quantum_teleportation" />. Part 09 is the whole of the preparation it needs.</>,
           },
           {
             k: 'Entanglement distribution',

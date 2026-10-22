@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import QaoaSearchSpace from './figures/QaoaSearchSpace.jsx'
 import QaoaCostTable from './figures/QaoaCostTable.jsx'
 import QaoaPhaseKick from './figures/QaoaPhaseKick.jsx'
@@ -64,46 +66,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 13, especially rotations, the VQE chapter\'s hybrid loop, and multi-qubit circuits' },
-  { k: 'Reading', v: 'Five short pages, about 50 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <><LessonLink id="single_gates" /> for rotations, <LessonLink id="multi_qubit_system" /> for multi-qubit circuits, and the hybrid loop from <LessonLink id="vqe" />, the lesson before this one</> },
   { k: 'Figures', v: '9, all live, computed on two small graphs the whole chapter shares' },
-  { k: 'Practice', v: 'Worked examples and one self check per part' },
+  { k: 'Practice', v: 'One worked example, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function QaoaChapter({ page = 0 }) {
-  const pages = chapterPagesFor('qaoa')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('qaoa', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            QAOA · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Advanced · Chapter 1"
+        lessonId="qaoa"
         title="The Quantum Approximate Optimization Algorithm"
         lede="Point a circuit at a graph instead of a molecule, and ask it to propose a good two-coloring rather than a low energy. QAOA runs the same hybrid loop the VQE chapter built, with a circuit that comes straight from the problem instead of a generic guess, on a family of problems where checking an answer is instant and finding a good one is the entire difficulty."
         meta={RECORD}
@@ -227,7 +207,7 @@ export default function QaoaChapter({ page = 0 }) {
             from a bad one. That is the job of the cost operator. For each
             edge (i, j), the operator Z_iZ_j has eigenvalue +1 on a basis
             state where q_i and q_j agree, and -1 where they differ, because Z
-            reads +1 on |0&gt; and -1 on |1&gt; and the two qubits' readings
+            reads +1 on |0⟩ and -1 on |1⟩ and the two qubits' readings
             multiply.
           </p>
           <MathText value="C \;=\; \sum_{(i,j)\,\in\,\text{edges}} Z_i Z_j" display />
@@ -360,7 +340,7 @@ export default function QaoaChapter({ page = 0 }) {
             The mixer is B = sum of X on every qubit, and the mixer layer is
             exp(-i beta B), which factors into one single-qubit X-rotation
             per wire. On its own, with no cost layer before it, it just spins
-            each qubit's Bloch vector and mixes |0&gt; with |1&gt;: nothing about a
+            each qubit's Bloch vector and mixes |0⟩ with |1⟩: nothing about a
             graph enters, because B knows nothing about the edges.
           </p>
           <p>
@@ -499,7 +479,7 @@ export default function QaoaChapter({ page = 0 }) {
 
         <SelfCheck
           question="Why does clicking a grid point in the figure give the same value as running the circuit at that beta and gamma directly, rather than an approximation?"
-          answer="Because each grid point is the circuit run directly: `landscape` in qaoa.js calls the same expectedCut function the rest of the chapter uses, once per pixel. The figure is a plot of exact evaluations, not an interpolation between a few sampled ones."
+          answer="Because each grid point is the circuit run directly: the figure computes the expected cut at that beta and gamma with the same calculation the rest of the chapter uses, once per grid point. The figure is a plot of exact evaluations, not an interpolation between a few sampled ones."
         />
       </Part>
       )}
@@ -772,7 +752,7 @@ export default function QaoaChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of advanced chapter 1"
+        label="Where this leaves you"
         lede="The hybrid loop that VQE built now runs on a circuit that comes from the problem itself. The same shape, cost layer and mixer alternating under a classical optimiser, reappears wherever a near-term device is pointed at a combinatorial question."
         settled={[
           'State Max-Cut precisely, and separate checking a coloring from finding the best one.',

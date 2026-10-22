@@ -77,7 +77,7 @@ export default function BeforeTheBits() {
       </p>
 
       <p className="fig8-note">
-        This is the same fact as chapter 7&apos;s: half of an entangled pair is
+        This is the same fact the superdense coding lesson used: half of an entangled pair is
         maximally mixed, and no operation on the other half can change that.
         Here it is doing the work of ruling out faster than light signalling.
       </p>

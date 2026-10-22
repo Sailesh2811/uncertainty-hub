@@ -1,8 +1,10 @@
 import { lazy, Suspense } from 'react'
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -16,7 +18,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import GateVerbs from './figures/GateVerbs.jsx'
 import MatrixApply from './figures/MatrixApply.jsx'
 import BitFlip from './figures/BitFlip.jsx'
@@ -74,48 +76,26 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapter 1. Amplitudes, the Born rule, phase, and the Bloch sphere.' },
-  { k: 'Reading', v: 'Five short pages, about 30 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <><LessonLink id="qubits_states" />: amplitudes, the Born rule, phase, and the Bloch sphere.</> },
   { k: 'Figures', v: '10, all of them live' },
   { k: 'Practice', v: 'Four worked examples, one self check per part' },
-  { k: 'Ends with', v: 'A guided lab and a six question check' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function SingleGates({ page = 0 }) {
-  const pages = chapterPagesFor('single_gates')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('single_gates', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Single Qubit Gates · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Beginner · Chapter 2"
+        lessonId="single_gates"
         title="Single Qubit Gates"
-        lede="Chapter 1 gave you a state and one thing to do with it: measure it, which destroys it. A gate is the other thing you can do. It changes the amplitudes and nothing else. It can always be undone. Every gate on one qubit is a turn of the same sphere. We start from the multiplication and work up to the picture."
+        lede="The first lesson gave you a state and one thing to do with it: measure it, which destroys it. A gate is the other thing you can do. It changes the amplitudes and nothing else. It can always be undone. Every gate on one qubit is a turn of the same sphere. We start from the multiplication and work up to the picture."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -142,7 +122,7 @@ export default function SingleGates({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Chapter 1 left you with a qubit in some state and exactly one thing
+            <LessonLink id="qubits_states">The first lesson</LessonLink> left you with a qubit in some state and exactly one thing
             to do with it. Measure it, get a 0 or a 1, and watch everything
             else about the state disappear. That is a fine way to end an
             experiment and a hopeless way to compute, because you never got to
@@ -229,7 +209,7 @@ export default function SingleGates({ page = 0 }) {
             beginners never quite absorb. The new α depends on the old β. A
             gate does not act on the 0 part and the 1 part separately. It mixes
             them, and that mixing is where superposition comes from and where
-            interference will come from in chapter 3.
+            interference will come from in <LessonLink id="superposition">the superposition lesson</LessonLink>.
           </p>
         </Prose>
 
@@ -264,7 +244,7 @@ export default function SingleGates({ page = 0 }) {
               why: 'Always do this. A gate that left the total at anything other than 1 would be arithmetic you got wrong, or a gate that is not allowed to exist.',
             },
           ]}
-          answer={<span>0.71 |0⟩ + 0.71 |1⟩, which is the state chapter 1 called |+⟩.</span>}
+          answer={<span>0.71 |0⟩ + 0.71 |1⟩, which is the state the first lesson called |+⟩.</span>}
         />
 
         <Worked
@@ -397,7 +377,7 @@ export default function SingleGates({ page = 0 }) {
             immediately after a Z and you cannot tell whether the gate ran.
           </p>
           <p>
-            A reasonable person concludes that Z does nothing. Chapter 1
+            A reasonable person concludes that Z does nothing. The first lesson
             already warned about this, when it showed that the relative phase
             is real and invisible to a single measurement. Z is that warning
             made into a gate, and the figure shows what the warning meant.
@@ -635,7 +615,7 @@ export default function SingleGates({ page = 0 }) {
         <Prose>
           <p>
             You now have three gates, X, Z and H, and three grids of numbers,
-            with nothing connecting them. Here is the connection. Chapter 1 put
+            with nothing connecting them. Here is the connection. <LessonLink id="qubits_states">The first lesson</LessonLink> put
             every possible state of a qubit on the surface of one sphere. A
             gate moves every point on that surface to another point on it, and
             keeps the distances between points the same. For a gate, a move
@@ -655,7 +635,7 @@ export default function SingleGates({ page = 0 }) {
           <p>
             Here I is the identity, and σ stands for the X, Y and Z matrices
             taken together. X is half a turn about the x axis, up to an overall
-            phase, which chapter 1 showed no measurement can see. Z is half a
+            phase, which the first lesson showed no measurement can see. Z is half a
             turn about z. A third named gate, Y, is half a turn about y. H is
             half a turn about the diagonal between x and z, which is why it
             swaps the roles of those two axes and turns a Z into an X, as part
@@ -896,7 +876,7 @@ export default function SingleGates({ page = 0 }) {
 
         <Trap
           claim="A gate with no visible effect on the probabilities is a wasted gate."
-          truth="Those are the gates the interesting algorithms are made of. Z, S and T change only the phase, and phase is what interference reads. Chapter 3 uses gates like these to decide what a later H returns."
+          truth="Those are the gates the interesting algorithms are made of. Z, S and T change only the phase, and phase is what interference reads. The superposition lesson uses gates like these to decide what a later H returns."
         />
 
         <Trap
@@ -920,7 +900,7 @@ export default function SingleGates({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of chapter 2"
+        label="Where this leaves you"
         lede="You can now change a qubit as well as read one, which is the whole of what a single qubit computer can do."
         settled={[
           'Apply any 2 by 2 gate to any state by hand, and check the total is still 1.',
@@ -936,7 +916,7 @@ export default function SingleGates({ page = 0 }) {
           },
           {
             k: 'Interference',
-            v: 'You have seen phase change and seen it hide. Chapter 3 is where phases are made to cancel on purpose, which is what most quantum algorithms rely on.',
+            v: <>You have seen phase change and seen it hide. The next lesson, <LessonLink id="superposition" />, is where phases are made to cancel on purpose, which is what most quantum algorithms rely on.</>,
           },
           {
             k: 'Noise',

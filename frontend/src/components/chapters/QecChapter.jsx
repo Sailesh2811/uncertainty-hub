@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import ErrorZoo from './figures/ErrorZoo.jsx'
 import CloneFidelity from './figures/CloneFidelity.jsx'
 import EncodeSpread from './figures/EncodeSpread.jsx'
@@ -87,46 +89,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 14. Superposition, entanglement, measurement, CNOT, and what noise does to a qubit.' },
-  { k: 'Reading', v: 'Five short pages, about 60 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" />, and <LessonLink id="noise_model" />: superposition, entanglement, measurement, CNOT, and what noise does to a qubit.</> },
   { k: 'Figures', v: '10, all live, and every syndrome in them is computed rather than looked up' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function QecChapter({ page = 0 }) {
-  const pages = chapterPagesFor('quantum_error_correction')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('quantum_error_correction', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Quantum error correction · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 10"
+        lessonId="quantum_error_correction"
         title="Quantum Error Correction"
         lede="Every qubit that has ever been built loses its state within milliseconds, and no gate is exact. A quantum computer that runs for an hour therefore has to repair itself faster than it breaks, without ever being allowed to look at the thing it is repairing. This chapter is how that is done, and what it costs."
         meta={RECORD}
@@ -179,8 +159,8 @@ export default function QecChapter({ page = 0 }) {
           <MathText value="E \;=\; c_I\,I \;+\; c_X\,X \;+\; c_Y\,Y \;+\; c_Z\,Z" display />
           <p>
             Those four are the Pauli operators. I does nothing. X is a bit flip:
-            it swaps the amplitudes of |0&gt; and |1&gt;. Z is a phase flip: it
-            leaves the probabilities alone and negates the amplitude of |1&gt;.
+            it swaps the amplitudes of |0⟩ and |1⟩. Z is a phase flip: it
+            leaves the probabilities alone and negates the amplitude of |1⟩.
             Y is both at once, since Y = iXZ, and the i in front is a global
             phase that no measurement can detect.
           </p>
@@ -204,8 +184,8 @@ export default function QecChapter({ page = 0 }) {
         <RealWorld title="What the environment is actually doing">
           <p>
             Two clocks matter on real hardware. T1 is how long a qubit takes to
-            fall from |1&gt; to |0&gt;, which is bit flip damage. T2 is how long
-            it takes to lose the phase relationship between |0&gt; and |1&gt;,
+            fall from |1⟩ to |0⟩, which is bit flip damage. T2 is how long
+            it takes to lose the phase relationship between |0⟩ and |1⟩,
             which is phase flip damage, and on almost every platform T2 is the
             shorter of the two. Phase is the fragile part, and it is exactly the
             part a classical code was never built to protect.
@@ -226,8 +206,8 @@ export default function QecChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="A qubit in (|0> + |1>)/root 2 suffers a Z error. What are the chances of reading 0 and 1 afterwards, and has anything been lost?"
-          answer="The chances are still 50 and 50, because Z only changes the sign of the |1> amplitude and probabilities are squared magnitudes. Everything has been lost anyway: the state is now (|0> - |1>)/root 2, which is the opposite state on the equator, and any later interference will come out backwards. This is why a classical error check, which only ever compares values, cannot protect a qubit."
+          question="A qubit in (|0⟩ + |1⟩)/root 2 suffers a Z error. What are the chances of reading 0 and 1 afterwards, and has anything been lost?"
+          answer="The chances are still 50 and 50, because Z only changes the sign of the |1⟩ amplitude and probabilities are squared magnitudes. Everything has been lost anyway: the state is now (|0⟩ - |1⟩)/root 2, which is the opposite state on the equator, and any later interference will come out backwards. This is why a classical error check, which only ever compares values, cannot protect a qubit."
         />
       </Part>
       )}
@@ -267,7 +247,7 @@ export default function QecChapter({ page = 0 }) {
           <MathText value="(\alpha|0\rangle + \beta|1\rangle)(\alpha|0\rangle + \beta|1\rangle) \;=\; \alpha^2|00\rangle + \alpha\beta|01\rangle + \alpha\beta|10\rangle + \beta^2|11\rangle" display />
           <p>
             These are different states unless alpha or beta is zero. The forced
-            output has no amplitude on |01&gt; or |10&gt; at all. So no U does
+            output has no amplitude on |01⟩ or |10⟩ at all. So no U does
             the job, and the reason is linearity, which is not a rule anyone can
             engineer around.
           </p>
@@ -292,15 +272,15 @@ export default function QecChapter({ page = 0 }) {
 
         <Worked
           title="The overlap at the equator"
-          question="A copier is asked to copy (|0> + |1>)/root 2. What does linearity force it to output, what would a real copy have been, and how close are they?"
+          question="A copier is asked to copy (|0⟩ + |1⟩)/root 2. What does linearity force it to output, what would a real copy have been, and how close are they?"
           steps={[
             { do: 'Write alpha = beta = 1/root 2.', why: 'The equal superposition, which is where the two outputs are furthest apart.' },
-            { do: 'Linearity forces (|00> + |11>)/root 2.', why: 'The action on the two classical inputs, added together with the same weights.' },
-            { do: 'A real copy would be (|00> + |01> + |10> + |11>)/2.', why: 'The product of the state with itself, expanded.' },
-            { do: 'Overlap: (1/root 2)(1/2) + (1/root 2)(1/2) = 1/root 2.', why: 'Only the |00> and |11> terms contribute, since the forced output is empty elsewhere.' },
+            { do: 'Linearity forces (|00⟩ + |11⟩)/root 2.', why: 'The action on the two classical inputs, added together with the same weights.' },
+            { do: 'A real copy would be (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2.', why: 'The product of the state with itself, expanded.' },
+            { do: 'Overlap: (1/root 2)(1/2) + (1/root 2)(1/2) = 1/root 2.', why: 'Only the |00⟩ and |11⟩ terms contribute, since the forced output is empty elsewhere.' },
             { do: 'Fidelity is that squared: 0.5.', why: 'Fidelity is the squared overlap, which is the chance a test would confuse the two.' },
           ]}
-          answer={<p>Linearity gives an entangled pair, not two copies, and the fidelity against a real copy is 0.5. That is a coin flip. The machine is not slightly wrong here, it is as wrong as it is possible to be while still producing the right answer on |0&gt; and |1&gt;.</p>}
+          answer={<p>Linearity gives an entangled pair, not two copies, and the fidelity against a real copy is 0.5. That is a coin flip. The machine is not slightly wrong here, it is as wrong as it is possible to be while still producing the right answer on |0⟩ and |1⟩.</p>}
         />
 
         <Row>
@@ -317,7 +297,7 @@ export default function QecChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="Why does the proof only need the machine's behaviour on |0> and |1>?"
+          question="Why does the proof only need the machine's behaviour on |0⟩ and |1⟩?"
           answer="Because those two states are a basis, and every operation is linear. Fixing what a linear map does to a basis fixes what it does to everything. There is no freedom left to use on the superpositions, which is why the contradiction cannot be dodged by building a better machine."
         />
       </Part>
@@ -335,14 +315,14 @@ export default function QecChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Start with the qubit to protect and two more in |0&gt;. Apply a
+            Start with the qubit to protect and two more in |0⟩. Apply a
             CNOT from the first to each of the others. The result is:
           </p>
           <MathText value="\alpha|0\rangle + \beta|1\rangle \;\longmapsto\; \alpha|000\rangle + \beta|111\rangle" display />
           <p>
             Read the arrow carefully, because the whole part is in it. The
-            output is not three qubits each in the state alpha|0&gt; +
-            beta|1&gt;. It is one state of three qubits, with amplitude on
+            output is not three qubits each in the state alpha|0⟩ +
+            beta|1⟩. It is one state of three qubits, with amplitude on
             exactly two of the eight basis states. Those two are called the code
             words, and everything else in the eight dimensional space is outside
             the code.
@@ -350,8 +330,8 @@ export default function QecChapter({ page = 0 }) {
           <p>
             Here is how to tell that apart from a copy without taking anyone's
             word for it. Ask what a single physical qubit holds on its own. If
-            this were three copies, each qubit would be in the state alpha|0&gt;
-            + beta|1&gt;, and its Bloch vector would have length 1.
+            this were three copies, each qubit would be in the state alpha|0⟩
+            + beta|1⟩, and its Bloch vector would have length 1.
           </p>
           <p>
             It does not. The length is |cos theta|, where theta is the angle of
@@ -361,7 +341,7 @@ export default function QecChapter({ page = 0 }) {
             is in how they agree with each other.
           </p>
           <p>
-            That is also what makes the code useful. |000&gt; and |111&gt; differ
+            That is also what makes the code useful. |000⟩ and |111⟩ differ
             in all three positions, so one bit flip cannot turn either of them
             into the other. It lands somewhere neither of them could reach, and
             that is what leaves room to work out where it came from.
@@ -393,7 +373,7 @@ export default function QecChapter({ page = 0 }) {
 
         <SelfCheck
           question="An encoded register is measured on qubit 1 alone and reads 0. What has happened to the logical state?"
-          answer="It has collapsed. The register drops to |000>, so the logical qubit is now |0> and alpha and beta are gone. This is why the code never measures a data qubit, and why the next part goes to some trouble to ask a question the data qubits can answer without being read."
+          answer="It has collapsed. The register drops to |000⟩, so the logical qubit is now |0⟩ and alpha and beta are gone. This is why the code never measures a data qubit, and why the next part goes to some trouble to ask a question the data qubits can answer without being read."
         />
       </Part>
       )}
@@ -409,7 +389,7 @@ export default function QecChapter({ page = 0 }) {
       >
         <Prose>
           <p>
-            The code words are |000&gt; and |111&gt;. In both of them, all three
+            The code words are |000⟩ and |111⟩. In both of them, all three
             qubits agree. So the useful question is not "what is qubit 0", which
             would collapse the state. It is "do qubits 0 and 1 agree", which is
             a question about a pair and not about either one.
@@ -423,7 +403,7 @@ export default function QecChapter({ page = 0 }) {
           <MathText value="S_1 = Z_0 Z_1, \qquad S_2 = Z_1 Z_2" display />
           <p>
             To read a check without touching the data, bring in an extra qubit
-            called an ancilla, start it in |0&gt;, and apply a CNOT to it from
+            called an ancilla, start it in |0⟩, and apply a CNOT to it from
             each of the two data qubits being compared. Each CNOT flips the
             ancilla when its control is 1, so after both, the ancilla holds the
             parity: 0 if the pair agrees, 1 if it does not. Then measure the
@@ -447,7 +427,7 @@ export default function QecChapter({ page = 0 }) {
 
         <Figure
           id="syndrome"
-          label="The diagnosis, run on the engine"
+          label="The diagnosis, run on the simulator"
           wide
           caption="Choose an error and drag the logical state underneath it. The two ancilla readings name the qubit, and the fidelity is the repaired register compared against a clean encode of the same logical state. It comes back at 1 for any bit flip and any angle. The Z row is there to be tried: it reports no error at all."
         >
@@ -458,12 +438,12 @@ export default function QecChapter({ page = 0 }) {
           title="Reading a syndrome by hand"
           question="An encoded register suffers an X error on q2. What do the two parity checks read, and why is that enough to name the qubit?"
           steps={[
-            { do: 'The register was alpha|000> + beta|111>. After X on q2 it is alpha|100> + beta|011>, writing q0 first.', why: 'X flips the third qubit in both code words at once. It is one operator acting on the whole state, not a choice between branches.' },
+            { do: 'The register was alpha|000⟩ + beta|111⟩. After X on q2 it is alpha|100⟩ + beta|011⟩, writing q0 first.', why: 'X flips the third qubit in both code words at once. It is one operator acting on the whole state, not a choice between branches.' },
             { do: 'Check S1 compares q0 and q1. In both terms those two still agree, so it reads 0.', why: 'The error never touched q0 or q1, so their relationship is untouched.' },
             { do: 'Check S2 compares q1 and q2. In both terms they now differ, so it reads 1.', why: 'This is the pair the error broke.' },
             { do: 'Syndrome 01 appears once in the table, against q2.', why: 'q0 breaks only the first check, q1 breaks both, q2 breaks only the second. Three errors, three distinct patterns, no ambiguity.' },
           ]}
-          answer={<p>The syndrome is 01, the decoder applies X to q2, and the register returns to alpha|000&gt; + beta|111&gt; exactly. Notice that alpha and beta appeared in every line and never affected the answer. That is the property being bought.</p>}
+          answer={<p>The syndrome is 01, the decoder applies X to q2, and the register returns to alpha|000⟩ + beta|111⟩ exactly. Notice that alpha and beta appeared in every line and never affected the answer. That is the property being bought.</p>}
         />
 
         <Row>
@@ -595,8 +575,8 @@ export default function QecChapter({ page = 0 }) {
           <p>
             The reason is direct. Z commutes with Z, so a Z error commutes with
             both parity checks, and an operator that commutes with a check
-            cannot move it. Meanwhile the state has gone from alpha|000&gt; +
-            beta|111&gt; to alpha|000&gt; - beta|111&gt;, which is a different
+            cannot move it. Meanwhile the state has gone from alpha|000⟩ +
+            beta|111⟩ to alpha|000⟩ - beta|111⟩, which is a different
             logical qubit.
           </p>
           <p>
@@ -613,7 +593,7 @@ export default function QecChapter({ page = 0 }) {
           <MathText value="H Z H = X, \qquad H X H = Z" display />
           <p>
             So put a Hadamard on each data qubit after encoding. The code words
-            become |+++&gt; and |---&gt;, a phase flip in the original basis is a
+            become |+++⟩ and |---⟩, a phase flip in the original basis is a
             bit flip in this one, and the same two parity checks catch it. That
             is the phase flip code. It catches every Z error and is blind to
             every X error, which is the first code's failure exactly reversed.
@@ -758,7 +738,7 @@ export default function QecChapter({ page = 0 }) {
           <MathText value="S_j |\psi\rangle = +|\psi\rangle \quad \text{for every generator } S_j" display />
           <p>
             For the three qubit code the generators are Z0Z1 and Z1Z2, written
-            ZZI and IZZ. Check it: both leave |000&gt; and |111&gt; alone, and
+            ZZI and IZZ. Check it: both leave |000⟩ and |111⟩ alone, and
             those are the code words.
           </p>
           <p>
@@ -986,8 +966,8 @@ export default function QecChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 10"
-        lede="The intermediate track ends here, and it ends on the reason the advanced track is written the way it is. Every algorithm ahead assumes logical qubits, and this chapter is the price of one."
+        label="Where this leaves you"
+        lede={<>Every long algorithm in this curriculum, Shor included, assumes logical qubits, and this chapter is the price of one. The next lesson, <LessonLink id="surface_code" />, is the code that will actually pay it.</>}
         settled={[
           'Name the four operators that describe every single qubit error, and say why the list is that short.',
           'Prove no-cloning from linearity, and say what it rules out beyond copying.',
@@ -1000,11 +980,11 @@ export default function QecChapter({ page = 0 }) {
         deferred={[
           {
             k: 'The surface code',
-            v: 'The code that will actually be built. Its checks touch only neighbouring qubits on a grid, which is what hardware can wire, and its threshold is around one percent. The advanced track has a lesson and a lab for it.',
+            v: <>The code that will actually be built. Its checks touch only neighbouring qubits on a grid, which is what hardware can wire, and its threshold is around one percent. It is the next lesson, <LessonLink id="surface_code" />, with a lab of its own.</>,
           },
           {
             k: 'Fault tolerance',
-            v: 'This chapter assumed the correction circuit itself is perfect. It is not. Fault tolerant design is what stops one faulty ancilla spreading errors through the block it was meant to protect, and it is where most of the real cost lives.',
+            v: <>This chapter assumed the correction circuit itself is perfect. It is not. Fault tolerant design is what stops one faulty ancilla spreading errors through the block it was meant to protect, and it is where most of the real cost lives. <LessonLink id="fault_tolerant_quantum_computing" /> covers it later in this course.</>,
           },
           {
             k: 'Decoding',

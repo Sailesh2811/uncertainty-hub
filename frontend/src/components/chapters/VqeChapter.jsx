@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import GroundStateCost from './figures/GroundStateCost.jsx'
 import EnergySpectrum from './figures/EnergySpectrum.jsx'
 import AnsatzReach from './figures/AnsatzReach.jsx'
@@ -86,46 +88,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 12. Rotations, expectation values, measurement in a chosen basis, and a register of n qubits.' },
-  { k: 'Reading', v: 'Five short pages, about 55 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>Course 1, <LessonLink id="multi_qubit_system" />, and <LessonLink id="phase_estimation" /> for the method VQE stands in for: rotations, expectation values, measurement in a chosen basis, and a register of n qubits.</> },
   { k: 'Figures', v: '10, all live, and all of them compute rather than illustrate' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function VqeChapter({ page = 0 }) {
-  const pages = chapterPagesFor('vqe')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('vqe', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Variational quantum eigensolver · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 8"
+        lessonId="vqe"
         title="The Variational Quantum Eigensolver"
         lede="Find the lowest energy a physical system can have, by preparing a guess on a quantum computer, measuring how good it is, and letting an ordinary optimiser improve it. It is the algorithm most likely to run on the hardware that exists now, and the only one in this course that comes with no guarantee at all."
         meta={RECORD}
@@ -956,8 +936,8 @@ export default function VqeChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 8"
-        lede="The variational shape is now a tool rather than a story. It reappears wherever a quantum computer is too small to run a proved algorithm, with a different objective function each time."
+        label="Where this leaves you"
+        lede={<>The variational shape is now a tool rather than a story. It reappears wherever a quantum computer is too small to run a proved algorithm, with a different objective function each time, starting with the next lesson, <LessonLink id="qaoa" />.</>}
         settled={[
           'State the ground state problem, and say why the exact method fails at about fifty orbitals.',
           'Prove the variational principle from a weighted average, in one line.',
@@ -968,11 +948,11 @@ export default function VqeChapter({ page = 0 }) {
         deferred={[
           {
             k: 'QAOA',
-            v: 'The same loop pointed at combinatorial optimisation instead of chemistry. The ansatz comes from the problem itself, which removes some of the guesswork in part 03. It is in the advanced track.',
+            v: <>The same loop pointed at combinatorial optimisation instead of chemistry. The ansatz comes from the problem itself, which removes some of the guesswork in part 03. It is the next lesson, <LessonLink id="qaoa" />.</>,
           },
           {
             k: 'Phase estimation for chemistry',
-            v: 'The algorithm with the proof attached. Chapter 11 built the machinery; using it on a molecular Hamiltonian needs error corrected hardware and far fewer measurements.',
+            v: 'The algorithm with the proof attached. The phase estimation lesson built the machinery; using it on a molecular Hamiltonian needs error corrected hardware and far fewer measurements.',
           },
           {
             k: 'Error mitigation',
@@ -980,7 +960,7 @@ export default function VqeChapter({ page = 0 }) {
           },
           {
             k: 'Mapping a molecule to qubits',
-            v: 'Where H = sum of Pauli terms actually comes from. Electron configurations become bit strings by the Jordan-Wigner or Bravyi-Kitaev transform, and the choice changes the term count and the circuit depth.',
+            v: <>Where H = sum of Pauli terms actually comes from. Electron configurations become bit strings by the Jordan-Wigner or Bravyi-Kitaev transform, and the choice changes the term count and the circuit depth. <LessonLink id="quantum_chemistry" /> later in this course works it through.</>,
           },
         ]}
       />

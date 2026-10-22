@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DATA_QUBITS, STABILISERS, combineErrors, firedAncillas } from './surfaceCode.js'
+import { useQubitRoving } from './useQubitRoving.js'
 
 /**
  * Fig. — planting errors, and reading the defects they leave.
@@ -35,6 +36,8 @@ export default function SurfaceSyndrome() {
     setErrors((prev) => prev.map((e) => (e.qubit === q ? { ...e, pauli } : e)))
   }
 
+  const roving = useQubitRoving(4, toggleQubit)
+
   const errorString = combineErrors(errors)
   const fired = firedAncillas(errorString)
 
@@ -44,7 +47,7 @@ export default function SurfaceSyndrome() {
         className="fig-surf-lattice-svg"
         viewBox="0 0 240 240"
         role="group"
-        aria-label="A lattice with planted errors and the ancillas whose reading flipped"
+        aria-label="A lattice with planted errors and the ancillas whose reading flipped. Arrow keys move between data qubits; Enter or Space plants or removes an error."
       >
         {STABILISERS.map((s) => (
           <circle
@@ -61,10 +64,9 @@ export default function SurfaceSyndrome() {
           return (
             <g
               key={dq.id}
+              {...roving(dq.id)}
               onClick={() => toggleQubit(dq.id)}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleQubit(dq.id) } }}
               role="button"
-              tabIndex={0}
               aria-pressed={Boolean(err)}
               aria-label={`Data qubit ${dq.id}${err ? `, ${err.pauli} error planted` : ''}`}
               style={{ cursor: 'pointer' }}
@@ -77,7 +79,7 @@ export default function SurfaceSyndrome() {
       </svg>
 
       <p className="fig12-label">
-        Click up to two data qubits to plant an error on them. {errors.length > 0 && 'Choose which Pauli below.'}
+        Click up to two data qubits to plant an error on them, or focus the grid and use the arrow keys. {errors.length > 0 && 'Choose which Pauli below.'}
       </p>
 
       {errors.length > 0 && (

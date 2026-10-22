@@ -106,7 +106,7 @@ export default function CloneFidelity() {
       <p className={`fig12-verdict${classical ? ' is-on' : ' is-warn'}`}>
         {classical
           ? 'At a classical state the two columns agree exactly. This is why the rule never comes up in classical computing: copying a bit is allowed, and always was.'
-          : 'The two columns disagree. The machine cannot be fixed by choosing it more cleverly, because its action here was not chosen. It was forced by what it does to |0> and |1>.'}
+          : 'The two columns disagree. The machine cannot be fixed by choosing it more cleverly, because its action here was not chosen. It was forced by what it does to |0⟩ and |1⟩.'}
       </p>
 
       <p className="fig12-note">

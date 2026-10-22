@@ -17,10 +17,15 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as rtlRender, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import FaultTolerantQuantumComputingChapter from './FaultTolerantQuantumComputingChapter.jsx'
 import { chapterPagesFor } from './chapterPages.js'
+import { lessonPlace } from './useChapterPage.js'
 import { CHAPTER_LESSON_IDS } from './chapterRegistry.js'
+
+// The chapter names other lessons with <LessonLink>, which needs a router.
+const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
 
 window.matchMedia = window.matchMedia || ((q) => ({
   matches: false,
@@ -61,8 +66,9 @@ describe('FaultTolerantQuantumComputingChapter', () => {
     const pages = chapterPagesFor(LESSON)
     for (let i = 0; i < pages.length; i += 1) {
       const { unmount } = render(<FaultTolerantQuantumComputingChapter page={i} />)
-      const nums = screen.getAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
-      expect(nums.length).toBeGreaterThan(0)
+      const nums = screen.queryAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
+      // The practice page holds the lab and the check, not figures.
+      if (!pages[i].practice) expect(nums.length).toBeGreaterThan(0)
       seen.push(...nums)
       unmount()
     }
@@ -74,12 +80,13 @@ describe('FaultTolerantQuantumComputingChapter', () => {
   it('puts the cover on the first page and the lab rail on the last', () => {
     const pages = chapterPagesFor(LESSON)
     const first = render(<FaultTolerantQuantumComputingChapter page={0} />)
-    expect(first.container.textContent).toContain('Research · Chapter 5')
-    expect(first.container.textContent).not.toContain('End of research chapter 5')
+    // The cover eyebrow is derived from the course roster, not hand-written.
+    expect(first.container.textContent).toContain(lessonPlace(LESSON))
+    expect(first.container.textContent).not.toContain('Where this leaves you')
     first.unmount()
 
     const last = render(<FaultTolerantQuantumComputingChapter page={pages.length - 1} />)
-    expect(last.container.textContent).toContain('End of research chapter 5')
+    expect(last.container.textContent).toContain('Where this leaves you')
     last.unmount()
   })
 

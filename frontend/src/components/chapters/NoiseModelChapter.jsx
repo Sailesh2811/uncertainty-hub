@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import NoiseZoo from './figures/NoiseZoo.jsx'
 import HiddenPhase from './figures/HiddenPhase.jsx'
 import BitFlipMirror from './figures/BitFlipMirror.jsx'
@@ -66,46 +68,24 @@ import './chapters.css'
 const FIGURES = ['zoo', 'hidden', 'mirror', 'shrink', 'claims']
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 4. The Bloch sphere, measurement in a basis, and what a superposition is.' },
-  { k: 'Reading', v: 'Three short pages, about 30 minutes, plus the lab' },
+  { k: 'Assumes', v: <>Course 1, especially <LessonLink id="qubits_states" />, <LessonLink id="superposition" /> and <LessonLink id="measurement" />: the Bloch sphere, measurement in a basis, and what a superposition is.</> },
   { k: 'Figures', v: '5, computed from the closed-form Bloch map of each channel' },
   { k: 'Practice', v: 'Two worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function NoiseModelChapter({ page = 0 }) {
-  const pages = chapterPagesFor('noise_model')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('noise_model', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Quantum noise models · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 9"
+        lessonId="noise_model"
         title="Quantum Noise Models"
         lede="Every real qubit is a device wired into an environment that will not leave it alone. This chapter is the vocabulary for describing that leak: four channels, one picture on the Bloch sphere, and the rule that decides which errors a chosen measurement can and cannot see."
         meta={RECORD}
@@ -118,7 +98,7 @@ export default function NoiseModelChapter({ page = 0 }) {
             <li>Say why a phase flip is invisible in the Z basis and a bit flip is invisible in the X basis.</li>
             <li>Distinguish depolarizing noise from amplitude damping, and explain what the difference means physically.</li>
             <li>Read an error probability and choose a measurement that would let you see it.</li>
-            <li>Say what a noise model does not cover, and why it is still the right first vocabulary for the next chapter.</li>
+            <li>Say what a noise model does not cover, and why it is still the right first vocabulary for the next lesson.</li>
           </ul>
         </div>
       </ChapterCover>
@@ -145,7 +125,7 @@ export default function NoiseModelChapter({ page = 0 }) {
           </p>
           <p>
             An ideal gate is a rotation of the sphere. It moves a point to
-            another point at the same length, so |0&gt; and |1&gt; and any
+            another point at the same length, so |0⟩ and |1⟩ and any
             equal superposition come out equally pure. That is what unitary
             means, in one picture.
           </p>
@@ -184,7 +164,7 @@ export default function NoiseModelChapter({ page = 0 }) {
 
         <RealWorld title="Two clocks a hardware team quotes">
           <p>
-            T1 is the time it takes for a |1&gt; to relax back toward |0&gt;,
+            T1 is the time it takes for a |1⟩ to relax back toward |0⟩,
             which is amplitude damping. T2 is the time it takes for the
             transverse part of the Bloch vector to decay, which is a mix of
             phase and amplitude noise. On almost every platform T2 is shorter
@@ -230,7 +210,7 @@ export default function NoiseModelChapter({ page = 0 }) {
           </p>
           <MathText value="\rho \;\mapsto\; (1-p)\,\rho \;+\; p\, X\rho X" display />
           <p>
-            X swaps the amplitudes of |0&gt; and |1&gt;, so on the Bloch
+            X swaps the amplitudes of |0⟩ and |1⟩, so on the Bloch
             sphere it flips the vector about the x axis. Applied with
             probability p and averaged, it leaves rx alone and shrinks ry and
             rz by 1 minus 2p. At p = 1 the vector is fully flipped through
@@ -241,14 +221,15 @@ export default function NoiseModelChapter({ page = 0 }) {
           </p>
           <MathText value="\rho \;\mapsto\; (1-p)\,\rho \;+\; p\, Z\rho Z" display />
           <p>
-            Z leaves the probabilities of |0&gt; and |1&gt; alone and negates
-            the amplitude of |1&gt;. On the sphere it flips the vector about
+            Z leaves the probabilities of |0⟩ and |1⟩ alone and negates
+            the amplitude of |1⟩. On the sphere it flips the vector about
             the z axis, so rz is untouched and rx and ry shrink by 1 minus 2p.
             That is a rotation in the equator, which is where every
             superposition lives.
           </p>
           <p>
-            These two are the errors the next chapter's codes take turns
+            These two are the errors the codes of the next lesson,{' '}
+            <LessonLink id="quantum_error_correction" />, take turns
             catching. The three qubit code catches bit flips and is blind to
             phase flips. The phase flip code is the same code conjugated by
             Hadamards, and it catches phase flips and is blind to bit flips.
@@ -257,14 +238,14 @@ export default function NoiseModelChapter({ page = 0 }) {
         </Prose>
 
         <Worked
-          title="A bit flip on |+>, by hand"
-          question="|+> has Bloch vector (1, 0, 0). Apply the bit flip channel with p = 0.25. What is the new vector, and what does the state look like?"
+          title="A bit flip on |+⟩, by hand"
+          question="|+⟩ has Bloch vector (1, 0, 0). Apply the bit flip channel with p = 0.25. What is the new vector, and what does the state look like?"
           steps={[
             { do: 'Read the rule: rx stays, ry and rz shrink by 1 minus 2p.', why: 'The bit flip channel commutes with X, so anything along the x axis is untouched.' },
             { do: 'Plug in p = 0.25. Shrink factor is 1 minus 0.5 = 0.5.', why: 'One minus twice the error probability. At p = 1/2 the shrink is complete; at p = 0 it is one.' },
-            { do: 'The new vector is (1, 0, 0), because ry and rz were already zero.', why: 'A bit flip does nothing at all to |+>. |+> is an eigenstate of X, and the channel is a mixture of I and X.' },
+            { do: 'The new vector is (1, 0, 0), because ry and rz were already zero.', why: 'A bit flip does nothing at all to |+⟩. |+⟩ is an eigenstate of X, and the channel is a mixture of I and X.' },
           ]}
-          answer={<p>The state comes out at (1, 0, 0), which is still |+&gt;. A bit flip on |+&gt; is invisible, and this is the mirror of the fact the next part is about: a phase flip on |+&gt; is loud, and a phase flip on |0&gt; is invisible. Each channel has one state it leaves alone entirely.</p>}
+          answer={<p>The state comes out at (1, 0, 0), which is still |+⟩. A bit flip on |+⟩ is invisible, and this is the mirror of the fact the next part is about: a phase flip on |+⟩ is loud, and a phase flip on |0⟩ is invisible. Each channel has one state it leaves alone entirely.</p>}
         />
 
         <Row>
@@ -282,8 +263,8 @@ export default function NoiseModelChapter({ page = 0 }) {
         </Row>
 
         <SelfCheck
-          question="Apply the phase flip channel to |0>. What comes out, and why?"
-          answer="|0> comes out, unchanged, at every p. |0>'s Bloch vector is (0, 0, 1), and the phase flip channel leaves rz alone. Physically, Z acting on |0> gives |0> back, because |0> is an eigenstate of Z with eigenvalue +1. Each Pauli channel is invisible on the states that are eigenstates of its Pauli, and both eigenstates count."
+          question="Apply the phase flip channel to |0⟩. What comes out, and why?"
+          answer="|0⟩ comes out, unchanged, at every p. |0⟩'s Bloch vector is (0, 0, 1), and the phase flip channel leaves rz alone. Physically, Z acting on |0⟩ gives |0⟩ back, because |0⟩ is an eigenstate of Z with eigenvalue +1. Each Pauli channel is invisible on the states that are eigenstates of its Pauli, and both eigenstates count."
         />
       </Part>
       )}
@@ -295,12 +276,12 @@ export default function NoiseModelChapter({ page = 0 }) {
         index={3}
         eyebrow="The blind basis"
         title="How an error hides in plain sight"
-        lede="A phase flip on |+> leaves every classical count untouched. The Bloch vector is the length that shortens, and only a measurement in the right basis reads it. This is the single most important fact in this chapter."
+        lede="A phase flip on |+⟩ leaves every classical count untouched. The Bloch vector is the length that shortens, and only a measurement in the right basis reads it. This is the single most important fact in this chapter."
       >
         <Split>
         <Prose>
           <p>
-            Start at |+&gt;, whose Bloch vector is (1, 0, 0). Apply the phase
+            Start at |+⟩, whose Bloch vector is (1, 0, 0). Apply the phase
             flip channel with any probability p. The rule from part 02 sends
             it to ((1-2p), 0, 0). The z component was zero and it still is.
           </p>
@@ -322,8 +303,8 @@ export default function NoiseModelChapter({ page = 0 }) {
 
         <Figure
           id="hidden"
-          label="Phase flip on |+>, in two bases"
-          caption="Drag the phase-flip probability. The Z bars stay at 50/50 at every p, because rz was zero and stayed zero. The X bars move from 100/0 toward 50/50, and would continue to |−> at p = 1. Same channel, two very different pictures."
+          label="Phase flip on |+⟩, in two bases"
+          caption="Drag the phase-flip probability. The Z bars stay at 50/50 at every p, because rz was zero and stayed zero. The X bars move from 100/0 toward 50/50, and would continue to |−⟩ at p = 1. Same channel, two very different pictures."
         >
           <HiddenPhase />
         </Figure>
@@ -331,7 +312,7 @@ export default function NoiseModelChapter({ page = 0 }) {
 
         <Figure
           id="mirror"
-          label="Bit flip on |0>, mirror image"
+          label="Bit flip on |0⟩, mirror image"
           caption="Now the Z basis is loud and the X basis is silent. Each Pauli channel is invisible in the basis whose eigenstates it leaves untouched. There is no basis in which both channels are silent, so a good check reads two."
         >
           <BitFlipMirror />
@@ -358,13 +339,13 @@ export default function NoiseModelChapter({ page = 0 }) {
 
         <Trap
           claim="If the Z basis histogram is right, the state is right."
-          truth="The histogram is a projection onto one axis, and a channel can be zero along that axis and nonzero on the other two. This is not a rare case. It is exactly what a phase flip on |+> is doing, and phase flips are the more common error on most hardware."
+          truth="The histogram is a projection onto one axis, and a channel can be zero along that axis and nonzero on the other two. This is not a rare case. It is exactly what a phase flip on |+⟩ is doing, and phase flips are the more common error on most hardware."
         />
         </Row>
 
         <SelfCheck
-          question="A device has phase-flip probability 0.2 per gate. A circuit prepares |+> and measures Z. What histogram do you read, and what have you learned about the noise?"
-          answer="The histogram is 50 and 50, at every value of p. You have learned nothing about the phase noise, because Z is the wrong basis to read it in. Rotate the state to |0> at the end, which is Hadamard on |+>, and now the Z measurement is measuring rx. That is the same trick benchmarks use, and it is how the same hardware admits to the phase flip that the plain readout hid."
+          question="A device has phase-flip probability 0.2 per gate. A circuit prepares |+⟩ and measures Z. What histogram do you read, and what have you learned about the noise?"
+          answer="The histogram is 50 and 50, at every value of p. You have learned nothing about the phase noise, because Z is the wrong basis to read it in. Rotate the state to |0⟩ at the end, which is Hadamard on |+⟩, and now the Z measurement is measuring rx. That is the same trick benchmarks use, and it is how the same hardware admits to the phase flip that the plain readout hid."
         />
       </Part>
       )}
@@ -376,7 +357,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         index={4}
         eyebrow="Two channels with no favourite basis"
         title="Depolarizing forgets direction; damping picks one"
-        lede="The Pauli channels each leave one axis alone. These two do not: one shrinks the whole vector, the other pulls it toward |0>. Which one is a better model of a real device is a hardware question."
+        lede="The Pauli channels each leave one axis alone. These two do not: one shrinks the whole vector, the other pulls it toward |0⟩. Which one is a better model of a real device is a hardware question."
       >
         <Prose>
           <p>
@@ -400,7 +381,7 @@ export default function NoiseModelChapter({ page = 0 }) {
           <MathText value="(r_x, r_y, r_z) \;\mapsto\; \bigl(\sqrt{1-p}\, r_x,\; \sqrt{1-p}\, r_y,\; (1-p)\, r_z + p\bigr)" display />
           <p>
             The plus p at the end is the destination. At p = 1 the vector is
-            at (0, 0, 1), which is |0&gt;, whatever it started as. Damping is
+            at (0, 0, 1), which is |0⟩, whatever it started as. Damping is
             not a shrink; it is a slide toward the ground state.
           </p>
           <p>
@@ -414,21 +395,21 @@ export default function NoiseModelChapter({ page = 0 }) {
         <Figure
           id="shrink"
           label="Bloch length against error probability"
-          caption="Depolarizing is a straight line from 1 to 0, the same for every state, because the rule multiplies every component by the same 1 minus p. Damping is a curve, and the curve depends on the starting state. Damping on |0> does nothing at any p: |0> is the destination already."
+          caption="Depolarizing is a straight line from 1 to 0, the same for every state, because the rule multiplies every component by the same 1 minus p. Damping is a curve, and the curve depends on the starting state. Damping on |0⟩ does nothing at any p: |0⟩ is the destination already."
         >
           <DepolShrink />
         </Figure>
 
         <Worked
-          title="Where |1> goes under damping"
-          question="|1> has Bloch vector (0, 0, -1). Apply amplitude damping with p = 0.5. Where does it land?"
+          title="Where |1⟩ goes under damping"
+          question="|1⟩ has Bloch vector (0, 0, -1). Apply amplitude damping with p = 0.5. Where does it land?"
           steps={[
             { do: 'Read the rule for rz: it becomes (1 - p) rz + p.', why: 'Damping does two things to rz. It multiplies by 1 minus p and adds p, which is the same as a linear interpolation toward 1.' },
-            { do: 'Plug in rz = -1 and p = 0.5. The new rz is 0.5 times minus 1 plus 0.5, which is zero.', why: 'Halfway from |1> to |0> on the vertical axis, which is the centre of the sphere in z.' },
-            { do: 'The transverse components stay zero, since |1> has none.', why: 'The rule multiplies rx and ry by root of 1 minus p. Zero times anything is zero.' },
-            { do: 'Final vector is (0, 0, 0). That is not a superposition. It is a mixture.', why: 'The vector reached the origin because half the population has already relaxed to |0> and the other half has not. Averaging those is the maximally mixed state.' },
+            { do: 'Plug in rz = -1 and p = 0.5. The new rz is 0.5 times minus 1 plus 0.5, which is zero.', why: 'Halfway from |1⟩ to |0⟩ on the vertical axis, which is the centre of the sphere in z.' },
+            { do: 'The transverse components stay zero, since |1⟩ has none.', why: 'The rule multiplies rx and ry by root of 1 minus p. Zero times anything is zero.' },
+            { do: 'Final vector is (0, 0, 0). That is not a superposition. It is a mixture.', why: 'The vector reached the origin because half the population has already relaxed to |0⟩ and the other half has not. Averaging those is the maximally mixed state.' },
           ]}
-          answer={<p>|1&gt; at p = 0.5 under damping is the maximally mixed state, and this is the closest damping ever gets to erasing a state. Push p a hair further and the vector moves off the centre toward (0, 0, 1). Damping never lingers at the centre; the centre is a point it passes through on the way to |0&gt;.</p>}
+          answer={<p>|1⟩ at p = 0.5 under damping is the maximally mixed state, and this is the closest damping ever gets to erasing a state. Push p a hair further and the vector moves off the centre toward (0, 0, 1). Damping never lingers at the centre; the centre is a point it passes through on the way to |0⟩.</p>}
         />
 
         <RealWorld title="Which model to reach for">
@@ -448,14 +429,14 @@ export default function NoiseModelChapter({ page = 0 }) {
         <Takeaway>
           Depolarizing shrinks the Bloch vector uniformly toward the centre,
           for every state. Amplitude damping is not a shrink; it is a slide
-          toward |0&gt;, so its length curve depends on where the state started.
+          toward |0⟩, so its length curve depends on where the state started.
           That asymmetry is the reason damping is the model of energy loss
           and depolarizing is the model of general imperfection.
         </Takeaway>
 
         <Trap
           claim="At p = 1 the state is fully random for any channel."
-          truth="For depolarizing, yes: the vector reaches the origin. For amplitude damping the vector reaches |0>, which is a pure state. Same value of p, opposite outcomes: full damping resets a qubit; full depolarizing forgets it. Confusing the two makes an error budget look tolerable when it is not."
+          truth="For depolarizing, yes: the vector reaches the origin. For amplitude damping the vector reaches |0⟩, which is a pure state. Same value of p, opposite outcomes: full damping resets a qubit; full depolarizing forgets it. Confusing the two makes an error budget look tolerable when it is not."
         />
         </Row>
 
@@ -473,7 +454,7 @@ export default function NoiseModelChapter({ page = 0 }) {
         index={5}
         eyebrow="What the vocabulary covers"
         title="A noise model is a vocabulary, not a device"
-        lede="The four channels are what the next chapter's codes are designed against. They are not a full description of a real device, and being clear about that is what stops a code from being trusted where it will fail."
+        lede="The four channels are what the error correction lesson's codes are designed against. They are not a full description of a real device, and being clear about that is what stops a code from being trusted where it will fail."
       >
         <Prose>
           <p>
@@ -503,7 +484,7 @@ export default function NoiseModelChapter({ page = 0 }) {
           <p>
             Neither is a reason to abandon the vocabulary. The bit flip and
             the phase flip are the two Pauli errors, and the syndrome
-            measurement in the next chapter turns any single-qubit error into
+            measurement in the next lesson turns any single-qubit error into
             a Pauli error whether it started as one or not. The vocabulary is
             the right one; the completeness of the description is what a
             hardware team fights over.
@@ -514,7 +495,7 @@ export default function NoiseModelChapter({ page = 0 }) {
             which strategy pays. If the dominant error is amplitude damping,
             an amplitude damping code helps and a phase flip code does not.
             If the dominant error is phase flips, the bit flip code from the
-            next chapter is worse than nothing. The vocabulary exists so a
+            next lesson is worse than nothing. The vocabulary exists so a
             reader can look at a device and know which code to reach for.
           </p>
         </Prose>
@@ -535,7 +516,7 @@ export default function NoiseModelChapter({ page = 0 }) {
 
         <SelfCheck
           question="A team says their qubits have T1 much longer than T2. Which channel is the dominant error, and what does that mean for a code that only catches bit flips?"
-          answer="T2 shorter than T1 means dephasing dominates, and dephasing is the phase flip channel. A code that only catches bit flips is blind to the dominant error. Worse, it adds two extra qubits for the phase noise to land on, so it is worse than doing nothing. This is exactly the accounting the next chapter's part 09 makes, and it is the reason distance 3 is the minimum a real code needs."
+          answer="T2 shorter than T1 means dephasing dominates, and dephasing is the phase flip channel. A code that only catches bit flips is blind to the dominant error. Worse, it adds two extra qubits for the phase noise to land on, so it is worse than doing nothing. This is exactly the accounting part 09 of the error correction lesson makes, and it is the reason distance 3 is the minimum a real code needs."
         />
       </Part>
       )}
@@ -589,8 +570,8 @@ export default function NoiseModelChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 9"
-        lede="The chapter ends here, and the next one starts on the two errors this one named. Every code in the next chapter is built against the vocabulary you now have."
+        label="Where this leaves you"
+        lede={<>The chapter ends here, and the next lesson, <LessonLink id="quantum_error_correction" />, starts on the two errors this one named. Every code in it is built against the vocabulary you now have.</>}
         settled={[
           'Say what a noise channel is, as a rule that moves the Bloch vector.',
           'Name the two Pauli channels and predict their effect on any starting state.',
@@ -614,7 +595,7 @@ export default function NoiseModelChapter({ page = 0 }) {
           },
           {
             k: 'What to do next',
-            v: 'The next chapter is quantum error correction. It uses every channel here as a target and shows why catching only one kind of error is worse than catching none.',
+            v: <>The next lesson is <LessonLink id="quantum_error_correction" />. It uses every channel here as a target and shows why catching only one kind of error is worse than catching none.</>,
           },
         ]}
       />

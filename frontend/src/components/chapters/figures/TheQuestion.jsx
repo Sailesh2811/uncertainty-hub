@@ -110,7 +110,7 @@ export default function TheQuestion() {
 
       <p className={`fig4-verdict${certain ? ' is-on' : ''}`}>
         {basisId === 'z'
-          ? 'In the Z basis the two answers are |0⟩ and |1⟩, so the two overlaps are just α and β and the rule reduces to the one from chapter 1.'
+          ? 'In the Z basis the two answers are |0⟩ and |1⟩, so the two overlaps are just α and β and the rule reduces to the one from the first lesson.'
           : certain
             ? `This state is one of the two answers this question can give, so the result is certain. Nothing was done to the qubit: the same state read in Z is a coin flip.`
             : 'The two answers are no longer |0⟩ and |1⟩, so the overlaps are combinations of α and β. That is the whole of the general rule.'}

@@ -1,8 +1,10 @@
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
-  ChapterRoot, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
+  ChapterRoot,
+  ChapterPageOpen, ChapterCover, Part, Prose, Figure, RealWorld, Trap, Takeaway, Worked, SelfCheck, ChapterExit, Split, Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import NvLevels from './figures/NvLevels.jsx'
 import OdmrSpectrum from './figures/OdmrSpectrum.jsx'
 import SpinBath from './figures/SpinBath.jsx'
@@ -35,42 +37,24 @@ import './chapters.css'
 const FIGURES = ['levels', 'odmr', 'bath', 'proton']
 
 const RECORD = [
-  { k: 'Assumes', v: 'Hardware chapter 1: a spin as a qubit, and why atoms are identical while fabricated qubits are not.' },
-  { k: 'Reading', v: 'Five short pages, about 35 minutes, plus the magnetometer lab' },
+  { k: 'Assumes', v: <><LessonLink id="qubit_modalities" />: a spin as a qubit, and why atoms are identical while fabricated qubits are not. <LessonLink id="trapped_ions_and_atoms" /> for photon counting readout.</> },
   { k: 'Figures', v: '4, all of them live' },
-  { k: 'Practice', v: 'One field read off an ODMR spectrum, one proton detection timed, one self check per part' },
-  { k: 'Ends with', v: 'A sensor design lab and a six question check' },
+  { k: 'Practice', v: 'One field read off an ODMR spectrum, one proton detection timed, two self checks' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function DiamondAndSpinQubits({ page = 0 }) {
-  const pages = chapterPagesFor('diamond_and_spin_qubits')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }] : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('diamond_and_spin_qubits', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">Diamond and the Solid State Spins · Page {pages.indexOf(current) + 1} of {pages.length}</p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Hardware · Chapter 4"
+        lessonId="diamond_and_spin_qubits"
         title="Diamond and the Solid State Spins"
         lede="One missing carbon atom, next to a nitrogen, inside the stiffest and purest crystal there is. That defect holds a spin that keeps its state at room temperature, can be read with a green torch and a camera, and feels the magnetic field of a single proton a few nanometres away. It is the qubit you could run on a bench, and its best job is not computing. This chapter is what it is, how it is made, what it senses, how it networks, and why the spins in silicon made the opposite bet."
         meta={RECORD}
@@ -212,7 +196,7 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
             A spin qubit in silicon is the spin of one electron, or one nucleus, held in the same material and by the same tools as a transistor. In a quantum dot, gate electrodes on top of a silicon chip pinch off a puddle of electrons until exactly one remains, at a temperature below a kelvin; its spin is the qubit, driven by microwaves or by shaking the electron in a magnetic field gradient, read by converting the spin to a charge that a nearby transistor senses. The donor version puts a single phosphorus atom into the silicon and uses its electron and its nucleus. The 1998 proposals that started this, from Loss and DiVincenzo for dots and from Kane for donors, made the argument in one line: if it works, it scales the way chips do.
           </p>
           <p>
-            Silicon has the same isotope trick as diamond. Natural silicon is 4.7 percent silicon 29, which has a nuclear spin; purify it to silicon 28 and the electron spin's coherence goes from microseconds to tens of milliseconds, and a phosphorus nuclear spin holds for half a minute. Single qubit gates pass 99.9 percent and two qubit gates reached 99.5 percent in 2022 in three laboratories at once. Intel has made a twelve qubit chip on a standard 300 millimetre production line, and the dots have been run at 1 kelvin rather than 10 millikelvin, which would make the refrigerator ten times simpler. The difficulty is the one chapter 1 named: every dot sits in a slightly different local environment, so every qubit has a slightly different frequency and a slightly different response, and calibrating a dozen has taken the field a decade.
+            Silicon has the same isotope trick as diamond. Natural silicon is 4.7 percent silicon 29, which has a nuclear spin; purify it to silicon 28 and the electron spin's coherence goes from microseconds to tens of milliseconds, and a phosphorus nuclear spin holds for half a minute. Single qubit gates pass 99.9 percent and two qubit gates reached 99.5 percent in 2022 in three laboratories at once. Intel has made a twelve qubit chip on a standard 300 millimetre production line, and the dots have been run at 1 kelvin rather than 10 millikelvin, which would make the refrigerator ten times simpler. The difficulty is the one <LessonLink id="qubit_modalities" /> named: every dot sits in a slightly different local environment, so every qubit has a slightly different frequency and a slightly different response, and calibrating a dozen has taken the field a decade.
           </p>
           <p>
             The family is wider. Divacancies in silicon carbide behave like NV centres in a wafer the semiconductor industry already grows. Rare earth ions such as erbium in a crystal emit at the telecom wavelength fibres carry, which diamond does not, and hold nuclear spin memories for hours. Each is a spin in a lattice, read optically or electrically, and each occupies a different point on the trade this whole chapter has been about: place it by chance and get isolation, or place it by design and get scatter.
@@ -224,18 +208,21 @@ export default function DiamondAndSpinQubits({ page = 0 }) {
         </RealWorld>
         <Takeaway>A spin in a crystal is the shared idea. Diamond places it by chance and gets room temperature isolation, so it senses and networks. Silicon places it by design and gets fabrication scatter, so it scales slowly toward a processor. Both purify their isotopes for the same reason.</Takeaway>
         </Row>
-        <ChapterExit label="Where this leaves you" lede="Four kinds of qubit, each read as a set of decisions. The last chapter is the room they all need."
-          settled={[
-            'An NV is a nitrogen beside a vacancy: spin 1, D = 2.87 GHz, γ = 28 MHz per mT, made by implanting and annealing, so placed by chance.',
-            'Green in, red out: ms = ±1 is 30 percent dimmer. ODMR reads the spin and the field on one curve; sensitivity is Δν / (γ C √R).',
-            'T2* is the ¹³C bath, T2 is what pulses recover, T1 is phonons. Only T1 cares about temperature.',
-            'Proximity beats sensitivity: 1/d³ in field, 1/d⁶ in time. Diamond leads nanoscale sensing and quantum networking.',
-            'Silicon spins share the physics and the isotope trick, and bet on the fab instead of the isolation.',
-          ]}
-          deferred={[
-            'Why 15 millikelvin, how a dilution refrigerator gets there, and how a microwave pulse reaches the chip through it. Chapter 5.',
-          ]} />
       </Part>
+      )}
+
+      {isLastPage && (
+      <ChapterExit label="Where this leaves you" lede="Four kinds of qubit, each read as a set of decisions. The last lesson of the course is the room they all need."
+        settled={[
+          'An NV is a nitrogen beside a vacancy: spin 1, D = 2.87 GHz, γ = 28 MHz per mT, made by implanting and annealing, so placed by chance.',
+          'Green in, red out: ms = ±1 is 30 percent dimmer. ODMR reads the spin and the field on one curve; sensitivity is Δν / (γ C √R).',
+          'T2* is the ¹³C bath, T2 is what pulses recover, T1 is phonons. Only T1 cares about temperature.',
+          'Proximity beats sensitivity: 1/d³ in field, 1/d⁶ in time. Diamond leads nanoscale sensing and quantum networking.',
+          'Silicon spins share the physics and the isotope trick, and bet on the fab instead of the isolation.',
+        ]}
+        deferred={[
+          <>Why 15 millikelvin, how a dilution refrigerator gets there, and how a microwave pulse reaches the chip through it. Next, in <LessonLink id="cryogenics_and_control" />.</>,
+        ]} />
       )}
     </ChapterRoot>
   )

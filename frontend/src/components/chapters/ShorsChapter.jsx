@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import FactoringWall from './figures/FactoringWall.jsx'
 import OrderReduction from './figures/OrderReduction.jsx'
 import ModularOrbit from './figures/ModularOrbit.jsx'
@@ -85,46 +87,24 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 15. In particular the quantum Fourier transform and phase estimation.' },
-  { k: 'Reading', v: 'Five short pages, about 60 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>The two lessons before this one, <LessonLink id="qft" /> and <LessonLink id="phase_estimation" />, and the circuit basics they rest on.</> },
   { k: 'Figures', v: '10, all live, and every distribution is the marginal of a real two register simulation' },
   { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function ShorsChapter({ page = 0 }) {
-  const pages = chapterPagesFor('shors_algorithm')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('shors_algorithm', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Shor's algorithm · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Advanced · Chapter 1"
+        lessonId="shors_algorithm"
         title="Shor's Algorithm"
         lede="Almost every secure connection in the world rests on one assumption: that nobody can factor a large number quickly. In 1994 Peter Shor showed that a quantum computer could, and the way he showed it is stranger than the headline suggests. The quantum computer never factors anything. It measures the period of a function, and the rest is arithmetic."
         meta={RECORD}
@@ -535,8 +515,8 @@ export default function ShorsChapter({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Chapter 10 built the quantum Fourier transform and chapter 11 used
-            it to read a phase. Here it does the one thing it is uniquely good
+            <LessonLink id="qft" /> built the transform and{' '}
+            <LessonLink id="phase_estimation" /> used it to read a phase. Here it does the one thing it is uniquely good
             at.
           </p>
           <p>
@@ -681,7 +661,8 @@ export default function ShorsChapter({ page = 0 }) {
             <MathText raw value="N" />. Its eigenvalues are{' '}
             <MathText raw value="e^{2\pi i s/r}" />, phases with the period
             hiding in the denominator. Then this circuit is exactly phase
-            estimation from chapter 11 applied to <MathText raw value="U" />, and
+            estimation, as <LessonLink id="phase_estimation" /> built it, applied
+            to <MathText raw value="U" />, and
             the peak positions are the phase estimation output. Same circuit,
             two descriptions, and the second explains why the counting register
             reports a fraction.
@@ -926,7 +907,8 @@ export default function ShorsChapter({ page = 0 }) {
           <p>
             Now convert to hardware, which is where the estimate stops being
             arithmetic and starts being assumption. A logical qubit is not a
-            physical qubit. It is an error corrected block, and chapter 15 put
+            physical qubit. It is an error corrected block, and{' '}
+            <LessonLink id="quantum_error_correction" />, in a later course, puts
             the price at roughly a thousand physical qubits per logical one at
             realistic error rates, before adding the factories that produce the
             special states a Toffoli gate consumes. Including those, a few
@@ -1057,8 +1039,8 @@ export default function ShorsChapter({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of advanced chapter 1"
-        lede="This chapter is the reason the advanced track exists. It is the clearest case of a quantum algorithm with a proven exponential advantage over the best known classical method, and it is also the clearest case of an algorithm that needs hardware nobody has built."
+        label="Where this leaves you"
+        lede="This chapter is where the Fourier thread has been heading. It is the clearest case of a quantum algorithm with a proven exponential advantage over the best known classical method, and it is also the clearest case of an algorithm that needs hardware nobody has built."
         settled={[
           'Name the one step of the algorithm that needs a quantum computer, and say what the others do.',
           'Run the reduction from factoring to order finding, including both ways it fails.',
@@ -1083,7 +1065,7 @@ export default function ShorsChapter({ page = 0 }) {
           },
           {
             k: 'Making it fault tolerant',
-            v: 'Every number in part 09 assumes error corrected logical qubits and a supply of the special states a Toffoli gate consumes. The surface code lesson later in this track is where that machinery is built.',
+            v: <>Every number in part 09 assumes error corrected logical qubits and a supply of the special states a Toffoli gate consumes. <LessonLink id="surface_code" /> and <LessonLink id="fault_tolerant_quantum_computing" />, in a later course, are where that machinery is built.</>,
           },
         ]}
       />

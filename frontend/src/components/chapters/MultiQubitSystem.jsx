@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import RegisterIndex from './figures/RegisterIndex.jsx'
 import CircuitAnatomy from './figures/CircuitAnatomy.jsx'
 import GateOnWire from './figures/GateOnWire.jsx'
@@ -80,48 +82,26 @@ const FIGURES = [
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'The beginner track. Amplitudes, gates, measurement, and two qubit entanglement.' },
-  { k: 'Reading', v: 'Five short pages, about 40 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <>Course 1, <LessonLink id="qubits_states" /> through <LessonLink id="entanglement" />: amplitudes, gates, measurement, and two qubit entanglement.</> },
   { k: 'Figures', v: '10, all of them live, all run on the sandbox engine' },
-  { k: 'Practice', v: 'Three worked examples, one self check per part' },
-  { k: 'Ends with', v: 'A guided lab and a four question check' },
+  { k: 'Practice', v: 'One worked example, one self check per part' },
+  { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function MultiQubitSystem({ page = 0 }) {
-  const pages = chapterPagesFor('multi_qubit_system')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('multi_qubit_system', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Multi-Qubit Systems · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Intermediate · Chapter 1"
+        lessonId="multi_qubit_system"
         title="Multi-Qubit Systems"
-        lede="The beginner track finished with two qubits and everything that happens between them. This chapter is about the register: many qubits treated as one machine, with an address space, a circuit that has a shape, hardware that cannot connect everything to everything, and forms of entanglement that two qubits were too small to show."
+        lede="The first course finished with two qubits and everything that happens between them. This chapter is about the register: many qubits treated as one machine, with an address space, a circuit that has a shape, hardware that cannot connect everything to everything, and forms of entanglement that two qubits were too small to show."
         meta={RECORD}
       >
         <div className="chapter-outcomes">
@@ -149,7 +129,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         <Prose>
           <p>
             n qubits have 2ⁿ basis states, and each one is an n bit string. That
-            much chapter 3 established. What it did not say is that those
+            much <LessonLink id="superposition">the superposition lesson</LessonLink> established. What it did not say is that those
             strings are addresses.
           </p>
           <MathText
@@ -163,7 +143,7 @@ export default function MultiQubitSystem({ page = 0 }) {
             value it could take.
           </p>
           <p>
-            This is the sentence the rest of the intermediate track depends on.
+            This is the sentence the rest of the curriculum depends on.
             Shor's algorithm computes a function of x. The quantum Fourier
             transform is a transform of the index. Grover marks a particular x.
             None of that parses if |101⟩ is only a label.
@@ -207,7 +187,7 @@ export default function MultiQubitSystem({ page = 0 }) {
 
         <Trap
           claim="Three qubits store three values."
-          truth="Three qubits carry eight amplitudes, one for each of the eight values the register could take. What you get out is still one three bit string, which chapter 3 covered, but what the machine works with in between is the whole list."
+          truth="Three qubits carry eight amplitudes, one for each of the eight values the register could take. What you get out is still one three bit string, which the superposition lesson covered, but what the machine works with in between is the whole list."
         />
         </Row>
 
@@ -253,7 +233,7 @@ export default function MultiQubitSystem({ page = 0 }) {
           <p>
             Depth is how many moments it takes. That is a noise question. Every
             moment is time the qubits spend sitting in an imperfect environment,
-            and chapter 4 named what that environment does: it measures them
+            and <LessonLink id="measurement" /> named what that environment does: it measures them
             without telling you. So two circuits made of exactly the same gates
             are not equally good, and the shallower one wins.
           </p>
@@ -543,7 +523,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         index={6}
         eyebrow="The other side of the same growth"
         title="Where a classical simulator stops"
-        lede="Chapter 3 counted the amplitudes. This puts them in bytes, which is where the number starts to mean something."
+        lede="The superposition lesson counted the amplitudes. This puts them in bytes, which is where the number starts to mean something."
       >
         <Split>
         <Prose>
@@ -569,7 +549,7 @@ export default function MultiQubitSystem({ page = 0 }) {
             overclaim in this field. This is the cost of a general state. Plenty
             of circuits never produce a general state and can be simulated at
             hundreds or thousands of qubits: anything built only from the gates
-            in chapter 2 apart from T, for instance, has a classical shortcut
+            in <LessonLink id="single_gates" /> apart from T, for instance, has a classical shortcut
             that skips the statevector entirely.
           </p>
           <p>
@@ -625,13 +605,13 @@ export default function MultiQubitSystem({ page = 0 }) {
         <Split>
         <Prose>
           <p>
-            Chapter 5 measured entanglement with a single number for a single
+            <LessonLink id="entanglement" /> measured entanglement with a single number for a single
             pair. On a register there is no one number, so the useful reading is
             per qubit: how much of this qubit's description belongs to the
             register rather than to itself.
           </p>
           <p>
-            The measure comes straight from chapter 5. A qubit with a state of
+            The measure comes straight from the entanglement lesson. A qubit with a state of
             its own has a Bloch vector of length 1. Half of a Bell pair has a
             vector of length 0. So one minus the length runs from 0 for a qubit
             that is entirely its own to 1 for one that is entirely shared.
@@ -884,7 +864,7 @@ export default function MultiQubitSystem({ page = 0 }) {
         </Takeaway>
 
         <SelfCheck
-          question="Which idea in this chapter is the one the rest of the intermediate track leans on hardest?"
+          question="Which idea in this chapter is the one the rest of the curriculum leans on hardest?"
           answer="That |x⟩ is an address. Every algorithm ahead computes a function of the register read as a number: the Fourier transform transforms the index, Grover marks an index, and Shor computes a modular power of it. The rest of the chapter is about what it costs to do that on a real machine."
         />
       </Part>
@@ -892,8 +872,8 @@ export default function MultiQubitSystem({ page = 0 }) {
 
       {isLastPage && (
       <ChapterExit
-        label="End of intermediate chapter 1"
-        lede="You now have the register, the circuit and the machine. Everything after this is a particular arrangement of them with a particular purpose."
+        label="Where this leaves you"
+        lede={<>You now have the register, the circuit and the machine. Everything after this is a particular arrangement of them with a particular purpose, starting with the next lesson, <LessonLink id="superdense_coding" />.</>}
         settled={[
           'Read a register as a binary address, with the bit order stated.',
           'Read a circuit diagram, and quote its width and depth.',
@@ -904,11 +884,11 @@ export default function MultiQubitSystem({ page = 0 }) {
         deferred={[
           {
             k: 'Teleportation',
-            v: 'Three qubits, a Bell pair, and two classical bits. It is the next lesson, and this chapter supplied every piece it needs.',
+            v: <>Three qubits, a Bell pair, and two classical bits. It is <LessonLink id="quantum_teleportation" />, right after <LessonLink id="superdense_coding" />, and this chapter supplied every piece it needs.</>,
           },
           {
             k: 'Computing on the index',
-            v: 'Everything here treated |x⟩ as an address and never did arithmetic on it. The Fourier transform and phase estimation are where that starts.',
+            v: <>Everything here treated |x⟩ as an address and never did arithmetic on it. <LessonLink id="qft" /> and <LessonLink id="phase_estimation" /> are where that starts.</>,
           },
           {
             k: 'Error correction',

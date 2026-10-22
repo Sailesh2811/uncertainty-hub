@@ -101,7 +101,7 @@ export default function DecodeStep() {
 
       <p className={`fig11-verdict${agree ? ' is-on' : ' is-warn'}`}>
         {agree
-          ? 'Every pair of dials points the same way. The counting register is holding the Fourier transform of k, which means the readout problem was solved in chapter 10.'
+          ? 'Every pair of dials points the same way. The counting register is holding the Fourier transform of k, which means the readout problem was solved in the QFT lesson.'
           : 'The dials disagree, which would mean the kickback and the transform are not the same construction.'}
       </p>
 

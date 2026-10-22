@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { chapterPagesFor, chapterPageIndex, chapterPagePath, partIdsOnPage } from './chapterPages.js'
+import { chapterPagesFor, chapterPageIndex, chapterPagePath, partIdsOnPage, PRACTICE_SLUG, RESEARCH_CHAPTER_IDS } from './chapterPages.js'
+import { RESEARCH_LESSONS } from '../../lib/lessons.js'
 
 /**
  * The failure this file exists to catch: a part id in the page data that no
@@ -92,5 +93,24 @@ describe('chapter pagination', () => {
     expect(ids.has(pages[0].parts[0].id)).toBe(true)
     expect(ids.has(pages[1].parts[0].id)).toBe(false)
     expect(partIdsOnPage(null).size).toBe(0)
+  })
+
+  it.each(CHAPTERS)('ends $id on a practice page with no parts, and only there', (chapter) => {
+    const all = chapterPagesFor(chapter.id)
+    const last = all[all.length - 1]
+    expect(last.slug).toBe(PRACTICE_SLUG)
+    expect(last.practice).toBe(true)
+    expect(last.parts).toEqual([])
+    for (const page of all.slice(0, -1)) {
+      expect(page.slug).not.toBe(PRACTICE_SLUG)
+      expect(page.parts.length).toBeGreaterThan(0)
+      // The practice page says where the lab and the check are; a reading
+      // page promising them is a page that is no longer true.
+      expect(page.lede).not.toMatch(/\b(lab|knowledge check|the check)\b/i)
+    }
+  })
+
+  it('knows the research lessons the roster knows', () => {
+    expect([...RESEARCH_CHAPTER_IDS].sort()).toEqual(RESEARCH_LESSONS.map((l) => l.id).sort())
   })
 })

@@ -24,7 +24,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as renderBare, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import QftChapter from './QftChapter.jsx'
 import { chapterPagesFor } from './chapterPages.js'
 import { circuitOf, run } from './figures/registerMath.js'
@@ -58,6 +59,9 @@ const contentPath = () => join(
 const SIZES = [1, 2, 3, 4]
 const runQft = (x, n) => run(circuitOf(n, qftOfBasis(x, n))).statevector
 
+// Chapters name other lessons with <LessonLink>, which is a router Link.
+const render = (ui, options) => renderBare(ui, { wrapper: MemoryRouter, ...options })
+
 describe('QftChapter', () => {
   it('renders every page without an em dash in the copy', () => {
     const pages = chapterPagesFor('qft')
@@ -74,8 +78,9 @@ describe('QftChapter', () => {
     const pages = chapterPagesFor('qft')
     for (let i = 0; i < pages.length; i += 1) {
       const { unmount } = render(<QftChapter page={i} />)
-      const nums = screen.getAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
-      expect(nums.length).toBeGreaterThan(0)
+      const nums = screen.queryAllByText(/Fig\. \d+/).map((el) => Number(el.textContent.match(/\d+/)[0]))
+      // The practice page holds the lab and the check, not figures.
+      if (!pages[i].practice) expect(nums.length).toBeGreaterThan(0)
       seen.push(...nums)
       unmount()
     }

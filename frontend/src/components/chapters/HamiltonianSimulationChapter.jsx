@@ -1,7 +1,9 @@
 import MathText from '../MathText.jsx'
 import SectionRail from '../SectionRail.jsx'
+import LessonLink from '../LessonLink.jsx'
 import {
   ChapterRoot,
+  ChapterPageOpen,
   ChapterCover,
   Part,
   Prose,
@@ -15,7 +17,7 @@ import {
   Split,
   Row,
 } from './Chapter.jsx'
-import { chapterPagesFor, partIdsOnPage } from './chapterPages.js'
+import { useChapterPage } from './useChapterPage.js'
 import HamGrowth from './figures/HamGrowth.jsx'
 import HamEvolution from './figures/HamEvolution.jsx'
 import HamTerms from './figures/HamTerms.jsx'
@@ -62,50 +64,28 @@ import './chapters.css'
 
 const FIGURES = [
   'growth', 'evolution', 'terms', 'circuit', 'commutator',
-  'trotter', 'depth', 'errorscale', 'higherorder', 'catalogue',
+  'trotter', 'errorscale', 'depth', 'higherorder', 'catalogue',
 ]
 
 const RECORD = [
-  { k: 'Assumes', v: 'Chapters 1 to 12, especially rotations, unitary operators and the VQE chapter\'s Pauli decomposition' },
-  { k: 'Reading', v: 'Five short pages, about 55 minutes in total, plus the lab' },
+  { k: 'Assumes', v: <><LessonLink id="single_gates" /> for rotations and unitary operators, <LessonLink id="multi_qubit_system" /> for gates on several qubits, and the Pauli decomposition from <LessonLink id="vqe" /></> },
   { k: 'Figures', v: '10, all live, computed from one closed-form Hamiltonian' },
-  { k: 'Practice', v: 'Worked examples and one self check per part' },
+  { k: 'Practice', v: 'Three worked examples, one self check per part' },
   { k: 'Ends with', v: 'A guided lab and a knowledge check' },
 ]
 
 export default function HamiltonianSimulationChapter({ page = 0 }) {
-  const pages = chapterPagesFor('hamiltonian_simulation')
-  const current = pages[Math.min(Math.max(page, 0), pages.length - 1)]
-  const onPage = partIdsOnPage(current)
-  const show = (id) => onPage.has(id)
-  const isFirstPage = current === pages[0]
-  const isLastPage = current === pages[pages.length - 1]
-
-  const rail = [
-    { id: isFirstPage ? 'chapter-open' : 'chapter-page-open', label: isFirstPage ? 'Open' : 'Start' },
-    ...current.parts,
-    ...(isLastPage
-      ? [{ id: 'simulation', label: 'Lab' }, { id: 'quiz', label: 'Check' }]
-      : []),
-  ]
+  const { pages, index: pageIndex, show, isFirstPage, isLastPage, rail } = useChapterPage('hamiltonian_simulation', page)
 
   return (
     <ChapterRoot figureOrder={FIGURES}>
       <SectionRail items={rail} outline />
 
-      {!isFirstPage && (
-        <header className="chapter-page-open" id="chapter-page-open">
-          <p className="chapter-page-open-eyebrow">
-            Hamiltonian simulation · Page {pages.indexOf(current) + 1} of {pages.length}
-          </p>
-          <h1 className="chapter-page-open-title">{current.title}</h1>
-          <p className="chapter-page-open-lede">{current.lede}</p>
-        </header>
-      )}
+      {!isFirstPage && <ChapterPageOpen pages={pages} index={pageIndex} />}
 
       {isFirstPage && (
       <ChapterCover
-        eyebrow="Advanced · Chapter 1"
+        lessonId="hamiltonian_simulation"
         title="Hamiltonian Simulation"
         lede="Take a description of how a physical system's energy is arranged, and build a circuit that shows how the system actually changes over time. It is the algorithm Feynman had in mind when he first argued a quantum computer would be worth building, and the one place in this course where the target is a moving state rather than a single number."
         meta={RECORD}
@@ -255,7 +235,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           id="evolution"
           label="P(1) under the exact evolution"
           wide
-          caption="H = X + Z on one qubit, starting from |0>. The curve is the closed form for e^(-iHt)|0>, exact at every point. Drag t and read the amplitudes underneath. Nothing here is Trotterized yet."
+          caption="H = X + Z on one qubit, starting from |0⟩. The curve is the closed form for e^(-iHt)|0⟩, exact at every point. Drag t and read the amplitudes underneath. Nothing here is Trotterized yet."
         >
           <HamEvolution />
         </Figure>
@@ -634,6 +614,26 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           answer={<p>About tenfold more steps, and tenfold more gates, for tenfold better accuracy. That is the whole tradeoff this part is about, stated as a number rather than a slope.</p>}
         />
 
+        <Prose>
+          <p>
+            The worked example counted gates for a two-term Hamiltonian. The
+            same multiplication holds for any Hamiltonian: the gate count is
+            the number of Trotter steps, times the number of terms in H, times
+            the gates each term needs per step. A larger or more connected
+            system has more terms, so the same accuracy target costs it far
+            more gates.
+          </p>
+        </Prose>
+
+        <Figure
+          id="depth"
+          label="What a Trotter run costs in gates"
+          wide
+          caption="Each row is a Hamiltonian, from this chapter's two-term example up to a molecule with 631 terms. Drag the step count and read the gate count in every row: it is steps times terms times gates per term per step. The second-order formula of part 08 doubles the gates per step. Notice how quickly a large system passes thousands of gates."
+        >
+          <HamDepth />
+        </Figure>
+
         <Row>
         <Takeaway>
           First-order Trotter error falls at roughly one over the step count,
@@ -818,14 +818,14 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
 
         <SelfCheck
           question="One sentence: what does a Trotterized circuit actually compute?"
-          answer="An approximation to e^(-iHt)|0>, built from a fixed sequence of exact single-term rotations and CNOT staircases, whose accuracy is set by the step count and whose cost, in gates a real device has to run through coherently, grows directly with it."
+          answer="An approximation to e^(-iHt)|0⟩, built from a fixed sequence of exact single-term rotations and CNOT staircases, whose accuracy is set by the step count and whose cost, in gates a real device has to run through coherently, grows directly with it."
         />
       </Part>
       )}
 
       {isLastPage && (
       <ChapterExit
-        label="End of advanced chapter 1"
+        label="Where this leaves you"
         lede="The Pauli decomposition first met in the VQE chapter has a second use now: not a set of measurements, but a set of pieces to exponentiate and multiply. The same idea, pointed at a different question."
         settled={[
           'State U(t) = e^{-iHt}, and say why H being Hermitian is what makes it unitary.',
@@ -837,7 +837,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
         deferred={[
           {
             k: 'QAOA',
-            v: 'A different use of the same product-formula idea, alternating a problem Hamiltonian and a mixing Hamiltonian to search for a good combinatorial solution rather than to track real time evolution. It is in the advanced track.',
+            v: <>A different use of the same product-formula idea, alternating a problem Hamiltonian and a mixing Hamiltonian to search for a good combinatorial solution rather than to track real time evolution. <LessonLink id="qaoa" />, earlier in this course, runs exactly that alternation; reading its layers as coarse Trotter steps is the connection left to make.</>,
           },
           {
             k: 'Qubitization and LCU',
@@ -845,7 +845,7 @@ export default function HamiltonianSimulationChapter({ page = 0 }) {
           },
           {
             k: 'Phase estimation on H',
-            v: 'Chapter 11 built the machinery. Running it on this chapter\'s e^{-iHt} reads off an eigenvalue of H directly, which is a second route to a ground state energy, exact rather than variational, and far more expensive in circuit depth than VQE.',
+            v: <><LessonLink id="phase_estimation" /> built the machinery. Running it on this chapter's {'e^{-iHt}'} reads off an eigenvalue of H directly, which is a second route to a ground state energy, exact rather than variational, and far more expensive in circuit depth than VQE.</>,
           },
           {
             k: 'Mapping a molecule to qubits',
