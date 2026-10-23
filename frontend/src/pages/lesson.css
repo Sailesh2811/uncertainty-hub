@@ -2826,7 +2826,7 @@
   position: absolute;
   bottom: 6px;
   right: 10px;
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   line-height: 1.35;
   text-align: right;
   color: var(--text-muted);

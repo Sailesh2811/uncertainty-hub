@@ -397,7 +397,14 @@ function BriefPane({
 
   const go = (key) => {
     setActive(key)
-    if (bodyRef.current) bodyRef.current.scrollTop = 0
+    const body = bodyRef.current
+    if (!body) return
+    body.scrollTop = 0
+    // On short screens the whole pane scrolls instead (labs.css), so the new
+    // tab opens at its top, just under the pinned tab row.
+    const pane = body.closest('.pw-brief')
+    const head = pane?.querySelector('.pw-brief-header')
+    if (pane && head && pane.scrollTop > head.offsetHeight) pane.scrollTop = head.offsetHeight
   }
 
   return (

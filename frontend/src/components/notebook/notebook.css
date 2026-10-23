@@ -1563,7 +1563,10 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
     align-items: stretch;
   }
 
+  /* Stretching alone left the row at its content width, so the primary
+     button's spare width ran out two thirds of the way across. */
   .nb-header-actions {
+    width: 100%;
     justify-content: stretch;
   }
 
@@ -3231,6 +3234,8 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 
 .nb-empty-more {
+  /* 24px tall at least (WCAG 2.5.8). */
+  min-height: 24px;
   margin-top: 6px;
   color: var(--text-muted);
   font-size: 12.5px;

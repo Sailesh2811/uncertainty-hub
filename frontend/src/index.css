@@ -1373,6 +1373,46 @@ body {
 /* Top-level tab navigation inside the mobile menu overlay. Always shown so
    About / Projects are reachable on phones (the header tabs are
    hidden < 768px). */
+/* The panel covers the header's menu button, so it repeats the brand and
+   carries its own close button, on the header's height. */
+.mobile-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: var(--topbar-h);
+  padding: 0 var(--space-sm) 0 var(--space-md);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.mobile-sidebar-brand {
+  font-family: var(--font-bill);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mobile-sidebar-close {
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mobile-sidebar-close:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
 .mobile-nav {
   display: flex;
   flex-direction: column;
