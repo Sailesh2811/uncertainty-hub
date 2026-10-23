@@ -618,11 +618,15 @@ export default function Notebook() {
             <strong>Notebook power tools</strong>
             <span>Pin key notes, group by folder, link notes with [[...]], export Markdown/PDF, and write KaTeX with $...$ or $$...$$.</span>
           </div>
+          {/* Every chip is a JS string, not JSX text. As raw JSX text a
+              backslash is literal, so the block-maths example rendered with
+              a doubled backslash while the inline one beside it, written as
+              a string, rendered with one. */}
           <div className="nb-guide-examples">
             <code>{'$\\ket{\\psi}$'}</code>
-            <code>[[Measurement]]</code>
-            <code>$$ |\\alpha|^2 + |\\beta|^2 = 1 $$</code>
-            <code>Ctrl+Shift+P PDF</code>
+            <code>{'[[Measurement]]'}</code>
+            <code>{'$$ |\\alpha|^2 + |\\beta|^2 = 1 $$'}</code>
+            <code>{'Ctrl+Shift+P'}</code>
           </div>
           <button className="nb-guide-dismiss" onClick={dismissGuide} title="Dismiss" aria-label="Dismiss power tools guide">
             <X size={14} />

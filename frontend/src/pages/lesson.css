@@ -387,7 +387,7 @@
 .quiz-submit.is-ready {
   background: var(--cta);
   border-color: var(--cta);
-  color: white;
+  color: var(--on-accent);
   cursor: pointer;
   border-radius: 999px;
 }
@@ -1809,12 +1809,12 @@
 .vqa-lab-button-primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 
 .vqa-lab-button-primary:hover:not(:disabled) {
   background: var(--accent-strong);
-  color: white;
+  color: var(--on-accent);
 }
 
 .vqa-lab-button-primary[data-running="true"] {
@@ -2324,7 +2324,9 @@
 .ftqc-cell[data-residual="true"] {
   border-color: var(--danger);
   background: var(--danger);
-  color: white;
+  /* --danger is a deep red on paper and a light red on ink, so the cell's
+     own text has to flip with it rather than staying literally white. */
+  color: var(--text-inverse);
 }
 
 .ftqc-legend {

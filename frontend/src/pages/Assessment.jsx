@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ClipboardCheck, Target, CircuitBoard, Code2, Cpu, ArrowRight, ShieldCheck, Lock } from 'lucide-react'
 import { TESTS } from '../lib/assessment/tests.js'
 import { CHALLENGE_KINDS } from '../lib/assessment/challenges.js'
 import { fetchMyContests, participantState } from '../lib/contests.js'
 import { getUser, onAuthChange } from '../lib/auth.js'
+import ContentSearch from '../components/ContentSearch.jsx'
+import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
 import './Assessment.css'
 
 /**
@@ -157,14 +159,35 @@ function useMyContests(user) {
 
 export default function Assessment() {
   const [mode, setMode] = useState('tests')
+  const [query, setQuery] = useState('')
   const user = useSignedInUser()
   const mine = useMyContests(user)
   const liveCount = mine.contests.filter(c => ['open', 'running'].includes(participantState(c))).length
-  const allChallenges = [
+  const allChallenges = useMemo(() => [
     ...CHALLENGE_KINDS.circuit,
     ...CHALLENGE_KINDS.code,
     ...CHALLENGE_KINDS.hardware,
-  ]
+  ], [])
+
+  // Only the two static rosters are searchable. Contests are whatever the
+  // server says is open for this reader, usually one or none, so a filter
+  // there would be a box that never has anything to do.
+  const searchable = mode === 'tests' || mode === 'challenges'
+  const tokens = useMemo(() => tokenize(query), [query])
+
+  const shownTests = useMemo(
+    () => TESTS.filter(t => matches(tokens, t.title, t.summary, t.level)),
+    [tokens],
+  )
+  // A challenge calls its title `name` and its blurb `brief`, where a test
+  // uses `title` and `summary`.
+  const shownChallenges = useMemo(
+    () => allChallenges.filter(c => matches(tokens, c.name, c.brief, c.level, c.kind)),
+    [tokens, allChallenges],
+  )
+
+  const shownCount = mode === 'tests' ? shownTests.length : shownChallenges.length
+  const noun = mode === 'tests' ? 'test' : 'challenge'
   // The contest tab is for signed-in readers only: an invite is matched
   // against the account's address, and a signed-out reader has none.
   const modes = [
@@ -211,6 +234,17 @@ export default function Assessment() {
             </button>
           ))}
         </nav>
+
+        {searchable ? (
+          <ContentSearch
+            className="asmt-search"
+            value={query}
+            onChange={setQuery}
+            placeholder={mode === 'tests' ? 'Search tests' : 'Search challenges'}
+            label={`Search ${mode} by name or subject`}
+            resultText={resultLabel(shownCount, noun)}
+          />
+        ) : null}
       </header>
 
       {mode === 'contests' ? (
@@ -229,16 +263,29 @@ export default function Assessment() {
             ))}
           </ol>
         )
+      ) : shownCount === 0 ? (
+        <div className="asmt-empty">
+          <p className="asmt-note">No {noun} matches that.</p>
+          <button type="button" className="asmt-empty-clear" onClick={() => setQuery('')}>
+            Clear search
+          </button>
+        </div>
       ) : mode === 'tests' ? (
         <ol className="asmt-grid" key="tests">
-          {TESTS.map((test, i) => (
-            <TestCard key={test.id} test={test} index={i} />
+          {shownTests.map((test) => (
+            // Index is the test's place in the roster, not in the filtered
+            // list, so a card keeps its billed number while searching.
+            <TestCard key={test.id} test={test} index={TESTS.indexOf(test)} />
           ))}
         </ol>
       ) : (
         <ol className="asmt-grid" key="challenges">
-          {allChallenges.map((challenge, i) => (
-            <ChallengeCard key={`${challenge.kind}-${challenge.id}`} challenge={challenge} index={i} />
+          {shownChallenges.map((challenge) => (
+            <ChallengeCard
+              key={`${challenge.kind}-${challenge.id}`}
+              challenge={challenge}
+              index={allChallenges.indexOf(challenge)}
+            />
           ))}
         </ol>
       )}

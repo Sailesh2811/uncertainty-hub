@@ -1,0 +1,143 @@
+/* ═══════════════════════════════════════════════════════════
+   CONTENT SEARCH — the filter box above a list of contents
+
+   Imported by ContentSearch.jsx itself rather than by each route, because
+   the component is on three pages already and a fourth would otherwise
+   render it unstyled until someone remembered the import.
+
+   It is chrome, not content, so it spends the accent: the focus ring and
+   the caret are the one coloured thing here, and the field itself sits on
+   the recessed step so it reads as something to type into rather than as
+   another card.
+═══════════════════════════════════════════════════════════ */
+
+.csearch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 26rem;
+}
+
+.csearch-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 11px;
+  height: 40px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.csearch-field:focus-within {
+  background: var(--bg-card);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.csearch-icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.csearch-field:focus-within .csearch-icon {
+  color: var(--accent);
+}
+
+.csearch-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  caret-color: var(--accent);
+}
+
+.csearch-input::placeholder {
+  color: var(--text-muted);
+}
+
+.csearch-input:focus {
+  outline: none;
+}
+
+/* The browser's own clear affordance on type=search is a second, differently
+   styled X beside ours. */
+.csearch-input::-webkit-search-decoration,
+.csearch-input::-webkit-search-cancel-button,
+.csearch-input::-webkit-search-results-button,
+.csearch-input::-webkit-search-results-decoration {
+  appearance: none;
+  display: none;
+}
+
+.csearch-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.csearch-clear:hover {
+  background: var(--soft-hover);
+  color: var(--text-primary);
+}
+
+.csearch-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The shortcut hint. Swapped out for the clear button once there is a query,
+   so the slot never holds both. */
+.csearch-key {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-card);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  /* No physical keyboard, so the hint is a lie. */
+  .csearch-key { display: none; }
+}
+
+/* Reserves its line whether or not there is a count, so typing does not
+   shove the list down by one row on the first keystroke. */
+.csearch-count {
+  min-height: 1.1em;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.csearch-count.is-active {
+  color: var(--accent-strong);
+}

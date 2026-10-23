@@ -1542,8 +1542,10 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
 
 .nb-guide-panel {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  /* flex-start, not center: the copy is two lines and the example chips
+     wrap to two rows, so centring left the lamp and the dismiss button
+     floating against neither. */
+  align-items: flex-start;
   gap: 16px;
   margin: 0 0 18px;
   padding: 14px 16px;
@@ -1552,8 +1554,18 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08), rgba(var(--cta-rgb), 0.04));
 }
 
+/* The copy block. Without `flex: 1; min-width: 0` it sizes to its own text,
+   which on this panel is a long sentence: it refused to shrink, pushed the
+   example chips past the right edge and clipped them. */
+.nb-guide-panel > div:not(.nb-guide-examples) {
+  flex: 1;
+  min-width: 0;
+}
+
 .nb-guide-icon {
   flex-shrink: 0;
+  /* Optically on the first line of the copy beside it. */
+  margin-top: 2px;
   color: var(--accent-strong);
 }
 
@@ -1595,17 +1607,27 @@ a.nb-attach-chip:hover { border-color: var(--accent); color: var(--accent); }
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
   gap: 8px;
+  /* Hold the chips at their natural width and let the copy beside them take
+     the slack, rather than the other way round: these are syntax a reader
+     has to be able to copy exactly, so a chip must never be squeezed into
+     an ellipsis. */
+  flex-shrink: 0;
+  max-width: 100%;
 }
 
 .nb-guide-examples code {
   font-family: var(--font-mono);
   font-size: 11.5px;
+  line-height: 1.5;
   color: var(--accent-strong);
   background: rgba(var(--accent-rgb), 0.12);
   border: 1px solid rgba(var(--accent-rgb), 0.24);
   border-radius: 999px;
-  padding: 5px 8px;
+  padding: 5px 9px;
+  /* The examples contain spaces that are part of the syntax. */
+  white-space: nowrap;
 }
 
 .nb-md .math-text-inline {

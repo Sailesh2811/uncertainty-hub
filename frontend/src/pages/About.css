@@ -405,6 +405,16 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* In dark mode the pool is both weaker and a different colour: a trace, so
+   the machine sits in light rather than inside a headlight, and drawn from
+   the figure family (violet) rather than the chrome's gold, which is
+   reserved for things the reader can act on. */
+:root[data-theme="dark"] .about-lab .cryo-viewport {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 40%, var(--viewport-pool), transparent 72%),
+    var(--bg-card);
+}
+
 /* Grid only belongs on the floor. Fading it out above the midline stops it
    reading as graph paper taped up behind the machine. Sits under the canvas,
    which is transparent, so the 3D scene still draws over it. */
@@ -756,6 +766,12 @@
     var(--surface-canvas);
 }
 
+:root[data-theme="dark"] .about-lab .demo-figure-body {
+  background:
+    radial-gradient(ellipse at 50% 40%, var(--viewport-pool), transparent 72%),
+    var(--surface-canvas);
+}
+
 .about-lab .spec-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -913,7 +929,7 @@
    lifted a step above the floor so it still reads as the end cap, and keep
    its text and buttons in the right ink for a dark fill. */
 :root[data-theme="dark"] .about-lab .lab-close {
-  background: #0C112A;
+  background: var(--bg-secondary);
   border: 1px solid var(--border-strong);
 }
 
@@ -938,13 +954,13 @@
 
 :root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline {
   color: var(--text-primary);
-  border-color: rgba(232, 235, 244, 0.35);
+  border-color: rgba(237, 237, 236, 0.32);
   background: transparent;
 }
 
 :root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline:hover {
   border-color: var(--text-primary);
-  background: rgba(232, 235, 244, 0.08);
+  background: rgba(237, 237, 236, 0.08);
 }
 
 /* ── Responsive ─────────────────────────────────────────── */

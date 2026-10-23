@@ -1033,6 +1033,6 @@
 .qr-submit.is-ready {
   background: var(--cta);
   border-color: var(--cta);
-  color: white;
+  color: var(--on-accent);
   cursor: pointer;
 }

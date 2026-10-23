@@ -13,7 +13,7 @@
          before React mounts, so the first paint lands in the right palette.
          The CSP in staticwebapp.config.json carries its sha256; see
          securityHeaders.test.js. -->
-    <script>(function(){try{var k='qcb-theme';var s=localStorage.getItem(k);var m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(s==='light'||s==='dark')?s:(m?'dark':'light');document.documentElement.setAttribute('data-theme',t);var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute('content',t==='dark'?'#040714':'#F7F8FA');}catch(e){}})();</script>
+    <script>(function(){try{var k='qcb-theme';var s=localStorage.getItem(k);var m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(s==='light'||s==='dark')?s:(m?'dark':'light');document.documentElement.setAttribute('data-theme',t);var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute('content',t==='dark'?'#0F0F10':'#F7F8FA');}catch(e){}})();</script>
     <!-- Fonts are self-hosted through @fontsource and imported in index.css.
          The Google Fonts request that used to sit here pulled Outfit and
          Orbitron, neither of which appears anywhere in the source, and

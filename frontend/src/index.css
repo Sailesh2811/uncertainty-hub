@@ -427,6 +427,12 @@
   --bloch-sphere-start: #FFFFFF;
   --bloch-sphere-mid: #EDF1F8;
   --bloch-sphere-end: #D9E1EF;
+  /* The body of the WebGL globe in QubitPlayground. It needs a silhouette
+     against the card it is drawn on, and "which way is contrast" flips with
+     the mode: on paper the globe sits one step *below* the white card, on
+     ink it sits one step *above* the dark one. A single surface token
+     cannot express that, which is why this is its own. */
+  --bloch-globe: #E9EDF3;
   --bloch-glow: rgba(29, 78, 216, 0.14);
   --bloch-ring: rgba(29, 78, 216, 0.42);
   --bloch-circle-z: rgba(14, 116, 144, 0.40);
@@ -516,248 +522,327 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   DARK PALETTE — the Lineup, inverted
+   DARK PALETTE — "lamplight"
    Applied through [data-theme="dark"] on <html>, set by the bootstrap in
    index.html before React mounts and flipped by the toggle in the top bar
    (components/ThemeToggle.jsx, lib/themeMode.js). This block is a layer of
-   overrides on the one above: it only touches surface, text, border and
-   accent tokens. Component rules below never need to know which mode is on
-   because they reference the same token names.
+   overrides on the one above: component rules below never need to know
+   which mode is on because they reference the same token names.
 
-   Reasoning: the elevation ladder inverts. In light, the card is the
-   brightest surface and the page floor is a shade down from it; in dark, the
-   card is the brightest *dark* surface and the floor sits a shade below it.
-   The accent moves one step up the ramp (from royal to electric) so a link
-   still clears 4.5:1 against the card, and the catch-light is tiny, because
-   on a dark surface a strong highlight reads as plastic.
+   ── Why this is not the light palette with the lights off ──
+   The first dark pass inverted the Lineup literally: navy surfaces, cobalt
+   accent, blue-tinted ink. 104 of its 133 colour tokens were blue, so the
+   page was bathed in one hue from every direction at once — the text, the
+   rules, the grid dots, the circuit wires, the track badges. No amount of
+   darkening the floor fixed it, because the floor was one token out of 104.
+
+   What shipping reading products actually do is go *neutral*: GitHub dark
+   #0d1117, Notion #191919, Material's #121212. A chromatic floor forces
+   constant chromatic adaptation and competes with the content for
+   attention, and the tablet study in PMC12027292 found polarity itself does
+   not drive fatigue — luminance contrast does. So the surfaces here carry
+   no hue at all, and the whole colour budget is spent on one accent.
+
+   ── The accent is gold, and that is the metaphor ──
+   Light mode is paper read by day; dark mode is the same paper under a
+   reading lamp. Gold also happens to be the strongest option available:
+   #E3B341 clears 8.9:1 on the card where the old cobalt managed 4.65:1,
+   and cyan was not available for reuse because --signal spends it on
+   measurement. One consequence to remember: **gold is a light colour**, so
+   anything filled with the accent takes dark ink (--on-accent), where the
+   light theme's cobalt fill took white.
+
+   ── The ladder ──
+   Four steps, ~3-5% luminance apart, never pure black: #000 makes
+   shadow-based elevation inexpressible and maximises halation for
+   astigmatic readers.
 ═══════════════════════════════════════════════════════════ */
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* ── Surfaces ──────────────────────────────────────────────
-     Navy-black floor with the cards lifted into visible navy. The floor
-     is deep: blue channel still outruns red/green ~4×, so it is navy-black
-     rather than mono black, but the overall luminance is low enough that
-     the lifted cards (#10142E) read as a clear step up. The pattern is the
-     same as light: card is the brightest step, floor is a step below, and
-     insets step down from the card. */
-  --bg-primary: #040714;     /* page floor — deep navy-black, blue tinted */
-  --bg-secondary: #080C1F;   /* recessed bands, table stripes */
-  --bg-card: #10142E;        /* cards, panels, rails — top of the ladder */
-  --surface-soft: #0A0E24;   /* inset panel on a card */
-  --surface-muted: #040714;  /* deepest inset = floor */
-  --border: #1D2448;
-  --border-strong: #2C355E;
-  --border-hover: #44538C;
-  --rule: #141935;
+  /* ── Surfaces — neutral, no hue ─────────────────────────── */
+  --bg-primary: #0F0F10;     /* page floor */
+  --bg-secondary: #151516;   /* recessed bands, table stripes */
+  --bg-card: #1A1A1C;        /* cards, panels, rails — top of the ladder */
+  --surface-soft: #161618;   /* inset panel on a card */
+  --surface-muted: #0B0B0C;  /* deepest inset */
+  --border: #2A2A2D;
+  --border-strong: #3A3A3E;
+  --border-hover: #55555A;
+  --rule: #212123;
 
   /* Circuit studio surfaces: the canvas is the recessed shell under a card,
      the code editor is the card itself. */
-  --surface-canvas: #060819;
-  --surface-code: #0A0D22;
-  --surface-code-text: #E7EAF2;
-  --surface-overlay: #121736;
+  --surface-canvas: #121214;
+  --surface-code: #141416;
+  --surface-code-text: #EDEDEC;
+  --surface-overlay: #1F1F22;
 
-  /* ── Ink ─────────────────────────────────────────────────── */
-  --text-primary: #E8EBF4;
-  --text-secondary: #B8BFD6;
-  --text-muted: #8E96B4;      /* 4.6:1 on --bg-card, clears AA */
-  --text-inverse: #0B0F2A;    /* on light / accent fills */
-  --on-accent: #FFFFFF;
+  /* ── Ink — neutral, so prose carries no cast ────────────── */
+  --text-primary: #EDEDEC;    /* 14.8:1 on --bg-card */
+  --text-secondary: #B4B4B2;  /*  8.4:1 */
+  --text-muted: #92928F;      /*  5.6:1, clears AA on every surface */
+  --text-inverse: #0F0F10;    /* on light / accent fills */
+  /* Gold is light: white on it is 1.95:1 and unreadable. Anything filled
+     with the accent takes this warm near-black instead (9.4:1). */
+  --on-accent: #17150E;
 
-  /* ── Accent & CTA ────────────────────────────────────────── */
-  /* Royal on dark falls below 4.5:1, so the ramp shifts up one step: the
-     dark-mode accent is the former --accent-electric, now clearing 7:1 on
-     --bg-card. "strong" still means more emphatic; here that means lighter,
-     because against a dark surface a lighter blue reads as louder. */
-  --accent: #6477FF;
-  --accent-strong: #8291FF;
-  --accent-electric: #94A3FF;
-  --accent-dim: rgba(100, 119, 255, 0.16);
-  --accent-rgb: 100, 119, 255;
+  /* ── Accent & CTA — gold ────────────────────────────────── */
+  /* "strong" still means more emphatic, which on a dark surface means
+     brighter. --accent-electric is the saturated top of the ramp, for
+     glows and focus rings, never for small text. */
+  --accent: #E3B341;
+  --accent-strong: #F0C75E;
+  --accent-electric: #FBBF24;
+  --accent-dim: rgba(227, 179, 65, 0.14);
+  --accent-rgb: 227, 179, 65;
 
-  --cta: #6477FF;
-  --cta-strong: #8291FF;
-  --cta-dim: rgba(100, 119, 255, 0.16);
-  --cta-rgb: 100, 119, 255;
+  --cta: #E3B341;
+  --cta-strong: #F0C75E;
+  --cta-dim: rgba(227, 179, 65, 0.14);
+  --cta-rgb: 227, 179, 65;
 
-  /* ── Semantic colours ────────────────────────────────────── */
-  --success: #4FD3A4;
-  --success-soft: rgba(79, 211, 164, 0.12);
-  --success-border: rgba(79, 211, 164, 0.34);
-  --success-rgb: 79, 211, 164;
+  /* ── Semantic colours ──────────────────────────────────────
+     Warning moved amber -> orange: with a gold accent, an amber warning
+     would be the same colour as "click this". Orange still reads as
+     caution and is 7.7:1 on the card. */
+  --success: #4ADE80;
+  --success-soft: rgba(74, 222, 128, 0.12);
+  --success-border: rgba(74, 222, 128, 0.32);
+  --success-rgb: 74, 222, 128;
 
-  --warning: #F0B45A;
-  --warning-soft: rgba(240, 180, 90, 0.14);
-  --warning-border: rgba(240, 180, 90, 0.34);
+  --warning: #FB923C;
+  --warning-soft: rgba(251, 146, 60, 0.13);
+  --warning-border: rgba(251, 146, 60, 0.34);
 
-  --danger: #F27078;
-  --danger-soft: rgba(242, 112, 120, 0.14);
-  --danger-border: rgba(242, 112, 120, 0.36);
-  --danger-rgb: 242, 112, 120;
+  --danger: #F2707A;
+  --danger-soft: rgba(242, 112, 122, 0.13);
+  --danger-border: rgba(242, 112, 122, 0.34);
+  --danger-rgb: 242, 112, 122;
 
+  /* Cyan survives the repaint untouched: --signal is the one colour on the
+     platform that means "this number was measured", and the Bloch Z axis,
+     the measurement gate and Hardware Weather all read it that way. */
   --signal: #3BC5E0;
-  --signal-soft: rgba(59, 197, 224, 0.14);
-  --signal-border: rgba(59, 197, 224, 0.36);
+  --signal-soft: rgba(59, 197, 224, 0.13);
+  --signal-border: rgba(59, 197, 224, 0.34);
   --signal-rgb: 59, 197, 224;
 
-  /* ── Tracks & sections (lifted so navy still separates from the page) ── */
-  --track-beginner: #8EA6D8;
-  --track-beginner-rgb: 142, 166, 216;
-  --track-intermediate: #6B8DCC;
-  --track-intermediate-rgb: 107, 141, 204;
-  --track-hardware: #5C7BBE;
-  --track-hardware-rgb: 92, 123, 190;
-  --track-advanced: #4F6BAA;
-  --track-advanced-rgb: 79, 107, 170;
-  --track-research: #3F5790;
-  --track-research-rgb: 63, 87, 144;
+  /* ── Tracks & sections — luminance, not hue ───────────────
+     The light theme separates tracks by lightness inside one blue family.
+     On a neutral ground that ramp reads as grey-blue mush, so here the
+     ramp is the luminance alone: dim for "start here", bright for "the
+     deep end". Category still earns no colour, which is the rule. */
+  --track-beginner: #8A8A88;
+  --track-beginner-rgb: 138, 138, 136;
+  --track-intermediate: #9E9E9B;
+  --track-intermediate-rgb: 158, 158, 155;
+  --track-hardware: #B2B2AF;
+  --track-hardware-rgb: 178, 178, 175;
+  --track-advanced: #C6C6C2;
+  --track-advanced-rgb: 198, 198, 194;
+  --track-research: #DADAD6;
+  --track-research-rgb: 218, 218, 214;
 
-  --section-theory: #8EA6D8;
-  --section-theory-rgb: 142, 166, 216;
-  --section-simulation: #6B8DCC;
-  --section-simulation-rgb: 107, 141, 204;
-  --section-quiz: #4F6BAA;
-  --section-quiz-rgb: 79, 107, 170;
-  --section-research: #3F5790;
-  --section-research-rgb: 63, 87, 144;
+  --section-theory: #8A8A88;
+  --section-theory-rgb: 138, 138, 136;
+  --section-simulation: #A2A29F;
+  --section-simulation-rgb: 162, 162, 159;
+  --section-quiz: #BABAB6;
+  --section-quiz-rgb: 186, 186, 182;
+  --section-research: #DADAD6;
+  --section-research-rgb: 218, 218, 214;
 
-  /* ── Data viz (lifted versions of the light ramp) ──────── */
-  --viz-1: #6477FF;
-  --viz-2: #3BC5E0;
-  --viz-3: #8EA6D8;
-  --viz-4: #F0B45A;
-  --viz-5: #B19BE8;
-  --viz-6: #96A1BC;
+  /* ── Data viz ──────────────────────────────────────────────
+     The documented place the one-accent rule bends: six series need six
+     separable marks and luminance alone stops working past about three.
 
-  /* Hero gradient reads as "night sky over electric water". */
-  --hero-gradient: linear-gradient(135deg, #060916 0%, #1F2BC2 56%, #4A5BFF 100%);
+     These are the dark steps of a validated categorical palette, taken in
+     its documented order. The order is not cosmetic: it is the CVD-safety
+     mechanism, and re-ordering it to dodge the yellow slot collapsed
+     magenta against aqua to deltaE 1.6 under deuteranopia. Left alone the
+     set clears every check against this surface (worst adjacent pair 8.4
+     protan, 19.3 normal vision, all six at or above 3:1). Re-run
+     validate_palette.js before touching a single value here. */
+  --viz-1: #3987e5;   /* blue    */
+  --viz-2: #d95926;   /* orange  */
+  --viz-3: #199e70;   /* aqua    */
+  --viz-4: #c98500;   /* yellow  */
+  --viz-5: #d55181;   /* magenta */
+  --viz-6: #008300;   /* green   */
+
+  /* Night through lamplight: one hue, three luminances. */
+  --hero-gradient: linear-gradient(135deg, #0F0F10 0%, #8A6A1F 58%, #E3B341 100%);
 
   /* ── Shell chrome ─────────────────────────────────────────
-     Chrome matches the card step so the topbar and sidebar read as the sheet
-     the content sits on, with the content floor one step darker beneath. */
+     Chrome sits one step above the floor so the topbar and sidebar read as
+     the sheet the content rests on. */
   --sidebar-width: 280px;
-  --topbar-bg: #10142E;
-  --sidebar-bg: #10142E;
-  --sidebar-footer-bg: #040714;
-  --content-bg: #040714;
+  --topbar-bg: #151516;
+  --sidebar-bg: #151516;
+  --sidebar-footer-bg: #0F0F10;
+  --content-bg: #0F0F10;
 
-  --soft-hover: #16193A;
-  --scrollbar-thumb: #2A3356;
-  --selection: rgba(100, 119, 255, 0.30);
+  --soft-hover: #212124;
+  --scrollbar-thumb: #3A3A3E;
+  --selection: rgba(227, 179, 65, 0.24);
 
-  /* ── Ink primitives ─────────────────────────────────────── */
-  /* A shadow on a dark surface is darker ink, not more opacity: the eye
-     reads an inky well under a card the same way a soft shadow reads on
-     paper. Highlight is a near-nothing wash because catch-lights on dark
-     surfaces read as plastic. */
+  /* ── Ink primitives ───────────────────────────────────────
+     A shadow on a dark surface is darker ink, not more opacity. The
+     catch-light is a near-nothing wash, because a strong highlight on a
+     dark surface reads as plastic. Every tint here is neutral: these feed
+     the grid dots, the lattice and the hover plates, and they were the
+     quiet half of the old palette's blue cast. */
   --shadow-ink-rgb: 0, 0, 0;
   --highlight: rgba(255, 255, 255, 0.04);
-  --scrim: rgba(0, 0, 0, 0.62);
-  --grid-dot: rgba(142, 166, 216, 0.06);
+  --scrim: rgba(0, 0, 0, 0.64);
+  --grid-dot: rgba(180, 180, 178, 0.06);
 
-  --glass-bg: rgba(14, 19, 42, 0.78);
-  --glass-border: rgba(142, 166, 216, 0.12);
+  --glass-bg: rgba(21, 21, 22, 0.80);
+  --glass-border: rgba(180, 180, 178, 0.12);
 
-  --lattice-dot: rgba(142, 166, 216, 0.07);
-  --tint-rgb: 142, 166, 216;
-  --particle-core: #94A3FF;
-  /* Highlighter: 22% yellow over the dark card reads as muted gold, so the
-     marked text keeps the primary ink rather than switching to a dark fill
-     (dark ink on a dim gold wash is unreadable). */
-  --mark-bg: rgba(250, 204, 21, 0.22);
+  --lattice-dot: rgba(180, 180, 178, 0.07);
+  --tint-rgb: 180, 180, 178;
+  --particle-core: #F0C75E;
+  /* Highlighter stays the physical-marker yellow: it is a wash behind text
+     rather than a foreground colour, so it does not compete with the gold
+     accent for "this is clickable". */
+  --mark-bg: rgba(250, 204, 21, 0.18);
   --mark-text: #FBF4D4;
-  --ambient-wash-a: 0.14;
-  --ambient-wash-b: 0.09;
-  --orb-opacity: 0.22;
+  /* Ambient washes are a trace. The page floor should read flat; the glows
+     that encode something (the Bloch halo, a viewport pool) are weaker but
+     still legible. */
+  --ambient-wash-a: 0.04;
+  --ambient-wash-b: 0.025;
+  --orb-opacity: 0.12;
   --beam-blend: screen;        /* on dark, additive is correct */
-  --beam-opacity: 0.55;
-  --motif-opacity: 0.12;
-  --motif-opacity-ambient: 0.07;
+  --beam-opacity: 0.30;
+  --motif-opacity: 0.07;
+  --motif-opacity-ambient: 0.035;
   --motif-glow: none;
-  --card-motif-opacity: 0.10;
-  --card-motif-opacity-hover: 0.18;
+  --card-motif-opacity: 0.05;
+  --card-motif-opacity-hover: 0.10;
 
-  /* ── Syntax highlighting ────────────────────────────────── */
-  /* Same roles, lifted into the pastel ramp that keeps 4.5:1 on the editor's
-     dark fill. */
-  --syn-keyword: #94A3FF;
+  /* ── Syntax highlighting ──────────────────────────────────
+     Six roles that have to be told apart at 13px, so this is viz, not
+     chrome: gold, cyan, violet, green and orange, with neutrals for the
+     parts that are structure rather than meaning. Every role clears
+     4.5:1 on --surface-code. */
+  /* Function is magenta rather than the family's next step down: two
+     adjacent steps of one violet ramp sit 1.43:1 apart, which is not
+     enough to tell a keyword from a call at 13px. */
+  --syn-keyword: #A99BF5;
   --syn-class: #3BC5E0;
-  --syn-function: #C8B5F0;
-  --syn-string: #4FD3A4;
-  --syn-number: #F0B45A;
-  --syn-comment: #7A8299;
-  --syn-operator: #B8BFD6;
+  --syn-function: #d55181;
+  --syn-string: #4ADE80;
+  --syn-number: #FB923C;
+  --syn-comment: #858582;
+  --syn-operator: #B4B4B2;
 
   /* ── Figure viewports (shallow deep-well on dark) ──────── */
-  --viewport-top: #10142E;
-  --viewport-bottom: #040714;
-  --viewport-vignette: rgba(2, 4, 12, 0.55);
-  --viewport-pool: rgba(100, 119, 255, 0.12);
+  --viewport-top: #1A1A1C;
+  --viewport-bottom: #0B0B0C;
+  --viewport-vignette: rgba(0, 0, 0, 0.40);
+  /* The pool a figure sits in belongs to the figure, so it takes the data
+     family rather than the chrome's gold. */
+  --viewport-pool: rgba(139, 123, 232, 0.05);
 
-  /* ── Billing / sheet (used across chapter nav + headers) ── */
-  /* The reading sheet is the card, the ink is the primary text, and the bill
-     band keeps its royal fill so "what next" still reads as the headliner. */
-  --sheet: #10142E;
-  --sheet-rule: #1D2448;
-  --bill-night: #E8EBF4;       /* inverted controls on the card use this */
+  /* ── Billing / sheet ──────────────────────────────────────
+     The reading sheet is the card. The bill band keeps its job as the
+     inverted "what next" surface, but its ground is the accent, so its
+     ink is dark: gold is a light colour and white on it fails. */
+  --sheet: #1A1A1C;
+  --sheet-rule: #2A2A2D;
+  --bill-night: #EDEDEC;       /* inverted controls on the card use this */
+  --bill-ground: #E3B341;
+  --bill-ground-deep: #C99A2E;
+  --bill-ink: #17150E;
+  --bill-ink-2: #453A1A;
+  --bill-rule: rgba(23, 21, 14, 0.34);
+  --bill-rule-strong: #17150E;
 
   /* ── Bloch sphere surfaces ──────────────────────────────── */
-  --bloch-panel-bg: #10142E;
-  --bloch-sphere-start: #171C3E;
-  --bloch-sphere-mid: #10142E;
-  --bloch-sphere-end: #040714;
-  --bloch-glow: rgba(100, 119, 255, 0.22);
-  --bloch-ring: rgba(100, 119, 255, 0.52);
-  --bloch-circle-z: rgba(59, 197, 224, 0.48);
-  --bloch-circle-x: rgba(100, 119, 255, 0.32);
-  --bloch-circle-y: rgba(142, 166, 216, 0.32);
-  --bloch-axis-x: rgba(100, 119, 255, 0.68);
-  --bloch-axis-y: rgba(142, 166, 216, 0.58);
-  --bloch-axis-z: rgba(59, 197, 224, 0.76);
-  --bloch-axis-label: #E8EBF4;
-  --bloch-point-stroke: #0A0E1F;
-  --bloch-highlight: rgba(142, 166, 216, 0.14);
+  --bloch-panel-bg: #1A1A1C;
+  /* Lighter than --bg-card here, where the light theme's is darker than its
+     card: on ink, a globe darker than its surroundings reads as a hole. */
+  --bloch-globe: #242428;
+  --bloch-sphere-start: #242428;
+  --bloch-sphere-mid: #1A1A1C;
+  --bloch-sphere-end: #0F0F10;
+  /* The sphere is a figure, so it takes the data family, not the chrome's
+     gold: X on the violet family, Y neutral, Z cyan because Z is the
+     measurement axis and that is what cyan means everywhere else. */
+  --bloch-glow: rgba(139, 123, 232, 0.10);
+  --bloch-ring: rgba(139, 123, 232, 0.30);
+  --bloch-circle-z: rgba(59, 197, 224, 0.46);
+  --bloch-circle-x: rgba(139, 123, 232, 0.26);
+  --bloch-circle-y: rgba(180, 180, 178, 0.26);
+  --bloch-axis-x: rgba(139, 123, 232, 0.60);
+  --bloch-axis-y: rgba(180, 180, 178, 0.52);
+  --bloch-axis-z: rgba(59, 197, 224, 0.74);
+  --bloch-axis-label: #EDEDEC;
+  --bloch-point-stroke: #0F0F10;
+  --bloch-highlight: rgba(180, 180, 178, 0.12);
 
   /* ── Gate shells ───────────────────────────────────────────
-     Hue still names the role; only the shell and label luminance flip so
-     a gate reads against the dark circuit canvas. */
-  --gate-h-fill: rgba(100, 119, 255, 0.18);
-  --gate-h-shell: #10142E;
-  --gate-h-stroke: #94A3FF;
-  --gate-h-label: #C7D1FF;
-  --gate-x-fill: rgba(142, 166, 216, 0.14);
-  --gate-x-shell: #10142E;
-  --gate-x-stroke: #8EA6D8;
-  --gate-x-label: #C5D4F0;
-  --gate-y-fill: rgba(142, 166, 216, 0.14);
-  --gate-y-shell: #10142E;
-  --gate-y-stroke: #8EA6D8;
-  --gate-y-label: #C5D4F0;
-  --gate-z-fill: rgba(107, 141, 204, 0.16);
-  --gate-z-shell: #10142E;
-  --gate-z-stroke: #6B8DCC;
-  --gate-z-label: #B0C2E6;
-  --gate-cnot-fill: rgba(150, 161, 188, 0.14);
-  --gate-cnot-shell: #10142E;
-  --gate-cnot-stroke: #96A1BC;
-  --gate-cnot-label: #D6DCEC;
-  --gate-measure-fill: rgba(59, 197, 224, 0.20);
-  --gate-measure-shell: #10142E;
+     Painting each role a different saturated hue is what made a circuit
+     read as heavy: five loud boxes on one wire, every one of them
+     competing with the gold chrome for the eye.
+
+     The light theme never did that. There, h/x/y/z are one hue at four
+     luminances and only measurement leaves the family, because the roles
+     are a family (things done to a state) with one exception (the thing
+     that destroys it). This keeps that shape and swaps the family to
+     violet: a validated ordinal ramp (monotone L, adjacent deltaL >= 0.06,
+     hue spread 5 degrees, light end 3.8:1 on the canvas), cool enough to
+     recede under the warm chrome and far from gold, green, orange and red
+     so no gate can be mistaken for a status.
+
+       unitary     brightest step   H
+       rotation    middle step      X, Y
+       phase       deepest step     Z
+       controlled  slate            the wire is the interesting part
+       measurement cyan             --signal, the one that leaves */
+  --gate-h-fill: rgba(169, 155, 245, 0.13);
+  --gate-h-shell: #1A1A1C;
+  --gate-h-stroke: #A99BF5;
+  --gate-h-label: #CFC6FA;
+  --gate-x-fill: rgba(139, 123, 232, 0.13);
+  --gate-x-shell: #1A1A1C;
+  --gate-x-stroke: #8B7BE8;
+  --gate-x-label: #BDB2F2;
+  --gate-y-fill: rgba(139, 123, 232, 0.13);
+  --gate-y-shell: #1A1A1C;
+  --gate-y-stroke: #8B7BE8;
+  --gate-y-label: #BDB2F2;
+  --gate-z-fill: rgba(110, 95, 217, 0.14);
+  --gate-z-shell: #1A1A1C;
+  --gate-z-stroke: #6E5FD9;
+  --gate-z-label: #A99BF5;
+  --gate-cnot-fill: rgba(154, 154, 160, 0.12);
+  --gate-cnot-shell: #1A1A1C;
+  --gate-cnot-stroke: #9A9AA0;
+  --gate-cnot-label: #D2D2CE;
+  --gate-measure-fill: rgba(59, 197, 224, 0.16);
+  --gate-measure-shell: #1A1A1C;
   --gate-measure-stroke: #3BC5E0;
   --gate-measure-label: #9CE4F3;
 
-  /* ── Circuit diagram ───────────────────────────────────── */
-  --diagram-canvas-bg: #060819;
-  --diagram-wire: rgba(200, 212, 240, 0.44);
-  --diagram-label: #E8EBF4;
-  --diagram-subtle: #96A1BC;
-  --diagram-endcap: rgba(200, 212, 240, 0.55);
-  --diagram-default-fill: rgba(100, 119, 255, 0.14);
-  --diagram-default-shell: #10142E;
-  --diagram-default-stroke: #94A3FF;
-  --diagram-default-label: #C7D1FF;
+  /* ── Circuit diagram ─────────────────────────────────────
+     Wires and endcaps stay neutral: they are the structure a circuit is
+     drawn on, not one of the operations, and tinting them was part of
+     what made the old palette read as one colour everywhere. An
+     unrecognised gate falls back to the family's middle step. */
+  --diagram-canvas-bg: #121214;
+  --diagram-wire: rgba(200, 200, 196, 0.40);
+  --diagram-label: #EDEDEC;
+  --diagram-subtle: #92928F;
+  --diagram-endcap: rgba(200, 200, 196, 0.50);
+  --diagram-default-fill: rgba(139, 123, 232, 0.13);
+  --diagram-default-shell: #1A1A1C;
+  --diagram-default-stroke: #8B7BE8;
+  --diagram-default-label: #BDB2F2;
 }
 
 /* The floating topbar used on the signed-out landing hardcoded a 92%-white
@@ -765,7 +850,7 @@
    modes and use a dark fallback behind the backdrop blur so devices without
    the filter still read as the right surface. */
 :root[data-theme="dark"] .app-topbar--floating {
-  background: rgba(16, 20, 46, 0.88);
+  background: rgba(21, 21, 22, 0.88);
   border-bottom: 1px solid var(--tb-rule);
 }
 
@@ -2011,7 +2096,7 @@ body {
   height: 56px;
   border-radius: 50%;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2059,7 +2144,7 @@ body {
   align-items: center;
   gap: var(--space-sm);
   background: var(--cta);
-  color: white;
+  color: var(--on-accent);
   padding: 12px var(--space-lg);
   font-size: 0.875rem;
   font-weight: 600;
