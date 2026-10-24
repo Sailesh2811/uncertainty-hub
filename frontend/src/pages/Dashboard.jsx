@@ -96,25 +96,64 @@ function jumpTo(id) {
   else el.scrollIntoView({ block: 'start' })
 }
 
-/** The section currently under the top third of the viewport. */
+function scrollerOf(el) {
+  for (let node = el?.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node)
+    if (overflowY === 'auto' || overflowY === 'scroll') return node
+  }
+  return document.scrollingElement || document.documentElement
+}
+
+/**
+ * The last section whose top has passed a reading line a third of the way
+ * down. Near the end of the page the line slides towards the bottom edge, so
+ * the closing sections, which can never scroll up to a third of the way, still
+ * take the highlight in turn. A click pins its section until the reader
+ * scrolls by hand, because a jump to a short closing section can stop short of
+ * the line, or not move at all when the page is already at its end.
+ */
 function useActiveSection(ids, ready) {
   const [active, setActive] = useState(ids[0])
+  const pinned = useRef(false)
   const key = ids.join(' ')
   useEffect(() => {
-    if (!ready || typeof IntersectionObserver === 'undefined') return undefined
-    const seen = new Map()
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) seen.set(entry.target.id, entry.isIntersecting)
-      const first = key.split(' ').find(id => seen.get(id))
-      if (first) setActive(first)
-    }, { rootMargin: '-15% 0px -70% 0px' })
-    for (const id of key.split(' ')) {
-      const el = document.getElementById(id)
-      if (el) observer.observe(el)
+    if (!ready || typeof window === 'undefined') return undefined
+    // Resolved once: this runs on every scrolled frame, and neither the
+    // sections nor the scroller change while the page is ready.
+    const els = key.split(' ').map(id => document.getElementById(id)).filter(Boolean)
+    if (!els.length) return undefined
+    const scroller = scrollerOf(els[0])
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      if (pinned.current) return
+      const view = window.innerHeight
+      const left = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
+      const base = view * 0.3
+      const line = left < view - base ? view - Math.max(left, 0) : base
+      let current = els[0].id
+      for (const el of els) if (el.getBoundingClientRect().top <= line) current = el.id
+      setActive(current)
     }
-    return () => observer.disconnect()
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure) }
+    const onHand = () => { pinned.current = false }
+    const hand = ['wheel', 'touchmove', 'keydown', 'pointerdown']
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    window.addEventListener('resize', onScroll)
+    for (const type of hand) window.addEventListener(type, onHand, { capture: true, passive: true })
+    measure()
+    return () => {
+      window.removeEventListener('scroll', onScroll, { capture: true })
+      window.removeEventListener('resize', onScroll)
+      for (const type of hand) window.removeEventListener(type, onHand, { capture: true })
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [key, ready])
-  return active
+  const pin = useCallback(id => {
+    pinned.current = true
+    setActive(id)
+  }, [])
+  return [active, pin]
 }
 
 /**
@@ -251,7 +290,7 @@ export default function Dashboard() {
     { id: 'profile', label: 'Profile' },
   ]
   const ready = completions !== null
-  const activeSection = useActiveSection(sections.map(s => s.id), ready)
+  const [activeSection, pinSection] = useActiveSection(sections.map(s => s.id), ready)
   const moreInStrip = useMoreToTheRight(stripRef, ready)
 
   if (!ready) {
@@ -318,6 +357,7 @@ export default function Dashboard() {
 
   function onIndexClick(e, id) {
     e.preventDefault()
+    pinSection(id)
     jumpTo(id)
   }
 

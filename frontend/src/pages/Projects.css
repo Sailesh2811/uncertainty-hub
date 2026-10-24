@@ -98,10 +98,14 @@
 .practicals-contents-cap { color: var(--text-muted); }
 
 .practicals-contents a {
+  /* 24px tall at least (WCAG 2.5.8), as .learn-contents: the type is small,
+     the target is not. */
+  display: inline-block;
+  min-height: 24px;
+  padding: 4px 0 2px;
   color: var(--text-secondary);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  padding-bottom: 2px;
   transition: color 0.18s ease, border-color 0.18s ease;
 }
 

@@ -350,7 +350,7 @@ export const STATIC_SEO = {
   '/reset-password': { title: 'Reset Password', description: DEFAULT_DESCRIPTION, index: false },
   '/dashboard': { title: 'Your Dashboard', description: DEFAULT_DESCRIPTION, index: false },
   '/settings': { title: 'Settings', description: DEFAULT_DESCRIPTION, index: false },
-  '/certificate': { title: 'Course Certificate', description: DEFAULT_DESCRIPTION, index: false },
+  '/certificate': { title: 'Certificates', description: DEFAULT_DESCRIPTION, index: false },
   '/credits': { title: 'Credits', description: DEFAULT_DESCRIPTION, index: false },
 }
 

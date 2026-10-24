@@ -587,6 +587,15 @@
   gap: 1rem;
 }
 
+/* Side by side, the pinned figure lets go when the log ends, and the log
+   used to end as the last stage came on screen, so the machine scrolled away
+   while 10 mK was being read. The tail lets the last entry reach the middle
+   of the viewport, where it becomes the active stage, with the figure still
+   pinned; the figure then fills the column beside the tail. */
+@media (min-width: 1081px) {
+  .about-lab .cryo-log { padding-bottom: 35vh; }
+}
+
 .about-lab .cryo-entry {
   border: 1px solid var(--lab-hair);
   border-left: 2px solid var(--surface-muted);
@@ -879,37 +888,33 @@
 @media (max-width: 1080px) {
   .about-lab .cryo-layout { grid-template-columns: minmax(0, 1fr); }
 
-  /* The instrument pins to the top and the log scrolls beneath it, so
-     the stage/temperature link survives on a narrow screen. */
+  /* The instrument pins to the top and the log scrolls beneath it, so the
+     stage/temperature link survives on a narrow screen. It was transparent
+     and, with its caption, taller than half the screen, so the log scrolled
+     straight through the drawing, its HUD and its caption. It stays pinned,
+     as a short opaque band ending above the middle of the viewport, where
+     the active entry is read. The caption goes: the HUD already names the
+     stage, and a paragraph pinned over the log is the text being covered.
+     The fixed top bar sits over the scroller, and a sticky offset counts from
+     inside the scroller's top padding (20px here, index.css), so `top` lands
+     the band on the bar's lower edge with no strip of log between them. */
   .about-lab .cryo-sticky {
     position: sticky;
-    top: 4rem;
+    top: calc(var(--topbar-h) - 20px);
     z-index: 2;
     margin-bottom: 1.5rem;
-  }
-
-  .about-lab .cryo-stage,
-  .about-lab .cryo-stage-placeholder { height: 22rem; }
-}
-
-/* Phones. The pinned instrument was transparent and, with its caption, taller
-   than half the screen, so the stage log scrolled straight through the
-   drawing and its HUD. Pinned it stays, so the machine still follows the
-   entry being read, but as a short opaque band flush with the top of the
-   scroller. The caption goes: the HUD already names the current stage, and
-   a paragraph pinned over the log is the text being covered. */
-@media (max-width: 767px) {
-  .about-lab .cryo-sticky {
-    top: 0;
     padding-block: 0.25rem 0.5rem;
-    margin-inline: calc(-1 * var(--space-md));
-    padding-inline: var(--space-md);
     background: var(--bg-primary);
     border-bottom: 1px solid var(--border);
   }
 
+  /* Sized from the room above the active line (45% down the viewport), less
+     the top bar and about 4rem of band padding and readout, so the band never
+     covers the entry being read, however short the screen. */
   .about-lab .cryo-stage,
-  .about-lab .cryo-stage-placeholder { height: min(15rem, 38dvh); }
+  .about-lab .cryo-stage-placeholder {
+    height: clamp(8rem, calc(45dvh - var(--topbar-h) - 4rem), 22rem);
+  }
 
   /* The stage is too short here for a readout over the model: it ran into
      the plates. Set it under the stage instead. */
@@ -922,6 +927,37 @@
   }
 
   .about-lab .cryo-caption { display: none; }
+
+  /* The short stage put the scale behind the zoom buttons on the right. The
+     left edge is free once the readout moves under the stage. Ticks closer
+     together, so the scale clears the readout below the stage. */
+  .about-lab .cryo-scale {
+    right: auto;
+    left: var(--space-sm);
+    gap: 0.4rem;
+  }
+}
+
+/* Too short for a pinned band above the active line (a phone on its side):
+   the stage would shrink past its 8rem floor and the band would cover the
+   entry being read, so the figure scrolls with the page instead. */
+@media (max-width: 1080px) and (max-height: 560px) {
+  .about-lab .cryo-sticky { position: relative; }
+}
+
+/* Phones: the band runs edge to edge, and the stage stops growing sooner. */
+@media (max-width: 767px) {
+  .about-lab .cryo-sticky {
+    /* The scroller's top padding is --space-sm on phones, not 20px. */
+    top: calc(var(--topbar-h) - var(--space-sm));
+    margin-inline: calc(-1 * var(--space-md));
+    padding-inline: var(--space-md);
+  }
+
+  .about-lab .cryo-stage,
+  .about-lab .cryo-stage-placeholder {
+    height: clamp(8rem, calc(45dvh - var(--topbar-h) - 4rem), 15rem);
+  }
 }
 
 @media (max-width: 900px) {

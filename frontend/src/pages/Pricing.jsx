@@ -151,7 +151,9 @@ export default function Pricing() {
   if (!cat) {
     return (
       <div className="cr-page pr-page">
-        <h1 className="pr-title">Pricing</h1>
+        <header className="pr-hero">
+          <h1 className="pr-title">Pricing</h1>
+        </header>
         {catError ? (
           <StatusMessage kind="error" title="The prices did not load." onRetry={loadCatalogue}>
             {' '}{catError}

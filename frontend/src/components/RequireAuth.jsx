@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { checkSession, onAuthChange } from '../lib/auth.js'
@@ -16,10 +16,25 @@ import { AuthUserContext } from '../lib/authContext.js'
  * because state does not survive a reload — and the Google round-trip is a
  * full page load.
  */
+/** The fields a page can render; `signedInAt` is restamped on every event. */
+const SAME_ACCOUNT_KEYS = ['id', 'name', 'email', 'initials', 'avatar', 'provider']
+
+/**
+ * Keep the previous object when the account has not changed. Supabase fires
+ * an auth event on the initial session, on every token refresh and when the
+ * tab regains focus, and each one builds a new user object; pages that load
+ * their data in an effect keyed on the user re-fetched everything each time.
+ */
+function sameAccount(prev, next) {
+  if (!prev || !next) return prev === next
+  return SAME_ACCOUNT_KEYS.every(k => prev[k] === next[k])
+}
+
 export default function RequireAuth() {
   const location = useLocation()
   // undefined = still resolving; null = signed out; object = signed in.
-  const [user, setUser] = useState(undefined)
+  const [user, setUserState] = useState(undefined)
+  const setUser = useCallback(u => setUserState(prev => (sameAccount(prev, u) ? prev : u)), [])
 
   const alive = useRef(true)
   useEffect(() => {
@@ -42,7 +57,7 @@ export default function RequireAuth() {
     // shell whose every request 401s.
     const subscription = onAuthChange(u => { if (alive.current) setUser(u) })
     return () => subscription?.unsubscribe()
-  }, [])
+  }, [setUser])
 
   if (user === undefined) {
     return (
