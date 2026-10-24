@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, Lock } from 'lucide-react'
 import { COURSES } from '../lib/courses.js'
 import { getProjectProgress } from '../lib/engagement.js'
 import { useSessionUser } from '../lib/useSessionUser.js'
 import { opensProject, useEntitlements } from '../lib/entitlements.js'
+import ContentSearch from '../components/ContentSearch.jsx'
+import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
 import './Projects.css'
 
 /**
@@ -495,9 +497,14 @@ function Practical({ project, level, index, row, locked, price }) {
   )
 }
 
-function Part({ level, rows, ent }) {
-  const done = level.projects.filter((p) => rows[p.slug]?.status === 'completed').length
+function Part({ level, rows, ent, visible }) {
+  // `visible` is the filtered subset when a search is running, and the whole
+  // level otherwise. The counts in the header follow what is on screen, so a
+  // filtered level never claims projects it is not showing.
+  const projects = visible ?? level.projects
+  const done = projects.filter((p) => rows[p.slug]?.status === 'completed').length
   const signedIn = Object.keys(rows).length > 0
+  if (!projects.length) return null
 
   return (
     <section
@@ -509,7 +516,7 @@ function Part({ level, rows, ent }) {
       <header className="practicals-part-head">
         <div className="practicals-part-name">
           <p className="practicals-part-number">
-            Level {level.level} · {level.projects.length} projects
+            Level {level.level} · {projects.length} projects
             {signedIn && ` · ${done} complete`}
           </p>
           <h2 id={`level-${level.key}-title`} className="practicals-part-title">{level.label}</h2>
@@ -523,12 +530,14 @@ function Part({ level, rows, ent }) {
       </header>
 
       <ol className="practicals-grid">
-        {level.projects.map((project, i) => (
+        {projects.map((project) => (
           <Practical
             key={project.slug}
             project={project}
             level={level.level}
-            index={i}
+            // Numbering stays the project's place in its level, not its place
+            // in the filtered list, so 2.07 is 2.07 whatever is searched.
+            index={level.projects.indexOf(project)}
             row={rows[project.slug]}
             locked={opensProject(ent, project.slug) === false}
             price={ent?.prices?.project}
@@ -545,6 +554,25 @@ export default function Projects() {
   const { rows } = progress
   const { ent } = useEntitlements(user)
   const next = nextProject(progress, ent)
+  const [query, setQuery] = useState('')
+
+  // One pass over the roster per keystroke: each level keeps its own filtered
+  // list so the page can still show the schedule's shape, and a level with no
+  // match drops out entirely rather than sitting there as an empty header.
+  const filtered = useMemo(() => {
+    const tokens = tokenize(query)
+    if (!tokens.length) return null
+    const byLevel = new Map()
+    let total = 0
+    for (const level of LEVELS) {
+      const hits = level.projects.filter((p) =>
+        matches(tokens, p.title, p.description, p.tag, level.label),
+      )
+      byLevel.set(level.key, hits)
+      total += hits.length
+    }
+    return { byLevel, total }
+  }, [query])
 
   return (
     <div className="practicals-page">
@@ -568,6 +596,15 @@ export default function Projects() {
             </a>
           ))}
         </nav>
+
+        <ContentSearch
+          className="practicals-search"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search projects"
+          label="Search projects by name, subject or topic"
+          resultText={resultLabel(filtered?.total ?? 0, 'project')}
+        />
       </header>
 
       {/* ── What next: the one primary action on the page ── */}
@@ -576,9 +613,24 @@ export default function Projects() {
       {/* ── The schedule ── */}
       <div className="practicals-parts">
         {LEVELS.map((level) => (
-          <Part key={level.key} level={level} rows={rows} ent={ent} />
+          <Part
+            key={level.key}
+            level={level}
+            rows={rows}
+            ent={ent}
+            visible={filtered ? filtered.byLevel.get(level.key) : null}
+          />
         ))}
       </div>
+
+      {filtered && filtered.total === 0 ? (
+        <div className="practicals-empty">
+          <p className="practicals-empty-line">No project matches that.</p>
+          <button type="button" className="practicals-empty-clear" onClick={() => setQuery('')}>
+            Clear search
+          </button>
+        </div>
+      ) : null}
 
       {/* ── How to work through them ── */}
       <section className="practicals-colophon" aria-labelledby="practicals-colophon-title">

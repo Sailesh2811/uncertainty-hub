@@ -322,3 +322,45 @@
 .asmt-contest-state.is-missed,
 .asmt-contest-state.is-expired { color: var(--text-muted); }
 .asmt-contest-state.is-submitted { color: var(--accent-strong); }
+
+/* ── Search ───────────────────────────────────────────────
+   Shown for tests and challenges, the two static rosters. The contests tab
+   lists whatever the server says is open for this reader, usually one or
+   none, so it gets no filter. */
+
+.asmt-search {
+  margin-top: 1.3rem;
+}
+
+.asmt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.5rem 0;
+}
+
+.asmt-empty-clear {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--am-radius);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.asmt-empty-clear:hover {
+  border-color: var(--accent);
+  background: var(--soft-hover);
+}
+
+.asmt-empty-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

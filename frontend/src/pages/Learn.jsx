@@ -1,8 +1,10 @@
-import { createElement, useCallback, useEffect, useRef, useState } from 'react'
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDialog } from '../lib/useDialog.js'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Hammer, Lock, X } from 'lucide-react'
+import ContentSearch from '../components/ContentSearch.jsx'
+import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
 import { TRACKS } from '../lib/lessons.js'
 import { opensLesson, unlockContent, useEntitlements } from '../lib/entitlements.js'
 import { curriculumProgress } from '../lib/curriculum.js'
@@ -81,6 +83,19 @@ function lessonLength(id) {
     minutes ? `about ${minutes} min` : null,
   ].filter(Boolean).join(' · ')
 }
+/**
+ * Every lesson on the course, flattened once, with the course it belongs to
+ * and its blurb alongside. Searching the roster is what a reader actually
+ * wants from this page: "where is Grover" has a lesson for an answer, not a
+ * course, so a query swaps the course grid for these rows.
+ */
+const SEARCHABLE_LESSONS = COURSES.flatMap((course) =>
+  courseLessons(course).map((lesson) => ({
+    ...lesson,
+    course,
+    blurb: LESSON_BLURBS[lesson.id] ?? '',
+  })),
+)
 
 /** "Level 2", or "Level 2 to 4" for a course that climbs. */
 function spanLabel(course) {
@@ -109,6 +124,15 @@ export default function Learn() {
   const completed = loaded ?? EMPTY
   const [params, setParams] = useSearchParams()
   const cardRefs = useRef({})
+  const [query, setQuery] = useState('')
+
+  const found = useMemo(() => {
+    const tokens = tokenize(query)
+    if (!tokens.length) return null
+    return SEARCHABLE_LESSONS.filter((l) =>
+      matches(tokens, l.label, l.blurb, l.course.title, l.course.short, l.track?.label),
+    )
+  }, [query])
 
   // The page is behind sign-in; what a lesson needs past that is the
   // paywall's (0017). Until the plan has loaded nothing is drawn locked, since
@@ -167,26 +191,46 @@ export default function Learn() {
 
       <section className="learn-courses" aria-labelledby="learn-courses-title">
         <div className="learn-courses-head">
-          <h2 id="learn-courses-title" className="learn-courses-title">The courses</h2>
+          <h2 id="learn-courses-title" className="learn-courses-title">
+            {found ? 'Lessons' : 'The courses'}
+          </h2>
           <LevelKey />
         </div>
 
-        <ul className="learn-course-grid">
-          {COURSES.map((c) => (
-            <li key={c.key}>
-              <CourseCard
-                course={c}
-                completed={completed}
-                isReachable={isReachable}
-                known={progressKnown}
-                current={c.key === nextCourseKey}
-                next={c.key === nextCourseKey ? progress.next : null}
-                onOpen={() => openCourse(c.key)}
-                buttonRef={(el) => { cardRefs.current[c.key] = el }}
-              />
-            </li>
-          ))}
-        </ul>
+        <ContentSearch
+          className="learn-search"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search lessons"
+          label="Search lessons by name or subject"
+          resultText={resultLabel(found?.length ?? 0, 'lesson')}
+        />
+
+        {found ? (
+          <LessonResults
+            lessons={found}
+            completed={completed}
+            isReachable={isReachable}
+            onClear={() => setQuery('')}
+          />
+        ) : (
+          <ul className="learn-course-grid">
+            {COURSES.map((c) => (
+              <li key={c.key}>
+                <CourseCard
+                  course={c}
+                  completed={completed}
+                  isReachable={isReachable}
+                  known={progressKnown}
+                  current={c.key === nextCourseKey}
+                  next={c.key === nextCourseKey ? progress.next : null}
+                  onOpen={() => openCourse(c.key)}
+                  buttonRef={(el) => { cardRefs.current[c.key] = el }}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="learn-how" aria-labelledby="learn-how-title">
@@ -347,6 +391,80 @@ function NextStep({ progress, user, known, completed, isReachable }) {
 /* ═══════════════════════════════════════════════════════════════════════
    THE COURSE CARDS
 ═══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * Search results: the matching lessons as a flat list, in roster order.
+ *
+ * Flat rather than regrouped under their courses, because the reader has
+ * told us what they are looking for and the course is now context rather
+ * than structure. Each row still names its course and level, so a match
+ * found this way can be placed in the syllabus without going back.
+ *
+ * A locked lesson renders as a row with a padlock rather than being dropped:
+ * "it exists and you cannot open it yet" is a different answer from "it does
+ * not exist", and hiding it makes the search look broken.
+ */
+function LessonResults({ lessons, completed, isReachable, onClear }) {
+  if (!lessons.length) {
+    return (
+      <div className="learn-empty">
+        <p className="learn-empty-line">No lesson matches that.</p>
+        <button type="button" className="learn-btn" onClick={onClear}>
+          Clear search
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <ul className="learn-results">
+      {lessons.map((lesson) => {
+        const done = completed.has(lesson.id)
+        const open = isReachable(lesson.id)
+        const Icon = lessonIcon(lesson.id)
+        const body = (
+          <>
+            <span className="learn-result-icon" aria-hidden="true">
+              {Icon ? createElement(Icon, { size: 16 }) : null}
+            </span>
+            <span className="learn-result-text">
+              <span className="learn-result-title">
+                {lesson.label}
+                {done ? <span className="sr-only"> (complete)</span> : null}
+              </span>
+              {lesson.blurb ? (
+                <span className="learn-result-blurb">{lesson.blurb}</span>
+              ) : null}
+              <span className="learn-result-meta">
+                Course {lesson.course.number} · {lesson.course.short}
+                {lesson.level ? ` · ${LEVELS[lesson.level].part}` : ''}
+              </span>
+            </span>
+            <span className="learn-result-mark" aria-hidden="true">
+              {done ? <Check size={15} /> : open ? <ArrowRight size={15} /> : <Lock size={14} />}
+            </span>
+          </>
+        )
+
+        return (
+          <li
+            key={lesson.id}
+            className={`learn-result${done ? ' is-done' : ''}${open ? '' : ' is-locked'}`}
+            style={{ '--_track-color': lesson.track?.color }}
+          >
+            {open ? (
+              <Link className="learn-result-hit" to={lessonHref(lesson.track, lesson.id)}>
+                {body}
+              </Link>
+            ) : (
+              <span className="learn-result-hit">{body}</span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 /**
  * What the coloured segments on each card mean. Hue is difficulty everywhere

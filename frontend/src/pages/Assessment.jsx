@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ClipboardCheck, Target, CircuitBoard, Code2, Cpu, ArrowRight, ShieldCheck, Lock } from 'lucide-react'
 import { TESTS } from '../lib/assessment/tests.js'
@@ -10,6 +10,8 @@ import { fetchMyContests, participantState } from '../lib/contests.js'
 import { passCount } from '../components/assessment/grading.js'
 import { useAuthUser } from '../lib/authContext.js'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
+import ContentSearch from '../components/ContentSearch.jsx'
+import { tokenize, matches, resultLabel } from '../lib/contentSearch.js'
 import './Assessment.css'
 
 /**
@@ -233,11 +235,32 @@ export default function Assessment() {
   const [params] = useSearchParams()
   const requested = params.get('mode')
   const mode = MODES.includes(requested) ? requested : 'tests'
+  const [query, setQuery] = useState('')
   const user = useAuthUser()
   const uid = user?.id
   const mine = useMyContests(uid)
   const results = useMyResults(uid)
   const liveCount = mine.contests.filter(c => ['open', 'running'].includes(participantState(c))).length
+
+  // Only the two static rosters are searchable. Contests are whatever the
+  // server says is open for this reader, usually one or none, so a filter
+  // there would be a box that never has anything to do.
+  const searchable = mode === 'tests' || mode === 'challenges'
+  const tokens = useMemo(() => tokenize(query), [query])
+
+  const shownTests = useMemo(
+    () => TESTS.filter(t => matches(tokens, t.title, t.summary, t.level)),
+    [tokens],
+  )
+  // A challenge calls its title `name` and its blurb `brief`, where a test
+  // uses `title` and `summary`.
+  const shownChallenges = useMemo(
+    () => ALL_CHALLENGES.filter(c => matches(tokens, c.name, c.brief, c.level, c.kind)),
+    [tokens],
+  )
+
+  const shownCount = mode === 'tests' ? shownTests.length : shownChallenges.length
+  const noun = mode === 'tests' ? 'test' : 'challenge'
 
   const modes = [
     { key: 'tests', icon: ClipboardCheck, label: 'Tests', count: `${TESTS.length}` },
@@ -281,6 +304,17 @@ export default function Assessment() {
             ))}
           </ul>
         </nav>
+
+        {searchable ? (
+          <ContentSearch
+            className="asmt-search"
+            value={query}
+            onChange={setQuery}
+            placeholder={mode === 'tests' ? 'Search tests' : 'Search challenges'}
+            label={`Search ${mode} by name or subject`}
+            resultText={resultLabel(shownCount, noun)}
+          />
+        ) : null}
       </header>
 
       {mode !== 'contests' && results.error && (
@@ -308,24 +342,39 @@ export default function Assessment() {
             </ol>
           </section>
         )
+      ) : shownCount === 0 ? (
+        <div className="asmt-empty">
+          <p className="asmt-note">No {noun} matches that.</p>
+          <button type="button" className="asmt-empty-clear" onClick={() => setQuery('')}>
+            Clear search
+          </button>
+        </div>
       ) : mode === 'tests' ? (
         <section aria-labelledby="asmt-list-title">
           <h2 id="asmt-list-title" className="sr-only">Tests</h2>
-          <ol className="asmt-grid">
-            {TESTS.map((test, i) => (
-              <TestCard key={test.id} test={test} index={i} record={results.tests[test.id]} loaded={results.loaded} />
+          <ol className="asmt-grid" key="tests">
+            {shownTests.map((test) => (
+              // Index is the test's place in the roster, not in the filtered
+              // list, so a card keeps its billed number while searching.
+              <TestCard
+                key={test.id}
+                test={test}
+                index={TESTS.indexOf(test)}
+                record={results.tests[test.id]}
+                loaded={results.loaded}
+              />
             ))}
           </ol>
         </section>
       ) : (
         <section aria-labelledby="asmt-list-title">
           <h2 id="asmt-list-title" className="sr-only">Challenges</h2>
-          <ol className="asmt-grid">
-            {ALL_CHALLENGES.map((challenge, i) => (
+          <ol className="asmt-grid" key="challenges">
+            {shownChallenges.map((challenge) => (
               <ChallengeCard
                 key={`${challenge.kind}-${challenge.id}`}
                 challenge={challenge}
-                index={i}
+                index={ALL_CHALLENGES.indexOf(challenge)}
                 record={results.challenges[`${challenge.kind}:${challenge.id}`]}
                 loaded={results.loaded}
               />

@@ -549,3 +549,52 @@
 
   .practical-card:hover .practical-open svg { transform: none; }
 }
+
+/* ── Search ───────────────────────────────────────────────
+   Sits at the foot of the masthead, under the level contents, and filters
+   the schedule below. A level with no match drops out, so the page keeps
+   the shape of the schedule rather than showing empty headers. */
+
+.practicals-search {
+  margin-top: 1.4rem;
+}
+
+.practicals-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 2.5rem 0 1rem;
+}
+
+.practicals-empty-line {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-read);
+  color: var(--text-secondary);
+}
+
+.practicals-empty-clear {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--pr-radius);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-bill);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.practicals-empty-clear:hover {
+  border-color: var(--accent);
+  background: var(--soft-hover);
+}
+
+.practicals-empty-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

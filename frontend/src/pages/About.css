@@ -378,6 +378,16 @@
     var(--bg-card);
 }
 
+/* In dark mode the pool is both weaker and a different colour: a trace, so
+   the machine sits in light rather than inside a headlight, and drawn from
+   the figure family (violet) rather than the chrome's gold, which is
+   reserved for things the reader can act on. */
+:root[data-theme="dark"] .about-lab .cryo-viewport {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 40%, var(--viewport-pool), transparent 72%),
+    var(--bg-card);
+}
+
 /* Grid only belongs on the floor. Fading it out above the midline stops it
    reading as graph paper taped up behind the machine. Sits under the canvas,
    which is transparent, so the 3D scene still draws over it. */
@@ -743,6 +753,12 @@
     var(--surface-canvas);
 }
 
+:root[data-theme="dark"] .about-lab .demo-figure-body {
+  background:
+    radial-gradient(ellipse at 50% 40%, var(--viewport-pool), transparent 72%),
+    var(--surface-canvas);
+}
+
 .about-lab .spec-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -882,6 +898,47 @@
   text-underline-offset: 3px;
 }
 .about-lab .lab-close-external:hover { color: var(--accent); }
+
+/* ── Closing band in dark mode ────────────────────────────────────────
+   The footer uses --bill-night as a solid dark band on the light page,
+   which flips to near-white in dark mode and leaves the whole band glowing
+   above an otherwise black page. Keep it a dark band in dark mode too,
+   lifted a step above the floor so it still reads as the end cap, and keep
+   its text and buttons in the right ink for a dark fill. */
+:root[data-theme="dark"] .about-lab .lab-close {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close-title {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close-body {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close .lab-btn {
+  background: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close .lab-btn:hover {
+  background: var(--accent-strong);
+  color: var(--text-inverse);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline {
+  color: var(--text-primary);
+  border-color: rgba(237, 237, 236, 0.32);
+  background: transparent;
+}
+
+:root[data-theme="dark"] .about-lab .lab-close .lab-btn--outline:hover {
+  border-color: var(--text-primary);
+  background: rgba(237, 237, 236, 0.08);
+}
 
 /* ── Responsive ─────────────────────────────────────────── */
 

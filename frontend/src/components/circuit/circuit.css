@@ -1682,10 +1682,12 @@
   .mvis-photon { transform: translateX(58px); }
 }
 
-/* ── Primary action button (cobalt ground, white ink) ────────────────────
+/* ── Primary action button (billing ground, inverted ink) ───────────────
    Used for the load action inside modals, where the affirmative choice has
    to read as the affirmative one at a glance. Kept scoped to .cs-btn so it
-   does not leak into general chrome, which uses hairline buttons only. */
+   does not leak into general chrome, which uses hairline buttons only.
+   The ink is --bill-ink rather than a literal white: the dark theme's
+   billing ground is gold, and white on gold is 1.95:1. */
 .cs-btn.is-primary {
   color: var(--on-accent);
   background: var(--cta);

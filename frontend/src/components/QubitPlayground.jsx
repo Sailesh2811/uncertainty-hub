@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useRef, useState, useEffect, Suspense } from 'react'
+import { currentMode, subscribeMode } from '../lib/themeMode.js'
 import { Canvas, useFrame, useThree, extend } from '@react-three/fiber'
 import { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/controls/OrbitControls.js'
 import * as THREE from 'three'
-import { subscribeMode } from '../lib/themeMode.js'
 
 
 /**
@@ -62,14 +62,23 @@ const TOKENS = {
   zero: ['--accent-strong', '#1740B8'], // matches .bloch-pole.is-zero
   one: ['--warning', '#9A5B0B'], //        matches .bloch-pole.is-one
   wire: ['--text-muted', '#5E6B7F'],
-  // The body of the globe cannot share a surface token with the card it is
-  // drawn on: it has to sit one step *below* that card or the sphere has no
-  // silhouette at all, which on paper means the deepest inset in the ladder.
-  fill: ['--surface-muted', '#E9EDF3'],
+  // The body of the globe needs a silhouette against the card it is drawn
+  // on, and which direction that lies in flips with the mode: below the
+  // card on paper, above it on ink. --bloch-globe is the one token that
+  // says so; it used to be --surface-muted, which is the deepest inset in
+  // the ladder and therefore *darker* than the card in both modes, so in
+  // dark the sphere rendered as a hole rather than as a lit globe.
+  fill: ['--bloch-globe', '#E9EDF3'],
 }
 
-function readPalette() {
+/**
+ * Resolve the scene's colours for one mode. `mode` is passed rather than read
+ * off the document so the call is a function of its argument, which is what
+ * lets the caller re-read it when the theme flips.
+ */
+function readPalette(mode) {
   const css = getComputedStyle(document.documentElement)
+  const dark = mode === 'dark'
 
   // `new THREE.Color(hex)` converts sRGB into three's linear working space,
   // which is what a material wants. `raw` skips that conversion by declaring
@@ -102,9 +111,10 @@ function readPalette() {
     axisOpacity: 0.38,
     dropOpacity: 0.5,
     // Additive blending is a glow: it only ever brightens what is behind it,
-    // which is invisible over a light surface. See the header note.
-    blending: THREE.NormalBlending,
-    glowOpacity: 0.2,
+    // so it is invisible over a light surface and exactly right over a dark
+    // one. See the header note.
+    blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending,
+    glowOpacity: dark ? 0.26 : 0.2,
   }
 }
 
@@ -571,12 +581,12 @@ export default function QubitPlayground() {
   const [reduced, setReduced] = useState(false)
   const [touch, setTouch] = useState(false)
 
-  // Read from the tokens, and read again when the theme flips: there are two
-  // palettes again (dark mode, kept by the owner), and a sphere read once in
-  // light keeps a paper-coloured body on the dark card after a toggle.
-  const [themeTick, setThemeTick] = useState(0)
-  useEffect(() => subscribeMode(() => setThemeTick((n) => n + 1)), [])
-  const palette = useMemo(() => readPalette(), [themeTick]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Re-read on every theme flip. This was a `useMemo(..., [])` back when the
+  // app had a single palette, so the scene kept whichever colours it was
+  // built with and only picked up the other mode on a reload.
+  const [mode, setMode] = useState(() => currentMode())
+  useEffect(() => subscribeMode(setMode), [])
+  const palette = useMemo(() => readPalette(mode), [mode])
 
   const stageRef = useRef(null)
   const controlsApi = useRef(null)

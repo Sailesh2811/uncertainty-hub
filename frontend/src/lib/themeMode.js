@@ -60,7 +60,7 @@ export function setMode(mode) {
     document.documentElement.setAttribute('data-theme', applied)
     // Keeps the mobile browser chrome bar in step with the page floor.
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', applied === 'dark' ? '#040714' : '#F7F8FA')
+    if (meta) meta.setAttribute('content', applied === 'dark' ? '#0F0F10' : '#F7F8FA')
     window.dispatchEvent(new CustomEvent('qcb-theme-change', { detail: applied }))
   }
   return applied

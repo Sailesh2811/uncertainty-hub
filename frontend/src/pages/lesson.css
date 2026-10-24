@@ -2178,7 +2178,9 @@
 .ftqc-cell[data-residual="true"] {
   border-color: var(--danger);
   background: var(--danger);
-  color: var(--bg-card);
+  /* --danger is a deep red on paper and a light red on ink, so the cell's
+     own text has to flip with it rather than staying literally white. */
+  color: var(--text-inverse);
 }
 
 .ftqc-legend {
