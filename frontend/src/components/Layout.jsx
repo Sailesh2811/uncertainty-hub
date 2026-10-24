@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState, useCallback, useRef, startTransit
 import { createPortal } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { X } from 'lucide-react'
-import { BRAND_NAME } from '../lib/branding.js'
+import { PRODUCT_NAME } from '../lib/branding.js'
 import { getLenis } from '../lib/smoothScroll.js'
 import { useDialog } from '../lib/useDialog.js'
 import ToolsSidebar from './ToolsSidebar'
@@ -119,7 +119,7 @@ function MobileMenu({ user, showSidebar, onClose, onSignIn, onSignOut, children 
             own way out. A tap where the button was used to land on the first
             nav link and navigate away. */}
         <div className="mobile-sidebar-head">
-          <Link className="mobile-sidebar-brand" to="/" onClick={onClose}>{BRAND_NAME}</Link>
+          <Link className="mobile-sidebar-brand" to="/" onClick={onClose}>{PRODUCT_NAME}</Link>
           <button type="button" className="mobile-sidebar-close" onClick={onClose} aria-label="Close menu">
             <X size={22} aria-hidden="true" />
           </button>

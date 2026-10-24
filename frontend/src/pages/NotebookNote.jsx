@@ -4,7 +4,7 @@ import {
   ArrowLeft, Trash2, Plus, X, Check,
   Folder, Copy, Star, Download, Printer, ClipboardCheck, MoreHorizontal,
   ListTree, Command, Keyboard, FileText, History, Save, Link2, Link2Off,
-  FlaskConical, Share2, PenLine, Maximize2, Minimize2, Play, Loader2,
+  FlaskConical, Share2, PenLine, Maximize2, Minimize2, Play, Loader2, Search,
 } from 'lucide-react'
 import { runCell, codeCellsBefore } from '../lib/notebook/runResult.js'
 import {
@@ -23,11 +23,13 @@ import { parsePlotData } from '../lib/notebook/plotData.js'
 import CommandPalette from '../components/notebook/CommandPalette.jsx'
 import OutlinePanel from '../components/notebook/OutlinePanel.jsx'
 import ShortcutsHelp from '../components/notebook/ShortcutsHelp.jsx'
+import NoteFindBar from '../components/notebook/NoteFindBar.jsx'
 import BacklinksPanel from '../components/notebook/BacklinksPanel.jsx'
 import SyncStatus from '../components/notebook/SyncStatus.jsx'
 import HistoryPanel from '../components/notebook/HistoryPanel.jsx'
 import { saveVersion, maybeSaveDailyVersion } from '../lib/notebook/versions.js'
 import { resolveAttachment } from '../lib/notebook/attachments.js'
+import { TOMBSTONE_RETENTION_DAYS } from '../lib/notebook/retention.js'
 import ReportView from '../components/notebook/ReportView.jsx'
 import { buildReport, reportToMarkdown } from '../lib/notebook/report.js'
 import { getShare, publishShare, revokeShare, shareUrl } from '../lib/notebook/sharing.js'
@@ -255,9 +257,13 @@ export default function NotebookNote() {
   const [sharing, setSharing] = useState(false)
   const sessionUser = useSessionUser()
   const signedIn = Boolean(sessionUser)
-  // The live editor, for Run all code. Set by NoteDocument once it mounts.
+  // The live editor, for Run all code and for find. The ref is what the async
+  // run loop reads; the state is what the find bar needs, because a ref
+  // changing does not re-render the child holding it.
   const noteEditorRef = useRef(null)
-  const handleEditor = useCallback((ed) => { noteEditorRef.current = ed }, [])
+  const [editor, setEditor] = useState(null)
+  const handleEditor = useCallback((ed) => { noteEditorRef.current = ed; setEditor(ed) }, [])
+  const [findOpen, setFindOpen] = useState(false)
   const [runningAll, setRunningAll] = useState(null) // null | { done, total }
 
   // Run every code cell in document order, through the same runCell a single
@@ -590,6 +596,16 @@ export default function NotebookNote() {
         e.preventDefault()
         saveNow()
         setPrintRequested(true)
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        // Taking Ctrl+F from the browser is a strong move, and the reason is
+        // that the browser's own find cannot do the job here: a code cell is a
+        // Monaco editor that keeps its off-screen lines out of the DOM, so
+        // native find walks past every program in the note. Report mode has no
+        // editor to search, so there it is left alone.
+        if (!reportMode) {
+          e.preventDefault()
+          setFindOpen(true)
+        }
       } else if ((e.ctrlKey || e.metaKey) && e.key === '.') {
         // Ctrl+. toggles focus mode. Chosen over Ctrl+Shift+F (find in files
         // reflex in editors) and F11 (fullscreen the browser, not the note).
@@ -598,7 +614,7 @@ export default function NotebookNote() {
       } else if (e.key === 'Escape' && focusMode) {
         // Escape only exits focus when it can, otherwise it belongs to the
         // topmost overlay (history, help, palette).
-        if (!historyOpen && !helpOpen && !cmdOpen) {
+        if (!historyOpen && !helpOpen && !cmdOpen && !findOpen) {
           setFocusMode(false)
         }
       } else if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
@@ -614,7 +630,7 @@ export default function NotebookNote() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [saveNow, focusMode, historyOpen, helpOpen, cmdOpen])
+  }, [saveNow, focusMode, historyOpen, helpOpen, cmdOpen, findOpen, reportMode])
 
   useEffect(() => {
     if (!printRequested) return
@@ -663,7 +679,9 @@ export default function NotebookNote() {
   async function handleDeleteNote() {
     const ok = await confirm({
       title: 'Delete this note?',
-      message: 'This note and all its blocks will be removed. You can undo this from the notification.',
+      message: signedIn
+        ? `This note and all its blocks will be removed. You can undo this from the notification, or restore it from Recently deleted for ${TOMBSTONE_RETENTION_DAYS} days.`
+        : 'This note and all its blocks will be removed. You can undo this from the notification, which is the only way back while you are signed out.',
       confirmLabel: 'Delete note',
       danger: true,
     })
@@ -851,6 +869,7 @@ export default function NotebookNote() {
       { key: 'exportpdf', section: 'This note', title: 'Export PDF', hint: 'Ctrl+Shift+P', Icon: Printer, run: exportPdf },
       { key: 'outline', section: 'This note', title: showOutline ? 'Hide outline' : 'Show outline', Icon: ListTree, run: () => setShowOutline((o) => !o) },
       ...(signedIn ? [{ key: 'runall', section: 'This note', title: 'Run all code', hint: 'In order, stops at an error', Icon: Play, run: runAllCode }] : []),
+      { key: 'find', section: 'This note', title: 'Find in this note', hint: 'Ctrl+F, searches code and output too', Icon: Search, run: () => setFindOpen(true) },
       { key: 'help', section: 'This note', title: 'Keyboard shortcuts', hint: '?', Icon: Keyboard, run: () => setHelpOpen(true) },
       { key: 'delete', section: 'This note', title: 'Delete note', Icon: Trash2, run: handleDeleteNote },
     ]
@@ -1208,6 +1227,10 @@ export default function NotebookNote() {
           />
         </Suspense>
         </>
+      )}
+
+      {findOpen && !reportMode && (
+        <NoteFindBar editor={editor} onClose={() => setFindOpen(false)} />
       )}
 
       {historyOpen && (

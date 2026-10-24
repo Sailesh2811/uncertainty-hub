@@ -175,8 +175,8 @@ export default function Header({
         {/* The visible words are the name (voice control users say what they
             see); "home" is added for screen readers only. */}
         <Link className="app-topbar-brand-logo" to="/">
-          <span className="app-topbar-brand-name">{BRAND_NAME}</span>{' '}
-          <span className="app-topbar-brand-product">{PRODUCT_NAME}</span>
+          <span className="app-topbar-brand-product">{PRODUCT_NAME}</span>{' '}
+          <span className="app-topbar-brand-name">{BRAND_NAME}</span>
           <span className="sr-only">, home</span>
         </Link>
       </div>

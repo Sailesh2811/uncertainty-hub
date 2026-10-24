@@ -10,9 +10,11 @@ const GROUPS = [
     title: 'Navigation',
     rows: [
       { keys: ['Ctrl', 'K'], label: 'Command palette (search + jump)' },
+      { keys: ['Ctrl', 'F'], label: 'Find in this note, code and output included' },
       { keys: ['?'], label: 'Show this help' },
       { keys: ['Ctrl', '.'], label: 'Focus mode (hide everything but the note)' },
-      { keys: ['Esc'], label: 'Exit focus mode' },
+      { keys: ['Enter'], label: 'Next match while finding (Shift+Enter for previous)' },
+      { keys: ['Esc'], label: 'Close find, then exit focus mode' },
     ],
   },
   {
